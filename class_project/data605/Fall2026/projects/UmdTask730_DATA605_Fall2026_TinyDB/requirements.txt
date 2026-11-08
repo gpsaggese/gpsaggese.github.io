@@ -3,4 +3,5 @@ matplotlib
 numpy
 pandas
 seaborn
+tinydb
 tqdm
