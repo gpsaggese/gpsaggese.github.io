@@ -1,7 +1,11 @@
 # Direct dependencies of Tukey, pinned to the versions of the image every
 # result was produced in. `requirements.txt` is generated from this file:
-# > pip-compile --strip-extras --constraint=frozen_image_pip_freeze.txt \
+# > pip-compile --allow-unsafe --strip-extras \
+#     --constraint=frozen_image_pip_freeze.txt \
 #     --output-file=requirements.txt requirements.in
+# torch's CPU-only build comes from PyTorch's own index (the default PyPI
+# build on Linux x86-64 pulls several GB of CUDA libraries).
+--extra-index-url https://download.pytorch.org/whl/cpu
 causal-learn==0.1.4.8
 CausalDisco==0.2.4
 # Not in the frozen image (it showed a tqdm warning in the notebooks); one of
@@ -17,4 +21,6 @@ pytest==9.1.1
 scikit-learn==1.9.1
 scipy==1.18.1
 seaborn==0.13.2
+# The policy and its training (Milestone 3).
+torch==2.14.0+cpu
 tqdm==4.70.1
