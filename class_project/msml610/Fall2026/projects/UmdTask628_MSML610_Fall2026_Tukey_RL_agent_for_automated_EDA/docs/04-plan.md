@@ -117,6 +117,7 @@
 
 - Train without the tool-RL phase, on validation data, to separate test
   selection from decoder training
+- Result arrives with `PR_R1`: `results/m3/dev_bd.json`, `dev_bd50.json`
 
 ### `PR_X2`: [ ] Messy-data evaluation
 

@@ -13,22 +13,40 @@
   regressions, direction tests, mutual information), then emits a graph
 - Training data come from random causal graphs, so every answer is scored
   exactly: structural distance to the true graph plus prediction on held-out rows
-- In later milestones (not in this PR) the tool chooser and the graph decoder
-  are trained with REINFORCE, starting from a copy of the prototype's scripted
-  rule
+- A policy, a tool chooser and a graph decoder, is trained with behaviour
+  cloning of the prototype's scripted rule and then REINFORCE on that score
+  (Milestone 3)
 
 ## Status
 
 - A first version of all four milestones is built locally; its last full check
-  was on Oct 16 (fresh clone: 371 tests passed, both notebooks ran). This PR
-  brings Milestones 1-2, rechecked on Nov 15 (169 tests, both notebooks)
+  was on Oct 16 (fresh clone: 371 tests passed, both notebooks ran). `PR_B1`
+  brings Milestones 1-2 (169 tests); this PR, stacked on it, adds Milestone 3,
+  rechecked on Nov 15 (317 tests, both notebooks, a smoke training)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
 - The research is not finished: see the open questions below
 - Plan: [`docs/04-plan.md`](docs/04-plan.md)
 
-## In This PR: Milestones 1-2
+## In This PR: Milestone 3
+
+| File | What it does |
+| :--- | :--- |
+| `tukey_features.py` | What a policy reads: node, pair and global features built only from the agent's evidence |
+| `tukey_policy.py` | The policy: a tool chooser over the legal calls plus STOP, and a decoder that samples a causal order, then the edges along it |
+| `tukey_rollout.py` | Plays episodes with a policy through the same `Evidence` the scripted agent uses |
+| `tukey_rl.py` | The training losses: behaviour cloning (A), decoder RL with a leave-one-out baseline (B), tool REINFORCE with optional shaping (C) |
+| `tukey_train.py` | Training runs: one preset per Milestone 3 variant, and `spike`, a smoke run of a few minutes |
+| `tukey_eval.py` | Matched budgets, the development criterion, the confirmatory evaluation and its safeguards, training diagnostics |
+| `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check that gates the sealed sets |
+| `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran |
+| `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so the stored result's provenance can be checked; code outside the confirmatory run refuses to load them |
+| `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
+| `checkpoints/m3_main_s0_fp16.pt` | One trained policy (seed 0) in half precision, 385 KB, read by the API notebook; its JSON shows the same scores as the original on 100 validation graphs |
+| `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`) |
+
+## From `PR_B1`: Milestones 1-2
 
 | File | What it does |
 | :--- | :--- |
@@ -41,11 +59,11 @@
 | `tukey_benchmark.py` | The Milestone 2 baseline table |
 | `tukey_sortability.py` | How much simulated data leak about the causal order |
 | `tukey_results.py` | Regenerates the 22 manifests and the files under `results/m1` and `results/m2`, one command per file (not `results/post_audit/`) |
-| `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | Notebook helpers and the two notebooks (Milestones 1-2) |
+| `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | Notebook helpers and the two notebooks (Milestones 1-3: the API notebook's Part 4 and the example notebook's Part 3 come with this PR) |
 | `test/` | Unit tests for the ten modules above; `test_docker_tukey.py` runs both notebooks |
 | `configs/sets/` | Manifests of the 22 sets Milestones 1-2 use: `V_main`, `V_proto` and the 20 sets of the Milestone 2 table (later milestones add theirs) |
 | `results/m1`, `results/m2` | Stored Milestone 1-2 results, each written by `tukey_results.py`: the example notebook reads `sortability.json` and `table_summary.json`; `generators.json` (per-family generator summary), `proto_check.json` (the prototype's Oct 10 numbers, reproduced within 0.1 SHD) and `per_graph.json` (per-graph rows behind the Milestone 2 table) are kept as evidence |
-| `results/post_audit/pc_ci_counts.json` | Corrected PC test counts after an audit (the stored counts included 3 non-test cache entries); the notebook applies its entries to `table_summary.json` only while that file has the SHA-256 they record; the others correct files of later PRs |
+| `results/post_audit/pc_ci_counts.json` | Corrected PC test counts after an audit (the stored counts included 3 non-test cache entries); the example notebook applies its entries to `table_summary.json` and `results/m3/confirmatory.json` only while each file has the SHA-256 they record; the others correct files of later PRs |
 
 ## Quick Start
 
@@ -79,6 +97,18 @@
 
   Every file's command is in the docstring of `tukey_results.py`; the
   Milestone 2 table takes about 1.5 minutes with 10 workers
+- Train a small policy (smoke run: 60 behaviour-cloning, 40 decoder-RL and 10
+  tool-RL updates, with an evaluation on 100 validation graphs after each
+  phase; about 3 minutes on a laptop CPU):
+
+  ```bash
+  > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset spike --out_dir tmp.spike_s0 --seed 0"
+  ```
+
+  A full Milestone 3 run of one seed took about 100 minutes: behaviour cloning
+  (`tukey_train.py --preset m3_bc`, 24 minutes), then the main recipe from its
+  checkpoint (`--preset m3_main --init_checkpoint <BC checkpoint>`, 78
+  minutes); the stored results in `results/m3/` come from five seeds
 
 ## Other CPUs
 
@@ -108,20 +138,27 @@
 
 ## Preliminary Results
 
-- From local runs of later milestones, not from this PR; each result file
-  arrives with its milestone's PR, see [`docs/07-progress.md`](docs/07-progress.md)
+- Milestone 3, stored in `results/m3/` and shown in the example notebook
+  (Part 3); see also [`docs/07-progress.md`](docs/07-progress.md)
 - On 600 sealed synthetic graphs (5 seeds) the trained policy beats the scripted
   rule: score -0.275 vs -0.413 (+0.138, 95% CI [0.125, 0.151]); structural
   distance 4.25 vs 5.86
 - On the same graphs GES (-0.211) and DirectLiNGAM (-0.184) beat the policy;
   PC is about level
-- On real protein data (Sachs et al. 2005) every method scores low: skeleton F1
-  0.53 for the policy, 0.52 for GES, DirectLiNGAM and the rule, 0.58 for PC
+- A decoder-only control recovers the gain on 600 validation graphs: keeping
+  the cloned tool head and training only the decoder gives +0.137 [0.124, 0.150]
+  over the rule, against +0.141 [0.128, 0.154] for the full recipe; a gain from
+  learned test selection is not shown (`results/m3/dev_bd.json`)
+- From local runs of Milestone 4, not from this PR (its files arrive with
+  `PR_G2`): on real protein data (Sachs et al. 2005) every method scores low:
+  skeleton F1 0.53 for the policy, 0.52 for GES, DirectLiNGAM and the rule,
+  0.58 for PC
 
 ## Open Questions
 
-- Does learned test selection help, or only the trained decoder? The policy
-  rarely calls the direction test (0.0007 calls per graph)
+- Does learned test selection help anywhere? On the main task's validation
+  graphs the decoder alone recovers the gain, and the policy rarely calls the
+  direction test (0.0007 calls per graph)
 - Why do GES and DirectLiNGAM stay ahead?
 - Messy data (missing values, drift, mixed types; spec Question 2): tested on
   synthetic corruptions only (arrives with a later PR); real messy data untested
