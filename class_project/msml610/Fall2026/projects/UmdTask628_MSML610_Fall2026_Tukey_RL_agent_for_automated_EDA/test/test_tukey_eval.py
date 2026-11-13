@@ -1,0 +1,502 @@
+"""
+Test the Milestone 3 criteria and the confirmatory evaluation's safeguards.
+
+Import as:
+
+import test.test_tukey_eval as ttetueva
+"""
+
+import dataclasses
+import hashlib
+import json
+import logging
+import os
+import unittest.mock as umock
+from typing import Any, Dict, List, Tuple
+
+import numpy as np
+import torch
+
+import helpers.hunit_test as hunitest
+import tukey_eval as teval
+import tukey_features as tfeat
+import tukey_policy as tpolic
+import tukey_results as tresul
+import tukey_train as ttrain
+
+_LOG = logging.getLogger(__name__)
+
+
+def _write_runs(
+    root: str, score_shift: List[float], shd_shift: List[int]
+) -> List[str]:
+    """
+    Write one `final_eval.json` per seed, shifted from a reference.
+
+    :param root: scratch directory
+    :param score_shift: per-seed score improvement over the reference
+    :param shd_shift: per-seed SHD change against the reference
+    :return: run directories
+    """
+    seeds = list(range(100, 120))
+    reference = {
+        "method": "proto_scripted",
+        "seeds": seeds,
+        "score": [-0.5] * 20,
+        "shd_target": [6] * 20,
+        "calls": [50] * 20,
+    }
+    with open(os.path.join(root, "reference.json"), "w") as file:
+        json.dump(reference, file)
+    run_dirs = []
+    for k, (d_score, d_shd) in enumerate(zip(score_shift, shd_shift)):
+        run_dir = os.path.join(root, f"s{k}")
+        os.makedirs(run_dir, exist_ok=True)
+        final = {
+            "seeds": seeds,
+            "score": [-0.5 + d_score] * 20,
+            "shd_target": [6 + d_shd] * 20,
+            "calls": [50] * 20,
+        }
+        with open(os.path.join(run_dir, "final_eval.json"), "w") as file:
+            json.dump(final, file)
+        run_dirs.append(run_dir)
+    return run_dirs
+
+
+class Test_m3_dev(hunitest.TestCase):
+    """
+    Check the criterion's decision on clear cases.
+    """
+
+    def test1(self) -> None:
+        """
+        Every seed better on both metrics: criterion met.
+        """
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.1] * 5, [-1] * 5)
+        report = teval._m3_dev(
+            run_dirs,
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        self.assertTrue(report["criterion_met"])
+        self.assertEqual(report["seeds_favourable_on_both"], 5)
+        self.assertAlmostEqual(report["score_diff"], 0.1, places=12)
+
+    def test2(self) -> None:
+        """
+        Two seeds worse: criterion not met even with a positive mean.
+        """
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(
+            root, [0.3, 0.3, 0.3, -0.05, -0.05], [-2, -2, -2, 1, 1]
+        )
+        report = teval._m3_dev(
+            run_dirs,
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        self.assertGreater(report["score_diff"], 0)
+        self.assertEqual(report["seeds_favourable_on_both"], 3)
+        self.assertFalse(report["criterion_met"])
+
+    def test3(self) -> None:
+        """
+        The seeds-then-graphs bootstrap of a constant matrix is degenerate.
+        """
+        diff = np.full((5, 20), 0.2)
+        low, high = teval._seed_graph_bootstrap(diff, n_boot=200)
+        self.assertAlmostEqual(low, 0.2, places=12)
+        self.assertAlmostEqual(high, 0.2, places=12)
+
+
+class Test_holm(hunitest.TestCase):
+    """
+    Check Holm's step-down adjustment on a hand-worked case.
+    """
+
+    def test1(self) -> None:
+        """
+        Sorted p-values 0.01, 0.03, 0.04 adjust to 0.03, 0.06, 0.06.
+        """
+        adjusted = tresul.holm({"a": 0.01, "b": 0.04, "c": 0.03})
+        self.assertAlmostEqual(adjusted["a"], 0.03, places=12)
+        self.assertAlmostEqual(adjusted["c"], 0.06, places=12)
+        # 1 x 0.04 is below the running maximum, which keeps the order.
+        self.assertAlmostEqual(adjusted["b"], 0.06, places=12)
+
+
+def _confirmatory_layout(
+    root: str, confirmatory: str, plan: Dict[str, Any], *, tamper: bool
+) -> str:
+    """
+    Lay out a run snapshot with a provenance, a freeze record and a plan.
+
+    :param root: scratch directory standing for the project directory
+    :param confirmatory: freeze name recorded in the run's provenance
+    :param plan: confirmatory plan to freeze
+    :param tamper: record a wrong hash for the plan
+    :return: the run's source directory
+    """
+    src = os.path.join(root, "runs", "conf", "src")
+    os.makedirs(os.path.join(src, "results", "m3"))
+    provenance = {"run_id": "conf", "confirmatory": confirmatory}
+    with open(
+        os.path.join(root, "runs", "conf", "provenance.json"), "w"
+    ) as file:
+        json.dump(provenance, file)
+    os.makedirs(os.path.join(root, "configs"))
+    plan_path = os.path.join(root, "configs", "m3_confirmatory.json")
+    with open(plan_path, "w") as file:
+        json.dump(plan, file)
+    with open(plan_path, "rb") as file:
+        digest = hashlib.sha256(file.read()).hexdigest()
+    if tamper:
+        digest = "0" * 64
+    record = {"commit": "abc", "files": {"configs/m3_confirmatory.json": digest}}
+    with open(os.path.join(src, "results", "m3", "FREEZE.json"), "w") as file:
+        json.dump(record, file)
+    return src
+
+
+class Test_confirmatory(hunitest.TestCase):
+    """
+    Check that sealed sets stay closed unless every safeguard holds.
+    """
+
+    _PLAN = {
+        "sets": ["T_main"],
+        "arms": {
+            "main": {"checkpoints": ["runs/m3_s0/policy.pt"], "budget_frac": 1}
+        },
+        "methods": {"proto_scripted": {}},
+    }
+
+    def _assert_refused(self, src: str, root: str, reason: str) -> None:
+        """
+        Run the confirmatory evaluation from `src` and expect a refusal.
+
+        :param src: run's source directory
+        :param root: project directory
+        :param reason: text the refusal message must contain
+        """
+        cwd = os.getcwd()
+        os.chdir(src)
+        try:
+            with self.assertRaises(AssertionError) as context:
+                teval._confirmatory(
+                    "m3",
+                    root,
+                    "configs/sets",
+                    "configs/b_match.json",
+                    "out.json",
+                    1,
+                )
+        finally:
+            os.chdir(cwd)
+        self.assertIn(reason, str(context.exception))
+
+    def test1(self) -> None:
+        """
+        A run not prepared as confirmatory is refused.
+        """
+        root = self.get_scratch_space()
+        src = _confirmatory_layout(root, "", self._PLAN, tamper=False)
+        self._assert_refused(src, root, "run_job.sh --confirmatory m3")
+
+    def test2(self) -> None:
+        """
+        A frozen file whose hash changed is refused.
+        """
+        root = self.get_scratch_space()
+        src = _confirmatory_layout(root, "m3", self._PLAN, tamper=True)
+        self._assert_refused(src, root, "changed since the freeze")
+
+    def test3(self) -> None:
+        """
+        A checkpoint missing from the freeze record is refused.
+        """
+        root = self.get_scratch_space()
+        src = _confirmatory_layout(root, "m3", self._PLAN, tamper=False)
+        self._assert_refused(src, root, "must be frozen")
+
+
+class Test_validation_twin(hunitest.TestCase):
+    """
+    Check the validation sets that stand in for sealed sets in a dry run.
+    """
+
+    def test1(self) -> None:
+        """
+        Every sealed set maps to the unsealed set of the same task.
+        """
+        self.assertEqual(teval._validation_twin("T_main"), "V_main")
+        self.assertEqual(teval._validation_twin("T_proto"), "V_proto")
+        self.assertEqual(teval._validation_twin("T_m4_size_10"), "V_m4_size_10")
+        with self.assertRaises(AssertionError):
+            teval._validation_twin("V_main")
+
+
+def _save_untrained_policy(path: str, toolset: str) -> None:
+    """
+    Save an untrained policy in the trainer's checkpoint format.
+
+    :param path: checkpoint file
+    :param toolset: tool set
+    """
+    torch.manual_seed(0)
+    policy = tpolic.TukeyPolicy(hidden=8, toolset=toolset)
+    torch.save(
+        {
+            "state_dict": policy.state_dict(),
+            "config": {"hidden": 8, "toolset": toolset},
+            "feature_schema": tfeat.schema_hash(toolset),
+        },
+        path,
+    )
+
+
+class Test_m3_curves(hunitest.TestCase):
+    """
+    Collect learning curves by arm from training logs.
+    """
+
+    def test1(self) -> None:
+        """
+        Seeds and reruns of one arm are pooled; other events are ignored.
+        """
+        root = self.get_scratch_space()
+        logs = {
+            "m3_main_s0": [(-0.5, 6), (-0.3, 5)],
+            "m3_main_s1_r2": [(-0.4, 7), (-0.2, 4)],
+            "m3_lam1_s0": [(-0.6, 8), (-0.5, 6)],
+        }
+        run_dirs = []
+        for run_id, evals in logs.items():
+            out_dir = os.path.join(root, run_id, "src", "out")
+            os.makedirs(out_dir)
+            with open(os.path.join(out_dir, "train_log.jsonl"), "w") as file:
+                file.write(json.dumps({"event": "train", "iter": 0}) + "\n")
+                for tag, (score, shd) in zip(("start", "after_B"), evals):
+                    record = {
+                        "event": "eval",
+                        "tag": tag,
+                        "score": score,
+                        "shd_target": shd,
+                    }
+                    file.write(json.dumps(record) + "\n")
+            run_dirs.append(out_dir)
+        report = teval._m3_curves(run_dirs, os.path.join(root, "c.json"))
+        self.assertEqual(sorted(report), ["m3_lam1", "m3_main"])
+        after_b = report["m3_main"]["after_B"]
+        self.assertEqual(after_b["n_seeds"], 2)
+        self.assertAlmostEqual(after_b["score"], -0.25)
+        self.assertAlmostEqual(after_b["shd_target"], 4.5)
+        self.assertEqual(report["m3_lam1"]["start"]["per_seed_score"], [-0.6])
+
+
+class Test_grad_variance(hunitest.TestCase):
+    """
+    Compare the two tool-gradient estimators at a fixed policy.
+    """
+
+    def test1(self) -> None:
+        """
+        Variances, signal-to-noise ratios and the mean check are reported.
+        """
+        root = self.get_scratch_space()
+        checkpoint = os.path.join(root, "ckpt.pt")
+        _save_untrained_policy(checkpoint, "m3")
+        report = teval._grad_variance(
+            [checkpoint],
+            "configs/b_match.json",
+            2,
+            3,
+            os.path.join(root, "g.json"),
+        )
+        self.assertEqual((report["n_graphs"], report["n_reps"]), (2, 3))
+        entry = report["checkpoints"][checkpoint]
+        self.assertGreater(entry["variance_shaped"], 0.0)
+        self.assertGreater(entry["variance_unshaped"], 0.0)
+        self.assertLessEqual(abs(entry["cosine_of_means"]), 1.0 + 1e-9)
+        self.assertTrue(np.isfinite(entry["mean_gap_ratio"]))
+
+
+def _write_g7_run(
+    root: str,
+    name: str,
+    config: Dict[str, Any],
+    tags: List[str],
+    *,
+    init: str = "",
+) -> str:
+    """
+    Write a fake training run with evaluations of three graphs.
+
+    :param root: directory of the runs
+    :param name: run id
+    :param config: configuration
+    :param tags: evaluation tags to log
+    :param init: start checkpoint (logged with its hash)
+    :return: the run's output directory
+    """
+    out = os.path.join(root, name, "src", "out")
+    os.makedirs(out)
+    with open(os.path.join(out, "config.json"), "w") as file:
+        json.dump(config, file)
+    records = []
+    if init:
+        with open(init, "rb") as file:
+            digest = hashlib.sha256(file.read()).hexdigest()
+        records.append({"event": "init", "checkpoint": init, "sha256": digest})
+    for k, tag in enumerate(tags):
+        records.append(
+            {
+                "event": "eval",
+                "tag": tag,
+                "per_graph_score": [-0.5 + 0.1 * k, -0.4 + 0.1 * k, -0.3],
+                "per_graph_shd": [2, 2, 1],
+            }
+        )
+    records.append({"event": "eval_bc", "tag": "after_A", "accuracy": 0.95})
+    with open(os.path.join(out, "train_log.jsonl"), "w") as file:
+        file.write("\n".join(json.dumps(r) for r in records) + "\n")
+    with open(os.path.join(root, name, "provenance.json"), "w") as file:
+        json.dump({"command": "python tukey_train.py", "exit_code": 0}, file)
+    # The run's own snapshot of its validation manifest.
+    manifest_dir = os.path.join(root, name, "src", "configs", "sets")
+    os.makedirs(manifest_dir)
+    with open(
+        os.path.join(manifest_dir, config["eval_set"] + ".json"), "w"
+    ) as file:
+        json.dump({"name": config["eval_set"]}, file)
+    return out
+
+
+def _g7_runs(
+    root: str, *, null_changes: Dict[str, Any], other_init: bool = False
+) -> Tuple[str, str, str]:
+    """
+    Write the BC, decoder-RL and null-control runs of gate G7.
+
+    :param root: directory of the runs
+    :param null_changes: configuration changes of the null run
+    :param other_init: start the null run from another checkpoint
+    :return: output directories of the three runs
+    """
+    base = dataclasses.asdict(ttrain.TrainConfig(eval_graphs=3))
+    bc = _write_g7_run(
+        root,
+        "bc",
+        {**base, "phases": "A"},
+        ["after_A", "expert_strength_matched_budget"],
+    )
+    checkpoint = os.path.join(bc, "policy_after_A.pt")
+    with open(checkpoint, "wb") as file:
+        file.write(b"weights after A")
+    other = os.path.join(root, "other.pt")
+    with open(other, "wb") as file:
+        file.write(b"other weights")
+    rl = _write_g7_run(
+        root,
+        "rl",
+        {**base, "phases": "BC"},
+        ["start", "after_B", "after_C"],
+        init=checkpoint,
+    )
+    null = _write_g7_run(
+        root,
+        "null",
+        {**base, "phases": "B", "null_reward": True, **null_changes},
+        ["start", "after_B"],
+        init=other if other_init else checkpoint,
+    )
+    return bc, rl, null
+
+
+class Test_g7_contract(hunitest.TestCase):
+    """
+    The G7 report compares only runs that are comparable.
+    """
+
+    def test1(self) -> None:
+        """
+        Matched runs pass; legacy streams are reported as not matched.
+        """
+        bc, rl, null = _g7_runs(self.get_scratch_space(), null_changes={})
+        contract = teval._g7_contract(bc, rl, null)
+        self.assertTrue(contract["valid"])
+        self.assertFalse(contract["same_task_stream"])
+        report = teval._g7_report(
+            bc, rl, null, os.path.join(self.get_scratch_space(), "g7.json")
+        )
+        self.assertTrue(report["contract"]["valid"])
+
+    def test2(self) -> None:
+        """
+        A null control from another checkpoint is refused.
+        """
+        bc, rl, null = _g7_runs(
+            self.get_scratch_space(), null_changes={}, other_init=True
+        )
+        contract = teval._g7_contract(bc, rl, null)
+        self.assertFalse(contract["same_start"])
+        self.assertFalse(contract["valid"])
+        with self.assertRaises(AssertionError):
+            teval._g7_report(
+                bc, rl, null, os.path.join(self.get_scratch_space(), "g7.json")
+            )
+
+    def test3(self) -> None:
+        """
+        Another phase-B setting or other evaluation graphs are refused.
+        """
+        for changes, check in (
+            ({"dec_lr": 0.01}, "same_phase_b_settings"),
+            ({"eval_set": "V_proto"}, "same_evaluation_graphs"),
+        ):
+            root = os.path.join(self.get_scratch_space(), check)
+            bc, rl, null = _g7_runs(root, null_changes=changes)
+            contract = teval._g7_contract(bc, rl, null)
+            self.assertFalse(contract[check], msg=check)
+            self.assertFalse(contract["valid"], msg=check)
+
+    def test4(self) -> None:
+        """
+        A run whose manifest or provenance is missing cannot pass.
+        """
+        root = self.get_scratch_space()
+        bc, rl, null = _g7_runs(root, null_changes={})
+        os.remove(
+            os.path.join(root, "null", "src", "configs", "sets", "V_main.json")
+        )
+        os.remove(os.path.join(root, "rl", "provenance.json"))
+        contract = teval._g7_contract(bc, rl, null)
+        self.assertFalse(contract["same_evaluation_graphs"])
+        self.assertFalse(contract["exit_ok"])
+        self.assertFalse(contract["valid"])
+
+
+class Test_confirmatory_dry_run(hunitest.TestCase):
+    """
+    A dry run plays validation twins and never loads a sealed set.
+    """
+
+    def test1(self) -> None:
+        """
+        If a twin were a sealed set, the dry run would refuse to load it.
+        """
+        with umock.patch.object(teval, "_validation_twin", lambda name: name):
+            with self.assertRaises(AssertionError) as context:
+                teval._confirmatory(
+                    "m3",
+                    ".",
+                    "configs/sets",
+                    "configs/b_match.json",
+                    os.path.join(self.get_scratch_space(), "dry.json"),
+                    1,
+                    dry_run=True,
+                    dry_run_graphs=1,
+                )
+        self.assertIn("sealed", str(context.exception))
