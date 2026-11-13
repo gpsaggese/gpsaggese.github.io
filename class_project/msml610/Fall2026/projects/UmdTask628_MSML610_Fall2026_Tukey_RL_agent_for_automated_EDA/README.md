@@ -41,7 +41,7 @@
 | `tukey_eval.py` | Matched budgets, the development criterion, the confirmatory evaluation and its safeguards, training diagnostics |
 | `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check that gates the sealed sets |
 | `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran |
-| `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so the stored result's provenance can be checked; code outside the confirmatory run refuses to load them |
+| `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; code outside the confirmatory run refuses to load them |
 | `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
 | `checkpoints/m3_main_s0_fp16.pt` | One trained policy (seed 0) in half precision, 385 KB, read by the API notebook; its JSON shows the same scores as the original on 100 validation graphs |
 | `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`) |
@@ -99,7 +99,7 @@
   Milestone 2 table takes about 1.5 minutes with 10 workers
 - Train a small policy (smoke run: 60 behaviour-cloning, 40 decoder-RL and 10
   tool-RL updates, with an evaluation on 100 validation graphs after each
-  phase; about 3 minutes on a laptop CPU):
+  phase; 155-229 s measured on a 14-core Apple-silicon laptop):
 
   ```bash
   > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset spike --out_dir tmp.spike_s0 --seed 0"

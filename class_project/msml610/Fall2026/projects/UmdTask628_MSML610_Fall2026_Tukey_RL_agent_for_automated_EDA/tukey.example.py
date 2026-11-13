@@ -257,9 +257,10 @@ utils.example_cell3_2_plot_m3_differences(table)
 # %%
 utils.example_cell3_3_plot_budget_curve("results/m3/confirmatory.json")
 # Outcome: with no calls the decoder scores -0.459 (the free correlations
-# alone); a quarter of the matched budget (18.5 calls) already reaches -0.321,
-# above the rule with its full budget; the score rises to -0.275 at the full
-# budget.
+# alone); at a quarter of the matched budget (18.5 calls) the policy scores
+# -0.321, against -0.413 for the rule with its full, uncapped budget (74.8
+# calls); these two means have no paired interval, and this is not a claim
+# that fewer calls are enough; the score rises to -0.275 at the full budget.
 
 # %% [markdown]
 # ## Cell 3.4: What each training step contributes (development)
@@ -286,8 +287,10 @@ variants = {
     "decoder only, refresh exploration 0.5": "results/m3/dev_bd50.json",
 }
 display(utils.example_cell3_4_load_m3_ablations(variants))
-# Outcome: behaviour cloning alone and the no-tool decoder are slightly below
-# the rule; an RL decoder on random tools gains +0.075, on the cloned tools
+# Outcome: behaviour cloning alone is slightly below the rule (-0.016); the
+# no-tool decoder is not distinguishable from the rule (the interval crosses
+# 0); an RL decoder on random tools gains +0.075 (its interval is too narrow:
+# one random tool sequence is reused across seeds), on the cloned tools
 # +0.119, and tool RL plus 500 more decoder updates (phases C and D together)
 # bring the main recipe to +0.141; no shaping and lam = 1 end at +0.144 and
 # +0.138 (differences not tested); lam = 0 collapses to dense graphs
@@ -324,4 +327,4 @@ display(curves)
 # Outcome: decoder RL is identical in both arms (shaping acts only in tool RL);
 # during tool RL the unshaped arm is ahead at every checkpoint (-0.271 against
 # -0.280 after 100 updates), and the two end level after the refresh (-0.253,
-# -0.257); with lam = 1 the curve runs 0.01-0.02 lower until the refresh.
+# -0.257); with lam = 1 the curve runs 0.011-0.024 lower until the refresh.
