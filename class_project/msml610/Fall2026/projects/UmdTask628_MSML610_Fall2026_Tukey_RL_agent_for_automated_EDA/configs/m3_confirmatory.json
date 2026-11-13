@@ -1,0 +1,70 @@
+{
+ "freeze_name": "m3",
+ "note": "Pre-registered before the M3 development criterion was computed (plan 5.4). Primary: the main recipe vs the prototype's rule on T_main at the matched budget. Secondary (reported whatever the primary outcome): BC only, the no-tool decoder, the scripted and classical methods (scripted parameters tuned on V_m2_D), T_proto, per-family results with Holm, calls by tool and the budget curve.",
+ "sets": [
+  "T_main",
+  "T_proto"
+ ],
+ "primary": {
+  "arm": "main",
+  "set": "T_main",
+  "reference": "proto_scripted"
+ },
+ "arms": {
+  "main": {
+   "checkpoints": [
+    "runs/m3_main_s0/src/out/policy_after_D.pt",
+    "runs/m3_main_s1/src/out/policy_after_D.pt",
+    "runs/m3_main_s2/src/out/policy_after_D.pt",
+    "runs/m3_main_s3/src/out/policy_after_D.pt",
+    "runs/m3_main_s4/src/out/policy_after_D.pt"
+   ],
+   "budget_frac": 1.0
+  },
+  "bc_only": {
+   "checkpoints": [
+    "runs/m3_bc_s0/src/out/policy_after_A.pt",
+    "runs/m3_bc_s1/src/out/policy_after_A.pt",
+    "runs/m3_bc_s2/src/out/policy_after_A.pt",
+    "runs/m3_bc_s3/src/out/policy_after_A.pt",
+    "runs/m3_bc_s4/src/out/policy_after_A.pt"
+   ],
+   "budget_frac": 1.0
+  },
+  "no_tools": {
+   "checkpoints": [
+    "runs/m3_no_tools_s0/src/out/policy_after_B.pt",
+    "runs/m3_no_tools_s1/src/out/policy_after_B.pt",
+    "runs/m3_no_tools_s2/src/out/policy_after_B.pt",
+    "runs/m3_no_tools_s3/src/out/policy_after_B.pt",
+    "runs/m3_no_tools_s4/src/out/policy_after_B.pt"
+   ],
+   "budget_frac": 0.0
+  }
+ },
+ "methods": {
+  "proto_scripted": {},
+  "scripted_tuned": {
+   "threshold": 0.05
+  },
+  "scripted_plus": {
+   "ad_threshold": 0.576
+  },
+  "direct_lingam": {},
+  "pc": {
+   "alpha": 0.05
+  },
+  "ges": {}
+ },
+ "budget_curve": {
+  "arm": "main",
+  "set": "T_main",
+  "fractions": [
+   0.0,
+   0.25,
+   0.5,
+   0.75,
+   1.0
+  ]
+ }
+}
