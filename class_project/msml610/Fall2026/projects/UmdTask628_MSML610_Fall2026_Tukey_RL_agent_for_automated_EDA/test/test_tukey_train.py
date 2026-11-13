@@ -1,0 +1,332 @@
+"""
+Test the training schedule: curriculum stages and training-task draws.
+
+Import as:
+
+import test.test_tukey_train as ttetutra
+"""
+
+import json
+import logging
+import os
+
+import numpy as np
+import torch
+
+import helpers.hunit_test as hunitest
+import tukey_features as tfeat
+import tukey_policy as tpolic
+import tukey_rl as trl
+import tukey_sets as tsets
+import tukey_train as ttrain
+
+_LOG = logging.getLogger(__name__)
+
+
+class Test_curriculum_stage(hunitest.TestCase):
+    """
+    Check the stage boundaries of a curriculum phase.
+    """
+
+    def test1(self) -> None:
+        """
+        Stages change at 10%, 25% and 50% of a phase.
+        """
+        progress = [0.0, 0.099, 0.1, 0.249, 0.25, 0.499, 0.5, 0.999]
+        stages = [ttrain.curriculum_stage(value) for value in progress]
+        self.assertEqual(stages, [1, 1, 2, 2, 3, 3, 4, 4])
+
+
+def _make_trainer(
+    train_task: str, out_dir: str, budget_frac_max: float
+) -> ttrain._Trainer:
+    """
+    Build a trainer with one validation graph.
+
+    :param train_task: training task distribution
+    :param out_dir: output directory
+    :param budget_frac_max: largest training budget fraction
+    :return: trainer
+    """
+    cfg = ttrain.TrainConfig(
+        seed=7,
+        train_task=train_task,
+        budget_frac_max=budget_frac_max,
+        eval_graphs=1,
+    )
+    trainer = ttrain._Trainer(cfg, out_dir)
+    return trainer
+
+
+class Test_training_tasks(hunitest.TestCase):
+    """
+    Check the graphs and budgets drawn for training.
+    """
+
+    def test1(self) -> None:
+        """
+        The main task draws exactly what the pre-curriculum code drew.
+        """
+        trainer = _make_trainer("main", self.get_scratch_space(), 0.7)
+        tasks = trainer.training_tasks(20, 0.3)
+        trainer.close()
+        # The pre-curriculum formula: `rng.uniform(0, budget_frac_max)`.
+        rng = np.random.default_rng(7)
+        for task in tasks:
+            seed = int(rng.integers(tsets.TRAIN_SEED_END))
+            cfg = tsets.main_task_config(seed)
+            frac = rng.uniform(0.0, 0.7)
+            budget = int(round(frac * trainer.b_match[cfg.n_nodes]))
+            self.assertEqual(
+                (task.seed, task.cfg, task.budget), (seed, cfg, budget)
+            )
+
+    def test2(self) -> None:
+        """
+        A curriculum phase starts on stage 1 at full budget and ends on stage 4.
+        """
+        trainer = _make_trainer("curriculum", self.get_scratch_space(), 1.0)
+        for task in trainer.training_tasks(20, 0.05):
+            self.assertIn(task.cfg.n_nodes, (4, 5))
+            self.assertEqual(task.cfg.family, "linear_exp")
+            b_match = trainer.b_match[task.cfg.n_nodes]
+            self.assertEqual(task.budget, int(round(b_match)))
+        late = trainer.training_tasks(200, 0.9)
+        trainer.close()
+        self.assertEqual(trainer.current_task, "curriculum_4")
+        self.assertTrue(all(6 <= task.cfg.n_nodes <= 10 for task in late))
+        self.assertIn("nonlinear", {task.cfg.family for task in late})
+
+
+def _independent_trainer(out_dir: str, *, null_reward: bool) -> ttrain._Trainer:
+    """
+    Build a trainer with independent random streams and one validation graph.
+
+    :param out_dir: output directory
+    :param null_reward: whether decoder rewards are null-control noise
+    :return: trainer
+    """
+    cfg = ttrain.TrainConfig(
+        seed=7,
+        eval_graphs=1,
+        null_reward=null_reward,
+        rng_streams="independent",
+    )
+    trainer = ttrain._Trainer(cfg, out_dir)
+    return trainer
+
+
+class Test_random_streams(hunitest.TestCase):
+    """
+    Check the legacy and independent random streams of training.
+    """
+
+    def test1(self) -> None:
+        """
+        Legacy streams draw what the code drew before the option existed.
+
+        The values were printed by the code at commit 10f4d19, including the
+        shift that two null rewards cause in the graphs drawn after them.
+        """
+        trainer = _make_trainer("main", self.get_scratch_space(), 1.0)
+        first = trainer.training_tasks(4, 0.0)
+        score_fn = ttrain._null_score_fn(trainer.null_rng)
+        null = [round(score_fn(None), 6) for _ in range(2)]
+        after = trainer.training_tasks(2, 0.0)
+        trainer.close()
+        actual = [
+            [(t.seed, t.budget, t.cfg.n_nodes) for t in first],
+            null,
+            [(t.seed, t.budget, t.cfg.n_nodes) for t in after],
+        ]
+        expected = (
+            "[[(944904955, 65, 7), (625095466, 57, 7), (833651021, 30, 8), "
+            "(225207189, 44, 6)], [-0.005265, -0.821228], "
+            "[(131440720, 34, 7), (797069428, 30, 8)]]"
+        )
+        self.assert_equal(str(actual), expected)
+
+    def test2(self) -> None:
+        """
+        Independent streams: null rewards leave the task stream unchanged.
+        """
+        draws = []
+        for null_reward in (False, True):
+            out_dir = os.path.join(self.get_scratch_space(), str(null_reward))
+            trainer = _independent_trainer(out_dir, null_reward=null_reward)
+            trainer.lineage = "A"
+            trainer.start_phase("B")
+            tasks = trainer.training_tasks(3, 0.0)
+            # A null reward draws from its own generator.
+            ttrain._null_score_fn(trainer.null_rng)(None)
+            tasks += trainer.training_tasks(3, 0.0)
+            trainer.close()
+            draws.append([(t.seed, t.budget) for t in tasks])
+        self.assertEqual(draws[0], draws[1])
+
+    def test3(self) -> None:
+        """
+        Independent streams: a phase after a checkpoint does not redraw it.
+        """
+        out_dir = self.get_scratch_space()
+        trainer = _independent_trainer(out_dir, null_reward=False)
+        trainer.start_phase("A")
+        phase_a = [t.seed for t in trainer.training_tasks(20, 0.0)]
+        trainer.close()
+        # A new run started from the phase-A checkpoint.
+        trainer = _independent_trainer(out_dir, null_reward=False)
+        trainer.lineage = "A"
+        trainer.start_phase("B")
+        phase_b = [t.seed for t in trainer.training_tasks(20, 0.0)]
+        trainer.close()
+        self.assertEqual(trainer.lineage, "AB")
+        self.assertFalse(set(phase_a) & set(phase_b))
+
+    def test4(self) -> None:
+        """
+        A checkpoint without recorded phases loads; its lineage is "?".
+        """
+        out_dir = self.get_scratch_space()
+        trainer = _independent_trainer(out_dir, null_reward=False)
+        path = os.path.join(out_dir, "old.pt")
+        torch.save(
+            {
+                "state_dict": trainer.policy.state_dict(),
+                "config": {},
+                "feature_schema": tfeat.schema_hash(trainer.cfg.toolset),
+            },
+            path,
+        )
+        ttrain.load_init_checkpoint(trainer, path)
+        trainer.start_phase("B")
+        trainer.close()
+        self.assertEqual(trainer.lineage, "?B")
+        with open(os.path.join(out_dir, "train_log.jsonl")) as file:
+            events = [json.loads(line)["event"] for line in file]
+        self.assertIn("init", events)
+
+
+class Test_noise_schedule(hunitest.TestCase):
+    """
+    The noise-level arms play the same graphs in different orders.
+    """
+
+    def _schedules(self, root: str) -> dict:
+        """
+        Draw phase B's schedule of each mode for one seed and lineage.
+        """
+        schedules = {}
+        for mode in ttrain.NOISE_MODES:
+            cfg = ttrain.TrainConfig(
+                seed=3,
+                train_task=mode,
+                rng_streams="independent",
+                eval_graphs=0,
+                dec_iters=8,
+                dec_graphs=4,
+            )
+            trainer = ttrain._Trainer(cfg, os.path.join(root, mode))
+            trainer.lineage = "A"
+            trainer.start_phase("B")
+            tasks = []
+            for _ in range(cfg.dec_iters):
+                tasks += trainer.training_tasks(cfg.dec_graphs, 0.0)
+            trainer.close()
+            schedules[mode] = (list(trainer.schedule), tasks)
+        return schedules
+
+    def test1(self) -> None:
+        """
+        Same multiset in every mode; a quarter per level; progressive order.
+        """
+        schedules = self._schedules(self.get_scratch_space())
+        progressive, tasks = schedules["noise_v1_progressive"]
+        shuffled, _ = schedules["noise_v1_shuffled"]
+        mix, _ = schedules["noise_v1_mix"]
+        self.assertEqual(sorted(progressive), sorted(shuffled))
+        self.assertEqual(shuffled, mix)
+        self.assertNotEqual(progressive, shuffled)
+        levels = [entry[1] for entry in progressive]
+        self.assertEqual(levels, sorted(levels))
+        self.assertEqual([levels.count(k) for k in (1, 2, 3, 4)], [8] * 4)
+        # The tasks follow the schedule: the first quarter is level 1.
+        shares = [task.cfg.noise_share for task in tasks]
+        self.assertEqual(shares[:8], [tsets.NOISE_GRID_V1[0]] * 8)
+        self.assertEqual(shares[-8:], [tsets.NOISE_GRID_V1[3]] * 8)
+        seeds = [entry[0] for entry in progressive]
+        self.assertEqual([task.seed for task in tasks], seeds)
+
+    def test2(self) -> None:
+        """
+        The schedule needs independent streams and is exhausted exactly.
+        """
+        with self.assertRaises(AssertionError):
+            legacy = ttrain.TrainConfig(
+                train_task="noise_v1_shuffled", eval_graphs=0
+            )
+            ttrain._Trainer(legacy, self.get_scratch_space())
+        cfg = ttrain.TrainConfig(
+            train_task="noise_v1_shuffled",
+            rng_streams="independent",
+            eval_graphs=0,
+            dec_iters=4,
+            dec_graphs=2,
+        )
+        trainer = ttrain._Trainer(cfg, self.get_scratch_space())
+        trainer.start_phase("B")
+        for _ in range(4):
+            trainer.training_tasks(2, 0.0)
+        with self.assertRaises(AssertionError):
+            trainer.training_tasks(2, 0.0)
+        trainer.close()
+
+    def test3(self) -> None:
+        """
+        The presets differ only in the order of the training graphs.
+        """
+        bc = ttrain.PRESETS["noise_v1_bc"]
+        progressive = ttrain.PRESETS["noise_v1_progressive"]
+        shuffled = ttrain.PRESETS["noise_v1_shuffled"]
+        differ = {k for k in progressive if progressive[k] != shuffled.get(k)}
+        self.assertEqual(differ, {"train_task"})
+        for preset in (bc, progressive, shuffled):
+            self.assertEqual(preset["rng_streams"], "independent")
+            self.assertEqual(preset["eval_graphs"], 0)
+            self.assertEqual(preset["final_eval_graphs"], 0)
+        self.assertEqual(bc["phases"], "A")
+        self.assertEqual(progressive["phases"], "BCD")
+
+
+class Test_validate_config(hunitest.TestCase):
+    """
+    Settings the RLOO baselines cannot use are refused.
+    """
+
+    def test1(self) -> None:
+        """
+        Every preset is valid; one sample or one rollout is refused.
+        """
+        for name in ttrain.PRESETS:
+            ttrain.validate_config(ttrain.TrainConfig(**ttrain.PRESETS[name]))
+        # The overrides of the documented short training command.
+        ttrain._make_config(
+            "spike", 0, ["bc_iters=5", "dec_iters=2", "tool_iters=1"]
+        )
+        for override in ("dec_samples=1", "tool_rollouts=1", "dec_graphs=0"):
+            with self.assertRaises(AssertionError, msg=override):
+                ttrain._make_config("m3_main", 0, [override])
+        with self.assertRaises(AssertionError):
+            ttrain._Trainer(
+                ttrain.TrainConfig(dec_samples=1, eval_graphs=0),
+                self.get_scratch_space(),
+            )
+
+    def test2(self) -> None:
+        """
+        The batched RLOO loss refuses a single sample per state.
+        """
+        policy = tpolic.TukeyPolicy(hidden=8)
+        with self.assertRaises(AssertionError):
+            trl.accumulate_decoder_rloo(
+                policy, [], n_samples=1, generator=torch.Generator()
+            )
