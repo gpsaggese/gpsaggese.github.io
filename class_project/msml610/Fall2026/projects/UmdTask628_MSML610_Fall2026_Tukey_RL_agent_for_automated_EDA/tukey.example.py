@@ -17,15 +17,18 @@
 # # Tukey: learning to explore data with verifiable rewards
 #
 # - This notebook shows the project's results: synthetic causal worlds with a
-#   known answer and a statistical toolbox with a scripted baseline (this
-#   version); the trained policy and its generalization tests come with the next
-#   PRs
+#   known answer, a statistical toolbox with a scripted baseline, and a policy
+#   that calls the tools and emits a graph, trained by behaviour cloning and
+#   reinforcement learning (this version); its generalization tests come with
+#   the next PRs
 # - The pedagogical arc:
 #   - Part 1: the synthetic environment and what its data leak (Milestone 1)
 #   - Part 2: the toolbox, the scripted agent and the baseline table
 #     (Milestone 2)
-# - This version covers Milestones 1-2; the trained policy (Milestone 3) and
-#   generalization and real data (Milestone 4) arrive with the next PRs
+#   - Part 3: the trained policy against the scripted baseline on sealed test
+#     graphs (Milestone 3)
+# - This version covers Milestones 1-3; generalization and real data
+#   (Milestone 4) arrive with the next PRs
 
 # %%
 # %load_ext autoreload
@@ -186,3 +189,139 @@ utils.example_cell2_2_plot_m2_heatmap()
 
 # %%
 hintros.print_obj_info(utils.example_cell2_2_plot_m2_heatmap)
+
+# %% [markdown]
+# # Part 3: The trained policy against the scripted baseline
+
+# %% [markdown]
+# ## Cell 3.1: The confirmatory comparison
+#
+# **Goal**
+# - Answer the spec's Milestone 3 question once, on held-out graphs that no
+#   development step looked at
+#
+# **Description**
+# - Five seeds of the main recipe (behaviour cloning, decoder RL, tool RL,
+#   decoder refresh) were frozen with their evaluation code
+#   (`results/m3/FREEZE.json`) and evaluated once on the sealed sets `T_main`
+#   (600 graphs) and `T_proto` (200, the prototype's own setting)
+# - Criterion, written in the frozen plan (`configs/m3_confirmatory.json`)
+#   before the run: on `T_main`, with the policy at the matched budget, the
+#   95% interval of the score difference to the prototype's rule (bootstrap
+#   over seeds, then graphs) is above 0, the interval of the SHD difference is
+#   below 0, and at least 4 of 5 seeds are favourable on both
+# - As run: the policy was capped at the matched budget and the rule was not
+#   (it stops by itself and made more calls), a resource difference whose
+#   effect was not isolated
+# - `score_diff`: policy minus comparator (positive favours the policy);
+#   `shd_diff`: the same for the target SHD (negative favours the policy)
+
+# %%
+table = utils.example_cell3_1_load_m3_comparisons("results/m3/confirmatory.json")
+display(table)
+# Outcome: the criterion is met: on `T_main` the policy scores -0.275 against
+# the rule's -0.413 (+0.138, interval [0.125, 0.151]) with SHD 4.25 against
+# 5.86 (-1.60), all 5 seeds favourable; it makes 68.7 calls against the rule's
+# 74.8, a count set by the cap and by the policy stopping early, not an
+# efficiency result; it also beats behaviour cloning alone, the no-tool decoder
+# and the tuned rule; against scripted+ (152 calls) it gains on the score but
+# not on SHD; PC is about level (+0.021 on the score, one of 15 unadjusted
+# comparisons, no SHD difference); GES and DirectLiNGAM stay ahead; on the
+# prototype's own data (`T_proto`)
+# it beats the rule (+0.031) but not the tuned rule or scripted+, and
+# DirectLiNGAM is nearly perfect there.
+
+# %% [markdown]
+# ## Cell 3.2: Differences to every comparator
+#
+# **Goal**
+# - See where the policy stands against each comparator at a glance
+
+# %%
+utils.example_cell3_2_plot_m3_differences(table)
+
+# %% [markdown]
+# **Guided usage**
+# - Points right of the dashed line favour the policy; an interval crossing it
+#   is not a difference
+#
+# **Implementation** `example_cell3_2_plot_m3_differences()`
+# - Reads the table of Cell 3.1 (run `m3_confirmatory`)
+
+# %% [markdown]
+# ## Cell 3.3: The tool budget
+#
+# **Goal**
+# - See how much of the gain needs tool calls
+
+# %%
+utils.example_cell3_3_plot_budget_curve("results/m3/confirmatory.json")
+# Outcome: with no calls the decoder scores -0.459 (the free correlations
+# alone); a quarter of the matched budget (18.5 calls) already reaches -0.321,
+# above the rule with its full budget; the score rises to -0.275 at the full
+# budget.
+
+# %% [markdown]
+# ## Cell 3.4: What each training step contributes (development)
+#
+# **Goal**
+# - Compare training variants on validation graphs; these are development
+#   numbers, not the confirmatory result
+#
+# **Description**
+# - Every variant against the prototype's rule on the 600 `V_main` graphs
+
+# %%
+variants = {
+    "main recipe": "results/m3/dev_main.json",
+    "behaviour cloning only": "results/m3/dev_bc_only.json",
+    "no tools": "results/m3/dev_no_tools.json",
+    "random tools + RL decoder": "results/m3/dev_random_tools.json",
+    "BC tools + RL decoder": "results/m3/dev_bc_tools_rl_decoder.json",
+    "no shaping": "results/m3/dev_no_shaping.json",
+    "lam = 1 (structure only)": "results/m3/dev_lam1.json",
+    "lam = 0 (prediction only)": "results/m3/dev_lam0.json",
+    "RL from scratch": "results/m3/dev_scratch.json",
+    "decoder only (cloned tools)": "results/m3/dev_bd.json",
+    "decoder only, refresh exploration 0.5": "results/m3/dev_bd50.json",
+}
+display(utils.example_cell3_4_load_m3_ablations(variants))
+# Outcome: behaviour cloning alone and the no-tool decoder are slightly below
+# the rule; an RL decoder on random tools gains +0.075, on the cloned tools
+# +0.119, and tool RL plus 500 more decoder updates (phases C and D together)
+# bring the main recipe to +0.141; no shaping and lam = 1 end at +0.144 and
+# +0.138 (differences not tested); lam = 0 collapses to dense graphs
+# (-0.537); RL from scratch beats the rule by less (one seed learned to stop
+# at once). The decoder-only control keeps the cloned tool head and trains only
+# the decoder (decoder RL and the refresh, no tool RL): it reaches +0.137
+# (+0.126 with more exploration in the refresh) against +0.141 for the main
+# recipe, so training the decoder recovers almost all of the gain and a gain
+# from learned test selection is not shown.
+
+# %% [markdown]
+# ## Cell 3.5: Does shaping speed up learning?
+#
+# **Goal**
+# - Compare training variants at equal updates, as the plan asks for the
+#   no-shaping ablation
+#
+# **Description**
+# - Mean validation score over 5 seeds after decoder RL (`after_B`), every 100
+#   tool-RL updates (`C_100` to `C_500`) and after the decoder refresh
+#   (`after_D`)
+
+# %%
+curves = utils.example_cell3_5_load_curves(
+    "results/m3/curves.json",
+    {
+        "m3_main": "main recipe",
+        "m3_no_shaping": "no shaping",
+        "m3_lam1": "lam = 1",
+    },
+    ["after_B", "C_100", "C_200", "C_300", "C_400", "C_500", "after_D"],
+)
+display(curves)
+# Outcome: decoder RL is identical in both arms (shaping acts only in tool RL);
+# during tool RL the unshaped arm is ahead at every checkpoint (-0.271 against
+# -0.280 after 100 updates), and the two end level after the refresh (-0.253,
+# -0.257); with lam = 1 the curve runs 0.01-0.02 lower until the refresh.

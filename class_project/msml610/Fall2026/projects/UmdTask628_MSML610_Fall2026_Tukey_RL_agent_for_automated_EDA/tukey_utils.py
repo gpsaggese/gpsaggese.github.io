@@ -688,3 +688,157 @@ def example_cell2_2_plot_m2_heatmap(
     ax.set_xlabel("setting")
     plt.tight_layout()
     plt.show()
+
+
+# #############################################################################
+# Example notebook, Part 3: Milestone 3 results
+# #############################################################################
+
+
+def example_cell3_1_load_m3_comparisons(path: str) -> pd.DataFrame:
+    """
+    Tabulate the main policy against every comparator of a confirmatory report.
+
+    PC's calls are its distinct CI tests, corrected after the audit.
+
+    :param path: summary written by `tukey_eval.py confirmatory`
+    :return: one row per comparator and set: both means, the paired
+        difference with its interval, and the favourable seeds
+    """
+    with open(path) as file:
+        summary = json.load(file)
+    corrected = _corrected_pc_calls(path)
+    reports = {
+        f"{summary['plan']['primary']['set']}/primary": summary["primary"]
+    }
+    reports.update(summary["secondary"])
+    rows = []
+    for name, report in reports.items():
+        set_name, comparator = name.split("/")
+        if comparator == "primary":
+            comparator = report["reference"] + " (primary)"
+        low, high = report["score_diff_ci"]
+        rows.append(
+            {
+                "set": set_name,
+                "comparator": comparator,
+                "comparator_score": report["reference_score"],
+                "policy_score": report["policy_score"],
+                "score_diff": report["score_diff"],
+                "score_diff_ci": f"[{low:.3f}, {high:.3f}]",
+                "shd_diff": report["shd_diff"],
+                "seeds_favourable": report["seeds_favourable_on_both"],
+                "comparator_calls": corrected.get(
+                    f"/secondary/{name}/reference_calls",
+                    report["reference_calls"],
+                ),
+                "policy_calls": report["policy_calls"],
+            }
+        )
+    return pd.DataFrame(rows).round(3)
+
+
+def example_cell3_2_plot_m3_differences(table: pd.DataFrame) -> None:
+    """
+    Plot the policy's score difference to each comparator with its interval.
+
+    :param table: output of `example_cell3_1_load_m3_comparisons()`
+    """
+    bounds = table["score_diff_ci"].str.strip("[]").str.split(", ", expand=True)
+    low = bounds[0].astype(float)
+    high = bounds[1].astype(float)
+    labels = table["set"] + " / " + table["comparator"]
+    _, ax = plt.subplots(figsize=(8, 0.4 * len(table) + 1.5), dpi=_DPI)
+    y = np.arange(len(table))
+    ax.errorbar(
+        table["score_diff"],
+        y,
+        xerr=[table["score_diff"] - low, high - table["score_diff"]],
+        fmt="o",
+        capsize=3,
+    )
+    ax.axvline(0.0, color="grey", linestyle="--")
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels)
+    ax.invert_yaxis()
+    ax.set_xlabel("policy minus comparator, combined score (95% interval)")
+    plt.tight_layout()
+    plt.show()
+
+
+def example_cell3_3_plot_budget_curve(path: str) -> None:
+    """
+    Plot the main policy's score and calls against the budget fraction.
+
+    :param path: summary written by `tukey_eval.py confirmatory`
+    """
+    with open(path) as file:
+        summary = json.load(file)
+    curve = pd.DataFrame(summary["budget_curve"])
+    reference = summary["primary"]["reference_score"]
+    _, axes = plt.subplots(1, 2, figsize=(10, 3.5), dpi=_DPI)
+    axes[0].plot(
+        curve["budget_frac"], curve["score"], marker="o", label="policy"
+    )
+    axes[0].axhline(
+        reference, color="grey", linestyle="--", label="prototype rule"
+    )
+    axes[0].set_xlabel("fraction of the matched budget")
+    axes[0].set_ylabel("mean combined score")
+    axes[0].legend()
+    axes[1].plot(curve["budget_frac"], curve["calls"], marker="o")
+    axes[1].set_xlabel("fraction of the matched budget")
+    axes[1].set_ylabel("mean tool calls")
+    plt.tight_layout()
+    plt.show()
+
+
+def example_cell3_4_load_m3_ablations(paths: Dict[str, str]) -> pd.DataFrame:
+    """
+    Tabulate development comparisons of training variants on validation graphs.
+
+    :param paths: variant name to a report of `tukey_eval.py m3_dev`
+    :return: one row per variant: its score and the difference to the
+        prototype's rule with the interval
+    """
+    rows = []
+    for name, path in paths.items():
+        with open(path) as file:
+            report = json.load(file)
+        low, high = report["score_diff_ci"]
+        rows.append(
+            {
+                "variant": name,
+                "seeds": report["n_seeds"],
+                "score": report["policy_score"],
+                "rule_score": report["reference_score"],
+                "score_diff": report["score_diff"],
+                "score_diff_ci": f"[{low:.3f}, {high:.3f}]",
+                "shd_diff": report["shd_diff"],
+                "calls": report["policy_calls"],
+            }
+        )
+    return pd.DataFrame(rows).round(3)
+
+
+def example_cell3_5_load_curves(
+    path: str, arms: Dict[str, str], tags: List[str]
+) -> pd.DataFrame:
+    """
+    Tabulate validation learning curves of training arms at equal updates.
+
+    :param path: report written by `tukey_eval.py m3_curves`
+    :param arms: arm name in the report to the label shown
+    :param tags: evaluation tags to show, in order (e.g., "after_B", "C_100")
+    :return: one row per tag, one column per arm: the mean score over seeds
+    """
+    with open(path) as file:
+        curves = json.load(file)
+    table = pd.DataFrame(
+        {
+            label: [curves[arm][tag]["score"] for tag in tags]
+            for arm, label in arms.items()
+        },
+        index=tags,
+    )
+    return table.round(3)
