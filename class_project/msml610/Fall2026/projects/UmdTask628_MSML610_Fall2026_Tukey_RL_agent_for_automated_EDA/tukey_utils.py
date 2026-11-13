@@ -1,5 +1,6 @@
 """
-Notebook helpers for `tukey.API.ipynb` and `tukey.example.ipynb` (Milestones 1-2).
+Notebook helpers for `tukey.API.ipynb` and `tukey.example.ipynb`
+(Milestones 1-3).
 
 The notebooks call these functions instead of holding logic inline, so each
 notebook cell stays one task with one visible outcome. Functions of the API
@@ -11,23 +12,27 @@ Import as:
 import tukey_utils as utils
 """
 
+import collections
 import hashlib
 import importlib.metadata
 import json
 import logging
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Tuple
 
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import torch
 
 import helpers.hdbg as hdbg
 import helpers.hgraphviz as hgraphv
 import helpers.hnotebook as hnotebo
 import tukey_baselines as tbasel
 import tukey_env as tenv
+import tukey_features as tfeat
+import tukey_policy as tpolic
 import tukey_scoring as tscore
 import tukey_tools as ttools
 
@@ -65,6 +70,7 @@ _REPORTED_PACKAGES = (
     "lingam",
     "CausalDisco",
     "pgmpy",
+    "torch",
 )
 
 
@@ -274,6 +280,196 @@ def cell3_3_compare_baselines(inst: tenv.Instance) -> pd.DataFrame:
         )
     return pd.DataFrame(rows)
 
+
+
+# #############################################################################
+# Cell 4.1: What a policy reads and can do
+# #############################################################################
+
+
+def cell4_1_describe_policy(
+    policy: tpolic.TukeyPolicy, n_nodes: int
+) -> pd.DataFrame:
+    """
+    Count a policy's input features, candidate calls and parameters.
+
+    :param policy: policy
+    :param n_nodes: number of variables
+    :return: one row per quantity
+    """
+    actions, _ = policy.candidates(n_nodes)
+    counts = collections.Counter(action.kind for action in actions)
+    rows: List[Tuple[str, Any]] = [
+        ("tool set", policy.toolset),
+        ("node features", len(tfeat.NODE_FEATURES)),
+        ("pair features", len(tfeat.pair_features(policy.toolset))),
+        ("global features", len(tfeat.GLOBAL_FEATURES)),
+    ]
+    rows += [
+        (f"candidates: {kind}", count) for kind, count in sorted(counts.items())
+    ]
+    rows.append(("parameters", sum(p.numel() for p in policy.parameters())))
+    return pd.DataFrame(rows, columns=["quantity", "value"])
+
+
+# #############################################################################
+# Cell 4.2: Play a trained policy on one instance
+# #############################################################################
+
+
+def _play_greedy(
+    policy: tpolic.TukeyPolicy, inst: tenv.Instance, budget: int
+) -> Tuple[tpolic.PolicyAgent, ttools.Evidence]:
+    """
+    Play a policy's greedy tool calls on an instance's training rows.
+
+    :param policy: policy
+    :param inst: instance
+    :param budget: tool budget
+    :return: the agent and the final evidence
+    """
+    agent = tpolic.PolicyAgent(policy, greedy=True)
+    evidence = ttools.Evidence(
+        ttools.ToolCache(inst.d_train.to_numpy()),
+        budget=budget,
+        toolset=policy.toolset,
+    )
+    while evidence.budget_left > 0:
+        action = agent.next_action(evidence)
+        if action.kind == ttools.STOP:
+            break
+        evidence.record(action)
+    return agent, evidence
+
+
+def _play_and_score(
+    policy: tpolic.TukeyPolicy, inst: tenv.Instance, budget: int
+) -> Tuple[ttools.Evidence, Dict[str, Any]]:
+    """
+    Play a policy greedily on one instance and score its greedy graph.
+
+    :param policy: policy
+    :param inst: instance
+    :param budget: tool budget
+    :return: the final evidence and the scores of the emitted graph
+    """
+    agent, evidence = _play_greedy(policy, inst, budget)
+    B, _ = tscore.edges_to_adjacency(
+        agent.emit_graph(evidence), inst.cfg.n_nodes
+    )
+    scores = tscore.score_graph(B, inst.truth, legacy=False)
+    return evidence, scores
+
+
+def cell4_2_play_policy(
+    policy: tpolic.TukeyPolicy, inst: tenv.Instance, budget: int
+) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """
+    Play a policy greedily on one instance and score its greedy graph.
+
+    :param policy: policy
+    :param inst: instance
+    :param budget: tool budget
+    :return: the calls in order, and the scores of the emitted graph
+    """
+    evidence, scores = _play_and_score(policy, inst, budget)
+    calls = pd.DataFrame(
+        [
+            {"step": k + 1, "tool": action.kind, "args": action.args}
+            for k, action in enumerate(evidence.history)
+        ]
+    )
+    return calls, scores
+
+
+# #############################################################################
+# Cell 4.3: Sample graphs from the decoder
+# #############################################################################
+
+
+def cell4_3_sample_graphs(
+    policy: tpolic.TukeyPolicy,
+    inst: tenv.Instance,
+    budget: int,
+    *,
+    n_samples: int = 5,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """
+    Sample graphs from the decoder at the end of a greedy episode.
+
+    Each sample draws a causal order, then edges along it, so every graph is
+    acyclic and the joint log-probability of the order and the graph is exact
+    (not the graph's marginal probability, which would sum over orders).
+
+    :param policy: policy
+    :param inst: instance
+    :param budget: tool budget
+    :param n_samples: graphs to sample
+    :param seed: seed of the sampler
+    :return: one row per sampled graph and one for the greedy graph
+    """
+    _, evidence = _play_greedy(policy, inst, budget)
+    with torch.no_grad():
+        u, logits = policy.decoder_params(tfeat.featurize(evidence))
+        orders, graphs = tpolic.sample_graphs(
+            u, logits, n_samples, torch.Generator().manual_seed(seed)
+        )
+        log_probs = tpolic.order_edge_log_prob(u, logits, orders, graphs)
+    candidates = [(f"sample {k}", graphs[k].numpy()) for k in range(n_samples)]
+    candidates.append(("greedy", tpolic.greedy_graph(u, logits)))
+    rows = []
+    for k, (name, B) in enumerate(candidates):
+        scores = tscore.score_graph(B, inst.truth, legacy=False)
+        rows.append(
+            {
+                "graph": name,
+                "edges": int(B.sum()),
+                "acyclic": tscore.is_dag(B),
+                "log_prob": round(float(log_probs[k]), 2)
+                if k < n_samples
+                else None,
+                "score": round(scores["score"], 3) + 0.0,
+                "shd_target": scores["shd_target"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+# #############################################################################
+# Cell 4.4: The tool budget on one instance
+# #############################################################################
+
+
+def cell4_4_budget_curve(
+    policy: tpolic.TukeyPolicy,
+    inst: tenv.Instance,
+    b_match: float,
+    fractions: List[float],
+) -> pd.DataFrame:
+    """
+    Play a policy on one instance at several fractions of the matched budget.
+
+    :param policy: policy
+    :param inst: instance
+    :param b_match: matched budget for the instance's size
+    :param fractions: fractions of the matched budget
+    :return: one row per fraction with the calls used and the scores
+    """
+    rows = []
+    for fraction in fractions:
+        budget = int(round(fraction * b_match))
+        evidence, scores = _play_and_score(policy, inst, budget)
+        rows.append(
+            {
+                "budget_fraction": fraction,
+                "budget": budget,
+                "calls_used": evidence.calls_used,
+                "score": round(scores["score"], 3) + 0.0,
+                "shd_target": scores["shd_target"],
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 # #############################################################################
