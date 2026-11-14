@@ -135,6 +135,10 @@
     variables by rounding noise (its setting means move by at most 0.008),
     and 79 to the other methods, all on the 5 pgmpy graphs of setting `G`
     with a different sample; every other value is equal
+  - Milestone 3 (`tukey_eval.py method_on_set` for the scripted rule, and
+    the final evaluation of the seed-0 policy, each on the 600 graphs of
+    `V_main`): every structural distance and call count equals the stored
+    one, and the scores agree to 1e-14
 
 ## Preliminary Results
 
