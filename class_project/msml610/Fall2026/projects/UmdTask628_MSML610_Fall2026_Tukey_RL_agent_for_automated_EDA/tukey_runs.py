@@ -20,7 +20,8 @@ the run. Earlier runs recorded only the helpers commit that the superproject
 points to.
 
 The script runs on the host (stdlib + helpers only) and is called by
-`run_job.sh`.
+`run_job.sh`. With `--dry_run`, `prepare`, `finalize` and `freeze` log what
+they would write and write nothing; the other actions only read.
 
 # Usage Example
 
@@ -38,6 +39,9 @@ The script runs on the host (stdlib + helpers only) and is called by
 
 - List every run that was allowed to load sealed sets:
 > tukey_runs.py audit
+
+- Log the run directory `prepare` would create, without creating it:
+> tukey_runs.py prepare --run_id m3_seed0 --dry_run
 """
 
 import argparse
@@ -618,6 +622,12 @@ def _parse() -> argparse.ArgumentParser:
         default=".",
         help="Project directory (run from it by default)",
     )
+    parser.add_argument(
+        "--dry_run",
+        action="store_true",
+        help="Log what `prepare`, `finalize` or `freeze` would write, without "
+        "writing it",
+    )
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -628,20 +638,43 @@ def _main(parser: argparse.ArgumentParser) -> None:
     project_dir = os.path.abspath(args.project_dir)
     if args.action in ("prepare", "finalize", "verify"):
         hdbg.dassert_ne(args.run_id, "", "--run_id is required")
+    run_dir = os.path.join(project_dir, "runs", args.run_id)
     if args.action == "prepare":
-        _prepare(
-            project_dir,
-            args.run_id,
-            args.confirmatory,
-            args.command,
-        )
+        if args.dry_run:
+            _LOG.warning(
+                "[DRY_RUN] Would create '%s' with a source snapshot and its "
+                "provenance",
+                run_dir,
+            )
+        else:
+            _prepare(
+                project_dir,
+                args.run_id,
+                args.confirmatory,
+                args.command,
+            )
     elif args.action == "finalize":
-        _finalize(project_dir, args.run_id, args.exit_code)
+        if args.dry_run:
+            _LOG.warning(
+                "[DRY_RUN] Would record exit code %s in '%s', hash its files "
+                "and make them read-only",
+                args.exit_code,
+                run_dir,
+            )
+        else:
+            _finalize(project_dir, args.run_id, args.exit_code)
     elif args.action == "verify":
         _verify(project_dir, args.run_id)
     elif args.action == "freeze":
         hdbg.dassert_ne(args.freeze_name, "", "--freeze_name is required")
-        _freeze(project_dir, args.freeze_name, args.files)
+        if args.dry_run:
+            _LOG.warning(
+                "[DRY_RUN] Would write '%s' with the hashes of %s files",
+                _freeze_path(project_dir, args.freeze_name),
+                len(args.files),
+            )
+        else:
+            _freeze(project_dir, args.freeze_name, args.files)
     elif args.action == "audit":
         print(json.dumps(_audit(project_dir), indent=2))
     else:

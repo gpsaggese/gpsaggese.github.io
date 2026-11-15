@@ -369,3 +369,35 @@ class Test_requirements_lock(hunitest.TestCase):
             if name in frozen and version != frozen[name]
         }
         self.assertEqual(differing, {})
+
+
+# #############################################################################
+# Test_tukey_runs_py
+# #############################################################################
+
+
+class Test_tukey_runs_py(hunitest.TestCase):
+    """
+    End-to-end tests of the `tukey_runs.py` executable.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `prepare`, `finalize` and `freeze` with `--dry_run` write
+        nothing.
+        """
+        # Prepare inputs.
+        project_dir = self.get_scratch_space()
+        common = ["--project_dir", project_dir, "--dry_run"]
+        actions = [
+            ["prepare", "--run_id", "m3_seed0", "--command", "echo"],
+            ["finalize", "--run_id", "m3_seed0", "--exit_code", "0"],
+            ["freeze", "--freeze_name", "m3", "--files", "configs/b.json"],
+        ]
+        # Run test.
+        for action in actions:
+            parser = truns._parse()
+            with umock.patch("sys.argv", ["tukey_runs.py"] + action + common):
+                truns._main(parser)
+        # Check outputs.
+        self.assertEqual(os.listdir(project_dir), [])

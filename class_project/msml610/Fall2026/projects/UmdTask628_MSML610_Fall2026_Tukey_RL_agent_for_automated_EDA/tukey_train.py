@@ -45,6 +45,11 @@ same list, so the arms differ only in the order of the same graphs.
   checkpoint):
 > tukey_train.py --preset spike_null --out_dir runs_out/null --seed 0 \
     --init_checkpoint runs_out/spike_seed0/policy_after_A.pt
+
+- Check the settings of a run and log what it would write, without training
+  or writing anything:
+> tukey_train.py --preset spike --out_dir runs_out/spike_seed0 --seed 0 \
+    --dry_run
 """
 
 import argparse
@@ -915,6 +920,12 @@ def _parse() -> argparse.ArgumentParser:
         default=[],
         help="Override a config field, e.g. --set bc_iters=200",
     )
+    parser.add_argument(
+        "--dry_run",
+        action="store_true",
+        help="Check the settings and log what would be written, without "
+        "training",
+    )
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -973,6 +984,16 @@ def _main(parser: argparse.ArgumentParser) -> None:
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
     torch.set_num_threads(1)
     cfg = _make_config(args.preset, args.seed, args.set)
+    if args.dry_run:
+        _LOG.warning(
+            "[DRY_RUN] Would train phases '%s' of preset '%s' with seed %s and "
+            "write the log, the config and the checkpoints to '%s'",
+            cfg.phases,
+            args.preset,
+            args.seed,
+            args.out_dir,
+        )
+        return
     trainer = _Trainer(cfg, args.out_dir)
     with open(os.path.join(args.out_dir, "config.json"), "w") as file:
         json.dump(dataclasses.asdict(cfg), file, indent=1)

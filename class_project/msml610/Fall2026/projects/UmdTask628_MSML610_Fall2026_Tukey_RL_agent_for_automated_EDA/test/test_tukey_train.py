@@ -9,6 +9,7 @@ import test.test_tukey_train as ttetutra
 import json
 import logging
 import os
+import unittest.mock as umock
 
 import numpy as np
 import torch
@@ -330,3 +331,23 @@ class Test_validate_config(hunitest.TestCase):
             trl.accumulate_decoder_rloo(
                 policy, [], n_samples=1, generator=torch.Generator()
             )
+
+
+class Test_tukey_train_py(hunitest.TestCase):
+    """
+    End-to-end tests of the `tukey_train.py` executable.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `--dry_run` checks the settings and creates no output dir.
+        """
+        # Prepare inputs.
+        out_dir = os.path.join(self.get_scratch_space(), "spike_seed0")
+        argv = ["tukey_train.py", "--preset", "spike", "--out_dir", out_dir]
+        parser = ttrain._parse()
+        # Run test.
+        with umock.patch("sys.argv", argv + ["--dry_run"]):
+            ttrain._main(parser)
+        # Check outputs.
+        self.assertFalse(os.path.exists(out_dir))

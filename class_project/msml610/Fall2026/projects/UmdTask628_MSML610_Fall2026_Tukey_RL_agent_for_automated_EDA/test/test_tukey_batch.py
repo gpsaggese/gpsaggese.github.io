@@ -11,6 +11,7 @@ import logging
 import os
 import subprocess
 import sys
+import unittest.mock as umock
 
 import helpers.hunit_test as hunitest
 import tukey_batch as tbatch
@@ -98,3 +99,29 @@ class Test_run_batch(hunitest.TestCase):
                 check=False,
             )
             self.assertEqual(process.returncode, expected, process.stdout)
+
+
+class Test_tukey_batch_py(hunitest.TestCase):
+    """
+    End-to-end tests of the `tukey_batch.py` executable.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `--dry_run` runs no job and writes no file.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        runner = _project(root)
+        jobs_path = os.path.join(root, "jobs.json")
+        with open(jobs_path, "w") as file:
+            json.dump([{"run_id": "a", "command": "exit 0"}], file)
+        argv = ["tukey_batch.py", "--jobs", jobs_path, "--runner", runner]
+        argv += ["--project_dir", root, "--out", os.path.join(root, "out.json")]
+        # Prepare outputs.
+        expected = ["fake_runner.sh", "jobs.json"]
+        # Run test.
+        with umock.patch("sys.argv", argv + ["--dry_run"]):
+            tbatch._main()
+        # Check outputs.
+        self.assertEqual(sorted(os.listdir(root)), expected)

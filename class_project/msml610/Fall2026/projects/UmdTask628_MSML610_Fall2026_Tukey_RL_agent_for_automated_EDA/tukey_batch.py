@@ -16,6 +16,11 @@ failed, did not record an exit code, or did not start.
 > tukey_batch.py --jobs noise_dev_jobs.json --parallel 4 \
     --out noise_dev_batch.json
 
+- Log the jobs that would run and the summary that would be written, without
+  running or writing anything:
+> tukey_batch.py --jobs noise_dev_jobs.json --out noise_dev_batch.json \
+    --dry_run
+
 Import as:
 
 import tukey_batch as tbatch
@@ -25,10 +30,14 @@ import argparse
 import concurrent.futures
 import datetime
 import json
+import logging
 import os
+import shlex
 import subprocess
 import sys
 from typing import Any, Dict, List
+
+_LOG = logging.getLogger(__name__)
 
 _LOG_PREFIX = "tmp.batch."
 
@@ -134,9 +143,20 @@ def _main() -> None:
     parser.add_argument("--out", required=True, help="Summary (JSON)")
     parser.add_argument("--runner", default="./run_job.sh")
     parser.add_argument("--project_dir", default=".")
+    parser.add_argument(
+        "--dry_run",
+        action="store_true",
+        help="Log the jobs and the summary path without running or writing",
+    )
     args = parser.parse_args()
     with open(args.jobs) as file:
         jobs = json.load(file)
+    if args.dry_run:
+        for job in jobs:
+            command = shlex.join(_job_args(args.runner, job))
+            _LOG.warning("[DRY_RUN] Would run '%s'", command)
+        _LOG.warning("[DRY_RUN] Would write the summary '%s'", args.out)
+        return
     summary = run_batch(
         os.path.abspath(args.project_dir), jobs, args.parallel, args.runner
     )
