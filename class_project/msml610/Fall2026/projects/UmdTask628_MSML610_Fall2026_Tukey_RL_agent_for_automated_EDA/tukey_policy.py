@@ -611,11 +611,13 @@ def load_checkpoint(path: str) -> Tuple["TukeyPolicy", Dict[str, Any]]:
 
     Checkpoints from before tool sets existed are Milestone 3 policies;
     half-precision copies (the notebooks' demo checkpoints) load as float32.
+    Only tensors and plain values are read (`weights_only=True`), so loading a
+    checkpoint file cannot run code stored in it.
 
     :param path: checkpoint file
     :return: policy in evaluation mode and its training configuration
     """
-    state = torch.load(path, weights_only=False)
+    state = torch.load(path, weights_only=True)
     toolset = state["config"].get("toolset", "m3")
     hdbg.dassert_eq(
         state["feature_schema"],

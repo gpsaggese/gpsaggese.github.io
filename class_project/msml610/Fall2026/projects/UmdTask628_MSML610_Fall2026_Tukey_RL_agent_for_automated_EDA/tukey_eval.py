@@ -991,7 +991,7 @@ def _demo_checkpoint(
     :param n_graphs: validation graphs compared
     :return: comparison
     """
-    state = torch.load(checkpoint, weights_only=False)
+    state = torch.load(checkpoint, weights_only=True)
     state["state_dict"] = {
         key: value.half() if value.is_floating_point() else value
         for key, value in state["state_dict"].items()

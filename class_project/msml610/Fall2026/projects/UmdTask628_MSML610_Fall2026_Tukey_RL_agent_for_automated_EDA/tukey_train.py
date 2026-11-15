@@ -971,7 +971,7 @@ def load_init_checkpoint(trainer: _Trainer, path: str) -> None:
     :param trainer: trainer of the new run
     :param path: saved policy (`policy_after_<phase>.pt`)
     """
-    checkpoint = torch.load(path, weights_only=False)
+    checkpoint = torch.load(path, weights_only=True)
     hdbg.dassert_eq(
         checkpoint["feature_schema"],
         tfeat.schema_hash(trainer.cfg.toolset),
