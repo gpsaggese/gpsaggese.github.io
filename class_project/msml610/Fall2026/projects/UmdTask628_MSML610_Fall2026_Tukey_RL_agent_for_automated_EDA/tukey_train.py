@@ -46,8 +46,9 @@ same list, so the arms differ only in the order of the same graphs.
 > tukey_train.py --preset spike_null --out_dir runs_out/null --seed 0 \
     --init_checkpoint runs_out/spike_seed0/policy_after_A.pt
 
-- Check the settings of a run and log what it would write, without training
-  (only the script's own log file, `tukey_train.py.log`, is written):
+- Check the settings and the inputs of a run and log what it would write,
+  without training (only the script's own log file, `tukey_train.py.log`, is
+  written):
 > tukey_train.py --preset spike --out_dir runs_out/spike_seed0 --seed 0 \
     --dry_run
 """
@@ -979,7 +980,8 @@ def load_init_checkpoint(trainer: _Trainer, path: str) -> None:
     Start a run from a saved policy's weights.
 
     Only the weights are loaded: optimizer state, schedules and iteration
-    counts start again. The phases the checkpoint records (`"?"` for
+    counts start again. The checkpoint must have the run's feature layout and
+    hidden size. The phases the checkpoint records (`"?"` for
     checkpoints saved before checkpoints recorded them) key the run's
     independent random streams; the legacy streams ignore them. The log
     records the checkpoint and its hash.
@@ -992,6 +994,11 @@ def load_init_checkpoint(trainer: _Trainer, path: str) -> None:
         checkpoint["feature_schema"],
         tfeat.schema_hash(trainer.cfg.toolset),
         "The checkpoint was trained on another feature layout",
+    )
+    hdbg.dassert_eq(
+        checkpoint["config"]["hidden"],
+        trainer.cfg.hidden,
+        "The checkpoint's policy has another hidden size",
     )
     trainer.policy.load_state_dict(checkpoint["state_dict"])
     trainer.lineage = checkpoint.get("phase_lineage", "?")
@@ -1012,6 +1019,25 @@ def _main(parser: argparse.ArgumentParser) -> None:
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
     torch.set_num_threads(1)
     cfg = _make_config(args.preset, args.seed, args.set)
+    # Check the inputs before anything is written, and before the dry-run
+    # guard so that a dry run reports them too.
+    hdbg.dassert_file_exists(
+        tsets.manifest_path(cfg.manifest_dir, cfg.eval_set),
+        "Set '%s' has no manifest here: the Milestone 4 and noise-study sets "
+        "arrive with later PRs",
+        cfg.eval_set,
+    )
+    hdbg.dassert_file_exists(cfg.b_match_path, "Missing matched budgets")
+    if args.init_checkpoint:
+        hdbg.dassert_file_exists(
+            args.init_checkpoint, "Missing start checkpoint"
+        )
+    elif "A" not in cfg.phases:
+        _LOG.warning(
+            "Phases '%s' hold no behaviour cloning and no --init_checkpoint "
+            "is given: training starts from a random policy",
+            cfg.phases,
+        )
     if args.dry_run:
         _LOG.warning(
             "[DRY_RUN] Would train phases '%s' of preset '%s' with seed %s and "

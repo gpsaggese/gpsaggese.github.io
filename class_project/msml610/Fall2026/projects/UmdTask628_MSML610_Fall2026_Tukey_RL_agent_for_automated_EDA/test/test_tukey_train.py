@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import unittest.mock as umock
+from typing import List
 
 import numpy as np
 import torch
@@ -211,7 +212,7 @@ class Test_random_streams(hunitest.TestCase):
         torch.save(
             {
                 "state_dict": trainer.policy.state_dict(),
-                "config": {},
+                "config": {"hidden": trainer.cfg.hidden},
                 "feature_schema": tfeat.schema_hash(trainer.cfg.toolset),
             },
             path,
@@ -399,10 +400,56 @@ class Test_make_config(hunitest.TestCase):
             ttrain._make_config("spike", 0, overrides)
 
 
+class Test_load_init_checkpoint(hunitest.TestCase):
+    """
+    Start a run from a saved policy's weights.
+    """
+
+    def test1(self) -> None:
+        """
+        A checkpoint with another hidden size is refused.
+        """
+        # Prepare inputs.
+        out_dir = self.get_scratch_space()
+        trainer = _make_trainer("main", out_dir, 1.0)
+        path = os.path.join(out_dir, "small.pt")
+        policy = tpolic.TukeyPolicy(hidden=8)
+        torch.save(
+            {
+                "state_dict": policy.state_dict(),
+                "config": {"hidden": 8},
+                "feature_schema": tfeat.schema_hash(trainer.cfg.toolset),
+            },
+            path,
+        )
+        # Run test.
+        with self.assertRaises(AssertionError) as context:
+            ttrain.load_init_checkpoint(trainer, path)
+        trainer.close()
+        # Check outputs.
+        self.assertIn("another hidden size", str(context.exception))
+
+
 class Test_tukey_train_py(hunitest.TestCase):
     """
     End-to-end tests of the `tukey_train.py` executable.
     """
+
+    def _assert_refused(self, args: List[str], reason: str) -> None:
+        """
+        Run a dry run of `tukey_train.py` and expect a refusal.
+
+        :param args: command-line arguments, without `--out_dir`
+        :param reason: text the refusal message must contain
+        """
+        out_dir = os.path.join(self.get_scratch_space(), "run")
+        argv = ["tukey_train.py", "--out_dir", out_dir, "--dry_run"] + args
+        parser = ttrain._parse()
+        with umock.patch("sys.argv", argv):
+            with self.assertRaises(AssertionError) as context:
+                ttrain._main(parser)
+        self.assertIn(reason, str(context.exception))
+        self.assertFalse(os.path.exists(out_dir))
 
     def test1(self) -> None:
         """
@@ -417,3 +464,48 @@ class Test_tukey_train_py(hunitest.TestCase):
             ttrain._main(parser)
         # Check outputs.
         self.assertFalse(os.path.exists(out_dir))
+
+    def test2(self) -> None:
+        """
+        Test that a preset whose evaluation set has no manifest is refused.
+        """
+        # Prepare inputs.
+        args = ["--preset", "m4_curriculum"]
+        # Run test and check outputs.
+        self._assert_refused(args, "arrive with later PRs")
+
+    def test3(self) -> None:
+        """
+        Test that missing matched budgets are refused.
+        """
+        # Prepare inputs.
+        absent = os.path.join(self.get_scratch_space(), "absent.json")
+        args = ["--preset", "spike", "--set", f"b_match_path={absent}"]
+        # Run test and check outputs.
+        self._assert_refused(args, "Missing matched budgets")
+
+    def test4(self) -> None:
+        """
+        Test that a missing start checkpoint is refused.
+        """
+        # Prepare inputs.
+        absent = os.path.join(self.get_scratch_space(), "absent.pt")
+        args = ["--preset", "spike_null", "--init_checkpoint", absent]
+        # Run test and check outputs.
+        self._assert_refused(args, "Missing start checkpoint")
+
+    def test5(self) -> None:
+        """
+        Test that phases without BC and without a start checkpoint warn.
+        """
+        # Prepare inputs.
+        out_dir = os.path.join(self.get_scratch_space(), "null")
+        argv = ["tukey_train.py", "--preset", "spike_null"]
+        argv += ["--out_dir", out_dir, "--dry_run"]
+        parser = ttrain._parse()
+        # Run test.
+        with umock.patch("sys.argv", argv):
+            with self.assertLogs(ttrain._LOG, level="WARNING") as logs:
+                ttrain._main(parser)
+        # Check outputs.
+        self.assertIn("starts from a random policy", "\n".join(logs.output))
