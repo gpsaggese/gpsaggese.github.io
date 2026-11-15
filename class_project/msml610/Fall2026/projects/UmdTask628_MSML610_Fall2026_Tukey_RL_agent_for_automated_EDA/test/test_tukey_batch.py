@@ -137,6 +137,51 @@ class Test_run_batch(hunitest.TestCase):
         self.assertFalse(summary["all_ok"])
 
 
+class Test_job_args(hunitest.TestCase):
+    """
+    Test `tukey_batch._job_args()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A confirmatory job passes `--confirmatory <freeze name>` to the runner.
+        """
+        # Prepare inputs.
+        job = {"run_id": "conf_s0", "command": "echo", "confirmatory": "m3"}
+        # Prepare outputs.
+        expected = ["./run_job.sh", "--confirmatory", "m3", "conf_s0", "echo"]
+        # Run test.
+        args = tbatch._job_args("./run_job.sh", job)
+        # Check outputs.
+        self.assertEqual(args, expected)
+
+
+class Test_run_one(hunitest.TestCase):
+    """
+    Test `tukey_batch._run_one()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A job whose process exits 0 but whose run recorded exit code 4 failed.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dir = os.path.join(root, "runs", "a")
+        os.makedirs(run_dir)
+        with open(os.path.join(run_dir, "provenance.json"), "w") as file:
+            json.dump({"exit_code": 4}, file)
+        job = {"run_id": "a", "command": "exit 0"}
+        # `true` stands in for the runner: it exits 0 and records nothing.
+        runner = "true"
+        # Run test.
+        result = tbatch._run_one(root, runner, job)
+        # Check outputs.
+        actual = (result["process_status"], result["recorded_exit_code"])
+        self.assertEqual(actual, (0, 4))
+        self.assertFalse(result["ok"])
+
+
 class Test_tukey_batch_py(hunitest.TestCase):
     """
     End-to-end tests of the `tukey_batch.py` executable.
