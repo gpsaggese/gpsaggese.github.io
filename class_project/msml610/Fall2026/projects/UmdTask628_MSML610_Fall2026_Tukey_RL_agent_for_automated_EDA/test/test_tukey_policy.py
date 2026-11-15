@@ -111,17 +111,23 @@ class Test_decoder(hunitest.TestCase):
 
     def test3(self) -> None:
         """
-        Sampling frequencies match the exact probabilities (100,000 draws).
+        Sampling frequencies match the exact probabilities (20,000 draws).
+
+        Utilities and logits are set by hand, far from the near-zero values of
+        an untrained policy, so that the 48 outcomes have very different
+        probabilities.
         """
         # Prepare inputs.
-        torch.manual_seed(2)
-        policy = tpolic.TukeyPolicy(hidden=16).double()
-        obs, _ = _observation(3, seed=3, n_calls=5)
-        u, logits = policy.decoder_params(obs)
+        u = torch.tensor([2.0, 0.0, -1.5], dtype=torch.float64)
+        # Edge i -> j has logit +2 when i < j and -2 when i > j.
+        logits = torch.tensor(
+            [[0.0, 2.0, 2.0], [-2.0, 0.0, 2.0], [-2.0, -2.0, 0.0]],
+            dtype=torch.float64,
+        )
         orders, B = _all_outcomes(3)
-        exact = tpolic.order_edge_log_prob(u, logits, orders, B).exp().detach()
+        exact = tpolic.order_edge_log_prob(u, logits, orders, B).exp()
         generator = torch.Generator().manual_seed(3)
-        n_draws = 100_000
+        n_draws = 20_000
         # Run test.
         orders_s, B_s = tpolic.sample_graphs(u, logits, n_draws, generator)
         # Check outputs.
@@ -133,7 +139,11 @@ class Test_decoder(hunitest.TestCase):
         for o, b in zip(orders_s, B_s):
             counts[keys[(tuple(o.tolist()), b.numpy().tobytes())]] += 1
         max_error = float(np.abs(counts / n_draws - exact.numpy()).max())
-        self.assertLess(max_error, 0.006)
+        # The likeliest outcome has probability 0.479, so its frequency has a
+        # standard error of sqrt(0.479 * 0.521 / 20,000) = 0.0035, and 0.02 is
+        # 5.7 of them. An order term over the wrong nodes, swapped edge terms
+        # or a reversed coin in the sampler moves some outcome by about 0.48.
+        self.assertLess(max_error, 0.02)
 
     def test4(self) -> None:
         """
@@ -166,6 +176,64 @@ class Test_decoder(hunitest.TestCase):
         u = np.array([0.0, 5.0, -1.0, 3.0])
         # Run test and check outputs.
         self.assertEqual(tpolic.topological_order(B, u), [3, 2, 1, 0])
+
+
+class Test_greedy_graph(hunitest.TestCase):
+    """
+    Test `tukey_policy.greedy_graph()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Order by decreasing utility; keep the edges along it with logit > 0.
+        """
+        # Prepare inputs.
+        # The order is 1 (u = 2), then 0 (u = 0.5), then 2 (u = -1).
+        u = torch.tensor([0.5, 2.0, -1.0])
+        logits = torch.tensor(
+            [[0.0, -1.0, 3.0], [2.0, 0.0, -2.0], [1.0, 1.0, 0.0]]
+        )
+        # Prepare outputs.
+        # Along the order: 1 -> 0 (logit 2), not 1 -> 2 (-2), 0 -> 2 (3).
+        expected = np.array([[0, 0, 1], [1, 0, 0], [0, 0, 0]])
+        # Run test.
+        B = tpolic.greedy_graph(u, logits)
+        # Check outputs.
+        np.testing.assert_array_equal(B, expected)
+
+
+class TestPolicyAgent(hunitest.TestCase):
+    """
+    Test `tukey_policy.PolicyAgent`.
+    """
+
+    def test1(self) -> None:
+        """
+        A greedy agent takes the most likely call and emits the greedy graph.
+
+        With this seed the most likely action is a call, not STOP, and the
+        greedy graph has 3 of its 10 possible edges.
+        """
+        # Prepare inputs.
+        torch.manual_seed(25)
+        policy = tpolic.TukeyPolicy(hidden=16)
+        obs, evidence = _observation(5, seed=7, n_calls=4)
+        actions, _ = policy.candidates(5)
+        agent = tpolic.PolicyAgent(policy, greedy=True)
+        # Prepare outputs.
+        legal = tpolic.legal_mask(actions, evidence)
+        with torch.no_grad():
+            log_probs = policy.tool_log_probs(obs, legal)
+            u, logits = policy.decoder_params(obs)
+        expected_action = actions[int(torch.argmax(log_probs))]
+        B = tpolic.greedy_graph(u, logits)
+        expected_edges = [(int(i), int(j)) for i, j in np.argwhere(B == 1)]
+        # Run test.
+        action = agent.next_action(evidence)
+        edges = agent.emit_graph(evidence)
+        # Check outputs.
+        self.assertEqual(action, expected_action)
+        self.assertEqual(edges, expected_edges)
 
 
 class Test_tool_head(hunitest.TestCase):
