@@ -22,6 +22,7 @@ import tukey_eval as teval
 import tukey_features as tfeat
 import tukey_policy as tpolic
 import tukey_results as tresul
+import tukey_sets as tsets
 import tukey_train as ttrain
 
 _LOG = logging.getLogger(__name__)
@@ -778,10 +779,27 @@ class Test_confirmatory_validation_twins(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        If a twin were a sealed set, the rehearsal would refuse to load it.
+        If a twin were a sealed set, the rehearsal would ask for it unsealed.
+
+        The loader is wrapped so that the test itself can never open a sealed
+        manifest: a request to allow sealed sets, or a sealed set's name,
+        stops the test before the real loader runs.
         """
-        # Run test and check outputs.
-        with umock.patch.object(teval, "_validation_twin", lambda name: name):
+        # Prepare inputs.
+        load_set = tsets.load_set
+
+        def _load_unsealed(
+            name: str, manifest_dir: str, *, allow_sealed: bool = False
+        ) -> List[Tuple[int, Any, str]]:
+            self.assertFalse(allow_sealed, "Sealed sets were allowed")
+            self.assertFalse(name.startswith("T_"), f"Sealed set {name} asked")
+            return load_set(name, manifest_dir, allow_sealed=allow_sealed)
+
+        # Run test.
+        with (
+            umock.patch.object(teval, "_validation_twin", lambda name: name),
+            umock.patch.object(tsets, "load_set", _load_unsealed),
+        ):
             with self.assertRaises(AssertionError) as context:
                 teval._confirmatory(
                     "m3",
@@ -793,7 +811,10 @@ class Test_confirmatory_validation_twins(hunitest.TestCase):
                     validation_twins=True,
                     twin_graphs=1,
                 )
-        self.assertIn("sealed", str(context.exception))
+        # Check outputs.
+        # The first assertion passed (no sealed set allowed); the second
+        # stopped the sealed name.
+        self.assertIn("Sealed set T_main asked", str(context.exception))
 
 
 class Test_tukey_eval_py(hunitest.TestCase):
