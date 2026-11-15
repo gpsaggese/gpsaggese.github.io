@@ -9,6 +9,7 @@ Import as:
 import test.test_tukey_rl as ttetutrl
 """
 
+import dataclasses
 import logging
 from typing import List
 
@@ -165,6 +166,200 @@ class Test_batched_losses(hunitest.TestCase):
             np.testing.assert_allclose(
                 grad_batch.numpy(), grad_single.numpy(), atol=1e-10
             )
+
+    def test3(self) -> None:
+        """
+        The batched decoder RLOO gradient is the mean of `rloo_loss`'s.
+
+        Both sides draw the same graphs: the same generator seed on the same
+        utilities and logits (one batch of three 4-node states).
+        """
+        # Prepare inputs.
+        torch.manual_seed(6)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        cfg = tenv.GraphConfig(family="mixed", n_nodes=4, n_edges=4)
+        tasks = [troll.Task(cfg, seed, 6) for seed in (100, 101, 102)]
+        episodes = troll.run_policy_episodes(
+            policy, tasks, greedy=True, generator=torch.Generator()
+        )
+        states = [(e.final_obs, e.score_fn) for e in episodes]
+        decoder = [policy.decoder_encoder, policy.node_score, policy.edge_score]
+        # Run test.
+        policy.zero_grad()
+        trl.accumulate_decoder_rloo(
+            policy,
+            states,
+            n_samples=4,
+            generator=torch.Generator().manual_seed(7),
+        )
+        grad_batch = torch.cat(
+            [p.grad.flatten() for m in decoder for p in m.parameters()]
+        )
+        # Reference: `rloo_loss` per state on the same samples.
+        policy.zero_grad()
+        batch = tpolic.stack_observations(
+            [obs for obs, _ in states], dtype=policy.dtype
+        )
+        u, logits = policy.decoder_params_batch(batch)
+        orders, B = tpolic.sample_graphs(
+            u, logits, 4, torch.Generator().manual_seed(7)
+        )
+        losses = []
+        for k, (_, score_fn) in enumerate(states):
+            rewards = torch.as_tensor(
+                [score_fn(B[k, m].numpy()) for m in range(4)], dtype=u.dtype
+            )
+            log_probs = tpolic.order_edge_log_prob(
+                u[k], logits[k], orders[k], B[k]
+            )
+            losses.append(trl.rloo_loss(log_probs, rewards))
+        (sum(losses) / len(losses)).backward()
+        grad_single = torch.cat(
+            [p.grad.flatten() for m in decoder for p in m.parameters()]
+        )
+        # Check outputs.
+        # The two sides add the same float64 terms in another order.
+        np.testing.assert_allclose(
+            grad_batch.numpy(), grad_single.numpy(), atol=1e-12
+        )
+
+    def test4(self) -> None:
+        """
+        Batched behaviour cloning has the gradient of the per-state loss.
+
+        The decisions have 4 and 5 variables, so the batch has two chunks.
+        """
+        # Prepare inputs.
+        torch.manual_seed(2)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        expert = tscrip.ScriptedExpert()
+        episodes = troll.run_expert_episodes(expert, policy, _tasks(4))
+        decisions = [d for e in episodes for d in e.decisions]
+        steps = [
+            trl.ExpertStep(d.obs, d.legal, d.action_index) for d in decisions
+        ]
+        # Run test.
+        policy.zero_grad()
+        trl.accumulate_bc_tool(policy, decisions)
+        grad_batch = _grads(policy).clone()
+        policy.zero_grad()
+        trl.bc_tool_loss(policy, steps).backward()
+        grad_single = _grads(policy)
+        # Check outputs.
+        # The two sides add the same float64 terms in another order.
+        np.testing.assert_allclose(
+            grad_batch.numpy(), grad_single.numpy(), atol=1e-12
+        )
+
+
+class Test_terminal_phi(hunitest.TestCase):
+    """
+    Test `tukey_rl.terminal_phi()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Phi is the mean score of the M decoder samples; the first is kept too.
+        """
+        # Prepare inputs.
+        torch.manual_seed(3)
+        policy = tpolic.TukeyPolicy(hidden=16)
+        task = _tasks(1, budget=3)[0]
+        episode = troll.run_policy_episodes(
+            policy, [task], greedy=True, generator=torch.Generator()
+        )[0]
+        # The four samples score 1, 2, 3 and 6, in sampling order.
+        scores = iter([1.0, 2.0, 3.0, 6.0])
+        episode = dataclasses.replace(episode, score_fn=lambda B: next(scores))
+        # Run test.
+        phi, first = trl.terminal_phi(
+            policy, [episode], n_samples=4, generator=torch.Generator()
+        )
+        # Check outputs.
+        self.assertEqual((phi.tolist(), first.tolist()), ([3.0], [1.0]))
+
+
+class Test_accumulate_tool_rl(hunitest.TestCase):
+    """
+    Test the value regression in `tukey_rl.accumulate_tool_rl()`.
+    """
+
+    def test1(self) -> None:
+        """
+        The value regression trains the value head, never the tool tower.
+        """
+        # Prepare inputs.
+        torch.manual_seed(3)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        generator = torch.Generator().manual_seed(4)
+        groups = [
+            troll.run_policy_episodes(
+                policy, [task] * 2, greedy=False, generator=generator
+            )
+            for task in _tasks(2, budget=6)
+        ]
+        # Run test.
+        tool_grads = []
+        for value_coef in (0.0, 1.0):
+            policy.zero_grad()
+            trl.accumulate_tool_rl(
+                policy,
+                policy,
+                groups,
+                cost=0.01,
+                shaping=True,
+                n_phi_samples=2,
+                generator=torch.Generator().manual_seed(5),
+                value_coef=value_coef,
+            )
+            tool_grads.append(_grads(policy).clone())
+        # Check outputs.
+        np.testing.assert_array_equal(
+            tool_grads[0].numpy(), tool_grads[1].numpy()
+        )
+        value_grad = policy.value_head[0].weight.grad
+        self.assertGreater(float(value_grad.abs().sum()), 0.0)
+
+    def test2(self) -> None:
+        """
+        The value target is Phi minus the cost of the calls still to come.
+        """
+        # Prepare inputs.
+        torch.manual_seed(3)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        episodes = troll.run_policy_episodes(
+            policy,
+            _tasks(2, budget=4),
+            greedy=False,
+            generator=torch.Generator().manual_seed(4),
+        )
+        # Every decoder sample scores 0, so Phi is 0.
+        phi = 0.0
+        groups = [
+            [dataclasses.replace(e, score_fn=lambda B: phi)] for e in episodes
+        ]
+        cost = 1.0
+        # Prepare outputs.
+        squared_errors = [
+            (d.value - (phi - cost * calls)) ** 2
+            for e in episodes
+            for d, calls in zip(e.decisions, e.calls_from)
+        ]
+        expected = float(np.mean(squared_errors))
+        # Run test.
+        stats = trl.accumulate_tool_rl(
+            policy,
+            policy,
+            groups,
+            cost=cost,
+            shaping=True,
+            n_phi_samples=2,
+            generator=torch.Generator(),
+        )
+        # Check outputs.
+        # `d.value` was computed during play, in batches of other sizes, so
+        # the two sides differ by float64 rounding only.
+        self.assertAlmostEqual(stats["value_loss"], expected, places=10)
 
 
 class Test_tool_gradient(hunitest.TestCase):
