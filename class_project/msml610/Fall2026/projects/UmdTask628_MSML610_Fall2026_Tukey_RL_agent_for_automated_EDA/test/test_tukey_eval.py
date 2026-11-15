@@ -73,13 +73,16 @@ class Test_m3_dev(hunitest.TestCase):
         """
         Every seed better on both metrics: criterion met.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         run_dirs = _write_runs(root, [0.1] * 5, [-1] * 5)
+        # Run test.
         report = teval._m3_dev(
             run_dirs,
             os.path.join(root, "reference.json"),
             os.path.join(root, "out.json"),
         )
+        # Check outputs.
         self.assertTrue(report["criterion_met"])
         self.assertEqual(report["seeds_favourable_on_both"], 5)
         self.assertAlmostEqual(report["score_diff"], 0.1, places=12)
@@ -88,15 +91,18 @@ class Test_m3_dev(hunitest.TestCase):
         """
         Two seeds worse: criterion not met even with a positive mean.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         run_dirs = _write_runs(
             root, [0.3, 0.3, 0.3, -0.05, -0.05], [-2, -2, -2, 1, 1]
         )
+        # Run test.
         report = teval._m3_dev(
             run_dirs,
             os.path.join(root, "reference.json"),
             os.path.join(root, "out.json"),
         )
+        # Check outputs.
         self.assertGreater(report["score_diff"], 0)
         self.assertEqual(report["seeds_favourable_on_both"], 3)
         self.assertFalse(report["criterion_met"])
@@ -105,8 +111,11 @@ class Test_m3_dev(hunitest.TestCase):
         """
         The seeds-then-graphs bootstrap of a constant matrix is degenerate.
         """
+        # Prepare inputs.
         diff = np.full((5, 20), 0.2)
+        # Run test.
         low, high = teval._seed_graph_bootstrap(diff, n_boot=200)
+        # Check outputs.
         self.assertAlmostEqual(low, 0.2, places=12)
         self.assertAlmostEqual(high, 0.2, places=12)
 
@@ -120,7 +129,9 @@ class Test_holm(hunitest.TestCase):
         """
         Sorted p-values 0.01, 0.03, 0.04 adjust to 0.03, 0.06, 0.06.
         """
+        # Run test.
         adjusted = tresul.holm({"a": 0.01, "b": 0.04, "c": 0.03})
+        # Check outputs.
         self.assertAlmostEqual(adjusted["a"], 0.03, places=12)
         self.assertAlmostEqual(adjusted["c"], 0.06, places=12)
         # 1 x 0.04 is below the running maximum, which keeps the order.
@@ -201,24 +212,30 @@ class Test_confirmatory(hunitest.TestCase):
         """
         A run not prepared as confirmatory is refused.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         src = _confirmatory_layout(root, "", self._PLAN, tamper=False)
+        # Run test and check outputs.
         self._assert_refused(src, root, "run_job.sh --confirmatory m3")
 
     def test2(self) -> None:
         """
         A frozen file whose hash changed is refused.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         src = _confirmatory_layout(root, "m3", self._PLAN, tamper=True)
+        # Run test and check outputs.
         self._assert_refused(src, root, "changed since the freeze")
 
     def test3(self) -> None:
         """
         A checkpoint missing from the freeze record is refused.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         src = _confirmatory_layout(root, "m3", self._PLAN, tamper=False)
+        # Run test and check outputs.
         self._assert_refused(src, root, "must be frozen")
 
 
@@ -231,6 +248,7 @@ class Test_validation_twin(hunitest.TestCase):
         """
         Every sealed set maps to the unsealed set of the same task.
         """
+        # Run test and check outputs.
         self.assertEqual(teval._validation_twin("T_main"), "V_main")
         self.assertEqual(teval._validation_twin("T_proto"), "V_proto")
         self.assertEqual(teval._validation_twin("T_m4_size_10"), "V_m4_size_10")
@@ -266,6 +284,7 @@ class Test_m3_curves(hunitest.TestCase):
         """
         Seeds and reruns of one arm are pooled; other events are ignored.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         logs = {
             "m3_main_s0": [(-0.5, 6), (-0.3, 5)],
@@ -287,7 +306,9 @@ class Test_m3_curves(hunitest.TestCase):
                     }
                     file.write(json.dumps(record) + "\n")
             run_dirs.append(out_dir)
+        # Run test.
         report = teval._m3_curves(run_dirs, os.path.join(root, "c.json"))
+        # Check outputs.
         self.assertEqual(sorted(report), ["m3_lam1", "m3_main"])
         after_b = report["m3_main"]["after_B"]
         self.assertEqual(after_b["n_seeds"], 2)
@@ -305,9 +326,11 @@ class Test_grad_variance(hunitest.TestCase):
         """
         Variances, signal-to-noise ratios and the mean check are reported.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         checkpoint = os.path.join(root, "ckpt.pt")
         _save_untrained_policy(checkpoint, "m3")
+        # Run test.
         report = teval._grad_variance(
             [checkpoint],
             "configs/b_match.json",
@@ -315,6 +338,7 @@ class Test_grad_variance(hunitest.TestCase):
             3,
             os.path.join(root, "g.json"),
         )
+        # Check outputs.
         self.assertEqual((report["n_graphs"], report["n_reps"]), (2, 3))
         entry = report["checkpoints"][checkpoint]
         self.assertGreater(entry["variance_shaped"], 0.0)
@@ -424,7 +448,9 @@ class Test_g7_contract(hunitest.TestCase):
         """
         Matched runs pass; legacy streams are reported as not matched.
         """
+        # Prepare inputs.
         bc, rl, null = _g7_runs(self.get_scratch_space(), null_changes={})
+        # Run test and check outputs.
         contract = teval._g7_contract(bc, rl, null)
         self.assertTrue(contract["valid"])
         self.assertFalse(contract["same_task_stream"])
@@ -437,9 +463,11 @@ class Test_g7_contract(hunitest.TestCase):
         """
         A null control from another checkpoint is refused.
         """
+        # Prepare inputs.
         bc, rl, null = _g7_runs(
             self.get_scratch_space(), null_changes={}, other_init=True
         )
+        # Run test and check outputs.
         contract = teval._g7_contract(bc, rl, null)
         self.assertFalse(contract["same_start"])
         self.assertFalse(contract["valid"])
@@ -452,6 +480,7 @@ class Test_g7_contract(hunitest.TestCase):
         """
         Another phase-B setting or other evaluation graphs are refused.
         """
+        # Run test and check outputs.
         for changes, check in (
             ({"dec_lr": 0.01}, "same_phase_b_settings"),
             ({"eval_set": "V_proto"}, "same_evaluation_graphs"),
@@ -466,13 +495,16 @@ class Test_g7_contract(hunitest.TestCase):
         """
         A run whose manifest or provenance is missing cannot pass.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         bc, rl, null = _g7_runs(root, null_changes={})
         os.remove(
             os.path.join(root, "null", "src", "configs", "sets", "V_main.json")
         )
         os.remove(os.path.join(root, "rl", "provenance.json"))
+        # Run test.
         contract = teval._g7_contract(bc, rl, null)
+        # Check outputs.
         self.assertFalse(contract["same_evaluation_graphs"])
         self.assertFalse(contract["exit_ok"])
         self.assertFalse(contract["valid"])
@@ -487,6 +519,7 @@ class Test_confirmatory_dry_run(hunitest.TestCase):
         """
         If a twin were a sealed set, the dry run would refuse to load it.
         """
+        # Run test and check outputs.
         with umock.patch.object(teval, "_validation_twin", lambda name: name):
             with self.assertRaises(AssertionError) as context:
                 teval._confirmatory(

@@ -33,8 +33,11 @@ class Test_curriculum_stage(hunitest.TestCase):
         """
         Stages change at 10%, 25% and 50% of a phase.
         """
+        # Prepare inputs.
         progress = [0.0, 0.099, 0.1, 0.249, 0.25, 0.499, 0.5, 0.999]
+        # Run test.
         stages = [ttrain.curriculum_stage(value) for value in progress]
+        # Check outputs.
         self.assertEqual(stages, [1, 1, 2, 2, 3, 3, 4, 4])
 
 
@@ -68,9 +71,12 @@ class Test_training_tasks(hunitest.TestCase):
         """
         The main task draws exactly what the pre-curriculum code drew.
         """
+        # Prepare inputs.
         trainer = _make_trainer("main", self.get_scratch_space(), 0.7)
+        # Run test.
         tasks = trainer.training_tasks(20, 0.3)
         trainer.close()
+        # Check outputs.
         # The pre-curriculum formula: `rng.uniform(0, budget_frac_max)`.
         rng = np.random.default_rng(7)
         for task in tasks:
@@ -86,7 +92,9 @@ class Test_training_tasks(hunitest.TestCase):
         """
         A curriculum phase starts on stage 1 at full budget and ends on stage 4.
         """
+        # Prepare inputs.
         trainer = _make_trainer("curriculum", self.get_scratch_space(), 1.0)
+        # Run test and check outputs.
         for task in trainer.training_tasks(20, 0.05):
             self.assertIn(task.cfg.n_nodes, (4, 5))
             self.assertEqual(task.cfg.family, "linear_exp")
@@ -129,12 +137,15 @@ class Test_random_streams(hunitest.TestCase):
         The values were printed by the code at commit 10f4d19, including the
         shift that two null rewards cause in the graphs drawn after them.
         """
+        # Prepare inputs.
         trainer = _make_trainer("main", self.get_scratch_space(), 1.0)
+        # Run test.
         first = trainer.training_tasks(4, 0.0)
         score_fn = ttrain._null_score_fn(trainer.null_rng)
         null = [round(score_fn(None), 6) for _ in range(2)]
         after = trainer.training_tasks(2, 0.0)
         trainer.close()
+        # Check outputs.
         actual = [
             [(t.seed, t.budget, t.cfg.n_nodes) for t in first],
             null,
@@ -151,6 +162,7 @@ class Test_random_streams(hunitest.TestCase):
         """
         Independent streams: null rewards leave the task stream unchanged.
         """
+        # Run test.
         draws = []
         for null_reward in (False, True):
             out_dir = os.path.join(self.get_scratch_space(), str(null_reward))
@@ -163,14 +175,17 @@ class Test_random_streams(hunitest.TestCase):
             tasks += trainer.training_tasks(3, 0.0)
             trainer.close()
             draws.append([(t.seed, t.budget) for t in tasks])
+        # Check outputs.
         self.assertEqual(draws[0], draws[1])
 
     def test3(self) -> None:
         """
         Independent streams: a phase after a checkpoint does not redraw it.
         """
+        # Prepare inputs.
         out_dir = self.get_scratch_space()
         trainer = _independent_trainer(out_dir, null_reward=False)
+        # Run test.
         trainer.start_phase("A")
         phase_a = [t.seed for t in trainer.training_tasks(20, 0.0)]
         trainer.close()
@@ -180,6 +195,7 @@ class Test_random_streams(hunitest.TestCase):
         trainer.start_phase("B")
         phase_b = [t.seed for t in trainer.training_tasks(20, 0.0)]
         trainer.close()
+        # Check outputs.
         self.assertEqual(trainer.lineage, "AB")
         self.assertFalse(set(phase_a) & set(phase_b))
 
@@ -187,6 +203,7 @@ class Test_random_streams(hunitest.TestCase):
         """
         A checkpoint without recorded phases loads; its lineage is "?".
         """
+        # Prepare inputs.
         out_dir = self.get_scratch_space()
         trainer = _independent_trainer(out_dir, null_reward=False)
         path = os.path.join(out_dir, "old.pt")
@@ -198,9 +215,11 @@ class Test_random_streams(hunitest.TestCase):
             },
             path,
         )
+        # Run test.
         ttrain.load_init_checkpoint(trainer, path)
         trainer.start_phase("B")
         trainer.close()
+        # Check outputs.
         self.assertEqual(trainer.lineage, "?B")
         with open(os.path.join(out_dir, "train_log.jsonl")) as file:
             events = [json.loads(line)["event"] for line in file]
@@ -240,7 +259,9 @@ class Test_noise_schedule(hunitest.TestCase):
         """
         Same multiset in every mode; a quarter per level; progressive order.
         """
+        # Run test.
         schedules = self._schedules(self.get_scratch_space())
+        # Check outputs.
         progressive, tasks = schedules["noise_v1_progressive"]
         shuffled, _ = schedules["noise_v1_shuffled"]
         mix, _ = schedules["noise_v1_mix"]
@@ -261,6 +282,7 @@ class Test_noise_schedule(hunitest.TestCase):
         """
         The schedule needs independent streams and is exhausted exactly.
         """
+        # Run test and check outputs.
         with self.assertRaises(AssertionError):
             legacy = ttrain.TrainConfig(
                 train_task="noise_v1_shuffled", eval_graphs=0
@@ -285,9 +307,11 @@ class Test_noise_schedule(hunitest.TestCase):
         """
         The presets differ only in the order of the training graphs.
         """
+        # Run test.
         bc = ttrain.PRESETS["noise_v1_bc"]
         progressive = ttrain.PRESETS["noise_v1_progressive"]
         shuffled = ttrain.PRESETS["noise_v1_shuffled"]
+        # Check outputs.
         differ = {k for k in progressive if progressive[k] != shuffled.get(k)}
         self.assertEqual(differ, {"train_task"})
         for preset in (bc, progressive, shuffled):
@@ -307,6 +331,7 @@ class Test_validate_config(hunitest.TestCase):
         """
         Every preset is valid; one sample or one rollout is refused.
         """
+        # Run test and check outputs.
         for name in ttrain.PRESETS:
             ttrain.validate_config(ttrain.TrainConfig(**ttrain.PRESETS[name]))
         # The overrides of the documented short training command.
@@ -326,7 +351,9 @@ class Test_validate_config(hunitest.TestCase):
         """
         The batched RLOO loss refuses a single sample per state.
         """
+        # Prepare inputs.
         policy = tpolic.TukeyPolicy(hidden=8)
+        # Run test and check outputs.
         with self.assertRaises(AssertionError):
             trl.accumulate_decoder_rloo(
                 policy, [], n_samples=1, generator=torch.Generator()

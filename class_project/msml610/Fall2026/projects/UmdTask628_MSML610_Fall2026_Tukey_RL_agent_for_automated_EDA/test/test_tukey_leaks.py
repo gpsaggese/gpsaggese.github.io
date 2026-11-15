@@ -62,6 +62,7 @@ class Test_leaks(hunitest.TestCase):
         """
         Rescaled columns give the same features when `variance` is not called.
         """
+        # Prepare inputs.
         cfg = tenv.GraphConfig(family="linear_exp")
         x = tenv.sample_instance(cfg, 31).d_train.to_numpy()
         rng = np.random.default_rng(31)
@@ -74,12 +75,14 @@ class Test_leaks(hunitest.TestCase):
         picked = [
             actions[k] for k in rng.choice(len(actions), 50, replace=False)
         ]
+        # Run test.
         features = []
         for data in (x, x * scales + 3.0):
             evidence = ttools.Evidence(ttools.ToolCache(data), budget=60)
             for action in picked:
                 evidence.record(action)
             features.append(tfeat.featurize(evidence))
+        # Check outputs.
         for name in ("node", "pair", "glob"):
             np.testing.assert_allclose(
                 getattr(features[0], name), getattr(features[1], name), atol=1e-6
@@ -89,11 +92,13 @@ class Test_leaks(hunitest.TestCase):
         """
         NaN test rows change no action and no emitted graph.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16)
         cfg = tenv.GraphConfig(family="mixed")
         env = tenv.TukeyEnv(cfg, budget=8)
         env.reset(seed=32)
+        # Run test.
         actions_1, B_1 = _play_greedy(policy, env)
         env = tenv.TukeyEnv(cfg, budget=8)
         env.reset(seed=32)
@@ -106,5 +111,6 @@ class Test_leaks(hunitest.TestCase):
         )
         env._instance = dataclasses.replace(inst, d_test=nan_test, truth=truth)
         actions_2, B_2 = _play_greedy(policy, env)
+        # Check outputs.
         self.assertEqual(actions_1, actions_2)
         self.assertTrue(np.array_equal(B_1, B_2))

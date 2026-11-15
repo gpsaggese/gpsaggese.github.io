@@ -251,6 +251,7 @@ class Test_finite_differences(hunitest.TestCase):
         """
         Masked tool softmax: weighted sum of legal log-probabilities.
         """
+        # Prepare inputs.
         policy, obs, legal = self._setup()
         weights = torch.as_tensor(
             np.random.default_rng(0).normal(size=int(legal.sum()))
@@ -260,12 +261,14 @@ class Test_finite_differences(hunitest.TestCase):
         def _func() -> torch.Tensor:
             return (policy.tool_log_probs(obs, legal)[legal_t] * weights).sum()
 
+        # Run test and check outputs.
         self.assertLess(self._check(_func, _tool_params(policy)), 1e-4)
 
     def test2(self) -> None:
         """
         Plackett-Luce order and edge Bernoullis, separately and jointly.
         """
+        # Prepare inputs.
         policy, obs, _ = self._setup()
         u, logits = policy.decoder_params(obs)
         orders, B = tpolic.sample_graphs(
@@ -278,11 +281,13 @@ class Test_finite_differences(hunitest.TestCase):
 
         node_params = list(policy.node_score.parameters())
         edge_params = list(policy.edge_score.parameters())
+        # Run test.
         lines = [
             f"order {self._check(_func, node_params) < 1e-4}",
             f"edges {self._check(_func, edge_params) < 1e-4}",
             f"joint {self._check(_func, _decoder_params(policy)) < 1e-4}",
         ]
+        # Check outputs.
         self.assert_equal("\n".join(lines), "order True\nedges True\njoint True")
 
 
@@ -432,6 +437,7 @@ class Test_unbiased_estimators(hunitest.TestCase):
         """
         Decoder RLOO, tool REINFORCE without and with shaping.
         """
+        # Prepare inputs.
         toy = _Toy()
         trajs = toy.trajectories()
         self.assertEqual(len(trajs), 10)
@@ -505,6 +511,7 @@ class Test_unbiased_estimators(hunitest.TestCase):
             return prefix if action.kind == ttools.STOP else prefix + (action,)
 
         probs_star = outcome_probs[s_star] / outcome_probs[s_star].sum()
+        # Run test.
         for _ in range(_N_DRAWS):
             eps = torch.zeros((), dtype=torch.float64, requires_grad=True)
             # Decoder RLOO with M = 4 graphs at s*.
@@ -557,6 +564,7 @@ class Test_unbiased_estimators(hunitest.TestCase):
                         rollouts, cost=toy.cost, shaping=True
                     )
                     estimates["biased_control"].append(_slope_of(loss, eps))
+        # Check outputs.
         _check_unbiased(
             self, np.array(estimates["decoder_rloo"]), exact_dec, "decoder_rloo"
         )
@@ -619,6 +627,7 @@ class Test_bandit_sign(hunitest.TestCase):
         RLOO and tool REINFORCE with and without shaping all learn arm 0.
         """
 
+        # Prepare inputs.
         def _rloo(log_probs, arms, rewards):
             return trl.rloo_loss(log_probs[arms], rewards[arms])
 
@@ -643,9 +652,11 @@ class Test_bandit_sign(hunitest.TestCase):
 
             return _loss
 
+        # Run test.
         final = [
             self._train(_rloo),
             self._train(_tool(False)),
             self._train(_tool(True)),
         ]
+        # Check outputs.
         self.assertTrue(all(p > 0.9 for p in final), msg=str(final))

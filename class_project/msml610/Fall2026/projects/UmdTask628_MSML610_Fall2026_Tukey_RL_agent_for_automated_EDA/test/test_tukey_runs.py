@@ -96,8 +96,11 @@ class Test_get_dependency_state(hunitest.TestCase):
         """
         A clean repository is verified.
         """
+        # Prepare inputs.
         project = _make_repo(self.get_scratch_space())
+        # Run test.
         state = truns._get_dependency_state(project)
+        # Check outputs.
         self.assertTrue(state["verified"])
         self.assertTrue(state["external_files"][_PROTOTYPE]["clean"])
 
@@ -105,11 +108,14 @@ class Test_get_dependency_state(hunitest.TestCase):
         """
         An edited prototype is detected.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         project = _make_repo(root)
         with open(os.path.join(root, _PROTOTYPE), "a") as file:
             file.write("# edited\n")
+        # Run test.
         state = truns._get_dependency_state(project)
+        # Check outputs.
         self.assertFalse(state["external_files"][_PROTOTYPE]["clean"])
         self.assertFalse(state["verified"])
 
@@ -117,11 +123,13 @@ class Test_get_dependency_state(hunitest.TestCase):
         """
         A helpers checkout on another commit, or with edits, is detected.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         project = _make_repo(root)
         helpers = os.path.join(root, "helpers_root")
         with open(os.path.join(helpers, "hdbg.py"), "a") as file:
             file.write("y = 2\n")
+        # Run test and check outputs.
         state = truns._get_dependency_state(project)
         self.assertTrue(state["helpers_root_checkout"]["dirty"])
         self.assertTrue(state["helpers_root_checkout"]["matches_recorded"])
@@ -142,7 +150,9 @@ class Test_image_name(hunitest.TestCase):
         """
         A renamed image is read from `docker_name.sh`; without it, the default.
         """
+        # Prepare inputs.
         project = self.get_scratch_space()
+        # Run test and check outputs.
         self.assertEqual(
             truns.image_name(project), "gpsaggese/umd_project_tukey"
         )
@@ -184,7 +194,9 @@ class Test_finalize(hunitest.TestCase):
         """
         Files lose every write bit; directories keep the owner's.
         """
+        # Run test.
         project = self._finished_run()
+        # Check outputs.
         run_dir = os.path.join(project, "runs", "r1")
         for dir_path, _, file_names in os.walk(run_dir):
             self.assertTrue(os.stat(dir_path).st_mode & stat.S_IWUSR, dir_path)
@@ -199,9 +211,11 @@ class Test_finalize(hunitest.TestCase):
         """
         An added, a removed or a changed file fails `verify`.
         """
+        # Prepare inputs.
         project = self._finished_run()
         run_dir = os.path.join(project, "runs", "r1")
         out = os.path.join(run_dir, "src", "out")
+        # Run test and check outputs.
         # Added (a macOS `.DS_Store` is ignored).
         with open(os.path.join(out, ".DS_Store"), "w") as file:
             file.write("x")
@@ -266,7 +280,9 @@ class Test_freeze_check(hunitest.TestCase):
         """
         An unchanged state passes; the freeze records the dependencies.
         """
+        # Prepare inputs.
         _, project = self._frozen()
+        # Run test and check outputs.
         self._check(project)
         record = json.load(
             open(os.path.join(project, "results", "f1", "FREEZE.json"))
@@ -277,10 +293,12 @@ class Test_freeze_check(hunitest.TestCase):
         """
         A committed change to the imported prototype fails the check.
         """
+        # Prepare inputs.
         root, project = self._frozen()
         with open(os.path.join(root, _PROTOTYPE), "a") as file:
             file.write("# later\n")
         _git(root, "commit", "-q", "-am", "newer prototype")
+        # Run test and check outputs.
         with self.assertRaises(AssertionError):
             self._check(project)
 
@@ -288,10 +306,12 @@ class Test_freeze_check(hunitest.TestCase):
         """
         A missing or modified protected file fails the check.
         """
+        # Prepare inputs.
         _, project = self._frozen()
         path = os.path.join(project, "runs", "r1", "w.pt")
         with open(path, "a") as file:
             file.write("tampered\n")
+        # Run test and check outputs.
         with self.assertRaises(AssertionError):
             self._check(project)
         os.remove(path)
@@ -303,8 +323,10 @@ class Test_freeze_check(hunitest.TestCase):
         """
         Freezing a missing file fails; the command exits non-zero.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         project = _make_repo(root)
+        # Run test and check outputs.
         with umock.patch.object(truns, "_get_image_id", return_value="img"):
             with self.assertRaises(AssertionError):
                 truns._freeze(project, "f2", ["configs/absent.json"])
@@ -355,11 +377,14 @@ class Test_requirements_lock(hunitest.TestCase):
         """
         Every pin equals the frozen image's version; only the widgets are new.
         """
+        # Prepare inputs.
         project = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        # Run test.
         frozen = _read_pins(
             os.path.join(project, "frozen_image_pip_freeze.txt")
         )
         pins = _read_pins(os.path.join(project, "requirements.txt"))
+        # Check outputs.
         # Added for the notebooks (see `requirements.in`).
         not_in_image = ["ipywidgets", "jupyterlab-widgets", "widgetsnbextension"]
         self.assertEqual(sorted(set(pins) - set(frozen)), not_in_image)

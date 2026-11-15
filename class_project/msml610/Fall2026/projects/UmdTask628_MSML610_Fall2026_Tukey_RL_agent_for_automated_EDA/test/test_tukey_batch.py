@@ -51,6 +51,7 @@ class Test_run_batch(hunitest.TestCase):
         """
         Successes, a failing job and a job without a record.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         runner = _project(root)
         jobs = [
@@ -59,6 +60,7 @@ class Test_run_batch(hunitest.TestCase):
             {"run_id": "c", "command": "exit 0"},
             {"run_id": "d", "command": "norecord"},
         ]
+        # Run test and check outputs.
         summary = tbatch.run_batch(root, jobs, 2, runner)
         outcomes = {j["run_id"]: j["ok"] for j in summary["jobs"]}
         self.assertEqual(
@@ -74,12 +76,14 @@ class Test_run_batch(hunitest.TestCase):
         """
         The command line exits 1 when a job fails and 0 when all succeed.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         runner = _project(root)
         script = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             "tukey_batch.py",
         )
+        # Run test and check outputs.
         for code, expected in ((0, 0), (5, 1)):
             jobs_path = os.path.join(root, f"jobs{code}.json")
             with open(jobs_path, "w") as file:

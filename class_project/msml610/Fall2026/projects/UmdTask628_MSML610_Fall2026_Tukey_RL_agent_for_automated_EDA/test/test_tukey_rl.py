@@ -80,11 +80,14 @@ class Test_rollouts(hunitest.TestCase):
         """
         Expert episodes in lockstep equal sequential expert play.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16)
         expert = tscrip.ScriptedExpert()
         tasks = _tasks(4, budget=15)
+        # Run test.
         episodes = troll.run_expert_episodes(expert, policy, tasks)
+        # Check outputs.
         for task, episode in zip(tasks, episodes):
             env = tenv.TukeyEnv(task.cfg, budget=task.budget)
             _, history = tscrip.run_episode(env, expert, seed=task.seed)
@@ -97,16 +100,19 @@ class Test_rollouts(hunitest.TestCase):
         """
         Policy episodes respect budgets; greedy play is deterministic.
         """
+        # Prepare inputs.
         torch.manual_seed(1)
         policy = tpolic.TukeyPolicy(hidden=16)
         tasks = _tasks(6, budget=5)
         generator = torch.Generator().manual_seed(0)
+        # Run test.
         greedy1 = troll.run_policy_episodes(
             policy, tasks, greedy=True, generator=generator
         )
         greedy2 = troll.run_policy_episodes(
             policy, tasks, greedy=True, generator=generator
         )
+        # Check outputs.
         for episode1, episode2 in zip(greedy1, greedy2):
             self.assertLessEqual(episode1.n_calls, 5)
             self.assertEqual(
@@ -124,11 +130,13 @@ class Test_batched_losses(hunitest.TestCase):
         """
         Batched behaviour cloning equals the per-state losses.
         """
+        # Prepare inputs.
         torch.manual_seed(2)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         expert = tscrip.ScriptedExpert()
         episodes = troll.run_expert_episodes(expert, policy, _tasks(4))
         decisions = [d for e in episodes for d in e.decisions]
+        # Run test and check outputs.
         loss_batch, _ = trl.accumulate_bc_tool(policy, decisions)
         steps = [
             trl.ExpertStep(d.obs, d.legal, d.action_index) for d in decisions
@@ -146,6 +154,7 @@ class Test_batched_losses(hunitest.TestCase):
         """
         The batched tool gradient equals `tool_reinforce_loss`'s gradient.
         """
+        # Run test and check outputs.
         for shaping in (False, True):
             torch.manual_seed(3)
             policy = tpolic.TukeyPolicy(hidden=16).double()
@@ -219,6 +228,7 @@ class Test_tool_gradient(hunitest.TestCase):
         """
         Equal to the REINFORCE part of `accumulate_tool_rl`, per estimator.
         """
+        # Prepare inputs.
         torch.manual_seed(3)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         generator = torch.Generator().manual_seed(4)
@@ -228,6 +238,7 @@ class Test_tool_gradient(hunitest.TestCase):
             )
             for task in _tasks(2, budget=6)
         ]
+        # Run test and check outputs.
         grads = {}
         for shaping in (True, False):
             grads[shaping] = trl.tool_gradient(
@@ -268,8 +279,10 @@ class Test_tool_chunk(hunitest.TestCase):
         """
         Milestone 3 lists keep 256 states; d = 10 with mutual information, 100.
         """
+        # Prepare inputs.
         m3 = tpolic.TukeyPolicy(hidden=16)
         m4 = tpolic.TukeyPolicy(hidden=16, toolset="m4")
+        # Run test and check outputs.
         self.assertEqual(len(m3.candidates(8)[0]), 857)
         self.assertEqual(tpolic.tool_chunk(m3, 8), 256)
         self.assertEqual(len(m4.candidates(10)[0]), 2181)

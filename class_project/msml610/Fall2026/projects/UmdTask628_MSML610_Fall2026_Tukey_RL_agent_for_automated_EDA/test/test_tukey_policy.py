@@ -80,11 +80,13 @@ class Test_decoder(hunitest.TestCase):
         """
         Every sampled graph and the greedy graph are acyclic.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16)
         obs, _ = _observation(8, seed=1)
         u, logits = policy.decoder_params(obs)
         generator = torch.Generator().manual_seed(0)
+        # Run test and check outputs.
         _, B = tpolic.sample_graphs(u, logits, 1000, generator)
         n_cyclic = sum(not tscore.is_dag(B[m].numpy()) for m in range(1000))
         self.assertEqual(n_cyclic, 0)
@@ -94,13 +96,16 @@ class Test_decoder(hunitest.TestCase):
         """
         Probabilities of all 48 outcomes for 3 variables sum to 1.
         """
+        # Prepare inputs.
         torch.manual_seed(1)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         obs, _ = _observation(3, seed=2, n_calls=5)
         u, logits = policy.decoder_params(obs)
         orders, B = _all_outcomes(3)
         self.assertEqual(orders.shape[0], 48)
+        # Run test.
         log_probs = tpolic.order_edge_log_prob(u, logits, orders, B)
+        # Check outputs.
         total = float(torch.logsumexp(log_probs, dim=0).exp())
         self.assertAlmostEqual(total, 1.0, places=12)
 
@@ -108,6 +113,7 @@ class Test_decoder(hunitest.TestCase):
         """
         Sampling frequencies match the exact probabilities (100,000 draws).
         """
+        # Prepare inputs.
         torch.manual_seed(2)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         obs, _ = _observation(3, seed=3, n_calls=5)
@@ -116,7 +122,9 @@ class Test_decoder(hunitest.TestCase):
         exact = tpolic.order_edge_log_prob(u, logits, orders, B).exp().detach()
         generator = torch.Generator().manual_seed(3)
         n_draws = 100_000
+        # Run test.
         orders_s, B_s = tpolic.sample_graphs(u, logits, n_draws, generator)
+        # Check outputs.
         keys = {
             (tuple(o.tolist()), b.numpy().tobytes()): k
             for k, (o, b) in enumerate(zip(orders, B))
@@ -131,14 +139,17 @@ class Test_decoder(hunitest.TestCase):
         """
         Relabelling the variables relabels utilities and logits.
         """
+        # Prepare inputs.
         torch.manual_seed(3)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         obs, _ = _observation(6, seed=4)
         perm = [2, 5, 0, 1, 4, 3]
+        # Run test.
         u, logits = policy.decoder_params(obs)
         u_p, logits_p = policy.decoder_params(
             tfeat.permute_observation(obs, perm)
         )
+        # Check outputs.
         np.testing.assert_allclose(u_p.detach(), u.detach()[perm], atol=1e-10)
         np.testing.assert_allclose(
             logits_p.detach(), logits.detach()[perm][:, perm], atol=1e-10
@@ -148,10 +159,12 @@ class Test_decoder(hunitest.TestCase):
         """
         The topological order respects the edges and prefers larger utilities.
         """
+        # Prepare inputs.
         B = np.zeros((4, 4), dtype=int)
         B[2, 0] = 1
         B[2, 1] = 1
         u = np.array([0.0, 5.0, -1.0, 3.0])
+        # Run test and check outputs.
         self.assertEqual(tpolic.topological_order(B, u), [3, 2, 1, 0])
 
 
@@ -164,10 +177,12 @@ class Test_tool_head(hunitest.TestCase):
         """
         Illegal calls get probability 0; STOP stays legal; budget 0 forces STOP.
         """
+        # Prepare inputs.
         torch.manual_seed(4)
         policy = tpolic.TukeyPolicy(hidden=16)
         obs, evidence = _observation(5, seed=5, n_calls=7)
         actions, _ = policy.candidates(5)
+        # Run test and check outputs.
         legal = tpolic.legal_mask(actions, evidence)
         log_probs = policy.tool_log_probs(obs, legal)
         self.assertEqual(int(legal.sum()), len(actions) - 7)
@@ -184,11 +199,14 @@ class Test_tool_head(hunitest.TestCase):
         """
         The indexed mask equals a full scan, for a list it has not seen before.
         """
+        # Prepare inputs.
         _, evidence = _observation(5, seed=5, n_calls=7)
         actions = ttools.enumerate_tool_actions(5) + [ttools.Action(ttools.STOP)]
+        # Prepare outputs.
         expected = [
             a.kind == ttools.STOP or a not in evidence.results for a in actions
         ]
+        # Run test and check outputs.
         for _ in range(2):
             legal = tpolic.legal_mask(actions, evidence)
             self.assertEqual(legal.tolist(), expected)
@@ -197,6 +215,7 @@ class Test_tool_head(hunitest.TestCase):
         """
         Relabelling the variables relabels the action probabilities.
         """
+        # Prepare inputs.
         torch.manual_seed(5)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         obs, _ = _observation(5, seed=6, n_calls=0)
@@ -204,10 +223,12 @@ class Test_tool_head(hunitest.TestCase):
         legal = np.ones(len(actions), dtype=bool)
         perm = [3, 0, 4, 1, 2]
         new_index = list(np.argsort(perm))
+        # Run test.
         log_probs = policy.tool_log_probs(obs, legal).detach()
         log_probs_p = policy.tool_log_probs(
             tfeat.permute_observation(obs, perm), legal
         ).detach()
+        # Check outputs.
         position = {a: k for k, a in enumerate(actions)}
         max_error = 0.0
         for k, action in enumerate(actions):
@@ -234,8 +255,10 @@ class Test_toolset(hunitest.TestCase):
         """
         Only the pair-input layers and the type table change shape.
         """
+        # Run test.
         m3 = tpolic.TukeyPolicy(hidden=16)
         m4 = tpolic.TukeyPolicy(hidden=16, toolset="m4")
+        # Check outputs.
         actions, _ = m4.candidates(5)
         n_mi = sum(a.kind == ttools.MUTUAL_INFO for a in actions)
         self.assertEqual(n_mi, 10)
@@ -256,10 +279,12 @@ class Test_toolset(hunitest.TestCase):
         """
         An M4 policy plays M4 episodes, mutual-information calls included.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16, toolset="m4")
         cfg = tenv.GraphConfig(n_nodes=4, n_edges=4, family="linear_exp")
         tasks = [troll.Task(cfg, seed, 40) for seed in range(2)]
+        # Run test.
         episodes = troll.run_policy_episodes(
             policy,
             tasks,
@@ -267,6 +292,7 @@ class Test_toolset(hunitest.TestCase):
             generator=torch.Generator().manual_seed(0),
             random_tools=True,
         )
+        # Check outputs.
         kinds = {
             action.kind
             for episode in episodes
@@ -286,9 +312,11 @@ class Test_masked_kinds(hunitest.TestCase):
         """
         Random tools with `variance` masked never call it; others still run.
         """
+        # Prepare inputs.
         policy = tpolic.TukeyPolicy(hidden=16)
         cfg = tenv.GraphConfig(n_nodes=4, n_edges=4, family="linear_exp")
         tasks = [troll.Task(cfg, seed, 40) for seed in range(2)]
+        # Run test.
         episodes = troll.run_policy_episodes(
             policy,
             tasks,
@@ -297,6 +325,7 @@ class Test_masked_kinds(hunitest.TestCase):
             random_tools=True,
             masked_kinds=(ttools.VARIANCE,),
         )
+        # Check outputs.
         kinds = [
             action.kind
             for episode in episodes
@@ -315,6 +344,7 @@ class Test_chunked_rollout(hunitest.TestCase):
         """
         Greedy episodes are identical with chunks of 3 states and of 256.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16).double()
         cfg = tenv.GraphConfig(n_nodes=5, n_edges=5, family="linear_exp")
@@ -332,6 +362,7 @@ class Test_chunked_rollout(hunitest.TestCase):
                 for e in episodes
             ]
 
+        # Run test.
         full = _play()
         original = tpolic._TOOL_CHUNK
         tpolic._TOOL_CHUNK = 3
@@ -339,6 +370,7 @@ class Test_chunked_rollout(hunitest.TestCase):
             chunked = _play()
         finally:
             tpolic._TOOL_CHUNK = original
+        # Check outputs.
         self.assertEqual(chunked, full)
         self.assertGreater(sum(len(h) for h in full), 0)
 
@@ -352,10 +384,12 @@ class Test_keep_states(hunitest.TestCase):
         """
         The same greedy choices, with and without stored states.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16)
         cfg = tenv.GraphConfig(n_nodes=5, n_edges=5, family="linear_exp")
         tasks = [troll.Task(cfg, seed, 10) for seed in range(3)]
+        # Run test.
         runs = []
         for keep_states in (True, False):
             runs.append(
@@ -367,6 +401,7 @@ class Test_keep_states(hunitest.TestCase):
                     keep_states=keep_states,
                 )
             )
+        # Check outputs.
         for kept, dropped in zip(*runs):
             self.assertEqual(
                 [d.action_index for d in kept.decisions],
@@ -379,10 +414,12 @@ class Test_keep_states(hunitest.TestCase):
         """
         Call counts survive dropped states and match the evidence history.
         """
+        # Prepare inputs.
         torch.manual_seed(0)
         policy = tpolic.TukeyPolicy(hidden=16)
         cfg = tenv.GraphConfig(n_nodes=5, n_edges=5, family="linear_exp")
         tasks = [troll.Task(cfg, 0, 10), troll.Task(cfg, 1, 3)]
+        # Run test.
         runs = []
         for keep_states in (True, False):
             runs.append(
@@ -394,6 +431,7 @@ class Test_keep_states(hunitest.TestCase):
                     keep_states=keep_states,
                 )
             )
+        # Check outputs.
         for kept, dropped in zip(*runs):
             self.assertEqual(dropped.n_calls, kept.n_calls)
             self.assertEqual(dropped.calls_from, kept.calls_from)
