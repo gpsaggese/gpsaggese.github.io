@@ -12,9 +12,13 @@ import os
 import shutil
 
 import pandas as pd
+import torch
 
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
+import tukey_env as tenv
+import tukey_policy as tpolic
+import tukey_scripted as tscrip
 import tukey_utils as utils
 
 _LOG = logging.getLogger(__name__)
@@ -126,3 +130,201 @@ class Test_example_cell2_1_load_m2_table(hunitest.TestCase):
         self.assert_equal(self.helper2(table), expected)
         self.assertEqual(len(logs.records), 1)
         self.assertIn("shown as stored", logs.output[0])
+
+
+# #############################################################################
+# Test_example_cell3_1_load_m3_comparisons
+# #############################################################################
+
+
+class Test_example_cell3_1_load_m3_comparisons(hunitest.TestCase):
+    """
+    Test `tukey_utils.example_cell3_1_load_m3_comparisons()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the primary row shows the policy's and the rule's own scores.
+
+        The committed summary holds -0.2752 for the policy and -0.4133 for the
+        prototype's rule; the table rounds to 3 decimals.
+        """
+        # Prepare inputs.
+        path = "results/m3/confirmatory.json"
+        # Prepare outputs.
+        expected = "proto_scripted (primary): policy -0.275, comparator -0.413"
+        # Run test.
+        with hsystem.cd(_PROJECT_DIR):
+            table = utils.example_cell3_1_load_m3_comparisons(path)
+        # Check outputs.
+        row = table.iloc[0]
+        actual = (
+            f"{row['comparator']}: policy {row['policy_score']}, "
+            f"comparator {row['comparator_score']}"
+        )
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_example_cell3_4_load_m3_ablations
+# #############################################################################
+
+
+class Test_example_cell3_4_load_m3_ablations(hunitest.TestCase):
+    """
+    Test `tukey_utils.example_cell3_4_load_m3_ablations()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a variant's row shows its score and the rule's own score.
+
+        The committed report holds -0.2739 for the main recipe and -0.4151
+        for the prototype's rule; the table rounds to 3 decimals.
+        """
+        # Prepare inputs.
+        paths = {"main": "results/m3/dev_main.json"}
+        # Prepare outputs.
+        expected = "main: score -0.274, rule_score -0.415"
+        # Run test.
+        with hsystem.cd(_PROJECT_DIR):
+            table = utils.example_cell3_4_load_m3_ablations(paths)
+        # Check outputs.
+        row = table.iloc[0]
+        actual = (
+            f"{row['variant']}: score {row['score']}, "
+            f"rule_score {row['rule_score']}"
+        )
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_cell4_1_describe_policy
+# #############################################################################
+
+
+class Test_cell4_1_describe_policy(hunitest.TestCase):
+    """
+    Test `tukey_utils.cell4_1_describe_policy()`.
+    """
+
+    def helper(self, toolset: str) -> str:
+        """
+        Describe a small policy for 6 variables, without its parameter count.
+
+        :param toolset: tool set of the policy
+        :return: one "quantity: value" line per row
+        """
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=8, toolset=toolset)
+        table = utils.cell4_1_describe_policy(policy, 6)
+        rows = table[table["quantity"] != "parameters"]
+        text = "\n".join(f"{q}: {v}" for q, v in zip(rows.quantity, rows.value))
+        return text
+
+    def test1(self) -> None:
+        """
+        Test that 6 variables give 268 candidates, STOP included.
+
+        150 CI tests (15 pairs, 4 + 6 conditioning sets), 90 regressions
+        (6 targets, 5 + 10 predictor sets), 15 LiNGAM tests, 6 + 6 node tools.
+        """
+        # Prepare outputs.
+        expected = """
+        tool set: m3
+        node features: 12
+        pair features: 20
+        global features: 10
+        candidates: ci_test: 150
+        candidates: lingam_dir: 15
+        candidates: nongauss: 6
+        candidates: regress: 90
+        candidates: stop: 1
+        candidates: variance: 6
+        """
+        # Run test.
+        actual = self.helper("m3")
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that the Milestone 4 tool set adds 3 pair features and 15 calls.
+        """
+        # Prepare outputs.
+        expected = """
+        tool set: m4
+        node features: 12
+        pair features: 23
+        global features: 10
+        candidates: ci_test: 150
+        candidates: lingam_dir: 15
+        candidates: mutual_info: 15
+        candidates: nongauss: 6
+        candidates: regress: 90
+        candidates: stop: 1
+        candidates: variance: 6
+        """
+        # Run test.
+        actual = self.helper("m4")
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_cell4_2_play_policy
+# #############################################################################
+
+
+class Test_cell4_2_play_policy(hunitest.TestCase):
+    """
+    Test `tukey_utils.cell4_2_play_policy()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the policy plays the calls of a greedy agent.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=8)
+        cfg = tenv.GraphConfig(family="linear_exp", n_nodes=4, n_edges=4)
+        inst = tenv.sample_instance(cfg, 0)
+        budget = 5
+        # Prepare outputs.
+        env = tenv.TukeyEnv(cfg, budget=budget)
+        agent = tpolic.PolicyAgent(policy, greedy=True)
+        _, history = tscrip.run_episode(env, agent, seed=0)
+        expected = [(action.kind, action.args) for action in history]
+        # Run test.
+        calls, _ = utils.cell4_2_play_policy(policy, inst, budget)
+        # Check outputs.
+        actual = list(zip(calls["tool"], calls["args"]))
+        self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_cell4_4_budget_curve
+# #############################################################################
+
+
+class Test_cell4_4_budget_curve(hunitest.TestCase):
+    """
+    Test `tukey_utils.cell4_4_budget_curve()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that each budget is the fraction of the matched budget, rounded.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=8)
+        cfg = tenv.GraphConfig(family="linear_exp", n_nodes=4, n_edges=4)
+        inst = tenv.sample_instance(cfg, 0)
+        b_match = 20.0
+        fractions = [0.0, 0.25, 0.5]
+        # Run test.
+        table = utils.cell4_4_budget_curve(policy, inst, b_match, fractions)
+        # Check outputs.
+        self.assertEqual(table["budget"].tolist(), [0, 5, 10])
