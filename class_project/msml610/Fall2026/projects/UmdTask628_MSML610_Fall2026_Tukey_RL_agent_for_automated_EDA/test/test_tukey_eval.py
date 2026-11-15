@@ -28,7 +28,7 @@ _LOG = logging.getLogger(__name__)
 
 
 def _write_runs(
-    root: str, score_shift: List[float], shd_shift: List[int]
+    root: str, score_shift: List[float], shd_shift: List[float]
 ) -> List[str]:
     """
     Write one `final_eval.json` per seed, shifted from a reference.
@@ -169,6 +169,130 @@ class Test_m3_dev(hunitest.TestCase):
         os.remove(os.path.join(run_dirs[2], "final_eval.json"))
         # Run test and check outputs.
         self._assert_refused(root, run_dirs, "no final evaluation")
+
+    def test7(self) -> None:
+        """
+        Both intervals exclude 0 but only 3 seeds are favourable: not met.
+
+        Seed 3 is better on the score but worse on SHD, and seed 4 the other
+        way round.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(
+            root, [0.3, 0.3, 0.3, 0.3, -0.01], [-2, -2, -2, 0.5, -2]
+        )
+        # Run test.
+        report = teval._m3_dev(
+            run_dirs,
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        # Check outputs.
+        self.assertGreater(report["score_diff_ci"][0], 0)
+        self.assertLess(report["shd_diff_ci"][1], 0)
+        self.assertEqual(report["seeds_favourable_on_both"], 3)
+        self.assertFalse(report["criterion_met"])
+
+    def test8(self) -> None:
+        """
+        An SHD interval from below 0 to above 0 fails the criterion.
+
+        Four seeds lower the SHD by 1 and one raises it by 4; the score and
+        the four favourable seeds pass, so only the interval's upper bound
+        decides.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.1] * 5, [-1, -1, -1, -1, 4])
+        # Run test.
+        report = teval._m3_dev(
+            run_dirs,
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        # Check outputs.
+        self.assertGreater(report["score_diff_ci"][0], 0)
+        self.assertEqual(report["seeds_favourable_on_both"], 4)
+        self.assertLess(report["shd_diff_ci"][0], 0)
+        self.assertGreater(report["shd_diff_ci"][1], 0)
+        self.assertFalse(report["criterion_met"])
+
+    def test9(self) -> None:
+        """
+        A run evaluated on other graphs than the reference is refused.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.1] * 5, [-1] * 5)
+        final_path = os.path.join(run_dirs[1], "final_eval.json")
+        with open(final_path) as file:
+            final = json.load(file)
+        final["seeds"] = list(range(200, 220))
+        with open(final_path, "w") as file:
+            json.dump(final, file)
+        # Run test and check outputs.
+        self._assert_refused(
+            root, run_dirs, "must be evaluated on the reference's graphs"
+        )
+
+
+class Test_seed_graph_bootstrap(hunitest.TestCase):
+    """
+    Test `tukey_eval._seed_graph_bootstrap()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A 2-seed, 3-graph matrix gives the interval the code printed.
+
+        The values were printed by the code when this test was written (200
+        resamples from seed 0); not resampling the graphs prints (1.0, 4.0),
+        and a 90% interval (0.666667, 6.333333).
+        """
+        # Prepare inputs.
+        diff = np.array([[0.0, 1.0, 2.0], [1.0, 3.0, 8.0]])
+        # Run test.
+        low, high = teval._seed_graph_bootstrap(diff, n_boot=200)
+        # Check outputs.
+        self.assertEqual((round(low, 6), round(high, 6)), (0.495833, 6.333333))
+
+
+class Test_mean_over_seeds(hunitest.TestCase):
+    """
+    Test `tukey_eval._mean_over_seeds()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Two seeds' results on the same two graphs are averaged graph by graph.
+        """
+        # Prepare inputs.
+        results = [
+            {
+                "seeds": [7, 8],
+                "score": [0.0, 1.0],
+                "shd_target": [2, 4],
+                "calls": [10, 20],
+            },
+            {
+                "seeds": [7, 8],
+                "score": [1.0, 3.0],
+                "shd_target": [4, 4],
+                "calls": [20, 40],
+            },
+        ]
+        # Prepare outputs.
+        expected = {
+            "seeds": [7, 8],
+            "score": [0.5, 2.0],
+            "shd_target": [3.0, 4.0],
+            "calls": [15.0, 30.0],
+        }
+        # Run test.
+        mean = teval._mean_over_seeds(results)
+        # Check outputs.
+        self.assertEqual(mean, expected)
 
 
 class Test_holm(hunitest.TestCase):
