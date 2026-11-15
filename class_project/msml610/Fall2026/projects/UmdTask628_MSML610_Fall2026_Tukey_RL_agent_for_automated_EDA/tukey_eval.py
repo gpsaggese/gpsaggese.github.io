@@ -428,11 +428,23 @@ def _m3_dev(
     :param out: output JSON path
     :return: report of `_criterion`
     """
+    hdbg.dassert_lte(1, len(run_dirs), "Pass at least one run directory")
+    # A seed listed twice would count twice in the criterion.
+    hdbg.dassert_no_duplicates(
+        [os.path.normpath(run_dir) for run_dir in run_dirs],
+        "A run directory is listed twice",
+    )
     with open(reference_path) as file:
         reference = json.load(file)
     scores, shds, calls = [], [], []
     for run_dir in run_dirs:
-        with open(os.path.join(run_dir, "final_eval.json")) as file:
+        final_path = os.path.join(run_dir, "final_eval.json")
+        hdbg.dassert_file_exists(
+            final_path,
+            "Run '%s' has no final evaluation (`final_eval_graphs` > 0)",
+            run_dir,
+        )
+        with open(final_path) as file:
             final = json.load(file)
         hdbg.dassert_eq(
             final["seeds"],

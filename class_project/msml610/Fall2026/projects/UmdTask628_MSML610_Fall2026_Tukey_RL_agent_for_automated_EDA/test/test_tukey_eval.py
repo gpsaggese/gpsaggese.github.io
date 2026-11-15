@@ -69,6 +69,24 @@ class Test_m3_dev(hunitest.TestCase):
     Check the criterion's decision on clear cases.
     """
 
+    def _assert_refused(
+        self, root: str, run_dirs: List[str], reason: str
+    ) -> None:
+        """
+        Apply the criterion to `run_dirs` and expect a refusal.
+
+        :param root: scratch directory holding `reference.json`
+        :param run_dirs: run directories
+        :param reason: text the refusal message must contain
+        """
+        with self.assertRaises(AssertionError) as context:
+            teval._m3_dev(
+                run_dirs,
+                os.path.join(root, "reference.json"),
+                os.path.join(root, "out.json"),
+            )
+        self.assertIn(reason, str(context.exception))
+
     def test1(self) -> None:
         """
         Every seed better on both metrics: criterion met.
@@ -118,6 +136,39 @@ class Test_m3_dev(hunitest.TestCase):
         # Check outputs.
         self.assertAlmostEqual(low, 0.2, places=12)
         self.assertAlmostEqual(high, 0.2, places=12)
+
+    def test4(self) -> None:
+        """
+        An empty list of run directories is refused.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        _write_runs(root, [0.1], [-1])
+        # Run test and check outputs.
+        self._assert_refused(root, [], "at least one run directory")
+
+    def test5(self) -> None:
+        """
+        A run directory listed twice is refused.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.1] * 4, [-1] * 4)
+        # The first directory again, written with a trailing slash.
+        run_dirs.append(run_dirs[0] + "/")
+        # Run test and check outputs.
+        self._assert_refused(root, run_dirs, "listed twice")
+
+    def test6(self) -> None:
+        """
+        A run directory without `final_eval.json` is refused.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.1] * 5, [-1] * 5)
+        os.remove(os.path.join(run_dirs[2], "final_eval.json"))
+        # Run test and check outputs.
+        self._assert_refused(root, run_dirs, "no final evaluation")
 
 
 class Test_holm(hunitest.TestCase):
