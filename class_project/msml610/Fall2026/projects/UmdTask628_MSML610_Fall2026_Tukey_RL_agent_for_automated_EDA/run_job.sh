@@ -5,8 +5,8 @@
 # - `tukey_runs.py prepare` exports the committed project dir into
 #   `runs/<run_id>/src/` and writes `provenance.json`
 # - The command runs inside a container named `umd_project_tukey.job.<run_id>`.
-#   GP's `docker_cmd.sh` uses one fixed name and kills any running container
-#   with it, so concurrent jobs must not go through it
+#   The template's `docker_cmd.sh` uses one fixed name and kills any running
+#   container with it, so concurrent jobs must not go through it
 # - `tukey_runs.py finalize` records the exit code, hashes the outputs into
 #   `SHA256SUMS` and makes the run directory read-only
 #

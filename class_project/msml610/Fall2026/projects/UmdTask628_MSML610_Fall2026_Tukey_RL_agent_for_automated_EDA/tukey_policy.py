@@ -282,9 +282,11 @@ def greedy_graph(u: torch.Tensor, logits: torch.Tensor) -> np.ndarray:
 
 def topological_order(B: np.ndarray, u: np.ndarray) -> List[int]:
     """
-    Order a DAG's nodes, breaking ties by the larger utility.
+    Order a DAG's nodes, taking the available node with the largest utility.
 
-    Used to give an expert's DAG the order the decoder would most likely use.
+    A node is available once all its parents are placed. Used to give an
+    expert's DAG an order the decoder already favours; it need not be the
+    most likely of the DAG's topological orders.
 
     :param B: DAG adjacency
     :param u: node utilities
@@ -637,7 +639,7 @@ def load_checkpoint(path: str) -> Tuple["TukeyPolicy", Dict[str, Any]]:
 
 # States per tool-head pass: 256 up to the largest Milestone 3 candidate list
 # (856 calls and STOP at d = 8), proportionally fewer for longer lists, so
-# memory stays bounded on large graphs (11,000 candidates at d = 15).
+# memory stays bounded on large graphs (about 11,300 candidates at d = 15).
 _TOOL_CHUNK = 256
 _TOOL_CHUNK_CANDIDATES = 857
 

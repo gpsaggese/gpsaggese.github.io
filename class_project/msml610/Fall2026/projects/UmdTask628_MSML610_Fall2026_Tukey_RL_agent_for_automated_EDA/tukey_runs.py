@@ -12,12 +12,12 @@ Confirmatory runs (the single evaluation on a sealed test set) additionally
 require a clean tree and Docker image that match a freeze record: HEAD may
 differ from the frozen commit only by the committed freeze record itself.
 
-Code imported from outside the project dir (the prototype and GP's helpers)
-is read from the mounted repository, not the snapshot. Since commit `a42c156`
-`prepare` records whether it equals the committed code (and confirmatory runs
-refuse to start otherwise), and `finalize` records whether it changed during
-the run. Earlier runs recorded only the helpers commit that the superproject
-points to.
+Code imported from outside the project dir (the prototype and the `helpers`
+package) is read from the mounted repository, not the snapshot. `prepare`
+records whether it equals the committed code (and confirmatory runs refuse to
+start otherwise), and `finalize` records whether it changed during the run.
+Runs made before this record existed hold only the helpers commit that the
+superproject points to.
 
 The script runs on the host (stdlib + helpers only) and is called by
 `run_job.sh`. With `--dry_run`, `prepare`, `finalize` and `freeze` log what
@@ -64,7 +64,7 @@ _LOG = logging.getLogger(__name__)
 _IMAGE_NAME = "gpsaggese/umd_project_tukey"
 # Files outside the project dir that its modules import from the live
 # repository (relative to the repo root; `research` is a namespace package).
-# GP's helpers come from the `helpers_root` submodule checkout.
+# The `helpers` package comes from the `helpers_root` submodule checkout.
 _EXTERNAL_IMPORTS = (
     "research/agentic_data_science/RL_for_auto_EDA_prototype.py",
 )
@@ -200,7 +200,7 @@ def _get_dependency_state(project_dir: str) -> Dict[str, Any]:
     Describe the repository code a job imports from outside its snapshot.
 
     Jobs run from a `git archive` snapshot of the project dir, but import the
-    prototype and GP's helpers from the mounted repository. This records
+    prototype and the `helpers` package from the mounted repository. This records
     whether those files equal the committed ones: each external file's
     committed blob against the working copy, and the `helpers_root` checkout
     against the commit the superproject records.

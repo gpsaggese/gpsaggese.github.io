@@ -85,10 +85,11 @@ def bc_decoder_loss(
     policy: tpolic.TukeyPolicy, obs: tfeat.Observation, B_expert: np.ndarray
 ) -> torch.Tensor:
     """
-    Compute `-log p(G_expert, order)` with the order the decoder prefers.
+    Compute `-log p(G_expert, order)` with an order the decoder favours.
 
-    The order is the topological order of the expert's DAG with ties broken by
-    the current utilities.
+    The order is a topological order of the expert's DAG: at each step, the
+    available node with the largest current utility
+    (`tukey_policy.topological_order()`).
 
     :param policy: policy
     :param obs: observation at the end of the expert's episode

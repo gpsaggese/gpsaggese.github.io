@@ -16,7 +16,7 @@ writes one JSON line with losses, rewards and timings to
 same directory.
 
 Random streams (`rng_streams`):
-- "legacy", the setting of every run before the post-audit commit `95f8c92`:
+- "legacy", the default and the setting of every stored Milestone 3 run:
   one generator seeded with `seed` draws the training graphs, their budgets
   and the null-control rewards; a run started from a checkpoint
   (`--init_checkpoint`, which loads the weights only) seeds it again, so its
@@ -266,7 +266,7 @@ PRESETS.update(
 # #############################################################################
 
 
-# Curriculum (plan 3.9): within every phase, the first 10% of the iterations
+# Curriculum: within every phase, the first 10% of the iterations
 # draw stage-1 graphs, the next 15% stage 2, the next 25% stage 3 and the last
 # half stage 4, while the lowest training budget fraction drops from 1 to 0.
 _CURRICULUM_ENDS = (0.10, 0.25, 0.50, 1.0)
@@ -964,7 +964,7 @@ def load_init_checkpoint(trainer: _Trainer, path: str) -> None:
 
     Only the weights are loaded: optimizer state, schedules and iteration
     counts start again. The phases the checkpoint records (`"?"` for
-    checkpoints saved by code before commit `95f8c92`) key the run's
+    checkpoints saved before checkpoints recorded them) key the run's
     independent random streams; the legacy streams ignore them. The log
     records the checkpoint and its hash.
 

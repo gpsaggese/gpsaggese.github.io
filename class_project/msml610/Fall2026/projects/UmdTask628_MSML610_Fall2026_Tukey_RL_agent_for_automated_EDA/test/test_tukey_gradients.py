@@ -1,5 +1,5 @@
 """
-Gate G4: gradient checks for the policy and the training estimators.
+Gradient checks for the policy and the training estimators.
 
 - (a) Autograd against central finite differences in float64 on the
   log-probabilities of the masked tool softmax, the Plackett-Luce order and the

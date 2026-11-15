@@ -8,6 +8,10 @@ Runs inside the project's Docker image (normally through `run_job.sh`, so the
 outputs carry provenance). The Milestone 1-2 manifests and results come from
 `tukey_results.py`.
 
+`G7` and `G8` in the names below are two development checks. `G7`: a smoke run
+shows a learning signal, and a run with a null reward does not. `G8`: a trained
+policy's graph depends on the data it is given.
+
 # Usage Example
 
 - Measure the matched budget B_match(d) on the validation size sets, after
@@ -357,7 +361,7 @@ def _criterion(
     reference: Dict[str, Any],
 ) -> Dict[str, Any]:
     """
-    Compare a policy's seeds with a reference graph by graph (plan 5.4).
+    Compare a policy's seeds with a reference graph by graph.
 
     The criterion is met when the seed-averaged paired difference favours the
     policy on both the combined score and `shd_target` (95% interval from a
@@ -466,8 +470,8 @@ def _m3_curves(run_dirs: List[str], out: str) -> Dict[str, Any]:
 
     Every run scores its greedy policy on the same 100 validation graphs at
     the start, every 100 iterations and after each phase, so arms can be
-    compared at equal updates (plan 3.8: the no-shaping ablation is judged on
-    learning speed and gradient variance, not on a different optimum).
+    compared at equal updates (the no-shaping ablation is judged on learning
+    speed and gradient variance, not on a different optimum).
 
     :param run_dirs: run output directories with `train_log.jsonl`
     :param out: output JSON path
@@ -515,8 +519,8 @@ def _grad_variance(
     """
     Compare the variance of the shaped and unshaped tool-gradient estimators.
 
-    Both estimate the gradient of the same objective (plan 3.8), so they are
-    compared at a fixed policy: one batch of training graphs, fresh rollouts
+    Both estimate the gradient of the same objective, so they are compared at
+    a fixed policy: one batch of training graphs, fresh rollouts
     in every repetition, and both gradients computed from the same rollouts
     and decoder samples.
 
@@ -778,7 +782,7 @@ def _confirmatory(
     dry_run_graphs: int = 0,
 ) -> Dict[str, Any]:
     """
-    Run the single confirmatory evaluation of a frozen pipeline (plan 5.4).
+    Run the single confirmatory evaluation of a frozen pipeline.
 
     Runs only inside a run prepared with `run_job.sh --confirmatory
     <freeze_name>`, whose host-side check matched the code and image to the
@@ -1382,7 +1386,7 @@ def _g7_report(
     """
     Apply the spike's learning-signal criteria (gate G7) on validation graphs.
 
-    Criteria (plan 5.1): BC next-action accuracy >= 0.9; BC closed-loop SHD
+    Criteria: BC next-action accuracy >= 0.9; BC closed-loop SHD
     within +0.3 of the teacher at the same budget; decoder RL improves the
     validation score over the BC decoder (paired 95% CI above 0); tool RL does
     not lower it by more than 0.1; decoder RL with a null reward does not

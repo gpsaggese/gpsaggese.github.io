@@ -1,5 +1,5 @@
 """
-Gate G8 (environment and policy part): nothing hidden reaches an agent.
+Nothing hidden reaches an agent: the policy's part of this check.
 
 - Rescaling columns leaves the policy's input unchanged unless the agent calls
   `variance` (the only scale channel, kept for the variance-shortcut study)

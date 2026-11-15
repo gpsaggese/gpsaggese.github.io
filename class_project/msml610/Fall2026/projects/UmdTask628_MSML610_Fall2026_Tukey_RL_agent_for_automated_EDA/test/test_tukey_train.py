@@ -134,8 +134,9 @@ class Test_random_streams(hunitest.TestCase):
         """
         Legacy streams draw what the code drew before the option existed.
 
-        The values were printed by the code at commit 10f4d19, including the
-        shift that two null rewards cause in the graphs drawn after them.
+        The values were printed by the code before the option existed,
+        including the shift that two null rewards cause in the graphs drawn
+        after them.
         """
         # Prepare inputs.
         trainer = _make_trainer("main", self.get_scratch_space(), 1.0)
