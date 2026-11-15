@@ -1,8 +1,11 @@
 """
-Test the batched training steps against the single-state losses.
+Test the training losses: batched steps and the terms of the tool-RL loss.
 
-The single-state losses are the ones the gradient checks verify; the batched
-versions used for training must give the same values and gradients.
+The single-state losses are the ones the gradient checks verify. The batched
+steps used for training give their values (behaviour cloning) and their
+gradients (behaviour cloning, decoder RLOO, tool REINFORCE). The other parts
+of the tool-RL step are checked one by one: the terminal Phi, the value
+regression, the entropy bonus and the KL term.
 
 Import as:
 
@@ -282,7 +285,7 @@ class Test_terminal_phi(hunitest.TestCase):
 
 class Test_accumulate_tool_rl(hunitest.TestCase):
     """
-    Test the value regression in `tukey_rl.accumulate_tool_rl()`.
+    Test the terms of `tukey_rl.accumulate_tool_rl()` besides REINFORCE.
     """
 
     def test1(self) -> None:

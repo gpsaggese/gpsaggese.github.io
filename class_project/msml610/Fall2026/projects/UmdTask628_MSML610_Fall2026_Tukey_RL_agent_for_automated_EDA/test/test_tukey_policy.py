@@ -1,6 +1,9 @@
 """
 Test the policy: acyclic samples, exact probabilities, equivariance, masks.
 
+Also greedy decoding, the greedy agent and the refusal of a checkpoint with
+another feature layout.
+
 Import as:
 
 import test.test_tukey_policy as ttetupol

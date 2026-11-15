@@ -1,6 +1,8 @@
 """
 Test the run records: what a job imports from outside its source snapshot.
 
+Also finished runs, freeze records and the checks of a confirmatory run.
+
 Import as:
 
 import test.test_tukey_runs as tteturun

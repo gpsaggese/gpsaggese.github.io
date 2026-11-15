@@ -1,5 +1,9 @@
 """
-Test the training schedule: curriculum stages and training-task draws.
+Test the trainer: schedules, random streams, settings, phases and checkpoints.
+
+Covered: curriculum stages, training-task draws, the random streams and the
+noise-level schedule, the refused settings, what each phase trains, saved and
+loaded checkpoints, and the evaluation budgets.
 
 Import as:
 

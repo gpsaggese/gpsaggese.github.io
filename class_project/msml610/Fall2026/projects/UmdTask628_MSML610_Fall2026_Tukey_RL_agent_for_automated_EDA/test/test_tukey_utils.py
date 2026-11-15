@@ -1,5 +1,8 @@
 """
-Test the notebook helpers: the Milestone 2 table loader and its PC counts.
+Test the notebook helpers: the Milestone 2 table and the Milestone 3 cells.
+
+Covered: the Milestone 2 table loader and its PC counts; the Milestone 3
+result tables, the policy description, greedy play and the budget curve.
 
 Import as:
 

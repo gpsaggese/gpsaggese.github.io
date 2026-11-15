@@ -1,5 +1,7 @@
 """
-Test the feature encoder: equivariance, masks and directional antisymmetry.
+Test the feature encoder: equivariance, masks, antisymmetry and values.
+
+The values are checked on tool results set by hand.
 
 Import as:
 

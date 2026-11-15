@@ -1,6 +1,9 @@
 """
 Test the Milestone 3 criteria and the confirmatory evaluation's safeguards.
 
+Also the statistics the criteria use, the evaluation of a policy on a set
+and the inputs the actions refuse.
+
 Import as:
 
 import test.test_tukey_eval as ttetueva
