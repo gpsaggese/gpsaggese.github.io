@@ -172,7 +172,9 @@ def _run_group(
         (training needs them, evaluation does not)
     :return: finished episodes, in task order
     """
-    hdbg.dassert_not_in(ttools.STOP, masked_kinds)
+    hdbg.dassert_not_in(
+        ttools.STOP, masked_kinds, "STOP cannot be masked: episodes must end"
+    )
     allowed = np.array([a.kind not in masked_kinds for a in actions])
     envs = [
         tenv.TukeyEnv(task.cfg, budget=task.budget, toolset=toolset)
@@ -183,7 +185,11 @@ def _run_group(
     decisions: List[List[Decision]] = [[] for _ in tasks]
     active = [k for k, ev in enumerate(evidences) if ev.budget_left > 0]
     stop_index = len(actions) - 1
-    hdbg.dassert_eq(actions[stop_index].kind, ttools.STOP)
+    hdbg.dassert_eq(
+        actions[stop_index].kind,
+        ttools.STOP,
+        "The policy's last candidate must be STOP",
+    )
     while active:
         obs = [tfeat.featurize(evidences[k]) for k in active]
         legal = np.stack(

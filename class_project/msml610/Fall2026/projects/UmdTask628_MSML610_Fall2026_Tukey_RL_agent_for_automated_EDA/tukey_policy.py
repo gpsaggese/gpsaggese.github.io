@@ -617,7 +617,11 @@ def load_checkpoint(path: str) -> Tuple["TukeyPolicy", Dict[str, Any]]:
     """
     state = torch.load(path, weights_only=False)
     toolset = state["config"].get("toolset", "m3")
-    hdbg.dassert_eq(state["feature_schema"], tfeat.schema_hash(toolset))
+    hdbg.dassert_eq(
+        state["feature_schema"],
+        tfeat.schema_hash(toolset),
+        "The checkpoint was trained on another feature layout",
+    )
     policy = TukeyPolicy(hidden=state["config"]["hidden"], toolset=toolset)
     # `float()` returns a float32 tensor unchanged.
     state_dict = {
@@ -732,7 +736,11 @@ class PolicyAgent:
         :param evidence: evidence so far
         :return: action
         """
-        hdbg.dassert_eq(evidence.toolset, self.policy.toolset)
+        hdbg.dassert_eq(
+            evidence.toolset,
+            self.policy.toolset,
+            "The evidence and the policy must use the same tool set",
+        )
         actions, _ = self.policy.candidates(evidence.n_nodes)
         legal = legal_mask(actions, evidence)
         with torch.no_grad():
@@ -754,7 +762,11 @@ class PolicyAgent:
         :param evidence: evidence at the end of the episode
         :return: edges `[(parent, child), ...]`
         """
-        hdbg.dassert_eq(evidence.toolset, self.decoder_policy.toolset)
+        hdbg.dassert_eq(
+            evidence.toolset,
+            self.decoder_policy.toolset,
+            "The evidence and the decoder must use the same tool set",
+        )
         with torch.no_grad():
             u, logits = self.decoder_policy.decoder_params(
                 tfeat.featurize(evidence)

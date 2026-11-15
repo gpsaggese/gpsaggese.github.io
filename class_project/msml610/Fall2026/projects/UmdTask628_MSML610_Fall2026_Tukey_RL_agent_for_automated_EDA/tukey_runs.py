@@ -350,7 +350,7 @@ def _check_confirmatory(project_dir: str, freeze_name: str) -> None:
     :param freeze_name: freeze name to check against
     """
     path = _freeze_path(project_dir, freeze_name)
-    hdbg.dassert_file_exists(path)
+    hdbg.dassert_file_exists(path, "A confirmatory run needs a freeze record")
     with open(path) as fh:
         record = json.load(fh)
     git_state = _get_git_state(project_dir)
@@ -364,7 +364,11 @@ def _check_confirmatory(project_dir: str, freeze_name: str) -> None:
         "Files changed since the freeze at '%s'",
         record["commit"],
     )
-    hdbg.dassert_eq(_get_image_id(project_dir), record["image_id"])
+    hdbg.dassert_eq(
+        _get_image_id(project_dir),
+        record["image_id"],
+        "The Docker image differs from the frozen one",
+    )
     if "dependencies" in record:
         # The imported prototype and helpers must be the ones frozen, not
         # merely clean against the current commit.

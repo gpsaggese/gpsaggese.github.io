@@ -430,7 +430,10 @@ def _m3_dev(
         with open(os.path.join(run_dir, "final_eval.json")) as file:
             final = json.load(file)
         hdbg.dassert_eq(
-            final["seeds"], reference["seeds"][: len(final["seeds"])]
+            final["seeds"],
+            reference["seeds"][: len(final["seeds"])],
+            "Run '%s' must be evaluated on the reference's graphs",
+            run_dir,
         )
         scores.append(final["score"])
         shds.append(final["shd_target"])
@@ -617,7 +620,11 @@ def _mean_over_seeds(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     :return: `seeds` and per-graph means of `score`, `shd_target`, `calls`
     """
     for result in results[1:]:
-        hdbg.dassert_eq(result["seeds"], results[0]["seeds"])
+        hdbg.dassert_eq(
+            result["seeds"],
+            results[0]["seeds"],
+            "Seeds can be averaged only over the same graphs",
+        )
     mean = {"seeds": results[0]["seeds"]}
     for key in ("score", "shd_target", "calls"):
         values = np.mean([r[key] for r in results], axis=0)
@@ -680,8 +687,17 @@ def _validation_twin(set_name: str) -> str:
     """
     twin = "V_" + set_name.removeprefix("T_")
     hdbg.dassert(set_name.startswith("T_"), "Not a test set: '%s'", set_name)
-    hdbg.dassert_eq(tsets.EVAL_SETS[twin].task, tsets.EVAL_SETS[set_name].task)
-    hdbg.dassert(not tsets.EVAL_SETS[twin].sealed)
+    hdbg.dassert_eq(
+        tsets.EVAL_SETS[twin].task,
+        tsets.EVAL_SETS[set_name].task,
+        "The twin of '%s' must be drawn from the same task",
+        set_name,
+    )
+    hdbg.dassert(
+        not tsets.EVAL_SETS[twin].sealed,
+        "The twin '%s' must be a validation set",
+        twin,
+    )
     return twin
 
 
@@ -730,7 +746,9 @@ def _load_frozen_plan(
     """
     record, run_id = _check_freeze(freeze_name, project_root)
     plan_path = os.path.join("configs", f"{freeze_name}_confirmatory.json")
-    hdbg.dassert_in(plan_path, record["files"])
+    hdbg.dassert_in(
+        plan_path, record["files"], "The freeze record must pin the plan"
+    )
     with open(os.path.join(project_root, plan_path)) as file:
         plan = json.load(file)
     manifests = [
@@ -803,7 +821,9 @@ def _confirmatory(
         plan, frozen_commit, run_id = _load_frozen_plan(
             freeze_name, project_root, manifest_dir, b_match_path
         )
-    hdbg.dassert_not_intersection(plan["arms"], plan["methods"])
+    hdbg.dassert_not_intersection(
+        plan["arms"], plan["methods"], "An agent is either an arm or a method"
+    )
     # Load the sets and label each graph by its noise family.
     b_match = _load_b_match(b_match_path)
     items: Dict[str, List[Tuple[int, tenv.GraphConfig, str]]] = {}
@@ -855,7 +875,11 @@ def _confirmatory(
     primary = plan["primary"]
     arm_results = per_graph[primary["set"]][primary["arm"]]
     reference = _mean_over_seeds(per_graph[primary["set"]][primary["reference"]])
-    hdbg.dassert_eq(arm_results[0]["seeds"], reference["seeds"])
+    hdbg.dassert_eq(
+        arm_results[0]["seeds"],
+        reference["seeds"],
+        "The primary arm and its reference must play the same graphs",
+    )
     reference["method"] = primary["reference"]
     summary: Dict[str, Any] = {
         "freeze_name": freeze_name,

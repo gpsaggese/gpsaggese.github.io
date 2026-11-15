@@ -312,7 +312,9 @@ def _make_scheduler(
             optimizer, T_max=max(1, n_iters), eta_min=0.01 * base_lr
         )
     else:
-        hdbg.dassert_eq(cfg.lr_schedule, "constant")
+        hdbg.dassert_eq(
+            cfg.lr_schedule, "constant", "Unknown learning-rate schedule"
+        )
         scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda _: 1.0)
     return scheduler
 
@@ -365,7 +367,7 @@ def noise_schedule(
     :param mode: one of `NOISE_MODES`
     :return: `(seed, level, budget fraction)` per graph, in playing order
     """
-    hdbg.dassert_in(mode, NOISE_MODES)
+    hdbg.dassert_in(mode, NOISE_MODES, "Unknown noise-level arm")
     hdbg.dassert_eq(n_entries % 4, 0, "Levels need equal quarters")
     entries = []
     for k in range(n_entries):
@@ -422,7 +424,11 @@ class _Trainer:
         self.out_dir = out_dir
         os.makedirs(out_dir, exist_ok=True)
         torch.manual_seed(cfg.seed)
-        hdbg.dassert_in(cfg.rng_streams, ("legacy", "independent"))
+        hdbg.dassert_in(
+            cfg.rng_streams,
+            ("legacy", "independent"),
+            "Unknown random-stream setting",
+        )
         self.rng = np.random.default_rng(cfg.seed)
         self.generator = torch.Generator().manual_seed(cfg.seed)
         # Null-control rewards: the task stream itself in the legacy setting.
@@ -441,7 +447,11 @@ class _Trainer:
             cfg.train_task,
         )
         if cfg.train_task in NOISE_MODES:
-            hdbg.dassert_eq(cfg.rng_streams, "independent")
+            hdbg.dassert_eq(
+                cfg.rng_streams,
+                "independent",
+                "The noise-level arms draw from independent random streams",
+            )
         # Noise-level study: the current phase's graphs and the next one.
         self.schedule: List[Tuple[int, int, float]] = []
         self.schedule_pos = 0
@@ -963,7 +973,9 @@ def load_init_checkpoint(trainer: _Trainer, path: str) -> None:
     """
     checkpoint = torch.load(path, weights_only=False)
     hdbg.dassert_eq(
-        checkpoint["feature_schema"], tfeat.schema_hash(trainer.cfg.toolset)
+        checkpoint["feature_schema"],
+        tfeat.schema_hash(trainer.cfg.toolset),
+        "The checkpoint was trained on another feature layout",
     )
     trainer.policy.load_state_dict(checkpoint["state_dict"])
     trainer.lineage = checkpoint.get("phase_lineage", "?")

@@ -106,7 +106,7 @@ def bc_tool_loss(
     :param steps: expert decision states
     :return: loss
     """
-    hdbg.dassert_lt(0, len(steps))
+    hdbg.dassert_lt(0, len(steps), "Behaviour cloning needs an expert step")
     losses = []
     for step in steps:
         log_probs = policy.tool_log_probs(step.obs, step.legal)
@@ -154,7 +154,9 @@ def rloo_loss(log_probs: torch.Tensor, rewards: torch.Tensor) -> torch.Tensor:
     :return: loss
     """
     n_samples = rewards.shape[0]
-    hdbg.dassert_lt(1, n_samples)
+    hdbg.dassert_lt(
+        1, n_samples, "The leave-one-out baseline needs at least 2 samples"
+    )
     baseline = (rewards.sum() - rewards) / (n_samples - 1)
     advantages = (rewards - baseline).detach()
     loss = -(advantages * log_probs).mean()
@@ -343,7 +345,9 @@ def tool_advantages(
                 ]
             )
     else:
-        hdbg.dassert_lt(1, n_rollouts)
+        hdbg.dassert_lt(
+            1, n_rollouts, "The leave-one-out baseline needs at least 2 rollouts"
+        )
         totals = np.array(
             [r.sampled_reward - cost * r.n_calls for r in rollouts]
         )
@@ -416,7 +420,7 @@ def accumulate_bc_tool(
     :return: mean loss and next-action accuracy (argmax equals the expert)
     """
     n_total = len(decisions)
-    hdbg.dassert_lt(0, n_total)
+    hdbg.dassert_lt(0, n_total, "Behaviour cloning needs an expert decision")
     total_nll = 0.0
     n_correct = 0
     groups = troll.group_by_nodes(decisions, lambda d: d.obs.node.shape[0])
