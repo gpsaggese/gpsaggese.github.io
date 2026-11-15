@@ -17,7 +17,7 @@ import hashlib
 import importlib.metadata
 import json
 import logging
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -699,7 +699,8 @@ def example_cell3_1_load_m3_comparisons(path: str) -> pd.DataFrame:
     """
     Tabulate the main policy against every comparator of a confirmatory report.
 
-    PC's calls are its distinct CI tests, corrected after the audit.
+    PC's calls are its distinct CI tests; in the audited file they are
+    corrected (`_corrected_pc_calls()`).
 
     :param path: summary written by `tukey_eval.py confirmatory`
     :return: one row per comparator and set: both means, the paired
@@ -738,17 +739,23 @@ def example_cell3_1_load_m3_comparisons(path: str) -> pd.DataFrame:
     return pd.DataFrame(rows).round(3)
 
 
-def example_cell3_2_plot_m3_differences(table: pd.DataFrame) -> None:
+def example_cell3_2_plot_m3_differences(
+    table: pd.DataFrame, *, figsize: Optional[Tuple[float, float]] = None
+) -> None:
     """
     Plot the policy's score difference to each comparator with its interval.
 
     :param table: output of `example_cell3_1_load_m3_comparisons()`
+    :param figsize: figure size in inches; by default 8 wide and 0.4 per
+        comparator high
     """
+    if figsize is None:
+        figsize = (8.0, 0.4 * len(table) + 1.5)
     bounds = table["score_diff_ci"].str.strip("[]").str.split(", ", expand=True)
     low = bounds[0].astype(float)
     high = bounds[1].astype(float)
     labels = table["set"] + " / " + table["comparator"]
-    _, ax = plt.subplots(figsize=(8, 0.4 * len(table) + 1.5), dpi=_DPI)
+    _, ax = plt.subplots(figsize=figsize, dpi=_DPI)
     y = np.arange(len(table))
     ax.errorbar(
         table["score_diff"],
@@ -766,17 +773,20 @@ def example_cell3_2_plot_m3_differences(table: pd.DataFrame) -> None:
     plt.show()
 
 
-def example_cell3_3_plot_budget_curve(path: str) -> None:
+def example_cell3_3_plot_budget_curve(
+    path: str, *, figsize: Tuple[float, float] = (10.0, 3.5)
+) -> None:
     """
     Plot the main policy's score and calls against the budget fraction.
 
     :param path: summary written by `tukey_eval.py confirmatory`
+    :param figsize: figure size in inches
     """
     with open(path) as file:
         summary = json.load(file)
     curve = pd.DataFrame(summary["budget_curve"])
     reference = summary["primary"]["reference_score"]
-    _, axes = plt.subplots(1, 2, figsize=(10, 3.5), dpi=_DPI)
+    _, axes = plt.subplots(1, 2, figsize=figsize, dpi=_DPI)
     axes[0].plot(
         curve["budget_frac"], curve["score"], marker="o", label="policy"
     )

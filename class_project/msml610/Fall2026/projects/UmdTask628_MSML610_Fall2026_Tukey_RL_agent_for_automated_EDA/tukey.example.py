@@ -244,9 +244,13 @@ utils.example_cell3_2_plot_m3_differences(table)
 # **Guided usage**
 # - Points right of the dashed line favour the policy; an interval crossing it
 #   is not a difference
-#
+
+# %% [markdown]
 # **Implementation** `example_cell3_2_plot_m3_differences()`
 # - Reads the table of Cell 3.1 (run `m3_confirmatory`)
+
+# %%
+hintros.print_obj_info(utils.example_cell3_2_plot_m3_differences)
 
 # %% [markdown]
 # ## Cell 3.3: The tool budget

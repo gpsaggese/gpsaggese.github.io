@@ -372,7 +372,7 @@ display(utils.cell4_3_sample_graphs(policy, inst, 50, n_samples=5))
 # - `sample_graphs()` and `order_edge_log_prob()` from `tukey_policy`
 
 # %%
-hintros.print_obj_info(tpolic.sample_graphs)
+hintros.print_obj_info(utils.cell4_3_sample_graphs)
 
 # %% [markdown]
 # ## Cell 4.4: The tool budget on one instance
