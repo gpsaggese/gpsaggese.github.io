@@ -37,11 +37,11 @@
 | `tukey_policy.py` | The policy: a tool chooser over the legal calls plus STOP, and a decoder that samples a causal order, then the edges along it |
 | `tukey_rollout.py` | Plays episodes with a policy through the same `Evidence` the scripted agent uses |
 | `tukey_rl.py` | The training losses: behaviour cloning (A), decoder RL with a leave-one-out baseline (B), tool REINFORCE with optional shaping (C) |
-| `tukey_train.py` | Training runs: one preset per Milestone 3 variant, and `spike`, a smoke run of a few minutes |
+| `tukey_train.py` | Training runs: one preset per Milestone 3 variant, and `spike`, a smoke run of a few minutes; the Milestone 4 and noise-study presets are defined here too, but need sets that arrive with `PR_G1` |
 | `tukey_eval.py` | Matched budgets, the development criterion, the confirmatory evaluation and its safeguards, training diagnostics |
-| `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check that gates the sealed sets |
+| `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check a confirmatory run must pass before it starts |
 | `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran |
-| `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; code outside the confirmatory run refuses to load them |
+| `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; the evaluation code loads them only in the confirmatory command. This guards against loading them by accident; it is not a lock, since their seeds follow from the code |
 | `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
 | `checkpoints/m3_main_s0_fp16.pt` | One trained policy (seed 0) in half precision, 385 KB, read by the API notebook; its JSON shows the same scores as the original on 100 validation graphs |
 | `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`) |
@@ -147,6 +147,13 @@
 - On 600 sealed synthetic graphs (5 seeds) the trained policy beats the scripted
   rule: score -0.275 vs -0.413 (+0.138, 95% CI [0.125, 0.151]); structural
   distance 4.25 vs 5.86
+  - This comparison cannot be repeated from this repository: the 15 trained
+    policies of the run are not committed, and the freeze record
+    (`results/m3/FREEZE.json`) names a commit and a Docker image of the local
+    runs of Oct 13. What can be checked here: the four committed frozen
+    inputs (the two manifests, the plan, the matched budgets) have the
+    recorded hashes, and the summary follows from the per-graph values in
+    `results/m3/confirmatory.primary.json`
 - On the same graphs GES (-0.211) and DirectLiNGAM (-0.184) beat the policy;
   PC is about level
 - A decoder-only control recovers the gain on 600 validation graphs: keeping

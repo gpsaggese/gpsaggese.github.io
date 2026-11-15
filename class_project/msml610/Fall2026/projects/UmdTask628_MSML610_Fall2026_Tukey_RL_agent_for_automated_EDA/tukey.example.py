@@ -205,11 +205,13 @@ hintros.print_obj_info(utils.example_cell2_2_plot_m2_heatmap)
 #   decoder refresh) were frozen with their evaluation code
 #   (`results/m3/FREEZE.json`) and evaluated once on the sealed sets `T_main`
 #   (600 graphs) and `T_proto` (200, the prototype's own setting)
-# - Criterion, written in the frozen plan (`configs/m3_confirmatory.json`)
-#   before the run: on `T_main`, with the policy at the matched budget, the
-#   95% interval of the score difference to the prototype's rule (bootstrap
-#   over seeds, then graphs) is above 0, the interval of the SHD difference is
-#   below 0, and at least 4 of 5 seeds are favourable on both
+# - The frozen plan (`configs/m3_confirmatory.json`) names the comparison: the
+#   main recipe against the prototype's rule on `T_main`, with the policy at
+#   the matched budget
+# - The decision rule is `_criterion()` in `tukey_eval.py`, frozen with the
+#   plan before the run: the 95% interval of the score difference to the rule
+#   (bootstrap over seeds, then graphs) is above 0, the interval of the SHD
+#   difference is below 0, and at least 4 of the 5 seeds are favourable on both
 # - As run: the policy was capped at the matched budget and the rule was not
 #   (it stops by itself and made more calls), a resource difference whose
 #   effect was not isolated
@@ -318,6 +320,11 @@ display(utils.example_cell3_4_load_m3_ablations(variants))
 #   (`after_D`)
 # - These are the 100 validation graphs every run scores during training;
 #   Cell 3.4 uses all 600, so its means differ
+# - A stored diagnostic points the same way as the curves below
+#   (`results/m3/grad_variance.json`: seed 0, 8 training graphs with 8
+#   rollouts each, 50 repetitions): the shaped estimator of the tool gradient
+#   has the larger variance, 270 against 15 after decoder RL (its value head
+#   is untrained there) and 29 against 12 after tool RL
 
 # %%
 curves = utils.example_cell3_5_load_curves(

@@ -86,6 +86,11 @@
   entropy bonus)
 - **Why**: the spec allows REINFORCE or PPO; cloning avoids a random start
 - **Alternatives**: PPO from scratch
+- **Limits**: the tool head's shaped return (value baseline, terminal score
+  averaged over decoder samples) showed no benefit in development: learning
+  was not faster and the gradient variance was higher (example notebook,
+  Cell 3.5). It stays in the main recipe because the confirmatory run was
+  frozen with it
 - **Status**: accepted
 
 ## Process

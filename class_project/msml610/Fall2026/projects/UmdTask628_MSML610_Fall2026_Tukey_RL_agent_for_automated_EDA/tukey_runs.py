@@ -21,7 +21,8 @@ superproject points to.
 
 The script runs on the host (stdlib + helpers only) and is called by
 `run_job.sh`. With `--dry_run`, `prepare`, `finalize` and `freeze` log what
-they would write and write nothing; the other actions only read.
+they would write and write nothing but the script's own log file
+(`tukey_runs.py.log`); the other actions only read.
 
 # Usage Example
 
@@ -344,7 +345,14 @@ def _freeze(project_dir: str, freeze_name: str, files: List[str]) -> None:
 
 def _check_confirmatory(project_dir: str, freeze_name: str) -> None:
     """
-    Check that the current state matches a freeze record exactly.
+    Check the current state against a freeze record.
+
+    Compared: a clean project tree; no file changed since the frozen commit
+    except the record itself; the Docker image id; the hash of every file the
+    record lists; and, for a record with a `dependencies` entry, the imported
+    prototype files and the helpers checkout. A record written before that
+    entry existed (the Milestone 3 record) holds a helpers commit, which is
+    not compared.
 
     :param project_dir: project directory
     :param freeze_name: freeze name to check against

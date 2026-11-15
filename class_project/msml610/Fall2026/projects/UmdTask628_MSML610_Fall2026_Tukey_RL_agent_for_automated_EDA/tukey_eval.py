@@ -365,8 +365,9 @@ def _criterion(
 
     The criterion is met when the seed-averaged paired difference favours the
     policy on both the combined score and `shd_target` (95% interval from a
-    bootstrap over seeds then graphs) and at least 4 of 5 seeds favour it on
-    both.
+    bootstrap over seeds then graphs) and at least 4 seeds favour it on both.
+    The rule was written for 5 seeds: with fewer than 4 seeds it cannot be
+    met, whatever the seeds show.
 
     :param scores: per-seed, per-graph combined scores of the policy
     :param shds: per-seed, per-graph `shd_target` of the policy
@@ -530,8 +531,9 @@ def _grad_variance(
     :param n_reps: repetitions
     :param out: output JSON path
     :return: per checkpoint: total variance of each estimator over the
-        repetitions, their ratio, signal-to-noise ratios, and whether the two
-        mean gradients agree within sampling error
+        repetitions, their ratio, signal-to-noise ratios, the cosine of the
+        two mean gradients, and the squared gap between them divided by the
+        gap expected from sampling error alone (about 1 when they agree)
     """
     cfg = ttrain.TrainConfig()
     n_graphs = n_graphs or cfg.tool_graphs
@@ -709,7 +711,14 @@ def _check_freeze(
     freeze_name: str, project_root: str
 ) -> Tuple[Dict[str, Any], str]:
     """
-    Check that this is a confirmatory run of a freeze with unchanged files.
+    Check that this run was prepared for a freeze whose files are unchanged.
+
+    Two things are checked here: the run's `provenance.json` (one level above
+    the source snapshot) names this freeze, and every file the freeze record
+    lists has its recorded hash under `project_root`. The commit, the image
+    and the clean tree are checked on the host by `tukey_runs.py`, before the
+    run starts. This guards against loading a sealed set by accident; it is
+    not a lock, since both files can be written by hand.
 
     :param freeze_name: freeze record name (e.g., "m3")
     :param project_root: project directory, against which frozen paths
@@ -784,13 +793,16 @@ def _confirmatory(
     """
     Run the single confirmatory evaluation of a frozen pipeline.
 
-    Runs only inside a run prepared with `run_job.sh --confirmatory
-    <freeze_name>`, whose host-side check matched the code and image to the
-    freeze record. The frozen plan `configs/<freeze_name>_confirmatory.json`
-    names the sealed sets, the policy arms (checkpoints, budget fraction),
-    the non-learned methods with their parameters, the primary comparison and
-    the budget curve; every file the evaluation reads must be pinned in the
-    freeze record, and the hashes are checked again here.
+    Meant for a run prepared with `run_job.sh --confirmatory <freeze_name>`,
+    whose host-side check matched the code and image to the freeze record;
+    what is checked here is in `_check_freeze()`. The frozen plan
+    `configs/<freeze_name>_confirmatory.json` names the sealed sets, the
+    policy arms (checkpoints, budget fraction), the non-learned methods with
+    their parameters, the primary comparison and the budget curve; every
+    input the evaluation reads must be listed in the freeze record. The plan
+    and the checkpoints are read from `project_root`, where their hashes were
+    checked; the manifests and the matched budgets are read from the run's
+    snapshot, which the host-side check made equal to the committed files.
 
     A dry run follows the same plan on the validation twin of every sealed
     set, without any check: it exercises the whole pipeline before the
@@ -1035,7 +1047,7 @@ def _data_dependence(
 
     On the first 50 `V_main` graphs at the matched budget, the greedy graph is
     compared with the graph emitted (a) on another validation instance with
-    the same number of variables, scored against this instance's graph, and
+    the same number of variables, and
     (b) on this instance's rows with every column shuffled independently,
     which removes every dependence between variables.
 
@@ -1099,7 +1111,7 @@ def _bc_diagnostics(
     For mistakes it records what the policy chose instead and, when both
     choices are CI tests, how close they were on the teacher's own ordering
     score (`|r|` of the pair, or `max(|r_ik|, |r_jk|)` of the conditioning
-    variable).
+    variable; of the first one when a test conditions on two).
 
     :param checkpoint: saved policy (`tukey_train.py`)
     :param manifest_dir: directory of the manifests

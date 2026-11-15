@@ -8,7 +8,7 @@
 #   The template's `docker_cmd.sh` uses one fixed name and kills any running
 #   container with it, so concurrent jobs must not go through it
 # - `tukey_runs.py finalize` records the exit code, hashes the outputs into
-#   `SHA256SUMS` and makes the run directory read-only
+#   `SHA256SUMS` and makes the run's files read-only
 #
 # Usage:
 # > ./run_job.sh <run_id> "<command, run from runs/<run_id>/src>"

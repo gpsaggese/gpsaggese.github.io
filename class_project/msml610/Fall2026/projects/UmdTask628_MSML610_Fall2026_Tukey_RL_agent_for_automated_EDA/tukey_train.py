@@ -47,7 +47,7 @@ same list, so the arms differ only in the order of the same graphs.
     --init_checkpoint runs_out/spike_seed0/policy_after_A.pt
 
 - Check the settings of a run and log what it would write, without training
-  or writing anything:
+  (only the script's own log file, `tukey_train.py.log`, is written):
 > tukey_train.py --preset spike --out_dir runs_out/spike_seed0 --seed 0 \
     --dry_run
 """
@@ -550,7 +550,8 @@ class _Trainer:
         Draw training graphs and their tool budgets from the task stream.
 
         Budgets are `U[low, 1] x budget_frac_max x B_match(d)`, where `low` is
-        0 except in the first two curriculum stages.
+        0 except in the first two curriculum stages, rounded with Python's
+        `round()` (a half goes to the even integer: 12.5 to 12, 37.5 to 38).
 
         :param n_graphs: number of graphs
         :param progress: fraction of the current phase already done
@@ -640,8 +641,8 @@ class _Trainer:
         """
         Measure next-action agreement with the teacher on validation graphs.
 
-        Budgets are drawn as in training (U[0, 1] x B_match(d)) from a fixed
-        generator, so every evaluation scores the same decisions.
+        Budgets are U[0, 1] x B_match(d) from a fixed generator, whatever the
+        run's `budget_frac_max`, so every evaluation scores the same decisions.
         """
         if not self.eval_tasks:
             return {}
