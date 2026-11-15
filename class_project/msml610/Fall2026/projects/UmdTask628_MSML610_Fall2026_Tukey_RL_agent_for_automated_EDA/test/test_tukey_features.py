@@ -7,7 +7,8 @@ import test.test_tukey_features as ttetufea
 """
 
 import logging
-from typing import List
+import math
+from typing import Dict, List
 
 import numpy as np
 
@@ -50,6 +51,21 @@ def _evidence(x: np.ndarray, actions: List[ttools.Action]) -> ttools.Evidence:
     evidence = ttools.Evidence(ttools.ToolCache(x), budget=len(actions) + 5)
     for action in actions:
         evidence.record(action)
+    return evidence
+
+
+def _hand_evidence(
+    results: Dict[ttools.Action, Dict[str, float]],
+) -> ttools.Evidence:
+    """
+    Build an evidence on 4 variables whose tool results are set by hand.
+
+    :param results: result of each tool call, with the keys the features read
+    :return: evidence holding exactly these results
+    """
+    x = np.random.default_rng(0).normal(size=(200, 4))
+    evidence = ttools.Evidence(ttools.ToolCache(x), budget=10)
+    evidence.results.update(results)
     return evidence
 
 
@@ -163,6 +179,129 @@ class Test_featurize(hunitest.TestCase):
         (12, 12) (12, 12, 20) (10,)
         """
         self.assert_equal(actual, expected, dedent=True)
+
+    def test5(self) -> None:
+        """
+        CI tests of a pair with |pcorr| 0.4 and 0.1 give `min_abs_pcorr` 0.1.
+        """
+        # Prepare inputs.
+        evidence = _hand_evidence(
+            {
+                ttools.ci_test_action(0, 1, (2,)): {"pcorr": 0.4, "p": 0.5},
+                ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": -0.1, "p": 0.5},
+            }
+        )
+        k = tfeat.PAIR_FEATURES.index("min_abs_pcorr")
+        # Run test.
+        obs = tfeat.featurize(evidence)
+        # Check outputs.
+        # Features are stored as float32.
+        self.assertAlmostEqual(float(obs.pair[0, 1, k]), 0.1, places=6)
+
+    def test6(self) -> None:
+        """
+        P-values 0.02 then 0.2 of a pair: the larger p and its set size count.
+
+        The test given two variables (p = 0.02) comes first, the one given
+        one variable (p = 0.2) second; `best_sep_size` is the set size over 2.
+        """
+        # Prepare inputs.
+        evidence = _hand_evidence(
+            {
+                ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": 0.3, "p": 0.02},
+                ttools.ci_test_action(0, 1, (2,)): {"pcorr": 0.1, "p": 0.2},
+            }
+        )
+        names = ("indep_p01", "indep_p05", "best_sep_size")
+        columns = [tfeat.PAIR_FEATURES.index(name) for name in names]
+        # Run test.
+        obs = tfeat.featurize(evidence)
+        # Check outputs.
+        actual = [float(obs.pair[0, 1, k]) for k in columns]
+        self.assertEqual(actual, [1.0, 1.0, 0.5])
+
+    def test7(self) -> None:
+        """
+        A CI test given two variables, with none given one, sets `ci_mask`.
+        """
+        # Prepare inputs.
+        evidence = _hand_evidence(
+            {ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": 0.1, "p": 0.2}}
+        )
+        k = tfeat.PAIR_FEATURES.index("ci_mask")
+        # Run test.
+        obs = tfeat.featurize(evidence)
+        # Check outputs.
+        self.assertEqual((obs.pair[0, 1, k], obs.pair[1, 0, k]), (1.0, 1.0))
+
+    def test8(self) -> None:
+        """
+        Residual dependences 0.1 and 0.5 give `proto_dir` 0.4 and -0.4.
+
+        Regressing 1 on 0 leaves a dependence of 0.1 and regressing 0 on 1
+        leaves 0.5; the smaller one favours 0 -> 1.
+        """
+        # Prepare inputs.
+        evidence = _hand_evidence(
+            {
+                ttools.regress_action(1, (0,)): {
+                    "r2": 0.3,
+                    "t_0": 2.0,
+                    "resid_dep": 0.1,
+                    "resid_ad": 0.5,
+                },
+                ttools.regress_action(0, (1,)): {
+                    "r2": 0.3,
+                    "t_1": 2.0,
+                    "resid_dep": 0.5,
+                    "resid_ad": 0.5,
+                },
+            }
+        )
+        k = tfeat.PAIR_FEATURES.index("proto_dir")
+        # Run test.
+        obs = tfeat.featurize(evidence)
+        # Check outputs.
+        # Features are stored as float32.
+        self.assertAlmostEqual(float(obs.pair[0, 1, k]), 0.4, places=6)
+        self.assertAlmostEqual(float(obs.pair[1, 0, k]), -0.4, places=6)
+
+    def test9(self) -> None:
+        """
+        Two regressions of variable 2 with R2 0.3 and 0.6: its best R2 is 0.6.
+        """
+        # Prepare inputs.
+        result = {"t_0": 2.0, "t_1": 2.0, "resid_dep": 0.1, "resid_ad": 0.5}
+        evidence = _hand_evidence(
+            {
+                ttools.regress_action(2, (0,)): {**result, "r2": 0.3},
+                ttools.regress_action(2, (1,)): {**result, "r2": 0.6},
+            }
+        )
+        k = tfeat.NODE_FEATURES.index("best_r2_as_target")
+        # Run test.
+        obs = tfeat.featurize(evidence)
+        # Check outputs.
+        # Features are stored as float32.
+        self.assertAlmostEqual(float(obs.node[2, k]), 0.6, places=6)
+
+
+class Test_signed_log1p(hunitest.TestCase):
+    """
+    Test `tukey_features._signed_log1p()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A negative statistic keeps its sign: -3 maps to -log(4).
+        """
+        # Prepare inputs.
+        value = -3.0
+        # Run test.
+        actual = tfeat._signed_log1p(value)
+        # Check outputs.
+        # `log1p(3)` and `log(4)` may differ in the last bit.
+        self.assertAlmostEqual(actual, -math.log(4.0), places=12)
 
 
 class Test_schema(hunitest.TestCase):
