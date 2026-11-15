@@ -30,7 +30,7 @@ import tukey_policy as tpolic
 """
 
 import logging
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -715,19 +715,16 @@ class PolicyAgent:
         *,
         greedy: bool,
         seed: int = 0,
-        decoder_policy: Optional[TukeyPolicy] = None,
     ) -> None:
         """
         Wrap a policy.
 
-        :param policy: policy whose tool tower picks calls
+        :param policy: policy whose tool tower picks calls and whose decoder
+            emits the graph
         :param greedy: take the most likely action and graph
         :param seed: seed of the sampling generator
-        :param decoder_policy: policy whose decoder emits the graph
-            - Default: None means `policy`
         """
         self.policy = policy
-        self.decoder_policy = decoder_policy or policy
         self.greedy = greedy
         self.generator = torch.Generator().manual_seed(seed)
 
@@ -766,13 +763,11 @@ class PolicyAgent:
         """
         hdbg.dassert_eq(
             evidence.toolset,
-            self.decoder_policy.toolset,
-            "The evidence and the decoder must use the same tool set",
+            self.policy.toolset,
+            "The evidence and the policy must use the same tool set",
         )
         with torch.no_grad():
-            u, logits = self.decoder_policy.decoder_params(
-                tfeat.featurize(evidence)
-            )
+            u, logits = self.policy.decoder_params(tfeat.featurize(evidence))
         if self.greedy:
             B = greedy_graph(u, logits)
         else:

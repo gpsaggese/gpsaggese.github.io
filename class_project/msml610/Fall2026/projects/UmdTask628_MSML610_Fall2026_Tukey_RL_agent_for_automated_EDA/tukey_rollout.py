@@ -344,22 +344,19 @@ def evaluate_policy(
     tasks: List[Task],
     *,
     generator: torch.Generator,
-    decoder_policy: Optional[tpolic.TukeyPolicy] = None,
     random_tools: bool = False,
 ) -> List[Dict]:
     """
     Play tasks greedily, decode the greedy graph and score it.
 
-    :param policy: policy whose tool tower plays
+    :param policy: policy whose tool tower plays and whose decoder emits the
+        graph
     :param tasks: tasks
     :param generator: random generator (used only with `random_tools`)
-    :param decoder_policy: policy whose decoder emits the graph
-        - Default: None means `policy`
     :param random_tools: play uniform random tool calls instead of the tool
         tower (the decoder still emits the graph)
     :return: score dictionary per task (`TukeyEnv.submit_graph()`)
     """
-    decoder_policy = decoder_policy or policy
     episodes = run_policy_episodes(
         policy,
         tasks,
@@ -373,10 +370,10 @@ def evaluate_policy(
     for positions in groups.values():
         batch = tpolic.stack_observations(
             [episodes[k].final_obs for k in positions],
-            dtype=decoder_policy.dtype,
+            dtype=policy.dtype,
         )
         with torch.no_grad():
-            u, logits = decoder_policy.decoder_params_batch(batch)
+            u, logits = policy.decoder_params_batch(batch)
         for row, k in enumerate(positions):
             B = tpolic.greedy_graph(u[row], logits[row])
             edges = [(int(i), int(j)) for i, j in np.argwhere(B == 1)]
