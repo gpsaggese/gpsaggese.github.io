@@ -4,6 +4,9 @@ Gate G8 (environment and policy part): nothing hidden reaches an agent.
 - Rescaling columns leaves the policy's input unchanged unless the agent calls
   `variance` (the only scale channel, kept for the variance-shortcut study)
 - Test rows set to NaN change no observation, action or emitted graph
+- An instance with another true graph and NaN test rows around the same
+  training rows gives the same observation, actions and emitted graph, from
+  `reset()` on
 - (In `test_tukey_env.py`: `info` is whitelisted and the evidence holds only
   the training rows)
 
@@ -17,6 +20,7 @@ import test.test_tukey_leaks as ttetulea
 
 import dataclasses
 import logging
+import unittest.mock as umock
 
 import numpy as np
 import torch
@@ -114,3 +118,39 @@ class Test_leaks(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(actions_1, actions_2)
         self.assertTrue(np.array_equal(B_1, B_2))
+
+    def test3(self) -> None:
+        """
+        Another true graph and NaN test rows change nothing, from reset on.
+
+        The second environment gets an instance whose hidden parts (true graph,
+        weights, noise, test rows) come from another seed or are NaN; only its
+        training rows are those of the first.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=16)
+        cfg = tenv.GraphConfig(family="mixed")
+        inst = tenv.sample_instance(cfg, 32)
+        other = tenv.sample_instance(cfg, 33)
+        self.assertFalse(np.array_equal(inst.truth.B, other.truth.B))
+        hidden_swapped = dataclasses.replace(
+            other, d_train=inst.d_train, d_test=other.d_test * np.nan
+        )
+        # Run test.
+        played = []
+        for instance in (inst, hidden_swapped):
+            env = tenv.TukeyEnv(cfg, budget=8)
+            with umock.patch.object(
+                tenv, "sample_instance", return_value=instance
+            ):
+                evidence, _ = env.reset(seed=32)
+            obs = tfeat.featurize(evidence)
+            played.append((obs, *_play_greedy(policy, env)))
+        # Check outputs.
+        for name in ("node", "pair", "glob"):
+            np.testing.assert_array_equal(
+                getattr(played[0][0], name), getattr(played[1][0], name)
+            )
+        self.assertEqual(played[0][1], played[1][1])
+        self.assertTrue(np.array_equal(played[0][2], played[1][2]))
