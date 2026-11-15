@@ -289,6 +289,20 @@ class Test_confirmatory(hunitest.TestCase):
         # Run test and check outputs.
         self._assert_refused(src, root, "must be frozen")
 
+    def test4(self) -> None:
+        """
+        A summary path that does not end in `.json` is refused.
+        """
+        # Prepare inputs.
+        out = os.path.join(self.get_scratch_space(), "summary.txt")
+        # Run test.
+        with self.assertRaises(AssertionError) as context:
+            teval._confirmatory(
+                "m3", ".", "configs/sets", "configs/b_match.json", out, 1
+            )
+        # Check outputs.
+        self.assertIn("must end in '.json'", str(context.exception))
+
 
 class Test_validation_twin(hunitest.TestCase):
     """
@@ -414,6 +428,30 @@ class Test_grad_variance(hunitest.TestCase):
         self.assertGreater(entry["variance_unshaped"], 0.0)
         self.assertLessEqual(abs(entry["cosine_of_means"]), 1.0 + 1e-9)
         self.assertTrue(np.isfinite(entry["mean_gap_ratio"]))
+
+
+class Test_demo_checkpoint(hunitest.TestCase):
+    """
+    Write the half-precision copy of a policy that the notebooks load.
+    """
+
+    def test1(self) -> None:
+        """
+        A copy path that does not end in `.pt` is refused before any write.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        checkpoint = os.path.join(root, "ckpt.pt")
+        _save_untrained_policy(checkpoint, "m3")
+        out = os.path.join(root, "copy.bin")
+        # Run test.
+        with self.assertRaises(AssertionError) as context:
+            teval._demo_checkpoint(
+                checkpoint, out, "configs/sets", "configs/b_match.json", 1
+            )
+        # Check outputs.
+        self.assertIn("must end in '.pt'", str(context.exception))
+        self.assertFalse(os.path.exists(out))
 
 
 def _write_g7_run(

@@ -844,6 +844,8 @@ def _confirmatory(
         (0 keeps all)
     :return: summary
     """
+    # The per-graph and primary files are named by replacing `.json` in `out`.
+    hdbg.dassert(out.endswith(".json"), "--out '%s' must end in '.json'", out)
     hdbg.dassert(dry_run or not dry_run_graphs, "Only a dry run is truncated")
     if dry_run:
         plan_path = os.path.join("configs", f"{freeze_name}_confirmatory.json")
@@ -1028,6 +1030,8 @@ def _demo_checkpoint(
     :param n_graphs: validation graphs compared
     :return: comparison
     """
+    # The comparison is named by replacing `.pt` in `out` with `.json`.
+    hdbg.dassert(out.endswith(".pt"), "--out '%s' must end in '.pt'", out)
     state = torch.load(checkpoint, weights_only=True)
     state["state_dict"] = {
         key: value.half() if value.is_floating_point() else value
