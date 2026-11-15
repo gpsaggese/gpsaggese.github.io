@@ -51,6 +51,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import stat
 import subprocess
 from typing import Any, Dict, List
@@ -274,6 +275,22 @@ def _write_json(path: str, obj: Dict[str, Any]) -> None:
     with open(path, "w") as fh:
         json.dump(obj, fh, indent=2, sort_keys=True)
         fh.write("\n")
+
+
+def _check_run_id(run_id: str) -> None:
+    """
+    Refuse a run id that is not a plain folder name under `runs/`.
+
+    :param run_id: run name (e.g., "m3_main_s0")
+    """
+    # No `/` and no leading `.`, so `runs/<run_id>` stays inside `runs/`.
+    hdbg.dassert(
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id) is not None,
+        "Run id '%s' must start with a letter or digit and hold only "
+        "letters, digits, '_', '.' and '-'",
+        run_id,
+    )
+    hdbg.dassert_not_in("..", run_id, "Run id '%s' holds '..'", run_id)
 
 
 # #############################################################################
@@ -650,6 +667,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     project_dir = os.path.abspath(args.project_dir)
     if args.action in ("prepare", "finalize", "verify"):
         hdbg.dassert_ne(args.run_id, "", "--run_id is required")
+        _check_run_id(args.run_id)
     run_dir = os.path.join(project_dir, "runs", args.run_id)
     if args.action == "prepare":
         if args.dry_run:

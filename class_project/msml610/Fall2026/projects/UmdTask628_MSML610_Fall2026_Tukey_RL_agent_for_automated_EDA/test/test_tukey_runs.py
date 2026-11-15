@@ -426,3 +426,21 @@ class Test_tukey_runs_py(hunitest.TestCase):
                 truns._main(parser)
         # Check outputs.
         self.assertEqual(os.listdir(project_dir), [])
+
+    def test2(self) -> None:
+        """
+        Test that a run id other than a plain folder name is refused, also in
+        a dry run.
+        """
+        # Prepare inputs.
+        project_dir = self.get_scratch_space()
+        common = ["--project_dir", project_dir, "--dry_run"]
+        run_ids = ["../x", "a/b", "a..b"]
+        # Run test and check outputs.
+        for run_id in run_ids:
+            argv = ["tukey_runs.py", "prepare", "--run_id", run_id] + common
+            parser = truns._parse()
+            with umock.patch("sys.argv", argv):
+                with self.assertRaises(AssertionError, msg=run_id):
+                    truns._main(parser)
+        self.assertEqual(os.listdir(project_dir), [])
