@@ -16,14 +16,12 @@ the script's own log file (`tukey_batch.py.log`).
 
 # Usage Example
 
-- Run the noise study's development evaluation, four jobs at a time:
-> tukey_batch.py --jobs noise_dev_jobs.json --parallel 4 \
-    --out noise_dev_batch.json
+- Run the jobs of a list, four at a time:
+> tukey_batch.py --jobs jobs.json --parallel 4 --out batch.json
 
 - Log the jobs that would run and the summary that would be written, without
   running the jobs or writing the summary:
-> tukey_batch.py --jobs noise_dev_jobs.json --out noise_dev_batch.json \
-    --dry_run
+> tukey_batch.py --jobs jobs.json --out batch.json --dry_run
 
 Import as:
 

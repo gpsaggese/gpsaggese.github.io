@@ -44,7 +44,7 @@
 | `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; the evaluation code loads them only in the confirmatory command. This guards against loading them by accident; it is not a lock, since their seeds follow from the code |
 | `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
 | `checkpoints/m3_main_s0_fp16.pt` | One trained policy (seed 0) in half precision, 385 KB, read by the API notebook; its JSON shows the same scores as the original on 100 validation graphs |
-| `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`) |
+| `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`, with `test_tukey_env.py`) |
 
 ## From `PR_B1`: Milestones 1-2
 
@@ -99,7 +99,8 @@
   Milestone 2 table takes about 1.5 minutes with 10 workers
 - Train a small policy (smoke run: 60 behaviour-cloning, 40 decoder-RL and 10
   tool-RL updates, with an evaluation on 100 validation graphs after each
-  phase; 155-229 s measured on a 14-core Apple-silicon laptop):
+  phase; 100-229 s measured on a 14-core Apple-silicon laptop, depending on
+  its other load):
 
   ```bash
   > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset spike --dst_dir tmp.spike_s0 --seed 0"
@@ -155,7 +156,8 @@
     recorded hashes, and the summary follows from the per-graph values in
     `results/m3/confirmatory.primary.json`
 - On the same graphs GES (-0.211) and DirectLiNGAM (-0.184) beat the policy;
-  PC is about level
+  PC is 0.021 behind it on the score (95% CI [0.004, 0.038]), with no
+  difference in structural distance
 - A decoder-only control recovers the gain on 600 validation graphs: keeping
   the cloned tool head and training only the decoder gives +0.137 [0.124, 0.150]
   over the rule, against +0.141 [0.128, 0.154] for the full recipe; a gain from
