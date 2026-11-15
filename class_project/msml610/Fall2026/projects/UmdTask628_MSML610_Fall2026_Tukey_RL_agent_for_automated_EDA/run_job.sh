@@ -19,14 +19,23 @@
 # completely before running: editing this file while a job runs cannot change
 # the commands that job still has to execute.
 main() {
+    # """
+    # Snapshot the committed source, run the command in its own container
+    # and close the run.
+    #
+    # :param --confirmatory: freeze name the run must match (optional)
+    # :param run_id: unique run name (its directory is `runs/<run_id>`)
+    # :param command: command to run from `runs/<run_id>/src`
+    # """
     # Exit immediately if any command exits with a non-zero status.
     set -e
 
     # Import the template's docker helpers.
     GIT_ROOT=$(git rev-parse --show-toplevel)
-    source $GIT_ROOT/class_project/project_template/utils.sh
+    source "$GIT_ROOT/class_project/project_template/utils.sh"
 
-    # Parse the arguments.
+    # Parse the arguments. `CONFIRMATORY_ARGS` is two words
+    # (`--confirmatory <freeze_name>`) or none, so it is expanded unquoted.
     CONFIRMATORY_ARGS=""
     while [[ "$1" == "--confirmatory" ]]; do
         CONFIRMATORY_ARGS="--confirmatory $2"
@@ -45,11 +54,11 @@ main() {
     cd "$PROJECT_DIR"
 
     # Load the image name (REPO_NAME, IMAGE_NAME, FULL_IMAGE_NAME).
-    get_docker_vars_script ${BASH_SOURCE[0]}
+    get_docker_vars_script "${BASH_SOURCE[0]}"
     source $DOCKER_NAME
 
     # Snapshot the committed source and write the initial provenance.
-    export PYTHONPATH=$GIT_ROOT:$GIT_ROOT/helpers_root
+    export PYTHONPATH="$GIT_ROOT:$GIT_ROOT/helpers_root"
     python3 tukey_runs.py prepare --run_id "$RUN_ID" $CONFIRMATORY_ARGS \
         --command "$CMD"
 
@@ -59,17 +68,17 @@ main() {
     DOCKER_CMD=$(get_docker_cmd)
     DOCKER_OPTS=$(get_docker_bash_options $CONTAINER_NAME "" "")
     cleanup_container_on_exit
-    RUN_DIR_IN_CONTAINER=/git_root/$REL_DIR/runs/$RUN_ID
+    RUN_DIR_IN_CONTAINER="/git_root/$REL_DIR/runs/$RUN_ID"
     set +e
     # One BLAS thread per job: jobs run in parallel, and multithreaded BLAS on the
     # small matrices of this project thrashes when cores are shared.
     THREAD_OPTS="-e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 -e MKL_NUM_THREADS=1"
     # Launch the image by the immutable ID `prepare` recorded (and, for a
     # confirmatory run, checked against the freeze), not by its movable tag.
-    IMAGE_ID=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['image_id'])" runs/$RUN_ID/provenance.json)
+    IMAGE_ID=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['image_id'])" "runs/$RUN_ID/provenance.json")
     $DOCKER_CMD run --rm -i $DOCKER_OPTS $THREAD_OPTS $IMAGE_ID bash -c \
         "cd $RUN_DIR_IN_CONTAINER/src && pip freeze > ../pip_freeze.txt && $CMD" \
-        > runs/$RUN_ID/log.txt 2>&1 < /dev/null
+        > "runs/$RUN_ID/log.txt" 2>&1 < /dev/null
     RC=$?
     set -e
 
