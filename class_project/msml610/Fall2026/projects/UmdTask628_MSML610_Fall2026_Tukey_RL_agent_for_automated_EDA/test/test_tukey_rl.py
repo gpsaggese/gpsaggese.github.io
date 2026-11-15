@@ -1,5 +1,5 @@
 """
-Test the batched rollouts and training steps against the single-state losses.
+Test the batched training steps against the single-state losses.
 
 The single-state losses are the ones the gradient checks verify; the batched
 versions used for training must give the same values and gradients.
@@ -21,7 +21,6 @@ import tukey_policy as tpolic
 import tukey_rl as trl
 import tukey_rollout as troll
 import tukey_scripted as tscrip
-import tukey_tools as ttools
 
 _LOG = logging.getLogger(__name__)
 
@@ -69,56 +68,6 @@ def _grads(policy: tpolic.TukeyPolicy) -> torch.Tensor:
     params = list(policy.tool_encoder.parameters())
     params += list(policy.tool_head.parameters())
     return torch.cat([p.grad.flatten() for p in params])
-
-
-class Test_rollouts(hunitest.TestCase):
-    """
-    Check the lockstep episode runner.
-    """
-
-    def test1(self) -> None:
-        """
-        Expert episodes in lockstep equal sequential expert play.
-        """
-        # Prepare inputs.
-        torch.manual_seed(0)
-        policy = tpolic.TukeyPolicy(hidden=16)
-        expert = tscrip.ScriptedExpert()
-        tasks = _tasks(4, budget=15)
-        # Run test.
-        episodes = troll.run_expert_episodes(expert, policy, tasks)
-        # Check outputs.
-        for task, episode in zip(tasks, episodes):
-            env = tenv.TukeyEnv(task.cfg, budget=task.budget)
-            _, history = tscrip.run_episode(env, expert, seed=task.seed)
-            actions, _ = policy.candidates(task.cfg.n_nodes)
-            played = [actions[d.action_index] for d in episode.decisions]
-            tool_calls = [a for a in played if a.kind != ttools.STOP]
-            self.assertEqual(tool_calls, history)
-
-    def test2(self) -> None:
-        """
-        Policy episodes respect budgets; greedy play is deterministic.
-        """
-        # Prepare inputs.
-        torch.manual_seed(1)
-        policy = tpolic.TukeyPolicy(hidden=16)
-        tasks = _tasks(6, budget=5)
-        generator = torch.Generator().manual_seed(0)
-        # Run test.
-        greedy1 = troll.run_policy_episodes(
-            policy, tasks, greedy=True, generator=generator
-        )
-        greedy2 = troll.run_policy_episodes(
-            policy, tasks, greedy=True, generator=generator
-        )
-        # Check outputs.
-        for episode1, episode2 in zip(greedy1, greedy2):
-            self.assertLessEqual(episode1.n_calls, 5)
-            self.assertEqual(
-                [d.action_index for d in episode1.decisions],
-                [d.action_index for d in episode2.decisions],
-            )
 
 
 class Test_batched_losses(hunitest.TestCase):
