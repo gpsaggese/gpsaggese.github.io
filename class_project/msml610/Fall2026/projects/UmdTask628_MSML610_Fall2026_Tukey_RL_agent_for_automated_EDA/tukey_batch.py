@@ -74,6 +74,7 @@ def _run_one(
     start = datetime.datetime.now(datetime.timezone.utc)
     log_path = os.path.join(project_dir, f"{_LOG_PREFIX}{job['run_id']}.out")
     with open(log_path, "w") as log:
+        # A list, not `hsystem` (a shell string): run ids and commands are data.
         process = subprocess.run(
             _job_args(runner, job),
             cwd=project_dir,

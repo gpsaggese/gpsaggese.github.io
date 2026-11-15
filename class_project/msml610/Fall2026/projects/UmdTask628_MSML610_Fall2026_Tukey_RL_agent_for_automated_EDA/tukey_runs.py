@@ -85,6 +85,7 @@ def _run(cmd: List[str], *, cwd: str) -> str:
     :param cwd: working directory
     :return: standard output
     """
+    # An argument list, not `hsystem` (a shell string): paths are data.
     output = subprocess.run(
         cmd, cwd=cwd, check=True, capture_output=True, text=True
     ).stdout
