@@ -394,16 +394,23 @@ def _null_score_fn(rng: np.random.Generator):
 
 def validate_config(cfg: TrainConfig) -> None:
     """
-    Refuse settings the training losses cannot use.
+    Refuse settings the training cannot use.
 
     - `dec_samples >= 2`: the decoder's RLOO baseline averages the other
       samples of a state
     - `tool_rollouts >= 2`: the tool head's baseline averages the other
       rollouts of a graph
     - `tool_samples >= 1`, positive graph and iteration counts
+    - `lr_schedule` is "constant" or "cosine" (checked here, so that a typo
+      does not fail only after the first evaluations)
 
     :param cfg: run configuration
     """
+    hdbg.dassert_in(
+        cfg.lr_schedule,
+        ("constant", "cosine"),
+        "Unknown learning-rate schedule",
+    )
     hdbg.dassert_lte(2, cfg.dec_samples, "dec_samples must be at least 2")
     hdbg.dassert_lte(2, cfg.tool_rollouts, "tool_rollouts must be at least 2")
     hdbg.dassert_lte(1, cfg.tool_samples, "tool_samples must be at least 1")
@@ -949,8 +956,16 @@ def _make_config(preset: str, seed: int, overrides: List[str]) -> TrainConfig:
     for override in overrides:
         key, value = override.split("=", 1)
         hdbg.dassert(hasattr(cfg, key), "Unknown field '%s'", key)
+        hdbg.dassert_ne(key, "seed", "Pass --seed instead of --set seed=...")
         field_type = type(getattr(cfg, key))
         if field_type is bool:
+            # A typo such as `shaping=Flase` must not silently mean False.
+            hdbg.dassert_in(
+                value.lower(),
+                ("1", "true", "yes", "0", "false", "no"),
+                "Field '%s' is a boolean",
+                key,
+            )
             parsed: Any = value.lower() in ("1", "true", "yes")
         else:
             parsed = field_type(value)

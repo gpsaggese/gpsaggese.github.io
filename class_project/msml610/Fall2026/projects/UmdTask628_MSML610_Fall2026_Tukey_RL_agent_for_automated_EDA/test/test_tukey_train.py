@@ -360,6 +360,44 @@ class Test_validate_config(hunitest.TestCase):
                 policy, [], n_samples=1, generator=torch.Generator()
             )
 
+    def test3(self) -> None:
+        """
+        An unknown learning-rate schedule is refused.
+        """
+        # Prepare inputs.
+        cfg = ttrain.TrainConfig(lr_schedule="cosin")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            ttrain.validate_config(cfg)
+
+
+class Test_make_config(hunitest.TestCase):
+    """
+    Build a run configuration from a preset and `--set` overrides.
+    """
+
+    def test1(self) -> None:
+        """
+        A boolean takes 1/true/yes or 0/false/no; a typo is refused.
+        """
+        # Prepare inputs.
+        preset = "m3_main"
+        # Run test and check outputs.
+        cfg = ttrain._make_config(preset, 0, ["shaping=No"])
+        self.assertFalse(cfg.shaping)
+        with self.assertRaises(AssertionError):
+            ttrain._make_config(preset, 0, ["shaping=Flase"])
+
+    def test2(self) -> None:
+        """
+        The seed is refused as an override: it is passed with `--seed`.
+        """
+        # Prepare inputs.
+        overrides = ["seed=3"]
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            ttrain._make_config("spike", 0, overrides)
+
 
 class Test_tukey_train_py(hunitest.TestCase):
     """
