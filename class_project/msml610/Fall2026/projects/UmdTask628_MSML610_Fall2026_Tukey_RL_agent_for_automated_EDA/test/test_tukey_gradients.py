@@ -536,7 +536,6 @@ class Test_unbiased_estimators(hunitest.TestCase):
                             log_probs=[
                                 eps * decision_slope[(p, a)] for p, a in traj
                             ],
-                            entropies=[],
                             phi=[
                                 float(_sample_scores(p, 4).mean())
                                 for p, _ in traj
@@ -637,7 +636,6 @@ class Test_bandit_sign(hunitest.TestCase):
                 rollouts = [
                     trl.Rollout(
                         log_probs=[log_probs[a]],
-                        entropies=[],
                         phi=[expected],
                         phi_final=float(rewards[a]),
                         sampled_reward=float(rewards[a]),

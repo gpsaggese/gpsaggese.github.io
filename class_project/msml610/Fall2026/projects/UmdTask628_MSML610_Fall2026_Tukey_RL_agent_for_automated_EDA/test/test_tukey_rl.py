@@ -149,7 +149,6 @@ class Test_batched_losses(hunitest.TestCase):
                     rollouts.append(
                         trl.Rollout(
                             log_probs=log_probs,
-                            entropies=[],
                             phi=[d.value for d in episode.decisions],
                             phi_final=float(phi_final[position]),
                             sampled_reward=float(first[position]),
