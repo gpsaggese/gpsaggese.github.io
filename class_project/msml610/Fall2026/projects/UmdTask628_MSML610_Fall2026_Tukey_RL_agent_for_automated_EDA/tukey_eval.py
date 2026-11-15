@@ -6,7 +6,9 @@ the confirmatory comparison and training diagnostics.
 
 Runs inside the project's Docker image (normally through `run_job.sh`, so the
 outputs carry provenance). The Milestone 1-2 manifests and results come from
-`tukey_results.py`.
+`tukey_results.py`. With `--dry_run` an action logs what it would run and
+write and returns before reading or writing anything; only the script's own
+log file (`tukey_eval.py.log`) is written.
 
 `G7` and `G8` in the names below are two development checks. `G7`: a smoke run
 shows a learning signal, and a run with a null reward does not. `G8`: a trained
@@ -42,8 +44,9 @@ policy's graph depends on the data it is given.
   `run_job.sh --confirmatory m3`):
 > tukey_eval.py confirmatory --freeze_name m3 --out results/m3/confirmatory.json
 
-- Exercise the same pipeline on the validation twins of the sealed sets:
-> tukey_eval.py confirmatory --freeze_name m3 --dry_run --out dry_run.json
+- Rehearse the same pipeline on the validation twins of the sealed sets:
+> tukey_eval.py confirmatory --freeze_name m3 --validation_twins \
+    --out rehearsal.json
 
 - Write the half-precision copy of a policy that the notebooks load, and
   compare it with the original on 100 validation graphs:
@@ -59,6 +62,9 @@ policy's graph depends on the data it is given.
 - Apply the learning-signal criteria of gate G7 to a training run:
 > tukey_eval.py g7_report --bc_run_dir bc --rl_run_dir rl --null_run_dir null \
     --out g7.json
+
+- Log what an action would write, without reading or writing anything:
+> tukey_eval.py b_match --out configs/b_match.json --dry_run
 """
 
 import argparse
@@ -808,8 +814,8 @@ def _confirmatory(
     out: str,
     n_workers: int,
     *,
-    dry_run: bool = False,
-    dry_run_graphs: int = 0,
+    validation_twins: bool = False,
+    twin_graphs: int = 0,
 ) -> Dict[str, Any]:
     """
     Run the single confirmatory evaluation of a frozen pipeline.
@@ -825,9 +831,10 @@ def _confirmatory(
     checked; the manifests and the matched budgets are read from the run's
     snapshot, which the host-side check made equal to the committed files.
 
-    A dry run follows the same plan on the validation twin of every sealed
-    set, without any check: it exercises the whole pipeline before the
-    confirmatory run, and its numbers are development numbers.
+    A rehearsal (`validation_twins`) follows the same plan on the validation
+    twin of every sealed set, without any check: it exercises the whole
+    pipeline before the confirmatory run, and its numbers are development
+    numbers.
 
     :param freeze_name: freeze record name (e.g., "m3")
     :param project_root: project directory, against which frozen paths
@@ -839,15 +846,18 @@ def _confirmatory(
         comparison's per-graph means (small enough to commit) with the suffix
         `.primary.json`
     :param n_workers: processes for the non-learned methods
-    :param dry_run: use validation sets instead of the sealed sets
-    :param dry_run_graphs: in a dry run, keep only the first graphs of each set
+    :param validation_twins: rehearse on the validation twins instead of the
+        sealed sets
+    :param twin_graphs: in a rehearsal, keep only the first graphs of each set
         (0 keeps all)
     :return: summary
     """
     # The per-graph and primary files are named by replacing `.json` in `out`.
     hdbg.dassert(out.endswith(".json"), "--out '%s' must end in '.json'", out)
-    hdbg.dassert(dry_run or not dry_run_graphs, "Only a dry run is truncated")
-    if dry_run:
+    hdbg.dassert(
+        validation_twins or not twin_graphs, "Only a rehearsal is truncated"
+    )
+    if validation_twins:
         plan_path = os.path.join("configs", f"{freeze_name}_confirmatory.json")
         with open(plan_path) as file:
             plan = json.load(file)
@@ -868,12 +878,12 @@ def _confirmatory(
     items: Dict[str, List[Tuple[int, tenv.GraphConfig, str]]] = {}
     families: Dict[str, List[str]] = {}
     for name in plan["sets"]:
-        # A dry run plays the validation twins: it can never load a sealed set.
+        # A rehearsal plays the validation twins: it can never load a sealed set.
         items[name] = tsets.load_set(
-            name, manifest_dir, allow_sealed=not dry_run
+            name, manifest_dir, allow_sealed=not validation_twins
         )
-        if dry_run_graphs:
-            items[name] = items[name][:dry_run_graphs]
+        if twin_graphs:
+            items[name] = items[name][:twin_graphs]
         families[name] = []
         for seed, cfg, sha256 in items[name]:
             kinds = set(tsets.sample_checked(seed, cfg, sha256).noise_families)
@@ -924,7 +934,8 @@ def _confirmatory(
         "freeze_name": freeze_name,
         "freeze_commit": frozen_commit,
         "run_id": run_id,
-        "dry_run": dry_run,
+        # The key keeps its old name: `results/m3/confirmatory.json` holds it.
+        "dry_run": validation_twins,
         "set_manifests": {
             name: _sha256_file(tsets.manifest_path(manifest_dir, name))
             for name in plan["sets"]
@@ -1575,16 +1586,22 @@ def _parse() -> argparse.ArgumentParser:
         "--n_reps", action="store", type=int, default=50, help="Repetitions"
     )
     parser.add_argument(
-        "--dry_run",
+        "--validation_twins",
         action="store_true",
         help="Confirmatory pipeline on the validation twins of sealed sets",
     )
     parser.add_argument(
-        "--dry_run_graphs",
+        "--twin_graphs",
         action="store",
         type=int,
         default=0,
-        help="In a dry run, the first graphs of each set only (0: all)",
+        help="With --validation_twins, the first graphs of each set only "
+        "(0: all)",
+    )
+    parser.add_argument(
+        "--dry_run",
+        action="store_true",
+        help="Log the action and its output without reading or writing",
     )
     parser.add_argument(
         "--project_root",
@@ -1602,11 +1619,16 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    # Every action writes `--out`.
+    hdbg.dassert_ne(args.out, "", "Pass --out")
+    if args.dry_run:
+        _LOG.warning(
+            "[DRY_RUN] Would run '%s' and write '%s'", args.action, args.out
+        )
+        return
     if args.action == "b_match":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _measure_b_match(args.manifest_dir, args.out)
     elif args.action == "method_on_set":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _method_on_set(
             args.method,
             args.set_name,
@@ -1615,7 +1637,6 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.n_workers,
         )
     elif args.action == "policy_on_set":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _policy_on_set(
             args.checkpoint,
             args.set_name,
@@ -1625,13 +1646,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.out,
         )
     elif args.action == "m3_dev":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _m3_dev(args.run_dirs, args.reference, args.out)
     elif args.action == "m3_curves":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _m3_curves(args.run_dirs, args.out)
     elif args.action == "grad_variance":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _grad_variance(
             args.checkpoints,
             args.b_match_path,
@@ -1640,12 +1658,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.out,
         )
     elif args.action == "demo_checkpoint":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _demo_checkpoint(
             args.checkpoint, args.out, args.manifest_dir, args.b_match_path, 100
         )
     elif args.action == "confirmatory":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         hdbg.dassert_ne(args.freeze_name, "", "Pass --freeze_name")
         _confirmatory(
             args.freeze_name,
@@ -1654,21 +1670,18 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.b_match_path,
             args.out,
             args.n_workers,
-            dry_run=args.dry_run,
-            dry_run_graphs=args.dry_run_graphs,
+            validation_twins=args.validation_twins,
+            twin_graphs=args.twin_graphs,
         )
     elif args.action == "data_dependence":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _data_dependence(
             args.checkpoint, args.manifest_dir, args.b_match_path, args.out
         )
     elif args.action == "bc_diagnostics":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _bc_diagnostics(
             args.checkpoint, args.manifest_dir, args.b_match_path, args.out
         )
     elif args.action == "g7_report":
-        hdbg.dassert_ne(args.out, "", "Pass --out")
         _g7_report(args.bc_run_dir, args.rl_run_dir, args.null_run_dir, args.out)
     else:
         raise ValueError(f"Unknown action '{args.action}'")

@@ -306,7 +306,7 @@ class Test_confirmatory(hunitest.TestCase):
 
 class Test_validation_twin(hunitest.TestCase):
     """
-    Check the validation sets that stand in for sealed sets in a dry run.
+    Check the validation sets that stand in for sealed sets in a rehearsal.
     """
 
     def test1(self) -> None:
@@ -617,14 +617,14 @@ class Test_g7_contract(hunitest.TestCase):
         self.assertFalse(contract["valid"])
 
 
-class Test_confirmatory_dry_run(hunitest.TestCase):
+class Test_confirmatory_validation_twins(hunitest.TestCase):
     """
-    A dry run plays validation twins and never loads a sealed set.
+    A rehearsal plays validation twins and never loads a sealed set.
     """
 
     def test1(self) -> None:
         """
-        If a twin were a sealed set, the dry run would refuse to load it.
+        If a twin were a sealed set, the rehearsal would refuse to load it.
         """
         # Run test and check outputs.
         with umock.patch.object(teval, "_validation_twin", lambda name: name):
@@ -636,7 +636,27 @@ class Test_confirmatory_dry_run(hunitest.TestCase):
                     "configs/b_match.json",
                     os.path.join(self.get_scratch_space(), "dry.json"),
                     1,
-                    dry_run=True,
-                    dry_run_graphs=1,
+                    validation_twins=True,
+                    twin_graphs=1,
                 )
         self.assertIn("sealed", str(context.exception))
+
+
+class Test_tukey_eval_py(hunitest.TestCase):
+    """
+    End-to-end tests of the `tukey_eval.py` executable.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `--dry_run` reads and writes nothing.
+        """
+        # Prepare inputs.
+        out = os.path.join(self.get_scratch_space(), "curves.json")
+        argv = ["tukey_eval.py", "m3_curves", "--out", out, "--dry_run"]
+        parser = teval._parse()
+        # Run test.
+        with umock.patch("sys.argv", argv):
+            teval._main(parser)
+        # Check outputs.
+        self.assertEqual(os.listdir(self.get_scratch_space()), [])
