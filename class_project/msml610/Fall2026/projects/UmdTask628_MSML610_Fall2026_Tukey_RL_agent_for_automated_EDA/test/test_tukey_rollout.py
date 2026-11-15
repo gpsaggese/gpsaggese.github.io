@@ -172,6 +172,49 @@ class Test_rollouts(hunitest.TestCase):
         self.assertNotEqual(episode_0.score_fn(B), episode_1.score_fn(B))
 
 
+class Test_choose(hunitest.TestCase):
+    """
+    Test the exploration options of `tukey_rollout._choose()`.
+    """
+
+    def test1(self) -> None:
+        """
+        With `eps_random=1` every legal candidate is drawn, not only the likely.
+
+        The policy puts all its mass on candidate 0; candidate 3 is illegal.
+        """
+        # Prepare inputs.
+        log_probs = torch.log(torch.tensor([[1.0, 0.0, 0.0, 0.0]] * 200))
+        legal = np.array([[True, True, True, False]] * 200)
+        generator = torch.Generator().manual_seed(0)
+        # Run test.
+        choices = troll._choose(
+            log_probs, legal, greedy=False, eps_random=1.0, generator=generator
+        )
+        # Check outputs.
+        self.assertEqual(sorted(set(choices.tolist())), [0, 1, 2])
+
+    def test2(self) -> None:
+        """
+        Random tools never take STOP (the last candidate) while a call is legal.
+        """
+        # Prepare inputs.
+        log_probs = torch.zeros((200, 4))
+        legal = np.ones((200, 4), dtype=bool)
+        generator = torch.Generator().manual_seed(0)
+        # Run test.
+        choices = troll._choose(
+            log_probs,
+            legal,
+            greedy=False,
+            eps_random=0.0,
+            generator=generator,
+            random_tools=True,
+        )
+        # Check outputs.
+        self.assertEqual(sorted(set(choices.tolist())), [0, 1, 2])
+
+
 class TestEpisode(hunitest.TestCase):
     """
     Test the call counts of `tukey_rollout.Episode`.

@@ -9,6 +9,7 @@ Import as:
 import test.test_tukey_rl as ttetutrl
 """
 
+import copy
 import dataclasses
 import logging
 from typing import List
@@ -360,6 +361,74 @@ class Test_accumulate_tool_rl(hunitest.TestCase):
         # `d.value` was computed during play, in batches of other sizes, so
         # the two sides differ by float64 rounding only.
         self.assertAlmostEqual(stats["value_loss"], expected, places=10)
+
+    def test3(self) -> None:
+        """
+        A gradient step on the entropy bonus alone raises the entropy.
+
+        Random tools spend the whole budget in both rollouts and every graph
+        scores 0, so the two returns are equal and the REINFORCE term is 0.
+        """
+        # Prepare inputs.
+        torch.manual_seed(3)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        tasks = _tasks(1, budget=4) * 2
+        generator = torch.Generator().manual_seed(4)
+        episodes = troll.run_policy_episodes(
+            policy, tasks, greedy=False, generator=generator, random_tools=True
+        )
+        groups = [
+            [dataclasses.replace(e, score_fn=lambda B: 0.0) for e in episodes]
+        ]
+        # The value regression is off: only the entropy bonus has a gradient.
+        settings = {"cost": 0.01, "shaping": False, "value_coef": 0.0}
+        settings.update({"n_phi_samples": 2, "generator": torch.Generator()})
+        # Run test.
+        policy.zero_grad()
+        before = trl.accumulate_tool_rl(
+            policy, policy, groups, entropy_coef=1.0, **settings
+        )
+        with torch.no_grad():
+            for param in policy.parameters():
+                if param.grad is not None:
+                    param -= 0.1 * param.grad
+        after = trl.accumulate_tool_rl(
+            policy, policy, groups, entropy_coef=0.0, **settings
+        )
+        # Check outputs.
+        self.assertGreater(after["entropy"], before["entropy"])
+
+    def test4(self) -> None:
+        """
+        The KL term is 0 against a copy of the policy, positive against another.
+        """
+        # Prepare inputs.
+        torch.manual_seed(3)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        generator = torch.Generator().manual_seed(4)
+        groups = [
+            troll.run_policy_episodes(
+                policy, [task] * 2, greedy=False, generator=generator
+            )
+            for task in _tasks(2, budget=6)
+        ]
+        same = copy.deepcopy(policy)
+        # Another policy: the tool head's output weights times 3.
+        other = copy.deepcopy(policy)
+        with torch.no_grad():
+            other.tool_head.out.weight.mul_(3.0)
+        settings = {"cost": 0.01, "shaping": True, "kl_coef": 1.0}
+        settings.update({"n_phi_samples": 2, "generator": torch.Generator()})
+        # Run test.
+        stats_same = trl.accumulate_tool_rl(
+            policy, policy, groups, reference_policy=same, **settings
+        )
+        stats_other = trl.accumulate_tool_rl(
+            policy, policy, groups, reference_policy=other, **settings
+        )
+        # Check outputs.
+        self.assertEqual(stats_same["kl"], 0.0)
+        self.assertGreater(stats_other["kl"], 0.0)
 
 
 class Test_tool_gradient(hunitest.TestCase):
