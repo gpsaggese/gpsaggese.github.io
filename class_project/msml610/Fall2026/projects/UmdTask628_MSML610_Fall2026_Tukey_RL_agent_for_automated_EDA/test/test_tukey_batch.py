@@ -69,7 +69,7 @@ class Test_run_batch(hunitest.TestCase):
         self.assertEqual(summary["jobs"][1]["recorded_exit_code"], 3)
         self.assertIsNone(summary["jobs"][3]["recorded_exit_code"])
         self.assertFalse(summary["all_ok"])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(AssertionError):
             tbatch.run_batch(root, jobs + [jobs[0]], 2, runner)
 
     def test2(self) -> None:
@@ -104,6 +104,38 @@ class Test_run_batch(hunitest.TestCase):
             )
             self.assertEqual(process.returncode, expected, process.stdout)
 
+    def test3(self) -> None:
+        """
+        An empty job list is refused: it would report that all jobs succeeded.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        runner = _project(root)
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            tbatch.run_batch(root, [], 2, runner)
+
+    def test4(self) -> None:
+        """
+        A job whose thread raises counts as failed; the other jobs still run.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        runner = _project(root)
+        # The log of run id "no_dir/b" would go to a folder that does not
+        # exist, so its thread raises before the job starts.
+        jobs = [
+            {"run_id": "a", "command": "exit 0"},
+            {"run_id": "no_dir/b", "command": "exit 0"},
+        ]
+        # Run test.
+        summary = tbatch.run_batch(root, jobs, 2, runner)
+        # Check outputs.
+        outcomes = {j["run_id"]: j["ok"] for j in summary["jobs"]}
+        self.assertEqual(outcomes, {"a": True, "no_dir/b": False})
+        self.assertIn("FileNotFoundError", summary["jobs"][1]["error"])
+        self.assertFalse(summary["all_ok"])
+
 
 class Test_tukey_batch_py(hunitest.TestCase):
     """
@@ -122,10 +154,11 @@ class Test_tukey_batch_py(hunitest.TestCase):
             json.dump([{"run_id": "a", "command": "exit 0"}], file)
         argv = ["tukey_batch.py", "--jobs", jobs_path, "--runner", runner]
         argv += ["--project_dir", root, "--out", os.path.join(root, "out.json")]
+        parser = tbatch._parse()
         # Prepare outputs.
         expected = ["fake_runner.sh", "jobs.json"]
         # Run test.
         with umock.patch("sys.argv", argv + ["--dry_run"]):
-            tbatch._main()
+            tbatch._main(parser)
         # Check outputs.
         self.assertEqual(sorted(os.listdir(root)), expected)

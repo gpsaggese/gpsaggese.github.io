@@ -10,6 +10,10 @@ records each one's exit status (from the process and from the run's
 `provenance.json`), writes a summary, and exits with status 1 when any job
 failed, did not record an exit code, or did not start.
 
+The script runs on the host with `helpers` importable, like `tukey_runs.py`.
+With `--dry_run` it logs the jobs and the summary path and writes nothing but
+the script's own log file (`tukey_batch.py.log`).
+
 # Usage Example
 
 - Run the noise study's development evaluation, four jobs at a time:
@@ -17,7 +21,7 @@ failed, did not record an exit code, or did not start.
     --out noise_dev_batch.json
 
 - Log the jobs that would run and the summary that would be written, without
-  running or writing anything:
+  running the jobs or writing the summary:
 > tukey_batch.py --jobs noise_dev_jobs.json --out noise_dev_batch.json \
     --dry_run
 
@@ -36,6 +40,9 @@ import shlex
 import subprocess
 import sys
 from typing import Any, Dict, List
+
+import helpers.hdbg as hdbg
+import helpers.hparser as hparser
 
 _LOG = logging.getLogger(__name__)
 
@@ -103,14 +110,15 @@ def run_batch(
     Run every job, waiting for all of them, and summarize their outcomes.
 
     :param project_dir: project directory
-    :param jobs: job descriptions (unique run ids)
+    :param jobs: job descriptions (at least one; unique run ids)
     :param parallel: largest number of jobs running at once
     :param runner: job runner
     :return: per job its outcome, and `all_ok`
     """
+    # An empty list would report that every job succeeded.
+    hdbg.dassert_lte(1, len(jobs), "The job list is empty")
     run_ids = [job["run_id"] for job in jobs]
-    if len(set(run_ids)) != len(run_ids):
-        raise ValueError("Duplicate run ids in the job list")
+    hdbg.dassert_no_duplicates(run_ids, "Duplicate run ids in the job list")
     with concurrent.futures.ThreadPoolExecutor(max(1, parallel)) as pool:
         futures = {
             pool.submit(_run_one, project_dir, runner, job): job["run_id"]
@@ -119,9 +127,12 @@ def run_batch(
         results = {}
         for future in concurrent.futures.as_completed(futures):
             run_id = futures[future]
-            try:
+            error = future.exception()
+            if error is None:
                 results[run_id] = future.result()
-            except Exception as error:  # pylint: disable=broad-except
+            else:
+                # The job's thread raised before the job finished (e.g., its
+                # log could not be opened): it counts as a failed job.
                 results[run_id] = {
                     "run_id": run_id,
                     "ok": False,
@@ -136,8 +147,11 @@ def run_batch(
     return summary
 
 
-def _main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _parse() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=hparser.CustomHelpFormatter,
+    )
     parser.add_argument("--jobs", required=True, help="Job list (JSON)")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--out", required=True, help="Summary (JSON)")
@@ -146,9 +160,16 @@ def _main() -> None:
     parser.add_argument(
         "--dry_run",
         action="store_true",
-        help="Log the jobs and the summary path without running or writing",
+        help="Log the jobs and the summary path without running the jobs or "
+        "writing the summary",
     )
+    hparser.add_verbosity_arg(parser)
+    return parser
+
+
+def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
+    hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
     with open(args.jobs) as file:
         jobs = json.load(file)
     if args.dry_run:
@@ -168,4 +189,4 @@ def _main() -> None:
 
 
 if __name__ == "__main__":
-    _main()
+    _main(_parse())
