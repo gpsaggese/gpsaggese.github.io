@@ -316,6 +316,8 @@ display(utils.example_cell3_4_load_m3_ablations(variants))
 # - Mean validation score over 5 seeds after decoder RL (`after_B`), every 100
 #   tool-RL updates (`C_100` to `C_500`) and after the decoder refresh
 #   (`after_D`)
+# - These are the 100 validation graphs every run scores during training;
+#   Cell 3.4 uses all 600, so its means differ
 
 # %%
 curves = utils.example_cell3_5_load_curves(
