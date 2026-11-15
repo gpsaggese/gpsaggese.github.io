@@ -12,7 +12,7 @@ drawn uniformly between 0 and the matched budget B_match(d). With
 Progress is measured on validation graphs (never on a test set) at the
 matched budget, against the scripted expert at the same budget. Each iteration
 writes one JSON line with losses, rewards and timings to
-`<out_dir>/train_log.jsonl`; checkpoints and the final evaluation go to the
+`<dst_dir>/train_log.jsonl`; checkpoints and the final evaluation go to the
 same directory.
 
 Random streams (`rng_streams`):
@@ -39,17 +39,17 @@ same list, so the arms differ only in the order of the same graphs.
 # Usage Example
 
 - Integration-spike run (minutes):
-> tukey_train.py --preset spike --out_dir runs_out/spike_seed0 --seed 0
+> tukey_train.py --preset spike --dst_dir runs_out/spike_seed0 --seed 0
 
 - Null-reward control (decoder RL with uniform-noise rewards from a BC
   checkpoint):
-> tukey_train.py --preset spike_null --out_dir runs_out/null --seed 0 \
+> tukey_train.py --preset spike_null --dst_dir runs_out/null --seed 0 \
     --init_checkpoint runs_out/spike_seed0/policy_after_A.pt
 
 - Check the settings and the inputs of a run and log what it would write,
   without training (only the script's own log file, `tukey_train.py.log`, is
   written):
-> tukey_train.py --preset spike --out_dir runs_out/spike_seed0 --seed 0 \
+> tukey_train.py --preset spike --dst_dir runs_out/spike_seed0 --seed 0 \
     --dry_run
 """
 
@@ -932,7 +932,7 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--preset", action="store", default="spike", choices=sorted(PRESETS)
     )
-    parser.add_argument("--out_dir", action="store", required=True)
+    parser.add_argument("--dst_dir", action="store", required=True)
     parser.add_argument("--seed", action="store", type=int, default=0)
     parser.add_argument(
         "--init_checkpoint",
@@ -1052,11 +1052,11 @@ def _main(parser: argparse.ArgumentParser) -> None:
             cfg.phases,
             args.preset,
             args.seed,
-            args.out_dir,
+            args.dst_dir,
         )
         return
-    trainer = _Trainer(cfg, args.out_dir)
-    with open(os.path.join(args.out_dir, "config.json"), "w") as file:
+    trainer = _Trainer(cfg, args.dst_dir)
+    with open(os.path.join(args.dst_dir, "config.json"), "w") as file:
         json.dump(dataclasses.asdict(cfg), file, indent=1)
     if args.init_checkpoint:
         load_init_checkpoint(trainer, args.init_checkpoint)

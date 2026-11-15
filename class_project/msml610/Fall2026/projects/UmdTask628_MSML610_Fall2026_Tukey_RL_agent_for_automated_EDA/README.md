@@ -102,7 +102,7 @@
   phase; 155-229 s measured on a 14-core Apple-silicon laptop):
 
   ```bash
-  > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset spike --out_dir tmp.spike_s0 --seed 0"
+  > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset spike --dst_dir tmp.spike_s0 --seed 0"
   ```
 
   A full Milestone 3 run of one seed took about 100 minutes: behaviour cloning

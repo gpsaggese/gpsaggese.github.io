@@ -459,31 +459,31 @@ class Test_tukey_train_py(hunitest.TestCase):
         """
         Run a dry run of `tukey_train.py` and expect a refusal.
 
-        :param args: command-line arguments, without `--out_dir`
+        :param args: command-line arguments, without `--dst_dir`
         :param reason: text the refusal message must contain
         """
-        out_dir = os.path.join(self.get_scratch_space(), "run")
-        argv = ["tukey_train.py", "--out_dir", out_dir, "--dry_run"] + args
+        dst_dir = os.path.join(self.get_scratch_space(), "run")
+        argv = ["tukey_train.py", "--dst_dir", dst_dir, "--dry_run"] + args
         parser = ttrain._parse()
         with umock.patch("sys.argv", argv):
             with self.assertRaises(AssertionError) as context:
                 ttrain._main(parser)
         self.assertIn(reason, str(context.exception))
-        self.assertFalse(os.path.exists(out_dir))
+        self.assertFalse(os.path.exists(dst_dir))
 
     def test1(self) -> None:
         """
         Test that `--dry_run` checks the settings and creates no output dir.
         """
         # Prepare inputs.
-        out_dir = os.path.join(self.get_scratch_space(), "spike_seed0")
-        argv = ["tukey_train.py", "--preset", "spike", "--out_dir", out_dir]
+        dst_dir = os.path.join(self.get_scratch_space(), "spike_seed0")
+        argv = ["tukey_train.py", "--preset", "spike", "--dst_dir", dst_dir]
         parser = ttrain._parse()
         # Run test.
         with umock.patch("sys.argv", argv + ["--dry_run"]):
             ttrain._main(parser)
         # Check outputs.
-        self.assertFalse(os.path.exists(out_dir))
+        self.assertFalse(os.path.exists(dst_dir))
 
     def test2(self) -> None:
         """
@@ -519,9 +519,9 @@ class Test_tukey_train_py(hunitest.TestCase):
         Test that phases without BC and without a start checkpoint warn.
         """
         # Prepare inputs.
-        out_dir = os.path.join(self.get_scratch_space(), "null")
+        dst_dir = os.path.join(self.get_scratch_space(), "null")
         argv = ["tukey_train.py", "--preset", "spike_null"]
-        argv += ["--out_dir", out_dir, "--dry_run"]
+        argv += ["--dst_dir", dst_dir, "--dry_run"]
         parser = ttrain._parse()
         # Run test.
         with umock.patch("sys.argv", argv):
