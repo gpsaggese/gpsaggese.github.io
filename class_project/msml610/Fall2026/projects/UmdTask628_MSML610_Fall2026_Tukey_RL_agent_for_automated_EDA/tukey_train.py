@@ -428,6 +428,13 @@ class _Trainer:
 
     def __init__(self, cfg: TrainConfig, out_dir: str) -> None:
         validate_config(cfg)
+        # The log is opened for appending (below): a second run in the same
+        # folder would add its lines to the first run's log.
+        hdbg.dassert_path_not_exists(
+            os.path.join(out_dir, "train_log.jsonl"),
+            "Folder '%s' already holds a training run",
+            out_dir,
+        )
         self.cfg = cfg
         self.out_dir = out_dir
         os.makedirs(out_dir, exist_ok=True)

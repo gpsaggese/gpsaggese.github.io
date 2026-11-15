@@ -191,8 +191,10 @@ class Test_random_streams(hunitest.TestCase):
         trainer.start_phase("A")
         phase_a = [t.seed for t in trainer.training_tasks(20, 0.0)]
         trainer.close()
-        # A new run started from the phase-A checkpoint.
-        trainer = _independent_trainer(out_dir, null_reward=False)
+        # A new run started from the phase-A checkpoint, in its own folder.
+        trainer = _independent_trainer(
+            os.path.join(out_dir, "from_a"), null_reward=False
+        )
         trainer.lineage = "A"
         trainer.start_phase("B")
         phase_b = [t.seed for t in trainer.training_tasks(20, 0.0)]
@@ -398,6 +400,24 @@ class Test_make_config(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             ttrain._make_config("spike", 0, overrides)
+
+
+class Test_Trainer(hunitest.TestCase):
+    """
+    A trainer keeps each run's log in a folder of its own.
+    """
+
+    def test1(self) -> None:
+        """
+        A folder that already holds a training log is refused.
+        """
+        # Prepare inputs.
+        out_dir = self.get_scratch_space()
+        _make_trainer("main", out_dir, 1.0).close()
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            _make_trainer("main", out_dir, 1.0)
+        self.assertIn("already holds a training run", str(context.exception))
 
 
 class Test_load_init_checkpoint(hunitest.TestCase):
