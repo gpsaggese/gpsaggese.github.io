@@ -9,6 +9,7 @@ import test.test_tukey_rollout as ttetutro
 import logging
 from typing import List
 
+import numpy as np
 import torch
 
 import helpers.hunit_test as hunitest
@@ -85,3 +86,150 @@ class Test_rollouts(hunitest.TestCase):
                 [d.action_index for d in episode1.decisions],
                 [d.action_index for d in episode2.decisions],
             )
+
+    def test3(self) -> None:
+        """
+        Each decision records the value head's output at its state.
+        """
+        # Prepare inputs.
+        torch.manual_seed(1)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        tasks = _tasks(2, budget=5)
+        # Run test.
+        episodes = troll.run_policy_episodes(
+            policy, tasks, greedy=True, generator=torch.Generator()
+        )
+        # Check outputs.
+        for episode in episodes:
+            for decision in episode.decisions:
+                batch = tpolic.stack_observations(
+                    [decision.obs], dtype=policy.dtype
+                )
+                with torch.no_grad():
+                    _, values = policy.tool_log_probs_batch(
+                        batch, decision.legal[None]
+                    )
+                # One state per pass here, several during play (float64).
+                self.assertAlmostEqual(
+                    decision.value, float(values[0]), places=10
+                )
+
+    def test4(self) -> None:
+        """
+        A task with budget 0 has no decision.
+        """
+        # Prepare inputs.
+        policy = tpolic.TukeyPolicy(hidden=16)
+        tasks = _tasks(1, budget=0)
+        # Run test.
+        episodes = troll.run_policy_episodes(
+            policy, tasks, greedy=True, generator=torch.Generator()
+        )
+        # Check outputs.
+        self.assertEqual(episodes[0].decisions, [])
+
+    def test5(self) -> None:
+        """
+        An episode that spends its budget ends at its last call, without STOP.
+        """
+        # Prepare inputs.
+        policy = tpolic.TukeyPolicy(hidden=16)
+        tasks = _tasks(1, budget=2)
+        # Run test.
+        episodes = troll.run_policy_episodes(
+            policy,
+            tasks,
+            greedy=False,
+            generator=torch.Generator().manual_seed(0),
+            random_tools=True,
+        )
+        # Check outputs.
+        is_stop = [d.is_stop for d in episodes[0].decisions]
+        self.assertEqual(is_stop, [False, False])
+
+    def test6(self) -> None:
+        """
+        An episode scores graphs with the structural weight `lam` it is given.
+        """
+        # Prepare inputs.
+        policy = tpolic.TukeyPolicy(hidden=16)
+        task = _tasks(1, budget=3)[0]
+        # The chain 0 -> 1 -> 2 on 4 variables.
+        B = np.zeros((4, 4), dtype=int)
+        B[0, 1] = B[1, 2] = 1
+        env = tenv.TukeyEnv(task.cfg, budget=task.budget)
+        env.reset(seed=task.seed)
+        # Run test.
+        episode_0 = troll.run_policy_episodes(
+            policy, [task], greedy=True, generator=torch.Generator(), lam=0.0
+        )[0]
+        episode_1 = troll.run_policy_episodes(
+            policy, [task], greedy=True, generator=torch.Generator(), lam=1.0
+        )[0]
+        # Check outputs.
+        self.assertEqual(episode_0.score_fn(B), env.reward_oracle(lam=0.0)(B))
+        self.assertEqual(episode_1.score_fn(B), env.reward_oracle(lam=1.0)(B))
+        self.assertNotEqual(episode_0.score_fn(B), episode_1.score_fn(B))
+
+
+class TestEpisode(hunitest.TestCase):
+    """
+    Test the call counts of `tukey_rollout.Episode`.
+    """
+
+    def test1(self) -> None:
+        """
+        Decisions call, call, STOP: 2, 1, 0 calls from each; 2 calls in all.
+        """
+        # Prepare inputs.
+        # Decision(obs, legal, action index, value, is STOP).
+        decisions = [
+            troll.Decision(None, None, 0, 0.0, False),
+            troll.Decision(None, None, 1, 0.0, False),
+            troll.Decision(None, None, 2, 0.0, True),
+        ]
+        episode = troll.Episode(
+            task=None,
+            decisions=decisions,
+            env=None,
+            final_evidence=None,
+            final_obs=None,
+            score_fn=None,
+        )
+        # Run test and check outputs.
+        self.assertEqual(episode.calls_from, [2, 1, 0])
+        self.assertEqual(episode.n_calls, 2)
+
+
+class Test_evaluate_policy(hunitest.TestCase):
+    """
+    Test `tukey_rollout.evaluate_policy()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Lockstep evaluation scores each task as a greedy agent playing it alone.
+
+        The tasks have 4, 5 and 4 variables, so the two 4-variable tasks share
+        one batch; with this seed, the first one's greedy graph scores 0.25
+        higher than the third one's on the third task.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        tasks = _tasks(3, budget=6)
+        # Prepare outputs.
+        keys = ("score", "shd_target", "calls_used")
+        expected = []
+        for task in tasks:
+            env = tenv.TukeyEnv(task.cfg, budget=task.budget)
+            agent = tpolic.PolicyAgent(policy, greedy=True)
+            scores, _ = tscrip.run_episode(env, agent, seed=task.seed)
+            expected.append([scores[key] for key in keys])
+        # Run test.
+        results = troll.evaluate_policy(
+            policy, tasks, generator=torch.Generator()
+        )
+        # Check outputs.
+        actual = [[r[key] for key in keys] for r in results]
+        self.assertEqual(actual, expected)
