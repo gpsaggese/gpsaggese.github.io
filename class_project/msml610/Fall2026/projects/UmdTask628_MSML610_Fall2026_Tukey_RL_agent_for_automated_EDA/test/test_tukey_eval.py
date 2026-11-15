@@ -22,6 +22,7 @@ import tukey_eval as teval
 import tukey_features as tfeat
 import tukey_policy as tpolic
 import tukey_results as tresul
+import tukey_rollout as troll
 import tukey_sets as tsets
 import tukey_train as ttrain
 
@@ -294,6 +295,47 @@ class Test_mean_over_seeds(hunitest.TestCase):
         mean = teval._mean_over_seeds(results)
         # Check outputs.
         self.assertEqual(mean, expected)
+
+
+class Test_evaluate_policy(hunitest.TestCase):
+    """
+    Test `tukey_eval._evaluate_policy()`.
+    """
+
+    def test1(self) -> None:
+        """
+        On 3 `V_main` graphs at half B_match it scores as the rollout runner.
+
+        The graphs have 7, 7 and 6 variables, so the first two share one
+        batch; with this seed their greedy graphs differ.
+        """
+        # Prepare inputs.
+        torch.manual_seed(23)
+        policy = tpolic.TukeyPolicy(hidden=8)
+        items = tsets.load_set("V_main", "configs/sets")[:3]
+        b_match = teval._load_b_match("configs/b_match.json")
+        budget_frac = 0.5
+        # Prepare outputs.
+        # B_match is 73 for 7 variables and 50 for 6; round(36.5) is 36.
+        expected_budgets = [36, 36, 25]
+        tasks = [
+            troll.Task(cfg, seed, budget)
+            for (seed, cfg, _), budget in zip(items, expected_budgets)
+        ]
+        results = troll.evaluate_policy(
+            policy, tasks, generator=torch.Generator()
+        )
+        # Run test.
+        report = teval._evaluate_policy(policy, {}, items, b_match, budget_frac)
+        # Check outputs.
+        self.assertEqual(report["budgets"], expected_budgets)
+        self.assertEqual(report["score"], [r["score"] for r in results])
+        self.assertEqual(
+            report["shd_target"], [int(r["shd_target"]) for r in results]
+        )
+        self.assertEqual(
+            report["calls"], [int(r["calls_used"]) for r in results]
+        )
 
 
 class Test_holm(hunitest.TestCase):
