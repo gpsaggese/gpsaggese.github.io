@@ -21,7 +21,8 @@ policy's graph depends on the data it is given.
 
 - Collect the validation learning curves of training runs by arm, and
   compare the shaped and unshaped tool-gradient estimators at fixed policies:
-> tukey_eval.py m3_curves --run_dirs a_s0/out b_s0/out --out curves.json
+> tukey_eval.py m3_curves --run_dirs ../../m3_main_s0/src/out \
+    ../../m3_lam1_s0/src/out --out curves.json
 > tukey_eval.py grad_variance --checkpoints out/policy_after_B.pt \
     out/policy_after_C.pt --n_reps 50 --out grad_variance.json
 
@@ -474,6 +475,13 @@ def _arm_of_run(run_dir: str) -> str:
         os.path.dirname(os.path.dirname(os.path.normpath(run_dir)))
     )
     arm = re.sub(r"_s\d+$", "", re.sub(r"_r\d+$", "", run_id))
+    # Runs of other layouts would all be pooled under an empty name.
+    hdbg.dassert_ne(
+        arm,
+        "",
+        "Run directory '%s' must be '<run id>/src/out'",
+        run_dir,
+    )
     return arm
 
 
@@ -486,7 +494,8 @@ def _m3_curves(run_dirs: List[str], out: str) -> Dict[str, Any]:
     compared at equal updates (the no-shaping ablation is judged on learning
     speed and gradient variance, not on a different optimum).
 
-    :param run_dirs: run output directories with `train_log.jsonl`
+    :param run_dirs: run output directories (`<run id>/src/out`) with
+        `train_log.jsonl`
     :param out: output JSON path
     :return: per arm and evaluation tag: seeds, mean score and target SHD,
         and the per-seed scores

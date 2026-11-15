@@ -326,6 +326,24 @@ def _save_untrained_policy(path: str, toolset: str) -> None:
     )
 
 
+class Test_arm_of_run(hunitest.TestCase):
+    """
+    Name a run's training arm from its output directory.
+    """
+
+    def test1(self) -> None:
+        """
+        A directory that is not `<run id>/src/out` is refused.
+        """
+        # Prepare inputs.
+        run_dir = "m3_main_s0/out"
+        # Run test.
+        with self.assertRaises(AssertionError) as context:
+            teval._arm_of_run(run_dir)
+        # Check outputs.
+        self.assertIn("<run id>/src/out", str(context.exception))
+
+
 class Test_m3_curves(hunitest.TestCase):
     """
     Collect learning curves by arm from training logs.
