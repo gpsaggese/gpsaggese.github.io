@@ -10,7 +10,7 @@ import json
 import logging
 import os
 import unittest.mock as umock
-from typing import List
+from typing import Dict, List
 
 import numpy as np
 import torch
@@ -163,6 +163,9 @@ class Test_random_streams(hunitest.TestCase):
     def test2(self) -> None:
         """
         Independent streams: null rewards leave the task stream unchanged.
+
+        Only the null-reward arm draws a null reward between its two batches
+        of tasks; both arms draw the same tasks.
         """
         # Run test.
         draws = []
@@ -172,8 +175,9 @@ class Test_random_streams(hunitest.TestCase):
             trainer.lineage = "A"
             trainer.start_phase("B")
             tasks = trainer.training_tasks(3, 0.0)
-            # A null reward draws from its own generator.
-            ttrain._null_score_fn(trainer.null_rng)(None)
+            if null_reward:
+                # A null reward draws from its own generator.
+                ttrain._null_score_fn(trainer.null_rng)(None)
             tasks += trainer.training_tasks(3, 0.0)
             trainer.close()
             draws.append([(t.seed, t.budget) for t in tasks])
@@ -325,6 +329,20 @@ class Test_noise_schedule(hunitest.TestCase):
         self.assertEqual(bc["phases"], "A")
         self.assertEqual(progressive["phases"], "BCD")
 
+    def test4(self) -> None:
+        """
+        Every seed of a schedule is in the training range.
+        """
+        # Prepare inputs.
+        rng = np.random.default_rng(0)
+        shuffle_rng = np.random.default_rng(1)
+        mode = "noise_v1_shuffled"
+        # Run test.
+        entries = ttrain.noise_schedule(rng, shuffle_rng, 40, 1.0, mode)
+        # Check outputs.
+        seeds = [seed for seed, _, _ in entries]
+        self.assertLess(max(seeds), tsets.TRAIN_SEED_END)
+
 
 class Test_validate_config(hunitest.TestCase):
     """
@@ -401,10 +419,71 @@ class Test_make_config(hunitest.TestCase):
         with self.assertRaises(AssertionError):
             ttrain._make_config("spike", 0, overrides)
 
+    def test3(self) -> None:
+        """
+        `shaping=false` turns shaping off and `shaping=true` turns it on.
+        """
+        # Prepare inputs.
+        # Shaping is on in `m3_main` and off in `m3_no_shaping`.
+        off_override = ["shaping=false"]
+        on_override = ["shaping=true"]
+        # Run test.
+        off = ttrain._make_config("m3_main", 0, off_override)
+        on = ttrain._make_config("m3_no_shaping", 0, on_override)
+        # Check outputs.
+        self.assertEqual((off.shaping, on.shaping), (False, True))
+
+
+def _tiny_trainer(out_dir: str) -> ttrain._Trainer:
+    """
+    Build the trainer of a tiny run, without evaluation.
+
+    Hidden size 8, 2 graphs per iteration and 1 iteration per phase.
+
+    :param out_dir: output directory
+    :return: trainer
+    """
+    cfg = ttrain.TrainConfig(
+        seed=7,
+        hidden=8,
+        bc_iters=1,
+        bc_graphs=2,
+        dec_iters=1,
+        dec_graphs=2,
+        dec_samples=2,
+        tool_iters=1,
+        tool_graphs=2,
+        tool_rollouts=2,
+        tool_samples=2,
+        refresh_iters=1,
+        budget_frac_max=0.2,
+        eval_graphs=0,
+    )
+    trainer = ttrain._Trainer(cfg, out_dir)
+    return trainer
+
+
+def _changed_modules(
+    before: Dict[str, torch.Tensor], policy: tpolic.TukeyPolicy
+) -> List[str]:
+    """
+    Name the policy's top-level modules with a parameter that changed.
+
+    :param before: the policy's `state_dict()`, copied before training
+    :param policy: the policy after training
+    :return: module names, e.g. "value_head", sorted
+    """
+    changed = {
+        key.split(".")[0]
+        for key, value in policy.state_dict().items()
+        if not torch.equal(value, before[key])
+    }
+    return sorted(changed)
+
 
 class Test_Trainer(hunitest.TestCase):
     """
-    A trainer keeps each run's log in a folder of its own.
+    Check the trainer's run folder, phases, checkpoints and budgets.
     """
 
     def test1(self) -> None:
@@ -418,6 +497,77 @@ class Test_Trainer(hunitest.TestCase):
         with self.assertRaises(AssertionError) as context:
             _make_trainer("main", out_dir, 1.0)
         self.assertIn("already holds a training run", str(context.exception))
+
+    def test2(self) -> None:
+        """
+        Phases B and D train only the decoder.
+        """
+        # Prepare inputs.
+        trainer = _tiny_trainer(self.get_scratch_space())
+        before = {k: v.clone() for k, v in trainer.policy.state_dict().items()}
+        # Run test.
+        trainer.start_phase("B")
+        trainer.phase_b()
+        trainer.start_phase("D")
+        trainer.phase_d()
+        trainer.close()
+        # Check outputs.
+        self.assertEqual(
+            _changed_modules(before, trainer.policy),
+            ["decoder_encoder", "edge_score", "node_score"],
+        )
+
+    def test3(self) -> None:
+        """
+        Phase C trains the tool tower and the value head, not the decoder.
+        """
+        # Prepare inputs.
+        trainer = _tiny_trainer(self.get_scratch_space())
+        before = {k: v.clone() for k, v in trainer.policy.state_dict().items()}
+        # Run test.
+        trainer.start_phase("C")
+        trainer.phase_c()
+        trainer.close()
+        # Check outputs.
+        self.assertEqual(
+            _changed_modules(before, trainer.policy),
+            ["tool_encoder", "tool_head", "value_head"],
+        )
+
+    def test4(self) -> None:
+        """
+        A saved Milestone 4 policy loads with the same weights and tool set.
+        """
+        # Prepare inputs.
+        out_dir = self.get_scratch_space()
+        cfg = ttrain.TrainConfig(hidden=8, toolset="m4", eval_graphs=0)
+        trainer = ttrain._Trainer(cfg, out_dir)
+        # Run test.
+        trainer.save("policy.pt")
+        trainer.close()
+        policy, _ = tpolic.load_checkpoint(os.path.join(out_dir, "policy.pt"))
+        # Check outputs.
+        self.assertEqual(policy.toolset, "m4")
+        saved = trainer.policy.state_dict()
+        loaded = policy.state_dict()
+        self.assertEqual(sorted(loaded), sorted(saved))
+        for key, value in saved.items():
+            self.assertTrue(torch.equal(loaded[key], value), msg=key)
+
+    def test5(self) -> None:
+        """
+        Evaluation budgets are `eval_budget_frac` x B_match(d), rounded.
+        """
+        # Prepare inputs.
+        cfg = ttrain.TrainConfig(eval_graphs=3, eval_budget_frac=0.5)
+        # Run test.
+        trainer = ttrain._Trainer(cfg, self.get_scratch_space())
+        trainer.close()
+        # Check outputs.
+        # The first 3 `V_main` graphs have 7, 7 and 6 variables; B_match is 73
+        # for 7 and 50 for 6; round(36.5) is 36.
+        budgets = [task.budget for task in trainer.eval_tasks]
+        self.assertEqual(budgets, [36, 36, 25])
 
 
 class Test_load_init_checkpoint(hunitest.TestCase):
@@ -448,6 +598,25 @@ class Test_load_init_checkpoint(hunitest.TestCase):
         trainer.close()
         # Check outputs.
         self.assertIn("another hidden size", str(context.exception))
+
+    def test2(self) -> None:
+        """
+        A run started from a checkpoint takes over the phases it records.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        cfg = ttrain.TrainConfig(hidden=8, eval_graphs=0)
+        first = ttrain._Trainer(cfg, os.path.join(root, "first"))
+        first.lineage = "AB"
+        first.save("policy_after_B.pt")
+        first.close()
+        path = os.path.join(root, "first", "policy_after_B.pt")
+        trainer = ttrain._Trainer(cfg, os.path.join(root, "second"))
+        # Run test.
+        ttrain.load_init_checkpoint(trainer, path)
+        trainer.close()
+        # Check outputs.
+        self.assertEqual(trainer.lineage, "AB")
 
 
 class Test_tukey_train_py(hunitest.TestCase):

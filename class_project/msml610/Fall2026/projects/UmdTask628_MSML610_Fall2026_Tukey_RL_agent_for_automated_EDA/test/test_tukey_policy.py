@@ -8,6 +8,7 @@ import test.test_tukey_policy as ttetupol
 
 import itertools
 import logging
+import os
 from typing import List, Tuple
 
 import numpy as np
@@ -234,6 +235,33 @@ class TestPolicyAgent(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(action, expected_action)
         self.assertEqual(edges, expected_edges)
+
+
+class Test_load_checkpoint(hunitest.TestCase):
+    """
+    Test `tukey_policy.load_checkpoint()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A checkpoint saved with another feature layout is refused.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=8)
+        path = os.path.join(self.get_scratch_space(), "other_layout.pt")
+        torch.save(
+            {
+                "state_dict": policy.state_dict(),
+                "config": {"hidden": 8},
+                "feature_schema": "000000000000",
+            },
+            path,
+        )
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            tpolic.load_checkpoint(path)
+        self.assertIn("another feature layout", str(context.exception))
 
 
 class Test_tool_head(hunitest.TestCase):
