@@ -190,7 +190,12 @@ class Test_holm(hunitest.TestCase):
 
 
 def _confirmatory_layout(
-    root: str, confirmatory: str, plan: Dict[str, Any], *, tamper: bool
+    root: str,
+    confirmatory: str,
+    plan: Dict[str, Any],
+    *,
+    tamper: bool,
+    frozen: Tuple[str, ...] = (),
 ) -> str:
     """
     Lay out a run snapshot with a provenance, a freeze record and a plan.
@@ -199,6 +204,8 @@ def _confirmatory_layout(
     :param confirmatory: freeze name recorded in the run's provenance
     :param plan: confirmatory plan to freeze
     :param tamper: record a wrong hash for the plan
+    :param frozen: other files to create under `root` and pin in the freeze
+        record with their hashes (paths relative to `root`)
     :return: the run's source directory
     """
     src = os.path.join(root, "runs", "conf", "src")
@@ -216,7 +223,14 @@ def _confirmatory_layout(
         digest = hashlib.sha256(file.read()).hexdigest()
     if tamper:
         digest = "0" * 64
-    record = {"commit": "abc", "files": {"configs/m3_confirmatory.json": digest}}
+    files = {"configs/m3_confirmatory.json": digest}
+    for rel_path in frozen:
+        path = os.path.join(root, rel_path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as file:
+            file.write(rel_path)
+        files[rel_path] = hashlib.sha256(rel_path.encode()).hexdigest()
+    record = {"commit": "abc", "files": files}
     with open(os.path.join(src, "results", "m3", "FREEZE.json"), "w") as file:
         json.dump(record, file)
     return src
@@ -282,10 +296,26 @@ class Test_confirmatory(hunitest.TestCase):
     def test3(self) -> None:
         """
         A checkpoint missing from the freeze record is refused.
+
+        Every other input is pinned (the manifest, the matched budgets and
+        the plan's other checkpoint), so only that checkpoint can be the
+        reason.
         """
         # Prepare inputs.
         root = self.get_scratch_space()
-        src = _confirmatory_layout(root, "m3", self._PLAN, tamper=False)
+        checkpoints = ["runs/m3_s0/policy.pt", "runs/m3_s1/policy.pt"]
+        plan = {
+            **self._PLAN,
+            "arms": {"main": {"checkpoints": checkpoints, "budget_frac": 1}},
+        }
+        frozen = (
+            "configs/sets/T_main.json",
+            "configs/b_match.json",
+            checkpoints[0],
+        )
+        src = _confirmatory_layout(
+            root, "m3", plan, tamper=False, frozen=frozen
+        )
         # Run test and check outputs.
         self._assert_refused(src, root, "must be frozen")
 
