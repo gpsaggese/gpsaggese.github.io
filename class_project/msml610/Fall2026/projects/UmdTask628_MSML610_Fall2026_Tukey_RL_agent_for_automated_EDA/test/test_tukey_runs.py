@@ -343,6 +343,108 @@ class Test_freeze_check(hunitest.TestCase):
         )
         self.assertNotEqual(process.returncode, 0)
 
+    def test5(self) -> None:
+        """
+        An uncommitted change of a project file fails the check.
+        """
+        # Prepare inputs.
+        _, project = self._frozen()
+        with open(os.path.join(project, "tukey.py"), "a") as file:
+            file.write("z = 3\n")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            self._check(project)
+        self.assertIn("need a clean tree", str(context.exception))
+
+    def test6(self) -> None:
+        """
+        A project file committed after the freeze fails the check.
+        """
+        # Prepare inputs.
+        root, project = self._frozen()
+        with open(os.path.join(project, "tukey.py"), "a") as file:
+            file.write("z = 3\n")
+        _git(root, "commit", "-q", "-am", "after the freeze")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            self._check(project)
+        self.assertIn("changed since the freeze", str(context.exception))
+
+    def test7(self) -> None:
+        """
+        Another Docker image fails the check.
+        """
+        # Prepare inputs.
+        _, project = self._frozen()
+        # Run test and check outputs.
+        with umock.patch.object(truns, "_get_image_id", return_value="other"):
+            with self.assertRaises(AssertionError) as context:
+                truns._check_confirmatory(project, "f1")
+        self.assertIn("image differs", str(context.exception))
+
+    def test8(self) -> None:
+        """
+        Preparing a confirmatory run checks the freeze before writing the run.
+        """
+        # Prepare inputs.
+        _, project = self._frozen()
+        # Run test.
+        with umock.patch.object(truns, "_get_image_id", return_value="other"):
+            with self.assertRaises(AssertionError) as context:
+                truns._prepare(project, "r2", "f1", "echo")
+        # Check outputs.
+        self.assertIn("image differs", str(context.exception))
+        self.assertFalse(os.path.exists(os.path.join(project, "runs", "r2")))
+
+    def test9(self) -> None:
+        """
+        Freezing with an uncommitted change of a project file is refused.
+        """
+        # Prepare inputs.
+        project = _make_repo(self.get_scratch_space())
+        with open(os.path.join(project, "tukey.py"), "a") as file:
+            file.write("z = 3\n")
+        # Run test and check outputs.
+        with umock.patch.object(truns, "_get_image_id", return_value="img"):
+            with self.assertRaises(AssertionError) as context:
+                truns._freeze(project, "f2", [])
+        self.assertIn("Commit all changes", str(context.exception))
+
+    def test10(self) -> None:
+        """
+        An existing freeze record is never overwritten.
+        """
+        # Prepare inputs.
+        _, project = self._frozen()
+        # Run test and check outputs.
+        with umock.patch.object(truns, "_get_image_id", return_value="img"):
+            with self.assertRaises(AssertionError) as context:
+                truns._freeze(project, "f1", ["configs/plan.json"])
+        self.assertIn("already exists", str(context.exception))
+
+
+class Test_audit(hunitest.TestCase):
+    """
+    Test `tukey_runs._audit()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Only runs prepared as confirmatory are listed.
+        """
+        # Prepare inputs.
+        project = self.get_scratch_space()
+        for run_id, confirmatory in (("dev", ""), ("conf", "m3")):
+            run_dir = os.path.join(project, "runs", run_id)
+            os.makedirs(run_dir)
+            provenance = {"run_id": run_id, "confirmatory": confirmatory}
+            with open(os.path.join(run_dir, "provenance.json"), "w") as file:
+                json.dump(provenance, file)
+        # Run test.
+        rows = truns._audit(project)
+        # Check outputs.
+        self.assertEqual([row["run_id"] for row in rows], ["conf"])
+
 
 # #############################################################################
 # Test_requirements_lock
