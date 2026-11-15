@@ -1110,6 +1110,14 @@ def _data_dependence(
         others = [
             o for o in instances if o is not inst and o.cfg.n_nodes == n_nodes
         ]
+        hdbg.dassert_lt(
+            0,
+            len(others),
+            "Graph %s is the only graph with %s variables: no other evidence "
+            "of its size to compare with",
+            k,
+            n_nodes,
+        )
         foreign = _play_and_decode(
             policy, others[k % len(others)].d_train.to_numpy(), budget
         )

@@ -651,6 +651,41 @@ class Test_demo_checkpoint(hunitest.TestCase):
         self.assertFalse(os.path.exists(out))
 
 
+class Test_data_dependence(hunitest.TestCase):
+    """
+    Test `tukey_eval._data_dependence()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A graph that no other graph matches in size is refused.
+
+        The set is cut to its third and fourth graphs, with 6 and 7
+        variables, so the first one has no other graph to swap evidence with.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        checkpoint = os.path.join(root, "ckpt.pt")
+        _save_untrained_policy(checkpoint, "m3")
+        out = os.path.join(root, "g8.json")
+        load_set = tsets.load_set
+
+        def _two_graphs(
+            name: str, manifest_dir: str
+        ) -> List[Tuple[int, Any, str]]:
+            return load_set(name, manifest_dir)[2:4]
+
+        # Run test.
+        with umock.patch.object(tsets, "load_set", _two_graphs):
+            with self.assertRaises(AssertionError) as context:
+                teval._data_dependence(
+                    checkpoint, "configs/sets", "configs/b_match.json", out
+                )
+        # Check outputs.
+        self.assertIn("the only graph with 6 variables", str(context.exception))
+        self.assertFalse(os.path.exists(out))
+
+
 def _write_g7_run(
     root: str,
     name: str,
