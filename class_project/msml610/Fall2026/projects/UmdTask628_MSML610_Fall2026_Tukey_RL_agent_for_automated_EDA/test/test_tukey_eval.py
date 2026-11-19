@@ -272,6 +272,45 @@ class Test_m3_dev(hunitest.TestCase):
         # Run test and check outputs.
         self._assert_refused(root, run_dirs, "training seed is listed twice")
 
+    def test12(self) -> None:
+        """
+        An evaluation of a saved policy is identified by its checkpoint's run.
+
+        `policy_on_set` writes `final_eval.json` with the checkpoint, relative
+        to its source snapshot; the training config is next to the checkpoint.
+        Seeds 0-3 plus an evaluation of seed 4 pass; an evaluation of seed 0
+        repeats a seed.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.3] * 5, [-1] * 5)
+        os.remove(os.path.join(run_dirs[4], "config.json"))
+        for k in (0, 4):
+            eval_dir = os.path.join(root, f"eval_s{k}", "src", "out")
+            os.makedirs(eval_dir)
+            with open(os.path.join(run_dirs[k], "final_eval.json")) as file:
+                final = json.load(file)
+            final["checkpoint"] = f"../../train_s{k}/src/out/policy_after_D.pt"
+            with open(os.path.join(eval_dir, "final_eval.json"), "w") as file:
+                json.dump(final, file)
+            train_dir = os.path.join(root, f"train_s{k}", "src", "out")
+            os.makedirs(train_dir)
+            with open(os.path.join(train_dir, "config.json"), "w") as file:
+                json.dump({"seed": k}, file)
+        eval_s0 = os.path.join(root, "eval_s0", "src", "out")
+        eval_s4 = os.path.join(root, "eval_s4", "src", "out")
+        # Run test.
+        report = teval._m3_dev(
+            run_dirs[:4] + [eval_s4],
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        # Check outputs.
+        self.assertEqual(report["n_seeds"], 5)
+        self._assert_refused(
+            root, run_dirs[:4] + [eval_s0], "training seed is listed twice"
+        )
+
 
 class Test_seed_graph_bootstrap(hunitest.TestCase):
     """
@@ -605,6 +644,24 @@ class Test_confirmatory(hunitest.TestCase):
         self.assertIn("must end in '.json'", str(context.exception))
 
 
+def _rounded(value: Any) -> Any:
+    """
+    Round every float in a JSON-like value to 12 decimals.
+
+    :param value: number, string, list or dict
+    :return: the same structure with rounded floats
+    """
+    if isinstance(value, float):
+        rounded = round(value, 12)
+    elif isinstance(value, list):
+        rounded = [_rounded(v) for v in value]
+    elif isinstance(value, dict):
+        rounded = {k: _rounded(v) for k, v in value.items()}
+    else:
+        rounded = value
+    return rounded
+
+
 class Test_stored_primary(hunitest.TestCase):
     """
     The stored primary comparison follows from the committed per-seed values.
@@ -625,7 +682,10 @@ class Test_stored_primary(hunitest.TestCase):
         # Run test.
         report = teval._compare_seeds(inputs["policy"], reference)
         # Check outputs.
-        self.assertEqual(json.loads(json.dumps(report)), stored)
+        # Rounded: sums may differ in the last bit on another CPU.
+        self.assertEqual(
+            _rounded(json.loads(json.dumps(report))), _rounded(stored)
+        )
         self.assertEqual(
             [p["checkpoint"] for p in inputs["policy"]],
             [f"runs/m3_main_s{k}/src/out/policy_after_D.pt" for k in range(5)],

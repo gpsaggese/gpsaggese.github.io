@@ -430,6 +430,32 @@ def _criterion(
     return report
 
 
+def _training_seed(run_dir: str, final: Dict[str, Any]) -> int:
+    """
+    Read the training seed of the policy a run directory evaluated.
+
+    A training run's output holds its `config.json`. An evaluation of a saved
+    policy (`policy_on_set`) records the checkpoint instead, relative to the
+    run's source snapshot (the parent of `run_dir`), and the config is next
+    to the checkpoint.
+
+    :param run_dir: output directory holding `final_eval.json`
+    :param final: content of that `final_eval.json`
+    :return: training seed
+    """
+    config_path = os.path.join(run_dir, "config.json")
+    if not os.path.exists(config_path) and "checkpoint" in final:
+        src_dir = os.path.dirname(os.path.abspath(run_dir))
+        checkpoint = os.path.join(src_dir, final["checkpoint"])
+        config_path = os.path.join(os.path.dirname(checkpoint), "config.json")
+    hdbg.dassert_file_exists(
+        config_path, "No training config for run '%s'", run_dir
+    )
+    with open(config_path) as file:
+        seed = int(json.load(file)["seed"])
+    return seed
+
+
 def _m3_dev(
     run_dirs: List[str], reference_path: str, out: str
 ) -> Dict[str, Any]:
@@ -437,7 +463,9 @@ def _m3_dev(
     Apply the Milestone 3 development criterion on validation graphs.
 
     :param run_dirs: output directories of the policy's seeds, one per
-        training seed (each holds `config.json` and `final_eval.json`)
+        training seed; each holds `final_eval.json`, written either by the
+        training run (next to its `config.json`) or by `policy_on_set` for a
+        saved policy (which records the checkpoint)
     :param reference_path: per-graph results of the reference method
         (`method_on_set`) on the same set
     :param out: output JSON path
@@ -451,19 +479,9 @@ def _m3_dev(
         [os.path.realpath(run_dir) for run_dir in run_dirs],
         "A run directory is listed twice",
     )
-    training_seeds = []
-    for run_dir in run_dirs:
-        config_path = os.path.join(run_dir, "config.json")
-        hdbg.dassert_file_exists(config_path, "Run '%s' has no config", run_dir)
-        with open(config_path) as file:
-            training_seeds.append(json.load(file)["seed"])
-    hdbg.dassert_no_duplicates(
-        training_seeds, "A training seed is listed twice: %s", training_seeds
-    )
-    _LOG.info("Training seeds: %s", training_seeds)
     with open(reference_path) as file:
         reference = json.load(file)
-    scores, shds, calls = [], [], []
+    scores, shds, calls, training_seeds = [], [], [], []
     for run_dir in run_dirs:
         final_path = os.path.join(run_dir, "final_eval.json")
         hdbg.dassert_file_exists(
@@ -479,9 +497,14 @@ def _m3_dev(
             "Run '%s' must be evaluated on the reference's graphs",
             run_dir,
         )
+        training_seeds.append(_training_seed(run_dir, final))
         scores.append(final["score"])
         shds.append(final["shd_target"])
         calls.append(final["calls"])
+    hdbg.dassert_no_duplicates(
+        training_seeds, "A training seed is listed twice: %s", training_seeds
+    )
+    _LOG.info("Training seeds: %s", training_seeds)
     report = _criterion(scores, shds, calls, reference)
     with open(out, "w") as file:
         json.dump(report, file, indent=1)
