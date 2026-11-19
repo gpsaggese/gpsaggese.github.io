@@ -739,6 +739,38 @@ def _compare_seeds(
     return report
 
 
+def _primary_inputs(
+    per_graph: Dict[str, Dict[str, List[Dict[str, Any]]]],
+    primary: Dict[str, str],
+) -> Dict[str, Any]:
+    """
+    Collect what the primary comparison reads, per seed.
+
+    :param per_graph: per set and arm or method, the per-seed results
+    :param primary: `set`, `arm` and `reference` of the primary comparison
+    :return: the graphs' `seeds`, the arm's per-seed `policy` results (with
+        their checkpoints) and the `reference`'s per-graph results, the
+        arguments of `_compare_seeds()`
+    """
+    metrics = ("score", "shd_target", "calls")
+    arm = per_graph[primary["set"]][primary["arm"]]
+    reference = _mean_over_seeds(per_graph[primary["set"]][primary["reference"]])
+    inputs = {
+        "set": primary["set"],
+        "arm": primary["arm"],
+        "seeds": reference["seeds"],
+        "policy": [
+            {"checkpoint": r["checkpoint"], **{m: r[m] for m in metrics}}
+            for r in arm
+        ],
+        "reference": {
+            "method": primary["reference"],
+            **{m: reference[m] for m in metrics},
+        },
+    }
+    return inputs
+
+
 def _per_family(
     diff: np.ndarray, families: List[str]
 ) -> Dict[str, Dict[str, Any]]:
@@ -901,9 +933,10 @@ def _confirmatory(
     :param manifest_dir: directory of the manifests
     :param b_match_path: matched budgets
     :param out: output JSON path of the summary; per-graph results are
-        written next to it with the suffix `.per_graph.json`, and the primary
-        comparison's per-graph means (small enough to commit) with the suffix
-        `.primary.json`
+        written next to it with the suffix `.per_graph.json`; two files small
+        enough to commit hold the primary comparison: its per-graph means
+        (`.primary.json`) and its inputs per seed (`.primary_per_seed.json`,
+        from which `_compare_seeds()` gives the summary's `primary` again)
     :param n_workers: processes for the non-learned methods
     :param validation_twins: rehearse on the validation twins instead of the
         sealed sets
@@ -911,7 +944,8 @@ def _confirmatory(
         (0 keeps all)
     :return: summary
     """
-    # The per-graph and primary files are named by replacing `.json` in `out`.
+    # The per-graph and primary files are named by replacing the `.json` of
+    # `out`.
     hdbg.dassert(out.endswith(".json"), "--out '%s' must end in '.json'", out)
     hdbg.dassert(
         validation_twins or not twin_graphs, "Only a rehearsal is truncated"
@@ -1062,8 +1096,12 @@ def _confirmatory(
     with open(out, "w") as file:
         json.dump(summary, file, indent=1)
         file.write("\n")
-    with open(out.replace(".json", ".per_graph.json"), "w") as file:
+    stem = out[: -len(".json")]
+    with open(stem + ".per_graph.json", "w") as file:
         json.dump({"families": families, "per_graph": per_graph}, file)
+        file.write("\n")
+    with open(stem + ".primary_per_seed.json", "w") as file:
+        json.dump(_primary_inputs(per_graph, primary), file)
         file.write("\n")
     primary_graphs = {
         "set": primary["set"],
@@ -1074,7 +1112,7 @@ def _confirmatory(
         "reference_score": reference["score"],
         "reference_shd_target": reference["shd_target"],
     }
-    with open(out.replace(".json", ".primary.json"), "w") as file:
+    with open(stem + ".primary.json", "w") as file:
         json.dump(primary_graphs, file)
         file.write("\n")
     _LOG.info("Confirmatory primary comparison: %s", summary["primary"])

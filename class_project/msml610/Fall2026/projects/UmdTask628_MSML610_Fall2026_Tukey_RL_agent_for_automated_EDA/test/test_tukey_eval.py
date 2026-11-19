@@ -605,6 +605,33 @@ class Test_confirmatory(hunitest.TestCase):
         self.assertIn("must end in '.json'", str(context.exception))
 
 
+class Test_stored_primary(hunitest.TestCase):
+    """
+    The stored primary comparison follows from the committed per-seed values.
+    """
+
+    def test1(self) -> None:
+        """
+        `_compare_seeds()` on `confirmatory.primary_per_seed.json` gives the
+        `primary` block of `confirmatory.json`, interval and seed count
+        included.
+        """
+        # Prepare inputs.
+        with open("results/m3/confirmatory.primary_per_seed.json") as file:
+            inputs = json.load(file)
+        with open("results/m3/confirmatory.json") as file:
+            stored = json.load(file)["primary"]
+        reference = dict(inputs["reference"], seeds=inputs["seeds"])
+        # Run test.
+        report = teval._compare_seeds(inputs["policy"], reference)
+        # Check outputs.
+        self.assertEqual(json.loads(json.dumps(report)), stored)
+        self.assertEqual(
+            [p["checkpoint"] for p in inputs["policy"]],
+            [f"runs/m3_main_s{k}/src/out/policy_after_D.pt" for k in range(5)],
+        )
+
+
 class Test_validation_twin(hunitest.TestCase):
     """
     Check the validation sets that stand in for sealed sets in a rehearsal.
@@ -1079,6 +1106,48 @@ class Test_confirmatory_validation_twins(hunitest.TestCase):
         # The first assertion passed (no sealed set allowed); the second
         # stopped the sealed name.
         self.assertIn("Sealed set T_main asked", str(context.exception))
+
+    def test2(self) -> None:
+        """
+        A rehearsal writes the summary and the primary's per-seed inputs.
+
+        Untrained policies stand in for the plan's checkpoints, which are not
+        committed; every set keeps 2 graphs. `_compare_seeds()` on the
+        per-seed file gives the summary's `primary` again, and the trained
+        comparators are paired seed by seed.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=8)
+        out = os.path.join(self.get_scratch_space(), "dry.json")
+        # Run test.
+        with umock.patch.object(
+            teval, "_load_policy", lambda path: (policy, {})
+        ):
+            teval._confirmatory(
+                "m3",
+                ".",
+                "configs/sets",
+                "configs/b_match.json",
+                out,
+                1,
+                validation_twins=True,
+                twin_graphs=2,
+            )
+        # Check outputs.
+        with open(out) as file:
+            summary = json.load(file)
+        with open(out.replace(".json", ".primary_per_seed.json")) as file:
+            inputs = json.load(file)
+        reference = dict(inputs["reference"], seeds=inputs["seeds"])
+        report = teval._compare_seeds(inputs["policy"], reference)
+        self.assertEqual(json.loads(json.dumps(report)), summary["primary"])
+        self.assertEqual(
+            summary["secondary"]["V_main/bc_only"]["comparator_seeds"], "paired"
+        )
+        self.assertEqual(
+            summary["secondary"]["V_main/pc"]["comparator_seeds"], "single"
+        )
 
 
 class Test_tukey_eval_py(hunitest.TestCase):
