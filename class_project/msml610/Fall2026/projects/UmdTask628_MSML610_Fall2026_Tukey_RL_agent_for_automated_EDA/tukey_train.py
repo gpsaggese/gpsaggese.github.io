@@ -932,6 +932,9 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--preset", action="store", default="spike", choices=sorted(PRESETS)
     )
+    # Not `hselect_input_output.add_dst_dir_arg()`: its `--overwrite` deletes
+    # the folder, and a run folder is never overwritten (`_Trainer` refuses one
+    # that holds a training log).
     parser.add_argument("--dst_dir", action="store", required=True)
     parser.add_argument("--seed", action="store", type=int, default=0)
     parser.add_argument(

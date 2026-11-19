@@ -1757,7 +1757,7 @@ def _parse() -> argparse.ArgumentParser:
         help="Project dir seen from a run's source snapshot",
     )
     parser.add_argument(
-        "--out", action="store", default="", help="Output JSON path"
+        "-o", "--out", action="store", default="", help="Output JSON path"
     )
     hparser.add_verbosity_arg(parser)
     return parser

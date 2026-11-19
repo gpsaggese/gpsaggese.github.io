@@ -316,8 +316,8 @@ class Test_schema(hunitest.TestCase):
         The Milestone 3 layout is pinned: its checkpoints depend on it.
         """
         # Run test and check outputs.
-        self.assertEqual(tfeat.schema_hash(), "f5392fd443cb")
-        self.assertNotEqual(tfeat.schema_hash("m4"), tfeat.schema_hash())
+        self.assertEqual(tfeat.schema_hash("m3"), "f5392fd443cb")
+        self.assertNotEqual(tfeat.schema_hash("m4"), tfeat.schema_hash("m3"))
 
     def test2(self) -> None:
         """

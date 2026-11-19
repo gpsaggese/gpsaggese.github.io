@@ -103,6 +103,7 @@ def run_batch(
     project_dir: str,
     jobs: List[Dict[str, Any]],
     parallel: int,
+    *,
     runner: str = "./run_job.sh",
 ) -> Dict[str, Any]:
     """
@@ -153,7 +154,7 @@ def _parse() -> argparse.ArgumentParser:
     )
     parser.add_argument("--jobs", required=True, help="Job list (JSON)")
     parser.add_argument("--parallel", type=int, default=4)
-    parser.add_argument("--out", required=True, help="Summary (JSON)")
+    parser.add_argument("-o", "--out", required=True, help="Summary (JSON)")
     parser.add_argument("--runner", default="./run_job.sh")
     parser.add_argument("--project_dir", default=".")
     parser.add_argument(
@@ -178,7 +179,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
         _LOG.warning("[DRY_RUN] Would write the summary '%s'", args.out)
         return
     summary = run_batch(
-        os.path.abspath(args.project_dir), jobs, args.parallel, args.runner
+        os.path.abspath(args.project_dir),
+        jobs,
+        args.parallel,
+        runner=args.runner,
     )
     with open(args.out, "w") as file:
         json.dump(summary, file, indent=1)

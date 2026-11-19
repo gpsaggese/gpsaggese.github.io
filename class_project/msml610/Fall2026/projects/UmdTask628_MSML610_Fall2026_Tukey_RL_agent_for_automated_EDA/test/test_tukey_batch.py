@@ -61,7 +61,7 @@ class Test_run_batch(hunitest.TestCase):
             {"run_id": "d", "command": "norecord"},
         ]
         # Run test and check outputs.
-        summary = tbatch.run_batch(root, jobs, 2, runner)
+        summary = tbatch.run_batch(root, jobs, 2, runner=runner)
         outcomes = {j["run_id"]: j["ok"] for j in summary["jobs"]}
         self.assertEqual(
             outcomes, {"a": True, "b": False, "c": True, "d": False}
@@ -70,7 +70,7 @@ class Test_run_batch(hunitest.TestCase):
         self.assertIsNone(summary["jobs"][3]["recorded_exit_code"])
         self.assertFalse(summary["all_ok"])
         with self.assertRaises(AssertionError):
-            tbatch.run_batch(root, jobs + [jobs[0]], 2, runner)
+            tbatch.run_batch(root, jobs + [jobs[0]], 2, runner=runner)
 
     def test2(self) -> None:
         """
@@ -113,7 +113,7 @@ class Test_run_batch(hunitest.TestCase):
         runner = _project(root)
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
-            tbatch.run_batch(root, [], 2, runner)
+            tbatch.run_batch(root, [], 2, runner=runner)
 
     def test4(self) -> None:
         """
@@ -129,7 +129,7 @@ class Test_run_batch(hunitest.TestCase):
             {"run_id": "no_dir/b", "command": "exit 0"},
         ]
         # Run test.
-        summary = tbatch.run_batch(root, jobs, 2, runner)
+        summary = tbatch.run_batch(root, jobs, 2, runner=runner)
         # Check outputs.
         outcomes = {j["run_id"]: j["ok"] for j in summary["jobs"]}
         self.assertEqual(outcomes, {"a": True, "no_dir/b": False})

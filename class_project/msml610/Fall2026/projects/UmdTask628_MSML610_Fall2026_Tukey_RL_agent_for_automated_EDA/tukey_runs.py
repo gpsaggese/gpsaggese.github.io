@@ -466,6 +466,8 @@ def _prepare(
     rel_dir = _run(["git", "rev-parse", "--show-prefix"], cwd=project_dir)
     repo_root = _run(["git", "rev-parse", "--show-toplevel"], cwd=project_dir)
     tree_ish = f"{git_state['commit']}:{rel_dir.rstrip('/')}"
+    # Argument lists, not `hsystem` (a shell string): the tar bytes go through
+    # stdin and stdout, and paths are data.
     archive = subprocess.run(
         ["git", "archive", "--format=tar", tree_ish],
         cwd=repo_root,

@@ -102,7 +102,7 @@ class Observation:
     glob: np.ndarray
 
 
-def pair_features(toolset: str = "m3") -> Tuple[str, ...]:
+def pair_features(toolset: str) -> Tuple[str, ...]:
     """
     List the pair features of a tool set.
 
@@ -115,7 +115,7 @@ def pair_features(toolset: str = "m3") -> Tuple[str, ...]:
     return names
 
 
-def schema_hash(toolset: str = "m3") -> str:
+def schema_hash(toolset: str) -> str:
     """
     Hash the feature names, so checkpoints refuse a changed feature layout.
 
