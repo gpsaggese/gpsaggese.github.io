@@ -331,6 +331,76 @@ class Test_mean_over_seeds(hunitest.TestCase):
         self.assertEqual(mean, expected)
 
 
+class Test_comparator(hunitest.TestCase):
+    """
+    Test `tukey_eval._comparator()` with `tukey_eval._compare_seeds()`.
+    """
+
+    @staticmethod
+    def _results(scores: List[float]) -> List[Dict[str, Any]]:
+        """
+        Build per-seed results with one score per seed on 30 graphs.
+
+        :param scores: score of each seed on every graph
+        :return: per-seed results
+        """
+        results = [
+            {
+                "seeds": list(range(30)),
+                "score": [score] * 30,
+                "shd_target": [5] * 30,
+                "calls": [10] * 30,
+            }
+            for score in scores
+        ]
+        return results
+
+    def test1(self) -> None:
+        """
+        A trained comparator's seed spread widens the interval.
+
+        The policy scores -0.4 everywhere; the comparator's five seeds score
+        -0.8 to 0.0. Paired seed by seed, the interval covers about +-0.24;
+        averaged first, it has zero width.
+        """
+        # Prepare inputs.
+        policy = self._results([-0.4] * 5)
+        comparator = self._results([-0.8, -0.6, -0.4, -0.2, 0.0])
+        averaged = teval._mean_over_seeds(comparator)
+        averaged["method"] = "bc_only"
+        # Run test.
+        paired = teval._compare_seeds(
+            policy, teval._comparator("bc_only", comparator)
+        )
+        fixed = teval._compare_seeds(policy, averaged)
+        # Check outputs.
+        low, high = paired["score_diff_ci"]
+        self.assertLess(low, -0.1)
+        self.assertGreater(high, 0.1)
+        self.assertAlmostEqual(paired["score_diff"], 0.0, places=12)
+        self.assertEqual(
+            [round(d, 12) for d in paired["per_seed_score_diff"]],
+            [0.4, 0.2, 0.0, -0.2, -0.4],
+        )
+        low, high = fixed["score_diff_ci"]
+        self.assertLess(high - low, 1e-12)
+
+    def test2(self) -> None:
+        """
+        A method with one result is shared by every seed.
+        """
+        # Prepare inputs.
+        policy = self._results([-0.4, -0.2])
+        method = self._results([-0.5])
+        # Run test.
+        report = teval._compare_seeds(policy, teval._comparator("pc", method))
+        # Check outputs.
+        self.assertEqual(report["reference"], "pc")
+        self.assertEqual(
+            [round(d, 12) for d in report["per_seed_score_diff"]], [0.1, 0.3]
+        )
+
+
 class Test_evaluate_policy(hunitest.TestCase):
     """
     Test `tukey_eval._evaluate_policy()`.

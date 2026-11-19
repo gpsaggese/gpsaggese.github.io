@@ -381,12 +381,19 @@ def _criterion(
     :param calls: per-seed, per-graph tool calls of the policy
     :param reference: `method` and per-graph `score`, `shd_target` and `calls`
         of the reference on the same graphs in the same order (a longer
-        reference is truncated to the policy's graphs)
+        reference is truncated to the policy's graphs); either one list per
+        metric, shared by every seed, or one list per seed, paired with the
+        policy's seeds in order, so a resampled seed keeps its pair
     :return: report
     """
     n_graphs = len(scores[0])
-    ref_score = np.array(reference["score"][:n_graphs], dtype=float)
-    ref_shd = np.array(reference["shd_target"][:n_graphs], dtype=float)
+    ref_score = np.array(reference["score"], dtype=float)[..., :n_graphs]
+    ref_shd = np.array(reference["shd_target"], dtype=float)[..., :n_graphs]
+    ref_calls = np.array(reference["calls"], dtype=float)[..., :n_graphs]
+    if ref_score.ndim == 2:
+        hdbg.dassert_eq(
+            ref_score.shape[0], len(scores), "Pair one reference per seed"
+        )
     score_diff = np.array(scores, dtype=float) - ref_score
     shd_diff = np.array(shds, dtype=float) - ref_shd
     report: Dict[str, Any] = {
@@ -398,7 +405,7 @@ def _criterion(
         "policy_shd_target": float(np.mean(shds)),
         "reference_shd_target": float(ref_shd.mean()),
         "policy_calls": float(np.mean(calls)),
-        "reference_calls": float(np.mean(reference["calls"][:n_graphs])),
+        "reference_calls": float(ref_calls.mean()),
         "score_diff": float(score_diff.mean()),
         "score_diff_ci": _seed_graph_bootstrap(score_diff),
         "shd_diff": float(shd_diff.mean()),
@@ -678,6 +685,41 @@ def _mean_over_seeds(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     return mean
 
 
+def _comparator(method: str, results: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Build the reference of a secondary comparison from its per-seed results.
+
+    A method has one result. A trained arm has one per training seed, kept
+    per seed so that the bootstrap resamples both arms' seeds together. The
+    seeds are paired in order: seed k of every arm is trained with seed k,
+    and the main recipe's seed k starts from the behaviour-cloned policy of
+    seed k. Averaging the comparator's seeds first would hold its policies
+    fixed and make the interval too narrow.
+
+    :param method: comparator name
+    :param results: per-seed results on the same graphs in the same order
+    :return: `method` and the per-graph or per-seed `score`, `shd_target` and
+        `calls`
+    """
+    if len(results) == 1:
+        comparator = _mean_over_seeds(results)
+    else:
+        for result in results:
+            hdbg.dassert_eq(
+                result["seeds"],
+                results[0]["seeds"],
+                "The seeds of '%s' must play the same graphs",
+                method,
+            )
+        comparator = {
+            metric: [result[metric] for result in results]
+            for metric in ("score", "shd_target", "calls")
+        }
+        comparator["seeds"] = results[0]["seeds"]
+    comparator["method"] = method
+    return comparator
+
+
 def _compare_seeds(
     results: List[Dict[str, Any]], comparator: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -844,6 +886,10 @@ def _confirmatory(
     checked; the manifests and the matched budgets are read from the run's
     snapshot, which the host-side check made equal to the committed files.
 
+    Every other arm and method is compared with the primary arm as a
+    secondary comparison, with no decision; a trained arm is paired with it
+    seed by seed (`_comparator()`).
+
     A rehearsal (`validation_twins`) follows the same plan on the validation
     twin of every sealed set, without any check: it exercises the whole
     pipeline before the confirmatory run, and its numbers are development
@@ -964,11 +1010,14 @@ def _confirmatory(
                 name == primary["set"] and key == primary["reference"]
             ):
                 continue
-            comparator = _mean_over_seeds(results)
-            comparator["method"] = key
-            report = _compare_seeds(per_graph[name][primary["arm"]], comparator)
+            report = _compare_seeds(
+                per_graph[name][primary["arm"]], _comparator(key, results)
+            )
             # Only the primary comparison has a decision fixed in the plan.
             del report["criterion_met"]
+            report["comparator_seeds"] = (
+                "paired" if len(results) > 1 else "single"
+            )
             secondary[f"{name}/{key}"] = report
     summary["secondary"] = secondary
     arm_mean = _mean_over_seeds(arm_results)
