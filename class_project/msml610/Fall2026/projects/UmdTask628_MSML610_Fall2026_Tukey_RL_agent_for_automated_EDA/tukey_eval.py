@@ -1034,15 +1034,22 @@ def _demo_checkpoint(
     first validation graphs and compared.
 
     :param checkpoint: saved policy
-    :param out: path of the copy (`.pt`); the comparison goes next to it as
-        `.json`
+    :param out: path of the copy (`.pt`, a new file, not the checkpoint);
+        the comparison goes next to it as `.json`
     :param manifest_dir: directory of the manifests
     :param b_match_path: matched budgets
     :param n_graphs: validation graphs compared
     :return: comparison
     """
-    # The comparison is named by replacing `.pt` in `out` with `.json`.
+    # The comparison is named by replacing the `.pt` of `out` with `.json`.
     hdbg.dassert(out.endswith(".pt"), "--out '%s' must end in '.pt'", out)
+    # Writing over the input would compare the copy with itself.
+    hdbg.dassert_ne(
+        os.path.realpath(out),
+        os.path.realpath(checkpoint),
+        "--out must not be the checkpoint itself",
+    )
+    hdbg.dassert_path_not_exists(out, "The copy '%s' already exists", out)
     state = torch.load(checkpoint, weights_only=True)
     state["state_dict"] = {
         key: value.half() if value.is_floating_point() else value
@@ -1068,7 +1075,7 @@ def _demo_checkpoint(
         "max_abs_score_diff": float(diff.max()),
         "bytes": os.path.getsize(out),
     }
-    with open(out.replace(".pt", ".json"), "w") as file:
+    with open(out[: -len(".pt")] + ".json", "w") as file:
         json.dump(report, file, indent=1)
         file.write("\n")
     _LOG.info("Demo checkpoint: %s", report)

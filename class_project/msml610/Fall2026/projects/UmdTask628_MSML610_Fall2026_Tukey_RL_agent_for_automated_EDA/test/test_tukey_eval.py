@@ -653,6 +653,51 @@ class Test_demo_checkpoint(hunitest.TestCase):
         self.assertIn("must end in '.pt'", str(context.exception))
         self.assertFalse(os.path.exists(out))
 
+    def test2(self) -> None:
+        """
+        A copy path that is the checkpoint itself is refused; the file is kept.
+
+        The path is a symbolic link to the checkpoint, so the strings differ.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        checkpoint = os.path.join(root, "ckpt.pt")
+        _save_untrained_policy(checkpoint, "m3")
+        with open(checkpoint, "rb") as file:
+            before = file.read()
+        alias = os.path.join(root, "alias.pt")
+        os.symlink(checkpoint, alias)
+        # Run test.
+        with self.assertRaises(AssertionError) as context:
+            teval._demo_checkpoint(
+                checkpoint, alias, "configs/sets", "configs/b_match.json", 1
+            )
+        # Check outputs.
+        self.assertIn("must not be the checkpoint itself", str(context.exception))
+        with open(checkpoint, "rb") as file:
+            self.assertEqual(file.read(), before)
+
+    def test3(self) -> None:
+        """
+        A copy path that already exists is refused before any write.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        checkpoint = os.path.join(root, "ckpt.pt")
+        _save_untrained_policy(checkpoint, "m3")
+        out = os.path.join(root, "copy.pt")
+        with open(out, "w") as file:
+            file.write("an earlier copy")
+        # Run test.
+        with self.assertRaises(AssertionError) as context:
+            teval._demo_checkpoint(
+                checkpoint, out, "configs/sets", "configs/b_match.json", 1
+            )
+        # Check outputs.
+        self.assertIn("already exists", str(context.exception))
+        with open(out) as file:
+            self.assertEqual(file.read(), "an earlier copy")
+
 
 class Test_data_dependence(hunitest.TestCase):
     """
