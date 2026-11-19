@@ -757,6 +757,54 @@ class Test_grad_variance(hunitest.TestCase):
         self.assertLessEqual(abs(entry["cosine_of_means"]), 1.0 + 1e-9)
         self.assertTrue(np.isfinite(entry["mean_gap_ratio"]))
 
+    def test2(self) -> None:
+        """
+        Zero gradients give undefined ratios as None, not a division by zero.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        checkpoint = os.path.join(root, "ckpt.pt")
+        _save_untrained_policy(checkpoint, "m3")
+        # Run test.
+        with umock.patch.object(
+            teval.trl, "tool_gradient", lambda *args, **kwargs: np.zeros(4)
+        ):
+            report = teval._grad_variance(
+                [checkpoint],
+                "configs/b_match.json",
+                2,
+                3,
+                os.path.join(root, "g.json"),
+            )
+        # Check outputs.
+        entry = report["checkpoints"][checkpoint]
+        self.assertEqual(entry["variance_shaped"], 0.0)
+        for key in (
+            "variance_ratio_unshaped_to_shaped",
+            "snr_shaped",
+            "snr_unshaped",
+            "cosine_of_means",
+            "mean_gap_ratio",
+        ):
+            self.assertIsNone(entry[key], msg=key)
+
+    def test3(self) -> None:
+        """
+        A single repetition is refused: it has no variance.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            teval._grad_variance(
+                ["unused.pt"],
+                "configs/b_match.json",
+                2,
+                1,
+                os.path.join(root, "g.json"),
+            )
+        self.assertIn("at least 2 repetitions", str(context.exception))
+
 
 class Test_demo_checkpoint(hunitest.TestCase):
     """

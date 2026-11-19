@@ -557,6 +557,18 @@ def _m3_curves(run_dirs: List[str], out: str) -> Dict[str, Any]:
     return report
 
 
+def _ratio(numerator: float, denominator: float) -> Optional[float]:
+    """
+    Divide, or return None when the denominator is 0.
+
+    :param numerator: numerator
+    :param denominator: denominator
+    :return: the ratio, or None (written as `null`) when it is undefined
+    """
+    ratio = None if denominator == 0 else numerator / denominator
+    return ratio
+
+
 def _grad_variance(
     checkpoints: List[str],
     b_match_path: str,
@@ -575,13 +587,16 @@ def _grad_variance(
     :param checkpoints: policies to measure at (e.g., after phases B and C)
     :param b_match_path: matched budgets; budgets are drawn as in training
     :param n_graphs: training graphs per batch (0: as in training)
-    :param n_reps: repetitions
+    :param n_reps: repetitions (at least 2)
     :param out: output JSON path
     :return: per checkpoint: total variance of each estimator over the
         repetitions, their ratio, signal-to-noise ratios, the cosine of the
         two mean gradients, and the squared gap between them divided by the
-        gap expected from sampling error alone (about 1 when they agree)
+        gap expected from sampling error alone (about 1 when they agree); a
+        ratio whose denominator is 0 is None
     """
+    # A variance needs at least 2 repetitions.
+    hdbg.dassert_lte(2, n_reps, "Pass at least 2 repetitions")
     cfg = ttrain.TrainConfig()
     n_graphs = n_graphs or cfg.tool_graphs
     b_match = _load_b_match(b_match_path)
@@ -634,15 +649,15 @@ def _grad_variance(
         diff = shaped - plain
         gap = float(np.sum(diff.mean(axis=0) ** 2))
         expected_gap = float(diff.var(axis=0, ddof=1).sum() / n_reps)
-        norms = np.linalg.norm(mean_shaped) * np.linalg.norm(mean_plain)
+        norms = float(np.linalg.norm(mean_shaped) * np.linalg.norm(mean_plain))
         report["checkpoints"][checkpoint] = {
             "variance_shaped": var_shaped,
             "variance_unshaped": var_plain,
-            "variance_ratio_unshaped_to_shaped": var_plain / var_shaped,
-            "snr_shaped": float(np.sum(mean_shaped**2)) / var_shaped,
-            "snr_unshaped": float(np.sum(mean_plain**2)) / var_plain,
-            "cosine_of_means": float(mean_shaped @ mean_plain / norms),
-            "mean_gap_ratio": gap / expected_gap,
+            "variance_ratio_unshaped_to_shaped": _ratio(var_plain, var_shaped),
+            "snr_shaped": _ratio(float(np.sum(mean_shaped**2)), var_shaped),
+            "snr_unshaped": _ratio(float(np.sum(mean_plain**2)), var_plain),
+            "cosine_of_means": _ratio(float(mean_shaped @ mean_plain), norms),
+            "mean_gap_ratio": _ratio(gap, expected_gap),
         }
         _LOG.info("%s: %s", checkpoint, report["checkpoints"][checkpoint])
     with open(out, "w") as file:
