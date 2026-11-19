@@ -1314,7 +1314,8 @@ def _training_run_identity(run_dir: str) -> Dict[str, Any]:
     :param run_dir: output directory of `tukey_train.py` (e.g.,
         `runs/<run_id>/src/out`)
     :return: configuration, start checkpoint path and SHA-256 (None when
-        none is known), SHA-256 of the evaluation set's manifest, and the exit
+        none is known), SHA-256 of the evaluation set's manifest and of the
+        matched budgets in the run's snapshot (None when missing), and the exit
         code (None without a provenance record)
     """
     with open(os.path.join(run_dir, "config.json")) as file:
@@ -1347,12 +1348,19 @@ def _training_run_identity(run_dir: str) -> Dict[str, Any]:
         config.get("manifest_dir", "configs/sets"),
         config["eval_set"] + ".json",
     )
+    # The budgets bound both the training episodes and the evaluations.
+    b_match = os.path.join(
+        src_dir, config.get("b_match_path", "configs/b_match.json")
+    )
     identity = {
         "config": config,
         "init_checkpoint": init_path,
         "init_sha256": init_sha256,
         "eval_manifest_sha256": (
             _sha256_file(manifest) if os.path.exists(manifest) else None
+        ),
+        "b_match_sha256": (
+            _sha256_file(b_match) if os.path.exists(b_match) else None
         ),
         "exit_code": exit_code,
     }
@@ -1374,6 +1382,8 @@ def _g7_contract(
       settings (`_EVAL_KEYS`), the same manifest and equal-length arrays
     - Every evaluation compared uses the manifest each run's own source
       snapshot holds, and the three are identical (a missing one fails)
+    - The matched-budget files of the three snapshots hold the same budgets
+      (a missing one fails)
     - Every run has a provenance record with exit code 0
 
     Whether the two arms drew the same training graphs is reported, not
@@ -1436,6 +1446,12 @@ def _g7_contract(
         and len(set(lengths.values())) == 1
     )
     checks["evaluation_lengths"] = lengths
+    # `b_match_path` names a file: compare what the three files hold.
+    budgets = {name: run["b_match_sha256"] for name, run in runs.items()}
+    checks["matched_budgets"] = budgets
+    checks["same_budgets"] = (
+        None not in budgets.values() and len(set(budgets.values())) == 1
+    )
     exit_codes = {name: run["exit_code"] for name, run in runs.items()}
     checks["exit_codes"] = exit_codes
     checks["exit_ok"] = all(code == 0 for code in exit_codes.values())
@@ -1450,6 +1466,7 @@ def _g7_contract(
             "same_phase_b_settings",
             "arms_as_designed",
             "same_evaluation_graphs",
+            "same_budgets",
             "exit_ok",
         )
     )

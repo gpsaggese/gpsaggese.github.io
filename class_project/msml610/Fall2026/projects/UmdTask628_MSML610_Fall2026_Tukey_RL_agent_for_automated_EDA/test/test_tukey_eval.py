@@ -772,6 +772,7 @@ def _write_g7_run(
     tags: List[str],
     *,
     init: str = "",
+    budget: float = 50.0,
 ) -> str:
     """
     Write a fake training run with evaluations of three graphs.
@@ -781,6 +782,7 @@ def _write_g7_run(
     :param config: configuration
     :param tags: evaluation tags to log
     :param init: start checkpoint (logged with its hash)
+    :param budget: matched budget of every graph size in the run's snapshot
     :return: the run's output directory
     """
     out = os.path.join(root, name, "src", "out")
@@ -806,18 +808,25 @@ def _write_g7_run(
         file.write("\n".join(json.dumps(r) for r in records) + "\n")
     with open(os.path.join(root, name, "provenance.json"), "w") as file:
         json.dump({"command": "python tukey_train.py", "exit_code": 0}, file)
-    # The run's own snapshot of its validation manifest.
+    # The run's own snapshot of its validation manifest and budgets.
     manifest_dir = os.path.join(root, name, "src", "configs", "sets")
     os.makedirs(manifest_dir)
     with open(
         os.path.join(manifest_dir, config["eval_set"] + ".json"), "w"
     ) as file:
         json.dump({"name": config["eval_set"]}, file)
+    b_match = os.path.join(root, name, "src", config["b_match_path"])
+    with open(b_match, "w") as file:
+        json.dump({"6": budget, "7": budget, "8": budget}, file)
     return out
 
 
 def _g7_runs(
-    root: str, *, null_changes: Dict[str, Any], other_init: bool = False
+    root: str,
+    *,
+    null_changes: Dict[str, Any],
+    other_init: bool = False,
+    null_budget: float = 50.0,
 ) -> Tuple[str, str, str]:
     """
     Write the BC, decoder-RL and null-control runs of gate G7.
@@ -825,6 +834,7 @@ def _g7_runs(
     :param root: directory of the runs
     :param null_changes: configuration changes of the null run
     :param other_init: start the null run from another checkpoint
+    :param null_budget: matched budget in the null run's snapshot
     :return: output directories of the three runs
     """
     base = dataclasses.asdict(ttrain.TrainConfig(eval_graphs=3))
@@ -853,6 +863,7 @@ def _g7_runs(
         {**base, "phases": "B", "null_reward": True, **null_changes},
         ["start", "after_B"],
         init=other if other_init else checkpoint,
+        budget=null_budget,
     )
     return bc, rl, null
 
@@ -925,6 +936,33 @@ class Test_g7_contract(hunitest.TestCase):
         # Check outputs.
         self.assertFalse(contract["same_evaluation_graphs"])
         self.assertFalse(contract["exit_ok"])
+        self.assertFalse(contract["valid"])
+
+    def test5(self) -> None:
+        """
+        Budget files with other contents, or a missing one, are refused.
+
+        All three runs name `configs/b_match.json`; only what the files hold
+        differs.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        bc, rl, null = _g7_runs(
+            os.path.join(root, "other"), null_changes={}, null_budget=0.0
+        )
+        # Run test.
+        contract = teval._g7_contract(bc, rl, null)
+        # Check outputs.
+        self.assertFalse(contract["same_budgets"])
+        self.assertFalse(contract["valid"])
+        # A missing budget file cannot pass either.
+        bc, rl, null = _g7_runs(os.path.join(root, "missing"), null_changes={})
+        os.remove(
+            os.path.join(root, "missing", "rl", "src", "configs", "b_match.json")
+        )
+        contract = teval._g7_contract(bc, rl, null)
+        self.assertIsNone(contract["matched_budgets"]["rl"])
+        self.assertFalse(contract["same_budgets"])
         self.assertFalse(contract["valid"])
 
 
