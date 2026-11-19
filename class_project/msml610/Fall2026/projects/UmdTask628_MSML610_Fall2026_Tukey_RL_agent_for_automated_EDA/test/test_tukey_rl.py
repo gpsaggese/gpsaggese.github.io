@@ -433,6 +433,44 @@ class Test_accumulate_tool_rl(hunitest.TestCase):
         self.assertEqual(stats_same["kl"], 0.0)
         self.assertGreater(stats_other["kl"], 0.0)
 
+    def test5(self) -> None:
+        """
+        A gradient step on the KL term alone moves the policy toward the
+        reference.
+
+        As in `test3`, the REINFORCE term is 0; the entropy bonus and the
+        value regression are off, so only the KL term has a gradient. With
+        its sign reversed the step would move away from the reference.
+        """
+        # Prepare inputs.
+        torch.manual_seed(3)
+        policy = tpolic.TukeyPolicy(hidden=16).double()
+        tasks = _tasks(1, budget=4) * 2
+        generator = torch.Generator().manual_seed(4)
+        episodes = troll.run_policy_episodes(
+            policy, tasks, greedy=False, generator=generator, random_tools=True
+        )
+        groups = [
+            [dataclasses.replace(e, score_fn=lambda B: 0.0) for e in episodes]
+        ]
+        other = copy.deepcopy(policy)
+        with torch.no_grad():
+            other.tool_head.out.weight.mul_(3.0)
+        settings = {"cost": 0.01, "shaping": False, "value_coef": 0.0}
+        settings.update({"n_phi_samples": 2, "generator": torch.Generator()})
+        settings.update({"reference_policy": other, "kl_coef": 1.0})
+        # Run test.
+        policy.zero_grad()
+        before = trl.accumulate_tool_rl(policy, policy, groups, **settings)
+        with torch.no_grad():
+            for param in policy.parameters():
+                if param.grad is not None:
+                    param -= 0.1 * param.grad
+        after = trl.accumulate_tool_rl(policy, policy, groups, **settings)
+        # Check outputs.
+        self.assertGreater(before["kl"], 0.0)
+        self.assertLess(after["kl"], before["kl"])
+
 
 class Test_tool_gradient(hunitest.TestCase):
     """

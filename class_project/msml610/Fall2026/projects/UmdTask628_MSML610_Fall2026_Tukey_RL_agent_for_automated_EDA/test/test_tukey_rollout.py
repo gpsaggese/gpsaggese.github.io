@@ -7,6 +7,7 @@ import test.test_tukey_rollout as ttetutro
 """
 
 import logging
+import unittest.mock as umock
 from typing import List
 
 import numpy as np
@@ -213,6 +214,38 @@ class Test_choose(hunitest.TestCase):
         )
         # Check outputs.
         self.assertEqual(sorted(set(choices.tolist())), [0, 1, 2])
+
+    def test3(self) -> None:
+        """
+        An interior `eps_random` mixes the policy with uniform legal choices.
+
+        With probabilities [0.9, 0.1, 0], candidates 0 and 1 legal and
+        `eps_random=0.2`, the sampler gets 0.8 x policy + 0.2 x [0.5, 0.5, 0]
+        = [0.82, 0.18, 0].
+        """
+        # Prepare inputs.
+        probs = torch.tensor([[0.9, 0.1, 0.0]], dtype=torch.float64)
+        log_probs = torch.log(probs)
+        legal = np.array([[True, True, False]])
+        seen = []
+
+        def _multinomial(probs: torch.Tensor, n: int, **kwargs) -> torch.Tensor:
+            seen.append(probs.clone())
+            return torch.zeros((probs.shape[0], n), dtype=torch.long)
+
+        # Run test.
+        with umock.patch.object(torch, "multinomial", _multinomial):
+            troll._choose(
+                log_probs,
+                legal,
+                greedy=False,
+                eps_random=0.2,
+                generator=torch.Generator(),
+            )
+        # Check outputs.
+        expected = torch.tensor([[0.82, 0.18, 0.0]], dtype=torch.float64)
+        self.assertEqual(len(seen), 1)
+        self.assertTrue(torch.allclose(seen[0], expected, atol=1e-12))
 
 
 class TestEpisode(hunitest.TestCase):

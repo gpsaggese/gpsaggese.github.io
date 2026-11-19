@@ -165,7 +165,7 @@ class Test_m3_dev(hunitest.TestCase):
         # The first directory again, written with a trailing slash.
         run_dirs.append(run_dirs[0] + "/")
         # Run test and check outputs.
-        self._assert_refused(root, run_dirs, "listed twice")
+        self._assert_refused(root, run_dirs, "run directory is listed twice")
 
     def test6(self) -> None:
         """
@@ -255,7 +255,7 @@ class Test_m3_dev(hunitest.TestCase):
         os.symlink(run_dirs[0], alias)
         run_dirs.append(alias)
         # Run test and check outputs.
-        self._assert_refused(root, run_dirs, "listed twice")
+        self._assert_refused(root, run_dirs, "run directory is listed twice")
 
     def test11(self) -> None:
         """
@@ -849,7 +849,9 @@ class Test_demo_checkpoint(hunitest.TestCase):
                 checkpoint, alias, "configs/sets", "configs/b_match.json", 1
             )
         # Check outputs.
-        self.assertIn("must not be the checkpoint itself", str(context.exception))
+        self.assertIn(
+            "must not be the checkpoint itself", str(context.exception)
+        )
         with open(checkpoint, "rb") as file:
             self.assertEqual(file.read(), before)
 

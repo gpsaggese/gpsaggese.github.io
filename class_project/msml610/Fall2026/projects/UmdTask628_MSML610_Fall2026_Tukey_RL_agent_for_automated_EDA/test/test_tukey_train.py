@@ -490,6 +490,21 @@ class Test_Trainer(hunitest.TestCase):
     Check the trainer's run folder, phases, checkpoints and budgets.
     """
 
+    def _changed_by(self, phase: str) -> List[str]:
+        """
+        Run one phase of a tiny run alone and name the modules it changed.
+
+        :param phase: phase letter
+        :return: changed top-level modules, sorted
+        """
+        trainer = _tiny_trainer(self.get_scratch_space())
+        before = {k: v.clone() for k, v in trainer.policy.state_dict().items()}
+        trainer.start_phase(phase)
+        getattr(trainer, "phase_" + phase.lower())()
+        trainer.close()
+        changed = _changed_modules(before, trainer.policy)
+        return changed
+
     def test1(self) -> None:
         """
         A folder that already holds a training log is refused.
@@ -504,20 +519,11 @@ class Test_Trainer(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Phases B and D train only the decoder.
+        Phase B alone trains the decoder and nothing else.
         """
-        # Prepare inputs.
-        trainer = _tiny_trainer(self.get_scratch_space())
-        before = {k: v.clone() for k, v in trainer.policy.state_dict().items()}
-        # Run test.
-        trainer.start_phase("B")
-        trainer.phase_b()
-        trainer.start_phase("D")
-        trainer.phase_d()
-        trainer.close()
-        # Check outputs.
+        # Run test and check outputs.
         self.assertEqual(
-            _changed_modules(before, trainer.policy),
+            self._changed_by("B"),
             ["decoder_encoder", "edge_score", "node_score"],
         )
 
@@ -525,17 +531,9 @@ class Test_Trainer(hunitest.TestCase):
         """
         Phase C trains the tool tower and the value head, not the decoder.
         """
-        # Prepare inputs.
-        trainer = _tiny_trainer(self.get_scratch_space())
-        before = {k: v.clone() for k, v in trainer.policy.state_dict().items()}
-        # Run test.
-        trainer.start_phase("C")
-        trainer.phase_c()
-        trainer.close()
-        # Check outputs.
+        # Run test and check outputs.
         self.assertEqual(
-            _changed_modules(before, trainer.policy),
-            ["tool_encoder", "tool_head", "value_head"],
+            self._changed_by("C"), ["tool_encoder", "tool_head", "value_head"]
         )
 
     def test4(self) -> None:
@@ -572,6 +570,34 @@ class Test_Trainer(hunitest.TestCase):
         # for 7 and 50 for 6; round(36.5) is 36.
         budgets = [task.budget for task in trainer.eval_tasks]
         self.assertEqual(budgets, [36, 36, 25])
+
+    def test6(self) -> None:
+        """
+        Phase D alone trains the decoder and nothing else.
+        """
+        # Run test and check outputs.
+        self.assertEqual(
+            self._changed_by("D"),
+            ["decoder_encoder", "edge_score", "node_score"],
+        )
+
+    def test7(self) -> None:
+        """
+        Phase A trains both towers: the tool choices and the decoder.
+
+        The value head has no behaviour-cloning target and is left as it is.
+        """
+        # Run test and check outputs.
+        self.assertEqual(
+            self._changed_by("A"),
+            [
+                "decoder_encoder",
+                "edge_score",
+                "node_score",
+                "tool_encoder",
+                "tool_head",
+            ],
+        )
 
 
 class Test_load_init_checkpoint(hunitest.TestCase):
