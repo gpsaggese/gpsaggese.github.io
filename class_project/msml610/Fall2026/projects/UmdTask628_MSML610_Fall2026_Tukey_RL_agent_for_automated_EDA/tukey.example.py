@@ -228,10 +228,13 @@ display(table)
 # efficiency result; it also beats behaviour cloning alone, the no-tool decoder
 # and the tuned rule; against scripted+ (152 calls) it gains on the score but
 # not on SHD; PC is about level (+0.021 on the score, one of 15 unadjusted
-# comparisons, no SHD difference); GES and DirectLiNGAM stay ahead; on the
-# prototype's own data (`T_proto`)
-# it beats the rule (+0.031) but not the tuned rule or scripted+, and
-# DirectLiNGAM is nearly perfect there.
+# comparisons, no resolved SHD difference); GES and DirectLiNGAM stay ahead; on
+# the prototype's own data (`T_proto`) it beats the rule (+0.031) but not the
+# tuned rule or scripted+, and DirectLiNGAM is nearly perfect there. The
+# stored intervals against behaviour cloning and the no-tool decoder hold
+# their five policies fixed; paired seed by seed, as the code now does, every
+# bound moves by less than 0.001 on the score and 0.006 on SHD (recomputed
+# from the run's per-graph file, which is not committed).
 
 # %% [markdown]
 # ## Cell 3.2: Differences to every comparator
@@ -245,7 +248,7 @@ utils.example_cell3_2_plot_m3_differences(table)
 # %% [markdown]
 # **Guided usage**
 # - Points right of the dashed line favour the policy; an interval crossing it
-#   is not a difference
+#   does not resolve a difference (nor does it show that there is none)
 
 # %% [markdown]
 # **Implementation** `example_cell3_2_plot_m3_differences()`
@@ -294,15 +297,17 @@ variants = {
 }
 display(utils.example_cell3_4_load_m3_ablations(variants))
 # Outcome: behaviour cloning alone is slightly below the rule (-0.016); the
-# no-tool decoder is not distinguishable from the rule (the interval crosses
-# 0); an RL decoder on random tools gains +0.075 (its interval is too narrow:
-# one random tool sequence is reused across seeds), on the cloned tools
-# +0.119, and tool RL plus 500 more decoder updates (phases C and D together)
-# bring the main recipe to +0.141; no shaping and lam = 1 end at +0.144 and
-# +0.138 (differences not tested); lam = 0 collapses to dense graphs
-# (-0.537); RL from scratch beats the rule by less (one seed learned to stop
-# at once). The decoder-only control keeps the cloned tool head and trains only
-# the decoder (decoder RL and the refresh, no tool RL): it reaches +0.137
+# no-tool decoder has no resolved score difference from the rule (the interval
+# crosses 0) but a worse SHD (+0.59, interval [0.34, 0.84]); an RL decoder on
+# random tools gains +0.075 (its interval is too narrow: one random tool
+# sequence is reused across seeds), on the cloned tools +0.119, and tool RL
+# plus 500 more decoder updates (phases C and D together) bring the main
+# recipe to +0.141; no shaping and lam = 1 end at +0.144 and +0.138
+# (differences not tested); lam = 0 collapses to -0.952, 0.537 below the
+# rule, with SHD 16.8 against 5.9; RL from scratch beats the rule by less (one
+# seed learned to stop at once). The decoder-only control keeps the cloned
+# tool head and trains only the decoder (decoder RL and the refresh, no tool
+# RL): it reaches +0.137
 # (+0.126 with more exploration in the refresh) against +0.141 for the main
 # recipe, so training the decoder recovers almost all of the gain and a gain
 # from learned test selection is not shown.

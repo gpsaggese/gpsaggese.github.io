@@ -42,7 +42,7 @@
 | `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check a confirmatory run must pass before it starts |
 | `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran |
 | `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; the evaluation code loads them only in the confirmatory command. This guards against loading them by accident; it is not a lock, since their seeds follow from the code |
-| `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
+| `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison (its primary part also per seed) and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
 | `checkpoints/m3_main_s0_fp16.pt` | One trained policy (seed 0) in half precision, 385 KB, read by the API notebook; its JSON shows the same scores as the original on 100 validation graphs |
 | `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`, with `test_tukey_env.py`) |
 
@@ -153,11 +153,14 @@
     (`results/m3/FREEZE.json`) names a commit and a Docker image of the local
     runs of Oct 13. What can be checked here: the four committed frozen
     inputs (the two manifests, the plan, the matched budgets) have the
-    recorded hashes, and the summary follows from the per-graph values in
-    `results/m3/confirmatory.primary.json`
+    recorded hashes, and the primary comparison, interval and seed count
+    included, follows from the per-seed values in
+    `results/m3/confirmatory.primary_per_seed.json` (a test recomputes it).
+    The secondary comparisons need the run's full per-graph file (1.4 MB),
+    which is not committed
 - On the same graphs GES (-0.211) and DirectLiNGAM (-0.184) beat the policy;
   PC is 0.021 behind it on the score (95% CI [0.004, 0.038]), with no
-  difference in structural distance
+  resolved difference in structural distance (+0.035, 95% CI [-0.190, 0.258])
 - A decoder-only control recovers the gain on 600 validation graphs: keeping
   the cloned tool head and training only the decoder gives +0.137 [0.124, 0.150]
   over the rule, against +0.141 [0.128, 0.154] for the full recipe; a gain from

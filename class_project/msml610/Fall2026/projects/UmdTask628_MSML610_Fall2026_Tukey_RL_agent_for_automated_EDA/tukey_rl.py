@@ -1,8 +1,10 @@
 """
 Training losses: behaviour cloning, decoder RLOO, tool REINFORCE.
 
-The objective everywhere is `J = E[score(G)] - c * E[calls]`, where G is
-exactly the graph the decoder emits.
+Phases B to D maximise `J = E[score(G)] - c * E[calls]`, where G is exactly
+the graph the decoder emits; phase A maximises the likelihood of the expert's
+choices instead, and phase C adds an entropy bonus and a KL penalty to J. The
+statements below on bias are about the policy-gradient terms of J.
 
 - Phase A (`accumulate_bc_tool`, `accumulate_bc_decoder`): imitate the scripted
   expert

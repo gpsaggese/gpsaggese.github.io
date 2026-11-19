@@ -56,7 +56,8 @@
    the decoder accounts for almost all of the gain, and a gain from learned test
    selection is not shown (`PR_X1`)
    - `results/m3/dev_bd.json`, `dev_bd50.json` (`PR_R1`)
-8. Training on prediction alone (`lam = 0`) collapses to dense graphs: -0.537
+8. Training on prediction alone (`lam = 0`) collapses: -0.952, 0.537 below the
+   rule, with SHD 16.8 against 5.9
    - `results/m3/dev_lam0.json` (`PR_R1`)
 9. Staged training vs training on the last stage only: +0.024 [0.015, 0.032];
    a recipe comparison, not proof that stage order helps

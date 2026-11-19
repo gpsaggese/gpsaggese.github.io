@@ -26,7 +26,8 @@
 
 - **Decision**: score = -`lam` x (target SHD / true edges) - (1 - `lam`) x
   (prediction shortfall on the test rows)
-- **Why**: prediction alone rewards dense graphs (`lam = 0` collapses to them);
+- **Why**: prediction alone barely penalizes extra parents (`lam = 0` reaches an
+  SHD of 16.8 against the rule's 5.9);
   structure alone (`lam = 1`) scored -0.278 against -0.274 on development
   graphs, with no significance test (results arrive with `PR_R1`)
 - **Alternatives**: structure only
