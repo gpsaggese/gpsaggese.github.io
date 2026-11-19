@@ -22,8 +22,8 @@
   noise and real-data studies
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
-  both notebooks); Milestones 1-3 rechecked Nov 15 for `PR_R1` (317 tests, both
-  notebooks, a smoke training of about 100 seconds)
+  both notebooks); Milestones 1-3 rechecked Nov 19 for `PR_R1` (333 tests, both
+  notebooks; a smoke training of about 100 seconds on Nov 15)
 
 ## Findings
 
@@ -97,6 +97,8 @@
 |            | passed, both notebooks ran; current master merged in       |
 | 2026-11-15 | `PR_R1` reviewed and fixed: 317 tests passed, both         |
 |            | notebooks ran, smoke training in 100 seconds               |
+| 2026-11-19 | `PR_R1` fixed after a second code review: 333 tests        |
+|            | passed, both notebooks ran                                 |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line
