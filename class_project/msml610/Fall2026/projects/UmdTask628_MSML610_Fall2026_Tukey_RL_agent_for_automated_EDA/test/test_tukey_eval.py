@@ -36,7 +36,8 @@ def _write_runs(
     root: str, score_shift: List[float], shd_shift: List[float]
 ) -> List[str]:
     """
-    Write one `final_eval.json` per seed, shifted from a reference.
+    Write one `final_eval.json` and `config.json` per seed, shifted from a
+    reference; the run of entry k has training seed k.
 
     :param root: scratch directory
     :param score_shift: per-seed score improvement over the reference
@@ -65,6 +66,8 @@ def _write_runs(
         }
         with open(os.path.join(run_dir, "final_eval.json"), "w") as file:
             json.dump(final, file)
+        with open(os.path.join(run_dir, "config.json"), "w") as file:
+            json.dump({"seed": k}, file)
         run_dirs.append(run_dir)
     return run_dirs
 
@@ -240,6 +243,34 @@ class Test_m3_dev(hunitest.TestCase):
         self._assert_refused(
             root, run_dirs, "must be evaluated on the reference's graphs"
         )
+
+    def test10(self) -> None:
+        """
+        A symbolic link to a listed run directory is refused.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.1] * 4, [-1] * 4)
+        alias = os.path.join(root, "link_to_s0")
+        os.symlink(run_dirs[0], alias)
+        run_dirs.append(alias)
+        # Run test and check outputs.
+        self._assert_refused(root, run_dirs, "listed twice")
+
+    def test11(self) -> None:
+        """
+        Two run directories of the same training seed are refused.
+
+        Four copies of one favourable seed would otherwise meet the criterion.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.3] * 4, [-1] * 4)
+        for run_dir in run_dirs:
+            with open(os.path.join(run_dir, "config.json"), "w") as file:
+                json.dump({"seed": 0}, file)
+        # Run test and check outputs.
+        self._assert_refused(root, run_dirs, "training seed is listed twice")
 
 
 class Test_seed_graph_bootstrap(hunitest.TestCase):

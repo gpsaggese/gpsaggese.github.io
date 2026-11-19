@@ -429,18 +429,31 @@ def _m3_dev(
     """
     Apply the Milestone 3 development criterion on validation graphs.
 
-    :param run_dirs: output directories of the policy's seeds
+    :param run_dirs: output directories of the policy's seeds, one per
+        training seed (each holds `config.json` and `final_eval.json`)
     :param reference_path: per-graph results of the reference method
         (`method_on_set`) on the same set
     :param out: output JSON path
     :return: report of `_criterion`
     """
     hdbg.dassert_lte(1, len(run_dirs), "Pass at least one run directory")
-    # A seed listed twice would count twice in the criterion.
+    # A seed listed twice would count twice in the criterion: compare real
+    # paths (a link to a listed folder is the same run) and training seeds (a
+    # copied folder or a rerun of a seed is the same seed).
     hdbg.dassert_no_duplicates(
-        [os.path.normpath(run_dir) for run_dir in run_dirs],
+        [os.path.realpath(run_dir) for run_dir in run_dirs],
         "A run directory is listed twice",
     )
+    training_seeds = []
+    for run_dir in run_dirs:
+        config_path = os.path.join(run_dir, "config.json")
+        hdbg.dassert_file_exists(config_path, "Run '%s' has no config", run_dir)
+        with open(config_path) as file:
+            training_seeds.append(json.load(file)["seed"])
+    hdbg.dassert_no_duplicates(
+        training_seeds, "A training seed is listed twice: %s", training_seeds
+    )
+    _LOG.info("Training seeds: %s", training_seeds)
     with open(reference_path) as file:
         reference = json.load(file)
     scores, shds, calls = [], [], []
