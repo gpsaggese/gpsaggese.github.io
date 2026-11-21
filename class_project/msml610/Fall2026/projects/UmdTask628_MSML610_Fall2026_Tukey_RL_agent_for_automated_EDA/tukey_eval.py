@@ -376,6 +376,10 @@ def _criterion(
     The rule was written for 5 seeds: with fewer than 4 seeds it cannot be
     met, whatever the seeds show.
 
+    The Wilcoxon p-values are computed on the per-graph differences averaged
+    over the seeds: they hold the trained policies fixed, and they test the
+    sign and rank of the differences, not their mean.
+
     :param scores: per-seed, per-graph combined scores of the policy
     :param shds: per-seed, per-graph `shd_target` of the policy
     :param calls: per-seed, per-graph tool calls of the policy
@@ -814,6 +818,11 @@ def _per_family(
 ) -> Dict[str, Dict[str, Any]]:
     """
     Break per-graph differences down by noise family, Holm-adjusted.
+
+    The differences are averaged over the training seeds before they reach
+    this function, so its intervals and p-values hold the trained policies
+    fixed (the intervals of `_criterion()` resample the seeds; its Wilcoxon
+    p-values hold them fixed too).
 
     :param diff: per-graph differences
     :param families: noise family of each graph
