@@ -158,9 +158,24 @@
     `results/m3/confirmatory.primary_per_seed.json` (a test recomputes it).
     The secondary comparisons need the run's full per-graph file (1.4 MB),
     which is not committed
+  - `results/m3/confirmatory.json` has no `comparator_seeds` field: it was
+    written before a trained comparator was paired seed by seed
+    (`_comparator()`), so its intervals against behaviour cloning and the
+    no-tool decoder hold those five policies fixed. Cell 3.1 of the example
+    notebook reports how little the pairing moves them, computed from the
+    per-graph file that is not committed
+  - Scope of the statistics: the 95% intervals of the comparisons resample the
+    five training seeds and the graphs. The Wilcoxon p-values and the
+    per-noise-family intervals in the same file average the five policies
+    first, so they describe these five policies, not another training run,
+    and a signed-rank test is not a test of the mean difference
 - On the same graphs GES (-0.211) and DirectLiNGAM (-0.184) beat the policy;
   PC is 0.021 behind it on the score (95% CI [0.004, 0.038]), with no
   resolved difference in structural distance (+0.035, 95% CI [-0.190, 0.258])
+- On the prototype's own setting (`T_proto`, 200 sealed graphs) the gain over
+  the rule is smaller, +0.031 (95% CI [0.017, 0.044]); there is no resolved
+  difference from the tuned rule (-0.005, [-0.018, 0.008]) or from scripted+
+  (+0.004, [-0.010, 0.019]), and DirectLiNGAM is 0.149 ahead
 - A decoder-only control recovers the gain on 600 validation graphs: keeping
   the cloned tool head and training only the decoder gives +0.137 [0.124, 0.150]
   over the rule, against +0.141 [0.128, 0.154] for the full recipe; a gain from

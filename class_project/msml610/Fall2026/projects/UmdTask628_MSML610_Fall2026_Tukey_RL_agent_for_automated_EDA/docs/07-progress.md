@@ -39,7 +39,9 @@
    - `results/m2/proto_check.json` (`PR_B1`)
 3. On 600 sealed graphs (5 seeds) the policy beats the rule: -0.275 vs -0.413,
    +0.138 [0.125, 0.151]; SHD 4.25 vs 5.86. The policy is capped per
-   [`D6`](03-decisions.md#d6-the-policy-runs-under-a-call-budget); the rule is not
+   [`D6`](03-decisions.md#d6-the-policy-runs-under-a-call-budget); the rule is
+   not. On the prototype's own setting (`T_proto`, 200 sealed graphs) the gain
+   is +0.031 [0.017, 0.044], with no resolved difference from the tuned rule
    - `results/m3/confirmatory.json` (`PR_R1`)
 4. GES (-0.211, SHD 3.76) and DirectLiNGAM (-0.184, SHD 3.28) beat the policy;
    PC is about level (-0.296, SHD 4.22)
