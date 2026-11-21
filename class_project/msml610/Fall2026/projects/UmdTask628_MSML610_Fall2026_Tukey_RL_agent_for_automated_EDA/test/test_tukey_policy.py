@@ -266,6 +266,41 @@ class Test_load_checkpoint(hunitest.TestCase):
             tpolic.load_checkpoint(path)
         self.assertIn("another feature layout", str(context.exception))
 
+    def test2(self) -> None:
+        """
+        A half-precision checkpoint loads as float32 with the rounded weights.
+
+        Without a `toolset` entry (a checkpoint from before tool sets existed)
+        it loads as a Milestone 3 policy, in evaluation mode.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=8)
+        half = {
+            key: value.half() if value.is_floating_point() else value
+            for key, value in policy.state_dict().items()
+        }
+        path = os.path.join(self.get_scratch_space(), "half.pt")
+        torch.save(
+            {
+                "state_dict": half,
+                "config": {"hidden": 8},
+                "feature_schema": tfeat.schema_hash("m3"),
+            },
+            path,
+        )
+        # Run test.
+        loaded, config = tpolic.load_checkpoint(path)
+        # Check outputs.
+        self.assertEqual(config, {"hidden": 8})
+        self.assertEqual(loaded.toolset, "m3")
+        self.assertFalse(loaded.training)
+        for key, value in loaded.state_dict().items():
+            self.assertEqual(value.dtype, torch.float32, key)
+            np.testing.assert_array_equal(
+                value.numpy(), half[key].float().numpy()
+            )
+
 
 class Test_tool_head(hunitest.TestCase):
     """
