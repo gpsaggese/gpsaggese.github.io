@@ -337,8 +337,9 @@ class Test_accumulate_tool_rl(hunitest.TestCase):
             greedy=False,
             generator=torch.Generator().manual_seed(4),
         )
-        # Every decoder sample scores 0, so Phi is 0.
-        phi = 0.0
+        # Every decoder sample scores -0.3, so Phi is -0.3: a target without
+        # Phi, or with its sign flipped, gives another loss.
+        phi = -0.3
         groups = [
             [dataclasses.replace(e, score_fn=lambda B: phi)] for e in episodes
         ]
