@@ -311,6 +311,53 @@ class Test_m3_dev(hunitest.TestCase):
             root, run_dirs[:4] + [eval_s0], "training seed is listed twice"
         )
 
+    def test13(self) -> None:
+        """
+        A score interval from below 0 to above 0 fails the criterion.
+
+        Four seeds raise the score by 0.3 and one lowers it by 0.9, so the
+        mean gain is positive; the SHD and the four favourable seeds pass, so
+        only the score interval's lower bound decides.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.3, 0.3, 0.3, 0.3, -0.9], [-1] * 5)
+        # Run test.
+        report = teval._m3_dev(
+            run_dirs,
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        # Check outputs.
+        self.assertGreater(report["score_diff"], 0)
+        self.assertLess(report["score_diff_ci"][0], 0)
+        self.assertGreater(report["score_diff_ci"][1], 0)
+        self.assertLess(report["shd_diff_ci"][1], 0)
+        self.assertEqual(report["seeds_favourable_on_both"], 4)
+        self.assertFalse(report["criterion_met"])
+
+    def test14(self) -> None:
+        """
+        Exactly 4 favourable seeds with both intervals clear of 0: met.
+
+        The fifth seed lowers the SHD like the others but leaves the score
+        unchanged, so it is not favourable on both.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        run_dirs = _write_runs(root, [0.3, 0.3, 0.3, 0.3, 0.0], [-2] * 5)
+        # Run test.
+        report = teval._m3_dev(
+            run_dirs,
+            os.path.join(root, "reference.json"),
+            os.path.join(root, "out.json"),
+        )
+        # Check outputs.
+        self.assertGreater(report["score_diff_ci"][0], 0)
+        self.assertLess(report["shd_diff_ci"][1], 0)
+        self.assertEqual(report["seeds_favourable_on_both"], 4)
+        self.assertTrue(report["criterion_met"])
+
 
 class Test_seed_graph_bootstrap(hunitest.TestCase):
     """
