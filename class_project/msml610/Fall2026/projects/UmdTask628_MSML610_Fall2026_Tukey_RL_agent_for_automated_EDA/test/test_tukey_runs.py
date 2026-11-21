@@ -8,6 +8,7 @@ Import as:
 import test.test_tukey_runs as tteturun
 """
 
+import datetime
 import json
 import logging
 import os
@@ -240,6 +241,26 @@ class Test_finalize(hunitest.TestCase):
             truns._verify(project, "r1")
         with open(os.path.join(out, "a.json"), "w") as file:
             file.write(kept)
+        truns._verify(project, "r1")
+
+    def test3(self) -> None:
+        """
+        The exit code of a failed job and the end time are recorded.
+        """
+        # Prepare inputs.
+        project = self.get_scratch_space()
+        run_dir = os.path.join(project, "runs", "r1")
+        os.makedirs(os.path.join(run_dir, "src", "out"))
+        with open(os.path.join(run_dir, "provenance.json"), "w") as file:
+            json.dump({"run_id": "r1"}, file)
+        # Run test.
+        truns._finalize(project, "r1", 3)
+        # Check outputs.
+        with open(os.path.join(run_dir, "provenance.json")) as file:
+            provenance = json.load(file)
+        self.assertEqual(provenance["exit_code"], 3)
+        # The end time is an ISO timestamp, not only a key.
+        datetime.datetime.fromisoformat(provenance["finished_utc"])
         truns._verify(project, "r1")
 
 
