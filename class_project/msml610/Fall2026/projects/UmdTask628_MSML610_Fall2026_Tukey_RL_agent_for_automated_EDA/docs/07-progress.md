@@ -6,7 +6,7 @@
 | :--------------------------- | :--------------------------------------- | :--------------- |
 | Plan and docs                | Merged (#865)                            | `PR_P1`          |
 | M1-M2: environment, scoring  | Merged (#962)                            | `PR_B1`          |
-| M3: RLVR training            | Revalidated; in review                   | `PR_R1`          |
+| M3: RLVR training            | Revalidated on the merged master         | `PR_R1`          |
 | M4: curriculum, sim-to-real  | First version built; to revalidate       | `PR_G1`, `PR_G2` |
 | Open research questions      | `PR_X1` result in `PR_R1`; `PR_X2` open  | `PR_X1`, `PR_X2` |
 | Final submission (Dec 7)     | Not started                              | `PR_F1`          |
@@ -25,8 +25,9 @@
   noise and real-data studies
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
-  both notebooks); Milestones 1-3 rechecked Nov 19 for `PR_R1` (333 tests, both
-  notebooks; a smoke training of about 100 seconds on Nov 15)
+  both notebooks); Milestones 1-3 rechecked Nov 21 for `PR_R1` on the merged
+  master (340 tests, both notebooks, a smoke training of about 2 minutes;
+  `helpers` at `ddbf1dda`)
 
 ## Findings
 
@@ -104,6 +105,9 @@
 | 2026-11-19 | `PR_R1` fixed after a second code review: 333 tests        |
 |            | passed, both notebooks ran                                 |
 | 2026-11-19 | `PR_B1` merged (#962)                                      |
+| 2026-11-21 | `PR_R1` rebased onto the merged master, 7 tests added: 340 |
+|            | tests passed, both notebooks ran, smoke training in about  |
+|            | 2 minutes (`helpers` at `ddbf1dda`, the tip of its master) |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line
