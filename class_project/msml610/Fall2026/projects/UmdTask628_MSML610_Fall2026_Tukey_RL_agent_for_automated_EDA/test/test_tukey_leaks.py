@@ -7,6 +7,9 @@ Nothing hidden reaches an agent: the policy's part of this check.
 - An instance with another true graph and NaN test rows around the same
   training rows gives the same observation, actions and emitted graph, from
   `reset()` on
+- The batched rollout, which training and evaluation use, gives the same
+  observations, legal masks and actions for such a pair of instances, and
+  never reads the reward while it plays
 - (In `test_tukey_env.py`: `info` is whitelisted and the evidence holds only
   the training rows)
 
@@ -29,6 +32,7 @@ import helpers.hunit_test as hunitest
 import tukey_env as tenv
 import tukey_features as tfeat
 import tukey_policy as tpolic
+import tukey_rollout as troll
 import tukey_scoring as tscore
 import tukey_tools as ttools
 
@@ -154,3 +158,62 @@ class Test_leaks(hunitest.TestCase):
             )
         self.assertEqual(played[0][1], played[1][1])
         self.assertTrue(np.array_equal(played[0][2], played[1][2]))
+
+    def test4(self) -> None:
+        """
+        The batched rollout sees nothing hidden and reads no reward.
+
+        `run_policy_episodes()` is the path training and evaluation use. An
+        instance and a second one with the same training rows, another true
+        graph and NaN test rows give the same observation, legal mask and
+        sampled action at every decision, and the score function the
+        episode hands to the trainer is never called while it is played. One
+        episode is played here; that episodes played together do not change
+        each other is tested in `test_tukey_rollout.py`.
+        """
+        # Prepare inputs.
+        torch.manual_seed(0)
+        policy = tpolic.TukeyPolicy(hidden=16)
+        cfg = tenv.GraphConfig(family="mixed")
+        inst = tenv.sample_instance(cfg, 32)
+        other = tenv.sample_instance(cfg, 33)
+        hidden_swapped = dataclasses.replace(
+            other, d_train=inst.d_train, d_test=other.d_test * np.nan
+        )
+
+        def _forbidden(B: np.ndarray) -> float:
+            _ = B
+            raise AssertionError("The reward was read during the rollout")
+
+        # Run test.
+        played = []
+        for instance in (inst, hidden_swapped):
+            with umock.patch.object(
+                tenv, "sample_instance", return_value=instance
+            ), umock.patch.object(
+                tenv.TukeyEnv, "reward_oracle", return_value=_forbidden
+            ):
+                (episode,) = troll.run_policy_episodes(
+                    policy,
+                    [troll.Task(cfg, 32, 8)],
+                    greedy=False,
+                    generator=torch.Generator().manual_seed(5),
+                )
+            played.append(episode)
+        # Check outputs.
+        first, second = played
+        self.assertGreater(len(first.decisions), 0)
+        self.assertEqual(
+            [d.action_index for d in first.decisions],
+            [d.action_index for d in second.decisions],
+        )
+        for d_1, d_2 in zip(first.decisions, second.decisions):
+            np.testing.assert_array_equal(d_1.legal, d_2.legal)
+            for name in ("node", "pair", "glob"):
+                np.testing.assert_array_equal(
+                    getattr(d_1.obs, name), getattr(d_2.obs, name)
+                )
+        for name in ("node", "pair", "glob"):
+            np.testing.assert_array_equal(
+                getattr(first.final_obs, name), getattr(second.final_obs, name)
+            )
