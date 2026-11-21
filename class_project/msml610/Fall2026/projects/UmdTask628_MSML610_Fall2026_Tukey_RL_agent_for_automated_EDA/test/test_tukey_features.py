@@ -185,42 +185,44 @@ class Test_featurize(hunitest.TestCase):
     def test5(self) -> None:
         """
         CI tests of a pair with |pcorr| 0.4 and 0.1 give `min_abs_pcorr` 0.1.
+
+        In either order of the two calls: keeping the last result would give
+        0.4 for one of them.
         """
         # Prepare inputs.
-        evidence = _hand_evidence(
-            {
-                ttools.ci_test_action(0, 1, (2,)): {"pcorr": 0.4, "p": 0.5},
-                ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": -0.1, "p": 0.5},
-            }
-        )
+        results = {
+            ttools.ci_test_action(0, 1, (2,)): {"pcorr": 0.4, "p": 0.5},
+            ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": -0.1, "p": 0.5},
+        }
         k = tfeat.PAIR_FEATURES.index("min_abs_pcorr")
-        # Run test.
-        obs = tfeat.featurize(evidence)
-        # Check outputs.
-        # Features are stored as float32.
-        self.assertAlmostEqual(float(obs.pair[0, 1, k]), 0.1, places=6)
+        for items in (list(results.items()), list(results.items())[::-1]):
+            # Run test.
+            obs = tfeat.featurize(_hand_evidence(dict(items)))
+            # Check outputs.
+            # Features are stored as float32.
+            self.assertAlmostEqual(float(obs.pair[0, 1, k]), 0.1, places=6)
 
     def test6(self) -> None:
         """
-        P-values 0.02 then 0.2 of a pair: the larger p and its set size count.
+        P-values 0.02 and 0.2 of a pair: the larger p and its set size count.
 
-        The test given two variables (p = 0.02) comes first, the one given
-        one variable (p = 0.2) second; `best_sep_size` is the set size over 2.
+        The test given two variables has p = 0.02 and the one given one
+        variable p = 0.2; `best_sep_size` is the set size over 2. In either
+        order of the two calls.
         """
         # Prepare inputs.
-        evidence = _hand_evidence(
-            {
-                ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": 0.3, "p": 0.02},
-                ttools.ci_test_action(0, 1, (2,)): {"pcorr": 0.1, "p": 0.2},
-            }
-        )
+        results = {
+            ttools.ci_test_action(0, 1, (2, 3)): {"pcorr": 0.3, "p": 0.02},
+            ttools.ci_test_action(0, 1, (2,)): {"pcorr": 0.1, "p": 0.2},
+        }
         names = ("indep_p01", "indep_p05", "best_sep_size")
         columns = [tfeat.PAIR_FEATURES.index(name) for name in names]
-        # Run test.
-        obs = tfeat.featurize(evidence)
-        # Check outputs.
-        actual = [float(obs.pair[0, 1, k]) for k in columns]
-        self.assertEqual(actual, [1.0, 1.0, 0.5])
+        for items in (list(results.items()), list(results.items())[::-1]):
+            # Run test.
+            obs = tfeat.featurize(_hand_evidence(dict(items)))
+            # Check outputs.
+            actual = [float(obs.pair[0, 1, k]) for k in columns]
+            self.assertEqual(actual, [1.0, 1.0, 0.5])
 
     def test7(self) -> None:
         """
@@ -271,21 +273,65 @@ class Test_featurize(hunitest.TestCase):
     def test9(self) -> None:
         """
         Two regressions of variable 2 with R2 0.3 and 0.6: its best R2 is 0.6.
+
+        In either order of the two calls.
         """
         # Prepare inputs.
         result = {"t_0": 2.0, "t_1": 2.0, "resid_dep": 0.1, "resid_ad": 0.5}
+        results = {
+            ttools.regress_action(2, (0,)): {**result, "r2": 0.3},
+            ttools.regress_action(2, (1,)): {**result, "r2": 0.6},
+        }
+        k = tfeat.NODE_FEATURES.index("best_r2_as_target")
+        for items in (list(results.items()), list(results.items())[::-1]):
+            # Run test.
+            obs = tfeat.featurize(_hand_evidence(dict(items)))
+            # Check outputs.
+            # Features are stored as float32.
+            self.assertAlmostEqual(float(obs.node[2, k]), 0.6, places=6)
+
+    def test10(self) -> None:
+        """
+        A node tool that measured 0 differs from a node tool that was not run.
+
+        Variable 0 has unit variance (`log_var` 0), no skew or excess kurtosis
+        and an R2 of 0 as a target; variable 1 was not measured. Both store
+        the value 0, and only the masks tell them apart.
+        """
+        # Prepare inputs.
         evidence = _hand_evidence(
             {
-                ttools.regress_action(2, (0,)): {**result, "r2": 0.3},
-                ttools.regress_action(2, (1,)): {**result, "r2": 0.6},
+                ttools.Action(ttools.VARIANCE, (0,)): {"log_var": 0.0},
+                ttools.Action(ttools.NONGAUSS, (0,)): {
+                    "skew": 0.0,
+                    "kurt": 0.0,
+                    "jb_p": 1.0,
+                },
+                ttools.regress_action(0, (1,)): {
+                    "r2": 0.0,
+                    "t_1": 0.0,
+                    "resid_dep": 0.0,
+                    "resid_ad": 0.0,
+                },
             }
         )
-        k = tfeat.NODE_FEATURES.index("best_r2_as_target")
+        names = (
+            "variance_mask",
+            "log_var",
+            "nongauss_mask",
+            "skew",
+            "kurt",
+            "regress_target_mask",
+            "best_r2_as_target",
+        )
+        columns = [tfeat.NODE_FEATURES.index(name) for name in names]
         # Run test.
         obs = tfeat.featurize(evidence)
         # Check outputs.
-        # Features are stored as float32.
-        self.assertAlmostEqual(float(obs.node[2, k]), 0.6, places=6)
+        measured = [float(obs.node[0, k]) for k in columns]
+        not_measured = [float(obs.node[1, k]) for k in columns]
+        self.assertEqual(measured, [1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0])
+        self.assertEqual(not_measured, [0.0] * 7)
 
 
 class Test_signed_log1p(hunitest.TestCase):
