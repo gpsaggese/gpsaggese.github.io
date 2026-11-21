@@ -5,11 +5,14 @@
 | Part                         | Status                                   | PR               |
 | :--------------------------- | :--------------------------------------- | :--------------- |
 | Plan and docs                | Merged (#865)                            | `PR_P1`          |
-| M1-M2: environment, scoring  | Revalidated; in review                   | `PR_B1`          |
+| M1-M2: environment, scoring  | Merged (#962)                            | `PR_B1`          |
 | M3: RLVR training            | Revalidated; in review                   | `PR_R1`          |
 | M4: curriculum, sim-to-real  | First version built; to revalidate       | `PR_G1`, `PR_G2` |
 | Open research questions      | `PR_X1` result in `PR_R1`; `PR_X2` open  | `PR_X1`, `PR_X2` |
 | Final submission (Dec 7)     | Not started                              | `PR_F1`          |
+
+- Research doc (results, raw log, questions for the reviewers):
+  [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
 
 ## Built
 
@@ -74,7 +77,6 @@
 1. `PR_G1` and `PR_G2` (Milestone 4), with their tests and the Docker build
    rerun
 2. Reviewers' answer on `D1` and `D2`; team roles confirmed
-3. Research Google Doc, linked from #628
 
 ## History
 
@@ -99,6 +101,7 @@
 |            | notebooks ran, smoke training in 100 seconds               |
 | 2026-11-19 | `PR_R1` fixed after a second code review: 333 tests        |
 |            | passed, both notebooks ran                                 |
+| 2026-11-19 | `PR_B1` merged (#962)                                      |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line

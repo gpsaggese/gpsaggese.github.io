@@ -22,7 +22,7 @@
 - `v0.1`: plan and docs
   - [x] `PR_P1` (#865)
 - `v0.2`: environment, tools, scripted baseline, scoring (M1-M2)
-  - [ ] `PR_B1`
+  - [x] `PR_B1` (#962)
 - `v0.3`: RLVR training (M3)
   - [ ] `PR_R1`
 - `v0.4`: generalization and sim-to-real (M4)
@@ -72,7 +72,7 @@
 
 ## v0.2: Environment, Tools, Baseline and Scoring
 
-### `PR_B1`: [ ] Environment, tools, scripted baseline and scoring (M1-M2)
+### `PR_B1`: [x] Environment, tools, scripted baseline, scoring (M1-M2, #962)
 
 - One runnable path: generate data, run the tools and the scripted rule, score
 - Generators, environment, tools, scripted rule, scoring, PC/GES/DirectLiNGAM
