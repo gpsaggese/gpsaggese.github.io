@@ -486,6 +486,37 @@ class Test_comparator(hunitest.TestCase):
             [round(d, 12) for d in report["per_seed_score_diff"]], [0.1, 0.3]
         )
 
+    def test3(self) -> None:
+        """
+        A seed effect shared by both arms cancels only when seeds stay paired.
+
+        The policy's five seeds score -0.8 to 0.0 and the comparator's seed k
+        scores 0.1 less than the policy's seed k. Paired seed by seed the
+        difference is 0.1 for every seed and the interval has no width; with
+        the comparator averaged first it is about 0.48 wide.
+        """
+        # Prepare inputs.
+        scores = [-0.8, -0.6, -0.4, -0.2, 0.0]
+        policy = self._results(scores)
+        comparator = self._results([score - 0.1 for score in scores])
+        averaged = teval._mean_over_seeds(comparator)
+        averaged["method"] = "bc_only"
+        # Run test.
+        paired = teval._compare_seeds(
+            policy, teval._comparator("bc_only", comparator)
+        )
+        fixed = teval._compare_seeds(policy, averaged)
+        # Check outputs.
+        low, high = paired["score_diff_ci"]
+        self.assertAlmostEqual(low, 0.1, places=12)
+        self.assertAlmostEqual(high, 0.1, places=12)
+        self.assertEqual(
+            [round(d, 12) for d in paired["per_seed_score_diff"]], [0.1] * 5
+        )
+        low, high = fixed["score_diff_ci"]
+        self.assertLess(low, -0.1)
+        self.assertGreater(high, 0.3)
+
 
 class Test_evaluate_policy(hunitest.TestCase):
     """

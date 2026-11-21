@@ -736,7 +736,8 @@ def _comparator(method: str, results: List[Dict[str, Any]]) -> Dict[str, Any]:
     seeds are paired in order: seed k of every arm is trained with seed k,
     and the main recipe's seed k starts from the behaviour-cloned policy of
     seed k. Averaging the comparator's seeds first would hold its policies
-    fixed and make the interval too narrow.
+    fixed: the interval is then too narrow when the two arms' seeds vary
+    independently, and too wide when they share a seed effect.
 
     :param method: comparator name
     :param results: per-seed results on the same graphs in the same order
