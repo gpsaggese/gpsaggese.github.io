@@ -40,7 +40,7 @@
 | `tukey_train.py` | Training runs: one preset per Milestone 3 variant, and `spike`, a smoke run of a few minutes; the Milestone 4 and noise-study presets are defined here too, but need sets that arrive with `PR_G1` |
 | `tukey_eval.py` | Matched budgets, the development criterion, the confirmatory evaluation and its safeguards, training diagnostics |
 | `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check a confirmatory run must pass before it starts |
-| `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran |
+| `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran (its note cites "plan 5.4", a section of a planning note that is not in this repository; the file is pinned by the freeze record, so it is kept byte for byte) |
 | `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; the evaluation code loads them only in the confirmatory command. This guards against loading them by accident; it is not a lock, since their seeds follow from the code |
 | `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison (its primary part also per seed) and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
 | `checkpoints/m3_main_s0_fp16.pt` | One trained policy (seed 0) in half precision, 385 KB, read by the API notebook; its JSON shows the same scores as the original on 100 validation graphs |
@@ -89,6 +89,10 @@
 
 - Run both notebooks in the container, from the host (needs `pytest` there):
   `pytest test/test_docker_tukey.py`
+- The notebooks show each helper's source with `print_obj_info()`, which reads
+  the address of the `origin` remote. In a clone whose `origin` was a local
+  path that call failed and the notebook stopped; in a clone whose `origin`
+  is the GitHub address of a fork both notebooks ran
 - Regenerate a stored result in the container, e.g. the sortability report:
 
   ```bash
