@@ -943,3 +943,93 @@ class FrozenClassifier:
     def predict_proba_one(self, x: Dict[str, float]) -> Dict[Any, float]:
         # predictions keep working after the model is frozen.
         return self.model.predict_proba_one(x)
+
+
+# 11. feature ablation and move size
+
+
+# the model inputs, grouped by the kind of information they carry.
+FEATURE_GROUPS = {
+    # past returns and momentum of the stock itself.
+    "returns": [
+        "ret_lag0", "ret_lag1", "ret_lag2", "ret_lag3", "ret_lag4",
+        "mom_5", "mom_20",
+    ],
+    # how much the stock has been moving, regardless of direction.
+    "volatility": ["vol_5", "vol_20", "vol_ratio", "hl_range"],
+    # classic chart indicators and the volume surprise.
+    "technical": [
+        "px_to_sma10", "px_to_sma50", "rsi_14", "macd_norm",
+        "close_loc", "volume_z",
+    ],
+    # what the whole market (SPY) did, and the stock relative to it.
+    "market": ["mkt_ret", "mkt_vol_20", "excess_ret"],
+    # day of the week.
+    "calendar": ["day_of_week"],
+}
+
+
+def feature_sets() -> Dict[str, List[str]]:
+    """
+    Build nested feature sets by adding one group at a time.
+
+    The order goes from the simplest information (the stock's own past
+    returns) to the broadest (market context and calendar), so each step
+    shows what one more kind of information adds.
+
+    :return: set name -> list of feature columns
+    """
+    sets = {}
+    cols: List[str] = []
+    names: List[str] = []
+    for group, group_cols in FEATURE_GROUPS.items():
+        # add this group's columns to everything added so far.
+        cols = cols + group_cols
+        names.append(group)
+        # e.g. "returns+volatility".
+        sets["+".join(names)] = list(cols)
+    return sets
+
+
+def accuracy_by_move_size(
+    preds: pd.DataFrame, panel: pd.DataFrame, *, n_bins: int = 5
+) -> pd.DataFrame:
+    """
+    Accuracy of a model on days with small vs. large next-day moves.
+
+    The move size is only known after the fact, so this is a diagnostic, not
+    something a trader could act on: it asks whether the model's calls are
+    better on the days that matter most for profit and loss.
+
+    :param preds: output of `run_prequential` or `run_walk_forward`
+    :param panel: labeled feature panel with `target_ret`
+    :param n_bins: number of equal-size groups of move size (5 = quintiles)
+    :return: one row per group with the size range, number of predictions,
+        accuracy, share of up moves, and accuracy of the "down" calls
+    """
+    # attach each prediction's actual next-day return.
+    df = preds.merge(
+        panel[["date", "ticker", "target_ret"]], on=["date", "ticker"]
+    )
+    # size of the move, ignoring direction.
+    df["abs_move"] = df["target_ret"].abs()
+    # split the predictions into groups of equal count, smallest moves first.
+    df["move_bin"] = pd.qcut(df["abs_move"], n_bins, labels=False)
+    rows = []
+    for b, g in df.groupby("move_bin"):
+        # "down" calls in this group, to check whether they carry information.
+        down = g[~g["y_pred"]]
+        rows.append(
+            {
+                "move_bin": int(b) + 1,
+                "abs_move_min_pct": 100 * g["abs_move"].min(),
+                "abs_move_max_pct": 100 * g["abs_move"].max(),
+                "n": len(g),
+                "accuracy": (g["y_true"] == g["y_pred"]).mean(),
+                "share_up": g["y_true"].mean(),
+                "down_call_accuracy": (
+                    (~down["y_true"]).mean() if len(down) else np.nan
+                ),
+            }
+        )
+    return pd.DataFrame(rows).set_index("move_bin")

@@ -294,3 +294,35 @@ class Test_drift:
         for _ in range(10):
             frozen.learn_one({}, True)
         assert inner.n == 3
+
+
+# tests for the feature ablation and move-size tools.
+
+
+class Test_ablation:
+    def test_feature_groups_cover_every_feature_once(self) -> None:
+        panel = _panel(n_days=100, seed=13)
+        grouped = [c for cols in rivutil.FEATURE_GROUPS.values() for c in cols]
+        # no feature appears in two groups...
+        assert len(grouped) == len(set(grouped))
+        # ...and together the groups are exactly the model inputs.
+        assert set(grouped) == set(rivutil.feature_columns(panel))
+
+    def test_feature_sets_are_nested(self) -> None:
+        sets = list(rivutil.feature_sets().values())
+        # each set keeps everything from the one before and adds more.
+        for smaller, larger in zip(sets[:-1], sets[1:]):
+            assert set(smaller) < set(larger)
+
+    def test_accuracy_by_move_size(self) -> None:
+        panel = _panel(n_days=300, seed=14)
+        cols = rivutil.feature_columns(panel)
+        preds = rivutil.run_prequential(
+            _make_model(), panel, cols, warmup_days=50
+        )
+        table = rivutil.accuracy_by_move_size(preds, panel, n_bins=4)
+        # one row per group, and every prediction lands in one group.
+        assert len(table) == 4
+        assert table["n"].sum() == len(preds)
+        # groups are ordered from small moves to large moves.
+        assert table["abs_move_max_pct"].is_monotonic_increasing
