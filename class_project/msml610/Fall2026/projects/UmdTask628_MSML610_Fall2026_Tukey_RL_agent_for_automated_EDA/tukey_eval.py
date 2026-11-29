@@ -1183,7 +1183,7 @@ def _demo_checkpoint(
     The notebooks load a float16 copy of one trained policy, half the size of
     the original; the copy and the original are played on the first
     validation graphs and compared. The copy is not committed (the
-    repository stores no binary files): `tukey_policy.fetch_checkpoint()`
+    project commits no binary files): `tukey_policy.fetch_checkpoint()`
     downloads it from the team's Drive folder.
 
     :param checkpoint: saved policy

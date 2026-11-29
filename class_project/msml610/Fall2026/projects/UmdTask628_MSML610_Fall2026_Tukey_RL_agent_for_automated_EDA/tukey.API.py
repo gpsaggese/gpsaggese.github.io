@@ -301,7 +301,7 @@ hintros.print_obj_info(utils.cell3_3_compare_baselines)
 # %%
 # The Milestone 3 policy (seed 0 of `tukey_train.py --preset m3_main`) in half
 # precision (`checkpoints/m3_main_s0_fp16.json` measures the difference). The
-# repository stores no binary files: the file is downloaded once from the
+# project commits no binary files: the file is downloaded once from the
 # team's Drive folder and checked against its SHA-256.
 path = tpolic.fetch_checkpoint(
     tpolic.DEMO_CHECKPOINT_PATH,

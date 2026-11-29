@@ -18,5 +18,5 @@ test/outcomes/
 runs/
 
 # The notebooks' demo checkpoint, downloaded by
-# `tukey_policy.fetch_checkpoint()` (the repository stores no binary files).
+# `tukey_policy.fetch_checkpoint()` (the project commits no binary files).
 checkpoints/*.pt
