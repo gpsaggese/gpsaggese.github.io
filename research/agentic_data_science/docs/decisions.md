@@ -74,3 +74,15 @@
 - **Why**: two teams building the same policy would duplicate work (D-1)
 - **Alternatives**: train our own policy in parallel
 - **Status**: proposed, to confirm with GP and the Tukey team
+
+### D-8. One Bake-off with three task groups
+
+- **Decision**: the Bake-off scores agents on three task groups with one runner
+  and one scorecard: 1, questions with known answers; 2, prediction and
+  robustness on real data; 3, causal structure against a known graph
+- **Why**: each class project (#850, #628, #802, #673) measures one of these on
+  its own; in one harness their agents meet the same tasks, and the paper can ask
+  whether any agent wins across all three; each group can be given to
+  different people
+- **Alternatives**: keep each class project as a separate comparison
+- **Status**: accepted by GP on 2026-11-29
