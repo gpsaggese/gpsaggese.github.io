@@ -10,10 +10,13 @@ import test.test_tukey_policy as ttetupol
 """
 
 import hashlib
+import http.client
 import itertools
 import logging
 import os
 import pathlib
+import stat
+import unittest.mock as umock
 from typing import List, Tuple
 
 import numpy as np
@@ -384,6 +387,8 @@ class Test_fetch_checkpoint(hunitest.TestCase):
     def test5(self) -> None:
         """
         A failed download says what to do and leaves the directory as it was.
+
+        The message also says that the file already there was not accepted.
         """
         # Prepare inputs.
         dst, _, sha256 = self._source()
@@ -393,9 +398,69 @@ class Test_fetch_checkpoint(hunitest.TestCase):
         with self.assertRaises(OSError) as context:
             tpolic.fetch_checkpoint(dst, "file:///nonexistent/file", sha256)
         self.assertIn("by hand", str(context.exception))
+        self.assertIn("is not used", str(context.exception))
         with open(dst, "rb") as f:
             self.assertEqual(f.read(), b"something else")
         self.assertEqual(os.listdir(os.path.dirname(dst)), ["copy.bin"])
+
+    def test6(self) -> None:
+        """
+        The downloaded file has the permissions of any newly written file.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        src = os.path.join(os.path.dirname(os.path.dirname(dst)), "source.bin")
+        # Run test.
+        tpolic.fetch_checkpoint(dst, url, sha256)
+        # Check outputs.
+        self.assertEqual(
+            stat.S_IMODE(os.stat(dst).st_mode),
+            stat.S_IMODE(os.stat(src).st_mode),
+        )
+
+    def test7(self) -> None:
+        """
+        A connection that drops before the end of the file gives the same hint.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        error = http.client.IncompleteRead(b"tukey")
+        # Run test and check outputs.
+        with umock.patch.object(
+            tpolic.urllib.request, "urlopen", side_effect=error
+        ):
+            with self.assertRaises(OSError) as context:
+                tpolic.fetch_checkpoint(dst, url, sha256)
+        self.assertIn("by hand", str(context.exception))
+        self.assertIn(url, str(context.exception))
+        self.assertEqual(os.listdir(os.path.dirname(dst)), [])
+
+    def test8(self) -> None:
+        """
+        A rename that fails leaves no temporary file behind.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        # Run test and check outputs.
+        with umock.patch.object(
+            tpolic.os, "replace", side_effect=OSError("refused")
+        ):
+            with self.assertRaises(OSError):
+                tpolic.fetch_checkpoint(dst, url, sha256)
+        self.assertEqual(os.listdir(os.path.dirname(dst)), [])
+
+    def test9(self) -> None:
+        """
+        A destination whose directory is missing is refused, not created.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        missing = os.path.join(os.path.dirname(dst), "missing", "copy.bin")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            tpolic.fetch_checkpoint(missing, url, sha256)
+        self.assertIn("is not a directory", str(context.exception))
+        self.assertEqual(os.listdir(os.path.dirname(dst)), [])
 
 
 class Test_tool_head(hunitest.TestCase):

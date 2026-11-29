@@ -30,10 +30,11 @@ import tukey_policy as tpolic
 """
 
 import hashlib
+import http.client
 import logging
 import os
-import tempfile
 import urllib.request
+import uuid
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -642,8 +643,8 @@ def load_checkpoint(path: str) -> Tuple["TukeyPolicy", Dict[str, Any]]:
 
 
 # The notebooks' demo checkpoint: one Milestone 3 policy (seed 0 of
-# `tukey_train.py --preset m3_main`) in half precision, 385 KB. The repository
-# stores no binary files, so the file is kept in the team's Drive folder and
+# `tukey_train.py --preset m3_main`) in half precision, 385 KB. The project
+# commits no binary files, so the file is kept in the team's Drive folder and
 # downloaded on first use. `tukey_eval.py demo_checkpoint` writes such a file;
 # after replacing the one in Drive, update the address and the SHA-256 here.
 DEMO_CHECKPOINT_PATH = "checkpoints/m3_main_s0_fp16.pt"
@@ -675,9 +676,9 @@ def fetch_checkpoint(
 
     A file already at `path` with the expected SHA-256 is used as it is, so
     only the first run needs the network; a file with another SHA-256 is
-    replaced. The download is checked in memory and written only when its
-    SHA-256 matches, so a wrong file (for example the web page that a link
-    without public sharing returns) never reaches the disk.
+    replaced, with a warning. The download is checked in memory and written
+    only when its SHA-256 matches, so a wrong file (for example the web page
+    that a link without public sharing returns) never reaches the disk.
 
     :param path: where the file is kept; its directory must exist
     :param url: address the file is downloaded from
@@ -685,8 +686,15 @@ def fetch_checkpoint(
     :param timeout: seconds to wait for the server
     :return: `path`
     """
-    if os.path.exists(path) and _sha256_file(path) == sha256:
-        return path
+    rejected = ""
+    if os.path.exists(path):
+        if _sha256_file(path) == sha256:
+            return path
+        # The hint below asks for a file saved at this very path, so every
+        # message says that the one there now was not accepted.
+        rejected = (
+            f" The file now at {path} has another SHA-256 and is not used."
+        )
     # The directory is not created: a missing one means a wrong working
     # directory (the notebooks run from the project folder).
     dir_name = os.path.dirname(path) or "."
@@ -697,13 +705,15 @@ def fetch_checkpoint(
     )
     by_hand = (
         f"download it by hand from {url} (check the link's sharing) and save"
-        f" it as {path}"
+        f" it as {path}.{rejected}"
     )
     _LOG.info("Downloading %s to %s", url, path)
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
             data = response.read()
-    except OSError as e:
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        # `HTTPException`: the connection dropped before the end of the file;
+        # `ValueError`: an address that `urllib` cannot open.
         raise OSError(f"Cannot download the file ({e}); {by_hand}") from e
     hdbg.dassert_eq(
         hashlib.sha256(data).hexdigest(),
@@ -712,11 +722,20 @@ def fetch_checkpoint(
         by_hand,
     )
     # Write beside `path` and rename, so a partial file never has its name.
-    with tempfile.NamedTemporaryFile(
-        dir=dir_name, prefix="tmp.", delete=False
-    ) as file:
-        file.write(data)
-    os.replace(file.name, path)
+    # `open()` gives the file the permissions of any new file; a `tempfile`
+    # would be readable by its owner only, and a container that runs as root
+    # would leave a file that the host user cannot read.
+    tmp_path = os.path.join(dir_name, f"tmp.{uuid.uuid4().hex}")
+    try:
+        with open(tmp_path, "xb") as file:
+            file.write(data)
+        if rejected:
+            _LOG.warning("Replacing %s, which had another SHA-256", path)
+        os.replace(tmp_path, path)
+    finally:
+        # Still there only when the write or the rename failed.
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
     return path
 
 
