@@ -757,7 +757,8 @@ glove, glove_info_df = utils.cell8_1_load_pretrained_vectors(
 
 display(glove_info_df)
 # Outcome: a 128.1 MB file of 400,000 words, with 100 dimensions each.
-# - The load takes about 84 s, which is the slow part of the cell
+# - The load takes about 39 s in this run (up to 90 s in others), and it is
+#   the slow part of the cell
 # - The file is already cached here, so `was_cached` is True and the download
 #   takes about 0 s; on the first run it is downloaded once
 

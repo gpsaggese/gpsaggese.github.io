@@ -30,3 +30,5 @@
      pretrained GloVe vectors, and a `vector_size` / `window` sweep of `Word2Vec`
   - [`gensim_utils.py`](gensim_utils.py): helper functions called by both
     notebooks
+- The first run downloads the dataset and the GloVe vectors (128.1 MB) into
+  `data/`, which is not committed; loading the GloVe vectors takes 40 to 90 s

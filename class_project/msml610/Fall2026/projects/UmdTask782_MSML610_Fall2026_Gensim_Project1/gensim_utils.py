@@ -998,7 +998,7 @@ def _fit_mean_vector_logreg(
     """
     _LOG.debug(hprint.to_str("len(texts)"))
     hdbg.dassert_eq(len(texts), len(labels), "One label per sentence")
-    features = cell9_2_build_mean_vectors(kv, texts)
+    features, _ = _build_mean_vectors(kv, texts)
     # Same scaler and default logistic regression as Cell 4.2.
     clf = sklearn.pipeline.make_pipeline(
         sklearn.preprocessing.StandardScaler(),
@@ -1047,7 +1047,7 @@ def cell9_2_sweep_word2vec(
             w2v = cell9_2_train_word2vec(fit_texts, vector_size, window)
             clf = _fit_mean_vector_logreg(w2v.wv, fit_texts, y_fit)
             # Score the setting on the validation part.
-            X_val = cell9_2_build_mean_vectors(w2v.wv, val_texts)
+            X_val, _ = _build_mean_vectors(w2v.wv, val_texts)
             scores_df = cell5_2_build_results_table(
                 y_val, {"val": clf.predict(X_val)}
             )
@@ -1296,6 +1296,33 @@ def cell6_3_most_similar_to_df(
 # #############################################################################
 
 
+def _build_mean_vectors(
+    kv: gensim.models.KeyedVectors, texts: List[List[str]]
+) -> Tuple[np.ndarray, int]:
+    """
+    Compute the mean word vector of each sentence, without logging the count.
+
+    The words that are not in the vocabulary of `kv` are skipped. A sentence
+    with no word in the vocabulary gets the zero vector.
+
+    :param kv: word vectors
+    :param texts: tokenized sentences
+    :return: array with one row per sentence and `kv.vector_size` columns,
+        and the number of sentences that got the zero vector
+    """
+    _LOG.debug("len(texts)='%s'", len(texts))
+    n_dims = kv.vector_size
+    vectors: np.ndarray = np.zeros((len(texts), n_dims), dtype=np.float32)
+    n_zero = 0
+    for i, tokens in enumerate(texts):
+        known = [token for token in tokens if token in kv]
+        if known:
+            vectors[i] = kv.get_mean_vector(known)
+        else:
+            n_zero += 1
+    return vectors, n_zero
+
+
 def cell9_2_build_mean_vectors(
     kv: gensim.models.KeyedVectors, texts: List[List[str]]
 ) -> np.ndarray:
@@ -1311,15 +1338,7 @@ def cell9_2_build_mean_vectors(
     :return: array with one row per sentence and `kv.vector_size` columns
     """
     _LOG.debug(hprint.to_str("len(texts)"))
-    n_dims = kv.vector_size
-    vectors: np.ndarray = np.zeros((len(texts), n_dims), dtype=np.float32)
-    n_zero = 0
-    for i, tokens in enumerate(texts):
-        known = [token for token in tokens if token in kv]
-        if known:
-            vectors[i] = kv.get_mean_vector(known)
-        else:
-            n_zero += 1
+    vectors, n_zero = _build_mean_vectors(kv, texts)
     _LOG.info("Sentences with no known word: '%s'", n_zero)
     _LOG.debug("return=%s", vectors.shape)
     return vectors
