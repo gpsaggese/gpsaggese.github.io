@@ -26,6 +26,7 @@
      `TfidfModel`, `MatrixSimilarity`, `LdaModel`, `CoherenceModel`, `Word2Vec`,
      `FastText`, and `KeyedVectors`
   2. [`gensim.example.ipynb`](gensim.example.ipynb): the sentiment classifier
-     end to end, with the baselines, the evaluation, and the PCA word map
+     end to end, with the baselines, the evaluation, the PCA word map, the
+     pretrained GloVe vectors, and a `vector_size` / `window` sweep of `Word2Vec`
   - [`gensim_utils.py`](gensim_utils.py): helper functions called by both
     notebooks

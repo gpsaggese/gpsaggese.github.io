@@ -472,6 +472,181 @@ class Test_cell7_1_tokenize_keeping_words(hunitest.TestCase):
         self.helper(sentence, keep_words, expected)
 
 
+def _build_fake_kv(
+    words: List[str], vectors: List[List[float]]
+) -> gensim.models.KeyedVectors:
+    """
+    Build tiny word vectors by hand, in place of the downloaded GloVe vectors.
+
+    :param words: words of the vocabulary
+    :param vectors: vector of each word, all of the same size
+    :return: word vectors
+    """
+    kv = gensim.models.KeyedVectors(vector_size=len(vectors[0]))
+    kv.add_vectors(words, np.array(vectors, dtype=np.float32))
+    return kv
+
+
+# #############################################################################
+# Test_cell8_2_vocab_coverage
+# #############################################################################
+
+
+class Test_cell8_2_vocab_coverage(hunitest.TestCase):
+    """
+    Test `gensim_utils.cell8_2_vocab_coverage()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the coverage over the distinct tokens and over the occurrences.
+        """
+        # Prepare inputs.
+        kv = _build_fake_kv(["profit", "loss"], [[1.0, 0.0], [0.0, 1.0]])
+        # 3 distinct tokens, 5 occurrences: "rose" is the only one missing.
+        texts = [["profit", "rose"], ["profit", "loss", "loss"]]
+        # Prepare outputs.
+        expected = r"""
+               n_words  distinct_tokens  covered  covered_pct  occurrences_covered_pct
+        model
+        fake         2                3        2         66.7                     80.0
+        """
+        # Run test.
+        actual = cpmfpumfgpgu.cell8_2_vocab_coverage({"fake": kv}, texts)
+        actual = actual.to_string()
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+
+
+# #############################################################################
+# Test_cell8_3_compare_neighbors
+# #############################################################################
+
+
+class Test_cell8_3_compare_neighbors(hunitest.TestCase):
+    """
+    Test `gensim_utils.cell8_3_compare_neighbors()`.
+    """
+
+    def get_kvs(self) -> Dict[str, gensim.models.KeyedVectors]:
+        """
+        Build 2 fake models that order the neighbors differently.
+
+        The vectors have unit length, so the cosine similarities are the dot
+        products, e.g., 0.8 between "profit" and "loss" in `model_a`.
+
+        :return: word vectors of each model, keyed by the model name
+        """
+        words = ["profit", "loss", "debt"]
+        kvs = {
+            "model_a": _build_fake_kv(
+                words, [[1.0, 0.0], [0.8, 0.6], [0.0, 1.0]]
+            ),
+            "model_b": _build_fake_kv(
+                words, [[0.0, 1.0], [1.0, 0.0], [0.6, 0.8]]
+            ),
+        }
+        return kvs
+
+    def test1(self) -> None:
+        """
+        Test that each model gets one column of neighbors, closest first.
+        """
+        # Prepare inputs.
+        kvs = self.get_kvs()
+        terms = ["profit", "debt"]
+        # Prepare outputs.
+        expected = r"""
+                   model_a       model_b
+        term
+        profit  loss, debt    debt, loss
+        debt    loss, profit  profit, loss
+        """
+        # Run test.
+        actual = cpmfpumfgpgu.cell8_3_compare_neighbors(kvs, terms, topn=2)
+        actual = actual.to_string()
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+
+    def test2(self) -> None:
+        """
+        Test that a term missing from one model is rejected.
+        """
+        # Prepare inputs.
+        kvs = self.get_kvs()
+        terms = ["profit", "sales"]
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            cpmfpumfgpgu.cell8_3_compare_neighbors(kvs, terms, topn=2)
+
+
+# #############################################################################
+# Test_cell9_2_train_word2vec
+# #############################################################################
+
+
+class Test_cell9_2_train_word2vec(hunitest.TestCase):
+    """
+    Test `gensim_utils.cell9_2_train_word2vec()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the 2 settings are used and the rare words are dropped.
+        """
+        # Prepare inputs.
+        texts = [["profit", "rose"], ["profit", "fell"], ["sales", "rose"]]
+        # Prepare outputs.
+        # `min_count=2` keeps only "profit" and "rose", seen twice each.
+        expected = "vector_size=8 window=3 vocab=['profit', 'rose']"
+        # Run test.
+        w2v = cpmfpumfgpgu.cell9_2_train_word2vec(texts, 8, 3)
+        # Check outputs.
+        vocab = sorted(w2v.wv.index_to_key)
+        actual = (
+            f"vector_size={w2v.wv.vector_size} window={w2v.window} vocab={vocab}"
+        )
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_cell9_2_sweep_word2vec
+# #############################################################################
+
+
+class Test_cell9_2_sweep_word2vec(hunitest.TestCase):
+    """
+    Test `gensim_utils.cell9_2_sweep_word2vec()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that every setting of the grid gets one row of scores.
+        """
+        # Prepare inputs.
+        fit_texts = [["profit", "rose"], ["sales", "fell"]] * 4
+        y_fit = pd.Series(["positive", "negative"] * 4)
+        val_texts = [["profit", "rose"], ["sales", "fell"]]
+        y_val = pd.Series(["positive", "negative"])
+        # Prepare outputs.
+        expected = (
+            "index=[(4, 2), (4, 3), (8, 2), (8, 3)] "
+            "columns=['val_accuracy', 'val_macro_f1'] scores_in_0_1=True"
+        )
+        # Run test.
+        sweep_df = cpmfpumfgpgu.cell9_2_sweep_word2vec(
+            fit_texts, y_fit, val_texts, y_val, [4, 8], [2, 3]
+        )
+        # Check outputs.
+        # The scores depend on the training, so only their range is checked.
+        in_range = bool(((sweep_df >= 0) & (sweep_df <= 1)).all().all())
+        actual = (
+            f"index={sweep_df.index.tolist()} "
+            f"columns={sweep_df.columns.tolist()} scores_in_0_1={in_range}"
+        )
+        self.assert_equal(actual, expected)
+
+
 # #############################################################################
 # Test_cell4_2_top_matches
 # #############################################################################
