@@ -25,9 +25,9 @@
   noise and real-data studies
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
-  both notebooks); Milestones 1-3 rechecked Nov 21 for `PR_R1` on the merged
-  master (340 tests, both notebooks, a smoke training of about 2 minutes;
-  `helpers` at `ddbf1dda`)
+  both notebooks); Milestones 1-3 rechecked Nov 28 for `PR_R1` on the current
+  master (345 tests, both notebooks, a smoke training of about 2 minutes;
+  `helpers` at the commit that master pins, `63bb4dc8`)
 
 ## Findings
 
@@ -108,6 +108,11 @@
 | 2026-11-21 | `PR_R1` rebased onto the merged master, 7 tests added: 340 |
 |            | tests passed, both notebooks ran, smoke training in about  |
 |            | 2 minutes (`helpers` at `ddbf1dda`, the tip of its master) |
+| 2026-11-28 | `PR_R1` rebased onto the current master, whose `helpers`   |
+|            | pin can be fetched again (`63bb4dc8`); the demo checkpoint |
+|            | moved out of the repository (downloaded and checked on     |
+|            | first use), 5 tests added: 345 tests passed, both          |
+|            | notebooks ran, smoke training in about 2 minutes           |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line
