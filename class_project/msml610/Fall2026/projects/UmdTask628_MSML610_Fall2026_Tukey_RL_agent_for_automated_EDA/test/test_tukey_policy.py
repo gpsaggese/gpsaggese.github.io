@@ -1,17 +1,19 @@
 """
 Test the policy: acyclic samples, exact probabilities, equivariance, masks.
 
-Also greedy decoding, the greedy agent and the refusal of a checkpoint with
-another feature layout.
+Also greedy decoding, the greedy agent, the refusal of a checkpoint with
+another feature layout and the download of the demo checkpoint.
 
 Import as:
 
 import test.test_tukey_policy as ttetupol
 """
 
+import hashlib
 import itertools
 import logging
 import os
+import pathlib
 from typing import List, Tuple
 
 import numpy as np
@@ -300,6 +302,100 @@ class Test_load_checkpoint(hunitest.TestCase):
             np.testing.assert_array_equal(
                 value.numpy(), half[key].float().numpy()
             )
+
+
+class Test_fetch_checkpoint(hunitest.TestCase):
+    """
+    Test `tukey_policy.fetch_checkpoint()`.
+    """
+
+    _CONTENT = b"tukey demo checkpoint"
+
+    def _source(self) -> Tuple[str, str, str]:
+        """
+        Write a small source file to download from, and an empty cache.
+
+        :return: destination path, `file://` address of the source and the
+            SHA-256 of the source
+        """
+        scratch = self.get_scratch_space()
+        src = os.path.join(scratch, "source.bin")
+        with open(src, "wb") as f:
+            f.write(self._CONTENT)
+        os.makedirs(os.path.join(scratch, "cache"))
+        dst = os.path.join(scratch, "cache", "copy.bin")
+        sha256 = hashlib.sha256(self._CONTENT).hexdigest()
+        return dst, pathlib.Path(src).as_uri(), sha256
+
+    def test1(self) -> None:
+        """
+        A missing file is downloaded and kept when its SHA-256 matches.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        # Run test.
+        act = tpolic.fetch_checkpoint(dst, url, sha256)
+        # Check outputs.
+        self.assertEqual(act, dst)
+        with open(dst, "rb") as f:
+            self.assertEqual(f.read(), self._CONTENT)
+        self.assertEqual(os.listdir(os.path.dirname(dst)), ["copy.bin"])
+
+    def test2(self) -> None:
+        """
+        A download with another SHA-256 is refused and leaves no file.
+        """
+        # Prepare inputs.
+        dst, url, _ = self._source()
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as context:
+            tpolic.fetch_checkpoint(dst, url, "0" * 64)
+        self.assertIn("not the expected one", str(context.exception))
+        self.assertIn("by hand", str(context.exception))
+        self.assertEqual(os.listdir(os.path.dirname(dst)), [])
+
+    def test3(self) -> None:
+        """
+        A file already there with the right SHA-256 is not downloaded again.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        tpolic.fetch_checkpoint(dst, url, sha256)
+        # Run test: an address that cannot be opened would fail a download.
+        act = tpolic.fetch_checkpoint(dst, "file:///nonexistent/file", sha256)
+        # Check outputs.
+        self.assertEqual(act, dst)
+
+    def test4(self) -> None:
+        """
+        A file already there with another SHA-256 is replaced.
+        """
+        # Prepare inputs.
+        dst, url, sha256 = self._source()
+        with open(dst, "wb") as f:
+            f.write(b"something else")
+        # Run test.
+        tpolic.fetch_checkpoint(dst, url, sha256)
+        # Check outputs.
+        with open(dst, "rb") as f:
+            self.assertEqual(f.read(), self._CONTENT)
+        self.assertEqual(os.listdir(os.path.dirname(dst)), ["copy.bin"])
+
+    def test5(self) -> None:
+        """
+        A failed download says what to do and leaves the directory as it was.
+        """
+        # Prepare inputs.
+        dst, _, sha256 = self._source()
+        with open(dst, "wb") as f:
+            f.write(b"something else")
+        # Run test and check outputs.
+        with self.assertRaises(OSError) as context:
+            tpolic.fetch_checkpoint(dst, "file:///nonexistent/file", sha256)
+        self.assertIn("by hand", str(context.exception))
+        with open(dst, "rb") as f:
+            self.assertEqual(f.read(), b"something else")
+        self.assertEqual(os.listdir(os.path.dirname(dst)), ["copy.bin"])
 
 
 class Test_tool_head(hunitest.TestCase):

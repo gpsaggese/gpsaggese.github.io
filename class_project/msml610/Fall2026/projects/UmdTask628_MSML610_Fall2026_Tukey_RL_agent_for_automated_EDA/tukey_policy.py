@@ -29,7 +29,11 @@ Import as:
 import tukey_policy as tpolic
 """
 
+import hashlib
 import logging
+import os
+import tempfile
+import urllib.request
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -635,6 +639,85 @@ def load_checkpoint(path: str) -> Tuple["TukeyPolicy", Dict[str, Any]]:
     policy.load_state_dict(state_dict)
     policy.eval()
     return policy, state["config"]
+
+
+# The notebooks' demo checkpoint: one Milestone 3 policy (seed 0 of
+# `tukey_train.py --preset m3_main`) in half precision, 385 KB. The repository
+# stores no binary files, so the file is kept in the team's Drive folder and
+# downloaded on first use. `tukey_eval.py demo_checkpoint` writes such a file;
+# after replacing the one in Drive, update the address and the SHA-256 here.
+DEMO_CHECKPOINT_PATH = "checkpoints/m3_main_s0_fp16.pt"
+DEMO_CHECKPOINT_URL = (
+    "https://drive.google.com/uc?export=download"
+    "&id=1orkgcE6h4lA5fRDzEGHMnxaNlqlWaOJp"
+)
+DEMO_CHECKPOINT_SHA256 = (
+    "71dd63bc1cff3f8188193e5952239e0aaad2d42b917fe71ca2975dd4d102e32c"
+)
+
+
+def _sha256_file(path: str) -> str:
+    """
+    Compute the SHA256 digest of a file.
+
+    :param path: file to hash
+    :return: hex digest
+    """
+    with open(path, "rb") as file:
+        return hashlib.sha256(file.read()).hexdigest()
+
+
+def fetch_checkpoint(
+    path: str, url: str, sha256: str, *, timeout: float = 60.0
+) -> str:
+    """
+    Return `path`, downloading the file from `url` when it is not there.
+
+    A file already at `path` with the expected SHA-256 is used as it is, so
+    only the first run needs the network; a file with another SHA-256 is
+    replaced. The download is checked in memory and written only when its
+    SHA-256 matches, so a wrong file (for example the web page that a link
+    without public sharing returns) never reaches the disk.
+
+    :param path: where the file is kept; its directory must exist
+    :param url: address the file is downloaded from
+    :param sha256: expected SHA-256 of the file, as a hex string
+    :param timeout: seconds to wait for the server
+    :return: `path`
+    """
+    if os.path.exists(path) and _sha256_file(path) == sha256:
+        return path
+    # The directory is not created: a missing one means a wrong working
+    # directory (the notebooks run from the project folder).
+    dir_name = os.path.dirname(path) or "."
+    hdbg.dassert(
+        os.path.isdir(dir_name),
+        "'%s' is not a directory: run from the project folder",
+        dir_name,
+    )
+    by_hand = (
+        f"download it by hand from {url} (check the link's sharing) and save"
+        f" it as {path}"
+    )
+    _LOG.info("Downloading %s to %s", url, path)
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            data = response.read()
+    except OSError as e:
+        raise OSError(f"Cannot download the file ({e}); {by_hand}") from e
+    hdbg.dassert_eq(
+        hashlib.sha256(data).hexdigest(),
+        sha256,
+        "The downloaded file is not the expected one; %s",
+        by_hand,
+    )
+    # Write beside `path` and rename, so a partial file never has its name.
+    with tempfile.NamedTemporaryFile(
+        dir=dir_name, prefix="tmp.", delete=False
+    ) as file:
+        file.write(data)
+    os.replace(file.name, path)
+    return path
 
 
 # States per tool-head pass: 256 up to the largest Milestone 3 candidate list

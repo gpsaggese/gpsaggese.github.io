@@ -299,10 +299,16 @@ hintros.print_obj_info(utils.cell3_3_compare_baselines)
 # - The same weights serve every number of variables
 
 # %%
-# The Milestone 3 policy (seed 0 of `tukey_train.py --preset m3_main`), stored
-# in half precision to fit the repository's file-size limit
-# (`checkpoints/m3_main_s0_fp16.json` measures the difference).
-policy, config = tpolic.load_checkpoint("checkpoints/m3_main_s0_fp16.pt")
+# The Milestone 3 policy (seed 0 of `tukey_train.py --preset m3_main`) in half
+# precision (`checkpoints/m3_main_s0_fp16.json` measures the difference). The
+# repository stores no binary files: the file is downloaded once from the
+# team's Drive folder and checked against its SHA-256.
+path = tpolic.fetch_checkpoint(
+    tpolic.DEMO_CHECKPOINT_PATH,
+    tpolic.DEMO_CHECKPOINT_URL,
+    tpolic.DEMO_CHECKPOINT_SHA256,
+)
+policy, config = tpolic.load_checkpoint(path)
 display(utils.cell4_1_describe_policy(policy, 6))
 # Outcome: 268 candidate calls on 6 variables (150 CI tests given one or two
 # variables, 90 regressions, 15 pairwise LiNGAM tests, 6 + 6 node tools, STOP)

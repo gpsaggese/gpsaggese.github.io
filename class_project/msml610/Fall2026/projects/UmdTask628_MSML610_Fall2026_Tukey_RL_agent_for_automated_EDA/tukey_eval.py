@@ -49,7 +49,10 @@ policy's graph depends on the data it is given.
     --out rehearsal.json
 
 - Write the half-precision copy of a policy that the notebooks load, and
-  compare it with the original on 100 validation graphs:
+  compare it with the original on 100 validation graphs. The copy is not
+  committed: upload it to the team's Drive folder and update
+  `DEMO_CHECKPOINT_URL` and `DEMO_CHECKPOINT_SHA256` in `tukey_policy.py`
+  (remove a downloaded copy first: the command does not overwrite):
 > tukey_eval.py demo_checkpoint --checkpoint out/policy_after_D.pt \
     --out checkpoints/m3_main_s0_fp16.pt
 
@@ -1177,9 +1180,11 @@ def _demo_checkpoint(
     """
     Write a half-precision copy of a checkpoint and measure what it changes.
 
-    The repository limits files to 500 KB, so the notebooks load a float16
-    copy of one trained policy; the copy and the original are played on the
-    first validation graphs and compared.
+    The notebooks load a float16 copy of one trained policy, half the size of
+    the original; the copy and the original are played on the first
+    validation graphs and compared. The copy is not committed (the
+    repository stores no binary files): `tukey_policy.fetch_checkpoint()`
+    downloads it from the team's Drive folder.
 
     :param checkpoint: saved policy
     :param out: path of the copy (`.pt`, a new file, not the checkpoint);
