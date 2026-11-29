@@ -9,6 +9,7 @@ import pprint
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
+import pandas as pd
 import torch
 
 import helpers.hdbg as hdbg
@@ -580,3 +581,553 @@ class Test_evaluate(hunitest.TestCase):
         """
         # Run test.
         self.helper(y_true, y_pred, expected)
+
+
+# #############################################################################
+# Test_modality_ablation_table
+# #############################################################################
+
+
+class Test_modality_ablation_table(hunitest.TestCase):
+    """
+    Test `clip_utils.modality_ablation_table()`.
+    """
+
+    def helper(
+        self, results: Dict[str, Dict[str, float]], expected: str
+    ) -> None:
+        """
+        Build the ablation table and compare it with the expected one.
+
+        :param results: `{model_name: metrics}`
+        :param expected: expected table, as printed by `to_string()`
+        """
+        # Run test.
+        table = cliputil.modality_ablation_table(results)
+        # Check outputs.
+        self.assert_equal(table.to_string(), expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        All the models are present, and models that are not in the ablation
+        (e.g., the majority class) are left out.
+        """
+        # Prepare inputs.
+        results = {
+            "Majority class": {"macro_f1": 0.266},
+            "LogReg (image)": {"macro_f1": 0.489},
+            "LogReg (text)": {"macro_f1": 0.502},
+            "LogReg (concat)": {"macro_f1": 0.504},
+            "H1 Stack": {"macro_f1": 0.517},
+            "H2 Gated": {"macro_f1": 0.541},
+            "H3 Cross-attn": {"macro_f1": 0.560},
+        }
+        # Prepare outputs.
+        expected = """
+                input            model  macro_f1  gain_vs_text
+        0       image   LogReg (image)     0.489          -1.3
+        1        text    LogReg (text)     0.502           0.0
+        2  image+text  LogReg (concat)     0.504           0.2
+        3  image+text         H1 Stack     0.517           1.5
+        4  image+text         H2 Gated     0.541           3.9
+        5  image+text    H3 Cross-attn     0.560           5.8
+        """
+        # Run test.
+        self.helper(results, expected)
+
+    def test2(self) -> None:
+        """
+        Models that were not trained are skipped.
+        """
+        # Prepare inputs.
+        results = {
+            "LogReg (image)": {"macro_f1": 0.489},
+            "LogReg (text)": {"macro_f1": 0.502},
+        }
+        # Prepare outputs.
+        expected = """
+           input           model  macro_f1  gain_vs_text
+        0  image  LogReg (image)     0.489          -1.3
+        1   text   LogReg (text)     0.502           0.0
+        """
+        # Run test.
+        self.helper(results, expected)
+
+
+# #############################################################################
+# Test_label_disagreement_table
+# #############################################################################
+
+
+class Test_label_disagreement_table(hunitest.TestCase):
+    """
+    Test `clip_utils.label_disagreement_table()`.
+    """
+
+    def helper(
+        self,
+        df_test: pd.DataFrame,
+        preds: Dict[str, Tuple[np.ndarray, np.ndarray]],
+        expected: str,
+    ) -> None:
+        """
+        Build the disagreement table and compare it with the expected one.
+
+        :param df_test: test posts with `text_label` and `image_label`
+        :param preds: `{model_name: (y_true, y_pred)}`
+        :param expected: expected table, as printed by
+            `to_string(index=False)`, ignoring the spaces
+        """
+        # Run test.
+        table = cliputil.label_disagreement_table(df_test, preds)
+        # Check outputs.
+        # Ignore the column alignment, to keep the expected tables short.
+        self.assert_equal(
+            table.to_string(index=False),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+    def test1(self) -> None:
+        """
+        Two models that follow the text or the image on different posts, with
+        a neutral text on some posts and a neutral image on others.
+        """
+        # Prepare inputs.
+        # Posts 0, 2, and 3 disagree; posts 1 and 4 agree and are ignored.
+        df_test = pd.DataFrame(
+            {
+                "text_label": [
+                    "neutral",
+                    "positive",
+                    "negative",
+                    "neutral",
+                    "positive",
+                ],
+                "image_label": [
+                    "positive",
+                    "positive",
+                    "neutral",
+                    "negative",
+                    "positive",
+                ],
+            }
+        )
+        y_true = np.array([2, 2, 0, 0, 2])
+        preds = {
+            "m1": (y_true, np.array([2, 2, 1, 1, 2])),
+            "m2": (y_true, np.array([1, 2, 0, 2, 2])),
+        }
+        # Prepare outputs.
+        # Posts 0 and 3 have a neutral text, and post 2 has a neutral image.
+        expected = """
+        model neutral_side n_posts follows_text follows_image follows_neither
+        m1 text 2 0.5 0.5 0.0
+        m1 image 1 0.0 1.0 0.0
+        m2 text 2 0.5 0.0 0.5
+        m2 image 1 1.0 0.0 0.0
+        """
+        # Run test.
+        self.helper(df_test, preds, expected)
+
+    def test2(self) -> None:
+        """
+        A model that always predicts the text label, on one post per side.
+        """
+        # Prepare inputs.
+        df_test = pd.DataFrame(
+            {
+                "text_label": ["neutral", "negative", "positive"],
+                "image_label": ["positive", "neutral", "positive"],
+            }
+        )
+        y_true = np.array([2, 0, 2])
+        preds = {"text_model": (y_true, np.array([1, 0, 2]))}
+        # Prepare outputs.
+        expected = """
+        model neutral_side n_posts follows_text follows_image follows_neither
+        text_model text 1 1.0 0.0 0.0
+        text_model image 1 1.0 0.0 0.0
+        """
+        # Run test.
+        self.helper(df_test, preds, expected)
+
+    def test3(self) -> None:
+        """
+        Only the image is neutral on the disagreeing posts: the side without
+        posts is skipped.
+        """
+        # Prepare inputs.
+        # Post 0 disagrees (neutral image); post 1 agrees and is ignored.
+        df_test = pd.DataFrame(
+            {
+                "text_label": ["negative", "positive"],
+                "image_label": ["neutral", "positive"],
+            }
+        )
+        y_true = np.array([0, 2])
+        preds = {"m": (y_true, np.array([0, 2]))}
+        # Prepare outputs.
+        expected = """
+        model neutral_side n_posts follows_text follows_image follows_neither
+        m image 1 1.0 0.0 0.0
+        """
+        # Run test.
+        self.helper(df_test, preds, expected)
+
+    def test4(self) -> None:
+        """
+        Shares that add up to 1 give `0.0` for `follows_neither`, not `-0.0`.
+        """
+        # Prepare inputs.
+        # 4 of 5 posts follow the text and 1 follows the image: in floats,
+        # `1.0 - 0.8 - 0.2` is a tiny negative number.
+        df_test = pd.DataFrame(
+            {"text_label": ["neutral"] * 5, "image_label": ["positive"] * 5}
+        )
+        y_true = np.array([2, 2, 2, 2, 2])
+        y_pred = np.array([1, 1, 1, 1, 2])
+        preds = {"m": (y_true, y_pred)}
+        # Prepare outputs.
+        expected = """
+        model neutral_side n_posts follows_text follows_image follows_neither
+        m text 5 0.8 0.2 0.0
+        """
+        # Run test.
+        self.helper(df_test, preds, expected)
+
+
+# #############################################################################
+# Test_image_text_similarity
+# #############################################################################
+
+
+class Test_image_text_similarity(hunitest.TestCase):
+    """
+    Test `clip_utils.image_text_similarity()`.
+    """
+
+    def helper(
+        self, image_emb: np.ndarray, text_emb: np.ndarray, expected: List[float]
+    ) -> None:
+        """
+        Compute the similarities and compare them with the expected ones.
+
+        :param image_emb: image embeddings
+        :param text_emb: text embeddings
+        :param expected: expected similarity of each post
+        """
+        # Run test.
+        sim = cliputil.image_text_similarity(image_emb, text_emb)
+        # Check outputs.
+        actual = [round(float(s), _N_DIGITS) for s in sim]
+        self.assert_equal(str(actual), str(expected))
+
+    def test1(self) -> None:
+        """
+        The same direction gives a similarity of 1.
+        """
+        # Prepare inputs.
+        image_emb = np.array([[1.0, 0.0]])
+        text_emb = np.array([[2.0, 0.0]])
+        # Prepare outputs.
+        expected = [1.0]
+        # Run test.
+        self.helper(image_emb, text_emb, expected)
+
+    def test2(self) -> None:
+        """
+        Orthogonal embeddings give a similarity of 0.
+        """
+        # Prepare inputs.
+        image_emb = np.array([[1.0, 0.0]])
+        text_emb = np.array([[0.0, 1.0]])
+        # Prepare outputs.
+        expected = [0.0]
+        # Run test.
+        self.helper(image_emb, text_emb, expected)
+
+    def test3(self) -> None:
+        """
+        Embeddings that are not normalized are normalized first.
+        """
+        # Prepare inputs.
+        # (3, 4) . (4, 3) = 24 and both norms are 5, so the similarity is
+        # 24 / 25.
+        image_emb = np.array([[3.0, 4.0]])
+        text_emb = np.array([[4.0, 3.0]])
+        # Prepare outputs.
+        expected = [0.96]
+        # Run test.
+        self.helper(image_emb, text_emb, expected)
+
+
+# #############################################################################
+# Test_similarity_bins
+# #############################################################################
+
+
+class Test_similarity_bins(hunitest.TestCase):
+    """
+    Test `clip_utils.similarity_bins()`.
+    """
+
+    def helper(self, sim: np.ndarray, n_bins: int, expected: List[str]) -> None:
+        """
+        Bin the similarities and compare the bin names with the expected ones.
+
+        :param sim: similarity of each post
+        :param n_bins: number of bins
+        :param expected: expected bin name of each post
+        """
+        # Run test.
+        bins = cliputil.similarity_bins(sim, n_bins=n_bins)
+        # Check outputs.
+        self.assert_equal(str(bins.tolist()), str(expected))
+
+    def test1(self) -> None:
+        """
+        8 posts in 2 bins of 4 posts each.
+        """
+        # Prepare inputs.
+        sim = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8])
+        n_bins = 2
+        # Prepare outputs.
+        low = "Q1 [0.10, 0.40]"
+        high = "Q2 [0.50, 0.80]"
+        expected = [low] * 4 + [high] * 4
+        # Run test.
+        self.helper(sim, n_bins, expected)
+
+    def test2(self) -> None:
+        """
+        8 posts in 4 bins of 2 posts each.
+        """
+        # Prepare inputs.
+        sim = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8])
+        n_bins = 4
+        # Prepare outputs.
+        expected = [
+            "Q1 [0.10, 0.20]",
+            "Q1 [0.10, 0.20]",
+            "Q2 [0.30, 0.40]",
+            "Q2 [0.30, 0.40]",
+            "Q3 [0.50, 0.60]",
+            "Q3 [0.50, 0.60]",
+            "Q4 [0.70, 0.80]",
+            "Q4 [0.70, 0.80]",
+        ]
+        # Run test.
+        self.helper(sim, n_bins, expected)
+
+    def test3(self) -> None:
+        """
+        Tied similarities give fewer bins than requested.
+        """
+        # Prepare inputs.
+        # Only 2 distinct values, so the 4 quantile bins collapse into 2.
+        sim = np.array([0.1, 0.1, 0.1, 0.1, 0.5, 0.5, 0.5, 0.5])
+        n_bins = 4
+        # Prepare outputs.
+        low = "Q1 [0.10, 0.10]"
+        high = "Q2 [0.50, 0.50]"
+        expected = [low] * 4 + [high] * 4
+        # Run test.
+        self.helper(sim, n_bins, expected)
+
+
+# #############################################################################
+# Test_metrics_by_group
+# #############################################################################
+
+
+class Test_metrics_by_group(hunitest.TestCase):
+    """
+    Test `clip_utils.metrics_by_group()`.
+    """
+
+    def helper(self, metric: str, expected: str) -> None:
+        """
+        Compute one metric per group on fixed predictions.
+
+        :param metric: a key of the dict returned by `evaluate()`
+        :param expected: expected table, as printed by `to_string()`
+        """
+        # Prepare inputs.
+        # Group "a" is classified perfectly, group "b" has one mistake.
+        groups = np.array(["a", "a", "b", "b"])
+        y_true = np.array([0, 1, 2, 2])
+        y_pred = np.array([0, 1, 2, 0])
+        preds = {"m": (y_true, y_pred)}
+        # Run test.
+        table = cliputil.metrics_by_group(groups, preds, metric=metric)
+        # Check outputs.
+        self.assert_equal(table.to_string(), expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        Macro F1 per group, over the 3 classes as in `evaluate()`.
+        """
+        # Prepare inputs.
+        metric = "macro_f1"
+        # Prepare outputs.
+        # Group "a" has no positive post, so that class scores 0 and macro F1
+        # is 2 / 3.
+        expected = """
+           n_posts      m
+        a        2  0.667
+        b        2  0.222
+        """
+        # Run test.
+        self.helper(metric, expected)
+
+    def test2(self) -> None:
+        """
+        Accuracy per group.
+        """
+        # Prepare inputs.
+        metric = "accuracy"
+        # Prepare outputs.
+        expected = """
+           n_posts    m
+        a        2  1.0
+        b        2  0.5
+        """
+        # Run test.
+        self.helper(metric, expected)
+
+
+# #############################################################################
+# Test_gate_by_group
+# #############################################################################
+
+
+class Test_gate_by_group(hunitest.TestCase):
+    """
+    Test `clip_utils.gate_by_group()`.
+    """
+
+    def helper(
+        self, groups: np.ndarray, gates: np.ndarray, expected: str
+    ) -> None:
+        """
+        Compute the mean gate per group and compare it with the expected one.
+
+        :param groups: group name of each post
+        :param gates: gate value of each post
+        :param expected: expected means, as printed by `to_string()`
+        """
+        # Run test.
+        mean_gate = cliputil.gate_by_group(groups, gates)
+        # Check outputs.
+        self.assert_equal(mean_gate.to_string(), expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        Gates with shape (N, 1), as stored by the H2 head.
+        """
+        # Prepare inputs.
+        groups = np.array(["a", "a", "b", "b"])
+        gates = np.array([[0.2], [0.4], [0.6], [0.9]])
+        # Prepare outputs.
+        expected = """
+        a    0.30
+        b    0.75
+        """
+        # Run test.
+        self.helper(groups, gates, expected)
+
+    def test2(self) -> None:
+        """
+        Gates with shape (N,) and groups not in sorted order.
+        """
+        # Prepare inputs.
+        groups = np.array(["low", "high", "low"])
+        gates = np.array([0.1, 0.8, 0.3])
+        # Prepare outputs.
+        expected = """
+        high    0.8
+        low     0.2
+        """
+        # Run test.
+        self.helper(groups, gates, expected)
+
+
+# #############################################################################
+# Test_select_misclassified
+# #############################################################################
+
+
+class Test_select_misclassified(hunitest.TestCase):
+    """
+    Test `clip_utils.select_misclassified()`.
+    """
+
+    def helper(self, y_pred: np.ndarray, n: int, expected: str) -> None:
+        """
+        Select wrong posts from fixed test posts and compare them.
+
+        :param y_pred: predicted class ids of the 4 test posts
+        :param n: maximum number of posts to return
+        :param expected: expected posts, as printed by `to_string()`
+        """
+        # Prepare inputs.
+        df_test = pd.DataFrame({"id": [10, 11, 12, 13], "text": list("abcd")})
+        y_true = np.array([0, 1, 2, 2])
+        seed = 42
+        # Run test.
+        posts = cliputil.select_misclassified(
+            df_test, y_true, y_pred, n=n, seed=seed
+        )
+        # Check outputs.
+        self.assert_equal(posts.to_string(), expected, dedent=True)
+
+    def test1(self) -> None:
+        """
+        Fewer wrong posts than `n`: all the wrong posts are returned.
+        """
+        # Prepare inputs.
+        y_pred = np.array([0, 2, 2, 1])
+        n = 9
+        # Prepare outputs.
+        expected = """
+           id text      true predicted
+        1  11    b   neutral  positive
+        3  13    d  positive   neutral
+        """
+        # Run test.
+        self.helper(y_pred, n, expected)
+
+    def test2(self) -> None:
+        """
+        More wrong posts than `n`: only `n` are returned, in their original
+        order.
+        """
+        # Prepare inputs.
+        y_pred = np.array([1, 2, 0, 1])
+        n = 2
+        # Prepare outputs.
+        expected = """
+           id text      true predicted
+        0  10    a  negative   neutral
+        3  13    d  positive   neutral
+        """
+        # Run test.
+        self.helper(y_pred, n, expected)
+
+    def test3(self) -> None:
+        """
+        No wrong post: an empty table with the same columns is returned.
+        """
+        # Prepare inputs.
+        y_pred = np.array([0, 1, 2, 2])
+        n = 9
+        # Prepare outputs.
+        expected = """
+        Empty DataFrame
+        Columns: [id, text, true, predicted]
+        Index: []
+        """
+        # Run test.
+        self.helper(y_pred, n, expected)
