@@ -25,6 +25,47 @@ milestone, newest first.
 
 ## Results
 
+### Bonus: Almgren-Chriss Risk Aversion
+
+Setup:
+
+- Objective: `expected cost + risk_aversion * variance`, where the variance
+  is that of the shortfall from the price noise on the shares still held
+  - Each step's reward subtracts `risk_aversion` times the variance of its
+    price shock, so the episode return is minus this objective
+- Baseline: the analytic Almgren-Chriss schedule, computed from each test
+  calibration; it sells faster early along a sinh curve and is TWAP when
+  `risk_aversion = 0`
+- Actions: multiples 0 to 8x of the TWAP pace, since the schedule sells ~5x
+  the TWAP pace at the first step when `risk_aversion = 1e-4`
+- DQN: `expected_cost` reward plus the risk penalty, 60 iterations, 3
+  training seeds; same test paths as M3
+
+Test results at 100,000 shares, all episodes (bps, variance in bps^2):
+
+| Risk aversion | Policy | Expected cost | Variance | Risk-adjusted cost |
+|---|---|---|---|---|
+| 1e-5 | TWAP | 0.208 | 2,721 | 0.236 |
+| 1e-5 | Almgren-Chriss | 0.213 | 1,512 | 0.228 |
+| 1e-5 | DQN | 0.281 | 1,440 | 0.295 ± 0.017 |
+| 1e-4 | TWAP | 0.208 | 2,721 | 0.481 |
+| 1e-4 | Almgren-Chriss | 0.250 | 413 | 0.291 |
+| 1e-4 | DQN | 0.260 | 1,499 | 0.410 ± 0.017 |
+
+Findings:
+
+- The analytic schedule has the lowest risk-adjusted cost at both risk
+  aversions
+- At `1e-4`, DQN beats TWAP by 15% on the risk-adjusted cost but stays far
+  from the analytic schedule (0.410 vs 0.291)
+- At `1e-5`, DQN is worse than TWAP: it sells faster than the schedule and
+  pays more impact than the risk it saves
+- DQN learns about the same schedule at both risk aversions (variance
+  ~1,450-1,500), close to the front-loaded M3 schedule, and still keeps ~8%
+  of the order until the last step
+- Training 150 iterations instead of 60 at `1e-4` made it worse (0.493 ±
+  0.066), so more training alone does not close the gap
+
 ### M3: DQN on the Execution Environment
 
 Setup:
@@ -74,47 +115,6 @@ Findings:
   more than half the episodes, but pays more impact on average
 - The spread over seeds is small next to the gap to TWAP, so the gap is not
   a training accident
-
-### Bonus: Almgren-Chriss Risk Aversion
-
-Setup:
-
-- Objective: `expected cost + risk_aversion * variance`, where the variance
-  is that of the shortfall from the price noise on the shares still held
-  - Each step's reward subtracts `risk_aversion` times the variance of its
-    price shock, so the episode return is minus this objective
-- Baseline: the analytic Almgren-Chriss schedule, computed from each test
-  calibration; it sells faster early along a sinh curve and is TWAP when
-  `risk_aversion = 0`
-- Actions: multiples 0 to 8x of the TWAP pace, since the schedule sells ~5x
-  the TWAP pace at the first step when `risk_aversion = 1e-4`
-- DQN: `expected_cost` reward plus the risk penalty, 60 iterations, 3
-  training seeds; same test paths as M3
-
-Test results at 100,000 shares, all episodes (bps, variance in bps^2):
-
-| Risk aversion | Policy | Expected cost | Variance | Risk-adjusted cost |
-|---|---|---|---|---|
-| 1e-5 | TWAP | 0.208 | 2,721 | 0.236 |
-| 1e-5 | Almgren-Chriss | 0.213 | 1,512 | 0.228 |
-| 1e-5 | DQN | 0.281 | 1,440 | 0.295 ± 0.017 |
-| 1e-4 | TWAP | 0.208 | 2,721 | 0.481 |
-| 1e-4 | Almgren-Chriss | 0.250 | 413 | 0.291 |
-| 1e-4 | DQN | 0.260 | 1,499 | 0.410 ± 0.017 |
-
-Findings:
-
-- The analytic schedule has the lowest risk-adjusted cost at both risk
-  aversions
-- At `1e-4`, DQN beats TWAP by 15% on the risk-adjusted cost but stays far
-  from the analytic schedule (0.410 vs 0.291)
-- At `1e-5`, DQN is worse than TWAP: it sells faster than the schedule and
-  pays more impact than the risk it saves
-- DQN learns about the same schedule at both risk aversions (variance
-  ~1,450-1,500), close to the front-loaded M3 schedule, and still keeps ~8%
-  of the order until the last step
-- Training 150 iterations instead of 60 at `1e-4` made it worse (0.493 ±
-  0.066), so more training alone does not close the gap
 
 ### M2: RLlib API on CartPole
 
