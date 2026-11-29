@@ -281,7 +281,6 @@ def cell3_3_compare_baselines(inst: tenv.Instance) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-
 # #############################################################################
 # Cell 4.1: What a policy reads and can do
 # #############################################################################
