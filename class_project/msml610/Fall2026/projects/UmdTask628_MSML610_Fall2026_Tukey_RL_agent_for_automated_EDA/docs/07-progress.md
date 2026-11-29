@@ -6,7 +6,7 @@
 | :--------------------------- | :--------------------------------------- | :--------------- |
 | Plan and docs                | Merged (#865)                            | `PR_P1`          |
 | M1-M2: environment, scoring  | Merged (#962)                            | `PR_B1`          |
-| M3: RLVR training            | Revalidated on the merged master         | `PR_R1`          |
+| M3: RLVR training            | In review (#1017)                        | `PR_R1`          |
 | M4: curriculum, sim-to-real  | First version built; to revalidate       | `PR_G1`, `PR_G2` |
 | Open research questions      | `PR_X1` result in `PR_R1`; `PR_X2` open  | `PR_X1`, `PR_X2` |
 | Final submission (Dec 7)     | Not started                              | `PR_F1`          |
@@ -25,9 +25,9 @@
   noise and real-data studies
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
-  both notebooks); Milestones 1-3 rechecked Nov 28 for `PR_R1` on the current
-  master (345 tests, both notebooks, a smoke training of about 2 minutes;
-  `helpers` at the commit that master pins, `63bb4dc8`)
+  both notebooks); Milestones 1-3 rechecked Nov 28 and 29 for `PR_R1` on the
+  current master (349 tests, both notebooks, a smoke training of about 2
+  minutes; `helpers` at the commit that master pins, `63bb4dc8`)
 
 ## Findings
 
@@ -113,6 +113,11 @@
 |            | moved out of the repository (downloaded and checked on     |
 |            | first use), 5 tests added: 345 tests passed, both          |
 |            | notebooks ran, smoke training in about 2 minutes           |
+| 2026-11-29 | `PR_R1` opened (#1017). After an independent review the    |
+|            | checkpoint download gives the same hint for every failure, |
+|            | writes the file with the usual permissions and leaves no   |
+|            | temporary file, 4 tests added: 349 tests passed, both      |
+|            | notebooks ran                                              |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line

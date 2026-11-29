@@ -22,9 +22,9 @@
 - A first version of all four milestones is built locally; its last full check
   was on Oct 16 (fresh clone: 371 tests passed, both notebooks ran). Milestones
   1-2 are merged (`PR_B1`, #962, 169 tests); this PR adds Milestone 3, rechecked
-  on Nov 28 after a rebase onto the current master (345 tests, both notebooks,
-  a smoke training of about 2 minutes), with `helpers` at the commit that
-  master pins (`63bb4dc8`)
+  on Nov 28 and 29 after a rebase onto the current master (349 tests, both
+  notebooks, a smoke training of about 2 minutes), with `helpers` at the commit
+  that master pins (`63bb4dc8`)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
@@ -45,7 +45,7 @@
 | `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran (its note cites "plan 5.4", a section of a planning note that is not in this repository; the file is pinned by the freeze record, so it is kept byte for byte) |
 | `configs/sets/T_main.json`, `T_proto.json` | Manifests (seeds and hashes) of the two sealed test sets, so their hashes can be compared with the freeze record; the evaluation code loads them only in the confirmatory command. This guards against loading them by accident; it is not a lock, since their seeds follow from the code |
 | `results/m3/` | The stored Milestone 3 results, each written by a `tukey_eval.py` command (the freeze record by `tukey_runs.py freeze`): the confirmatory comparison (its primary part also per seed) and its freeze record, the development variants including the decoder-only control, learning curves and diagnostics |
-| `checkpoints/m3_main_s0_fp16.json` | Measurement for the demo checkpoint `m3_main_s0_fp16.pt` (one trained policy, seed 0, in half precision, 385 KB): the same scores as the original on 100 validation graphs. The `.pt` file is not in the repository (no binary files); the API notebook downloads it once from the team's Drive folder and checks its SHA-256 (`tukey_policy.fetch_checkpoint()`) |
+| `checkpoints/m3_main_s0_fp16.json` | Measurement for the demo checkpoint `m3_main_s0_fp16.pt` (one trained policy, seed 0, in half precision, 385 KB): the same scores as the original on 100 validation graphs. The `.pt` file is not in the repository (the project commits no binary files); the API notebook downloads it once from the team's Drive folder and checks its SHA-256 (`tukey_policy.fetch_checkpoint()`) |
 | `test/` | Tests for the modules above, including that the policy never sees the true graph or the test rows (`test_tukey_leaks.py`, with `test_tukey_env.py`) |
 
 ## From `PR_B1`: Milestones 1-2
@@ -92,8 +92,8 @@
 - Run both notebooks in the container, from the host (needs `pytest` there):
   `pytest test/test_docker_tukey.py`
 - Part 4 of the API notebook loads a demo checkpoint that is not in the
-  repository (no binary files). Its first run downloads the file from the
-  team's Drive folder and checks its SHA-256
+  repository (the project commits no binary files). Its first run downloads
+  the file from the team's Drive folder and checks its SHA-256
   (`tukey_policy.fetch_checkpoint()`), so that run needs the network; if the
   download fails, the error names the address and where to save the file
 - The notebooks show each helper's source with `print_obj_info()`, which reads
