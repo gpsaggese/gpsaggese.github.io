@@ -106,11 +106,6 @@ print("TF: ", tf.__version__, "AK: ", ak.__version__, "YF: ", yf.__version__)
 spy_df = utils.load_volatility_timeseries()
 spy_df
 
-# %%
-# Remove directory from previous run of "time_series_forecaster", including the stale failed oracle folder
-shutil.rmtree("./time_series_forecaster", ignore_errors=True)
-
-
 # %% [markdown]
 # # 2. Prepare Data for `TimeSeriesForecaster`
 
@@ -245,6 +240,7 @@ utils.plot_train_val_loss(best_csv_path,epoch_cap,best_test_mse,title=f"Loss Ove
                     save_plot=True,save_filename=f"plots/api_TrainVal_LossOverEpochs_BestSeed_{best_seed}.png")
 
 
+
 # %%
 # Build 22-day sliding window across x_test for best_overall_model:
 
@@ -262,6 +258,7 @@ y_test_aligned = y_test.iloc[lookback:]
 print("Aligned shapes: ",y_test_aligned.shape,y_pred_test.shape)
 
 y_test_aligned
+
 
 # %%
 # Plot actual versus predicted Log(Garman-Klass variance)
