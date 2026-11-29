@@ -375,7 +375,7 @@ summary = utils.summarize_rolling_evaluation(results)
 display(summary.round(2))
 # Outcome: no model beats the baseline on average (ARIMA 1.01, Prophet 1.58).
 # Each of the two beats it in 4 of 8 windows, and the intervals cover the true
-# price in only 42% to 55% of the days, not 95%.
+# price in only 42% to 54% of the days, not 95%.
 
 # %% [markdown]
 # # Part 6: Why the intervals miss, and the log fix
@@ -534,7 +534,7 @@ display(pd.concat(stock_summaries, names=["ticker"]).round(2))
 # - A single test window is one draw. Score several windows before choosing a
 #   model, and compare with the naive baseline, not only with each other
 # - Check the interval coverage, not only the point error. The 95% intervals
-#   covered 42% to 55% of the prices, because a spread in dollars is too narrow
+#   covered 42% to 54% of the prices, because a spread in dollars is too narrow
 #   for a price that grew almost 200-fold. Modeling log prices restores most of the
 #   coverage for the simple models
 # - A volume feature helps `MLARModel` in 7 of 8 windows, which shows that extra

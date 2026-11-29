@@ -37,6 +37,7 @@ import logging
 logging.getLogger().setLevel(logging.ERROR)
 logging.getLogger("prophet.plot").setLevel(logging.CRITICAL)
 
+import numpy as np
 import pandas as pd
 from kats.consts import TimeSeriesData
 from kats.models.arima import ARIMAModel, ARIMAParams
@@ -382,9 +383,13 @@ print("type(prophet_model.model)=", type(prophet_model.model))
 
 # %% [markdown]
 # ## Cell 3.5: `predict()` has the same output format
+#
+# - Prophet draws its band by simulation with numpy's global generator, so seed it
+#   to get the same band on every run
 
 # %%
-# Forecast the next 10 business days.
+# Seed the generator, then forecast the next 10 business days.
+np.random.seed(0)
 prophet_forecast = prophet_model.predict(steps=10, freq="B")
 display(prophet_forecast)
 # Outcome: the same four columns as ARIMA, so downstream code works for both.
@@ -423,6 +428,7 @@ prophet_params_95 = ProphetParams(
 prophet_model_95 = ProphetModel(train_ts, prophet_params_95)
 with utils.quiet_model_logs():
     prophet_model_95.fit()
+np.random.seed(0)
 prophet_forecast_95 = prophet_model_95.predict(steps=10, freq="B")
 # Measure the average width of the new band.
 width_95 = (

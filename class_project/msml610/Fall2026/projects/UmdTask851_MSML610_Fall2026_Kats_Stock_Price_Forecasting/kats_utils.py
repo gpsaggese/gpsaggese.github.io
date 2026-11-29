@@ -529,12 +529,17 @@ def forecast_prophet(
     yearly_seasonality: bool = True,
     weekly_seasonality: bool = True,
     freq: str = BUSINESS_DAY,
+    seed: int = 0,
 ) -> pd.DataFrame:
     """
     Fit a Kats `ProphetModel` and forecast the next `horizon` periods.
 
     Prophet defaults to an 80% interval and ARIMA to 95%, so the level is set
     explicitly to make the two intervals comparable.
+
+    Prophet draws its interval by simulation with the global numpy generator, so
+    the bounds change from run to run unless the generator is seeded. The point
+    forecast does not depend on the seed.
 
     :param train: training series on a regular grid
     :param horizon: number of periods to forecast
@@ -543,11 +548,13 @@ def forecast_prophet(
     :param weekly_seasonality: fit a weekly seasonal component, which needs
         daily data
     :param freq: pandas alias of the grid
+    :param seed: seed of the numpy generator that simulates the interval
     :return: frame with columns `time, fcst, fcst_lower, fcst_upper`
     """
     _LOG.debug(
         hprint.to_str(
-            "horizon interval_level yearly_seasonality weekly_seasonality freq"
+            "horizon interval_level yearly_seasonality weekly_seasonality freq "
+            "seed"
         )
     )
     ts = to_timeseries_data(train)
@@ -556,6 +563,7 @@ def forecast_prophet(
         yearly_seasonality=yearly_seasonality,
         weekly_seasonality=weekly_seasonality,
     )
+    np.random.seed(seed)
     with quiet_model_logs():
         model = ProphetModel(ts, params)
         model.fit()

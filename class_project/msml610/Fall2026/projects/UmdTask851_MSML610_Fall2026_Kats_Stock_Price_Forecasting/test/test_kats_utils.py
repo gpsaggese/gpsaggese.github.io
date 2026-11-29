@@ -993,6 +993,23 @@ class Test_forecast_prophet(hunitest.TestCase):
         self.assert_equal(actual, expected)
 
     @pytest.mark.slow
+    def test_seed(self) -> None:
+        """
+        Test that the same seed gives the same interval and another does not.
+        """
+        # Prepare inputs.
+        train = utils.make_synthetic_series(num_periods=100, freq="B")
+        # Run test.
+        first = utils.forecast_prophet(train, 5, seed=3)
+        second = utils.forecast_prophet(train, 5, seed=3)
+        other = utils.forecast_prophet(train, 5, seed=4)
+        # Check outputs.
+        pd.testing.assert_frame_equal(first, second)
+        # The point forecast does not use the seed, the interval does.
+        np.testing.assert_allclose(first["fcst"], other["fcst"])
+        self.assertFalse(np.allclose(first["fcst_upper"], other["fcst_upper"]))
+
+    @pytest.mark.slow
     def test2(self) -> None:
         """
         Test that a series with an upward trend gets a rising forecast.
