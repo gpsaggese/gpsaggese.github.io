@@ -98,6 +98,10 @@ working with symlinked files, the actual content lives in `helpers_root/`.
 
 - You MUST never commit changes without user permission
 
+- When you create a file that belongs in the repo (code, tests, docs), however
+  you create it, run `git add <file>` right away. Do not commit it. Never add
+  `tmp.*` or log files.
+
 - After writing code, you MUST run the commit gates
   (`helpers_root/dev_scripts_helpers/git/git_hooks/pre-commit.py`) and fix all
   errors before declaring the task done (see `helpers_root/CLAUDE.md`)
