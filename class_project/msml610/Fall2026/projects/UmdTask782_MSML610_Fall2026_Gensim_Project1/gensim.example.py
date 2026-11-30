@@ -1094,7 +1094,7 @@ display(final_df)
 #     `Word2Vec` of Part 4
 #   - GloVe covers 88.8% of the distinct train tokens, against 48.5%
 #   - Its neighbors are synonyms
-#   - Both are likely because it was learned from about 6 billion tokens
+#   - Both are likely because GloVe was learned from about 6 billion tokens
 #     instead of 3,868 sentences
 #   - It still trails TF-IDF, which may be because the mean of the vectors
 #     loses the words that carry the sentiment
