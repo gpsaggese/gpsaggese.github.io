@@ -14,7 +14,7 @@ into `../milestone2/`, and `vendor/pr917` points to the M1 project root.
 
 | Area | Status |
 | :--- | :----- |
-| Taxonomy of 7 failures / 48 decisions | First review done; independent review pending |
+| Taxonomy of 7 failures / 48 decisions | First review and Linu's independent review done (44/48 agree); see `review/REVIEW_AGREEMENT.md` |
 | Explicit model-switch transfer path | Implemented, verified offline |
 | Model-specific spending guard | Implemented, tested offline |
 | Live path | Verified end to end, first against a local fake server ($0), then live |
@@ -24,6 +24,8 @@ into `../milestone2/`, and `vendor/pr917` points to the M1 project root.
 | Haiku 5.5 replication of M2 | The three Holm-resolved M2 gains replicate (+63, +53, +33 pp, all Holm-significant) |
 | Cross-model transfer conclusion | Not measurable: Haiku 4.5 is at the floor (1/160 pilot wins, 1/478 confirmation wins) |
 | Effort screen (Haiku 5.5 at effort high) | Done 2026-11-23: 156/160 jobs, 63 wins, 7 of 8 decisions informative (passes the go rule); $4.96 ledger total; see `experiments/m3_effort_screen_v1/REPORT.md` |
+| Effort-transfer confirmation | Done 2026-11-30: 479/480 jobs (1 request timeout, not retried), $8.26 ledger total; the ranking of blamed decisions transfers (Spearman 0.77), their sizes differ at all three Holm-resolved decisions; see `experiments/m3_effort_confirm_v1/REPORT.md` |
+| Second task family (Sokoban) | Built and tested in `sokoban/`, not run |
 
 ## Setup
 
@@ -75,16 +77,19 @@ three runner fixes made before any outcome are listed under
 Four `m3_confirm_v1` files are over the repository's 512 KB file limit and are
 committed gzipped (`experiment_manifest.json`, `results_live.json`,
 `results.json`, `interrupted_20261123_results_live.json`). Restore them before
-running the confirmation or effort-screen scripts:
+running the confirmation or effort-screen scripts. The effort confirmation's
+`results_live.json` is gzipped the same way:
 
 ```bash
 (cd experiments/m3_confirm_v1 && gunzip -k *.json.gz)
+(cd experiments/m3_effort_confirm_v1 && gunzip -k *.json.gz)
 ```
 
 ```bash
 .venv/bin/python scripts/report_m3_pilot.py     # report.json + REPORT.md, 0 API calls
 .venv/bin/python scripts/report_m3_confirm.py   # same for experiments/m3_confirm_v1
 .venv/bin/python scripts/report_m3_effort_screen.py   # same for experiments/m3_effort_screen_v1
+.venv/bin/python scripts/report_m3_effort_confirm.py  # same for experiments/m3_effort_confirm_v1
 ```
 
 Write-up: [`../docs/milestone3.md`](../docs/milestone3.md).

@@ -24,11 +24,16 @@ class RunStopped(RuntimeError):
     """Another job's failure stopped the run before this request was dispatched."""
 
 
-def request_options(model_id):
+def request_options(model_id, max_output=None):
     """M2 sent inference_geo="global" to Haiku 5.5. Haiku 4.5 rejects the parameter
     (400 "does not support inference_geo", live check 2026-11-22). Responses are
-    checked against EXPECTED_GEO either way."""
+    checked against EXPECTED_GEO either way.
+
+    Policies allowing more than 32,000 output tokens get 900 s instead of 180 s:
+    a 64,000-token request timed out at 180 s on 2026-11-29."""
     options = dict(REQUEST_OPTIONS)
+    if max_output is not None and max_output > 32_000:
+        options["timeout"] = 900
     if EXPECTED_GEO[model_id] == "global":
         options["inference_geo"] = "global"
     return options
@@ -98,7 +103,7 @@ def make_guarded_query(budget, model_id, job_id, stopped, *, completion):
                 model=policy.model,
                 messages=prepared,
                 **policy.sampling(),
-                **request_options(policy.model),
+                **request_options(policy.model, policy.max_output),
             )
         except BaseException as exc:
             status = getattr(exc, "status_code", None)

@@ -80,7 +80,13 @@ class EffortPolicy(Policy):
 
     @property
     def key(self):
-        return f"{self.model}@effort={self.effort}"
+        # The effort screen's 32,000-token policy keeps the key it recorded.
+        key = f"{self.model}@effort={self.effort}"
+        return (
+            key
+            if self.max_output == 32_000
+            else f"{key},max_tokens={self.max_output}"
+        )
 
 
 H5 = Policy(
@@ -120,7 +126,21 @@ H5_HIGH = EffortPolicy(
     100_000,
     "high",
 )
-POLICIES = MappingProxyType({p.key: p for p in (H5, H4, H5_HIGH)})
+# The same at 64,000 tokens, for the transfer confirmation: the screen cut off 24
+# of 729 replies at 32,000.
+H5_HIGH_64K = EffortPolicy(
+    "anthropic/claude-haiku-5-5",
+    ("claude-haiku-5-5",),
+    1_000_000,
+    64_000,
+    "adaptive",
+    None,
+    Rates(100, 125, 10, 500),
+    Rates(500, 625, 50, 2500),
+    100_000,
+    "high",
+)
+POLICIES = MappingProxyType({p.key: p for p in (H5, H4, H5_HIGH, H5_HIGH_64K)})
 # Geography the API reports for each model. Haiku 5.5 is sent inference_geo="global"
 # as in M2; Haiku 4.5 rejects the parameter and reports "not_available" (live
 # check 2026-11-22). Kept outside Policy so the recorded fingerprints are unchanged.

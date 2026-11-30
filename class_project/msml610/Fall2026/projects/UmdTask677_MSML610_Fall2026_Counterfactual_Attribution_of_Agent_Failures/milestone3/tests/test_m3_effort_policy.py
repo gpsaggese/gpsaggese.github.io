@@ -145,3 +145,72 @@ def test_a_job_names_its_policy_separately_from_its_api_model():
     assert pilot.policy_key(job) == H5_HIGH.key
     # Pilot and confirmation jobs carry only target_model.
     assert pilot.policy_key({"target_model": H4.model}) == H4.model
+
+
+def test_the_64k_policy_differs_only_in_its_max_tokens():
+    from m3_runtime.policies import H5_HIGH_64K
+
+    # The effort screen recorded this key and fingerprint for H5_HIGH.
+    assert H5_HIGH.key == "anthropic/claude-haiku-5-5@effort=high"
+    assert H5_HIGH.fingerprint == (
+        "8137cfe5bfff5f9356d20df2ad5cc162ae26136f5bb3f25f0cfc8b246c2d5762"
+    )
+    assert (
+        H5_HIGH_64K.key
+        == "anthropic/claude-haiku-5-5@effort=high,max_tokens=64000"
+    )
+    assert policy_for(H5_HIGH_64K.key) is H5_HIGH_64K
+    assert policy_for(H5_HIGH.key) is H5_HIGH
+    assert H5_HIGH_64K.sampling() == {**H5_HIGH.sampling(), "max_tokens": 64_000}
+    assert H5_HIGH_64K.maximum - H5_HIGH.maximum == 32_000 * 2500
+    usage = {
+        "prompt_tokens": 3000,
+        "completion_tokens": 50_000,
+        "inference_geo": "global",
+        "service_tier": "standard",
+    }
+    assert price_usage(H5_HIGH_64K.key, usage) == 3000 * 100 + 50_000 * 500
+
+
+def test_long_output_policies_get_a_longer_request_timeout():
+    # Effort confirmation 2026-11-29: the first 64,000-token request timed out at 180 s.
+    from m3_runtime.policies import H5_HIGH_64K
+
+    assert request_options(H5.model)["timeout"] == 180
+    assert request_options(H5_HIGH.model, H5_HIGH.max_output)["timeout"] == 180
+    assert (
+        request_options(H5_HIGH_64K.model, H5_HIGH_64K.max_output)["timeout"]
+        == 900
+    )
+
+    sent = []
+
+    class FakeBudget:
+        def reserve(self, *_):
+            return "token"
+
+        def settle(self, token, **_):
+            return 0
+
+    def completion(**kwargs):
+        sent.append(kwargs)
+        raise RuntimeError("captured")
+
+    query = make_guarded_query(
+        FakeBudget(),
+        H5_HIGH_64K.key,
+        "job",
+        threading.Event(),
+        completion=completion,
+    )
+    model = SimpleNamespace(
+        config=SimpleNamespace(
+            model_name=H5_HIGH_64K.model,
+            model_kwargs=H5_HIGH_64K.sampling(),
+            set_cache_control="default_end",
+        ),
+        _prepare_messages_for_api=lambda m: m,
+    )
+    with pytest.raises(RuntimeError):
+        query(model, [{"role": "user", "content": "hi"}])
+    assert sent[0]["timeout"] == 900
