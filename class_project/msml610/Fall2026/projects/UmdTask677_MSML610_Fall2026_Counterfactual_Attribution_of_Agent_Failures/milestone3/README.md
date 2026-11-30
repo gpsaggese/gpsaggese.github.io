@@ -20,7 +20,10 @@ into `../milestone2/`, and `vendor/pr917` points to the M1 project root.
 | Live path | Verified end to end, first against a local fake server ($0), then live |
 | Live provider compatibility | Verified 2026-11-22 after five pre-run fixes (see `pre_run_amendments`) |
 | Paid pilot | Done 2026-11-22: 160/160 jobs, $2.25 settled; see `experiments/m3_live_v1/REPORT.md` |
-| Cross-model transfer conclusion | Not measurable: Haiku 4.5 is at the floor (1/160 wins) |
+| Paid confirmation | Done 2026-11-23: 1,256/1,260 jobs (4 lost to a provider outage), $14.80 ledger total; see `experiments/m3_confirm_v1/REPORT.md` |
+| Haiku 5.5 replication of M2 | The three Holm-resolved M2 gains replicate (+63, +53, +33 pp, all Holm-significant) |
+| Cross-model transfer conclusion | Not measurable: Haiku 4.5 is at the floor (1/160 pilot wins, 1/478 confirmation wins) |
+| Effort screen (Haiku 5.5 at effort high) | Done 2026-11-23: 156/160 jobs, 63 wins, 7 of 8 decisions informative (passes the go rule); $4.96 ledger total; see `experiments/m3_effort_screen_v1/REPORT.md` |
 
 ## Setup
 
@@ -67,10 +70,21 @@ already recorded for the same mode. Preflight writes `results.json` and
 three runner fixes made before any outcome are listed under
 `pre_run_amendments` in the manifest.
 
-## Pilot report
+## Pilot and confirmation reports
+
+Four `m3_confirm_v1` files are over the repository's 512 KB file limit and are
+committed gzipped (`experiment_manifest.json`, `results_live.json`,
+`results.json`, `interrupted_20261123_results_live.json`). Restore them before
+running the confirmation or effort-screen scripts:
 
 ```bash
-.venv/bin/python scripts/report_m3_pilot.py   # report.json + REPORT.md, 0 API calls
+(cd experiments/m3_confirm_v1 && gunzip -k *.json.gz)
+```
+
+```bash
+.venv/bin/python scripts/report_m3_pilot.py     # report.json + REPORT.md, 0 API calls
+.venv/bin/python scripts/report_m3_confirm.py   # same for experiments/m3_confirm_v1
+.venv/bin/python scripts/report_m3_effort_screen.py   # same for experiments/m3_effort_screen_v1
 ```
 
 Write-up: [`../docs/milestone3.md`](../docs/milestone3.md).

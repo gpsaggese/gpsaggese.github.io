@@ -110,3 +110,37 @@ def test_live_haiku_45_usage_is_priced_and_geo_stays_strict():
     ):
         with pytest.raises(AccountingError):
             price_usage(model, {**H45_LIVE_USAGE, "inference_geo": geo})
+
+
+def test_a_stop_raised_by_another_job_is_a_distinct_error():
+    # Confirmation run 2026-11-23: four parallel 500s set the stop flag, and the
+    # other 673 jobs were recorded as errors without dispatching anything.
+    import threading
+    from types import SimpleNamespace
+
+    import pytest
+    from m3_runtime.policies import H4
+    from m3_runtime.transport import RunStopped, make_guarded_query
+
+    stopped = threading.Event()
+    stopped.set()
+    query = make_guarded_query(
+        None, H4.model, "job", stopped, completion=lambda **_: None
+    )
+    model = SimpleNamespace(
+        config=SimpleNamespace(
+            model_name=H4.model,
+            model_kwargs=H4.sampling(),
+            set_cache_control="default_end",
+        ),
+        _prepare_messages_for_api=lambda m: m,
+    )
+    with pytest.raises(RunStopped):
+        query(model, [{"role": "user", "content": "hi"}])
+    assert issubclass(RunStopped, RuntimeError)
+
+
+def test_interrupted_jobs_are_left_pending_for_resume():
+    assert not pilot.keep_record({"job_id": "a", "status": "interrupted"})
+    assert pilot.keep_record({"job_id": "b", "status": "error"})
+    assert pilot.keep_record({"job_id": "c", "status": "completed"})

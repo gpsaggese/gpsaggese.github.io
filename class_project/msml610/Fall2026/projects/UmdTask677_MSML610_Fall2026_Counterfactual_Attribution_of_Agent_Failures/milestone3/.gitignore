@@ -13,3 +13,9 @@ experiments/m3_live_v1/store/
 review/taxonomy_review_sheet.csv
 experiments/m3_offline_v1/tests.xml
 experiments/m3_confirm_v1/store/
+experiments/m3_effort_screen_v1/store/
+# Over the repository's 512 KB file limit: committed as .json.gz (gzip -n -9).
+experiments/m3_confirm_v1/results_live.json
+experiments/m3_confirm_v1/interrupted_20261123_results_live.json
+experiments/m3_confirm_v1/results.json
+experiments/m3_confirm_v1/experiment_manifest.json

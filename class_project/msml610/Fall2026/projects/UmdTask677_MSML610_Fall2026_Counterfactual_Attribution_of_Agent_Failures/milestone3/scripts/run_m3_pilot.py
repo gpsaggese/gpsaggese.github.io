@@ -38,7 +38,7 @@ from m2_runtime.compact_store import CompactStore, seed_pilot_store  # noqa: E40
 from m3_runtime.budget import Budget, BudgetExhausted  # noqa: E402
 from m3_runtime.policies import NANO, policy_for, registry_document  # noqa: E402
 from m3_runtime.transfer import fork_transfer, visible_hash  # noqa: E402
-from m3_runtime.transport import make_guarded_query  # noqa: E402
+from m3_runtime.transport import RunStopped, make_guarded_query  # noqa: E402
 
 STAGE = ROOT / "experiments" / "m3_live_v1"
 MANIFEST = STAGE / "experiment_manifest.json"
@@ -94,11 +94,27 @@ def seed_store_once(manifest) -> None:
         )
 
 
+def keep_record(result: dict) -> bool:
+    """A job interrupted by another job's stop is left unrecorded, so resume runs it.
+
+    A job whose own request failed stays recorded as an error: no retries.
+    """
+    return result["status"] != "interrupted"
+
+
+def policy_key(job: dict) -> str:
+    """The registry key of the job's policy; target_model stays the API model.
+
+    Pilot and confirmation jobs have one policy per model and no target_policy.
+    """
+    return job.get("target_policy", job["target_model"])
+
+
 def verify_fork(branch, store, job, manifest_decision) -> dict:
     """Checks that hold identically in preflight and live mode."""
     parent = store.snapshot(job["before_checkpoint"])
     original = json.loads(store.get_blob("context", parent["context_hash"]))
-    policy = policy_for(job["target_model"])
+    policy = policy_for(policy_key(job))
     facts = {
         "visible_prefix_preserved": visible_hash(branch.agent.messages)
         == visible_hash(original["messages"]),
@@ -123,7 +139,9 @@ def main() -> int:
         "--limit", type=int, default=0, help="run only the first N pending jobs"
     )
     ap.add_argument(
-        "--stage", default="m3_live_v1", help="experiments/<stage> holding the manifest"
+        "--stage",
+        default="m3_live_v1",
+        help="experiments/<stage> holding the manifest",
     )
     args = ap.parse_args()
     live = bool(args.live)
@@ -175,6 +193,7 @@ def main() -> int:
     started = time.monotonic()
     results = list(done.values())
     lock = threading.Lock()
+    interrupted: list[str] = []
 
     def run_job(job) -> dict:
         base = {
@@ -186,6 +205,8 @@ def main() -> int:
             "mode": "live" if live else "preflight",
         }
         branch = None
+        if stopped.is_set():
+            return {**base, "status": "interrupted"}
         store = CompactStore(STORE)
         config = agent.load_config("chess_haiku_think.yaml")
         config["model"].pop("budget", None)
@@ -194,7 +215,7 @@ def main() -> int:
                 store,
                 job["before_checkpoint"],
                 config=config,
-                target_model=job["target_model"],
+                target_model=policy_key(job),
                 job_id=job["job_id"],
                 arm=job["arm"],
                 source_branch_id=job["source_branch_id"],
@@ -218,7 +239,7 @@ def main() -> int:
 
             branch.agent.model.guarded_query = make_guarded_query(
                 budget,
-                job["target_model"],
+                policy_key(job),
                 job["job_id"],
                 stopped,
                 completion=completion_fn,
@@ -251,6 +272,18 @@ def main() -> int:
         except BudgetExhausted:
             stopped.set()
             return {**base, "status": "budget_exhausted"}
+        except RunStopped:
+            if branch is not None:
+                try:
+                    branch.agent.tape.close()
+                    store.finish_branch(
+                        branch.branch_id,
+                        "interrupted",
+                        {"error_type": "RunStopped"},
+                    )
+                except BaseException:
+                    pass
+            return {**base, "status": "interrupted"}
         except BaseException as exc:
             stopped.set()
             if branch is not None:
@@ -287,6 +320,7 @@ def main() -> int:
             "errors": sum(
                 r["status"] not in ("completed", "preflight_ok") for r in results
             ),
+            "interrupted_left_pending": len(interrupted),
             "elapsed_seconds": round(time.monotonic() - started),
             "budget": budget.summary()
             if budget
@@ -300,8 +334,12 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
         futures = [pool.submit(run_job, j) for j in pending]
         for fut in as_completed(futures):
+            result = fut.result()
             with lock:
-                results.append(fut.result())
+                if keep_record(result):
+                    results.append(result)
+                else:
+                    interrupted.append(result["job_id"])
                 summary = checkpoint()
 
     summary = checkpoint()
@@ -310,7 +348,7 @@ def main() -> int:
             {k: v for k, v in summary.items() if k != "model_registry"}, indent=1
         )
     )
-    return 0 if summary["errors"] == 0 else 3
+    return 0 if summary["errors"] == 0 and not interrupted else 3
 
 
 if __name__ == "__main__":
