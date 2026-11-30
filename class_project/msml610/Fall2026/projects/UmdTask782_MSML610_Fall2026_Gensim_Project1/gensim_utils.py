@@ -570,6 +570,7 @@ def cell5_3_plot_confusion_matrices(
     :param y_true: true labels
     :param preds: predicted labels of each model, keyed by the model name
     :param figsize: size of the whole figure
+    :return: None
     """
     _LOG.debug(hprint.to_str("len(y_true) list(preds)"))
     if figsize is None:
@@ -696,6 +697,7 @@ def cell6_2_plot_word_map(
     :param explained_ratio: share of the variance explained by each axis,
         from `cell6_1_project_top_words()`
     :param figsize: size of the figure
+    :return: None
     """
     _LOG.debug(hprint.to_str("words_df.shape terms"))
     if figsize is None:

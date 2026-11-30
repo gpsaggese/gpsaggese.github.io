@@ -25,7 +25,10 @@
 #   - Tokenize the sentences with `simple_preprocess()` and the stop words
 #   - Check which sentiment words the stop words remove
 #   - Make a stratified 80/20 train / test split
-#   - Summarize the vocabulary, the tokens per sentence, and the classes
+#   - Summarize the data:
+#     - The vocabulary
+#     - The tokens per sentence
+#     - The classes
 #   - Fit a majority-class and a TF-IDF plus logistic regression baseline
 #   - Train `Word2Vec` on the train tokens and inspect 5 finance terms
 #   - Classify the mean `Word2Vec` vector of each sentence
@@ -62,10 +65,10 @@ import sklearn.linear_model
 import sklearn.pipeline
 import sklearn.preprocessing
 
-import gensim_utils as utils
-
 # %%
 import helpers.hnotebook as hnotebook
+
+import gensim_utils as utils
 
 # Initialize notebook configuration and logging.
 hnotebook.config_notebook()
@@ -88,7 +91,8 @@ except ImportError:
 # - Download `Sentences_50Agree.txt` once and cache it in `data/`
 #   - The dataset is licensed CC BY-NC-SA 3.0, so `data/` is not committed
 #   - "50Agree" keeps every sentence on which at least 50% of the annotators
-#     agreed, the largest of the 4 agreement levels
+#     agreed
+#     - It is the largest of the 4 agreement levels
 # - Load one row per sentence, with its label
 
 # %%
@@ -144,7 +148,8 @@ print("df.shape=", df.shape)
 # - Turn each sentence into a list of tokens with `simple_preprocess()`
 #   - Lowercases the text and splits it on non-letters
 #   - Keeps the tokens with 2 to 15 characters, so numbers are dropped
-# - Remove the Gensim stop words, e.g., "the", "of", "and"
+# - Remove the Gensim stop words
+#   - E.g., "the", "of", "and"
 
 # %%
 # Tokenize every sentence.
@@ -241,8 +246,9 @@ print("gensim log level=", logging.getLevelName(gensim_log.level))
 #
 # **Goal**
 # - The simplest model always predicts the most frequent train label
-# - Any useful model must beat it on accuracy, and above all on macro-F1,
-#   since it never predicts negative or positive
+# - Any useful model must beat it:
+#   - On accuracy
+#   - Above all on macro-F1, since it never predicts negative or positive
 
 # %%
 # Fit the majority-class model on the train labels only.
@@ -367,7 +373,9 @@ with pd.option_context("display.max_colwidth", None):
 # **Goal**
 # - Train on the train sentences only, so the test sentences stay unseen
 # - Use the settings of the API notebook:
-#   - `vector_size=50`, `window=5`, `min_count=2`
+#   - `vector_size=50`
+#   - `window=5`
+#   - `min_count=2`
 #   - `sg=1`: skip-gram, since the default CBOW collapses on a small corpus
 #   - `epochs=30`
 #   - `workers=1` with `seed=42`, so the run is reproducible
@@ -533,8 +541,8 @@ utils.cell5_3_plot_confusion_matrices(y_test, preds, figsize=(15, 4.5))
 #
 # **Goal**
 # - Part 1 dropped the exact duplicates, but `tokenize()` drops the numbers
-#   - 2 different sentences can then get the same tokens, e.g., 2 quarterly
-#     reports
+#   - 2 different sentences can then get the same tokens
+#     - E.g., 2 quarterly reports
 # - Count the test sentences whose token list is also a train token list
 
 # %%
@@ -610,18 +618,24 @@ utils.cell6_2_plot_word_map(words_df, terms, explained_ratio, figsize=(10, 7))
 # - This is an extra analysis: the main results of Part 5 stay as they are
 # - Cell 1.5 showed that the stop words remove "down", "up", and "not"
 # - Refit the TF-IDF model with these words kept, and change nothing else:
-#   - Same train and test rows, same default logistic regression
-#   - Dictionary, TF-IDF weights, and classifier fit on the train set only
-# - Nothing is chosen with the test set: both models are reported as they
-#   are, and Part 5 keeps the original one
+#   - Same train and test rows
+#   - Same default logistic regression
+#   - Fit on the train set only:
+#     - Dictionary
+#     - TF-IDF weights
+#     - Classifier
+# - Nothing is chosen with the test set
+#   - Both models are reported as they are
+#   - Part 5 keeps the original one
 
 # %% [markdown]
 # ## Cell 7.1: Tokenize again, keeping the direction and negation words
 #
 # **Goal**
 # - Keep the 9 words of Cell 1.5 and remove every other Gensim stop word
-# - `cell7_1_tokenize_keeping_words()` adds the column `tokens_kept`, and
-#   leaves the column `tokens` of the earlier parts as it is
+# - `cell7_1_tokenize_keeping_words()`:
+#   - Adds the column `tokens_kept`
+#   - Leaves the column `tokens` of the earlier parts as it is
 
 # %%
 # Tokenize the train and test sentences, keeping the words of Cell 1.5.
@@ -688,8 +702,9 @@ print("train_accuracy=", round(train_accuracy, 3))
 # ## Cell 7.4: Words with the largest weights for each class
 #
 # **Goal**
-# - Check whether the kept words, e.g., "down" and "up", now get large
-#   weights, with `cell2_7_top_words_per_class()` as in Cell 2.7
+# - Check whether the kept words now get large weights, with
+#   `cell2_7_top_words_per_class()` as in Cell 2.7
+#   - E.g., "down" and "up"
 
 # %%
 # List the 8 tokens with the largest weight for each class.
@@ -742,9 +757,10 @@ display(results_kept_df)
 # ## Cell 8.1: Download and load the GloVe vectors
 #
 # **Goal**
-# - `gensim.downloader` downloads `glove-wiki-gigaword-100` and loads it as
-#   `KeyedVectors`, the class of `w2v.wv`, so the helpers of Part 4 work as they
-#   are
+# - `gensim.downloader`:
+#   - Downloads `glove-wiki-gigaword-100`
+#   - Loads it as `KeyedVectors`, the class of `w2v.wv`
+#     - So the helpers of Part 4 work as they are
 # - `cell8_1_load_pretrained_vectors()` caches the file in `data/gensim-data`
 #   - The download happens only on the first run
 #   - `data/` is not committed
@@ -856,8 +872,12 @@ print("train_accuracy=", round(train_accuracy, 3))
 # - Try every pair of:
 #   - `vector_size` in {50, 100, 200}
 #   - `window` in {3, 5, 10}
-# - Keep the other settings of Cell 3.1: `sg=1`, `min_count=2`, `epochs=30`,
-#   `workers=1`, `seed=42`
+# - Keep the other settings of Cell 3.1:
+#   - `sg=1`
+#   - `min_count=2`
+#   - `epochs=30`
+#   - `workers=1`
+#   - `seed=42`
 # - Choose the setting with a validation split taken from the train set only
 #   - The test set is not used to choose: it is scored once, in Part 10
 
@@ -865,8 +885,10 @@ print("train_accuracy=", round(train_accuracy, 3))
 # ## Cell 9.1: Split a validation set from the train set
 #
 # **Goal**
-# - Hold out 20% of the train sentences, stratified by label, with
-#   `random_state=42`, using `cell1_6_split_train_test()` of Cell 1.6
+# - Hold out 20% of the train sentences, using `cell1_6_split_train_test()` of
+#   Cell 1.6:
+#   - Stratified by label
+#   - With `random_state=42`
 # - The models of the sweep are fit on the rest of the train set
 
 # %%
@@ -989,8 +1011,8 @@ print("train_accuracy=", round(train_accuracy, 3))
 # %% [markdown]
 # # Part 10: Compare All the Models on the Test Set
 #
-# - Score the 2 new models once on the test set, and put them next to the 3
-#   models of Part 5 in one table
+# - Score the 2 new models once on the test set
+# - Put them next to the 3 models of Part 5 in one table
 # - The numbers of Part 5 are reused as they are
 
 # %% [markdown]
@@ -1054,29 +1076,33 @@ display(final_df)
 #   - 0.665 accuracy and 0.530 macro-F1
 #   - 3,868 train sentences are likely too few to learn good word vectors
 #   - Opposite words such as "profit" and "loss" share their contexts, so
-#     they get close vectors, and the mean may blur them further
+#     they get close vectors
+#   - The mean may blur them further
 # - Both trained models miss most of the small negative class
 #   - TF-IDF finds 41% of the negatives, and Word2Vec 28%
 #   - This is why macro-F1 is lower than accuracy
 # - Keeping the direction and negation words helps TF-IDF a little (Part 7)
 #   - The stop words of Part 1 remove "down" (81 negative sentences), "up",
 #     and "not"
-#   - Kept, "down" becomes the top negative word and "up" a top positive word
-#   - Test accuracy goes from 0.737 to 0.749 and macro-F1 from 0.638 to
-#     0.667, on 1 split, so the gain may not hold on another one
+#   - Kept, "down" becomes the top negative word
+#   - Kept, "up" becomes a top positive word
+#   - Test accuracy goes from 0.737 to 0.749, and macro-F1 from 0.638 to
+#     0.667
+#   - This is 1 split, so the gain may not hold on another one
 # - Pretrained GloVe vectors help the mean-vector model (Part 8)
 #   - 0.680 accuracy and 0.596 macro-F1, against 0.665 and 0.530 for the
 #     `Word2Vec` of Part 4
-#   - GloVe covers 88.8% of the distinct train tokens, against 48.5%, and its
-#     neighbors are synonyms, likely because it was learned from about 6
-#     billion tokens instead of 3,868 sentences
+#   - GloVe covers 88.8% of the distinct train tokens, against 48.5%
+#   - Its neighbors are synonyms
+#   - Both are likely because it was learned from about 6 billion tokens
+#     instead of 3,868 sentences
 #   - It still trails TF-IDF, which may be because the mean of the vectors
 #     loses the words that carry the sentiment
 # - The tuned `Word2Vec` helps too (Part 9)
 #   - The validation split chose `vector_size=200` and `window=3`
 #   - 0.682 accuracy and 0.584 macro-F1 on the test set, still below TF-IDF
-#   - On validation, the size mattered more than the window; 200 is the edge
-#     of the grid, so a larger size may help more
+#   - On validation, the size mattered more than the window
+#   - 200 is the edge of the grid, so a larger size may help more
 # - The gains of Parts 8 and 9 come from 1 split of 968 test sentences, so
 #   they may be smaller on another split
 # - The duplicates do not inflate the scores
@@ -1084,7 +1110,8 @@ display(final_df)
 #   - The 23 test sentences whose tokens match a train sentence change every
 #     score by 0.01 or less
 # - Nothing was tuned on the test set
-#   - The baselines, Part 4, and GloVe use default settings, and Part 4 reuses
-#     the `Word2Vec` settings of the API notebook
+#   - The baselines, Part 4, and GloVe use default settings
+#   - Part 4 reuses the `Word2Vec` settings of the API notebook
 #   - The tuned `Word2Vec` setting was chosen on a validation split of the
-#     train set, and the test set was scored once
+#     train set
+#   - The test set was scored once

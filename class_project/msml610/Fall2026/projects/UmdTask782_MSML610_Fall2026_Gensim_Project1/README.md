@@ -28,7 +28,7 @@
   2. [`gensim.example.ipynb`](gensim.example.ipynb): the sentiment classifier
      end to end, with the baselines, the evaluation, the PCA word map, the
      pretrained GloVe vectors, and a `vector_size` / `window` sweep of `Word2Vec`
-  - [`gensim_utils.py`](gensim_utils.py): helper functions called by both
-    notebooks
+  - [`gensim_utils.py`](gensim_utils.py): helper functions called by both notebooks
 - The first run downloads the dataset and the GloVe vectors (128.1 MB) into
   `data/`, which is not committed; loading the GloVe vectors takes 40 to 90 s
+- How the `notebook.*` skills were used: [`notebook_skills.md`](notebook_skills.md)
