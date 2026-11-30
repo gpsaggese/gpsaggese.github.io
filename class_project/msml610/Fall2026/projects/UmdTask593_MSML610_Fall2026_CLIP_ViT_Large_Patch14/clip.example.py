@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.5
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -300,6 +300,158 @@ cliputil.results_table(results)
 
 # %%
 cliputil.plot_confusion_matrices(test_preds)
+
+# %% [markdown]
+# ## Analysis
+#
+# - The tables above score each model on the whole test set
+# - The cells below look at where the models differ, on the same test posts:
+#   - Does the image help beyond the text alone?
+#   - Which modality does a model follow when the text and image labels differ?
+#   - Does the image-text similarity change the accuracy and the H2 gate?
+#   - Which posts does H3 get wrong?
+#   - Does the type of image matter?
+
+# %%
+# Select the test posts and their embeddings, in the same row order as
+# `test_preds` and `h2_gates` (`test_idx` is sorted, as in `predict_head()`).
+df_test = df.iloc[test_idx]
+test_image_emb = emb["image"][test_idx]
+test_text_emb = emb["text"][test_idx]
+print("df_test.shape=", df_test.shape)
+print("test_image_emb.shape=", test_image_emb.shape)
+
+# %% [markdown]
+# ### Modality ablation
+#
+# - Compare image-only, text-only, and image+text models by macro F1
+# - `gain_vs_text` is the gain over the text-only probe, in macro F1 points
+
+# %%
+# Compare the models by input modality.
+cliputil.modality_ablation_table(results)
+
+# %% [markdown]
+# **Interpretation**
+# - The image alone (0.490) is almost as informative as the text alone (0.502),
+#   but plain concatenation adds only 0.2 points
+# - The gain comes from how the modalities are fused: H2 adds 4.0 points and H3
+#   adds 5.8 points over the text-only probe
+
+# %% [markdown]
+# ### Label disagreement between text and image
+#
+# - In some posts the text label and the image label differ
+# - The label rule keeps such a post only if one side is neutral, and gives it
+#   the label of the other side
+# - If `neutral_side` is `text`, the label is the image label, so
+#   `follows_image` is the accuracy
+# - If `neutral_side` is `image`, the label is the text label, so
+#   `follows_text` is the accuracy
+
+# %%
+# Check which side each model follows when the text and image labels differ.
+cliputil.label_disagreement_table(df_test, test_preds)
+
+# %% [markdown]
+# **Interpretation**
+# - H3 follows the labeled side most often (0.692 when only the image carries
+#   the label, 0.730 when only the text does) and makes the fewest
+#   opposite-polarity predictions (0.084 and 0.099)
+# - H2 follows the image more than the text (0.665 vs 0.536)
+# - The majority class scores 0.795 and 0.869 here, since most of these posts
+#   are positive, so read these accuracies against that base rate
+
+# %% [markdown]
+# ### Image-text similarity
+#
+# - The CLIP cosine similarity between the image and the text of a post
+#   measures how well the two match
+# - Split the test posts into 4 bins with about the same number of posts, from
+#   the least to the most similar
+
+# %%
+# Compute the image-text similarity of each test post and split it into bins.
+sim = cliputil.image_text_similarity(test_image_emb, test_text_emb)
+sim_bins = cliputil.similarity_bins(sim, n_bins=4)
+print("bins=", sorted(set(sim_bins)))
+
+# %% [markdown]
+# Macro F1 of each model in each bin.
+
+# %%
+# Score every model on the posts of each similarity bin.
+cliputil.metrics_by_group(sim_bins, test_preds)
+
+# %% [markdown]
+# Mean H2 gate in each bin: a higher gate means H2 relies more on the image.
+
+# %%
+# Average the H2 gate in each similarity bin.
+cliputil.gate_by_group(sim_bins, h2_gates)
+
+# %% [markdown]
+# **Interpretation**
+# - The fusion heads do better when the image and text agree: H3 goes from
+#   0.489 in Q1 to 0.619 in Q4, and H2 from 0.498 to 0.583
+# - The H2 gate moves the same way but only weakly, from 0.766 to 0.823
+# - The test set has only 130 negative posts, so compare Q1 with Q4 and not
+#   neighboring bins
+
+# %% [markdown]
+# ### Misclassified posts
+#
+# - The confusion matrices in the Results section show which classes each model
+#   confuses
+# - Here we look at 9 random test posts that H3 gets wrong
+# - The title of each post shows its true and predicted label
+
+# %%
+# Show 9 random test posts that H3 misclassifies.
+y_true_h3, y_pred_h3 = test_preds["H3 Cross-attn"]
+cliputil.plot_misclassified_grid(df_test, y_true_h3, y_pred_h3, n=9)
+
+# %% [markdown]
+# **Interpretation**
+# - 7 of the 9 posts are neutral posts predicted positive, and 2 are positive
+#   posts predicted neutral
+# - Several are plain announcements with a pleasant image, such as three job ads
+#   (ids 3822, 3860, 6032)
+# - This sample has no negative post, and 9 posts are too few to say more
+
+# %% [markdown]
+# ### Image types (bonus)
+#
+# - Tag each test image as a meme, a photo, or a screenshot with zero-shot CLIP
+# - Compare each model by image type, with accuracy and with macro F1
+
+# %%
+# Tag the type of each test image with zero-shot CLIP.
+image_types = cliputil.tag_image_types(test_image_emb, model, processor)
+print("image types=", sorted(set(image_types)))
+
+# %% [markdown]
+# Accuracy of each model for each image type.
+
+# %%
+# Score every model on the posts of each image type, by accuracy.
+cliputil.metrics_by_group(image_types, test_preds, metric="accuracy")
+
+# %% [markdown]
+# Macro F1 of each model for each image type, our main metric.
+
+# %%
+# Score every model on the posts of each image type, by macro F1.
+cliputil.metrics_by_group(image_types, test_preds, metric="macro_f1")
+
+# %% [markdown]
+# **Interpretation**
+# - On macro F1, every trained model scores highest on photos, and H3 stays
+#   above 0.51 on all three types
+# - On memes, `concat` and H1 (0.419, 0.418) fall below the text-only probe
+#   (0.452), while H2 and H3 reach 0.516 and 0.520
+# - On memes, H3 accuracy (0.613) is below the majority baseline (0.619), and
+#   memes are only 155 posts
 
 # %% [markdown]
 # ## Summary
