@@ -8,8 +8,7 @@
   that people and agents follow them without having to remember them
 - Background:
   - Issue [#803](https://github.com/gpsaggese/gpsaggese.github.io/issues/803)
-  - The idea:
-    [`idea.md`](/dev_scripts_umd_classes/project_automation/idea.md)
+  - The idea: [`idea.md`](/dev_scripts_umd_classes/project_automation/idea.md)
   - Answers to the questions of #803:
     [Gdoc](https://docs.google.com/document/d/1cFMia4fIJwh_Y4ehY9sZN4LuHgT3QhtGgEcNGT4TPIM)
   - Current rules:
@@ -29,13 +28,13 @@
 
 ## Requirements: Rules
 
-### `R1` (One rule per convention)
+### `R1` (One Rule Per Convention)
 
 - Each convention (statuses, closing keywords, checkbox vs sub-issue vs issue, title
   prefix, one project per issue) is stated in exactly one doc, and every other doc
   that mentions it links to that doc
 
-### `R2` (No obsolete references)
+### `R2` (No Obsolete References)
 
 - The work-organization docs contain no link or instruction that does not work for
   the projects of the user `gpsaggese`, e.g., the `cryptokaizen` org, the `cmamp`
@@ -43,44 +42,43 @@
 
 ## Requirements: PRs
 
-### `R3` (PR linked to an issue)
+### `R3` (PR Linked to an Issue)
 
-- A PR that refers to no issue fails a check, with a message that says how to link
-  it
+- A PR that refers to no issue fails a check, with a message that says how to link it
 
-### `R4` (Close only from the last PR)
+### `R4` (Close Only From the Last PR)
 
 - Merging the PR that finishes an issue closes the issue, and merging a PR that is
   one step of the issue leaves it open
 
-### `R5` (Standard PR description)
+### `R5` (Standard PR Description)
 
 - A new PR starts with a description that has fixed sections and a size limit per
   section
 - A description over its limit gets a warning on the PR
 
-### `R6` (No open comments or boxes at merge)
+### `R6` (No Open Comments or Boxes at Merge)
 
-- A PR with an unresolved review conversation or an unchecked box in its
-  description cannot be merged
+- A PR with an unresolved review conversation or an unchecked box in its description
+  cannot be merged
 
-### `R7` (Submodule on master)
+### `R7` (Submodule on Master)
 
 - A PR that points a submodule to a commit that is not on the `master` branch of the
   submodule cannot be merged
 
 ## Requirements: Issues
 
-### `R8` (Project prefix in the title)
+### `R8` (Project Prefix in the Title)
 
 - An issue whose title does not start with the short name of a project, e.g.,
   `Noesis:`, is flagged when it is opened or edited
 
-### `R9` (One project per issue)
+### `R9` (One Project Per Issue)
 
 - An issue that is in no project or in more than one project is flagged
 
-### `R10` (Close only when the boxes are done)
+### `R10` (Close Only When the Boxes Are Done)
 
 - An issue closed as completed with an unchecked box is reopened with a comment that
   lists the open boxes
@@ -89,11 +87,11 @@
 
 ## Requirements: Boards
 
-### `R11` (Review status)
+### `R11` (Review Status)
 
 - Every project has an `In review` status, and one view lists the issues in it
 
-### `R12` (Card follows its PR)
+### `R12` (Card Follows Its PR)
 
 - The card of an issue moves with the events of its PRs, without a person moving it:
   - To `In progress` when a draft PR for the issue is opened
@@ -101,18 +99,18 @@
   - Back to `In progress` when a reviewer requests changes
   - To `Done` when the issue is closed
 
-### `R13` (No stray auto-add)
+### `R13` (No Stray Auto-add)
 
 - A closed project does not add new issues to itself
 
 ## Requirements: Project Template
 
-### `R14` (Template with the conventions)
+### `R14` (Template with the Conventions)
 
 - Copying the `Template` project gives a project with the agreed statuses, fields,
   views, and workflows
 
-### `R15` (Existing projects in sync)
+### `R15` (Existing Projects in Sync)
 
 - A command lists the projects that differ from `Template` and applies the missing
   statuses, fields, and views to them
@@ -132,8 +130,8 @@
   counted from the merged PRs
 - Prefixed issues: 0 open issues without a project prefix, counted with a search on
   the open issues
-- Review queue: GP finds the issues waiting for him in one view, instead of
-  scanning every project
+- Review queue: GP finds the issues waiting for him in one view, instead of scanning
+  every project
 - Submodule breaks: 0 merged PRs that point a submodule outside `master`, counted
   from the failed checks and the incidents like #874
 
@@ -162,5 +160,5 @@
 5. Which checks become required in the branch protection of `master`?
 6. Does the size check of the PR description warn or fail?
 7. Who owns the token with the `project` scope, and how often is it rotated?
-8. Do we turn on the built-in workflow that closes an issue when its status is set
-   to `Done`, given that today GP closes the issues after review?
+8. Do we turn on the built-in workflow that closes an issue when its status is set to
+   `Done`, given that today GP closes the issues after review?

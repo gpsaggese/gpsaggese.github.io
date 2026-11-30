@@ -110,8 +110,8 @@
 
 ### Goal
 
-- Move the issue cards across the statuses from the events of their PRs, and keep
-  the projects in sync with `Template`
+- Move the issue cards across the statuses from the events of their PRs, and keep the
+  projects in sync with `Template`
 - Requirements: PRD
   [`R11`](/dev_scripts_umd_classes/project_automation/docs/01-prd.md#r11-review-status),
   [`R12`](/dev_scripts_umd_classes/project_automation/docs/01-prd.md#r12-card-follows-its-pr),
@@ -125,14 +125,14 @@
    [`D4`](/dev_scripts_umd_classes/project_automation/docs/03-decisions.md#d4-use-a-personal-access-token-stored-as-projects_token)
 8. Do we keep only issues on the boards? See
    [`D3`](/dev_scripts_umd_classes/project_automation/docs/03-decisions.md#d3-keep-only-issues-on-the-project-boards)
-9. Do we turn on the built-in workflow that closes an issue when its status is set
-   to `Done`?
+9. Do we turn on the built-in workflow that closes an issue when its status is set to
+   `Done`?
 
 # PRs
 
-## v0.1: One Set of Rules
+## V0.1: One Set of Rules
 
-### `PR_D1`: [ ] Add the planning docs of the GitHub project automation
+### `PR_D1`: [ ] Add the Planning Docs of the GitHub Project Automation
 
 - **Background**: the answers to #803 are in a Gdoc, and there is no idea file, PRD,
   plan, decision log, or progress log in the repo
@@ -141,11 +141,11 @@
   `dev_scripts_umd_classes/project_automation/`
 - **Unit tests**: none, docs only
 - **Result**: anyone can pick the next PR of the project without asking
-- **Owner and due date**: Harshit Gadge, 2026-11-21
+- **Owner and due date**: Harshit Gadge, 2026-12-02
 - **Acceptance**: GP's OK on `01-prd.md` and `04-plan.md`; the links of the docs
   resolve
 
-### `PR_D2`: [ ] Write the design docs
+### `PR_D2`: [ ] Write the Design Docs
 
 - **Background**: the PRD and the components are agreed, but there is no design doc
 - Write `docs/02-design.architecture.md` and one `docs/02.<N>-design.<component>.md`
@@ -155,10 +155,10 @@
 - Map each requirement `R1`-`R15` to its component
 - **Unit tests**: none, docs only
 - **Result**: each later PR has a design doc to follow
-- **Owner and due date**: Harshit Gadge, 2026-11-24
+- **Owner and due date**: Harshit Gadge, 2026-12-09
 - **Acceptance**: every requirement maps to a component; GP's OK on the design
 
-### `PR_D3`: [ ] Unify the rules in the work-organization docs
+### `PR_D3`: [ ] Unify the Rules in the Work-organization Docs
 
 - **Background**: the docs in `helpers_root/docs/work_organization/` disagree and
   point to things that no longer exist
@@ -181,11 +181,11 @@
   does not exist in `helpers`
 - **Unit tests**: none, docs only
 - **Result**: every convention has one rule in one place
-- **Owner and due date**: Harshit Gadge, 2026-11-25
+- **Owner and due date**: Harshit Gadge, 2026-12-11
 - **Acceptance**: no doc in `docs/work_organization/` mentions `cryptokaizen`,
   `cmamp`, or `To Review`
 
-### `PR_D4`: [ ] Align the Noesis meta-doc with the unified rules
+### `PR_D4`: [ ] Align the Noesis Meta-doc with the Unified Rules
 
 - **Background**: `research/Noesis/docs/08-how_we_work.md` says to use `Fixes` and to
   override the helpers guide
@@ -194,12 +194,12 @@
 - Depends on `PR_D3`
 - **Unit tests**: none, docs only
 - **Result**: Noesis follows the same rules as every other project
-- **Owner and due date**: Harshit Gadge, 2026-11-25
+- **Owner and due date**: Harshit Gadge, 2026-12-11
 - **Acceptance**: the Noesis meta-doc has no closing rule of its own
 
-### `PR_T1`: [ ] Add the PR template
+### `PR_T1`: [ ] Add the PR Template
 
-- **Background**: `.github/` has only `workflows/`, so a new PR starts with an empty
+- **Background**: `.github/` has no PR template, so a new PR starts with an empty
   description
   - `helpers_root/.claude/templates/github_PR_description.template.md` already
     defines the sections and their limits for the agents
@@ -209,10 +209,10 @@
     [`D7`](/dev_scripts_umd_classes/project_automation/docs/03-decisions.md#d7-reuse-the-pr-description-template-of-the-agents)
 - **Unit tests**: none; open a test PR and check the description it starts with
 - **Result**: every new PR starts with the standard description and the issue link
-- **Owner and due date**: Harshit Gadge, 2026-11-25
+- **Owner and due date**: Harshit Gadge, 2026-12-04
 - **Acceptance**: a new PR in the repo opens with the template
 
-## v0.2: PR Checks
+## V0.2: PR Checks
 
 - `PR_C1`: [ ] Fail a PR that is not linked to an issue
   - Find the issue in `Closes #N`, then `Part of #N`, then the branch name
@@ -226,8 +226,10 @@
   - Reuse the `merge-base --is-ancestor` test of
     `.github/workflows/update_helpers_submodule.yml`
   - Add the same check as a local git hook
+  - E.g., #981 pointed `helpers_root` to a commit that is not in `helpers`, and the
+    checks of every PR opened from 2026-11-21 to 2026-11-24 failed
 
-## v0.3: Board Automation and Issue Checks
+## V0.3: Board Automation and Issue Checks
 
 - `PR_B1`: [ ] Move the issue card with the events of its PR
   - Run on `pull_request_target` and read only the PR metadata, see
@@ -240,7 +242,7 @@
   - See
     [`D6`](/dev_scripts_umd_classes/project_automation/docs/03-decisions.md#d6-reopen-an-issue-closed-as-completed-with-unexplained-unchecked-boxes)
 
-## v0.4: Project Template and Rollout
+## V0.4: Project Template and Rollout
 
 - `PR_B2`: [ ] Support user-owned projects in `sync_gh_projects.py`
   - Today the script queries only `organization(login: ...)`, so it cannot read the
@@ -248,6 +250,8 @@
   - This PR is in the `helpers` repo
 - `PR_T2`: [ ] Add one issue form per project
   - Pre-fill the title prefix, the label, and the project
+  - Add the forms next to `.github/ISSUE_TEMPLATE/research_onboarding.md`, the
+    Markdown template for onboarding added on 2026-11-26
 
 ## Admin Tasks
 
@@ -267,20 +271,20 @@
 - **Architecture rules**: `helpers_root/.claude/skills/architecture.rules.md`
 - **GitHub rules**: `helpers_root/.claude/skills/github.rules.md`
 
-# v0.1 Execution Plan
+# V0.1 Execution Plan
 
-## M1: One Set of Rules, 2026-11-25
+## M1: One Set of Rules, 2026-12-11
 
 - Exit test: no work-organization doc disagrees with another, and a new PR opens with
   the template
 
-| Task         | Owner         | Acceptance criteria                        | Plan PR |
-| :----------- | :------------ | :----------------------------------------- | :------ |
-| Plan docs    | Harshit Gadge | GP's OK on the PRD and the plan            | `PR_D1` |
-| Design docs  | Harshit Gadge | Every requirement maps to a component      | `PR_D2` |
-| Unify rules  | Harshit Gadge | No obsolete link, one rule per convention  | `PR_D3` |
-| Noesis rules | Harshit Gadge | No closing rule of its own                 | `PR_D4` |
-| PR template  | Harshit Gadge | A new PR opens with the template           | `PR_T1` |
+| Task         | Owner         | Acceptance criteria                       | Plan PR |
+| :----------- | :------------ | :---------------------------------------- | :------ |
+| Plan docs    | Harshit Gadge | GP's OK on the PRD and the plan           | `PR_D1` |
+| Design docs  | Harshit Gadge | Every requirement maps to a component     | `PR_D2` |
+| Unify rules  | Harshit Gadge | No obsolete link, one rule per convention | `PR_D3` |
+| Noesis rules | Harshit Gadge | No closing rule of its own                | `PR_D4` |
+| PR template  | Harshit Gadge | A new PR opens with the template          | `PR_T1` |
 
 ## Critical Path
 

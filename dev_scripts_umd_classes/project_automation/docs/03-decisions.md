@@ -4,7 +4,7 @@
 
 ## Placement
 
-### `D1` (Keep the code and the docs in the main repo)
+### `D1` (Keep the Code and the Docs in the Main Repo)
 
 - **Decision**: put the docs, the Python modules, and the workflows of the project in
   `gpsaggese.github.io`, under `dev_scripts_umd_classes/project_automation/` and
@@ -20,7 +20,7 @@
 
 ## Rules
 
-### `D2` (Close an issue only from the PR that finishes it)
+### `D2` (Close an Issue Only From the PR That Finishes It)
 
 - **Decision**: write `Closes #N` in the PR that finishes the issue and `Part of #N`
   in the other PRs of the issue
@@ -31,7 +31,7 @@
   reads as unrelated work
 - **Status**: proposed
 
-### `D3` (Keep only issues on the project boards)
+### `D3` (Keep Only Issues on the Project Boards)
 
 - **Decision**: add issues to the boards, not PRs; a PR is visible from its issue
 - **Why**: a PR card duplicates its issue card and doubles the size of the board
@@ -39,7 +39,7 @@
   without our Action
 - **Status**: proposed
 
-### `D4` (Use a personal access token stored as `PROJECTS_TOKEN`)
+### `D4` (Use a Personal Access Token Stored as `PROJECTS_TOKEN`)
 
 - **Decision**: authenticate the board automation with a token that has only the
   `project` scope, stored as a repo secret
@@ -49,7 +49,7 @@
 - **Alternatives**: a GitHub App, if the projects move to an organization
 - **Status**: proposed
 
-### `D5` (Run the board Action on `pull_request_target` and read only PR metadata)
+### `D5` (Run the Board Action on `pull_request_target` and Read Only PR Metadata)
 
 - **Decision**: trigger the board Action with `pull_request_target`, and read only
   the number, the description, the branch name, and the draft status of the PR
@@ -59,7 +59,7 @@
 - **Alternatives**: `pull_request`, which gets no secret for PRs from forks
 - **Status**: proposed
 
-### `D6` (Reopen an issue closed as completed with unexplained unchecked boxes)
+### `D6` (Reopen an Issue Closed as Completed with Unexplained Unchecked Boxes)
 
 - **Decision**: reopen the issue and comment with the list of the open boxes
   - Skip the issues closed as "not planned"
@@ -69,7 +69,7 @@
 - **Alternatives**: comment and add a label without reopening
 - **Status**: proposed
 
-### `D7` (Reuse the PR description template of the agents)
+### `D7` (Reuse the PR Description Template of the Agents)
 
 - **Decision**: build `.github/pull_request_template.md` from
   `helpers_root/.claude/templates/github_PR_description.template.md`
@@ -80,7 +80,7 @@
 
 ## Code
 
-### `D8` (Keep the rule checks in pure Python, called by thin workflows)
+### `D8` (Keep the Rule Checks in Pure Python, Called by Thin Workflows)
 
 - **Decision**: write the rules (find the issue of a PR, count the open boxes, check
   the title prefix) as pure functions with no I/O, and keep the GitHub calls and the

@@ -6,7 +6,8 @@
 ## Resources
 
 - **GitHub project**: [`Process`](https://github.com/users/gpsaggese/projects/13)
-- **GitHub issue**: [#803](https://github.com/gpsaggese/gpsaggese.github.io/issues/803)
+- **GitHub issue**:
+  [#803](https://github.com/gpsaggese/gpsaggese.github.io/issues/803)
 - **Slack channel**: none yet
 - **Google Drive dir**: none
 - **Google Doc of the project**: the first answers to #803, kept for history:

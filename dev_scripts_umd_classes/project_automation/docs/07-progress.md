@@ -4,12 +4,12 @@
 
 ## Status
 
-| Milestone                         | Target date | Status      | PR |
-| :-------------------------------- | :---------- | :---------- | :- |
-| `v0.1`: One set of rules          | 2026-11-25  | In progress |    |
-| `v0.2`: PR checks                 |             | Not started |    |
-| `v0.3`: Board automation          |             | Not started |    |
-| `v0.4`: Project template, rollout |             | Not started |    |
+| Milestone                         | Target date | Status      | PR  |
+| :-------------------------------- | :---------- | :---------- | :-- |
+| `v0.1`: One set of rules          | 2026-12-11  | In progress |     |
+| `v0.2`: PR checks                 |             | Not started |     |
+| `v0.3`: Board automation          |             | Not started |     |
+| `v0.4`: Project template, rollout |             | Not started |     |
 
 ## Built
 
@@ -35,24 +35,34 @@
 5. `sync_gh_projects.py` queries only `organization(login: ...)`, so it cannot read
    the projects of the user `gpsaggese`
    - Data: `helpers_root/dev_scripts_helpers/github/sync_gh_projects.py`
-6. The repo has no issue template and no PR template: `.github/` contains only
-   `workflows/`
-   - Data: `.github/workflows/`, checked on 2026-11-20
+6. The repo has no PR template, and one issue template: `.github/ISSUE_TEMPLATE/` has
+   only `research_onboarding.md`, added on 2026-11-26
+   - Data: `.github/`, checked on 2026-11-30
+7. A `helpers_root` pointer to a commit outside `helpers` breaks the checks of every
+   PR
+   - #981 pointed `helpers_root` to `887a54b` on 2026-11-21, and the checks of every
+     PR opened until 2026-11-24 failed with "not our ref", e.g., #990
+   - Data:
+     `https://github.com/gpsaggese/gpsaggese.github.io/actions/runs/45252575808`,
+     fixed by `0cafe99` on 2026-11-24
 
 ## Next
 
-1. `PR_D1`: get GP's OK on the PRD and the plan
+1. `PR_D1`: get GP's OK on the PRD and the plan in #975
 2. File the issues of `v0.1` (`PR_D2`, `PR_D3`, `PR_D4`, `PR_T1`)
 3. `PR_D2`: write the design docs
 
 ## History
 
-| Date       | Done                                                                  |
-| :--------- | :-------------------------------------------------------------------- |
-| 2026-11-17 | Answered the questions of #803 in a Gdoc                              |
-| 2026-11-19 | GP asked to split the work into PRs with the planning workflow        |
-| 2026-11-20 | GP asked to track the work in markdown in the repo instead of a Gdoc  |
-| 2026-11-20 | Wrote the idea, the PRD, the plan, the decisions, and this log        |
+| Date       | Done                                                                 |
+| :--------- | :------------------------------------------------------------------- |
+| 2026-11-17 | Answered the questions of #803 in a Gdoc                             |
+| 2026-11-19 | GP asked to split the work into PRs with the planning workflow       |
+| 2026-11-20 | GP asked to track the work in markdown in the repo instead of a Gdoc |
+| 2026-11-20 | Wrote the idea, the PRD, the plan, the decisions, and this log       |
+| 2026-11-20 | Opened PR #975 with these docs                                       |
+| 2026-11-26 | GP asked if #975 is ready for review                                 |
+| 2026-11-30 | Updated the due dates, and added findings 6 and 7                    |
 
 ## Open Work
 
