@@ -16,10 +16,12 @@
 | Environment | Standard template image (Python 3.12, pandas 2.2.3)                                                  | Python 3.11, pandas 1.5.3, Kats pinned to a commit                                                                                                      |
 
 - What the Tesla example adds from the forecasting point of view
-  - On the last 30 days, Prophet has the lowest error (0.555 of the naive MAE)
+  - On the last 30 days, Prophet has the lowest error (about 0.6 of the naive MAE)
   - Over 8 windows it beats the naive baseline in 4 and loses in 4, by up to about 3
     times the baseline error
   - A single window is one draw, so score several and compare with the naive baseline
+  - Prophet's fit differs slightly between CPU types (x86 and Apple silicon), so
+    the dollar figures can move by a few percent, while the conclusions hold
 - When to use which
   - Prophet directly: when the work needs a Prophet feature, such as holidays,
     external regressors, component plots, or its own cross-validation

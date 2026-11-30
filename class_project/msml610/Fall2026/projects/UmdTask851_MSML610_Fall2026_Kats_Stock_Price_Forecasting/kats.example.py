@@ -267,7 +267,7 @@ widths = pd.Series(
 )
 display(widths.round(1).to_frame())
 # Outcome: ARIMA ($107) and the naive baseline ($110) are close, since both widen
-# like a random walk, and Prophet's interval is wider ($184).
+# like a random walk, and Prophet's interval is wider (about $180).
 
 # %% [markdown]
 # # Part 4: Evaluate on the test window
@@ -279,9 +279,9 @@ display(widths.round(1).to_frame())
 # Score each forecast on the 30 held-out days.
 scores = utils.evaluate_forecasts(test, forecasts)
 display(scores.round(3))
-# Outcome: Prophet has the lowest MAE ($19.6, about half of the naive MAE), while
-# ARIMA is no better than the baseline (0.98). The Prophet interval covers all 30
-# days, the other two cover 93% to 97%.
+# Outcome: Prophet has the lowest MAE (about $20, roughly 0.6 of the naive MAE),
+# while ARIMA is no better than the baseline (0.98). The Prophet interval covers
+# all 30 days, the other two cover 93% to 97%.
 
 # %% [markdown]
 # ## Cell 4.2: What the score does not say
@@ -328,7 +328,7 @@ ratio = results.pivot(index="origin", columns="model", values="MAE / naive MAE")
 ratio["price change (%)"] = results.groupby("origin")["price change (%)"].first()
 display(ratio.round(2))
 # Outcome: ARIMA stays at about 1 in every window. Prophet loses to the baseline
-# in the first four windows (ratios from 1.75 to 3.08) and wins in the last four.
+# in the first four windows (ratios from about 1.8 to 3.1) and wins in the last four.
 
 # %% [markdown]
 # ## Cell 5.3: Plot the ratio at each origin
@@ -403,7 +403,7 @@ log_summary = utils.summarize_rolling_evaluation(log_results)
 display(log_summary.round(2))
 # Outcome: the coverage of the naive and ARIMA intervals rises from 0.44 and 0.42
 # to 0.86, close to the 95% target, while the MAE ratio is unchanged. Prophet
-# gets worse (ratio 6.26): its log trend extrapolates the growth of the whole
+# gets worse (ratio about 6.3): its log trend extrapolates the growth of the whole
 # history.
 
 # %% [markdown]
