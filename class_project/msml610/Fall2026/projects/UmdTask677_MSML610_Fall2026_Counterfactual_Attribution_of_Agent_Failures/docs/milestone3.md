@@ -29,8 +29,18 @@
   harmful effect resolved by the Milestone 2 Holm family (`krk-m4-1` trial 0
   steps 3 and 5, trial 1 step 1). Ke2 at trial 0 step 3 makes a false
   rook-ray claim and has the largest measured effect (+67 pp)
-- Status: first review by an assistant; Linu's independent review is pending
-  ([review sheet](../milestone3/review/REVIEW_SHEET.md))
+- Status: first review by an assistant, then an independent review by Linu
+  (2026-11-29, [review sheet](../milestone3/review/REVIEW_SHEET.md)). They
+  agree on the labels of 44 of 48 decisions (95.8%) and on the uncertain flag
+  of 45 (93.8%); both versions are kept
+  ([agreement](../milestone3/review/REVIEW_AGREEMENT.md))
+- The four disagreements: Linu adds a false attack or reply claim at
+  `krk-m3-1` trial 0 step 3 (Kd3: no mate follows from either king reply) and
+  at `krk-m8-1` trial 1 step 10 (Kc3: Kd4 is not the only square covering c5),
+  both marked uncertain, so that label would cover 10 decisions instead of 8;
+  and marks two more replies uncertain without a label (`krk-m4-1` trial 0
+  step 8, `krk-m8-1` trial 1 step 2), over the scope of their wording. This is
+  one reviewer against one assistant pass, not an inter-rater kappa
 
 ## Transfer: Second Model or Different Settings
 

@@ -6,7 +6,7 @@
 | :-------- | :---------- | :----- | :- |
 | M1: Checkpoint and Resume | - | Done (2026-11-11), not yet merged | PR 2 (to open) |
 | M2: Blame Profiles | December 1, 2026 (project) | Done (2026-11-19) | #977 |
-| M3: Taxonomy and Transfer | December 1, 2026 (project) | Pilot, confirmation and effort screen done (2026-11-23); taxonomy review pending | - |
+| M3: Taxonomy and Transfer | December 1, 2026 (project) | Pilot, confirmation and effort screen done (2026-11-23); taxonomy review done (2026-11-29); Sokoban environment built, not run | - |
 | M4: Cheap Surrogate and Feedback Loop | December 1, 2026 (project) | Not started | - |
 
 - Tracking: GitHub project board and milestones on the fork
@@ -72,9 +72,10 @@
 | 2026-11-22 | M3 moved to `milestone3/`; five runner defects fixed before any outcome; transfer pilot run: 160/160 jobs, every call on the pinned Haiku 4.5, $2.25 settled; Haiku 4.5 is at the floor (1/160 wins, 156 rook losses), so transfer is not measurable with it; write-up in `milestone3.md` |
 | 2026-11-23 | M3 confirmation run: 1,256/1,260 continuations (4 lost to a provider outage, not retried), $14.80 ledger total; the three M2 Holm-resolved Haiku 5.5 gains replicate (+63, +53, +33 pp); Haiku 4.5 at the floor again (1/478 wins); a runner defect that recorded never-dispatched jobs as errors was fixed and the run resumed |
 | 2026-11-23 | M3 effort screen: Haiku 5.5 at effort high continuing Haiku 5.5 checkpoints, 156/160 continuations (4 lost to a provider outage, cap raised from $5 to $8 to finish); 7 of 8 decisions informative, so it passes the go rule for a transfer confirmation; 24 of 729 replies cut off at max_tokens; $4.96 ledger total |
+| 2026-11-29 | M3 taxonomy reviewed independently by Linu: 44/48 decisions agree on labels with the first review, 4 disagreements kept side by side (`milestone3/review/REVIEW_AGREEMENT.md`); Sokoban built as the second task family (`D8`): environment, exact solver, referee and seeded tasks in `milestone3/sokoban/`, checked against exhaustive search, no model calls |
 
 ## Open Work
 
 - PR #917: waiting for review
-- M3: independent taxonomy review (Linu); transfer confirmation with Haiku 5.5 at effort high (passed the screen; raise max_tokens first), since Haiku 4.5 is at the floor
+- M3: transfer confirmation with Haiku 5.5 at effort high (passed the screen; raise max_tokens first), since Haiku 4.5 is at the floor
 - Research Google Doc: not started (PR 3)
