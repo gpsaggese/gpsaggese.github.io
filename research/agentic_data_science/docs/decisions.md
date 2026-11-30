@@ -86,3 +86,13 @@
   different people
 - **Alternatives**: keep each class project as a separate comparison
 - **Status**: accepted by GP on 2026-11-29
+
+### D-9. Develop on cheap models, run Claude when tokens are free
+
+- **Decision**: while the setup is built, agents run on cheap models (Qwen,
+  DeepSeek through OpenRouter) and on small runs (2, then 10 tasks); the full
+  runs on Claude wait for free research tokens or GP's budget
+- **Why**: the full Claude runs cost about $120, and setup bugs found on 2 tasks
+  are cheap to fix
+- **Alternatives**: pay for the full Claude runs now
+- **Status**: accepted by GP on 2026-11-30

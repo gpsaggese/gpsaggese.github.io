@@ -25,6 +25,10 @@
 - **Short term, to 2026-12-10**: finish Milestone 1 (`v0.2`)
   - Merge the runner and the two new agents, run all four agents on the 160
     tasks, and finish the paper
+  - Report what each agent costs, not only how accurate it is: tokens and
+    dollars per task, and dollars per correct answer
+  - Until free tokens are in place, develop on cheap models (Qwen, DeepSeek
+    through OpenRouter) with small runs: 2 tasks, then 10, then the full sample
 - **Medium to long term**: the Bake-off is split into three task groups, so
   each group can be given to different people
   - Task group 1: questions with known answers (Milestone 1, mostly done)
@@ -62,6 +66,7 @@
   - [ ] `PR_M4`
   - [ ] `PR_M5`
   - [ ] `PR_M6`
+  - [ ] `PR_M7`
 - Milestone 2: fix what Milestone 1 shows is not done properly; scoped from the
   failure analysis of `PR_M5`
 - `v0.3`: task group 2, prediction and robustness on real data
@@ -237,9 +242,13 @@
 ### `PR_M5`: [ ] Full runs and analysis
 
 - Owner: Dev
-- Run every agent on the 160 sampled tasks; re-run crashes once
+- Runs grow in steps: 2 tasks per agent, then 10, then the 160 sampled tasks;
+  each step is checked before the next one
+- Develop on a cheap model; the full runs on Claude wait for free tokens
+- Re-run crashes once
 - Commit the summary (not the working dirs): accuracy per agent and benchmark
-  with 95% confidence intervals, cost, time, and error counts
+  with 95% confidence intervals, cost per task (see `PR_M7`), time, and error
+  counts
 - Failure analysis of about 20 wrong answers, grouped by cause; it scopes
   Milestone 2
 - Result: `results/` summary table and a findings section in `progress.md`
@@ -254,6 +263,22 @@
   same prompt, fixed sample), results, failure analysis, limits (DABstep dev
   only, DA-Code text tasks only)
 - Result: paper reviewed by GP
+
+### `PR_M7`: [ ] Cost per task
+
+- Owner: Dev
+- Goal: compare agents on what they cost, not only on accuracy; two agents with
+  the same accuracy can differ by 10x in tokens
+- The runner already logs tokens in and out, dollars and time for each task;
+  `--summary` adds, for each agent and model:
+  - mean tokens and mean dollars per task
+  - dollars per correct answer
+- Run each agent on more than one model (e.g. Qwen3 Coder, DeepSeek, Claude), so
+  the cost of the agent is separated from the cost of the model
+- Plot accuracy against cost per task for the paper; the agents that are not
+  beaten on both are the ones to recommend
+- Unit tests: the summary on a small fixture of runs
+- Result: a cost table and an accuracy-cost plot in the paper
 
 ## v0.3: Task Group 2, Prediction and Robustness
 
