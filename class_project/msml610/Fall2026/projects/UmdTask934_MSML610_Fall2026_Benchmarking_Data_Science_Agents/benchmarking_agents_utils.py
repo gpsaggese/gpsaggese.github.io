@@ -61,7 +61,7 @@ SCHEMA_COLUMNS: List[str] = [
 ]
 
 # Benchmarks that the table can hold (PR 2 extends this set).
-BENCHMARKS: List[str] = ["swe_bench", "gaia"]
+BENCHMARKS: List[str] = ["swe_bench", "gaia", "mle_bench"]
 
 # Format of the `date` and `retrieved` columns.
 _DATE_FORMAT = "%Y-%m-%d"
@@ -331,6 +331,137 @@ def load_gaia(
 
 
 # #############################################################################
+# MLE-bench
+# #############################################################################
+
+
+# Columns of the MLE-bench leaderboard table that hold scores, with the
+# difficulty each one maps to.
+_MLE_BENCH_SCORE_COLUMNS: Dict[str, str] = {
+    "Low == Lite (%)": "low",
+    "Medium (%)": "medium",
+    "High (%)": "high",
+    "All (%)": "all",
+}
+# Columns that must be in the table header.
+_MLE_BENCH_COLUMNS: List[str] = (
+    ["Agent", "LLM(s) used"] + list(_MLE_BENCH_SCORE_COLUMNS) + ["Date"]
+)
+
+
+def _strip_markdown(cell: str) -> str:
+    """
+    Turn a markdown table cell into plain text.
+
+    E.g., "[CAIR](url) [MARS+](url)" becomes "CAIR MARS+", and
+    "Gemini-3-Pro-Preview[^4]" becomes "Gemini-3-Pro-Preview".
+
+    :param cell: content of the cell
+    :return: the cell without links, footnotes and line breaks
+    """
+    # Drop footnote marks like `[^3]`.
+    text = re.sub(r"\[\^\w+\]", "", cell)
+    # Keep the text of each link.
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    # Turn HTML line breaks into spaces and collapse whitespace.
+    text = re.sub(r"<br\s*/?>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def _parse_mle_bench_score(cell: str) -> float:
+    """
+    Parse an MLE-bench score cell into a fraction.
+
+    E.g., "80.3 ± 1.52" becomes 0.803. The error bar after `±` and any
+    footnote mark are dropped.
+
+    :param cell: content of a score cell, as a percent
+    :return: the mean score as a fraction
+    """
+    text = _strip_markdown(cell)
+    mean = text.split("±")[0].strip()
+    score = float(mean) / 100
+    return score
+
+
+def _split_markdown_row(line: str) -> List[str]:
+    """
+    Split a markdown table row into its stripped cells.
+
+    :param line: row like "| a | b |"
+    :return: the cells, e.g., ["a", "b"]
+    """
+    cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    return cells
+
+
+def load_mle_bench(
+    file_name: str, *, source_url: str, retrieved: str
+) -> pd.DataFrame:
+    """
+    Load the MLE-bench README leaderboard into the unified scores schema.
+
+    Only the main table under `## Leaderboard` is read: the README says the
+    "Additional Leaderboard Submissions" are not comparable. Each agent
+    yields 4 rows (`low`, `medium`, `high`, `all`), with the "Any Medal (%)"
+    mean as a fraction.
+
+    :param file_name: path to the saved MLE-bench README
+    :param source_url: URL of the README snapshot
+    :param retrieved: date the snapshot was retrieved, as `YYYY-MM-DD`
+    :return: validated scores table with `SCHEMA_COLUMNS` in order
+    """
+    lines = hio.from_file(file_name).split("\n")
+    stripped = [line.strip() for line in lines]
+    hdbg.dassert_in(
+        "## Leaderboard", stripped, "No '## Leaderboard' heading in the README"
+    )
+    # Keep the table rows between the heading and the next heading.
+    table = []
+    for line in stripped[stripped.index("## Leaderboard") + 1 :]:
+        if line.startswith("#"):
+            break
+        if line.startswith("|"):
+            table.append(line)
+    hdbg.dassert_lte(3, len(table), "No MLE-bench table under the heading")
+    header = _split_markdown_row(table[0])
+    for column in _MLE_BENCH_COLUMNS:
+        hdbg.dassert_in(
+            column, header, "MLE-bench table is missing column '%s'", column
+        )
+    rows: List[Dict[str, Any]] = []
+    # Skip the header and the `|---|` separator.
+    for line in table[2:]:
+        cells = _split_markdown_row(line)
+        hdbg.dassert_eq(len(cells), len(header), "Bad MLE-bench row: %s", line)
+        record = dict(zip(header, cells))
+        model_raw = _strip_markdown(record["LLM(s) used"])
+        for column, difficulty in _MLE_BENCH_SCORE_COLUMNS.items():
+            rows.append(
+                {
+                    "benchmark": "mle_bench",
+                    "split": "main",
+                    "agent": _strip_markdown(record["Agent"]),
+                    "model_raw": model_raw,
+                    "model": normalize_model_name(model_raw),
+                    "task_type": "ml_engineering",
+                    "metric": "any_medal_rate",
+                    "difficulty": difficulty,
+                    "score": _parse_mle_bench_score(record[column]),
+                    "cost_usd": float("nan"),
+                    "date": record["Date"],
+                    "source_url": source_url,
+                    "retrieved": retrieved,
+                }
+            )
+    df = pd.DataFrame(rows, columns=SCHEMA_COLUMNS)
+    validate_scores(df)
+    _LOG.info("MLE-bench: loaded %s score rows", len(df))
+    return df
+
+
+# #############################################################################
 # Table build
 # #############################################################################
 
@@ -399,6 +530,7 @@ GAIA_REVISION = "4b950a33b8d76784ea3dc2e660c7823a0fde03c0"
 
 # Names of the raw snapshot files.
 SWE_BENCH_FILE = "swe_bench_leaderboards.json"
+MLE_BENCH_FILE = "mle_bench_readme.md"
 # The GAIA snapshot and the scores table are gzipped to stay under the repo's
 # 500 KB limit per file.
 GAIA_FILE = "gaia_results.json.gz"

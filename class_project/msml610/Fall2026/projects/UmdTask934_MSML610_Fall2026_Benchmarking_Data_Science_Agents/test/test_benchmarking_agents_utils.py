@@ -327,6 +327,72 @@ class Test_load_gaia(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_load_mle_bench
+# #############################################################################
+
+
+class Test_load_mle_bench(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_mle_bench()`.
+    """
+
+    def helper(self) -> pd.DataFrame:
+        """
+        Load the README fixture of the current test.
+        """
+        file_name = os.path.join(self.get_input_dir(), "README.md")
+        df = bagutil.load_mle_bench(
+            file_name,
+            source_url="https://example.com/README.md",
+            retrieved="2026-12-01",
+        )
+        return df
+
+    def test1(self) -> None:
+        """
+        Test that the main table loads, with marked-up cells cleaned.
+        """
+        # Run test.
+        df = self.helper()
+        # Check outputs: 4 agents x 4 difficulties, the extra table ignored.
+        self.assertEqual(list(df.columns), bagutil.SCHEMA_COLUMNS)
+        self.assertEqual(len(df), 16)
+        self.assertEqual(set(df["split"]), {"main"})
+        self.assertEqual(
+            set(df["difficulty"]), {"low", "medium", "high", "all"}
+        )
+        row = df[(df["agent"] == "CAIR MARS+") & (df["difficulty"] == "all")]
+        self.assertAlmostEqual(row["score"].item(), 0.6267)
+        self.assertEqual(row["model"].item(), "gemini-3-pro-preview")
+        self.assertEqual(row["date"].item(), "2026-02-17")
+        pi_evolve = df[df["agent"] == "PiEvolve (Fractal AI Research)"]
+        self.assertEqual(pi_evolve["model_raw"].iloc[0], "Gemini-3-Pro-Preview")
+        self.assertNotIn("Disarray", set(df["agent"]))
+
+    def test2(self) -> None:
+        """
+        Test that score cells with an error bar or a footnote parse.
+        """
+        # Run test and check outputs.
+        self.assertAlmostEqual(
+            bagutil._parse_mle_bench_score("80.3 ± 1.52"), 0.803
+        )
+        self.assertAlmostEqual(
+            bagutil._parse_mle_bench_score("40.0 ± 0.00[^3]"), 0.4
+        )
+        self.assertAlmostEqual(bagutil._parse_mle_bench_score(" 40.0 "), 0.4)
+
+    def test3(self) -> None:
+        """
+        Test that a renamed column is reported by name.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper()
+        self.assertIn("All (%)", str(cm.exception))
+
+
+# #############################################################################
 # Test_slim_swe_bench
 # #############################################################################
 
