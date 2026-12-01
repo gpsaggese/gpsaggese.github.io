@@ -2,8 +2,12 @@
 import copy
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+
+_PROJECT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(_PROJECT_DIR))
 
 import financial_sentiment_utils as utils
 
@@ -16,7 +20,7 @@ class PortableEvidenceTests(unittest.TestCase):
         self.assertLess(max(r["max_prediction_difference"] for r in rows), 1e-6)
 
     def test_training_outcome_crossing_cutoff_is_rejected(self):
-        packet = json.loads(Path(__file__).with_name("data").joinpath("historical_features.json").read_text())
+        packet = json.loads(_PROJECT_DIR.joinpath("data").joinpath("historical_features.json").read_text())
         packet["partitions"]["train"]["samples"][0]["exit_at"] = "2019-01-02T14:30:00Z"
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.json"

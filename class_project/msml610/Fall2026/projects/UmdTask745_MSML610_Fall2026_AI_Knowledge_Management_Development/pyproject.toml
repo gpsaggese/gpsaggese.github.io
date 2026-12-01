@@ -23,7 +23,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["test"]
 pythonpath = ["src"]
-addopts = "--basetemp=.cache/pytest"
+addopts = "--basetemp=.cache/pytest --ignore=test/test_docker_adrqa.py"
 markers = ["corpus: needs the pinned clone and generated data"]

@@ -158,7 +158,7 @@ def test_terminal_board_with_offer_is_excluded(clean_show):
 
 
 def test_duplicate_validation_survives_optimized_python():
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[1]
     code = """
 import pandas as pd
 from features import build_features
