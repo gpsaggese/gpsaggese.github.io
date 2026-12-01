@@ -1072,6 +1072,61 @@ def fetch_gaia(dst_dir: str, *, revision: str) -> Dict[str, str]:
 
 
 # #############################################################################
+# Taxonomy
+# #############################################################################
+
+
+# One row per benchmark, loaded in the table or not.
+TAXONOMY_FILE = "taxonomy.csv"
+_TAXONOMY_COLUMNS: List[str] = [
+    "benchmark",
+    "full_name",
+    "task_style",
+    "metric",
+    "tools",
+    "n_tasks",
+    "in_table",
+    "source_url",
+]
+# Tools a benchmark can require, in the order of the heatmap columns.
+TAXONOMY_TOOLS: List[str] = [
+    "python",
+    "bash",
+    "web_browser",
+    "file_io",
+    "sql",
+    "vision",
+]
+
+
+def load_taxonomy(file_name: str) -> pd.DataFrame:
+    """
+    Load the benchmark taxonomy table.
+
+    `tools` is a `;`-separated subset of `TAXONOMY_TOOLS`, and `in_table`
+    says whether the benchmark's results are in the scores table. Every
+    benchmark of `BENCHMARKS` must be present with `in_table == "yes"`.
+
+    :param file_name: path to the taxonomy CSV
+    :return: the taxonomy, one row per benchmark, all columns as strings
+    """
+    taxonomy = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+    hdbg.dassert_eq(list(taxonomy.columns), _TAXONOMY_COLUMNS)
+    hdbg.dassert(
+        taxonomy["benchmark"].is_unique, "Benchmarks repeat in the taxonomy"
+    )
+    hdbg.dassert_is_subset(set(taxonomy["in_table"]), {"yes", "no"})
+    for tools in taxonomy["tools"]:
+        hdbg.dassert_is_subset(tools.split(";"), TAXONOMY_TOOLS)
+    loaded = set(taxonomy.loc[taxonomy["in_table"] == "yes", "benchmark"])
+    missing = sorted(set(BENCHMARKS) - loaded)
+    hdbg.dassert(
+        not missing, "Benchmarks in the table but not in the taxonomy: %s", missing
+    )
+    return taxonomy
+
+
+# #############################################################################
 # Notebook helpers
 # #############################################################################
 
@@ -1142,4 +1197,27 @@ def plot_best_score_over_time(
     ax.legend(loc="lower right")
     ax.figure.tight_layout()
     _LOG.debug("Plotted '%s' submission dates", len(best_so_far))
+    return ax
+
+
+def plot_taxonomy_heatmap(taxonomy: pd.DataFrame) -> maxes.Axes:
+    """
+    Plot which tools each benchmark requires, as a benchmark x tool grid.
+
+    :param taxonomy: table returned by `load_taxonomy()`
+    :return: axes with one row per benchmark and one column per tool of
+        `TAXONOMY_TOOLS`; a filled cell means the tool is needed
+    """
+    # 1 where the benchmark lists the tool, 0 otherwise.
+    cells = [
+        [int(tool in tools.split(";")) for tool in TAXONOMY_TOOLS]
+        for tools in taxonomy["tools"]
+    ]
+    _, ax = plt.subplots(figsize=(7, 0.5 * len(cells) + 1.5))
+    ax.imshow(cells, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    ax.set_xticks(range(len(TAXONOMY_TOOLS)), labels=TAXONOMY_TOOLS)
+    ax.set_yticks(range(len(cells)), labels=taxonomy["benchmark"].tolist())
+    ax.tick_params(axis="x", labelrotation=30)
+    ax.set_title("Tools each benchmark requires")
+    ax.figure.tight_layout()
     return ax

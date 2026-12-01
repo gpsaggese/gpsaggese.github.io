@@ -1052,6 +1052,42 @@ class Test__to_json_gz(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_load_taxonomy
+# #############################################################################
+
+
+class Test_load_taxonomy(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_taxonomy()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the committed file covers every loaded benchmark.
+        """
+        # Prepare inputs.
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_name = os.path.join(project_dir, "data", bagutil.TAXONOMY_FILE)
+        # Run test.
+        taxonomy = bagutil.load_taxonomy(file_name)
+        # Check outputs.
+        loaded = taxonomy.loc[taxonomy["in_table"] == "yes", "benchmark"]
+        self.assertEqual(set(loaded), set(bagutil.BENCHMARKS))
+        self.assertTrue(taxonomy["benchmark"].is_unique)
+
+    def test2(self) -> None:
+        """
+        Test that a loaded benchmark missing from the file is rejected.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "taxonomy.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            bagutil.load_taxonomy(file_name)
+        self.assertIn("dsbench", str(cm.exception))
+
+
+# #############################################################################
 # Plots
 # #############################################################################
 
@@ -1141,3 +1177,31 @@ class Test_plot_best_score_over_time(hunitest.TestCase):
             bagutil.plot_best_score_over_time(
                 df, benchmark=benchmark, split=split
             )
+
+
+class Test_plot_taxonomy_heatmap(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_taxonomy_heatmap()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one row per benchmark and one column per tool.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "taxonomy.csv")
+        taxonomy = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+        # Run test.
+        ax = bagutil.plot_taxonomy_heatmap(taxonomy)
+        # Check outputs.
+        rows = [label.get_text() for label in ax.get_yticklabels()]
+        self.assertEqual(rows, ["gaia", "swe_bench"])
+        columns = [label.get_text() for label in ax.get_xticklabels()]
+        self.assertEqual(
+            columns, ["python", "bash", "web_browser", "file_io", "sql", "vision"]
+        )
+        # GAIA needs a web browser; SWE-bench doesn't.
+        cells = ax.images[0].get_array()
+        self.assertEqual(cells[0][2], 1)
+        self.assertEqual(cells[1][2], 0)
+        plt.close(ax.figure)
