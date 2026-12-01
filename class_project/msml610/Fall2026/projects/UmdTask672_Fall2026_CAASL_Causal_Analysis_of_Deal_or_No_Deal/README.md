@@ -15,7 +15,7 @@ Run commands **from the project root** on macOS/Linux (Windows: activate the vir
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pytest tests -q --strict-markers
+python -m pytest test -q --strict-markers
 ```
 
 **Required input:** `data/raw/zbw/deal-data.txt` (and its accompanying source documentation). The archived data pipeline reconstructs `data/processed/zbw_reconstructed.csv`. The later modeling pipelines require **`data/processed/zbw_features.csv`**. If you do not have that file, use the feature-generation command under [Data preparation](#data-preparation); the archived reconstruction CLI alone does **not** produce it.
@@ -67,7 +67,7 @@ python -m src.pipelines.evaluate_optimal_strategy --max-decisions 0 --lookahead 
 │       ├── train_banker.py       # Part A training and model selection
 │       └── evaluate_optimal_strategy.py # Part B held-out evaluation
 ├── notebooks/                    # EDA and strategy exploration
-├── tests/                        # Unit and integration tests
+├── test/                         # Unit and integration tests
 └── outputs/
     ├── banker_offer/             # Saved model, predictions, metrics
     └── optimal_strategy/         # Decision-level strategy evaluation
@@ -254,10 +254,10 @@ The earlier `src/analysis.py` implements a pooled logistic regression and per-se
 ## Tests and reproducibility
 
 ```bash
-python -m pytest tests -q --strict-markers
-python -m pytest tests/unit -q
+python -m pytest test -q --strict-markers
+python -m pytest test -q -m "not integration"
 python -m pytest -m integration -v
-python -m pytest tests/test_optimal_strategy.py -q
+python -m pytest test/test_optimal_strategy.py -q
 ```
 
 The archived data pipeline reported **87 tests** before the later Part A/B additions; the current total depends on which new scripts have been copied into your checkout. The Part B scripts were also developed with automated tests, but reproduce their results in your own environment before reporting a final total.

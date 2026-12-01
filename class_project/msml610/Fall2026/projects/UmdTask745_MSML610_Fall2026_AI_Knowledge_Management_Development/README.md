@@ -51,7 +51,7 @@ designed this way?" with citations, abstaining when no rationale is recorded.
 ## Layout
 
 - `src/adrqa/`: the pipeline package (offline half only)
-- `tests/`: unit tests, plus `corpus` tests that check the real build output
+- `test/`: unit tests, plus `corpus` tests that check the real build output
   against `specs/`
 - `specs/`: design notes (start with `00-overview.md`), corpus measurements and
   the draft answer keys in `specs/gold/`

@@ -1,4 +1,4 @@
-"""Run: python -m pytest tests/test_optimal_strategy.py -q"""
+"""Run: python -m pytest test/test_optimal_strategy.py -q"""
 import numpy as np
 import pytest
 

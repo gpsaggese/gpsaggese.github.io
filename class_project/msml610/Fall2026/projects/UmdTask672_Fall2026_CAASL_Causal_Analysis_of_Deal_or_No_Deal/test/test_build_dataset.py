@@ -113,7 +113,7 @@ def test_stale_csvs_overwritten(tmp_path, RAW_ROUND_FIXTURE, bad_prize):
     mismatches_path = output_dir / "zbw_board_mismatches.csv"
     reconstructed_path.write_text("show_id,remaining_board\n999,[]\n")
     mismatches_path.write_text("show_id,series_id,error\n999,2.0,stale\n")
-    script = Path(__file__).resolve().parents[2] / "src/build_dataset.py"
+    script = Path(__file__).resolve().parents[1] / "src/build_dataset.py"
     result = subprocess.run(
         [sys.executable, str(script)], cwd=tmp_path, capture_output=True, text=True,
     )
