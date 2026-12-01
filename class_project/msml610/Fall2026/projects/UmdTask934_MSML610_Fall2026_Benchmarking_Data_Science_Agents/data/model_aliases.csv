@@ -1,8 +1,8 @@
 benchmark,model,canonical,note
-all,claude-3-5-sonnet,claude-3.5-sonnet,dash instead of dot in the version
-all,claude-3-5-sonnet-20240620,claude-3.5-sonnet,June 2024 release; drop the snapshot date
-all,claude-sonnet-3.5,claude-3.5-sonnet,vendor name order
-all,claude-3-5-sonnet-20241022,claude-3.5-sonnet-20241022,October 2024 release is a different model: kept apart
+all,claude-3-5-sonnet,claude-3.5-sonnet,dash instead of dot; undated so the release (June or October 2024) is unknown
+all,claude-3-5-sonnet-20240620,claude-3.5-sonnet-20240620,June 2024 release: a different model from October 2024; dot in the version
+all,claude-sonnet-3.5,claude-3.5-sonnet,vendor name order; undated so the release is unknown
+all,claude-3-5-sonnet-20241022,claude-3.5-sonnet-20241022,October 2024 release: a different model from June 2024; dot in the version
 all,claude-3-7-sonnet,claude-3.7-sonnet,dash instead of dot in the version
 all,claude-3-7-sonnet-20250219,claude-3.7-sonnet,drop the snapshot date
 all,claude-37-sonnet,claude-3.7-sonnet,missing dot in the version
@@ -16,17 +16,22 @@ all,claude-haiku-4-5,claude-4.5-haiku,vendor name order; dash instead of dot
 all,claude-opus-4.5,claude-4.5-opus,vendor name order
 all,claude-opus-4.6,claude-4.6-opus,vendor name order
 all,gemini-25-pro,gemini-2.5-pro,missing dot in the version
+all,gemini2.5-pro,gemini-2.5-pro,missing dash after the family
+all,gemini2.5pro,gemini-2.5-pro,missing dashes
+all,gemini2.5-flash,gemini-2.5-flash,missing dash after the family
 all,gemini-3-pro-preview,gemini-3-pro,drop the preview tag
 all,gemini-3-flash-preview,gemini-3-flash,drop the preview tag
 all,gemini-2.0-flash-experimental,gemini-2.0-flash,drop the experimental tag
 all,gemini-2.0-flash-v20241212-experimental,gemini-2.0-flash,drop the snapshot and experimental tags
 all,gpt-4o-2024-08-06,gpt-4o,drop the snapshot date
+all,gpt5,gpt-5,missing dash after the family
+all,gpt5.2,gpt-5.2,missing dash after the family
+all,gpt4.1,gpt-4.1,missing dash after the family
+all,gpt-o3,o3,OpenAI o3 written with a gpt prefix
 all,gpt-3.5,gpt-3.5-turbo,GPT-3.5 in the API is gpt-3.5-turbo
-all,deepseek-v3-0324,deepseek-v3,drop the snapshot date
 all,deepseek-v4-flash-0731,deepseek-v4-flash,drop the snapshot date
-all,devstral-small-2505,devstral-small,drop the snapshot date
-all,devstral-small-2507,devstral-small,drop the snapshot date
-all,devstral-small-2512,devstral-small,drop the snapshot date
+all,devstral-small-2505,devstral-small,Devstral Small 1.0; drop the snapshot date
+all,devstral-small-2507,devstral-small,Devstral Small 1.1; drop the snapshot date
 all,undisclosed,unknown,model not published
 swe_bench,gpt-4-0125,gpt-4-turbo,gpt-4-0125-preview is GPT-4 Turbo
 swe_bench,gpt-4-1106,gpt-4-turbo,gpt-4-1106-preview is GPT-4 Turbo
@@ -34,7 +39,7 @@ swe_bench,gpt-4-0613,gpt-4,original GPT-4 snapshot
 mle_bench,o3-gpt-4.1,unknown,two models (o3 + GPT-4.1)
 mle_bench,gpt-5-low-verbosity-effort,unknown,ensemble (README footnote 2)
 dsbench,gpt-4,gpt-4-turbo,DSBench Appendix A: gpt-4-turbo-2024-04-09
-dsbench,claude,claude-3.5-sonnet,DSBench Appendix A: claude-3-5-sonnet-20240620
+dsbench,claude,claude-3.5-sonnet-20240620,DSBench Appendix A: claude-3-5-sonnet-20240620
 dsbench,gemini,gemini-1.5-pro,DSBench Appendix A: gemini-1.5-pro-exp-0801
 dsbench,llama3-8b,llama-3-8b,DSBench Appendix A: LLaMA 3 8B
 dsbench,llama3-70b,llama-3-70b,DSBench names it LLaMA 3; size from the table

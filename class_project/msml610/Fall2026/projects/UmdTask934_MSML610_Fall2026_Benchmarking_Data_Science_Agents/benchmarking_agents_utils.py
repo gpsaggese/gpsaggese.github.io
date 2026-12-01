@@ -1189,7 +1189,13 @@ def plot_best_score_over_time(
         linewidth=2,
         label="Best overall score to date",
     )
-    label = {"swe_bench": "SWE-bench", "gaia": "GAIA"}[benchmark]
+    labels = {
+        "swe_bench": "SWE-bench",
+        "gaia": "GAIA",
+        "mle_bench": "MLE-bench",
+        "dsbench": "DSBench",
+    }
+    label = labels.get(benchmark, benchmark)
     ax.set_title(f"{label} {split.title()}: best published score")
     ax.set_xlabel("Submission date")
     ax.set_ylabel("Score (fraction)")

@@ -165,6 +165,37 @@ class Test_load_model_aliases(hunitest.TestCase):
             with self.assertRaises(AssertionError, msg=name):
                 bagutil.load_model_aliases(file_name)
 
+    def test3(self) -> None:
+        """
+        Test the committed alias file: normalized keys, no merged releases.
+        """
+        # Prepare inputs.
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_name = os.path.join(project_dir, "data", bagutil.ALIASES_FILE)
+        # Run test.
+        aliases = bagutil.load_model_aliases(file_name)
+        # Check outputs: keys and names are in `normalize_model_name()` form,
+        # so none can silently miss.
+        for (_, model), canonical in aliases.items():
+            self.assertEqual(model, bagutil.normalize_model_name(model))
+            self.assertEqual(canonical, bagutil.normalize_model_name(canonical))
+        # The two Claude 3.5 Sonnet releases keep dated names; an undated name
+        # stays undated, since it can be either release.
+        june = "claude-3.5-sonnet-20240620"
+        self.assertEqual(aliases[("all", "claude-3-5-sonnet-20240620")], june)
+        self.assertEqual(aliases[("dsbench", "claude")], june)
+        self.assertEqual(
+            aliases[("all", "claude-3-5-sonnet")], "claude-3.5-sonnet"
+        )
+        # Different releases are not merged.
+        self.assertNotIn(("all", "deepseek-v3-0324"), aliases)
+        self.assertNotIn(("all", "devstral-small-2512"), aliases)
+        # Spelling variants without a dash map to the canonical name.
+        self.assertEqual(aliases[("all", "gpt5")], "gpt-5")
+        self.assertEqual(aliases[("all", "gpt4.1")], "gpt-4.1")
+        self.assertEqual(aliases[("all", "gemini2.5-flash")], "gemini-2.5-flash")
+        self.assertEqual(aliases[("all", "gpt-o3")], "o3")
+
 
 # #############################################################################
 # Test_apply_model_aliases
@@ -1179,6 +1210,32 @@ class Test_plot_best_score_over_time(hunitest.TestCase):
             bagutil.plot_best_score_over_time(
                 df, benchmark=benchmark, split=split
             )
+
+
+    def test4(self) -> None:
+        """
+        Test that an MLE-bench selection plots, titled with its name.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(benchmark="mle_bench", split="main", score=0.2),
+                _make_row(
+                    benchmark="mle_bench",
+                    split="main",
+                    score=0.4,
+                    date="2025-06-01",
+                ),
+            ],
+            ignore_index=True,
+        )
+        # Run test.
+        ax = bagutil.plot_best_score_over_time(
+            df, benchmark="mle_bench", split="main"
+        )
+        # Check outputs.
+        self.assertIn("MLE-bench", ax.get_title())
+        plt.close(ax.figure)
 
 
 class Test_plot_taxonomy_heatmap(hunitest.TestCase):
