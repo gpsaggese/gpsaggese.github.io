@@ -6,7 +6,7 @@ description:
     systems missed."
 authors:
     - Under-the-stars
-    - linuteresa
+    - LinuTeresa
     - gpsaggese
 date: 2026-11-15
 categories:
@@ -15,10 +15,9 @@ draft: true
 ---
 
 **TL;DR:** A reviewer agent did not make our data science pipeline more
-accurate, but it made it safer: it found every impossible value we planted, it
-flagged a planted leaked column and a real one in 10 of 10 runs where the other
-systems (AutoGluon included) reported fake scores, and it missed a second,
-weaker leak, so it is a safety net with holes, not a guarantee.
+accurate, but it caught every impossible value we planted and flagged the strong
+leaked columns that made other systems, AutoGluon included, report a fake
+near-perfect score, though it missed a weaker one.
 
 <!-- more -->
 
@@ -68,8 +67,8 @@ data and the same clean test set, on three datasets:
   positive.
 
 Then we damaged the training data on purpose: random wrong labels (5%, 15% and
-30%), impossible values like an age of -9999, and one fake column that leaks the
-answer. The test data always stayed clean.
+30%), impossible values (2% to 5% of the values) like an age of -9999, and one
+fake column that leaks the answer. The test data always stayed clean.
 
 ## How the pipeline works
 
@@ -88,7 +87,7 @@ Each of the five steps has one job.
 - **Report writer:** records the plan, what was fixed, the metrics and the full
   log.
 
-![Architecture of the multi-agent pipeline](./draft.benchmarking_in_Agentic_Reasoning_for_Data_Science.md.figs/architecture.png)
+![Architecture of the multi-agent pipeline](./benchmarking_in_Agentic_Reasoning_for_Data_Science.md.figs/architecture.png)
 
 In one line: Planner -> EDA Analyst -> ML Architect -> Quality Reviewer ->
 Report Writer, where the reviewer can send the graph back to the EDA Analyst or
@@ -98,7 +97,7 @@ The two arrows that go back are the point. A plain pipeline runs once and
 reports whatever comes out. This one can stop, fix the data and try again, up to
 three times.
 
-**What the reviewer checks**
+### What the reviewer checks
 
 1. **Impossible values.** An age of -9999 or a negative fare. The reviewer has
    hand-written limits for each dataset, and it sends the graph back to drop
@@ -131,7 +130,7 @@ a model that always answers "tipped" looks great:
 | System (NYC taxi)       | F1    | MCC   |
 | ----------------------- | ----- | ----- |
 | Always answers "tipped" | 0.889 | 0.000 |
-| Real model              | 0.894 | 0.202 |
+| Real model              | 0.895 | 0.221 |
 
 By F1 they are nearly tied. By
 [MCC](https://en.wikipedia.org/wiki/Phi_coefficient), a score where 0 means
@@ -146,20 +145,23 @@ scored with MCC on the clean test set and averaged over 10 random splits per
 dataset. AutoGluon is set to optimize MCC, the same score the other systems use
 to pick a model. "LangGraph + reviewer" is our rebuilt multi-agent pipeline:
 
-| Dataset        | Wrong labels in training data | AutoGluon | Single pass | LangGraph + reviewer |
-| -------------- | ----------------------------- | --------- | ----------- | -------------------- |
-| Heart disease  | 0%                            | 0.635     | 0.646       | 0.650                |
-| Heart disease  | 5%                            | 0.629     | 0.654       | 0.654                |
-| Heart disease  | 15%                           | 0.600     | 0.651       | 0.628                |
-| Heart disease  | 30%                           | 0.482     | 0.504       | 0.466                |
-| Amazon reviews | 0%                            | 0.591     | 0.597       | 0.597                |
-| Amazon reviews | 5%                            | 0.597     | 0.587       | 0.587                |
-| Amazon reviews | 15%                           | 0.568     | 0.549       | 0.553                |
-| Amazon reviews | 30%                           | 0.524     | 0.527       | 0.527                |
-| NYC taxi tips  | 0%                            | 0.206     | 0.221       | 0.124                |
-| NYC taxi tips  | 5%                            | 0.179     | 0.222       | 0.207                |
-| NYC taxi tips  | 15%                           | 0.206     | 0.222       | 0.208                |
-| NYC taxi tips  | 30%                           | 0.160     | 0.222       | 0.141                |
+| Dataset        | Wrong labels (and impossible values) | AutoGluon | Single pass | LangGraph + reviewer |
+| -------------- | ------------------------------------ | --------- | ----------- | -------------------- |
+| Heart disease  | 0%                                   | 0.635     | 0.646       | 0.650                |
+| Heart disease  | 5% (and 2%)                          | 0.629     | 0.654       | 0.654                |
+| Heart disease  | 15% (and 5%)                         | 0.600     | 0.651       | 0.628                |
+| Heart disease  | 30% (and 5%)                         | 0.482     | 0.504       | 0.466                |
+| Amazon reviews | 0%                                   | 0.591     | 0.597       | 0.597                |
+| Amazon reviews | 5% (and 2%)                          | 0.597     | 0.587       | 0.587                |
+| Amazon reviews | 15% (and 5%)                         | 0.568     | 0.549       | 0.553                |
+| Amazon reviews | 30% (and 5%)                         | 0.524     | 0.527       | 0.527                |
+| NYC taxi tips  | 0%                                   | 0.206     | 0.221       | 0.124                |
+| NYC taxi tips  | 5% (and 2%)                          | 0.179     | 0.222       | 0.207                |
+| NYC taxi tips  | 15% (and 5%)                         | 0.206     | 0.222       | 0.208                |
+| NYC taxi tips  | 30% (and 5%)                         | 0.160     | 0.222       | 0.141                |
+
+The damaged rows also had impossible values in the training data: 2% of values
+at 5% wrong labels, and 5% at 15% and 30%. The 0% rows are clean.
 
 Our first AutoGluon run was set to optimize balanced accuracy, not MCC. It
 scored lower on taxi (0.159, 0.117, 0.112 and 0.087), so we reran it with MCC to
@@ -170,8 +172,8 @@ judge every system by the same score. The table uses the rerun.
 - **Heart disease: a tie.** The three systems are within a few hundredths of
   each other at every noise level. The score moves by about 0.1 from one random
   split to the next, so gaps this small are noise. AutoGluon and the reviewer
-  are at or below the single pass at every level, by up to 0.05, and every one
-  of those gaps is inside the noise. All three fall as more labels go wrong, and
+  are within about 0.05 of the single pass at every level, and every one of
+  those gaps is inside the noise. All three fall as more labels go wrong, and
   the fall is steepest at 30%.
 - **Amazon reviews: also a tie.** All three are within 0.02 of each other at
   every noise level, and no gap is outside the noise.
@@ -194,13 +196,13 @@ judge every system by the same score. The table uses the rerun.
 
 Here is the same comparison for heart disease, split by reviewer version:
 
-| Wrong labels in training data | Single pass | Reviewer (first version) | Reviewer (rebuilt) |
-| ----------------------------- | ----------- | ------------------------ | ------------------ |
-| 0%                            | 0.646       | 0.638                    | 0.650              |
-| 15%                           | 0.651       | 0.562                    | 0.628              |
-| 30%                           | 0.504       | 0.443                    | 0.466              |
+| Wrong labels (and impossible values) | Single pass | Reviewer (first version) | Reviewer (rebuilt) |
+| ------------------------------------ | ----------- | ------------------------ | ------------------ |
+| 0%                                   | 0.646       | 0.638                    | 0.650              |
+| 15% (and 5%)                         | 0.651       | 0.562                    | 0.628              |
+| 30% (and 5%)                         | 0.504       | 0.443                    | 0.466              |
 
-![Left: heart disease MCC by amount of label noise for the single pass, the first reviewer and the rebuilt reviewer. Right: reported MCC when a leaked column is added.](./draft.benchmarking_in_Agentic_Reasoning_for_Data_Science.md.figs/reviewer_accuracy_vs_leak.png)
+![Left: heart disease MCC by amount of label noise for the single pass, the first reviewer and the rebuilt reviewer. Right: reported MCC when a leaked column is added.](./benchmarking_in_Agentic_Reasoning_for_Data_Science.md.figs/reviewer_accuracy_vs_leak.png)
 
 **How to read the chart.** On the left, the three systems score about the same
 when the data is clean or lightly damaged, and all of them drop when 30% of the
@@ -220,7 +222,7 @@ that helps. That fixed much of the damage at 15% wrong labels and less of it at
 tie. On taxi tips the rebuilt reviewer scores lower on MCC, because it forces a
 more balanced model.
 
-**Where the reviewer earns its place**
+### Where the reviewer earns its place
 
 - **Impossible values:** it found all of them, on all three datasets.
 - **Planted leaks:** with a fake leaked column added, the single pass, the plain
@@ -254,7 +256,7 @@ before the model was asked. So the language model never made a different choice
 from the rules. Its MCC was identical to the rules-based run on all 20 runs
 (mean 0.166 for both).
 
-**A closer look at the label checks**
+### A closer look at the label checks
 
 The reviewer could often spot suspicious labels. On the Amazon reviews, the rows
 it flagged were mislabeled about 60% of the time, and it found about 54% of the
@@ -272,7 +274,7 @@ nothing from the validation rows leaks in. After that, on clean data the
 reviewer scored exactly the same as having no reviewer, which is the right
 answer.
 
-**Did we tune the reviewer to look good on heart disease?**
+### Did we tune the reviewer to look good on heart disease?
 
 We rebuilt the reviewer using heart disease, so we checked how much its settings
 matter. We ran six versions on 10 splits: a stricter and a looser label-removal
@@ -301,24 +303,36 @@ If you test an AI pipeline, a few habits would have saved us a rerun:
 4. **Report the null result.** "No accuracy gain, but it catches broken data" is
    less exciting than a win, and much more useful.
 
-Our study has limits. Each dataset used 10 random splits, and Amazon and taxi
-were 5,000-row samples. The table uses AutoGluon's medium preset, set to
-optimize MCC. The planted leak, the natural leaks and this best-quality check
-used the earlier AutoGluon setting, which optimized balanced accuracy. That does
-not change the leak results, since every system reported the same fake score on
-the leaks. We also tried its best-quality preset with a 180 second limit, on 5
-heart disease splits and 2 splits each of taxi and Amazon, at 0% and 30% wrong
-labels, while another job was running on the same laptop. It did not change the
-picture. On Amazon all three systems stayed within 0.02. On heart disease it
-matched the single pass (0.558 at 30% wrong labels, against 0.457 for the medium
-preset with that setting). On taxi it was a little higher than the medium preset
-with that setting (0.114 and 0.054 against 0.084 and 0.048) but still well below
-the single pass (0.190). That is a small set of splits, so we only use it to
-check that the preset is not what drives the result. The language model was one
-small local model (llama3.2). The planted leak is easy to spot, both natural
-leaks come from one dataset, and the reviewer missed the weaker one.
+Our study has limits:
+
+- **Sample sizes.** Each dataset used 10 random splits, and Amazon and taxi were
+  5,000-row samples.
+- **AutoGluon settings.** The main table uses AutoGluon's medium preset, set to
+  optimize MCC. The planted leak, the natural leaks and the best-quality check
+  used the earlier setting, which optimized balanced accuracy. That does not
+  change the leak results, since every system reported the same fake score on
+  the leaks.
+- **A small best-quality check.** We also tried AutoGluon's best-quality preset
+  with a 180 second limit, on 5 heart disease splits and 2 splits each of taxi
+  and Amazon, at 0% and 30% wrong labels. Another job was running on the same
+  laptop, and the limit was not strictly kept: most runs took about 180 seconds,
+  one took 209 and three took 763 to 1,083 seconds. It did not change the
+  picture. Because these are fewer splits, the numbers differ from the main
+  table. On the same splits the single pass scored 0.558 on heart disease at 30%
+  wrong labels and 0.190 on taxi. On Amazon all three systems stayed within
+  0.02. On heart disease at 30% wrong labels the best-quality preset matched the
+  single pass (0.558 each, against 0.457 for the medium preset with that
+  setting), and on clean data it was a little lower (0.652 against 0.685). On
+  taxi it was a little higher than the medium preset with that setting (0.114
+  and 0.054 against 0.084 and 0.048) but still well below the single pass
+  (0.190). We only use it to check that the preset is not what drives the
+  result.
+- **One small language model.** The language model was one small local model
+  (llama3.2).
+- **Leaks.** The planted leak is easy to spot, both natural leaks come from one
+  dataset, and the reviewer missed the weaker one.
 
 The code, the results and a step-by-step write-up are in the
-[project folder](https://github.com/gpsaggese/umd_classes/tree/UmdTask919_Blog_Benchmarking_in_agentic_Reasoning_for_Data_science/multi-agent-ds-benchmark).
+[project folder](https://github.com/gpsaggese/gpsaggese.github.io/tree/UmdTask919_Blog_Benchmarking_in_agentic_Reasoning_for_Data_science/multi-agent-ds-benchmark).
 If you have run a similar comparison, or can see a flaw in ours, we would like
 to hear about it in the comments.
