@@ -133,6 +133,119 @@ class Test_validate_scores(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_load_model_aliases
+# #############################################################################
+
+
+class Test_load_model_aliases(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_model_aliases()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that aliases load, keyed by benchmark scope and name.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "model_aliases.csv")
+        # Run test.
+        aliases = bagutil.load_model_aliases(file_name)
+        # Check outputs.
+        self.assertEqual(aliases[("all", "claude-sonnet-4")], "claude-4-sonnet")
+        self.assertEqual(aliases[("dsbench", "claude")], "claude-3.5-sonnet")
+        self.assertEqual(len(aliases), 3)
+
+    def test2(self) -> None:
+        """
+        Test that a duplicate key, an empty name and a chain are rejected.
+        """
+        for name in ["duplicate.csv", "empty.csv", "chain.csv"]:
+            file_name = os.path.join(self.get_input_dir(), name)
+            # Run test and check outputs.
+            with self.assertRaises(AssertionError, msg=name):
+                bagutil.load_model_aliases(file_name)
+
+
+# #############################################################################
+# Test_apply_model_aliases
+# #############################################################################
+
+
+class Test_apply_model_aliases(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.apply_model_aliases()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that global and benchmark-scoped aliases are applied.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(benchmark="gaia", model_raw="Gemini 3 Pro Preview",
+                          model="gemini-3-pro-preview"),
+                _make_row(benchmark="dsbench", model_raw="Claude",
+                          model="claude"),
+                _make_row(benchmark="gaia", model_raw="Claude", model="claude"),
+            ],
+            ignore_index=True,
+        )
+        aliases = {
+            ("all", "gemini-3-pro-preview"): "gemini-3-pro",
+            ("dsbench", "claude"): "claude-3.5-sonnet",
+        }
+        # Run test.
+        actual = bagutil.apply_model_aliases(df, aliases)
+        # Check outputs: the GAIA "claude" is ambiguous and stays.
+        self.assertEqual(
+            actual["model"].tolist(),
+            ["gemini-3-pro", "claude-3.5-sonnet", "claude"],
+        )
+        self.assertEqual(actual["model_raw"].tolist(), df["model_raw"].tolist())
+        self.assertEqual(df["model"].iloc[0], "gemini-3-pro-preview")
+
+
+# #############################################################################
+# Test_get_model_coverage
+# #############################################################################
+
+
+class Test_get_model_coverage(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.get_model_coverage()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the benchmarks of each model, overall rows only, no unknown.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(benchmark="swe_bench", model="gpt-4o"),
+                _make_row(benchmark="gaia", model="gpt-4o", split="test"),
+                _make_row(benchmark="dsbench", model="gpt-4o"),
+                _make_row(benchmark="gaia", model="o3", difficulty="level1"),
+                _make_row(benchmark="swe_bench", model="o3"),
+                _make_row(benchmark="gaia", model="unknown"),
+            ],
+            ignore_index=True,
+        )
+        # Run test.
+        cov = bagutil.get_model_coverage(df)
+        # Check outputs.
+        self.assertEqual(list(cov.index), ["gpt-4o", "o3"])
+        self.assertEqual(cov.loc["gpt-4o", "n_benchmarks"], 3)
+        self.assertEqual(cov.loc["o3", "n_benchmarks"], 1)
+        self.assertTrue(cov.loc["gpt-4o", "dsbench"])
+        self.assertFalse(cov.loc["gpt-4o", "mle_bench"])
+        self.assertEqual(
+            list(cov.columns), bagutil.BENCHMARKS + ["n_benchmarks"]
+        )
+
+
+# #############################################################################
 # Test_load_swe_bench
 # #############################################################################
 
@@ -861,6 +974,26 @@ class Test_build_scores_table(hunitest.TestCase):
             set(dsbench["source_url"]), {"https://arxiv.org/abs/2409.07703v3"}
         )
         self.assertEqual(set(dsbench["date"]), {"2025-04-11"})
+
+    def test5(self) -> None:
+        """
+        Test that the alias map is applied, keeping the published names.
+        """
+        # Prepare inputs.
+        raw_dir = os.path.join(self.get_input_dir(), "raw")
+        manual_dir = os.path.join(self.get_input_dir(), "manual")
+        aliases_file = os.path.join(self.get_input_dir(), "model_aliases.csv")
+        # Run test.
+        df = bagutil.build_scores_table(
+            raw_dir, manual_dir=manual_dir, aliases_file=aliases_file
+        )
+        # Check outputs: the 4 MLE-bench fixture agents use Gemini 3 Pro
+        # Preview (3 of them) or GPT-4o.
+        mle = df[(df["benchmark"] == "mle_bench") & (df["difficulty"] == "all")]
+        self.assertEqual(
+            sorted(mle["model"]), ["gemini-3-pro"] * 3 + ["gpt-4o-2024-08-06"]
+        )
+        self.assertIn("Gemini-3-Pro-Preview", set(mle["model_raw"]))
 
 
 # #############################################################################

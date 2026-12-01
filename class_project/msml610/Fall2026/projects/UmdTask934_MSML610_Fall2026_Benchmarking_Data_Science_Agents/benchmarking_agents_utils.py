@@ -23,7 +23,7 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import matplotlib.axes as maxes
 import matplotlib.dates as mdates
@@ -139,6 +139,117 @@ def normalize_model_name(name: str) -> str:
     if not normalized:
         normalized = "unknown"
     return normalized
+
+
+# #############################################################################
+# Model aliases
+# #############################################################################
+
+
+# Curated map from normalized to canonical model names.
+ALIASES_FILE = "model_aliases.csv"
+# Scope of an alias that applies to every benchmark.
+_ALL_BENCHMARKS = "all"
+
+
+def load_model_aliases(file_name: str) -> Dict[Tuple[str, str], str]:
+    """
+    Load the curated map from normalized to canonical model names.
+
+    The CSV has columns `benchmark,model,canonical,note`. `benchmark` is
+    `all` or one id of `BENCHMARKS`: a scoped alias handles a name that is
+    ambiguous elsewhere (e.g., DSBench's "Claude" is Claude 3.5 Sonnet, while
+    a GAIA "claude" can be any version). The file is rejected if a key
+    repeats, a canonical name is empty, or an alias leads to another alias.
+
+    :param file_name: path to the aliases CSV
+    :return: canonical name keyed by `(benchmark, model)`
+    """
+    raw = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+    hdbg.dassert_eq(list(raw.columns), ["benchmark", "model", "canonical", "note"])
+    hdbg.dassert_is_subset(
+        set(raw["benchmark"]), set(BENCHMARKS) | {_ALL_BENCHMARKS}
+    )
+    keys = list(zip(raw["benchmark"], raw["model"]))
+    duplicates = sorted({key for key in keys if keys.count(key) > 1})
+    hdbg.dassert(not duplicates, "Duplicate aliases: %s", duplicates)
+    empty = raw.loc[raw["canonical"].str.strip() == "", "model"].tolist()
+    hdbg.dassert(not empty, "Aliases with an empty canonical name: %s", empty)
+    aliases = dict(zip(keys, raw["canonical"]))
+    # A canonical name must not be renamed again in a scope it applies to:
+    # aliases are applied once, so a chain would stop halfway.
+    models_by_scope = {}
+    for benchmark, model in keys:
+        models_by_scope.setdefault(benchmark, set()).add(model)
+    for (benchmark, model), canonical in aliases.items():
+        if benchmark == _ALL_BENCHMARKS:
+            scopes = list(models_by_scope)
+        else:
+            scopes = [benchmark, _ALL_BENCHMARKS]
+        chained = [
+            scope
+            for scope in scopes
+            if canonical in models_by_scope.get(scope, set())
+        ]
+        hdbg.dassert(
+            not chained,
+            "Alias '%s' -> '%s' leads to another alias in %s",
+            model,
+            canonical,
+            chained,
+        )
+    return aliases
+
+
+def apply_model_aliases(
+    df: pd.DataFrame, aliases: Dict[Tuple[str, str], str]
+) -> pd.DataFrame:
+    """
+    Replace `model` with its canonical name where an alias matches.
+
+    A benchmark-scoped alias wins over an `all` alias. `model_raw` keeps the
+    published name, and the input is not modified.
+
+    :param df: scores table
+    :param aliases: map returned by `load_model_aliases()`
+    :return: copy of the table with canonical names in `model`
+    """
+    df = df.copy()
+    pairs = zip(df["benchmark"], df["model"])
+    df["model"] = [
+        aliases.get(
+            (benchmark, model), aliases.get((_ALL_BENCHMARKS, model), model)
+        )
+        for benchmark, model in pairs
+    ]
+    return df
+
+
+def get_model_coverage(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Report on which benchmarks each model has an overall score.
+
+    Only `difficulty == "all"` rows count, and `unknown` is left out. This is
+    the sample available to a cross-benchmark comparison.
+
+    :param df: scores table
+    :return: one row per model, one bool column per benchmark of
+        `BENCHMARKS`, plus `n_benchmarks`; sorted by `n_benchmarks`
+        (descending), then by model
+    """
+    overall = df.loc[(df["difficulty"] == "all") & (df["model"] != "unknown")]
+    coverage = (
+        pd.crosstab(overall["model"], overall["benchmark"])
+        .reindex(columns=BENCHMARKS, fill_value=0)
+        .gt(0)
+    )
+    coverage["n_benchmarks"] = coverage[BENCHMARKS].sum(axis=1)
+    coverage = coverage.reset_index().sort_values(
+        ["n_benchmarks", "model"], ascending=[False, True]
+    )
+    coverage = coverage.set_index("model")
+    coverage.columns.name = None
+    return coverage
 
 
 # #############################################################################
@@ -537,7 +648,10 @@ def load_dsbench(
 
 
 def build_scores_table(
-    raw_dir: str, *, manual_dir: Optional[str] = None
+    raw_dir: str,
+    *,
+    manual_dir: Optional[str] = None,
+    aliases_file: Optional[str] = None,
 ) -> pd.DataFrame:
     """
     Build the unified scores table from the raw snapshots in a directory.
@@ -548,12 +662,15 @@ def build_scores_table(
     - loads each snapshot, stamping its rows with the file's URL and download
       date
     - adds the hand-typed rows in `manual_dir`, if given
+    - maps `model` to canonical names with `aliases_file`, if given
     - drops exact duplicate rows, sorts the rows and validates the table
 
     :param raw_dir: directory with `SWE_BENCH_FILE`, `GAIA_FILE`,
         `MLE_BENCH_FILE` and `PROVENANCE_FILE`
     :param manual_dir: directory with `DSBENCH_FILE` and
         `MANUAL_SOURCES_FILE`; `None` loads only the downloaded snapshots
+    :param aliases_file: CSV read by `load_model_aliases()`; `None` keeps
+        the names from `normalize_model_name()`
     :return: scores table with `SCHEMA_COLUMNS`
     """
     loaders = {
@@ -591,6 +708,8 @@ def build_scores_table(
         )
         dfs.append(df)
     df = pd.concat(dfs, ignore_index=True)
+    if aliases_file is not None:
+        df = apply_model_aliases(df, load_model_aliases(aliases_file))
     # Drop exact duplicates only: distinct submissions of a model all stay.
     n_rows = len(df)
     df = df.drop_duplicates()

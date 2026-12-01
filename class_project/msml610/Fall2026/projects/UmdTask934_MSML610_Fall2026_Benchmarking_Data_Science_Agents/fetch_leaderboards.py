@@ -132,7 +132,10 @@ def _main(parser: argparse.ArgumentParser) -> None:
         _LOG.info("Saved %s and their provenance in '%s'", benchmarks, raw_dir)
     # Build the unified table.
     manual_dir = os.path.join(dst_dir, "manual")
-    df = bagutil.build_scores_table(raw_dir, manual_dir=manual_dir)
+    aliases_file = os.path.join(dst_dir, bagutil.ALIASES_FILE)
+    df = bagutil.build_scores_table(
+        raw_dir, manual_dir=manual_dir, aliases_file=aliases_file
+    )
     file_name = os.path.join(dst_dir, bagutil.SCORES_FILE)
     # A fixed gzip time keeps the bytes the same for the same table.
     df.to_csv(
