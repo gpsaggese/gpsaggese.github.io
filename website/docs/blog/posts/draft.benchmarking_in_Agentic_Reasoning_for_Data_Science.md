@@ -243,7 +243,8 @@ more balanced model.
   dataset.
 
 By default routing is rule-based: the language model only writes the plan and
-the summary. We also let a small local model (llama3.2) pick the retry strategy
+the summary. We also let a small local model
+([llama3.2](https://ollama.com/library/llama3.2)) pick the retry strategy
 instead of the fixed order. We recorded every raw answer, over 10 taxi splits at
 two noise levels. The model was asked to pick a strategy 29 times. Every answer
 named a valid strategy (one was the misspelling "balance_class_weights", which
@@ -278,13 +279,14 @@ matter. We ran six versions on 10 splits: a stricter and a looser label-removal
 test, shifted cutoffs for the label check, and stricter and looser leak checks.
 Compared with the single pass, none of them was more accurate. With clean data
 every version was within 0.003 MCC of the single pass. At 15% wrong labels the
-gap was 0.011 to 0.032 below, and at 30% it was 0.029 to 0.038 below. Only the
-looser label test removed any rows (7.1 per run on average), and it narrowed the
-gap a little without closing it. The leak check did not depend on the settings
-either. Every version caught the planted leak in 10 of 10 runs, and none raised
-a false alarm on clean data. So there was no setting that made the reviewer look
-better on heart disease, and the results on the other two datasets did not need
-any tuning.
+gap was 0.011 to 0.032 below, and at 30% it was 0.029 to 0.038 below. The looser
+label test removed the most rows (7.1 per run on average) and the shifted
+cutoffs removed a few (0.3 per run). The looser label test narrowed the gap a
+little without closing it. The leak check did not depend on the settings either.
+Every version caught the planted leak in 10 of 10 runs, and none raised a false
+alarm on clean data. So there was no setting that made the reviewer look better
+on heart disease, and the results on the other two datasets did not need any
+tuning.
 
 ## What to take from this
 
