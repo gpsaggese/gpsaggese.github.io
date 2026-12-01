@@ -64,19 +64,24 @@ def create_ridge_model(alpha):
         ]
     )
 
-    categorical_pipeline = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("encoder", OneHotEncoder(handle_unknown="ignore"))
-        ]
-    )
+    transformers = [
+        ("numeric", numeric_pipeline, NUMERIC_FEATURES)
+    ]
+
+    if CATEGORICAL_FEATURES:
+        categorical_pipeline = Pipeline(
+            steps=[
+                ("imputer", SimpleImputer(strategy="most_frequent")),
+                ("encoder", OneHotEncoder(handle_unknown="ignore"))
+            ]
+        )
+
+        transformers.append(
+            ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
+        )
 
     preprocessor = ColumnTransformer(
-        transformers=[
-            ("numeric", numeric_pipeline, NUMERIC_FEATURES),
-            ("categorical", categorical_pipeline,
-             CATEGORICAL_FEATURES)
-        ]
+        transformers=transformers
     )
 
     return Pipeline(
@@ -85,6 +90,7 @@ def create_ridge_model(alpha):
             ("regressor", Ridge(alpha=alpha))
         ]
     )
+
 
 def create_random_forest_model(
     n_estimators=300,
@@ -100,19 +106,24 @@ def create_random_forest_model(
         ]
     )
 
-    categorical_pipeline = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("encoder", OneHotEncoder(handle_unknown="ignore"))
-        ]
-    )
+    transformers = [
+        ("numeric", numeric_pipeline, NUMERIC_FEATURES)
+    ]
+
+    if CATEGORICAL_FEATURES:
+        categorical_pipeline = Pipeline(
+            steps=[
+                ("imputer", SimpleImputer(strategy="most_frequent")),
+                ("encoder", OneHotEncoder(handle_unknown="ignore"))
+            ]
+        )
+
+        transformers.append(
+            ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
+        )
 
     preprocessor = ColumnTransformer(
-        transformers=[
-            ("numeric", numeric_pipeline, NUMERIC_FEATURES),
-            ("categorical", categorical_pipeline,
-             CATEGORICAL_FEATURES)
-        ]
+        transformers=transformers
     )
 
     return Pipeline(
@@ -128,6 +139,7 @@ def create_random_forest_model(
             ))
         ]
     )
+
 
 def tune_random_forest(X_train, y_train, train_dates, train):
 

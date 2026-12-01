@@ -632,7 +632,7 @@ def main():
         errors,
         columns=error_columns
     ).to_csv(
-        error_path,
+        errors_path,
         index=False
     )
 
