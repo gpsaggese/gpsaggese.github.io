@@ -24,7 +24,8 @@ class Test_docker(hdoctest.DockerTestCase):
     @pytest.mark.slow
     def test1(self) -> None:
         """
-        Test that `benchmarking_agents.example.ipynb` runs without error inside Docker.
+        Test that `benchmarking_agents.example.ipynb` runs without error inside
+        Docker.
         """
         # Prepare inputs.
         notebook_name = "benchmarking_agents.example.ipynb"
@@ -36,7 +37,8 @@ class Test_docker(hdoctest.DockerTestCase):
     @pytest.mark.slow
     def test2(self) -> None:
         """
-        Test that `benchmarking_agents.API.ipynb` runs without error inside Docker.
+        Test that `benchmarking_agents.API.ipynb` runs without error inside
+        Docker.
         """
         # Prepare inputs.
         notebook_name = "benchmarking_agents.API.ipynb"

@@ -142,6 +142,59 @@ def normalize_model_name(name: str) -> str:
 
 
 # #############################################################################
+# File I/O
+# #############################################################################
+
+
+def _from_json(file_name: str) -> Any:
+    """
+    Read a JSON file, gzipped if its name ends in `.gz`.
+
+    :param file_name: path of the file
+    :return: the parsed JSON
+    """
+    if file_name.endswith(".gz"):
+        with gzip.open(file_name, "rt", encoding="utf-8") as file:
+            data = json.load(file)
+    else:
+        with open(file_name, encoding="utf-8") as file:
+            data = json.load(file)
+    return data
+
+
+def _to_json_gz(file_name: str, obj: Any) -> None:
+    """
+    Write an object as gzipped JSON, with the same bytes for the same object.
+
+    The gzip header normally holds the write time. It's set to 0 so that the
+    sha256 in `provenance.json` only changes when the data changes.
+
+    :param file_name: path of the file to write, ending in `.json.gz`
+    :param obj: object to write
+    """
+    hdbg.dassert(file_name.endswith(".json.gz"), "Bad name '%s'", file_name)
+    hio.create_dir(os.path.dirname(file_name), incremental=True)
+    txt = json.dumps(obj, indent=4)
+    with open(file_name, "wb") as file:
+        with gzip.GzipFile(
+            filename="", mode="wb", fileobj=file, compresslevel=9, mtime=0
+        ) as gz_file:
+            gz_file.write(txt.encode("utf-8"))
+
+
+def _file_sha256(file_name: str) -> str:
+    """
+    Return the sha256 of a file's bytes, as a hex string.
+
+    :param file_name: path of the file
+    :return: sha256 hex digest
+    """
+    with open(file_name, "rb") as file:
+        sha256 = hashlib.sha256(file.read()).hexdigest()
+    return sha256
+
+
+# #############################################################################
 # SWE-bench
 # #############################################################################
 
@@ -280,54 +333,6 @@ def load_gaia(
 # #############################################################################
 # Table build
 # #############################################################################
-
-
-def _from_json(file_name: str) -> Any:
-    """
-    Read a JSON file, gzipped if its name ends in `.gz`.
-
-    :param file_name: path of the file
-    :return: the parsed JSON
-    """
-    if file_name.endswith(".gz"):
-        with gzip.open(file_name, "rt", encoding="utf-8") as file:
-            data = json.load(file)
-    else:
-        with open(file_name, encoding="utf-8") as file:
-            data = json.load(file)
-    return data
-
-
-def _to_json_gz(file_name: str, obj: Any) -> None:
-    """
-    Write an object as gzipped JSON, with the same bytes for the same object.
-
-    The gzip header normally holds the write time. It's set to 0 so that the
-    sha256 in `provenance.json` only changes when the data changes.
-
-    :param file_name: path of the file to write, ending in `.json.gz`
-    :param obj: object to write
-    """
-    hdbg.dassert(file_name.endswith(".json.gz"), "Bad name '%s'", file_name)
-    hio.create_dir(os.path.dirname(file_name), incremental=True)
-    txt = json.dumps(obj, indent=4)
-    with open(file_name, "wb") as file:
-        with gzip.GzipFile(
-            filename="", mode="wb", fileobj=file, compresslevel=9, mtime=0
-        ) as gz_file:
-            gz_file.write(txt.encode("utf-8"))
-
-
-def _file_sha256(file_name: str) -> str:
-    """
-    Return the sha256 of a file's bytes, as a hex string.
-
-    :param file_name: path of the file
-    :return: sha256 hex digest
-    """
-    with open(file_name, "rb") as file:
-        sha256 = hashlib.sha256(file.read()).hexdigest()
-    return sha256
 
 
 def build_scores_table(raw_dir: str) -> pd.DataFrame:
@@ -663,7 +668,7 @@ def fetch_gaia(dst_dir: str, *, revision: str) -> Dict[str, str]:
 
 
 # #############################################################################
-# Plots
+# Notebook helpers
 # #############################################################################
 
 

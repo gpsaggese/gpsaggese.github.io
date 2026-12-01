@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.18.1
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -146,7 +146,7 @@ display(
 # %% [markdown]
 # ## Validate score data
 #
-# A percentage accidentally stored as a fraction violates the score range.
+# A percentage that was not converted to a fraction violates the score range.
 # Catch the expected assertion to show how validation reports invalid data.
 
 # %%

@@ -38,12 +38,12 @@ import pandas as pd
 # %%
 import helpers.hnotebook as hnotebook
 
-import benchmarking_agents_utils as utils
+import benchmarking_agents_utils as bagutil
 
 # Initialize notebook configuration and logging.
 hnotebook.config_notebook()
 _LOG = logging.getLogger(__name__)
-utils.init_loggers(_LOG)
+bagutil.init_loggers(_LOG)
 
 # Convert `display` into `print()` when running outside IPython.
 try:
@@ -70,7 +70,7 @@ scores = pd.read_csv(
     keep_default_na=False,
     na_values={"cost_usd": [""]},
 )
-utils.validate_scores(scores)
+bagutil.validate_scores(scores)
 print("table_shape=", scores.shape)
 display(scores.head())
 
@@ -150,7 +150,7 @@ display(gaia_summary.reindex(["all", "level1", "level2", "level3"]))
 
 # %%
 # Draw the curve using the tested utility rather than inline plotting logic.
-ax = utils.plot_best_score_over_time(
+ax = bagutil.plot_best_score_over_time(
     scores, benchmark="swe_bench", split="verified"
 )
 plt.show()
