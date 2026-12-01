@@ -477,11 +477,15 @@ def build_scores_table(raw_dir: str) -> pd.DataFrame:
       date
     - drops exact duplicate rows, sorts the rows and validates the table
 
-    :param raw_dir: directory with `SWE_BENCH_FILE`, `GAIA_FILE` and
-        `PROVENANCE_FILE`
+    :param raw_dir: directory with `SWE_BENCH_FILE`, `GAIA_FILE`,
+        `MLE_BENCH_FILE` and `PROVENANCE_FILE`
     :return: scores table with `SCHEMA_COLUMNS`
     """
-    loaders = {SWE_BENCH_FILE: load_swe_bench, GAIA_FILE: load_gaia}
+    loaders = {
+        SWE_BENCH_FILE: load_swe_bench,
+        GAIA_FILE: load_gaia,
+        MLE_BENCH_FILE: load_mle_bench,
+    }
     provenance = hio.from_json(os.path.join(raw_dir, PROVENANCE_FILE))
     hdbg.dassert_eq(sorted(provenance), sorted(loaders))
     dfs = []
@@ -527,6 +531,8 @@ SWE_BENCH_SITE_SHA = "193160a463a435d05cf44a1fa9dc5eac832113c3"
 # expect. The datasets-server only serves the latest revision, so
 # `fetch_gaia()` records the revision it actually got.
 GAIA_REVISION = "4b950a33b8d76784ea3dc2e660c7823a0fde03c0"
+# Commit of `openai/mle-bench` to read `README.md` from.
+MLE_BENCH_SHA = "507f92e1138bb6e40dac5c6ee7a6758e6424bf97"
 
 # Names of the raw snapshot files.
 SWE_BENCH_FILE = "swe_bench_leaderboards.json"
@@ -562,6 +568,9 @@ _SWE_BENCH_URL = (
     "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/"
     "{sha}/data/leaderboards.json"
 )
+_MLE_BENCH_URL = (
+    "https://raw.githubusercontent.com/openai/mle-bench/{sha}/README.md"
+)
 _GAIA_DATASET = "gaia-benchmark/results_public"
 _GAIA_CONFIG = "2023"
 _GAIA_ROWS_URL = (
@@ -596,6 +605,38 @@ def _is_temporary_error(error: Exception) -> bool:
     return is_temporary
 
 
+def _download_text(
+    url: str, *, n_attempts: int = 5, wait_in_secs: float = 5.0
+) -> str:
+    """
+    Download a URL as text, retrying temporary errors.
+
+    :param url: URL to download
+    :param n_attempts: number of attempts before giving up
+    :param wait_in_secs: wait before the first retry, doubled at each retry
+    :return: the body of the response, decoded as UTF-8
+    """
+    hdbg.dassert_lte(1, n_attempts)
+    for attempt in range(1, n_attempts + 1):
+        _LOG.debug("Downloading %s (attempt %s)", url, attempt)
+        try:
+            with urllib.request.urlopen(
+                url, timeout=_TIMEOUT_IN_SECS
+            ) as response:
+                txt = response.read().decode("utf-8")
+            return txt
+        except (urllib.error.URLError, TimeoutError) as error:
+            if attempt == n_attempts or not _is_temporary_error(error):
+                raise
+            wait = wait_in_secs * 2 ** (attempt - 1)
+            _LOG.warning(
+                "Download failed (%s), retrying in %s s: %s", error, wait, url
+            )
+            time.sleep(wait)
+    # Not reachable: the loop either returns or raises.
+    hdbg.dfatal(f"Could not download {url}")
+
+
 def _download_json(
     url: str, *, n_attempts: int = 5, wait_in_secs: float = 5.0
 ) -> Any:
@@ -607,25 +648,9 @@ def _download_json(
     :param wait_in_secs: wait before the first retry, doubled at each retry
     :return: the parsed JSON
     """
-    hdbg.dassert_lte(1, n_attempts)
-    for attempt in range(1, n_attempts + 1):
-        _LOG.debug("Downloading %s (attempt %s)", url, attempt)
-        try:
-            with urllib.request.urlopen(
-                url, timeout=_TIMEOUT_IN_SECS
-            ) as response:
-                data = json.load(response)
-            return data
-        except (urllib.error.URLError, TimeoutError) as error:
-            if attempt == n_attempts or not _is_temporary_error(error):
-                raise
-            wait = wait_in_secs * 2 ** (attempt - 1)
-            _LOG.warning(
-                "Download failed (%s), retrying in %s s: %s", error, wait, url
-            )
-            time.sleep(wait)
-    # Not reachable: the loop either returns or raises.
-    hdbg.dfatal(f"Could not download {url}")
+    txt = _download_text(url, n_attempts=n_attempts, wait_in_secs=wait_in_secs)
+    data = json.loads(txt)
+    return data
 
 
 def _today() -> str:
@@ -708,6 +733,25 @@ def make_provenance_entry(
     return entry
 
 
+def update_provenance(
+    file_name: str, entries: Dict[str, Dict[str, str]]
+) -> None:
+    """
+    Add or replace entries of `provenance.json`, keeping the others.
+
+    Refetching one benchmark must not drop the provenance of the snapshots
+    that were not refetched.
+
+    :param file_name: path of `provenance.json`; created if missing
+    :param entries: provenance entries keyed by snapshot file name
+    """
+    provenance: Dict[str, Dict[str, str]] = {}
+    if os.path.exists(file_name):
+        provenance = hio.from_json(file_name)
+    provenance.update(entries)
+    hio.to_json(file_name, provenance)
+
+
 def fetch_swe_bench(dst_dir: str, *, sha: str) -> Dict[str, str]:
     """
     Download the SWE-bench leaderboards at a commit and save a slim copy.
@@ -726,6 +770,28 @@ def fetch_swe_bench(dst_dir: str, *, sha: str) -> Dict[str, str]:
     )
     file_name = os.path.join(dst_dir, SWE_BENCH_FILE)
     hio.to_json(file_name, data)
+    entry = make_provenance_entry(
+        file_name, url=url, revision=sha, retrieved=_today()
+    )
+    return entry
+
+
+def fetch_mle_bench(dst_dir: str, *, sha: str) -> Dict[str, str]:
+    """
+    Download the MLE-bench README at a commit and save it unchanged.
+
+    The leaderboard is a markdown table in the README; `load_mle_bench()`
+    parses it.
+
+    :param dst_dir: directory to save `MLE_BENCH_FILE` into
+    :param sha: commit of `openai/mle-bench`
+    :return: provenance entry of the saved file
+    """
+    url = _MLE_BENCH_URL.format(sha=sha)
+    txt = _download_text(url)
+    file_name = os.path.join(dst_dir, MLE_BENCH_FILE)
+    hio.to_file(file_name, txt)
+    _LOG.info("MLE-bench: saved the README (%s bytes)", len(txt))
     entry = make_provenance_entry(
         file_name, url=url, revision=sha, retrieved=_today()
     )

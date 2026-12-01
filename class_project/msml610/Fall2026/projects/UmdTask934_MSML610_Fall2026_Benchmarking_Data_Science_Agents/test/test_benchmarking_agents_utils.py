@@ -15,6 +15,7 @@ from typing import Any, Dict, List
 import matplotlib.pyplot as plt
 import pandas as pd
 
+import helpers.hio as hio
 import helpers.hunit_test as hunitest
 
 import benchmarking_agents_utils as bagutil
@@ -641,6 +642,76 @@ class Test__download_json(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_update_provenance
+# #############################################################################
+
+
+def _provenance_entry(name: str) -> Dict[str, str]:
+    """
+    Build a fake provenance entry.
+
+    :param name: tag that makes the entry distinct
+    :return: dict with the provenance fields
+    """
+    entry = {
+        "url": f"https://example.com/{name}",
+        "revision": name,
+        "retrieved": "2026-12-01",
+        "sha256": name * 4,
+    }
+    return entry
+
+
+class Test_update_provenance(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.update_provenance()`.
+    """
+
+    def helper(self, old: Dict[str, Any], new: Dict[str, Any]) -> Dict:
+        """
+        Write `old` as `provenance.json`, update it with `new`, read it back.
+        """
+        file_name = os.path.join(self.get_scratch_space(), "provenance.json")
+        hio.to_json(file_name, old)
+        bagutil.update_provenance(file_name, new)
+        actual = hio.from_json(file_name)
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test that a new entry is added and existing entries are kept.
+        """
+        # Prepare inputs.
+        old = {"swe_bench_leaderboards.json": _provenance_entry("swe")}
+        new = {"mle_bench_readme.md": _provenance_entry("mle")}
+        # Run test.
+        actual = self.helper(old, new)
+        # Check outputs.
+        self.assertEqual(
+            actual["swe_bench_leaderboards.json"], _provenance_entry("swe")
+        )
+        self.assertEqual(actual["mle_bench_readme.md"], _provenance_entry("mle"))
+
+    def test2(self) -> None:
+        """
+        Test that refetching one benchmark doesn't touch the other entries.
+        """
+        # Prepare inputs.
+        old = {
+            "gaia_results.json.gz": _provenance_entry("gaia"),
+            "mle_bench_readme.md": _provenance_entry("mle1"),
+        }
+        new = {"mle_bench_readme.md": _provenance_entry("mle2")}
+        # Run test.
+        actual = self.helper(old, new)
+        # Check outputs.
+        self.assertEqual(actual["gaia_results.json.gz"], _provenance_entry("gaia"))
+        self.assertEqual(
+            actual["mle_bench_readme.md"], _provenance_entry("mle2")
+        )
+
+
+# #############################################################################
 # Test_build_scores_table
 # #############################################################################
 
@@ -649,22 +720,25 @@ class Test_build_scores_table(hunitest.TestCase):
     """
     Test `benchmarking_agents_utils.build_scores_table()`.
 
-    Each fixture is a mini `raw/` dir with 3 SWE-bench results, GAIA rows and
-    `provenance.json`.
+    Each fixture is a mini `raw/` dir with 3 SWE-bench results, GAIA rows, 4
+    MLE-bench agents and `provenance.json`.
     """
 
     def test1(self) -> None:
         """
-        Test that both benchmarks load, with the source of each file.
+        Test that all 3 benchmarks load, with the source of each file.
         """
         # Prepare inputs.
         raw_dir = os.path.join(self.get_input_dir(), "raw")
         # Run test.
         df = bagutil.build_scores_table(raw_dir)
         # Check outputs.
-        # 3 SWE-bench rows, plus 4 rows for each of the 2 GAIA submissions.
-        self.assertEqual(len(df), 11)
-        self.assertEqual(set(df["benchmark"]), {"swe_bench", "gaia"})
+        # 3 SWE-bench rows, 4 rows for each of the 2 GAIA submissions, and 4
+        # rows for each of the 4 MLE-bench agents.
+        self.assertEqual(len(df), 27)
+        self.assertEqual(
+            set(df["benchmark"]), {"swe_bench", "gaia", "mle_bench"}
+        )
         source_urls = df.groupby("benchmark")["source_url"].unique()
         self.assertEqual(
             list(source_urls["swe_bench"]),
@@ -674,7 +748,11 @@ class Test_build_scores_table(hunitest.TestCase):
             list(source_urls["gaia"]),
             ["https://example.com/gaia_results.json.gz"],
         )
-        self.assertEqual(list(df.index), list(range(11)))
+        self.assertEqual(
+            list(source_urls["mle_bench"]),
+            ["https://example.com/mle_bench_readme.md"],
+        )
+        self.assertEqual(list(df.index), list(range(27)))
 
     def test2(self) -> None:
         """
@@ -685,7 +763,7 @@ class Test_build_scores_table(hunitest.TestCase):
         # Run test.
         df = bagutil.build_scores_table(raw_dir)
         # Check outputs.
-        self.assertEqual(len(df), 11)
+        self.assertEqual(len(df), 27)
         self.assertFalse(df.duplicated().any())
 
     def test3(self) -> None:

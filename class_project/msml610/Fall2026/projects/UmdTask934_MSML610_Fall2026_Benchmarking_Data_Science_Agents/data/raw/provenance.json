@@ -10,5 +10,11 @@
         "revision": "4b950a33b8d76784ea3dc2e660c7823a0fde03c0",
         "retrieved": "2026-11-23",
         "sha256": "1eef9ad9bd7c7efe4254a2467a3271a97fb1f96cb4677c162f7a57a9121b548d"
+    },
+    "mle_bench_readme.md": {
+        "url": "https://raw.githubusercontent.com/openai/mle-bench/507f92e1138bb6e40dac5c6ee7a6758e6424bf97/README.md",
+        "revision": "507f92e1138bb6e40dac5c6ee7a6758e6424bf97",
+        "retrieved": "2026-12-01",
+        "sha256": "586bbc19cb2a3e11be61021866ef6436cf4b4d935bb1db088984b567b76595bb"
     }
 }

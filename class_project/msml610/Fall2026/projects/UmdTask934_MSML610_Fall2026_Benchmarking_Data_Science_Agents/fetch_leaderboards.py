@@ -1,11 +1,12 @@
 #!/usr/bin/env python
 """
-Download the published SWE-bench and GAIA leaderboard results and build the
-unified scores table.
+Download the published SWE-bench, GAIA and MLE-bench leaderboard results and
+build the unified scores table.
 
 The data comes from:
 - `SWE-bench/swe-bench.github.io`, file `data/leaderboards.json`, at a fixed
   commit
+- `openai/mle-bench`, file `README.md` (leaderboard table), at a fixed commit
 - The Hugging Face dataset `gaia-benchmark/results_public` (config `2023`),
   through the datasets-server, which serves its latest revision
 
@@ -22,6 +23,8 @@ notebooks and tests read the saved files.
 > fetch_leaderboards.py --dst_dir data --overwrite --no_download
 - Use a different commit of `SWE-bench/swe-bench.github.io`:
 > fetch_leaderboards.py --dst_dir data --overwrite --swe_bench_sha <commit>
+- Download only MLE-bench, keeping the other snapshots and their provenance:
+> fetch_leaderboards.py --dst_dir data --overwrite --benchmarks mle_bench
 
 Import as:
 
@@ -31,6 +34,7 @@ import fetch_leaderboards as fetlead
 import argparse
 import logging
 import os
+from typing import Callable, Dict, Tuple
 
 import helpers.hdbg as hdbg
 import helpers.hio as hio
@@ -40,6 +44,23 @@ import helpers.hselect_input_output as hseinout
 import benchmarking_agents_utils as bagutil
 
 _LOG = logging.getLogger(__name__)
+
+# Snapshot file and download function of each benchmark. Each function takes
+# the destination dir and the pinned version (commit or dataset revision).
+_FETCHERS: Dict[str, Tuple[str, Callable[[str, str], Dict[str, str]]]] = {
+    "swe_bench": (
+        bagutil.SWE_BENCH_FILE,
+        lambda dst_dir, sha: bagutil.fetch_swe_bench(dst_dir, sha=sha),
+    ),
+    "gaia": (
+        bagutil.GAIA_FILE,
+        lambda dst_dir, rev: bagutil.fetch_gaia(dst_dir, revision=rev),
+    ),
+    "mle_bench": (
+        bagutil.MLE_BENCH_FILE,
+        lambda dst_dir, sha: bagutil.fetch_mle_bench(dst_dir, sha=sha),
+    ),
+}
 
 
 def _parse() -> argparse.ArgumentParser:
@@ -63,6 +84,19 @@ def _parse() -> argparse.ArgumentParser:
         help="Expected revision of `gaia-benchmark/results_public`",
     )
     parser.add_argument(
+        "--mle_bench_sha",
+        action="store",
+        default=bagutil.MLE_BENCH_SHA,
+        help="Commit of `openai/mle-bench` to read from",
+    )
+    parser.add_argument(
+        "--benchmarks",
+        action="store",
+        default=",".join(_FETCHERS),
+        help="Comma-separated benchmarks to download; the others keep their "
+        "saved snapshots and provenance",
+    )
+    parser.add_argument(
         "--no_download",
         action="store_true",
         help="Only rebuild `scores.csv.gz` from the snapshots in "
@@ -78,20 +112,23 @@ def _main(parser: argparse.ArgumentParser) -> None:
     dst_dir = hseinout.parse_dst_dir_arg(args)
     raw_dir = os.path.join(dst_dir, "raw")
     if not args.no_download:
+        benchmarks = args.benchmarks.split(",")
+        hdbg.dassert_is_subset(benchmarks, list(_FETCHERS))
         hio.create_dir(raw_dir, incremental=True)
-        # Download the snapshots.
-        provenance = {
-            bagutil.SWE_BENCH_FILE: bagutil.fetch_swe_bench(
-                raw_dir, sha=args.swe_bench_sha
-            ),
-            bagutil.GAIA_FILE: bagutil.fetch_gaia(
-                raw_dir, revision=args.gaia_revision
-            ),
+        # Download the requested snapshots.
+        versions = {
+            "swe_bench": args.swe_bench_sha,
+            "gaia": args.gaia_revision,
+            "mle_bench": args.mle_bench_sha,
         }
-        # Save where they came from.
+        entries = {}
+        for benchmark in benchmarks:
+            file_name, fetch = _FETCHERS[benchmark]
+            entries[file_name] = fetch(raw_dir, versions[benchmark])
+        # Save where they came from, keeping the entries of the others.
         file_name = os.path.join(raw_dir, bagutil.PROVENANCE_FILE)
-        hio.to_json(file_name, provenance)
-        _LOG.info("Saved the snapshots and their provenance in '%s'", raw_dir)
+        bagutil.update_provenance(file_name, entries)
+        _LOG.info("Saved %s and their provenance in '%s'", benchmarks, raw_dir)
     # Build the unified table.
     df = bagutil.build_scores_table(raw_dir)
     file_name = os.path.join(dst_dir, bagutil.SCORES_FILE)
