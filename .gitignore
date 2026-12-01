@@ -73,3 +73,12 @@ tensorboard/
 .env
 .env.*
 tutorials/tutorial_llamaindex/data/gutenberg/
+
+# Generated project data
+data/raw/prices/
+data/raw/sec/
+data/processed/
+outputs/
+
+# Preserve the company input file
+!data/companies.csv

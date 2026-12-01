@@ -16,6 +16,25 @@ from src.config import (
     START_DATE,
     END_DATE
 )
+def generate_sha256(file_path):
+    """Generate the SHA-256 checksum of a file."""
+    sha256 = hashlib.sha256()
+
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            sha256.update(chunk)
+
+    return sha256.hexdigest()
+
+
+def verify_sha256(file_path, checksum_path):
+    """Verify a file against its saved SHA-256 checksum."""
+    actual_hash = generate_sha256(file_path)
+
+    with open(checksum_path, "r") as f:
+        expected_hash = f.read().strip()
+
+    return actual_hash == expected_hash
 def verify_sha256(file_path, checksum_path):
     """Verify a file against its saved SHA-256 checksum."""
     actual_hash = generate_sha256(file_path)
@@ -48,7 +67,7 @@ class FetchFilings(luigi.Task):
         # SEC submissions endpoint
         url = (
             "https://data.sec.gov/submissions/"
-            f"CIK{self.cik.zfill(10)}.json"
+            f"CIK{str(self.cik).strip().zfill(10)}.json"
         )
 
         response = requests.get(
@@ -190,8 +209,8 @@ class IngestAll(luigi.WrapperTask):
 
         for _, row in companies.iterrows():
 
-            ticker = row["ticker"]
-            cik = row["cik"].zfill(10)
+            ticker = row["ticker"].strip()
+            cik = row["cik"].strip().zfill(10)
 
             # SEC task
             tasks.append(
