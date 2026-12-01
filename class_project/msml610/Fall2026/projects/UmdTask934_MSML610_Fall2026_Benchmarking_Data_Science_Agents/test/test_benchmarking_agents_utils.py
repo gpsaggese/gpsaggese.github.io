@@ -394,6 +394,73 @@ class Test_load_mle_bench(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_load_dsbench
+# #############################################################################
+
+
+class Test_load_dsbench(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_dsbench()`.
+    """
+
+    def helper(self, file_name: str) -> pd.DataFrame:
+        """
+        Load a DSBench CSV with fixed provenance.
+        """
+        df = bagutil.load_dsbench(
+            file_name,
+            source_url="https://arxiv.org/abs/2409.07703v3",
+            date="2025-04-11",
+            retrieved="2026-12-01",
+        )
+        return df
+
+    def test1(self) -> None:
+        """
+        Test the metric of each split, the scale and an empty cost.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "dsbench.csv")
+        # Run test.
+        df = self.helper(file_name)
+        # Check outputs.
+        self.assertEqual(list(df.columns), bagutil.SCHEMA_COLUMNS)
+        self.assertEqual(df["metric"].tolist(), ["accuracy", "rpg", "accuracy"])
+        self.assertEqual(df["agent"].tolist()[:2], ["Model-only", "AutoGen"])
+        self.assertAlmostEqual(df["score"].iloc[0], 0.2811)
+        self.assertTrue(pd.isna(df["cost_usd"].iloc[2]))
+        self.assertEqual(set(df["benchmark"]), {"dsbench"})
+
+    def test2(self) -> None:
+        """
+        Test that the committed file matches the paper's Tables 4 and 6.
+        """
+        # Prepare inputs.
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_name = os.path.join(project_dir, "data", "manual", "dsbench.csv")
+        # Run test.
+        df = self.helper(file_name)
+        # Check outputs: row counts and spot values.
+        counts = df.groupby("split").size().to_dict()
+        self.assertEqual(counts, {"data_analysis": 19, "data_modeling": 10})
+        gpt4o = df[(df["agent"] == "AutoGen") & (df["model_raw"] == "GPT-4o")]
+        self.assertEqual(sorted(gpt4o["score"].round(4)), [0.3412, 0.3474])
+        gemini = df[df["model_raw"] == "Gemini"]
+        self.assertAlmostEqual(gemini["score"].item(), 0.3155)
+        self.assertAlmostEqual(gemini["cost_usd"].item(), 18.26)
+
+    def test3(self) -> None:
+        """
+        Test that a score typed outside 0-100 is rejected.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "dsbench.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            self.helper(file_name)
+
+
+# #############################################################################
 # Test_slim_swe_bench
 # #############################################################################
 
@@ -777,6 +844,23 @@ class Test_build_scores_table(hunitest.TestCase):
             bagutil.build_scores_table(raw_dir)
         self.assertIn("sha256", str(cm.exception))
         self.assertIn("gaia_results.json", str(cm.exception))
+
+    def test4(self) -> None:
+        """
+        Test that the hand-typed DSBench rows are added from `manual_dir`.
+        """
+        # Prepare inputs.
+        raw_dir = os.path.join(self.get_input_dir(), "raw")
+        manual_dir = os.path.join(self.get_input_dir(), "manual")
+        # Run test.
+        df = bagutil.build_scores_table(raw_dir, manual_dir=manual_dir)
+        # Check outputs: the 27 rows of test1 plus 3 DSBench rows.
+        self.assertEqual(len(df), 30)
+        dsbench = df[df["benchmark"] == "dsbench"]
+        self.assertEqual(
+            set(dsbench["source_url"]), {"https://arxiv.org/abs/2409.07703v3"}
+        )
+        self.assertEqual(set(dsbench["date"]), {"2025-04-11"})
 
 
 # #############################################################################

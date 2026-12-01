@@ -23,7 +23,7 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import matplotlib.axes as maxes
 import matplotlib.dates as mdates
@@ -61,7 +61,7 @@ SCHEMA_COLUMNS: List[str] = [
 ]
 
 # Benchmarks that the table can hold (PR 2 extends this set).
-BENCHMARKS: List[str] = ["swe_bench", "gaia", "mle_bench"]
+BENCHMARKS: List[str] = ["swe_bench", "gaia", "mle_bench", "dsbench"]
 
 # Format of the `date` and `retrieved` columns.
 _DATE_FORMAT = "%Y-%m-%d"
@@ -462,11 +462,83 @@ def load_mle_bench(
 
 
 # #############################################################################
+# DSBench
+# #############################################################################
+
+
+# Hand-typed DSBench results and the file recording their source.
+DSBENCH_FILE = "dsbench.csv"
+MANUAL_SOURCES_FILE = "sources.json"
+# Metric of each DSBench split: task-level accuracy is the paper's headline
+# number for data analysis; for data modeling, the Relative Performance Gap
+# measures model quality, while "task success" only counts bug-free runs.
+_DSBENCH_METRICS: Dict[str, str] = {
+    "data_analysis": "accuracy",
+    "data_modeling": "rpg",
+}
+_DSBENCH_COLUMNS: List[str] = [
+    "split",
+    "framework",
+    "model_raw",
+    "score_pct",
+    "cost_usd",
+    "reference",
+]
+
+
+def load_dsbench(
+    file_name: str, *, source_url: str, date: str, retrieved: str
+) -> pd.DataFrame:
+    """
+    Load the DSBench results typed in from the paper.
+
+    DSBench publishes results only in its paper (Tables 4 and 6 of arXiv
+    2409.07703v3), so `file_name` holds one row per framework and model, with
+    the score as a percent.
+
+    :param file_name: path to the hand-typed CSV with `_DSBENCH_COLUMNS`
+    :param source_url: URL of the paper version the rows come from
+    :param date: publication date of that paper version, as `YYYY-MM-DD`
+    :param retrieved: date the rows were typed in, as `YYYY-MM-DD`
+    :return: validated scores table with `SCHEMA_COLUMNS` in order
+    """
+    raw = pd.read_csv(file_name)
+    hdbg.dassert_eq(list(raw.columns), _DSBENCH_COLUMNS)
+    hdbg.dassert_is_subset(set(raw["split"]), set(_DSBENCH_METRICS))
+    # A score above 100 is a typo, e.g., a misplaced decimal point.
+    bad = raw.loc[(raw["score_pct"] < 0) | (raw["score_pct"] > 100)]
+    hdbg.dassert(bad.empty, "DSBench scores outside 0-100:\n%s", bad)
+    df = pd.DataFrame(
+        {
+            "benchmark": "dsbench",
+            "split": raw["split"],
+            "agent": raw["framework"],
+            "model_raw": raw["model_raw"],
+            "model": raw["model_raw"].map(normalize_model_name),
+            "task_type": raw["split"],
+            "metric": raw["split"].map(_DSBENCH_METRICS),
+            "difficulty": "all",
+            "score": raw["score_pct"] / 100,
+            "cost_usd": raw["cost_usd"],
+            "date": date,
+            "source_url": source_url,
+            "retrieved": retrieved,
+        },
+        columns=SCHEMA_COLUMNS,
+    )
+    validate_scores(df)
+    _LOG.info("DSBench: loaded %s score rows", len(df))
+    return df
+
+
+# #############################################################################
 # Table build
 # #############################################################################
 
 
-def build_scores_table(raw_dir: str) -> pd.DataFrame:
+def build_scores_table(
+    raw_dir: str, *, manual_dir: Optional[str] = None
+) -> pd.DataFrame:
     """
     Build the unified scores table from the raw snapshots in a directory.
 
@@ -475,10 +547,13 @@ def build_scores_table(raw_dir: str) -> pd.DataFrame:
       edited after the download is caught
     - loads each snapshot, stamping its rows with the file's URL and download
       date
+    - adds the hand-typed rows in `manual_dir`, if given
     - drops exact duplicate rows, sorts the rows and validates the table
 
     :param raw_dir: directory with `SWE_BENCH_FILE`, `GAIA_FILE`,
         `MLE_BENCH_FILE` and `PROVENANCE_FILE`
+    :param manual_dir: directory with `DSBENCH_FILE` and
+        `MANUAL_SOURCES_FILE`; `None` loads only the downloaded snapshots
     :return: scores table with `SCHEMA_COLUMNS`
     """
     loaders = {
@@ -502,6 +577,18 @@ def build_scores_table(raw_dir: str) -> pd.DataFrame:
             PROVENANCE_FILE,
         )
         df = loader(path, source_url=entry["url"], retrieved=entry["retrieved"])
+        dfs.append(df)
+    if manual_dir is not None:
+        # The paper's results were typed in by hand, so there's no download
+        # hash: `sources.json` records the paper version and the typing date.
+        sources = hio.from_json(os.path.join(manual_dir, MANUAL_SOURCES_FILE))
+        entry = sources[DSBENCH_FILE]
+        df = load_dsbench(
+            os.path.join(manual_dir, DSBENCH_FILE),
+            source_url=entry["url"],
+            date=entry["date"],
+            retrieved=entry["retrieved"],
+        )
         dfs.append(df)
     df = pd.concat(dfs, ignore_index=True)
     # Drop exact duplicates only: distinct submissions of a model all stay.

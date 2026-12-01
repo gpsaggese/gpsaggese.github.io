@@ -12,7 +12,8 @@ The data comes from:
 
 The script saves slim snapshots plus `provenance.json` (URL, revision, download
 date and sha256 of each file) under `<dst_dir>/raw/`, then builds
-`<dst_dir>/scores.csv.gz` from them. Only the download needs internet. The
+`<dst_dir>/scores.csv.gz` from them and from the hand-typed results in
+`<dst_dir>/manual/` (DSBench, which publishes results only in its paper). Only the download needs internet. The
 notebooks and tests read the saved files.
 
 # Usage Example
@@ -130,7 +131,8 @@ def _main(parser: argparse.ArgumentParser) -> None:
         bagutil.update_provenance(file_name, entries)
         _LOG.info("Saved %s and their provenance in '%s'", benchmarks, raw_dir)
     # Build the unified table.
-    df = bagutil.build_scores_table(raw_dir)
+    manual_dir = os.path.join(dst_dir, "manual")
+    df = bagutil.build_scores_table(raw_dir, manual_dir=manual_dir)
     file_name = os.path.join(dst_dir, bagutil.SCORES_FILE)
     # A fixed gzip time keeps the bytes the same for the same table.
     df.to_csv(
