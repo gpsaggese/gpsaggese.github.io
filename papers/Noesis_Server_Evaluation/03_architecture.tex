@@ -252,3 +252,70 @@ the same attempt twice.
     classification that states whether it counts against the seller
     (Section~\ref{sec:evidence}).
 \end{itemize}
+
+% ==============================================================================
+\subsection{Layered drift monitor}
+\label{sec:drift_architecture}
+
+The drift monitor is a second component, next to the canary subsystem. It reuses
+checker, common, and gateway code, and it writes to its own tables, not to
+orders, contracts, verdicts, or reputation. No single test answers every quality
+question at acceptable cost, so the design has three layers, shown in
+Figure~\ref{fig:drift-architecture}:
+
+\begin{itemize}
+  \item \textbf{Layer~0, contract canaries}: the continuous, low-cost layer. It
+    repeats a small frozen panel of exactly graded questions across several
+    capability families, so that one task type does not determine the result. Its
+    detectors are the Fisher test and, as a companion, CUSUM.
+  \item \textbf{Layer~1, behavioral fingerprint}: compares repeated stochastic
+    responses with a reference pool. It needs no answer key, costs more, and is
+    meant to run on a lower-frequency schedule or after a persistent Layer~0
+    anomaly.
+  \item \textbf{Layer~2, deep audit}: broad benchmarks, agentic tasks, or human
+    review at provider onboarding, model releases, and incidents. This layer is
+    proposed only, and this paper makes no claim about its power or cost.
+\end{itemize}
+
+The figure labels the layers ``Tier~0'' to ``Tier~2''. This paper says
+\emph{layer}, because \emph{tier} already denotes a capability tier of the white
+paper.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/drift_monitor_architecture.png}
+  \caption{Architecture of the drift monitor. A frozen plan produces immutable
+  observations that feed the capability and behavioral tests.}
+  \label{fig:drift-architecture}
+\end{figure}
+
+The monitor follows four design principles:
+
+\begin{itemize}
+  \item \textbf{Frozen plan}: provider, model, bank version, grader, decoding
+    settings, call budget, and stop conditions are fixed before execution. A
+    material change starts a new series.
+  \item \textbf{Collection apart from evaluation}: responses and metadata are
+    stored before any detector runs, so they can be regraded without a paid call.
+    When the prompt and decoding settings suit both lanes, one response can serve
+    both.
+  \item \textbf{Independent lanes}: capability and behavior are tested
+    separately, because they support different claims.
+  \item \textbf{Outside the decision path}: no alert creates an order, changes a
+    verdict or a reputation, or reroutes traffic.
+\end{itemize}
+
+A baseline belongs to one \emph{series}: provider, model identifier, bank
+version, grader version, and runtime configuration. Each call yields an immutable
+observation with the requested and served route, prompt identity, raw
+completion, grade when available, timestamp, latency, tokens, cost, and status.
+Observations are aggregated into non-overlapping windows that record accuracy,
+availability, latency percentiles, and cost per attempted and per correct task. A
+window with too little gradable evidence is marked insufficient and is not read
+as degradation.
+
+The implemented runtime performs one bounded, sequential monitoring pass, and the
+experiments run as separate commands. Recurring schedules, stored live
+baselines, dashboards, alerts, CUSUM in the runtime, and recurring fingerprint
+baselines are not implemented. The escalation between layers is therefore a
+design and not a running system.

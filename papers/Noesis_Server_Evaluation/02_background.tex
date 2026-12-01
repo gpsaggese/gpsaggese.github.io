@@ -119,6 +119,38 @@ Table~\ref{tab:wp_mapping} summarizes the correspondence.
 \end{table}
 
 % ==============================================================================
+\subsection{Evidence classes}
+\label{sec:evidence_classes}
+
+An inference contract may name a model and a provider, and it may also require
+observable levels of capability, availability, latency, and cost. A monitor sees
+responses and metadata, but not weights or the serving stack. This paper
+therefore uses four classes that keep operational findings apart from claims
+about identity or intent:
+
+\begin{description}
+  \item[Contract under-delivery] The observed service fails one or more terms of
+    the contract during an evaluation window, such as capability, availability,
+    latency, route attribution, or cost. It is the broadest class and names no
+    cause.
+  \item[Capability regression] Accuracy on a frozen set of contract-relevant
+    tasks falls materially below a healthy baseline. The claim applies to the
+    tested task distribution only.
+  \item[Behavioral drift] The distribution of responses changes relative to a
+    reference collection, with or without an answer key. The change has no
+    direction: the model may be better, worse, or only different.
+  \item[Probable substitution] Capability and behavioral evidence are jointly
+    consistent with requests being served by a known alternative model or route
+    under controlled conditions. The term is ``probable'' because text alone
+    cannot establish the weights used, and quantization, fine-tuning, decoding
+    changes, or routing changes can produce the same pattern.
+\end{description}
+
+The classes are not collapsed into one score. A model can keep its canary
+accuracy while its responses change, or lose accuracy without resembling a given
+weaker model.
+
+% ==============================================================================
 \subsection{Problem statement}
 \label{sec:problem}
 
@@ -179,6 +211,12 @@ and indicates whether the canary subsystem is intended to address them.
       weakness (Section~\ref{sec:limitations}) \\
     Times out or returns upstream errors & recorded as seller failures & Yes,
       counted as failed quality evidence \\
+    Serves a weaker model for part of the requests & accuracy falls with the
+      substituted fraction & Weakly for small fractions
+      (Section~\ref{sec:drift_experiments}) \\
+    Changes release, decoding, or serving stack at equal accuracy & response
+      distribution may change & No: this is a target of the fingerprint of the
+      drift monitor (Section~\ref{sec:mmd}) \\
     \bottomrule
   \end{tabularx}
   \caption{Seller behaviors considered and whether the canary subsystem is
@@ -196,3 +234,13 @@ contract and when they are sent. Provider pinning
 is assumed to work: the gateway routes each contract to the provider slug of the
 seller and records the provider that actually answered. Collusion between
 sellers and between a seller and a buyer is out of scope.
+
+The drift monitor of Section~\ref{sec:drift_architecture} considers the same
+changes whether they are announced or undisclosed, and benign, economically
+motivated, or accidental. It must tolerate stochastic variation, transient
+failures, and incomplete responses without reading each as degradation. It does
+not assume a fully adaptive provider that recognizes and selectively answers
+audit prompts. It does not identify exact weights, infer intent, provide
+cryptographic proof of execution, or certify performance outside the selected
+probe families. An alert means that evidence crossed a frozen decision rule and
+calls for review, not that fraud occurred.
