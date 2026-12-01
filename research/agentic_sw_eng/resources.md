@@ -111,7 +111,7 @@ topic.
   `helpers_root/.claude/templates/project_decisions.template.md`,
   `helpers_root/.claude/templates/project_how_we_work.template.md`
 - PR Description Template:
-  `helpers_root/.claude/templates/github_PR_description.template.md`
+  `helpers_root/.claude/templates/github_pr_description.template.md`
 - AI Instruction Template:
   `helpers_root/.claude/templates/ai.instruction_template.md`
 - auto_task Template:

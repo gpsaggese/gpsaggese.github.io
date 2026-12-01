@@ -140,16 +140,16 @@
   ```text
   claude> /notebook.brainstorm_outline <lecture file>
   ```
-  - It writes `notebook_ideas.<TAG>.md` with 5 ideas
+  - It writes `notebook.brainstorm_outline.<INPUT_REF>.md` with 5 ideas
 - Create the outline
   ```text
-  claude> /notebook.create_outline <lecture file, URL, or notebook_ideas.<TAG>.md>
+  claude> /notebook.create_outline <lecture file, URL, or notebook.brainstorm_outline.<INPUT_REF>.md>
   ```
-  - It writes `notebook_outline.<TAG>.md`, with no code
+  - It writes `notebook.create_outline.<INPUT_REF>.md`, with no code
   - Review and edit the outline: this is the cheap place to fix the design
 - Implement the outline
   ```text
-  claude> /notebook.implement_outline tutorials/${PROJ}/notebook_outline.<TAG>.md
+  claude> /notebook.implement_outline tutorials/${PROJ}/notebook.create_outline.<INPUT_REF>.md
   ```
   - It creates `<TAG>.ipynb` and `<TAG>_utils.py`
 - Pair the notebook with a `.py` file

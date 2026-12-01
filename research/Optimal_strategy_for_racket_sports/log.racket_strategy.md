@@ -30,6 +30,69 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2026-11-21: Paper Converted to LaTeX (#963)
+
+- **Issue**: [#963](https://github.com/gpsaggese/gpsaggese.github.io/issues/963),
+  from GP's meeting of 2026-11-19: the paper in LaTeX with the repo template,
+  Aahan as first author, surprising findings in the abstract, and the open
+  questions for GP inside the paper
+- **What was done**:
+  - `papers/Optimal_strategy_for_racket_sports/paper.tex`, on `papers/template`
+    (`amsart`): the text, numbers, equations, tables, figures, and sections of
+    `paper.md`, numbered as in its PDF; built with
+    `make -C papers/Optimal_strategy_for_racket_sports latex`
+  - Authors: Aahan Rembersu and GP; Pranav removed, as GP asked in the meeting
+  - Abstract: four findings, each from a section of the paper
+  - Notes for GP in colored boxes (`\gpnote`, all hidden by `\gpnotesfalse`):
+    Q19 (title), Q20 (corners claim), Q21 and Q22 (VII-B), the correction of
+    Sudo et al. (2024), and the threshold `a*` of #984 for finding (iv)
+  - `references.bib`: DOIs checked on Crossref, arXiv DOIs added, and two fixes
+    from Crossref
+  - `paper.md` is frozen and is removed once GP approves the LaTeX version
+- **Next**: GP's printed review; #984 adds `a*` to VII-B and to finding (iv)
+
+## 2026-11-15: Notebook 07 and Section VII-B, Speed vs Accuracy (#723)
+
+- **Issue**: [#723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723),
+  the last of 4 PRs: the results of the sweeps, in notebook 07 and in the paper;
+  the numbers and the decisions are in the Gdoc,
+  [Experiment 5](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0#heading=h.qrto9so35bnx)
+- **What was done**:
+  - `notebooks/racket_sports_07_speed_vs_accuracy.ipynb` and its paired `.py`, with
+    the outputs of the reduced run saved, and a test that runs it top to bottom
+  - The plots of the notebook and `save_paper_figure_data()` in its utils, with
+    tests
+  - `paper.md`: Section VII-B and its figure, from the data of the full run;
+    Proposition 1 states its assumption, and Appendix A covers the spread of
+    VII-B; the sentences that said a faster ball always looks best now point to
+    VII-B; 3 references
+  - The #723 notes of notebooks 01 and 05 point to notebook 07, and the README has
+    its row
+- **Next**: #723 is done; GP's answers to Q21 (the behavior of the spread below
+  `v0`) and Q22 (the robustness rule) in the
+  [Gdoc](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.71s0u7ftk0yx)
+  may change the wording of VII-B
+
+## 2026-11-15: Best Ball Speed and Speed Scaling Check (#723)
+
+- **Issue**: [#723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723),
+  the third of 4 PRs: how the sweeps are read, with no results yet; the planned
+  outputs are in the Gdoc,
+  [Experiment 5](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0#heading=h.qrto9so35bnx)
+- **What was done**: `notebooks/racket_sports_07_speed_vs_accuracy_utils.py`
+  - `find_best_speeds()`: the best ball speed of a sweep as a band, every speed
+    within 2 standard errors of the highest `P(winner)`, with the rule of the best
+    region of notebook 01 (P9); the loss of the fastest ball; and the speed with
+    the highest mean `P(winner)` over the half, which does not saturate
+  - `summarize_robustness()`: whether the band of each variant shares a ball
+    speed with the band of the base, so the summary reads "robust to X, not to
+    Y" (P3)
+  - `check_speed_scaling()`, `run_scaling_checks()`: with `t_r = 0` and `a > 0`,
+    scaling both speeds changes the maps, and scaling `v0` with them does not, so
+    Proposition 1 needs a spread that does not depend on the ball speed (P4)
+- **Next**: notebook 07 and Section VII-B of the paper, with the results in the
+  Gdoc, which finish #723
+
 ## 2026-11-15: Sweeps of the Ball Speed for Speed vs Accuracy (#723)
 
 - **Issue**: [#723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723),
