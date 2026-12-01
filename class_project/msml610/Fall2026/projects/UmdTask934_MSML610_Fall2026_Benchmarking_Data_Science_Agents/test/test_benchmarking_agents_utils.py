@@ -885,7 +885,9 @@ class Test_update_provenance(hunitest.TestCase):
         # Run test.
         actual = self.helper(old, new)
         # Check outputs.
-        self.assertEqual(actual["gaia_results.json.gz"], _provenance_entry("gaia"))
+        self.assertEqual(
+            actual["gaia_results.json.gz"], _provenance_entry("gaia")
+        )
         self.assertEqual(
             actual["mle_bench_readme.md"], _provenance_entry("mle2")
         )
@@ -1198,7 +1200,8 @@ class Test_plot_taxonomy_heatmap(hunitest.TestCase):
         self.assertEqual(rows, ["gaia", "swe_bench"])
         columns = [label.get_text() for label in ax.get_xticklabels()]
         self.assertEqual(
-            columns, ["python", "bash", "web_browser", "file_io", "sql", "vision"]
+            columns,
+            ["python", "bash", "web_browser", "file_io", "sql", "vision"],
         )
         # GAIA needs a web browser; SWE-bench doesn't.
         cells = ax.images[0].get_array()

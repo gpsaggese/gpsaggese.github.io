@@ -13,8 +13,9 @@ The data comes from:
 The script saves slim snapshots plus `provenance.json` (URL, revision, download
 date and sha256 of each file) under `<dst_dir>/raw/`, then builds
 `<dst_dir>/scores.csv.gz` from them and from the hand-typed results in
-`<dst_dir>/manual/` (DSBench, which publishes results only in its paper). Only the download needs internet. The
-notebooks and tests read the saved files.
+`<dst_dir>/manual/` (DSBench, which publishes results only in its paper),
+mapping model names with `<dst_dir>/model_aliases.csv`. Only the download
+needs internet. The notebooks and tests read the saved files.
 
 # Usage Example
 - Download the data into `data`, replacing the current files:

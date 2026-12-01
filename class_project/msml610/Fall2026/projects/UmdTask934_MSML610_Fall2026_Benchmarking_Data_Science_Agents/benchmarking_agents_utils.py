@@ -166,7 +166,9 @@ def load_model_aliases(file_name: str) -> Dict[Tuple[str, str], str]:
     :return: canonical name keyed by `(benchmark, model)`
     """
     raw = pd.read_csv(file_name, dtype=str, keep_default_na=False)
-    hdbg.dassert_eq(list(raw.columns), ["benchmark", "model", "canonical", "note"])
+    hdbg.dassert_eq(
+        list(raw.columns), ["benchmark", "model", "canonical", "note"]
+    )
     hdbg.dassert_is_subset(
         set(raw["benchmark"]), set(BENCHMARKS) | {_ALL_BENCHMARKS}
     )
@@ -1121,7 +1123,9 @@ def load_taxonomy(file_name: str) -> pd.DataFrame:
     loaded = set(taxonomy.loc[taxonomy["in_table"] == "yes", "benchmark"])
     missing = sorted(set(BENCHMARKS) - loaded)
     hdbg.dassert(
-        not missing, "Benchmarks in the table but not in the taxonomy: %s", missing
+        not missing,
+        "Benchmarks in the table but not in the taxonomy: %s",
+        missing,
     )
     return taxonomy
 

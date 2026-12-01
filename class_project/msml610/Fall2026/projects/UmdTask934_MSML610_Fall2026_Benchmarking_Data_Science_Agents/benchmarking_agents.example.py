@@ -16,7 +16,8 @@
 # %% [markdown]
 # # Published benchmark results: a first look
 #
-# - Explore the committed SWE-bench and GAIA leaderboard results offline
+# - Explore the committed SWE-bench, GAIA, MLE-bench and DSBench results
+#   offline
 # - The walkthrough:
 #   - Check the table and its sources
 #   - Inspect submission counts and scores within each benchmark
@@ -24,7 +25,9 @@
 # - Scores are fractions between 0 and 1
 #   - SWE-bench measures resolved coding tasks
 #   - GAIA measures accuracy on reasoning questions
-#   - The two metrics describe different tasks and are not interchangeable
+#   - MLE-bench measures the share of Kaggle competitions with a medal
+#   - DSBench measures data analysis accuracy and data modeling quality
+#   - The metrics describe different tasks and are not interchangeable
 
 # %%
 # %load_ext autoreload
@@ -171,8 +174,69 @@ plt.show()
 # - Sorts dates and plots their cumulative maximum
 
 # %% [markdown]
+# ## Cell 1.6: Inspect the top 10 MLE-bench submissions
+#
+# - Rank agents by the share of the 75 competitions where they won a medal
+# - The `low`, `medium` and `high` rows split the same runs by competition
+#   complexity; `all` is the headline score
+# - `unknown` marks ensembles or undisclosed models
+
+# %%
+# Select the overall MLE-bench rows before ranking.
+mle_bench = overall.loc[overall["benchmark"] == "mle_bench"]
+top_mle_bench = mle_bench.nlargest(10, "score")
+display(top_mle_bench[["agent", "model_raw", "model", "score", "date"]])
+
+# %% [markdown]
+# ## Cell 1.7: Find the models scored on two or more benchmarks
+#
+# - The `model` column holds one canonical name per model, from
+#   `data/model_aliases.csv`; `model_raw` keeps the published name
+# - A cross-benchmark comparison can only use models that appear on both
+#   benchmarks, so the counts below are its sample sizes
+# - Small counts mean wide uncertainty in any correlation
+
+# %%
+# Count, for each model, the benchmarks with an overall score.
+coverage = bagutil.get_model_coverage(scores)
+multi = coverage.loc[coverage["n_benchmarks"] >= 2]
+print("models_on_2_or_more_benchmarks=", len(multi))
+display(multi.head(15))
+
+# %%
+# Count the shared models of each pair of benchmarks.
+pairs = [
+    (a, b)
+    for i, a in enumerate(bagutil.BENCHMARKS)
+    for b in bagutil.BENCHMARKS[i + 1 :]
+]
+shared = pd.DataFrame(
+    [(a, b, int((coverage[a] & coverage[b]).sum())) for a, b in pairs],
+    columns=["benchmark_a", "benchmark_b", "shared_models"],
+)
+display(shared.sort_values("shared_models", ascending=False))
+
+# %% [markdown]
+# ## Cell 1.8: Compare the benchmarks by task and tools
+#
+# - `data/taxonomy.csv` classifies the 4 loaded benchmarks and 5 more from
+#   the repo's survey of data science benchmarks
+# - The heatmap shows which tools an agent needs for each benchmark
+# - Task style and tools are our classification, from each benchmark's paper
+
+# %%
+# Load the taxonomy and show its main columns.
+taxonomy = bagutil.load_taxonomy("data/taxonomy.csv")
+display(taxonomy[["benchmark", "task_style", "metric", "n_tasks", "in_table"]])
+
+# %%
+# Draw the benchmark x tool grid with the tested utility.
+ax = bagutil.plot_taxonomy_heatmap(taxonomy)
+plt.show()
+
+# %% [markdown]
 # ## Next steps
 #
-# - Keep comparisons within each benchmark until model aliases are curated
-# - Use the API notebook for the schema and loader walkthrough
-# - next: MLE-bench, DSBench, model aliases (PR 2)
+# - Compare rankings only within a benchmark and split: the metrics differ
+# - Use the API notebook for the schema, loader and alias walkthrough
+# - next: cross-benchmark correlation (PR 3)
