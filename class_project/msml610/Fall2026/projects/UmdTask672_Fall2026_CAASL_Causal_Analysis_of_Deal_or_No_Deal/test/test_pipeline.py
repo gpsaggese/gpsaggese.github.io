@@ -16,7 +16,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.slow]
 
 @pytest.fixture(scope="module")
 def pipeline_stages():
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[1]
     raw = load_zbw(project_root / "data/raw/zbw/deal-data.txt")
     cleaned = clean(raw)
     reconstructed, mismatches = build_dataset(cleaned)
