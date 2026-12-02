@@ -13,9 +13,11 @@ Import as:
 import benchmarking_agents_utils as bagutil
 """
 
+import contextlib
 import datetime
 import gzip
 import hashlib
+import io
 import json
 import logging
 import os
@@ -33,6 +35,8 @@ import pandas as pd
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hnotebook as hnotebo
+
+import gaia_scorer as gascor
 
 _LOG = logging.getLogger(__name__)
 
@@ -665,6 +669,30 @@ def fetch_gaia(dst_dir: str, *, revision: str) -> Dict[str, str]:
         file_name, url=url, revision=served, retrieved=_today()
     )
     return entry
+
+
+# #############################################################################
+# Reproducibility audit
+# #############################################################################
+
+
+def score_gaia_answer(prediction: str, truth: str) -> bool:
+    """
+    Score an answer with the unchanged official GAIA scorer.
+
+    Source revision, SHA256, attribution, and licence information are in
+    `gaia_scorer.provenance.json`. Suppress the scorer's diagnostic prints
+    because they contain predictions that must not leak into audit logs.
+    The official normalization, comparisons, and warnings are preserved.
+
+    :param prediction: model answer, held in memory only
+    :param truth: reference answer, held in memory only
+    :return: whether the official scorer considers the answer correct
+    """
+    # Keep upstream scoring unchanged while discarding answer-bearing stdout.
+    with contextlib.redirect_stdout(io.StringIO()):
+        correct = gascor.question_scorer(prediction, truth)
+    return correct
 
 
 # #############################################################################

@@ -4,6 +4,7 @@ Import as:
 import test.test_benchmarking_agents_utils as ttbeagut
 """
 
+import contextlib
 import io
 import logging
 import os
@@ -780,3 +781,165 @@ class Test_plot_best_score_over_time(hunitest.TestCase):
             bagutil.plot_best_score_over_time(
                 df, benchmark=benchmark, split=split
             )
+
+
+# #############################################################################
+# Reproducibility audit
+# #############################################################################
+
+
+class Test_score_gaia_answer(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.score_gaia_answer()`.
+    """
+
+    def helper(self, prediction: str, truth: str, expected: bool) -> None:
+        """
+        Check official scoring behavior without exposing answer text.
+
+        All examples are synthetic and contain no GAIA dataset answers.
+
+        :param prediction: synthetic model answer
+        :param truth: synthetic reference answer
+        :param expected: expected correctness
+        """
+        # Run test and capture any answer-bearing diagnostic output.
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            actual = bagutil.score_gaia_answer(prediction, truth)
+        # Check outputs.
+        self.assertIs(actual, expected)
+        self.assert_equal(output.getvalue(), "")
+
+    def test1(self) -> None:
+        """
+        Test that numerically equivalent integer and decimal answers match.
+        """
+        # Prepare inputs.
+        prediction = "3"
+        truth = "3.0"
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test2(self) -> None:
+        """
+        Test that currency symbols and thousands separators are normalized.
+        """
+        # Prepare inputs.
+        prediction = "$1,000"
+        truth = "1000"
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test3(self) -> None:
+        """
+        Test that all whitespace, including internal spaces, is removed.
+        """
+        # Prepare inputs.
+        prediction = "sea gull"
+        truth = "seagull"
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test4(self) -> None:
+        """
+        Test case folding and ASCII punctuation removal for plain text.
+        """
+        # Prepare inputs.
+        prediction = "Paris"
+        truth = "paris."
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test5(self) -> None:
+        """
+        Test whitespace normalization inside an ordered numeric list.
+        """
+        # Prepare inputs.
+        prediction = "1, 2, 3"
+        truth = "1,2,3"
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test6(self) -> None:
+        """
+        Test that lists of different lengths do not match.
+        """
+        # Prepare inputs.
+        prediction = "1,2"
+        truth = "1,2,3"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs, including the official generic warning.
+        with self.assertWarns(UserWarning):
+            self.helper(prediction, truth, expected)
+
+    def test7(self) -> None:
+        """
+        Test that unsupported units are not stripped from a numeric answer.
+        """
+        # Prepare inputs.
+        prediction = "3 km"
+        truth = "3"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test8(self) -> None:
+        """
+        Test that list order matters.
+        """
+        # Prepare inputs.
+        prediction = "3,2,1"
+        truth = "1,2,3"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test9(self) -> None:
+        """
+        Test that punctuation is retained for textual list elements.
+        """
+        # Prepare inputs.
+        prediction = "Paris,London"
+        truth = "Paris.,London"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test10(self) -> None:
+        """
+        Test that semicolons and commas both separate list elements.
+        """
+        # Prepare inputs.
+        prediction = "1; 2; 3"
+        truth = "1,2,3"
+        # Prepare outputs.
+        expected = True
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
+
+    def test11(self) -> None:
+        """
+        Test that different numeric values do not match.
+        """
+        # Prepare inputs.
+        prediction = "4"
+        truth = "5"
+        # Prepare outputs.
+        expected = False
+        # Run test and check outputs.
+        self.helper(prediction, truth, expected)
