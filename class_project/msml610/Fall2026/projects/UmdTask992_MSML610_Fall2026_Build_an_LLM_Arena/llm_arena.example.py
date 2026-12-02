@@ -14,130 +14,38 @@
 # ---
 
 # %% [markdown]
-# # Description
+# # LLM Arena: end-to-end study
 #
-# This notebook examines ...
+# This notebook will hold our end-to-end study: collecting votes in the arena,
+# ranking the contestants, and answering our three questions.
 #
-# The name of this notebook should follow the format: `<tool>.example.ipynb` (e.g., `pycaret.example.ipynb` for a pycaret example).
+# 1. **Vote budget**: how many votes does a stable ranking need, and does picking
+#    the most uncertain pairs first reduce that number?
+# 2. **Judge vs. human**: does an LLM judge rank the contestants the way human
+#    voters do, and where does it disagree?
+# 3. **Category flips**: does the winner change from one kind of prompt to
+#    another?
 #
-# References:
-# - Add description of what the notebook does.
-# - Point to references, e.g. (tool.example.md)
-# - Add citations.
-# - Keep the notebook flow clear.
-# - Comments should be imperative and have a period at the end.
-# - Your code should be well commented.
-#
-# Guide: https://github.com/causify-ai/helpers/blob/master/docs/coding/all.jupyter_notebook.how_to_guide.md
+# It is built up over the next iterations of the PR. For now it only loads the
+# data, using the functions introduced in `llm_arena.API.ipynb`.
 
-# %% [markdown]
-# ## Imports
+# %%
+# %pip install --quiet --root-user-action=ignore pyarrow==23.0.1
 
 # %%
 # %load_ext autoreload
 # %autoreload 2
 
-# System libraries.
 import logging
 
-# Third-party libraries.
-# import numpy as np
-# import pandas as pd
-# import seaborn as sns
-# import matplotlib.pyplot as plt
-
-# %%
-# # To install additional packages, use:
-# import helpers.hmodule as hmodule
-# hmodule.install_module_if_not_present(
-#     ["pycaret"],
-#     use_activate=True,
-#     use_sudo=False,
-#     venv_path="/opt/venv",
-# )
-
-# %%
-# Use this for most notebooks.
-import helpers.hdbg as hdbg
-import helpers.hnotebook as hnotebook
+import class_project.msml610.Fall2026.projects.UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena.llm_arena_utils as lautils
 
 _LOG = logging.getLogger(__name__)
+lautils.init_loggers(_LOG)
 
-# Initialize notebook configuration and logging.
-hdbg.init_logger(verbosity=logging.INFO)
-hnotebook.config_notebook()
-
-# Convert `display` into `print()`.
-try:
-    from IPython.display import display
-except ImportError:
-    display = print  # type: ignore
-
-
-# %% [markdown]
-# ## Make the notebook flow clear
-#
-# Each notebook needs to follow a clear and logical flow, e.g:
-# - Load data
-# - Compute stats
-# - Clean data
-# - Compute stats
-# - Do analysis
-# - Show results
-
+DATA_DIR = "data"
 
 # %%
-class Template:
-    """
-    Brief imperative description of what the class does in one line, if needed.
-    """
-
-    def __init__(self) -> None:
-        """
-        Initialize the Template class.
-        """
-        pass
-
-    def method1(self, arg1: int) -> None:
-        """
-        Brief imperative description of what the method does in one line.
-
-        You can elaborate more in the method docstring in this section, for e.g. explaining
-        the formula/algorithm. Every method/function should have a docstring, typehints and include the
-        parameters and return as follows:
-
-        :param arg1: description of arg1
-        :return: description of return
-        """
-        # Code blocks go here.
-        # Make sure to include comments to explain what the code is doing.
-        # No empty lines between code blocks.
-        pass
-
-
-def template_function(arg1: int) -> None:
-    """
-    Brief imperative description of what the function does in one line.
-
-    You can elaborate more in the function docstring in this section, for e.g. explaining
-    the formula/algorithm. Every function should have a docstring, typehints and include the
-    parameters and return as follows:
-
-    :param arg1: description of arg1
-    :return: description of return
-    """
-    # Code blocks go here.
-    # Make sure to include comments to explain what the code is doing.
-    # No empty lines between code blocks.
-    pass
-
-
-# %% [markdown]
-# ## The flow should be highlighted using headings in markdown
-# ```
-# # Level 1
-# ## Level 2
-# ### Level 3
-# ```
-
-# %%
+raw = lautils.load_mt_bench(DATA_DIR)
+votes = lautils.build_vote_log(raw)
+lautils.summarize_votes(votes)
