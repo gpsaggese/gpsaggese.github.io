@@ -1,0 +1,584 @@
+"""
+Build benchmark documents with exactly N known bare `except:` violations.
+
+A document is made in three steps:
+1. Build a clean base document of about L lines from top-level chunks
+   (functions, classes, statements) of real Python files that have 0
+   violations.
+2. Turn natural places into violations first: the last handler of a `try`,
+   e.g. `except ValueError:`, becomes `except:` (undoing a natural fix).
+3. If there are fewer natural places than N, wrap single-line statements in
+   synthetic `try:` / `except:` / `pass` blocks for the rest. Some synthetic
+   blocks get a typed `except Exception:` instead, as decoys, so that looking
+   synthetic does not give the answer away.
+
+Every violation is tagged "natural" or "synthetic", and the result is
+re-checked with `checker_lib`: the violation lines must be exactly the
+injected lines. This is the ground truth of the benchmark.
+
+Import as:
+
+import inject_lib as injlib
+"""
+
+import argparse
+import ast
+import dataclasses
+import hashlib
+import json
+import logging
+import pathlib
+import random
+import sys
+import sysconfig
+from typing import Dict, List, Optional, Sequence, Tuple
+
+import checker_lib as chelib
+
+_LOG = logging.getLogger(__name__)
+
+# Lines added by one synthetic block: `try:`, `except ...:`, `pass`.
+_LINES_PER_BLOCK = 3
+# Folder names skipped when loading the standard library.
+_SKIP_DIRS = {"test", "tests", "idlelib", "site-packages", "__pycache__"}
+# Files written by the Python build or the packager, not library code.
+_BUILD_FILES = {"sitecustomize.py", "_missing_stdlib_info.py"}
+# Pinned list of standard-library files and their sha256, so every machine
+# builds the same documents (see `load_corpus`).
+CORPUS_MANIFEST = pathlib.Path(__file__).with_name("corpus_manifest.json")
+
+# A corpus is a list of (file name, top-level chunks of that file).
+Corpus = List[Tuple[str, List[str]]]
+
+
+# #############################################################################
+# Data
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class Site:
+    """
+    One injected violation.
+    """
+
+    # 1-based line of the `except:` in the final document.
+    line: int
+    # "natural" (undone fix) or "synthetic" (added block).
+    kind: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Document:
+    """
+    A benchmark document and its ground truth.
+    """
+
+    text: str
+    # Injected violations, sorted by line.
+    sites: List[Site]
+    # Lines of the `except Exception:` decoys (not violations).
+    decoy_lines: List[int]
+    # Number of lines of `text`.
+    n_lines: int
+    seed: int
+
+
+# #############################################################################
+# Corpus
+# #############################################################################
+
+
+def split_top_level_chunks(source: str) -> List[str]:
+    """
+    Split a module into chunks, one per top-level statement.
+
+    The first chunk also holds the module header (comments, docstring).
+    Decorators stay with their function or class. `from __future__` imports
+    are dropped since they are only valid at the top of a file.
+
+    :param source: Python source code
+    :return: chunks whose concatenation is the module (minus dropped ones)
+    """
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    if not tree.body:
+        return []
+    starts = []
+    for node in tree.body:
+        decorators = getattr(node, "decorator_list", [])
+        starts.append(min([node.lineno] + [d.lineno for d in decorators]))
+    starts[0] = 1
+    ends = starts[1:] + [len(lines) + 1]
+    chunks = []
+    for node, start, end in zip(tree.body, starts, ends):
+        if isinstance(node, ast.ImportFrom) and node.module == "__future__":
+            continue
+        chunk = "".join(lines[start - 1 : end - 1])
+        if not chunk.endswith("\n"):
+            chunk += "\n"
+        chunks.append(chunk)
+    return chunks
+
+
+def _is_skipped(rel: pathlib.Path) -> bool:
+    """
+    Return whether a file (path relative to the root) is left out of the corpus.
+    """
+    parts = rel.parts
+    return bool(
+        _SKIP_DIRS & set(parts)
+        or rel.name in _BUILD_FILES
+        or rel.name.startswith("_sysconfigdata_")
+        or any(p.startswith("config-") for p in parts[:-1])
+    )
+
+
+def list_corpus_files(root: Optional[str] = None) -> Dict[str, str]:
+    """
+    Return {relative path: sha256} of the candidate files under `root`.
+
+    :param root: folder to scan; defaults to this Python's standard library
+    """
+    root_path = pathlib.Path(root or sysconfig.get_paths()["stdlib"])
+    files = {}
+    for path in sorted(root_path.rglob("*.py")):
+        rel = path.relative_to(root_path)
+        if not _is_skipped(rel):
+            files[str(rel)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return files
+
+
+def read_manifest(path: str) -> Tuple[str, Dict[str, str]]:
+    """
+    Return (Python version, {relative path: sha256}) of a manifest or listing.
+
+    The committed manifest stores paths and hashes as two parallel lists, so
+    no line holds a file name next to its hash. Otherwise gitleaks reads
+    hashes of files like `secrets.py` or `token.py` as leaked keys. Listings
+    from `--list_files` keep the plain {"files": {path: sha256}} form.
+    """
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if "files" in data:
+        files = dict(data["files"])
+    else:
+        if len(data["paths"]) != len(data["sha256"]):
+            raise ValueError(f"{path}: paths and sha256 have different lengths")
+        files = dict(zip(data["paths"], data["sha256"]))
+    return data["python"], files
+
+
+def manifest_text(python: str, files: Dict[str, str]) -> str:
+    """
+    Return the JSON text of a committed manifest (parallel lists, sorted).
+    """
+    paths = sorted(files)
+    data = {"python": python, "paths": paths, "sha256": [files[p] for p in paths]}
+    return json.dumps(data, indent=1) + "\n"
+
+
+def corpus_id(manifest: Optional[str] = None) -> str:
+    """
+    Return a short id of the pinned corpus (12 hex chars).
+
+    The id depends only on the Python version and the (path, sha256) pairs,
+    not on how the manifest file is laid out, so it is the same for the old
+    {"files": {...}} layout and the parallel-list layout.
+    """
+    python, files = read_manifest(str(manifest or CORPUS_MANIFEST))
+    canonical = json.dumps(
+        {"python": python, "files": dict(sorted(files.items()))}, indent=1
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
+
+
+def _pinned_paths(root_path: pathlib.Path, manifest: str) -> List[pathlib.Path]:
+    """
+    Return the manifest's files under `root_path`, raising if any differs.
+    """
+    python, files = read_manifest(manifest)
+    bad = []
+    paths = []
+    for rel, sha in sorted(files.items()):
+        path = root_path / rel
+        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+            bad.append(rel)
+        paths.append(path)
+    if bad:
+        raise ValueError(
+            f"{len(bad)} corpus files are missing or differ from {manifest} "
+            f"(pinned to Python {python}), e.g. {bad[:5]}. "
+            "Build documents inside the project Docker image."
+        )
+    return paths
+
+
+def load_corpus(
+    root: Optional[str] = None,
+    *,
+    rule: str = "bare_except",
+    manifest: Optional[str] = None,
+) -> Corpus:
+    """
+    Load the clean Python files under `root` as top-level chunks.
+
+    A file is kept only if it parses and has 0 violations of `rule`
+    (hard rule: ground truth by construction).
+
+    The standard library differs a little between machines (build files,
+    packager patches), and every document depends on the whole corpus. So by
+    default only the files pinned in `corpus_manifest.json` are loaded, and
+    each must match its sha256, or this raises.
+
+    :param root: folder to scan; defaults to this Python's standard library
+    :param rule: rule the files must be clean for
+    :param manifest: JSON of pinned files; defaults to `CORPUS_MANIFEST` for
+        the standard library, and to no manifest (all files) for another root
+    :return: (relative path, chunks) per file, sorted by path
+    """
+    root_path = pathlib.Path(root or sysconfig.get_paths()["stdlib"])
+    if manifest is None and root is None:
+        manifest = str(CORPUS_MANIFEST)
+    if manifest:
+        paths = _pinned_paths(root_path, manifest)
+    else:
+        paths = [
+            p
+            for p in sorted(root_path.rglob("*.py"))
+            if not _is_skipped(p.relative_to(root_path))
+        ]
+    corpus: Corpus = []
+    for path in paths:
+        try:
+            source = path.read_text(encoding="utf-8")
+            if chelib.find_violations(source, rule):
+                continue
+            chunks = split_top_level_chunks(source)
+        except (SyntaxError, UnicodeDecodeError, ValueError):
+            continue
+        if chunks:
+            corpus.append((str(path.relative_to(root_path)), chunks))
+    _LOG.info("Loaded %d clean files from %s", len(corpus), root_path)
+    return corpus
+
+
+def build_base_document(corpus: Corpus, n_lines: int, seed: int) -> str:
+    """
+    Concatenate corpus chunks into a clean document of at most `n_lines`.
+
+    Files are visited in a seeded random order and their chunks in file
+    order, taking every chunk that still fits.
+
+    :param corpus: output of `load_corpus()`
+    :param n_lines: target number of lines
+    :param seed: random seed
+    :return: source code with at most `n_lines` lines
+    """
+    if n_lines <= 0:
+        raise ValueError(f"n_lines must be positive, got {n_lines}")
+    rng = random.Random(seed)
+    order = list(range(len(corpus)))
+    rng.shuffle(order)
+    parts = []
+    remaining = n_lines
+    for idx in order:
+        for chunk in corpus[idx][1]:
+            size = chunk.count("\n")
+            if size <= remaining:
+                parts.append(chunk)
+                remaining -= size
+            if remaining == 0:
+                break
+        if remaining == 0:
+            break
+    return "".join(parts)
+
+
+# #############################################################################
+# Injection places
+# #############################################################################
+
+
+def find_natural_hosts(source: str) -> List[int]:
+    """
+    Return the lines of handlers that can be turned into a bare `except:`.
+
+    A host is the last handler of a `try` (a bare `except:` must be last),
+    with a type on a single line and no `as name` (the body could use it).
+
+    :param source: Python source code
+    :return: sorted 1-based lines of the `except` keywords
+    """
+    tree = ast.parse(source)
+    hosts = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Try) or not node.handlers:
+            continue
+        handler = node.handlers[-1]
+        if handler.type is None or handler.name is not None:
+            continue
+        if handler.type.lineno != handler.type.end_lineno:
+            continue
+        if handler.type.lineno != handler.lineno:
+            continue
+        hosts.append(handler.lineno)
+    return sorted(hosts)
+
+
+_WRAPPABLE = (
+    ast.Assign,
+    ast.AugAssign,
+    ast.AnnAssign,
+    ast.Expr,
+    ast.Return,
+    ast.Delete,
+    ast.Raise,
+    ast.Assert,
+)
+
+
+def find_wrappable_lines(source: str) -> List[int]:
+    """
+    Return the lines of simple statements that can be put in a `try` block.
+
+    A statement qualifies if it is a simple statement (assignment, call,
+    return, ...), fits on one line, is alone on its line, and is not a
+    docstring.
+
+    :param source: Python source code
+    :return: sorted 1-based lines
+    """
+    tree = ast.parse(source)
+    lines = source.splitlines()
+    stmt_count: dict = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.stmt):
+            stmt_count[node.lineno] = stmt_count.get(node.lineno, 0) + 1
+    wrappable = []
+    for node in ast.walk(tree):
+        if not isinstance(node, _WRAPPABLE):
+            continue
+        if node.lineno != node.end_lineno or stmt_count[node.lineno] != 1:
+            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        line = lines[node.lineno - 1]
+        if line[: node.col_offset].strip() or line.rstrip().endswith("\\"):
+            continue
+        wrappable.append(node.lineno)
+    return sorted(wrappable)
+
+
+# #############################################################################
+# Injection
+# #############################################################################
+
+
+def _make_bare(line: str) -> str:
+    """
+    Turn `except ValueError:  # note` into `except:  # note`.
+    """
+    start = line.index("except")
+    colon = line.index(":", start)
+    return line[:start] + "except" + line[colon:]
+
+
+def inject(
+    source: str, n: int, seed: int, *, decoy_ratio: float = 1.0
+) -> Document:
+    """
+    Insert exactly `n` bare `except:` violations into a clean `source`.
+
+    Natural hosts are used first. Synthetic blocks cover the rest, plus up to
+    `round(n_synthetic * decoy_ratio)` decoy blocks with `except Exception:`
+    (fewer if there are not enough statements to wrap).
+
+    :param source: clean Python source (0 violations)
+    :param n: number of violations to insert
+    :param seed: random seed for choosing places
+    :param decoy_ratio: decoys per synthetic violation
+    :return: the document and its ground truth
+    :raises ValueError: if `source` is not clean or `n` places do not fit
+    """
+    if chelib.find_bare_excepts(source):
+        raise ValueError("Base document is not clean")
+    rng = random.Random(seed)
+    hosts = find_natural_hosts(source)
+    n_natural = min(n, len(hosts))
+    n_synthetic = n - n_natural
+    wrappable = find_wrappable_lines(source)
+    if n_synthetic > len(wrappable):
+        raise ValueError(
+            f"Cannot fit n={n}: {len(hosts)} natural hosts and "
+            f"{len(wrappable)} wrappable statements"
+        )
+    n_decoys = min(round(n_synthetic * decoy_ratio), len(wrappable) - n_synthetic)
+    natural = set(rng.sample(hosts, n_natural))
+    blocks = rng.sample(wrappable, n_synthetic + n_decoys)
+    synthetic = set(blocks[:n_synthetic])
+    decoys = set(blocks[n_synthetic:])
+    # Rewrite top to bottom, tracking how far each original line moved.
+    out: List[str] = []
+    sites: List[Site] = []
+    decoy_lines: List[int] = []
+    for i, line in enumerate(source.splitlines(keepends=True), start=1):
+        if i in natural:
+            sites.append(Site(len(out) + 1, "natural"))
+            out.append(_make_bare(line))
+        elif i in synthetic or i in decoys:
+            indent = line[: len(line) - len(line.lstrip())]
+            header = "except:" if i in synthetic else "except Exception:"
+            out.append(f"{indent}try:\n")
+            out.append(f"    {line}" if line.endswith("\n") else f"    {line}\n")
+            if i in synthetic:
+                sites.append(Site(len(out) + 1, "synthetic"))
+            else:
+                decoy_lines.append(len(out) + 1)
+            out.append(f"{indent}{header}\n")
+            out.append(f"{indent}    pass\n")
+        else:
+            out.append(line)
+    text = "".join(out)
+    # The checker must find exactly the injected lines.
+    found = chelib.find_bare_excepts(text)
+    expected = [site.line for site in sites]
+    if found != expected:
+        raise AssertionError(f"Checker found {found}, injected {expected}")
+    return Document(
+        text=text,
+        sites=sites,
+        decoy_lines=decoy_lines,
+        n_lines=text.count("\n"),
+        seed=seed,
+    )
+
+
+def _planned_lines(
+    corpus: Corpus, n: int, base_lines: int, seed: int, decoy_ratio: float
+) -> Optional[int]:
+    """
+    Return the final length for a base of `base_lines`, or None if `n` does
+    not fit in that base.
+    """
+    base = build_base_document(corpus, base_lines, seed)
+    n_synthetic = max(0, n - len(find_natural_hosts(base)))
+    n_wrappable = len(find_wrappable_lines(base))
+    if n_synthetic > n_wrappable:
+        return None
+    n_decoys = min(round(n_synthetic * decoy_ratio), n_wrappable - n_synthetic)
+    return base.count("\n") + _LINES_PER_BLOCK * (n_synthetic + n_decoys)
+
+
+def make_document(
+    corpus: Corpus,
+    n: int,
+    n_lines: int,
+    seed: int,
+    *,
+    decoy_ratio: float = 1.0,
+    min_fill: float = 0.95,
+) -> Document:
+    """
+    Build a document of about `n_lines` lines with exactly `n` violations.
+
+    Synthetic blocks add lines, so the base document must be shorter than
+    `n_lines`. A binary search finds the longest base whose final length
+    (base plus blocks) is at most `n_lines`.
+
+    :param corpus: output of `load_corpus()`
+    :param n: number of violations
+    :param n_lines: target length L
+    :param seed: random seed for the base text and the places
+    :param decoy_ratio: decoys per synthetic violation
+    :param min_fill: the final length must be at least this share of L
+    :return: the document and its ground truth
+    :raises ValueError: if the cell (n, n_lines) cannot be built
+    """
+    lo, hi = 1, n_lines
+    best_base, best_len = None, 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        planned = _planned_lines(corpus, n, mid, seed, decoy_ratio)
+        if planned is None:
+            # Base too short to hold the synthetic blocks: grow it.
+            lo = mid + 1
+        elif planned > n_lines:
+            hi = mid - 1
+        else:
+            if planned > best_len:
+                best_base, best_len = mid, planned
+            lo = mid + 1
+    if best_base is None or best_len < min_fill * n_lines:
+        raise ValueError(
+            f"Cannot build n={n} in {n_lines} lines (best {best_len} lines)"
+        )
+    base = build_base_document(corpus, best_base, seed)
+    return inject(base, n, seed, decoy_ratio=decoy_ratio)
+
+
+# #############################################################################
+# Command line
+# #############################################################################
+
+
+def intersect_listings(paths: Sequence[str]) -> Dict[str, object]:
+    """
+    Return a manifest of the files with the same sha256 in every listing.
+
+    Listings come from `--list_files` on different machines, which must run
+    the same Python version.
+    """
+    listings = [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in paths]
+    versions = {x["python"] for x in listings}
+    if len(versions) != 1:
+        raise ValueError(f"Listings come from different Pythons: {versions}")
+    common = dict(listings[0]["files"])
+    for other in listings[1:]:
+        common = {k: v for k, v in common.items() if other["files"].get(k) == v}
+    return {"python": versions.pop(), "files": dict(sorted(common.items()))}
+
+
+def _main() -> None:
+    """
+    Write one document and print its ground truth, e.g.:
+
+    > python inject_lib.py --n 10 --lines 500 --seed 0 --out doc.py
+    """
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    parser.add_argument("--n", type=int)
+    parser.add_argument("--lines", type=int)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--list_files",
+        action="store_true",
+        help="write {path: sha256} of this Python's standard library to --out",
+    )
+    parser.add_argument(
+        "--intersect",
+        nargs="+",
+        help="write a manifest of the files equal in all these listings to --out",
+    )
+    args = parser.parse_args()
+    if args.list_files:
+        out = {"python": sys.version.split()[0], "files": list_corpus_files()}
+        pathlib.Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
+        return
+    if args.intersect:
+        manifest = intersect_listings(args.intersect)
+        pathlib.Path(args.out).write_text(
+            manifest_text(manifest["python"], manifest["files"]), encoding="utf-8"
+        )
+        print(f"{args.out}: {len(manifest['files'])} files")
+        return
+    corpus = load_corpus()
+    doc = make_document(corpus, args.n, args.lines, args.seed)
+    pathlib.Path(args.out).write_text(doc.text, encoding="utf-8")
+    print(f"{args.out}: {doc.n_lines} lines")
+    for site in doc.sites:
+        print(f"  violation line {site.line} ({site.kind})")
+    print(f"  decoys: {doc.decoy_lines}")
+
+
+if __name__ == "__main__":
+    _main()
