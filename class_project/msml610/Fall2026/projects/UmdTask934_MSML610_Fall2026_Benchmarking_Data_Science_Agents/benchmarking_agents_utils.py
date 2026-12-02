@@ -14,6 +14,8 @@ import benchmarking_agents_utils as bagutil
 """
 
 import contextlib
+import copy
+import csv
 import datetime
 import gzip
 import hashlib
@@ -27,7 +29,7 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 import matplotlib.axes as maxes
 import matplotlib.dates as mdates
@@ -881,6 +883,230 @@ def score_gaia_answer(prediction: str, truth: str) -> bool:
     with contextlib.redirect_stdout(io.StringIO()):
         correct = gascor.question_scorer(prediction, truth)
     return correct
+
+
+class AuditCheckpoint:
+    """
+    Persist a frozen audit, scored results, and per-request token accounting.
+
+    An exclusive lock file prevents concurrent writers. JSON and CSV updates
+    replace complete files atomically. Pending reservations survive crashes:
+    uncertain requests must be reviewed before a run can resume.
+    """
+
+    def __init__(
+        self, output_dir: str, config: Dict[str, Any], sample: pd.DataFrame
+    ) -> None:
+        """
+        Create or reopen a checkpoint without changing its experiment.
+
+        :param output_dir: directory for non-sensitive audit artifacts
+        :param config: immutable model, sampling, and runtime configuration
+        :param sample: frozen manifest containing IDs and exclusion reasons
+        """
+        self.output_dir = output_dir
+        self.config = config
+        self.sample = sample.copy()
+        hio.create_dir(output_dir, incremental=True)
+        self._lock_file = os.path.join(output_dir, ".audit.lock")
+        try:
+            # O_EXCL also works on Docker Desktop bind mounts, where advisory
+            # flock locks may not exclude a second handle in the same process.
+            descriptor = os.open(
+                self._lock_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600
+            )
+        except FileExistsError:
+            raise RuntimeError(
+                "Audit lock exists; ensure no runner is active before removing it"
+            ) from None
+        self._lock = os.fdopen(descriptor, "w")
+        try:
+            self._initialize()
+        except BaseException:
+            self.close()
+            raise
+
+    def _write_json(self, file_name: str, data: Dict[str, Any]) -> None:
+        """
+        Atomically replace a JSON checkpoint file.
+
+        :param file_name: destination path
+        :param data: non-sensitive checkpoint data
+        """
+        temporary = file_name + ".tmp"
+        with open(temporary, "w") as stream:
+            json.dump(data, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, file_name)
+
+    def _initialize(self) -> None:
+        """
+        Validate an existing experiment or initialize its files.
+        """
+        config_file = os.path.join(self.output_dir, "run_config.json")
+        sample_file = os.path.join(self.output_dir, "sample.csv")
+        self.state_file = os.path.join(self.output_dir, "audit_state.json")
+        self.results_file = os.path.join(self.output_dir, "gaia_audit.csv")
+        existing = os.path.exists(config_file)
+        if existing:
+            saved = hio.from_json(config_file)
+            hdbg.dassert_eq(saved, self.config, "Audit configuration changed")
+            hdbg.dassert_file_exists(sample_file)
+            saved_sample = pd.read_csv(sample_file, keep_default_na=False)
+            hdbg.dassert(
+                saved_sample.equals(self.sample), "Frozen audit sample changed"
+            )
+        else:
+            hdbg.dassert(
+                not os.path.exists(self.results_file)
+                and not os.path.exists(self.state_file),
+                "Existing audit files have no experiment configuration",
+            )
+            temporary = sample_file + ".tmp"
+            self.sample.to_csv(temporary, index=False)
+            os.replace(temporary, sample_file)
+            self._write_json(config_file, self.config)
+        if os.path.exists(self.state_file):
+            self.state = hio.from_json(self.state_file)
+        else:
+            hdbg.dassert(not existing, "Existing audit state is missing")
+            self.state = {
+                "daily_tokens": {}, "task_usage": {}, "pending": None
+            }
+            self._write_json(self.state_file, self.state)
+        if self.state["pending"] is not None:
+            raise RuntimeError(
+                "An earlier request has uncertain usage; review its pending "
+                "reservation before resuming"
+            )
+        self.results: List[Dict[str, Any]] = []
+        if os.path.exists(self.results_file):
+            summarize_audit_results(self.results_file)
+            with open(self.results_file, newline="") as stream:
+                self.results = list(csv.DictReader(stream))
+            for row in self.results:
+                hdbg.dassert_eq(row["model_id"], self.config["model_id"])
+                hdbg.dassert_eq(row["framework"], self.config["framework"])
+                hdbg.dassert_in(row["task_id"], self.selected_ids())
+                hdbg.dassert_in(row["task_id"], self.state["task_usage"])
+                usage = self.state["task_usage"][row["task_id"]]
+                hdbg.dassert_eq(int(row["tokens"]), usage["tokens"])
+                hdbg.dassert_eq(int(row["steps"]), usage["steps"])
+        else:
+            hdbg.dassert(not existing, "Existing audit results are missing")
+            self._write_results()
+
+    def _write_results(self) -> None:
+        """
+        Atomically replace the permitted audit result fields only.
+        """
+        temporary = self.results_file + ".tmp"
+        with open(temporary, "w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=AUDIT_COLUMNS)
+            writer.writeheader()
+            writer.writerows(self.results)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, self.results_file)
+
+    def selected_ids(self) -> List[str]:
+        """
+        Return selected task IDs in the frozen manifest's order.
+        """
+        return self.sample.loc[self.sample["selected"], "task_id"].tolist()
+
+    def completed_ids(self) -> Set[str]:
+        """
+        Return task IDs already scored and saved.
+        """
+        return {row["task_id"] for row in self.results}
+
+    def reserve(
+        self, task_id: str, day: str, tokens: int, *, daily_limit: int
+    ) -> None:
+        """
+        Reserve tokens durably before issuing a model request.
+
+        :param task_id: selected, uncompleted question
+        :param day: UTC calendar date
+        :param tokens: conservative input/output token allowance
+        :param daily_limit: local per-day allowance shared across resumptions
+        """
+        hdbg.dassert_in(task_id, self.selected_ids(), "Task is not selected")
+        hdbg.dassert_not_in(task_id, self.completed_ids(), "Task is complete")
+        hdbg.dassert_is(self.state["pending"], None, "Request already pending")
+        hdbg.dassert_lt(0, tokens, "Token reservation must be positive")
+        used = self.state["daily_tokens"].get(day, 0)
+        hdbg.dassert_lte(used + tokens, daily_limit, "Daily token budget exhausted")
+        state = copy.deepcopy(self.state)
+        state["daily_tokens"][day] = used + tokens
+        state["pending"] = {"task_id": task_id, "day": day, "tokens": tokens}
+        self._write_json(self.state_file, state)
+        self.state = state
+
+    def settle(self, actual_tokens: int) -> None:
+        """
+        Replace a reservation with the provider's confirmed usage.
+
+        :param actual_tokens: reported prompt plus completion tokens
+        """
+        hdbg.dassert_isinstance(actual_tokens, int, "Usage must be an integer")
+        hdbg.dassert_lte(0, actual_tokens, "Usage cannot be negative")
+        pending = self.state["pending"]
+        hdbg.dassert_is_not(pending, None, "No pending request to settle")
+        state = copy.deepcopy(self.state)
+        state["daily_tokens"][pending["day"]] += actual_tokens - pending["tokens"]
+        usage = state["task_usage"].setdefault(
+            pending["task_id"], {"tokens": 0, "steps": 0}
+        )
+        usage["tokens"] += actual_tokens
+        usage["steps"] += 1
+        state["pending"] = None
+        self._write_json(self.state_file, state)
+        self.state = state
+
+    def record_result(
+        self, task_id: str, correct: bool, day: str, *, failure_reason: str = ""
+    ) -> None:
+        """
+        Save correctness and usage immediately after a scored question.
+
+        :param task_id: completed question ID
+        :param correct: official scorer result
+        :param day: UTC run date
+        :param failure_reason: non-sensitive resource failure, if any
+        """
+        hdbg.dassert_is(self.state["pending"], None, "Usage is still uncertain")
+        hdbg.dassert_not_in(task_id, self.completed_ids(), "Task already recorded")
+        hdbg.dassert_in(task_id, self.selected_ids(), "Task is not selected")
+        hdbg.dassert_isinstance(correct, bool, "Correctness must be a boolean")
+        if failure_reason:
+            hdbg.dassert_eq(failure_reason, "request_context_limit")
+            hdbg.dassert_is(correct, False)
+            state = copy.deepcopy(self.state)
+            state.setdefault("failure_reasons", {})[task_id] = failure_reason
+            state["task_usage"].setdefault(task_id, {"steps": 0, "tokens": 0})
+            self._write_json(self.state_file, state)
+            self.state = state
+        usage = self.state["task_usage"][task_id]
+        self.results.append({
+            "task_id": task_id, "correct": correct,
+            "model_id": self.config["model_id"],
+            "framework": self.config["framework"],
+            "steps": usage["steps"], "tokens": usage["tokens"], "run_date": day,
+        })
+        self._write_results()
+
+    def close(self) -> None:
+        """
+        Release the checkpoint lock; safe to call more than once.
+        """
+        if not self._lock.closed:
+            self._lock.close()
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(self._lock_file)
 
 
 # #############################################################################
