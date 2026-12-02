@@ -7,9 +7,11 @@
 
 ## Quick Start
 - Get the data, in one of two ways:
-  - **Fast**: ask the team for the processed data and unzip it so that
-    `data/processed/` contains `labels.csv`, `clip_embeddings.npz`, and
-    `clip_tokens/`
+  - **Fast**: download the
+    [processed data](https://drive.google.com/file/d/1ZBOluNpr7iYw-B12t1i_RDuqMrWPEdWA/view?usp=sharing)
+    (4 GB: labels, CLIP embeddings, H3 token features) and unzip it into
+    `data/`, so that `data/processed/` contains `labels.csv`,
+    `clip_embeddings.npz`, and `clip_tokens/`
   - **From scratch**: download MVSA-Multiple from
     [Kaggle](https://www.kaggle.com/datasets/vincemarcs/mvsamultiple) into
     `data/raw/MVSA/` (`data/` and `labelResultAll.txt`); the notebook then

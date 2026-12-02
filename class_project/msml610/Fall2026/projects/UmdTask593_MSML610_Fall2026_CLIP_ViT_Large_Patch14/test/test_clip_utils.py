@@ -1306,7 +1306,13 @@ class Test_find_split_overlap(hunitest.TestCase):
                     "New phone arrived",
                     "Something else entirely",
                 ],
-                "label": ["positive", "negative", "positive", "neutral", "negative"],
+                "label": [
+                    "positive",
+                    "negative",
+                    "positive",
+                    "neutral",
+                    "negative",
+                ],
                 "split": ["train", "train", "test", "test", "val"],
             }
         )
@@ -1329,11 +1335,21 @@ class Test_find_split_overlap(hunitest.TestCase):
         overlap = self.helper()
         # Check outputs.
         self.assert_equal(str(overlap["id"].tolist()), "[3, 4, 5]")
-        self.assert_equal(str(overlap["same_text"].tolist()), "[True, False, False]")
-        self.assert_equal(str(overlap["near_image"].tolist()), "[True, False, False]")
-        self.assert_equal(str(overlap["near_text"].tolist()), "[False, False, True]")
-        self.assert_equal(str(overlap["overlap"].tolist()), "[True, False, True]")
-        self.assert_equal(str(overlap["same_id"].tolist()), "[False, False, False]")
+        self.assert_equal(
+            str(overlap["same_text"].tolist()), "[True, False, False]"
+        )
+        self.assert_equal(
+            str(overlap["near_image"].tolist()), "[True, False, False]"
+        )
+        self.assert_equal(
+            str(overlap["near_text"].tolist()), "[False, False, True]"
+        )
+        self.assert_equal(
+            str(overlap["overlap"].tolist()), "[True, False, True]"
+        )
+        self.assert_equal(
+            str(overlap["same_id"].tolist()), "[False, False, False]"
+        )
 
     def test2(self) -> None:
         """
@@ -1347,5 +1363,7 @@ class Test_find_split_overlap(hunitest.TestCase):
         self.assert_equal(str(summary.loc["test", "n_posts"]), "2")
         self.assert_equal(str(summary.loc["test", "overlap"]), "1")
         self.assert_equal(str(summary.loc["test", "overlap_share"]), "0.5")
-        self.assert_equal(str(summary.loc["test", "near_image_same_label"]), "1.0")
+        self.assert_equal(
+            str(summary.loc["test", "near_image_same_label"]), "1.0"
+        )
         self.assert_equal(str(summary.loc["val", "overlap"]), "1")

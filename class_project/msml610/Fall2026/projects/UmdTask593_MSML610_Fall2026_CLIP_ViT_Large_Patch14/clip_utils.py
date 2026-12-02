@@ -430,9 +430,7 @@ def count_truncated_texts(texts: List[str], processor: CLIPProcessor) -> int:
     """
     Count how many texts exceed the 77-token limit of the CLIP text encoder.
     """
-    lengths = [
-        len(ids) for ids in processor.tokenizer(list(texts))["input_ids"]
-    ]
+    lengths = [len(ids) for ids in processor.tokenizer(list(texts))["input_ids"]]
     return int(sum(n > MAX_TEXT_TOKENS for n in lengths))
 
 
@@ -712,7 +710,9 @@ def extract_token_features(
             overwrite,
         )
         texts = df["text"].tolist()
-    _LOG.info("%s tokens: %d / %d chunks already done", kind, done.sum(), n_chunks)
+    _LOG.info(
+        "%s tokens: %d / %d chunks already done", kind, done.sum(), n_chunks
+    )
     for k in tqdm(range(n_chunks), desc=f"{kind} tokens"):
         if done[k]:
             continue
@@ -737,6 +737,7 @@ def load_token_features(out_dir: str) -> Dict[str, np.ndarray]:
     :return: dict with `ids`, `image` (N, 65, 1024), `text` (N, 77, 768),
         `mask` (N, 77)
     """
+
     def _load(name: str) -> np.ndarray:
         return np.load(os.path.join(out_dir, name), mmap_mode="r")
 
@@ -828,8 +829,13 @@ def plot_similarity(
         for j in range(sim.shape[1]):
             color = "white" if sim[i, j] > sim.mean() + sim.std() else "black"
             ax.text(
-                j, i, f"{sim[i, j]:.2f}", ha="center", va="center",
-                fontsize=9, color=color,
+                j,
+                i,
+                f"{sim[i, j]:.2f}",
+                ha="center",
+                va="center",
+                fontsize=9,
+                color=color,
             )
     ax.set_xticks(range(len(col_labels)))
     ax.set_xticklabels(col_labels, rotation=30, ha="right")
@@ -859,7 +865,9 @@ def zero_shot_probs(
     :param class_prompts: one sentence per class, in the order of `LABELS`
     :return: class probabilities, shape (N, len(class_prompts))
     """
-    prompt_emb = embed_texts(class_prompts, model, processor, show_progress=False)
+    prompt_emb = embed_texts(
+        class_prompts, model, processor, show_progress=False
+    )
     scale = model.logit_scale.exp().item()
     logits = scale * emb @ prompt_emb.T
     logits = logits - logits.max(axis=1, keepdims=True)
@@ -998,8 +1006,13 @@ def plot_confusion_matrices(
             for j in labels:
                 color = "white" if cm[i, j] > 0.6 else "black"
                 ax.text(
-                    j, i, f"{cm[i, j]:.2f}", ha="center", va="center",
-                    fontsize=9, color=color,
+                    j,
+                    i,
+                    f"{cm[i, j]:.2f}",
+                    ha="center",
+                    va="center",
+                    fontsize=9,
+                    color=color,
                 )
         ax.set_xticks(labels)
         ax.set_xticklabels(LABELS)
@@ -1127,7 +1140,9 @@ class StackHead(torch.nn.Module):
             ("txt_mean", txt_mean),
             ("txt_std", txt_std),
         ]:
-            self.register_buffer(name, torch.as_tensor(value, dtype=torch.float32))
+            self.register_buffer(
+                name, torch.as_tensor(value, dtype=torch.float32)
+            )
         self.fc = torch.nn.Linear(len(img_mean), n_classes)
 
     def forward(self, txt: torch.Tensor, img: torch.Tensor) -> torch.Tensor:
@@ -1136,7 +1151,9 @@ class StackHead(torch.nn.Module):
         return self.fc(0.5 * img + 0.5 * txt)
 
 
-def make_stack_head(emb: Dict[str, np.ndarray], train_idx: np.ndarray) -> StackHead:
+def make_stack_head(
+    emb: Dict[str, np.ndarray], train_idx: np.ndarray
+) -> StackHead:
     """
     Build H1 with standardization statistics from the training rows.
     """
@@ -1484,11 +1501,17 @@ def train_head(
         probs, _ = predict_head(model, make_batch, val_idx)
         f1 = evaluate(y_val, probs.argmax(axis=1))["macro_f1"]
         rows.append(
-            {"epoch": epoch, "train_loss": total / len(order), "val_macro_f1": f1}
+            {
+                "epoch": epoch,
+                "train_loss": total / len(order),
+                "val_macro_f1": f1,
+            }
         )
         _LOG.info(
             "epoch %d  train loss %.4f  val macro F1 %.4f",
-            epoch, rows[-1]["train_loss"], f1,
+            epoch,
+            rows[-1]["train_loss"],
+            f1,
         )
         if f1 > best_f1:
             best_f1, bad = f1, 0
@@ -1525,7 +1548,11 @@ def gate_table(gates: np.ndarray, y: np.ndarray) -> pd.DataFrame:
     Summarize the H2 gate value g per true class.
     """
     df = pd.DataFrame({"label": [LABELS[k] for k in y], "g": gates})
-    return df.groupby("label")["g"].describe()[["mean", "std", "min", "max"]].round(3)
+    return (
+        df.groupby("label")["g"]
+        .describe()[["mean", "std", "min", "max"]]
+        .round(3)
+    )
 
 
 # #############################################################################
@@ -1697,9 +1724,7 @@ def similarity_bins(sim: np.ndarray, *, n_bins: int = 4) -> np.ndarray:
     names = {}
     for bin_id in np.unique(bin_ids):
         values = sim[bin_ids == bin_id]
-        names[bin_id] = (
-            f"Q{bin_id + 1} [{values.min():.2f}, {values.max():.2f}]"
-        )
+        names[bin_id] = f"Q{bin_id + 1} [{values.min():.2f}, {values.max():.2f}]"
     bins = np.array([names[bin_id] for bin_id in bin_ids])
     _LOG.debug("return=%s", bins[:1])
     return bins
@@ -1915,7 +1940,12 @@ def run_seeds(
             set_seed(seed)
             model = make_model()
             model, history = train_head(
-                model, make_batch, y, train_idx, val_idx, seed=seed,
+                model,
+                make_batch,
+                y,
+                train_idx,
+                val_idx,
+                seed=seed,
                 **train_kwargs,
             )
             probs, _ = predict_head(model, make_batch, test_idx)
@@ -2050,15 +2080,19 @@ def find_split_overlap(
     out = df.iloc[eval_idx][["id", "split", "label"]].copy()
     out["same_id"] = out["id"].isin(train_ids).to_numpy()
     eval_norm = norm.iloc[eval_idx]
-    out["same_text"] = (eval_norm.isin(train_texts) & (eval_norm != "")).to_numpy()
+    out["same_text"] = (
+        eval_norm.isin(train_texts) & (eval_norm != "")
+    ).to_numpy()
     # Near copies: the most similar training image and text.
-    image_sim, image_nn = _max_similarity_to_train(emb["image"], eval_idx, train_idx)
+    image_sim, image_nn = _max_similarity_to_train(
+        emb["image"], eval_idx, train_idx
+    )
     text_sim, _ = _max_similarity_to_train(emb["text"], eval_idx, train_idx)
     out["near_image"] = image_sim >= image_threshold
     out["near_text"] = text_sim >= text_threshold
-    out["overlap"] = out[["same_id", "same_text", "near_image", "near_text"]].any(
-        axis=1
-    )
+    out["overlap"] = out[
+        ["same_id", "same_text", "near_image", "near_text"]
+    ].any(axis=1)
     out["image_sim"] = image_sim.round(3)
     out["text_sim"] = text_sim.round(3)
     out["nn_image_label"] = df["label"].iloc[image_nn].to_numpy()
@@ -2085,7 +2119,11 @@ def overlap_summary(overlap: pd.DataFrame) -> pd.DataFrame:
         row["overlap_share"] = round(float(group["overlap"].mean()), 3)
         near = group[group["near_image"]]
         # A copied image with the same label is what would inflate the score.
-        same = (near["label"] == near["nn_image_label"]).mean() if len(near) else np.nan
+        same = (
+            (near["label"] == near["nn_image_label"]).mean()
+            if len(near)
+            else np.nan
+        )
         row["near_image_same_label"] = round(float(same), 3)
         rows[split] = row
     table = pd.DataFrame.from_dict(rows, orient="index")
