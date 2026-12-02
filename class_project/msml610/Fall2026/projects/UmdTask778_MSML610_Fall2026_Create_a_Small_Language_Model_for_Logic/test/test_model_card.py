@@ -88,3 +88,60 @@ class Test_comparison_and_seeds:
         act = model_card.seed_spread("q125m", str(tmp_path))
         assert "over 3 seeds, pass@1 36.5 ± 0.2, majority@8 42.9 ± 0.1, pass@8 61.3 ± 0.0" in act
         assert model_card.seed_spread("q10m", str(tmp_path)) == ""
+
+
+class Test_analysis:
+    def _ci(self, tmp_path) -> str:
+        cell = lambda acc: {"n": 100, "acc": acc, "lo": acc - 2, "hi": acc + 2}  # noqa: E731
+        diff = lambda d, sig: {"diff": d, "lo": d - 1, "hi": d + 1, "significant": sig}  # noqa: E731
+        data = {
+            "accuracy": {"GSM8K": {"119M": {"pretrained": cell(36.5), "sft_fixes": cell(36.2), "rft": cell(35.4),
+                                            "grpo": cell(38.4), "e11": cell(27.2)}}},
+            "paired_difference": {"GSM8K": {"119M": {"sft_fixes-pretrained": diff(-0.2, False),
+                                                     "rft-sft_fixes": diff(-0.8, False),
+                                                     "grpo-rft": diff(3.0, True), "grpo-e11": diff(11.1, True)}}},
+        }
+        path = tmp_path / "confidence.json"
+        with open(path, "w") as f:
+            json.dump(data, f)
+        return str(path)
+
+    def test_stage_table_has_one_column_per_stage(self, tmp_path) -> None:
+        act = model_card.stage_table("q125m", self._ci(tmp_path))
+        assert act.split("\n")[2] == ("| GSM8K | 36.5 [34.5, 38.5] | 36.2 [34.2, 38.2] | 35.4 [33.4, 37.4] | "
+                                      "38.4 [36.4, 40.4] |")
+
+    def test_stage_changes_lists_only_changes_outside_noise(self, tmp_path) -> None:
+        act = model_card.stage_changes("q125m", self._ci(tmp_path))
+        assert "GSM8K, GRPO vs RFT: +3.0 [+2.0, +4.0]" in act
+        assert "SFT + fixes vs pretrained" not in act
+
+    def test_matched_compute_table_only_sizes_with_a_control(self, tmp_path) -> None:
+        rows = model_card.matched_compute_table(self._ci(tmp_path)).split("\n")
+        assert rows[2:] == ["| Logi-Robin | GSM8K | 35.4 | 27.2 | 38.4 | +11.1 [+10.1, +12.1] |"]
+
+    def test_missing_files_give_empty_strings(self, tmp_path) -> None:
+        missing = str(tmp_path / "missing.json")
+        assert model_card.stage_table("q125m", missing) == ""
+        assert model_card.stage_changes("q125m", missing) == ""
+        assert model_card.matched_compute_table(missing) == ""
+        assert model_card.depth_table("q125m", str(tmp_path), str(tmp_path)) == ""
+
+    def test_depth_table_joins_predictions_to_depths_by_prompt(self, tmp_path) -> None:
+        with open(tmp_path / "real_pw-depth5.jsonl", "w") as f:
+            for i in range(4):
+                f.write(json.dumps({"prompt": f"p{i}", "qdep": i % 2}) + "\n")
+        d = tmp_path / "grpo2_q125m" / "pw-depth5"
+        os.makedirs(d)
+        with open(d / "pred_real_pw-depth5.jsonl", "w") as f:
+            for i, ok in enumerate([True, True, True, False]):
+                f.write(json.dumps({"prompt": f"p{i}", "correct": ok}) + "\n")
+        rows = model_card.depth_table("q125m", str(tmp_path), str(tmp_path)).split("\n")
+        assert rows[0] == "| Model | Depth 0 | Depth 1 |"
+        assert rows[2:] == ["| **Logi-Robin** (this model) | 100 | 50 |"]
+
+    def test_card_has_the_analysis_section_before_the_cost(self) -> None:
+        card = model_card.build_card(size="q125m", stage="grpo", eval_run="", license_id="cc-by-4.0",
+                                     repo_id="user/logi-robin-119M", family=True)
+        assert card.index("## Analysis") < card.index("## Training cost")
+        assert "### Findings across the six sizes" in card

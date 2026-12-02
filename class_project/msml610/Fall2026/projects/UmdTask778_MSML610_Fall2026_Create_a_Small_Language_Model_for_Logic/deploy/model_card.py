@@ -188,6 +188,176 @@ def seed_spread(size: str, root: str = "results/seeds") -> str:
             + ", ".join(parts) + " (mean ± standard deviation).")
 
 
+# Confidence-interval file: benchmark key -> display name; stage key -> display name.
+_CI_SETS = [("GSM8K", "GSM8K"), ("SVAMP", "SVAMP"), ("MATH-500", "MATH-500"), ("ProofWriter-d5", "ProofWriter depth-5")]
+_CI_STAGES = [("pretrained", "Pretrained"), ("sft_fixes", "SFT + fixes"), ("rft", "RFT"), ("grpo", "GRPO (released)")]
+_CI_DIFFS = [("sft_fixes-pretrained", "SFT + fixes vs pretrained"), ("rft-sft_fixes", "RFT vs SFT + fixes"),
+             ("grpo-rft", "GRPO vs RFT")]
+_CI_PATH = "results/analysis/confidence.json"
+
+
+def _load_json(path: str) -> dict:
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+def stage_table(size: str, path: str = _CI_PATH) -> str:
+    """
+    Greedy accuracy with its 95% interval after each training stage of this size ("" if not measured).
+    """
+    acc = _load_json(path).get("accuracy", {})
+    label = SIZE_LABELS.get(size)
+    rows = ["| Benchmark | " + " | ".join(n for _, n in _CI_STAGES) + " |", "|---|" + "---|" * len(_CI_STAGES)]
+    for key, name in _CI_SETS:
+        stages = acc.get(key, {}).get(label)
+        if not stages:
+            continue
+        cells = []
+        for st, _ in _CI_STAGES:
+            c = stages.get(st)
+            cells.append("–" if not c else f"{c['acc']:.1f} [{c['lo']:.1f}, {c['hi']:.1f}]")
+        rows.append(f"| {name} | " + " | ".join(cells) + " |")
+    return "\n".join(rows) if len(rows) > 2 else ""
+
+
+def stage_changes(size: str, path: str = _CI_PATH) -> str:
+    """
+    One sentence listing the stage-to-stage changes of this size whose 95% interval excludes zero.
+    """
+    diffs = _load_json(path).get("paired_difference", {})
+    label = SIZE_LABELS.get(size)
+    parts = []
+    seen = False
+    for key, name in _CI_SETS:
+        for dk, dname in _CI_DIFFS:
+            d = diffs.get(key, {}).get(label, {}).get(dk)
+            if not d:
+                continue
+            seen = True
+            if d.get("significant"):
+                parts.append(f"{name}, {dname}: {d['diff']:+.1f} [{d['lo']:+.1f}, {d['hi']:+.1f}]")
+    if not seen:
+        return ""
+    if not parts:
+        return "For this model no change between consecutive stages is larger than the noise."
+    return ("Changes between consecutive stages that are larger than the noise for this model (points, paired "
+            "over the same problems, 95% interval): " + "; ".join(parts) + ". Every other step is within noise.")
+
+
+def matched_compute_table(path: str = _CI_PATH) -> str:
+    """
+    GRPO against supervised training with the same GPU time (the sizes where the control was run).
+    """
+    d = _load_json(path)
+    acc, diffs = d.get("accuracy", {}), d.get("paired_difference", {})
+    rows = ["| Model | Benchmark | RFT (start) | Supervised control | GRPO | GRPO minus control |", "|---|---|---|---|---|---|"]
+    for size, (_, name) in FAMILY.items():
+        label = SIZE_LABELS[size]
+        for key, bench in _CI_SETS:
+            a = acc.get(key, {}).get(label, {})
+            diff = diffs.get(key, {}).get(label, {}).get("grpo-e11")
+            if "e11" not in a or not diff:
+                continue
+            rows.append(f"| {name} | {bench} | {a['rft']['acc']:.1f} | {a['e11']['acc']:.1f} | {a['grpo']['acc']:.1f} | "
+                        f"{diff['diff']:+.1f} [{diff['lo']:+.1f}, {diff['hi']:+.1f}] |")
+    return "\n".join(rows) if len(rows) > 2 else ""
+
+
+def depth_table(current: str = "", root: str = "results/eval", eval_dir: str = "data/processed/corpus_v2/eval") -> str:
+    """
+    ProofWriter accuracy of the released models by proof depth ("" without the prediction files).
+    """
+    rec_path = os.path.join(eval_dir, "real_pw-depth5.jsonl")
+    if not os.path.exists(rec_path):
+        return ""
+    with open(rec_path) as f:
+        depth = {r["prompt"]: r.get("qdep") for r in map(json.loads, f)}
+    depths = sorted({d for d in depth.values() if d is not None})
+    rows = ["| Model | " + " | ".join(f"Depth {d}" for d in depths) + " |", "|---|" + "---|" * len(depths)]
+    for size, (_, name) in FAMILY.items():
+        pred = os.path.join(root, RELEASE_RUNS[size], "pw-depth5", "pred_real_pw-depth5.jsonl")
+        if not os.path.exists(pred):
+            continue
+        tally = {d: [0, 0] for d in depths}
+        with open(pred) as f:
+            for p in map(json.loads, f):
+                d = depth.get(p["prompt"])
+                if d is not None:
+                    tally[d][0] += int(p["correct"])
+                    tally[d][1] += 1
+        if not all(t for _, t in tally.values()):
+            continue
+        label = f"**{name}** (this model)" if size == current else name
+        rows.append(f"| {label} | " + " | ".join(f"{100 * c / t:.0f}" for c, t in tally.values()) + " |")
+    return "\n".join(rows) if len(rows) > 2 else ""
+
+
+_FINDINGS = """### Findings across the six sizes
+
+The six models share one recipe, so the same experiments answer questions about all of them. Numbers are
+greedy accuracy (%).
+
+- **Real math data is what makes the model work.** A first version of this project, trained only on
+  generated problems (125M parameters), scores 0.6 on GSM8K and 1.7 on SVAMP. The 119M model pretrained on
+  open math data scores 36.5 and 45.3, and also handles longer generated arithmetic better (5–8 steps:
+  4.2 vs 22.2).
+- **Size.** After pretraining alone, GSM8K goes 2.1 / 13.4 / 26.8 / 36.5 / 43.0 / 47.5 from 1M to 1.31B.
+  Two-step arithmetic reaches 95% and three-step 87% at about 50M parameters.
+- **Fixes aimed at observed failures.** Reading the wrong answers of the early models showed two
+  failures: on ProofWriter they answered "unknown" most of the time, and in long arithmetic they lost
+  track of the remaining expression (a bookkeeping error, not a calculation error). Compared with plain
+  fine-tuning, adding worked ProofWriter proofs and arithmetic solutions that rewrite the remaining
+  expression after each step moved the 119M model from 8.1 to 60.4 on ProofWriter depth-5 and from 16.6
+  to 58.8 on 5–8-step arithmetic, with GSM8K unchanged within noise.
+- **Supervised fine-tuning does not raise GSM8K.** Neither SFT nor rejection-sampling fine-tuning (training
+  on the model's own correct samples) raised GSM8K at any size: every change is within noise except a
+  2.4-point drop after SFT at 10M. Our reading is that the pretraining data already covers this kind of
+  problem.
+- **GRPO is the only stage after pretraining that raised GSM8K at every size**, clearly at 10M (+4.8) and
+  119M (+3.0) and within noise at the other sizes; the gain shrinks as the model grows. It has a cost:
+  5–8-step arithmetic dropped 5 to 7 points at 10M, 50M and 119M.
+- **Easy-to-hard ordering of the pretraining data did not help** (GSM8K 11.3 vs 13.4 at 10M, 25.5 vs 26.8
+  at 50M).
+- **Logic practice does not transfer to arithmetic.** Models pretrained without the logic problems are
+  slightly better at math (GSM8K 14.0 vs 13.4 at 10M, 28.7 vs 26.8 at 50M; close to the noise level) and
+  cannot answer logic questions at all.
+- **Typical wrong answers.** An irrelevant number in a word problem misleads almost every model, and a
+  logic question using words outside ProofWriter's vocabulary gets its rule rewritten with familiar words."""
+
+
+def analysis_section(size: str, stage: str) -> str:
+    """
+    The "Analysis" part of the card: what each stage added to this model, and the family-wide findings.
+    """
+    out = ["## Analysis", ""]
+    table = stage_table(size) if stage == "grpo" else ""
+    if table:
+        out += ["### What each training stage added to this model", "",
+                "Greedy accuracy (%) with a 95% bootstrap interval over the test problems, after each stage of "
+                "this model's training.", "", table, "", stage_changes(size), ""]
+    out += [_FINDINGS, ""]
+    control = matched_compute_table()
+    if control:
+        out += ["### Reinforcement learning against supervised training at the same compute", "",
+                "To check that the GRPO gain is not just extra training, a control model was trained from the "
+                "same starting point (RFT) on the same problems with ordinary supervised learning on the "
+                "datasets' solutions, for about 20% more GPU time than GRPO. Greedy accuracy (%):", "",
+                control, "",
+                "GRPO is clearly ahead on GSM8K, SVAMP and ProofWriter. The control ended below its own "
+                "starting point (about 21 passes over 25k problems overfit), so the fair summary has two "
+                "parts: GRPO beats supervised training at matched compute by a wide margin, and it beats its "
+                "starting point by the smaller amounts shown in the stage table.", ""]
+    depths = depth_table(size)
+    if depths:
+        out += ["### ProofWriter by proof depth", "",
+                "Greedy accuracy (%) of the released models on 350 questions per proof depth.", "", depths, "",
+                "Accuracy falls as the proof gets longer, and a bigger model does not fix the deepest questions.",
+                ""]
+    return "\n".join(out)
+
+
 def _pct(v: Optional[float]) -> str:
     return "–" if v is None else f"{100 * v:.1f}"
 
@@ -313,6 +483,7 @@ Greedy decoding; Majority@8 and Pass@8 use 8 samples at temperature 0.7.
 
 {spread}
 {comparison}
+{analysis_section(size, stage)}
 ## Training cost
 
 Trained on the University of Maryland Zaratan cluster (NVIDIA H100 80GB).
