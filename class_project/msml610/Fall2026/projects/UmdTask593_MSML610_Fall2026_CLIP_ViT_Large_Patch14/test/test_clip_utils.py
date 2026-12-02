@@ -1131,3 +1131,221 @@ class Test_select_misclassified(hunitest.TestCase):
         """
         # Run test.
         self.helper(y_pred, n, expected)
+
+
+# #############################################################################
+# Test_run_seeds
+# #############################################################################
+
+
+class Test_run_seeds(hunitest.TestCase):
+    """
+    Test `clip_utils.run_seeds()`.
+    """
+
+    def helper(self, seeds: List[int]) -> pd.DataFrame:
+        """
+        Train a tiny linear head on random data once per seed.
+
+        :param seeds: one run per seed
+        :return: the table from `run_seeds()`
+        """
+        # Prepare inputs.
+        _set_seed()
+        X = np.random.randn(_N_POSTS, _DIM).astype(np.float32)
+        y = np.array([0, 1, 2, 0, 1, 2, 0, 1, 2, 0])
+        train_idx = np.arange(6)
+        val_idx = np.arange(6, 8)
+        test_idx = np.arange(8, 10)
+        # Run test.
+        table = cliputil.run_seeds(
+            lambda: cliputil.make_linear_head(X, train_idx),
+            cliputil.feature_batch(X),
+            y,
+            train_idx,
+            val_idx,
+            test_idx,
+            seeds,
+            epochs=2,
+            batch_size=4,
+        )
+        return table
+
+    def test1(self) -> None:
+        """
+        One row per seed, with the seed and the test metrics.
+        """
+        # Prepare inputs.
+        seeds = [0, 1, 2]
+        # Run test.
+        table = self.helper(seeds)
+        # Check outputs.
+        self.assert_equal(str(table["seed"].tolist()), str(seeds))
+        self.assert_equal(
+            str("macro_f1" in table.columns and "best_epoch" in table.columns),
+            "True",
+        )
+
+    def test2(self) -> None:
+        """
+        The same seed twice gives the same result: the run is repeatable.
+        """
+        # Prepare inputs.
+        seeds = [7, 7]
+        # Run test.
+        table = self.helper(seeds)
+        # Check outputs.
+        f1 = table["macro_f1"].round(_N_DIGITS).tolist()
+        self.assert_equal(str(f1[0]), str(f1[1]))
+
+
+# #############################################################################
+# Test_seed_summary
+# #############################################################################
+
+
+class Test_seed_summary(hunitest.TestCase):
+    """
+    Test `clip_utils.seed_summary()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Mean, std, min, and max over seeds; models sorted by mean macro F1.
+        """
+        # Prepare inputs.
+        per_seed = {
+            "A": pd.DataFrame({"macro_f1": [0.5, 0.7], "accuracy": [0.6, 0.6]}),
+            "B": pd.DataFrame({"macro_f1": [0.8, 0.8], "accuracy": [0.9, 0.7]}),
+        }
+        # Run test.
+        table = cliputil.seed_summary(per_seed)
+        # Check outputs.
+        self.assert_equal(str(table.index.tolist()), "['B', 'A']")
+        self.assert_equal(str(table.loc["A", "macro_f1_mean"]), "0.6")
+        self.assert_equal(str(table.loc["A", "macro_f1_std"]), "0.141")
+        self.assert_equal(str(table.loc["B", "macro_f1_std"]), "0.0")
+        self.assert_equal(str(table.loc["B", "accuracy_min"]), "0.7")
+
+    def test2(self) -> None:
+        """
+        A single seed has std 0 instead of NaN.
+        """
+        # Prepare inputs.
+        per_seed = {"A": pd.DataFrame({"macro_f1": [0.5], "accuracy": [0.6]})}
+        # Run test.
+        table = cliputil.seed_summary(per_seed)
+        # Check outputs.
+        self.assert_equal(str(table.loc["A", "macro_f1_std"]), "0.0")
+
+
+# #############################################################################
+# Test_normalize_for_dedup
+# #############################################################################
+
+
+class Test_normalize_for_dedup(hunitest.TestCase):
+    """
+    Test `clip_utils.normalize_for_dedup()`.
+    """
+
+    def test1(self) -> None:
+        """
+        A retweet and its original reduce to the same words.
+        """
+        # Prepare inputs.
+        original = "Hello, World! #Fun http://t.co/abc"
+        retweet = "RT @someone: hello world!! #fun"
+        # Run test.
+        actual_original = cliputil.normalize_for_dedup(original)
+        actual_retweet = cliputil.normalize_for_dedup(retweet)
+        # Check outputs.
+        self.assert_equal(actual_original, "hello world fun")
+        self.assert_equal(actual_retweet, "hello world fun")
+
+    def test2(self) -> None:
+        """
+        A tweet with only a mention and a URL becomes empty.
+        """
+        # Prepare inputs.
+        text = "@someone http://t.co/abc"
+        # Run test.
+        actual = cliputil.normalize_for_dedup(text)
+        # Check outputs.
+        self.assert_equal(actual, "")
+
+
+# #############################################################################
+# Test_find_split_overlap
+# #############################################################################
+
+
+class Test_find_split_overlap(hunitest.TestCase):
+    """
+    Test `clip_utils.find_split_overlap()` and `clip_utils.overlap_summary()`.
+    """
+
+    def helper(self) -> pd.DataFrame:
+        """
+        Build 5 posts: 2 train, 2 test (one copy, one new), and 1 val copy.
+
+        - test post 3 reposts the image of train post 1 and retweets its text
+        - test post 4 is new
+        - val post 5 has the same text embedding as train post 2
+
+        :return: the table from `find_split_overlap()`
+        """
+        # Prepare inputs.
+        df = pd.DataFrame(
+            {
+                "id": [1, 2, 3, 4, 5],
+                "text": [
+                    "Great day at the beach",
+                    "Traffic is terrible",
+                    "RT @friend: great day at the beach!",
+                    "New phone arrived",
+                    "Something else entirely",
+                ],
+                "label": ["positive", "negative", "positive", "neutral", "negative"],
+                "split": ["train", "train", "test", "test", "val"],
+            }
+        )
+        eye = np.eye(5, dtype=np.float32)
+        emb = {
+            # Post 3 has the same image as post 1.
+            "image": eye[[0, 1, 0, 2, 3]],
+            # Post 5 has the same text embedding as post 2.
+            "text": eye[[0, 1, 2, 3, 1]],
+        }
+        # Run test.
+        overlap = cliputil.find_split_overlap(df, emb)
+        return overlap
+
+    def test1(self) -> None:
+        """
+        Only the val/test posts are returned, with the right flags.
+        """
+        # Run test.
+        overlap = self.helper()
+        # Check outputs.
+        self.assert_equal(str(overlap["id"].tolist()), "[3, 4, 5]")
+        self.assert_equal(str(overlap["same_text"].tolist()), "[True, False, False]")
+        self.assert_equal(str(overlap["near_image"].tolist()), "[True, False, False]")
+        self.assert_equal(str(overlap["near_text"].tolist()), "[False, False, True]")
+        self.assert_equal(str(overlap["overlap"].tolist()), "[True, False, True]")
+        self.assert_equal(str(overlap["same_id"].tolist()), "[False, False, False]")
+
+    def test2(self) -> None:
+        """
+        The summary counts the overlaps by split.
+        """
+        # Prepare inputs.
+        overlap = self.helper()
+        # Run test.
+        summary = cliputil.overlap_summary(overlap)
+        # Check outputs.
+        self.assert_equal(str(summary.loc["test", "n_posts"]), "2")
+        self.assert_equal(str(summary.loc["test", "overlap"]), "1")
+        self.assert_equal(str(summary.loc["test", "overlap_share"]), "0.5")
+        self.assert_equal(str(summary.loc["test", "near_image_same_label"]), "1.0")
+        self.assert_equal(str(summary.loc["val", "overlap"]), "1")

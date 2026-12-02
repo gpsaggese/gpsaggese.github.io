@@ -14,6 +14,7 @@ import html
 import logging
 import math
 import os
+import random
 import re
 import textwrap
 from collections import Counter
@@ -1853,3 +1854,240 @@ def tag_image_types(
     image_types = np.array([types[k] for k in probs.argmax(axis=1)])
     _LOG.debug("return=%s", image_types[:1])
     return image_types
+
+
+# #############################################################################
+# Robustness: multiple seeds
+# #############################################################################
+
+
+def set_seed(seed: int) -> None:
+    """
+    Seed Python, NumPy, and PyTorch so that a run can be repeated.
+
+    Call it before building a model: the initial weights are drawn when the
+    model is created, before `train_head()` sets its own seed.
+
+    :param seed: the seed for all random number generators
+    """
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def run_seeds(
+    make_model,
+    make_batch,
+    y: np.ndarray,
+    train_idx: np.ndarray,
+    val_idx: np.ndarray,
+    test_idx: np.ndarray,
+    seeds: List[int],
+    **train_kwargs: Any,
+) -> pd.DataFrame:
+    """
+    Train and test one model once per seed.
+
+    For each seed, the seed is set before the model is built (initial
+    weights) and passed to `train_head()` (batch order), so each run differs
+    only by its seed.
+
+    :param make_model: function `() -> model` that builds a new, untrained
+        model
+    :param make_batch: function `idx -> tuple of input tensors`
+    :param y: integer labels for all rows of `df`
+    :param seeds: one run per seed
+    :param train_kwargs: passed to `train_head()`, e.g., `epochs`, `lr`
+    :return: one row per seed with the test metrics of `evaluate()` and the
+        best validation epoch
+    """
+    _LOG.debug(hprint.to_str("seeds"))
+    hdbg.dassert_lt(0, len(seeds), "Give at least one seed")
+    hdbg.dassert_not_in("seed", train_kwargs, "Pass the seeds with `seeds`")
+    y_test = y[np.sort(test_idx)]
+    rows = []
+    # Silence the per-epoch log of `train_head()`, which would print
+    # `epochs * len(seeds)` lines.
+    old_level = _LOG.level
+    _LOG.setLevel(logging.WARNING)
+    try:
+        for seed in seeds:
+            set_seed(seed)
+            model = make_model()
+            model, history = train_head(
+                model, make_batch, y, train_idx, val_idx, seed=seed,
+                **train_kwargs,
+            )
+            probs, _ = predict_head(model, make_batch, test_idx)
+            metrics = evaluate(y_test, probs.argmax(axis=1))
+            best_epoch = int(history["val_macro_f1"].idxmax()) + 1
+            rows.append({"seed": seed, "best_epoch": best_epoch, **metrics})
+            print(
+                f"seed {seed}: test macro F1 {metrics['macro_f1']:.3f}, "
+                f"best epoch {best_epoch}"
+            )
+    finally:
+        _LOG.setLevel(old_level)
+    table = pd.DataFrame(rows)
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+def seed_summary(
+    per_seed: Dict[str, pd.DataFrame],
+    *,
+    metrics: Tuple[str, ...] = ("macro_f1", "accuracy"),
+) -> pd.DataFrame:
+    """
+    Summarize the runs of each model as mean, std, min, and max over seeds.
+
+    :param per_seed: `{model_name: table}`, each table from `run_seeds()`
+    :param metrics: the metrics to summarize
+    :return: one row per model, sorted by mean macro F1, with columns such as
+        `macro_f1_mean` and `macro_f1_std`
+    """
+    _LOG.debug(hprint.to_str("list(per_seed) metrics"))
+    rows = {}
+    for name, table in per_seed.items():
+        row = {"n_seeds": len(table)}
+        for metric in metrics:
+            hdbg.dassert_in(metric, table.columns, "Unknown metric")
+            values = table[metric]
+            row[f"{metric}_mean"] = round(float(values.mean()), 3)
+            # With 1 seed the sample std is undefined: report 0.
+            std = float(values.std(ddof=1)) if len(values) > 1 else 0.0
+            row[f"{metric}_std"] = round(std, 3)
+            row[f"{metric}_min"] = round(float(values.min()), 3)
+            row[f"{metric}_max"] = round(float(values.max()), 3)
+        rows[name] = row
+    table = pd.DataFrame.from_dict(rows, orient="index")
+    table = table.sort_values(f"{metrics[0]}_mean", ascending=False)
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+# #############################################################################
+# Robustness: leakage between splits
+# #############################################################################
+
+
+def normalize_for_dedup(text: str) -> str:
+    """
+    Reduce a tweet to its words, to find copies of the same tweet.
+
+    Retweets and reposts differ only in case, mentions, URLs, punctuation,
+    or the `RT` prefix, so all of these are removed.
+
+    :param text: tweet text (raw or cleaned)
+    :return: lowercase words separated by one space
+    """
+    text = clean_tweet(text).lower()
+    text = text.replace("@user", " ")
+    text = re.sub(r"^rt\b", " ", text)
+    # Keep letters and digits only.
+    text = re.sub(r"[^\w]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _max_similarity_to_train(
+    emb: np.ndarray, query_idx: np.ndarray, train_idx: np.ndarray
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Find the most similar training post for each query post.
+
+    :param emb: L2-normalized embeddings of all posts, shape (N, D)
+    :return: `(max_sim, argmax)`; `argmax` is a row position in `emb`
+    """
+    train = emb[train_idx].astype(np.float32)
+    max_sim = np.empty(len(query_idx), dtype=np.float32)
+    best = np.empty(len(query_idx), dtype=np.int64)
+    # Work in chunks to keep the similarity matrix small.
+    chunk = 512
+    for start in range(0, len(query_idx), chunk):
+        query = emb[query_idx[start : start + chunk]].astype(np.float32)
+        sim = query @ train.T
+        max_sim[start : start + chunk] = sim.max(axis=1)
+        best[start : start + chunk] = train_idx[sim.argmax(axis=1)]
+    return max_sim, best
+
+
+def find_split_overlap(
+    df: pd.DataFrame,
+    emb: Dict[str, np.ndarray],
+    *,
+    image_threshold: float = 0.95,
+    text_threshold: float = 0.98,
+) -> pd.DataFrame:
+    """
+    Find validation and test posts that also appear in the training split.
+
+    A val/test post overlaps with training if one of these holds:
+    - `same_id`: its id is also a training id
+    - `same_text`: its normalized text equals a training text (retweets)
+    - `near_image`: its image embedding has cosine >= `image_threshold`
+      with a training image (the same picture, maybe resized)
+    - `near_text`: its text embedding has cosine >= `text_threshold`
+      with a training text
+
+    :param df: post table with columns `id`, `text`, `label`, and `split`
+    :param emb: L2-normalized embeddings aligned with `df`
+    :param image_threshold: cosine above which two images count as the same
+    :param text_threshold: cosine above which two texts count as the same
+    :return: one row per val/test post, in the order of `df`, with the
+        columns `id`, `split`, `label`, the 4 flags above, `overlap` (any
+        flag), `image_sim`, `text_sim`, and `nn_image_label` (the label of
+        the most similar training image)
+    """
+    _LOG.debug(hprint.to_str("len(df) image_threshold text_threshold"))
+    hdbg.dassert_eq(len(df), len(emb["image"]), "`emb` must match `df`")
+    train_idx = split_indices(df, "train")
+    eval_idx = np.where(df["split"].isin(["val", "test"]).to_numpy())[0]
+    hdbg.dassert_lt(0, len(train_idx), "No training posts")
+    # Exact copies: same id or same normalized text.
+    train_ids = set(df["id"].iloc[train_idx])
+    norm = df["text"].fillna("").map(normalize_for_dedup)
+    train_texts = set(norm.iloc[train_idx]) - {""}
+    out = df.iloc[eval_idx][["id", "split", "label"]].copy()
+    out["same_id"] = out["id"].isin(train_ids).to_numpy()
+    eval_norm = norm.iloc[eval_idx]
+    out["same_text"] = (eval_norm.isin(train_texts) & (eval_norm != "")).to_numpy()
+    # Near copies: the most similar training image and text.
+    image_sim, image_nn = _max_similarity_to_train(emb["image"], eval_idx, train_idx)
+    text_sim, _ = _max_similarity_to_train(emb["text"], eval_idx, train_idx)
+    out["near_image"] = image_sim >= image_threshold
+    out["near_text"] = text_sim >= text_threshold
+    out["overlap"] = out[["same_id", "same_text", "near_image", "near_text"]].any(
+        axis=1
+    )
+    out["image_sim"] = image_sim.round(3)
+    out["text_sim"] = text_sim.round(3)
+    out["nn_image_label"] = df["label"].iloc[image_nn].to_numpy()
+    _LOG.debug("return=%s", out.shape)
+    return out
+
+
+def overlap_summary(overlap: pd.DataFrame) -> pd.DataFrame:
+    """
+    Count the val/test posts that overlap with training, by split.
+
+    :param overlap: the table from `find_split_overlap()`
+    :return: one row per split with the number of posts, the count of each
+        flag, the share of overlapping posts, and, among the posts with a
+        near-copy image, the share whose training copy has the same label
+    """
+    _LOG.debug(hprint.to_str("len(overlap)"))
+    flags = ["same_id", "same_text", "near_image", "near_text", "overlap"]
+    rows = {}
+    for split, group in overlap.groupby("split", sort=False):
+        row = {"n_posts": len(group)}
+        for flag in flags:
+            row[flag] = int(group[flag].sum())
+        row["overlap_share"] = round(float(group["overlap"].mean()), 3)
+        near = group[group["near_image"]]
+        # A copied image with the same label is what would inflate the score.
+        same = (near["label"] == near["nn_image_label"]).mean() if len(near) else np.nan
+        row["near_image_same_label"] = round(float(same), 3)
+        rows[split] = row
+    table = pd.DataFrame.from_dict(rows, orient="index")
+    _LOG.debug("return=%s", table.shape)
+    return table
