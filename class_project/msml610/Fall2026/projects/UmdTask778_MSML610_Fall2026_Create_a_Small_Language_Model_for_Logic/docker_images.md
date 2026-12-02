@@ -4,7 +4,7 @@ The project has two Docker images built from the same pinned `requirements.txt`:
 
 | Image | Dockerfile | Built with | Used for | Size |
 |---|---|---|---|---|
-| `gpsaggese/umd_project_umdtask778_..._logic` | `Dockerfile` | `docker_build.sh` | Notebooks, unit tests, CPU smoke run (class requirement) | ~0.8 GB |
+| `gpsaggese/umd_project_umdtask778_..._logic` | `Dockerfile` | `docker_build.sh` | Notebooks, unit tests, CPU smoke run (class requirement) | ~3.5 GB on disk (0.8 GB compressed) |
 | `gpsaggese/umd_project_umdtask778_..._logic_gpu` | `Dockerfile.gpu` | `docker_build_gpu.sh` | Training and evaluation on NVIDIA GPUs | several GB (CUDA wheels) |
 
 The only difference is PyTorch. The CPU image installs the CPU build of
