@@ -1,10 +1,12 @@
 # Copy one of the Dockerfile style and customize it.
 
 # #############################################################################
-# Python 3.12 slim (already has Python and pip).
+# Python 3.15.1 slim (already has Python and pip).
 # #############################################################################
 
-FROM python:3.12-slim
+# Pinned to an exact version: the benchmark documents are built from this
+# Python's standard library, so another version gives other documents.
+FROM python:3.15.1-slim
 
 # Avoid interactive prompts during apt operations.
 ENV DEBIAN_FRONTEND=noninteractive
