@@ -434,14 +434,13 @@ of the cost at 1M-10M and 6% at 1.31B.
   of the synthetic skill is template-specific.
 - **Few-shot vs zero-shot.** Open models are prompted few-shot in our format,
   which is not their native format.
-- **Checkpoints are private** on Hugging Face until the course allows
-  publication; the notebooks therefore read the committed result files.
 
 ## 10. Deployment
 
 - **Hugging Face.** `deploy/prepare_release.py` builds a release folder per
   size (model, tokenizer, model card with evaluation and cost tables);
-  `deploy/upload_hf.py` uploads it. Release names: logi-chopper-1M,
+  `deploy/upload_hf.py` uploads it. The six GRPO models are public at
+  [huggingface.co/ShigaGo9](https://huggingface.co/ShigaGo9): logi-chopper-1M,
   logi-nami-10M, logi-sanji-50M, logi-robin-119M, logi-zoro-358M,
   logi-luffy-1.3B.
 - **Phone demo** (`deploy/phone/README.md`). `deploy/gguf_export.py` converts a

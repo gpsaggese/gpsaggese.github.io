@@ -122,9 +122,24 @@ Python 3.12:
 > python try_models.py --prompts my_prompts.txt --models models/grpo2_q125m/final --out answers.md
 ```
 
-The trained checkpoints are not in git (they are large); they are on the
-cluster and in private Hugging Face repositories (`deploy/model_card.py` lists
-the names), pending course permission to make them public.
+The trained checkpoints are not in git (they are large). The six final (GRPO)
+models are public on Hugging Face, under
+[huggingface.co/ShigaGo9](https://huggingface.co/ShigaGo9):
+
+| Size | Repository |
+|---|---|
+| 1M | `ShigaGo9/logi-chopper-1M` |
+| 10M | `ShigaGo9/logi-nami-10M` |
+| 50M | `ShigaGo9/logi-sanji-50M` |
+| 119M | `ShigaGo9/logi-robin-119M` |
+| 358M | `ShigaGo9/logi-zoro-358M` |
+| 1.31B | `ShigaGo9/logi-luffy-1.3B` |
+
+`try_models.py` takes a local folder, so download a model first:
+
+```bash
+> hf download ShigaGo9/logi-robin-119M --local-dir models/grpo2_q125m/final
+```
 
 ## Full Pipeline (GPU Cluster)
 
@@ -238,5 +253,5 @@ how to run them.
 | Docker (CPU class image, GPU image) | `Dockerfile`, `Dockerfile.gpu`, `docker_images.md` |
 | Final report | `reports/final_report.md` |
 | Video (10-20 min) | script in `reports/video_script.md`; recording uploaded to the class Drive folder |
-| Model cards and checkpoints | `deploy/model_card.py`; Hugging Face (private until course permission) |
+| Model cards and checkpoints | `deploy/model_card.py`; [huggingface.co/ShigaGo9](https://huggingface.co/ShigaGo9) (public) |
 | Phone demo | `deploy/phone/README.md` |
