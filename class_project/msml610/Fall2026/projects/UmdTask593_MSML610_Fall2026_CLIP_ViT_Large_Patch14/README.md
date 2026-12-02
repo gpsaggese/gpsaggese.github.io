@@ -94,9 +94,10 @@
     misclassified posts, image types)
 
 ## Use of Claude Code Skills
-- Eunsoo Suk: TODO
-- Fnu Hardik: TODO
-- Nishanth Reddy Adidela: TODO
+- We did not run the repo's `.claude/skills`; all three of us (Eunsoo Suk,
+  Fnu Hardik, Nishanth Reddy Adidela) used Claude directly for code review,
+  debugging, and the robustness checks (multiple seeds, leakage between
+  splits)
 
 ## Changelog
 - 2026-12-02: Analysis, robustness checks (seeds, leakage), full README
