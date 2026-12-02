@@ -22,9 +22,11 @@ Why the conversion needs a patch: llama.cpp recognizes a tokenizer's
 pre-tokenizer (how text is split before BPE) by hashing its output on a test
 string, and ours is not in its list. Our pre-tokenizer (split every digit, then
 the GPT-2 byte-level regex) is the one llama.cpp already implements as
-`smollm` (SmolLM's tokenizer), so the converter is told to use it after
-`pretokenizer_name()` has checked the `tokenizer.json` config. `check` then
-proves the token ids are identical.
+`smollm` (SmolLM's tokenizer). The released checkpoints on the Hub store the
+same tokenizer re-saved by `transformers` as a `Qwen2Tokenizer` (Qwen2's split
+regex, also one token per digit), which llama.cpp implements as `qwen2`.
+`pretokenizer_name()` checks the `tokenizer.json` config and the converter is
+told which one to use; `check` then proves the token ids are identical.
 
 The prompt template stored in the file wraps what the user types in our format
 (`Problem: <text>\nSolution:\n`, see `CHAT_TEMPLATE`), so chat apps work
@@ -122,30 +124,52 @@ def llama_bin(llama_dir: str, name: str) -> str:
     return path
 
 
+# Qwen2's split regex: what `transformers` 5 writes into `tokenizer.json` when a
+# checkpoint whose `tokenizer_class` is `Qwen2Tokenizer` is saved again (the
+# released models on the Hub). Single digits (`\p{N}`), like our `Digits` step.
+QWEN2_SPLIT_REGEX = (r"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+|\p{N}"
+                     r"| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+")
+
+
 def pretokenizer_name(tokenizer_json: Dict[str, Any]) -> str:
     """
     Return the llama.cpp pre-tokenizer that splits text exactly like ours.
 
-    Ours (see `logic_slm_tokenizer.py`) is a sequence of `Digits` with
-    individual digits and `ByteLevel` with the GPT-2 regex and no prefix space,
-    with no normalizer: that is llama.cpp's `smollm` pre-tokenizer.
+    Two forms of the same tokenizer (same vocabulary and merges) exist:
+    - as trained (`logic_slm_tokenizer.py`): `Digits` with individual digits,
+      then `ByteLevel` with the GPT-2 regex and no prefix space, no
+      normalizer: llama.cpp's `smollm` pre-tokenizer;
+    - as released on the Hub (re-saved by `transformers` 5 as a
+      `Qwen2Tokenizer`): a `Split` with Qwen2's regex, then `ByteLevel` without
+      regex, NFC normalizer: llama.cpp's `qwen2` pre-tokenizer.
+    The two give identical token ids on all 4,738 GSM8K and ProofWriter eval
+    texts (prompts and gold solutions); `check` verifies the ids of every
+    exported file against the checkpoint's own tokenizer anyway.
 
     :param tokenizer_json: parsed `tokenizer.json`
-    :return: "smollm"
+    :return: "smollm" or "qwen2"
     :raises ValueError: if the tokenizer was built differently
     """
     pre = tokenizer_json.get("pre_tokenizer") or {}
     steps = pre.get("pretokenizers", []) if pre.get("type") == "Sequence" else [pre]
-    ok = (len(steps) == 2
-          and steps[0].get("type") == "Digits" and steps[0].get("individual_digits") is True
-          and steps[1].get("type") == "ByteLevel" and steps[1].get("use_regex") is True
-          and steps[1].get("add_prefix_space") is False
-          and tokenizer_json.get("normalizer") is None
-          and (tokenizer_json.get("model") or {}).get("type") == "BPE")
-    if not ok:
+    normalizer = (tokenizer_json.get("normalizer") or {}).get("type")
+    is_bpe = (tokenizer_json.get("model") or {}).get("type") == "BPE"
+    byte_level = (len(steps) == 2 and steps[1].get("type") == "ByteLevel"
+                  and steps[1].get("add_prefix_space") is False)
+    name = ""
+    if is_bpe and byte_level and normalizer is None and steps[1].get("use_regex") is True \
+            and steps[0].get("type") == "Digits" and steps[0].get("individual_digits") is True:
+        name = "smollm"
+    elif is_bpe and byte_level and normalizer in (None, "NFC") \
+            and steps[1].get("use_regex") is False and steps[0].get("type") == "Split" \
+            and (steps[0].get("pattern") or {}).get("Regex") == QWEN2_SPLIT_REGEX \
+            and steps[0].get("behavior") == "Isolated" and steps[0].get("invert") is False:
+        name = "qwen2"
+    if not name:
         raise ValueError("unexpected tokenizer: expected BPE with Digits(individual) + "
-                         f"ByteLevel(regex, no prefix space) and no normalizer, got {pre}")
-    return "smollm"
+                         "ByteLevel(regex, no prefix space) (as trained) or Split(Qwen2 "
+                         f"regex) + ByteLevel(no regex) (as released), got {pre}")
+    return name
 
 
 def stage_model_dir(model: str, out_dir: str) -> str:
@@ -332,14 +356,16 @@ class LlamaServer:
 
 def read_jsonl(path: str, limit: int = 0) -> List[dict]:
     """
-    Read eval records (`prompt`, `solution`, `answer`, `task`), first `limit` only.
+    Read eval records (`prompt`, `solution`, `answer`, `task`).
+
+    With `limit`, keep `limit` records evenly spaced over the file, not the
+    first ones: eval files can be sorted by difficulty (ProofWriter depth-5 is
+    ordered by proof depth 0..5), so a prefix would only test the easy part.
     """
-    out = []
     with open(path) as f:
-        for line in f:
-            out.append(json.loads(line))
-            if limit and len(out) >= limit:
-                break
+        out = [json.loads(line) for line in f if line.strip()]
+    if limit and limit < len(out):
+        out = [out[i * len(out) // limit] for i in range(limit)]
     return out
 
 
@@ -531,7 +557,7 @@ def _main(argv: List[str] = None) -> Dict[str, Any]:
         out["eval"] = [evaluate(f, llama_dir, sets, max_new_tokens=a.max_new_tokens,
                                 parallel=a.parallel) for f in files]
     if a.cmd == "all":
-        out["model"] = os.path.abspath(a.model)
+        out["model"] = os.path.normpath(a.model)
         out["pick"] = pick_file(out["eval"], a.max_drop / 100)["file"]
         report = a.report or os.path.join("results", "phone", f"{a.name}.json")
         os.makedirs(os.path.dirname(report) or ".", exist_ok=True)

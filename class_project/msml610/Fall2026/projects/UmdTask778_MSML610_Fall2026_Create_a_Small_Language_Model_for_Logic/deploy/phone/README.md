@@ -29,10 +29,13 @@ Hugging Face checkpoint  --deploy/gguf_export.py-->  <name>-f16.gguf  --llama-qu
   without settings. Text that already starts with `Problem:` or `Premises:`
   is kept as typed (needed for logic problems).
 - **Tokenizer.** Our own 32k byte-level BPE (one token per digit, reserved
-  logic symbols) is not in llama.cpp's list of known tokenizers. Its
-  pre-tokenizer is the same as SmolLM's, which llama.cpp implements as
-  `smollm`, so `gguf_export.py` declares it and then *checks* that the token
-  ids are identical to the Hugging Face tokenizer's.
+  logic symbols) is not in llama.cpp's list of known tokenizers. As trained,
+  its pre-tokenizer is the same as SmolLM's (llama.cpp: `smollm`); the
+  released models on the Hub store it re-saved by `transformers` with Qwen2's
+  split rule (llama.cpp: `qwen2`), which gives the same token ids on all our
+  eval texts. `gguf_export.py` detects which form it has, declares it, and
+  then *checks* that the token ids are identical to the Hugging Face
+  tokenizer's.
 
 ## What Was Verified Before the Real Run
 

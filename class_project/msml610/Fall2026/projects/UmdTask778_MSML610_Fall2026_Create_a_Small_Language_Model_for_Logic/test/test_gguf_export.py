@@ -75,10 +75,40 @@ def tiny_model(tmp_path_factory):
     return path
 
 
+def _released_form(tj: dict) -> dict:
+    """
+    Rewrite a `tokenizer.json` the way `transformers` saves a `Qwen2Tokenizer`.
+    """
+    tj["normalizer"] = {"type": "NFC"}
+    tj["pre_tokenizer"] = {"type": "Sequence", "pretokenizers": [
+        {"type": "Split", "pattern": {"Regex": gguf_export.QWEN2_SPLIT_REGEX},
+         "behavior": "Isolated", "invert": False},
+        {"type": "ByteLevel", "add_prefix_space": False, "trim_offsets": True,
+         "use_regex": False}]}
+    return tj
+
+
 class Test_pretokenizer_name:
     def test_ours_is_smollm(self, tiny_model) -> None:
         tj = json.loads((tiny_model / "tokenizer.json").read_text())
         assert gguf_export.pretokenizer_name(tj) == "smollm"
+
+    def test_released_form_is_qwen2(self, tiny_model) -> None:
+        tj = _released_form(json.loads((tiny_model / "tokenizer.json").read_text()))
+        assert gguf_export.pretokenizer_name(tj) == "qwen2"
+
+    @pytest.mark.parametrize("change", ["other_regex", "byte_level_regex", "lowercase"])
+    def test_other_released_forms_are_refused(self, tiny_model, change) -> None:
+        tj = _released_form(json.loads((tiny_model / "tokenizer.json").read_text()))
+        steps = tj["pre_tokenizer"]["pretokenizers"]
+        if change == "other_regex":
+            steps[0]["pattern"]["Regex"] = gguf_export.QWEN2_SPLIT_REGEX.replace(r"\p{N}|", r"\p{N}+|")
+        elif change == "byte_level_regex":
+            steps[1]["use_regex"] = True
+        else:
+            tj["normalizer"] = {"type": "Lowercase"}
+        with pytest.raises(ValueError):
+            gguf_export.pretokenizer_name(tj)
 
     @pytest.mark.parametrize("change", ["no_digits", "prefix_space", "normalizer", "grouped_digits"])
     def test_other_tokenizers_are_refused(self, tiny_model, change) -> None:
@@ -182,3 +212,16 @@ class Test_with_llama_cpp:
         assert report["generation"]["identical"] >= 4
         res = gguf_export.evaluate(files["Q4_K_M"], _LLAMA, {"m3": recs[:6]}, max_new_tokens=8)
         assert res["sets"]["m3"]["n"] == 6 and res["bytes"] < os.path.getsize(files["F16"])
+
+
+class Test_read_jsonl:
+    def test_limit_spreads_over_the_file(self, tmp_path) -> None:
+        """
+        A limit keeps records from the whole file, not only its (easy) start.
+        """
+        path = tmp_path / "sorted_by_depth.jsonl"
+        path.write_text("".join(json.dumps({"depth": i // 10}) + "\n" for i in range(60)))
+        recs = gguf_export.read_jsonl(str(path), limit=6)
+        assert [r["depth"] for r in recs] == [0, 1, 2, 3, 4, 5]
+        assert len(gguf_export.read_jsonl(str(path))) == 60
+        assert len(gguf_export.read_jsonl(str(path), limit=100)) == 60
