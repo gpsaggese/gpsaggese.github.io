@@ -20,12 +20,14 @@ import hashlib
 import io
 import json
 import logging
+import math
 import os
+import random
 import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import matplotlib.axes as maxes
 import matplotlib.dates as mdates
@@ -674,6 +676,192 @@ def fetch_gaia(dst_dir: str, *, revision: str) -> Dict[str, str]:
 # #############################################################################
 # Reproducibility audit
 # #############################################################################
+
+
+# Only these non-sensitive fields belong in the committed audit results.
+AUDIT_COLUMNS: List[str] = [
+    "task_id", "correct", "model_id", "framework", "steps", "tokens", "run_date"
+]
+
+
+def select_audit_tasks(
+    task_ids: List[str],
+    *,
+    n_tasks: int,
+    seed: int,
+    exclusions: Dict[str, str],
+) -> pd.DataFrame:
+    """
+    Select a fixed sample and retain an eligibility record for every ID.
+
+    Declare exclusions before sampling and without consulting model results.
+    The returned manifest lists all candidates, including excluded and eligible
+    but unselected IDs. Save it with the seed and dataset revision before any
+    model call. Eligibility exclusions limit comparison with the full GAIA set.
+
+    :param task_ids: complete candidate IDs, without question or answer text
+    :param n_tasks: number of eligible IDs to select
+    :param seed: seed for a local random generator
+    :param exclusions: excluded IDs mapped to non-empty reason codes
+    :return: sorted columns `task_id`, `selected`, `exclusion_reason`
+    """
+    hdbg.dassert(
+        all(
+            isinstance(task_id, str) and task_id.strip()
+            for task_id in task_ids
+        ),
+        "Candidate task IDs must be non-empty strings",
+    )
+    hdbg.dassert_eq(
+        len(task_ids), len(set(task_ids)), "Candidate task IDs must be unique"
+    )
+    hdbg.dassert_isinstance(n_tasks, int, "Sample size must be an integer")
+    hdbg.dassert_lt(0, n_tasks, "Sample size must be positive")
+    hdbg.dassert_isinstance(seed, int, "Sampling seed must be an integer")
+    hdbg.dassert_is_subset(
+        set(exclusions), set(task_ids), "Excluded IDs must be candidate IDs"
+    )
+    hdbg.dassert(
+        all(
+            isinstance(reason, str) and reason.strip()
+            for reason in exclusions.values()
+        ),
+        "Every exclusion must have a non-empty reason code",
+    )
+    # Sort before drawing so input ordering cannot influence the sample.
+    ordered = sorted(task_ids)
+    eligible = [task_id for task_id in ordered if task_id not in exclusions]
+    hdbg.dassert_lte(
+        n_tasks,
+        len(eligible),
+        "Not enough eligible tasks for the requested sample",
+    )
+    selected = set(random.Random(seed).sample(eligible, n_tasks))
+    manifest = pd.DataFrame(
+        {
+            "task_id": ordered,
+            "selected": [task_id in selected for task_id in ordered],
+            "exclusion_reason": [
+                exclusions.get(task_id, "") for task_id in ordered
+            ],
+        }
+    )
+    _LOG.info(
+        "Audit sample: %s candidates, %s excluded, %s selected; seed=%s",
+        len(task_ids),
+        len(exclusions),
+        n_tasks,
+        seed,
+    )
+    return manifest
+
+
+def wilson_interval(
+    k: int, n: int, *, z: float = 1.96
+) -> Tuple[float, float]:
+    """
+    Compute a two-sided Wilson score interval for a binomial proportion.
+
+    The default critical value gives an approximately 95 percent interval.
+    An interval containing a published score does not establish equivalence
+    between different models, tool setups, or question populations.
+
+    :param k: number of correct answers
+    :param n: positive number of evaluated questions
+    :param z: finite positive normal critical value
+    :return: lower and upper bounds in `[0, 1]`
+    """
+    hdbg.dassert_isinstance(k, int, "Correct count must be an integer")
+    hdbg.dassert_isinstance(n, int, "Question count must be an integer")
+    hdbg.dassert_lt(0, n, "An interval requires evaluated questions")
+    hdbg.dassert_lte(0, k, "Correct count cannot be negative")
+    hdbg.dassert_lte(k, n, "Correct count cannot exceed question count")
+    hdbg.dassert(math.isfinite(z) and z > 0, "Critical value must be positive")
+    # Wilson's adjustment gives non-degenerate bounds at zero and full accuracy.
+    proportion = k / n
+    z_squared = z * z
+    denominator = 1 + z_squared / n
+    centre = (proportion + z_squared / (2 * n)) / denominator
+    half_width = (
+        z
+        * math.sqrt(proportion * (1 - proportion) / n + z_squared / (4 * n * n))
+        / denominator
+    )
+    lower = max(0.0, centre - half_width)
+    upper = min(1.0, centre + half_width)
+    return lower, upper
+
+
+def summarize_audit_results(
+    file_name: str, *, z: float = 1.96
+) -> pd.DataFrame:
+    """
+    Summarize a local audit CSV separately for each model and framework.
+
+    Only completed, scored questions contribute to accuracy and its Wilson
+    interval. Report exclusions and unattempted questions from the sample
+    manifest separately. Duplicate task IDs within a model/framework group
+    are rejected rather than counted twice. A header-only CSV returns an
+    empty summary because no estimate can yet be made.
+
+    :param file_name: local CSV with exactly `AUDIT_COLUMNS`
+    :param z: critical value passed to `wilson_interval()`
+    :return: counts, accuracy, interval, usage totals, and date range per setup
+    """
+    df = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+    hdbg.dassert_eq(list(df.columns), AUDIT_COLUMNS, "Audit CSV schema mismatch")
+    hdbg.dassert(math.isfinite(z) and z > 0, "Critical value must be positive")
+    # Do not let string values such as 'False' become true via bool(string).
+    correctness = df["correct"].str.strip().str.lower()
+    correctness_map = {"true": True, "false": False, "1": True, "0": False}
+    hdbg.dassert(
+        correctness.isin(correctness_map).all(),
+        "Audit correctness must be true/false or 1/0",
+    )
+    df["correct"] = correctness.map(correctness_map)
+    for column in ["task_id", "model_id", "framework"]:
+        hdbg.dassert(
+            df[column].str.strip().ne("").all(),
+            "Audit field '%s' must not be empty",
+            column,
+        )
+    # Reject missing, negative, or fractional usage counts.
+    for column in ["steps", "tokens"]:
+        values = pd.to_numeric(df[column], errors="coerce")
+        valid = values.notna() & (values >= 0) & (values % 1 == 0)
+        hdbg.dassert(
+            valid.all(), "Audit '%s' must contain integer counts", column
+        )
+        df[column] = values.astype("int64")
+    _dassert_dates(df, "run_date")
+    duplicate = df.duplicated(["model_id", "framework", "task_id"])
+    hdbg.dassert(
+        not duplicate.any(), "Duplicate task results within an audit setup"
+    )
+    # Keep unlike setups separate, even when they evaluated the same task IDs.
+    columns = [
+        "model_id", "framework", "n_questions", "n_correct", "accuracy",
+        "ci_low", "ci_high", "total_steps", "total_tokens",
+        "first_run_date", "last_run_date",
+    ]
+    rows = []
+    for (model_id, framework), group in df.groupby(
+        ["model_id", "framework"], sort=True
+    ):
+        n_questions = len(group)
+        n_correct = int(group["correct"].sum())
+        ci_low, ci_high = wilson_interval(n_correct, n_questions, z=z)
+        rows.append(
+            [
+                model_id, framework, n_questions, n_correct,
+                n_correct / n_questions, ci_low, ci_high,
+                int(group["steps"].sum()), int(group["tokens"].sum()),
+                group["run_date"].min(), group["run_date"].max(),
+            ]
+        )
+    summary = pd.DataFrame(rows, columns=columns)
+    _LOG.debug("Summarized %s audit rows into %s setups", len(df), len(summary))
+    return summary
 
 
 def score_gaia_answer(prediction: str, truth: str) -> bool:

@@ -8,10 +8,11 @@ import contextlib
 import io
 import logging
 import os
+import random
 import unittest.mock as umock
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -943,3 +944,284 @@ class Test_score_gaia_answer(hunitest.TestCase):
         expected = False
         # Run test and check outputs.
         self.helper(prediction, truth, expected)
+
+
+class Test_select_audit_tasks(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.select_audit_tasks()`.
+    """
+
+    def helper(self, exclusions: Dict[str, str]) -> pd.DataFrame:
+        """
+        Select a small synthetic sample without accessing GAIA.
+
+        :param exclusions: synthetic task IDs and exclusion reasons
+        :return: sample manifest, including unselected and excluded IDs
+        """
+        task_ids = ["task-d", "task-b", "task-c", "task-a"]
+        n_tasks = 2
+        seed = 42
+        actual = bagutil.select_audit_tasks(
+            task_ids, n_tasks=n_tasks, seed=seed, exclusions=exclusions
+        )
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test a fixed sample with every candidate ID recorded.
+        """
+        # Prepare inputs.
+        exclusions: Dict[str, str] = {}
+        # Prepare outputs.
+        expected = pd.DataFrame(
+            {
+                "task_id": ["task-a", "task-b", "task-c", "task-d"],
+                "selected": [True, False, False, True],
+                "exclusion_reason": ["", "", "", ""],
+            }
+        )
+        # Run test.
+        actual = self.helper(exclusions)
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test input-order independence and unchanged global random state.
+        """
+        # Prepare inputs.
+        task_ids = ["task-a", "task-c", "task-b", "task-d"]
+        original_ids = task_ids.copy()
+        n_tasks = 2
+        seed = 42
+        exclusions: Dict[str, str] = {}
+        random_state = random.getstate()
+        # Prepare outputs.
+        expected = self.helper(exclusions)
+        # Run test.
+        actual = bagutil.select_audit_tasks(
+            task_ids, n_tasks=n_tasks, seed=seed, exclusions=exclusions
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, expected)
+        self.assertEqual(random.getstate(), random_state)
+        self.assertEqual(task_ids, original_ids)
+
+    def test3(self) -> None:
+        """
+        Test that an excluded task stays in the manifest with its reason.
+        """
+        # Prepare inputs.
+        exclusions = {"task-b": "unsupported_audio"}
+        # Prepare outputs.
+        expected = pd.DataFrame(
+            {
+                "task_id": ["task-a", "task-b", "task-c", "task-d"],
+                "selected": [True, False, False, True],
+                "exclusion_reason": ["", "unsupported_audio", "", ""],
+            }
+        )
+        # Run test.
+        actual = self.helper(exclusions)
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, expected)
+
+    def test4(self) -> None:
+        """
+        Test that insufficient eligible questions cannot shrink the sample.
+        """
+        # Prepare inputs.
+        exclusions = {
+            "task-a": "unsupported_audio",
+            "task-b": "unsupported_image",
+            "task-c": "unsupported_video",
+        }
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            self.helper(exclusions)
+
+    def test5(self) -> None:
+        """
+        Test that duplicate candidate IDs cannot bias sampling.
+        """
+        # Prepare inputs.
+        task_ids = ["task-a", "task-a", "task-b"]
+        n_tasks = 2
+        seed = 42
+        exclusions: Dict[str, str] = {}
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            bagutil.select_audit_tasks(
+                task_ids, n_tasks=n_tasks, seed=seed, exclusions=exclusions
+            )
+
+
+class Test_wilson_interval(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.wilson_interval()`.
+    """
+
+    def helper(
+        self, k: int, n: int, expected: Tuple[float, float], *, z: float = 1.96
+    ) -> None:
+        """
+        Compare with reference bounds computed using 50-digit Decimal math.
+
+        :param k: number correct
+        :param n: number evaluated
+        :param expected: reference lower and upper bounds
+        :param z: normal critical value
+        """
+        # Run test.
+        actual = bagutil.wilson_interval(k, n, z=z)
+        # Check outputs.
+        self.assertAlmostEqual(actual[0], expected[0], places=12)
+        self.assertAlmostEqual(actual[1], expected[1], places=12)
+
+    def test1(self) -> None:
+        """
+        Test zero correct answers out of twenty.
+        """
+        # Prepare inputs.
+        k, n = 0, 20
+        # Prepare outputs.
+        expected = (0.0, 0.1611301254949332)
+        # Run test and check outputs.
+        self.helper(k, n, expected)
+
+    def test2(self) -> None:
+        """
+        Test the published level-1 result of sixteen out of fifty-three.
+        """
+        # Prepare inputs.
+        k, n = 16, 53
+        # Prepare outputs.
+        expected = (0.1951814028760717, 0.4353708686996756)
+        # Run test and check outputs.
+        self.helper(k, n, expected)
+
+    def test3(self) -> None:
+        """
+        Test twenty correct answers out of twenty.
+        """
+        # Prepare inputs.
+        k, n = 20, 20
+        # Prepare outputs.
+        expected = (0.8388698745050668, 1.0)
+        # Run test and check outputs.
+        self.helper(k, n, expected)
+
+    def test4(self) -> None:
+        """
+        Test a non-default critical value.
+        """
+        # Prepare inputs.
+        k, n, z = 1, 2, 1.0
+        # Prepare outputs.
+        expected = (0.2113248654051871, 0.7886751345948129)
+        # Run test and check outputs.
+        self.helper(k, n, expected, z=z)
+
+    def test5(self) -> None:
+        """
+        Test that an interval is not reported for zero evaluated questions.
+        """
+        # Prepare inputs.
+        k, n = 0, 0
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            bagutil.wilson_interval(k, n)
+
+
+class Test_summarize_audit_results(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.summarize_audit_results()`.
+    """
+
+    def helper(self, expected_rows: List[List[Any]]) -> None:
+        """
+        Check a synthetic CSV summary, including counts and token totals.
+
+        :param expected_rows: expected rows in the summary column order
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "audit.csv")
+        # Prepare outputs.
+        columns = [
+            "model_id", "framework", "n_questions", "n_correct", "accuracy",
+            "ci_low", "ci_high", "total_steps", "total_tokens",
+            "first_run_date", "last_run_date",
+        ]
+        expected = pd.DataFrame(expected_rows, columns=columns)
+        # Run test.
+        actual = bagutil.summarize_audit_results(file_name)
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, expected, rtol=1e-12, atol=1e-12)
+
+    def test1(self) -> None:
+        """
+        Test boolean parsing, accuracy, intervals, totals, and run dates.
+        """
+        # Prepare outputs.
+        expected = [[
+            "model-a", "codeagent-1.0", 3, 2, 2 / 3,
+            0.2076549551264879, 0.9385096847238395, 6, 100,
+            "2026-12-01", "2026-12-02",
+        ]]
+        # Run test and check outputs.
+        self.helper(expected)
+
+    def test2(self) -> None:
+        """
+        Test that different models are summarized separately.
+        """
+        # Prepare outputs.
+        expected = [
+            [
+                model, "codeagent-1.0", 3, 2, 2 / 3,
+                0.2076549551264879, 0.9385096847238395, 6, 100,
+                "2026-12-01", "2026-12-02",
+            ]
+            for model in ["model-a", "model-b"]
+        ]
+        # Run test and check outputs.
+        self.helper(expected)
+
+    def test3(self) -> None:
+        """
+        Test a header-only CSV before any questions have been evaluated.
+        """
+        # Prepare outputs.
+        expected: List[List[Any]] = []
+        # Run test and check outputs.
+        self.helper(expected)
+
+    def test4(self) -> None:
+        """
+        Test that repeated results for the same task and setup are rejected.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "audit.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            bagutil.summarize_audit_results(file_name)
+
+    def test5(self) -> None:
+        """
+        Test that an unrecognized correctness value is not treated as true.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "audit.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            bagutil.summarize_audit_results(file_name)
+
+    def test6(self) -> None:
+        """
+        Test that fractional token counts are rejected.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "audit.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            bagutil.summarize_audit_results(file_name)
