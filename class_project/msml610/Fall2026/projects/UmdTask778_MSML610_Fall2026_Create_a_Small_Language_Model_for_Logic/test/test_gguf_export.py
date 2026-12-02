@@ -1,0 +1,184 @@
+"""
+Tests for the GGUF export (`deploy/gguf_export.py`).
+
+The conversion tests need a llama.cpp checkout built with `llama-quantize` and
+`llama-server`; they run when `LLAMA_CPP_DIR` points to one and are skipped
+otherwise.
+
+Import as:
+
+import test.test_gguf_export as ttggex
+"""
+
+import json
+import os
+import sys
+
+import jinja2
+import pytest
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "deploy"))
+
+import gguf_export  # noqa: E402
+
+import logic_slm_format as lsform  # noqa: E402
+import logic_slm_math_m1 as lsmam1  # noqa: E402
+import logic_slm_math_m3 as lsmam3  # noqa: E402
+import logic_slm_model as lsmod  # noqa: E402
+import logic_slm_tokenizer as lstok  # noqa: E402
+
+
+def _render(user_texts) -> str:
+    messages = []
+    for t in user_texts:
+        messages += [{"role": "user", "content": t}, {"role": "assistant", "content": "x"}]
+    messages = messages[:-1]
+    return jinja2.Environment().from_string(gguf_export.CHAT_TEMPLATE).render(messages=messages)
+
+
+class Test_chat_template:
+    def test_wraps_a_question(self) -> None:
+        assert _render(["  What is 2 + 2?  "]) == "Problem: What is 2 + 2?\nSolution:\n"
+
+    def test_keeps_typed_headers(self) -> None:
+        logic = "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?"
+        assert _render([logic]) == logic + "\nSolution:\n"
+        assert _render(["Problem: 3 * 4 = ?"]) == "Problem: 3 * 4 = ?\nSolution:\n"
+
+    def test_only_the_last_question(self) -> None:
+        """
+        Earlier turns of a chat are dropped: the model solves one problem.
+        """
+        assert _render(["first", "second"]) == "Problem: second\nSolution:\n"
+
+    def test_matches_the_training_prompt(self) -> None:
+        for ex in lsmam1.generate_dataset(5, 0):
+            assert _render([ex.problem]) == lsform.render_prompt(ex)
+
+
+@pytest.fixture(scope="module")
+def tiny_model(tmp_path_factory):
+    """
+    A random 2-layer Qwen2 model with a tokenizer built like ours.
+    """
+    texts = [lsform.render_example(e) for e in lsmam3.generate_dataset(300, 1)]
+    texts += [lsform.render_example(e) for e in lsmam1.generate_dataset(300, 1)]
+    tok = lstok.build_tokenizer(texts, 600)
+    cfg = lsmod.make_config("qtiny", len(tok), eos_token_id=tok.eos_token_id,
+                            pad_token_id=tok.pad_token_id, max_position_embeddings=512)
+    torch.manual_seed(0)
+    model = lsmod.make_model(cfg)
+    path = tmp_path_factory.mktemp("tiny") / "model"
+    model.save_pretrained(str(path))
+    tok.save_pretrained(str(path))
+    return path
+
+
+class Test_pretokenizer_name:
+    def test_ours_is_smollm(self, tiny_model) -> None:
+        tj = json.loads((tiny_model / "tokenizer.json").read_text())
+        assert gguf_export.pretokenizer_name(tj) == "smollm"
+
+    @pytest.mark.parametrize("change", ["no_digits", "prefix_space", "normalizer", "grouped_digits"])
+    def test_other_tokenizers_are_refused(self, tiny_model, change) -> None:
+        tj = json.loads((tiny_model / "tokenizer.json").read_text())
+        steps = tj["pre_tokenizer"]["pretokenizers"]
+        if change == "no_digits":
+            tj["pre_tokenizer"] = steps[1]
+        elif change == "prefix_space":
+            steps[1]["add_prefix_space"] = True
+        elif change == "normalizer":
+            tj["normalizer"] = {"type": "NFC"}
+        else:
+            steps[0]["individual_digits"] = False
+        with pytest.raises(ValueError):
+            gguf_export.pretokenizer_name(tj)
+
+
+class Test_stage_model_dir:
+    def test_adds_template_and_no_bos(self, tiny_model, tmp_path) -> None:
+        out = gguf_export.stage_model_dir(str(tiny_model), str(tmp_path / "staged"))
+        cfg = json.load(open(os.path.join(out, "tokenizer_config.json")))
+        assert cfg["chat_template"] == gguf_export.CHAT_TEMPLATE
+        assert cfg["add_bos_token"] is False and cfg["add_eos_token"] is False
+        # Weights are linked, configs copied: the original is untouched.
+        assert os.path.islink(os.path.join(out, "model.safetensors"))
+        orig = json.loads((tiny_model / "tokenizer_config.json").read_text())
+        assert "chat_template" not in orig
+
+
+class Test_helpers:
+    def test_tokenizer_texts(self) -> None:
+        recs = [{"prompt": "Problem: 1 + 1 = ?\nSolution:\n", "solution": "1 + 1 = 2\n#### 2"}]
+        texts = gguf_export.tokenizer_texts(recs)
+        assert texts[:len(gguf_export.TOKENIZER_PROBES)] == gguf_export.TOKENIZER_PROBES
+        assert texts[-2:] == [recs[0]["prompt"], recs[0]["prompt"] + recs[0]["solution"]]
+
+    def test_compare_token_ids(self) -> None:
+        out = gguf_export.compare_token_ids([[1, 2], [3]], [[1, 2], [4]], ["a", "b"])
+        assert out["n"] == 2 and out["identical"] == 1
+        assert out["mismatches"] == [{"text": "b", "hf": [3], "gguf": [4]}]
+
+    def test_missing_llama_cpp(self, tmp_path, monkeypatch) -> None:
+        monkeypatch.delenv("LLAMA_CPP_DIR", raising=False)
+        with pytest.raises(FileNotFoundError, match="LLAMA_CPP_DIR"):
+            gguf_export.llama_cpp_dir("")
+        with pytest.raises(FileNotFoundError):
+            gguf_export.llama_cpp_dir(str(tmp_path))
+
+    def test_missing_checkpoint(self, tmp_path) -> None:
+        with pytest.raises(FileNotFoundError, match="not a saved checkpoint"):
+            gguf_export.convert(str(tmp_path), str(tmp_path / "out"), "x", str(tmp_path))
+
+
+def _result(name: str, size: int, gsm: float, pw: float) -> dict:
+    return {"file": name, "bytes": size,
+            "sets": {"gsm": {"exact_match": gsm}, "pw": {"exact_match": pw}}}
+
+
+class Test_pick_file:
+    def test_smallest_within_two_points(self) -> None:
+        res = [_result("f16", 700, 0.42, 0.67), _result("q8", 400, 0.42, 0.66),
+               _result("q4", 250, 0.41, 0.655)]
+        assert gguf_export.pick_file(res, 0.02)["file"] == "q4"
+
+    def test_every_set_must_be_within(self) -> None:
+        """
+        A drop larger than 2 points on any one set rules a file out.
+        """
+        res = [_result("f16", 700, 0.42, 0.67), _result("q8", 400, 0.42, 0.665),
+               _result("q4", 250, 0.42, 0.64)]
+        assert gguf_export.pick_file(res, 0.02)["file"] == "q8"
+
+    def test_falls_back_to_reference(self) -> None:
+        res = [_result("f16", 700, 0.42, 0.67), _result("q4", 250, 0.30, 0.50)]
+        assert gguf_export.pick_file(res, 0.02)["file"] == "f16"
+        assert gguf_export.pick_file([], 0.02) is None
+
+
+_LLAMA = os.environ.get("LLAMA_CPP_DIR", "")
+_HAVE_LLAMA = bool(_LLAMA) and all(
+    os.path.exists(os.path.join(_LLAMA, "build", "bin", b)) for b in ("llama-quantize", "llama-server"))
+
+
+@pytest.mark.skipif(not _HAVE_LLAMA, reason="needs LLAMA_CPP_DIR with llama-quantize and llama-server built")
+class Test_with_llama_cpp:
+    def test_convert_check_and_eval(self, tiny_model, tmp_path) -> None:
+        """
+        Convert, quantize, then check tokenizer / template / generation and evaluate.
+        """
+        files = gguf_export.convert(str(tiny_model), str(tmp_path / "gguf"), "tiny", _LLAMA)
+        assert set(files) == {"F16", "Q8_0", "Q4_K_M"}
+        assert all(os.path.getsize(p) > 0 for p in files.values())
+        recs = [{"prompt": lsform.render_prompt(e), "solution": lsform.render_solution(e),
+                 "answer": e.answer, "task": "math"}
+                for e in lsmam3.generate_dataset(30, 7, template_split="heldout")]
+        report = gguf_export.check(str(tiny_model), files["F16"], _LLAMA, recs,
+                                   n_generate=5, max_new_tokens=16)
+        tk = report["tokenizer"]
+        assert tk["identical"] == tk["n"], tk["mismatches"]
+        assert report["template"]["ok"], report["template"]
+        assert report["generation"]["identical"] >= 4
+        res = gguf_export.evaluate(files["Q4_K_M"], _LLAMA, {"m3": recs[:6]}, max_new_tokens=8)
+        assert res["sets"]["m3"]["n"] == 6 and res["bytes"] < os.path.getsize(files["F16"])
