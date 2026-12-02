@@ -1170,8 +1170,6 @@ example_tone = calculate_statement_tone(
 assert abs(example_tone - 0.15) < 1e-10
 print(f"Example statement tone: {example_tone:+.2f}")
 
-# %%
-
 # %% [markdown]
 # ## Tracing the Models with Weave
 #
