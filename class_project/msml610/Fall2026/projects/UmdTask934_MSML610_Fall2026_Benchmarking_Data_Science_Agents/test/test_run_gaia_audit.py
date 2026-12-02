@@ -344,6 +344,14 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
         ):
             self.helper(flags)
             self.assertEqual(http.call_count, 2)
+            request = http.call_args_list[0].args[0]
+            self.assertEqual(
+                request.get_header("User-agent"),
+                "benchmarking-agents-audit/1.0",
+            )
+            self.assertNotIn(
+                "SYNTHETIC_PRIVATE_ANSWER", request.data.decode()
+            )
             self.helper(flags)
             self.assertEqual(http.call_count, 2)
         # Check outputs.

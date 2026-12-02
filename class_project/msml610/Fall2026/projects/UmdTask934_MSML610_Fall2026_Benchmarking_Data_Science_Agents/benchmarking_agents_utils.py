@@ -1004,7 +1004,9 @@ class AuditCheckpoint:
         """
         temporary = self.results_file + ".tmp"
         with open(temporary, "w", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=AUDIT_COLUMNS)
+            writer = csv.DictWriter(
+                stream, fieldnames=AUDIT_COLUMNS, lineterminator="\n"
+            )
             writer.writeheader()
             writer.writerows(self.results)
             stream.flush()

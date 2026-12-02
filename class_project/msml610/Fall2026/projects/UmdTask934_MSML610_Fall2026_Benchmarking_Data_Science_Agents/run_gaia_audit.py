@@ -134,6 +134,8 @@ class _GroqAuditModel:
             data=json.dumps(payload).encode(),
             headers={
                 "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "benchmarking-agents-audit/1.0",
                 "Authorization": "Bearer " + os.environ["GROQ_API_KEY"],
             },
         )
