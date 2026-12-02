@@ -20,6 +20,8 @@ z3-solver==5.4.1.0
 python-sat==1.9.dev22
 sympy==1.14.0
 # Notebooks and tests.
-ipykernel
+# Below 7: ipykernel 7.x randomly stops answering execute requests, which hangs
+# `jupyter nbconvert --execute` (the class notebook tests) forever.
+ipykernel<7
 scipy
 pytest
