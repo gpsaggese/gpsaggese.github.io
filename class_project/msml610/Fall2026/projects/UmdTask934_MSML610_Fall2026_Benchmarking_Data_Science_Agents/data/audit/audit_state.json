@@ -1,5 +1,10 @@
 {
-  "daily_tokens": {},
+  "daily_tokens": {
+    "2026-12-02": 9539
+  },
   "pending": null,
+  "preflight_tokens": {
+    "2026-12-02": 9539
+  },
   "task_usage": {}
 }

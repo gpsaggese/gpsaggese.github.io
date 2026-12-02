@@ -44,6 +44,7 @@ import logging
 import os
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional
 
@@ -59,6 +60,17 @@ _LOG = logging.getLogger(__name__)
 _MODEL_ID = "openai/gpt-oss-120b"
 _FRAMEWORK_VERSION = "1.26.0"
 _DATASET_REVISION = "682dd723ee1e1697e00360edccf2366dc8418dd9"
+_FINAL_ANSWER_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "FinalAnswer", "strict": True,
+        "schema": {
+            "type": "object", "additionalProperties": False,
+            "properties": {"answer": {"type": "string"}},
+            "required": ["answer"],
+        },
+    },
+}
 
 
 class _GroqAuditModel:
@@ -93,8 +105,8 @@ class _GroqAuditModel:
         Reserve before a request, then settle confirmed provider usage.
 
         :param messages: private agent context, never persisted
-        :param stop_sequences: locally applied generation terminators
-        :param kwargs: unused framework generation options
+        :param stop_sequences: framework terminators; unused for strict JSON
+        :param kwargs: framework response schema, when generating code steps
         :return: smolagents chat message with provider token usage
         """
         from smolagents.models import ChatMessage, get_clean_message_list
@@ -106,9 +118,11 @@ class _GroqAuditModel:
             messages, flatten_messages_as_text=True,
             role_conversions={"tool-call": "assistant", "tool-response": "user"},
         )
-        # Serialize all messages, adding room for chat framing and output.
+        response_format = kwargs.get("response_format", _FINAL_ANSWER_FORMAT)
+        # Count the response schema too, allowing room for framing and output.
         estimate = len(self._encoding.encode(
-            json.dumps(clean), disallowed_special=()
+            json.dumps({"messages": clean, "response_format": response_format}),
+            disallowed_special=(),
         )) + 256 + self.args.max_new_tokens
         if estimate > self.args.max_request_tokens:
             self.stop_reason = "request_context_limit"
@@ -128,6 +142,7 @@ class _GroqAuditModel:
             "model": self.model_id, "messages": clean, "temperature": 0,
             "max_completion_tokens": self.args.max_new_tokens,
             "reasoning_effort": "low", "stream": False,
+            "response_format": response_format,
         }
         request = urllib.request.Request(
             "https://api.groq.com/openai/v1/chat/completions",
@@ -161,13 +176,20 @@ class _GroqAuditModel:
             content = response["choices"][0]["message"]["content"]
             if not isinstance(content, str):
                 raise ValueError("Missing model answer")
+            if "response_format" not in kwargs:
+                # CodeAgent's final fallback expects a plain answer message.
+                content = json.loads(content)["answer"]
+                if not isinstance(content, str):
+                    raise ValueError("Invalid final answer format")
+        except urllib.error.HTTPError as error:
+            self.stop_reason = "provider_http_" + str(error.code)
+            raise RuntimeError(self.stop_reason) from None
         except Exception:
             # Leave uncertain reservations intact. Neither HTTP bodies nor
             # exception messages may be printed: they can echo private input.
             self.stop_reason = self.stop_reason or "provider_request_failed"
             raise RuntimeError(self.stop_reason) from None
-        for stop in stop_sequences or []:
-            content = content.split(stop, 1)[0]
+        # Truncating a JSON string at a textual stop marker corrupts its syntax.
         return ChatMessage(
             role="assistant", content=content,
             token_usage=TokenUsage(
@@ -225,6 +247,10 @@ class _AuditRunner:
             "daily_tokens": self.args.daily_tokens,
             "request_interval": self.args.request_interval,
             "temperature": 0, "reasoning_effort": "low",
+            "agent_output_format": "smolagents strict ThoughtAndCodeAnswer",
+            "fallback_output_format": (
+                "strict FinalAnswer JSON; answer extracted"
+            ),
             "tools": ["DuckDuckGoSearchTool", "VisitWebpageTool", "Python"],
             "search_results": 3, "page_characters": 3000,
             "exclusion_rule": "all attachments unsupported",
@@ -335,6 +361,7 @@ class _AuditRunner:
                             planning_interval=None, verbosity_level=0,
                             instructions="Return only the short final answer.",
                             stream_outputs=False,
+                            use_structured_outputs_internally=True,
                         )
                         answer = agent.run(question["Question"])
                         if not model.stop_reason:

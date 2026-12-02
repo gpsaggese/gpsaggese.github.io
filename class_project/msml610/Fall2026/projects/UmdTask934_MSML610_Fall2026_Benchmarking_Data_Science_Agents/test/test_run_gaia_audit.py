@@ -245,7 +245,12 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
                 # Exercise the real budgeted model adapter, not a fake runner.
                 return self.model.generate([
                     {"role": "user", "content": prompt}
-                ]).content
+                ], response_format={
+                    "type": "json_schema", "json_schema": {
+                        "name": "Synthetic", "strict": True,
+                        "schema": {"type": "object"},
+                    },
+                }).content
 
         smolagents.CodeAgent = FakeAgent
         smolagents.DuckDuckGoSearchTool = lambda **kwargs: object()
@@ -349,6 +354,11 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
                 request.get_header("User-agent"),
                 "benchmarking-agents-audit/1.0",
             )
+            payload = json.loads(request.data)
+            self.assertEqual(payload["response_format"]["type"], "json_schema")
+            self.assertIs(
+                payload["response_format"]["json_schema"]["strict"], True
+            )
             self.assertNotIn(
                 "SYNTHETIC_PRIVATE_ANSWER", request.data.decode()
             )
@@ -416,8 +426,8 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
         paths = self.helper2()
         flags = [
             "--dst_dir", paths["output"], "--questions_file", paths["input"],
-            "--n_tasks", "2", "--daily_tokens", "1400",
-            "--max_request_tokens", "1400",
+            "--n_tasks", "2", "--daily_tokens", "2000",
+            "--max_request_tokens", "2000",
         ]
         response = {
             "model": "openai/gpt-oss-120b",

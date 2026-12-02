@@ -1,8 +1,11 @@
 # GAIA Adapted Audit
 
 The sample and setup were prepared on December 2, 2026, before any live model
-calls. The results CSV currently contains its header only; no audit accuracy
-has been measured yet.
+calls, and committed as `1bb132a`. Provider preflight exposed a tool-output
+compatibility issue before any question was scored. The same sample is retained
+for the revised structured-output setup below. The audit is in progress.
+The results CSV contains completed questions only; partial accuracy must not
+be presented as the final 20-question result.
 
 ## Target and Sampling
 
@@ -35,6 +38,13 @@ the agent context.
 
 The agent limit is six steps, with no planning interval. Generation uses
 temperature zero, low reasoning effort, and at most 1,024 completion tokens.
+CodeAgent uses its built-in structured-output mode, with the framework's strict
+`ThoughtAndCodeAnswer` schema forwarded to Groq. CodeAgent still executes Python
+and its local tools. The final fallback uses a strict `FinalAnswer` schema whose
+answer is extracted before scoring. This avoids Groq interpreting plain-text
+code generation as an undeclared native tool call. This format and associated
+framework prompt differ from the original plain-text setup; the change was made
+for protocol compatibility before any scored results were available.
 The local request allowance is 7,500 estimated input and output tokens,
 with at least 60 seconds between model requests. A context-limit failure
 counts as incorrect and is recorded in the checkpoint, retaining the
@@ -56,6 +66,23 @@ model ID, framework, steps, tokens, and run date. Here `steps` counts model
 requests, including the framework's final fallback request. `audit_state.json`
 records usage, pending reservations, and resource failure reasons. Questions,
 references, predictions, attachments, and agent traces must never be committed.
+
+The unsuccessful plain-text preflight is preserved in `preflight_config.json`
+and `preflight_state.json`. Three requests were attempted on the first selected
+ID: one returned 2,224 tokens of confirmed usage; two failed without usage.
+Their full reservations (3,620 and 3,695 tokens) were conservatively charged,
+for a total preflight budget charge of 9,539 tokens. The diagnosed failure was
+HTTP 400, `tool_use_failed`. The provider console warned of delayed usage data.
+No preflight answer was scored and no selected ID was replaced.
+
+The main checkpoint retains this preflight charge in the daily allowance, under
+`preflight_tokens`, while its per-task usage and results start afresh for the
+structured-output setup. CSV token counts describe the main audit; the daily
+budget also includes estimated preflight usage. Do not describe the latter as
+wholly provider-confirmed. `runtime_environment.json` records the actual Python
+and package versions used in the Docker image.
+
+Protocol reference: [Groq structured outputs](https://console.groq.com/docs/structured-outputs).
 
 Accept the dataset's access conditions and configure `HF_TOKEN` and
 `GROQ_API_KEY` privately in the runtime environment. Keep credentials outside
