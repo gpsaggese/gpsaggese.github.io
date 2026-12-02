@@ -13,6 +13,7 @@ import os
 import sys
 import types
 import unittest.mock as umock
+import urllib.error
 import urllib.request
 from typing import Any, Dict, List
 
@@ -172,6 +173,25 @@ class TestAuditCheckpoint(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             checkpoint.record_result("a", True, "2026-12-02")
+
+    def test9(self) -> None:
+        """
+        Test full-reservation accounting for a known generation rejection.
+        """
+        checkpoint = self.helper()
+        checkpoint.reserve("a", "2026-12-02", 100, daily_limit=200)
+        checkpoint.settle(100, estimated_error="json_validate_failed")
+        self.assertIsNone(checkpoint.state["pending"])
+        self.assertEqual(checkpoint.state["daily_tokens"], {"2026-12-02": 100})
+        self.assertEqual(checkpoint.state["estimated_requests"], [{
+            "task_id": "a", "day": "2026-12-02", "tokens": 100,
+            "error_code": "json_validate_failed",
+        }])
+        checkpoint.record_result(
+            "a", False, "2026-12-02",
+            failure_reason="provider_generation_rejected",
+        )
+        self.assertEqual(checkpoint.results[0]["tokens"], 100)
 
 
 class Test_run_gaia_audit_py(hunitest.TestCase):
@@ -510,4 +530,66 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
              "exclusion_reason": "unsupported_attachment"},
             {"task_id": "b", "selected": True, "exclusion_reason": ""},
         ])
+        self.helper4(paths["output"])
+
+    def test9(self) -> None:
+        """
+        Test that a known generation failure can consume a bounded agent step.
+        """
+        paths = self.helper2()
+        modules = self.helper3()
+        base_agent = modules["smolagents"].CodeAgent
+
+        class RecoveringAgent(base_agent):
+            """
+            Emulate the external framework recovering from one generation error.
+            """
+
+            def run(self, prompt: str) -> str:
+                answer = super().run(prompt)
+                if not self.model.last_response_valid:
+                    answer = super().run(prompt)
+                return answer
+
+        modules["smolagents"].CodeAgent = RecoveringAgent
+        response = {
+            "model": "openai/gpt-oss-120b",
+            "choices": [{"message": {"content": "SYNTHETIC_PRIVATE_ANSWER"}}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 10},
+        }
+        failure = urllib.error.HTTPError(
+            "https://api.groq.com/openai/v1/chat/completions", 400,
+            "Bad Request", {}, io.BytesIO(json.dumps({
+                "error": {"code": "json_validate_failed"}
+            }).encode()),
+        )
+        replies = [failure] + [
+            io.BytesIO(json.dumps(response).encode()) for _ in range(2)
+        ]
+        flags = [
+            "--dst_dir", paths["output"], "--questions_file", paths["input"],
+            "--n_tasks", "2",
+        ]
+        with (
+            umock.patch.dict(os.environ, {"GROQ_API_KEY": "fake-api-key"}),
+            umock.patch.dict(sys.modules, modules),
+            umock.patch.object(
+                importlib.metadata, "version", return_value="1.26.0"
+            ),
+            umock.patch("time.sleep"),
+            umock.patch.object(
+                urllib.request, "urlopen", side_effect=replies
+            ) as http,
+        ):
+            self.helper(flags)
+            self.assertEqual(http.call_count, 3)
+        with open(os.path.join(paths["output"], "audit_state.json")) as stream:
+            state = json.load(stream)
+        self.assertIsNone(state["pending"])
+        self.assertEqual(len(state["estimated_requests"]), 1)
+        reserved = state["estimated_requests"][0]["tokens"]
+        results = pd.read_csv(os.path.join(paths["output"], "gaia_audit.csv"))
+        self.assertEqual(results["correct"].tolist(), [True, True])
+        self.assertEqual(results["tokens"].tolist(), [reserved + 30, 30])
+        self.assertEqual(results["steps"].tolist(), [2, 1])
         self.helper4(paths["output"])

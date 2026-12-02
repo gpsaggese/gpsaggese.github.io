@@ -48,7 +48,13 @@ for protocol compatibility before any scored results were available.
 The local request allowance is 7,500 estimated input and output tokens,
 with at least 60 seconds between model requests. A context-limit failure
 counts as incorrect and is recorded in the checkpoint, retaining the
-selected question in the denominator. Provider errors pause without scoring.
+selected question in the denominator. Known HTTP 400 generation rejections
+(`tool_use_failed`, `json_validate_failed`) consume an agent step. The adapter
+represents them as an explicit diagnostic execution error so CodeAgent can
+recover within its existing step limit. Their full token reservations are
+charged as estimates and recorded in `estimated_requests`. If the final
+fallback is rejected, the question is incorrect with a recorded failure reason.
+Other provider errors and daily limits pause without scoring.
 
 The Groq console confirmed the Free plan on December 2, 2026. This account's
 limits for the target model were 30 requests/minute, 1,000 requests/day,
@@ -75,12 +81,20 @@ for a total preflight budget charge of 9,539 tokens. The diagnosed failure was
 HTTP 400, `tool_use_failed`. The provider console warned of delayed usage data.
 No preflight answer was scored and no selected ID was replaced.
 
-The main checkpoint retains this preflight charge in the daily allowance, under
-`preflight_tokens`, while its per-task usage and results start afresh for the
-structured-output setup. CSV token counts describe the main audit; the daily
-budget also includes estimated preflight usage. Do not describe the latter as
-wholly provider-confirmed. `runtime_environment.json` records the actual Python
-and package versions used in the Docker image.
+An initial structured-output trial also stopped before scoring: one request
+returned 2,137 tokens and another was rejected with `json_validate_failed`.
+The latter's full 3,765-token reservation was retained. This 5,902-token trial
+is preserved in `preflight_structured_config.json` and
+`preflight_structured_state.json`. Bounded handling of these known generation
+rejections was then tested before starting the scored audit.
+
+The main checkpoint retains both preflight charges (15,441 tokens total) in
+the daily allowance under `preflight_tokens`, while its per-task usage and
+results start afresh. CSV token counts describe the main audit and may contain
+estimated requests, listed explicitly in the main state file. Neither those
+counts nor the daily budget should be described as wholly provider-confirmed.
+`runtime_environment.json` records the actual Python and package versions used
+in the Docker image. No question was scored or replaced during preflight.
 
 Protocol reference: [Groq structured outputs](https://console.groq.com/docs/structured-outputs).
 

@@ -16,7 +16,9 @@ uncertain usage blocks automatic resume and requires manual reconciliation.
 After a hard crash, remove .audit.lock only after confirming no runner is
 active; any pending reservation still needs review. A context-limit failure
 counts as incorrect and is recorded in audit_state.json, keeping its ID in
-the denominator. Provider errors and daily limits pause without scoring.
+the denominator. Known generation rejections consume the bounded agent step
+budget and retain estimated usage. Other provider errors and daily limits
+pause without scoring.
 An incomplete question is retried from scratch, with earlier usage retained.
 The results' steps column counts model requests, including the agent's final
 fallback request, rather than executed Python blocks.
@@ -94,6 +96,7 @@ class _GroqAuditModel:
         self.model_id = _MODEL_ID
         self.task_id = ""
         self.stop_reason = ""
+        self.last_response_valid = False
         self._last_request = 0.0
         self._encoding = tiktoken.get_encoding("o200k_harmony")
 
@@ -102,7 +105,7 @@ class _GroqAuditModel:
         stop_sequences: Optional[List[str]] = None, **kwargs: Any,
     ) -> Any:
         """
-        Reserve before a request, then settle confirmed provider usage.
+        Reserve before a request, then account for confirmed or estimated usage.
 
         :param messages: private agent context, never persisted
         :param stop_sequences: framework terminators; unused for strict JSON
@@ -114,6 +117,7 @@ class _GroqAuditModel:
 
         if self.stop_reason:
             raise RuntimeError(self.stop_reason)
+        self.last_response_valid = False
         clean = get_clean_message_list(
             messages, flatten_messages_as_text=True,
             role_conversions={"tool-call": "assistant", "tool-response": "user"},
@@ -182,6 +186,36 @@ class _GroqAuditModel:
                 if not isinstance(content, str):
                     raise ValueError("Invalid final answer format")
         except urllib.error.HTTPError as error:
+            # These errors represent a generated but unusable answer, rather
+            # than unknown network state. Charge the full reserved allowance
+            # and let CodeAgent consume its ordinary bounded step budget.
+            try:
+                error_code = json.loads(error.read(8192)).get("error", {}).get(
+                    "code"
+                )
+            except (ValueError, AttributeError):
+                error_code = None
+            if error.code == 400 and error_code in (
+                "tool_use_failed", "json_validate_failed"
+            ):
+                self.checkpoint.settle(estimate, estimated_error=error_code)
+                # CodeAgent treats generation exceptions as implementation
+                # failures and aborts. Represent this known provider rejection
+                # as an explicit execution error so its step loop can recover.
+                content = "Provider generation rejected; no answer produced."
+                if "response_format" in kwargs:
+                    content = json.dumps({
+                        "thought": "Adapter diagnostic: generation rejected",
+                        "code": (
+                            "raise ValueError('provider_generation_rejected')"
+                        ),
+                    })
+                return ChatMessage(
+                    role="assistant", content=content,
+                    # Usage is unknown here; the separate durable ledger holds
+                    # the full reservation and marks it explicitly estimated.
+                    token_usage=TokenUsage(input_tokens=0, output_tokens=0),
+                )
             self.stop_reason = "provider_http_" + str(error.code)
             raise RuntimeError(self.stop_reason) from None
         except Exception:
@@ -190,6 +224,7 @@ class _GroqAuditModel:
             self.stop_reason = self.stop_reason or "provider_request_failed"
             raise RuntimeError(self.stop_reason) from None
         # Truncating a JSON string at a textual stop marker corrupts its syntax.
+        self.last_response_valid = True
         return ChatMessage(
             role="assistant", content=content,
             token_usage=TokenUsage(
@@ -250,6 +285,10 @@ class _AuditRunner:
             "agent_output_format": "smolagents strict ThoughtAndCodeAnswer",
             "fallback_output_format": (
                 "strict FinalAnswer JSON; answer extracted"
+            ),
+            "generation_error_policy": (
+                "known HTTP 400 generation errors consume agent steps; "
+                "full token reservations retained as estimates"
             ),
             "tools": ["DuckDuckGoSearchTool", "VisitWebpageTool", "Python"],
             "search_results": 3, "page_characters": 3000,
@@ -385,6 +424,9 @@ class _AuditRunner:
                 raise RuntimeError(
                     "Audit paused; inspect usage state before resuming"
                 ) from None
+            elif not model.last_response_valid:
+                correct = False
+                failure_reason = "provider_generation_rejected"
             day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
             checkpoint.record_result(
                 task_id, correct, day, failure_reason=failure_reason

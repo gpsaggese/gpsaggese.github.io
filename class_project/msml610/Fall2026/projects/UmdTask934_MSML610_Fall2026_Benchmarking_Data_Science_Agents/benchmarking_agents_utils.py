@@ -1048,17 +1048,28 @@ class AuditCheckpoint:
         self._write_json(self.state_file, state)
         self.state = state
 
-    def settle(self, actual_tokens: int) -> None:
+    def settle(
+        self, actual_tokens: int, *, estimated_error: str = ""
+    ) -> None:
         """
-        Replace a reservation with the provider's confirmed usage.
+        Settle confirmed usage or retain the full charge for a known rejection.
 
-        :param actual_tokens: reported prompt plus completion tokens
+        :param actual_tokens: reported usage, or the full reserved allowance
+        :param estimated_error: known generation error charged conservatively
         """
         hdbg.dassert_isinstance(actual_tokens, int, "Usage must be an integer")
         hdbg.dassert_lte(0, actual_tokens, "Usage cannot be negative")
         pending = self.state["pending"]
         hdbg.dassert_is_not(pending, None, "No pending request to settle")
         state = copy.deepcopy(self.state)
+        if estimated_error:
+            hdbg.dassert_in(
+                estimated_error, ["tool_use_failed", "json_validate_failed"]
+            )
+            hdbg.dassert_eq(actual_tokens, pending["tokens"])
+            state.setdefault("estimated_requests", []).append(
+                dict(pending, error_code=estimated_error)
+            )
         state["daily_tokens"][pending["day"]] += actual_tokens - pending["tokens"]
         usage = state["task_usage"].setdefault(
             pending["task_id"], {"tokens": 0, "steps": 0}
@@ -1085,7 +1096,10 @@ class AuditCheckpoint:
         hdbg.dassert_in(task_id, self.selected_ids(), "Task is not selected")
         hdbg.dassert_isinstance(correct, bool, "Correctness must be a boolean")
         if failure_reason:
-            hdbg.dassert_eq(failure_reason, "request_context_limit")
+            hdbg.dassert_in(
+                failure_reason,
+                ["request_context_limit", "provider_generation_rejected"],
+            )
             hdbg.dassert_is(correct, False)
             state = copy.deepcopy(self.state)
             state.setdefault("failure_reasons", {})[task_id] = failure_reason
