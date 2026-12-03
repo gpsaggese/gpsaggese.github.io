@@ -506,9 +506,8 @@ display(pd.concat(interval_summaries, names=["interval"]).round(2))
 # ## Cell 8.2: Other stocks
 #
 # - The loop runs on every CSV in `data/`, and the ticker is the file name
-# - To add a stock, drop a file with the same columns in `data/`, for example
-#   `AAPL.csv` from Yahoo Finance, and rerun the cell
-# - This copy of the tutorial ships with Tesla only
+# - To add a stock, drop a file with the same columns in `data/` and rerun the cell
+# - This copy ships with Tesla, Apple, and Microsoft, all cut to the same dates
 
 # %%
 # Backtest every stock found in the data directory.
@@ -520,8 +519,11 @@ for ticker, path in utils.list_price_files(data_dir).items():
         stock_close, horizon=horizon, num_origins=num_origins
     )
 display(pd.concat(stock_summaries, names=["ticker"]).round(2))
-# Outcome: one block of three rows per stock. With Tesla only, it repeats the
-# daily result of Cell 5.4.
+# Outcome: one block of three rows per stock, and the Tesla block repeats Cell 5.4.
+# For all three stocks, no model beats the naive baseline on average. Prophet's
+# ratio is 1.3 to 1.8, and its interval covers about half of the prices. The
+# coverage of the naive and ARIMA intervals depends on the stock, from 42% for
+# Tesla to 78% for Microsoft.
 
 # %% [markdown]
 # ## Summary: What the example shows
@@ -534,7 +536,7 @@ display(pd.concat(stock_summaries, names=["ticker"]).round(2))
 # - A single test window is one draw. Score several windows before choosing a
 #   model, and compare with the naive baseline, not only with each other
 # - Check the interval coverage, not only the point error. The 95% intervals
-#   covered 42% to 54% of the prices, because a spread in dollars is too narrow
+#   covered 42% to 54% of the Tesla prices, because a spread in dollars is too narrow
 #   for a price that grew almost 200-fold. Modeling log prices restores most of the
 #   coverage for the simple models
 # - A volume feature helps `MLARModel` in 7 of 8 windows, which shows that extra
