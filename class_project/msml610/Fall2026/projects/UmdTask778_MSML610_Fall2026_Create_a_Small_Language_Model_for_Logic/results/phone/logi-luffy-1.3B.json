@@ -1,0 +1,81 @@
+{
+  "files": {
+    "F16": "models/gguf/logi-luffy-1.3B-f16.gguf",
+    "Q8_0": "models/gguf/logi-luffy-1.3B-q8_0.gguf",
+    "Q4_K_M": "models/gguf/logi-luffy-1.3B-q4_k_m.gguf"
+  },
+  "check": {
+    "tokenizer": {
+      "n": 907,
+      "identical": 907,
+      "mismatches": []
+    },
+    "template": {
+      "typed": "What is 12 * 24 - 150?",
+      "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "ok": true
+    },
+    "generation": {
+      "n": 20,
+      "identical": 20,
+      "examples": []
+    }
+  },
+  "eval": [
+    {
+      "file": "logi-luffy-1.3B-f16.gguf",
+      "bytes": 2722777888,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.4666666666666667,
+          "seconds": 2526.5
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.66,
+          "seconds": 878.2
+        }
+      },
+      "tokens_per_s": 9.474248615283226
+    },
+    {
+      "file": "logi-luffy-1.3B-q8_0.gguf",
+      "bytes": 1447290688,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.48333333333333334,
+          "seconds": 284.9
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.66,
+          "seconds": 342.7
+        }
+      },
+      "tokens_per_s": 30.860022415488206
+    },
+    {
+      "file": "logi-luffy-1.3B-q4_k_m.gguf",
+      "bytes": 831098528,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.45666666666666667,
+          "seconds": 369.8
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.65,
+          "seconds": 476.8
+        }
+      },
+      "tokens_per_s": 25.346803607802638
+    }
+  ],
+  "model": "models/grpo2_q1.5b/final",
+  "pick": "logi-luffy-1.3B-q4_k_m.gguf",
+  "note": "check and eval ran as two commands: `all` passed the check (logged: tokenizer 907 / 907 identical, template ok, generation 20 / 20 identical), then llama-server did not start within 300 s for the eval (memory still held by the 1.3B Hugging Face model); the eval was rerun with `gguf_export.py eval` on the same three files."
+}

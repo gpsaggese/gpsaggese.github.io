@@ -20,8 +20,8 @@ Hugging Face checkpoint  --deploy/gguf_export.py-->  <name>-f16.gguf  --llama-qu
   phone apps embed. The file holds the weights, the tokenizer and the prompt
   template.
 - **Quantization** stores weights in 8 or 4 bits instead of 16. The 358M
-  model shrinks from ~775 MB (16-bit) to ~250 MB (4-bit, `Q4_K_M`) and runs
-  faster, at a small cost in accuracy that we measure before choosing.
+  model shrinks from ~776 MB (16-bit) to ~413 MB (8-bit, `Q8_0`) or ~280 MB
+  (4-bit, `Q4_K_M`) and runs faster, at a small cost in accuracy that we measure before choosing.
 - **Prompt template.** Phone apps are chat apps; our models are not chat
   models. They expect `Problem: <question>\nSolution:\n` and write steps,
   then `#### <answer>`, then an end-of-text token. The GGUF file stores a
@@ -37,7 +37,9 @@ Hugging Face checkpoint  --deploy/gguf_export.py-->  <name>-f16.gguf  --llama-qu
   then *checks* that the token ids are identical to the Hugging Face
   tokenizer's.
 
-## What Was Verified Before the Real Run
+## What Was Verified
+
+### Before the Real Run
 
 On a laptop, with llama.cpp `v1.1.0` and small models trained with our code
 (`test/test_gguf_export.py` runs the same checks):
@@ -50,12 +52,43 @@ On a laptop, with llama.cpp `v1.1.0` and small models trained with our code
 | Template: typed question -> `Problem: ...\nSolution:\n`; `Premises: ...` kept | correct (in llama.cpp) |
 | Greedy solutions, 16-bit GGUF vs. Hugging Face (same weights) | 30 / 30 identical |
 
-The real 32k tokenizer and the trained models must still pass the same checks:
-`export_all.sh` runs them for every size and records them in the report.
+### On the Six Released Models
+
+`export_all.sh` on the six GRPO models from
+[huggingface.co/ShigaGo9](https://huggingface.co/ShigaGo9), on a MacBook
+(Apple silicon, CPU only), llama.cpp `v1.1.0`, `LIMIT=300` (300 GSM8K and 300
+ProofWriter depth-5 problems, evenly spaced over each file). Reports:
+`results/phone/<name>.json`.
+
+Checks, every size: token ids identical on 907 / 907 texts (probes plus the
+prompt and gold solution of every eval problem), template correct, greedy
+solutions identical to Hugging Face on 20 / 20 problems.
+
+| Size | File to ship | Size on disk | GSM8K (16-bit / shipped) | ProofWriter d5 (16-bit / shipped) | Full eval, HF model (GSM8K / PW) |
+|---|---|---|---|---|---|
+| 1M | `logi-chopper-1M-q4_k_m.gguf` | 6 MB | 2.3 / 3.0 | 59.3 / 59.0 | 2.9 / 57.5 |
+| 10M | `logi-nami-10M-q4_k_m.gguf` | 23 MB | 18.7 / 17.3 | 58.7 / 58.3 | 17.3 / 58.0 |
+| 50M | `logi-sanji-50M-q4_k_m.gguf` | 58 MB | 29.3 / 30.0 | 61.7 / 59.7 | 27.4 / 62.0 |
+| 119M | `logi-robin-119M-q8_0.gguf` | 154 MB | 40.0 / 41.0 | 64.7 / 66.7 | 38.4 / 68.3 |
+| 358M | `logi-zoro-358M-q8_0.gguf` | 413 MB | 43.0 / 42.0 | 69.7 / 69.3 | 42.3 / 67.5 |
+| 1.31B | `logi-luffy-1.3B-q4_k_m.gguf` | 831 MB | 46.7 / 45.7 | 66.0 / 65.0 | 46.3 / 66.0 |
+
+- The GGUF files score like the original models (last column: the full test
+  sets from `results/eval/`, greedy, Hugging Face). With 300 problems a
+  difference of 1-3 points is within noise (standard error ≈ 2.8 points at
+  40%).
+- 119M and 358M ship the 8-bit file: their 4-bit files lost 3.3 and 3.0 GSM8K
+  points, more than the 2-point rule allows. For the other sizes the 4-bit
+  file is within 2 points.
+- Speed on the laptop CPU (4 parallel requests) ranges from ~1,300 tokens/s
+  (1M) to ~25 tokens/s (1.31B, 4-bit); phone speed is measured in step 5.
+- The 1.31B evaluation was rerun with `gguf_export.py eval` after its first
+  `llama-server` start timed out (memory still held by the 1.31B Hugging Face
+  model used in the check); the report's `note` field records this.
 
 ## Step 1: Build llama.cpp (Once)
 
-On a Zaratan login node or a laptop. CPU only: no GPU is needed for any step.
+On a laptop or a Zaratan login node. CPU only: no GPU is needed for any step.
 
 ```bash
 > git clone --depth 1 --branch v1.1.0 https://github.com/ggml-org/llama.cpp.git ~/llama.cpp
@@ -73,8 +106,27 @@ On a Zaratan login node or a laptop. CPU only: no GPU is needed for any step.
 
 ## Step 2: Convert, Check and Evaluate All Sizes
 
-From the project directory, on a CPU node (e.g. an interactive job on a CPU
-partition with ~16 cores):
+The six models are public, so this runs on any laptop. From the project
+directory, download them into the folders `export_all.sh` expects (≈4 GB) and
+build the two eval sets from the public datasets:
+
+```bash
+> hf download ShigaGo9/logi-zoro-358M --local-dir models/grpo2_q0.5b/final
+# ... same for logi-chopper-1M (models/grpo2_q1m_lr2e-5/final), logi-nami-10M
+# (grpo2_q10m), logi-sanji-50M (grpo2_q50m), logi-robin-119M (grpo2_q125m),
+# logi-luffy-1.3B (grpo2_q1.5b)
+> hf download openai/gsm8k main/test-00000-of-00001.parquet --repo-type dataset --local-dir data/raw/gsm8k
+> hf download tasksource/proofwriter --repo-type dataset --include "data/test-*" --local-dir data/raw/proofwriter
+> python -c "
+import json, os, logic_slm_realdata as r, logic_slm_proofwriter as pw
+d = 'data/processed/corpus_v2/eval'; os.makedirs(d, exist_ok=True)
+for name, recs in [('real_gsm8k-test', r.load_gsm8k_test('data/raw')),
+                   ('real_pw-depth5', pw.build_eval('data/raw', per_depth=350, seed=0))]:
+    open(f'{d}/{name}.jsonl', 'w').writelines(json.dumps(x, ensure_ascii=False) + '\n' for x in recs)"
+```
+
+This gives 1,319 GSM8K and 2,100 ProofWriter depth-5 problems (350 per proof
+depth 0-5), the sizes of the sets in `results/eval/`. Then:
 
 ```bash
 > LLAMA_CPP_DIR=~/llama.cpp ./deploy/phone/export_all.sh          # all six sizes, 358M first
@@ -89,8 +141,10 @@ For each size this:
 3. checks the 16-bit file: identical token ids on the probes plus the prompt
    and gold solution of every eval problem, the template, and identical
    greedy solutions on 20 problems;
-4. evaluates the three files on 500 GSM8K and 500 ProofWriter depth-5 problems
-   (greedy, CPU, through `llama-server`) and measures tokens/s;
+4. evaluates the three files on `LIMIT` (default 500) GSM8K and ProofWriter
+   depth-5 problems, evenly spaced over each file (greedy, CPU, through
+   `llama-server`), and measures tokens/s. All six sizes take about 2 hours
+   on a laptop with `LIMIT=300`, most of it for 1.31B;
 5. picks the smallest file whose accuracy on *both* sets is within 2 points of
    16-bit;
 6. writes `results/phone/<name>.json` (commit it; the `.gguf` files stay in
@@ -124,13 +178,16 @@ tokens/s; `pick` is the file to ship.
 
 ## Step 3: Copy the File to the Phone
 
+The files are in `models/gguf/`; the one to ship for each size is the
+report's `pick` (table above). If they were made on the cluster, fetch them
+first:
+
 ```bash
-# Laptop: fetch the chosen files from the cluster.
-> rsync -av <user>@login.zaratan.umd.edu:<project dir>/models/gguf/*-q4_k_m.gguf ~/phone_models/
+> rsync -av <user>@login.zaratan.umd.edu:<project dir>/models/gguf/ ~/phone_models/
 ```
 
 Then AirDrop (iPhone) or USB / Files (Android) the `.gguf` file to the phone.
-All six 4-bit files together take ~1.2 GB; check free space first.
+The six chosen files together take ~1.5 GB; check free space first.
 
 ## Step 4: Load It in the App
 
@@ -177,7 +234,7 @@ See `demo_problems.md` for the exact problems and answers.
 1. Phone in airplane mode, screen mirrored to the projector (iPhone: Screen
    Mirroring to a Mac with QuickTime "New Movie Recording" and the phone as
    camera; Android: `scrcpy` over USB).
-2. Show the file size (~250 MB for 358M) and airplane mode.
+2. Show the file size (413 MB for the 358M `Q8_0` file) and airplane mode.
 3. Three prepared problems on the 358M model: a word problem, a 6-step
    arithmetic expression (shows the step-by-step rewrite format), a
    ProofWriter-style logic question.
@@ -189,7 +246,7 @@ See `demo_problems.md` for the exact problems and answers.
 6. Fallback: a screen recording of the same demo made the day before, and the
    laptop running the same `.gguf` file:
    ```bash
-   > ~/llama.cpp/build/bin/llama-server -m models/gguf/logi-zoro-358M-q4_k_m.gguf --port 8080
+   > ~/llama.cpp/build/bin/llama-server -m models/gguf/logi-zoro-358M-q8_0.gguf --port 8080
    # open http://localhost:8080 (llama.cpp's own chat page)
    ```
 
@@ -203,10 +260,11 @@ See `demo_problems.md` for the exact problems and answers.
 | The model answers in chat style or repeats the question | the app replaced the template: select the file's template or use raw mode |
 | The answer never ends | stop token not set; add `<\|endoftext\|>` as a stop word, max tokens 512 |
 | Out of memory on the phone | use the 4-bit file, or a smaller size; 1.31B needs ~1 GB free |
+| `llama-server did not start in 300 s` during `export_all.sh` | the laptop is short of memory (the 1.31B check loads the full Hugging Face model); rerun only the evaluation with `gguf_export.py eval --gguf models/gguf/<name>-*.gguf ...` |
 
 ## Licenses
 
-Our weights are trained from scratch. A private demo on our own phone is fine.
-Before sharing a GGUF file publicly, the same conditions as the Hugging Face
-release apply (training-data licenses MIT, CC-BY-4.0 and ODC-By were checked;
-course permission is pending).
+Our weights are trained from scratch and are public on Hugging Face under
+CC-BY-4.0 (see each model card; training-data licenses MIT, CC-BY-4.0 and
+ODC-By were checked). The GGUF files are the same weights in another format
+and carry the same license.

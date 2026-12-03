@@ -1,0 +1,80 @@
+{
+  "files": {
+    "F16": "models/gguf/logi-chopper-1M-f16.gguf",
+    "Q8_0": "models/gguf/logi-chopper-1M-q8_0.gguf",
+    "Q4_K_M": "models/gguf/logi-chopper-1M-q4_k_m.gguf"
+  },
+  "check": {
+    "tokenizer": {
+      "n": 907,
+      "identical": 907,
+      "mismatches": []
+    },
+    "template": {
+      "typed": "What is 12 * 24 - 150?",
+      "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "ok": true
+    },
+    "generation": {
+      "n": 20,
+      "identical": 20,
+      "examples": []
+    }
+  },
+  "eval": [
+    {
+      "file": "logi-chopper-1M-f16.gguf",
+      "bytes": 11507328,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.023333333333333334,
+          "seconds": 5.6
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.5933333333333334,
+          "seconds": 11.8
+        }
+      },
+      "tokens_per_s": 1116.4471832128404
+    },
+    {
+      "file": "logi-chopper-1M-q8_0.gguf",
+      "bytes": 6654176,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.016666666666666666,
+          "seconds": 4.2
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.61,
+          "seconds": 8.5
+        }
+      },
+      "tokens_per_s": 1517.0070303404414
+    },
+    {
+      "file": "logi-chopper-1M-q4_k_m.gguf",
+      "bytes": 6328544,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.03,
+          "seconds": 5.5
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.59,
+          "seconds": 7.7
+        }
+      },
+      "tokens_per_s": 1341.5427332714662
+    }
+  ],
+  "model": "models/grpo2_q1m_lr2e-5/final",
+  "pick": "logi-chopper-1M-q4_k_m.gguf"
+}
