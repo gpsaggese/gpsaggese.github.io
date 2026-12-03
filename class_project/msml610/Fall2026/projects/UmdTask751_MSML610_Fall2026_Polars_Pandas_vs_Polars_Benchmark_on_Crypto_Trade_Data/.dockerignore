@@ -141,3 +141,6 @@ Jenkinsfile
 *.whl
 *.tar.gz
 *.zip
+
+# Data (large; mounted at run time, not baked into the image)
+data/

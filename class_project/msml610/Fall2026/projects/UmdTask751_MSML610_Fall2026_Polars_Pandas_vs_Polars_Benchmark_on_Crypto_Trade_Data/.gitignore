@@ -1,0 +1,2 @@
+# Downloaded and generated data must not be committed (see GP note 6).
+data/
