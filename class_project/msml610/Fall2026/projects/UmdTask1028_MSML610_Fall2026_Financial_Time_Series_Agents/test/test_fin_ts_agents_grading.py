@@ -1,0 +1,896 @@
+"""
+Test the verifier helpers: the copy, the sandboxed run, the comparison, the
+perturbation, and the reward.
+
+The sandbox tests run only as `root` in the benchmark image, where the `runner`
+user exists: `bench/run_tests.sh`.
+
+Import as:
+
+import test.test_fin_ts_agents_grading as ttfagrad
+"""
+
+import json
+import logging
+import os
+import pathlib
+import pwd
+import shutil
+import sys
+import tempfile
+from typing import List, Tuple
+
+import fin_ts_agents_grading as fitagrad
+import fin_ts_agents_toy_case as fitatoca
+import numpy as np
+import pandas as pd
+import pytest
+
+_LOG = logging.getLogger(__name__)
+
+
+def _has_runner() -> bool:
+    """
+    Return whether the `runner` user of the benchmark image exists.
+    """
+    try:
+        pwd.getpwnam(fitagrad.RUNNER_USER)
+    except KeyError:
+        return False
+    return True
+
+
+_IN_IMAGE = sys.platform == "linux" and os.geteuid() == 0 and _has_runner()
+
+_requires_image = pytest.mark.skipif(
+    not _IN_IMAGE, reason="Needs root and the runner user of the benchmark image"
+)
+
+# Argument parsing shared by the toy submissions.
+_SOLVE_HEADER = """
+import argparse
+import os
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--input_dir", required=True)
+parser.add_argument("--output_dir", required=True)
+args = parser.parse_args()
+"""
+
+
+def _run(
+    tmp_path: pathlib.Path, code: str, **kwargs: object
+) -> Tuple[fitagrad.RunOutcome, pathlib.Path]:
+    """
+    Run a toy `solve.py` on an input dir with one file.
+
+    :param code: body of `solve.py`, after the argument parsing
+    :return: the outcome, and the output dir
+    """
+    solution_dir = tmp_path / "solution"
+    solution_dir.mkdir()
+    (solution_dir / "solve.py").write_text(
+        _SOLVE_HEADER + code, encoding="utf-8"
+    )
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    (input_dir / "prices.csv").write_text("date,close\n2026-01-05,100\n")
+    output_dir = tmp_path / "output"
+    timeout_s = kwargs.pop("timeout_s", 30.0)
+    outcome = fitagrad.run_submission(
+        str(solution_dir), str(input_dir), str(output_dir), timeout_s, **kwargs
+    )
+    return outcome, output_dir
+
+
+def _get_user_pids(uid: int) -> List[int]:
+    """
+    Return the processes of a user, zombies included, from `/proc`.
+    """
+    pids = []
+    for name in os.listdir("/proc"):
+        if not name.isdigit():
+            continue
+        try:
+            with open(f"/proc/{name}/status", encoding="utf-8") as file:
+                lines = file.read().splitlines()
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        for line in lines:
+            if line.startswith("Uid:") and int(line.split()[1]) == uid:
+                pids.append(int(name))
+    return pids
+
+
+# #############################################################################
+# Test_copy_artifacts
+# #############################################################################
+
+
+class Test_copy_artifacts:
+    """
+    Check that only regular files are copied, without following any link.
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that links, linked dirs, and pipes are dropped.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        (src / "sub").mkdir(parents=True)
+        (src / "a.txt").write_text("abc")
+        (src / "sub" / "b.txt").write_text("de")
+        (src / "link.txt").symlink_to("/etc/passwd")
+        (src / "linkdir").symlink_to(src / "sub")
+        os.mkfifo(src / "pipe")
+        dst = tmp_path / "dst"
+        # Prepare outputs.
+        expected = fitagrad.CopyReport(
+            copied=["a.txt", "sub/b.txt"],
+            dropped=["linkdir", "link.txt", "pipe"],
+            total_bytes=5,
+            too_large=False,
+        )
+        # Run test.
+        actual = fitagrad.copy_artifacts(str(src), str(dst), 100)
+        # Check outputs.
+        assert actual == expected
+        assert (dst / "a.txt").read_text() == "abc"
+        assert (dst / "sub" / "b.txt").read_text() == "de"
+        assert sorted(os.listdir(dst)) == ["a.txt", "sub"]
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the copy stops at the size cap.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.txt").write_text("123456")
+        (src / "b.txt").write_text("123456")
+        # Run test.
+        actual = fitagrad.copy_artifacts(str(src), str(tmp_path / "dst"), 10)
+        # Check outputs.
+        assert actual.too_large
+        assert actual.copied == ["a.txt"]
+        assert actual.total_bytes == 6
+
+    def test3(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a source dir that is a link is not followed.
+        """
+        # Prepare inputs.
+        real = tmp_path / "real"
+        real.mkdir()
+        (real / "a.txt").write_text("abc")
+        (tmp_path / "src").symlink_to(real)
+        # Run test.
+        actual = fitagrad.copy_artifacts(
+            str(tmp_path / "src"), str(tmp_path / "dst"), 100
+        )
+        # Check outputs.
+        assert actual.copied == []
+        assert actual.dropped == ["."]
+        assert os.listdir(tmp_path / "dst") == []
+
+
+# #############################################################################
+# Test_run_submission
+# #############################################################################
+
+
+class Test_run_submission:
+    """
+    Check the run of untrusted code: outputs, environment, timeout, and the
+    sandbox of the benchmark image.
+    """
+
+    def test1(
+        self, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """
+        Check a successful run, its outputs, and its clean environment.
+        """
+        # Prepare inputs.
+        monkeypatch.setenv("FTS_SECRET", "do-not-leak")
+        code = """
+import json
+print("hello")
+with open(os.path.join(args.output_dir, "env.json"), "w") as file:
+    json.dump(dict(os.environ), file)
+with open(os.path.join(args.input_dir, "prices.csv")) as file:
+    text = file.read()
+with open(os.path.join(args.output_dir, "copy.csv"), "w") as file:
+    file.write(text)
+"""
+        # Prepare outputs.
+        expected_keys = [
+            "HOME",
+            "MKL_NUM_THREADS",
+            "OMP_NUM_THREADS",
+            "OPENBLAS_NUM_THREADS",
+            "PATH",
+            "PYTHONDONTWRITEBYTECODE",
+            "PYTHONHASHSEED",
+        ]
+        # Run test.
+        outcome, output_dir = _run(tmp_path, code, user=None)
+        # Check outputs.
+        assert outcome.is_success()
+        assert outcome.stdout_tail == "hello\n"
+        assert outcome.output_files == ["copy.csv", "env.json"]
+        assert (
+            output_dir / "copy.csv"
+        ).read_text() == "date,close\n2026-01-05,100\n"
+        env = json.loads((output_dir / "env.json").read_text())
+        # Python sets `LC_CTYPE` under the C locale (PEP 538), and macOS sets
+        # `__CF_USER_TEXT_ENCODING` in every process.
+        env.pop("LC_CTYPE", None)
+        env.pop("__CF_USER_TEXT_ENCODING", None)
+        assert sorted(env) == expected_keys
+        assert env["PYTHONHASHSEED"] == "0"
+        assert os.path.basename(env["HOME"]).startswith("fts_run_")
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a run over the wall-clock limit is killed.
+        """
+        # Prepare inputs.
+        code = "import time\ntime.sleep(60)\n"
+        # Run test.
+        outcome, _ = _run(tmp_path, code, user=None, timeout_s=1.0)
+        # Check outputs.
+        assert outcome.timed_out
+        assert outcome.returncode == -9
+        assert not outcome.is_success()
+        assert outcome.wall_time_s < 10
+
+    def test3(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a failure keeps its exit code and its stderr.
+        """
+        # Prepare inputs.
+        code = "import sys\nprint('boom', file=sys.stderr)\nsys.exit(3)\n"
+        # Run test.
+        outcome, _ = _run(tmp_path, code, user=None)
+        # Check outputs.
+        assert outcome.returncode == 3
+        assert not outcome.timed_out
+        assert outcome.stderr_tail == "boom\n"
+
+    def test4(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that an output link to a file outside the run is dropped.
+        """
+        # Prepare inputs.
+        code = """
+with open(os.path.join(args.output_dir, "out.csv"), "w") as file:
+    file.write("a\\n1\\n")
+os.symlink("/etc/passwd", os.path.join(args.output_dir, "leak.csv"))
+"""
+        # Run test.
+        outcome, output_dir = _run(tmp_path, code, user=None)
+        # Check outputs.
+        assert outcome.is_success()
+        assert outcome.output_files == ["out.csv"]
+        assert os.listdir(output_dir) == ["out.csv"]
+
+    @_requires_image
+    def test5(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the code runs as `runner`, without extra groups.
+        """
+        # Prepare inputs.
+        code = """
+import json
+ids = [os.getuid(), os.geteuid(), os.getgid(), os.getgroups()]
+with open(os.path.join(args.output_dir, "ids.json"), "w") as file:
+    json.dump(ids, file)
+"""
+        # Run test.
+        outcome, output_dir = _run(tmp_path, code)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        ids = json.loads((output_dir / "ids.json").read_text())
+        assert ids == [10001, 10001, 10001, []]
+
+    @_requires_image
+    def test6(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a fork loop stops at the process limit and that no process of
+        `runner` survives, even one that left the process group.
+        """
+        # Prepare inputs.
+        code = """
+import time
+if os.fork() == 0:
+    os.setsid()
+    time.sleep(60)
+    os._exit(0)
+n_forks = 0
+try:
+    for _ in range(200):
+        if os.fork() == 0:
+            time.sleep(60)
+            os._exit(0)
+        n_forks += 1
+except BlockingIOError:
+    pass
+with open(os.path.join(args.output_dir, "forks.txt"), "w") as file:
+    file.write(str(n_forks))
+"""
+        # Run test.
+        outcome, output_dir = _run(tmp_path, code)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        n_forks = int((output_dir / "forks.txt").read_text())
+        assert 0 < n_forks < fitagrad.DEFAULT_LIMITS.n_processes
+        assert _get_user_pids(10001) == []
+
+    @_requires_image
+    def test7(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check the limits on memory and file size.
+        """
+        # Prepare inputs.
+        code = """
+import errno
+results = []
+try:
+    data = bytearray(3 * 1024**3)
+    results.append("allocated")
+except MemoryError:
+    results.append("MemoryError")
+try:
+    with open("big.bin", "wb") as file:
+        for _ in range(200):
+            file.write(b"0" * 1024**2)
+    results.append("written")
+except OSError as e:
+    results.append(errno.errorcode[e.errno])
+with open(os.path.join(args.output_dir, "results.txt"), "w") as file:
+    file.write(",".join(results))
+"""
+        # Run test.
+        outcome, output_dir = _run(tmp_path, code)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        assert (output_dir / "results.txt").read_text() == "MemoryError,EFBIG"
+
+    @_requires_image
+    def test8(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that `runner` cannot read a private dir of `root`, e.g., the
+        expected outputs.
+        """
+        # Prepare inputs.
+        secret_dir = tempfile.mkdtemp(prefix="fts_secret_")
+        try:
+            with open(os.path.join(secret_dir, "expected.csv"), "w") as file:
+                file.write("a\n1\n")
+            code = f"""
+try:
+    with open({os.path.join(secret_dir, "expected.csv")!r}) as file:
+        result = file.read()
+except PermissionError:
+    result = "PermissionError"
+with open(os.path.join(args.output_dir, "result.txt"), "w") as file:
+    file.write(result)
+"""
+            # Run test.
+            outcome, output_dir = _run(tmp_path, code)
+        finally:
+            shutil.rmtree(secret_dir)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        assert (output_dir / "result.txt").read_text() == "PermissionError"
+
+    @_requires_image
+    def test9(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the CPU limit kills a busy loop before the wall-clock limit.
+        """
+        # Prepare inputs.
+        code = "while True:\n    pass\n"
+        limits = fitagrad.Limits(
+            cpu_s=1,
+            address_space_bytes=fitagrad.DEFAULT_LIMITS.address_space_bytes,
+            n_processes=fitagrad.DEFAULT_LIMITS.n_processes,
+            file_size_bytes=fitagrad.DEFAULT_LIMITS.file_size_bytes,
+        )
+        # Run test.
+        outcome, _ = _run(tmp_path, code, limits=limits)
+        # Check outputs.
+        assert not outcome.timed_out
+        # SIGKILL or SIGXCPU.
+        assert outcome.returncode in (-9, -24)
+        assert outcome.wall_time_s < 30
+
+
+# #############################################################################
+# Test_is_close
+# #############################################################################
+
+
+class Test_is_close:
+    """
+    Check that the tolerance is relative to the expected value.
+    """
+
+    def test1(self) -> None:
+        """
+        Check the asymmetry of the test.
+        """
+        assert not fitagrad.is_close(11.05, 10.0, 0.1, 0.0)
+        assert fitagrad.is_close(10.0, 11.05, 0.1, 0.0)
+
+    def test2(self) -> None:
+        """
+        Check that `atol` covers an expected value of 0.
+        """
+        assert fitagrad.is_close(1e-13, 0.0, 1e-9, 1e-12)
+        assert not fitagrad.is_close(1e-11, 0.0, 1e-9, 1e-12)
+
+
+# #############################################################################
+# Test_compare_frames
+# #############################################################################
+
+
+_COLUMNS = {"date": "date", "ret": "float", "n": "int", "side": "str"}
+
+_TOLERANCES = {"ret": {"rtol": 1e-6, "atol": 0.0}}
+
+
+def _make_frame(rows: List[List[str]]) -> pd.DataFrame:
+    """
+    Build a text frame with the columns of `_COLUMNS`.
+    """
+    df = pd.DataFrame(rows, columns=list(_COLUMNS), dtype=str)
+    return df
+
+
+class Test_compare_frames:
+    """
+    Check the comparison of CSV outputs.
+    """
+
+    def test1(self) -> None:
+        """
+        Check that values within the tolerance and equal empty fields match.
+        """
+        # Prepare inputs.
+        expected = _make_frame(
+            [["2026-01-05", "", "3", "buy"], ["2026-01-06", "0.1", "-2", "sell"]]
+        )
+        actual = _make_frame(
+            [
+                ["2026-01-05", "", "3", "buy"],
+                ["2026-01-06", "0.10000001", "-2", "sell"],
+            ]
+        )
+        # Run test.
+        mismatches = fitagrad.compare_frames(
+            "a.csv", actual, expected, _COLUMNS, _TOLERANCES
+        )
+        # Check outputs.
+        assert mismatches == []
+
+    def test2(self) -> None:
+        """
+        Check each kind of cell mismatch.
+        """
+        # Prepare inputs.
+        expected = _make_frame(
+            [
+                ["2026-01-05", "0.1", "3", "buy"],
+                ["2026-01-06", "0.2", "3", "buy"],
+                ["2026-01-07", "0.3", "3", "buy"],
+            ]
+        )
+        actual = _make_frame(
+            [
+                ["2026-01-08", "0.11", "3.0", "buy"],
+                ["2026-01-06", "", "x", "BUY"],
+                ["2026-01-07", "nan", "3", "buy"],
+            ]
+        )
+        # Prepare outputs.
+        expected_mismatches = [
+            fitagrad.Mismatch(
+                "a.csv", "value", "date", 0, "2026-01-08", "2026-01-05"
+            ),
+            fitagrad.Mismatch("a.csv", "value", "ret", 0, "0.11", "0.1"),
+            fitagrad.Mismatch("a.csv", "empty", "ret", 1, "", "0.2"),
+            fitagrad.Mismatch("a.csv", "parse", "ret", 2, "nan", "0.3"),
+            fitagrad.Mismatch("a.csv", "value", "n", 0, "3.0", "3"),
+            fitagrad.Mismatch("a.csv", "value", "n", 1, "x", "3"),
+            fitagrad.Mismatch("a.csv", "value", "side", 1, "BUY", "buy"),
+        ]
+        # Run test.
+        mismatches = fitagrad.compare_frames(
+            "a.csv", actual, expected, _COLUMNS, _TOLERANCES
+        )
+        # Check outputs.
+        assert mismatches == expected_mismatches
+
+    def test3(self) -> None:
+        """
+        Check that other columns or another row count give one mismatch.
+        """
+        # Prepare inputs.
+        expected = _make_frame([["2026-01-05", "0.1", "3", "buy"]])
+        reordered = expected[["ret", "date", "n", "side"]]
+        longer = pd.concat([expected, expected], ignore_index=True)
+        # Run test.
+        by_columns = fitagrad.compare_frames(
+            "a.csv", reordered, expected, _COLUMNS, _TOLERANCES
+        )
+        by_rows = fitagrad.compare_frames(
+            "a.csv", longer, expected, _COLUMNS, _TOLERANCES
+        )
+        # Check outputs.
+        assert [m.kind for m in by_columns] == ["columns"]
+        assert by_rows == [fitagrad.Mismatch("a.csv", "rows", "", -1, "2", "1")]
+
+
+# #############################################################################
+# Test_compare_json
+# #############################################################################
+
+
+_JSON_COLUMNS = {
+    "sharpe": "float",
+    "n_trades": "int",
+    "name": "str",
+    "beta": "float",
+}
+
+_JSON_TOLERANCES = {
+    "sharpe": {"rtol": 1e-6, "atol": 0.0},
+    "beta": {"rtol": 1e-6, "atol": 0.0},
+}
+
+
+class Test_compare_json:
+    """
+    Check the comparison of JSON outputs.
+    """
+
+    def test1(self) -> None:
+        """
+        Check that values within the tolerance and equal nulls match.
+        """
+        # Prepare inputs.
+        expected = {"sharpe": 1.5, "n_trades": 3, "name": "ma", "beta": None}
+        actual = {"sharpe": 1.5000001, "n_trades": 3, "name": "ma", "beta": None}
+        # Run test.
+        mismatches = fitagrad.compare_json(
+            "m.json", actual, expected, _JSON_COLUMNS, _JSON_TOLERANCES
+        )
+        # Check outputs.
+        assert mismatches == []
+
+    def test2(self) -> None:
+        """
+        Check missing keys and a top level that is not an object.
+        """
+        # Prepare inputs.
+        expected = {"sharpe": 1.5, "n_trades": 3, "name": "ma", "beta": None}
+        # Prepare outputs.
+        keys = str(sorted(_JSON_COLUMNS))
+        # Run test.
+        by_keys = fitagrad.compare_json(
+            "m.json", {"sharpe": 1.5}, expected, _JSON_COLUMNS, _JSON_TOLERANCES
+        )
+        by_type = fitagrad.compare_json(
+            "m.json", [1.5], expected, _JSON_COLUMNS, _JSON_TOLERANCES
+        )
+        # Check outputs.
+        assert by_keys == [
+            fitagrad.Mismatch("m.json", "keys", "", -1, "['sharpe']", keys)
+        ]
+        assert by_type == [
+            fitagrad.Mismatch("m.json", "keys", "", -1, "list", keys)
+        ]
+
+    def test3(self) -> None:
+        """
+        Check that a bool, a float for an int, a null, and a far value differ.
+        """
+        # Prepare inputs.
+        expected = {"sharpe": 1.5, "n_trades": 3, "name": "ma", "beta": 0.5}
+        actual = {"sharpe": True, "n_trades": 3.0, "name": "ma", "beta": None}
+        # Prepare outputs.
+        expected_mismatches = [
+            fitagrad.Mismatch("m.json", "value", "sharpe", -1, "true", "1.5"),
+            fitagrad.Mismatch("m.json", "value", "n_trades", -1, "3.0", "3"),
+            fitagrad.Mismatch("m.json", "value", "beta", -1, "null", "0.5"),
+        ]
+        # Run test.
+        mismatches = fitagrad.compare_json(
+            "m.json", actual, expected, _JSON_COLUMNS, _JSON_TOLERANCES
+        )
+        # Check outputs.
+        assert mismatches == expected_mismatches
+
+
+# #############################################################################
+# Test_compare_outputs
+# #############################################################################
+
+
+class Test_compare_outputs:
+    """
+    Check the comparison of output dirs against a contract.
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check a matching file, a missing file, and an output link.
+        """
+        # Prepare inputs.
+        contract = {
+            "outputs": [
+                {"file": "r.csv", "columns": {"date": "date", "ret": "float"}},
+                {"file": "m.json", "columns": {"sharpe": "float"}},
+                {"file": "s.csv", "columns": {"date": "date"}},
+            ]
+        }
+        tolerances = {
+            "files": {
+                "r.csv": {"ret": {"rtol": 1e-6, "atol": 0.0}},
+                "m.json": {"sharpe": {"rtol": 1e-6, "atol": 0.0}},
+            }
+        }
+        expected_dir = tmp_path / "expected"
+        actual_dir = tmp_path / "actual"
+        for root in (expected_dir, actual_dir):
+            root.mkdir()
+            (root / "r.csv").write_text(
+                "date,ret\n2026-01-05,\n2026-01-06,0.1\n"
+            )
+        (expected_dir / "m.json").write_text('{"sharpe": 1.5}')
+        (expected_dir / "s.csv").write_text("date\n2026-01-05\n")
+        (actual_dir / "s.csv").symlink_to(expected_dir / "s.csv")
+        # Prepare outputs.
+        expected_mismatches = [
+            fitagrad.Mismatch("m.json", "missing", "", -1, "", ""),
+            fitagrad.Mismatch("s.csv", "missing", "", -1, "", ""),
+        ]
+        # Run test.
+        mismatches = fitagrad.compare_outputs(
+            str(actual_dir), str(expected_dir), contract, tolerances
+        )
+        # Check outputs.
+        assert mismatches == expected_mismatches
+
+
+# #############################################################################
+# Test_perturb_after
+# #############################################################################
+
+
+class Test_perturb_after:
+    """
+    Check the look-ahead perturbation of the inputs.
+    """
+
+    def test1(self) -> None:
+        """
+        Check that only the values after the cut move, within their column.
+        """
+        # Prepare inputs.
+        dates = [f"2026-01-{day:02d}" for day in range(5, 17)]
+        close = [100.0 + i for i in range(12)]
+        close[8] = np.nan
+        prices = pd.DataFrame(
+            {
+                "date": dates,
+                "close": close,
+                "signal": [1, 0, -1] * 4,
+                "side": ["a"] * 12,
+            }
+        )
+        params = pd.DataFrame({"window": [5]})
+        frames = {"prices.csv": prices, "params.csv": params}
+        # Run test.
+        actual = fitagrad.perturb_after(
+            frames, "2026-01-07", np.random.default_rng(0)
+        )
+        again = fitagrad.perturb_after(
+            frames, "2026-01-07", np.random.default_rng(0)
+        )
+        # Check outputs.
+        out = actual["prices.csv"]
+        pd.testing.assert_frame_equal(out.iloc[:3], prices.iloc[:3])
+        assert out["close"].isna().tolist() == prices["close"].isna().tolist()
+        assert (
+            out["close"].iloc[3:].tolist() != prices["close"].iloc[3:].tolist()
+        )
+        assert sorted(out["close"].dropna()) == sorted(prices["close"].dropna())
+        assert sorted(out["signal"]) == sorted(prices["signal"])
+        assert out["signal"].dtype == prices["signal"].dtype
+        assert out["side"].tolist() == prices["side"].tolist()
+        pd.testing.assert_frame_equal(actual["params.csv"], params)
+        pd.testing.assert_frame_equal(out, again["prices.csv"])
+        # The inputs do not change.
+        assert prices["close"].iloc[3] == 103.0
+
+
+# #############################################################################
+# Test_write_reward
+# #############################################################################
+
+
+def _write_junit(path: pathlib.Path, cases: List[Tuple[str, str]]) -> None:
+    """
+    Write a pytest JUnit file with one test per `(group, outcome)`.
+
+    :param cases: group (`""` for none) and outcome (`passed`, `failure`,
+        `error`, or `skipped`)
+    """
+    lines = ['<?xml version="1.0" encoding="utf-8"?>', "<testsuites><testsuite>"]
+    for i, (group, outcome) in enumerate(cases):
+        lines.append(f'<testcase classname="test_outputs" name="test{i}">')
+        if group:
+            lines.append(
+                "<properties>"
+                f'<property name="group" value="{group}"/>'
+                f'<property name="tag" value="{group}.tag{i}"/>'
+                "</properties>"
+            )
+        if outcome != "passed":
+            lines.append(f'<{outcome} message="{outcome} {i}"/>')
+        lines.append("</testcase>")
+    lines.append("</testsuite></testsuites>")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+class Test_write_reward:
+    """
+    Check the reward and the per-group results.
+    """
+
+    def _write(
+        self, tmp_path: pathlib.Path, cases: List[Tuple[str, str]]
+    ) -> Tuple[int, dict, list]:
+        junit = tmp_path / "junit.xml"
+        _write_junit(junit, cases)
+        reward_path = tmp_path / "reward.json"
+        results_path = tmp_path / "test_results.json"
+        reward = fitagrad.write_reward(
+            str(junit), str(reward_path), str(results_path)
+        )
+        rewards = json.loads(reward_path.read_text())
+        results = json.loads(results_path.read_text())
+        return reward, rewards, results
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that all the groups passing give 1.
+        """
+        # Prepare inputs.
+        cases = [(group, "passed") for group in fitagrad.GROUPS]
+        # Prepare outputs.
+        expected = {
+            "reward": 1,
+            "t1": 1,
+            "t2": 1,
+            "t3": 1,
+            "t4": 1,
+            "t5": 1,
+            "t6": 1,
+        }
+        # Run test.
+        reward, rewards, results = self._write(tmp_path, cases)
+        # Check outputs.
+        assert reward == 1
+        assert rewards == expected
+        assert results[0] == {
+            "name": "test_outputs::test0",
+            "group": "T1",
+            "tag": "T1.tag0",
+            "outcome": "passed",
+            "message": "",
+        }
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a failure gives 0 to the reward and to its group only.
+        """
+        # Prepare inputs.
+        cases = [("T1", "passed"), ("T2", "passed"), ("T2", "failure")]
+        # Run test.
+        reward, rewards, results = self._write(tmp_path, cases)
+        # Check outputs.
+        assert reward == 0
+        assert rewards == {"reward": 0, "t1": 1, "t2": 0}
+        assert results[2]["outcome"] == "failed"
+        assert results[2]["message"] == "failure 2"
+
+    def test3(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a skip, an error, or a test without a group gives 0.
+        """
+        # Run test.
+        by_skip, _, skip_results = self._write(tmp_path, [("T1", "skipped")])
+        by_error, _, error_results = self._write(tmp_path, [("T1", "error")])
+        by_group, _, _ = self._write(
+            tmp_path, [("T1", "passed"), ("", "passed")]
+        )
+        # Check outputs.
+        assert (by_skip, by_error, by_group) == (0, 0, 0)
+        assert skip_results[0]["outcome"] == "skipped"
+        assert error_results[0]["outcome"] == "error"
+
+    def test4(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a file without tests gives 0.
+        """
+        # Run test.
+        reward, rewards, results = self._write(tmp_path, [])
+        # Check outputs.
+        assert reward == 0
+        assert rewards == {"reward": 0}
+        assert results == []
+
+
+# #############################################################################
+# Test_main
+# #############################################################################
+
+
+class Test_main:
+    """
+    Check the command line of the verifier helpers.
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check `write_reward`.
+        """
+        # Prepare inputs.
+        junit = tmp_path / "junit.xml"
+        _write_junit(junit, [("T1", "passed")])
+        args = [
+            "write_reward",
+            "--junit_xml",
+            str(junit),
+            "--reward_path",
+            str(tmp_path / "reward.json"),
+            "--results_path",
+            str(tmp_path / "test_results.json"),
+        ]
+        # Run test.
+        result = fitatoca.run_executable("fin_ts_agents_grading.py", args)
+        # Check outputs.
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "reward=1\n"
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check `copy_artifacts`.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.txt").write_text("abc")
+        args = [
+            "copy_artifacts",
+            "--src_dir",
+            str(src),
+            "--dst_dir",
+            str(tmp_path / "dst"),
+        ]
+        # Run test.
+        result = fitatoca.run_executable("fin_ts_agents_grading.py", args)
+        # Check outputs.
+        assert result.returncode == 0, result.stderr
+        assert json.loads(result.stdout) == {
+            "copied": ["a.txt"],
+            "dropped": [],
+            "total_bytes": 3,
+            "too_large": False,
+        }

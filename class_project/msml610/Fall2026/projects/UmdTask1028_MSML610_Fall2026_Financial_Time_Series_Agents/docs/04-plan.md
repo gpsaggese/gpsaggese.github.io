@@ -34,10 +34,10 @@
 - `v0.1` Foundation: the benchmark image builds, the project tests run isolated from
   the `msml610` conftest, and the shared interfaces are frozen
   - [ ] `PR_S1`
-  - [ ] `PR_I1`
-  - [ ] `PR_I2`
-  - [ ] `PR_I3`
-  - [ ] `PR_I4`
+  - [x] `PR_I1`
+  - [x] `PR_I2`
+  - [x] `PR_I3`
+  - [x] `PR_I4`
 - `v0.2` FTS-01A in Harbor: Harbor 0.27.0 grades `FTS-01A` in a separate verifier,
   the Oracle gets reward 1, the negatives and the attack submissions get reward 0
   - [ ] `PR_C1`
@@ -216,24 +216,27 @@
   - `P/.claude/agents/fin-ts-harbor-developer.md`: writes only `P/harbor/`
   - `P/.claude/agents/fin-ts-reviewer.md`: tools `Read`, `Grep`, `Glob` only, so it
     cannot write
-  - Install the course hooks from the repo root, after the user approves:
-    ```bash
-    > PYTHONPATH=helpers_root python3 \
-        helpers_root/dev_scripts_helpers/git/git_hooks/install_hooks.py \
-        --action install
-    ```
-  - Check them with `--action status` and with
-    `helpers_root/dev_scripts_helpers/git/git_hooks/pre-commit-dry-run.py`
+  - Install the course hooks as 2 local wrapper scripts in `.git/hooks`,
+    `pre-commit` and `commit-msg`, that run the course scripts unchanged with
+    `helpers_root` on the `PYTHONPATH` and `ruff` and `gitleaks` on the `PATH`
+    ([`D45`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d45-local-wrapper-hooks-run-the-course-checks))
+    - The links of `install_hooks.py` fail on this Mac, and
+      `pre-commit-dry-run.py` is broken and writes into the submodule
+  - Check them with
+    `PYTHONPATH=helpers_root python3 helpers_root/dev_scripts_helpers/git/git_hooks/install_hooks.py --action status`
+    and with a bare `PATH`: a lowercase message and a file that does not compile
+    are rejected, a clean tree passes
 - **Unit tests**: none; a smoke check: the reviewer agent cannot write a file, and a
   fresh session started with `/add-dir P` lists the 3 agents
 - **Result**: every later PR uses the same case recipe, and the hooks run the course
   checks at each commit
 - **Depends on**: nothing; complexity `S`
 - **Owner and due date**: coordinator, 2026-12-03
-- **Acceptance**: the hook status shows `pre-commit` and `commit-msg` installed; the
-  dry run passes with `ruff` and `gitleaks` on the hook's `PATH`
+- **Acceptance**: the hook status shows `pre-commit` and `commit-msg` installed next
+  to the 4 Git LFS hooks; the hooks pass a clean tree and reject the 2 bad inputs
+  with a bare `PATH`
 
-### `PR_I1`: [ ] Benchmark image and project tests
+### `PR_I1`: [x] Benchmark image and project tests
 
 - **Background**: no pinned image exists; `class_project/msml610/conftest.py` stops
   collection below it ([`D20`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d20-one-pinned-benchmark-image), [`D26`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d26-project-tests-run-with-a-project-local-pytestini))
@@ -256,7 +259,7 @@
 - **Acceptance**: the image builds twice with the same package versions; `pytest`
   in the image collects and passes the canary; a repo-level `pytest` still skips `P`
 
-### `PR_I2`: [ ] Shared types, output contract, and format checker
+### `PR_I2`: [x] Shared types, output contract, and format checker
 
 - **Background**: the case agents need one frozen `CaseSpec` and one contract format
   ([`D22`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d22-the-submission-interface-is-a-cli-script), [`D30`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d30-each-task-ships-a-format-checker-without-answers), [`D33`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d33-one-dir-per-case-owned-by-the-family-agent))
@@ -274,7 +277,7 @@
 - **Acceptance**: the API matches `02.1` and `02.3`; the coordinator declares it
   frozen in `07-progress.md`
 
-### `PR_I3`: [ ] Data primitives and the data executable
+### `PR_I3`: [x] Data primitives and the data executable
 
 - **Background**: no generator exists ([`D21`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d21-data-is-generated-once-and-committed-with-checksums), [`R5`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r5-reproducible-synthetic-data), [`R6`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r6-controlled-edge-cases))
 - **Changes**:
@@ -288,7 +291,7 @@
 - **Owner and due date**: coordinator, 2026-12-03
 - **Acceptance**: `--check` passes on a regenerated toy case in the image
 
-### `PR_I4`: [ ] Grading helpers and expected outputs
+### `PR_I4`: [x] Grading helpers and expected outputs
 
 - **Background**: the verifier and the self-tests need one hardened way to run a
   submission ([`D24`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d24-the-submitted-code-runs-as-an-unprivileged-user), [`D29`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d29-leakage-tests-use-perturbation-prefix-and-sensitivity-checks), [`D31`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d31-tolerances-come-from-measured-gaps), [`D39`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d39-submitted-code-is-untrusted))
@@ -707,7 +710,7 @@ PR_X1 -> PR_R1, PR_R2 (first pass);  PR_E4 -> PR_W1;  PR_D1 -> PR_R3
 | Task | Owner       | Acceptance criteria                                   | Plan PR          |
 | :--- | :---------- | :---------------------------------------------------- | :--------------- |
 | T1.1 | Coordinator | Skill and 3 agents load; reviewer cannot write         | `PR_S1`          |
-| T1.2 | Coordinator | Hooks installed; dry run passes                        | `PR_S1`          |
+| T1.2 | Coordinator | Hooks installed; bare-PATH hook checks pass            | `PR_S1`          |
 | T1.3 | Coordinator | Image builds; canary proves the conftest is out       | `PR_I1`          |
 | T1.4 | Coordinator | `CaseSpec`, contract, and checker tests pass          | `PR_I2`          |
 | T1.5 | Coordinator | Data primitives deterministic; `--check` works        | `PR_I3`          |

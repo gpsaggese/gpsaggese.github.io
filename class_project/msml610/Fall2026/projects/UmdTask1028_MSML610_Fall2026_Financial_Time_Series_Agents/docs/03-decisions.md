@@ -558,4 +558,103 @@
   construction, and the hooks run the course checks at every commit
   - The installer writes only links in `.git/hooks`, which Git does not track
 - **Alternatives**: general-purpose subagents with long prompts, and manual checks
+- **Status**: accepted on 2026-12-03; the hook install was changed by
+  [`D45`](#d45-local-wrapper-hooks-run-the-course-checks)
+
+## Implementation
+
+### `D45` (Local wrapper hooks run the course checks)
+
+- **Decision**: install the course hooks as 2 local shell scripts, `pre-commit` and
+  `commit-msg`, in `.git/hooks` of this clone, instead of the links that
+  `helpers_root/dev_scripts_helpers/git/git_hooks/install_hooks.py` creates
+  - Each script sets `PYTHONPATH` to `helpers_root`, puts `~/.local/bin` and
+    `/opt/homebrew/bin` first on the `PATH`, and runs the course script
+    `pre-commit.py` or `commit-msg.py` unchanged with `python3`
+  - `pre-commit` deletes `tmp.precommit_output.txt` after a pass and keeps it after
+    a failure
+- **Why**: the links of the installer fail on this Mac
+  - `commit-msg.py` starts with `#!/usr/bin/env python`, and `python` is not on the
+    `PATH`
+  - Both scripts import `dev_scripts_helpers`, which needs `helpers_root` on the
+    `PYTHONPATH`
+  - `ruff` and `gitleaks` must be on the `PATH`, or their checks skip and still
+    print "passed"
+  - The scripts stay local: Git does not track `.git/hooks`, `core.hooksPath` is
+    unset, and the 4 Git LFS hooks are untouched
+- **Verified** on 2026-12-03 with a bare `PATH` and no `PYTHONPATH`:
+  - A message that starts with a lowercase letter fails `commit-msg`, exit code 1
+  - A staged file that does not compile fails `pre-commit`, exit code 255
+  - A clean tree passes all 9 checks
+  - `check_ruff_format` rewrites badly formatted files in place and does not fail;
+    restage the rewritten files before the commit
+- **Not used**: `pre-commit-dry-run.py`, which calls the missing function
+  `python_compile()` and writes its log into the `helpers_root` submodule
+- **Alternatives**:
+  - The installer links plus a `python` link and a global `PYTHONPATH` in the shell
+    profile: changes the user environment outside the repo
+  - Manual checks before each commit: easy to forget
 - **Status**: accepted on 2026-12-03
+
+### `D46` (Benchmark code does not use the course helpers)
+
+- **Decision**: the benchmark modules and their tests import only the standard
+  library, `numpy`, `pandas`, `scikit-learn`, and `pytest`, never the course
+  packages `helpers`, `dev_scripts_helpers`, or `config_root`
+  - Checks raise `ValueError` instead of `hdbg.dassert()`
+  - Tests are plain `pytest` classes `Test_<function>` with methods `test1`,
+    `test2`, ..., the 4 section comments of `.claude/skills/testing.rules.md`, and
+    the `tmp_path` fixture instead of `hunitest` scratch dirs
+- **Why**: the code runs in the benchmark image and in the Harbor task containers,
+  which do not have the course packages
+  - `fin_ts_agents_grading.py` and `fin_ts_agents_check_format.py` are copied alone
+    into the containers
+  - `test/test_fin_ts_agents_imports.py` fails on any import of a course package
+- **Scope**: the course template files `fin_ts_agents_utils.py` and the notebooks
+  run in the course container and keep the course helpers
+- **Alternatives**: install the `helpers` package in the benchmark image: it adds
+  unpinned dependencies to the image of every task
+- **Status**: accepted on 2026-12-03
+
+### `D47` (The grader kills and reaps every process of `runner`)
+
+- **Decision**: after each run of submitted code, `run_submission()` kills every
+  process of `runner` and reaps them
+  - A short process of `runner` calls `kill(-1, SIGKILL)`, which reaches a child
+    that left the process group of the run
+  - On Linux the grader is a child subreaper (`prctl(PR_SET_CHILD_SUBREAPER)`
+    through `ctypes`), so it adopts the orphans of the run and reaps them
+- **Why**: a killed orphan stays a zombie of PID 1, and PID 1 of a container
+  without an init does not reap it
+  - The zombies still count against the 64-process limit of `runner`
+    ([`D24`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d24-the-submitted-code-runs-as-an-unprivileged-user)),
+    so one fork loop would make every later run of `runner` fail at `exec`
+  - `test/test_fin_ts_agents_grading.py` (`Test_run_submission.test6`) checks that
+    no process of `runner` is left, zombies included
+- **Alternatives**:
+  - `docker run --init`: Harbor starts the verifier container, so the project
+    cannot rely on it
+  - A user sweep without reaping: it leaves the zombies
+- **Status**: accepted on 2026-12-03
+
+### `D48` (The shared interfaces are frozen after `M1`)
+
+- **Decision**: from the `M1` commit on, only the coordinator changes the shared
+  interfaces, and each change gets a decision
+  - `fin_ts_agents_types.py`: `CaseSpec`, `OutputSpec`, `VariantSpec`, `Tolerance`,
+    the seeds, the schemas of `contract.json` and `tolerances.json`, and the path
+    getters
+  - `fin_ts_agents_check_format.py`: `check_output_dir()` and its messages
+  - `fin_ts_agents_datagen.py`: the random streams and the data primitives
+  - `fin_ts_agents_generate_data.py`: the case modules, i.e., `SPEC` in
+    `fts_<id>_spec.py` and `build_variant()` in `fts_<id>_data.py`, and the
+    manifest schema
+  - `fin_ts_agents_grading.py`: `copy_artifacts()`, `run_submission()`,
+    `compare_outputs()`, `perturb_after()`, `write_reward()`, and the JUnit
+    properties `group` and `tag`
+  - `fin_ts_agents_make_expected.py`: the files `fts_<id>_reference.py` and
+    `fts_<id>_check.py`, the layout of `expected/`, and `expected_gaps.json`
+- **Why**: the case developers and the Harbor developer write their files against
+  these interfaces in parallel; a silent change would break their files
+  - `04-plan.md` sets the freeze as the acceptance of `PR_I4`
+- **Status**: accepted on 2026-12-03; it takes effect with the `M1` commit
