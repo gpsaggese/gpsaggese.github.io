@@ -62,6 +62,12 @@ _LOG = logging.getLogger(__name__)
 _MODEL_ID = "openai/gpt-oss-120b"
 _FRAMEWORK_VERSION = "1.26.0"
 _DATASET_REVISION = "682dd723ee1e1697e00360edccf2366dc8418dd9"
+_AGENT_INSTRUCTIONS = (
+    "Use the CodeAgent JSON format for each intermediate step. "
+    "Tools are Python functions executed by CodeAgent; do not issue native "
+    "tool calls. When calling final_answer, pass only the short answer "
+    "without an explanation."
+)
 _FINAL_ANSWER_FORMAT = {
     "type": "json_schema",
     "json_schema": {
@@ -282,6 +288,7 @@ class _AuditRunner:
             "daily_tokens": self.args.daily_tokens,
             "request_interval": self.args.request_interval,
             "temperature": 0, "reasoning_effort": "low",
+            "agent_instructions": _AGENT_INSTRUCTIONS,
             "agent_output_format": "smolagents strict ThoughtAndCodeAnswer",
             "fallback_output_format": (
                 "strict FinalAnswer JSON; answer extracted"
@@ -398,7 +405,7 @@ class _AuditRunner:
                                    VisitWebpageTool(max_output_length=3000)],
                             max_steps=self.args.max_steps,
                             planning_interval=None, verbosity_level=0,
-                            instructions="Return only the short final answer.",
+                            instructions=_AGENT_INSTRUCTIONS,
                             stream_outputs=False,
                             use_structured_outputs_internally=True,
                         )

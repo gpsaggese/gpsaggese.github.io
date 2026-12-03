@@ -1,9 +1,11 @@
 # GAIA Adapted Audit
 
-The revised audit is prepared, with no final results collected yet. Its output
-allowance is 2,048 completion tokens per request. The earlier eight scored rows
-are preserved in `pilot_1024/` and must not be mixed with the revised run or
-presented as its final accuracy.
+The final protocol is prepared with a 2,048-token output allowance and explicit
+instructions for intermediate CodeAgent steps and the final answer. No results
+have been collected under this final configuration yet. The earlier eight rows
+are preserved in `pilot_1024/`; a three-row revised pilot is preserved in
+`pilot_2048_ambiguous/`. Neither pilot may be mixed into the final 20-question
+results or presented as the final accuracy.
 
 ## Why the Setup Changed
 
@@ -19,11 +21,31 @@ returned valid schema-compliant output using 1,329 completion tokens. No referen
 answer was supplied and neither response was scored. `protocol_check.json` stores
 only validation metadata and token accounting, never the generated text.
 
-This demonstrates a cap-related failure route for this prompt. It does not prove
+This supports a cap-related failure route for this prompt, but does not prove
 that increasing the cap fixes every rejection or every incorrect answer. The
-revised setup must be validated and its failure rates reported separately from
-accuracy. All 20 fixed IDs will be rerun; the earlier eight scores will not be
-carried into the new results.
+2,048-token revised pilot still had six consecutive rejections on another prompt;
+JSON-object mode and a 4,096-token allowance also failed on that prompt. These
+unscored checks are preserved in `protocol_check_jsonobject.json` and
+`protocol_check_4096.json`.
+
+The original custom instruction, "Return only the short final answer", applied
+globally and was ambiguous alongside CodeAgent's intermediate-code requirements.
+The final instruction explicitly requires the CodeAgent JSON format at each
+intermediate step, prohibits native tool calls, and limits the short-answer rule
+to `final_answer`. With that change, the previously failing prompt returned valid
+structured output using 82 completion tokens at the same 2,048-token allowance.
+`protocol_check_instructions.json` records this unscored check.
+
+A subsequent unscored integration check completed three agent steps and the final
+fallback, producing a valid final response. It used four requests, including one
+recorded generation rejection. `protocol_tool_roundtrip.json` stores the report
+and usage ledger, not model output. Reference answers were never supplied or
+scored in these checks. They establish an operational protocol path, not that
+every future generation or final answer will be correct.
+
+All 20 fixed IDs will be rerun under the final frozen configuration. Pilot scores
+will not be carried forward. Report provider and resource failures alongside the
+end-to-end success rate; do not attribute that rate solely to model ability.
 
 ## Target and Sampling
 

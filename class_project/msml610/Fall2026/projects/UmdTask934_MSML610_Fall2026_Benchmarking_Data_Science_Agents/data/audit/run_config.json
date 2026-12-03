@@ -1,4 +1,5 @@
 {
+  "agent_instructions": "Use the CodeAgent JSON format for each intermediate step. Tools are Python functions executed by CodeAgent; do not issue native tool calls. When calling final_answer, pass only the short answer without an explanation.",
   "agent_output_format": "smolagents strict ThoughtAndCodeAnswer",
   "audit_type": "adapted audit",
   "budget_calendar": "UTC day; local to this output directory",
@@ -20,7 +21,7 @@
   "reasoning_effort": "low",
   "request_interval": 60,
   "requirements_sha256": "9217b81b0e713d7ea05320bce3d888f0de795f0f40aeab45e089cc565b9a5b96",
-  "runner_sha256": "0ab0ce1d4c12af72acd36664e16a8c732838433d623400481becb2d39681057c",
+  "runner_sha256": "37c1e70f653214935519c2518b110e1268e71166a77a58958ae2c79780a101fe",
   "scorer_sha256": "0d44c07f3046eec521697c22e3eaca8719cc81e422a8eaf32695c5f22bdac6e2",
   "search_results": 3,
   "seed": 42,

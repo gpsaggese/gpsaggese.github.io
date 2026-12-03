@@ -1,6 +1,16 @@
 {
   "day": "2026-12-03",
   "prior_accounted_tokens": 62962,
+  "public_tool_smoke_check": {
+    "checked_at_utc": "2026-12-03T00:55:10.689833+00:00",
+    "error_markers": [],
+    "page_expected_content_found": true,
+    "page_url": "https://example.com",
+    "scope": "independent public inputs; does not establish every GAIA lookup succeeds",
+    "search_expected_content_found": true,
+    "search_links_found": true,
+    "search_query": "University of Maryland College Park founding year"
+  },
   "purpose": "Unscored output-cap protocol check; no reference answers supplied",
   "requests": [
     {
