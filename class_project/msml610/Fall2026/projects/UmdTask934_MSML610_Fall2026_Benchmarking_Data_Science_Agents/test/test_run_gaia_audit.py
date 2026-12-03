@@ -196,45 +196,40 @@ class TestAuditCheckpoint(hunitest.TestCase):
 
     def test10(self) -> None:
         """
-        Test reconciled quota across new calls and resume without losing estimates.
+        Test that legacy dashboard credits cannot release reserved quota.
         """
         checkpoint = self.helper()
         day = "2026-12-02"
         checkpoint.reserve("a", day, 100, daily_limit=100)
         checkpoint.settle(100, estimated_error="json_validate_failed")
-        checkpoint.reconcile_budget(day, 40, {
-            "source": "synthetic provider snapshot", "observed_at": day,
-        })
-        checkpoint.reserve("b", day, 60, daily_limit=100)
-        checkpoint.settle(20)
+        with open(checkpoint.state_file) as stream:
+            state = json.load(stream)
+        state["quota_credits"] = {day: 60}
+        with open(checkpoint.state_file, "w") as stream:
+            json.dump(state, stream)
         checkpoint.close()
         resumed = bagutil.AuditCheckpoint(
             checkpoint.output_dir, checkpoint.config, checkpoint.sample
         )
         self.addCleanup(resumed.close)
-        self.assertEqual(resumed.budget_used(day), 60)
-        self.assertEqual(resumed.state["daily_tokens"][day], 120)
+        self.assertEqual(resumed.budget_used(day), 100)
         self.assertEqual(resumed.state["task_usage"]["a"]["tokens"], 100)
         self.assertEqual(len(resumed.state["estimated_requests"]), 1)
         with self.assertRaises(AssertionError):
-            resumed.reserve("b", day, 41, daily_limit=100)
+            resumed.reserve("b", day, 1, daily_limit=100)
 
     def test11(self) -> None:
         """
-        Test that uncertain requests and invalid snapshots cannot release quota.
+        Test separate daily allowances when legacy credit metadata is present.
         """
         checkpoint = self.helper()
-        day = "2026-12-02"
-        evidence = {"source": "synthetic", "observed_at": day}
-        checkpoint.reserve("a", day, 100, daily_limit=100)
-        with self.assertRaises(AssertionError):
-            checkpoint.reconcile_budget(day, 40, evidence)
-        checkpoint.settle(60)
-        for invalid in [-1, 61]:
-            with self.assertRaises(AssertionError):
-                checkpoint.reconcile_budget(day, invalid, evidence)
-        self.assertEqual(checkpoint.budget_used(day), 60)
-        self.assertNotIn("quota_credits", checkpoint.state)
+        checkpoint.state["quota_credits"] = {"2026-12-02": 100}
+        checkpoint.reserve("a", "2026-12-02", 100, daily_limit=100)
+        checkpoint.settle(100, estimated_error="json_validate_failed")
+        checkpoint.reserve("b", "2026-12-03", 100, daily_limit=100)
+        checkpoint.settle(20)
+        self.assertEqual(checkpoint.budget_used("2026-12-02"), 100)
+        self.assertEqual(checkpoint.budget_used("2026-12-03"), 20)
 
 
 class Test_run_gaia_audit_py(hunitest.TestCase):

@@ -7,5 +7,7 @@
   "provider_upper_bound": 51000,
   "reporting_delay_minutes": 15,
   "last_request_stopped_at": "2026-12-03T02:00:54Z",
-  "note": "Rounded dashboard total; upper bound rounded up to 51000 after reporting delay. No audit requests active."
+  "note": "Rounded dashboard total; upper bound rounded up to 51000 after reporting delay. No audit requests active.",
+  "status": "invalidated",
+  "reason": "Activity total is not a verified rate-limit counter; see provider_rate_limit.json. No budget credit is valid."
 }

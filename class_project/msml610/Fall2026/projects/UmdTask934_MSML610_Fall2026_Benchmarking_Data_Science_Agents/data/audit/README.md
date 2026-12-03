@@ -1,11 +1,17 @@
 # GAIA Adapted Audit
 
-The final protocol is prepared with a 2,048-token output allowance and explicit
-instructions for intermediate CodeAgent steps and the final answer. No results
-have been collected under this final configuration yet. The earlier eight rows
-are preserved in `pilot_1024/`; a three-row revised pilot is preserved in
+The final protocol stopped at Groq's daily token limit after 5 of 20 questions
+(one correct, four incorrect). Fifteen remain; this is not a final accuracy.
+It uses a 2,048-token output allowance and explicit instructions for intermediate
+CodeAgent steps and the final answer. No runner is currently active.
+The earlier eight rows are preserved in `pilot_1024/`; a three-row pilot is in
 `pilot_2048_ambiguous/`. Neither pilot may be mixed into the final 20-question
 results or presented as the final accuracy.
+
+The protocol checks and pilots used some of these same selected IDs. The final
+run is therefore not an independent held-out evaluation: protocol development
+may introduce adaptation bias, even though the sample was not changed. No
+reference answer was supplied to the agent or used to replace a selected ID.
 
 ## Why the Setup Changed
 
@@ -96,16 +102,24 @@ including unknown reservations; moving results into an archive does not reset
 available organization quota. Counts with generation failures contain estimates
 and must not be described as wholly provider-confirmed.
 
-The December 3 run paused before its first scored row at the conservative local
-budget limit. At 02:21 UTC, more than 15 minutes after all requests stopped, the
-Groq dashboard reported 50.6K tokens for that UTC day. The quota reconciliation
-uses a rounded-up 51,000-token bound and preserves the raw 175,728-token ledger.
-`provider_usage_reconciliation.json` records the source and observation time.
-`quota_credits` affects only the budget guard; per-question usage and estimated
-requests remain intact. Subsequent reservations add to effective usage normally.
-Reconciliation requires a stopped runner, no pending request, and a provider
-snapshot covering all previous calls after its reporting delay. It cannot be
-used with a stale snapshot after new requests have started.
+The December 3 run first paused at the conservative local budget limit. A
+dashboard-based quota credit was attempted, then invalidated: activity totals
+did not represent the provider's rate-limit counter. The earlier snapshot is
+retained in `provider_usage_reconciliation.json` as history, not available quota.
+The code ignores all legacy credits and uses the raw conservative ledger.
+
+At 02:56:43 UTC, a controlled same-ID resume captured HTTP 429 metadata:
+TPD limit 200,000, used 199,746, requested 2,376, retry-after 917 seconds.
+`provider_rate_limit.json` stores only whitelisted headers and numeric counters;
+the response body and private question content were discarded. The activity
+dashboard had shown only 94.3K tokens shortly before this response. That total
+cannot safely release budget. The raw ledger is 291,517 tokens including full
+estimates; it is not confirmed usage. Both 429 reservations remain fully charged
+and documented as unknown usage. They were reviewed before clearing pending state.
+
+Retry-after indicates capacity for a request-sized retry, not a renewed full daily
+allowance. Future runs must satisfy both the local ledger and provider limits;
+a UTC date change alone does not establish that Groq quota is available.
 
 ## Files and Rerun
 

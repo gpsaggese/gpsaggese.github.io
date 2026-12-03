@@ -1,7 +1,7 @@
 {
   "daily_tokens": {
     "2026-12-02": 96194,
-    "2026-12-03": 175728
+    "2026-12-03": 291517
   },
   "estimated_requests": [
     {
@@ -15,6 +15,78 @@
       "error_code": "json_validate_failed",
       "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
       "tokens": 4969
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 4587
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 5993
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 5086
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 6599
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5057
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5214
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5371
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5528
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4585
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4743
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4900
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4585
     }
   ],
   "pending": null,
@@ -22,9 +94,7 @@
     "2026-12-02": 96194,
     "2026-12-03": 158439
   },
-  "quota_credits": {
-    "2026-12-03": 124728
-  },
+  "quota_credits": {},
   "quota_reconciliations": [
     {
       "day": "2026-12-03",
@@ -40,7 +110,9 @@
         "source": "https://console.groq.com/settings/organization/usage?tab=activity"
       },
       "provider_upper_bound": 51000,
-      "raw_upper_bound": 175728
+      "raw_upper_bound": 175728,
+      "reason": "Activity dashboard total does not match provider TPD counter; credits disabled.",
+      "status": "invalidated"
     }
   ],
   "retained_unknown_requests": [
@@ -50,12 +122,53 @@
       "source": "pilot_1024/audit_state.json",
       "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
       "tokens": 3956
+    },
+    {
+      "day": "2026-12-03",
+      "reason": "Known HTTP 429 rejection at 2026-12-03T02:51:55Z; full estimate retained before controlled resume; usage unknown",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 5057
+    },
+    {
+      "day": "2026-12-03",
+      "reason": "HTTP 429 TPD confirmed by provider_rate_limit.json; full estimate retained; usage unknown",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4743
     }
   ],
+  "run_status": {
+    "completed": 5,
+    "evidence": "provider_rate_limit.json",
+    "note": "Retry-after permits a request-sized refill, not a full fresh daily allowance. No runner active.",
+    "retry_after_seconds": 917,
+    "status": "provider_daily_limit",
+    "stopped_at": "2026-12-03T02:56:43Z",
+    "target": 20
+  },
   "task_usage": {
     "0383a3ee-47a7-41a4-b493-519bdefe0488": {
-      "steps": 5,
-      "tokens": 17289
+      "steps": 12,
+      "tokens": 44742
+    },
+    "11af4e1a-5f45-467d-9aeb-46f4bb0bf034": {
+      "steps": 1,
+      "tokens": 2339
+    },
+    "23dd907f-1261-4488-b21c-e9185af91d5e": {
+      "steps": 7,
+      "tokens": 24989
+    },
+    "305ac316-eef6-4446-960a-92d80d542f82": {
+      "steps": 7,
+      "tokens": 27143
+    },
+    "3cef3a44-215e-4aed-8e3b-b1e3f08063b7": {
+      "steps": 2,
+      "tokens": 5252
+    },
+    "3f57289b-8c60-48be-bd80-01f8099ca449": {
+      "steps": 6,
+      "tokens": 28613
     }
   }
 }

@@ -1027,46 +1027,18 @@ class AuditCheckpoint:
 
     def budget_used(self, day: str) -> int:
         """
-        Return budget usage after documented provider reconciliation credits.
+        Return conservative ledger usage without dashboard-derived credits.
+
+        Activity totals do not establish available provider quota.
+        Historical quota credits remain audit evidence and never release budget.
 
         :param day: UTC calendar date
-        :return: conservative usage since the last provider snapshot
+        :return: raw per-day reservation and settlement total
         """
         used = self.state["daily_tokens"].get(day, 0)
-        credit = self.state.get("quota_credits", {}).get(day, 0)
-        hdbg.dassert_isinstance(credit, int)
-        hdbg.dassert_lte(0, credit)
-        hdbg.dassert_lte(credit, used)
-        return used - credit
-
-    def reconcile_budget(
-        self, day: str, provider_upper_bound: int, evidence: Dict[str, Any]
-    ) -> None:
-        """
-        Reconcile quota without altering per-question estimated token records.
-
-        Call only after all requests stop and provider reporting catches up.
-
-        :param day: UTC day covered by the provider snapshot
-        :param provider_upper_bound: rounded-up total including all prior calls
-        :param evidence: snapshot source, observation time, and reporting delay
-        """
-        hdbg.dassert_is(self.state["pending"], None)
-        hdbg.dassert_isinstance(provider_upper_bound, int)
-        hdbg.dassert_lte(0, provider_upper_bound)
-        used = self.state["daily_tokens"].get(day, 0)
-        hdbg.dassert_lte(provider_upper_bound, used)
-        hdbg.dassert(evidence.get("source"))
-        hdbg.dassert(evidence.get("observed_at"))
-        state = copy.deepcopy(self.state)
-        state.setdefault("quota_credits", {})[day] = used - provider_upper_bound
-        state.setdefault("quota_reconciliations", []).append({
-            "day": day, "raw_upper_bound": used,
-            "provider_upper_bound": provider_upper_bound,
-            "evidence": copy.deepcopy(evidence),
-        })
-        self._write_json(self.state_file, state)
-        self.state = state
+        hdbg.dassert_isinstance(used, int)
+        hdbg.dassert_lte(0, used)
+        return used
 
     def reserve(
         self, task_id: str, day: str, tokens: int, *, daily_limit: int
