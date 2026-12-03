@@ -41,10 +41,12 @@ and every analysis reads only that log.
 |---|---|
 | Data layer: MT-Bench download, answer bank, vote log | done |
 | Bradley–Terry fit (numpy, MM algorithm) with bootstrap intervals | done |
-| Unit tests for the above | done |
-| Voting widget (ipywidgets) | next |
-| Vote budget (Q1), judge audit (Q2), category flips (Q3) | next |
-| End-to-end study in `llm_arena.example.ipynb` | next |
+| Voting session and ipywidgets panel | done |
+| Vote budget (Q1), judge audit (Q2), category flips (Q3) | done |
+| End-to-end study in `llm_arena.example.ipynb` | done |
+| Results notebook `llm_arena.results.ipynb` | done |
+| Unit tests (23) and Docker notebook tests | done |
+| Collecting our own votes | in progress |
 | Gradio voting app | later iteration |
 | Phase B: decoding settings as contestants | by Dec 14 |
 
@@ -54,12 +56,15 @@ and every analysis reads only that log.
 |---|---|
 | `llm_arena_utils.py` | all the logic, in numbered sections |
 | `llm_arena.API.ipynb` | tour of the functions in `llm_arena_utils.py` |
-| `llm_arena.example.ipynb` | end-to-end study (being built) |
+| `llm_arena.example.ipynb` | end-to-end study: voting session, then every analysis step by step |
+| `llm_arena.results.ipynb` | results only: one figure per finding and a plain-text summary |
 | `*.py` next to each notebook | Jupytext copy of the notebook, easier to review in a diff |
 | `test/test_llm_arena_utils.py` | unit tests |
-| `test/test_docker_llm_arena.py` | runs both notebooks inside Docker |
+| `test/test_docker_llm_arena.py` | runs the three notebooks and the unit tests inside Docker |
 | `figures/` | diagrams used in the notebooks |
+| `votes/arena_votes.csv` | votes we collected with the voting panel, committed |
 | `data/` | downloaded data, created on first run, ignored by git |
+| `results/` | figures, tables and `summary.txt` written by the results notebook, ignored by git |
 
 ## How to run
 
@@ -89,8 +94,22 @@ Hugging Face into `data/`. The notebook installs one extra package, a pinned
 Run the unit tests inside the container:
 
 ```bash
-> ./docker_cmd.sh "pip install --quiet pytest==9.2.0 && cd /git_root && python -m pytest class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena/test/test_llm_arena_utils.py"
+> ./docker_cmd.sh "pip install --quiet --root-user-action=ignore pytest==9.2.0 && cd /git_root && python -m pytest class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena/test/test_llm_arena_utils.py"
 ```
+
+Run the notebooks in Docker the way the grading test does:
+
+```bash
+> ./docker_cmd.sh "pip install --quiet --root-user-action=ignore pytest==9.2.0 && cd /git_root && python -m pytest -m slow class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena/test/test_docker_llm_arena.py"
+```
+
+For the findings, run `llm_arena.results.ipynb` (about 30 seconds on a laptop).
+It saves every figure to `results/` and prints the summary at the end.
+
+To vote, open `llm_arena.example.ipynb`, set `VOTER` to your id in the voting
+cell, run the notebook and use the panel. Each vote is appended to
+`votes/arena_votes.csv` straight away, so a session can stop at any time and
+resume later without repeating pairs.
 
 ## Design
 
@@ -115,6 +134,14 @@ voting widget draws blind pairs from it. In Phase B it is filled with one model'
 answers at each decoding setting, and a contestant id becomes
 `<model>|<decoding setting>`.
 
+**Voting.** `ArenaSession` holds the voting logic: it picks a random
+(question, pair) the voter has not voted on, shuffles the two answers between
+left and right, and appends each vote to the CSV file through the same
+`make_vote()` used for MT-Bench. `VotingWidget` is a thin ipywidgets panel on
+top, so a Gradio app can reuse the session later. Nothing is revealed after a
+vote, so voters are not anchored to the model names or to the MT-Bench
+verdicts.
+
 **Ratings.** Bradley–Terry strengths fitted with the MM algorithm of Hunter
 (2004), with a tie counted as half a win for each side and one virtual tied game
 per pair to keep ratings finite in small samples. Ratings are shown on the Elo
@@ -122,12 +149,37 @@ scale (1000 + 400·log10 p). Confidence intervals, rank ranges and the share of
 replicates in which each contestant ranks first come from 1,000 bootstrap
 resamples of the votes.
 
+**Analyses.** The human reference is the expert votes, as in the MT-Bench paper;
+the paper authors' votes are used only in a robustness check.
+
+- *Q2, judge audit.* Every expert vote is paired with GPT-4's vote on the same
+  item (question, turn, pair), and every two expert votes on the same item, which
+  is how the MT-Bench authors count. Agreement is reported with ties (a tie only
+  agrees with a tie) and without (pairs with a tie dropped). Intervals resample
+  whole questions. Length preference and self-preference are measured on the
+  same matched items for both judges.
+- *Q1, vote budget.* A pair is settled when all expert votes order it the same
+  way in at least 95% of bootstrap replicates. We measure how many votes random
+  subsets need to recover the settled pairs, replay the real votes with three
+  pair-selection rules (random, most uncertain, most uncertain with 20% random),
+  and simulate closer contestants to plan the human votes for Phase B.
+- *Q3, categories.* Ratings are fitted per category; a different leader counts
+  as a flip only if it is first in most bootstrap replicates.
+
+Our first check is that `compare_with_paper()` reproduces the vote-pair counts
+and agreement rates of Table 5 of the MT-Bench paper.
+
+## Results
+
+To be filled in from `results/summary.txt` after the run on the real data.
+
 ## Data
 
 MT-Bench human judgments (Zheng et al., 2023), `lmsys/mt_bench_human_judgments`
 on Hugging Face, CC BY 4.0, pinned to commit
-`f7d2896d2cc5d80f8b55c2bbc722613555233c25`: 3,355 expert votes and 2,400 GPT-4
-votes on answers from six models to 80 questions.
+`f7d2896d2cc5d80f8b55c2bbc722613555233c25`: 3,355 human votes (experts and the
+paper's authors) and 2,400 GPT-4 votes on answers from six models to 80
+questions.
 
 ## Known limitations
 

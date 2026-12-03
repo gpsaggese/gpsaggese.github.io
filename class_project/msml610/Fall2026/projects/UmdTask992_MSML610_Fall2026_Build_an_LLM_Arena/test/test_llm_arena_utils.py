@@ -7,6 +7,8 @@ import class_project.msml610.Fall2026.projects.UmdTask992_MSML610_Fall2026_Build
 """
 
 import logging
+import os
+import tempfile
 
 import pandas as pd
 
@@ -220,3 +222,261 @@ class Test_fit_bradley_terry(hunitest.TestCase):
         table = lautils.bootstrap_ratings(votes, n_boot=200, seed=0)
         self.assertTrue(((table["ci_low"] <= table["rating"]) & (table["rating"] <= table["ci_high"])).all())
         self.assertAlmostEqual(table["top1_share"].sum(), 1.0)
+
+
+# #############################################################################
+# Test_arena_session
+# #############################################################################
+
+
+def _small_bank() -> pd.DataFrame:
+    rows = []
+    for question_id in (81, 112):
+        for contestant in ("alpha", "beta", "gamma"):
+            rows.append(
+                {
+                    "source": "test",
+                    "question_id": question_id,
+                    "category": lautils.get_category(question_id),
+                    "turn": 1,
+                    "contestant": contestant,
+                    "prompt": f"Q{question_id}",
+                    "answer": f"{contestant} answers Q{question_id}",
+                }
+            )
+    return pd.DataFrame(rows, columns=lautils.ANSWER_BANK_COLUMNS)
+
+
+class Test_arena_session(hunitest.TestCase):
+    def test_serves_every_pair_once(self) -> None:
+        """
+        Check that a session serves each of the 6 (question, pair) combinations once.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            session = lautils.ArenaSession(
+                _small_bank(), os.path.join(tmp, "votes.csv"), voter="tester", seed=0
+            )
+            served = []
+            while (pair := session.next_pair()) is not None:
+                self.assertNotEqual(pair["left"], pair["right"])
+                self.assertEqual(pair["answer_left"], f"{pair['left']} answers Q{pair['question_id']}")
+                served.append((pair["question_id"], *sorted((pair["left"], pair["right"]))))
+            self.assertEqual(len(served), 6)
+            self.assertEqual(len(set(served)), 6)
+
+    def test_records_votes_and_resumes(self) -> None:
+        """
+        Check the stored row of a vote and that a new session skips voted pairs.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "votes", "arena.csv")
+            session = lautils.ArenaSession(_small_bank(), path, voter="tester", seed=1)
+            pair = session.next_pair()
+            vote = session.record("left")
+            self.assertEqual(vote["winner"], "a" if pair["left"] < pair["right"] else "b")
+            self.assertEqual(vote["shown_first"], "a" if pair["left"] < pair["right"] else "b")
+            self.assertEqual((vote["judge_type"], vote["judge_id"]), ("human", "tester"))
+            session.next_pair()
+            session.record("tie")
+            stored = lautils.load_arena_votes(path)
+            self.assertEqual(len(stored), 2)
+            self.assertEqual(stored.iloc[1]["winner"], "tie")
+            resumed = lautils.ArenaSession(_small_bank(), path, voter="tester", seed=2)
+            self.assertEqual(resumed.n_left, 4)
+            other = lautils.ArenaSession(_small_bank(), path, voter="someone_else")
+            self.assertEqual(other.n_left, 6)
+
+    def test_missing_file_gives_empty_log(self) -> None:
+        """
+        Check that loading votes before any vote exists returns an empty vote log.
+        """
+        votes = lautils.load_arena_votes("/nonexistent/arena.csv")
+        self.assertEqual(len(votes), 0)
+        self.assertEqual(list(votes.columns), lautils.VOTE_LOG_COLUMNS)
+
+
+class Test_get_reference_verdicts(hunitest.TestCase):
+    def test_summarizes_expert_and_judge_votes(self) -> None:
+        """
+        Check the one-line summary of the MT-Bench votes on a pair.
+        """
+        votes = lautils.build_vote_log(_raw_frames())
+        text = lautils.get_reference_verdicts(votes, 81, 1, ("zeta", "alpha"))
+        self.assertEqual(text, "Experts: zeta 1. GPT-4 judge: alpha 1.")
+        text = lautils.get_reference_verdicts(votes, 112, 1, ("alpha", "zeta"))
+        self.assertEqual(text, "Experts: no vote. GPT-4 judge: no vote.")
+        text = lautils.get_reference_verdicts(votes, 112, 2, ("alpha", "zeta"))
+        self.assertEqual(text, "Experts: no vote. Paper authors: tie 1. GPT-4 judge: no vote.")
+
+
+# #############################################################################
+# Test_judge_audit
+# #############################################################################
+
+
+def _vote(vote_id: str, judge: str, winner: str, question_id: int = 81, pair=("p", "q"), words=(10, 20)) -> dict:
+    return lautils.make_vote(
+        vote_id=vote_id,
+        source="mt_bench",
+        question_id=question_id,
+        category=lautils.get_category(question_id),
+        turn=1,
+        contestants=pair,
+        answers=(" ".join(["w"] * words[0]), " ".join(["w"] * words[1])),
+        winner=winner,
+        judge_type="llm" if judge == "gpt4_pair" else "human",
+        judge_id=judge,
+    )
+
+
+def _audit_votes() -> pd.DataFrame:
+    rows = [
+        _vote("e1", "expert_1", "a"),
+        _vote("e2", "expert_2", "b"),
+        _vote("e3", "expert_3", "tie"),
+        _vote("a1", "author_1", "a"),
+        _vote("g1", "gpt4_pair", "b"),
+        _vote("e4", "expert_1", "b", question_id=82),
+        _vote("g2", "gpt4_pair", "b", question_id=82),
+    ]
+    return pd.DataFrame(rows, columns=lautils.VOTE_LOG_COLUMNS)
+
+
+class Test_judge_audit(hunitest.TestCase):
+    def test_groups_and_matching(self) -> None:
+        """
+        Check judge groups and how many pairs of votes are formed.
+        """
+        votes = _audit_votes()
+        self.assertEqual(
+            list(lautils.get_judge_group(votes)),
+            ["expert", "expert", "expert", "author", "gpt4_pair", "expert", "gpt4_pair"],
+        )
+        experts = lautils.select_group(votes, "expert")
+        gpt4 = lautils.select_group(votes, "gpt4_pair")
+        self.assertEqual(len(lautils.match_votes(experts, gpt4)), 4)
+        self.assertEqual(len(lautils.match_votes(experts)), 3)
+
+    def test_agreement_with_and_without_ties(self) -> None:
+        """
+        Check agreement counts in the two MT-Bench setups.
+        """
+        votes = _audit_votes()
+        pairs = lautils.match_votes(lautils.select_group(votes, "expert"), lautils.select_group(votes, "gpt4_pair"))
+        self.assertEqual(lautils.get_agreement(pairs, ties=True), (2, 4))
+        self.assertEqual(lautils.get_agreement(pairs, ties=False), (2, 3))
+        rate, low, high = lautils.agreement_interval(pairs, ties=True, n_boot=200)
+        self.assertAlmostEqual(rate, 0.5)
+        self.assertTrue(low <= rate <= high)
+
+    def test_kappa(self) -> None:
+        """
+        Check that identical votes give kappa 1 and a known split gives 0.
+        """
+        same = pd.DataFrame({"winner_x": ["a", "b", "tie"], "winner_y": ["a", "b", "tie"]})
+        self.assertAlmostEqual(lautils.cohen_kappa(same), 1.0)
+        chance = pd.DataFrame({"winner_x": ["a", "a", "b", "b"], "winner_y": ["a", "b", "a", "b"]})
+        self.assertAlmostEqual(lautils.cohen_kappa(chance), 0.0)
+
+    def test_paper_check_flags_matches(self) -> None:
+        """
+        Check that the paper's own numbers are recognized as a match.
+        """
+        table = lautils.MT_BENCH_PAPER_AGREEMENT.copy()
+        check = lautils.compare_with_paper(table)
+        self.assertTrue(check["same_count"].all())
+        self.assertTrue(check["same_rate"].all())
+
+    def test_length_and_win_rate_shift(self) -> None:
+        """
+        Check the longer-answer share, the disagreement share and the win-rate shift.
+        """
+        votes = _audit_votes()
+        pairs = lautils.match_votes(lautils.select_group(votes, "expert"), lautils.select_group(votes, "gpt4_pair"))
+        share, n = lautils.longer_answer_share(pairs, winner_column="winner_y")
+        self.assertEqual((share, n), (1.0, 4))
+        share, n = lautils.longer_answer_share(pairs, winner_column="winner_x")
+        self.assertEqual((share, n), (2 / 3, 3))
+        share, n = lautils.disagreement_length_share(pairs)
+        self.assertEqual((share, n), (1.0, 1))
+        shift = lautils.win_rate_shift(pairs)
+        self.assertAlmostEqual(shift.loc["q", "win_rate_y"], 1.0)
+        self.assertAlmostEqual(shift.loc["q", "win_rate_x"], 0.625)
+        self.assertAlmostEqual(shift.loc["q", "shift"], 0.375)
+
+
+# #############################################################################
+# Test_vote_budget
+# #############################################################################
+
+
+class Test_vote_budget(hunitest.TestCase):
+    def test_kendall_tau(self) -> None:
+        """
+        Check Kendall's tau on identical and reversed orders.
+        """
+        x = pd.Series([3.0, 2.0, 1.0]).to_numpy()
+        self.assertEqual(lautils._kendall_tau(x, x), 1.0)
+        self.assertEqual(lautils._kendall_tau(x, x[::-1]), -1.0)
+
+    def test_settled_pairs(self) -> None:
+        """
+        Check that well separated pairs are settled and a near-tie is not.
+        """
+        true = pd.Series({"a": 1200.0, "b": 1000.0, "c": 998.0})
+        votes = lautils.simulate_votes(true, 3000, seed=4)
+        settled = lautils.get_settled_pairs(votes, n_boot=300).set_index(["stronger", "weaker"])
+        self.assertTrue(settled.loc[("a", "b"), "settled"])
+        self.assertTrue(settled.loc[("a", "c"), "settled"])
+        self.assertEqual(settled["settled"].sum(), 2)
+
+    def test_stability_and_replay(self) -> None:
+        """
+        Check that stability metrics stay in [0, 1] and improve with more votes.
+        """
+        true = pd.Series({"a": 1150.0, "b": 1050.0, "c": 950.0, "d": 850.0})
+        votes = lautils.simulate_votes(true, 1500, seed=6, tie_prob=0.2)
+        settled = lautils.get_settled_pairs(votes, n_boot=200)
+        stability = lautils.subsample_stability(votes, [30, 300, 1200], n_rep=50, settled=settled)
+        self.assertTrue(stability[["top1", "settled_accuracy", "all_settled"]].stack().between(0, 1).all())
+        self.assertGreaterEqual(stability["settled_accuracy"].iloc[-1], stability["settled_accuracy"].iloc[0])
+        replay = lautils.replay_pairing(votes, max_votes=200, n_runs=5, settled=settled)
+        self.assertEqual(set(replay["strategy"]), {"random", "uncertain", "mixed"})
+        self.assertEqual(replay["votes"].min(), 12)
+        self.assertEqual(replay["votes"].max(), 200)
+
+    def test_gap_simulation(self) -> None:
+        """
+        Check that wider gaps are easier to order and the per-pair formula.
+        """
+        sim = lautils.simulate_vote_budget((25, 100), (500,), n_rep=100, seed=1)
+        by_gap = sim.set_index("gap")["all_adjacent"]
+        self.assertGreater(by_gap[100], by_gap[25])
+        self.assertAlmostEqual(lautils.votes_per_pair_needed(100), 45.1, delta=0.5)
+        self.assertAlmostEqual(lautils.votes_per_pair_needed(25), 741, delta=5)
+        reached = lautils.first_budget_reaching(sim, "all_adjacent", 0.0, by="gap")
+        self.assertEqual(reached[100], 500)
+
+
+# #############################################################################
+# Test_groups
+# #############################################################################
+
+
+class Test_groups(hunitest.TestCase):
+    def test_ratings_by_group_and_correlation(self) -> None:
+        """
+        Check per-group ratings, leaders and the rank correlation.
+        """
+        true = pd.Series({"a": 1200.0, "b": 1000.0, "c": 800.0})
+        votes = pd.concat(
+            [lautils.simulate_votes(true, 600, seed=s).assign(category=c) for s, c in ((1, "math"), (2, "writing"))],
+            ignore_index=True,
+        )
+        ratings = lautils.ratings_by_group(votes, "category", n_boot=50)
+        self.assertEqual(set(ratings["category"]), {"math", "writing"})
+        leaders = lautils.top_by_group(ratings)
+        self.assertEqual(list(leaders["leader"]), ["a", "a"])
+        a = pd.Series({"a": 3.0, "b": 2.0, "c": 1.0})
+        self.assertAlmostEqual(lautils.rank_correlation(a, a), 1.0)
+        self.assertAlmostEqual(lautils.rank_correlation(a, -a), -1.0)
