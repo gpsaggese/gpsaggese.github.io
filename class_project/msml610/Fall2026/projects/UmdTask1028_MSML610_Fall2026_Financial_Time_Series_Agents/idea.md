@@ -3,10 +3,13 @@
 - Written by hand at project initialization
 - Input of `.claude/skills/project.write_prd/SKILL.md`, which turns it into
   `docs/01-prd.md`
+  - The PRD is the authoritative scope: when this file and the PRD differ, the PRD
+    wins
 
 ## Status
 
-- **Status**: draft
+- **Status**: specified in
+  [`01-prd.md`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md)
 - **Issue**: `gpsaggese/gpsaggese.github.io#1028`
 - **Parent idea**:
   [`draft.Benchmarking_Data_Science_Agents.md`](/research/ideas/draft.Benchmarking_Data_Science_Agents.md)
@@ -18,28 +21,33 @@
 
 - Build a complete, reproducible benchmark that evaluates autonomous AI agents on
   financial time-series data science tasks
-- Each benchmark case gives an agent a task and data, then grades the output with
-  automatic tests
+- Each benchmark case gives an agent a task and synthetic data
+  - The agent submits solution code and output files
+  - Automatic tests grade both, also on hidden input variants
   - The agent never sees the reference solution or the hidden verification data
-- Financial time series have pitfalls that generic data science benchmarks rarely test
-  - E.g., look-ahead bias, calendar misalignment, and survivorship in the data
+- Financial time series have pitfalls that generic data science benchmarks rarely
+  test
+  - E.g., look-ahead bias, calendar misalignment, incomplete rolling windows, and the
+    timing of trades and costs
 
 ## Benchmark Scope
 
-- 12 benchmark cases in 6 categories, 2 cases per category:
+- 12 benchmark cases in 6 families, 2 cases per family:
 
-  | ID       | Category                          |
+  | ID       | Family                            |
   | :------- | :-------------------------------- |
-  | `FTS-01` | Financial returns                 |
-  | `FTS-02` | Market calendars and data quality |
-  | `FTS-03` | Rolling volatility                |
-  | `FTS-04` | Temporal feature engineering      |
-  | `FTS-05` | Time-series model evaluation      |
-  | `FTS-06` | Financial strategy backtesting    |
+  | `FTS-01` | Financial Returns                 |
+  | `FTS-02` | Market Calendars and Data Quality |
+  | `FTS-03` | Rolling Statistics and Volatility |
+  | `FTS-04` | Temporal Feature Engineering      |
+  | `FTS-05` | Time-Series Model Evaluation      |
+  | `FTS-06` | Financial Strategy Backtesting    |
 
-- 6 agent configurations across 5 frameworks:
+- The cases of each family are in the PRD, section "Benchmark Cases"
+- 6 target agent configurations across 5 frameworks:
   - Gemini CLI, OpenCode, Cline, Goose, Aider
-  - The exact configurations are chosen in the design phase
+  - OpenHands is an optional 7th configuration or a substitute
+  - The PRD, section "Target Agent Cohort", lists the configurations
 - Every evaluated configuration must be validated for zero additional API charges
 
 ## Technology
@@ -47,14 +55,18 @@
 - **Harness**: Harbor, to run each agent on each case in a container
 - **Containers**: Docker
 - **Cases and grading**: Python, `pandas`, `numpy`, `scikit-learn`, `pytest`
-- **Analysis and walkthrough**: Jupyter notebooks in the course Docker container
+- **Analysis and walkthrough**: Jupyter notebooks and Matplotlib in the course
+  Docker container
 
-## Questions
+## Research Questions
 
-1. Which categories of financial time-series tasks do the agents fail most often?
-2. Do the agents make finance-specific errors, e.g., look-ahead bias, more often than
-   generic coding errors?
-3. Are agent rankings stable across the 6 categories?
+1. `RQ1`: How accurately and reliably can autonomous AI agents perform financial
+   time-series analysis tasks?
+2. `RQ2`: Which financial capabilities are most challenging for agents?
+3. `RQ3`: How frequently do agents introduce temporal errors, data leakage, and
+   look-ahead bias?
+4. `RQ4`: How does performance differ across agent frameworks and model families?
+5. `RQ5`: How consistent are results across repeated attempts?
 
 ## Constraints
 

@@ -41,8 +41,8 @@
     [`CLAUDE.md`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/CLAUDE.md)
   - Skills: `.claude/skills/<name>/SKILL.md` of this dir
   - Subagents: `.claude/agents/<name>.md` of this dir
-- **Why**: the repo-root `.claude/` is a link into the `helpers_root` submodule, which
-  must not change
+- **Why**: the repo-root `.claude/` is a link into the `helpers_root` submodule,
+  which must not change
   - Claude Code loads the `CLAUDE.md` and the skills of a subdir once it reads or
     edits a file in that subdir
   - Claude Code does not discover subagents below the working dir: add this dir with
@@ -114,3 +114,448 @@
     no commits of its own yet
 - **Alternatives**: create a local `master` from a shallow fetch of `upstream/master`
 - **Status**: accepted
+
+## Research Requirements
+
+- The user answered the open questions 1 to 10 of `01-prd.md` on 2026-12-03
+  - Each answer below changed the requirements of `01-prd.md`
+
+### `D8` (Solutions are code and output files)
+
+- **Decision**: in each of the 12 cases, the agent submits both executable solution
+  code that follows one common interface and the output files of the case
+  - Requirements: [`R4`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r4-output-contract), [`R36`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r36-code-and-output-submission) of the PRD
+- **Why**: hidden input variants and the leakage perturbation tests can run only on
+  code, and the output files keep the visible task concrete for the agent
+- **Alternatives**:
+  - Output files only: a hard-coded answer passes, and no hidden variant can run
+  - Code only: the task loses a visible deliverable the agent can check
+- **Status**: accepted
+
+### `D9` (FTS-04B repairs a leaky feature pipeline)
+
+- **Decision**: `FTS-04B` gives the agent an existing financial feature pipeline that
+  leaks future data and asks the agent to repair it
+  - Numerical reference tests and hidden future-data perturbations verify the repair
+  - Requirement: [`R37`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r37-leakage-repair-case) of the PRD
+- **Why**: `FTS-04A` already asks the agent to build past-only features, so a repair
+  task tests a different skill: finding leakage in existing code
+- **Alternatives**: ask the agent to build leak-free features checked only by hidden
+  perturbation tests, which overlaps `FTS-04A`
+- **Status**: accepted
+
+### `D10` (Every case has a hidden input variant)
+
+- **Decision**: every case has at least one meaningful hidden input variant, and the
+  verification runs the submitted code on it in a restricted environment
+  - The restricted environment exposes no reference answers, grading logic,
+    credentials, or submissions of other runs
+  - Requirements: [`R10`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r10-hidden-input-variations), [`R11`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r11-grading-material-isolation) of the PRD
+- **Why**: a hidden variant catches solutions that hard-code the visible outputs or
+  ignore an edge case
+- **Alternatives**: hidden variants only in some cases, which makes the families
+  unequal in difficulty
+- **Status**: accepted
+
+### `D11` (The task reward is binary)
+
+- **Decision**: a run gets reward 1 when it passes every mandatory test of its case,
+  including the hidden tests, and 0 otherwise
+  - The result of each test is kept as a diagnostic metric
+  - The numerical tolerances are fixed before the experiments
+  - Requirements: [`R4`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r4-output-contract), [`R25`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r25-primary-metric), [`R26`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r26-diagnostic-metrics) of the PRD
+- **Why**: a binary reward is simple to explain and to compare across cases, and the
+  test results still show partial progress
+- **Alternatives**: partial credit per test, which depends on how many tests each
+  case has
+- **Status**: accepted
+
+### `D12` (Retries and the denominator)
+
+- **Decision**:
+  - A confirmed infrastructure failure is retried at most 2 times
+  - An agent failure is never retried
+  - An agent timeout is an agent failure, unless independent evidence establishes an
+    infrastructure failure
+  - The primary success rate excludes the unresolved infrastructure failures, and the
+    report gives them next to the planned attempts, the completed attempts, and the
+    coverage
+  - Requirements: [`R21`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r21-denominator-and-retry-policy), [`R22`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r22-failure-attribution), [`R41`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r41-experiment-coverage) of the PRD
+- **Why**: retrying only the failures that the agent did not cause keeps the rate a
+  measure of the agent, and reporting coverage keeps the exclusions visible
+- **Alternatives**: count every failure as a 0, which blames the agent for a broken
+  machine
+- **Status**: accepted
+
+### `D13` (Cohort target and fallback)
+
+- **Decision**: target 6 configurations across 5 frameworks, with OpenHands as an
+  optional 7th configuration or a substitute
+  - Keep both controlled comparisons when possible, but drop one rather than lose a
+    framework
+  - The minimum cohort is 4 configurations across 3 frameworks
+  - Record each exclusion and freeze the cohort before the main experiments
+  - Requirements: [`R16`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r16-controlled-comparisons), [`R17`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r17-cohort-and-protocol-freeze), [`R38`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r38-cohort-fallback) of the PRD
+- **Why**: framework diversity answers `RQ4`, and the free tiers may not all work
+- **Alternatives**: require all 6 targets, which can stop the study
+- **Status**: accepted
+
+### `D14` (Evidence of zero additional charges)
+
+- **Decision**: before its first evaluated run, each hosted configuration records the
+  dated free-tier terms, the exact model ID, the authentication method, the quotas,
+  and the billing configuration
+  - Paid fallbacks and automatic top-ups stay disabled
+  - The feasibility test checks that the run added no charge
+  - Requirement: [`R14`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r14-zero-additional-charges) of the PRD
+- **Why**: free tiers change, and some tools fall back to paid models silently
+- **Alternatives**: trust the provider's free-tier page alone
+- **Status**: accepted
+
+### `D15` (Hosted inference is an unconfirmed dependency)
+
+- **Decision**: keep the benchmark execution, the datasets, the grading, and the
+  analysis local, and treat the hosted model inference of `A1` to `A4` as a
+  dependency that needs confirmation from the instructor
+  - The instructor approved Harbor
+  - The design continues without assuming the answer
+  - Requirement: [`R40`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r40-local-benchmark-execution), open question 1 of the PRD
+- **Why**: the course guidelines ask that projects run locally without cloud
+  resources unless the project description says otherwise
+- **Alternatives**: a local-only cohort, which leaves only `A5` and `A6`, below the
+  minimum of [`D13`](#d13-cohort-target-and-fallback)
+- **Status**: proposed
+
+### `D16` (Provisional experiment settings)
+
+- **Decision**:
+  - A provisional agent time limit of 10 minutes per case, reassessed in the pilots
+    and frozen before the main experiments
+  - Fresh environments, no human assistance, controlled tool permissions, fixed task
+    prompts, and recorded model settings
+  - One local-model run at a time, and a hosted concurrency set from the verified
+    free-tier limits
+  - The first matrix is complete before any repetition starts
+  - The target is 2 attempts, 144 runs for 6 configurations, subject to the pilots
+  - With 1 attempt only, the report makes no consistency claim
+  - Requirements: [`R20`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r20-run-count), [`R29`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r29-attempt-consistency), [`R39`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r39-run-settings) of the PRD
+- **Why**: one Mac with 16 GB of RAM runs the local model, and the free tiers have
+  request quotas
+- **Alternatives**: run both attempts together, which risks an incomplete matrix
+- **Status**: accepted
+
+### `D17` (Next-semester extensions)
+
+- **Decision**: real financial datasets, more cases, larger experiments, and
+  comparisons with other benchmarks are next-semester extensions
+  - The PRD lists them as non-goals of this semester
+- **Why**: the 10-day window fits only the 12 synthetic cases and the 6 target
+  configurations
+- **Alternatives**: none considered
+- **Status**: accepted
+
+### `D18` (Survivorship bias is out of scope)
+
+- **Decision**: drop survivorship bias from the benchmark scope and from `idea.md`
+- **Why**: each case uses one synthetic price series, and survivorship bias needs a
+  universe of assets that enter and leave it
+  - No case of the 12 of the PRD tests it
+- **Alternatives**: add a case on a synthetic asset universe, a next-semester
+  extension of [`D17`](#d17-next-semester-extensions)
+- **Status**: accepted
+
+## Design
+
+- Proposed by `.claude/skills/architecture.write_design/SKILL.md` on 2026-12-03, with
+  the design docs `02-design.architecture.md` and `02.1` to `02.8`
+- The user approved the design on 2026-12-03
+- The Harbor facts come from the Harbor docs and code at tag `v0.27.0`, read on
+  2026-12-02; none is verified on this Mac until its pilot passes
+
+### `D19` (Harbor runs on the Mac host)
+
+- **Decision**: install Harbor 0.27.0 on the Mac host with
+  `uv tool install harbor==0.27.0`, after the user approves, and run it against
+  Docker Desktop
+- **Why**: Harbor needs Python 3.12 or later and starts its own containers through
+  Docker
+  - Inside the course container, it would need the Docker socket and identical host
+    and container paths, which changes the course scripts
+  - Harbor changes fast between releases, so the version is pinned
+- **Alternatives**: Harbor in the course container with the Docker socket mounted
+- **Status**: accepted on 2026-12-03
+
+### `D20` (One pinned benchmark image)
+
+- **Decision**: build one benchmark image from `bench/Dockerfile`, a digest-pinned
+  `python:3.12-slim` base plus the pinned `bench/requirements.txt`, and use the same
+  base and pins for the agent and verifier images of every task
+- **Why**: the course image installs unpinned packages, and the answers depend on
+  versions, e.g., `pct_change` forward-fills by default in pandas 2.x and accepts
+  only `fill_method=None` in pandas 3.x
+- **Alternatives**: the course image with extra `pip install` steps, which is not
+  pinned
+- **Status**: accepted on 2026-12-03
+
+### `D21` (Data is generated once and committed with checksums)
+
+- **Decision**: generate the data once in the benchmark image, commit the files and a
+  manifest with SHA-256 checksums and the library versions, and never regenerate at
+  verification time
+- **Why**: NEP 19 gives `numpy.random.Generator` no stream guarantee across NumPy
+  versions, so only committed files are stable
+- **Alternatives**: regenerate from seeds at each run
+- **Status**: accepted on 2026-12-03
+
+### `D22` (The submission interface is a CLI script)
+
+- **Decision**: every case asks for `solution/solve.py --input_dir --output_dir` and
+  the output files in `/app/output`
+- **Why**: every agent and model handles a script and a command line, and the
+  verifier can run it as another user, on hidden inputs, with a timeout
+- **Alternatives**: a Python function that the verifier imports, which runs the
+  agent's code inside the grading process
+- **Status**: accepted on 2026-12-03
+
+### `D23` (Harbor grades in a separate verifier container)
+
+- **Decision**: every task has `tests/Dockerfile`, so Harbor grades in a fresh
+  container with no network that receives only the artifacts `/app/solution` and
+  `/app/output`
+- **Why**: in this mode the tests are built into the verifier image and never
+  uploaded to the agent container, and no change that the agent made to its own
+  container reaches the grading
+- **Alternatives**: the shared mode, where Harbor copies `tests/` into the agent
+  container after the agent stops
+- **Status**: accepted on 2026-12-03; pilot `P3` must confirm it
+
+### `D24` (The submitted code runs as an unprivileged user)
+
+- **Decision**: the verifier runs `solve.py` as the user `runner`, with an empty
+  environment, a 120-second timeout, and the inputs copied to a temp dir; `/tests` is
+  owned by `root` with mode `0700`
+- **Why**: the submitted code then cannot read the expected outputs or the tests,
+  which [`R11`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r11-grading-material-isolation) requires
+- **Alternatives**: run the code as `root` in the verifier container
+- **Status**: accepted on 2026-12-03; pilot `P3` must confirm it
+
+### `D25` (A clean regrade checks every reward)
+
+- **Decision**: after the experiments, re-run the verifier image with
+  `--network none` on every stored submission and compare every test outcome with
+  the run record
+- **Why**: it proves [`R24`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r24-reproducible-grading) and lets a reviewer regrade without running any agent
+- **Alternatives**: trust Harbor's reward alone
+- **Status**: accepted on 2026-12-03
+
+### `D26` (Project tests run with a project-local pytest.ini)
+
+- **Decision**: add `pytest.ini` to this dir, with `--confcutdir=.`, and run the
+  project tests from this dir in the benchmark image
+- **Why**: `class_project/msml610/conftest.py` stops collection below it and must not
+  change; a local `pytest.ini` makes this dir the `rootdir`, and `--confcutdir` stops
+  pytest from loading conftest files above it
+- **Alternatives**: edit the shared conftest, which the course staff owns
+- **Status**: accepted on 2026-12-03; pilot `P10` must confirm it
+
+### `D27` (Ollama serves the local model on the host)
+
+- **Decision**: run Ollama on the Mac host and reach it from the agent containers at
+  `http://host.docker.internal:11434`
+- **Why**: on the host, Ollama uses the Apple GPU and the memory outside the Docker
+  VM; Docker Desktop resolves `host.docker.internal` to the host
+- **Alternatives**: Ollama in a container, which has no GPU on Docker Desktop
+- **Status**: accepted on 2026-12-03; pilot `P5` must confirm it
+
+### `D28` (Run labels come from rules)
+
+- **Decision**: label each run `passed`, `agent_failure`, or `infra_failure` from its
+  Harbor exception type with a fixed table, and give each agent failure its
+  categories from the tags of its failed tests
+- **Why**: rule-based labels are reproducible, and they follow [`D12`](#d12-retries-and-the-denominator)
+- **Alternatives**: label each run by hand
+- **Status**: accepted on 2026-12-03
+
+### `D29` (Leakage tests use perturbation, prefix, and sensitivity checks)
+
+- **Decision**: the `temporal` tests change the inputs after a cut date and require
+  the outputs up to that date to stay the same, require prefix invariance, and
+  require that a change at the cut date changes some later output
+- **Why**: the checks catch look-ahead without knowing how the code works, and the
+  sensitivity check stops a constant output from passing
+- **Alternatives**: read the code of the agent for `shift(-1)` and similar patterns,
+  which misses other leaks
+- **Status**: accepted on 2026-12-03
+
+### `D30` (Each task ships a format checker without answers)
+
+- **Decision**: put `check_format.py` and `contract.json` in every agent container;
+  they check file names, columns, types, and row counts, never values
+- **Why**: every agent gets the same help to meet the contract, so the study
+  measures financial errors more than file-name errors
+- **Alternatives**: no checker, which makes format failures dominate the results
+- **Status**: accepted on 2026-12-03
+
+### `D31` (Tolerances come from measured gaps)
+
+- **Decision**: set each tolerance to at least 100 times the largest gap between the
+  reference and the independent check, and keep the error of each negative at least
+  100 times the tolerance; freeze the tolerances with the protocol
+- **Why**: the tolerance then absorbs harmless differences, e.g., of summation order
+  or solver, and still rejects every planted error
+- **Alternatives**: one global tolerance, or the `numpy.isclose` defaults, which the
+  NumPy docs call unsuitable for values below 1
+- **Status**: accepted on 2026-12-03
+
+### `D32` (Raw Harbor job dirs stay out of Git)
+
+- **Decision**: commit the protocol, the cohort, the run records, the submissions,
+  the regrade, and the metrics; keep the raw Harbor `jobs/` dirs and the generated
+  `tasks/` out of Git with a `.gitignore` in this dir, and record the checksum of
+  each trial dir
+- **Why**: the agent logs can be large for a course PR, and the run records and
+  submissions are enough to regrade
+- **Alternatives**: commit everything
+- **Status**: accepted on 2026-12-03
+
+### `D33` (One dir per case, owned by the family agent)
+
+- **Decision**: each case lives in `cases/fts_<id>/`, and the agent of its family
+  owns the whole dir; the shared modules stay with the coordinator
+- **Why**: disjoint dirs give the non-overlapping ownership of [`D5`](#d5-one-branch-with-a-coordinator-and-file-owners)
+- **Alternatives**: one module per family, which mixes 2 cases in one file
+- **Status**: accepted on 2026-12-03
+
+### `D34` (The agent phase keeps the network)
+
+- **Decision**: the agent containers use Harbor's `public` network mode
+- **Why**: hosted models, the host's Ollama, and the agent installs need it, and
+  allowlists need Harbor's egress sidecar, which may not work on Docker Desktop
+- **Alternatives**: an allowlist of the model endpoint, if pilot `P2` passes
+- **Status**: accepted on 2026-12-03
+
+### `D35` (Grading material stays off the remote until the experiments end)
+
+- **Decision**: keep the grading material off the public remote until the main
+  experiments and the repetitions are complete
+  - The grading material: the reference solutions, the hidden datasets, the hidden
+    seeds, the expected outputs, the verifier tests, and any document that reveals a
+    hidden answer
+  - Local commits are allowed, each with the approval of the user
+  - Every local commit after the first case contains grading material, so the branch
+    is not pushed before the experiments end; the first push then carries the whole
+    history
+- **Why**: the agents have the network during their runs and could find a public
+  copy of the grading material
+- **Alternatives**: push as usual and accept the risk
+- **Status**: accepted on 2026-12-03
+
+## Design Review
+
+- The user approved the design on 2026-12-03 with the answers and the safeguards
+  below
+
+### `D36` (Returns stay undefined across missing sessions)
+
+- **Decision**: where a case asks for session-aligned returns, a return is a
+  single-session return, defined only when the session and the previous calendar
+  session both have a price; a return over a gap is a multi-session return and is
+  never written in a single-session column
+  - No case forward-fills missing prices unless its task text asks for it
+  - In `FTS-02A`, finding the missing sessions stays the primary task
+- **Why**: a multi-session return in a daily column mixes horizons and hides the gap
+- **Alternatives**: report the multi-session return on the first session after a gap
+- **Status**: accepted on 2026-12-03
+
+### `D37` (Both Gemini authentication methods are candidates)
+
+- **Decision**: test `A1` with both the Google login and an unpaid API key in the
+  feasibility phase, and keep the method that gives verified no-charge runs, enough
+  quota for the matrix, and the most reproducible model configuration
+- **Why**: the Google login has the larger quota and the API key the more
+  predictable model choice, and only a pilot shows which works headless
+- **Alternatives**: choose one method now
+- **Status**: accepted on 2026-12-03
+
+### `D38` (The cohort stays at 6 targets until the feasibility tests end)
+
+- **Decision**: keep the 6 target configurations across 5 frameworks, with OpenHands
+  as an optional addition or substitute, and drop a target only after its
+  feasibility test fails with a recorded reason
+- **Why**: framework diversity answers `RQ4`, and an early cut loses it for good
+- **Alternatives**: cut the risky targets, e.g., `A4`, before testing them
+- **Status**: accepted on 2026-12-03
+
+### `D39` (Submitted code is untrusted)
+
+- **Decision**: treat every submitted file as untrusted, and run submitted code in
+  the verifier with:
+  - The unprivileged user `runner`, an empty environment, and no credentials
+  - No access to `/tests`, the expected outputs, `/logs/verifier`, or a Docker socket
+  - Limits on CPU time, memory, process count, and file size, and a wall-clock
+    timeout
+  - A copy of the artifacts that drops symbolic links and caps the total size
+- **Why**: the agent writes the code, and a mistake or a shortcut in it must not read
+  answers, change the reward, or harm the machine
+- **Alternatives**: rely on the container boundary alone
+- **Status**: accepted on 2026-12-03
+
+### `D40` (Isolation and tampering tests gate the feasibility phase)
+
+- **Decision**: before any real agent runs, deliberate attack submissions must fail
+  to read the answers, reach the network, find credentials or a Docker socket, write
+  the reward, or exhaust the machine, and the agent image layers must hold no grading
+  material
+- **Why**: the isolation of the design is untested until a submission tries to break
+  it
+- **Alternatives**: test the isolation only by reading the configuration
+- **Status**: accepted on 2026-12-03
+
+### `D41` (Harbor features are verified against the pinned release)
+
+- **Decision**: check every Harbor feature that the design uses against the installed
+  Harbor 0.27.0, its CLI help, its task schema, and a run, not against the latest
+  docs
+- **Why**: the Harbor docs on the main branch already differ from 0.27.0, e.g., the
+  attempts flag
+- **Alternatives**: follow the latest docs
+- **Status**: accepted on 2026-12-03
+
+### `D42` (Agent and verifier images share only a pinned base)
+
+- **Decision**: build the agent image and the verifier image separately from one
+  pinned base image
+  - The agent image builds from `environment/` only and never holds a reference
+    solution or grading material in any layer
+  - The verifier image builds from `tests/` and sets `no-network` explicitly
+- **Why**: a shared base keeps the library versions equal, and separate builds keep
+  the grading material out of every layer the agent can read
+- **Alternatives**: one image with the tests removed after the build, which leaves
+  them in a lower layer
+- **Status**: accepted on 2026-12-03
+
+## Plan
+
+- Written by `.claude/skills/project.create_plan/SKILL.md` on 2026-12-03, with
+  `04-plan.md`
+
+### `D43` (Plan PRs land as approved local commits)
+
+- **Decision**: each `PR_<id>` of `04-plan.md` is a review unit that lands as one or
+  more local commits on the project branch, after the user approves it; the course
+  submission is one GitHub PR at the end
+- **Why**: the project uses one branch, and the course grades one PR per project
+- **Alternatives**: one GitHub PR per plan PR, which needs more branches
+- **Status**: accepted on 2026-12-03
+
+### `D44` (Project skills, subagents, and hooks)
+
+- **Decision**: add to this dir one skill that encodes how to build a case, and 3
+  subagent definitions: a case developer, a Harbor developer, and a read-only
+  reviewer; install the course commit hooks with the course installer
+  `helpers_root/dev_scripts_helpers/git/git_hooks/install_hooks.py`
+- **Why**: the 3 case agents follow one recipe, the reviewer cannot write by
+  construction, and the hooks run the course checks at every commit
+  - The installer writes only links in `.git/hooks`, which Git does not track
+- **Alternatives**: general-purpose subagents with long prompts, and manual checks
+- **Status**: accepted on 2026-12-03

@@ -9,8 +9,12 @@
 | :--------------------- | :---------- | :----- | :--- |
 | Project initialization | 2026-12-03  | done   | none |
 | Commit-check setup     | 2026-12-03  | done   | none |
+| Research requirements  | 2026-12-03  | done   | none |
+| Technical design       | 2026-12-03  | done   | none |
+| Implementation plan    | 2026-12-03  | done   | none |
 
-- The other milestones come from `04-plan.md`, once it is written
+- The milestones `M1` to `M7` of the build, from 2026-12-03 to 2026-12-12, are in
+  `04-plan.md`, section "Milestones"
 
 ## Built
 
@@ -23,21 +27,33 @@
   - `ruff check --fix` removed unused imports and `pass` statements, and the same
     `pass` lines were removed from the 2 paired notebooks
   - An unused `global _LOG` was removed from `fin_ts_agents_utils.py`
+- The research requirements: `01-prd.md`, with 41 requirements and 1 open question
+  - The answers of the user to the open questions 1 to 10 are decisions `D8` to
+    `D17`, and `D18` drops survivorship bias
+- `idea.md` and `CLAUDE.md` follow the PRD: family names, research questions, no
+  survivorship bias
+- The design: `02-design.architecture.md` and the component docs `02.1` to `02.8`,
+  approved by the user, with the decisions `D19` to `D42`
+- The implementation plan: `04-plan.md`, with 39 plan PRs in 7 versions, the file
+  owners, the writer slots, the dependency graph, and the critical path
 
 ## Findings
 
-- None yet
+- Harbor 0.27.0 has built-in adapters for all 6 target frameworks, and a separate
+  verifier mode that keeps the tests out of the agent container (docs only, not yet
+  run here)
+- Harbor's agent timeout defaults to none, so every task must set it
+- The free tiers differ: Gemini CLI allows 1,000 requests per day with Google login
+  and 250 with an unpaid API key; OpenCode Zen and Cline free models are
+  limited-time or rotating
 
 ## Next
 
-1. Confirm that the title of issue #1028 is the project tag
-   `MSML610_Fall2026_Financial_Time_Series_Agents`
-2. Write `docs/01-prd.md` from `idea.md` with `/project.write_prd`
-3. Write the design docs with `/architecture.write_design`
-   - Decide where Harbor runs: on the Mac host or in a container
-   - Decide how to run the tests of this dir, since
-     `class_project/msml610/conftest.py` stops repo-level collection
-4. Write `docs/04-plan.md` with `/project.create_plan`
+1. The user approves the plan and the first local commit of the docs
+2. `M1` of `04-plan.md`: `PR_S1` and `PR_I1` to `PR_I4`, by the coordinator
+3. The user approves the installs of `PR_S1` and `PR_H1`
+4. Ask the instructor whether hosted model inference is allowed: PRD open question 1
+5. Confirm the title of issue #1028
 
 ## History
 
@@ -51,3 +67,10 @@
 |            | The script prints "passed" for all 9, including the skipped check       |
 |            | `check_words` is disabled in `pre-commit.py`                            |
 | 2026-12-03 | Verified that `CLAUDE.md` of this dir loads in a fresh context, `D3`    |
+| 2026-12-03 | Committed the initialization as `22e055b`, not pushed                   |
+| 2026-12-03 | Wrote `01-prd.md` from the agreed research blueprint, not committed     |
+| 2026-12-03 | Updated `01-prd.md` with the answers of the user, decisions `D8`-`D18`  |
+|            | Aligned `idea.md` and `CLAUDE.md` with the PRD                          |
+| 2026-12-03 | Wrote the proposed design docs and decisions `D19`-`D35`, not committed |
+| 2026-12-03 | The user approved the design; decisions `D19` to `D42` accepted         |
+| 2026-12-03 | Wrote `04-plan.md` and decisions `D43`, `D44`, not committed            |

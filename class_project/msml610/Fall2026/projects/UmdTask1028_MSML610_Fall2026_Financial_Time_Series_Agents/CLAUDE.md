@@ -19,24 +19,28 @@
 - **File prefix**: `fin_ts_agents`, e.g., `fin_ts_agents_utils.py`
 - **Goal**: a reproducible benchmark that evaluates autonomous AI agents on financial
   time-series data science tasks
-  - 12 benchmark cases in 6 categories, 2 cases per category
-  - 6 agent configurations across 5 frameworks: Gemini CLI, OpenCode, Cline, Goose,
-    Aider
+  - 12 benchmark cases in 6 families, 2 cases per family
+  - 6 target agent configurations across 5 frameworks
 - **Docs**: `idea.md`, then the index `docs/README.md`
+  - The scope, the research questions, the cases, and the cohort are in
+    `docs/01-prd.md`, which wins over any other doc
+  - The design is in `docs/02-design.architecture.md` and its component docs
 
-# Categories and Ownership
+# Benchmark Families and Ownership
 
-| ID       | Category                          | Owner   |
+| ID       | Family                            | Owner   |
 | :------- | :-------------------------------- | :------ |
-| `FTS-01` | Financial returns                 | Agent A |
-| `FTS-02` | Market calendars and data quality | Agent A |
-| `FTS-03` | Rolling volatility                | Agent B |
-| `FTS-04` | Temporal feature engineering      | Agent B |
-| `FTS-05` | Time-series model evaluation      | Agent C |
-| `FTS-06` | Financial strategy backtesting    | Agent C |
+| `FTS-01` | Financial Returns                 | Agent A |
+| `FTS-02` | Market Calendars and Data Quality | Agent A |
+| `FTS-03` | Rolling Statistics and Volatility | Agent B |
+| `FTS-04` | Temporal Feature Engineering      | Agent B |
+| `FTS-05` | Time-Series Model Evaluation      | Agent C |
+| `FTS-06` | Financial Strategy Backtesting    | Agent C |
 
 - Agent D owns the Harbor execution and agent-integration files that the coordinator
   assigns to it
+- The exact file owners, the writer slots, and the build order are in
+  `docs/04-plan.md`, section "File Ownership"
 
 # Parallel Development Rules
 
@@ -55,9 +59,9 @@
   - The reviewer never writes files
 - Define and freeze the shared interfaces before starting parallel work
 - Start with at most 2 writing subagents running at the same time
-- Do not create custom subagent or skill files during the initialization phase
-  - Later, put skills in `.claude/skills/<name>/SKILL.md` of this dir and subagents in
-    `.claude/agents/<name>.md` of this dir
+- Create the project skill and subagent files only in `PR_S1` of `docs/04-plan.md`
+  - Put skills in `.claude/skills/<name>/SKILL.md` of this dir and subagents
+    in `.claude/agents/<name>.md` of this dir
   - Never put them in the repo-root `.claude/`: it is a link into the `helpers_root`
     submodule
   - See `D3` in `docs/03-decisions.md` for how Claude Code discovers them
@@ -80,6 +84,12 @@
   experiment configs
 - Do not introduce a brand name for the benchmark
   - Use the project title and the `fin_ts_agents` prefix
+- Follow the scoring, retry, and denominator rules of `docs/01-prd.md`, and never
+  change them after the protocol freeze
+- Never push before the main experiments and the repetitions end, see `D35` in
+  `docs/03-decisions.md`: local commits hold the grading material (references, hidden
+  data and seeds, expected outputs, verifier tests)
+- Treat every file that an agent submits as untrusted, see `D39`
 
 # Environment Rules
 
@@ -87,9 +97,10 @@
   for required project changes
   - Today the only change is `IMAGE_NAME` in `docker_name.sh`, see `D2` in
     `docs/03-decisions.md`
-- Running Harbor on the Mac host and the notebooks in the course Docker container is
-  an option for the design phase, not a decision
-- Do not install Harbor until the design phase decides how to run it
+- The design proposes Harbor 0.27.0 on the Mac host and the notebooks in the course
+  Docker container, see `D19` in `docs/03-decisions.md`
+- Install Harbor, the commit hooks, or a local model, launch a real agent, or start
+  an experiment only at the user gates of `docs/04-plan.md`, section "User Gates"
 - Do not run `git fetch` or `git pull` unless a task needs it
 - Never modify:
   - The shared Claude config: the repo-root `.claude/`, a link into
@@ -125,5 +136,6 @@
 
 - `class_project/msml610/conftest.py` stops pytest from collecting any test under
   `msml610/` in repo-level runs
-  - The design phase decides how to run the tests of this dir
   - Do not edit that file
+  - The design proposes a `pytest.ini` in this dir, run from this dir, see `D26` in
+    `docs/03-decisions.md`; pilot `P10` must confirm it first
