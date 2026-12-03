@@ -1,13 +1,48 @@
 {
   "daily_tokens": {
     "2026-12-02": 96194,
-    "2026-12-03": 158439
+    "2026-12-03": 175728
   },
+  "estimated_requests": [
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 4587
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 4969
+    }
+  ],
   "pending": null,
   "prior_runs_tokens": {
     "2026-12-02": 96194,
     "2026-12-03": 158439
   },
+  "quota_credits": {
+    "2026-12-03": 124728
+  },
+  "quota_reconciliations": [
+    {
+      "day": "2026-12-03",
+      "evidence": {
+        "day": "2026-12-03",
+        "displayed_total": "50.6K",
+        "last_request_stopped_at": "2026-12-03T02:00:54Z",
+        "model": "openai/gpt-oss-120b",
+        "note": "Rounded dashboard total; upper bound rounded up to 51000 after reporting delay. No audit requests active.",
+        "observed_at": "2026-12-03T02:21:55.897Z",
+        "provider_upper_bound": 51000,
+        "reporting_delay_minutes": 15,
+        "source": "https://console.groq.com/settings/organization/usage?tab=activity"
+      },
+      "provider_upper_bound": 51000,
+      "raw_upper_bound": 175728
+    }
+  ],
   "retained_unknown_requests": [
     {
       "day": "2026-12-03",
@@ -17,5 +52,10 @@
       "tokens": 3956
     }
   ],
-  "task_usage": {}
+  "task_usage": {
+    "0383a3ee-47a7-41a4-b493-519bdefe0488": {
+      "steps": 5,
+      "tokens": 17289
+    }
+  }
 }

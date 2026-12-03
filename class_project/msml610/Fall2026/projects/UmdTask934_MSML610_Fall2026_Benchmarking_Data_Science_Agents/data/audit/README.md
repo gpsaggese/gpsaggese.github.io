@@ -96,6 +96,17 @@ including unknown reservations; moving results into an archive does not reset
 available organization quota. Counts with generation failures contain estimates
 and must not be described as wholly provider-confirmed.
 
+The December 3 run paused before its first scored row at the conservative local
+budget limit. At 02:21 UTC, more than 15 minutes after all requests stopped, the
+Groq dashboard reported 50.6K tokens for that UTC day. The quota reconciliation
+uses a rounded-up 51,000-token bound and preserves the raw 175,728-token ledger.
+`provider_usage_reconciliation.json` records the source and observation time.
+`quota_credits` affects only the budget guard; per-question usage and estimated
+requests remain intact. Subsequent reservations add to effective usage normally.
+Reconciliation requires a stopped runner, no pending request, and a provider
+snapshot covering all previous calls after its reporting delay. It cannot be
+used with a stale snapshot after new requests have started.
+
 ## Files and Rerun
 
 `gaia_audit.csv` contains only the prescribed fields: task ID, correctness,

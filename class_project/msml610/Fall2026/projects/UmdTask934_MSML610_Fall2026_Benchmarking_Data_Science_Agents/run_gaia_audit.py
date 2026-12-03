@@ -144,7 +144,7 @@ class _GroqAuditModel:
         )) if self._last_request else self.args.request_interval
         time.sleep(delay)
         day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-        used = self.checkpoint.state["daily_tokens"].get(day, 0)
+        used = self.checkpoint.budget_used(day)
         if used + estimate > self.args.daily_tokens:
             self.stop_reason = "daily_token_limit"
             raise RuntimeError(self.stop_reason)
