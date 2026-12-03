@@ -17,10 +17,13 @@ import logging
 
 from sys import path
 from typing import Any, Optional, Tuple
+from datetime import datetime
 import json
 
 import pandas as pd
-from tinydb import TinyDB, Query
+from tinydb import TinyDB, Query, where
+from tinydb.storages import Storage, JSONStorage, MemoryStorage
+from tinydb.middlewares import CachingMiddleware
 import ipywidgets
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,132 +40,290 @@ _LOG = logging.getLogger(__name__)
 def init_loggers(notebook_log: logging.Logger) -> None:
     global _LOG
     hnotebo.init_loggers(notebook_log, utils_log=_LOG)
-
-# #############################################################################
-# Cell 1: TSV to JSON File Converter
-# #############################################################################
-
-def tsv_to_json(
-        input_file: str = None,
-        output_file: Optional[str] = None
-) -> str:
-    """
-    Converts the formatting of a dataset from TSV to JSON.
-
-    :param input_file: File path to the TSV file. 
-    :param output_file: Optional file path for outputting JSON file. 
-        Defaults to the same name as the input file with a .json extension instead of a .tsv extension.
-    """
-    # Validating the input file path.
-    if input_file is None:
-        raise ValueError("Input file path must be provided.")
-
-    # Initialization of the output file path if not provided.
-    if output_file is None:
-        output_file = input_file.split('.')[0] + '.json'
-    results = list()
-
-    # Reading the TSV file and extracting the column structure.
-    with open(input_file, 'r') as file:
-        columns = file.readline().strip().split('\t')
-
-        for line in file:
-            values = line.strip().split('\t')
-            entry = dict(zip(columns, values))
-            results.append(entry)
-
-    # Writing the results to a JSON file.
-    json_string = json.dumps(results, indent=4)
-
-    with open(output_file, 'w') as json_file:
-        json_file.write(json_string)
-
-    return output_file
-
-# #############################################################################
-# Cell 2: TSV to TinyDB File Converter
-# #############################################################################
-def tsv_to_tinydb(
-        input_file: str = None,
-        output_file: Optional[str] = None
-) -> TinyDB:
-    """
-    Extracts the data from a TSV file and inserts it into a TinyDB instance.
-
-    :param input_file: File path to the TSV file.
-    :param output_file: Optional file path for outputting the JSON file used by the new TinyDB instance.
-        Defaults to the same name as the input file with a .json extension instead of a .tsv extension.
-
-    :return: A TinyDB instance containing the data from the TSV file.
-    """
-    # Validating the input file path.
-    if input_file is None:
-        raise ValueError("Input file path must be provided.")
     
-    # Initialization of the output file path if not provided.
-    if output_file is None:
-        output_file = input_file.split('.')[0] + ".json"
+# #############################################################################
+# Cell 1: Dataframe Dtype assignment for Sec4Forms dataframes
+# #############################################################################
 
-    # Initialization of the TinyDB instance and clearing any existing data.
-    result = TinyDB(output_file)
-    result.truncate()
+DTYPES_SUBMISSION = {
+    "ACCESSION_NUMBER" : str,
+    "FILING_DATE" : str,
+    "PERIOD_OF_REPORT" : str,
+    "DATE_OF_ORIG_SUB" : str,
+    "NO_SECURITIES_OWNED" : str,
+    "NOT_SUBJECT_SEC16" : str,
+    "FORM3_HOLDINGS_REPORTED" : str,
+    "FORM4_TRANS_REPORTED" : str,
+    "DOCUMENT_TYPE" : str,
+    "ISSUERCIK" : str,
+    "ISSUERNAME" : str,
+    "ISSUERTRADINGSYMBOL" : str,
+    "REMARKS" : str,
+    "AFF10B5ONE" : str,
+}
 
-    # Extracting data from the TSV file and converting it into a list of dictionaries for insertion into TinyDB.
+DTYPES_REPORTINGOWNER = {
+    "ACCESSION_NUMBER" : str,
+    "RPTOWNERCIK" : str,
+    "RPTOWNERNAME" : str,
+    "RPTOWNER_RELATIONSHIP" : str,
+    "RPTOWNER_TITLE" : str,
+    "RPTOWNER_TXT" : str,
+    "RPTOWNER_STREET1" : str,
+    "RPTOWNER_STREET2" : str,
+    "RPTOWNER_CITY" : str,
+    "RPTOWNER_STATE" : str,
+    "RPTOWNER_ZIPCODE" : str,
+    "RPTOWNER_STATE_DESC" : str,
+    "FILE_NUMBER" : str,
+}
+
+DTYPES_NONDERIVTRANS = {
+    "ACCESSION_NUMBER" : str,
+    "NONDERIV_TRANS_SK" : int,
+    "SECURITY_TITLE" : str,
+    "SECURITY_TITLE_FN" : str,
+    "TRANS_DATE" : str,
+    "TRANS_DATE_FN" : str,
+    "DEEMED_EXECUTION_DATE" : str,
+    "DEEMED_EXECUTION_DATE_FN" : str,
+    "TRANS_FORM_TYPE" : str,
+    "TRANS_CODE" : str,
+    "EQUITY_SWAP_INVOLVED" : str,
+    "EQUITY_SWAP_TRANS_CD_FN" : str,
+    "TRANS_TIMELINESS" : str,
+    "TRANS_TIMELINESS_FN" : str,
+    "TRANS_SHARES": float,
+    "TRANS_SHARES_FN": str,
+    "TRANS_PRICEPERSHARE": float,
+    "TRANS_PRICEPERSHARE_FN": str,
+    "TRANS_ACQUIRED_DISP_CD": str,
+    "TRANS_ACQUIRED_DISP_CD_FN": str,
+    "SHRS_OWND_FOLWNG_TRANS": float,
+    "SHRS_OWND_FOLWNG_TRANS_FN": str,
+    "VALU_OWND_FOLWNG_TRANS": float,
+    "VALU_OWND_FOLWNG_TRANS_FN": str,
+    "DIRECT_INDIRECT_OWNERSHIP": str,
+    "DIRECT_INDIRECT_OWNERSHIP_FN": str,
+    "NATURE_OF_OWNERSHIP": str,
+    "NATURE_OF_OWNERSHIP_FN": str,
+}
+
+DTYPES_INSIDERTRADES = {
+    **DTYPES_SUBMISSION,
+    **DTYPES_REPORTINGOWNER,
+    **DTYPES_NONDERIVTRANS,
+}
+
+# #############################################################################
+# Cell 2: Dataframe Dtype assignment for Sec4Forms dataframes
+# #############################################################################
+
+FILLNA_SUBMISSION = {
+    "ACCESSION_NUMBER" : pd.NA,
+    "FILING_DATE" : pd.NA,
+    "PERIOD_OF_REPORT" : pd.NA,
+    "DATE_OF_ORIG_SUB" : pd.NA,
+    "NO_SECURITIES_OWNED" : pd.NA,
+    "NOT_SUBJECT_SEC16" : pd.NA,
+    "FORM3_HOLDINGS_REPORTED" : pd.NA,
+    "FORM4_TRANS_REPORTED" : pd.NA,
+    "DOCUMENT_TYPE" : pd.NA,
+    "ISSUERCIK" : pd.NA,
+    "ISSUERNAME" : pd.NA,
+    "ISSUERTRADINGSYMBOL" : pd.NA,
+    "REMARKS" : pd.NA,
+    "AFF10B5ONE" : pd.NA,
+}
+
+FILLNA_REPORTINGOWNER = {
+    "ACCESSION_NUMBER" : pd.NA,
+    "RPTOWNERCIK" : pd.NA,
+    "RPTOWNERNAME" : pd.NA,
+    "RPTOWNER_RELATIONSHIP" : pd.NA,
+    "RPTOWNER_TITLE" : pd.NA,
+    "RPTOWNER_TXT" : pd.NA,
+    "RPTOWNER_STREET1" : pd.NA,
+    "RPTOWNER_STREET2" : pd.NA,
+    "RPTOWNER_CITY" : pd.NA,
+    "RPTOWNER_STATE" : pd.NA,
+    "RPTOWNER_ZIPCODE" : pd.NA,
+    "RPTOWNER_STATE_DESC" : pd.NA,
+    "FILE_NUMBER" : pd.NA,
+}
+
+FILLNA_NONDERIVTRANS = {
+    "ACCESSION_NUMBER" : pd.NA,
+    "NONDERIV_TRANS_SK" : pd.NA,
+    "SECURITY_TITLE" : pd.NA,
+    "SECURITY_TITLE_FN" : pd.NA,
+    "TRANS_DATE" : pd.NA,
+    "TRANS_DATE_FN" : pd.NA,
+    "DEEMED_EXECUTION_DATE" : pd.NA,
+    "DEEMED_EXECUTION_DATE_FN" : pd.NA,
+    "TRANS_FORM_TYPE" : pd.NA,
+    "TRANS_CODE" : pd.NA,
+    "EQUITY_SWAP_INVOLVED" : pd.NA,
+    "EQUITY_SWAP_TRANS_CD_FN" : pd.NA,
+    "TRANS_TIMELINESS" : pd.NA,
+    "TRANS_TIMELINESS_FN" : pd.NA,
+    "TRANS_SHARES": np.nan,
+    "TRANS_SHARES_FN": pd.NA,
+    "TRANS_PRICEPERSHARE": np.nan,
+    "TRANS_PRICEPERSHARE_FN": pd.NA,
+    "TRANS_ACQUIRED_DISP_CD": pd.NA,
+    "TRANS_ACQUIRED_DISP_CD_FN": pd.NA,
+    "SHRS_OWND_FOLWNG_TRANS": np.nan,
+    "SHRS_OWND_FOLWNG_TRANS_FN": pd.NA,
+    "VALU_OWND_FOLWNG_TRANS": np.nan,
+    "VALU_OWND_FOLWNG_TRANS_FN": pd.NA,
+    "DIRECT_INDIRECT_OWNERSHIP": pd.NA,
+    "DIRECT_INDIRECT_OWNERSHIP_FN": pd.NA,
+    "NATURE_OF_OWNERSHIP": pd.NA,
+    "NATURE_OF_OWNERSHIP_FN": pd.NA,
+}
+
+FILLNA_INSIDERTRADES = {
+    **FILLNA_SUBMISSION,
+    **FILLNA_REPORTINGOWNER,
+    **FILLNA_SUBMISSION,
+}
+
+# #############################################################################
+# Cell 3: Insider Trades to list of Documents
+# #############################################################################
+def insider_trades_to_documents(
+    df: pd.DataFrame = None,
+    debug: Optional[tuple] = (False, 0)    
+) -> list[dict]:
+    # Setting up before data extraction
+    cols_issuer = ["ISSUERCIK", "ISSUERNAME", "ISSUERTRADINGSYMBOL"]
+    cols_owner = ["RPTOWNERCIK", "RPTOWNERNAME", "RPTOWNER_RELATIONSHIP"]
+    cols_trade = ["NONDERIV_TRANS_SK", "TRANS_DATE", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE", "TRANS_TOTALVALUE"]
+    m_df = df[["ACCESSION_NUMBER", "FILING_DATE", *cols_issuer, *cols_owner, *cols_trade]].groupby("ACCESSION_NUMBER")
+    
+    # DEBUG initialization.
+    debug_flag, debug_max_count = debug
+    debug_count = 0
+    
+    # Extracting data from the dataframe.
     data = list()
-    with open(input_file, "r") as file:
-        columns = file.readline().strip().split('\t')
+    for acc_num, rows in m_df:
+        # Extracting filing date.
+        filing_date = rows["FILING_DATE"].drop_duplicates().iloc[0]
+        
+        # Extracting the data for the issuer of a form submission.
+        issuer_df = rows[cols_issuer].drop_duplicates()
+        cik, name, ticker = issuer_df.iloc[0]
+        ticker = None if ticker is pd.NA else ticker
+        issuer = {
+            "CIK" : cik,
+            "NAME" : name,
+            "TICKER" : ticker
+        }
+        
+        # Extracting the data for owners of a form submission.
+        owners_df = rows[cols_owner].drop_duplicates()
+        owners = list()
+        for id, owner in owners_df.iterrows():
+            cik, name, relationship = owner
+            owners.append({
+                "CIK" : cik,
+                "NAME" : name,
+                "RELATIONSHIPS" : relationship.split(",") if pd.notna(relationship) else []
+            })
+            
+        # Extracting the data for the transactions of a form submission
+        trades_df = rows[cols_trade].drop_duplicates()
+        trades = list()
+        for id, trade in trades_df.iterrows():
+            sk, date, code, shares, pricepershare, totalval = trade
+            trades.append({
+                "SK" : sk,
+                "DATE" : date,
+                "CODE" : code,
+                "SHARES" : shares,
+                "PRICE_PER_SHARE" : pricepershare,
+                "TOTAL_VALUE" : totalval
+            })
+        
+        # Building data into JSON format for current form submission.       
+        data.append({
+            "ACCESSION_NUMBER" : acc_num,
+            "FILING_DATE" : filing_date,
+            "ISSUER" : issuer,
+            "OWNERS" : owners,
+            "TRADES" : trades
+        })
+        
+        # DEBUG Limit document count.
+        if debug_flag:
+            if debug_count > debug_max_count:
+                break
+            debug_count += 1
+            
+    # Exiting data loop and returning dataframe converted documents.
+    return data
 
-        for line in file:
-            values = line.strip().split('\t')
-            entry = dict(zip(columns, values))
-            data.append(entry)
-
-    # Inserting the data into the TinyDB instance.
+# #############################################################################
+# Cell 4: Insider Trades to TinyDB
+# #############################################################################
+def insider_trades_to_tinydb(
+    df: pd.DataFrame = None,
+    output_file: str = None,
+    storage: Optional[Storage] = JSONStorage,
+    debug: Optional[tuple] = (False, 0)
+) -> TinyDB:
+    
+    # Converting the dataframe into a list of documents
+    data = insider_trades_to_documents(df=df, debug=debug)
+    
+    # Initializing the TinyDB instance.
+    result = TinyDB(output_file, storage=storage)
+    result.truncate()
+    
+    # Inserting data into the TinyDB instance.
     result.insert_multiple(data)
-
+    
+    # Returning the TinyDB instance.
     return result
 
-
 # #############################################################################
-# Cell 3: 
+# Cell 5: Insider Trades Weekly Sum Aggregation
 # #############################################################################
-def test(
-        df: pd.Dataframe = None,
-        output_file: str = None,
-) -> TinyDB:
 
-    # Initializing our TinyDB instance.
-    result = TinyDB(output_file)
-    result.truncate()
-
-    # Extracting data from our dataframe by converting it into a nested JSON document.
-    data = list()
-    acc_nums = df["ACCESSION_NUMBER"].unique().tolist()
-    for acc_num in acc_nums:
-        # Filtering the dataframe for the current ACCESSION_NUMBER.
-        df_filtered = df[df["ACCESSION_NUMBER"] == acc_num]
-
-        # Extracting the columns associated with the issuer
-        # Since there should only be one issuer, we can represent this as a document as well.
-        issuers = df_filtered[["ISSUERCIK", "ISSUERNAME", "ISSUERTRADINGSYMBOL"]].drop_duplicates().to_dict(orient="records")
-
-        # Extracting the columns associated with the owners
-        owners = df_filtered[["RPTOWNERCIK", "RPTOWNERNAME", "RPTOWNER_RELATIONSHIP"]].drop_duplicates().to_dict(orient="records")
+def insider_trades_weekly_sum(
+    db: TinyDB = None
+) -> dict:
+    # Fetch forms where the issuer has a valid ticker.
+    forms = db.search(Query().ISSUER.TICKER != None)
     
-        # Extracting the columns associated with the transactions
-        transactions = df_filtered[["NONDERIV_TRANS_SK", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE"]].drop_duplicates().to_dict(orient="records")
-
-        entry = dict()
-        entry["ACCESSION_NUMBER"] = acc_num
-        entry["ISSUERS"] = issuers
-        entry["OWNERS"] = owners
-        entry["TRADES"] = transactions
-        #entry = json.dumps(entry)
-        data.append(entry)
-
-    # Inserting the extracted data into our TinyDB instance.
-    result.insert_multiple(data)
-    return result
+    # Performing aggregation
+    results = dict()
+    for f in forms:
+        # Fetching ticker and trades of current form.
+        ticker = f["ISSUER"]["TICKER"]
+        trades = f["TRADES"]
+    
+        for t in trades:
+            # Checking if the transaction is an open-market purchase or sale.
+            code = t["CODE"]
+            if code not in ["P", "S"]:
+                continue
+        
+            # Fetching the year and current week of a trade.
+            week = datetime.strptime(t["DATE"], "%d-%b-%Y").strftime("%G-W%V")
+        
+            # Initializing the weekly summation value of trades for the current ticker.
+            key = (ticker, week, code)
+            if key not in results:
+                results[key] = 0
+        
+            # Compiling total value of trades based on open-market sales and purchases.
+            results[key] += np.nan_to_num(t["TOTAL_VALUE"])
+    
+    # Returning the results of the weekly summation of open-market purchases and sales.
+    return results
 
 # #############################################################################
 # Cell 1: Interactive Distribution Explorer with Plot Type Selection

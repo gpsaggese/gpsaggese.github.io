@@ -3,6 +3,5 @@ matplotlib
 numpy
 pandas
 seaborn
-tinydb
-tinydbjoin
 tqdm
+tinydb
