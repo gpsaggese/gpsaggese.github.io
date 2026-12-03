@@ -1,0 +1,28 @@
+{
+  "day": "2026-12-03",
+  "prior_accounted_tokens": 62962,
+  "purpose": "Unscored output-cap protocol check; no reference answers supplied",
+  "requests": [
+    {
+      "accounted_tokens": 3657,
+      "error_code": "json_validate_failed",
+      "failed_generation_characters": 0,
+      "failed_generation_ends_with_object_close": false,
+      "failed_generation_json_valid": false,
+      "failed_generation_tokens": 0,
+      "http_status": 400,
+      "max_completion_tokens": 1024,
+      "status": "rejected"
+    },
+    {
+      "accounted_tokens": 3492,
+      "completion_tokens": 1329,
+      "finish_reason": "stop",
+      "max_completion_tokens": 2048,
+      "prompt_tokens": 2163,
+      "schema_valid": true,
+      "status": "accepted"
+    }
+  ],
+  "task_id": "50ec8903-b81f-4257-9450-1085afd2c319"
+}

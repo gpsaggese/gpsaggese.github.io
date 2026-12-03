@@ -447,7 +447,7 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
         flags = [
             "--dst_dir", paths["output"], "--questions_file", paths["input"],
             "--n_tasks", "2", "--daily_tokens", "2000",
-            "--max_request_tokens", "2000",
+            "--max_request_tokens", "2000", "--max_new_tokens", "1024",
         ]
         response = {
             "model": "openai/gpt-oss-120b",
@@ -485,6 +485,7 @@ class Test_run_gaia_audit_py(hunitest.TestCase):
         flags = [
             "--dst_dir", paths["output"], "--questions_file", paths["input"],
             "--n_tasks", "2", "--max_request_tokens", "1100",
+            "--max_new_tokens", "1024",
         ]
         with (
             umock.patch.dict(os.environ, {"GROQ_API_KEY": "fake-api-key"}),

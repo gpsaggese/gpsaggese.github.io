@@ -1,10 +1,21 @@
 {
   "daily_tokens": {
-    "2026-12-02": 15441
+    "2026-12-02": 96194,
+    "2026-12-03": 70111
   },
   "pending": null,
-  "preflight_tokens": {
-    "2026-12-02": 15441
+  "prior_runs_tokens": {
+    "2026-12-02": 96194,
+    "2026-12-03": 70111
   },
+  "retained_unknown_requests": [
+    {
+      "day": "2026-12-03",
+      "reason": "pilot stopped during request; full reservation remains charged",
+      "source": "pilot_1024/audit_state.json",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 3956
+    }
+  ],
   "task_usage": {}
 }

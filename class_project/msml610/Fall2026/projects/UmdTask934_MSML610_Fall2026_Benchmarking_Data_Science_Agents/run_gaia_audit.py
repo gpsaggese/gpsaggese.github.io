@@ -448,7 +448,7 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument("--n_tasks", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max_steps", type=int, default=6)
-    parser.add_argument("--max_new_tokens", type=int, default=1024)
+    parser.add_argument("--max_new_tokens", type=int, default=2048)
     parser.add_argument("--max_request_tokens", type=int, default=7500)
     parser.add_argument("--daily_tokens", type=int, default=180000)
     parser.add_argument("--request_interval", type=float, default=60)
