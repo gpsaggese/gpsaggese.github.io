@@ -697,6 +697,35 @@ class Test__to_json_gz(hunitest.TestCase):
 # #############################################################################
 
 
+class Test_plot_audit_comparison(hunitest.TestCase):
+    """
+    Test that unknown denominators do not acquire invented intervals.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a measured audit interval alongside a point-only published score.
+        """
+        comparison = pd.DataFrame({
+            "label": ["Synthetic audit", "Published aggregate"],
+            "accuracy": [0.4, 0.25],
+            "ci_low": [0.2, float("nan")],
+            "ci_high": [0.6, float("nan")],
+        })
+        original = comparison.copy(deep=True)
+        ax = bagutil.plot_audit_comparison(comparison)
+        self.addCleanup(plt.close, ax.figure)
+        self.assertEqual(len(ax.containers), 1)
+        segment = ax.containers[0].lines[2][0].get_segments()[0]
+        self.assertEqual(segment.tolist(), [[0.2, 0.0], [0.6, 0.0]])
+        self.assertEqual(ax.get_xlim(), (0.0, 1.0))
+        self.assertEqual(
+            [label.get_text() for label in ax.get_yticklabels()],
+            comparison["label"].tolist(),
+        )
+        pd.testing.assert_frame_equal(comparison, original)
+
+
 class Test_plot_best_score_over_time(hunitest.TestCase):
     """
     Test `benchmarking_agents_utils.plot_best_score_over_time()`.

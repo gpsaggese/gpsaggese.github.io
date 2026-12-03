@@ -30,6 +30,7 @@
 # %load_ext autoreload
 # %autoreload 2
 
+import json
 import logging
 
 import matplotlib.pyplot as plt
@@ -176,3 +177,129 @@ plt.show()
 # - Keep comparisons within each benchmark until model aliases are curated
 # - Use the API notebook for the schema and loader walkthrough
 # - next: MLE-bench, DSBench, model aliases (PR 2)
+
+
+# %% [markdown]
+# # Part 3: Can a published result be reproduced?
+#
+# - This is an **adapted audit**, not an exact replication
+# - Groq `openai/gpt-oss-120b` and smolagents `CodeAgent` change the model,
+#   framework, prompts, tools, and execution limits relative to the 2024 target
+# - Read saved results only: this notebook makes no model calls or downloads
+# - Pilot results stay separate and are excluded from every calculation below
+
+# %%
+# Read permitted results, the frozen sample, and non-sensitive accounting.
+audit_results = pd.read_csv("data/audit/gaia_audit.csv", keep_default_na=False)
+audit_summary = bagutil.summarize_audit_results("data/audit/gaia_audit.csv")
+audit_sample = pd.read_csv("data/audit/sample.csv", keep_default_na=False)
+with open("data/audit/audit_state.json") as stream:
+    audit_state = json.load(stream)
+with open("data/audit/published_references.json") as stream:
+    published_references = pd.DataFrame(json.load(stream)["rows"])
+assert len(audit_summary) <= 1, "Expected one frozen audit setup"
+print("Completed selected questions:", len(audit_results), "/", 20)
+display(audit_summary)
+display(audit_results)
+
+# %% [markdown]
+# ## Cell 3.1: Audit the sampling and operational failures
+#
+# - All 53 validation level-1 IDs were considered before scoring
+# - All 11 attachment questions were excluded because attachment tools are absent
+# - Seed 42 selected 20 of the remaining 42; the other 22 are unselected
+# - Selected failures remain in the denominator; no question is replaced
+# - Token totals include full reservation estimates for known rejected requests
+#   and any partial attempts before a clean resume
+# - Dashboard-derived quota credits were invalidated and never release budget
+
+# %%
+# Show selection and execution failures without private question text.
+display(audit_sample.groupby(["selected", "exclusion_reason"]).size()
+        .rename("question_count").reset_index())
+display(audit_sample.loc[audit_sample["exclusion_reason"] != ""])
+print("Estimated generation rejections:",
+      len(audit_state.get("estimated_requests", [])))
+print("Retained unknown requests:",
+      len(audit_state.get("retained_unknown_requests", [])))
+print("Run status:", audit_state.get("run_status", {}).get("status", "unknown"))
+failure_reasons = pd.Series(audit_state.get("failure_reasons", {}), dtype=str)
+display(failure_reasons.rename("failure_reason")
+        .rename_axis("task_id").to_frame())
+
+# %% [markdown]
+# ## Cell 3.2: Compare accuracy with uncertainty
+#
+# - The original reference is 16/53, or 30.19%, over all level-1 validation tasks
+# - Wilson intervals describe binomial sampling uncertainty for the stated counts
+#   - They do not correct selection bias or differences in tools and models
+# - Related smolagents open-model runs provide context
+#   - They are not matched baselines
+#   - Their aggregate source does not provide a denominator or exact task IDs
+#   - Display their published points without confidence intervals
+# - The source dataset configuration name is not a verified evaluation date
+
+# %%
+# Select the original published row from the committed leaderboard snapshot.
+original_reference = scores.loc[
+    (scores["benchmark"] == "gaia") & (scores["split"] == "validation")
+    & (scores["difficulty"] == "level1")
+    & (scores["agent"] == "HuggingFace Agents + Llama3-70B")
+]
+assert len(original_reference) == 1
+assert abs(original_reference["score"].item() - 16 / 53) < 1e-12
+display(original_reference[
+    ["agent", "score", "date", "source_url", "retrieved"]
+])
+display(published_references)
+
+# %%
+# Plot completed final results only; an unfinished run is labelled explicitly.
+if audit_summary.empty:
+    print("No scored final results yet; audit accuracy is unavailable.")
+else:
+    audit = audit_summary.iloc[0]
+    original_interval = bagutil.wilson_interval(16, 53)
+    comparison = pd.DataFrame({
+        "label": ["2024 Llama-3-70B reference (16/53)",
+                  f"Adapted gpt-oss-120b audit ({int(audit.n_correct)}/"
+                  f"{int(audit.n_questions)}; target 20)",
+                  "Related smolagents Qwen3-32B (n not reported)",
+                  "Related smolagents Llama-4-Scout (n not reported)"],
+        "accuracy": [16 / 53, audit.accuracy,
+                     published_references.loc[
+                         published_references.model_id == "Qwen/Qwen3-32B",
+                         "acc"].item(),
+                     published_references.loc[
+                         published_references.model_id.str.contains("Scout"),
+                         "acc"].item()],
+        "ci_low": [original_interval[0], audit.ci_low,
+                   float("nan"), float("nan")],
+        "ci_high": [original_interval[1], audit.ci_high,
+                    float("nan"), float("nan")],
+    })
+    display(comparison)
+    ax = bagutil.plot_audit_comparison(comparison)
+    plt.show()
+    print("Audit accuracy minus original published score (percentage points):",
+          round(100 * (audit.accuracy - 16 / 53), 2))
+    print("Published point inside audit Wilson interval:",
+          bool(audit.ci_low <= 16 / 53 <= audit.ci_high))
+    print("Final sample complete:", int(audit.n_questions) == 20)
+
+# %% [markdown]
+# ## Interpretation and limits
+#
+# - A gap measures end-to-end performance under this recorded adapted setup
+#   - It cannot establish reproducibility of the original submission
+#   - Model, framework, prompt, tools, and dataset revision differ simultaneously
+# - The 20-question sample omits attachments and is not the full 53-question set
+#   - Sampling uncertainty is large, and omitted attachments may bias accuracy
+#   - Interval overlap does not demonstrate equivalence or successful replication
+# - Context limits and provider rejections can reduce success
+#   - The state records these failures; their causal impact cannot be isolated
+#   - Both unsuccessful pilots remain documented rather than hidden or pooled
+# - Protocol development used some of the same selected IDs
+#   - This is not an independent held-out evaluation; adaptation bias is possible
+# - Consult `data/audit/README.md` for limits, dates, provenance, and rerun steps
+# - Free-tier feasibility remains subject to the course clarification with Dev

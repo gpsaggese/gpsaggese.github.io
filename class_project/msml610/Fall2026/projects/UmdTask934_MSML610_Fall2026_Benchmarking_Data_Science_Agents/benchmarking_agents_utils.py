@@ -885,6 +885,46 @@ def score_gaia_answer(prediction: str, truth: str) -> bool:
     return correct
 
 
+def plot_audit_comparison(comparison: pd.DataFrame) -> maxes.Axes:
+    """
+    Plot related published scores and the adapted audit with known intervals.
+
+    Missing interval endpoints mean that the source denominator is unknown;
+    those rows show a point only. Different populations remain separate rows.
+
+    :param comparison: label, accuracy, ci_low, and ci_high columns
+    :return: axes with horizontal 95% Wilson intervals where available
+    """
+    required = {"label", "accuracy", "ci_low", "ci_high"}
+    hdbg.dassert(required.issubset(comparison.columns))
+    hdbg.dassert_lt(0, len(comparison), "No comparison rows")
+    hdbg.dassert(comparison["accuracy"].between(0, 1).all())
+    _, ax = plt.subplots(figsize=(9, 4))
+    for position, row in enumerate(comparison.to_dict("records")):
+        low_missing = pd.isna(row["ci_low"])
+        high_missing = pd.isna(row["ci_high"])
+        hdbg.dassert_eq(low_missing, high_missing)
+        if low_missing:
+            ax.plot(row["accuracy"], position, "D", color="tab:gray")
+        else:
+            hdbg.dassert(0 <= row["ci_low"] <= row["accuracy"]
+                         <= row["ci_high"] <= 1)
+            ax.errorbar(
+                row["accuracy"], position,
+                xerr=[[row["accuracy"] - row["ci_low"]],
+                      [row["ci_high"] - row["accuracy"]]],
+                fmt="o", capsize=4, color="tab:blue",
+            )
+    ax.set_yticks(range(len(comparison)), comparison["label"].tolist())
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Accuracy (fraction); bars: 95% Wilson intervals")
+    ax.set_title("Adapted GAIA audit: different setups and question populations")
+    ax.grid(axis="x", alpha=0.3)
+    ax.figure.tight_layout()
+    return ax
+
+
 class AuditCheckpoint:
     """
     Persist a frozen audit, scored results, and per-request token accounting.
