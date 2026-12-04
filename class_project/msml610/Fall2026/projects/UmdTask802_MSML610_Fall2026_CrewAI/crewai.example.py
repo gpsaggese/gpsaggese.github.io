@@ -1,229 +1,277 @@
-"""
-Run the three-agent FRED macroeconomic briefing crew.
-"""
+# ---
+# jupyter:
+#   jupytext:
+#     formats: ipynb,py:percent
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.3
+#   kernelspec:
+#     display_name: Python 3 (ipykernel)
+#     language: python
+#     name: python3
+# ---
 
-import argparse
-import os
-from datetime import date
-from typing import Optional
+# %% [markdown]
+# # FRED Macro Briefing Crew
+#
+# This notebook demonstrates a three-agent CrewAI workflow that uses four FRED macroeconomic series:
+#
+# - Consumer Price Index (`CPIAUCSL`)
+# - Unemployment Rate (`UNRATE`)
+# - Federal Funds Rate (`FEDFUNDS`)
+# - 10-Year Minus 2-Year Treasury Spread (`T10Y2Y`)
+#
+# The Researcher collects and profiles the data, the Analyst calculates deterministic statistics, and the Writer produces a concise macroeconomic briefing.
+
+# %% vscode={"languageId": "plaintext"}
+import json
+import runpy
 from pathlib import Path
 
-import crewai_utils as crut
-from crewai_fred_tools import FREDAnalysisTool, FREDResearchTool
+import fred_tools as ft
+import multi_snapshot_evaluation as mse
+import pandas as pd
+import reporting
+from IPython.display import Image, Markdown, display
 
+# %% [markdown]
+# ## Part 1: Load a reproducible FRED snapshot
+#
+# The notebook uses the original November 4 snapshot when it is available. In a clean checkout, it prepares the July 2023 historical example by downloading the current FRED series and removing observations after the cutoff. This preparation does not call a language model.
+#
 
-def build_fred_crew(
-    *,
-    llm: Optional[str] = None,
-    verbose: bool = False,
-):
-    """
-    Build the Researcher, Analyst, and Writer crew.
+# %% vscode={"languageId": "plaintext"}
+ORIGINAL_SNAPSHOT_DIR = Path("data/fred/2026-11-04")
+HISTORICAL_SNAPSHOT_DIR = Path("data/fred/historical/2023-07-31")
 
-    :param llm: Model identifier used by all three agents.
-    :param verbose: Whether to display detailed CrewAI logs.
-    :return: Configured sequential CrewAI crew.
-    """
-    research_tool = FREDResearchTool()
-    analysis_tool = FREDAnalysisTool()
-
-    researcher = crut.create_agent(
-        role="FRED Data Researcher",
-        goal=(
-            "Download the required FRED series and provide an accurate "
-            "profile of the saved data snapshot."
-        ),
-        backstory=(
-            "You are a careful economic data researcher. You always use the "
-            "provided FRED tool and preserve observation dates, values, and "
-            "the snapshot directory exactly as returned."
-        ),
-        tools=[research_tool],
-        llm=llm,
-        verbose=verbose,
+if ORIGINAL_SNAPSHOT_DIR.exists():
+    SNAPSHOT_DIR = ORIGINAL_SNAPSHOT_DIR
+elif HISTORICAL_SNAPSHOT_DIR.exists():
+    SNAPSHOT_DIR = HISTORICAL_SNAPSHOT_DIR
+else:
+    SNAPSHOT_DIR = mse.prepare_snapshot(
+        "2023-07-31",
+        Path("data/fred/historical"),
     )
 
-    analyst = crut.create_agent(
-        role="Macroeconomic Data Analyst",
-        goal=(
-            "Calculate inflation, labor-market, policy-rate, and yield-curve "
-            "statistics from the saved FRED snapshot."
-        ),
-        backstory=(
-            "You are a quantitative analyst who never calculates important "
-            "numbers mentally. You use the provided analysis tool and report "
-            "its results without changing them."
-        ),
-        tools=[analysis_tool],
-        llm=llm,
-        verbose=verbose,
-    )
+print(f"Using snapshot: {SNAPSHOT_DIR}")
 
-    writer = crut.create_agent(
-        role="Macroeconomic Briefing Writer",
-        goal=(
-            "Write a concise briefing whose numeric claims match the "
-            "Researcher and Analyst outputs."
-        ),
-        backstory=(
-            "You write clear economic briefings for non-specialists. You do "
-            "not invent, estimate, or alter numbers, and you include the "
-            "observation date for every reported statistic."
-        ),
-        llm=llm,
-        verbose=verbose,
-    )
+profiles = ft.profile_fred_snapshot(SNAPSHOT_DIR)
+profile_table = pd.DataFrame(profiles).T[
+    [
+        "series_name",
+        "latest_date",
+        "latest_value",
+        "prior_year_date",
+        "prior_year_value",
+        "missing_values",
+    ]
+]
+display(profile_table)
 
-    research_task = crut.create_task(
-        description=(
-            "Use download_and_profile_fred_data with data_dir='{data_dir}', "
-            "download_date='{download_date}', and "
-            "observation_cutoff='{observation_cutoff}'. Return the complete "
-            "tool "
-            "output, including snapshot_dir and the profile for all four "
-            "series. Do not omit or modify any values."
-        ),
-        expected_output=(
-            "A structured data profile containing snapshot_dir, download "
-            "date, and the latest and prior-year observations for CPIAUCSL, "
-            "UNRATE, FEDFUNDS, and T10Y2Y."
-        ),
-        agent=researcher,
-    )
 
-    analysis_task = crut.create_task(
-        description=(
-            "Read the Researcher output and extract snapshot_dir. Call "
-            "calculate_fred_macro_statistics using that exact directory. "
-            "Report every statistic returned by the tool without performing "
-            "your own arithmetic or changing the precision."
-        ),
-        expected_output=(
-            "The exact inflation rate, unemployment rate and one-year "
-            "change, federal funds rate and one-year change, Treasury spread, "
-            "yield-curve sign, and their observation dates."
-        ),
-        agent=analyst,
-        context=[research_task],
-    )
+# %% [markdown]
+# ## Part 2: Calculate deterministic macroeconomic statistics
+#
+# The Analyst tool uses pandas-based calculations rather than asking the language model to perform arithmetic.
 
-    writing_task = crut.create_task(
-        description=(
-            "Using only the Researcher and Analyst outputs, write a concise "
-            "macroeconomic briefing covering inflation, labor conditions, "
-            "interest rates, and the yield curve. Begin with a Markdown table "
-            "having the exact columns Claim and Value. Include exactly one row "
-            "for each of these claim labels: cpi_latest, cpi_prior_year, "
-            "inflation_yoy, unemployment_latest, unemployment_prior_year, "
-            "unemployment_change, fed_funds_latest, fed_funds_prior_year, "
-            "fed_funds_change, yield_spread_latest, yield_spread_prior_year, "
-            "and yield_curve_sign. Preserve the values and precision from the "
-            "Researcher and Analyst outputs. After the table, include sections "
-            "for Inflation, Labor Market, Interest Rates, Yield Curve, and a "
-            "short Outlook. Include observation dates. Do not introduce any "
-            "numeric claim absent from the provided outputs. Keep the complete "
-            "briefing under 350 words."
-        ),
-        expected_output=(
-            "A Markdown briefing beginning with a complete 12-row Claim and "
-            "Value table, followed by sections for Inflation, Labor Market, "
-            "Interest Rates, Yield Curve, and Outlook."
-        ),
-        agent=writer,
-        context=[research_task, analysis_task],
-    )
+# %% vscode={"languageId": "plaintext"}
+statistics = ft.calculate_macro_statistics(SNAPSHOT_DIR)
 
-    return crut.create_sequential_crew(
-        agents=[researcher, analyst, writer],
-        tasks=[research_task, analysis_task, writing_task],
-        verbose=verbose,
+statistics_table = pd.DataFrame(
+    {
+        "Statistic": statistics.keys(),
+        "Value": statistics.values(),
+    }
+)
+display(statistics_table)
+
+# %% [markdown]
+# ## Part 3: Visualize the four FRED series
+
+# %% vscode={"languageId": "plaintext"}
+OUTPUT_DIR = Path("outputs")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+CHART_PATH = OUTPUT_DIR / "fred_macro_series.png"
+reporting.create_fred_chart(
+    SNAPSHOT_DIR,
+    CHART_PATH,
+)
+
+display(Image(filename=str(CHART_PATH)))
+
+# %% [markdown]
+# ## Part 4: Review the generated macroeconomic briefing
+
+# %% vscode={"languageId": "plaintext"}
+BRIEFING_PATH = OUTPUT_DIR / (f"fred_macro_briefing_{SNAPSHOT_DIR.name}.md")
+
+if BRIEFING_PATH.exists():
+    display(Markdown(BRIEFING_PATH.read_text(encoding="utf-8")))
+else:
+    print(
+        "Run fred_briefing_crew.py for the selected snapshot "
+        "to generate its briefing."
     )
 
 
-def run_fred_crew(
-    data_dir: str,
-    download_date: str,
-    *,
-    observation_cutoff: Optional[str] = None,
-    llm: Optional[str] = None,
-    verbose: bool = False,
-):
-    """
-    Run the FRED macro briefing crew.
+# %% [markdown]
+# ## Part 5: Compare the CrewAI workflow with the single-LLM baseline
 
-    :param data_dir: Root directory for dated FRED snapshots.
-    :param download_date: ISO date assigned to the snapshot.
-    :param observation_cutoff: Latest observation date retained in the data.
-    :param llm: Model identifier used by the agents.
-    :param verbose: Whether to display detailed CrewAI logs.
-    :return: Crew execution result.
-    """
-    crew = build_fred_crew(llm=llm, verbose=verbose)
-    return crut.run_crew(
-        crew,
-        inputs={
-            "data_dir": data_dir,
-            "download_date": download_date,
-            "observation_cutoff": observation_cutoff,
-        },
+# %% vscode={"languageId": "plaintext"}
+EVALUATION_PATH = OUTPUT_DIR / "evaluation_report.json"
+
+if EVALUATION_PATH.exists():
+    evaluation = json.loads(EVALUATION_PATH.read_text(encoding="utf-8"))
+    comparison = pd.DataFrame(
+        {
+            "Method": [
+                "Three-agent CrewAI workflow",
+                "Single-LLM baseline",
+            ],
+            "Correct required claims": [
+                evaluation["crew"]["correct_claims"],
+                evaluation["single_llm_baseline"]["correct_claims"],
+            ],
+            "Submitted claims": [
+                evaluation["crew"]["submitted_claims"],
+                evaluation["single_llm_baseline"]["submitted_claims"],
+            ],
+            "Required claims": [
+                evaluation["crew"]["required_claims"],
+                evaluation["single_llm_baseline"]["required_claims"],
+            ],
+            "Accuracy": [
+                evaluation["crew"]["accuracy"],
+                evaluation["single_llm_baseline"]["accuracy"],
+            ],
+            "Completeness": [
+                evaluation["crew"]["completeness"],
+                evaluation["single_llm_baseline"]["completeness"],
+            ],
+            "Required-claim score": [
+                evaluation["crew"]["fraction_correct"],
+                evaluation["single_llm_baseline"]["fraction_correct"],
+            ],
+        }
+    )
+    display(comparison)
+else:
+    print("Run evaluation.py to generate the comparison.")
+
+# %% [markdown]
+# ## Part 6: Run the historical multi-snapshot experiment
+#
+# The robustness experiment uses four observation cutoffs representing different economic conditions. The runner downloads the current FRED series and removes observations after each cutoff.
+#
+# The following cell reads only cached snapshots. It does not download data or make language-model calls. These snapshots are not revision-aware ALFRED vintages.
+#
+
+# %%
+HISTORICAL_DATA_DIR = Path("data/fred/historical")
+historical_rows = []
+
+for cutoff in mse.DEFAULT_CUTOFFS:
+    snapshot_dir = HISTORICAL_DATA_DIR / cutoff
+    expected_files = [
+        snapshot_dir / f"{series_id}.csv" for series_id in ft.FRED_SERIES
+    ]
+    if all(path.exists() for path in expected_files):
+        summary = mse.summarize_snapshot(
+            cutoff,
+            snapshot_dir,
+        )
+        historical_rows.append(
+            {
+                "Cutoff": summary["cutoff"],
+                "CPI date": summary["latest_dates"]["CPIAUCSL"],
+                "Unemployment date": summary["latest_dates"]["UNRATE"],
+                "Fed funds date": summary["latest_dates"]["FEDFUNDS"],
+                "Yield spread date": summary["latest_dates"]["T10Y2Y"],
+                "Inflation (%)": summary["inflation_yoy_pct"],
+                "Unemployment (%)": summary["unemployment_rate_pct"],
+                "Fed funds (%)": summary["fed_funds_rate_pct"],
+                "Yield spread (pp)": summary["yield_spread_pp"],
+                "Yield curve sign": summary["yield_curve_sign"],
+            }
+        )
+
+if historical_rows:
+    display(pd.DataFrame(historical_rows))
+else:
+    print(
+        "Historical snapshots are not cached. Run "
+        "`python multi_snapshot_evaluation.py` to prepare "
+        "them without making LLM calls."
     )
 
 
-def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Run the three-agent FRED macro briefing crew."
+# %% [markdown]
+# ## Part 7: Review the multi-snapshot evaluation
+#
+# When cached results are available, the following cell compares the CrewAI workflow and single-LLM baseline across all four snapshots.
+#
+# Both methods produced all 48 required claims correctly in the completed experiment. This is an honest tie: the experiment did not show a numerical-accuracy improvement from CrewAI over the baseline.
+#
+
+# %%
+AGGREGATE_PATH = Path("outputs/multi_snapshot/aggregate_report.json")
+
+if AGGREGATE_PATH.exists():
+    aggregate = json.loads(AGGREGATE_PATH.read_text(encoding="utf-8"))
+    labels = {
+        "crew": "Three-agent CrewAI workflow",
+        "single_llm_baseline": "Single-LLM baseline",
+    }
+    aggregate_rows = []
+    for method, label in labels.items():
+        metrics = aggregate["methods"][method]
+        aggregate_rows.append(
+            {
+                "Method": label,
+                "Snapshots": metrics["snapshot_count"],
+                "Correct": metrics["total_correct_claims"],
+                "Required": metrics["total_required_claims"],
+                "Mean accuracy": metrics["mean_accuracy"],
+                "Mean completeness": metrics["mean_completeness"],
+                "Pooled score": metrics["pooled_fraction_correct"],
+            }
+        )
+    display(pd.DataFrame(aggregate_rows))
+else:
+    print(
+        "The aggregate result is not cached. Run "
+        "`python multi_snapshot_evaluation.py --run-llm` "
+        "after configuring the API key and model."
     )
-    parser.add_argument(
-        "--data-dir",
-        default="data/fred",
-        help="Root directory for saved FRED snapshots.",
-    )
-    parser.add_argument(
-        "--download-date",
-        default=date.today().isoformat(),
-        help="ISO date assigned to the downloaded snapshot.",
-    )
-    parser.add_argument(
-        "--observation-cutoff",
-        default=None,
-        help=(
-            "Optional ISO date. FRED observations after this date are removed."
-        ),
-    )
-    parser.add_argument(
-        "--llm",
-        default=os.getenv("CREWAI_MODEL"),
-        help="CrewAI model identifier, or CREWAI_MODEL from the environment.",
-    )
-    parser.add_argument(
-        "--verbose",
-        action="store_true",
-        help="Display detailed CrewAI execution logs.",
-    )
-    return parser.parse_args()
 
 
-def main() -> None:
-    args = _parse_args()
-    result = run_fred_crew(
-        args.data_dir,
-        args.download_date,
-        observation_cutoff=args.observation_cutoff,
-        llm=args.llm,
-        verbose=args.verbose,
+# %% [markdown]
+# ## Part 8: Optionally run the three-agent crew
+#
+# LLM execution is disabled by default so the notebook can be tested without making paid or rate-limited API calls. Set `RUN_LLM = True` only when a Gemini API key and `CREWAI_MODEL` are available.
+
+# %% vscode={"languageId": "plaintext"}
+RUN_LLM = False
+
+if RUN_LLM:
+    example_module = runpy.run_path(
+        "fred_briefing_crew.py",
+        run_name="crewai_example",
     )
-
-    output_dir = Path("outputs")
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    output_path = (
-        output_dir / f"fred_macro_briefing_{args.download_date}.md"
+    result = example_module["run_fred_crew"](
+        data_dir=str(SNAPSHOT_DIR.parent),
+        download_date=SNAPSHOT_DIR.name,
+        observation_cutoff=SNAPSHOT_DIR.name,
+        llm=None,
+        verbose=False,
     )
-    output_path.write_text(str(result), encoding="utf-8")
-
-    print(result)
-    print(f"\nBriefing saved to: {output_path}")
-
-
-if __name__ == "__main__":
-    main()
+    display(Markdown(str(result)))
+else:
+    print(
+        "LLM execution is disabled. Set RUN_LLM = True "
+        "to run the three-agent crew."
+    )
