@@ -1,7 +1,8 @@
 {
   "daily_tokens": {
     "2026-12-02": 96194,
-    "2026-12-03": 291517
+    "2026-12-03": 291517,
+    "2026-12-04": 176139
   },
   "estimated_requests": [
     {
@@ -87,6 +88,132 @@
       "error_code": "json_validate_failed",
       "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
       "tokens": 4585
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4585
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "tool_use_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4743
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4900
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 5057
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 5571
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 4806
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 4963
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 5120
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 5277
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 5434
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 4599
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 4757
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 4914
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 5766
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 5923
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "72e110e7-464c-453c-a309-90a95aed6538",
+      "tokens": 4598
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "72e110e7-464c-453c-a309-90a95aed6538",
+      "tokens": 6119
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a0c07678-e491-4bbc-8f0b-07405144218f",
+      "tokens": 4613
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a0c07678-e491-4bbc-8f0b-07405144218f",
+      "tokens": 4771
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a0c07678-e491-4bbc-8f0b-07405144218f",
+      "tokens": 4928
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a1e91b78-d3d8-4675-bb8d-62741b4b68a6",
+      "tokens": 4814
     }
   ],
   "pending": null,
@@ -137,12 +264,11 @@
     }
   ],
   "run_status": {
-    "completed": 5,
-    "evidence": "provider_rate_limit.json",
-    "note": "Retry-after permits a request-sized refill, not a full fresh daily allowance. No runner active.",
-    "retry_after_seconds": 917,
-    "status": "provider_daily_limit",
-    "stopped_at": "2026-12-03T02:56:43Z",
+    "completed": 14,
+    "note": "Waiting for the next UTC local-budget day; provider safeguards remain active. Six selected IDs remain.",
+    "resume_at": "2026-12-05T00:00:00Z",
+    "status": "local_daily_limit",
+    "stopped_at": "2026-12-04T03:50:03Z",
     "target": 20
   },
   "task_usage": {
@@ -167,8 +293,40 @@
       "tokens": 5252
     },
     "3f57289b-8c60-48be-bd80-01f8099ca449": {
-      "steps": 6,
-      "tokens": 28613
+      "steps": 13,
+      "tokens": 57553
+    },
+    "42576abe-0deb-4869-8c63-225c2d75a95a": {
+      "steps": 1,
+      "tokens": 2596
+    },
+    "50ec8903-b81f-4257-9450-1085afd2c319": {
+      "steps": 1,
+      "tokens": 2424
+    },
+    "5188369a-3bbe-43d8-8b94-11558f909a08": {
+      "steps": 7,
+      "tokens": 29157
+    },
+    "5a0c1adf-205e-4841-a666-7c3ef95def9d": {
+      "steps": 7,
+      "tokens": 30214
+    },
+    "5d0080cb-90d7-4712-bc33-848150e917d3": {
+      "steps": 7,
+      "tokens": 19004
+    },
+    "72e110e7-464c-453c-a309-90a95aed6538": {
+      "steps": 7,
+      "tokens": 23346
+    },
+    "a0c07678-e491-4bbc-8f0b-07405144218f": {
+      "steps": 5,
+      "tokens": 20319
+    },
+    "a1e91b78-d3d8-4675-bb8d-62741b4b68a6": {
+      "steps": 7,
+      "tokens": 20139
     }
   }
 }

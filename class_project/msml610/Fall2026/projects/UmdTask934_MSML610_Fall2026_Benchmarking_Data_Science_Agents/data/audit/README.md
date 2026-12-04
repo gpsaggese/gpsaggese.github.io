@@ -1,9 +1,12 @@
 # GAIA Adapted Audit
 
-The final protocol stopped at Groq's daily token limit after 5 of 20 questions
-(one correct, four incorrect). Fifteen remain; this is not a final accuracy.
+The final protocol has saved 14 of 20 questions (one correct, thirteen incorrect).
+Six remain; this is not a final accuracy. The latest run stopped at the local
+180,000-token daily guard after recording 176,139 raw/estimated tokens on
+December 4 UTC. The next local-budget day begins December 4 at 7 PM Eastern.
 It uses a 2,048-token output allowance and explicit instructions for intermediate
-CodeAgent steps and the final answer. No runner is currently active.
+CodeAgent steps and the final answer. A waiting runner is queued for that next window; no model calls occur during
+the wait.
 The earlier eight rows are preserved in `pilot_1024/`; a three-row pilot is in
 `pilot_2048_ambiguous/`. Neither pilot may be mixed into the final 20-question
 results or presented as the final accuracy.
