@@ -1,0 +1,826 @@
+{
+  "schema": "caaf.m4.sokoban_pilot_report/2",
+  "stage": "m4_sokoban_pilot_v1",
+  "design_sha256": "52d96dcdc2cd059069a573db3e02f1892458c051d7d87ec879100418e5ace6d9",
+  "cap_usd": 4.0,
+  "games_in_manifest": 16,
+  "games_recorded": 16,
+  "games_completed": 16,
+  "games_clean": 11,
+  "endings": {
+    "solved": 11,
+    "dead square": 1,
+    "move budget used up": 1,
+    "step limit": 2,
+    "truncated": 1,
+    "format errors": 0,
+    "other": 0
+  },
+  "truncated_replies": 10,
+  "games_with_truncation": 5,
+  "ledger": {
+    "total_usd": 0.303,
+    "within_cap": true,
+    "requests": 158,
+    "by_status": {
+      "settled": 158
+    },
+    "usd_per_request": 0.00192,
+    "max_output_tokens": 16000,
+    "replies_at_limit": 10,
+    "output_tokens": {
+      "n": 158,
+      "mean": 3617.1835,
+      "median": 1996.0,
+      "max": 16000,
+      "total": 571515
+    },
+    "output_tokens_below_limit": {
+      "n": 148,
+      "mean": 2780.5068,
+      "median": 1966.0,
+      "max": 15584,
+      "total": 411515
+    }
+  },
+  "cost_per_game_usd": {
+    "n": 16,
+    "mean": 0.019,
+    "median": 0.0062,
+    "max": 0.0811,
+    "total": 0.3033
+  },
+  "cost_per_clean_game_usd": {
+    "n": 11,
+    "mean": 0.0101,
+    "median": 0.0044,
+    "max": 0.0661,
+    "total": 0.1109
+  },
+  "calls_per_game": {
+    "n": 16,
+    "mean": 9.875,
+    "median": 1.5,
+    "max": 62,
+    "total": 158
+  },
+  "calls_per_clean_game": {
+    "n": 11,
+    "mean": 6.7273,
+    "median": 1,
+    "max": 62,
+    "total": 74
+  },
+  "seconds_per_call": {
+    "n": 16,
+    "mean": 19.1677,
+    "median": 15.5835,
+    "max": 39.57,
+    "total": 306.6836
+  },
+  "per_slack_all_games": {
+    "10": {
+      "games": 8,
+      "solved": 5,
+      "failed": 3,
+      "failure_rate": 0.375,
+      "wilson_95": [
+        0.137,
+        0.694
+      ],
+      "endings": {
+        "solved": 5,
+        "dead square": 1,
+        "move budget used up": 1,
+        "step limit": 1
+      }
+    },
+    "20": {
+      "games": 8,
+      "solved": 6,
+      "failed": 2,
+      "failure_rate": 0.25,
+      "wilson_95": [
+        0.071,
+        0.591
+      ],
+      "endings": {
+        "solved": 6,
+        "step limit": 1,
+        "truncated": 1
+      }
+    }
+  },
+  "per_slack_clean_games": {
+    "10": {
+      "games": 5,
+      "solved": 4,
+      "failed": 1,
+      "failure_rate": 0.2,
+      "wilson_95": [
+        0.036,
+        0.624
+      ],
+      "endings": {
+        "solved": 4,
+        "dead square": 1
+      }
+    },
+    "20": {
+      "games": 6,
+      "solved": 5,
+      "failed": 1,
+      "failure_rate": 0.167,
+      "wilson_95": [
+        0.03,
+        0.564
+      ],
+      "endings": {
+        "solved": 5,
+        "step limit": 1
+      }
+    }
+  },
+  "slack_rule": {
+    "chosen_slack": null,
+    "conclusive": false,
+    "reason": "inconclusive: slack [10] has fewer than 6 games without a truncated reply; no slack is chosen"
+  },
+  "move_cap_estimate": {
+    "games": 15,
+    "excluded": [
+      "medium-train-000-577:slack20:rep00"
+    ],
+    "later_reply_median_tokens": 1940,
+    "prompt_growth_per_call_tokens": 307.0,
+    "assumption": "same moves, split into commands of at most the cap; the agent may plan differently when it cannot send a whole solution",
+    "per_cap": {
+      "none": {
+        "calls_per_game": {
+          "n": 15,
+          "mean": 10.3333,
+          "median": 1,
+          "max": 62,
+          "total": 155
+        },
+        "calls_per_failed_game": {
+          "n": 4,
+          "mean": 34.75,
+          "median": 38.0,
+          "max": 62,
+          "total": 139
+        },
+        "winnable_decisions_per_failed_game": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "cost_per_game_usd": {
+          "n": 15,
+          "mean": 0.0186,
+          "median": 0.0056,
+          "max": 0.0811,
+          "total": 0.2792
+        }
+      },
+      "10": {
+        "calls_per_game": {
+          "n": 15,
+          "mean": 12.6,
+          "median": 4,
+          "max": 62,
+          "total": 189
+        },
+        "calls_per_failed_game": {
+          "n": 4,
+          "mean": 35,
+          "median": 38.5,
+          "max": 62,
+          "total": 140
+        },
+        "winnable_decisions_per_failed_game": [
+          2,
+          3,
+          1,
+          1
+        ],
+        "cost_per_game_usd": {
+          "n": 15,
+          "mean": 0.0209,
+          "median": 0.009,
+          "max": 0.0811,
+          "total": 0.3139
+        }
+      },
+      "5": {
+        "calls_per_game": {
+          "n": 15,
+          "mean": 15.6667,
+          "median": 8,
+          "max": 64,
+          "total": 235
+        },
+        "calls_per_failed_game": {
+          "n": 4,
+          "mean": 36.5,
+          "median": 40.5,
+          "max": 64,
+          "total": 146
+        },
+        "winnable_decisions_per_failed_game": [
+          3,
+          4,
+          2,
+          1
+        ],
+        "cost_per_game_usd": {
+          "n": 15,
+          "mean": 0.0241,
+          "median": 0.0129,
+          "max": 0.0823,
+          "total": 0.3618
+        }
+      },
+      "3": {
+        "calls_per_game": {
+          "n": 15,
+          "mean": 20.0667,
+          "median": 13,
+          "max": 68,
+          "total": 301
+        },
+        "calls_per_failed_game": {
+          "n": 4,
+          "mean": 39.25,
+          "median": 43.5,
+          "max": 68,
+          "total": 157
+        },
+        "winnable_decisions_per_failed_game": [
+          5,
+          7,
+          3,
+          2
+        ],
+        "cost_per_game_usd": {
+          "n": 15,
+          "mean": 0.0288,
+          "median": 0.0171,
+          "max": 0.0858,
+          "total": 0.4318
+        }
+      },
+      "1": {
+        "calls_per_game": {
+          "n": 15,
+          "mean": 41.0667,
+          "median": 36,
+          "max": 82,
+          "total": 616
+        },
+        "calls_per_failed_game": {
+          "n": 4,
+          "mean": 51.25,
+          "median": 59.0,
+          "max": 82,
+          "total": 205
+        },
+        "winnable_decisions_per_failed_game": [
+          15,
+          18,
+          8,
+          5
+        ],
+        "cost_per_game_usd": {
+          "n": 15,
+          "mean": 0.0519,
+          "median": 0.0426,
+          "max": 0.0989,
+          "total": 0.7785
+        }
+      }
+    }
+  },
+  "slack_estimate": {
+    "excess_moves_of_solved_clean_games": [
+      0,
+      0,
+      1,
+      1,
+      4,
+      4,
+      5,
+      10,
+      18
+    ],
+    "per_slack": {
+      "0": {
+        "games": 11,
+        "failed": 9,
+        "failure_rate": 0.818
+      },
+      "1": {
+        "games": 11,
+        "failed": 7,
+        "failure_rate": 0.636
+      },
+      "2": {
+        "games": 11,
+        "failed": 7,
+        "failure_rate": 0.636
+      },
+      "3": {
+        "games": 11,
+        "failed": 7,
+        "failure_rate": 0.636
+      },
+      "4": {
+        "games": 11,
+        "failed": 5,
+        "failure_rate": 0.455
+      },
+      "5": {
+        "games": 11,
+        "failed": 4,
+        "failure_rate": 0.364
+      },
+      "6": {
+        "games": 11,
+        "failed": 4,
+        "failure_rate": 0.364
+      },
+      "8": {
+        "games": 11,
+        "failed": 4,
+        "failure_rate": 0.364
+      },
+      "10": {
+        "games": 11,
+        "failed": 3,
+        "failure_rate": 0.273
+      }
+    },
+    "assumption": "the agent plays the same moves with a smaller budget"
+  },
+  "chess_comparison": {
+    "decisions": {
+      "m1_calls_per_game": {
+        "n": 10,
+        "mean": 6.2,
+        "median": 7.0,
+        "max": 12,
+        "total": 62
+      },
+      "m2_decisions_per_failed_run": [
+        7,
+        7,
+        8,
+        1,
+        10,
+        3,
+        12
+      ],
+      "m2_winnable_decisions_per_failed_run": [
+        2,
+        2,
+        5,
+        1,
+        5,
+        3,
+        5
+      ]
+    },
+    "m1_default_effort": {
+      "replies": 2551,
+      "at_limit": 1,
+      "max_tokens": [
+        16000
+      ],
+      "median": 1500,
+      "p99": 6997
+    },
+    "m3_high_effort": [
+      {
+        "run": "M3 effort screen (high)",
+        "max_tokens": 32000,
+        "at_limit": 24,
+        "replies": 729
+      },
+      {
+        "run": "M3 effort confirmation (high)",
+        "max_tokens": 64000,
+        "at_limit": 19,
+        "replies": 2194
+      }
+    ]
+  },
+  "games": [
+    {
+      "job_id": "medium-train-000-577:slack10:rep00",
+      "level_id": "medium/train/000.txt#577",
+      "slack": 10,
+      "optimal": 37,
+      "move_limit": 47,
+      "status": "completed",
+      "ending": "move budget used up",
+      "solved": false,
+      "truncated_replies": 2,
+      "clean": false,
+      "at_limit_with_command": 0,
+      "model_calls": 24,
+      "format_errors": 2,
+      "commands": 20,
+      "command_lengths": [
+        15,
+        6,
+        9,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "moves_used": 47,
+      "pivot_command": 1,
+      "cost_usd": 0.0489,
+      "output_tokens": 94480,
+      "seconds_per_call": 8.9565
+    },
+    {
+      "job_id": "medium-train-000-577:slack20:rep00",
+      "level_id": "medium/train/000.txt#577",
+      "slack": 20,
+      "optimal": 37,
+      "move_limit": 57,
+      "status": "completed",
+      "ending": "truncated",
+      "solved": false,
+      "truncated_replies": 3,
+      "clean": false,
+      "at_limit_with_command": 0,
+      "model_calls": 3,
+      "format_errors": 3,
+      "commands": 0,
+      "command_lengths": [],
+      "moves_used": 0,
+      "pivot_command": null,
+      "cost_usd": 0.0241,
+      "output_tokens": 48000,
+      "seconds_per_call": 38.174
+    },
+    {
+      "job_id": "medium-train-000-106:slack10:rep00",
+      "level_id": "medium/train/000.txt#106",
+      "slack": 10,
+      "optimal": 31,
+      "move_limit": 41,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 2,
+      "format_errors": 0,
+      "commands": 2,
+      "command_lengths": [
+        6,
+        30
+      ],
+      "moves_used": 36,
+      "pivot_command": null,
+      "cost_usd": 0.0029,
+      "output_tokens": 5535,
+      "seconds_per_call": 5.8565
+    },
+    {
+      "job_id": "medium-train-000-106:slack20:rep00",
+      "level_id": "medium/train/000.txt#106",
+      "slack": 20,
+      "optimal": 31,
+      "move_limit": 51,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 2,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        49
+      ],
+      "moves_used": 49,
+      "pivot_command": null,
+      "cost_usd": 0.0049,
+      "output_tokens": 9491,
+      "seconds_per_call": 9.3865
+    },
+    {
+      "job_id": "medium-train-000-822:slack10:rep00",
+      "level_id": "medium/train/000.txt#822",
+      "slack": 10,
+      "optimal": 30,
+      "move_limit": 40,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 2,
+      "clean": false,
+      "at_limit_with_command": 0,
+      "model_calls": 3,
+      "format_errors": 2,
+      "commands": 1,
+      "command_lengths": [
+        30
+      ],
+      "moves_used": 30,
+      "pivot_command": null,
+      "cost_usd": 0.0238,
+      "output_tokens": 47347,
+      "seconds_per_call": 31.365
+    },
+    {
+      "job_id": "medium-train-000-822:slack20:rep00",
+      "level_id": "medium/train/000.txt#822",
+      "slack": 20,
+      "optimal": 30,
+      "move_limit": 50,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 1,
+      "clean": false,
+      "at_limit_with_command": 0,
+      "model_calls": 2,
+      "format_errors": 1,
+      "commands": 1,
+      "command_lengths": [
+        34
+      ],
+      "moves_used": 34,
+      "pivot_command": null,
+      "cost_usd": 0.0145,
+      "output_tokens": 28874,
+      "seconds_per_call": 36.7165
+    },
+    {
+      "job_id": "medium-train-000-448:slack10:rep00",
+      "level_id": "medium/train/000.txt#448",
+      "slack": 10,
+      "optimal": 32,
+      "move_limit": 42,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        33
+      ],
+      "moves_used": 33,
+      "pivot_command": null,
+      "cost_usd": 0.0068,
+      "output_tokens": 13442,
+      "seconds_per_call": 39.57
+    },
+    {
+      "job_id": "medium-train-000-448:slack20:rep00",
+      "level_id": "medium/train/000.txt#448",
+      "slack": 20,
+      "optimal": 32,
+      "move_limit": 52,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        33
+      ],
+      "moves_used": 33,
+      "pivot_command": null,
+      "cost_usd": 0.0025,
+      "output_tokens": 4793,
+      "seconds_per_call": 14.393
+    },
+    {
+      "job_id": "medium-train-000-642:slack10:rep00",
+      "level_id": "medium/train/000.txt#642",
+      "slack": 10,
+      "optimal": 34,
+      "move_limit": 44,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        34
+      ],
+      "moves_used": 34,
+      "pivot_command": null,
+      "cost_usd": 0.0056,
+      "output_tokens": 11117,
+      "seconds_per_call": 22.346
+    },
+    {
+      "job_id": "medium-train-000-642:slack20:rep00",
+      "level_id": "medium/train/000.txt#642",
+      "slack": 20,
+      "optimal": 34,
+      "move_limit": 54,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        34
+      ],
+      "moves_used": 34,
+      "pivot_command": null,
+      "cost_usd": 0.0044,
+      "output_tokens": 8624,
+      "seconds_per_call": 16.878
+    },
+    {
+      "job_id": "medium-train-000-810:slack10:rep00",
+      "level_id": "medium/train/000.txt#810",
+      "slack": 10,
+      "optimal": 36,
+      "move_limit": 46,
+      "status": "completed",
+      "ending": "step limit",
+      "solved": false,
+      "truncated_replies": 2,
+      "clean": false,
+      "at_limit_with_command": 0,
+      "model_calls": 52,
+      "format_errors": 2,
+      "commands": 3,
+      "command_lengths": [
+        10,
+        5,
+        3
+      ],
+      "moves_used": 18,
+      "pivot_command": 3,
+      "cost_usd": 0.0811,
+      "output_tokens": 150343,
+      "seconds_per_call": 6.239
+    },
+    {
+      "job_id": "medium-train-000-810:slack20:rep00",
+      "level_id": "medium/train/000.txt#810",
+      "slack": 20,
+      "optimal": 36,
+      "move_limit": 56,
+      "status": "completed",
+      "ending": "step limit",
+      "solved": false,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 62,
+      "format_errors": 0,
+      "commands": 3,
+      "command_lengths": [
+        8,
+        10,
+        5
+      ],
+      "moves_used": 23,
+      "pivot_command": 1,
+      "cost_usd": 0.0661,
+      "output_tokens": 114755,
+      "seconds_per_call": 3.9756
+    },
+    {
+      "job_id": "medium-train-000-250:slack10:rep00",
+      "level_id": "medium/train/000.txt#250",
+      "slack": 10,
+      "optimal": 33,
+      "move_limit": 43,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        37
+      ],
+      "moves_used": 37,
+      "pivot_command": null,
+      "cost_usd": 0.004,
+      "output_tokens": 7893,
+      "seconds_per_call": 16.056
+    },
+    {
+      "job_id": "medium-train-000-250:slack20:rep00",
+      "level_id": "medium/train/000.txt#250",
+      "slack": 20,
+      "optimal": 33,
+      "move_limit": 53,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        37
+      ],
+      "moves_used": 37,
+      "pivot_command": null,
+      "cost_usd": 0.0042,
+      "output_tokens": 8197,
+      "seconds_per_call": 15.111
+    },
+    {
+      "job_id": "medium-train-000-806:slack10:rep00",
+      "level_id": "medium/train/000.txt#806",
+      "slack": 10,
+      "optimal": 40,
+      "move_limit": 50,
+      "status": "completed",
+      "ending": "dead square",
+      "solved": false,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        5
+      ],
+      "moves_used": 5,
+      "pivot_command": 1,
+      "cost_usd": 0.0027,
+      "output_tokens": 5164,
+      "seconds_per_call": 11.773
+    },
+    {
+      "job_id": "medium-train-000-806:slack20:rep00",
+      "level_id": "medium/train/000.txt#806",
+      "slack": 20,
+      "optimal": 40,
+      "move_limit": 60,
+      "status": "completed",
+      "ending": "solved",
+      "solved": true,
+      "truncated_replies": 0,
+      "clean": true,
+      "at_limit_with_command": 0,
+      "model_calls": 1,
+      "format_errors": 0,
+      "commands": 1,
+      "command_lengths": [
+        50
+      ],
+      "moves_used": 50,
+      "pivot_command": null,
+      "cost_usd": 0.0068,
+      "output_tokens": 13460,
+      "seconds_per_call": 29.887
+    }
+  ]
+}

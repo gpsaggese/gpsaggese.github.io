@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env*
+.offline_settings/
+*.sqlite
+*.sqlite-*
+# Paid and dry-run stages: the frozen manifest, results and reports are
+# published; writable stores and ledgers are not.
+experiments/*/store/
+experiments/*/dryrun/
+# Run logs: provider error text may appear in them.
+experiments/*/run_*.log
