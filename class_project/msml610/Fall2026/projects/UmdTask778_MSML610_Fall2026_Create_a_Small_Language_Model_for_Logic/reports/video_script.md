@@ -71,9 +71,11 @@ Docker files are the class template plus a GPU image for training."
 the image is about 0.8 GB compressed instead of several GB of CUDA libraries.
 Inside it, `smoke_cpu.py` runs every stage of our pipeline end to end on a
 tiny model: corpus, pretraining, SFT, sampling, RFT, GRPO and evaluation, in
-about 20 seconds." *(Point at the final `SMOKE OK: 7 stages in ... s` line.)* "The
-real training ran on the Zaratan cluster with the GPU image in
-`Dockerfile.gpu`, run through Apptainer; `docker_images.md` explains both."
+about 20 seconds here; on a slow CPU node it takes a few minutes." *(Point at
+the final `SMOKE OK: 7 stages in ... s` line.)* "The real training ran on the
+Zaratan cluster in a Python environment with the same libraries;
+`Dockerfile.gpu` is a GPU image for reproducing it elsewhere, and
+`docker_images.md` explains both."
 
 If something fails on recording day, say what failed and show the workaround
 (for example, the local venv: `python smoke_cpu.py`).
@@ -110,11 +112,11 @@ runs in under a minute without a GPU.
 |---|---|
 | Accuracy by size and stage | "GSM8K goes from 3% at 1M to 46% at 1.3B. ProofWriter jumps from almost zero after pretraining to 57-68% after post-training." |
 | Stages, with confidence intervals | "SFT and RFT do not move GSM8K significantly. GRPO adds a significant 4.8 points at 10M and 3 points at 119M." |
-| Accuracy by number of steps | "This is the answer to our question. The 50M model is the smallest that solves 2-4-step problems reliably, 80-93%. 10M drops to 49% at four steps; 1M fails after two. Grey area: lengths never seen in training; larger models extrapolate further." |
+| Accuracy by number of steps | "This is the answer to our question. We call a size reliable when it gets at least 80% at every length from 2 to 4 steps, on arithmetic and on word problems. 50M is the smallest: 80-93% on arithmetic, 88-96% on word problems. 10M drops to 49% at four steps; 1M fails after two. Grey area: lengths never seen in training; larger models extrapolate further." |
 | Word problems by steps | "Word problems hit a wall at six steps for every size: length generalization is the open problem." |
 | Held-out templates | "On unseen wording, word problems reach about 50%, English logic stays at 43-48% at every size." |
 | Ablations | "Synthetic-only pretraining: 0.6% on GSM8K. Real data: 36.5%. A curriculum did not help; without logic data, logic disappears completely." |
-| E11 | "Is GRPO better only because it trains longer? We trained supervised on the same problems for the same GPU time: GRPO wins by 11 and 8 points." |
+| E11 | "Is GRPO better only because it trains longer? We fine-tuned with supervised learning on the same problems for the same GPU time: GRPO wins by 11 and 8 points. But that control overfit, so the honest estimate of the reward's own effect is GRPO over RFT: +3 points at 119M, +1 at 358M, which is within noise." |
 | Open models | "Our 119M model beats SmolLM2-1.7B and Qwen2.5-0.5B on GSM8K; Qwen2.5-1.5B is still far ahead." |
 | Cost | "The whole size sweep cost about 139 GPU-hours. The 1.3B model costs 3.3 times the 358M model for 4 more GSM8K points." |
 
@@ -123,16 +125,19 @@ runs in under a minute without a GPU.
 **Show:** `reports/final_report.md`, Summary and section 8.
 
 **G:** "So, the answer: about 50 million parameters is the minimum for
-reliable short multi-step reasoning with our recipe. Below that, models
+reliable multi-step reasoning with our recipe: at least 80% at 2 to 4 steps.
+Below that, models
 handle one or two steps. Above it, gains are small within the training range,
 but larger models extrapolate further."
 
 **B:** "Three lessons. First, data matters more than post-training for real
 benchmarks: synthetic data alone did not transfer. Second, reinforcement
-learning with a plain correctness reward is the post-training that pays off,
-and it is not just extra compute. Third, a lot of the work was debugging: the
-report lists what went wrong, for example GRPO runs that learned nothing
-because dropout was on in the trainer and off in the sampler. We found it
+learning with a plain correctness reward is the only post-training stage that
+raised GSM8K, by about 3 points where it was significant; our supervised
+comparison overfit, so we report that conservative number. Third, a lot of
+the work was debugging: the report lists what went wrong, for example GRPO
+runs that learned nothing because dropout was on in the trainer and off in
+the sampler. We found it
 through the importance-sampling ratio, and the code now stops itself if it
 happens again."
 

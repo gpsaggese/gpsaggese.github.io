@@ -33,20 +33,27 @@ correctness reward (GRPO).
 
 Main findings:
 
-1. **About 50M parameters is the smallest size with reliable short reasoning.**
-   On our synthetic arithmetic problems, the 50M model solves 93% of 2-step and
-   83% of 3-step problems; the 10M model solves 80% and 66%, and the 1M model
-   38% and 14%. Above 50M the gains per size doubling become small for 2-4
+1. **About 50M parameters is the smallest size with reliable multi-step
+   reasoning.** We call a size *reliable* when it reaches at least 80%
+   accuracy at every length from 2 to 4 steps, on both synthetic arithmetic
+   (M1) and word problems (M3), for the GRPO models. The 50M model scores
+   80-93% (arithmetic) and 88-96% (word problems) at 2-4 steps; the 10M
+   model falls to 66% and 49% at 3 and 4 arithmetic steps, the 1M model to
+   14% at 3. Above 50M the gains per size doubling become small for 2-4
    steps.
 2. **Pretraining data decides real-benchmark ability.** A 125M model pretrained
-   only on our synthetic data scores 0.6% on GSM8K; the same size pretrained on
-   90% real math text scores 36.5%. Post-training changes GSM8K by only a few
+   only on our synthetic data scores 0.6% on GSM8K; a 119M model pretrained on
+   90% real math text scores 36.5%. (The two runs also differ in tokens, 2.5B
+   vs 5B, and architecture, Llama-style vs Qwen2.5-style, but no amount of
+   either explains a 0.6% score.) Post-training changes GSM8K by only a few
    points.
 3. **GRPO is the only post-training stage that helps GSM8K, and only at some
    sizes.** It adds a statistically significant 4.8 points over RFT at 10M and
-   3.0 at 119M. At matched compute it beats plain supervised training on the
-   same problems by 11.1 (119M) and 8.3 (358M) points, so the gain comes from
-   the reward, not from the extra training.
+   3.0 at 119M. At matched compute it beats supervised fine-tuning on the
+   same problems by 11.1 (119M) and 8.3 (358M) points, but that control
+   overfit and ended below its starting point, so the conservative estimate
+   of GRPO's own effect is its gain over RFT: +3.0 at 119M (significant) and
+   +0.9 at 358M (within noise).
 4. **Post-training teaches logic.** ProofWriter depth-5 accuracy goes from
    0.4-13% after pretraining to 57-68% after GRPO, at every size.
 5. **Length generalization is the hard limit.** Every size degrades on
@@ -61,8 +68,17 @@ GPU-hours) on UMD's Zaratan cluster; evaluations and ablations come on top.
 ## 1. Problem and Research Questions
 
 The assigned project is to create a small language model for logic and find
-the minimum model size that can perform multi-step reasoning. We made the
-question measurable with five sub-questions:
+the minimum model size that can perform multi-step reasoning. The project idea
+(`research/ideas/draft.Create_a_Small_Large_Language_Model_for_Logic.md`)
+asks three questions; this is where each is answered:
+
+| Idea question | Answer | Where |
+|---|---|---|
+| 1. Minimum parameter count for reliable 2-3-step arithmetic, compared with story coherence in the Kids_Book variant | ~50M non-embedding parameters (reliable = ≥ 80% at 2-4 steps, GRPO models); the Kids_Book comparison can only be made with the literature (TinyStories) | 7.3, 12 |
+| 2. Does exposure to formal logic improve arithmetic word problems? | No transfer measured: removing the logic data slightly *raised* GSM8K / SVAMP | 7.5 |
+| 3. Is a checkable signal more sample-efficient than supervised training? | GRPO beats matched-compute supervised *fine-tuning* by 8-11 GSM8K points; conservatively, GRPO adds +3.0 / +0.9 over RFT. Supervised *pretraining* was not compared at matched compute | 7.6, 12 |
+
+We broke these down into five sub-questions:
 
 | # | Question | Where answered |
 |---|---|---|
@@ -82,6 +98,13 @@ function of the number of steps, separately for every size.
   model trained on synthetic GSM8K-style problems can reach high GSM8K scores;
   Phi-1.5 (Li et al., 2023) used synthetic textbook data. We use TinyGSM as
   one of our training sources.
+- **Small models for narrow domains.** TinyStories (Eldan and Li, 2023)
+  showed that models below 10M total parameters can write fluent, consistent
+  children's stories when the domain is restricted: the "restrict the domain
+  to shrink the model" idea this project tests on math and logic.
+- **Procedurally generated math.** The DeepMind Mathematics Dataset (Saxton
+  et al., 2019) generates algebra and arithmetic problems with controlled
+  difficulty; our M2 generator follows its style (own implementation).
 - **Scaling suites.** Pythia (Biderman et al., 2023) trains several sizes on
   identical data in identical order; we do the same, so size is the only
   variable.
@@ -153,7 +176,7 @@ in training).
 - **Decontamination.** Every training source is filtered against every
   evaluation set with 13-gram overlap (`logic_slm_decontam.py`), and exact eval
   prompts are excluded from SFT and post-training pools.
-- The tokenizer is byte-level BPE with 32,768 tokens, trained on the corpus,
+- The tokenizer is byte-level BPE with 32,763 tokens, trained on the corpus,
   with **one token per digit** (numbers become digit sequences, which small
   models learn to process column by column) and reserved tokens for logic
   symbols.
@@ -272,7 +295,8 @@ Bold: GRPO is significantly better than RFT (paired 95% interval excludes 0).
 - GRPO helps at 10M (+4.8) and 119M (+3.0); at 358M and 1.31B the change is
   within noise.
 - **ProofWriter is the opposite case:** pretrained models score 0.4-13%
-  (most of their completions do not even end with a final answer: 22-59% do);
+  (most of their completions do not even end with a final answer: only 4-59%
+  do, from 4% at 50M to 59% at 1.31B);
   SFT + fixes brings them to 51-64%, and GRPO adds another 2-8 points.
 
 ### 7.3 Minimum Size for Multi-Step Reasoning
@@ -292,9 +316,10 @@ Training used 1-4 steps; 5-8 steps were never seen.
 | 1.31B | 100.0 | 98.4 | 93.3 | 91.6 | 93.5 | 80.2 | 59.0 | 52.0 |
 
 - The 1M model fails beyond 1-2 steps; the 10M model is unreliable at 3-4.
-- **The 50M model is the smallest that solves 2-4-step problems reliably
-  (80-93%).** Going from 50M to 1.31B (26x larger) adds 5-12 points in that
-  range.
+- **The 50M model is the smallest reliable size**: at least 80% accuracy at
+  every length from 2 to 4 steps, on both arithmetic (here: 80-93%) and word
+  problems (below: 88-96%), GRPO models. Going from 50M to 1.31B (26x
+  larger) adds 5-12 arithmetic points in that range.
 - Larger models extrapolate further: at 6 unseen steps, 45% (50M) vs 80%
   (1.31B).
 
@@ -343,16 +368,20 @@ GSM8K greedy accuracy (%) of pretrained models:
 
 - **Synthetic data alone does not transfer** to real benchmarks (0.6% GSM8K),
   even though the v1 model is near perfect on its own synthetic test sets.
+  The two runs differ in more than data: v1 (125M) was pretrained on 2.5B
+  tokens with the older Llama-style configuration, v2 (119M) on 5B tokens
+  with the Qwen2.5-style one. Those differences cannot account for a model
+  that solves almost no real problem, but the gap is not a pure data effect.
 - **A curriculum** (synthetic problems ordered easy to hard during pretraining)
   slightly hurts at both sizes.
 - **Removing logic data** (5% of tokens, given to math instead) raises
   GSM8K/SVAMP by 0.6-5 points but lowers MATH-500 at 50M (5.8 → 3.4) and removes
   logic ability entirely: logic does not emerge from math text.
 
-### 7.6 GRPO vs. Matched-Compute Supervised Training (E11)
+### 7.6 GRPO vs. Matched-Compute Supervised Fine-Tuning (E11)
 
-To separate "the reward helps" from "more training helps", we trained the same
-RFT checkpoints with plain supervised learning on the same 25,466 problems
+To separate "the reward helps" from "more training helps", we fine-tuned the
+same RFT checkpoints with plain supervised learning on the same 25,466 problems
 GRPO used, with the datasets' own solutions, for slightly more GPU time than
 GRPO used (119M: 4,482 s vs 3,673 s; 358M: 6,546 s vs 5,440 s).
 
@@ -363,12 +392,24 @@ GRPO used (119M: 4,482 s vs 3,673 s; 358M: 6,546 s vs 5,440 s).
 | 119M | SVAMP | 36.3 | 48.3 | +12.0 [+7.0, +17.0] |
 | 358M | SVAMP | 51.7 | 57.0 | +5.3 [+0.3, +10.3] |
 
-Supervised training on the gold solutions makes the models *worse* than their
-starting point (RFT: 35.4 and 41.4 on GSM8K), while GRPO on the same problems
-makes them better. Our interpretation: the gold solutions are written in other
-styles (several source datasets), so imitating them pulls the model away from
-what it already does well; the reward lets the model keep its own way of
-solving and only reinforces what works.
+Supervised fine-tuning on the gold solutions makes the models *worse* than
+their starting point (RFT: 35.4 and 41.4 on GSM8K), while GRPO on the same
+problems makes them better. This control is not a clean "more training"
+baseline:
+
+- **It overfit.** It made about 21 passes over the same 25k problems, and its
+  best checkpoint (by validation pass@8) came after about 10 (epoch 2 of 5).
+  The 8-11-point gap therefore overstates what the reward itself adds.
+- **The conservative estimate** of GRPO's own effect is its gain over its
+  starting point, RFT: +3.0 GSM8K points at 119M (significant) and +0.9 at
+  358M (within noise; section 7.2).
+- **A possible second cause:** the gold solutions are written in other
+  styles (several source datasets), so imitating them may pull the model away
+  from what it already does well, while the reward lets it keep its own way of
+  solving.
+
+E11 is supervised *fine-tuning*. The project idea's question 3 asks about
+supervised *pretraining*; that comparison at matched compute was not run.
 
 ### 7.7 Comparison with Open Models
 
@@ -416,7 +457,7 @@ of the cost at 1M-10M and 6% at 1.31B.
 |---|---|---|
 | Synthetic-only v1 models: 0.6% GSM8K | Evaluating v1 on real benchmarks | Plan v2: 90% real math data, Qwen2.5-style models, new corpus |
 | ProofWriter below the "always unknown" baseline; eval set was depth-0 only | Pre-SFT failure analysis of the 1.31B model | Fix B: 60k ProofWriter problems with worked proofs; new depth-5 eval set (350 per depth 0-5) |
-| Long arithmetic: models dropped terms or flipped signs | Same analysis (extrapolation 21-36%, flat with size) | Fix C: M1 "state-tracking" steps, each step rewrites the remaining expression |
+| Long arithmetic: models dropped terms or flipped signs | Same analysis (pretrained 5-8-step arithmetic 22.2 / 20.8 / 25.4% at 119M / 358M / 1.31B: flat with size) | Fix C: M1 "state-tracking" steps, each step rewrites the remaining expression |
 | MATH-500: a third of misses had no final answer | 144-178 completions per model hit the 512-token limit | Fix E: MATH-500 evaluated with 1,024 new tokens |
 | Six GRPO runs learned nothing | Importance-sampling ratio 0.27: the trainer scored answers with dropout on, vLLM sampled with dropout off | GRPO loads the model with dropout 0 and stops itself if the ratio is below a threshold |
 | GRPO at 1M collapsed at lr 1e-4 | Training reward fell; sampled answers became near-identical | Rerun at lr 2e-5 (the discarded run is recorded in the GRPO summary) |
@@ -446,8 +487,11 @@ of the cost at 1M-10M and 6% at 1.31B.
 - **Phone demo** (`deploy/phone/README.md`). `deploy/gguf_export.py` converts a
   checkpoint to GGUF (f16, Q8_0, Q4_K_M) for llama.cpp-based phone apps, with
   the chat template embedded, and checks that the GGUF tokenizer and greedy
-  outputs match the Hugging Face model. The demo runs fully offline on the
-  phone.
+  outputs match the Hugging Face model. On the six released models every
+  check passed (907 / 907 identical token ids, 20 / 20 identical greedy
+  answers), and the files to ship (6 MB at 1M to 831 MB at 1.31B) score
+  within noise of the original models (`results/phone/`). The demo runs fully
+  offline on the phone.
 
 ## 11. Reproducibility
 
@@ -458,21 +502,29 @@ of the cost at 1M-10M and 6% at 1.31B.
   `results/seeds/` (sampling-seed spread).
 - `UmdTask778_..._Logic.example.ipynb` regenerates the tables and figures from
   these files on a laptop in under a minute.
-- `smoke_cpu.py` runs every stage end to end on CPU in seconds; the class
-  Docker image runs it as a test.
+- `smoke_cpu.py` runs every stage end to end on CPU (seconds on a laptop, a
+  few minutes on a slow CPU node); the class Docker image runs it as a test.
 - Commands for the full pipeline are in the project `README.md`.
 
 ## 12. Conclusions
 
 - **Answer to the assigned question:** with our recipe, about **50M
-  parameters** is the smallest size that solves 2-4-step arithmetic and word
-  problems reliably (80-96%); 10M models handle 1-2 steps; 1M models handle
-  single steps only.
+  parameters** is the smallest reliable size (≥ 80% at 2-4 steps, GRPO
+  models: 80-93% on arithmetic, 88-96% on word problems); 10M models handle
+  1-2 steps; 1M models handle single steps only.
+- **Compared with stories:** no Kids_Book sibling results exist, so the
+  comparison rests on the literature: TinyStories reports coherent stories
+  below 10M total parameters, while reliable multi-step reasoning here needs
+  ~50M non-embedding parameters. That suggests reasoning needs more capacity
+  than story coherence, but data, metrics and parameter counting differ, so
+  it is only indicative.
 - Real pretraining data, not post-training, provides the ability on real
   benchmarks; synthetic checkable data is useful for structure and for
   measuring steps, not as the only data.
-- GRPO with a correctness reward is the post-training method that pays off,
-  and it beats supervised training at matched compute by 8-11 GSM8K points.
+- GRPO with a correctness reward is the only post-training stage that raised
+  GSM8K. It beats matched-compute supervised fine-tuning by 8-11 points, but
+  that control overfit; its conservative gain over RFT is +3.0 points at 119M
+  (significant) and +0.9 at 358M (within noise).
 - Logic must be in the data: it does not emerge from math, and post-training
   on worked proofs is what makes ProofWriter work at all sizes.
 - Open problems: length generalization beyond the training range, and
@@ -485,11 +537,15 @@ of the cost at 1M-10M and 6% at 1.31B.
   Models Across Training and Scaling. ICML.
 - Cobbe, K. et al. (2021). Training Verifiers to Solve Math Word Problems.
   arXiv:2110.14168.
+- Eldan, R., Li, Y. (2023). TinyStories: How Small Can Language Models Be and
+  Still Speak Coherent English? arXiv:2305.07759.
 - Li, Y. et al. (2023). Textbooks Are All You Need II: phi-1.5 technical
   report. arXiv:2309.05463.
 - Liu, B. et al. (2023). TinyGSM: achieving >80% on GSM8k with small language
   models. arXiv:2312.09241.
 - Qwen Team (2024). Qwen2.5 Technical Report. arXiv:2412.15115.
+- Saxton, D., Grefenstette, E., Hill, F., Kohli, P. (2019). Analysing
+  Mathematical Reasoning Abilities of Neural Models. ICLR.
 - Shao, Z. et al. (2024). DeepSeekMath: Pushing the Limits of Mathematical
   Reasoning in Open Language Models. arXiv:2402.03300.
 - Tafjord, O., Dalvi, B., Clark, P. (2021). ProofWriter: Generating

@@ -21,14 +21,18 @@ reinforcement learning with a correctness reward (GRPO).
 | Synthetic arithmetic, 3 steps (%) | 14.3 | 65.5 | 83.2 | 87.4 | 91.6 | 93.3 |
 | Training compute (SU) | 324 | 458 | 874 | 1,669 | 3,870 | 12,759 |
 
-- **~50M parameters is the smallest size with reliable 2-3-step reasoning.**
+- **~50M parameters is the smallest size with reliable multi-step
+  reasoning.** *Reliable* means at least 80% accuracy at every length from 2
+  to 4 steps, on both synthetic arithmetic and word problems (GRPO models):
+  50M scores 80-93% and 88-96%; 10M falls to 49% at 4 arithmetic steps.
 - Pretraining provides almost all of the GSM8K ability: SFT and RFT move it by
   less than 2.5 points, and GRPO adds a significant 3-5 points only at 10M and
   119M. Post-training is what teaches the logic task (ProofWriter 0.4-13% after
   pretraining, 57-68% after GRPO).
-- GRPO's gain comes from the reward, not from extra training: at matched
-  compute it beats supervised training on the same problems by 8-11 GSM8K
-  points (119M and 358M).
+- At matched compute GRPO beats supervised fine-tuning on the same problems
+  by 8-11 GSM8K points (119M and 358M). That control overfit, so the
+  conservative estimate of GRPO's own gain is its gain over RFT: +3.0 points
+  at 119M (significant), +0.9 at 358M (within noise).
 - Our 119M model beats every open model up to 1.7B on GSM8K except
   Qwen2.5-1.5B (SmolLM2-1.7B: 27.1%, Qwen2.5-0.5B: 34.6%).
 
@@ -66,7 +70,7 @@ All paths are relative to this directory.
 | `pretrain.py`, `sft.py`, `posttrain_sample.py`, `grpo.py` | The training stages |
 | `evaluate.py`, `baseline_eval.py`, `seed_eval.py` | Evaluation of our models and of open models |
 | `confidence_intervals.py`, `analyze_eval.py`, `e11_pairs.py` | Analysis and the matched-compute control |
-| `smoke_cpu.py`, `configs/smoke_cpu.json` | Every stage end to end on CPU in seconds |
+| `smoke_cpu.py`, `configs/smoke_cpu.json` | Every stage end to end on CPU (seconds on a laptop) |
 | `try_models.py` | Try trained models on your own problems |
 | `deploy/` | Hugging Face release (model cards, upload, demo Space) and the phone demo (`deploy/gguf_export.py`, `deploy/phone/`) |
 | `results/` | Committed evaluation summaries, post-training statistics, confidence intervals, cost |
@@ -111,7 +115,8 @@ Python 3.12:
 ## Quick Start (Laptop, No GPU)
 
 ```bash
-# Every stage end to end on a 2-layer model (a few seconds).
+# Every stage end to end on a 2-layer model: seconds on a laptop,
+# a few minutes on a slow CPU node.
 > python smoke_cpu.py --out models/smoke_cpu
 
 # Generate and look at synthetic problems.
@@ -226,7 +231,7 @@ llama.cpp phone apps, fully offline).
 | Program-generated problems with checkable steps | Unlimited, correct-by-construction data; step validity can be measured, not only final answers | Only final-answer metrics |
 | Rewards from the datasets' answers only | No model-judge bias; the signal is exactly the evaluation metric | A trained verifier model (dropped 2026-11-23) |
 | SFT checkpoint chosen by pass@8, not accuracy | pass@k measures the diversity that RFT and GRPO need (Cobbe et al. 2021) | Validation loss or greedy accuracy |
-| Matched-compute control for GRPO (E11) | Separates the effect of the reward from the effect of more training | Comparing GRPO with its starting point only |
+| Matched-compute control for GRPO (E11) | Separates the effect of the reward from the effect of more training (the control overfit, so the report also gives the conservative GRPO − RFT gain) | Comparing GRPO with its starting point only |
 | 13-gram decontamination + exact-prompt exclusion | Benchmarks must be unseen; GSM8K-style data is widely copied | Exact-match removal only |
 | Bootstrap confidence intervals, paired across stages | Many stage differences are 1-2 points; intervals tell them from noise | Point estimates only |
 
