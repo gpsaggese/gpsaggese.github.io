@@ -15,7 +15,8 @@ settings of `configs/smoke_cpu.json`:
 
 It checks that the code path of each stage works (shapes, file formats,
 checkpoints, metrics files); the model is far too small to learn the tasks.
-It takes a few minutes on a laptop and is what the Docker test runs.
+It takes seconds on a laptop and a few minutes on a slow CPU node (174 s on a
+Zaratan CPU node); the Docker test runs it.
 
 Example:
 

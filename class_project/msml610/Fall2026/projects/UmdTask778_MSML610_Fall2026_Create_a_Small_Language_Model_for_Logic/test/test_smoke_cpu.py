@@ -69,6 +69,10 @@ class Test_config:
 
 
 class Test_run:
+    # Every stage end to end: seconds on a laptop, minutes on a slow CPU node.
+    # Skipped by `pytest -m "not slow"`; `test_docker_template.py::test3`
+    # runs it inside the CPU image.
+    @pytest.mark.slow
     def test_full_pipeline_on_cpu(self, tmp_path) -> None:
         """
         All seven stages run and leave their checkpoints and metrics behind.

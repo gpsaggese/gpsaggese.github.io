@@ -76,9 +76,10 @@ convert a Docker image. Build the GPU image on a machine with Docker, then:
 > apptainer exec --nv --bind $PWD slm_gpu.sif python -c "import torch; print(torch.cuda.is_available())"
 ```
 
-`--nv` exposes the node's GPUs. The team's runs on Zaratan used a Python
-environment with the same pinned packages (see `sync_wandb.sh`), so the image
-is for reproducing the runs elsewhere, not a requirement for the cluster.
+`--nv` exposes the node's GPUs. The team's cluster runs did not use this
+image: they used a Python environment on Zaratan with the same libraries (and a
+separate environment with its own torch version for vLLM sampling). The GPU
+image is for reproducing the runs elsewhere.
 
 ## CPU Smoke Run
 
@@ -100,8 +101,9 @@ tiny settings of `configs/smoke_cpu.json`:
   learn the tasks, so accuracy is not checked (it is 0).
 - It reads no real data and downloads nothing: real-data options point to an
   empty directory, so it behaves the same on a laptop and on the cluster.
-- Takes a few seconds: 3 s directly on an M-series Mac, ~21 s inside the CPU
-  Docker image (most of it is the first import of torch).
+- Takes seconds on a laptop (3 s on an M-series Mac, ~21 s inside the CPU Docker
+  image, mostly the first import of torch) and a few minutes on a slow CPU
+  node (174 s on a Zaratan CPU node).
 - Outputs go to `--out` (default `models/smoke_cpu/`, gitignored), with a
   summary in `<out>/smoke_summary.json`.
 
