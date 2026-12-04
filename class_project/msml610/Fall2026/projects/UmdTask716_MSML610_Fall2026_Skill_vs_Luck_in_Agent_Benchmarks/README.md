@@ -19,7 +19,9 @@ Chandrashekar), tracked in
     samples per task at 2 temperatures, scored again here
 - The paper draft is
   [`papers/Skill_vs_Luck_in_Agent_Benchmarks/paper.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Skill_vs_Luck_in_Agent_Benchmarks/paper.md),
-  built with `make` in its dir
+  built with `make` in its dir, which needs `pandoc`, `typst`, and the TeX Gyre
+  Termes and Cursor fonts (e.g., `brew install pandoc typst` and
+  `brew install --cask font-tex-gyre-termes font-tex-gyre-cursor`)
 
 ## Results So Far
 

@@ -150,24 +150,24 @@ $\hat{\theta}_a = \frac{1}{NR} \sum_{i,r} s_{a,i,r}$. Its variance has a task
 part and a run part,
 
 $$
-\mathrm{Var}(\hat{\theta}_a) = \frac{\sigma^2_{task}}{N}
-+ \frac{\sigma^2_{run}}{N R},
+\mathrm{Var}(\hat{\theta}_a) = \frac{\sigma^2_{\text{task}}}{N}
++ \frac{\sigma^2_{\text{run}}}{N R},
 $$
 
-where $\sigma^2_{task}$ is the variance of the expected outcome across tasks
-and $\sigma^2_{run}$ is the mean variance of the outcome across runs of the
-same task. The run share is $\sigma^2_{run} / (\sigma^2_{task} +
-\sigma^2_{run})$, the part of the variance of a single outcome that is run
+where $\sigma^2_{\text{task}}$ is the variance of the expected outcome across tasks
+and $\sigma^2_{\text{run}}$ is the mean variance of the outcome across runs of the
+same task. The run share is $\sigma^2_{\text{run}} / (\sigma^2_{\text{task}} +
+\sigma^2_{\text{run}})$, the part of the variance of a single outcome that is run
 luck.
 
 ## Problem 1: Which Gaps Are Real?
 
 For two agents scored on the same tasks, the paired difference has standard
-deviation $\sigma_{pair}$ per task. Resolving a gap $\Delta$ at level $\alpha$
+deviation $\sigma_{\text{pair}}$ per task. Resolving a gap $\Delta$ at level $\alpha$
 and power $1 - \beta$ requires about
 
 $$
-N \geq \frac{(z_{1 - \alpha / 2} + z_{1 - \beta})^2 \, \sigma^2_{pair}}{\Delta^2}
+N \geq \frac{(z_{1 - \alpha / 2} + z_{1 - \beta})^2 \, \sigma^2_{\text{pair}}}{\Delta^2}
 $$
 
 tasks. The question is how many of the gaps on a leaderboard clear this bar,
@@ -249,9 +249,9 @@ marked as an extra look.
   - Binomial: $p - \sqrt{p(1 - p)/n} \, \mathbb{E}[\max_K Z]$
   - Paired: $p - \sqrt{v/2} \, \mathbb{E}[\max_K Z]$, where $v$ is the mean
     over pairs of candidates of the variance of their score difference
-  - Empirical Bayes: the mean of the $K$ scores plus
-    $B (p - \text{mean})$, with $B = \max(0, 1 - (v/2) / \text{variance of the
-    } K \text{ scores})$
+  - Empirical Bayes: $\bar{p} + B (p - \bar{p})$, where $\bar{p}$ and $s^2$
+    are the mean and the variance of the $K$ scores, and
+    $B = \max(0, 1 - (v/2) / s^2)$
   - Conditional: the median-unbiased estimate of the winner's mean given that
     it won [@andrews2024winners], with ties broken by a jitter of half a task
   - Hybrid (an extra look): the conditional estimate restricted to a
@@ -343,7 +343,7 @@ benchmark-specific. HumanEval+ is worth about 119 equally informative tasks
 ## How Much Does Picking the Best of K Inflate a Score?
 
 On the public samples, the best of K runs is above the runs left out by just
-what $\sigma_{run} \, \mathbb{E}[\max_K Z]$ predicts, from 1.2 points for
+what $\sigma_{\text{run}} \, \mathbb{E}[\max_K Z]$ predicts, from 1.2 points for
 $K = 2$ to 4.0 points for $K = 20$, with ratios of measured to predicted
 inflation of 1.00 to 1.04 (Fig. 7). On our runs, with 3 or 5 runs per cell,
 the inflation is 1.41 times the prediction at $K = 2$, since the plug-in
@@ -361,8 +361,8 @@ $K = 2$ to 5.1 points for $K = 20$ on HumanEval+, and from 0.6 to 2.5 points on
 MBPP+.
 
 Fig. 8 shows the mean error of each correction. The binomial rule corrects
-too much, more as $K$ grows (-4.9 and -4.3 points at $K = 20$), and the
-spec's $\sqrt{2 \ln K}$ rule corrects even more (-8.0 and -6.4 points).
+too much, more as $K$ grows (−4.9 and -4.3 points at $K = 20$), and the
+spec's $\sqrt{2 \ln K}$ rule corrects even more (−8.0 and -6.4 points).
 Empirical Bayes corrects too little as $K$ grows (+2.0 and +1.6 points), since
 the spread of the $K$ scores also holds the real differences between the
 variants. The conditional estimate is right
@@ -384,7 +384,7 @@ leader picked on a random half of the tasks and scored on the other half
 first. The rules that assume equal candidates correct too much: -4.95 points
 for the binomial rule, -3.84 for the paired rule, and -6.25 for the spec.
 Empirical Bayes leaves most of the drop (+1.56 points) but has the lowest RMSE
-(3.70 points), and the hybrid estimate comes closest on average (-1.01 points,
+(3.70 points), and the hybrid estimate comes closest on average (−1.01 points,
 RMSE 5.42), so no correction is within 1 point on the leaderboard.
 
 ## Which Predictions Held?
@@ -399,7 +399,7 @@ conditional estimate missed by more than 1 point on average.
 : Pre-registered predictions that held.
 
 | Phase | Studies | Held |
-| :--- | :--- | ---: |
+| :--------------------- | :----------------------------- | ----------: |
 | Coding runs | Run luck, pairs, temperatures | 4 of 7 |
 | Phase 2 | Records, 1-run estimator, temperature 0.2, more models | 8 of 13 |
 | Milestones 3 and 4 | Transfer, best of K runs and variants | 10 of 15 |
