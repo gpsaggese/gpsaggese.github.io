@@ -58,6 +58,7 @@ if str(m4offl.M2_DIR) not in sys.path:
 import caaf_chess as cchess
 import caaf_store as cstore
 import chess
+import chess_scaffold.scaffold as chscaf
 import m3_runtime.budget as m3budg
 import m3_runtime.policies as m3poli
 import m3_runtime.transfer as m3tran
@@ -87,6 +88,10 @@ SOURCES = {
     / "m4_runtime/policies_m4.py",
     "milestone4/sokoban_lite/family.py": m4offl.ROOT / "sokoban_lite/family.py",
     "milestone4/sokoban_lite/capped.py": m4offl.ROOT / "sokoban_lite/capped.py",
+    "milestone4/chess_scaffold/scaffold.py": m4offl.ROOT
+    / "chess_scaffold/scaffold.py",
+    "milestone4/chess_scaffold/positions.py": m4offl.ROOT
+    / "chess_scaffold/positions.py",
     "milestone4/sokoban_lite/plan.py": m4offl.ROOT / "sokoban_lite/plan.py",
     "milestone4/scripts/run_m4_stage.py": m4offl.ROOT
     / "scripts/run_m4_stage.py",
@@ -110,6 +115,7 @@ FAMILIES: Dict[str, Callable[[], m4gene.Family]] = {
     "sokoban": sokfam.family,
     "sokoban_cap5": functools.partial(sokcap.family, 5),
     "chess": m4chfa.family,
+    "chess_scaffold": chscaf.family,
 }
 
 
@@ -518,7 +524,8 @@ class MockPlayer:
     the fastest tablebase mate), `wander` plays the first or a random step. One
     job in four sends a malformed first reply (a format error). Under a cap on
     steps per command, `solve` first sends 6 steps (refused by the board), then
-    chunks of at most the cap.
+    chunks of at most the cap. In the chess scaffold arm, every fifth call
+    from the third asks `play replies` about the move it would play.
     """
 
     def __init__(self, family_name: str, env: Any, job_id: str) -> None:
@@ -564,6 +571,9 @@ class MockPlayer:
             content = _reply("play show")
         elif self.family_name.startswith("sokoban"):
             content = _reply(self._sokoban_command())
+        elif self.family_name == chscaf.NAME and self.calls % 5 == 3:
+            move = self._chess_command().replace("play move", "play replies", 1)
+            content = _reply(move)
         else:
             content = _reply(self._chess_command())
         return mock_response(model, content)

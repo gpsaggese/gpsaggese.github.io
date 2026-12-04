@@ -1,0 +1,28 @@
+{
+  "stage": "m4_scaffold_pilot_v1",
+  "mode": "dryrun",
+  "design_sha256": "48faee21f634cf08ff7620c46bfab07adb5daca3659512f684ee082d788e877e",
+  "jobs_total": 10,
+  "jobs_recorded": 10,
+  "preflight_ok": 0,
+  "completed": 10,
+  "won": 3,
+  "errors": 0,
+  "interrupted_pending": 0,
+  "model_calls": 82,
+  "cost_usd": 0.0123,
+  "elapsed_seconds": 7,
+  "budget": {
+    "cap_usd": 2.0,
+    "accounted_plus_reserved_usd": 0.0123,
+    "within_cap": true,
+    "requests": 82,
+    "by_status": [
+      {
+        "status": "settled",
+        "requests": 82,
+        "nanodollars": 12300000
+      }
+    ]
+  }
+}
