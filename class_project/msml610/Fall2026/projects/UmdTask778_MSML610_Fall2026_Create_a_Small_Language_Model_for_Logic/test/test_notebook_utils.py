@@ -64,6 +64,17 @@ class Test_parse_run_name:
 
 
 class Test_results_tables:
+    def test_math500_parts_get_separate_sets(self, tmp_path) -> None:
+        """
+        The 512- and 1,024-token MATH-500 results do not depend on file order.
+        """
+        root = tmp_path / "eval"
+        _write_eval(root, "grpo2_q10m", "real", {"real_math500": {"exact_match": 0.01}})
+        _write_eval(root, "grpo2_q10m", "math1024", {"real_math500": {"exact_match": 0.03}})
+        df = ut.load_eval_results(str(root))
+        assert ut.accuracy_table(df, "real_math500@1024").loc["10M", "grpo"] == 3.0
+        assert ut.accuracy_table(df, "real_math500").loc["10M", "grpo"] == 1.0
+
     def test_load_is_long_format(self, fake_results) -> None:
         assert set(fake_results.columns) >= {"run", "stage", "size", "variant", "set",
                                              "exact_match"}

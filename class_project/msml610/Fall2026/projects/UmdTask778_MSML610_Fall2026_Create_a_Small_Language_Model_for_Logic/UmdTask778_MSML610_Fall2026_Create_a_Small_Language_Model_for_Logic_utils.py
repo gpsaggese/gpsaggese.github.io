@@ -152,14 +152,15 @@ SIZE_LABELS: Dict[str, str] = {
 }
 
 
-def model_sizes_table(vocab_size: int = 32_000) -> pd.DataFrame:
+def model_sizes_table(vocab_size: int = 32_763) -> pd.DataFrame:
     """
     Architecture and parameter counts of the six model sizes.
 
     The models are built on the `meta` device (shapes only, no memory), so the
     1.3B model is counted instantly on any laptop.
 
-    :param vocab_size: tokenizer size (32k in plan v2)
+    :param vocab_size: tokenizer size (32,763: `vocab_size` of the released
+        model configs)
     :return: one row per size
     """
     import torch
@@ -292,8 +293,10 @@ def find_checkpoint(size: str = "q0.5b") -> Optional[str]:
     Find a trained GRPO checkpoint of `size`, if one is on this machine.
 
     Looks at `$LOGIC_SLM_MODEL` first, then `models/grpo2_<size>/final`. The
-    checkpoints are not in git (they are on the cluster and in a private
-    Hugging Face repository), so this usually returns None on a laptop.
+    checkpoints are not in git; the six GRPO models are public on Hugging Face
+    (huggingface.co/ShigaGo9) and can be downloaded into that folder, e.g.
+    `hf download ShigaGo9/logi-zoro-358M --local-dir models/grpo2_q0.5b/final`.
+    Returns None when no checkpoint is on this machine.
     """
     env = os.environ.get("LOGIC_SLM_MODEL", "")
     candidates = [env] if env else []
@@ -318,9 +321,13 @@ STAGE_PREFIXES: List[Tuple[str, str]] = [
 STAGE_ORDER = ["pretrained", "sft", "sft_fixes", "rft", "grpo"]
 # Eval-set name -> readable label.
 SET_LABELS: Dict[str, str] = {
-    "real_gsm8k-test": "GSM8K", "real_svamp": "SVAMP", "real_math500": "MATH-500",
-    "real_pw-depth5": "ProofWriter d5",
+    "real_gsm8k-test": "GSM8K", "real_svamp": "SVAMP", "real_math500@1024": "MATH-500",
+    "real_math500": "MATH-500 (512 tokens)", "real_pw-depth5": "ProofWriter d5",
 }
+# MATH-500 is evaluated twice for most runs: with 512 new tokens (part `real/`)
+# and with 1,024 (part `math1024/`, the reported number). The 1,024-token
+# result gets its own set name, as in `deploy/model_card.py`.
+MATH1024_PART = "math1024"
 
 
 def parse_run_name(run: str) -> Dict[str, str]:
@@ -352,16 +359,18 @@ def load_eval_results(root: str = os.path.join(RESULTS_DIR, "eval")) -> pd.DataF
     Read every `eval_metrics.json` under `root` into one long table.
 
     :return: one row per (run, eval set) with the run's stage / size / variant,
-        the set name and its metrics (exact_match, pass@k, ...)
+        the set name and its metrics (exact_match, pass@k, ...); MATH-500 at
+        1,024 new tokens is the set `real_math500@1024`
     """
     rows = []
     for path in sorted(glob.glob(os.path.join(root, "*", "*", "eval_metrics.json"))):
+        part = os.path.basename(os.path.dirname(path))
         run = os.path.basename(os.path.dirname(os.path.dirname(path)))
         with open(path) as f:
             per_set = json.load(f)["per_set"]
         for set_name, metrics in per_set.items():
             row = parse_run_name(run)
-            row["set"] = set_name
+            row["set"] = f"{set_name}@1024" if part == MATH1024_PART else set_name
             row.update({k: v for k, v in metrics.items() if isinstance(v, (int, float))})
             rows.append(row)
     df = pd.DataFrame(rows)
@@ -395,8 +404,10 @@ def accuracy_table(df: pd.DataFrame, set_name: str, metric: str = "exact_match")
 def size_params() -> Dict[str, float]:
     """
     Non-embedding parameters (millions) per size label, for x axes.
+
+    Counted with `model_sizes_table` (e.g. 50M = 50,347,392).
     """
-    return {"1M": 1.0, "10M": 10.0, "50M": 50.4, "119M": 119.0, "358M": 358.0, "1.31B": 1310.0}
+    return {"1M": 1.0, "10M": 10.0, "50M": 50.3, "119M": 118.6, "358M": 357.9, "1.31B": 1310.3}
 
 
 def plot_accuracy_by_size(df: pd.DataFrame, sets: List[str], stages: List[str] = None,

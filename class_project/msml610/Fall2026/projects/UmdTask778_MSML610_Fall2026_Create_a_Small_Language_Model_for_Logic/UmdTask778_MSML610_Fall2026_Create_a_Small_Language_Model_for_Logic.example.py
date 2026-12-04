@@ -32,7 +32,9 @@
 # This notebook loads the evaluation results of every model and stage and
 # answers the project's questions:
 #
-# - What is the **minimum size** for reliable 2-3-step reasoning?
+# - What is the **minimum size** for reliable multi-step reasoning? *Reliable*
+#   means at least 80% accuracy at every length from 2 to 4 steps, on both
+#   synthetic arithmetic (M1) and word problems (M3), for the GRPO models.
 # - How do accuracy and generalization **scale with size**?
 # - What does **each training stage** add?
 # - Does **real data** help over synthetic-only data? Does a **curriculum**?
@@ -154,10 +156,10 @@ display(ut.accuracy_by_steps(df, "l1", stage="grpo"))
 # - The ~1M model fails beyond one step (51% at 1 step, 14% at 3 steps of
 #   arithmetic): it learned the format, not the computation.
 # - ~10M is the first size that handles 2 steps most of the time (80%) but is
-#   unreliable at 3 (66%).
-# - **~50M is the smallest size with reliable 2-3-step reasoning** (93% / 83%
-#   on arithmetic, 96% / 92% on word problems). Bigger models mainly add
-#   robustness at more steps.
+#   unreliable at 3 and 4 (66% / 49% on arithmetic).
+# - **~50M is the smallest reliable size** (≥ 80% at 2-4 steps: 80-93% on
+#   arithmetic, 88-96% on word problems). Bigger models mainly add robustness
+#   at more steps.
 # - Beyond the training range everything degrades. Arithmetic extrapolates
 #   partly (the 1.31B model keeps 52% at 8 steps), word problems collapse after
 #   5 steps at every size: the models learned the lengths they saw.
@@ -171,7 +173,7 @@ display(ut.accuracy_by_steps(df, "l1", stage="grpo"))
 # with proofs up to 5 steps.
 
 # %%
-for set_name in ["real_gsm8k-test", "real_svamp", "real_math500", "real_pw-depth5"]:
+for set_name in ["real_gsm8k-test", "real_svamp", "real_math500@1024", "real_pw-depth5"]:
     print(ut.SET_LABELS[set_name])
     display(ut.accuracy_table(df, set_name))
 
@@ -280,13 +282,15 @@ for size in ["q125m", "q0.5b"]:
     display(ut.compare_runs(df, {"RFT (start)": f"rft_{size}",
                                  "E11 supervised": f"e11_{size}",
                                  "GRPO": f"grpo2_{size}"},
-                            ["real_gsm8k-test", "real_svamp", "real_math500", "real_pw-depth5"]))
+                            ["real_gsm8k-test", "real_svamp", "real_math500@1024", "real_pw-depth5"]))
 
 # %% [markdown]
-# At matched compute GRPO beats supervised training by 8-11 points on GSM8K.
-# The control even falls below its starting point (it overfits after ~21
-# passes over the 25k problems), so the fair estimate of GRPO's own gain is
-# the smaller GRPO - RFT difference (+3.0 at 119M, +0.9 at 358M).
+# At matched compute GRPO beats supervised fine-tuning by 8-11 points on
+# GSM8K. The control even falls below its starting point (it overfits: ~21
+# passes over the 25k problems, best checkpoint after ~10), so the
+# conservative estimate of GRPO's own gain is the smaller GRPO - RFT
+# difference: +3.0 GSM8K points at 119M (significant) and +0.9 at 358M
+# (within noise).
 #
 # GRPO's training reward rose at every size:
 
@@ -337,10 +341,16 @@ _ = ut.plot_cost_vs_accuracy(df, cost, save_as=fig_name("cost_vs_gsm8k"))
 # %% [markdown]
 # ## 8. Try a trained model
 #
-# The checkpoints are not in git (they are on the cluster and in a private
-# Hugging Face repository). If one is on this machine (set
-# `LOGIC_SLM_MODEL=/path/to/model` or put it in `models/grpo2_<size>/final`),
-# the cell below solves a few problems with it; otherwise it is skipped.
+# The checkpoints are not in git. The six GRPO models are public on Hugging
+# Face (huggingface.co/ShigaGo9); download one into `models/grpo2_<size>/final`,
+# e.g.
+#
+# ```bash
+# > hf download ShigaGo9/logi-zoro-358M --local-dir models/grpo2_q0.5b/final
+# ```
+#
+# or set `LOGIC_SLM_MODEL=/path/to/model`. The cell below then solves a few
+# problems with it; otherwise it is skipped.
 
 # %%
 checkpoint = ut.find_checkpoint("q0.5b")
@@ -362,16 +372,19 @@ else:
 # ## Conclusions
 #
 # 1. **Minimum size:** ~50M non-embedding parameters is the smallest size with
-#    reliable 2-3-step reasoning on our synthetic tasks; ~1M learns only the
-#    format, ~10M handles 2 steps but not 3.
+#    reliable multi-step reasoning (≥ 80% at 2-4 steps on arithmetic and word
+#    problems, GRPO models); ~1M learns only the format, ~10M handles 2 steps
+#    but not 3-4.
 # 2. **Scale:** GSM8K accuracy rises steadily with size (2.9% -> 46.3% from 1M
 #    to 1.31B) with diminishing returns per parameter.
 # 3. **Stages:** pretraining provides most of the math ability. SFT + fixes
 #    matters for logic (ProofWriter +45 to +62 points), RFT adds little, and
 #    GRPO is the only later stage that raises GSM8K, significantly at 10M and
 #    119M.
-# 4. **Checkable reward:** at matched compute, GRPO beats supervised training
-#    on the same problems by 8-11 points.
+# 4. **Checkable reward:** at matched compute, GRPO beats supervised
+#    fine-tuning on the same problems by 8-11 GSM8K points; because that control
+#    overfit, the conservative estimate of GRPO's own gain is +3.0 (119M) and
+#    +0.9 (358M) points over RFT.
 # 5. **Data:** real data is essential for real benchmarks; a curriculum did
 #    not help and logic data did not transfer to arithmetic.
 # 6. **Generalization** remains the weak point: new phrasings cost ~45 points

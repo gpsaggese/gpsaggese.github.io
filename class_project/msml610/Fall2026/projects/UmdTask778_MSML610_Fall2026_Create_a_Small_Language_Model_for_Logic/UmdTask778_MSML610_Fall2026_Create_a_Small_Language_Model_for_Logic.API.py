@@ -173,7 +173,7 @@ display(pd.Series(scores).round(3))
 # - format markers and logic symbols (`####`, `->`, `=>`, `Solution:`, ...)
 #   are reserved tokens that are never split.
 #
-# The real tokenizer has 32k tokens and was trained on the full corpus; here a
+# The real tokenizer has 32,763 tokens and was trained on the full corpus; here a
 # small one is trained on 2,000 generated examples in a second.
 
 # %%
