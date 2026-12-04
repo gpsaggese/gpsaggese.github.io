@@ -84,6 +84,27 @@
   on signed, account-bound blocks, and the model's input is harder to check)
 - **Status**: accepted (2026-11-11)
 
+### `D9` (Sokoban replies may use 64,000 output tokens; chess stays at 16,000)
+
+- **Decision**: from the second Sokoban pilot (Milestone 4) on, Sokoban runs
+  use the policy `H5_64K` (`milestone4/m4_runtime/policies_m4.py`): the same
+  model, default effort, adaptive thinking and prompt as `D4`, with
+  max_tokens 64,000 and the 900 s request timeout; chess stays at 16,000
+  (`H5`)
+- **Why**: in the first Sokoban pilot 10 of 158 replies (6.3%), in 5 of 16
+  games, spent all 16,000 tokens thinking and sent no command, a harness limit
+  rather than an agent decision; in Milestone 1 chess 1 of 2,551 replies
+  (0.04%) did. Raising the limit for Sokoban makes it as rarely binding as in
+  chess, so the two families differ only in a limit that neither reaches
+  often, not in the agent's instructions or effort. A reply that would have
+  stopped at 16,000 costs at most $0.024 more
+- **Alternatives**: effort high with 32,000 tokens (`H5_HIGH`; changes the
+  agent, and M3 found the repair gain depends on effort); a prompt note to keep
+  reasoning short (the Sokoban agent would get an instruction the chess agent
+  does not); 32,000 at default effort (may still cut replies)
+- **Status**: accepted (2026-12-04, Aahan); replies that still reach 64,000
+  tokens are reported as truncated and the games kept out of the slack rule
+
 ## Infrastructure
 
 ### `D6` (A shared ledger caps the API spending)

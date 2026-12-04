@@ -33,6 +33,7 @@ import m4_runtime.stage as m4stag
 import dataclasses
 import datetime
 import gzip
+import functools
 import hashlib
 import json
 import logging
@@ -63,7 +64,9 @@ import m3_runtime.transfer as m3tran
 import m3_runtime.transport as m3trsp
 import m2_runtime.compact_store as m2cost  # noqa: E402
 import m4_runtime.chess_family as m4chfa
+import m4_runtime.policies_m4 as m4poli  # noqa: F401  (adds H5_64K)
 import sokoban.board as sboard
+import sokoban_lite.capped as sokcap
 import sokoban_lite.family as sokfam
 import sokoban_lite.plan as sokpla
 
@@ -80,7 +83,10 @@ SOURCES = {
     "milestone4/m4_runtime/chess_family.py": m4offl.ROOT
     / "m4_runtime/chess_family.py",
     "milestone4/m4_runtime/stage.py": m4offl.ROOT / "m4_runtime/stage.py",
+    "milestone4/m4_runtime/policies_m4.py": m4offl.ROOT
+    / "m4_runtime/policies_m4.py",
     "milestone4/sokoban_lite/family.py": m4offl.ROOT / "sokoban_lite/family.py",
+    "milestone4/sokoban_lite/capped.py": m4offl.ROOT / "sokoban_lite/capped.py",
     "milestone4/sokoban_lite/plan.py": m4offl.ROOT / "sokoban_lite/plan.py",
     "milestone4/scripts/run_m4_stage.py": m4offl.ROOT
     / "scripts/run_m4_stage.py",
@@ -102,6 +108,7 @@ SOURCES = {
 }
 FAMILIES: Dict[str, Callable[[], m4gene.Family]] = {
     "sokoban": sokfam.family,
+    "sokoban_cap5": functools.partial(sokcap.family, 5),
     "chess": m4chfa.family,
 }
 
@@ -509,7 +516,9 @@ class MockPlayer:
 
     Style, from the job id's hash: `solve` plays well (optimal Sokoban steps,
     the fastest tablebase mate), `wander` plays the first or a random step. One
-    job in four sends a malformed first reply (a format error).
+    job in four sends a malformed first reply (a format error). Under a cap on
+    steps per command, `solve` first sends 6 steps (refused by the board), then
+    chunks of at most the cap.
     """
 
     def __init__(self, family_name: str, env: Any, job_id: str) -> None:
@@ -519,13 +528,17 @@ class MockPlayer:
         self.format_error_first = h[1] % 4 == 0
         self.rng = random.Random(h)
         self.calls = 0
+        self.moves_sent = 0
 
     def _sokoban_command(self) -> str:
         game = self.env.game
         if self.style == "solve":
             plan = sokpla.optimal_plan(game)
             if plan:
-                return f"play move {plan[:6]}"
+                cap = getattr(self.env, "max_steps", None)
+                n = 6 if cap is None or self.moves_sent == 0 else cap
+                self.moves_sent += 1
+                return f"play move {plan[:n]}"
         rows = tuple(game["level"])
         level = sboard.parse_level(rows)
         player, boxes, _ = sboard.position(game)
@@ -549,7 +562,7 @@ class MockPlayer:
             content = "THOUGHT: mocked reply with no command block."
         elif self.calls % 5 == 2:
             content = _reply("play show")
-        elif self.family_name == "sokoban":
+        elif self.family_name.startswith("sokoban"):
             content = _reply(self._sokoban_command())
         else:
             content = _reply(self._chess_command())

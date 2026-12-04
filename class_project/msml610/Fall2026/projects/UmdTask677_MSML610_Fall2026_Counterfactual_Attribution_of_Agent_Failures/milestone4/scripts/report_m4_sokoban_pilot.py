@@ -9,7 +9,7 @@ not an agent decision. The frozen slack rule is applied only to games with no
 truncated reply; if too few such games remain, the pilot is inconclusive and
 no slack is chosen.
 
-Reads  : `experiments/m4_sokoban_pilot_v1/`: the manifest, `results_live.json`,
+Reads  : `experiments/<stage>/`: the manifest, `results_live.json`,
          the ledger (read-only) and the store's tapes (read-only); the M1 chess
          tapes (read-only) for the chess comparison
 Writes : `report.json` and `REPORT.md` in the stage folder; `REPORT.md` ends
@@ -17,10 +17,16 @@ Writes : `report.json` and `REPORT.md` in the stage folder; `REPORT.md` ends
 
 Usage:
 > .venv/bin/python scripts/report_m4_sokoban_pilot.py
+> .venv/bin/python scripts/report_m4_sokoban_pilot.py --stage m4_sokoban_pilot_v2
+
+For a stage with a cap on steps per command, the move-cap and slack estimates
+are replaced by the measured decisions (calls, refused over-long commands,
+winnable decisions of failed games).
 
 No model calls, no network.
 """
 
+import argparse
 import json
 import logging
 import math
@@ -40,6 +46,13 @@ import m3_runtime.policies as m3poli  # noqa: E402
 _LOG = logging.getLogger(__name__)
 
 STAGE = "m4_sokoban_pilot_v1"
+TITLES = {
+    "m4_sokoban_pilot_v1": "# M4 Stage 3.1: Sokoban Pilot",
+    "m4_sokoban_pilot_v2": "# M4 Stage 3.1b: Second Sokoban Pilot",
+}
+# Board output of a `play move` refused by the cap (`sokoban_lite.capped`).
+REFUSED = "steps per command;"
+BLOCKED = "is blocked by a wall"
 NANO = m3poli.NANO
 # Finish reasons that mean the output-token limit was reached.
 LIMIT_REASONS = ("length", "max_tokens")
@@ -102,11 +115,15 @@ def _dist(values: List[float]) -> Dict[str, Optional[float]]:
     return out
 
 
-def slack_rule(per_slack: Dict[int, Dict]) -> Dict[str, Any]:
+def slack_rule(
+    per_slack: Dict[int, Dict], approver_decides: bool = False
+) -> Dict[str, Any]:
     """
     Apply the frozen slack rule to the clean games.
 
     :param per_slack: slack -> {"games", "failed"} over clean games
+    :param approver_decides: if no slack is in the band, the approver sets the
+        slack (second pilot) instead of a further pilot (first pilot)
     :return: chosen slack (None if inconclusive) and the reason
     """
     short = [s for s, v in per_slack.items() if v["games"] < MIN_GAMES]
@@ -136,8 +153,27 @@ def slack_rule(per_slack: Dict[int, Dict]) -> Dict[str, Any]:
             "chosen_slack": None,
             "conclusive": True,
             "reason": "no slack has a failure rate in [1/3, 2/3] among games "
-            "without a truncated reply: as frozen, a second small pilot "
-            "under a new manifest",
+            "without a truncated reply: as frozen, "
+            + (
+                "the approver sets stage 3.2's slack from the per-slack "
+                "rates, without a third pilot"
+                if approver_decides
+                else "a second small pilot under a new manifest"
+            ),
+        }
+    if approver_decides:
+        # The second pilot's frozen rule: give each slack's side of the band.
+        out["sides"] = {
+            slack: (
+                f"fewer than {MIN_GAMES} clean games"
+                if v["games"] < MIN_GAMES
+                else "below the band (too easy)"
+                if v["failed"] / v["games"] < 1 / 3
+                else "above the band (too hard)"
+                if v["failed"] / v["games"] > 2 / 3
+                else "in the band"
+            )
+            for slack, v in sorted(per_slack.items())
         }
     return out
 
@@ -191,6 +227,55 @@ def _tape_calls(store: pathlib.Path, branch_id: Optional[str]) -> List[Dict]:
             }
         )
     return calls
+
+
+def _tape_commands(store: pathlib.Path, branch_id: Optional[str]) -> Dict:
+    """Count refused (over the cap), blocked and `play show` commands."""
+    out = {"refused": 0, "blocked": 0, "show": 0}
+    path = store / "tapes" / f"{branch_id}.jsonl"
+    if not branch_id or not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        e = json.loads(line)
+        if e["kind"] != "command":
+            continue
+        text = (e.get("response") or {}).get("output", "")
+        command = (e.get("request") or {}).get("command", "").strip()
+        out["refused"] += REFUSED in text
+        out["blocked"] += BLOCKED in text
+        out["show"] += command == "play show"
+    return out
+
+
+def capped_decisions(games: List[Dict], chess: Dict) -> Dict:
+    """
+    Measure the decisions of a stage with a cap on steps per command.
+
+    :param games: per-game rows of the report
+    :param chess: `chess_decisions()`
+    :return: calls, refusals and winnable decisions, with chess for reference
+    """
+    failed = [g for g in games if g["status"] == "completed" and not g["solved"]]
+    out = {
+        "calls_per_solved_game": _dist(
+            [g["model_calls"] for g in games if g["solved"]]
+        ),
+        "calls_per_failed_game": _dist([g["model_calls"] for g in failed]),
+        "refused_commands": sum(g["refused_commands"] for g in games),
+        "games_with_refusals": sum(g["refused_commands"] > 0 for g in games),
+        "show_commands": sum(g["show_commands"] for g in games),
+        # Move commands up to and including the pivot: taken while winnable.
+        "winnable_decisions_per_failed_game": [
+            min(g["pivot_command"], g["commands"])
+            if g["pivot_command"]
+            else g["commands"]
+            for g in failed
+        ],
+        "chess_m2_winnable_decisions_per_failed_run": chess[
+            "m2_winnable_decisions_per_failed_run"
+        ],
+    }
+    return out
 
 
 def classify(result: Dict, calls: List[Dict]) -> str:
@@ -414,6 +499,7 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
     order = [j["job_id"] for j in manifest["jobs"]]
     jobs = {j["job_id"]: j for j in manifest["jobs"]}
     policy = m3poli.policy_for(manifest["policy"]["key"])
+    capped = manifest["design"].get("max_steps_per_command")
     games = []
     for r in sorted(results, key=lambda r: order.index(r["job_id"])):
         labels = jobs[r["job_id"]]["labels"]
@@ -422,6 +508,11 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
         calls = _tape_calls(stage_dir / "store", r.get("branch_id"))
         out = r.get("outcome") or {}
         truncated = sum(c["truncated"] for c in calls)
+        counts = (
+            _tape_commands(stage_dir / "store", r.get("branch_id"))
+            if capped
+            else {}
+        )
         games.append(
             {
                 "job_id": r["job_id"],
@@ -441,6 +532,15 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
                 "format_errors": r.get("format_errors", 0),
                 "commands": len(out.get("commands", [])),
                 "command_lengths": [len(c) for c in out.get("commands", [])],
+                **(
+                    {
+                        "refused_commands": counts["refused"],
+                        "blocked_commands": counts["blocked"],
+                        "show_commands": counts["show"],
+                    }
+                    if capped
+                    else {}
+                ),
                 "moves_used": out.get("moves_used"),
                 "pivot_command": out.get("pivot_command"),
                 "cost_usd": round(sum(x["liability"] for x in rows) / NANO, 4),
@@ -484,7 +584,7 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
     below = [o for o in outs if o < policy.max_output]
     report = {
         "schema": "caaf.m4.sokoban_pilot_report/2",
-        "stage": STAGE,
+        "stage": manifest["stage"],
         "design_sha256": m4stag.design_sha256(manifest),
         "cap_usd": manifest["authorization"]["authorized_usd"],
         "games_in_manifest": len(manifest["jobs"]),
@@ -514,8 +614,13 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
         ),
         "per_slack_all_games": per_slack_all,
         "per_slack_clean_games": per_slack_clean,
-        "slack_rule": slack_rule(per_slack_clean),
-        "move_cap_estimate": move_cap_estimate(
+        "slack_rule": slack_rule(
+            per_slack_clean,
+            "without a third pilot" in manifest["analysis"]["slack_rule"],
+        ),
+        "move_cap_estimate": None
+        if capped
+        else move_cap_estimate(
             games,
             {
                 j: [
@@ -524,7 +629,7 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
                 for j in order
             },
         ),
-        "slack_estimate": slack_estimate(games),
+        "slack_estimate": None if capped else slack_estimate(games),
         "chess_comparison": {
             "decisions": chess_decisions(),
             "m1_default_effort": m1_chess_replies(),
@@ -535,6 +640,28 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
         },
         "games": games,
     }
+    if capped:
+        report["max_steps_per_command"] = capped
+        report["capped_decisions"] = capped_decisions(
+            games, report["chess_comparison"]["decisions"]
+        )
+        # Replies the 16,000-token limit of pilot 1 (and of chess) would cut.
+        report["capped_decisions"]["replies_above_16000_tokens"] = sum(
+            o > m3poli.H5.max_output for o in outs
+        )
+        pilot1 = stage_dir.parent / STAGE / "report.json"
+        if pilot1.exists():
+            ref = json.loads(pilot1.read_text())
+            report["pilot1_reference"] = {
+                "cost_per_game_usd_mean": ref["cost_per_game_usd"]["mean"],
+                "cap_estimate_cost_per_game_usd_mean": ref["move_cap_estimate"][
+                    "per_cap"
+                ][str(capped)]["cost_per_game_usd"]["mean"],
+                "clean_failure_rates": {
+                    k: v["failure_rate"]
+                    for k, v in ref["per_slack_clean_games"].items()
+                },
+            }
     return report
 
 
@@ -551,6 +678,115 @@ def _usd(x: Optional[float]) -> str:
     return "-" if x is None else f"${x:.4f}"
 
 
+def _estimate_lines(report: Dict) -> List[str]:
+    """
+    Return the move-cap and slack estimate sections (a stage with no cap).
+
+    :param report: output of `build_report()`
+    :return: markdown lines
+    """
+    chd = report["chess_comparison"]["decisions"]
+    cap_est = report["move_cap_estimate"]
+    sl_est = report["slack_estimate"]
+    lines = [
+        "",
+        "# Decisions per Game under a Move Cap (Estimate)",
+        "",
+        f"- {cap_est['assumption']}",
+        f"- Each added call: {cap_est['later_reply_median_tokens']:,.0f} "
+        "output tokens (median of later untruncated pilot replies) and "
+        f"{cap_est['prompt_growth_per_call_tokens']:,.0f} new prompt tokens; "
+        f"{cap_est['games']} games with commands ("
+        f"{len(cap_est['excluded'])} excluded: no command sent)",
+        f"- Chess: M1 games made {chd['m1_calls_per_game']['mean']} calls "
+        f"on average (max {chd['m1_calls_per_game']['max']}); the 7 M2 failed "
+        f"runs had {chd['m2_decisions_per_failed_run']} decisions, of which "
+        f"{chd['m2_winnable_decisions_per_failed_run']} were taken while the "
+        "tablebase still found a win (chess plays on after the pivot until "
+        "the fifty-move rule)",
+        "- Winnable decisions of a failed game: move commands up to and "
+        "including the pivot, split by the cap (an upper bound: the chunks of "
+        "the pivot command after the losing push are counted)",
+        "",
+        "| Steps per command | Calls per game (mean, median, max) | "
+        "Calls per failed game (mean) | Winnable decisions per failed game | "
+        "Cost per game (mean, max) |",
+        "| :---------------- | :--------------------------------- | "
+        "---------------------------: | :--------------------------------- | "
+        ":------------------------ |",
+    ]
+    for cap, v in cap_est["per_cap"].items():
+        c, f, k = (
+            v["calls_per_game"],
+            v["calls_per_failed_game"],
+            v["cost_per_game_usd"],
+        )
+        lines.append(
+            f"| {'no cap (pilot)' if cap == 'none' else 'at most ' + cap} | "
+            f"{c['mean']:.1f}, {c['median']:g}, {c['max']} | "
+            f"{f['mean']:.1f} | {v['winnable_decisions_per_failed_game']} | "
+            f"{_usd(k['mean'])}, {_usd(k['max'])} |"
+        )
+    lines += [
+        "",
+        "# Failure Rate at Smaller Slacks (Estimate)",
+        "",
+        f"- {sl_est['assumption']}; clean games only",
+        f"- Excess moves over optimal, solved clean games: "
+        f"{sl_est['excess_moves_of_solved_clean_games']}",
+        "",
+        "| Slack | Games | Failed | Failure rate |",
+        "| ----: | ----: | -----: | -----------: |",
+    ]
+    for s, v in sl_est["per_slack"].items():
+        lines.append(
+            f"| +{s} | {v['games']} | {v['failed']} | "
+            f"{_fmt(v['failure_rate'])} |"
+        )
+    return lines
+
+
+def _capped_lines(report: Dict) -> List[str]:
+    """
+    Return the measured-decisions section (a stage with a cap per command).
+
+    :param report: output of `build_report()`
+    :return: markdown lines
+    """
+    cd = report["capped_decisions"]
+    solved, failed = cd["calls_per_solved_game"], cd["calls_per_failed_game"]
+    lines = [
+        "",
+        f"# Decisions per Game (at most {report['max_steps_per_command']} "
+        "steps per command)",
+        "",
+        f"- Calls per solved game: mean {_fmt(solved['mean'])}, median "
+        f"{_fmt(solved['median'])}, max {_fmt(solved['max'])}; per failed "
+        f"game: mean {_fmt(failed['mean'])}, max {_fmt(failed['max'])}",
+        f"- Replies above 16,000 output tokens (cut at pilot 1's and chess's "
+        f"limit): {cd['replies_above_16000_tokens']}",
+        f"- Over-long commands refused by the cap: {cd['refused_commands']} in "
+        f"{cd['games_with_refusals']} games; `play show` commands: "
+        f"{cd['show_commands']}",
+        "- Winnable decisions per failed game (move commands up to and "
+        f"including the pivot): {cd['winnable_decisions_per_failed_game']}; "
+        "M2 chess failed runs: "
+        f"{cd['chess_m2_winnable_decisions_per_failed_run']}",
+    ]
+    ref = report.get("pilot1_reference")
+    if ref:
+        lines.append(
+            f"- Pilot 1 (no cap, max_tokens 16,000): mean "
+            f"{_usd(ref['cost_per_game_usd_mean'])} per game; estimated "
+            f"{_usd(ref['cap_estimate_cost_per_game_usd_mean'])} under this "
+            "cap; clean failure rates "
+            + ", ".join(
+                f"+{k} {_fmt(v)}" for k, v in ref["clean_failure_rates"].items()
+            )
+        )
+    return lines
+
+
 def write_markdown(report: Dict, path: pathlib.Path) -> None:
     """
     Write `REPORT.md`, with the hand-written `fix_proposal.md` beside it.
@@ -561,11 +797,8 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
     led = report["ledger"]
     rule = report["slack_rule"]
     m1 = report["chess_comparison"]["m1_default_effort"]
-    chd = report["chess_comparison"]["decisions"]
-    cap_est = report["move_cap_estimate"]
-    sl_est = report["slack_estimate"]
     lines = [
-        "# M4 Stage 3.1: Sokoban Pilot",
+        TITLES.get(report["stage"], f"# M4 {report['stage']}"),
         "",
         f"- Design sha256 `{report['design_sha256'][:16]}...`, frozen before "
         f"any outcome; cap ${report['cap_usd']:.2f}; Haiku 5.5, default "
@@ -622,6 +855,15 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
     lines += [
         "",
         f"- **Frozen slack rule: {rule['reason']}**",
+    ]
+    if rule["chosen_slack"] is not None:
+        lines.append(f"- **Chosen slack: +{rule['chosen_slack']}**")
+    if "sides" in rule:
+        lines.append(
+            "- Side of the band [1/3, 2/3], clean games: "
+            + "; ".join(f"+{s} {side}" for s, side in rule["sides"].items())
+        )
+    lines += [
         "- Excluding truncated games is not neutral: if harder levels make the "
         "model think longer, the clean games lean toward the easier ones",
         "",
@@ -654,60 +896,12 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
         "",
         f"- M1 chess replies: median {m1['median']:,} output tokens, 99th "
         f"percentile {m1['p99']:,}",
-        "",
-        "# Decisions per Game under a Move Cap (Estimate)",
-        "",
-        f"- {cap_est['assumption']}",
-        f"- Each added call: {cap_est['later_reply_median_tokens']:,.0f} "
-        "output tokens (median of later untruncated pilot replies) and "
-        f"{cap_est['prompt_growth_per_call_tokens']:,.0f} new prompt tokens; "
-        f"{cap_est['games']} games with commands ("
-        f"{len(cap_est['excluded'])} excluded: no command sent)",
-        f"- Chess: M1 games made {chd['m1_calls_per_game']['mean']} calls "
-        f"on average (max {chd['m1_calls_per_game']['max']}); the 7 M2 failed "
-        f"runs had {chd['m2_decisions_per_failed_run']} decisions, of which "
-        f"{chd['m2_winnable_decisions_per_failed_run']} were taken while the "
-        "tablebase still found a win (chess plays on after the pivot until "
-        "the fifty-move rule)",
-        "- Winnable decisions of a failed game: move commands up to and "
-        "including the pivot, split by the cap (an upper bound: the chunks of "
-        "the pivot command after the losing push are counted)",
-        "",
-        "| Steps per command | Calls per game (mean, median, max) | "
-        "Calls per failed game (mean) | Winnable decisions per failed game | "
-        "Cost per game (mean, max) |",
-        "| :---------------- | :--------------------------------- | "
-        "---------------------------: | :--------------------------------- | "
-        ":------------------------ |",
     ]
-    for cap, v in cap_est["per_cap"].items():
-        c, f, k = (
-            v["calls_per_game"],
-            v["calls_per_failed_game"],
-            v["cost_per_game_usd"],
-        )
-        lines.append(
-            f"| {'no cap (pilot)' if cap == 'none' else 'at most ' + cap} | "
-            f"{c['mean']:.1f}, {c['median']:g}, {c['max']} | "
-            f"{f['mean']:.1f} | {v['winnable_decisions_per_failed_game']} | "
-            f"{_usd(k['mean'])}, {_usd(k['max'])} |"
-        )
-    lines += [
-        "",
-        "# Failure Rate at Smaller Slacks (Estimate)",
-        "",
-        f"- {sl_est['assumption']}; clean games only",
-        f"- Excess moves over optimal, solved clean games: "
-        f"{sl_est['excess_moves_of_solved_clean_games']}",
-        "",
-        "| Slack | Games | Failed | Failure rate |",
-        "| ----: | ----: | -----: | -----------: |",
-    ]
-    for s, v in sl_est["per_slack"].items():
-        lines.append(
-            f"| +{s} | {v['games']} | {v['failed']} | "
-            f"{_fmt(v['failure_rate'])} |"
-        )
+    lines += (
+        _estimate_lines(report)
+        if report["move_cap_estimate"] is not None
+        else _capped_lines(report)
+    )
     lines += [
         "",
         "# Games",
@@ -733,7 +927,8 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
         "",
         "```bash",
         "> cd milestone4",
-        "> .venv/bin/python scripts/report_m4_sokoban_pilot.py",
+        "> .venv/bin/python scripts/report_m4_sokoban_pilot.py"
+        + ("" if report["stage"] == STAGE else f" --stage {report['stage']}"),
         "```",
         "",
     ]
@@ -746,7 +941,10 @@ def main() -> int:
 
     :return: exit code
     """
-    stage_dir = m4offl.EXPERIMENTS / STAGE
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--stage", default=STAGE, help="experiments/<stage>")
+    args = ap.parse_args()
+    stage_dir = m4offl.EXPERIMENTS / args.stage
     report = build_report(stage_dir)
     m4stag.save_json(stage_dir / "report.json", report)
     write_markdown(report, stage_dir / "REPORT.md")
@@ -765,8 +963,9 @@ def main() -> int:
         "slack_rule",
         "move_cap_estimate",
         "slack_estimate",
+        "capped_decisions",
     )
-    print(json.dumps({k: report[k] for k in keys}, indent=1))
+    print(json.dumps({k: report.get(k) for k in keys}, indent=1))
     return 0
 
 
