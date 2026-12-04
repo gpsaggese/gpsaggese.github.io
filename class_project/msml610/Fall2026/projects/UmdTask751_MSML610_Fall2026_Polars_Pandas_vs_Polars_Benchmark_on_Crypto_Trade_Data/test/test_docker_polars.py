@@ -1,7 +1,9 @@
 """
+Run the notebooks of the Polars project inside Docker.
+
 Import as:
 
-import class_project.project_template.test.test_docker_all as tptdal
+import test.test_docker_polars as ttdopol
 """
 
 import logging
@@ -20,7 +22,7 @@ _LOG = logging.getLogger(__name__)
 
 class Test_docker(hdoctest.DockerTestCase):
     """
-    Run all Docker tests for `class_project/project_template`.
+    Run the notebooks of the Polars project inside Docker.
     """
 
     _test_file = __file__
@@ -28,22 +30,24 @@ class Test_docker(hdoctest.DockerTestCase):
     @pytest.mark.slow
     def test1(self) -> None:
         """
-        Test that `template.example.ipynb` runs without error inside Docker.
+        Test that `polars.API.ipynb` runs without error inside Docker.
         """
         # Prepare inputs.
-        notebook_name = "template.example.ipynb"
+        notebook_name = "polars.API.ipynb"
         # Run test.
         self.run_notebook(
             notebook_name, use_docker_cmd=True, generate_html=False
         )
 
-    @pytest.mark.slow
+    @pytest.mark.superslow
     def test2(self) -> None:
         """
-        Test that `template.API.ipynb` runs without error inside Docker.
+        Test that `polars.example.ipynb` runs without error inside Docker.
+
+        It downloads a month of trades on the first run.
         """
         # Prepare inputs.
-        notebook_name = "template.API.ipynb"
+        notebook_name = "polars.example.ipynb"
         # Run test.
         self.run_notebook(
             notebook_name, use_docker_cmd=True, generate_html=False

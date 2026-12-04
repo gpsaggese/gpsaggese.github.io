@@ -17,6 +17,10 @@ RUN apt-get update && apt-get install -y \
     graphviz \
     && rm -rf /var/lib/apt/lists/*
 
+# The repo is mounted from the host with a different owner, so let git run on
+# it (needed by `hintros.print_obj_info()` to link to the source code).
+RUN git config --system --add safe.directory '*'
+
 # Install project specific packages. Pin jupytext to avoid jitter in the
 # notebook files due to changing version. Pin ipykernel below 7 since 7.3.0
 # randomly stops answering execute requests, which hangs `jupyter nbconvert
