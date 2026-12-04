@@ -658,3 +658,69 @@
   these interfaces in parallel; a silent change would break their files
   - `04-plan.md` sets the freeze as the acceptance of `PR_I4`
 - **Status**: accepted on 2026-12-03; it takes effect with the `M1` commit
+
+### `D49` (User-level links register the 3 subagents)
+
+- **Decision**: link the 3 subagent files of this dir from `~/.claude/agents/`, so
+  that Claude Code Desktop sessions started in the repo root load them
+  - A narrow exception to `D3`, approved by the user on 2026-12-03
+  - The files in `.claude/agents/` of this dir stay the only definitions: the links
+    hold no content
+  - The skill stays in `.claude/skills/` of this dir, where it loads as `D3` says
+  - `fin-ts-case-developer` and `fin-ts-harbor-developer` refuse an assignment
+    unless the prompt names this project, the clone contains this dir, the branch
+    is the project branch, and every owned path is inside this dir, see their
+    section "Project Scope"
+- **Why**: a Desktop session in the repo root did not list the 3 subagents in the
+  `T1.1` check of 2026-12-03
+  - Claude Code does not discover `.claude/agents/` below the working dir
+  - The user chose not to troubleshoot the CLI login or `--add-dir` further
+  - The repo-root `.claude/` is the shared submodule and cannot hold them
+- **Registered** on 2026-12-03 as absolute links; no user-level agent existed
+  before:
+  ```bash
+  > P=/Users/rushil/Downloads/MSML610_1028_clean/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents
+  > mkdir -p ~/.claude/agents
+  > for n in fin-ts-case-developer fin-ts-harbor-developer fin-ts-reviewer; do
+      ln -s "$P/.claude/agents/$n.md" ~/.claude/agents/$n.md; done
+  ```
+  - `ln -s` fails instead of overwriting an existing file
+  - No user-level `settings.json`, `settings.local.json`, model, or permission
+    setting changed
+- **Update**: edit only the files of this dir; the links follow them
+  - The Claude Code subagent docs, read on 2026-12-03: Claude Code watches
+    `~/.claude/agents/` and uses a changed definition at the next delegation, with
+    no restart
+  - If the clone moves, the links break: remove them and register them again
+  - A project-level agent with the same name wins over a user-level one, so a
+    session that also loads this dir uses the same file
+- **Remove**:
+  ```bash
+  > rm ~/.claude/agents/fin-ts-case-developer.md \
+      ~/.claude/agents/fin-ts-harbor-developer.md \
+      ~/.claude/agents/fin-ts-reviewer.md
+  > rmdir ~/.claude/agents
+  ```
+  - `rm` on a link deletes only the link, never the project file
+  - `rmdir` fails if the dir holds other agents, and then the dir stays
+- **Verification**: open, see `T1.1` in `04-plan.md`
+  - The session that made the links did not list them: `~/.claude/agents/` did not
+    exist when it started, so Claude Code did not watch it
+  - In a new session, launch `fin-ts-reviewer` with a read-only prompt
+  - If it is not found, replace each link with an identical copy (`cp`), check with
+    `cmp`, and launch it once more: the docs do not say whether Claude Code follows
+    links
+    - With copies, every edit of a project file needs a new `cp` and a `cmp` check
+- **Fallback**, if the copies are not found either: stop troubleshooting
+  - Writing work: `general-purpose` subagents, with the body of the agent file and
+    an explicit `Owned paths` list in the prompt
+  - Review: `Explore` with a read-only prompt
+    - `Explore` has no `Edit` or `Write` but has `Bash`, so read-only is an
+      instruction, not a restriction: the coordinator runs `git status` after each
+      review
+  - `T1.1` stays open: it passes only when a custom agent runs
+- **Alternatives**:
+  - `--add-dir` in the CLI: the CLI login expired, and the user chose not to fix it
+  - Links in the repo-root `.claude/agents/`: modifies the shared submodule
+  - Sessions started in this dir: break the shared hooks, see `D3`
+- **Status**: accepted on 2026-12-03; the verification is open

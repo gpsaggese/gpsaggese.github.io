@@ -12,7 +12,7 @@
 | Research requirements  | 2026-12-03  | done                              | none |
 | Technical design       | 2026-12-03  | done                              | none |
 | Implementation plan    | 2026-12-03  | done                              | none |
-| `M1` Foundation        | 2026-12-03  | built, not committed; `T1.1` open | none |
+| `M1` Foundation        | 2026-12-03  | committed `0a469d8`; `T1.1` open  | none |
 
 - The milestones `M1` to `M7` of the build, from 2026-12-03 to 2026-12-12, are in
   `04-plan.md`, section "Milestones"
@@ -38,7 +38,7 @@
 - The implementation plan: `04-plan.md`, with 39 plan PRs in 7 versions, the file
   owners, the writer slots, the dependency graph, and the critical path
 
-- `M1` of `04-plan.md`, staged and not committed:
+- `M1` of `04-plan.md`, committed as `0a469d8` and not pushed:
   - `PR_S1`: the skill `fin_ts_agents.build_case` and the subagents
     `fin-ts-case-developer`, `fin-ts-harbor-developer`, and `fin-ts-reviewer` in
     `.claude/` of this dir, and the local wrapper hooks of `D45`
@@ -110,17 +110,26 @@
   - `qwen3:14b` and `qwen3-coder:30b` do not fit in 16 GiB next to the Docker VM
   - Estimate: the weights and a 16K-token cache take about 7.5 GB, so the local
     runs may need a smaller Docker VM or an 8K context
-- The discovery of the 3 subagents and the skill (`T1.1`) is not verified
-  - This session does not list them: the project dir was added to the session
-    while it ran, and Claude Code loads the subagents of an added dir when a
-    session starts
-  - The CLI cannot check it headless: its login expired
+- `T1.1`, checked in a fresh Desktop session in the repo root on 2026-12-03: open
+  - The skill `fin_ts_agents.build_case` loads once a file of this dir is read
+  - The 3 subagents are not listed, and launching `fin-ts-reviewer` fails with
+    "Agent type 'fin-ts-reviewer' not found"
+  - The session showed no added dir: only the repo root
+  - The shared skills, the shared agent `code-reviewer`, the `PreToolUse` hook,
+    and the Git hooks of `D45` are in place
+  - The `Notification` and `Stop` hooks of the shared `settings.local.json` call
+    `notify.sh`, which is not on the `PATH`; course-staff file, not changed
+- The 3 subagents are linked from `~/.claude/agents/`, decision `D49`
+  - The session that made the links still did not list them
+  - The writing agents now refuse work from any other project
 
 ## Next
 
-1. The user approves the local commit of `M1`
-2. In a new desktop session with this dir added, check `T1.1`: the 3 subagents and
-   the skill are listed, and the reviewer cannot write; then tick `PR_S1`
+1. In a new Desktop session in the repo root, launch `fin-ts-reviewer` with a
+   read-only prompt; follow the steps of `D49` if it is not found
+   - `T1.1` passes only when a custom agent runs and the reviewer cannot write;
+     then tick `PR_S1`
+2. The user approves the local commit of the `D49` changes
 3. `M2` of `04-plan.md`: `PR_C1` (Agent A) and `PR_D1`, then `PR_H1` to `PR_H3`
    after the user approves the install of Harbor 0.27.0
 4. The user approves the 5.2 GB download of `qwen3:8b` for `PR_G1`
@@ -151,3 +160,8 @@
 | 2026-12-03 | Built `M1`: `PR_S1` and `PR_I1` to `PR_I4`, decisions `D45`-`D48`       |
 |            | Tests: 80 passed in the image; 75 passed and 5 skipped on the host      |
 |            | Not committed: waiting for the approval of the user                     |
+| 2026-12-03 | Committed `M1` as `0a469d8`, not pushed                                 |
+| 2026-12-03 | `T1.1` in a fresh Desktop session: the skill loads, the agents do not   |
+| 2026-12-03 | Linked the 3 subagents from `~/.claude/agents/`, decision `D49`         |
+|            | Added the project-scope checks to the 2 writing agents                  |
+|            | The same session still does not list them: `T1.1` open                  |

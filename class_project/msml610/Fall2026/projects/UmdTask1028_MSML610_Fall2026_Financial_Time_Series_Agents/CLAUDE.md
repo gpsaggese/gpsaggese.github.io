@@ -65,6 +65,8 @@
   - Never put them in the repo-root `.claude/`: it is a link into the `helpers_root`
     submodule
   - See `D3` in `docs/03-decisions.md` for how Claude Code discovers them
+  - The one exception: `~/.claude/agents/` links to the 3 subagent files, see `D49`
+    for how to update or remove the links
 
 # Research Integrity Rules
 
