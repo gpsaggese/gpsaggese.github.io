@@ -164,7 +164,8 @@ def build_all() -> None:
     """
     Download and clean all the real datasets.
     """
-    tconfig.DATA_DIR.mkdir(exist_ok=True)
+    tconfig.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tconfig.TABLES_DIR.mkdir(parents=True, exist_ok=True)
     reports: List[pd.DataFrame] = []
     sources = {
         "energy": (download_energy, "D"),
