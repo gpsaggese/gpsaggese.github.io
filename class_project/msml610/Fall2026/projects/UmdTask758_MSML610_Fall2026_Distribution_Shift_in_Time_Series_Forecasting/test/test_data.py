@@ -18,7 +18,9 @@ def _fake(uid: str) -> pd.DataFrame:
     return pd.DataFrame({"unique_id": uid, "ds": ds, "y": range(1, 121)})
 
 
-def test_build_all_creates_folders(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_build_all_creates_folders(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Build the datasets in a fresh clone, where `data` and `results/tables` are
     missing.
@@ -26,11 +28,15 @@ def test_build_all_creates_folders(tmp_path, monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(tconfig, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(tconfig, "TABLES_DIR", tmp_path / "results" / "tables")
     for name in ("energy", "finance", "weather"):
-        monkeypatch.setattr(tdata, f"download_{name}", lambda name=name: _fake(name))
+        monkeypatch.setattr(
+            tdata, f"download_{name}", lambda name=name: _fake(name)
+        )
     tdata.build_all()
     for name in ("energy", "finance", "weather"):
         assert (tmp_path / "data" / f"{name}.parquet").exists()
-        assert (tmp_path / "results" / "tables" / f"data_quality_{name}.csv").exists()
+        assert (
+            tmp_path / "results" / "tables" / f"data_quality_{name}.csv"
+        ).exists()
 
 
 def test_clean_fills_gaps_with_past_values() -> None:

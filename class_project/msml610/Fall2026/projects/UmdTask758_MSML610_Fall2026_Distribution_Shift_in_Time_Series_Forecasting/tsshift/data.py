@@ -65,7 +65,11 @@ def download_energy() -> pd.DataFrame:
             daily.loc[daily["count"] < 20, "mean"] = np.nan
             frames.append(daily["mean"].rename("y").reset_index())
             _LOG.info("EIA %s %s done", year, half)
-    return pd.concat(frames).groupby(["unique_id", "ds"], as_index=False)["y"].mean()
+    return (
+        pd.concat(frames)
+        .groupby(["unique_id", "ds"], as_index=False)["y"]
+        .mean()
+    )
 
 
 def download_finance() -> pd.DataFrame:
@@ -94,7 +98,9 @@ def download_finance() -> pd.DataFrame:
         else:
             raise RuntimeError(f"Can't download {ticker}")
         y = 100 * np.log(df["High"] / df["Low"]) / np.sqrt(4 * np.log(2))
-        frames.append(pd.DataFrame({"unique_id": ticker, "ds": df.index, "y": y.values}))
+        frames.append(
+            pd.DataFrame({"unique_id": ticker, "ds": df.index, "y": y.values})
+        )
     return pd.concat(frames, ignore_index=True)
 
 
@@ -105,18 +111,24 @@ def download_weather() -> pd.DataFrame:
     frames = []
     for name, station in tconfig.STATIONS.items():
         raw = _get(_NOAA_URL.format(station=station))
-        df = pd.read_csv(io.BytesIO(raw), usecols=["DATE", "TMAX"], low_memory=False)
+        df = pd.read_csv(
+            io.BytesIO(raw), usecols=["DATE", "TMAX"], low_memory=False
+        )
         df["ds"] = pd.to_datetime(df["DATE"])
         df = df[df["ds"] >= "2015-01-01"]
         # The unit of the source is a tenth of a Celsius degree.
         y = df["TMAX"].astype(float) / 10 * 9 / 5 + 32
         frames.append(
-            pd.DataFrame({"unique_id": name, "ds": df["ds"].values, "y": y.values})
+            pd.DataFrame(
+                {"unique_id": name, "ds": df["ds"].values, "y": y.values}
+            )
         )
     return pd.concat(frames, ignore_index=True)
 
 
-def clean(df: pd.DataFrame, *, calendar: str) -> "tuple[pd.DataFrame, pd.DataFrame]":
+def clean(
+    df: pd.DataFrame, *, calendar: str
+) -> "tuple[pd.DataFrame, pd.DataFrame]":
     """
     Put each series on a regular calendar and fill the gaps.
 
@@ -125,7 +137,12 @@ def clean(df: pd.DataFrame, *, calendar: str) -> "tuple[pd.DataFrame, pd.DataFra
     """
     frames, report = [], []
     for uid, group in df.groupby("unique_id"):
-        y = group.drop_duplicates("ds").set_index("ds")["y"].sort_index().dropna()
+        y = (
+            group.drop_duplicates("ds")
+            .set_index("ds")["y"]
+            .sort_index()
+            .dropna()
+        )
         n_raw = len(y)
         if calendar == "D":
             y = y.asfreq("D")
@@ -156,7 +173,9 @@ def clean(df: pd.DataFrame, *, calendar: str) -> "tuple[pd.DataFrame, pd.DataFra
                 "max": y.max(),
             }
         )
-        frames.append(pd.DataFrame({"unique_id": uid, "ds": y.index, "y": y.values}))
+        frames.append(
+            pd.DataFrame({"unique_id": uid, "ds": y.index, "y": y.values})
+        )
     return pd.concat(frames, ignore_index=True), pd.DataFrame(report)
 
 
@@ -180,7 +199,9 @@ def build_all() -> None:
         df, report = clean(download(), calendar=calendar)
         df.to_parquet(path, index=False)
         report.insert(0, "dataset", name)
-        report.to_csv(tconfig.TABLES_DIR / f"data_quality_{name}.csv", index=False)
+        report.to_csv(
+            tconfig.TABLES_DIR / f"data_quality_{name}.csv", index=False
+        )
         reports.append(report)
 
 
