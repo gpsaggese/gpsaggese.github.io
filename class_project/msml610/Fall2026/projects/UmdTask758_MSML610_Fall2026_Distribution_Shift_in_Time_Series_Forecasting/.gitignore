@@ -1,1 +1,3 @@
 docker_build.version.log
+__pycache__/
+data/
