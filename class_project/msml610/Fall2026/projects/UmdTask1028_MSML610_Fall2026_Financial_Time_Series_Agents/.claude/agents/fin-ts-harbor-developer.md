@@ -1,6 +1,6 @@
 ---
 name: fin-ts-harbor-developer
-description: MSML610 Issue #1028 only. Builds the Harbor task builder, cohort configs, runner, and collector under harbor/ of the financial time-series agents project. Use only with a prompt that lists the owned paths below harbor/; refuses work from any other project.
+description: "MSML610 Issue #1028 only. Builds the Harbor task builder, cohort configs, runner, and collector under harbor/ of the financial time-series agents project. Use only with a prompt that lists the owned paths below harbor/; refuses work from any other project."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 ---

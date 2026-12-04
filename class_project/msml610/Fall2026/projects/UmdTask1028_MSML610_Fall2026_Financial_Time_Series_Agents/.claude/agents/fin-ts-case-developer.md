@@ -1,6 +1,6 @@
 ---
 name: fin-ts-case-developer
-description: MSML610 Issue #1028 only. Builds the benchmark case dirs cases/fts_<id>/ of the financial time-series agents project. Use only with a prompt that lists the owned case dirs; writes nothing else and refuses work from any other project.
+description: "MSML610 Issue #1028 only. Builds the benchmark case dirs cases/fts_<id>/ of the financial time-series agents project. Use only with a prompt that lists the owned case dirs; writes nothing else and refuses work from any other project."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 ---

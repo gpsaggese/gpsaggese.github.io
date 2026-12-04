@@ -719,8 +719,18 @@
       instruction, not a restriction: the coordinator runs `git status` after each
       review
   - `T1.1` stays open: it passes only when a custom agent runs
+- **Verified** on 2026-12-04 in a new Desktop session in the repo root: `T1.1`
+  passed, with the links and no fallback
+  - The session listed all 3 subagents at start, so Claude Code follows the links
+  - `fin-ts-reviewer` ran a read-only smoke test and reported the tools `Read`,
+    `Grep`, `Glob`, and no `Write`, `Edit`, `Bash`, or `NotebookEdit`; `git status`
+    did not change
+  - The skill `fin_ts_agents.build_case` loaded once a file of this dir was read
+  - The descriptions of the 2 writing agents started with `MSML610 Issue #1028`
+    unquoted, so YAML read ` #1028 ...` as a comment and the session showed only
+    "MSML610 Issue"; the descriptions are now quoted
 - **Alternatives**:
   - `--add-dir` in the CLI: the CLI login expired, and the user chose not to fix it
   - Links in the repo-root `.claude/agents/`: modifies the shared submodule
   - Sessions started in this dir: break the shared hooks, see `D3`
-- **Status**: accepted on 2026-12-03; the verification is open
+- **Status**: accepted on 2026-12-03; verified on 2026-12-04

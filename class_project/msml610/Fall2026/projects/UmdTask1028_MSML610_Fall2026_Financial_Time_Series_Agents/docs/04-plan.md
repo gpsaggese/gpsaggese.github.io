@@ -33,7 +33,7 @@
 
 - `v0.1` Foundation: the benchmark image builds, the project tests run isolated from
   the `msml610` conftest, and the shared interfaces are frozen
-  - [ ] `PR_S1`
+  - [x] `PR_S1`
   - [x] `PR_I1`
   - [x] `PR_I2`
   - [x] `PR_I3`
@@ -202,7 +202,7 @@
 
 ## v0.1: Foundation
 
-### `PR_S1`: [ ] Project skill, subagents, and commit hooks
+### `PR_S1`: [x] Project skill, subagents, and commit hooks
 
 - **Background**: no project skill or subagent exists, and the course checks run by
   hand ([`D3`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d3-project-claude-config-lives-in-the-project-dir), [`D44`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d44-project-skills-subagents-and-hooks))

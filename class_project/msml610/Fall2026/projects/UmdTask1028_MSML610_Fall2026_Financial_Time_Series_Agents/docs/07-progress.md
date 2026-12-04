@@ -12,7 +12,7 @@
 | Research requirements  | 2026-12-03  | done                              | none |
 | Technical design       | 2026-12-03  | done                              | none |
 | Implementation plan    | 2026-12-03  | done                              | none |
-| `M1` Foundation        | 2026-12-03  | committed `0a469d8`; `T1.1` open  | none |
+| `M1` Foundation        | 2026-12-03  | done; `T1.1` passed 2026-12-04    | none |
 
 - The milestones `M1` to `M7` of the build, from 2026-12-03 to 2026-12-12, are in
   `04-plan.md`, section "Milestones"
@@ -122,19 +122,25 @@
 - The 3 subagents are linked from `~/.claude/agents/`, decision `D49`
   - The session that made the links still did not list them
   - The writing agents now refuse work from any other project
+- `T1.1`, checked in a new Desktop session in the repo root on 2026-12-04: passed
+  - The session listed `fin-ts-case-developer`, `fin-ts-harbor-developer`, and
+    `fin-ts-reviewer` at start, through the links of `D49`; no fallback was needed
+  - `fin-ts-reviewer` ran a read-only smoke test: its tools were `Read`, `Grep`,
+    and `Glob`, with no `Write`, `Edit`, `Bash`, or `NotebookEdit`
+    - Its reads were correct: it quoted its own `tools:` line, counted 49
+      decisions, and found the 1 skill file; `git status` did not change
+  - The skill `fin_ts_agents.build_case` loaded once a file of this dir was read
+  - The descriptions of the 2 writing agents showed only "MSML610 Issue": YAML read
+    the unquoted ` #1028 ...` as a comment; quoted on 2026-12-04
+  - `PR_S1` is complete: `T1.1` passed, and `T1.2` passed with the hooks of `D45`
 
 ## Next
 
-1. In a new Desktop session in the repo root, launch `fin-ts-reviewer` with a
-   read-only prompt; follow the steps of `D49` if it is not found
-   - `T1.1` passes only when a custom agent runs and the reviewer cannot write;
-     then tick `PR_S1`
-2. The user approves the local commit of the `D49` changes
-3. `M2` of `04-plan.md`: `PR_C1` (Agent A) and `PR_D1`, then `PR_H1` to `PR_H3`
-   after the user approves the install of Harbor 0.27.0
-4. The user approves the 5.2 GB download of `qwen3:8b` for `PR_G1`
-5. Ask the instructor whether hosted model inference is allowed: PRD open question 1
-6. Confirm the title of issue #1028
+1. `M2` of `04-plan.md`: `PR_C1` (Agent A) and `PR_D1`, then `PR_H1` to `PR_H3`;
+   the user approved the install of Harbor 0.27.0 on 2026-12-04
+2. The user approves the 5.2 GB download of `qwen3:8b` for `PR_G1`
+3. Ask the instructor whether hosted model inference is allowed: PRD open question 1
+4. Confirm the title of issue #1028
 
 ## History
 
@@ -165,3 +171,5 @@
 | 2026-12-03 | Linked the 3 subagents from `~/.claude/agents/`, decision `D49`         |
 |            | Added the project-scope checks to the 2 writing agents                  |
 |            | The same session still does not list them: `T1.1` open                  |
+| 2026-12-04 | `T1.1` passed in a new session: 3 agents listed, reviewer read-only     |
+|            | Quoted the descriptions of the 2 writing agents; `PR_S1` done; `M1` done |
