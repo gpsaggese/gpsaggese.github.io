@@ -58,6 +58,56 @@
 - **Status**: accepted (2026-11-29); environment, solver and referee built
   without any model calls; agent wiring and paid runs not started
 
+### `D12` (A Sokoban command moves at most 5 steps)
+
+- **Decision**: from the second Sokoban pilot on, `play move <UDLR steps>`
+  takes at most 5 steps; a longer command is refused and the board is
+  unchanged
+- **Why**: in the first pilot most games were solved by one command holding
+  the whole solution, and every failure's pivot was one command of 5-15
+  steps, so blame could only land on the whole command. Replayed on the
+  pilot's moves, a cap of 5 gives failed games 1-4 winnable decisions, the
+  range of M2 chess (1-5), at $0.024 per game against $0.019
+- **Alternatives**: no cap (blame unresolvable); at most 10 (1-3 winnable
+  decisions per failed game); at most 1, as in chess (3-4 times as many decisions, 2.7 times
+  the cost per game, and about 36 calls per counterfactual continuation
+  instead of 8)
+- **Status**: accepted (2026-12-04, Aahan) after the first pilot and before
+  the second ([proposal](../milestone4/experiments/m4_sokoban_pilot_v1/fix_proposal.md));
+  it shapes which decisions exist (`milestone4.md`, Limits)
+
+### `D13` (Sokoban runs at slack +6, chosen by a frozen pilot rule)
+
+- **Decision**: the natural runs give each level a move budget of its optimal
+  length + 6
+- **Why**: the second pilot's frozen rule picks the slack whose failure rate
+  among games without a truncated reply is in [1/3, 2/3], the one closer to
+  1/2 if several are, so that about half the games fail and leave failures to
+  profile. +2 failed 7/8 (too hard), +4 2/6 and +6 4/8: +6 is closer to 1/2
+- **Alternatives**: +4 (also in the band, further from 1/2); choosing the
+  slack from the natural runs' outcomes (not allowed: no tuning on 3.2 or
+  3.3)
+- **Status**: accepted (2026-12-04, by the rule frozen before the pilot); the
+  +4 and +6 intervals overlap widely ([0.10, 0.70] and [0.21, 0.79]), so +6 is
+  an operating point, not a measured difficulty step
+
+### `D14` (The chess scaffold change: a reply check and a clock line)
+
+- **Decision**: the changed arm (`milestone4/chess_scaffold/`) adds F1, a
+  `play replies <move>` command that lists Black's legal replies to a
+  candidate move without playing it, and F2, a line under every board with
+  White's moves left before the fifty-move rule. From the re-pilot (4a v2)
+  on, its task text adds one line offering F1 when the position is critical
+- **Why**: they target the two most common M3 failure modes: false claims
+  about attacks or legal replies (8-10 decisions, all 7 runs), and wins lost
+  to the fifty-move clock without losing the rook (5 decisions). Neither
+  reveals a tablebase value, so the referee stays independent
+- **Alternatives**: tablebase hints (leak the referee); showing Black's
+  replies automatically (does not depend on the agent choosing the tool;
+  left as future work after the agent ignored F1)
+- **Status**: accepted (2026-12-04, Aahan); the line added for 4a v2 is a new
+  frozen design, not an amendment of 4a
+
 ## Policy
 
 ### `D4` (Haiku 5.5 plays with thinking on)
@@ -127,3 +177,101 @@
 - **Alternatives**: none
 - **Status**: accepted (2026-11-11); uploaded to Google Drive on 2026-11-11
   (`docs/milestone1.md`, "Original Runs on Google Drive")
+
+### `D11` (A generic runner in `milestone4/`, with the core files unchanged)
+
+- **Decision**: `milestone4/m4_runtime/generic.py` runs any task family
+  through the M1 agent (new games, forks, keep and re-decide arms) from an
+  environment factory and a referee; `stage.py` runs a frozen stage as a
+  zero-call preflight, a mocked dry run or a live run with an approved cap
+- **Why**: M2 manifests pin the hashes of `caaf_agent.py`, `caaf_chess.py`
+  and `caaf_store.py`, so they cannot change, and the handoff asks for
+  environment-generic `run_task`, `fork` and `run_to_end`. A mocked chess
+  game through the runner writes the same checkpoints, tapes and outcome as
+  the M1 path, so chess and Sokoban share one code path
+- **Alternatives**: editing the core files (not allowed: the M2 manifests
+  pin their hashes)
+- **Status**: accepted (2026-12-03); records and attempts are fsynced per
+  job, and a ledger row with no record stops the run instead of paying twice
+
+## Analysis
+
+### `D10` (Surrogate features are known before the decision's command runs)
+
+- **Decision**: the surrogate for `G` uses set A, the 28 columns allowlisted
+  in Milestone 2 and known before the reply is generated (decision index,
+  calls left, the fifty-move clock, context size, earlier errors, piece
+  placement, whether the rook is attacked or defended), and a declared set
+  B, A plus 4 features of the reply computed before its command runs (rook
+  move, check, claim made, claim false per python-chess)
+- **Why**: a screen for where to spend continuations is useful only if it is
+  available before any continuation; nothing it uses may come from the
+  outcome or the referee
+- **Alternatives**: tablebase values (leak the referee); the `NOT_FEATURES`
+  diagnostics (computed from outcomes)
+- **Status**: accepted (2026-12-03), frozen in
+  [`design.json`](../milestone4/experiments/m4_surrogate_v1/design.json)
+  before any fit; a test fails if an excluded file is opened. Set B's claim
+  patterns were written knowing the M3 taxonomy of the same replies, so B is
+  optimistic in sample
+
+### `D15` (The scaffold A/B: 480 games on 120 unseen positions)
+
+- **Decision**: 120 unseen KRvK positions (M1's generator, new seeds, the
+  same 5 difficulty bins, 24 per bin, every M1 task position excluded), 2
+  games per position per arm, 480 games; primary: the win-rate difference
+  with a Newcombe 95% interval and a Fisher exact p; secondary: a sign test
+  over positions
+- **Why**: the goal is the change in win rate on positions the change was not
+  designed on. The size comes from a rule frozen before the pilot (480 games
+  if the pilot's cost per game is at most $0.015; it was $0.0064): with a
+  baseline near 30%, 240 games detect only about 17 pp, 480 about 12 pp
+- **Alternatives**: the base design of 240 games on 60 positions (about
+  17 pp); the M1 task positions (the failures that motivated the change came
+  from them)
+- **Status**: accepted (2026-12-05, Aahan, cap $10.00); the result (+5.8 pp,
+  [-2.8, +14.3]) is not a measured effect, and the agent used F1 once in
+  1,494 commands
+
+### `D16` (Stage 3.3 is analyzed at the balanced count each decision reached)
+
+- **Decision**: failed requests are not retried; each decision is analyzed at
+  n = the smaller of its two arms' completed counts, each arm keeping its n
+  lowest-numbered replicates, with the analysis on every completed
+  continuation reported next to it. After the third resume, any further stop
+  ends the stage
+- **Why**: the jobs ran replicate by replicate, so a stop cuts every cell at
+  about the same count; dropping the highest replicates uses no outcome to
+  choose which continuations count, and equal arms keep `G` comparable
+- **Alternatives**: retrying failed jobs (against the stop-and-record rule);
+  a top-up run (a new cap and a new approval); unequal arms (mixes counts in
+  one `G`)
+- **Status**: accepted (2026-12-05, Aahan): 322 of 400 continuations, 7-9 per
+  arm. An exploratory, post hoc pooled summary over the 6 pivots was added at
+  the review (amendment 6); it is not pre-specified and not confirmatory
+
+### `D17` (The Sokoban taxonomy labels every decision of the profiled runs)
+
+- **Decision**: label all 127 decisions of the 6 runs 3.3 profiled with the
+  four task-independent categories: three by the exact solver and the
+  replayed board, false claims by reading every reply and checking each
+  statement against the board or the solver. `premature_resignation` (a
+  winnable level declared lost, followed by a move without progress) is kept
+  as a proposed new category, not a fifth general one
+- **Why**: the handoff asks for every decision of the profiled runs; solver
+  checks need no judgment. The proposed category emerged while reading the
+  replies after the 3.3 results were seen, so it stays a proposal
+- **Alternatives**: labelling only the 20 profiled decisions (misses how
+  games were lost after the profiled window); adding the category to the
+  general set now (it was found after the results)
+- **Status**: accepted by the approver (2026-12-05) as a single review
+  pending Linu's; post hoc labelling bias is listed in the limits
+
+### `D18` (Phase 5, the chess surrogate on Sokoban decisions, is dropped)
+
+- **Decision**: the planned $0 check of the chess-trained surrogate on the
+  3.3 decisions is not run; nothing was fitted or scored
+- **Why**: the approver's decision at the 2026-12-05 review; in the handoff's
+  order of what to drop, it comes right after the optional stage 3.5
+- **Alternatives**: running it as a check, not a validation, as planned
+- **Status**: accepted (2026-12-05, Aahan)
