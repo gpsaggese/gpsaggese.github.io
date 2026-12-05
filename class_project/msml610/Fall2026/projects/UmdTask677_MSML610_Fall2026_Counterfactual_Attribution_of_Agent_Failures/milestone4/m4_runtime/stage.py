@@ -66,6 +66,7 @@ import m3_runtime.transport as m3trsp
 import m2_runtime.compact_store as m2cost  # noqa: E402
 import m4_runtime.chess_family as m4chfa
 import m4_runtime.policies_m4 as m4poli  # noqa: F401  (adds H5_64K)
+import m4_runtime.ratelimit_log as m4rlog
 import sokoban.board as sboard
 import sokoban_lite.capped as sokcap
 import sokoban_lite.family as sokfam
@@ -86,6 +87,8 @@ SOURCES = {
     "milestone4/m4_runtime/stage.py": m4offl.ROOT / "m4_runtime/stage.py",
     "milestone4/m4_runtime/policies_m4.py": m4offl.ROOT
     / "m4_runtime/policies_m4.py",
+    "milestone4/m4_runtime/ratelimit_log.py": m4offl.ROOT
+    / "m4_runtime/ratelimit_log.py",
     "milestone4/sokoban_lite/family.py": m4offl.ROOT / "sokoban_lite/family.py",
     "milestone4/sokoban_lite/capped.py": m4offl.ROOT / "sokoban_lite/capped.py",
     "milestone4/chess_scaffold/scaffold.py": m4offl.ROOT
@@ -893,6 +896,10 @@ def run_stage(
         cap = live_cap_usd(manifest)
         if completion is None:
             raise StageRefused("Live mode needs an explicit transport")
+        # Records only the provider's rate-limit headers; changes no call.
+        completion = m4rlog.RecordingCompletion(
+            completion, stage_dir / m4rlog.FILE_NAME
+        )
         ledger = stage_dir / "ledger.sqlite"
         done = (
             {r["job_id"]: r for r in json.loads(results_path.read_text())}

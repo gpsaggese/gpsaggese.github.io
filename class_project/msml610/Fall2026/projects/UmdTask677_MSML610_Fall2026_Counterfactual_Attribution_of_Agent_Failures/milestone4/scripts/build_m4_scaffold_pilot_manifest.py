@@ -2,16 +2,24 @@
 """
 Build the Phase 4a chess scaffold pilot manifest: a draft, or frozen.
 
+Version 1 (`m4_scaffold_pilot_v1`) is the first pilot. Version 2
+(`m4_scaffold_pilot_v2`) re-pilots the same 5 positions with one added task
+line in the changed arm asking the agent to check critical moves with `play
+replies` (version 1's agent sent none in 36 commands); the baseline arm is
+unchanged.
+
 Reads  : `experiments/m4_scaffold_pilot_v1/positions.json` (from
          `scripts/build_chess_positions.py --n-per-bin 1 --seed-base 4677
          --prefix m4a`), `config/chess_haiku_think_steps2.yaml` (baseline arm)
-         and `config/chess_haiku_think_scaffold.yaml` (changed arm)
+         and `config/chess_haiku_think_scaffold.yaml` (changed arm; version 2:
+         `config/chess_haiku_think_scaffold_v2.yaml`)
 Writes : `--draft` (default): `experiment_manifest.draft.json`, which no runner
          reads; `--freeze`: `experiment_manifest.json` and `freeze.json`, once
 
 Usage:
 > .venv/bin/python scripts/build_m4_scaffold_pilot_manifest.py
 > .venv/bin/python scripts/build_m4_scaffold_pilot_manifest.py --freeze
+> .venv/bin/python scripts/build_m4_scaffold_pilot_manifest.py --version 2
 
 No model calls, no network. The cap is left empty: it is recorded only after
 the approver sets it.
@@ -43,6 +51,21 @@ ARMS = {
     "baseline": ("chess", "config/chess_haiku_think_steps2.yaml"),
     "scaffold": (chscaf.NAME, "config/chess_haiku_think_scaffold.yaml"),
 }
+# Version -> stage and changed-arm config; both versions use the same positions.
+VERSIONS = {
+    1: {
+        "stage": "m4_scaffold_pilot_v1",
+        "scaffold_config": "config/chess_haiku_think_scaffold.yaml",
+    },
+    2: {
+        "stage": "m4_scaffold_pilot_v2",
+        "scaffold_config": "config/chess_haiku_think_scaffold_v2.yaml",
+    },
+}
+V2_LINE = (
+    "When the position is critical, use play replies <move> to check Black's "
+    "possible replies before playing it."
+)
 POLICY = m3poli.H5
 WORKERS = 2
 # Measured in M3: Haiku 5.5 at default effort, 778 chess continuations.
@@ -51,16 +74,35 @@ M3_USD_PER_CALL = 0.00154
 SIZE_RULE_USD_PER_GAME = 0.015
 
 
-def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
+def arms_for(version: int) -> Dict:
+    """
+    Return the arms of a pilot version.
+
+    :param version: 1 or 2
+    :return: arm -> (family, config path)
+    """
+    arms = {
+        "baseline": ARMS["baseline"],
+        "scaffold": (chscaf.NAME, VERSIONS[version]["scaffold_config"]),
+    }
+    return arms
+
+
+def build_manifest(
+    positions_doc: Dict, configs: Dict[str, Dict], version: int = 1
+) -> Dict:
     """
     Build the pilot manifest from the positions and both arms' configs.
 
     :param positions_doc: positions file content
     :param configs: arm -> agent configuration
+    :param version: 1 (first pilot) or 2 (re-pilot with the added line)
     :return: manifest, status `DRAFT_AWAITING_APPROVAL`
     """
+    stage = VERSIONS[version]["stage"]
+    arm_paths = arms_for(version)
     families = {"chess": m4chfa.family(), chscaf.NAME: chscaf.family()}
-    for arm, (fam, _) in ARMS.items():
+    for arm, (fam, _) in arm_paths.items():
         families[fam].harness(configs[arm])
     jobs = []
     # Position by position, both arms together: an early stop leaves both arms
@@ -68,7 +110,7 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
     for pos in positions_doc["positions"]:
         task = {"start_fen": pos["fen"]}
         limits = set()
-        for arm, (fam, _) in ARMS.items():
+        for arm, (fam, _) in arm_paths.items():
             limit = families[fam].step_limit(task, configs[arm])
             limits.add(limit)
             jobs.append(
@@ -96,7 +138,7 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
     reservations = WORKERS * POLICY.maximum / m3poli.NANO
     manifest = {
         "schema": m4stag.SCHEMA,
-        "stage": STAGE,
+        "stage": stage,
         "status": "DRAFT_AWAITING_APPROVAL",
         "frozen_before_any_outcome": True,
         "purpose": (
@@ -130,8 +172,8 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
         },
         "configs": {
             cfg["name"]: {
-                "path": ARMS[arm][1],
-                "sha256": m4stag.file_sha256(m4offl.ROOT / ARMS[arm][1]),
+                "path": arm_paths[arm][1],
+                "sha256": m4stag.file_sha256(m4offl.ROOT / arm_paths[arm][1]),
             }
             for arm, cfg in configs.items()
         },
@@ -166,7 +208,7 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
         "design": {
             "games": len(jobs),
             "positions": len(positions_doc["positions"]),
-            "arms": list(ARMS),
+            "arms": list(arm_paths),
             "replicates": 1,
             "step_limit_rule": "2 x White's moves left before the fifty-move "
             "rule + 6, in both arms; every command (`play show` and `play "
@@ -191,7 +233,7 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
         },
         "budget": {
             "proposed_cap_usd": 2.0,
-            "ledger": f"experiments/{STAGE}/ledger.sqlite",
+            "ledger": f"experiments/{stage}/ledger.sqlite",
             "per_request_maximum_usd": POLICY.maximum / m3poli.NANO,
             "workers": WORKERS,
             "estimate": {
@@ -223,14 +265,14 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
             "no_outcome_driven_expansion": True,
         },
         "execution": {
-            "launch": f"bash scripts/launch_m4_stage.sh {STAGE} --live",
+            "launch": f"bash scripts/launch_m4_stage.sh {stage} --live",
             "detached": "tmux session named after the stage",
             "memory_cap": "ulimit -v 4 GiB inside the session",
             "credentials": "the launcher checks milestone2/.env exists with "
             "mode 600 and loads it for this run only; the key is never read "
             "or printed",
-            "reattach": f"tmux attach -r -t {STAGE}",
-            "progress": f".venv/bin/python scripts/stage_status.py --stage {STAGE}",
+            "reattach": f"tmux attach -r -t {stage}",
+            "progress": f".venv/bin/python scripts/stage_status.py --stage {stage}",
         },
         "sources_sha256": None,
         "authorization": {
@@ -242,7 +284,52 @@ def build_manifest(positions_doc: Dict, configs: Dict[str, Dict]) -> Dict:
         },
         "mid_run_amendments": [],
     }
+    if version == 2:
+        _as_version_2(manifest)
     return manifest
+
+
+def _as_version_2(manifest: Dict) -> None:
+    """Rewrite the parts of a pilot manifest that version 2 changes."""
+    manifest["purpose"] = (
+        "Phase 4a re-pilot (v2): the changed arm's task text gains one line "
+        "asking the agent to check critical moves with `play replies`; "
+        "measure how often F1 is used, check that the scaffold still works "
+        "live, and recheck the cost per game in each arm, before 4b."
+    )
+    manifest["changes_from_v1"] = {
+        "changed_arm": "config chess_haiku_think_scaffold_v2 = v1's changed-"
+        f"arm config plus one task line under the commands: '{V2_LINE}' "
+        "Neutral wording, no tablebase hint; the scaffold code is unchanged",
+        "why": "In v1 the agent sent 0 `play replies` in 36 changed-arm "
+        "commands, so 4b would have tested mainly F2 (decided Sat, Dec 5)",
+        "baseline": "unchanged (same config and environment as v1)",
+        "positions": "the same 5 positions as v1 (its positions file), so "
+        "the changed arm differs from v1's only by the added line",
+        "rate_limit_headers": "the runner records the provider's rate-limit "
+        "headers per response (m4_runtime/ratelimit_log.py) in "
+        "ratelimit_headers.jsonl, kept out of git; no extra calls. They set "
+        "4b's worker count",
+    }
+    manifest["arms"]["scaffold"] += (
+        f"; version 2 adds the task line '{V2_LINE}' (config "
+        "chess_haiku_think_scaffold_v2)"
+    )
+    manifest["not_used_for"] = [
+        "Any claim about win rates: 5 positions per arm, no test.",
+        "Phase 4b's positions: 4b draws new ones, excluding these.",
+        "Phase 4b's size: the frozen rule used v1's mean cost per game "
+        "($0.0064, so 480 games); v2's cost is reported beside it.",
+        "Tuning the scaffold on these outcomes.",
+    ]
+    manifest["analysis"]["works_live"] += (
+        "; per game the number of `play replies` and the share of changed-arm "
+        "games with at least one; v1's counts beside them"
+    )
+    manifest["authorization"]["note"] = (
+        "Approves this 10-game chess scaffold re-pilot (v2) only, up to "
+        "authorized_usd; no allowance carries over to any other stage."
+    )
 
 
 def main() -> int:
@@ -257,16 +344,18 @@ def main() -> int:
         action="store_true",
         help="freeze the design (otherwise only the draft is written)",
     )
+    ap.add_argument("--version", type=int, choices=sorted(VERSIONS), default=1)
     args = ap.parse_args()
     import m4_runtime.generic as m4gene
 
     positions_doc = json.loads((m4offl.ROOT / POSITIONS).read_text())
     configs = {
         arm: m4gene.load_config(m4offl.ROOT / path)
-        for arm, (_, path) in ARMS.items()
+        for arm, (_, path) in arms_for(args.version).items()
     }
-    manifest = build_manifest(positions_doc, configs)
-    stage_dir = m4offl.EXPERIMENTS / STAGE
+    manifest = build_manifest(positions_doc, configs, args.version)
+    stage = VERSIONS[args.version]["stage"]
+    stage_dir = m4offl.EXPERIMENTS / stage
     if args.freeze:
         missing = [
             f
@@ -274,6 +363,7 @@ def main() -> int:
                 "chess_scaffold/scaffold.py",
                 "chess_scaffold/positions.py",
             )
+            + (("m4_runtime/ratelimit_log.py",) if args.version == 2 else ())
             if f"milestone4/{f}" not in m4stag.SOURCES
         ]
         if chscaf.NAME not in m4stag.FAMILIES or missing:
@@ -297,7 +387,7 @@ def main() -> int:
     print(
         json.dumps(
             {
-                "stage": STAGE,
+                "stage": stage,
                 "status": manifest["status"],
                 "jobs": len(manifest["jobs"]),
                 "design_sha256": design,
