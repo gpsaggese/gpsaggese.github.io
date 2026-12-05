@@ -223,6 +223,8 @@ print("Estimated generation rejections:",
 print("Retained unknown requests:",
       len(audit_state.get("retained_unknown_requests", [])))
 print("Run status:", audit_state.get("run_status", {}).get("status", "unknown"))
+print("Questions with recorded generation rejections:",
+      len({row["task_id"] for row in audit_state.get("estimated_requests", [])}))
 failure_reasons = pd.Series(audit_state.get("failure_reasons", {}), dtype=str)
 display(failure_reasons.rename("failure_reason")
         .rename_axis("task_id").to_frame())
@@ -290,6 +292,12 @@ else:
 # %% [markdown]
 # ## Interpretation and limits
 #
+# - Final adapted-audit result: 2/20, or 10.00%, with 95% Wilson interval
+#   2.79% to 30.10%; the original published point is 30.19%
+#   - The descriptive gap is -20.19 percentage points
+#   - The published point lies only about 0.08 percentage points above our bound
+#   - The original reference interval, 19.52% to 43.54%, overlaps our interval
+#   - These different setups and populations do not support a matched test
 # - A gap measures end-to-end performance under this recorded adapted setup
 #   - It cannot establish reproducibility of the original submission
 #   - Model, framework, prompt, tools, and dataset revision differ simultaneously

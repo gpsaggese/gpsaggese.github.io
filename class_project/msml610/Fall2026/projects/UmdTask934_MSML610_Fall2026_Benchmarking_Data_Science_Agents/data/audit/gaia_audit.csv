@@ -13,3 +13,9 @@ task_id,correct,model_id,framework,steps,tokens,run_date
 72e110e7-464c-453c-a309-90a95aed6538,False,openai/gpt-oss-120b,smolagents==1.26.0,7,23346,2026-12-04
 a0c07678-e491-4bbc-8f0b-07405144218f,False,openai/gpt-oss-120b,smolagents==1.26.0,5,20319,2026-12-04
 a1e91b78-d3d8-4675-bb8d-62741b4b68a6,False,openai/gpt-oss-120b,smolagents==1.26.0,7,20139,2026-12-04
+b816bfce-3d80-4913-a07d-69b752ce6377,False,openai/gpt-oss-120b,smolagents==1.26.0,7,30184,2026-12-05
+bda648d7-d618-4883-88f4-3466eabd860e,False,openai/gpt-oss-120b,smolagents==1.26.0,7,31068,2026-12-05
+cabe07ed-9eca-40ea-8ead-410ef5e83f91,False,openai/gpt-oss-120b,smolagents==1.26.0,7,25401,2026-12-05
+dc28cf18-6431-458b-83ef-64b3ce566c10,True,openai/gpt-oss-120b,smolagents==1.26.0,1,2908,2026-12-05
+e1fc63a2-da7a-432f-be78-7c4a95598703,False,openai/gpt-oss-120b,smolagents==1.26.0,6,24680,2026-12-05
+ec09fa32-d03f-4bf8-84b0-1f16922c3ae4,False,openai/gpt-oss-120b,smolagents==1.26.0,2,7649,2026-12-05

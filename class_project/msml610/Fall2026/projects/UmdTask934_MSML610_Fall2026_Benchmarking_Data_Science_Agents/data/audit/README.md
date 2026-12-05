@@ -1,12 +1,27 @@
 # GAIA Adapted Audit
 
-The final protocol has saved 14 of 20 questions (one correct, thirteen incorrect).
-Six remain; this is not a final accuracy. The latest run stopped at the local
-180,000-token daily guard after recording 176,139 raw/estimated tokens on
-December 4 UTC. The next local-budget day begins December 4 at 7 PM Eastern.
-It uses a 2,048-token output allowance and explicit instructions for intermediate
-CodeAgent steps and the final answer. A waiting runner is queued for that next window; no model calls occur during
-the wait.
+All 20 fixed questions are complete: **2 correct, 18 incorrect**, for **10.00%**
+accuracy (95% Wilson interval: **2.79%–30.10%**). Scored rows span December 3–5,
+2026 UTC; the final row was saved at December 5, 01:32:30 UTC (December 4,
+8:32:30 PM Eastern). No runner is active and no request has pending usage.
+
+The original published reference is 16/53, or 30.19%, a descriptive gap of
+-20.19 percentage points. Its Wilson interval is 19.52%–43.54%. The intervals
+overlap, while the published point is only about 0.08 percentage points above
+our upper endpoint. This boundary comparison is not a matched statistical test:
+the model, tools, prompts, framework, question populations, and dates differ.
+Neither interval overlap nor closeness of endpoints establishes replication.
+
+The audit records 114 model requests and 431,107 tokens, including conservative
+estimates and partial attempts before resuming. There were 48 known generation
+rejections across 13 selected IDs, plus one recorded context-limit failure.
+These failures stayed in the denominator; no selected ID was replaced. The token
+total is not wholly provider-confirmed and excludes separately carried prior
+pilot/diagnostic charges. These observations identify operational limitations,
+but do not isolate the causal contribution of each limitation to wrong answers.
+
+The frozen setup uses a 2,048-token output allowance and explicit intermediate
+CodeAgent and final-answer instructions.
 The earlier eight rows are preserved in `pilot_1024/`; a three-row pilot is in
 `pilot_2048_ambiguous/`. Neither pilot may be mixed into the final 20-question
 results or presented as the final accuracy.
@@ -52,9 +67,9 @@ and usage ledger, not model output. Reference answers were never supplied or
 scored in these checks. They establish an operational protocol path, not that
 every future generation or final answer will be correct.
 
-All 20 fixed IDs will be rerun under the final frozen configuration. Pilot scores
-will not be carried forward. Report provider and resource failures alongside the
-end-to-end success rate; do not attribute that rate solely to model ability.
+All 20 fixed IDs were scored under the final frozen configuration. Pilot scores
+were not carried forward. Provider and resource failures are reported alongside
+the end-to-end success rate, which must not be attributed solely to model ability.
 
 ## Target and Sampling
 
@@ -116,9 +131,10 @@ TPD limit 200,000, used 199,746, requested 2,376, retry-after 917 seconds.
 `provider_rate_limit.json` stores only whitelisted headers and numeric counters;
 the response body and private question content were discarded. The activity
 dashboard had shown only 94.3K tokens shortly before this response. That total
-cannot safely release budget. The raw ledger is 291,517 tokens including full
-estimates; it is not confirmed usage. Both 429 reservations remain fully charged
-and documented as unknown usage. They were reviewed before clearing pending state.
+cannot safely release budget. The December 3 UTC raw ledger is 291,517 tokens,
+including full estimates; it is not confirmed usage. Both 429 reservations remain
+fully charged and documented as unknown usage. They were reviewed before clearing
+pending state.
 
 Retry-after indicates capacity for a request-sized retry, not a renewed full daily
 allowance. Future runs must satisfy both the local ledger and provider limits;
@@ -141,8 +157,9 @@ docker> python run_gaia_audit.py --dst_dir data/audit --dry_run
 docker> python run_gaia_audit.py --dst_dir data/audit --prepare_only
 ```
 
-Review and commit the revised configuration before model calls. The following
-command starts or resumes the revised run, skipping completed IDs in this directory:
+The committed sample and configuration must be reviewed before any new model
+calls. The following command starts or resumes the revised run, skipping
+completed IDs in this directory:
 
 ```bash
 docker> python run_gaia_audit.py --dst_dir data/audit

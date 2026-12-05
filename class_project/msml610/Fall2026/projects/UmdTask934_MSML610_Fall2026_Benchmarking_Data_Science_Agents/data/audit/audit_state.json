@@ -2,7 +2,8 @@
   "daily_tokens": {
     "2026-12-02": 96194,
     "2026-12-03": 291517,
-    "2026-12-04": 176139
+    "2026-12-04": 176139,
+    "2026-12-05": 121890
   },
   "estimated_requests": [
     {
@@ -214,8 +215,89 @@
       "error_code": "json_validate_failed",
       "task_id": "a1e91b78-d3d8-4675-bb8d-62741b4b68a6",
       "tokens": 4814
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 4611
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 4769
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 5434
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 5591
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 5748
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 4595
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 4753
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 4910
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 5067
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 5224
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 5381
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "cabe07ed-9eca-40ea-8ead-410ef5e83f91",
+      "tokens": 5978
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "e1fc63a2-da7a-432f-be78-7c4a95598703",
+      "tokens": 7253
     }
   ],
+  "failure_reasons": {
+    "ec09fa32-d03f-4bf8-84b0-1f16922c3ae4": "request_context_limit"
+  },
   "pending": null,
   "prior_runs_tokens": {
     "2026-12-02": 96194,
@@ -264,11 +346,14 @@
     }
   ],
   "run_status": {
-    "completed": 14,
-    "note": "Waiting for the next UTC local-budget day; provider safeguards remain active. Six selected IDs remain.",
-    "resume_at": "2026-12-05T00:00:00Z",
-    "status": "local_daily_limit",
-    "stopped_at": "2026-12-04T03:50:03Z",
+    "accuracy": 0.1,
+    "completed": 20,
+    "n_correct": 2,
+    "n_incorrect": 18,
+    "note": "All frozen selected IDs scored exactly once. Pilot rows excluded. No runner active.",
+    "results_sha256": "4dcee265da8f9ea79f6ddac19bf7fc58b0724dcedc06613747e8b2e8328c1514",
+    "status": "completed",
+    "stopped_at": "2026-12-05T01:32:30Z",
     "target": 20
   },
   "task_usage": {
@@ -327,6 +412,30 @@
     "a1e91b78-d3d8-4675-bb8d-62741b4b68a6": {
       "steps": 7,
       "tokens": 20139
+    },
+    "b816bfce-3d80-4913-a07d-69b752ce6377": {
+      "steps": 7,
+      "tokens": 30184
+    },
+    "bda648d7-d618-4883-88f4-3466eabd860e": {
+      "steps": 7,
+      "tokens": 31068
+    },
+    "cabe07ed-9eca-40ea-8ead-410ef5e83f91": {
+      "steps": 7,
+      "tokens": 25401
+    },
+    "dc28cf18-6431-458b-83ef-64b3ce566c10": {
+      "steps": 1,
+      "tokens": 2908
+    },
+    "e1fc63a2-da7a-432f-be78-7c4a95598703": {
+      "steps": 6,
+      "tokens": 24680
+    },
+    "ec09fa32-d03f-4bf8-84b0-1f16922c3ae4": {
+      "steps": 2,
+      "tokens": 7649
     }
   }
 }
