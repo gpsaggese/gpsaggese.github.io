@@ -12,3 +12,5 @@ experiments/*/store/
 experiments/*/dryrun/
 # Run logs: provider error text may appear in them.
 experiments/*/run_*.log
+# Committed gzipped (gzip -n -9); the plain copies stay local.
+experiments/m4_sokoban_runs_v1/results_*.json

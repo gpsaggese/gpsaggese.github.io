@@ -42,6 +42,7 @@ import m4_runtime.offline as m4offl  # noqa: E402  (blocks the network first)
 import m4_runtime.stage as m4stag  # noqa: E402
 
 import m3_runtime.policies as m3poli  # noqa: E402
+import sokoban_lite.blame_selection as sokbls  # noqa: E402
 
 _LOG = logging.getLogger(__name__)
 
@@ -49,7 +50,9 @@ STAGE = "m4_sokoban_pilot_v1"
 TITLES = {
     "m4_sokoban_pilot_v1": "# M4 Stage 3.1: Sokoban Pilot",
     "m4_sokoban_pilot_v2": "# M4 Stage 3.1b: Second Sokoban Pilot",
+    "m4_sokoban_runs_v1": "# M4 Stage 3.2: Sokoban Natural Runs",
 }
+PILOT2 = "m4_sokoban_pilot_v2"
 # Board output of a `play move` refused by the cap (`sokoban_lite.capped`).
 REFUSED = "steps per command;"
 BLOCKED = "is blocked by a wall"
@@ -617,7 +620,9 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
         "slack_rule": slack_rule(
             per_slack_clean,
             "without a third pilot" in manifest["analysis"]["slack_rule"],
-        ),
+        )
+        if "slack_rule" in manifest["analysis"]
+        else None,
         "move_cap_estimate": None
         if capped
         else move_cap_estimate(
@@ -650,7 +655,10 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
             o > m3poli.H5.max_output for o in outs
         )
         pilot1 = stage_dir.parent / STAGE / "report.json"
-        if pilot1.exists():
+        runs = "blame_selection_3_3" in manifest["analysis"]
+        if runs:
+            report.update(_runs_sections(stage_dir, manifest, results, games))
+        elif pilot1.exists():
             ref = json.loads(pilot1.read_text())
             report["pilot1_reference"] = {
                 "cost_per_game_usd_mean": ref["cost_per_game_usd"]["mean"],
@@ -663,6 +671,119 @@ def build_report(stage_dir: pathlib.Path) -> Dict[str, Any]:
                 },
             }
     return report
+
+
+def _runs_sections(
+    stage_dir: pathlib.Path,
+    manifest: Dict,
+    results: List[Dict],
+    games: List[Dict],
+) -> Dict:
+    """
+    Return the natural-runs sections: failures, stage 3.3's selection, and
+    the second pilot's rates for reference.
+
+    :param stage_dir: stage folder
+    :param manifest: stage manifest
+    :param results: `results_live.json`
+    :param games: per-game rows of the report
+    :return: report keys
+    """
+    order = [j["job_id"] for j in manifest["jobs"]]
+    truncated = {g["job_id"]: g["truncated_replies"] for g in games}
+    rows = {r["job_id"]: r for r in sokbls.game_rows(results, truncated)}
+    failures = [
+        {
+            "job_id": g["job_id"],
+            "ending": g["ending"],
+            "pivot_command": g["pivot_command"],
+            "winnable_decisions": sokbls.winnable_decisions(rows[g["job_id"]]),
+            "truncated_replies": g["truncated_replies"],
+            "eligible_for_3_3": sokbls.skip_reason(rows[g["job_id"]]) is None,
+        }
+        for g in games
+        if g["status"] == "completed" and not g["solved"]
+    ]
+    done = [g for g in games if g["status"] == "completed"]
+    truncated_games = [g for g in done if g["truncated_replies"]]
+    # Every completed game, a truncated one counted as a failure.
+    failed = sum(not g["solved"] or g["truncated_replies"] > 0 for g in done)
+    low, high = wilson(failed, len(done))
+    out: Dict[str, Any] = {
+        "failures": failures,
+        "blame_selection_3_3": sokbls.select(list(rows.values()), order),
+        "truncated_games": {
+            "games": len(truncated_games),
+            "failed": sum(not g["solved"] for g in truncated_games),
+        },
+        "failure_rate_truncated_as_failed": {
+            "games": len(done),
+            "failed": failed,
+            "failure_rate": round(failed / len(done), 3) if done else None,
+            "wilson_95": [round(low, 3), round(high, 3)],
+        },
+    }
+    ref_path = stage_dir.parent / PILOT2 / "report.json"
+    if ref_path.exists():
+        ref = json.loads(ref_path.read_text())
+        out["pilot2_reference"] = {
+            "cost_per_game_usd_mean": ref["cost_per_game_usd"]["mean"],
+            "clean": {
+                k: {
+                    "failure_rate": v["failure_rate"],
+                    "wilson_95": v["wilson_95"],
+                }
+                for k, v in ref["per_slack_clean_games"].items()
+            },
+        }
+    return out
+
+
+def _runs_lines(report: Dict) -> List[str]:
+    """
+    Return the natural-runs markdown: failures and stage 3.3's selection.
+
+    :param report: output of `build_report()`
+    :return: markdown lines
+    """
+    sel = report["blame_selection_3_3"]
+    lines = [
+        "",
+        "# Failures",
+        "",
+        "| Job | Ending | Pivot | Winnable decisions | Truncated | Eligible "
+        "for 3.3 |",
+        "| :-- | :----- | ----: | -----------------: | --------: | :------- |",
+    ]
+    for f in report["failures"]:
+        lines.append(
+            f"| `{f['job_id']}` | {f['ending']} | {_fmt(f['pivot_command'])} | "
+            f"{f['winnable_decisions']} | {f['truncated_replies']} | "
+            f"{'yes' if f['eligible_for_3_3'] else 'no'} |"
+        )
+    lines += [
+        "",
+        "# Stage 3.3 Selection (Rule Frozen in This Manifest)",
+        "",
+        f"- Eligible failed games: {sel['eligible_games']}; selected: "
+        f"{len(sel['selected'])}; decisions: {sel['decisions']}; "
+        f"continuations: {sel['continuations']} (10 per arm)",
+        f"- Stage 3.3 may run (at least {sokbls.MIN_GAMES} eligible games): "
+        f"{'yes' if sel['runs'] else 'no'}",
+        "",
+        "| Game | Pivot | Winnable decisions | Profiled decisions |",
+        "| :--- | ----: | -----------------: | :----------------- |",
+    ]
+    for g in sel["selected"]:
+        lines.append(
+            f"| `{g['job_id']}` | {g['pivot_command']} | "
+            f"{g['winnable_decisions']} | {g['decisions']} |"
+        )
+    skipped = [s for s in sel["skipped"] if s["reason"] != "solved"]
+    if skipped:
+        lines += ["", "Not eligible:"]
+        lines += [f"- `{s['job_id']}`: {s['reason']}" for s in skipped]
+    return lines
 
 
 # #############################################################################
@@ -773,6 +894,23 @@ def _capped_lines(report: Dict) -> List[str]:
         "M2 chess failed runs: "
         f"{cd['chess_m2_winnable_decisions_per_failed_run']}",
     ]
+    ref2 = report.get("pilot2_reference")
+    if ref2:
+        rates = "; ".join(
+            f"+{k} {_fmt(v['failure_rate'])} [{v['wilson_95'][0]:.2f}, "
+            f"{v['wilson_95'][1]:.2f}]"
+            for k, v in ref2["clean"].items()
+        )
+        lines.append(
+            "- Second pilot (same policy and cap): mean "
+            f"{_usd(ref2['cost_per_game_usd_mean'])} per game; clean failure "
+            f"rates with Wilson 95%: {rates}"
+        )
+        lines.append(
+            "- Caveat: in the second pilot +4 and +6 were both in the band and "
+            "their intervals overlap widely; +6 is an operating point, not a "
+            "measured difficulty step"
+        )
     ref = report.get("pilot1_reference")
     if ref:
         lines.append(
@@ -838,7 +976,9 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
         "",
         "# Failures per Slack",
         "",
-        "The frozen rule is applied only to games with no truncated reply.",
+        "The frozen rule is applied only to games with no truncated reply."
+        if rule is not None
+        else "Clean games: games with no truncated reply.",
         "",
         "| Slack | Games | Clean games | Clean solved | Clean failed | "
         "Clean failure rate | Wilson 95% |",
@@ -852,20 +992,43 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
             f"{c['failed']} | {_fmt(c['failure_rate'])} | "
             f"[{c['wilson_95'][0]:.2f}, {c['wilson_95'][1]:.2f}] |"
         )
-    lines += [
-        "",
-        f"- **Frozen slack rule: {rule['reason']}**",
-    ]
-    if rule["chosen_slack"] is not None:
+    if rule is not None:
+        lines += [
+            "",
+            f"- **Frozen slack rule: {rule['reason']}**",
+        ]
+    else:
+        lines += [
+            "",
+            "- The slack is fixed (no slack rule in this stage): +6, chosen by "
+            "the second pilot's frozen rule",
+        ]
+    if rule is not None and rule["chosen_slack"] is not None:
         lines.append(f"- **Chosen slack: +{rule['chosen_slack']}**")
-    if "sides" in rule:
+    if rule is not None and "sides" in rule:
         lines.append(
             "- Side of the band [1/3, 2/3], clean games: "
             + "; ".join(f"+{s} {side}" for s, side in rule["sides"].items())
         )
+    trunc = report.get("truncated_games")
+    if trunc and trunc["games"] and trunc["failed"] == trunc["games"]:
+        every = report["failure_rate_truncated_as_failed"]
+        lines += [
+            f"- All {trunc['games']} truncated games failed: excluding them "
+            "removes only failures, so the clean failure rate is biased low "
+            "(certainly, not possibly)",
+            f"- **Failure rate with truncated games counted as failures: "
+            f"{every['failed']} of {every['games']} = "
+            f"{_fmt(every['failure_rate'])}, Wilson 95% "
+            f"[{every['wilson_95'][0]:.2f}, {every['wilson_95'][1]:.2f}]**",
+        ]
+    else:
+        lines.append(
+            "- Excluding truncated games is not neutral: if harder levels make "
+            "the model think longer, the clean games lean toward the easier "
+            "ones"
+        )
     lines += [
-        "- Excluding truncated games is not neutral: if harder levels make the "
-        "model think longer, the clean games lean toward the easier ones",
         "",
         "# Cost",
         "",
@@ -890,8 +1053,13 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
             f"| {row['run']} | high | {row['max_tokens']:,} | "
             f"{row['at_limit']} of {row['replies']:,} |"
         )
+    this_run = (
+        "3.2 natural runs"
+        if "blame_selection_3_3" in report
+        else "This pilot (Sokoban)"
+    )
     lines += [
-        f"| This pilot (Sokoban) | default | {led['max_output_tokens']:,} | "
+        f"| {this_run} | default | {led['max_output_tokens']:,} | "
         f"{led['replies_at_limit']} of {led['requests']} |",
         "",
         f"- M1 chess replies: median {m1['median']:,} output tokens, 99th "
@@ -902,6 +1070,8 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
         if report["move_cap_estimate"] is not None
         else _capped_lines(report)
     )
+    if "blame_selection_3_3" in report:
+        lines += _runs_lines(report)
     lines += [
         "",
         "# Games",

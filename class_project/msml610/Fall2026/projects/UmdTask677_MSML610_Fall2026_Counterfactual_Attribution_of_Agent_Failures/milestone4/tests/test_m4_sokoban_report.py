@@ -88,16 +88,20 @@ def test_capped_decisions_counts_winnable_commands() -> None:
     assert out["chess_m2_winnable_decisions_per_failed_run"] == [2, 2, 5]
 
 
-def test_pilot1_report_rebuilds_unchanged(tmp_path: pathlib.Path) -> None:
-    stage = m4offl.EXPERIMENTS / REPORT.STAGE
+@pytest.mark.parametrize("name", ["m4_sokoban_pilot_v1", "m4_sokoban_pilot_v2"])
+def test_pilot_reports_rebuild_unchanged(
+    tmp_path: pathlib.Path, name: str
+) -> None:
+    stage = m4offl.EXPERIMENTS / name
     if not (stage / "ledger.sqlite").exists():
-        pytest.skip("pilot 1's ledger is local only (not in git)")
+        pytest.skip("the pilot's ledger is local only (not in git)")
     report = REPORT.build_report(stage)
     committed = json.loads((stage / "report.json").read_text())
     assert json.loads(json.dumps(report)) == committed
-    (tmp_path / "fix_proposal.md").write_text(
-        (stage / "fix_proposal.md").read_text()
-    )
+    if (stage / "fix_proposal.md").exists():
+        (tmp_path / "fix_proposal.md").write_text(
+            (stage / "fix_proposal.md").read_text()
+        )
     REPORT.write_markdown(report, tmp_path / "REPORT.md")
     assert (tmp_path / "REPORT.md").read_text() == (
         stage / "REPORT.md"
