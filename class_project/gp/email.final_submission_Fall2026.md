@@ -1,6 +1,6 @@
 # DATA605 and MSML610: Class Project Final Submission
 
-- Subject: Class project final submission: due Friday, December 11, 11:59 PM ET
+- Subject: Class project final submission: due Friday, December 18, 11:59 PM ET
 
 Hello team,
 
@@ -50,6 +50,15 @@ send us an email (with the TAs in cc) so we can track the submissions.
 - Start from the
   [blog template](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/website/docs/blog/posts/draft.blog_template.md)
 - Save the blog in your project directory
+- Tutorial: the blog is only a pointer to the actual tutorial
+  - Give a short description of the technology and link to the tutorial files
+  - Do not repeat the content of the tutorial
+  - E.g.,
+    [BambooAI in 60 Minutes](https://gpsaggese.github.io/blog/bambooai-in-60-minutes/)
+- Research project: the blog is a summary of the high-level results of the paper
+  - Write it in a short form
+  - E.g., the Google Research post on the "Attention Is All You Need" paper:
+    [Transformer: A Novel Neural Network Architecture](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/)
 
 ## 4. Record the Video
 
