@@ -17,3 +17,5 @@ experiments/*/ratelimit_headers.jsonl
 # Committed gzipped (gzip -n -9); the plain copies stay local.
 experiments/m4_sokoban_runs_v1/results_*.json
 experiments/m4_scaffold_ab_v1/results_*.json
+experiments/m4_sokoban_blame_v1/results_live.json
+experiments/m4_sokoban_blame_v1/results_dryrun.json
