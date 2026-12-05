@@ -4,7 +4,7 @@ Unit tests for `polars_utils.py`, on small synthetic trades.
 The tests need the packages of the Docker image (Polars, pandas, psutil), so
 they are skipped where Polars is not installed. Run them in the container:
 
-> ./docker_cmd.sh "pytest test/test_polars_utils.py"
+> ./docker_cmd.sh "cd /git_root && pytest <project_dir>/test/test_polars_utils.py"
 
 Import as:
 
