@@ -19,7 +19,7 @@ Import as:
 
 import river_utils as rivutil
 """
-# Importing all packages
+# importing all packages
 import datetime
 import json
 import logging
@@ -32,16 +32,16 @@ import scipy.stats
 
 _LOG = logging.getLogger(__name__)
 
-# Default universe: liquid large caps from different sectors plus the S&P 500
+# default universe: liquid large caps from different sectors plus the S&P 500
 # ETF, which is also used as a market-wide feature.
 DEFAULT_TICKERS = [
-    "SPY", # State Street ETF
-    "AAPL", # Apple
-    "MSFT", # Microsoft
+    "SPY", # state Street ETF
+    "AAPL", # apple
+    "MSFT", # microsoft
     "JPM", # JPMorgan Chase & Co
-    "XOM", # Exxon Mobil
-    "JNJ", # Johnson & Johnson
-    "WMT", # Walmart
+    "XOM", # exxon Mobil
+    "JNJ", # johnson & Johnson
+    "WMT", # walmart
     "NVDA", # NVIDIA
 ]
 MARKET_TICKER = "SPY"
@@ -50,7 +50,7 @@ DEFAULT_END = "2026-10-31"
 DATA_DIR = pathlib.Path(__file__).resolve().parent / "data"
 OHLCV_COLUMNS = ["open", "high", "low", "close", "adj_close", "volume"]
 
-# 1. Data acquisition
+# 1. data acquisition
 
 def _cache_path(
     tickers: List[str], start: str, end: str, cache_dir: pathlib.Path
@@ -93,7 +93,7 @@ def download_ohlcv(
     if path.exists() and not force:
         _LOG.info("Loading cached data from %s", path)
         return pd.read_parquet(path)
-    # Import lazily so the rest of the module works without network access.
+    # import lazily so the rest of the module works without network access.
     import yfinance as yf
 
     _LOG.info("Downloading %d tickers from Yahoo Finance", len(tickers))
@@ -150,7 +150,7 @@ def _wide_to_long(raw: pd.DataFrame, tickers: List[str]) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None)
     return df.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-# 2. Validation and cleaning
+# 2. validation and cleaning
 
 def validate_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -197,7 +197,7 @@ def clean_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
     _LOG.info("clean_ohlcv: dropped %d of %d rows", n0 - len(out), n0)
     return out.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-# 3. Feature engineering
+# 3. feature engineering
 
 def _rsi(close: pd.Series, window: int = 14) -> pd.Series:
     """
@@ -218,17 +218,17 @@ def _ticker_features(g: pd.DataFrame) -> pd.DataFrame:
     g = g.sort_values("date").copy()
     logret = np.log(g["adj_close"]).diff()
     feats = pd.DataFrame({"date": g["date"], "ticker": g["ticker"]})
-    # Lagged returns: `ret_lag0` is today's return (close t-1 to close t).
+    # lagged returns: `ret_lag0` is today's return (close t-1 to close t).
     for lag in range(5):
         feats[f"ret_lag{lag}"] = logret.shift(lag)
     # Multi-day momentum.
     feats["mom_5"] = logret.rolling(5).sum()
     feats["mom_20"] = logret.rolling(20).sum()
-    # Realized volatility.
+    # realized volatility.
     feats["vol_5"] = logret.rolling(5).std()
     feats["vol_20"] = logret.rolling(20).std()
     feats["vol_ratio"] = feats["vol_5"] / feats["vol_20"]
-    # Price relative to moving averages.
+    # price relative to moving averages.
     for w in (10, 50):
         sma = g["adj_close"].rolling(w).mean()
         feats[f"px_to_sma{w}"] = g["adj_close"] / sma - 1
@@ -237,11 +237,11 @@ def _ticker_features(g: pd.DataFrame) -> pd.DataFrame:
     ema12 = g["adj_close"].ewm(span=12, adjust=False).mean()
     ema26 = g["adj_close"].ewm(span=26, adjust=False).mean()
     feats["macd_norm"] = (ema12 - ema26) / g["adj_close"]
-    # Intraday range and where the close sits inside it.
+    # intraday range and where the close sits inside it.
     rng = (g["high"] - g["low"]).replace(0, np.nan)
     feats["hl_range"] = rng / g["close"]
     feats["close_loc"] = ((g["close"] - g["low"]) / rng).fillna(0.5)
-    # Volume surprise relative to the last 20 days.
+    # volume surprise relative to the last 20 days.
     logvol = np.log1p(g["volume"])
     feats["volume_z"] = (logvol - logvol.rolling(20).mean()) / logvol.rolling(
         20
@@ -267,13 +267,13 @@ def build_features(
         [_ticker_features(g) for _, g in df.groupby("ticker")],
         ignore_index=True,
     )
-    # Market context: same-day market return and volatility (known at close t).
+    # market context: same-day market return and volatility (known at close t).
     mkt = feats.loc[
         feats["ticker"] == market_ticker, ["date", "ret_lag0", "vol_20"]
     ].rename(columns={"ret_lag0": "mkt_ret", "vol_20": "mkt_vol_20"})
     feats = feats.merge(mkt, on="date", how="left")
     feats["excess_ret"] = feats["ret_lag0"] - feats["mkt_ret"]
-    # Calendar feature.
+    # calendar feature.
     feats["day_of_week"] = feats["date"].dt.dayofweek
     feature_cols = feature_columns(feats)
     n0 = len(feats)
@@ -291,7 +291,7 @@ def feature_columns(feats: pd.DataFrame) -> List[str]:
     excluded = {"date", "ticker", "target_ret", "target_up"}
     return [c for c in feats.columns if c not in excluded]
 
-# 4. Labels
+# 4. labels
 
 def add_direction_label(
     feats: pd.DataFrame, dead_zone: float = 0.0
@@ -312,7 +312,7 @@ def add_direction_label(
     out["target_up"] = out["target_ret"] > 0
     return out.reset_index(drop=True)
 
-# 5. Streaming
+# 5. streaming
 
 def iter_days(
     panel: pd.DataFrame, feature_cols: List[str], target_col: str = "target_up"
@@ -340,7 +340,7 @@ def iter_days(
         yield date, rows
 
 
-# 6. Prequential evaluation
+# 6. prequential evaluation
 
 def run_prequential(
     model: Any,
@@ -379,7 +379,7 @@ def run_prequential(
     pending: List[Tuple[Dict[str, float], Any]] = []
     detector = drift_detector_factory() if drift_detector_factory else None
     for i, (date, rows) in enumerate(iter_days(panel, feature_cols, target_col)):
-        # Labels of the previous day are revealed at today's close.
+        # labels of the previous day are revealed at today's close.
         for x_prev, y_prev in pending:
             model.learn_one(x_prev, y_prev)
         pending = []
@@ -432,7 +432,7 @@ def summarize_predictions(preds: pd.DataFrame) -> pd.Series:
     )
     return pd.Series(out)
 
-# 7. Statistical tests
+# 7. statistical tests
 
 def binomial_test_vs_baseline(preds: pd.DataFrame) -> Dict[str, float]:
     """
@@ -511,7 +511,7 @@ def mcnemar_test(preds_a: pd.DataFrame, preds_b: pd.DataFrame) -> Dict[str, floa
     p = scipy.stats.binomtest(n01, n01 + n10, 0.5).pvalue if n01 + n10 else 1.0
     return {"a_right_b_wrong": n01, "a_wrong_b_right": n10, "p_value": p}
 
-# Synthetic data (for tests and offline demos)
+# synthetic data (for tests and offline demos)
 
 def make_synthetic_ohlcv(
     tickers: Optional[List[str]] = None,
@@ -560,12 +560,12 @@ def make_synthetic_ohlcv(
             )
         )
     df = pd.concat(frames, ignore_index=True)
-    # Make high/low consistent with open.
+    # make high/low consistent with open.
     df["high"] = df[["high", "open", "close"]].max(axis=1)
     df["low"] = df[["low", "open", "close"]].min(axis=1)
     return df.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-# 8. Baselines and model comparison
+# 8. baselines and model comparison
 
 class PersistenceClassifier:
     """
@@ -621,10 +621,10 @@ def run_walk_forward(
     days = np.sort(panel["date"].unique())
     first_scored = days[warmup_days]
     scored = days[days >= first_scored]
-    # Refit on the first trading day of each period.
+    # refit on the first trading day of each period.
     periods = pd.DatetimeIndex(scored).to_period(refit_period)
     refit_days = scored[np.r_[True, periods[1:] != periods[:-1]]]
-    # Sentinel so the last block runs to the end of the data.
+    # sentinel so the last block runs to the end of the data.
     refit_days = np.append(refit_days, days[-1] + np.timedelta64(1, "D"))
     out = []
     for start, end in zip(refit_days[:-1], refit_days[1:]):
@@ -796,7 +796,6 @@ def split_preds(
     late = {k: v[v["date"] >= cut] for k, v in preds.items()}
     return early, late
 
-# Test_model_comparison
 
 class Test_model_comparison:
     def test_down_call_accuracy(self) -> None:
@@ -806,7 +805,7 @@ class Test_model_comparison:
                 "y_pred": [True, False, False, False],
             }
         )
-        # Three "down" calls, two of them correct.
+        # three "down" calls, two of them correct.
         assert rivutil.down_call_accuracy(preds) == pytest.approx(2 / 3)
 
     def test_down_call_accuracy_never_down(self) -> None:

@@ -31,11 +31,6 @@ def _panel(**kwargs) -> pd.DataFrame:
     return rivutil.add_direction_label(feats)
 
 
-# #############################################################################
-# Test_features
-# #############################################################################
-
-
 class Test_features:
     def test_no_lookahead(self) -> None:
         """
@@ -46,7 +41,7 @@ class Test_features:
         full = rivutil.build_features(raw)
         trunc = rivutil.build_features(raw[raw["date"] <= cutoff])
         cols = rivutil.feature_columns(full)
-        # The truncated panel loses its last row per ticker (no label), so
+        # the truncated panel loses its last row per ticker (no label), so
         # compare on the dates both panels share.
         merged = full.merge(trunc, on=["date", "ticker"], suffixes=("", "_t"))
         assert len(merged) > 100
@@ -66,11 +61,6 @@ class Test_features:
         feats = rivutil.build_features(rivutil.make_synthetic_ohlcv(seed=3))
         out = rivutil.add_direction_label(feats, dead_zone=0.005)
         assert (out["target_ret"].abs() > 0.005).all()
-
-
-# #############################################################################
-# Test_prequential
-# #############################################################################
 
 
 class Test_prequential:
@@ -118,15 +108,10 @@ class Test_prequential:
         spy = Spy()
         rivutil.run_prequential(spy, panel, rivutil.feature_columns(panel))
         n_tickers = panel["ticker"].nunique()
-        # Day k: k * n_tickers labels learned, for every ticker on that day.
+        # day k: k * n_tickers labels learned, for every ticker on that day.
         n_days = len(spy.seen_at_predict) // n_tickers
         expected = np.repeat(np.arange(n_days) * n_tickers, n_tickers)
         np.testing.assert_array_equal(spy.seen_at_predict, expected)
-
-
-# #############################################################################
-# Test_stats
-# #############################################################################
 
 
 class Test_stats:
@@ -137,11 +122,6 @@ class Test_stats:
         b = rivutil.run_prequential(_make_model(), panel, cols)
         res = rivutil.mcnemar_test(a, b)
         assert res["p_value"] == pytest.approx(1.0)
-
-
-# #############################################################################
-# Test_baselines
-# #############################################################################
 
 
 class Test_baselines:
@@ -163,11 +143,11 @@ class Test_baselines:
         preds = rivutil.run_walk_forward(
             SpyModel, panel, cols, warmup_days=100
         )
-        # Training sets only grow (expanding window), one fit per month.
+        # training sets only grow (expanding window), one fit per month.
         assert fits == sorted(fits)
         n_months = preds["date"].dt.to_period("M").nunique()
         assert len(fits) == n_months
-        # The first fit uses exactly the warm-up days.
+        # the first fit uses exactly the warm-up days.
         n_tickers = panel["ticker"].nunique()
         assert fits[0] == 100 * n_tickers
 
@@ -193,11 +173,6 @@ class Test_baselines:
         assert model.predict_proba_one({"ret_lag0": -0.01})[True] < 0.5
 
 
-# #############################################################################
-# Test_model_comparison
-# #############################################################################
-
-
 class Test_model_comparison:
     def test_down_call_accuracy(self) -> None:
         preds = pd.DataFrame(
@@ -206,7 +181,7 @@ class Test_model_comparison:
                 "y_pred": [True, False, False, False],
             }
         )
-        # Three "down" calls, two of them correct.
+        # three "down" calls, two of them correct.
         assert rivutil.down_call_accuracy(preds) == pytest.approx(2 / 3)
 
     def test_down_call_accuracy_never_down(self) -> None:
