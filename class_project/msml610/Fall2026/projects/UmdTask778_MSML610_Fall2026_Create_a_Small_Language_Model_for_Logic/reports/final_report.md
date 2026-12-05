@@ -3,6 +3,9 @@
 - **Course**: MSML610 Advanced Machine Learning, Fall 2026
 - **Team**: Gokulakannan Sakthivel, Basil Varghese
 - **Project**: UmdTask778, Create a Small Language Model for Logic
+- **Models**: the six final models are public on Hugging Face under CC-BY-4.0
+  (https://huggingface.co/ShigaGo9): `logi-chopper-1M`, `logi-nami-10M`,
+  `logi-sanji-50M`, `logi-robin-119M`, `logi-zoro-358M` and `logi-luffy-1.3B`
 - **Figures**: made by `make_figures.py`, the values behind each one are in
   `reports/figures/figure_data.json`
 - **Intervals**: every "interval" in this report is a 95% bootstrap interval over
@@ -707,7 +710,6 @@ the total in SU._
       (Basil)
 - [ ] Build `Dockerfile.gpu` on an x86 machine with an NVIDIA GPU and run a training
       script in it (not verified in PR #48)
-- [ ] Make the six Hugging Face repositories public, after course permission
 - [ ] Final project total of SU, from `sacct`
 - [ ] Video recording of the project
 
