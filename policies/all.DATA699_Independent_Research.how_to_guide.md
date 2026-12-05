@@ -1,147 +1,194 @@
-# **DATA699 Independent Research Process**
+# DATA699 Independent Research Process
 
-**University of Maryland, College Park**
+- University of Maryland, College Park
 
-## **1\. Purpose**
+## 1. Purpose
 
-This document outlines the process for continuing a project started in DATA605 and MSML610 in DATA699 for elective credit toward a student's degree, under Dr Saggese’s supervision. This document explains the steps involved in submitting an independent research petition, obtaining approval, registering for the course, and completing the research requirements.
+- This document describes how to continue a project started in DATA605 and MSML610
+  in DATA699, under Dr. Saggese's supervision
+  - The goal is to earn elective credit toward the student's degree
+- It explains how to:
+  - Submit an independent research petition
+  - Obtain approval
+  - Register for the course
+  - Complete the research requirements
+- The process involves:
+  - The student
+  - The research advisor (professor)
+  - The faculty director, who reviews the final petition
 
-The process involves both the student and the research advisor (professor), with the final petition reviewed by the faculty director.
+## 2. Overview of the Process
 
-## **2\. Overview of the Process**
+- DATA699 can be considered for elective credit through an Independent Research
+  Petition
+- The student must:
+  - Complete the required form
+  - Obtain approval and a signature from the research advisor
+  - Submit the form to the Science Academy Advising Office
+- The faculty director reviews the petition before the student can register for the
+  course
+- **Important**:
+  - Approval is not guaranteed
+  - The review process can take up to one month
+  - Students are encouraged to have a backup plan in case the petition is not
+    approved
 
-DATA699 can be considered for elective credit through an Independent Research Petition. The student must complete the required form, obtain approval and a signature from their research advisor, and submit it to the Science Academy Advising Office.
+## 3. Step-by-Step Process
 
-The faculty director reviews the petition before the student can register for the course.
+### Step 1: Contact the Advising Office
 
-**Important:** Approval is not guaranteed, and the review process can take up to one month. Students are encouraged to have a backup plan in case their petition is not approved.
+- Direct all questions about DATA699 and its eligibility for elective credit to the
+  Science Academy Advising Office
+  - Email: scienceacademyadvising@umd.edu
+- Use this general advising email address, not the personal email addresses of
+  individual advisors
 
-## **3\. Step-by-Step Process**
+### Step 2: Complete the Independent Research Petition Form
 
-### **Step 1: Contact the Advising Office**
+- The student prepares the petition:
+  - [ ] Complete the Independent Research Petition Form
+  - [ ] Identify a research advisor who is willing to supervise the research
+  - [ ] Write a separate formal research proposal of 1 to 3 pages
+  - [ ] Have the research advisor review the form
+  - [ ] Obtain the research advisor's signature and Research Advisor UID on the form
+- The research proposal must contain:
+  - [ ] Executive Summary
+  - [ ] Background and Problem Statement
+  - [ ] Research Objectives
+  - [ ] Methodology
+  - [ ] Deliverables
+  - [ ] Project Details and Timeline, including number of credits
+  - [ ] Significance of Research
+- Use the
+  [example application documents](https://drive.google.com/drive/folders/1uLf2-S9AdqqZe_Q1IywHA2tsJuH7QsJP)
+  as a reference
 
-Students should direct all questions regarding DATA699 and its eligibility for elective credit to the Science Academy Advising Office.
+### Step 3: Submit the Petition
 
-**Email:** scienceacademyadvising@umd.edu
+- Once the research advisor has signed the completed form, the student emails the
+  following to scienceacademyadvising@umd.edu:
+  - [ ] Completed and signed petition form
+  - [ ] Formal research proposal
+  - [ ] Any relevant supporting transcripts or syllabi requested by advising
+- The advising office forwards the petition to the faculty director for review
 
-Students should use this general advising email address rather than contacting individual advisors' personal email addresses.
+### Step 4: Faculty Director Review
 
-### **Step 2: Complete the Independent Research Petition Form**
+- The faculty director decides whether DATA699 can be approved for elective credit
+- The review process can take up to one month
+- Approval is not guaranteed
+- **Important**: have a backup plan in case:
+  - The petition is rejected
+  - The approval process takes longer than expected
 
-* The student must complete the Independent Research Petition Form.  
-* The student must attach a separate 1 to 3 page formal research proposal containing:  
-  * Executive Summary  
-  * Background and Problem Statement  
-  * Research Objectives  
-  * Methodology  
-  * Deliverables  
-  * Project Details and Timeline, including number of credits  
-  * Significance of Research  
-* The student must identify a research advisor who is willing to supervise the research.  
-* The research advisor must review the form and provide both their signature and Research Advisor UID on the petition form.  
-* Students can use the [example application documents](https://drive.google.com/drive/folders/1uLf2-S9AdqqZe_Q1IywHA2tsJuH7QsJP) as a reference when preparing their own.
+### Step 5: Course Section Creation and Registration
 
-### **Step 3: Submit the Petition**
+- If the petition is approved:
+  - The advising office confirms whether it can create a section of DATA699
+    specifically for the student
+  - The research advisor is listed as the Instructor of Record
+- Once advising confirms that a course section is available:
+  - [ ] Register for the course, following the registration instructions from
+        advising
 
-Once the form has been completed and signed by the research advisor:
+## 4. Responsibilities of Each Party
 
-* The student submits the completed form to scienceacademyadvising@umd.edu.  
-* The student should attach their formal research proposal and any relevant supporting transcripts or syllabi requested by advising.  
-* The advising office forwards the petition to the faculty director for review.
+### A. Student Responsibilities
 
-### **Step 4: Faculty Director Review**
+- [ ] Contact the Science Academy Advising Office for information about DATA699
+- [ ] Obtain and complete the Independent Research Petition Form
+- [ ] Find a research advisor willing to supervise the independent research
+- [ ] Obtain the research advisor's signature and Research Advisor UID on the
+      petition form
+- [ ] Submit to the advising office:
+  - [ ] Completed form
+  - [ ] Separate formal research proposal of 1 to 3 pages
+  - [ ] Any required supporting documents
+- [ ] Wait for the faculty director's decision
+- [ ] Register for DATA699 once the course section is created
+- [ ] Complete the agreed-upon research activities throughout the semester
+- [ ] Submit the required research deliverable at the end of the semester
 
-* The faculty director reviews the petition to determine whether DATA699 can be approved for elective credit.  
-* The review process can take up to one month.  
-* Approval is not guaranteed.
+### B. Research Advisor / Professor Responsibilities
 
-**Important:** Students should have a backup plan in place in case the petition is rejected or the approval process takes longer than expected.
+- [ ] Review the student's proposed independent research, including the formal
+      research proposal
+- [ ] Agree to supervise the student's research
+- [ ] Review and sign the Independent Research Petition Form
+- [ ] Provide the Research Advisor UID on the form
+- [ ] Serve as the Instructor of Record if the petition is approved
+- [ ] Coordinate with the student on how to structure research activities and
+      meetings throughout the semester
+- [ ] Agree with the student on an end-of-semester deliverable and evaluation
+      criteria
+- [ ] Evaluate the student's research work
+- [ ] Determine and enter the final course grade at the end of the semester
 
-### **Step 5: Course Section Creation and Registration**
+- **Important**: the research advisor does not receive additional compensation for
+  serving as the Instructor of Record for DATA699
 
-If the petition is approved:
+## 5. Course Structure and Evaluation
 
-* The advising office will confirm whether it can create a section of DATA699 specifically for the student.  
-* The student can then register for the course, following advising’s registration instructions.  
-* The research advisor is listed as the Instructor of Record.
+- The structure of the independent research course is flexible
+- After registration, the student and research advisor determine how to organize:
+  - Research work
+  - Meetings
+  - Other activities throughout the semester
+- At the end of the semester, the student submits a deliverable that demonstrates the
+  work completed
+- The student and research advisor agree on:
+  - The expected deliverable
+  - The evaluation criteria
+- The research advisor:
+  - Supervises the research
+  - Evaluates the deliverable
+  - Assigns the final grade
+- The responsibilities are summarized below:
 
-The student can proceed with registration once advising confirms that a course section is available.
-
-## **4\. Responsibilities of Each Party**
-
-### **A. Student Responsibilities**
-
-1. Contact the Science Academy Advising Office for information about DATA699.  
-2. Obtain and complete the Independent Research Petition Form.  
-3. Find a research advisor willing to supervise the independent research.  
-4. Obtain the research advisor's signature and Research Advisor UID on the petition form.  
-5. Submit the completed form to the advising office with the separate 1 to 3 page formal research proposal and any required supporting documents.  
-6. Wait for the faculty director's decision.  
-7. Register for DATA699 once the course section is created.  
-8. Complete the agreed-upon research activities throughout the semester.  
-9. Submit the required research deliverable at the end of the semester.
-
-### **B. Research Advisor / Professor Responsibilities**
-
-1. Review the student's proposed independent research, including the formal research proposal.  
-2. Agree to supervise the student's research.  
-3. Review and sign the Independent Research Petition Form, and provide their Research Advisor UID.  
-4. Serve as the Instructor of Record if the petition is approved.  
-5. Coordinate with the student to determine how research activities and meetings will be structured throughout the semester.  
-6. Agree with the student on an appropriate end-of-semester deliverable and evaluation criteria.  
-7. Evaluate the student's research work and determine the final course grade.  
-8. Enter the final grade at the end of the semester.
-
-**Important:** The research advisor will not receive additional compensation for serving as the Instructor of Record for DATA699.
-
-## **5\. Course Structure and Evaluation**
-
-Once the student is registered for DATA699, the structure of the independent research course is flexible. The student and research advisor determine how the research work, meetings, and other activities will be organized throughout the semester.
-
-At the end of the semester, the student is expected to submit a deliverable demonstrating the work completed. The student and research advisor should agree on the expected deliverable and evaluation criteria. The research advisor supervises the research, evaluatesthe deliverable and assigns the final grade.
-
-The responsibilities are summarized below:
-
-| Component | Responsibility |
-| ----- | ----- |
-| Research activities | Student and research advisor |
-| Meeting schedule | Student and research advisor |
-| Research work | Student |
-| Final deliverable | Agreed upon by student and advisor |
-| Evaluation of work | Research advisor |
+| Component              | Responsibility                          |
+| :--------------------- | :-------------------------------------- |
+| Research activities    | Student and research advisor            |
+| Meeting schedule       | Student and research advisor            |
+| Research work          | Student                                 |
+| Final deliverable      | Agreed upon by student and advisor      |
+| Evaluation of work     | Research advisor                        |
 | Final grade submission | Research advisor (Instructor of Record) |
 
-## **6\. Important Considerations**
+## 6. Important Considerations
 
-* **Approval is not guaranteed:** Submitting a petition does not automatically mean DATA699 will be approved for elective credit.  
-* **Processing time:** The faculty director's review can take up to one month.  
-* **Backup plan:** Students should have an alternative course or elective plan in case their petition is not approved.  
-* **Advisor commitment:** The research advisor must agree to supervise the student and serve as the Instructor of Record.  
-* **No additional compensation:** The research advisor will not receive compensation for serving as the Instructor of Record.  
-* **Flexible course structure:** Research activities and meeting schedules are determined collaboratively by the student and research advisor.  
-* **Final evaluation:** The research advisor determines the student's grade based on the agreed-upon end-of-semester deliverable.
+- **Approval is not guaranteed**: submitting a petition does not automatically mean
+  DATA699 will be approved for elective credit
+- **Processing time**: the faculty director's review can take up to one month
+- **Backup plan**: have an alternative course or elective plan in case the petition
+  is not approved
+- **Advisor commitment**: the research advisor must agree to:
+  - Supervise the student
+  - Serve as the Instructor of Record
+- **No additional compensation**: the research advisor does not receive compensation
+  for serving as the Instructor of Record
+- **Flexible course structure**: the student and research advisor together determine
+  research activities and meeting schedules
+- **Final evaluation**: the research advisor determines the student's grade based on
+  the agreed-upon end-of-semester deliverable
 
-## **7\. Process Summary**
+## 7. Process Summary
 
-The complete DATA699 process can be summarized as follows:
+1. Student contacts the Science Academy Advising Office
+2. Student obtains and completes the Independent Research Petition Form
+3. Research advisor reviews and signs the petition
+4. Student submits the completed petition to the advising office
+5. Advising office forwards the petition to the faculty director
+6. Faculty director reviews the petition (up to one month)
+7. If approved, the advising office creates a DATA699 course section
+8. Student registers for DATA699
+9. Student and research advisor coordinate research activities throughout the
+   semester
+10. Student submits the final deliverable
+11. Research advisor evaluates the work and submits the final grade
 
-1. Student contacts the Science Academy Advising Office.  
-2. Student obtains and completes the Independent Research Petition Form.  
-3. Research advisor reviews and signs the petition.  
-4. Student submits the completed petition to the advising office.  
-5. Advising office forwards the petition to the faculty director.  
-6. Faculty director reviews the petition (up to one month).  
-7. If approved, the advising office creates a DATA699 course section.  
-8. Student registers for DATA699.  
-9. Student and research advisor coordinate research activities throughout the semester.  
-10. Student submits the final deliverable.  
-11. Research advisor evaluates the work and submits the final grade.
+## 8. Contact Information
 
-## **8\. Contact Information**
-
-For questions regarding DATA699, the Independent Research Petition Form, or the approval process, students should contact:
-
-**Science Academy Advising Office**
-
-Email: scienceacademyadvising@umd.edu
-
+- For questions about DATA699, the Independent Research Petition Form, or the
+  approval process, contact:
+  - **Science Academy Advising Office**
+  - Email: scienceacademyadvising@umd.edu

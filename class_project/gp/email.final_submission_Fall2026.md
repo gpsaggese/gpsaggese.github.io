@@ -11,13 +11,10 @@ send us an email (with the TAs in cc) so we can track the submissions.
 
 ## What to Deliver
 
-// TODO(ai_gp): Replace with a checklist instead of a table
-| Deliverable | Research projects | Tutorials |
-| :---------- | :---------------- | :-------- |
-| Code        | Yes               | Yes       |
-| Paper       | Yes               | No        |
-| Blog        | Yes               | Yes       |
-| Video       | Yes               | Yes       |
+- [ ] Code: research projects and tutorials
+- [ ] Paper: research projects only
+- [ ] Blog: research projects and tutorials
+- [ ] Video: research projects and tutorials
 
 ## 1. Check In the Code
 
@@ -29,8 +26,9 @@ send us an email (with the TAs in cc) so we can track the submissions.
 - Deliver it with a
   [Pull Request](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md#create-a-pull-request-pr)
 - Do not check in large files, such as input data, model weights, and outputs
-  // TODO(ai_gp): Add link for Google Drive close to your project https://drive.google.com/drive/folders/1f919-48iv0WvT7kufXewNG7-OvqR-XFv
-  - If you want, save them in Google Drive and add the link to your README
+  - If you want, save them in the
+    [Research_Class_Projects Google Drive folder](https://drive.google.com/drive/folders/1f919-48iv0WvT7kufXewNG7-OvqR-XFv)
+    and add the link to your README
 
 ## 2. Write the Paper (Research Projects Only)
 
@@ -41,7 +39,7 @@ send us an email (with the TAs in cc) so we can track the submissions.
 - Use the format of the
   [paper template](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/papers/template)
 - Write the paper in LaTeX, in a `paper` directory inside your project directory
-  // TODO(ai_gp): Add example
+  - Example: `class_project/{course_code}/Fall2026/projects/{branch_name}/paper/paper.tex`
 - Do not invent content: every claim and number must come from your work or from a
   reference that you checked
 
@@ -60,10 +58,9 @@ send us an email (with the TAs in cc) so we can track the submissions.
 - For other questions, check the
   [FAQs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/FAQ.md)
 - The video must be between 10 and 20 minutes long
-- Upload it to this
-  [Google Drive directory](https://drive.google.com/drive/folders/1QLtgPCAS0mqE9cr1hE3UVoIbzakCNtaC)
-  // TODO(ai_gp): Use the right project, e.g., https://drive.google.com/drive/folders/1TCgFt1qETfd0eDW4PITIXaHfMYvNwHG6
-  // https://drive.google.com/drive/folders/1qaQJTSOubRdZd7r_Eq1X6X05Su1E1ixp
+- Upload it to the Google Drive folder of your course:
+  - DATA605: [DATA605 class project folder](https://drive.google.com/drive/folders/1qaQJTSOubRdZd7r_Eq1X6X05Su1E1ixp)
+  - MSML610: [MSML610 class project folder](https://drive.google.com/drive/folders/1TCgFt1qETfd0eDW4PITIXaHfMYvNwHG6)
 
 ## Grading
 
