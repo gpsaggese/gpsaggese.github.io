@@ -179,8 +179,9 @@ class Test_wrappers(hunitest.TestCase):
         seen = {}
 
         class FakeAgent:
-            def __init__(self, model, max_steps, code_timeout):
+            def __init__(self, model, tools, max_steps, code_timeout):
                 seen["max_steps"] = max_steps
+                seen["tools"] = [t.name for t in tools]
 
             def invoke(self, query):
                 seen["cwd"] = os.getcwd()
@@ -201,3 +202,20 @@ class Test_wrappers(hunitest.TestCase):
         self.assertEqual(res.tokens_in, 50)
         self.assertIsNone(res.error)
         self.assertEqual(res.extra["steps"], 2)
+        self.assertEqual(seen["tools"], ["load_file"])
+
+    def test_load_file_tool(self) -> None:
+        """
+        `load_file` reads tables as DataFrames and refuses paths outside the
+        working directory.
+        """
+        workdir = _workdir(self.get_scratch_space())
+        with open(os.path.join(workdir, "notes.txt"), "w", encoding="utf-8") as f:
+            f.write("hello")
+        load_file = radsbtaag._make_load_file_tool(workdir).func
+        self.assertEqual(list(load_file("data.csv")["x"]), [1, 2, 3])
+        self.assertEqual(load_file("notes.txt"), "hello")
+        with self.assertRaises(ValueError):
+            load_file("../outside.csv")
+        with self.assertRaises(FileNotFoundError):
+            load_file("missing.csv")

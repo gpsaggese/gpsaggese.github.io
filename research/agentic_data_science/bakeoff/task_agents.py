@@ -25,7 +25,7 @@ import re
 import time
 import traceback
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Type
+from typing import Any, Dict, List, Optional, Type
 
 import research.agentic_data_science.bakeoff.benchmarks as radsbben
 
@@ -362,6 +362,54 @@ class DAAgent(TaskAgent):
 # #############################################################################
 
 
+def _make_load_file_tool(workdir: str) -> Any:
+    """
+    Build the `load_file` tool that OpenDsStar's generated code uses to read data.
+
+    OpenDsStar tells the model its code has no filesystem access and must read
+    files through tools, so without this tool the model has to ignore its own
+    instructions. Tables come back as DataFrames, other files as text.
+    """
+    from langchain_core.tools import StructuredTool
+
+    root = os.path.realpath(workdir)
+
+    def load_file(filename: str) -> Any:
+        """
+        Load a data file from the working directory.
+
+        CSV, TSV, Excel, JSON and Parquet files are returned as a pandas
+        DataFrame; any other file is returned as text. Example:
+        df = load_file(filename="data.csv")
+        """
+        path = os.path.realpath(os.path.join(root, filename))
+        if os.path.commonpath([root, path]) != root:
+            raise ValueError(f"{filename} is outside the working directory")
+        if not os.path.isfile(path):
+            names = sorted(os.listdir(root))
+            raise FileNotFoundError(f"{filename} not found; files: {names}")
+        import pandas as pd
+
+        ext = os.path.splitext(path)[1].lower()
+        if ext == ".csv":
+            return pd.read_csv(path)
+        if ext == ".tsv":
+            return pd.read_csv(path, sep="\t")
+        if ext in (".xlsx", ".xls"):
+            return pd.read_excel(path)
+        if ext == ".parquet":
+            return pd.read_parquet(path)
+        if ext == ".json":
+            try:
+                return pd.read_json(path)
+            except ValueError:
+                pass
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+
+    return StructuredTool.from_function(func=load_file, name="load_file")
+
+
 class OpenDsStarTaskAgent(TaskAgent):
     """
     OpenDsStar (`pip install OpenDsStar`), IBM's open implementation of DS-STAR.
@@ -386,8 +434,13 @@ class OpenDsStarTaskAgent(TaskAgent):
 
         model, _ = ModelBuilder.build(self.model_id, temperature=0.0, framework="langchain")
         agent = OpenDsStarAgent(
-            model=model, max_steps=self.max_steps, code_timeout=self.code_timeout
+            model=model,
+            tools=[_make_load_file_tool(workdir)],
+            max_steps=self.max_steps,
+            code_timeout=self.code_timeout,
         )
+        # OpenDsStar logs every prompt at INFO; keep only its warnings.
+        logging.getLogger("OpenDsStar").setLevel(logging.WARNING)
         prompt = build_prompt(task, workdir, finish=FINISH_PLAIN)
         # Generated code resolves relative paths against the process cwd.
         cwd = os.getcwd()
