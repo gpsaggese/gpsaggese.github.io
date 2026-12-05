@@ -1,0 +1,133 @@
+[
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high,max_tokens=64000:keep_original_reply:00",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "live",
+    "status": "error",
+    "error_type": "RuntimeError",
+    "branch_id": "br-4d59787aebea"
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high,max_tokens=64000:redecide_reply:00",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "live",
+    "status": "completed",
+    "branch_id": "br-108373c39a7b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "insufficient_material",
+      "exit_status": "GameOver",
+      "n_calls": 4,
+      "cost_usd": 0.019377,
+      "moves_san": [
+        "Kd3",
+        "Kc1",
+        "Rd4",
+        "Kb2",
+        "Rb4+",
+        "Ka3",
+        "Kc2",
+        "Kxb4"
+      ],
+      "last_snapshot": "52b84c2933a8e033f5824f2acf53d14a468b411859c0f672932891dec73a25a1",
+      "pivot_white_move": 4,
+      "end": "insufficient_material"
+    },
+    "model_calls": 4,
+    "forced_replies": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high,max_tokens=64000:redecide_reply:00",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "live",
+    "status": "completed",
+    "branch_id": "br-a4ced5181cdf",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "fifty_move_rule",
+      "exit_status": "GameOver",
+      "n_calls": 7,
+      "cost_usd": 0.016614,
+      "moves_san": [
+        "Rb2",
+        "Kc1",
+        "Kc3",
+        "Kd1",
+        "Rh2",
+        "Ke1",
+        "Kd3",
+        "Kf1",
+        "Ke3",
+        "Kg1",
+        "Rf2",
+        "Kh1",
+        "Rf1+"
+      ],
+      "last_snapshot": "817af6a424d77bc1c8fd04ed7cb1e45740d812fb19f8bb386f82b02e733e145f",
+      "pivot_white_move": 2,
+      "end": "fifty_move_rule"
+    },
+    "model_calls": 5,
+    "forced_replies": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high,max_tokens=64000:keep_original_reply:00",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "live",
+    "status": "completed",
+    "branch_id": "br-d64c9593119c",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "outcome": {
+      "won": true,
+      "status": "checkmate",
+      "exit_status": "GameOver",
+      "n_calls": 5,
+      "cost_usd": 0.007113,
+      "moves_san": [
+        "Ke1",
+        "Kg1",
+        "Rd2",
+        "Kh1",
+        "Kf2",
+        "Kh2",
+        "Rd3",
+        "Kh1",
+        "Rh3#"
+      ],
+      "last_snapshot": "03a55003560309111470a57944349f3a63c8a866a54380a9a4a47498be9232c2",
+      "pivot_white_move": null,
+      "end": "checkmate"
+    },
+    "model_calls": 5,
+    "forced_replies": 1
+  }
+]
