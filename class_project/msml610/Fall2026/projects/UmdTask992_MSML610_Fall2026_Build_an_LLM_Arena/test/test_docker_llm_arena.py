@@ -1,7 +1,7 @@
 """
 Import as:
 
-import class_project.project_template.test.test_docker_all as tptdal
+import class_project.msml610.Fall2026.projects.UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena.test.test_docker_llm_arena as tdllmar
 """
 
 import logging
@@ -20,7 +20,7 @@ _LOG = logging.getLogger(__name__)
 
 class Test_docker(hdoctest.DockerTestCase):
     """
-    Run all Docker tests for `class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena`.
+    Run all Docker tests for the LLM Arena project.
     """
 
     _test_file = __file__
@@ -33,9 +33,7 @@ class Test_docker(hdoctest.DockerTestCase):
         # Prepare inputs.
         notebook_name = "llm_arena.example.ipynb"
         # Run test.
-        self.run_notebook(
-            notebook_name, use_docker_cmd=True, generate_html=False
-        )
+        self.run_notebook(notebook_name, use_docker_cmd=True, generate_html=False)
 
     @pytest.mark.slow
     def test2(self) -> None:
@@ -45,6 +43,21 @@ class Test_docker(hdoctest.DockerTestCase):
         # Prepare inputs.
         notebook_name = "llm_arena.API.ipynb"
         # Run test.
-        self.run_notebook(
-            notebook_name, use_docker_cmd=True, generate_html=False
-        )
+        self.run_notebook(notebook_name, use_docker_cmd=True, generate_html=False)
+
+    @pytest.mark.slow
+    def test3(self) -> None:
+        """
+        Test that `llm_arena.results.ipynb` runs without error inside Docker.
+        """
+        # Prepare inputs.
+        notebook_name = "llm_arena.results.ipynb"
+        # Run test.
+        self.run_notebook(notebook_name, use_docker_cmd=True, generate_html=False)
+
+    @pytest.mark.slow
+    def test4(self) -> None:
+        """
+        Test that the unit tests pass inside Docker.
+        """
+        self.run_unit_tests(["test_llm_arena_utils.py"])
