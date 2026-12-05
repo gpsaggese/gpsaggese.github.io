@@ -1,8 +1,10 @@
-# Copy one of the Dockerfile style and customize it.
-
-# #############################################################################
-# Python 3.12 slim (already has Python and pip).
-# #############################################################################
+# Class image (CPU): runs the notebooks, the unit tests and the CPU smoke run.
+#
+# - Same base and layout as the class project template (Python 3.12 slim).
+# - PyTorch comes from the CPU wheel index, so the image does not carry the
+#   ~4 GB of CUDA libraries pinned in `requirements.txt` for GPU training.
+#   Everything else is installed at the exact versions of `requirements.txt`.
+# - Training on GPUs uses `Dockerfile.gpu` instead (see `docker_images.md`).
 
 FROM python:3.12-slim
 
@@ -17,14 +19,24 @@ RUN apt-get update && apt-get install -y \
     graphviz \
     && rm -rf /var/lib/apt/lists/*
 
-# Install project specific packages. Pin jupytext to avoid jitter in the
-# notebook files due to changing version. Pin ipykernel below 7 since 7.3.0
-# randomly stops answering execute requests, which hangs `jupyter nbconvert
-# --execute` forever.
+# Install the project packages.
+# - Drop the CUDA-only pins (torch, triton, nvidia-*, cuda-*) and install the
+#   CPU build of the same torch version first; `torch==2.15.0` in the other
+#   packages' requirements is satisfied by `2.15.0+cpu`.
+# - Pin jupytext to avoid jitter in the notebook files due to changing version.
+# - `ipykernel` is pinned below 7 in `requirements.txt`: 7.x randomly stops
+#   answering execute requests, which hangs `jupyter nbconvert --execute`.
+ARG TORCH_VERSION=2.15.0
 RUN mkdir -p /install
 COPY requirements.txt /install/requirements.txt
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir jupyterlab jupyterlab_vim "ipykernel<7" jupytext==1.19.3 -r /install/requirements.txt
+RUN grep -vE '^(torch|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' \
+        /install/requirements.txt > /install/requirements.cpu.txt && \
+    pip install --upgrade pip && \
+    pip install --no-cache-dir "torch==${TORCH_VERSION}" \
+        --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir jupyterlab jupyterlab_vim jupytext==1.19.3 \
+        -r /install/requirements.cpu.txt && \
+    python -c "import torch; assert torch.version.cuda is None, torch.__version__; print('torch', torch.__version__)"
 
 # Config.
 COPY etc_sudoers /install/
@@ -37,102 +49,3 @@ RUN /install/version.sh 2>&1 | tee version.log
 
 # Jupyter.
 EXPOSE 8888
-
-# #############################################################################
-# Ubuntu 24.04 + pip to install.
-# #############################################################################
-
-# FROM ubuntu:24.04
-# ENV DEBIAN_FRONTEND noninteractive
-
-# # Install system utilities and Python in a single layer.
-# RUN apt-get update && \
-#     apt-get upgrade -y && \
-#     apt-get install -y --no-install-recommends \
-#       sudo \
-#       curl \
-#       git \
-#       build-essential \
-#       python3 \
-#       python3-pip \
-#       python3-dev \
-#       python3-venv \
-#     && rm -rf /var/lib/apt/lists/*
-
-# # Create virtual environment.
-# RUN python3 -m venv /opt/venv
-
-# # Make the venv the default Python.
-# ENV PATH="/opt/venv/bin:$PATH"
-
-# # Install project specific packages.
-# RUN mkdir /install
-# COPY requirements.txt /install/requirements.txt
-# RUN pip install --upgrade pip && \
-#     pip install --no-cache-dir jupyterlab jupyterlab_vim jupytext -r /install/requirements.txt
-
-# # Config.
-# COPY etc_sudoers /install/
-# COPY etc_sudoers /etc/sudoers
-# COPY bashrc /root/.bashrc
-
-# # Report package versions.
-# COPY version.sh /install/
-# RUN /install/version.sh 2>&1 | tee version.log
-
-# # Jupyter.
-# EXPOSE 8888
-
-# #############################################################################
-# Ubuntu 24.04 + uv.
-# #############################################################################
-
-# FROM ubuntu:24.04
-# ENV DEBIAN_FRONTEND noninteractive
-
-# # Install system utilities and Python in a single layer.
-# RUN apt-get update && \
-#   apt-get upgrade -y && \
-#   apt-get install -y --no-install-recommends \
-#     sudo \
-#     curl \
-#     git \
-#     build-essential \
-#     python3 \
-#     python3-pip \
-#     python3-dev \
-#     python3-venv \
-#     libgomp1 \
-#     g++ \
-#   && rm -rf /var/lib/apt/lists/*
-
-# # Install uv for package management.
-# RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-# ENV PATH="/root/.local/bin:$PATH"
-
-# # Install project specific packages using uv.
-# COPY pyproject.toml uv.lock /app/
-# WORKDIR /app
-# RUN uv sync
-# ENV PATH="/app/.venv/bin:$PATH"
-
-# # Install Jupyter.
-# RUN pip install --upgrade pip && \
-#     pip install --no-cache-dir jupyterlab jupyterlab_vim jupytext
-
-# # Copy project files.
-# COPY . /app
-
-# RUN mkdir /install
-
-# # Config.
-# COPY etc_sudoers /install/
-# COPY etc_sudoers /etc/sudoers
-# COPY bashrc /root/.bashrc
-
-# # Report package versions.
-# COPY version.sh /install/
-# RUN /install/version.sh 2>&1 | tee version.log
-
-# # Jupyter.
-# EXPOSE 8888
