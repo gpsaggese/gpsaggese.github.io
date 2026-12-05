@@ -43,3 +43,6 @@ answers*.md
 
 # GRPO runs made before the sampler/trainer fix (not valid results).
 results/eval/grpo_q*/
+
+# Local working files (drafts, notes, plans, PDFs): never committed.
+ignore/
