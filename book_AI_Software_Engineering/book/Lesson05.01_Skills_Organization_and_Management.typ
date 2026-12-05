@@ -345,7 +345,7 @@ Several templates recur throughout this workflow:
 - `coding.template.py` for production `.py` files
 - `testing.template.py` for `test_*.py` test modules
 - `slides.template.md`, `project_prd.template.md`, and
-  `github_PR_plan.template.md` for documentation and planning artifacts
+  `github_pr_split_plan.template.md` for documentation and planning artifacts
 
 A single template serves two audiences at once. For a human author, it is
 boilerplate to copy and customize, saving the minutes otherwise spent recreating

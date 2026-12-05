@@ -787,7 +787,7 @@
   - [40%]: analyze and fix failing local tests
 - `.claude/skills/pytest.fix_ci_tests/SKILL.md`
   - [35%]: analyze and fix failing tests in GitHub CI
-- `.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
+- `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
   - [30%]: monitor CI checks and fix failures until they pass
 - `helpers_root/docs/tools/testing_profiling/all.profiling.how_to_guide.md`
   - [30%]: profiling a command, Python code, and notebooks
@@ -795,7 +795,7 @@
   - [30%]: run tests inside the container, pytest logs
 - `helpers_root/docs/build_system/all.pytest_allure.how_to_guide.md`
   - [25%]: test reports for finding failures
-- `.claude/skills/github.get_pr_to_pass_local_tests/SKILL.md`
+- `.claude/skills/github_pr.pass_local_tests/SKILL.md`
   - [25%]: make the local tests pass for a PR
 - `helpers_root/docs/coding/all.coding_style.how_to_guide.md`
   - [25%]: logging levels, assertions, and reporting warnings
@@ -1179,7 +1179,7 @@
   - [45%]: interactive flows, task lists, and stacked PRs
 - `helpers_root/docs/tools/dev_system/all.synchronize_gh_settings.how_to_guide.md`
   - [40%]: synchronize repository settings
-- `.claude/skills/github.split_branch_in_PRs/SKILL.md`
+- `.claude/skills/github_pr.split_branch/SKILL.md`
   - [40%]: split Git changes into small cohesive PRs
 - `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`
   - [40%]: execute tasks as a stack of branches and PRs
@@ -1195,7 +1195,7 @@
   - [25%]: `@claude` on issues and PRs
 - `helpers_root/docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md`
   - [25%]: copy a Git branch with invoke
-- `.claude/skills/github.create_child_pr/SKILL.md`
+- `.claude/skills/github_pr.create_child/SKILL.md`
   - [25%]: build a child PR from the current branch
 - `.claude/skills/git.merge_conflicts/SKILL.md`
   - [20%]: resolve merge, rebase, and cherry-pick conflicts
@@ -1239,7 +1239,7 @@
   - [70%]: general rules, author and reviewer points of view, workflows
 - `helpers_root/docs/tools/ai/all.code_review_tools.reference.md`
   - [60%]: Copilot, Graphite, CodeRabbit, and Deepcode: features and prices
-- `.claude/skills/github.describe_pr_for_review/SKILL.md`
+- `.claude/skills/github_pr.describe/SKILL.md`
   - [50%]: describe a PR in a fixed format, score it, suggest a review order
 - `helpers_root/docs/work_organization/all.use_github.how_to_guide.md`
   - [50%]: PR filing, review, and addressing comments
@@ -1257,7 +1257,7 @@
   - [25%]: opening and following up on a PR
 - `website/docs/blog/posts/draft.how_to.How_to_run_Claude_on_GitHub.md`
   - [25%]: `@claude` on PRs for review help
-- `.claude/skills/github.get_pr_ready_to_merge/SKILL.md`
+- `.claude/skills/github_pr.get_ready_to_merge/SKILL.md`
   - [20%]: get the PR to a state that can be reviewed and merged
 - `helpers_root/docs/planning/all.plan_work.how_to_guide.md`
   - [20%]: from idea to merged PR, review and merge
@@ -1391,7 +1391,7 @@
   - [40%]: automated build and test, release workflow file
 - `helpers_root/docs/tools/testing_profiling/all.codecov.how_to_guide.md`
   - [40%]: coverage upload from the GitHub Actions workflow
-- `.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
+- `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
   - [40%]: monitor CI checks and fix failures until they pass
 - `.claude/skills/pytest.fix_ci_tests/SKILL.md`
   - [35%]: analyze and fix failing tests in GitHub CI
@@ -1405,7 +1405,7 @@
   - [30%]: the workflow that runs Claude on issues and PRs
 - `helpers_root/papers/AIgentic_Development_System/part3.containerized_development.tex`
   - [30%]: integration with CI/CD and quality gates, buildmeister dashboard
-- `.claude/skills/github.get_pr_ready_to_merge/SKILL.md`
+- `.claude/skills/github_pr.get_ready_to_merge/SKILL.md`
   - [30%]: get the PR to a state that can be reviewed and merged
 - `helpers_root/docs/build_system/all.semgrep_workflow.explanation.md`
   - [25%]: Semgrep as a GitHub Actions security gate
@@ -1515,12 +1515,12 @@
 | `docker.use_standard_style`                    | 16 (35%)           | Align Docker files in a project to the standard project template style                               |
 | `docs.add_content`                             | 08 (35%)           | Add content to the docs without redundancy and report skipped parts                                  |
 | `git.merge_conflicts`                          | 14 (20%)           | Resolve git merge, rebase, or cherry-pick conflicts and finalize the operation                       |
-| `github.create_child_pr`                       | 14 (25%)           | Write instructions to build a child PR from the current branch                                       |
-| `github.describe_pr_for_review`                | 15 (50%)           | Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order |
-| `github.get_pr_ready_to_merge`                 | 15 (20%), 17 (30%) | Get the current PR to a state where it can be reviewed and merged                                    |
-| `github.get_pr_to_pass_ci_tests`               | 09 (30%), 17 (40%) | Monitor GitHub CI checks for the current PR and fix any failures until they pass                     |
-| `github.get_pr_to_pass_local_tests`            | 09 (25%)           | Make the local unit tests pass for the current PR                                                    |
-| `github.split_branch_in_PRs`                   | 14 (40%)           | Split current Git changes into small, cohesive PRs to simplify merging                               |
+| `github_pr.create_child`                       | 14 (25%)           | Write instructions to build a child PR from the current branch                                       |
+| `github_pr.describe`                           | 15 (50%)           | Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order |
+| `github_pr.get_ready_to_merge`                 | 15 (20%), 17 (30%) | Get the current PR to a state where it can be reviewed and merged                                    |
+| `github_pr.pass_ci_tests`                      | 09 (30%), 17 (40%) | Monitor GitHub CI checks for the current PR and fix any failures until they pass                     |
+| `github_pr.pass_local_tests`                   | 09 (25%)           | Make the local unit tests pass for the current PR                                                    |
+| `github_pr.split_branch`                       | 14 (40%)           | Split current Git changes into small, cohesive PRs to simplify merging                               |
 | `project.create_plan`                          | 11 (60%)           | Write the end-to-end plan of a project from its design docs                                          |
 | `project.update_progress`                      | 11 (40%)           | Update the plan, the log, and the decisions after a PR is merged                                     |
 | `project.write_prd`                            | 11 (50%)           | Turn an idea into a product requirements doc (PRD) for a project                                     |
