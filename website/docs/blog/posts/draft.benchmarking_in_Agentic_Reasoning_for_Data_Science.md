@@ -333,6 +333,6 @@ Our study has limits:
   dataset, and the reviewer missed the weaker one.
 
 The code, the results and a step-by-step write-up are in the
-[project folder](https://github.com/gpsaggese/gpsaggese.github.io/tree/UmdTask919_Blog_Benchmarking_in_agentic_Reasoning_for_Data_science/multi-agent-ds-benchmark).
+[project folder](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/multi-agent-ds-benchmark).
 If you have run a similar comparison, or can see a flaw in ours, we would like
 to hear about it in the comments.
