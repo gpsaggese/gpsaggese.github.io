@@ -294,3 +294,91 @@ class Test_drift:
         for _ in range(10):
             frozen.learn_one({}, True)
         assert inner.n == 3
+
+
+# tests for the feature ablation and move-size tools.
+
+
+class Test_ablation:
+    def test_feature_groups_cover_every_feature_once(self) -> None:
+        panel = _panel(n_days=100, seed=13)
+        grouped = [c for cols in rivutil.FEATURE_GROUPS.values() for c in cols]
+        # no feature appears in two groups...
+        assert len(grouped) == len(set(grouped))
+        # ...and together the groups are exactly the model inputs.
+        assert set(grouped) == set(rivutil.feature_columns(panel))
+
+    def test_feature_sets_are_nested(self) -> None:
+        sets = list(rivutil.feature_sets().values())
+        # each set keeps everything from the one before and adds more.
+        for smaller, larger in zip(sets[:-1], sets[1:]):
+            assert set(smaller) < set(larger)
+
+    def test_accuracy_by_move_size(self) -> None:
+        panel = _panel(n_days=300, seed=14)
+        cols = rivutil.feature_columns(panel)
+        preds = rivutil.run_prequential(
+            _make_model(), panel, cols, warmup_days=50
+        )
+        table = rivutil.accuracy_by_move_size(preds, panel, n_bins=4)
+        # one row per group, and every prediction lands in one group.
+        assert len(table) == 4
+        assert table["n"].sum() == len(preds)
+        # groups are ordered from small moves to large moves.
+        assert table["abs_move_max_pct"].is_monotonic_increasing
+
+
+# tests for the trading backtest.
+
+
+class Test_backtest:
+    def test_always_long_without_costs_matches_equal_weight(self) -> None:
+        panel = _panel(n_days=200, seed=15)
+        preds = panel[["date", "ticker"]].assign(
+            y_true=panel["target_up"], y_pred=True, p_up=1.0
+        )
+        daily = rivutil.strategy_returns(preds, panel, cost_bps=0.0)
+        # holding every stock every day earns the average simple return.
+        expected = np.expm1(panel["target_ret"]).groupby(panel["date"]).mean()
+        np.testing.assert_allclose(daily["net"], expected.loc[daily.index])
+        assert (daily["exposure"] == 1).all()
+
+    def test_always_flat_earns_nothing(self) -> None:
+        panel = _panel(n_days=200, seed=16)
+        preds = panel[["date", "ticker"]].assign(
+            y_true=panel["target_up"], y_pred=False, p_up=0.0
+        )
+        daily = rivutil.strategy_returns(preds, panel, cost_bps=10.0)
+        # never buying means no return and no trading costs.
+        assert (daily["net"] == 0).all()
+
+    def test_costs_charged_on_every_switch(self) -> None:
+        panel = _panel(n_days=200, seed=17)
+        days = np.sort(panel["date"].unique())
+        # switch every stock between long and flat every day.
+        long_days = set(days[::2])
+        preds = panel[["date", "ticker"]].assign(
+            y_true=panel["target_up"],
+            y_pred=panel["date"].isin(long_days),
+            p_up=0.5,
+        )
+        daily = rivutil.strategy_returns(preds, panel, cost_bps=10.0)
+        # every day is one trade per stock, so the cost is 10 bp every day.
+        np.testing.assert_allclose(daily["cost"], 10 / 1e4)
+
+    def test_max_drawdown(self) -> None:
+        # +10%, then -50%, then +10%: the worst fall from a peak is 50%.
+        daily = pd.DataFrame(
+            {"net": [0.10, -0.50, 0.10], "exposure": 1.0, "turnover": 0.0}
+        )
+        summary = rivutil.performance_summary(daily)
+        assert summary["max_drawdown"] == pytest.approx(-0.5)
+
+    def test_random_timing_is_reproducible(self) -> None:
+        panel = _panel(n_days=200, seed=18)
+        cols = rivutil.feature_columns(panel)
+        preds = rivutil.run_prequential(_make_model(), panel, cols, warmup_days=50)
+        a = rivutil.random_timing_sharpes(preds, panel, n_sims=5, seed=1)
+        b = rivutil.random_timing_sharpes(preds, panel, n_sims=5, seed=1)
+        assert len(a) == 5
+        np.testing.assert_array_equal(a, b)
