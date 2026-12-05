@@ -258,7 +258,7 @@ class SmolagentsAgent(TaskAgent):
         import smolagents
 
         agent = smolagents.CodeAgent(
-            tools=[],
+            tools=[_make_read_text_tool(workdir)],
             model=smolagents.LiteLLMModel(model_id=self.model_id),
             additional_authorized_imports=self._IMPORTS,
             max_steps=self.max_steps,
@@ -325,6 +325,8 @@ class DAAgent(TaskAgent):
         import research.agentic_data_science.bakeoff.da_agent_port as radsbdaap
 
         usage = {"in": 0, "out": 0, "cost": 0.0}
+        # Free models have no LiteLLM price; skip its "Provider List" banner.
+        litellm.suppress_debug_info = True
 
         def complete(messages: List[Dict[str, str]]) -> str:
             resp = litellm.completion(
@@ -362,6 +364,43 @@ class DAAgent(TaskAgent):
 # #############################################################################
 
 
+def _workdir_path(workdir: str, filename: str) -> str:
+    """
+    Return the real path of `filename` inside `workdir`, refusing paths outside it.
+    """
+    root = os.path.realpath(workdir)
+    path = os.path.realpath(os.path.join(root, filename))
+    if os.path.commonpath([root, path]) != root:
+        raise ValueError(f"{filename} is outside the working directory")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"{filename} not found; files: {sorted(os.listdir(root))}")
+    return path
+
+
+def _make_read_text_tool(workdir: str) -> Any:
+    """
+    Build the smolagents `read_text_file` tool.
+
+    smolagents' code sandbox forbids `open()`, so text files such as a task's
+    README can only be read through a tool.
+    """
+    import smolagents
+
+    @smolagents.tool
+    def read_text_file(filename: str) -> str:
+        """
+        Read a text file (e.g. README.md, a .txt or .sql file) from the working
+        directory. Use pandas for tables.
+
+        Args:
+            filename: name of the file in the working directory
+        """
+        with open(_workdir_path(workdir, filename), encoding="utf-8", errors="replace") as f:
+            return f.read()
+
+    return read_text_file
+
+
 def _make_load_file_tool(workdir: str) -> Any:
     """
     Build the `load_file` tool that OpenDsStar's generated code uses to read data.
@@ -372,8 +411,6 @@ def _make_load_file_tool(workdir: str) -> Any:
     """
     from langchain_core.tools import StructuredTool
 
-    root = os.path.realpath(workdir)
-
     def load_file(filename: str) -> Any:
         """
         Load a data file from the working directory.
@@ -382,12 +419,7 @@ def _make_load_file_tool(workdir: str) -> Any:
         DataFrame; any other file is returned as text. Example:
         df = load_file(filename="data.csv")
         """
-        path = os.path.realpath(os.path.join(root, filename))
-        if os.path.commonpath([root, path]) != root:
-            raise ValueError(f"{filename} is outside the working directory")
-        if not os.path.isfile(path):
-            names = sorted(os.listdir(root))
-            raise FileNotFoundError(f"{filename} not found; files: {names}")
+        path = _workdir_path(workdir, filename)
         import pandas as pd
 
         ext = os.path.splitext(path)[1].lower()

@@ -219,3 +219,15 @@ class Test_wrappers(hunitest.TestCase):
             load_file("../outside.csv")
         with self.assertRaises(FileNotFoundError):
             load_file("missing.csv")
+
+    def test_read_text_tool(self) -> None:
+        """
+        The smolagents `read_text_file` tool reads text files in the working
+        directory only.
+        """
+        workdir = _workdir(self.get_scratch_space())
+        read_text_file = radsbtaag._make_read_text_tool(workdir)
+        self.assertEqual(read_text_file.name, "read_text_file")
+        self.assertEqual(read_text_file(filename="data.csv"), "x\n1\n2\n3\n")
+        with self.assertRaises(ValueError):
+            read_text_file(filename="../outside.txt")
