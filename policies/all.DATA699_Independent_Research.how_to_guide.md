@@ -38,7 +38,8 @@ Students should use this general advising email address rather than contacting i
   * Project Details and Timeline, including number of credits  
   * Significance of Research  
 * The student must identify a research advisor who is willing to supervise the research.  
-* The research advisor must review the form and provide both their signature and Research Advisor UID on the petition form.
+* The research advisor must review the form and provide both their signature and Research Advisor UID on the petition form.  
+* Students can use the [example application documents](https://drive.google.com/drive/folders/1uLf2-S9AdqqZe_Q1IywHA2tsJuH7QsJP) as a reference when preparing their own.
 
 ### **Step 3: Submit the Petition**
 
