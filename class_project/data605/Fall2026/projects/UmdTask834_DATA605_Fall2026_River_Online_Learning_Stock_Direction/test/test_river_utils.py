@@ -326,3 +326,59 @@ class Test_ablation:
         assert table["n"].sum() == len(preds)
         # groups are ordered from small moves to large moves.
         assert table["abs_move_max_pct"].is_monotonic_increasing
+
+
+# tests for the trading backtest.
+
+
+class Test_backtest:
+    def test_always_long_without_costs_matches_equal_weight(self) -> None:
+        panel = _panel(n_days=200, seed=15)
+        preds = panel[["date", "ticker"]].assign(
+            y_true=panel["target_up"], y_pred=True, p_up=1.0
+        )
+        daily = rivutil.strategy_returns(preds, panel, cost_bps=0.0)
+        # holding every stock every day earns the average simple return.
+        expected = np.expm1(panel["target_ret"]).groupby(panel["date"]).mean()
+        np.testing.assert_allclose(daily["net"], expected.loc[daily.index])
+        assert (daily["exposure"] == 1).all()
+
+    def test_always_flat_earns_nothing(self) -> None:
+        panel = _panel(n_days=200, seed=16)
+        preds = panel[["date", "ticker"]].assign(
+            y_true=panel["target_up"], y_pred=False, p_up=0.0
+        )
+        daily = rivutil.strategy_returns(preds, panel, cost_bps=10.0)
+        # never buying means no return and no trading costs.
+        assert (daily["net"] == 0).all()
+
+    def test_costs_charged_on_every_switch(self) -> None:
+        panel = _panel(n_days=200, seed=17)
+        days = np.sort(panel["date"].unique())
+        # switch every stock between long and flat every day.
+        long_days = set(days[::2])
+        preds = panel[["date", "ticker"]].assign(
+            y_true=panel["target_up"],
+            y_pred=panel["date"].isin(long_days),
+            p_up=0.5,
+        )
+        daily = rivutil.strategy_returns(preds, panel, cost_bps=10.0)
+        # every day is one trade per stock, so the cost is 10 bp every day.
+        np.testing.assert_allclose(daily["cost"], 10 / 1e4)
+
+    def test_max_drawdown(self) -> None:
+        # +10%, then -50%, then +10%: the worst fall from a peak is 50%.
+        daily = pd.DataFrame(
+            {"net": [0.10, -0.50, 0.10], "exposure": 1.0, "turnover": 0.0}
+        )
+        summary = rivutil.performance_summary(daily)
+        assert summary["max_drawdown"] == pytest.approx(-0.5)
+
+    def test_random_timing_is_reproducible(self) -> None:
+        panel = _panel(n_days=200, seed=18)
+        cols = rivutil.feature_columns(panel)
+        preds = rivutil.run_prequential(_make_model(), panel, cols, warmup_days=50)
+        a = rivutil.random_timing_sharpes(preds, panel, n_sims=5, seed=1)
+        b = rivutil.random_timing_sharpes(preds, panel, n_sims=5, seed=1)
+        assert len(a) == 5
+        np.testing.assert_array_equal(a, b)

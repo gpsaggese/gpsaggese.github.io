@@ -1033,3 +1033,131 @@ def accuracy_by_move_size(
             }
         )
     return pd.DataFrame(rows).set_index("move_bin")
+
+
+# 12. trading backtest
+
+
+def strategy_returns(
+    preds: pd.DataFrame, panel: pd.DataFrame, *, cost_bps: float = 5.0
+) -> pd.DataFrame:
+    """
+    Daily returns of a long/flat strategy built from a model's predictions.
+
+    At the close of day `t`, each stock is held until the close of `t+1` if
+    the model predicts "up", and sold to cash if it predicts "down". The
+    money is split equally across the stocks every day. Cash earns nothing.
+    Each change of position (buying or selling one stock) pays `cost_bps`
+    basis points of the money moved.
+
+    :param preds: output of `run_prequential` or `run_walk_forward`
+    :param panel: labeled feature panel with `target_ret`
+    :param cost_bps: one-way trading cost in basis points (5 = 0.05%)
+    :return: one row per day with gross return, cost, net return, the share
+        of stocks held (exposure) and the share of positions changed
+        (turnover)
+    """
+    # attach each prediction's actual next-day log return.
+    df = preds.merge(
+        panel[["date", "ticker", "target_ret"]], on=["date", "ticker"]
+    )
+    # put each stock's days in order so position changes can be measured.
+    df = df.sort_values(["ticker", "date"])
+    # 1 = hold the stock overnight, 0 = sit in cash.
+    df["position"] = df["y_pred"].astype(float)
+    # convert the log return to a simple return, which adds across stocks.
+    df["simple_ret"] = np.expm1(df["target_ret"])
+    # change in position since the previous day; the first day is a buy
+    # from cash if the model starts long.
+    df["trade"] = (
+        df.groupby("ticker")["position"].diff().fillna(df["position"]).abs()
+    )
+    # what the stock earns while held, and what each trade costs.
+    df["gross"] = df["position"] * df["simple_ret"]
+    df["cost"] = df["trade"] * cost_bps / 1e4
+    # average over the stocks of each day: equal money in each stock.
+    daily = df.groupby("date").agg(
+        gross=("gross", "mean"),
+        cost=("cost", "mean"),
+        exposure=("position", "mean"),
+        turnover=("trade", "mean"),
+    )
+    daily["net"] = daily["gross"] - daily["cost"]
+    return daily
+
+
+def performance_summary(daily: pd.DataFrame, *, periods: int = 252) -> pd.Series:
+    """
+    Summarize a strategy's daily net returns.
+
+    :param daily: output of `strategy_returns`
+    :param periods: trading days per year, used to annualize
+    :return: annual return, annual volatility, Sharpe ratio (with a zero
+        risk-free rate), worst drawdown, total return, average exposure and
+        average daily turnover
+    """
+    net = daily["net"]
+    # growth of $1 invested at the start.
+    equity = (1 + net).cumprod()
+    n_years = len(net) / periods
+    # compound annual growth rate.
+    annual_return = equity.iloc[-1] ** (1 / n_years) - 1
+    annual_vol = net.std() * np.sqrt(periods)
+    # mean over volatility of daily returns, scaled to a year.
+    sharpe = net.mean() / net.std() * np.sqrt(periods) if net.std() > 0 else np.nan
+    # worst fall from a previous peak, counting the starting $1 as a peak.
+    with_start = pd.concat([pd.Series([1.0]), equity], ignore_index=True)
+    max_drawdown = (with_start / with_start.cummax() - 1).min()
+    return pd.Series(
+        {
+            "annual_return": annual_return,
+            "annual_vol": annual_vol,
+            "sharpe": sharpe,
+            "max_drawdown": max_drawdown,
+            "total_return": equity.iloc[-1] - 1,
+            "exposure": daily["exposure"].mean(),
+            "daily_turnover": daily["turnover"].mean(),
+        }
+    )
+
+
+def random_timing_sharpes(
+    preds: pd.DataFrame,
+    panel: pd.DataFrame,
+    *,
+    cost_bps: float = 0.0,
+    n_sims: int = 200,
+    seed: int = 0,
+) -> np.ndarray:
+    """
+    Sharpe ratios of random long/flat strategies that hold stocks as often as
+    the model does.
+
+    A strategy that is in cash part of the time has less risk, which can
+    raise its Sharpe ratio without any skill. Random timing with the same
+    share of "up" calls isolates the skill: if the model's Sharpe ratio is
+    not above most of these, its timing adds nothing.
+
+    Compare without trading costs (the default): random calls switch
+    positions far more often than a model does, so with costs they would
+    lose on fees alone and make any model look skillful.
+
+    :param preds: a model's predictions; only the share of "up" calls is used
+    :param panel: labeled feature panel with `target_ret`
+    :param cost_bps: one-way trading cost in basis points (keep at 0 for a
+        fair skill comparison)
+    :param n_sims: number of random strategies
+    :param seed: random seed
+    :return: one Sharpe ratio per random strategy
+    """
+    rng = np.random.default_rng(seed)
+    # how often the model is invested.
+    p_up = preds["y_pred"].mean()
+    sharpes = np.empty(n_sims)
+    for i in range(n_sims):
+        # same rows as the model, but "up" calls drawn at random.
+        fake = preds.copy()
+        fake["y_pred"] = rng.random(len(fake)) < p_up
+        daily = strategy_returns(fake, panel, cost_bps=cost_bps)
+        sharpes[i] = performance_summary(daily)["sharpe"]
+    return sharpes
