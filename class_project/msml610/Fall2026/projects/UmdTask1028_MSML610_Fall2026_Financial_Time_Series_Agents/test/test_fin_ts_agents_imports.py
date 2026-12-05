@@ -32,7 +32,9 @@ _COURSE_PACKAGES = {
     "class_project",
 }
 
-# Course template files, which run in the course container, and generated dirs.
+# Course template files, which run in the course container, generated dirs, and
+# the Harbor pilot fixtures: a toy case and the attack submissions, which run only
+# inside the task containers.
 _EXCLUDED_PATTERNS = [
     "fin_ts_agents_utils.py",
     "fin_ts_agents.API.py",
@@ -41,6 +43,7 @@ _EXCLUDED_PATTERNS = [
     "tasks/*",
     "experiments/*",
     "data/*",
+    "harbor/pilot/*",
 ]
 
 # Ordered rules: the first pattern that matches a file gives the regexes of the

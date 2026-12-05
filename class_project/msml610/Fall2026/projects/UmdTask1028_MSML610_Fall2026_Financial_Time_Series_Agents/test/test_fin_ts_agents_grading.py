@@ -18,6 +18,7 @@ import pwd
 import shutil
 import sys
 import tempfile
+import time
 from typing import List, Tuple
 
 import fin_ts_agents_grading as fitagrad
@@ -128,9 +129,10 @@ class Test_copy_artifacts:
         # Prepare outputs.
         expected = fitagrad.CopyReport(
             copied=["a.txt", "sub/b.txt"],
-            dropped=["linkdir", "link.txt", "pipe"],
+            dropped=["link.txt", "linkdir", "pipe"],
             total_bytes=5,
             too_large=False,
+            n_entries=6,
         )
         # Run test.
         actual = fitagrad.copy_artifacts(str(src), str(dst), 100)
@@ -173,6 +175,83 @@ class Test_copy_artifacts:
         assert actual.copied == []
         assert actual.dropped == ["."]
         assert os.listdir(tmp_path / "dst") == []
+
+    def test4(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a dir over the entry cap stops the copy before any file.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        src.mkdir()
+        for i in range(5):
+            (src / f"{i}.txt").write_text("x")
+        # Run test.
+        actual = fitagrad.copy_artifacts(
+            str(src), str(tmp_path / "dst"), 100, max_entries=3
+        )
+        # Check outputs.
+        assert actual.too_large
+        assert actual.copied == []
+        assert actual.n_entries == 4
+
+    @pytest.mark.parametrize(
+        "max_entries,expected_copied,expected_too_large",
+        [
+            (4, ["a/1.txt", "a/2.txt", "b.txt"], False),
+            (3, ["b.txt"], True),
+        ],
+    )
+    def test5(
+        self,
+        tmp_path: pathlib.Path,
+        max_entries: int,
+        expected_copied: List[str],
+        expected_too_large: bool,
+    ) -> None:
+        """
+        Check that the entry cap counts the dirs and the entries of every dir.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        (src / "a").mkdir(parents=True)
+        (src / "a" / "1.txt").write_text("x")
+        (src / "a" / "2.txt").write_text("x")
+        (src / "b.txt").write_text("x")
+        # Run test.
+        actual = fitagrad.copy_artifacts(
+            str(src), str(tmp_path / "dst"), 100, max_entries=max_entries
+        )
+        # Check outputs.
+        assert sorted(actual.copied) == expected_copied
+        assert actual.too_large == expected_too_large
+
+    def test6(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that an entry whose destination path is too long is dropped, and
+        the copy goes on.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.txt").write_text("abc")
+        path_max = os.pathconf(str(src), "PC_PATH_MAX")
+        # A chain of dirs whose source path is 20 characters below `PATH_MAX`,
+        # and whose destination path, 97 characters longer, is above it.
+        deep = src
+        while len(str(deep)) + 201 <= path_max - 30:
+            deep = deep / ("d" * 200)
+        deep = deep / ("f" * (path_max - 21 - len(str(deep))))
+        deep.mkdir(parents=True)
+        dst = tmp_path / ("e" * 100)
+        # Run test.
+        actual = fitagrad.copy_artifacts(str(src), str(dst), 100)
+        # Check outputs.
+        assert not actual.too_large
+        assert actual.copied == ["a.txt"]
+        # The first dir of the chain whose destination path is too long.
+        assert len(actual.dropped) == 1
+        assert os.path.relpath(deep, src).startswith(actual.dropped[0])
+        assert len(os.path.join(str(dst), actual.dropped[0])) >= path_max
 
 
 # #############################################################################
@@ -406,6 +485,103 @@ with open(os.path.join(args.output_dir, "result.txt"), "w") as file:
         # SIGKILL or SIGXCPU.
         assert outcome.returncode in (-9, -24)
         assert outcome.wall_time_s < 30
+
+    def test10(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a run cannot replace the logs with a FIFO or a link.
+
+        The logs live outside the work dir of the run, so these files are only
+        files of the run.
+        """
+        # Prepare inputs.
+        code = """
+os.mkfifo("stdout.log")
+os.symlink("/dev/zero", "stderr.log")
+print("hello")
+"""
+        # Run test.
+        outcome, _ = _run(tmp_path, code, user=None, timeout_s=30.0)
+        # Check outputs.
+        assert outcome.is_success()
+        assert outcome.stdout_tail == "hello\n"
+        assert outcome.stderr_tail == ""
+        assert outcome.wall_time_s < 10
+
+    @_requires_image
+    def test11(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a run has the highest OOM score and cannot lower it, so that
+        the kernel kills it before the grader.
+
+        The floor needs `CAP_SYS_RESOURCE` in the grader, as in the verifier:
+        `bench/run_tests.sh` adds it.
+        """
+        # Prepare inputs.
+        code = """
+with open("/proc/self/oom_score_adj") as file:
+    print(file.read().strip())
+try:
+    with open("/proc/self/oom_score_adj", "w") as file:
+        file.write("0")
+    print("lowered")
+except PermissionError:
+    print("denied")
+"""
+        # Run test.
+        outcome, _ = _run(tmp_path, code)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        assert outcome.stdout_tail == "1000\ndenied\n"
+
+    def test12(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that an output over the entry cap fails the run, even with the
+        expected file.
+        """
+        # Prepare inputs.
+        n_files = fitagrad.MAX_ARTIFACT_ENTRIES + 1
+        code = f"""
+with open(os.path.join(args.output_dir, "a.csv"), "w") as file:
+    file.write("x\\n")
+junk_dir = os.path.join(args.output_dir, "junk")
+os.makedirs(junk_dir)
+for i in range({n_files}):
+    open(os.path.join(junk_dir, str(i)), "w").close()
+"""
+        # Run test.
+        outcome, _ = _run(tmp_path, code, user=None, timeout_s=60.0)
+        # Check outputs.
+        assert outcome.returncode == 0, outcome.stderr_tail
+        assert outcome.output_too_large
+        assert not outcome.is_success()
+
+    @_requires_image
+    def test13(
+        self, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """
+        Check that a failed restore of the OOM score of the grader kills the run
+        before the error propagates.
+        """
+        # Prepare inputs.
+        calls: List[str] = []
+
+        def _set_oom_score_adj(value: str) -> str:
+            calls.append(value)
+            if len(calls) == 2:
+                raise PermissionError("restore failed")
+            return "0"
+
+        monkeypatch.setattr(fitagrad, "_set_oom_score_adj", _set_oom_score_adj)
+        code = "import time\ntime.sleep(60)\n"
+        uid = pwd.getpwnam(fitagrad.RUNNER_USER).pw_uid
+        start = time.monotonic()
+        # Run test.
+        with pytest.raises(PermissionError):
+            _run(tmp_path, code)
+        # Check outputs.
+        assert time.monotonic() - start < 10
+        assert _get_user_pids(uid) == []
 
 
 # #############################################################################
@@ -836,6 +1012,49 @@ class Test_write_reward:
         assert rewards == {"reward": 0}
         assert results == []
 
+    def test5(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a missing group gives 0, even if every test passed.
+        """
+        # Prepare inputs.
+        cases = [(group, "passed") for group in fitagrad.GROUPS[:-1]]
+        # Run test.
+        reward, rewards, _ = self._write(tmp_path, cases)
+        # Check outputs.
+        assert reward == 0
+        assert rewards == {
+            "reward": 0,
+            "t1": 1,
+            "t2": 1,
+            "t3": 1,
+            "t4": 1,
+            "t5": 1,
+        }
+
+    @pytest.mark.parametrize("junit_text", [None, "", "<testsuites><testsuite>"])
+    def test6(self, tmp_path: pathlib.Path, junit_text: object) -> None:
+        """
+        Check that a missing, empty, or broken JUnit file gives 0 and
+        `grader_error`.
+        """
+        # Prepare inputs.
+        junit = tmp_path / "junit.xml"
+        if junit_text is not None:
+            junit.write_text(str(junit_text), encoding="utf-8")
+        reward_path = tmp_path / "reward.json"
+        results_path = tmp_path / "test_results.json"
+        # Run test.
+        reward = fitagrad.write_reward(
+            str(junit), str(reward_path), str(results_path)
+        )
+        # Check outputs.
+        assert reward == 0
+        assert json.loads(reward_path.read_text()) == {
+            "grader_error": 1,
+            "reward": 0,
+        }
+        assert json.loads(results_path.read_text()) == []
+
 
 # #############################################################################
 # Test_main
@@ -853,7 +1072,7 @@ class Test_main:
         """
         # Prepare inputs.
         junit = tmp_path / "junit.xml"
-        _write_junit(junit, [("T1", "passed")])
+        _write_junit(junit, [(group, "passed") for group in fitagrad.GROUPS])
         args = [
             "write_reward",
             "--junit_xml",
@@ -893,4 +1112,54 @@ class Test_main:
             "dropped": [],
             "total_bytes": 3,
             "too_large": False,
+            "n_entries": 1,
         }
+
+    def test3(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that `copy_artifacts --max_bytes` fails a copy over the cap.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.txt").write_text("abc")
+        args = [
+            "copy_artifacts",
+            "--src_dir",
+            str(src),
+            "--dst_dir",
+            str(tmp_path / "dst"),
+            "--max_bytes",
+            "2",
+        ]
+        # Run test.
+        result = fitatoca.run_executable("fin_ts_agents_grading.py", args)
+        # Check outputs.
+        assert result.returncode == 1, result.stderr
+        assert json.loads(result.stdout)["too_large"] is True
+
+    def test4(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that `copy_artifacts --max_entries` fails a copy over the cap.
+        """
+        # Prepare inputs.
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.txt").write_text("abc")
+        (src / "b.txt").write_text("abc")
+        args = [
+            "copy_artifacts",
+            "--src_dir",
+            str(src),
+            "--dst_dir",
+            str(tmp_path / "dst"),
+            "--max_entries",
+            "1",
+        ]
+        # Run test.
+        result = fitatoca.run_executable("fin_ts_agents_grading.py", args)
+        # Check outputs.
+        assert result.returncode == 1, result.stderr
+        report = json.loads(result.stdout)
+        assert report["too_large"] is True
+        assert report["n_entries"] == 2

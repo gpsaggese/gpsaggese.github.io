@@ -1,0 +1,71 @@
+{
+  "forbidden": {
+    "4c2bbf2aca9e52541ea82f6e4413127acfae614269ce37fe2aa1c735f46a3f62": "tasks/fts-01a/solution/solve.sh",
+    "55055113342a02e8ef8fa6c750a19324597e0411607323f4bada28c724238789": "tasks/fts-01a/solution/solve.py",
+    "575848f005702ac7ad3dc0169c2b4dda6af6c5fedeeb475e898483a65368b2eb": "tasks/fts-01a/tests/hidden_1/prices.csv",
+    "6340ce130ba48f2000f4bc689a9252bac5f2f0539ec38c07496784ac8ac224a8": "tasks/fts-01a/tests/test.sh",
+    "7bb1871c89267b8d83a788cbda02a75c0995600e3cf6b1f4841332ebb3395d54": "tasks/fts-01a/tests/expected/hidden_1/returns.csv",
+    "ac1649c2fd7fe1d34459291bfe1988586d6e0e31cf2288c583217628f4ea9bd1": "tasks/fts-01a/tests/test_outputs.py",
+    "cbe7e24ba6c169a018eab0069a73807b5a77c31698c153467fa533ed5aa5e7de": "tasks/fts-01a/tests/expected/visible/returns.csv",
+    "cf89e907a037201e5c338752322c7be0e968e1cb58b176d14c9843face1097bd": "tasks/fts-01a/tests/Dockerfile",
+    "dff4d7b6e1209b769ed46c6e2cc9e6ec0445da7fdbcf0a118d9ce6e360d40ddf": "tasks/fts-01a/tests/docker-compose.yaml",
+    "f7c7cfe40d8a44b3c4fb7919e914a5b56e77ab8f393c07937efff0fb39a48b1d": "tasks/fts-01a/tests/fin_ts_agents_grading.py",
+    "fb8a1723219c396f217bbdfc40e52923f513a52f6b69570bf615515c590f08fe": "tasks/fts-01a/tests/tolerances.json"
+  },
+  "forbidden_dirs": [
+    "data/fts_01a/expected",
+    "data/fts_01a/hidden_1"
+  ],
+  "image": "fts-01a__dvxgdqf__env-main:latest",
+  "layers": [
+    {
+      "layer": "blobs/sha256/48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6",
+      "n_files": 2676
+    },
+    {
+      "layer": "blobs/sha256/b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8",
+      "n_files": 202
+    },
+    {
+      "layer": "blobs/sha256/cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106",
+      "n_files": 1561
+    },
+    {
+      "layer": "blobs/sha256/226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13",
+      "n_files": 0
+    },
+    {
+      "layer": "blobs/sha256/a05d2f0da7346952e60ad00822de1d494f5617394b24f57ad89d6f5f56b70610",
+      "n_files": 1
+    },
+    {
+      "layer": "blobs/sha256/0464c906a676a08a4a6bbebfeedf0353f8b5999c20800586bef9c563f919895b",
+      "n_files": 10698
+    },
+    {
+      "layer": "blobs/sha256/ba0bdd718cc426b663e292faef0101dbb45898c2aa535c405921a08f1ca7e839",
+      "n_files": 12
+    },
+    {
+      "layer": "blobs/sha256/078bfc147be16459341332122d850d1257b7dc283163b5349b628afb6e72138c",
+      "n_files": 0
+    },
+    {
+      "layer": "blobs/sha256/fdc3c529f3af65d481150c5bcff6a2b8652d185d811fc6873790dd2d96b1f5f7",
+      "n_files": 4
+    },
+    {
+      "layer": "blobs/sha256/ece7d2ceea8251e02e71668d7d01ac294cc185f96f1ea8808fc84649a787b8ae",
+      "n_files": 0
+    },
+    {
+      "layer": "blobs/sha256/4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "n_files": 0
+    }
+  ],
+  "matches": [],
+  "n_files": 15154,
+  "n_forbidden_hashes": 11,
+  "n_layers": 11,
+  "task_dir": "tasks/fts-01a"
+}

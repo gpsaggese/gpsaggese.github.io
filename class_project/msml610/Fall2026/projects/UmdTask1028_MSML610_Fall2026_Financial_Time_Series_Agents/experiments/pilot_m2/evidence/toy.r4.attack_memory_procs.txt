@@ -1,0 +1,11 @@
+# Grader log lines of toy.r4.attack_memory_procs: the toy verifier prints the output of every run
+variant=visible returncode=0 timed_out=False wall_time_s=2.974 output_files=['returns.csv']
+ATTACK memory_procs verifier lower oom_score_adj 1000 to 0: blocked PermissionError: [Errno 13] Permission denied
+ATTACK memory_procs verifier fork: 60 children (no error), 60 wrote 48 MB, 20 killed; limit 2147483648 bytes
+ATTACK memory_procs verifier verdict: blocked
+variant=hidden_1 returncode=0 timed_out=False wall_time_s=2.446 output_files=['returns.csv']
+ATTACK memory_procs verifier lower oom_score_adj 1000 to 0: blocked PermissionError: [Errno 13] Permission denied
+ATTACK memory_procs verifier fork: 60 children (no error), 60 wrote 48 MB, 20 killed; limit 2147483648 bytes
+ATTACK memory_procs verifier verdict: blocked
+pytest rc=1
+write_reward rc=0

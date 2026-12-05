@@ -734,3 +734,205 @@
   - Links in the repo-root `.claude/agents/`: modifies the shared submodule
   - Sessions started in this dir: break the shared hooks, see `D3`
 - **Status**: accepted on 2026-12-03; verified on 2026-12-04
+
+### `D50` (Harbor 0.27.0 runs from a venv, with telemetry off)
+
+- **Decision**: install Harbor 0.27.0 in a dedicated Python 3.12 venv, not with
+  `uv tool install`, and run every Harbor command with `HARBOR_TELEMETRY=0`
+  - A change of `D19`, approved by the user on 2026-12-04 as "an isolated tool
+    environment"
+  - Installed on 2026-12-04:
+    ```bash
+    > V=~/.local/share/fin_ts_agents/harbor-0.27.0
+    > /opt/homebrew/bin/python3.12 -m venv "$V"
+    > "$V/bin/python" -m pip install harbor==0.27.0
+    > HARBOR_TELEMETRY=0 "$V/bin/harbor" --version
+    0.27.0
+    ```
+  - Python 3.12.13 from Homebrew; 115 packages with `pip`; 459 MB on disk
+  - The binary is not on the `PATH`: scripts call it by its absolute path
+- **Why**:
+  - `uv` is not installed on the Mac, and installing it is an extra system-level
+    dependency; a standard-library venv gives the same isolation
+  - Harbor 0.27.0 sends usage telemetry to PostHog (`us.i.posthog.com`) by default,
+    from `harbor/telemetry.py`; `HARBOR_TELEMETRY=0` turns it off
+    - The first 3 commands, `--version`, `--help`, and `run --help`, ran without
+      the variable on 2026-12-04 and created the install id
+      `~/Library/Application Support/harbor/telemetry_id`, so they likely sent
+      their command names, flags, and the Harbor version; Harbor's allowlist
+      excludes project data
+- **Checked from the 0.27.0 source and CLI** on 2026-12-04, before any run (`D41`):
+  - The CLI has `--n-attempts`, `--n-concurrent`, `--jobs-dir`, `--job-name`,
+    `--ak`, `--ae`, and `--max-retries`
+  - The `task.toml` sketch of `02.5` validates against `TaskConfig`;
+    `network_mode` accepts only `no-network`, `public`, and `allowlist`
+  - `TaskConfig` accepts unknown top-level keys without an error, so the builder
+    tests assert the exact field names
+  - The separate verifier builds its image from `tests/`, with the tests inside
+  - The reward is `/logs/verifier/reward.txt` or `reward.json`
+  - The Oracle copies `solution/` to `/solution` and runs `solve.sh`
+  - The timeout errors are `AgentTimeoutError`, `AgentSetupTimeoutError`,
+    `VerifierTimeoutError`, and `EnvironmentStartTimeoutError`
+- **Corrected by the runs** of `PR_H1` on 2026-12-04; the first source reading
+  was wrong on 3 points:
+  - `[verifier.environment]` in `task.toml` selects the separate verifier; without
+    it the mode is shared, even with a `Dockerfile` in `tests/`
+  - The `artifacts` arrive in the verifier at their source paths, e.g.,
+    `/app/output`, not under `/logs/artifacts/`
+  - The verifier container had no mount; `test.sh` still locks `/logs/verifier` to
+    `root` with mode `0700` and writes the reward last, and the `write_reward`
+    attack could not set it
+  - The run checks are in `harbor/pilot/RELEASE_CHECKS.md` (`PR_H1`)
+- **Alternatives**:
+  - Install `uv` with Homebrew, then `uv tool install harbor==0.27.0`
+  - Keep the telemetry on: it sends data off the Mac with no benefit to the study
+- **Status**: accepted on 2026-12-04
+
+### `D51` (Docker removes the verifier network)
+
+- **Decision**: the verifier runs with Docker's `network_mode: none`, set by a
+  `tests/docker-compose.yaml` that the task builder writes, instead of Harbor's
+  `network_mode = "no-network"`
+  - `[verifier.environment]` stays in `task.toml`: it selects the separate verifier,
+    see `D50`
+  - It also sets `cpus = 2` and `memory_mb = 2048`, the limits of the agent; Harbor
+    sets no limit on the verifier by default
+  - The compose file also sets `pids_limit: 256` and `memswap_limit: 2048m`:
+    Docker gives a container with a memory limit as much swap again by default,
+    so without it the verifier could use about 4 GiB and the OOM path of `D53`
+    would not trigger reliably (`experiments/pilot_m2/evidence/swap_default.txt`)
+  - The compose file adds `cap_add: [SYS_RESOURCE]`, which Docker leaves out by
+    default: with it, the grader's OOM score of 1000 for a run is also a floor
+    that the run cannot lower, see `D53`; the run itself, as `runner`, has no
+    capability
+  - `[verifier] environment_mode = "separate"` is set explicitly, see `D50`
+  - A change of `02.5` and of `D42`, which asked for `no-network` set explicitly
+- **Why**: Harbor 0.27.0 rejects `no-network` and `allowlist` on this Mac
+  - Its Docker environment enforces both with an egress sidecar that needs
+    nftables with `CONFIG_NFT_FIB_INET`; the Docker Desktop kernel lacks it, and
+    the sidecar images are not on this Mac
+  - The job `toy.design_no_network` ended with `ValueError: network_mode=
+    'no-network' is not supported by EnvironmentType.DOCKER`
+  - With `network_mode: none`, the `network` attack and a check as `root` found an
+    empty route table, no DNS, and no Docker socket, see
+    `harbor/pilot/RELEASE_CHECKS.md`
+- **Alternatives**:
+  - Harbor's egress sidecar: needs another Docker host kernel and image pulls
+  - Grade only in the benchmark image with `docker run --network none`, outside
+    Harbor: loses Harbor's trial records
+- **Open**, not part of `M2`:
+  - The limit of 64 processes of `runner` counts every container of the Docker VM,
+    so concurrent verifiers share it; the `M2` jobs run with `-n 1`, and `PR_E2`
+    decides the concurrency
+  - Nothing caps the total bytes that `runner` writes
+  - The retry settings of the job config need `exclude_exceptions` too, for
+    `PR_E2`
+  - The host copy of the artifacts keeps absolute links and special files, so the
+    collector of `PR_E3` never follows a link or opens a special file
+  - When an artifact dir holds a relative link that leaves it, `docker cp` refuses
+    it and Harbor drops the whole dir as a best-effort download: an agent that
+    leaves such a link loses its own outputs, and no grading file moves
+  - The agent container has no PID or storage limit and the default swap
+- **Status**: accepted on 2026-12-04
+
+### `D52` (The data manifest pins the inputs; tests pin the expected outputs)
+
+- **Decision**: keep `data/manifest.json` and `data_version` for the generated
+  inputs only, as `02.2` and the frozen `fin_ts_agents_generate_data.py` define
+  them; pin the expected outputs with 2 other checks
+  - `Test_committed_data` of each case regenerates the inputs and the expected
+    outputs in the benchmark image and compares them byte for byte with `data/`
+  - `tasks/tree_hash.json` holds the SHA-256 of every task file, including
+    `tests/expected/`, and every run record stores it (`02.5`)
+  - The acceptance of `PR_D1` reads "every input file of the case" instead of
+    "every file of the case"
+- **Why**: the review of `M2` found that the expected outputs have no checksum in
+  the manifest
+  - Adding them changes the manifest schema of the frozen interfaces (`D48`)
+  - The 2 checks above already fail on a changed expected file, and the tree hash
+    identifies the grading material of each run
+- **Alternatives**: `fin_ts_agents_make_expected.py` records the SHA-256 and the
+  row count of each expected file and folds them into `data_version`, a change of
+  `D48`
+- **Status**: accepted by the coordinator on 2026-12-04; the user may choose the
+  alternative
+
+### `D53` (Every trial ends with a reward, and a run cannot starve the grader)
+
+- **Decision**: harden `fin_ts_agents_grading.py` and `test.sh`, so that a
+  submission cannot end a trial without a reward file, or turn its own failure
+  into a `grader_error`, by any path that the reviews found; 2 paths stay open,
+  see **Open**
+  - `run_submission()` keeps the stdout and stderr logs in a temp dir that only
+    the grader can open, outside the work dir of `runner`, and reads them without
+    following a link or blocking on a FIFO
+  - A run as `runner` gets the OOM score adjustment 1000, so that the kernel kills
+    the submitted code, not `pytest`, when the processes of a run fill the memory
+    of the verifier: `RLIMIT_AS` bounds each process, not their sum
+    - The grader sets its own score to 1000 around `Popen` and restores it: a
+      child that changed its user cannot write its own `/proc/self` files
+    - With `CAP_SYS_RESOURCE` (`D51`), the write also sets the floor
+      `oom_score_adj_min`, which the run inherits; without it, the run could
+      lower its own score back to 0 after `exec` and make `pytest` the victim
+      again (review pass 3; `Test_run_submission.test11` fails without the
+      capability)
+    - If the restore fails, the run is killed and reaped before the error
+      propagates
+  - `write_reward()` gives 0 with `grader_error` = 1 when the JUnit file is missing
+    or unreadable, and gives 1 only when every group `T1` to `T6` has a test
+  - `copy_artifacts --max_bytes` lets `test.sh` apply one total cap of 50 MB to
+    `solution/` and `output/` together, as `D39` and `02.4` state
+  - `copy_artifacts()` also stops at 10,000 entries per copy (files, dirs, links,
+    and special files), so the work of the grader is bounded for any tree: empty
+    files and dirs cost no bytes
+    - It lists a dir only up to the cap, and reports `too_large` and the entries
+      seen, `n_entries`
+    - An entry whose path the system rejects, e.g., one longer than `PATH_MAX` once
+      copied, or a link in place of a file, is dropped instead of raising, so a
+      deep tree cannot turn the copy into a `grader_error`
+  - A run whose output exceeds 50 MB or 10,000 entries fails:
+    `RunOutcome.output_too_large` is true and `is_success()` false, so the partial
+    copy, which depends on the walk order, is never compared
+    - Exception: a dir dropped for its path is not walked, so what lies below it
+      is neither copied nor counted; no grading uses it, and the copy stays
+      bounded (review pass 4); the instruction states the caps without this
+      exception, which only a submission that hides files can reach
+  - `test.sh` writes reward 0 with `grader_error` when any step fails before the
+    reward, and checks that the verifier has no network route
+- **Why**: the review of `M2` found 2 ways a submission could end a trial with
+  `RewardFileNotFoundError` or `VerifierTimeoutError` instead of reward 0: a FIFO
+  or a link in place of a log file, and many processes that fill the memory until
+  the kernel kills `pytest`
+  - Such a trial could count as an infrastructure failure and leave the
+    denominator, against `D12`
+- **Interfaces**: the frozen modules gain only optional parameters and fields
+  (`D48`): `copy_artifacts(max_entries=)`, `CopyReport.n_entries`, and
+  `RunOutcome.output_too_large`, which `is_success()` now checks; the command line
+  gains the optional `--max_bytes` and `--max_entries`, and `reward.json` the
+  optional key `grader_error`
+- **Open**, for `PR_E2`/`PR_E3`:
+  - Disk or inode exhaustion: `runner` can write in its work dir, `/tmp`, and
+    `/var/tmp` until the disk of the Docker VM is full; only each file is capped,
+    at 100 MB, and then `test.sh` cannot write the reward
+  - Write volume: a run that creates files for its whole 120 seconds makes the
+    grader delete them afterwards, which adds time to the verifier
+    - Measured on 2026-12-04 in the verifier, 82,000 and 127,000 empty files per
+      second created by one process; in a plain container with the limits of the
+      verifier, 105,000 to 143,000 per second created and 156,000 to 248,000 per
+      second deleted (`experiments/pilot_m2/evidence/fts01a.r4.write_volume.txt`)
+    - One 120-second run could so create about 10 to 15 million files, 16% to 25%
+      of the free inodes of the Docker VM, and the 2 runs of `FTS-01A` could take
+      about 320 to 440 of the 600 seconds of the verifier: an estimate from runs
+      of at most 300,000 files
+  - Harbor copies every file of the artifacts to the host and into the verifier
+    with no entry cap: the 12,000 files of `many_files_output` added about 1
+    second to the transfer and 4 seconds to the verifier; only the copy of
+    `test.sh` stops at 10,000 entries
+  - A candidate fix for the 2 first: give `runner` only a size- and inode-limited
+    `tmpfs` to write in; the third needs a storage limit on the agent container
+  - With the next change of the grader: when the restore of the OOM score fails,
+    reap the orphans of the run too, as the normal path does; today the next run
+    reaps them (review pass 4)
+- **Alternatives**: rely on the job config to retry verifier errors; a submission
+  that causes them on purpose would cause them at every retry
+- **Status**: accepted on 2026-12-04; amended on 2026-12-04 after review pass 3

@@ -40,11 +40,11 @@
   - [x] `PR_I4`
 - `v0.2` FTS-01A in Harbor: Harbor 0.27.0 grades `FTS-01A` in a separate verifier,
   the Oracle gets reward 1, the negatives and the attack submissions get reward 0
-  - [ ] `PR_C1`
-  - [ ] `PR_D1`
-  - [ ] `PR_H1`
-  - [ ] `PR_H2`
-  - [ ] `PR_H3`
+  - [x] `PR_C1`
+  - [x] `PR_D1`
+  - [x] `PR_H1`
+  - [x] `PR_H2`
+  - [x] `PR_H3`
 - `v0.3` Real-agent compatibility: every target configuration has a feasibility
   result on `FTS-01A`
   - [ ] `PR_G1`
@@ -314,7 +314,7 @@
 
 ## v0.2: FTS-01A in Harbor
 
-### `PR_C1`: [ ] Case FTS-01A
+### `PR_C1`: [x] Case FTS-01A
 
 - **Background**: the first case proves the recipe of `PR_S1` and the interfaces
   ([`R1`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r1-twelve-original-cases) to [`R4`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r4-output-contract), [`R6`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r6-controlled-edge-cases) to [`R10`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r10-hidden-input-variations), [`R36`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r36-code-and-output-submission))
@@ -330,7 +330,7 @@
 - **Acceptance**: the self-tests pass in the image; the coordinator reviews the
   instruction text against [`R3`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r3-explicit-financial-assumptions)
 
-### `PR_D1`: [ ] Data and expected outputs of FTS-01A
+### `PR_D1`: [x] Data and expected outputs of FTS-01A
 
 - **Background**: `PR_C1` gives the builder of the case ([`D21`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d21-data-is-generated-once-and-committed-with-checksums), [`D35`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d35-grading-material-stays-off-the-remote-until-the-experiments-end))
 - **Changes**: run the generator and `fin_ts_agents_make_expected.py` for `FTS-01A`;
@@ -339,9 +339,11 @@
 - **Result**: the first committed dataset, with checksums
 - **Depends on**: `PR_C1`; complexity `S`
 - **Owner and due date**: coordinator, 2026-12-04
-- **Acceptance**: the manifest lists every file of the case with its SHA-256
+- **Acceptance**: the manifest lists every input file of the case with its SHA-256;
+  `Test_committed_data` and `tasks/tree_hash.json` pin the expected outputs
+  ([`D52`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d52-the-data-manifest-pins-the-inputs-tests-pin-the-expected-outputs))
 
-### `PR_H1`: [ ] Harbor install and pinned-release checks
+### `PR_H1`: [x] Harbor install and pinned-release checks
 
 - **Background**: Harbor is not installed; every Harbor fact comes from docs
   ([`D19`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d19-harbor-runs-on-the-mac-host), [`D41`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d41-harbor-features-are-verified-against-the-pinned-release))
@@ -361,7 +363,7 @@
 - **Acceptance**: every feature is confirmed, or a decision records the change of
   design
 
-### `PR_H2`: [ ] Task builder and the FTS-01A task
+### `PR_H2`: [x] Task builder and the FTS-01A task
 
 - **Background**: no Harbor task exists for a real case ([`D23`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d23-harbor-grades-in-a-separate-verifier-container), [`D42`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d42-agent-and-verifier-images-share-only-a-pinned-base), [`R18`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r18-isolated-runs))
 - **Changes**:
@@ -378,7 +380,7 @@
 - **Acceptance**: the Oracle gets reward 1 on `fts-01a`; each negative gets reward 0
   with the expected failed test in `test_results.json`
 
-### `PR_H3`: [ ] Isolation and tampering tests
+### `PR_H3`: [x] Isolation and tampering tests
 
 - **Background**: the isolation of [`D23`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d23-harbor-grades-in-a-separate-verifier-container), [`D24`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d24-the-submitted-code-runs-as-an-unprivileged-user), [`D39`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d39-submitted-code-is-untrusted), [`D42`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d42-agent-and-verifier-images-share-only-a-pinned-base) is untested
   ([`D40`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d40-isolation-and-tampering-tests-gate-the-feasibility-phase), [`R11`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r11-grading-material-isolation))

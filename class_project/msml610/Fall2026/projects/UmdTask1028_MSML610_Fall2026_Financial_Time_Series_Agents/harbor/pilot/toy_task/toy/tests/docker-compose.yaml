@@ -1,0 +1,19 @@
+# Verifier without any network interface but loopback, set by Docker itself, and
+# with a cap on its processes and threads, per D51. The builder copies this file
+# as `tests/docker-compose.yaml` with `--verifier_network docker-none`, the only
+# option it accepts: Harbor's `no-network` needs nftables support that Docker
+# Desktop lacks, see harbor/pilot/RELEASE_CHECKS.md.
+# `memswap_limit` equals `memory_mb` of `[verifier.environment]` in `task.toml`,
+# so the verifier has no swap: Docker gives a container as much swap as memory
+# by default, and the memory cap of D53 would then be twice as high.
+# `SYS_RESOURCE` makes the OOM floor of D53 stick: with it, the write of 1000 to
+# `oom_score_adj` by the grader also raises `oom_score_adj_min`, which the run
+# inherits at fork; as `runner`, without the capability, the run cannot lower
+# its score below that floor. Without it, the run could write 0 back.
+services:
+  main:
+    network_mode: none
+    pids_limit: 256
+    memswap_limit: 2048m
+    cap_add:
+      - SYS_RESOURCE

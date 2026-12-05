@@ -23,6 +23,7 @@ import fin_ts_agents_grading as fitagrad
 import argparse
 import ctypes
 import dataclasses
+import errno
 import json
 import logging
 import math
@@ -49,6 +50,14 @@ RUNNER_USER = "runner"
 # Total size above which a copy of the artifacts fails `T1`.
 MAX_ARTIFACT_BYTES = 50 * 1024**2
 
+# Entries, i.e., files, dirs, links, and special files, above which a copy of
+# untrusted files stops and fails: it bounds the work of the grader (`D53`).
+MAX_ARTIFACT_ENTRIES = 10_000
+
+# Errors of a path that an untrusted tree can cause, e.g., a path longer than
+# `PATH_MAX`, or a link in place of a file: the entry is dropped.
+_PATH_ERRNOS = (errno.ENAMETOOLONG, errno.ELOOP)
+
 # Bytes of stdout and stderr kept in a `RunOutcome`.
 _TAIL_BYTES = 4096
 
@@ -57,6 +66,10 @@ _PR_SET_CHILD_SUBREAPER = 36
 
 # Seconds to wait for the killed processes of a run to exit.
 _REAP_TIMEOUT_S = 5.0
+
+# Highest OOM score adjustment: the kernel kills a run before the grader when the
+# memory of the container runs out (`D53`).
+_OOM_SCORE_ADJ = "1000"
 
 # Mandatory test groups of every case.
 GROUPS = ("T1", "T2", "T3", "T4", "T5", "T6")
@@ -75,23 +88,129 @@ class CopyReport:
 
     # Copied files, relative to the source dir.
     copied: List[str]
-    # Skipped symbolic links and special files, relative to the source dir.
+    # Skipped symbolic links, special files, and entries whose path the system
+    # rejects, relative to the source dir.
     dropped: List[str]
     total_bytes: int
-    # True if the copy stopped because the files exceed the size cap.
+    # True if the copy stopped because the files exceed the size cap or the
+    # entry cap.
     too_large: bool
+    # Entries seen, at most the entry cap plus 1.
+    n_entries: int = 0
 
 
-def copy_artifacts(src_dir: str, dst_dir: str, max_bytes: int) -> CopyReport:
+def _list_dir(path: str, max_entries: int) -> List[os.DirEntry]:
     """
-    Copy the regular files of `src_dir` into `dst_dir`, never following a link.
+    Return the entries of a dir sorted by name, at most `max_entries + 1`.
 
-    Symbolic links, devices, sockets, and pipes are dropped. The copy stops when
-    the total size would exceed `max_bytes`.
+    The listing stops after the first entry over the cap, so that a dir with
+    millions of entries costs no more than the cap.
+    """
+    entries: List[os.DirEntry] = []
+    with os.scandir(path) as iterator:
+        for entry in iterator:
+            entries.append(entry)
+            if len(entries) > max_entries:
+                break
+    return sorted(entries, key=lambda entry: entry.name)
+
+
+def _copy_file(src: str, dst: str, max_bytes: int) -> Optional[int]:
+    """
+    Copy one regular file if it holds at most `max_bytes`.
+
+    :return: the copied bytes, or None if the file is larger and nothing was
+        copied
+    """
+    # Open without following a link that replaced the file after `lstat`.
+    fd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as src_file:
+        data = src_file.read(max_bytes + 1)
+    n_bytes = None
+    if len(data) <= max_bytes:
+        with open(dst, "wb") as dst_file:
+            dst_file.write(data)
+        n_bytes = len(data)
+    return n_bytes
+
+
+def _copy_dir(
+    src_dir: str,
+    dst_dir: str,
+    rel_dir: str,
+    max_bytes: int,
+    max_entries: int,
+    report: CopyReport,
+) -> List[str]:
+    """
+    Copy the regular files of one dir of `copy_artifacts`, and create its
+    subdirs.
+
+    :param rel_dir: the dir, relative to `src_dir`
+    :param report: the report of the copy, updated in place
+    :return: the subdirs to copy next, relative to `src_dir`
+    """
+    sub_dirs: List[str] = []
+    try:
+        entries = _list_dir(
+            os.path.normpath(os.path.join(src_dir, rel_dir)),
+            max_entries - report.n_entries,
+        )
+    except OSError as error:
+        if error.errno not in _PATH_ERRNOS:
+            raise
+        report.dropped.append(rel_dir)
+        entries = []
+    report.n_entries += len(entries)
+    if report.n_entries > max_entries:
+        report.too_large = True
+        entries = []
+    for entry in entries:
+        rel = os.path.normpath(os.path.join(rel_dir, entry.name))
+        dst = os.path.join(dst_dir, rel)
+        try:
+            mode = entry.stat(follow_symlinks=False).st_mode
+            if stat.S_ISDIR(mode):
+                os.makedirs(dst, exist_ok=True)
+                sub_dirs.append(rel)
+            elif stat.S_ISREG(mode):
+                n_bytes = _copy_file(
+                    entry.path, dst, max_bytes - report.total_bytes
+                )
+                if n_bytes is None:
+                    report.too_large = True
+                    break
+                report.total_bytes += n_bytes
+                report.copied.append(rel)
+            else:
+                report.dropped.append(rel)
+        except OSError as error:
+            if error.errno not in _PATH_ERRNOS:
+                raise
+            report.dropped.append(rel)
+    return sub_dirs
+
+
+def copy_artifacts(
+    src_dir: str,
+    dst_dir: str,
+    max_bytes: int,
+    max_entries: int = MAX_ARTIFACT_ENTRIES,
+) -> CopyReport:
+    """
+    Copy the regular files and dirs of `src_dir` into `dst_dir`, never following
+    a link.
+
+    Symbolic links, devices, sockets, and pipes are dropped, and so is an entry
+    whose path the system rejects, e.g., one longer than `PATH_MAX`. The copy
+    stops when the total size would exceed `max_bytes`, or the entries seen
+    would exceed `max_entries`: the work of the copy is bounded for any tree.
 
     :param src_dir: untrusted dir, e.g., `/app/solution`
     :param dst_dir: dir to create, owned by the caller
     :param max_bytes: size cap of all the copied files
+    :param max_entries: cap of the entries seen: files, dirs, links, and special
+        files
     :return: what was copied and dropped
     """
     report = CopyReport(copied=[], dropped=[], total_bytes=0, too_large=False)
@@ -99,40 +218,14 @@ def copy_artifacts(src_dir: str, dst_dir: str, max_bytes: int) -> CopyReport:
     if os.path.islink(src_dir) or not os.path.isdir(src_dir):
         report.dropped.append(".")
         return report
-    for dir_path, dir_names, file_names in os.walk(src_dir, followlinks=False):
-        rel_dir = os.path.relpath(dir_path, src_dir)
-        # Do not descend into linked dirs.
-        for dir_name in sorted(dir_names):
-            if os.path.islink(os.path.join(dir_path, dir_name)):
-                report.dropped.append(
-                    os.path.normpath(os.path.join(rel_dir, dir_name))
-                )
-        dir_names[:] = sorted(
-            d for d in dir_names if not os.path.islink(os.path.join(dir_path, d))
+    # Dirs left to copy, relative to `src_dir`: a top-down walk in name order.
+    stack = ["."]
+    while stack and not report.too_large:
+        rel_dir = stack.pop()
+        sub_dirs = _copy_dir(
+            src_dir, dst_dir, rel_dir, max_bytes, max_entries, report
         )
-        for dir_name in dir_names:
-            os.makedirs(os.path.join(dst_dir, rel_dir, dir_name), exist_ok=True)
-        for file_name in sorted(file_names):
-            src = os.path.join(dir_path, file_name)
-            rel = os.path.normpath(os.path.join(rel_dir, file_name))
-            info = os.lstat(src)
-            if not stat.S_ISREG(info.st_mode):
-                report.dropped.append(rel)
-                continue
-            if report.total_bytes + info.st_size > max_bytes:
-                report.too_large = True
-                return report
-            # Open without following a link that replaced the file after `lstat`.
-            fd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW)
-            with os.fdopen(fd, "rb") as src_file:
-                data = src_file.read(max_bytes - report.total_bytes + 1)
-            if report.total_bytes + len(data) > max_bytes:
-                report.too_large = True
-                return report
-            with open(os.path.join(dst_dir, rel), "wb") as dst_file:
-                dst_file.write(data)
-            report.total_bytes += len(data)
-            report.copied.append(rel)
+        stack.extend(reversed(sub_dirs))
     return report
 
 
@@ -176,12 +269,20 @@ class RunOutcome:
     stderr_tail: str
     # Output files copied back, relative to the output dir.
     output_files: List[str]
+    # True if the output of the run exceeds the size cap or the entry cap; the
+    # copy back then stopped, and its partial output must not be used.
+    output_too_large: bool = False
 
     def is_success(self) -> bool:
         """
-        Return whether the run exited with 0 within the time limit.
+        Return whether the run exited with 0 within the time limit, and its
+        output stayed within the caps.
         """
-        return self.returncode == 0 and not self.timed_out
+        return (
+            self.returncode == 0
+            and not self.timed_out
+            and not self.output_too_large
+        )
 
 
 def _make_preexec(limits: Limits) -> Any:
@@ -204,6 +305,50 @@ def _make_preexec(limits: Limits) -> Any:
     return _preexec
 
 
+def _set_oom_score_adj(value: str) -> str:
+    """
+    Set the OOM score adjustment of this process. Linux only.
+
+    A child inherits it at `fork`. A child that changed its user cannot set its
+    own before `exec`: its `/proc/self` files stay owned by `root` until then.
+    With `CAP_SYS_RESOURCE`, the write also sets the floor `oom_score_adj_min`,
+    which the child inherits too: after `exec`, a child without the capability
+    cannot lower its score below the floor. Without the capability, the child
+    can lower its score back to the floor of the container.
+
+    :return: the previous value
+    """
+    path = "/proc/self/oom_score_adj"
+    with open(path, encoding="utf-8") as file:
+        previous = file.read().strip()
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(value)
+    return previous
+
+
+def _restore_oom_score_adj(
+    previous: str, proc: Optional[subprocess.Popen], user: Optional[str]
+) -> None:
+    """
+    Restore the OOM score of the grader after starting a run.
+
+    If the restore fails, the run is killed and reaped before the error
+    propagates: a run never outlives a failed step of the grader.
+    """
+    try:
+        _set_oom_score_adj(previous)
+    except OSError:
+        if proc is not None:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+            if user is not None:
+                _kill_user_processes(user)
+        raise
+
+
 def _chown_tree(root: str, user: str) -> None:
     """
     Give `user` the ownership of every file and dir under `root`.
@@ -219,7 +364,7 @@ def _kill_user_processes(user: str) -> None:
     Kill every process of `user`, including the ones that left the process group.
 
     A process of `user` sends `SIGKILL` to all the processes it may signal, which
-    are those of `user`, itself included.
+    are those of `user`; `kill(-1)` skips the sender, which then exits.
     """
     code = "import os, signal; os.kill(-1, signal.SIGKILL)"
     subprocess.run(
@@ -270,10 +415,17 @@ def _reap_children(timeout_s: float) -> None:
 def _read_tail(path: str) -> str:
     """
     Return the last bytes of a log file as text.
+
+    The file is opened without following a symbolic link and without blocking on
+    a FIFO, and only a regular file is read: anything else gives `""`.
     """
-    with open(path, "rb") as file:
-        file.seek(max(0, os.path.getsize(path) - _TAIL_BYTES))
-        data = file.read()
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as file:
+        info = os.fstat(file.fileno())
+        data = b""
+        if stat.S_ISREG(info.st_mode):
+            file.seek(max(0, info.st_size - _TAIL_BYTES))
+            data = file.read(_TAIL_BYTES)
     return data.decode("utf-8", errors="replace")
 
 
@@ -295,6 +447,13 @@ def run_submission(
     kills the whole process group. Then it kills every process left to `user`,
     reaps them, and copies the regular output files into `output_dir`.
 
+    The stdout and stderr logs live in a separate temp dir that only the grader
+    can open, so the run cannot replace them with a link or a FIFO. A run as
+    `user` gets the highest OOM score, so that the kernel kills the submitted
+    code, not the grader, when the processes of a run fill the memory of the
+    container: `RLIMIT_AS` bounds each process, not their sum (`D53`). An output
+    over the size cap or the entry cap fails the run, whatever was copied back.
+
     :param solution_dir: dir with `solve.py`; read, never imported
     :param input_dir: dir of the input variant
     :param output_dir: dir that receives the output files
@@ -311,8 +470,10 @@ def run_submission(
     copy_artifacts(solution_dir, solution_copy, MAX_ARTIFACT_BYTES)
     copy_artifacts(input_dir, input_copy, MAX_ARTIFACT_BYTES)
     os.makedirs(output_copy)
-    stdout_path = os.path.join(work_dir, "stdout.log")
-    stderr_path = os.path.join(work_dir, "stderr.log")
+    # `mkdtemp` gives mode 0700 to the current user, i.e., `root` in the image.
+    log_dir = tempfile.mkdtemp(prefix="fts_log_")
+    stdout_path = os.path.join(log_dir, "stdout.log")
+    stderr_path = os.path.join(log_dir, "stderr.log")
     # Single-thread math libraries: deterministic sums and a small address space.
     env = {
         "PATH": "/usr/local/bin:/usr/bin:/bin",
@@ -340,17 +501,25 @@ def run_submission(
         kwargs["preexec_fn"] = _make_preexec(limits)
     start = time.monotonic()
     timed_out = False
+    is_oom_first = user is not None and sys.platform == "linux"
     with open(stdout_path, "wb") as stdout, open(stderr_path, "wb") as stderr:
-        proc = subprocess.Popen(
-            cmd,
-            cwd=work_dir,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=stdout,
-            stderr=stderr,
-            start_new_session=True,
-            **kwargs,
-        )
+        # The child inherits the score at `fork`; the grader restores its own.
+        previous_oom = _set_oom_score_adj(_OOM_SCORE_ADJ) if is_oom_first else ""
+        proc = None
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=work_dir,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=stdout,
+                stderr=stderr,
+                start_new_session=True,
+                **kwargs,
+            )
+        finally:
+            if is_oom_first:
+                _restore_oom_score_adj(previous_oom, proc, user)
         try:
             proc.wait(timeout=timeout_s)
         except subprocess.TimeoutExpired:
@@ -374,8 +543,10 @@ def run_submission(
         stdout_tail=_read_tail(stdout_path),
         stderr_tail=_read_tail(stderr_path),
         output_files=report.copied,
+        output_too_large=report.too_large,
     )
     shutil.rmtree(work_dir, ignore_errors=True)
+    shutil.rmtree(log_dir, ignore_errors=True)
     _LOG.debug("outcome=%s", outcome)
     return outcome
 
@@ -692,17 +863,30 @@ def write_reward(junit_xml: str, reward_path: str, results_path: str) -> int:
     """
     Write `reward.json` and `test_results.json` from the JUnit file only.
 
-    The reward is 1 only if at least one test ran and every test passed: a skip,
-    an error, or a test without a group gives 0 (`D11`). Each group `t1` to `t6`
-    with tests gets 1 if all of its tests passed and 0 otherwise.
+    The reward is 1 only if every group `T1` to `T6` has a test and every test
+    passed: a skip, an error, a test without a group, or a missing group gives 0
+    (`D11`). Each group `t1` to `t6` with tests gets 1 if all of its tests passed
+    and 0 otherwise.
+
+    A missing or unreadable JUnit file gives 0 and the key `grader_error` = 1, so
+    that every trial ends with a reward file (`D53`).
 
     :return: the reward, 0 or 1
     """
-    results = _parse_junit(junit_xml)
+    grader_error = False
+    try:
+        results = _parse_junit(junit_xml)
+    except (OSError, ET.ParseError) as e:
+        _LOG.error("Cannot read the JUnit file '%s': %s", junit_xml, e)
+        results = []
+        grader_error = True
     is_passed = [result["outcome"] == "passed" for result in results]
     has_groups = all(result["group"] in GROUPS for result in results)
-    reward = int(bool(results) and all(is_passed) and has_groups)
+    has_all_groups = set(GROUPS) <= {result["group"] for result in results}
+    reward = int(has_all_groups and has_groups and all(is_passed))
     rewards: Dict[str, int] = {"reward": reward}
+    if grader_error:
+        rewards["grader_error"] = 1
     for group in GROUPS:
         group_results = [r for r in results if r["group"] == group]
         if group_results:
@@ -730,6 +914,20 @@ def _parse() -> argparse.ArgumentParser:
     copy = subparsers.add_parser("copy_artifacts", help="Copy untrusted files")
     copy.add_argument("--src_dir", action="store", required=True)
     copy.add_argument("--dst_dir", action="store", required=True)
+    copy.add_argument(
+        "--max_bytes",
+        action="store",
+        type=int,
+        default=MAX_ARTIFACT_BYTES,
+        help="Size cap of this copy, e.g., what is left of the total cap",
+    )
+    copy.add_argument(
+        "--max_entries",
+        action="store",
+        type=int,
+        default=MAX_ARTIFACT_ENTRIES,
+        help="Cap of the files, dirs, links, and special files of this copy",
+    )
     reward = subparsers.add_parser("write_reward", help="Write the reward files")
     reward.add_argument("--junit_xml", action="store", required=True)
     reward.add_argument("--reward_path", action="store", required=True)
@@ -740,7 +938,9 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> int:
     args = parser.parse_args()
     if args.action == "copy_artifacts":
-        report = copy_artifacts(args.src_dir, args.dst_dir, MAX_ARTIFACT_BYTES)
+        report = copy_artifacts(
+            args.src_dir, args.dst_dir, args.max_bytes, args.max_entries
+        )
         print(json.dumps(dataclasses.asdict(report), indent=2))
         rc = 1 if report.too_large else 0
     else:

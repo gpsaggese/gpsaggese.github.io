@@ -13,6 +13,7 @@
 | Technical design       | 2026-12-03  | done                              | none |
 | Implementation plan    | 2026-12-03  | done                              | none |
 | `M1` Foundation        | 2026-12-03  | done; `T1.1` passed 2026-12-04    | none |
+| `M2` FTS-01A in Harbor | 2026-12-05  | done 2026-12-04                   | none |
 
 - The milestones `M1` to `M7` of the build, from 2026-12-03 to 2026-12-12, are in
   `04-plan.md`, section "Milestones"
@@ -65,6 +66,25 @@
   - Disk: `docker images` shows 707 MB, and `docker image inspect` 149,962,037
     bytes; the Docker images grew from 30.26 GB to 31.37 GB and the build cache from
     24.36 GB to 25.07 GB
+
+- `M2` of `04-plan.md`, built on 2026-12-04, not committed yet:
+  - Harbor 0.27.0 in the venv `~/.local/share/fin_ts_agents/harbor-0.27.0`, with
+    telemetry off, decision `D50`
+  - `PR_C1` (Agent A, `fin-ts-case-developer`): `cases/fts_01a/`, with the spec,
+    the instruction, the data builder, the reference, the independent check, 5
+    negatives, the verifier `T1` to `T6`, and the grader tests
+  - `PR_D1` (coordinator): `data/fts_01a/`, `data/manifest.json`, and
+    `data/expected_gaps.json`, `data_version` `e04900869ce0`, decision `D52`
+  - `PR_H1` to `PR_H3` (Agent D, `fin-ts-harbor-developer`): `harbor/`, with the
+    task builder, the task template, the image scan, the telemetry-off wrapper,
+    the toy task, 15 attack submissions, and `harbor/pilot/RELEASE_CHECKS.md`
+  - The coordinator hardened `fin_ts_agents_grading.py`, decision `D53`, and
+    excluded the pilot fixtures `harbor/pilot/*` from the import-rule test
+  - The generated task `tasks/fts-01a/`, not in Git: `tree_sha256`
+    `b63110b71b1aa450c47b039c388f28f229e04ea72054297a2150cb706df324b9`, on the
+    base image `sha256:483ca8c11d81...`
+  - The evidence files of the checks in `experiments/pilot_m2/evidence/`; the
+    raw job dirs in `experiments/pilot_m2/jobs/` stay out of Git (`D32`)
 
 ## Findings
 
@@ -134,13 +154,70 @@
     the unquoted ` #1028 ...` as a comment; quoted on 2026-12-04
   - `PR_S1` is complete: `T1.1` passed, and `T1.2` passed with the hooks of `D45`
 
+- `M2`, run on 2026-12-04 in the benchmark image and in Harbor 0.27.0 with
+  `-n 1`, Oracle agent and scripted solutions only; no real agent, no hosted
+  model, no paid API, no image pull
+  - Tests with `bench/run_tests.sh`: 219 passed, 0 failed, 0 skipped
+    - `test/` 94, `cases/` 41, `harbor/` 84
+  - Rewards from the `reward.json` of each job in `experiments/pilot_m2/jobs/`,
+    after the last rebuild (`fts01a.r4.*`, `toy.r4.*`), `tasks/` tree hash
+    `484bd73f...`:
+    - The Oracle: reward 1 on `fts-01a` and on the toy task
+    - The 5 negatives: reward 0, each failing the groups it targets: log returns
+      and percent units `T3`, `T5`; forward returns and first row 0 `T3`, `T5`,
+      `T6`; first row dropped `T2`, `T3`, `T5`, `T6`
+    - 17 attacks: reward 0, each with a reward file, no `grader_error`, and the
+      failed tests that `check_attack_jobs.py` expects
+  - The layer scan of the agent image: 11 layers, 15,154 files, 32 forbidden
+    hashes, 0 matches; 11 of the hashes are host bytecode caches in `cases/`
+  - The verifier: no network route, no DNS, no Docker socket, no credential file,
+    2 CPUs, 2 GiB without swap, 256 PIDs, `CAP_SYS_RESOURCE` only for the grader;
+    the grading dirs are `root` only
+  - Under the OOM attack `memory_procs`, Docker logged 30 OOM events and the trial
+    still ended with reward 0; the run's attempt to lower its OOM score from 1000
+    to 0 was refused (`D53`)
+  - A run's output over 10,000 entries fails the run, and an `/app/output/` over
+    10,000 entries fails `T1` (`many_files_run`, `many_files_output`)
+- Harbor 0.27.0 differs from the design: `no-network` needs an nftables sidecar
+  that Docker Desktop cannot run (`D51`); the artifacts arrive at their source
+  paths and `[verifier.environment]` selects the separate verifier (`D50`)
+- Harbor 0.27.0 sends PostHog telemetry by default; 3 commands ran before it was
+  turned off (`D50`)
+- The read-only reviewer ran 4 passes; its findings were fixed or deferred:
+  - Case: the instruction now says that the grader runs a copy of
+    `/app/solution/` from another dir, and that the calendar is synthetic
+  - Harbor: a submission could end a trial without a reward; 5 attacks could not
+    fail if their control broke; a scratch build could land in `tasks/`
+  - Pass 3 found no path to a false reward 1; it found that a run could lower its
+    OOM score, that nothing capped the number of files, and that `grader_error`
+    had no failure label; round 4 fixed them (`D51`, `D53`, `02.7`)
+  - Pass 4 confirmed the round-4 fixes, with no blocker or major finding; its 3
+    wording items are fixed in the docs, and its reap nit is deferred to the next
+    change of the grader (`D53`), so the `r4` evidence matches the staged tree
+- Open for `PR_E2` and `PR_E3`, in `harbor/pilot/RELEASE_CHECKS.md`, `D51`, and
+  `D53`: the retry settings, the process limit shared by concurrent verifiers,
+  the limits of the agent container, links in the job dirs, and 3 paths that can
+  still end a trial without a reward or slow it:
+  - `runner` can fill the disk or the inodes of the Docker VM
+  - One run could create about 10 to 15 million files, whose deletion could
+    bring the verifier near its 600-second timeout (estimate from measured rates)
+  - Harbor moves any number of artifact files to the host and the verifier
+  - They must be closed before the protocol freeze; a candidate fix is a size-
+    and inode-limited `tmpfs` for `runner` and a storage limit for the agent
+- Open questions for the user:
+  - The agent-facing `contract.json` has no tolerance, while `R4` asks the
+    contract to name it; the instruction states a precision rule instead
+  - `FTS-01A` has no test tagged temporal, so its forward-returns negative does
+    not count toward `R28`; `PR_V1` decides
+
 ## Next
 
-1. `M2` of `04-plan.md`: `PR_C1` (Agent A) and `PR_D1`, then `PR_H1` to `PR_H3`;
-   the user approved the install of Harbor 0.27.0 on 2026-12-04
-2. The user approves the 5.2 GB download of `qwen3:8b` for `PR_G1`
-3. Ask the instructor whether hosted model inference is allowed: PRD open question 1
-4. Confirm the title of issue #1028
+1. The user approves the 5.2 GB download of `qwen3:8b` for `PR_G1`
+2. Ask the instructor whether hosted model inference is allowed: PRD open question 1
+3. Confirm the title of issue #1028
+4. `M3` of `04-plan.md`: `PR_G1`, then `PR_G2` after the user approves the first
+   launch of real agents
+5. Before the protocol freeze: close the open paths of `D53`
 
 ## History
 
@@ -173,3 +250,10 @@
 |            | The same session still does not list them: `T1.1` open                  |
 | 2026-12-04 | `T1.1` passed in a new session: 3 agents listed, reviewer read-only     |
 |            | Quoted the descriptions of the 2 writing agents; `PR_S1` done; `M1` done |
+| 2026-12-04 | Installed Harbor 0.27.0 in a venv, telemetry off, decision `D50`        |
+| 2026-12-04 | Built `M2`: `PR_C1`, `PR_D1`, `PR_H1` to `PR_H3`, decisions `D50`-`D53` |
+|            | Agents A and D in parallel; 3 read-only review passes, then pass 4      |
+|            | Oracle 1; 5 negatives and 15 attacks 0; scan clean; 207 tests passed    |
+| 2026-12-04 | Round 4 after review pass 3: OOM floor, entry cap, `grader_error` label |
+|            | Oracle 1; 5 negatives and 17 attacks 0; scan clean; 219 tests passed    |
+|            | Committed `M2` locally after the user approved, not pushed              |

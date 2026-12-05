@@ -1,0 +1,62 @@
+{
+  "cases": {
+    "FTS-01A": {
+      "variants": {
+        "hidden_1": {
+          "edge_cases": [
+            "first_row",
+            "drawdown"
+          ],
+          "files": {
+            "params.json": {
+              "rows": null,
+              "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+            },
+            "prices.csv": {
+              "rows": 400,
+              "sha256": "575848f005702ac7ad3dc0169c2b4dda6af6c5fedeeb475e898483a65368b2eb"
+            }
+          },
+          "params": {},
+          "seed": [
+            20261203,
+            1,
+            1
+          ],
+          "structural_change": "400 sessions instead of 260, start price 37.5 instead of 100, another start date, and a 30% drawdown over 20 sessions instead of a 15% jump"
+        },
+        "visible": {
+          "edge_cases": [
+            "first_row",
+            "jump"
+          ],
+          "files": {
+            "params.json": {
+              "rows": null,
+              "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+            },
+            "prices.csv": {
+              "rows": 260,
+              "sha256": "7a25bb056ef8c75c549ddae98229c26bd9c03f82b1bc7749b2331ce8a621ba64"
+            }
+          },
+          "params": {},
+          "seed": [
+            20261203,
+            1,
+            0
+          ],
+          "structural_change": ""
+        }
+      }
+    }
+  },
+  "data_version": "e04900869ce0",
+  "master_seed": 20261203,
+  "schema_version": 1,
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.16"
+  }
+}

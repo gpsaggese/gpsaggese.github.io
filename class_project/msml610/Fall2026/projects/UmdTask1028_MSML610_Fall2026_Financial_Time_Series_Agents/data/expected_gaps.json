@@ -1,0 +1,22 @@
+{
+  "FTS-01A": {
+    "hidden_1": {
+      "returns.csv": {
+        "simple_return": {
+          "max_abs_gap": 1.1102230246251565e-16,
+          "max_rel_gap": 4.018784707852794e-12,
+          "min_margin": 14657.50687453713
+        }
+      }
+    },
+    "visible": {
+      "returns.csv": {
+        "simple_return": {
+          "max_abs_gap": 1.1102230246251565e-16,
+          "max_rel_gap": 3.204610484173113e-13,
+          "min_margin": 23036.43748424763
+        }
+      }
+    }
+  }
+}

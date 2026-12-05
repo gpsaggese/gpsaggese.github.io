@@ -1,0 +1,4 @@
+TaskConfig of Harbor 0.27.0 on the built task.toml files
+harbor/pilot/toy_task/toy/task.toml: verifier.environment_mode=separate resolved=separate verifier.timeout_sec=600.0 verifier.environment: cpus=2 memory_mb=2048 network_mode=public artifacts=['/app/solution', '/app/output']
+tasks/fts-01a/task.toml: verifier.environment_mode=separate resolved=separate verifier.timeout_sec=600.0 verifier.environment: cpus=2 memory_mb=2048 network_mode=public artifacts=['/app/solution', '/app/output']
+environment_mode='separat': ValidationError
