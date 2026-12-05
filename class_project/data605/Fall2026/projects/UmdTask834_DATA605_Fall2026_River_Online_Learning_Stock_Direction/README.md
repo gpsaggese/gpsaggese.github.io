@@ -111,7 +111,7 @@
 - [x] Drift detection with ADWIN and adaptation across regimes
 - [x] Feature ablation (returns only vs. technical indicators vs. market
       context)
-- [ ] Economic evaluation: long/flat strategy with transaction costs
+- [x] Economic evaluation: long/flat strategy with transaction costs
 - [ ] Final write-up and video
 
 ## Changelog
@@ -120,3 +120,4 @@
 - 2026-11-21: River model comparison (tuned logistic regression, Hoeffding trees, adaptive random forest, bagging, naive Bayes), down-call accuracy, selection on 2011-2014 and test on 2015-2026
 - 2026-11-24: Drift analysis: ADWIN on market and model accuracy, yearly edge vs always-up, frozen vs online model, intercept learning rate experiment
 - 2026-12-01: Feature ablation (5 feature groups, online and batch) and accuracy by move size
+- 2026-12-05: Trading backtest: long/flat strategies with costs vs buy-and-hold, cost sensitivity, random-timing skill test

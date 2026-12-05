@@ -41,6 +41,7 @@
 import logging
 import matplotlib.pyplot as plt
 import pandas as pd
+import numpy as np
 from river import compose, linear_model, preprocessing
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
@@ -488,10 +489,115 @@ print(f"{(panel['target_ret'] == 0).mean():.2%}")
 #   labeling effect. No conclusion changes.
 
 # %% [markdown]
-# ## 9. Economic evaluation (next milestone)
+# ## 9. Economic evaluation
 #
-# - Long/flat strategy from predictions, with transaction costs, versus
-#   buy-and-hold; report Sharpe ratio and drawdown
+# Would trading on the predictions have made money? Each model's test-period
+# predictions (2015-2026) become a long/flat strategy: hold a stock from
+# today's close to tomorrow's close on an "up" call, sit in cash on a "down"
+# call, with equal money in each of the 8 stocks. Every change of position pays
+# a trading cost (5 basis points = 0.05% by default). The benchmark is
+# buy-and-hold: long every stock every day.
+#
+# Two checks keep the comparison honest:
+# 1. Costs. Results are repeated at 0, 5, 10 and 20 basis points.
+# 2. Skill vs. luck. A strategy that is in cash part of the time takes less
+#    risk, which can raise its Sharpe ratio without any skill. Each model is
+#    compared with 200 random strategies that are invested equally often,
+#    before costs.
+#
+# Assumptions: cash earns 0%, and Sharpe ratios use a zero risk-free rate.
+
+# %%
+# would trading on the predictions have made money? turn each model's
+# test-period predictions into a long/flat strategy with a 5 bp cost.
+# buy-and-hold is defined directly: long every stock every day.
+strategies = {
+    "buy_and_hold": late_both["always_up_online"].assign(y_pred=True),
+    "batch_logreg_monthly": late_both["batch_logreg_monthly"],
+    best_logreg: late_both[best_logreg],
+    frozen_name: late_both[frozen_name],
+    "river_adaptive_random_forest": late_both["river_adaptive_random_forest"],
+}
+# daily returns of each strategy, after costs.
+daily_returns = {
+    name: rivutil.strategy_returns(p, panel, cost_bps=5.0)
+    for name, p in strategies.items()
+}
+# one row of performance numbers per strategy.
+backtest = pd.DataFrame(
+    {name: rivutil.performance_summary(d) for name, d in daily_returns.items()}
+).T
+backtest.round(3)
+
+# %%
+# growth of $1 for each strategy, on a log scale so equal percentage
+# moves look the same size in every year.
+fig, ax = plt.subplots(figsize=(10, 4))
+for name, d in daily_returns.items():
+    (1 + d["net"]).cumprod().plot(ax=ax, label=name)
+ax.set_yscale("log")
+ax.set_ylabel("Growth of $1 (log scale)")
+ax.legend(fontsize=8)
+plt.show()
+
+# %%
+# how do trading costs change the picture? Sharpe ratio at 0-20 bp.
+cost_sweep = pd.DataFrame({
+    f"{c} bp": {
+        name: rivutil.performance_summary(
+            rivutil.strategy_returns(p, panel, cost_bps=c)
+        )["sharpe"]
+        for name, p in strategies.items()
+    }
+    for c in (0, 5, 10, 20)
+})
+cost_sweep.round(2)
+
+# %%
+# skill vs. luck: compare each model's Sharpe ratio (before costs) with 200
+# random strategies that are invested just as often.
+skill = {}
+for name in [best_logreg, frozen_name, "batch_logreg_monthly"]:
+    p = strategies[name]
+    # the model's own Sharpe ratio, before costs.
+    actual = rivutil.performance_summary(
+        rivutil.strategy_returns(p, panel, cost_bps=0.0)
+    )["sharpe"]
+    # Sharpe ratios of random timing with the same share of "up" calls.
+    sims = rivutil.random_timing_sharpes(p, panel, n_sims=200)
+    skill[name] = {
+        "model_sharpe": actual,
+        "random_median": np.median(sims),
+        "random_95th_pct": np.percentile(sims, 95),
+        # share of random strategies the model beats; above 95% suggests skill.
+        "beats_random": (sims < actual).mean(),
+    }
+pd.DataFrame(skill).T.round(3)
+
+# %% [markdown]
+# **Findings (trading backtest, 2015-2026)**
+# - No strategy beats buy-and-hold on wealth: $1 grows to $14.00 holding all
+#   8 stocks (25.1% a year, Sharpe 1.30), vs. $11.70 for the frozen model, $8.62
+#   for the online logistic regression, $6.09 for the monthly batch model, and
+#   $2.54 for the adaptive random forest (5 bp costs).
+# - Every model has a smaller worst drawdown (-17% to -24% vs. -31%), because
+#   it sits in cash 9-40% of the time, not because of skill.
+# - Adapting costs money. Daily turnover ranges from 10.5% (frozen) to 46.5%
+#   (adaptive random forest), a cost drag of 1.3% to 5.9% a year at 5 bp. At 20
+#   bp the forest's Sharpe ratio is negative (-0.71); the frozen model's falls
+#   least (1.38 to 1.07).
+# - Before costs, the frozen model's Sharpe ratio (1.38) beats 98% of 200
+#   random strategies invested equally often; the online model beats 87% and
+#   the batch model 53%. This is weak evidence: three models were tested, the
+#   frozen one was already the best in section 7, random daily timing does not
+#   reproduce the clustering of a model's cash periods, and the 0.09 Sharpe
+#   edge vanishes at 5 bp.
+# - Limitation: the 8 stocks were chosen in 2026 and include some of the
+#   decade's biggest winners (NVDA, MSFT, AAPL), which inflates every
+#   strategy's absolute return. Comparisons between strategies on the same
+#   stocks remain fair; a point-in-time universe would remove the bias.
+# - Assumptions: cash earns 0%, Sharpe ratios use a zero risk-free rate, and
+#   the portfolio is rebalanced to equal weights daily at no extra cost.
 
 # %% [markdown]
 # ## 10. Conclusions (next milestone)
