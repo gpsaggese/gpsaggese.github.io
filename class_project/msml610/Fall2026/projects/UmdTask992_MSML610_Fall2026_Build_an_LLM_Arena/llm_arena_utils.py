@@ -17,28 +17,37 @@ Code behind the LLM Arena notebooks.
   the choice of pairs changes that, and what close contestants would need.
 - Section 6 fits ratings per group, e.g. per question category.
 - Section 7 runs the whole study in one call and writes a plain-text summary.
+- Section 8 generates Phase B answers: one model, several decoding settings,
+  any Ollama or OpenAI-compatible server, written in the answer-bank format.
+- Section 9 asks an LLM judge for pairwise verdicts in both orders and turns
+  them into vote log rows.
 
 A contestant is just a string. In Phase A it is an MT-Bench model name; in
-Phase B it will be a "<model>|<decoding setting>" id, and the same functions
-apply unchanged.
+Phase B it is a "<model>|<decoding setting>" id, and the same functions apply
+unchanged.
 
 Import as:
 
 import class_project.msml610.Fall2026.projects.UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena.llm_arena_utils as lautils
 """
 
+import concurrent.futures
 import datetime
 import html
 import itertools
+import json
 import logging
 import os
+import time
+import urllib.error
 import urllib.request
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import ipywidgets as widgets
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from tqdm.auto import tqdm
 
 import helpers.hnotebook as hnotebo
 
@@ -2329,3 +2338,1171 @@ def format_summary(study: Dict[str, object]) -> str:
             + "."
         )
     return "\n".join(lines)
+
+
+# #############################################################################
+# Section 8: Phase B answers at several decoding settings
+# #############################################################################
+
+
+FASTCHAT_REPO = "lm-sys/FastChat"
+# FastChat commit (HEAD on 2026-12-04), pinned for the MT-Bench questions, the
+# GPT-4 reference answers and the judge prompts.
+FASTCHAT_COMMIT = "587d5cfa1609a43d192cedb8441cac3c17db105d"
+FASTCHAT_FILES = {
+    "questions": "fastchat/llm_judge/data/mt_bench/question.jsonl",
+    "references": "fastchat/llm_judge/data/mt_bench/reference_answer/gpt-4.jsonl",
+    "judge_prompts": "fastchat/llm_judge/data/judge_prompts.jsonl",
+}
+# Every decoding setting lists all of these. A server fills in its own default
+# for a parameter that is left out (Ollama's documented defaults are top_k=40,
+# top_p=0.9 and repeat_penalty=1.1), which would quietly change the setting.
+SAMPLER_KEYS = ("temperature", "top_p", "top_k", "min_p", "repeat_penalty")
+# The value that switches each step off.
+NEUTRAL_SAMPLER = {"top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0}
+GREEDY = {"temperature": 0.0, **NEUTRAL_SAMPLER}
+GENERATION_COLUMNS = ANSWER_BANK_COLUMNS + [
+    "model",
+    "setting",
+    "backend_model",
+    *SAMPLER_KEYS,
+    "seed",
+    "max_tokens",
+    "finish_reason",
+    "prompt_tokens",
+    "completion_tokens",
+    "seconds",
+]
+_RETRY_CODES = (429, 500, 502, 503, 504)
+_REQUEST_ERRORS = (RuntimeError, KeyError, json.JSONDecodeError)
+
+
+def _request_json(
+    url: str,
+    body: Optional[dict] = None,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: float = 600.0,
+    retries: int = 2,
+) -> dict:
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    all_headers = {"Content-Type": "application/json", **(headers or {})}
+    for attempt in range(retries + 1):
+        request = urllib.request.Request(url, data=data, headers=all_headers)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")[:500]
+            if e.code in _RETRY_CODES and attempt < retries:
+                time.sleep(5 * 2**attempt)
+                continue
+            raise RuntimeError(f"{url} answered {e.code}: {detail}") from e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if attempt < retries:
+                time.sleep(5 * 2**attempt)
+                continue
+            raise RuntimeError(f"Could not reach {url}: {e}") from e
+    raise RuntimeError(f"No answer from {url}")
+
+
+def _run_jobs(
+    jobs: List[tuple],
+    call: Callable[[tuple], dict],
+    *,
+    workers: int,
+    desc: str,
+    progress: bool,
+) -> Iterator[Tuple[tuple, Optional[dict], Optional[Exception]]]:
+    if workers <= 1:
+        for job in tqdm(jobs, desc=desc, disable=not progress):
+            try:
+                yield job, call(job), None
+            except _REQUEST_ERRORS as e:
+                yield job, None, e
+        return
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=workers)
+    try:
+        futures = {pool.submit(call, job): job for job in jobs}
+        done = concurrent.futures.as_completed(futures)
+        for future in tqdm(done, total=len(futures), desc=desc, disable=not progress):
+            error = future.exception()
+            if error is not None and not isinstance(error, _REQUEST_ERRORS):
+                raise error
+            yield futures[future], None if error else future.result(), error
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
+class OllamaClient:
+    """
+    Send chat requests to an Ollama server through its native `/api/chat` endpoint.
+
+    The native endpoint accepts every sampler parameter we set (top_k, min_p,
+    repeat_penalty) and the context size; Ollama's OpenAI-compatible endpoint
+    does not.
+    """
+
+    kind = "ollama"
+
+    def __init__(
+        self,
+        model: str,
+        *,
+        base_url: str = "http://localhost:11434",
+        num_ctx: int = 8192,
+        keep_alive: str = "30m",
+        extra: Optional[dict] = None,
+        timeout: float = 600.0,
+    ) -> None:
+        """
+        Store the server address and the model.
+
+        :param model: Ollama model tag, e.g. "llama3.2:3b-instruct-q8_0"
+        :param base_url: server address
+        :param num_ctx: context size in tokens; Ollama cuts longer prompts
+        :param keep_alive: how long the server keeps the model loaded
+        :param extra: extra top-level request fields, e.g. {"think": False}
+        :param timeout: seconds to wait for one answer
+        """
+        self.model = model
+        self.base_url = base_url.rstrip("/")
+        self.num_ctx = num_ctx
+        self.keep_alive = keep_alive
+        self.extra = dict(extra or {})
+        self.timeout = timeout
+
+    def describe(self) -> dict:
+        """
+        Return the client settings and the server version, for the run log.
+        """
+        try:
+            version = _request_json(f"{self.base_url}/api/version", timeout=10, retries=0)["version"]
+        except (RuntimeError, KeyError):
+            version = "unknown"
+        return {"kind": self.kind, "model": self.model, "base_url": self.base_url, "num_ctx": self.num_ctx, "server_version": version}
+
+    def check_sampling(self, sampling: dict) -> None:
+        """
+        Accept every setting: Ollama takes all of `SAMPLER_KEYS`.
+        """
+
+    def chat(self, messages: Sequence[dict], sampling: dict, *, max_tokens: int, seed: int) -> dict:
+        """
+        Return one answer to a list of chat messages.
+
+        :param messages: list of {"role", "content"} messages
+        :param sampling: sampler parameters with the `SAMPLER_KEYS` keys
+        :param max_tokens: largest number of tokens to generate
+        :param seed: seed of the sampler
+        :return: dict with text, finish_reason, prompt_tokens,
+            completion_tokens and seconds
+        """
+        options = {key: sampling[key] for key in SAMPLER_KEYS}
+        options.update({"seed": seed, "num_predict": max_tokens, "num_ctx": self.num_ctx})
+        body = {
+            "model": self.model,
+            "messages": list(messages),
+            "stream": False,
+            "keep_alive": self.keep_alive,
+            "options": options,
+            **self.extra,
+        }
+        start = time.time()
+        reply = _request_json(f"{self.base_url}/api/chat", body, timeout=self.timeout)
+        return {
+            "text": reply["message"].get("content") or "",
+            "finish_reason": reply.get("done_reason") or "",
+            "prompt_tokens": reply.get("prompt_eval_count"),
+            "completion_tokens": reply.get("eval_count"),
+            "seconds": time.time() - start,
+        }
+
+
+class OpenAIClient:
+    """
+    Send chat requests to a server with an OpenAI-compatible `/chat/completions` endpoint.
+
+    This covers llama.cpp's llama-server, vLLM, LM Studio, the Hugging Face
+    router and hosted APIs. The OpenAI format only defines temperature and
+    top_p; with `extended_sampling=True`, top_k, min_p and repeat_penalty are
+    sent too, for servers that accept them (llama-server, vLLM). Without it, a
+    setting that needs one of them raises an error instead of running with the
+    server's defaults.
+    """
+
+    kind = "openai"
+
+    def __init__(
+        self,
+        model: str,
+        *,
+        base_url: str = "http://localhost:8080/v1",
+        api_key_env: Optional[str] = None,
+        extended_sampling: bool = False,
+        param_names: Optional[Dict[str, str]] = None,
+        extra: Optional[dict] = None,
+        timeout: float = 600.0,
+    ) -> None:
+        """
+        Store the server address, the model and how to send sampler parameters.
+
+        :param model: model name the server expects
+        :param base_url: address up to and including "/v1"
+        :param api_key_env: environment variable holding the API key, if any
+        :param extended_sampling: send top_k, min_p and repeat_penalty
+        :param param_names: server names for those three, e.g.
+            {"repeat_penalty": "repetition_penalty"} for vLLM
+        :param extra: extra request fields
+        :param timeout: seconds to wait for one answer
+        """
+        self.model = model
+        self.base_url = base_url.rstrip("/")
+        self.api_key_env = api_key_env
+        self.extended_sampling = extended_sampling
+        self.param_names = dict(param_names or {})
+        self.extra = dict(extra or {})
+        self.timeout = timeout
+
+    def describe(self) -> dict:
+        """
+        Return the client settings, for the run log.
+        """
+        return {"kind": self.kind, "model": self.model, "base_url": self.base_url, "extended_sampling": self.extended_sampling}
+
+    def check_sampling(self, sampling: dict) -> None:
+        """
+        Raise an error if a setting needs a parameter this server is not sent.
+
+        :param sampling: sampler parameters with the `SAMPLER_KEYS` keys
+        """
+        if self.extended_sampling or sampling["temperature"] == 0:
+            return
+        changed = {k: sampling[k] for k in ("top_k", "min_p", "repeat_penalty") if sampling[k] != NEUTRAL_SAMPLER[k]}
+        if changed:
+            raise ValueError(
+                f"{self.base_url} is only sent temperature and top_p, but the setting needs {changed}; "
+                "use a server that takes them and set extended_sampling"
+            )
+
+    def chat(self, messages: Sequence[dict], sampling: dict, *, max_tokens: int, seed: int) -> dict:
+        """
+        Return one answer to a list of chat messages.
+
+        :param messages: list of {"role", "content"} messages
+        :param sampling: sampler parameters with the `SAMPLER_KEYS` keys
+        :param max_tokens: largest number of tokens to generate
+        :param seed: seed of the sampler
+        :return: dict with text, finish_reason, prompt_tokens,
+            completion_tokens and seconds
+        """
+        self.check_sampling(sampling)
+        body = {
+            "model": self.model,
+            "messages": list(messages),
+            "max_tokens": max_tokens,
+            "seed": seed,
+            "temperature": sampling["temperature"],
+            "top_p": sampling["top_p"],
+        }
+        if self.extended_sampling:
+            for key in ("top_k", "min_p", "repeat_penalty"):
+                body[self.param_names.get(key, key)] = sampling[key]
+        body.update(self.extra)
+        headers = {}
+        if self.api_key_env:
+            key = os.environ.get(self.api_key_env)
+            if not key:
+                raise RuntimeError(f"Set the {self.api_key_env} environment variable")
+            headers["Authorization"] = f"Bearer {key}"
+        start = time.time()
+        reply = _request_json(f"{self.base_url}/chat/completions", body, headers=headers, timeout=self.timeout)
+        choice = reply["choices"][0]
+        usage = reply.get("usage") or {}
+        return {
+            "text": choice["message"].get("content") or "",
+            "finish_reason": choice.get("finish_reason") or "",
+            "prompt_tokens": usage.get("prompt_tokens"),
+            "completion_tokens": usage.get("completion_tokens"),
+            "seconds": time.time() - start,
+        }
+
+
+def make_client(spec: dict):
+    """
+    Build a chat client from a config entry.
+
+    :param spec: dict with "kind" ("ollama" or "openai"), "model", and any
+        keyword argument of `OllamaClient` or `OpenAIClient`
+    :return: the client
+    """
+    spec = dict(spec)
+    kind = spec.pop("kind")
+    classes = {"ollama": OllamaClient, "openai": OpenAIClient}
+    if kind not in classes:
+        raise ValueError(f"Unknown client kind '{kind}', expected one of {sorted(classes)}")
+    return classes[kind](spec.pop("model"), **spec)
+
+
+def load_fastchat_file(name: str, cache_dir: str, *, commit: str = FASTCHAT_COMMIT) -> List[dict]:
+    """
+    Download one MT-Bench file from FastChat once and return its records.
+
+    :param name: key of `FASTCHAT_FILES`
+    :param cache_dir: directory for the cached file
+    :param commit: FastChat commit to download
+    :return: one dict per JSON line
+    """
+    os.makedirs(cache_dir, exist_ok=True)
+    path = os.path.join(cache_dir, f"fastchat_{name}_{commit[:7]}.jsonl")
+    if not os.path.exists(path):
+        url = f"https://raw.githubusercontent.com/{FASTCHAT_REPO}/{commit}/{FASTCHAT_FILES[name]}"
+        _LOG.info("Downloading %s", url)
+        urllib.request.urlretrieve(url, path + ".part")
+        os.replace(path + ".part", path)
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def load_mt_bench_questions(cache_dir: str) -> pd.DataFrame:
+    """
+    Load the 80 MT-Bench questions, one row per question and turn.
+
+    :param cache_dir: directory for the cached file
+    :return: data frame with question_id, category, turn and prompt
+    """
+    rows = []
+    for record in load_fastchat_file("questions", cache_dir):
+        question_id = int(record["question_id"])
+        if record["category"] != get_category(question_id):
+            raise ValueError(f"Question {question_id} is listed as '{record['category']}'")
+        for turn, prompt in enumerate(record["turns"], start=1):
+            rows.append({"question_id": question_id, "category": record["category"], "turn": turn, "prompt": prompt})
+    questions = pd.DataFrame(rows)
+    if questions["question_id"].nunique() != 80:
+        raise ValueError(f"Expected 80 questions, got {questions['question_id'].nunique()}")
+    return questions.sort_values(["question_id", "turn"]).reset_index(drop=True)
+
+
+def load_reference_answers(cache_dir: str) -> Dict[Tuple[int, int], str]:
+    """
+    Load GPT-4's reference answers, which FastChat gives the judge for math, reasoning and coding.
+
+    :param cache_dir: directory for the cached file
+    :return: (question_id, turn) -> reference answer
+    """
+    references = {}
+    for record in load_fastchat_file("references", cache_dir):
+        for turn, text in enumerate(record["choices"][0]["turns"], start=1):
+            references[(int(record["question_id"]), turn)] = text
+    return references
+
+
+def select_questions(questions: pd.DataFrame, per_category: int) -> pd.DataFrame:
+    """
+    Keep the first questions of each category, for a pilot run that covers every category.
+
+    :param questions: output of `load_mt_bench_questions()`
+    :param per_category: questions to keep per category
+    :return: the rows of the kept questions, both turns
+    """
+    ids = questions.drop_duplicates("question_id").groupby("category")["question_id"].apply(lambda s: s.sort_values().head(per_category))
+    return questions[questions["question_id"].isin(set(ids))].reset_index(drop=True)
+
+
+def make_contestant_id(model: str, setting: str) -> str:
+    """
+    Join a model name and a decoding setting into a contestant id.
+
+    :param model: short model name, e.g. "llama3.2-3b"
+    :param setting: setting name, e.g. "greedy"
+    :return: e.g. "llama3.2-3b|greedy"
+    """
+    if "|" in model or "|" in setting:
+        raise ValueError(f"Names cannot contain '|': {model}, {setting}")
+    return f"{model}|{setting}"
+
+
+def check_setting(name: str, setting: dict) -> None:
+    """
+    Raise an error if a decoding setting does not list exactly the sampler parameters.
+
+    :param name: setting name
+    :param setting: sampler parameters, with an optional "seed"
+    """
+    missing = [k for k in SAMPLER_KEYS if k not in setting]
+    unknown = sorted(set(setting) - set(SAMPLER_KEYS) - {"seed"})
+    if missing or unknown:
+        raise ValueError(f"Setting '{name}': missing {missing}, unknown {unknown}")
+
+
+def _append_row(path: str, row: dict, columns: List[str]) -> None:
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    pd.DataFrame([row], columns=columns).to_csv(path, mode="a", header=not os.path.exists(path), index=False)
+
+
+def _read_log(path: str, columns: List[str], numeric: List[str], key: List[str]) -> pd.DataFrame:
+    if not os.path.exists(path):
+        return pd.DataFrame(columns=columns)
+    df = pd.read_csv(path, keep_default_na=False, na_values={c: [""] for c in numeric})
+    df = df.drop_duplicates(key, keep="last")
+    return df.astype({"question_id": int, "turn": int}).reset_index(drop=True)
+
+
+def load_answers(path: str) -> pd.DataFrame:
+    """
+    Load the answers written by `generate_answers()`, or an empty table if there are none yet.
+
+    The table can be used wherever an answer bank is expected.
+
+    :param path: CSV file of answers
+    :return: data frame with `GENERATION_COLUMNS`
+    """
+    numeric = ["question_id", "turn", *SAMPLER_KEYS, "seed", "max_tokens", "prompt_tokens", "completion_tokens", "seconds"]
+    return _read_log(path, GENERATION_COLUMNS, numeric, ["question_id", "turn", "contestant"])
+
+
+def generate_answers(
+    questions: pd.DataFrame,
+    client,
+    out_path: str,
+    *,
+    model: str,
+    settings: Dict[str, dict],
+    source: str = "phase_b",
+    turns: Sequence[int] = (1,),
+    seed: int = 0,
+    max_tokens: int = 1024,
+    workers: int = 1,
+    progress: bool = True,
+) -> pd.DataFrame:
+    """
+    Generate one answer per question, turn and decoding setting, appending each to a CSV file.
+
+    The file has the answer-bank columns, so the voting panel, the judge and
+    the analyses read it as is, plus the sampler parameters, finish reason and
+    token counts of each answer. Answers already in the file are skipped, so a
+    stopped run picks up where it left off. A turn-2 answer continues the
+    contestant's own turn-1 conversation, so turn 1 runs first. A request that
+    fails is logged and left for the next run. With `workers` > 1 that many
+    requests are in flight at once; the server must accept them (Ollama:
+    start it with `OLLAMA_NUM_PARALLEL` set to at least `workers`).
+
+    :param questions: output of `load_mt_bench_questions()`, or a subset
+    :param client: chat client from `make_client()`
+    :param out_path: CSV file the answers are appended to
+    :param model: short model name used in contestant ids
+    :param settings: setting name -> sampler parameters (`SAMPLER_KEYS`, and
+        optionally its own "seed")
+    :param source: value stored in the `source` column
+    :param turns: turns to generate
+    :param seed: sampler seed for settings without their own
+    :param max_tokens: largest number of tokens per answer
+    :param workers: requests sent at the same time
+    :param progress: show a progress bar
+    :return: every answer in the file after the run
+    """
+    for name, setting in settings.items():
+        check_setting(name, setting)
+        client.check_sampling(setting)
+    done = load_answers(out_path)
+    done_keys = set(zip(done["question_id"], done["turn"], done["contestant"]))
+    first_answers = {(r.question_id, r.contestant): r.answer for r in done[done["turn"] == 1].itertuples()}
+    prompts = questions.set_index(["question_id", "turn"])["prompt"]
+    failed = 0
+    for turn in sorted(turns):
+        jobs = [
+            (int(r.question_id), r.category, name)
+            for r in questions[questions["turn"] == turn].itertuples()
+            for name in settings
+            if (r.question_id, turn, make_contestant_id(model, name)) not in done_keys
+        ]
+        ready = []
+        for question_id, category, name in jobs:
+            contestant = make_contestant_id(model, name)
+            messages = [{"role": "user", "content": prompts[(question_id, 1)]}]
+            if turn == 2:
+                if (question_id, contestant) not in first_answers:
+                    _LOG.warning("No turn-1 answer of %s to question %s yet", contestant, question_id)
+                    failed += 1
+                    continue
+                messages += [
+                    {"role": "assistant", "content": first_answers[(question_id, contestant)]},
+                    {"role": "user", "content": prompts[(question_id, 2)]},
+                ]
+            sampling = {k: settings[name][k] for k in SAMPLER_KEYS}
+            ready.append((question_id, category, name, contestant, messages, sampling, int(settings[name].get("seed", seed))))
+        results = _run_jobs(
+            ready,
+            lambda job: client.chat(job[4], job[5], max_tokens=max_tokens, seed=job[6]),
+            workers=workers,
+            desc=f"{model} turn {turn}",
+            progress=progress,
+        )
+        for (question_id, category, name, contestant, _, sampling, answer_seed), reply, error in results:
+            if error is not None:
+                _LOG.warning("Question %s, %s failed: %s", question_id, contestant, error)
+                failed += 1
+                continue
+            row = {
+                "source": source,
+                "question_id": question_id,
+                "category": category,
+                "turn": turn,
+                "contestant": contestant,
+                "prompt": prompts[(question_id, turn)],
+                "answer": reply["text"],
+                "model": model,
+                "setting": name,
+                "backend_model": client.model,
+                **sampling,
+                "seed": answer_seed,
+                "max_tokens": max_tokens,
+                "finish_reason": reply["finish_reason"],
+                "prompt_tokens": reply["prompt_tokens"],
+                "completion_tokens": reply["completion_tokens"],
+                "seconds": round(reply["seconds"], 2),
+            }
+            _append_row(out_path, row, GENERATION_COLUMNS)
+            if turn == 1:
+                first_answers[(question_id, contestant)] = reply["text"]
+    if failed:
+        _LOG.warning("%d answers are missing; run again to retry them", failed)
+    return load_answers(out_path)
+
+
+def summarize_answers(answers: pd.DataFrame) -> pd.DataFrame:
+    """
+    Describe the answers of each contestant: length, share cut at the token limit, and time.
+
+    :param answers: output of `load_answers()`
+    :return: one row per (turn, contestant)
+    """
+    df = answers.assign(
+        words=answers["answer"].str.split().str.len(),
+        cut=answers["finish_reason"] == "length",
+    )
+    summary = df.groupby(["turn", "contestant"]).agg(
+        answers=("answer", "size"),
+        mean_words=("words", "mean"),
+        median_words=("words", "median"),
+        cut_share=("cut", "mean"),
+        mean_seconds=("seconds", "mean"),
+    )
+    return summary.round(2)
+
+
+def check_coverage(
+    answers: pd.DataFrame,
+    contestants: Sequence[str],
+    question_ids: Sequence[int],
+    turns: Sequence[int],
+) -> pd.DataFrame:
+    """
+    Count, per contestant and turn, the answers a bulk run should have and the ones it has.
+
+    :param answers: output of `load_answers()` or `load_responses()`
+    :param contestants: contestant ids the run should cover
+    :param question_ids: questions the run should cover
+    :param turns: turns the run should cover
+    :return: one row per (contestant, turn) with expected, present, missing,
+        and cut (answers stopped at the token limit)
+    """
+    keys = ["contestant", "turn", "question_id"]
+    expected = pd.DataFrame(
+        list(itertools.product(contestants, sorted(turns), sorted({int(q) for q in question_ids}))),
+        columns=keys,
+    )
+    merged = expected.merge(answers[keys + ["finish_reason"]], on=keys, how="left", indicator=True)
+    merged = merged.assign(present=merged["_merge"] == "both", cut=merged["finish_reason"].eq("length"))
+    table = merged.groupby(["contestant", "turn"], sort=False).agg(
+        expected=("question_id", "size"),
+        present=("present", "sum"),
+        cut=("cut", "sum"),
+    )
+    table = table.reset_index().assign(missing=lambda t: t["expected"] - t["present"])
+    return table[["contestant", "turn", "expected", "present", "missing", "cut"]]
+
+
+def save_responses(answers: pd.DataFrame, path: str) -> str:
+    """
+    Write answers to the response store, the compressed Parquet table that the UI, tournaments and judges load.
+
+    Rows are sorted by model, setting, question and turn, so the same answers
+    always give the same table. Needs `pyarrow`.
+
+    :param answers: output of `load_answers()`
+    :param path: Parquet file, e.g. "responses/responses.parquet"
+    :return: the path written
+    """
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    store = answers[GENERATION_COLUMNS].sort_values(["model", "setting", "question_id", "turn"])
+    store.reset_index(drop=True).to_parquet(path, index=False, compression="zstd")
+    return path
+
+
+def load_responses(path: str) -> pd.DataFrame:
+    """
+    Load the response store; the table works wherever an answer bank is expected.
+
+    Needs `pyarrow`.
+
+    :param path: Parquet file written by `save_responses()`
+    :return: data frame with `GENERATION_COLUMNS`
+    """
+    return pd.read_parquet(path)[GENERATION_COLUMNS]
+
+
+def probe_client(
+    client,
+    settings: Dict[str, dict],
+    *,
+    prompt: str = "Describe the ocean in one sentence.",
+    n_seeds: int = 4,
+    max_tokens: int = 48,
+) -> pd.DataFrame:
+    """
+    Check that a server applies the sampler parameters and the seed we send.
+
+    Each setting answers the prompt twice with the same seed and once with each
+    of `n_seeds` other seeds. A greedy setting should give the same answer
+    every time; a sampled one should repeat itself under a fixed seed and vary
+    across seeds. Anything else means the server ignores a parameter.
+
+    :param client: chat client from `make_client()`
+    :param settings: setting name -> sampler parameters
+    :param prompt: prompt to answer
+    :param n_seeds: number of different seeds
+    :param max_tokens: largest number of tokens per answer
+    :return: one row per setting, with an `ok` column
+    """
+    rows = []
+    messages = [{"role": "user", "content": prompt}]
+    for name, setting in settings.items():
+        check_setting(name, setting)
+        sampling = {k: setting[k] for k in SAMPLER_KEYS}
+        same = [client.chat(messages, sampling, max_tokens=max_tokens, seed=0)["text"] for _ in range(2)]
+        varied = [client.chat(messages, sampling, max_tokens=max_tokens, seed=s)["text"] for s in range(1, n_seeds + 1)]
+        repeats = same[0] == same[1]
+        distinct = len(set(varied))
+        greedy = sampling["temperature"] == 0
+        rows.append(
+            {
+                "setting": name,
+                "repeats_with_seed": repeats,
+                "distinct_across_seeds": distinct,
+                "ok": repeats and (distinct == 1 if greedy else distinct > 1),
+                "example": varied[0][:80],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+# A value of each sampler parameter that differs from the "off" value, chosen
+# to match Ollama's documented defaults where it has one.
+PROBE_ALTERNATIVES = {"top_k": 40, "top_p": 0.9, "min_p": 0.1, "repeat_penalty": 1.1}
+
+
+def probe_parameters(
+    client,
+    *,
+    temperature: float = 1.5,
+    prompt: str = "Describe the ocean in one sentence.",
+    n_seeds: int = 3,
+    max_tokens: int = 48,
+) -> pd.DataFrame:
+    """
+    Check that each sampler parameter reaches the server, including its "off" value.
+
+    Each parameter is set once to its off value (`NEUTRAL_SAMPLER`) and once to
+    the value in `PROBE_ALTERNATIVES`, with everything else off and the same
+    seeds. If the two runs give the same text for every seed, the server
+    ignores the parameter, or reads the off value (e.g. top_k=0) as "use my
+    default". Parameters a client does not send are skipped.
+
+    :param client: chat client from `make_client()`
+    :param temperature: temperature of every run; high, so differences show
+    :param prompt: prompt to answer
+    :param n_seeds: number of seeds to compare
+    :param max_tokens: largest number of tokens per answer
+    :return: one row per parameter, with an `ok` column
+    """
+    base = {**NEUTRAL_SAMPLER, "temperature": temperature}
+    messages = [{"role": "user", "content": prompt}]
+    rows = []
+    for key, alternative in PROBE_ALTERNATIVES.items():
+        changed = {**base, key: alternative}
+        try:
+            client.check_sampling(changed)
+        except ValueError:
+            rows.append({"parameter": key, "off": NEUTRAL_SAMPLER[key], "compared_with": alternative, "seeds_differing": None, "ok": None})
+            continue
+        differing = sum(
+            client.chat(messages, base, max_tokens=max_tokens, seed=s)["text"]
+            != client.chat(messages, changed, max_tokens=max_tokens, seed=s)["text"]
+            for s in range(1, n_seeds + 1)
+        )
+        rows.append({"parameter": key, "off": NEUTRAL_SAMPLER[key], "compared_with": alternative, "seeds_differing": differing, "ok": differing > 0})
+    return pd.DataFrame(rows)
+
+
+# #############################################################################
+# Section 9: LLM judge
+# #############################################################################
+
+
+# Categories judged against GPT-4's reference answer, as in FastChat's
+# `gen_judgment.py`.
+REFERENCE_CATEGORIES = ("math", "reasoning", "coding")
+# FastChat pairwise prompt for (category needs a reference, turn).
+JUDGE_PROMPT_NAMES = {
+    (False, 1): "pair-v2",
+    (False, 2): "pair-v2-multi-turn",
+    (True, 1): "pair-math-v1",
+    (True, 2): "pair-math-v1-multi-turn",
+}
+JUDGMENT_COLUMNS = [
+    "judgment_id",
+    "source",
+    "question_id",
+    "category",
+    "turn",
+    "first",
+    "second",
+    "verdict",
+    "judge_id",
+    "prompt_name",
+    "judgment",
+    "finish_reason",
+    "prompt_tokens",
+    "completion_tokens",
+    "seconds",
+]
+_VERDICT_TAGS = {"[[A]]": "a", "[[B]]": "b", "[[C]]": "tie"}
+
+
+def load_judge_prompts(cache_dir: str) -> Dict[str, dict]:
+    """
+    Load FastChat's pairwise judge prompts.
+
+    :param cache_dir: directory for the cached file
+    :return: prompt name -> {"system_prompt", "prompt_template"}
+    """
+    prompts = {}
+    for record in load_fastchat_file("judge_prompts", cache_dir):
+        if record["type"] == "pairwise":
+            prompts[record["name"]] = {"system_prompt": record["system_prompt"], "prompt_template": record["prompt_template"]}
+    missing = set(JUDGE_PROMPT_NAMES.values()) - set(prompts)
+    if missing:
+        raise ValueError(f"FastChat judge prompts are missing {sorted(missing)}")
+    return prompts
+
+
+def all_pairs(contestants: Sequence[str]) -> List[Tuple[str, str]]:
+    """
+    List every pair of different contestants once, in alphabetical order.
+
+    :param contestants: contestant ids
+    :return: list of (contestant_a, contestant_b)
+    """
+    return list(itertools.combinations(sorted(set(contestants)), 2))
+
+
+def get_matches(
+    question_ids: Sequence[int],
+    pairs: Sequence[Tuple[str, str]],
+    *,
+    turns: Sequence[int] = (1,),
+    both_orders: bool = True,
+) -> pd.DataFrame:
+    """
+    List the matches to judge: every question, turn and pair, in one or both orders.
+
+    :param question_ids: questions to judge
+    :param pairs: contestant pairs
+    :param turns: turns to judge
+    :param both_orders: add the swapped order of every pair
+    :return: data frame with question_id, turn, first and second; `first` is
+        shown to the judge as assistant A
+    """
+    rows = []
+    for question_id, turn, (a, b) in itertools.product(sorted(set(question_ids)), sorted(turns), pairs):
+        rows.append((int(question_id), int(turn), a, b))
+        if both_orders:
+            rows.append((int(question_id), int(turn), b, a))
+    return pd.DataFrame(rows, columns=["question_id", "turn", "first", "second"])
+
+
+def schedule_matches(
+    questions: pd.DataFrame,
+    pairs: Sequence[Tuple[str, str]],
+    *,
+    per_pair: int,
+    turns: Sequence[int] = (1,),
+    seed: int = 0,
+    both_orders: bool = True,
+) -> pd.DataFrame:
+    """
+    Give each pair a few questions spread across categories, like a regular-season schedule.
+
+    Judging every pair on every question grows with the square of the number
+    of contestants (16 settings: 120 pairs x 80 questions x 2 orders). Each
+    pair instead gets `per_pair` questions, drawn in turn from the categories
+    in a random order, so every pair meets each category about equally often.
+    The draw is seeded, so a restarted run asks for the same matches, and it
+    differs between pairs, so together the pairs cover all questions.
+
+    :param questions: output of `load_mt_bench_questions()`, or a subset
+    :param pairs: contestant pairs
+    :param per_pair: questions per pair; all of them if there are fewer
+    :param turns: turns to judge
+    :param seed: random seed of the draw
+    :param both_orders: add the swapped order of every match
+    :return: data frame with question_id, turn, first and second
+    """
+    rng = np.random.default_rng(seed)
+    by_category = {c: sorted(g["question_id"].unique()) for c, g in questions.groupby("category")}
+    rows = []
+    for a, b in pairs:
+        pools = {c: [int(q) for q in rng.permutation(ids)] for c, ids in by_category.items()}
+        order = [str(c) for c in rng.permutation(sorted(pools))]
+        picked = []
+        while len(picked) < per_pair and any(pools.values()):
+            for c in order:
+                if pools[c] and len(picked) < per_pair:
+                    picked.append(pools[c].pop())
+        for question_id, turn in itertools.product(sorted(picked), sorted(turns)):
+            rows.append((question_id, int(turn), a, b))
+            if both_orders:
+                rows.append((question_id, int(turn), b, a))
+    return pd.DataFrame(rows, columns=["question_id", "turn", "first", "second"])
+
+
+def matches_from_votes(
+    votes: pd.DataFrame,
+    *,
+    n_items: Optional[int] = None,
+    turns: Sequence[int] = (1,),
+    seed: int = 0,
+    both_orders: bool = True,
+) -> pd.DataFrame:
+    """
+    List the matches for the items (question, turn and pair) of a vote log.
+
+    Used to run a new judge on the MT-Bench items the experts voted on, so its
+    agreement with them can be set next to GPT-4's.
+
+    :param votes: vote log, e.g. the expert votes
+    :param n_items: random number of items to keep, None for all
+    :param turns: turns to keep
+    :param seed: random seed for the sample
+    :param both_orders: add the swapped order of every pair
+    :return: data frame with question_id, turn, first and second
+    """
+    items = votes.loc[votes["turn"].isin(turns), ITEM_COLUMNS].drop_duplicates()
+    items = items.sort_values(ITEM_COLUMNS).reset_index(drop=True)
+    if n_items is not None and n_items < len(items):
+        items = items.sample(n_items, random_state=seed).sort_values(ITEM_COLUMNS)
+    rows = []
+    for r in items.itertuples(index=False):
+        rows.append((int(r.question_id), int(r.turn), r.contestant_a, r.contestant_b))
+        if both_orders:
+            rows.append((int(r.question_id), int(r.turn), r.contestant_b, r.contestant_a))
+    return pd.DataFrame(rows, columns=["question_id", "turn", "first", "second"])
+
+
+def index_answers(bank: pd.DataFrame) -> Dict[Tuple[int, int, str], Tuple[str, str]]:
+    """
+    Index an answer bank by question, turn and contestant.
+
+    :param bank: answer bank
+    :return: (question_id, turn, contestant) -> (prompt, answer)
+    """
+    return {(int(r.question_id), int(r.turn), r.contestant): (r.prompt, r.answer) for r in bank.itertuples(index=False)}
+
+
+def build_judge_messages(
+    answers: Dict[Tuple[int, int, str], Tuple[str, str]],
+    prompts: Dict[str, dict],
+    references: Dict[Tuple[int, int], str],
+    *,
+    question_id: int,
+    category: str,
+    turn: int,
+    first: str,
+    second: str,
+) -> Tuple[str, List[dict]]:
+    """
+    Fill FastChat's pairwise prompt for one match.
+
+    A turn-2 match shows the judge both turns of each conversation. Math,
+    reasoning and coding questions come with GPT-4's reference answer.
+
+    :param answers: output of `index_answers()`
+    :param prompts: output of `load_judge_prompts()`
+    :param references: output of `load_reference_answers()`
+    :param question_id: question id
+    :param category: question category
+    :param turn: turn to judge
+    :param first: contestant shown as assistant A
+    :param second: contestant shown as assistant B
+    :return: (prompt name, chat messages)
+    """
+    needs_reference = category in REFERENCE_CATEGORIES
+    name = JUDGE_PROMPT_NAMES[(needs_reference, turn)]
+    question_1, answer_a_1 = answers[(question_id, 1, first)]
+    answer_b_1 = answers[(question_id, 1, second)][1]
+    if turn == 1:
+        fields = {"question": question_1, "answer_a": answer_a_1, "answer_b": answer_b_1}
+        if needs_reference:
+            fields["ref_answer_1"] = references[(question_id, 1)]
+    else:
+        question_2, answer_a_2 = answers[(question_id, 2, first)]
+        fields = {
+            "question_1": question_1,
+            "question_2": question_2,
+            "answer_a_1": answer_a_1,
+            "answer_a_2": answer_a_2,
+            "answer_b_1": answer_b_1,
+            "answer_b_2": answers[(question_id, 2, second)][1],
+        }
+        if needs_reference:
+            fields["ref_answer_1"] = references[(question_id, 1)]
+            fields["ref_answer_2"] = references[(question_id, 2)]
+    template = prompts[name]
+    messages = [
+        {"role": "system", "content": template["system_prompt"]},
+        {"role": "user", "content": template["prompt_template"].format(**fields)},
+    ]
+    return name, messages
+
+
+def parse_verdict(text: str) -> Optional[str]:
+    """
+    Read the verdict tag a judge put last in its answer.
+
+    Taking the last tag, not the first, ignores a judge that repeats the
+    format instructions before giving its verdict.
+
+    :param text: judgment text
+    :return: "a", "b", "tie", or None if there is no tag
+    """
+    position, verdict = max((text.rfind(tag), value) for tag, value in _VERDICT_TAGS.items())
+    return verdict if position >= 0 else None
+
+
+def load_judgments(path: str) -> pd.DataFrame:
+    """
+    Load the judgments written by `judge_matches()`, or an empty table if there are none yet.
+
+    :param path: CSV file of judgments
+    :return: data frame with `JUDGMENT_COLUMNS`, the last attempt per match
+    """
+    numeric = ["question_id", "turn", "prompt_tokens", "completion_tokens", "seconds"]
+    return _read_log(path, JUDGMENT_COLUMNS, numeric, ["judge_id", "question_id", "turn", "first", "second"])
+
+
+def judge_matches(
+    bank: pd.DataFrame,
+    matches: pd.DataFrame,
+    client,
+    out_path: str,
+    *,
+    judge_id: str,
+    prompts: Dict[str, dict],
+    references: Dict[Tuple[int, int], str],
+    source: str = "phase_b",
+    max_tokens: int = 1024,
+    retry_errors: bool = False,
+    workers: int = 1,
+    progress: bool = True,
+) -> pd.DataFrame:
+    """
+    Ask an LLM judge for a verdict on each match and append it to a CSV file.
+
+    The judge decodes greedily and gets FastChat's MT-Bench prompts, so its
+    setup matches the GPT-4 judge in Phase A. The full judgment is kept; one
+    without a verdict tag is stored as "error". Matches already in the file
+    are skipped, including errors unless `retry_errors` (useful after raising
+    `max_tokens`). With `workers` > 1 that many requests are in flight at once.
+
+    :param bank: answer bank with every answer the matches need
+    :param matches: output of `get_matches()` or `matches_from_votes()`
+    :param client: chat client from `make_client()`
+    :param out_path: CSV file the judgments are appended to
+    :param judge_id: judge name stored with every judgment
+    :param prompts: output of `load_judge_prompts()`
+    :param references: output of `load_reference_answers()`
+    :param source: value stored in the `source` column
+    :param max_tokens: largest number of tokens per judgment
+    :param retry_errors: judge again the matches stored as "error"
+    :param workers: requests sent at the same time
+    :param progress: show a progress bar
+    :return: every judgment in the file after the run
+    """
+    answers = index_answers(bank)
+    categories = bank.drop_duplicates("question_id").set_index("question_id")["category"]
+    done = load_judgments(out_path)
+    done = done[done["judge_id"] == judge_id]
+    if retry_errors:
+        done = done[done["verdict"] != "error"]
+    done_keys = set(zip(done["question_id"], done["turn"], done["first"], done["second"]))
+    keys = list(zip(matches["question_id"], matches["turn"], matches["first"], matches["second"]))
+    todo = matches[np.array([k not in done_keys for k in keys], dtype=bool)]
+    failed = 0
+    ready = []
+    for m in todo.itertuples(index=False):
+        try:
+            name, messages = build_judge_messages(
+                answers,
+                prompts,
+                references,
+                question_id=int(m.question_id),
+                category=categories[m.question_id],
+                turn=int(m.turn),
+                first=m.first,
+                second=m.second,
+            )
+        except KeyError as e:
+            _LOG.warning("Skipping question %s turn %s, %s vs %s: no answer or reference for %s", m.question_id, m.turn, m.first, m.second, e)
+            failed += 1
+            continue
+        ready.append((m, name, messages))
+    results = _run_jobs(
+        ready,
+        lambda job: client.chat(job[2], GREEDY, max_tokens=max_tokens, seed=0),
+        workers=workers,
+        desc=f"judge {judge_id}",
+        progress=progress,
+    )
+    for (m, name, _), reply, error in results:
+        if error is not None:
+            _LOG.warning("Question %s turn %s, %s vs %s failed: %s", m.question_id, m.turn, m.first, m.second, error)
+            failed += 1
+            continue
+        row = {
+            "judgment_id": f"{source}-{judge_id}-{m.question_id}-{m.turn}-{m.first}-vs-{m.second}",
+            "source": source,
+            "question_id": int(m.question_id),
+            "category": categories[m.question_id],
+            "turn": int(m.turn),
+            "first": m.first,
+            "second": m.second,
+            "verdict": parse_verdict(reply["text"]) or "error",
+            "judge_id": judge_id,
+            "prompt_name": name,
+            "judgment": reply["text"],
+            "finish_reason": reply["finish_reason"],
+            "prompt_tokens": reply["prompt_tokens"],
+            "completion_tokens": reply["completion_tokens"],
+            "seconds": round(reply["seconds"], 2),
+        }
+        _append_row(out_path, row, JUDGMENT_COLUMNS)
+    if failed:
+        _LOG.warning("%d matches were not judged; run again to retry them", failed)
+    return load_judgments(out_path)
+
+
+def judgments_to_votes(judgments: pd.DataFrame, bank: pd.DataFrame) -> pd.DataFrame:
+    """
+    Turn judge verdicts into vote log rows with `judge_type="llm"`.
+
+    Judgments without a verdict are dropped. `shown_first` records which
+    contestant the judge saw as assistant A, so position bias can be measured
+    from the vote log.
+
+    :param judgments: output of `load_judgments()`
+    :param bank: answer bank the matches were judged on
+    :return: vote log with `VOTE_LOG_COLUMNS`
+    """
+    answers = index_answers(bank)
+    rows = []
+    for j in judgments[judgments["verdict"] != "error"].itertuples(index=False):
+        rows.append(
+            make_vote(
+                vote_id=j.judgment_id,
+                source=j.source,
+                question_id=int(j.question_id),
+                category=j.category,
+                turn=int(j.turn),
+                contestants=(j.first, j.second),
+                answers=(answers[(j.question_id, j.turn, j.first)][1], answers[(j.question_id, j.turn, j.second)][1]),
+                winner=j.verdict,
+                judge_type="llm",
+                judge_id=j.judge_id,
+                shown_first=0,
+            )
+        )
+    votes = pd.DataFrame(rows, columns=VOTE_LOG_COLUMNS)
+    check_vote_log(votes)
+    return votes
+
+
+def combine_orders(votes: pd.DataFrame) -> pd.DataFrame:
+    """
+    Merge the two orders of each item into one vote, as FastChat does for GPT-4.
+
+    The merged vote keeps the winner when both orders agree and is a tie when
+    they do not; MT-Bench's GPT-4 pairwise votes were made this way, so the
+    merged votes of a new judge are comparable with them. An item judged in
+    one order only keeps its vote.
+
+    :param votes: vote log from `judgments_to_votes()`
+    :return: vote log with one vote per item and judge
+    """
+    rows = []
+    for _, group in votes.groupby(ITEM_COLUMNS + ["judge_id"], sort=True):
+        row = group.iloc[0].to_dict()
+        winners = set(group["winner"])
+        row["winner"] = winners.pop() if len(winners) == 1 else "tie"
+        if len(group) > 1:
+            row["vote_id"] = f"{row['vote_id']}-both"
+            row["shown_first"] = None
+        rows.append(row)
+    merged = pd.DataFrame(rows, columns=VOTE_LOG_COLUMNS)
+    check_vote_log(merged)
+    return merged.reset_index(drop=True)
+
+
+def summarize_judgments(judgments: pd.DataFrame) -> pd.DataFrame:
+    """
+    Report, per judge and turn, missing verdicts, ties, position bias and consistency across orders.
+
+    `first_shown_wins` is the share of decisive verdicts that go to assistant
+    A; a judge without position bias is near 0.5. `consistent_share` is the
+    share of items judged in both orders that get the same verdict both times.
+
+    :param judgments: output of `load_judgments()`
+    :return: one row per (judge_id, turn)
+    """
+    rows = []
+    for (judge_id, turn), group in judgments.groupby(["judge_id", "turn"]):
+        ok = group[group["verdict"] != "error"]
+        winner = np.where(ok["verdict"] == "a", ok["first"], np.where(ok["verdict"] == "b", ok["second"], "tie"))
+        items = pd.DataFrame(
+            {
+                "question_id": ok["question_id"].to_numpy(),
+                "pair": [" vs ".join(sorted(p)) for p in zip(ok["first"], ok["second"])],
+                "winner": winner,
+            }
+        )
+        per_item = items.groupby(["question_id", "pair"])["winner"].agg(["nunique", "size"])
+        both = per_item[per_item["size"] == 2]
+        decisive = ok[ok["verdict"] != "tie"]
+        rows.append(
+            {
+                "judge_id": judge_id,
+                "turn": int(turn),
+                "judgments": len(group),
+                "error_share": 1 - len(ok) / len(group),
+                "tie_share": (ok["verdict"] == "tie").mean(),
+                "first_shown_wins": (decisive["verdict"] == "a").mean(),
+                "items_both_orders": len(both),
+                "consistent_share": (both["nunique"] == 1).mean(),
+            }
+        )
+    return pd.DataFrame(rows).round(3)

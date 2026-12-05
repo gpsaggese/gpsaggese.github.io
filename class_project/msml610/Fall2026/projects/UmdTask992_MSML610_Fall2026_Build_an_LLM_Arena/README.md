@@ -45,16 +45,21 @@ and every analysis reads only that log.
 | Vote budget (Q1), judge audit (Q2), category flips (Q3) | done |
 | End-to-end study in `llm_arena.example.ipynb` | done |
 | Results notebook `llm_arena.results.ipynb` | done |
-| Unit tests (23) and Docker notebook tests | done |
+| Unit tests (40) and Docker notebook tests | done |
 | Collecting our own votes | in progress |
 | Gradio voting app | later iteration |
-| Phase B: decoding settings as contestants | by Dec 14 |
+| Phase B: answer generation and LLM judge (`llm_arena_run.py`) | done, runs pending |
+| Phase B: analysis | by Dec 14 |
 
 ## Files
 
 | File | Content |
 |---|---|
 | `llm_arena_utils.py` | all the logic, in numbered sections |
+| `llm_arena_run.py` | command-line runner for Phase B: probe, generate, export, judge, summary, calibrate |
+| `configs/phase_b.json` | Phase B contestants (1 model x 16 decoding settings), judge and judge schedule |
+| `responses/responses.parquet` | the response store: every Phase B answer, committed |
+| `runs/phase_b/` | working files of Phase B runs: judgments, judge votes, run log (the answers CSV is ignored by git; the store holds it) |
 | `llm_arena.API.ipynb` | tour of the functions in `llm_arena_utils.py` |
 | `llm_arena.example.ipynb` | end-to-end study: voting session, then every analysis step by step |
 | `llm_arena.results.ipynb` | results only: one figure per finding and a plain-text summary |
@@ -110,6 +115,95 @@ To vote, open `llm_arena.example.ipynb`, set `VOTER` to your id in the voting
 cell, run the notebook and use the panel. Each vote is appended to
 `votes/arena_votes.csv` straight away, so a session can stop at any time and
 resume later without repeating pairs.
+
+## Phase B: generating and judging answers
+
+Phase B runs offline, in bulk, apart from the UI. `llm_arena_run.py`
+generates every response once, `export` writes them to the response store
+`responses/responses.parquet`, and the voting panel, tournaments and judges
+only read the store. Each step appends to a CSV file in `runs/phase_b/`, so it
+can be stopped and restarted without repeating work, and with `workers` set it
+sends several requests at once.
+What to run is set in `configs/phase_b.json`: the contestant models, their
+decoding settings, the judge and its schedule, the turns and the token limit.
+Adding a model is one more entry under `contestants`; its settings are judged
+against every other contestant's.
+
+| Step | Writes | What it does |
+|---|---|---|
+| `probe` | nothing | checks that the server applies every sampler parameter, its "off" value and the seed |
+| `generate` | `answers.csv` | one answer per question, turn and setting, in the answer-bank format |
+| `export` | `responses/responses.parquet` | reports the responses still missing, then writes all of them to the response store |
+| `judge` | `judgments.csv`, `judge_votes.csv` | FastChat's MT-Bench pairwise prompt on each pair's scheduled questions, both orders, greedy judge; votes in the vote-log format |
+| `summary` | nothing | answer lengths, judge diagnostics (ties, position bias, consistency) and first ratings |
+| `calibrate` | `calibration_judgments.csv` | the same judge on MT-Bench items the experts voted on, next to GPT-4's agreement on the same items |
+
+**Settings.** The default run is one model, Llama 3.2 3B Instruct, at 16
+decoding settings: greedy, plus five temperatures (0.6, 1.0, 1.4, 1.8, 2.2)
+each with no truncation, top-p 0.9 or min-p 0.1. The grid gives a rating
+curve against temperature for each truncation method, and its
+`t0.6-topp0.9` cell is the model's own `generation_config.json` preset.
+Both MT-Bench turns are generated, turn 2 continuing the setting's own turn-1
+answer: 17 settings x 160 prompts = 2,720 responses. The judge runs on turn 1
+unless told otherwise.
+`t0.6-topp0.9-seed1` repeats that cell with another seed and is judged only
+against it, on every question: a judge should split that pair about evenly,
+which gives a noise floor for the other comparisons. Every setting lists all
+five sampler parameters (temperature, top_p, top_k, min_p, repeat_penalty),
+because a server fills in its own default for any parameter left out;
+Ollama's defaults include top_k=40 and a repetition penalty of 1.1. Servers
+differ in where they apply min-p relative to temperature, so we record the
+server and its version in `runs/phase_b/run_log.jsonl`.
+
+**Judge schedule.** 16 settings make 120 pairs, and judging each pair on all
+80 questions in both orders would take 19,200 calls. Like a regular season,
+each pair instead plays `questions_per_pair` questions (8 by default), drawn
+in turn from the categories, so the 120 pairs cover every question and every
+category about equally: 1,920 calls, plus 160 for the seed pair.
+
+**Servers.** The default config uses Ollama on the Mac, through its native API,
+which accepts every sampler parameter. Any OpenAI-compatible server also works
+(`"kind": "openai"`): llama.cpp's `llama-server` or vLLM with
+`"extended_sampling": true`, or a hosted endpoint such as the Hugging Face
+router with `"api_key_env": "HF_TOKEN"`. A hosted endpoint usually takes only
+temperature and top_p, so the client refuses settings that need more instead
+of running them with the provider's defaults.
+
+### Running on a Mac
+
+The models run in Ollama on the Mac itself, where they can use the GPU; the
+script runs next to it, outside Docker. With 16 GB of memory the 3B contestant
+(8-bit) and the 7B judge (4-bit) fit one at a time.
+
+```bash
+> brew install ollama && OLLAMA_NUM_PARALLEL=4 ollama serve
+> ollama pull llama3.2:3b-instruct-q8_0
+> ollama pull qwen2.5:7b-instruct-q4_K_M
+> python3 -m venv ~/.venvs/llm_arena && source ~/.venvs/llm_arena/bin/activate
+> pip install -r requirements.txt pyarrow==23.0.1
+> export PYTHONPATH=$(git rev-parse --show-toplevel):$(git rev-parse --show-toplevel)/helpers_root
+```
+
+With the Ollama app instead, run `launchctl setenv OLLAMA_NUM_PARALLEL 4` and
+restart the app; without it the 4 parallel requests just queue. If a model tag
+has changed, pick the closest one on ollama.com and update
+`configs/phase_b.json`. Then, from this directory:
+
+```bash
+> ./llm_arena_run.py probe                       # every row should say ok=True
+> ./llm_arena_run.py generate --per_category 1 --turns 1   # pilot: 136 answers
+> ./llm_arena_run.py judge --per_category 1 --per_pair 2   # pilot judge
+> ./llm_arena_run.py summary
+> ./llm_arena_run.py generate                    # 80 questions, both turns: 2,720 answers
+> ./llm_arena_run.py export                      # coverage check, then the response store
+> ./llm_arena_run.py judge                       # turn 1, 8 questions per pair: 2,080 calls
+> ./llm_arena_run.py calibrate --items 300       # downloads MT-Bench from Hugging Face
+```
+
+From inside Docker, the script can reach Ollama on the Mac with
+`--base_url http://host.docker.internal:11434` if the container engine
+supports that host name. Each run also writes its log to `llm_arena_run.py.log`,
+which git ignores.
 
 ## Design
 

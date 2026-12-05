@@ -2,3 +2,5 @@ data/
 results/
 .ipynb_checkpoints/
 __pycache__/
+llm_arena_run.py.log
+runs/*/answers.csv
