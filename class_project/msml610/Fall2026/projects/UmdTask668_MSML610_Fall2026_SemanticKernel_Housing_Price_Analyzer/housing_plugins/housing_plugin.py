@@ -12,6 +12,26 @@ from housing_models import train_models
 
 DataLoader = Callable[[], tuple[pd.DataFrame, pd.Series]]
 
+# Units of the UCI Real Estate Valuation columns; 1 ping is 3.3 m².
+UNITS = {
+    "X1 transaction date": "year",
+    "X2 house age": "year",
+    "X3 distance to the nearest MRT station": "meter",
+    "X4 number of convenience stores": "store",
+    "X5 latitude": "degree",
+    "X6 longitude": "degree",
+    "Y house price of unit area": "10,000 New Taiwan Dollar per ping",
+}
+EXPLANATION_NOTES = [
+    "Each Linear Regression coefficient is the change in the target for a "
+    "one-unit increase in that feature, holding the other features fixed. "
+    "Raw coefficients are in different units, so their sizes are not "
+    "directly comparable across features.",
+    "Random Forest importances are the mean decrease in impurity on the "
+    "training data. They show which features the model relies on, not "
+    "that a feature causes price changes.",
+]
+
 
 class HousingAnalysisPlugin:
     """
@@ -35,6 +55,7 @@ class HousingAnalysisPlugin:
         self._lock = threading.Lock()
         self._data: tuple[pd.DataFrame, pd.Series] | None = None
         self._comparison: str | None = None
+        self._models: dict | None = None
 
     def _load_data(self) -> tuple[pd.DataFrame, pd.Series]:
         """Return the dataset, loading it on first use."""
@@ -42,6 +63,24 @@ class HousingAnalysisPlugin:
             if self._data is None:
                 self._data = self._data_loader()
             return self._data
+
+    def _train_models(self) -> dict:
+        """Return the fitted models, training them and scoring on first use."""
+        if self._models is None:
+            X, y = self._load_data()
+            models, comparison = train_models(X, y)
+            result = {
+                model_name: {
+                    metric: float(value)
+                    for metric, value in scores.items()
+                }
+                for model_name, scores in comparison.to_dict(
+                    orient="index"
+                ).items()
+            }
+            self._comparison = json.dumps(result)
+            self._models = models
+        return self._models
 
     @kernel_function(
         name="dataset_summary",
@@ -69,20 +108,59 @@ class HousingAnalysisPlugin:
         ),
     )
     def compare_models(self) -> str:
-        if self._comparison is not None:
-            return self._comparison
-        X, y = self._load_data()
-        _, comparison = train_models(X, y)
+        self._train_models()
+        return self._comparison
+
+    @kernel_function(
+        name="explain_models",
+        description=(
+            "Explain the models trained by compare_models: Linear Regression "
+            "coefficients with feature units, and Random Forest feature "
+            "importances ranked from highest to lowest. Coefficients are in "
+            "different units and cannot rank features; importances do not "
+            "show causation."
+        ),
+    )
+    def explain_models(self) -> str:
+        models = self._train_models()
+        _, y = self._load_data()
+        linear = models["Linear Regression"]
+        forest = models["Random Forest"]
+        target_unit = UNITS.get(y.name)
+
+        coefficients = []
+        for feature, coefficient in zip(
+            linear.feature_names_in_, linear.coef_
+        ):
+            feature_unit = UNITS.get(feature)
+            coefficients.append({
+                "feature": feature,
+                "coefficient": float(coefficient),
+                "feature_unit": feature_unit,
+                "coefficient_unit": (
+                    f"{target_unit} per {feature_unit}"
+                    if target_unit and feature_unit
+                    else None
+                ),
+            })
+
+        ranked = sorted(
+            zip(forest.feature_names_in_, forest.feature_importances_),
+            key=lambda item: item[1],
+            reverse=True,
+        )
+        importances = [
+            {"rank": rank, "feature": feature, "importance": float(value)}
+            for rank, (feature, value) in enumerate(ranked, start=1)
+        ]
 
         result = {
-            model_name: {
-                metric: float(value)
-                for metric, value in scores.items()
-            }
-            for model_name, scores in comparison.to_dict(
-                orient="index"
-            ).items()
+            "target": {"name": y.name, "unit": target_unit},
+            "linear_regression": {
+                "intercept": float(linear.intercept_),
+                "coefficients": coefficients,
+            },
+            "random_forest": {"feature_importances": importances},
+            "notes": EXPLANATION_NOTES,
         }
-
-        self._comparison = json.dumps(result)
-        return self._comparison
+        return json.dumps(result)

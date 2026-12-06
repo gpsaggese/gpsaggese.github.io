@@ -62,7 +62,7 @@ designed this way?" with citations, abstaining when no rationale is recorded.
 
 - `src/adrqa/`: the offline and online pipeline package
 - `src/adrqa/static/`: web interface scripts, styles, and HTML
-- `tests/`: unit, HTTP, and corpus integration tests
+- `test/`: unit, HTTP, and corpus integration tests
 - `specs/`: design notes, corpus measurements, and draft answer keys
 - `specs/04-online-pipeline.md`: retrieval, routing, answering, and verification
 - `specs/05-evaluation.md`: evaluation design and B0–B4 comparisons

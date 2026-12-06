@@ -40,8 +40,10 @@
 | `draft.Create_a_tutorial_about_Sampling.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Create_a_tutorial_about_Sampling.md) | draft | - | 60% | - | - |
 | `in_progress.RL_for_pickleball.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/in_progress.RL_for_pickleball.md) | in progress | aahanrembersu07, gpsaggese | 50% | [#590](https://github.com/gpsaggese/gpsaggese.github.io/issues/590) | - |
 | `draft.LLM_Collaborative_Editor.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.LLM_Collaborative_Editor.md) | draft | - | 50% | - | - |
+| `draft.Merge_Google_Docs_and_Markdown.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Merge_Google_Docs_and_Markdown.md) | draft | - | 50% | - | - |
 | `draft.Language_Mixing_LLM_and_Code.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Language_Mixing_LLM_and_Code.md) | draft | - | 50% | - | - |
 | `draft.Measuring_Quality_of_Skills_and_Prompts.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md) | draft | - | 50% | - | - |
+| `draft.Track_Agents_in_Tmux.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Track_Agents_in_Tmux.md) | draft | - | 50% | - | - |
 | `draft.Unit_Testing_LLM_Skills.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Unit_Testing_LLM_Skills.md) | draft | - | 50% | - | - |
 | `draft.Pricing_model_for_Art.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Pricing_model_for_Art.md) | draft | - | 40% | - | - |
 | `draft.Agentic_Analysis_of_Committee_vs_Authority.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/draft.Agentic_Analysis_of_Committee_vs_Authority.md) | draft | Euphonia1 | 30% | [#655](https://github.com/gpsaggese/gpsaggese.github.io/issues/655) | - |
