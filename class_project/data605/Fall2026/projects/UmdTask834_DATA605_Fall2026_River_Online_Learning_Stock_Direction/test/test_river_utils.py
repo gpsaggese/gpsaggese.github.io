@@ -54,7 +54,8 @@ class Test_features:
         g = feats[feats["ticker"] == "AAA"].reset_index(drop=True)
         # Tomorrow's `ret_lag0` is today's `target_ret`.
         np.testing.assert_allclose(
-            g["target_ret"].iloc[:-1].to_numpy(), g["ret_lag0"].iloc[1:].to_numpy()
+            g["target_ret"].iloc[:-1].to_numpy(),
+            g["ret_lag0"].iloc[1:].to_numpy(),
         )
 
     def test_dead_zone_removes_small_moves(self) -> None:
@@ -194,7 +195,9 @@ class Test_model_comparison:
         preds, _ = rivutil.run_models(
             {"logreg": rivutil.make_river_logreg}, panel, cols, warmup_days=50
         )
-        split = str(preds["logreg"]["date"].iloc[len(preds["logreg"]) // 2].date())
+        split = str(
+            preds["logreg"]["date"].iloc[len(preds["logreg"]) // 2].date()
+        )
         early, late = rivutil.split_preds(preds, split)
         assert early["logreg"]["date"].max() < pd.Timestamp(split)
         assert late["logreg"]["date"].min() >= pd.Timestamp(split)
@@ -352,7 +355,9 @@ class Test_backtest:
     def test_random_timing_is_reproducible(self) -> None:
         panel = _panel(n_days=200, seed=18)
         cols = rivutil.feature_columns(panel)
-        preds = rivutil.run_prequential(_make_model(), panel, cols, warmup_days=50)
+        preds = rivutil.run_prequential(
+            _make_model(), panel, cols, warmup_days=50
+        )
         a = rivutil.random_timing_sharpes(preds, panel, n_sims=5, seed=1)
         b = rivutil.random_timing_sharpes(preds, panel, n_sims=5, seed=1)
         assert len(a) == 5

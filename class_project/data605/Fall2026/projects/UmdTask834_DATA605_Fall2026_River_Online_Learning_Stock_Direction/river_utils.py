@@ -280,7 +280,9 @@ def build_features(
     # Warm-up rows lack history; the last row per ticker lacks a label.
     feats = feats.replace([np.inf, -np.inf], np.nan)
     feats = feats.dropna(subset=feature_cols + ["target_ret"])
-    _LOG.info("build_features: dropped %d warm-up/unlabeled rows", n0 - len(feats))
+    _LOG.info(
+        "build_features: dropped %d warm-up/unlabeled rows", n0 - len(feats)
+    )
     return feats.sort_values(["date", "ticker"]).reset_index(drop=True)
 
 
@@ -495,7 +497,9 @@ def block_bootstrap_accuracy(
     }
 
 
-def mcnemar_test(preds_a: pd.DataFrame, preds_b: pd.DataFrame) -> Dict[str, float]:
+def mcnemar_test(
+    preds_a: pd.DataFrame, preds_b: pd.DataFrame
+) -> Dict[str, float]:
     """
     Compare two models evaluated on the same stream with McNemar's test.
 
@@ -735,8 +739,8 @@ def make_river_models(seed: int = 0) -> Dict[str, Callable[[], Any]]:
         "river_gaussian_nb": lambda: preprocessing.StandardScaler()
         | naive_bayes.GaussianNB(),
         "river_hoeffding_tree": lambda: tree.HoeffdingTreeClassifier(),
-        "river_hoeffding_adaptive_tree": lambda: tree.HoeffdingAdaptiveTreeClassifier(
-            seed=seed
+        "river_hoeffding_adaptive_tree": (
+            lambda: tree.HoeffdingAdaptiveTreeClassifier(seed=seed)
         ),
         "river_adaptive_random_forest": lambda: forest.ARFClassifier(
             n_models=10, seed=seed
@@ -796,46 +800,6 @@ def split_preds(
     late = {k: v[v["date"] >= cut] for k, v in preds.items()}
     return early, late
 
-
-class Test_model_comparison:
-    def test_down_call_accuracy(self) -> None:
-        preds = pd.DataFrame(
-            {
-                "y_true": [True, False, False, True],
-                "y_pred": [True, False, False, False],
-            }
-        )
-        # three "down" calls, two of them correct.
-        assert rivutil.down_call_accuracy(preds) == pytest.approx(2 / 3)
-
-    def test_down_call_accuracy_never_down(self) -> None:
-        preds = pd.DataFrame({"y_true": [True, False], "y_pred": [True, True]})
-        assert np.isnan(rivutil.down_call_accuracy(preds))
-
-    def test_split_preds_partitions_dates(self) -> None:
-        panel = _panel(n_days=300, seed=10)
-        cols = rivutil.feature_columns(panel)
-        preds, _ = rivutil.run_models(
-            {"logreg": rivutil.make_river_logreg}, panel, cols, warmup_days=50
-        )
-        split = str(preds["logreg"]["date"].iloc[len(preds["logreg"]) // 2].date())
-        early, late = rivutil.split_preds(preds, split)
-        assert early["logreg"]["date"].max() < pd.Timestamp(split)
-        assert late["logreg"]["date"].min() >= pd.Timestamp(split)
-        assert len(early["logreg"]) + len(late["logreg"]) == len(preds["logreg"])
-
-    def test_river_models_run(self) -> None:
-        """
-        Every model in the zoo trains and predicts on a short stream.
-        """
-        panel = _panel(n_days=150, seed=11)
-        cols = rivutil.feature_columns(panel)
-        preds, seconds = rivutil.run_models(
-            rivutil.make_river_models(), panel, cols, warmup_days=50
-        )
-        assert set(preds) == set(seconds.index)
-        for p in preds.values():
-            assert p["p_up"].between(0, 1).all()
 
 # 10. drift and regimes
 
@@ -1103,7 +1067,9 @@ def performance_summary(daily: pd.DataFrame, *, periods: int = 252) -> pd.Series
     annual_return = equity.iloc[-1] ** (1 / n_years) - 1
     annual_vol = net.std() * np.sqrt(periods)
     # mean over volatility of daily returns, scaled to a year.
-    sharpe = net.mean() / net.std() * np.sqrt(periods) if net.std() > 0 else np.nan
+    sharpe = (
+        net.mean() / net.std() * np.sqrt(periods) if net.std() > 0 else np.nan
+    )
     # worst fall from a previous peak, counting the starting $1 as a peak.
     with_start = pd.concat([pd.Series([1.0]), equity], ignore_index=True)
     max_drawdown = (with_start / with_start.cummax() - 1).min()
