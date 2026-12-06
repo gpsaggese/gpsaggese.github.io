@@ -618,7 +618,6 @@ pd.DataFrame(skill).T.round(3)
 # a copy frozen at the end of 2014 beat the same model that kept learning
 # (McNemar p = 0.001). Moreover, ADWIN (River's drift detector) found no lasting
 # change in the market, even in 2022, and no trading strategy beat buy-and-hold:
-# change in the market, even in 2022, and no trading strategy beat buy-and-hold:
 # each dollar invested in 2015 grew to 14.00 dollars by holding all 8 stocks,
 # 11.70 with the frozen model, and only 2.54 with the adaptive random forest,
 # which traded the most.
@@ -635,5 +634,3 @@ pd.DataFrame(skill).T.round(3)
 # transparent, I chose these 8 stocks in 2026, and they include NVDA, MSFT, and
 # AAPL, which inflates every strategy's absolute return; overall, the comparisons
 # between strategies on the same stocks remain fair.
-
-# %%
