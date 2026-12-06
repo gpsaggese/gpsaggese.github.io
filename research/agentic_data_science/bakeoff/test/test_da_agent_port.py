@@ -204,6 +204,36 @@ class Test_wrappers(hunitest.TestCase):
         self.assertEqual(res.extra["steps"], 2)
         self.assertEqual(seen["tools"], ["load_file"])
 
+    def test_open_ds_star_gave_up(self) -> None:
+        """
+        Running out of steps is a failed answer, not an error; a model API
+        failure is an error.
+        """
+        workdir = _workdir(self.get_scratch_space())
+        fatal = {}
+
+        class FakeAgent:
+            def __init__(self, model, tools, max_steps, code_timeout):
+                pass
+
+            def invoke(self, query):
+                return {"answer": "partial", "fatal_error": fatal["msg"], "steps_used": 10}
+
+        def run(msg):
+            fatal["msg"] = msg
+            with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: "anthropic/test-model"}), \
+                    umock.patch("OpenDsStar.agents.ds_star.open_ds_star_agent.OpenDsStarAgent", FakeAgent), \
+                    umock.patch("OpenDsStar.agents.utils.model_builder.ModelBuilder.build",
+                                return_value=("model", "anthropic/test-model")):
+                return radsbtaag.OpenDsStarTaskAgent().answer(_task(), workdir)
+
+        res = run("Max step limit reached (10)")
+        self.assertIsNone(res.error)
+        self.assertEqual(res.extra["gave_up"], "Max step limit reached (10)")
+        res = run("Planner invocation failed: AuthenticationError")
+        self.assertEqual(res.error, "Planner invocation failed: AuthenticationError")
+        self.assertIsNone(res.extra["gave_up"])
+
     def test_load_file_tool(self) -> None:
         """
         `load_file` reads tables as DataFrames and refuses paths outside the

@@ -453,6 +453,9 @@ class OpenDsStarTaskAgent(TaskAgent):
 
     name = "open_ds_star"
 
+    # Prefixes of OpenDsStar's `fatal_error` when it hits its own limits.
+    _GAVE_UP = ("Max step limit reached", "Max debug attempts reached")
+
     def __init__(self, max_steps: int = 10, code_timeout: int = 60) -> None:
         self.max_steps = max_steps
         self.code_timeout = code_timeout
@@ -482,6 +485,12 @@ class OpenDsStarTaskAgent(TaskAgent):
         finally:
             os.chdir(cwd)
         raw = str(out.get("answer") or "")
+        fatal = out.get("fatal_error") or None
+        # Running out of steps or debug tries is the agent failing the task, not
+        # a crash: the finalizer still answers from what it has. Only other fatal
+        # errors (e.g. the model API failing) are errors, so `--retry-errors`
+        # does not re-run tasks the agent simply could not solve.
+        gave_up = bool(fatal) and fatal.startswith(self._GAVE_UP)
         tokens_in = int(out.get("input_tokens") or 0)
         tokens_out = int(out.get("output_tokens") or 0)
         return TaskResult(
@@ -490,11 +499,12 @@ class OpenDsStarTaskAgent(TaskAgent):
             tokens_in=tokens_in,
             tokens_out=tokens_out,
             cost_usd=_litellm_cost(self.model_id, tokens_in, tokens_out),
-            error=out.get("fatal_error") or None,
+            error=None if gave_up else fatal,
             model=self.model_id,
             extra={
                 "steps": out.get("steps_used"),
                 "verifier_sufficient": out.get("verifier_sufficient"),
+                "gave_up": fatal if gave_up else None,
             },
         )
 
