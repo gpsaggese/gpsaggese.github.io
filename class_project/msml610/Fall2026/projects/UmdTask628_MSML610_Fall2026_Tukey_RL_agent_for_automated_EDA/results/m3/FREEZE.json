@@ -1,0 +1,28 @@
+{
+  "commit": "d78bd69e03b5900bf83f4abfcff43752f4a1b073",
+  "created_utc": "2026-10-13T09:58:40+00:00",
+  "files": {
+    "configs/b_match.json": "616274ea0b72d9b259fa57d0ef6b197e08d02595ada41292c620be5650a60aaf",
+    "configs/m3_confirmatory.json": "e224c23386d78ac6903130da6c8d74c168f2c66398378101f1bc494a412d23b0",
+    "configs/sets/T_main.json": "742d476d6033a72eeeb4396aa3d3ac5714990d6eac84fb3f3dcf5720cc7ca807",
+    "configs/sets/T_proto.json": "807a0e55a99d827260f231fcea74b4bfddd317810b78479b55003228ad504b0c",
+    "runs/m3_bc_s0/src/out/policy_after_A.pt": "f1b1b7e1ca6a3b0f5e7b4b37c87f9800fb9806e990eecd0827f47c9dab3c1a19",
+    "runs/m3_bc_s1/src/out/policy_after_A.pt": "aadf2bf82244440845b8ec2119779849f5a68642077052e3185e29410a2d1f43",
+    "runs/m3_bc_s2/src/out/policy_after_A.pt": "c092e1016e29657af341534962d1f913a1751fbe5490e6a9e072a8ee3cd5e825",
+    "runs/m3_bc_s3/src/out/policy_after_A.pt": "e81690f08ba42333c4f131ef48eedd137800c2d74c4b477464d55b1b4c5e3045",
+    "runs/m3_bc_s4/src/out/policy_after_A.pt": "6593ed4701de0d3b598894401cece726cd67ca0ece9bba7bb2d9e51a84e0985a",
+    "runs/m3_main_s0/src/out/policy_after_D.pt": "6570d20b4682a45fff22d5dead396dd86e76b72b8659adfdf32aab8801882f46",
+    "runs/m3_main_s1/src/out/policy_after_D.pt": "84346294b6f583cfc339b24f36a985077cec82ef55bc5f990832d23295ba9198",
+    "runs/m3_main_s2/src/out/policy_after_D.pt": "94c63d64e534aa783b58af7ce9041c996b549ef0aa9c0fec70a6a466cc73a165",
+    "runs/m3_main_s3/src/out/policy_after_D.pt": "d4eff871dcdc5ec3266dbf315fad160d27b86cb20151d6e8d3d8ca01e6515752",
+    "runs/m3_main_s4/src/out/policy_after_D.pt": "b7ac6056520edebd955e923f70ef0050a8c47b06e1b3359d41e47161052eab1a",
+    "runs/m3_no_tools_s0/src/out/policy_after_B.pt": "069e1c0104ce2e6e1fb63b2970d6bfa21039c94e0f88d09e95e97dee8c960e4f",
+    "runs/m3_no_tools_s1/src/out/policy_after_B.pt": "f3bd2d25d650735002b4263a07ee96a41fc2596892c44a4791b532bf709569ee",
+    "runs/m3_no_tools_s2/src/out/policy_after_B.pt": "3b354b5234de1eb0522c20bbbb07c4cde732f119b262cc5fcddfc59056bed73d",
+    "runs/m3_no_tools_s3/src/out/policy_after_B.pt": "b2939fe397173f9e12ad3e087b3e16925b98b58f58679c32ac838e579c398aee",
+    "runs/m3_no_tools_s4/src/out/policy_after_B.pt": "6443746b3f2b4b9ac7190dc94aa64b90304b3626d091901813fc97ee0052178c"
+  },
+  "freeze_name": "m3",
+  "helpers_root_commit": "58ff0bcbaf24f69c41aa0c2ec5f12b41ffcac21f",
+  "image_id": "sha256:3a4cb6b46f4c16e77de5da627d9e18cee43aeb6e74f888959c5b5cd9462d2636"
+}
