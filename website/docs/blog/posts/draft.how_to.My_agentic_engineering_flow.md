@@ -69,9 +69,9 @@ TL;DR: How my agentic engineering flow has been shaping up
 
 - Once a branch exists, three narrower skills keep it moving toward a mergeable
   state, whether that happens on my laptop or on CI:
-  - `/github.get_pr_to_pass_local_tests`
-  - `/github.get_pr_to_pass_ci_tests`
-  - `/github.get_pr_ready_to_merge`
+  - `/github_pr.pass_local_tests`
+  - `/github_pr.pass_ci_tests`
+  - `/github_pr.get_ready_to_merge`
 - Each of these keeps its own progress file with a checklist of actions, so a run
   can be:
   - Monitored for completion

@@ -317,10 +317,25 @@ import time
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
+import re
 
 # Directory for cached FOMC statements.
 FOMC_DIR = RAW_DIR / "fomc_statements"
 FOMC_DIR.mkdir(parents=True, exist_ok=True)
+
+def clean_fomc_statement(text):
+    """Normalize whitespace and clean extracted FOMC statement text."""
+    if not isinstance(text, str):
+        raise TypeError("FOMC statement text must be a string.")
+
+    # Normalize non-breaking spaces and common whitespace artifacts.
+    text = text.replace("\xa0", " ")
+    text = text.replace("\u200b", "")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\s*\n\s*", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+
+    return text.strip()
 
 def download_fomc_statement(date, url):
     """Download, clean, and cache an FOMC statement."""
@@ -1155,4 +1170,338 @@ example_tone = calculate_statement_tone(
 assert abs(example_tone - 0.15) < 1e-10
 print(f"Example statement tone: {example_tone:+.2f}")
 
+# %% [markdown]
+# ## Tracing the Models with Weave
+#
+# In this section I turn the three tone classifiers into `weave.Model`
+# classes:
+#
+# - the TF-IDF + logistic regression baseline from the previous section
+# - `FOMC-RoBERTa`, a RoBERTa-large model that the Trillion Dollar Words
+#   authors fine-tuned on FOMC sentences
+# - a zero-shot classifier (`facebook/bart-large-mnli`) that never sees our
+#   labeled data
+#
+# The model code lives in `weave_utils.py`. Each model's `predict` method is
+# decorated with `@weave.op`, so after `weave.init` runs, every prediction is
+# logged as a trace with its input sentence, output label, confidence, and
+# latency.
+#
+# `FOMC-RoBERTa` is gated on Hugging Face. `FomcRobertaModel` uses the official
+# repo when the token in `.env` (`HF_TOKEN`) has access, and otherwise a public
+# copy of the same model (`tim9510019/FOMC-RoBERTa`), which the instructor
+# approved on issue #657. The `model_name` attribute, recorded in every Weave
+# trace, shows which one was used.
+
 # %%
+import weave_utils as wutils
+
+# Start tracing: record every @weave.op call after this line in the W&B project.
+weave_client = wutils.init_weave("msml610-weave-fomc")
+
+# %% [markdown]
+# ### Baseline as a `weave.Model`
+#
+# I refit the same TF-IDF + logistic regression setup as above, this time
+# inside a Weave model. The hyperparameters are attributes of the model, so
+# Weave keeps a separate version for every configuration I try.
+
+# %%
+baseline_weave = wutils.TfidfLogRegModel().fit(
+    train_data["sentence"],
+    train_data["label"],
+)
+
+# Run one traced prediction as a quick check before the other models.
+baseline_weave.predict(test_data["sentence"].iloc[0])
+
+# %% [markdown]
+# ### FOMC-RoBERTa and the zero-shot model
+#
+# Both models are downloaded from Hugging Face the first time they predict,
+# and cached in `data/hf_cache` after that. The first call is slow because it
+# includes the download and loading the weights.
+
+# %%
+roberta_model = wutils.FomcRobertaModel()
+zero_shot_model = wutils.ZeroShotModel()
+
+# %% [markdown]
+# ### Comparing the three models on the same sentences
+#
+# I take two test sentences from each class, so every label shows up, and
+# run all three models on them. Each prediction becomes its own trace in
+# Weave.
+
+# %%
+sample_df = test_data.groupby("label").sample(n=2, random_state=42)
+
+tone_models = {
+    "baseline": baseline_weave,
+    "fomc_roberta": roberta_model,
+    "zero_shot": zero_shot_model,
+}
+
+comparison_df = wutils.predict_sample(tone_models, sample_df)
+display(comparison_df)
+
+# %% [markdown]
+# ### Inspecting the traces
+#
+# `weave.init` prints a link to the project. On the **Traces** page, each row
+# is one `predict` call. Clicking a row shows:
+#
+# - the input sentence and the model object, with its attributes (for the
+#   baseline, the TF-IDF and logistic regression settings)
+# - the output: label, label name, and confidence
+# - the latency of the call
+#
+# Filtering by op name separates the three models. The first `fomc_roberta`
+# and `zero_shot` calls are much slower than the rest, because they include
+# loading the model. This sample is only a sanity check. The full comparison
+# on all 496 test sentences comes in the next section with `weave.Evaluation`.
+
+# %% [markdown]
+# ## Evaluating the Models with Weave
+#
+# Spot checks on a few sentences are not enough to compare the models, so
+# here I evaluate all three on the full test set (496 sentences) with
+# `weave.Evaluation`:
+#
+# - **Dataset**: I publish the test sentences as a `weave.Dataset`, so every
+#   evaluation points to the same versioned copy of the data
+# - **Accuracy scorer**: an `@weave.op` that checks whether each prediction
+#   matches the true label; Weave averages it into the accuracy
+# - **Macro-F1 scorer**: a custom `weave.Scorer`. F1 can't be computed one
+#   sentence at a time, so `score()` only records the true and predicted label
+#   for each row, and `summarize()` computes macro-F1 over all of them
+#
+# Macro-F1 is the main metric because it weighs the three classes equally.
+# About half of the test sentences are neutral, so a model that leans towards
+# "neutral" can have decent accuracy while being poor at what we care about:
+# telling hawkish from dovish.
+
+# %%
+test_dataset = wutils.make_test_dataset(test_data)
+tone_evaluation = wutils.make_evaluation(test_dataset)
+
+print("Sentences in the evaluation dataset:", len(test_dataset.rows))
+
+# %% [markdown]
+# ### Running the evaluations
+#
+# Each model gets one evaluation run, named after the model. The zero-shot
+# model is the slowest, at roughly 1 second per sentence on CPU, so this cell
+# takes several minutes.
+
+# %%
+evaluation_results = await wutils.run_evaluations(tone_evaluation, tone_models)
+display(evaluation_results)
+
+# %% [markdown]
+# ## Link Tone To Yields
+#
+# Pick the model by macro-F1 on the sentences and never by the yield correlation, then compute the Spearman correlation and a bootstrap 95% confidence interval between the change of tone and the yield change, and compare it with the same statistic for the baseline model
+
+# %%
+import re
+import pandas as pd
+from tqdm.auto import tqdm
+
+statements = fomc_yield_df.copy()
+statements["date"] = pd.to_datetime(statements["date"])
+statements = statements.sort_values("date").reset_index(drop=True)
+
+def split_sentences(text):
+    # Split at sentence-ending punctuation followed by whitespace
+    # while avoiding common abbreviations.
+    text = re.sub(r'\bU\.S\.', 'US', str(text))
+    text = re.sub(r'\bMr\.', 'Mr', text)
+    text = re.sub(r'\bMrs\.', 'Mrs', text)
+    text = re.sub(r'\bMs\.', 'Ms', text)
+    text = re.sub(r'\bDr\.', 'Dr', text)
+    sentences = re.split(r'(?<=[.!?])\s+', text)
+    return [s.strip() for s in sentences if s.strip()]
+
+def extract_predicted_label(prediction):
+    label = prediction.get("label", prediction.get("label_name")) \
+        if isinstance(prediction, dict) else prediction
+
+    if isinstance(label, str):
+        label = label.strip().lower()
+        label_map = {
+            "dovish": 0, "label_0": 0,
+            "hawkish": 1, "label_1": 1,
+            "neutral": 2, "label_2": 2
+        }
+        if label in label_map:
+            return label_map[label]
+
+    label = int(label)
+    if label not in (0, 1, 2):
+        raise ValueError(f"Unexpected predicted label: {label}")
+    return label
+
+models_for_statements = {
+    "baseline": baseline_weave,
+    "fomc_roberta": roberta_model
+}
+
+statement_results = []
+
+for _, row in tqdm(statements.iterrows(), total=len(statements)):
+    sentences = split_sentences(row["statement_text"])
+
+    result = {
+        "date": row["date"],
+        "yield_change_bps": row["yield_change_bps"],
+        "n_sentences": len(sentences)
+    }
+
+    for model_name, model in models_for_statements.items():
+        labels = [
+            extract_predicted_label(model.predict(sentence))
+            for sentence in sentences
+        ]
+
+        result[f"{model_name}_tone"] = (
+            labels.count(1) / len(labels) - labels.count(0) / len(labels)
+        )
+
+    statement_results.append(result)
+
+statement_tone_df = pd.DataFrame(statement_results).sort_values("date")
+
+display(statement_tone_df.head())
+print("Statements processed:", len(statement_tone_df))
+print("Total sentences processed:", statement_tone_df["n_sentences"].sum())
+
+# %%
+from scipy.stats import spearmanr
+
+# Calculate tone changes between consecutive FOMC announcements
+analysis_df = statement_tone_df.copy().sort_values("date")
+
+analysis_df["baseline_tone_change"] = analysis_df["baseline_tone"].diff()
+analysis_df["fomc_roberta_tone_change"] = analysis_df["fomc_roberta_tone"].diff()
+
+# Keep identical dates/observations for both model comparisons
+analysis_df = analysis_df.dropna(subset=[
+    "yield_change_bps",
+    "baseline_tone_change",
+    "fomc_roberta_tone_change"
+]).reset_index(drop=True)
+
+y = analysis_df["yield_change_bps"].to_numpy()
+baseline_x = analysis_df["baseline_tone_change"].to_numpy()
+roberta_x = analysis_df["fomc_roberta_tone_change"].to_numpy()
+
+baseline_rho = spearmanr(baseline_x, y).statistic
+roberta_rho = spearmanr(roberta_x, y).statistic
+
+# Paired bootstrap: use the same sampled observations for both models
+rng = np.random.default_rng(42)
+n_bootstrap = 10_000
+n = len(analysis_df)
+
+baseline_boot = []
+roberta_boot = []
+difference_boot = []
+
+for _ in range(n_bootstrap):
+    indices = rng.integers(0, n, size=n)
+
+    b_rho = spearmanr(baseline_x[indices], y[indices]).statistic
+    r_rho = spearmanr(roberta_x[indices], y[indices]).statistic
+
+    if np.isfinite(b_rho) and np.isfinite(r_rho):
+        baseline_boot.append(b_rho)
+        roberta_boot.append(r_rho)
+        difference_boot.append(r_rho - b_rho)
+
+def bootstrap_ci(values):
+    return np.percentile(values, [2.5, 97.5])
+
+baseline_ci = bootstrap_ci(baseline_boot)
+roberta_ci = bootstrap_ci(roberta_boot)
+difference_ci = bootstrap_ci(difference_boot)
+
+correlation_results = pd.DataFrame([
+    {
+        "model": "Baseline",
+        "spearman_rho": baseline_rho,
+        "ci_95_lower": baseline_ci[0],
+        "ci_95_upper": baseline_ci[1]
+    },
+    {
+        "model": "FOMC-RoBERTa",
+        "spearman_rho": roberta_rho,
+        "ci_95_lower": roberta_ci[0],
+        "ci_95_upper": roberta_ci[1]
+    }
+])
+
+display(correlation_results.round(4))
+
+print(f"Paired observations: {n}")
+print(f"Valid bootstrap resamples: {len(difference_boot)}")
+print(f"RoBERTa minus baseline rho: {roberta_rho - baseline_rho:.4f}")
+print(
+    f"95% bootstrap CI for correlation difference: "
+    f"[{difference_ci[0]:.4f}, {difference_ci[1]:.4f}]"
+)
+
+# %% [markdown]
+# ## Visualize and Report
+
+# %% [markdown]
+# ### Comparing the evaluations in the Weave UI
+#
+# On the **Evals** page of the Weave project, I select the three runs and
+# click **Compare**. The comparison view shows:
+#
+# - the summary metrics side by side (accuracy, macro-F1, per-class F1,
+#   latency)
+# - every test sentence with each model's prediction, so I can filter to the
+#   sentences where the models disagree and read them
+#
+# This is where the per-class F1 scores are most useful: a low `f1_hawkish`
+# or `f1_dovish` shows which kind of sentence a model struggles with.
+
+# %% [markdown]
+# ### Plot the change of tone against the yield change with a fitted line
+
+# %%
+# Fit a linear regression line
+x = analysis_df["fomc_roberta_tone_change"].to_numpy()
+y = analysis_df["yield_change_bps"].to_numpy()
+
+slope, intercept = np.polyfit(x, y, 1)
+fitted_y = slope * x + intercept
+
+plt.figure(figsize=(9, 5))
+
+plt.scatter(x, y, alpha=0.7, label="FOMC announcements")
+plt.plot(
+    x[np.argsort(x)],
+    fitted_y[np.argsort(x)],
+    linewidth=2,
+    label="Fitted linear regression"
+)
+
+plt.axhline(0, linestyle="--", linewidth=1)
+plt.axvline(0, linestyle="--", linewidth=1)
+
+plt.xlabel("Change in FOMC Statement Tone (RoBERTa)")
+plt.ylabel("2-Year Treasury Yield Change (basis points)")
+plt.title(
+    f"FOMC Tone Changes vs. 2-Year Treasury Yield Changes\n"
+    f"Spearman ρ = {roberta_rho:.3f}, n = {n}"
+)
+
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+print(f"Regression slope: {slope:.4f}")
+print(f"Regression intercept: {intercept:.4f}")
