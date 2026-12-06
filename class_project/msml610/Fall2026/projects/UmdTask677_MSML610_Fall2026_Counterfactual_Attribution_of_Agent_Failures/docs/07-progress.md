@@ -7,7 +7,7 @@
 | M1: Checkpoint and Resume | - | Done (2026-11-11), merged 2026-11-14 | #917 |
 | M2: Blame Profiles | December 1, 2026 (project) | Done (2026-11-19) | #977 |
 | M3: Taxonomy and Transfer | December 1, 2026 (project) | Pilot, confirmation and effort screen done (2026-11-23); taxonomy review done (2026-11-29); effort-transfer confirmation done (2026-11-30); Sokoban environment built, not run; PR open | #1027 |
-| M4: Cheap Surrogate and Feedback Loop | December 1, 2026 (project) | Done (2026-12-05): surrogate (no better than chance), Sokoban pilots, natural runs, blame profiles (none resolved) and taxonomy (pending Linu's review), chess scaffold A/B (no measured effect); Phase 5 dropped; PR pending, after #1027 | - |
+| M4: Cheap Surrogate and Feedback Loop | December 1, 2026 (project) | Done (2026-12-05): surrogate (no better than chance), Sokoban pilots, natural runs, blame profiles (none resolved) and taxonomy (pending Linu's review), chess scaffold A/B (no measured effect); Phase 5 dropped; draft PR open, depends on #1027 | #1046 (draft) |
 
 - Tracking: GitHub project board and milestones on the fork
   (`linuteresa/gpsaggese.github.io`, issues #1-#16)
@@ -81,4 +81,5 @@
 - M3: PR #1027 is open and needs a review
 - M4: Linu reviews the Sokoban taxonomy labels and the proposed
   `premature_resignation` category
-- M4: open the M4-only PR; it carries #1027's commits until #1027 merges
+- M4: draft PR #1046 carries #1027's commits until #1027 merges; then rebase
+  it onto master and mark it ready for review
