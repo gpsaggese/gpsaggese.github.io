@@ -23,6 +23,10 @@ the subsystem, both invoked as \texttt{python3 -m research.Noesis.prober.\allowb
 Live modes require an OpenRouter API key, a database URL, and the schedule
 secret, which are read from the environment or from a \texttt{.env} file.
 
+The drift monitor is the \texttt{monitor/} directory, driven by
+\texttt{monitor\_cli.py} and the \texttt{*model\_drift*} scripts of
+\texttt{research/\allowbreak Noesis/\allowbreak scripts}.
+
 % ==============================================================================
 \subsection{Unit-level validation}
 \label{sec:tests}
@@ -40,6 +44,8 @@ the store, the persistence of a calibration run, and a full scheduler pass
 against a database. Consequently the concurrency and constraint
 properties of Section~\ref{sec:failure} are validated here only by code
 inspection and by the tests that ran against fakes, and not by a database run.
+These counts cover the canary subsystem only. The tests of the drift monitor were
+not run for this paper.
 
 \begin{table}[htbp]
   \centering
@@ -83,13 +89,42 @@ the checker's own \texttt{upper\_\allowbreak confidence\_\allowbreak bound} and
 \texttt{is\_\allowbreak conclusive\_\allowbreak failure} functions and enumerates the binomial
 distribution. The script uses no random numbers and no provider calls.
 
+The results of Section~\ref{sec:drift_experiments} come from saved outputs under
+\texttt{research/\allowbreak Noesis/\allowbreak docs/\allowbreak findings}, in the
+directories of Table~\ref{tab:findings}. Offline analyses use saved
+observations and fixed seeds.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{0.55\linewidth}X@{}}
+    \toprule
+    Directory & Content \\
+    \midrule
+    \texttt{model\_drift\_capability} & synthetic Fisher trials \\
+    \texttt{model\_drift\_cusum\_pilot} & CUSUM comparison \\
+    \texttt{model\_drift\_attribution\_smoke\_live} & 15-call smoke test \\
+    \texttt{model\_drift\_controlled\_warmup\_live} & 240-call warm-up and
+      grades \\
+    \texttt{model\_drift\_live\_fingerprint} & three live pools and mixtures \\
+    \texttt{model\_drift\_fingerprint\_stability\_live} & five-pool
+      comparisons \\
+    \texttt{model\_drift\_method\_comparison} & comparison of the two lanes \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Saved evidence of the drift experiments.}
+  \label{tab:findings}
+\end{table}
+
 \subsection{Status of live evaluation}
 \label{sec:status}
 
-The paid calibration run has not been executed in the code base described
-here. The calibration findings file is a placeholder that explicitly contains
+The paid calibration run of the canary subsystem has not been executed in the
+code base described here. The live collections of the drift monitor
+(Section~\ref{sec:drift_experiments}) are separate and use their own prompts. The calibration findings file is a placeholder that explicitly contains
 no measurements. Therefore this paper reports no accuracy of any model on the
-bank, no survivor count, and no measured detection rate. The window-closing
+canary bank, no survivor count, and no measured detection rate of the verdict
+rule. The window-closing
 worker that freezes evidence and writes the verdict row, and the reputation
 update that consumes verdicts, are also listed as remaining integration work in
 the design notes. In terms of the white paper's reputation update, a

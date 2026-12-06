@@ -11,13 +11,20 @@ per prompt, and that in an audit of commercial endpoints for four Llama models
 a number of endpoints produced distributions that differed from the reference.
 Cai et al.\ \cite{cai2025substitution} study model substitution in LLM APIs,
 argue that software-only statistical checks need many queries and can miss
-subtle substitutions, and propose hardware-based attestation. The canary
+subtle substitutions, and propose hardware-based attestation. They also find
+that methods based on log probabilities are defeated by the inference
+nondeterminism of production systems, and they propose trusted execution
+environments, which require provider support. The canary
 approach in this paper tests a different property. It checks a known-answer
 functional property, so a probe needs no reference weights and no distribution
 sample, and its grade is interpretable per query. In exchange, it detects a
 substitution only to the extent that the substitute errs on the tested tasks,
 and it does not test equality of distributions. The two approaches are
-complementary rather than competing.
+complementary rather than competing, and the drift monitor of this paper uses the
+test of Gao, Liang, and Guestrin, with its Hamming kernel, as its second layer
+(Section~\ref{sec:mmd}). The monitor does not replace attestation. It asks
+whether delivered service stays consistent with an agreed baseline and whether a
+deeper audit is warranted.
 
 \paragraph{Behavioral drift.} Chen, Zaharia, and Zou \cite{chen2023drift} report
 that the behavior of two widely used chat models changed between versions on
@@ -35,6 +42,18 @@ questions with one canonical answer. The \texttt{CapabilityMeasurer} interface
 \paragraph{Terminology.} ``Canary'' also names synthetic sequences inserted into
 training data to measure memorization \cite{carlini2019secret}. The probes here
 are unrelated to training data. They are test inputs sent at serving time.
+
+\paragraph{Sequential and two-sample testing.} The drift monitor builds on
+standard tools:
+
+\begin{itemize}
+  \item \textbf{Fisher's exact test} \cite{fisher1935}.
+  \item \textbf{CUSUM}, the procedure of Page \cite{page1954}.
+  \item \textbf{Maximum mean discrepancy}, the kernel two-sample test
+    \cite{gretton2012}.
+  \item \textbf{McNemar test} for paired proportions \cite{mcnemar1947}.
+  \item \textbf{Holm correction} for multiple comparisons \cite{holm1979}.
+\end{itemize}
 
 \paragraph{Statistics.} The verdict rule uses standard binomial confidence
 bounds \cite{wilson1927,clopper1934}, selected according to the comparison of
