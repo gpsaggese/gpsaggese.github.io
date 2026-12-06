@@ -7,17 +7,36 @@ with the values returned by the executed functions:
 - dataset facts from `dataset_summary`: number of rows, number of features,
   and missing-value count
 - model metrics from `compare_models`: MAE, RMSE, and R² of each model
+- model explanations from `explain_models`: Linear Regression coefficients
+  and Random Forest importances that the answer reports
 
 A reported value matches when it equals the function value after rounding
 to the number of decimals used in the answer (e.g., `0.81` matches
-`0.8083`); R² may also be reported as a percentage. Values are attributed to
-a model when the sentence, line, or table row mentions exactly one model;
-otherwise they are checked against the values of all models.
+`0.8083`); R² and importances may also be reported as percentages. Values
+are attributed to a model when the sentence, line, or table row mentions
+exactly one model; otherwise they are checked against the values of all
+models.
+
+An explanation value is attributed to the closest feature mentioned before
+it, or else after it. Features are found by full name (`X3 distance to the
+nearest MRT station`), description (`distance to the nearest MRT
+station`), or code (`X3`). A coefficient with
+an explicit sign must match in sign and value. A coefficient without a sign
+is only compared by magnitude and gets the status `magnitude_only`, because
+the direction of the effect is not checked.
 
 Limitations: the check only covers the labels above and the phrasings it
 recognizes. Matching values do not show that the explanation, comparisons,
-or conclusions in the answer are correct, and unrecognized phrasings are
-reported as "not reported" rather than checked.
+or conclusions in the answer are correct. Values the check cannot read are
+skipped, never marked as verified: metrics in unrecognized phrasings are
+reported as "not reported", and explanation values get no check at all.
+A heading line that names one explanation kind (e.g., "Random Forest
+feature importances") also applies to the list items (`-`, `•`, `1.`) that
+follow it, until the next line that is not a list item. Such items are read
+only if they name a feature. Skipped explanation values include values after
+the first one following a label or in a list item, values without a decimal
+point, list items formatted with `*`, and features named in other words
+(e.g., "MRT distance").
 
 Import as:
 
@@ -32,6 +51,7 @@ import housing_trace
 
 DATASET_FUNCTION = "dataset_summary"
 MODELS_FUNCTION = "compare_models"
+EXPLAIN_FUNCTION = "explain_models"
 METRICS = ("MAE", "RMSE", "R2")
 METRIC_DISPLAY = {"MAE": "MAE", "RMSE": "RMSE", "R2": "R²"}
 
@@ -64,6 +84,27 @@ _MISSING_PATTERNS = (
 )
 _NO_MISSING_RE = re.compile(r"\bno missing values?\b", re.IGNORECASE)
 
+# Explanation labels. "Coefficient of determination" is R², not a coefficient.
+_EXPLANATION_RE = re.compile(
+    r"(?P<coefficient>\bcoef(?:ficient)?s?\b(?!\s+of\s+determination))"
+    r"|(?P<importance>\bimportances?\b)",
+    re.IGNORECASE,
+)
+# Model and display name of each explanation value.
+_EXPLANATION_MODELS = {
+    "coefficient": "Linear Regression",
+    "importance": "Random Forest",
+}
+# An explanation value: it has a decimal point or a percent sign, and it may
+# have an explicit sign.
+_EXPLANATION_NUMBER_RE = re.compile(
+    r"(?<![\w.])([+-]?\d+\.\d+|[+-]?\d+(?=\s*%))(\s*%)?(?![\w])"
+)
+# Unicode minus, en dash, and non-breaking hyphen used as a minus sign.
+_MINUS_RE = re.compile(r"[\u2212\u2013\u2011](?=\d)")
+# A bullet or numbered list item, e.g., `- `, `• `, `1. `, or `1) `.
+_LIST_ITEM_RE = re.compile(r"\s*(?:[-\u2022]|\d+[.)])\s")
+
 
 @dataclasses.dataclass
 class MetricCheck:
@@ -75,7 +116,9 @@ class MetricCheck:
     :param expected: value returned by the function
     :param reported: values the answer reports for this metric
     :param status: `verified` (all reported values match), `mismatch` (a
-        reported value differs), or `not_reported`
+        reported value differs), `magnitude_only` (an unsigned coefficient
+        matches in magnitude, but its sign was not checked), or
+        `not_reported`
     """
 
     metric: str
@@ -167,13 +210,8 @@ def _segments(text: str) -> list[str]:
     return segments
 
 
-def _table_values(text: str, patterns: dict[str, re.Pattern]):
-    """
-    Yield (model, metric, number, is_percent) from markdown tables.
-
-    Supports tables with models as rows and metrics as columns, and tables
-    with metrics as rows and models as columns.
-    """
+def _tables(text: str):
+    """Yield (header, body rows) for each markdown table, as lists of cells."""
     # Group consecutive table lines into separate tables.
     tables: list[list[list[str]]] = []
     previous_was_table = False
@@ -191,9 +229,18 @@ def _table_values(text: str, patterns: dict[str, re.Pattern]):
             cells for cells in table
             if not all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c)
         ]
-        if len(rows) < 2:
-            continue
-        header, body = rows[0], rows[1:]
+        if len(rows) >= 2:
+            yield rows[0], rows[1:]
+
+
+def _table_values(text: str, patterns: dict[str, re.Pattern]):
+    """
+    Yield (model, metric, number, is_percent) from markdown tables.
+
+    Supports tables with models as rows and metrics as columns, and tables
+    with metrics as rows and models as columns.
+    """
+    for header, body in _tables(text):
         header_metrics = [_metric_of(cell) for cell in header]
         header_models = [
             (_mentioned_models(cell, patterns) or [None])[0] for cell in header
@@ -225,6 +272,7 @@ def _text_values(text: str, patterns: dict[str, re.Pattern]):
             continue
         models = _mentioned_models(segment, patterns)
         model = models[0] if len(models) == 1 else None
+        explanation_ends = [m.end() for m in _EXPLANATION_RE.finditer(segment)]
         for number in _NUMBER_RE.finditer(segment):
             preceding = [m for m in labels if m.end() <= number.start()]
             if not preceding:
@@ -232,7 +280,201 @@ def _text_values(text: str, patterns: dict[str, re.Pattern]):
             label = preceding[-1]
             if number.start() - label.end() > _MAX_LABEL_DISTANCE:
                 continue
+            # Skip values that belong to a closer explanation label.
+            if any(
+                label.end() < end <= number.start() for end in explanation_ends
+            ):
+                continue
             yield model, label.lastgroup, number.group(1), bool(number.group(2))
+
+
+def _feature_pattern(feature: str) -> re.Pattern:
+    """
+    Return a pattern for a feature's full name, description, or code.
+
+    E.g., `X3 distance to the nearest MRT station` is also found as
+    `distance to the nearest MRT station`, `distance to nearest MRT station`,
+    or `X3`. Codes match whole words only, so `X1` does not match `X10`.
+    """
+    code, _, description = feature.partition(" ")
+    alternatives = [re.escape(feature)]
+    if re.fullmatch(r"X\d+", code):
+        alternatives.append(rf"\b{re.escape(code)}\b")
+    if description:
+        # Make "the" optional and allow any whitespace between words.
+        words = [
+            r"(?:the\s+)?" if word.lower() == "the" else re.escape(word) + r"\s+"
+            for word in description.split()
+        ]
+        alternatives.append("".join(words).removesuffix(r"\s+"))
+    return re.compile("|".join(alternatives), re.IGNORECASE)
+
+
+def _nearest_feature(
+    text: str, position: tuple[int, int], patterns: dict[str, re.Pattern]
+) -> str | None:
+    """
+    Return the feature that a value in `text` belongs to, if any.
+
+    This is the closest feature mentioned before the value, as in "X3 has an
+    importance of 0.5663", or else the closest one after it, as in "an
+    importance of 0.5663 for X3".
+    """
+    start, end = position
+    before, after = [], []
+    for feature, pattern in patterns.items():
+        for match in pattern.finditer(text):
+            if match.end() <= start:
+                before.append((start - match.end(), feature))
+            elif match.start() >= end:
+                after.append((match.start() - end, feature))
+    for candidates in (before, after):
+        if candidates:
+            return min(candidates)[1]
+    return None
+
+
+def _explanation_values(text: str, patterns: dict[str, re.Pattern]):
+    """
+    Yield (kind, feature or None, number, is_percent) for explanation values.
+
+    In sentences, only the first value within `_MAX_LABEL_DISTANCE`
+    characters after a coefficient or importance label is read, so that
+    units and other numbers are not mistaken for values. In tables, columns
+    whose header names a coefficient or importance are read, except unit
+    columns. In list items under a heading that names one kind, the first
+    value is read if the item names a feature.
+    """
+    text = _MINUS_RE.sub("-", text)
+    for header, body in _tables(text):
+        kinds = [
+            None if "unit" in cell.lower() or not _EXPLANATION_RE.search(cell)
+            else _EXPLANATION_RE.search(cell).lastgroup
+            for cell in header
+        ]
+        for cells in body:
+            row = " | ".join(cells)
+            features = {f for f, p in patterns.items() if p.search(row)}
+            feature = features.pop() if len(features) == 1 else None
+            for index, cell in enumerate(cells):
+                if index >= len(kinds) or kinds[index] is None:
+                    continue
+                match = _EXPLANATION_NUMBER_RE.search(cell)
+                if match:
+                    number, is_percent = match.group(1), bool(match.group(2))
+                    yield kinds[index], feature, number, is_percent
+    # List items under a heading that names one explanation kind.
+    section = None
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("|"):
+            continue
+        kinds = {m.lastgroup for m in _EXPLANATION_RE.finditer(line)}
+        if not _LIST_ITEM_RE.match(line):
+            # Any other line starts a new section or ends the current one.
+            section = kinds.pop() if len(kinds) == 1 else None
+            continue
+        if section is None or kinds:
+            # Items with their own label are read sentence by sentence below.
+            continue
+        number = _EXPLANATION_NUMBER_RE.search(line)
+        if number is None:
+            continue
+        feature = _nearest_feature(line, number.span(), patterns)
+        if feature is not None:
+            is_percent = bool(number.group(2))
+            yield section, feature, number.group(1), is_percent
+    for segment in _segments(text):
+        metric_ends = [m.end() for m in _METRIC_RE.finditer(segment)]
+        for label in _EXPLANATION_RE.finditer(segment):
+            number = _EXPLANATION_NUMBER_RE.search(segment, label.end())
+            if number is None:
+                continue
+            if number.start() - label.end() > _MAX_LABEL_DISTANCE:
+                continue
+            # Skip values that belong to a closer metric label.
+            if any(label.end() < end <= number.start() for end in metric_ends):
+                continue
+            feature = _nearest_feature(segment, number.span(), patterns)
+            is_percent = bool(number.group(2))
+            yield label.lastgroup, feature, number.group(1), is_percent
+
+
+def _explanation_status(
+    kind: str, number: str, is_percent: bool, expected: float
+) -> str:
+    """Return `verified`, `magnitude_only`, or `mismatch` for one value."""
+    if kind == "coefficient" and number[0] not in "+-":
+        if _matches(number, is_percent, abs(expected)):
+            return "magnitude_only" if expected < 0 else "verified"
+        return "mismatch"
+    return "verified" if _matches(number, is_percent, expected) else "mismatch"
+
+
+def _check_explanations(
+    text: str, explanation: object
+) -> tuple[list[MetricCheck], list[str]]:
+    """
+    Check the coefficients and importances reported in an answer.
+
+    :param text: answer without markdown emphasis
+    :param explanation: parsed `explain_models` result, or None
+    :return: one check per reported feature value, and the issues
+    """
+    expected: dict[tuple[str, str], float] = {}
+    if isinstance(explanation, dict):
+        for entry in explanation.get("linear_regression", {}).get(
+            "coefficients", []
+        ):
+            expected["coefficient", entry["feature"]] = entry["coefficient"]
+        for entry in explanation.get("random_forest", {}).get(
+            "feature_importances", []
+        ):
+            expected["importance", entry["feature"]] = entry["importance"]
+    patterns = {feature: _feature_pattern(feature) for _, feature in expected}
+    checks: dict[tuple[str, str], MetricCheck] = {}
+    statuses: dict[tuple[str, str], list[str]] = {}
+    issues = []
+    for kind, feature, number, is_percent in _explanation_values(text, patterns):
+        label = f"{number}{'%' if is_percent else ''}"
+        candidates = {
+            key: value for key, value in expected.items()
+            if key[0] == kind and (feature is None or key[1] == feature)
+        }
+        if not candidates:
+            issues.append(
+                f"{kind.capitalize()} {label} is reported, but no"
+                f" {EXPLAIN_FUNCTION} result supports it"
+            )
+        elif feature is None:
+            # Without a feature, only flag values that match no feature.
+            statuses_any = [
+                _explanation_status(kind, number, is_percent, value)
+                for value in candidates.values()
+            ]
+            if all(status == "mismatch" for status in statuses_any):
+                issues.append(
+                    f"{kind.capitalize()} {label} matches no feature's {kind}"
+                )
+        else:
+            key = (kind, feature)
+            if key not in checks:
+                checks[key] = MetricCheck(
+                    metric=f"{_EXPLANATION_MODELS[kind]} {kind}: {feature}",
+                    expected=float(expected[key]),
+                )
+                statuses[key] = []
+            checks[key].reported.append(label)
+            statuses[key].append(
+                _explanation_status(kind, number, is_percent, expected[key])
+            )
+    for key, check in checks.items():
+        if "mismatch" in statuses[key]:
+            check.status = "mismatch"
+        elif "verified" in statuses[key]:
+            check.status = "verified"
+        else:
+            check.status = "magnitude_only"
+    return list(checks.values()), issues
 
 
 def _find_counts(text: str, patterns: tuple[str, ...]) -> list[str]:
@@ -261,8 +503,9 @@ def check_reported_metrics(
 
     :param answer: final answer of the agent
     :param trace: execution trace of the run that produced the answer
-    :return: one check per expected value, plus issues for reported values
-        that contradict the results or have no supporting result
+    :return: one check per expected dataset fact and model metric, one
+        check per reported explanation value, plus issues for reported
+        values that contradict the results or have no supporting result
     """
     # Remove markdown emphasis so that `**414 rows**` reads as `414 rows`.
     text = re.sub(r"[*_`]", "", answer)
@@ -328,4 +571,9 @@ def check_reported_metrics(
                 f" {METRIC_DISPLAY[metric]}"
             )
     checks.extend(model_checks.values())
+    explanation_checks, explanation_issues = _check_explanations(
+        text, _latest_result(trace, EXPLAIN_FUNCTION)
+    )
+    checks.extend(explanation_checks)
+    issues.extend(explanation_issues)
     return MetricCheckReport(checks=checks, issues=issues)
