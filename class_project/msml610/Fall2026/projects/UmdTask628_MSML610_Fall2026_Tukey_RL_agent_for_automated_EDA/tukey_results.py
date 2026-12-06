@@ -114,7 +114,7 @@ def _shd_dag(B_hat: np.ndarray, B_true: np.ndarray) -> int:
     return shd
 
 
-def _paired_bootstrap(
+def paired_bootstrap(
     diff: np.ndarray, *, n_boot: int = 10_000, seed: int = 0
 ) -> Dict[str, float]:
     """
@@ -136,7 +136,7 @@ def _paired_bootstrap(
     return summary
 
 
-def _wilcoxon_p(diff: np.ndarray) -> float:
+def wilcoxon_p(diff: np.ndarray) -> float:
     """
     Compute the two-sided Wilcoxon signed-rank p-value of paired differences.
 
@@ -147,7 +147,7 @@ def _wilcoxon_p(diff: np.ndarray) -> float:
     return p_value
 
 
-def _holm(p_values: Dict[str, float]) -> Dict[str, float]:
+def holm(p_values: Dict[str, float]) -> Dict[str, float]:
     """
     Adjust p-values for multiple comparisons with Holm's step-down method.
 
@@ -299,18 +299,18 @@ def sortability_report(out: str, *, dry_run: bool = False) -> Dict[str, Any]:
         summary["shd_var_sort_regress_std"] = float(np.mean(shd_var))
         summary["shd_random_sort_regress_std"] = float(np.mean(shd_random))
         diff = np.array(shd_var, dtype=float) - np.array(shd_random, dtype=float)
-        summary["var_minus_random_shd"] = _paired_bootstrap(diff)
-        summary["var_minus_random_shd"]["wilcoxon_p"] = _wilcoxon_p(diff)
+        summary["var_minus_random_shd"] = paired_bootstrap(diff)
+        summary["var_minus_random_shd"]["wilcoxon_p"] = wilcoxon_p(diff)
         report[name.removeprefix("V_sort_")] = summary
         _LOG.info("%s: %s", name, summary)
     # Holm adjustment across the families.
-    holm = _holm(
+    holm_p = holm(
         {
             family: summary["var_minus_random_shd"]["wilcoxon_p"]
             for family, summary in report.items()
         }
     )
-    for family, p_value in holm.items():
+    for family, p_value in holm_p.items():
         report[family]["var_minus_random_shd"]["holm_p"] = p_value
     _write_json(report, out, dry_run=dry_run)
     return report
