@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>How the results notebook is built</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="240" fill="#FFFFFF"/>
+
+  <rect x="20" y="28" width="210" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="125" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">MT-Bench vote log</text>
+  <text x="125" y="74" text-anchor="middle" font-size="12" fill="#115E59">experts, authors, GPT-4 judge</text>
+
+  <rect x="20" y="120" width="210" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="125" y="146" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Our votes</text>
+  <text x="125" y="166" text-anchor="middle" font-size="12" fill="#115E59">votes/arena_votes.csv</text>
+
+  <path d="M230 59 L250 59 L250 105 L266 105" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M230 151 L250 151 L250 105" fill="none" stroke="#4B5563" stroke-width="1.5"/>
+
+  <rect x="270" y="74" width="180" height="62" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="360" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">run_study()</text>
+  <text x="360" y="120" text-anchor="middle" font-size="12" fill="#1A3FA0">every analysis, one call</text>
+  <line x1="450" y1="105" x2="486" y2="105" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="490" y="74" width="180" height="62" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="580" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">study</text>
+  <text x="580" y="120" text-anchor="middle" font-size="12" fill="#1A3FA0">tables + headline numbers</text>
+
+  <path d="M670 105 L690 105 L690 59 L706 59" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M690 105 L690 151 L706 151" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="710" y="28" width="170" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="795" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Figures and tables</text>
+  <text x="795" y="74" text-anchor="middle" font-size="12" fill="#115E59">saved to results/</text>
+
+  <rect x="710" y="120" width="170" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="795" y="146" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">format_summary()</text>
+  <text x="795" y="166" text-anchor="middle" font-size="12" fill="#115E59">text for email and README</text>
+
+  <text x="450" y="218" text-anchor="middle" font-size="12" fill="#4B5563">This notebook only presents results; llm_arena.example.ipynb explains each analysis step by step.</text>
+</svg>
