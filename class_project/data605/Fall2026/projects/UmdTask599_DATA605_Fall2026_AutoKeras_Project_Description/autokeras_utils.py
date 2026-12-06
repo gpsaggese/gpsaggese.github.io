@@ -473,6 +473,285 @@ def evaluate_autokeras_folds(
     
 
 # #############################################################################
+# Function: Load Experiment A results from CSV & optionally print statistics.
+# #############################################################################
+
+def load_experimentA_results(
+    project_dir: str="time_series_forecaster_ex",
+    print_stats: bool=False,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.DataFrame]]:
+    """ 
+    Loads saved Experiment A run metrics, fold summary, and test predictions.
+    
+    Reads expA_ak_runs.csv, expA_ak_summary.csv, and per-fold expA_preds_*.csv
+    files from project_dir so downstream tables and plots can be generated
+    without re-running AutoKeras training.
+
+    :param project_dir: directory containing the saved Experiment A CSV files
+    :param print_stats: if True, print loaded shapes and summary statistics
+    :return: tuple of (per-seed runs DataFrame, per-fold summary DataFrame,
+        dict of date-indexed forecast DataFrames per fold)
+    """
+    runs_path = os.path.join(project_dir, "expA_ak_runs.csv")
+    summary_path = os.path.join(project_dir, "expA_ak_summary.csv")
+    for path in (runs_path, summary_path):
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"File not found: {path}.")
+    ak_runs_df = pd.read_csv(runs_path)
+    ak_summary_df = pd.read_csv(summary_path)
+    # Reconstruct date-indexed prediction DataFrames for each fold in summary.
+    ak_preds = {}
+    for fold_name in ak_summary_df["Fold"]:
+        safe_name = fold_name.replace(" ", "_").replace("(", "").replace(")", "")
+        pred_path = os.path.join(project_dir, f"expA_preds_{safe_name}.csv")
+        if not os.path.exists(pred_path):
+            raise FileNotFoundError(f"File not found: {pred_path}.")
+        ak_preds[fold_name] = pd.read_csv(
+            pred_path, index_col="Date",parse_dates=True
+        )
+    if print_stats:
+        print(
+            f"Loaded {ak_runs_df.shape[0]} run rows from {runs_path} and "
+            f"{ak_summary_df.shape[0]} fold rows from {summary_path}."
+        )
+        print("\nExperiment A Per-Seed Runs:")
+        print(ak_runs_df.drop(columns=["Model Path"]).to_string(index=False))
+        print("\nExperiment A Fold Summary:")
+        print(ak_summary_df.to_string(index=False))
+
+    return ak_runs_df, ak_summary_df, ak_preds
+
+
+# #############################################################################
+# Function: Load Experiment B results from CSV & optionally print statistics.
+# #############################################################################
+
+def load_experimentB_results(
+    project_dir: str="time_series_forecaster_ex",
+    print_stats: bool=False,
+)->tuple[pd.DataFrame, pd.DataFrame, dict[int,pd.DataFrame]]:
+    """
+    Load saved Experiment B trade-off metrics, summary, and test predictions.
+
+    Reads expB_tradeoff_runs.csv, expB_tradeoff_summary.csv, and Fold 3
+    prediction CSVs across max_trials = [5,10,20] from project_dir.
+
+    :param project_dir: directory containing the saved Experiment B CSV files
+    :param print_stats: if True, print per-seed runs and trade-off summary
+    :return: tuple of (per-seed runs DataFrame, trade-off summary DataFrame,
+         dict mapping max_trials integer to date-indexed forecast DataFrame)
+    """
+    runs_path = os.path.join(project_dir,"expB_tradeoff_runs.csv")
+    summary_path=os.path.join(project_dir,"expB_tradeoff_summary.csv")
+    pred_files={
+        5: os.path.join(project_dir, "expB_preds_Fold3_trials5.csv"),
+        10: os.path.join(project_dir, "expA_preds_Fold_3_2024-2025.csv"),
+        20: os.path.join(project_dir, "expB_preds_Fold3_trials20.csv"),
+    }
+    for path in [runs_path, summary_path, *pred_files.values()]:
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"File not found: {path}.")
+    tradeoff_runs_df = pd.read_csv(runs_path)
+    tradeoff_summary_df = pd.read_csv(summary_path)
+    tradeoff_preds = {
+        trials: pd.read_csv(path, index_col="Date",parse_dates=True)
+        for trials, path in pred_files.items()
+    }
+    if print_stats:
+        print(
+            f"Loaded {tradeoff_runs_df.shape[0]} run rows from {runs_path} and "
+            f"{tradeoff_summary_df.shape[0]} summary rows from {summary_path}."
+        )
+        print("\nExperiment B Per-Seed Runs (Fold3):")
+        print(tradeoff_runs_df.drop(columns=["Model Path"]).to_string(index=False))
+        print("\nExperiment B Trade-Off Summary (Mean ± Std Across Seeds):")
+        print(tradeoff_summary_df.to_string(index=False))
+    return tradeoff_runs_df, tradeoff_summary_df, tradeoff_preds
+
+# #############################################################################
+# Plot actual versus predicted log volatility with option to overplot baselines
+# #############################################################################
+
+def plot_forecast_comparison(
+    preds_df: pd.DataFrame,
+    pred_cols: list[str],
+    title: str,
+    baseline_df: pd.DataFrame | None = None,
+    plot_baselines: bool = False,
+    save_plot: bool = False,
+    plot_path: str="",
+) -> None:
+    """
+    Plot actual vs. one or more model predictions over a test date index.
+
+    Supports plotting a single AutoKeras series (Experiment A) or overplotting
+    multiple series such as max_trials = 5, 10, 20 (Experiment B), with
+    optional econometric baselines aligned to the same dates.
+
+    :param preds_df: date-indexed DataFrame containing 'y_true' and prediction columns
+    :param pred_cols: list of column names in preds_df to plot as model forecasts
+    :param title: plot title string
+    :param baseline_df: optional date-indexed DataFrame with baseline forecasts
+    :param plot_baselines: if True and baseline_df is provided, overplot baselines
+    :param save_plot: if True, save figure to plot_path
+    :param plot_path: output file path (e.g., 'plots/forecast.png')
+    """
+    fig,ax = plt.subplots(figsize=(11,5))
+    # Plot ground-truth log Garman-Klass variance.
+    ax.plot(
+        preds_df.index,
+        preds_df["y_true"],
+        label="Actual",
+        color="black",
+        linewidth=1.0,
+        alpha=0.45,
+    )
+    # Overplot each requested AutoKeras prediction column.
+    ak_colors = ["darkviolet","darkgoldenrod","darkgreen","crimson"]
+    for idx, col in enumerate(pred_cols):
+        ax.plot(
+            preds_df.index,
+            preds_df[col],
+            label=col,
+            color=ak_colors[idx % len(ak_colors)],
+            linewidth=1.3,
+            alpha=0.85,
+        )
+    # Optionally overplot econometric baselines aligned to preds_df.index.
+    if plot_baselines and baseline_df is not None:
+        base_aligned = baseline_df.reindex(preds_df.index)
+        base_styles = {
+            "Persistence":("slategray","--"),
+            "22-Day Moving Avg":("teal","-."),
+            "HAR Regression":("royalblue",":"),
+        }
+        for b_col, (b_color, b_style) in base_styles.items():
+            if b_col in base_aligned.columns:
+                ax.plot(
+                    base_aligned.index,
+                    base_aligned[b_col],
+                    label=b_col,
+                    color=b_color,
+                    linestyle=b_style,
+                    linewidth=1.5,
+                    alpha=0.8,
+                    zorder=4,
+                )
+    ax.set_xlabel("Date",fontweight="bold",fontsize=12)
+    ax.set_ylabel("Log Garman-Klass Variance",fontweight="bold",fontsize=12)
+    ax.set_title(title,fontweight="bold",fontsize=13)
+    ax.legend(loc="best",fontsize=9)
+    ax.grid(True,alpha=0.3)
+    plt.tight_layout()
+    if save_plot and plot_path:
+        parent_dir = os.path.dirname(plot_path)
+        if parent_dir:
+            os.makedirs(parent_dir,exist_ok=True)
+        plt.savefig(plot_path, dpi=300)
+    plt.show()
+
+# #############################################################################
+# Function: Plot Test RMSE vs. Search Time trade-off across max_trials.
+# #############################################################################
+
+def plot_search_budget_tradeoff(
+    tradeoff_runs_df: pd.DataFrame,
+    tradeoff_summary_df: pd.DataFrame,
+    har_rmse_baseline: float | None = None,
+    title: str = "Experiment B: Test RMSE vs. Search Time on Fold 3 (2024-2025)",
+    save_plot: bool = False,
+    plot_path: str = "",
+) -> None:
+    """
+    Plot individual seed runs and cross-seed Mean ± 1 Std RMSE vs. search time.
+
+    :param tradeoff_runs_df: per-seed Experiment B DataFrame
+    :param tradeoff_summary_df: aggregated Mean/Std Experiment B DataFrame
+    :param har_rmse_baseline: optional baseline RMSE for horizontal reference line
+    :param title: plot title string
+    :param save_plot: if True, save figure to plot_path
+    :param plot_path: output file path (e.g., 'plots/tradeoff.png')
+    """
+    fig, ax = plt.subplots(figsize=(10,5.5))
+    colors = {5: "darkgoldenrod", 10: "darkviolet", 20: "darkgreen"}
+    # Customized offsets for text annotations:
+    label_offsets = {
+        5: (5, -28), # Below and right, clear of the max_trials 10 horizontal error bar
+        10: (10, 14), # Slightly higher above the error bar
+        20: (10, 10), # Clean open space above rightmost point
+    }
+    # Plot individual seed runs with more transparency for context
+    # First line in code splits tradeoff_runs_df into 3 smaller sub-tables based on max_trials
+    # "trials" refers to (5, 10, 20) and "group" holds the 5 random seeds
+    for trials, group in tradeoff_runs_df.groupby("max_trials"):
+        ax.scatter(
+            group["Search Time (s)"], # x-value: search time for each random seed in a trial
+            group["RMSE (log vol)"], # y-value: RMSE for each random seed in a trial
+            color=colors[trials], # color for each trial
+            alpha=0.35, # transparency
+            s=45, 
+            label=f"max_trials={trials} (individual seeds)",
+        )
+    # Connect cross-seed means across max_trials = 5 -> 10 -> 20
+    ax.plot(
+        tradeoff_summary_df["Search_Time_mean_s"],
+        tradeoff_summary_df["RMSE_mean"],
+        linestyle="--",
+        color="gray",
+        linewidth = 3,
+        alpha=0.7,
+        zorder=2,
+    )
+    # Plot Mean ± 1 Std error bars, both horizontally (time std) and vertically (RMSE std)
+    # plot values in columns for each of the 3 rows in "tradeoff_summary_df" using iterrows(): 
+    for _,row in tradeoff_summary_df.iterrows():
+        trials = int(row["max_trials"])
+        ax.errorbar(
+            row["Search_Time_mean_s"],
+            row["RMSE_mean"],
+            xerr=row["Search_Time_std_s"],
+            yerr=row["RMSE_std"],
+            fmt="o",
+            markersize=9,
+            capsize=5,
+            linewidth=2,
+            color=colors[trials],
+            zorder=3,
+            label=f"max_trials={trials} (Mean ± 1 Std)",
+        )
+        ax.annotate(
+            f"max_trials={trials}\n({row['Search_Time_mean_s']:.1f} s, {row['RMSE_mean']:.4f})",
+            xy=(row["Search_Time_mean_s"], row["RMSE_mean"]),
+            xytext=label_offsets[trials],
+            textcoords="offset points",
+            fontsize=9,
+            fontweight="bold",
+            color=colors[trials],
+        )
+    # Optionally add Fold 3 HAR Regression baseline horizontal reference line
+    if har_rmse_baseline is not None:
+        ax.axhline(
+            har_rmse_baseline,
+            linestyle="-.",
+            color="crimson",
+            linewidth=3,
+            label=f"HAR Baseline RMSE ({har_rmse_baseline:.4f})",
+        )
+    ax.set_title(title, fontsize=12)
+    ax.set_xlabel("Search Time (seconds)", fontsize=11)
+    ax.set_ylabel("Test RMSE (log volatility)", fontsize=11)
+    ax.legend(loc="center right",fontsize=8.5,ncol=2)
+    ax.grid(True,alpha=0.3)
+    plt.tight_layout()
+    if save_plot and plot_path:
+        parent_dir = os.path.dirname(plot_path)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
+        plt.savefig(plot_path,dpi=300)
+    plt.show()
+    
+
+# #############################################################################
 # Class to allow saving Jupyter notebook output to file while displaying in notebook
 # This code was created by Google AI 
 # #############################################################################
