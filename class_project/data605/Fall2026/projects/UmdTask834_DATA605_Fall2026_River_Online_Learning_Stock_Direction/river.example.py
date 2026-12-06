@@ -576,10 +576,10 @@ pd.DataFrame(skill).T.round(3)
 
 # %% [markdown]
 # **Findings (trading backtest, 2015-2026)**
-# - No strategy beats buy-and-hold on wealth: $1 grows to $14.00 holding all
-#   8 stocks (25.1% a year, Sharpe 1.30), vs. $11.70 for the frozen model, $8.62
-#   for the online logistic regression, $6.09 for the monthly batch model, and
-#   $2.54 for the adaptive random forest (5 bp costs).
+# - No strategy beats buy-and-hold on wealth: each dollar invested in 2015 grows
+#   to 14.00 dollars holding all 8 stocks (25.1% a year, Sharpe 1.30), vs. 11.70
+#   for the frozen model, 8.62 for the online logistic regression, 6.09 for the
+#   monthly batch model, and 2.54 for the adaptive random forest (5 bp costs).
 # - Every model has a smaller worst drawdown (-17% to -24% vs. -31%), because
 #   it sits in cash 9-40% of the time, not because of skill.
 # - Adapting costs money. Daily turnover ranges from 10.5% (frozen) to 46.5%
@@ -600,4 +600,34 @@ pd.DataFrame(skill).T.round(3)
 #   the portfolio is rebalanced to equal weights daily at no extra cost.
 
 # %% [markdown]
-# ## 10. Conclusions (next milestone)
+# ## 10. Conclusions
+#
+# So, can an online model, updated once per trading day, predict whether a stock
+# closes higher tomorrow better than a simple guess? Not for these stocks. Across
+# 11 River models, 2 batch models (refit every month), and 5 feature sets, no
+# model beat always predicting "up" (53.0% of stock-days in 2015-2026), and every
+# model's "down" calls were right 45-49.5% of the time, the same as the share of
+# down days. Furthermore, the models improved only by learning less: the best
+# learning rate made the online logistic regression say "up" on 85% of days, and
+# a copy frozen at the end of 2014 beat the same model that kept learning
+# (McNemar p = 0.001). Moreover, ADWIN (River's drift detector) found no lasting
+# change in the market, even in 2022, and no trading strategy beat buy-and-hold:
+# change in the market, even in 2022, and no trading strategy beat buy-and-hold:
+# each dollar invested in 2015 grew to 14.00 dollars by holding all 8 stocks,
+# 11.70 with the frozen model, and only 2.54 with the adaptive random forest,
+# which traded the most.
+#
+# Hence, the only stable pattern in daily direction here is the market's
+# long-run upward drift; learning it once and stopping beat every form of
+# continual adaptation. This does not make online learning the wrong tool.
+# Rather, it helps when relationships change and stay learnable afterward (fraud
+# patterns, sensor drift, shifting user behavior), and River makes that easy
+# with `learn_one`, online scaling, prequential (test-then-train) evaluation,
+# and drift detection. When the signal is mostly noise, however, an adaptive
+# model mostly adapts to the noise, so the habit worth keeping is to compare
+# against a frozen copy and the majority class before trusting it. To be
+# transparent, I chose these 8 stocks in 2026, and they include NVDA, MSFT, and
+# AAPL, which inflates every strategy's absolute return; overall, the comparisons
+# between strategies on the same stocks remain fair.
+
+# %%
