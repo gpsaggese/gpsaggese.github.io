@@ -1,9 +1,11 @@
-"""Model router: the chat model picks graph, adr or code (and the graph lookup).
+"""
+Model router: the chat model picks graph, adr or code (and the graph lookup).
 
 Code finds the entities (a known path, known records) and checks the model's choice against them, so the model
 cannot invent a path or a record. If the choice cannot be checked, or no model is available, the rule-based
 router in router.py decides instead.
 """
+
 import json
 import re
 
@@ -13,15 +15,24 @@ from .router import find_governed_path, route_with_reason
 
 # lookup -> (entity it needs, what it answers). All are exact graph lookups: no search and no answer model.
 GRAPH_LOOKUPS = {
-    "governing_records": ("path", "which decisions govern a given file or directory"),
+    "governing_records": (
+        "path",
+        "which decisions govern a given file or directory",
+    ),
     "governed_files": ("record", "which code files a given decision governs"),
-    "superseded_by": ("record", "which newer decisions replace (all or part of) a given decision"),
+    "superseded_by": (
+        "record",
+        "which newer decisions replace (all or part of) a given decision",
+    ),
     "supersedes": ("record", "which older decisions a given decision replaces"),
     "references": ("record", "which decisions a given decision links to"),
     "referenced_by": ("record", "which decisions link to a given decision"),
     "list_superseded": (None, "every replacement relation among the decisions"),
     "list_by_date": (None, "decisions in date order: newest or oldest first"),
-    "list_stale": (None, "decisions whose linked code changed the most since they were written"),
+    "list_stale": (
+        None,
+        "decisions whose linked code changed the most since they were written",
+    ),
     "list_unlinked": (None, "decisions with no linked code"),
 }
 ROUTES = ("graph", "adr", "code")
@@ -43,7 +54,9 @@ def _slug(record_id: str) -> str:
 
 
 def find_records(question: str, records: dict) -> list[str]:
-    """Records the question names, by full id, date prefix, title or slug words, in order of appearance."""
+    """
+    Records the question names, by full id, date prefix, title or slug words, in order of appearance.
+    """
     q = question.lower()
     spans: dict[str, int] = {}
     for rid, rec in records.items():
@@ -55,7 +68,11 @@ def find_records(question: str, records: dict) -> list[str]:
         if len(same) == 1:
             spans.setdefault(same[0], q.find(date))
     # A name inside a longer matched name (participant-context inside participant-context-config) is dropped.
-    keep = [r for r in spans if not any(o != r and _slug(r) in _slug(o) for o in spans)]
+    keep = [
+        r
+        for r in spans
+        if not any(o != r and _slug(r) in _slug(o) for o in spans)
+    ]
     return sorted(keep or spans, key=spans.get)
 
 
@@ -72,18 +89,46 @@ def _none(value):
     return None if value in (None, "", "null", "none", "None") else value
 
 
-def plan_route(question: str, graph: nx.MultiDiGraph, records: dict, chat=None, mode: str = "model") -> tuple[str, dict]:
-    """Returns (route, reason) like route_with_reason. For a graph route the reason also holds `lookup` and `entities`."""
+def plan_route(
+    question: str,
+    graph: nx.MultiDiGraph,
+    records: dict,
+    chat=None,
+    mode: str = "model",
+) -> tuple[str, dict]:
+    """
+    Returns (route, reason) like route_with_reason.
+
+    For a graph route the reason also holds `lookup` and `entities`.
+    """
     if mode != "model" or chat is None:
         return route_with_reason(question, graph, chat)
     path = find_governed_path(question, graph)
     found = find_records(question, records)
-    shown = json.dumps({"path": path, "records": [{"id": r, "title": records[r]["title"]} for r in found]})
-    lookups = "\n".join(f"    - {name}: {text}" for name, (_, text) in GRAPH_LOOKUPS.items())
+    shown = json.dumps(
+        {
+            "path": path,
+            "records": [{"id": r, "title": records[r]["title"]} for r in found],
+        }
+    )
+    lookups = "\n".join(
+        f"    - {name}: {text}" for name, (_, text) in GRAPH_LOOKUPS.items()
+    )
     try:
-        reply = chat.complete([{"role": "system", "content": ROUTER_PROMPT.format(lookups=lookups, entities=shown)},
-                               {"role": "user", "content": question}])
-    except Exception as exc:  # no key, network error: fall back rather than fail the question
+        reply = chat.complete(
+            [
+                {
+                    "role": "system",
+                    "content": ROUTER_PROMPT.format(
+                        lookups=lookups, entities=shown
+                    ),
+                },
+                {"role": "user", "content": question},
+            ]
+        )
+    except (
+        Exception
+    ) as exc:  # no key, network error: fall back rather than fail the question
         chosen, reason = route_with_reason(question, graph, None)
         return chosen, {**reason, "model_error": str(exc)[:200]}
     plan = _json(reply)
@@ -97,23 +142,52 @@ def plan_route(question: str, graph: nx.MultiDiGraph, records: dict, chat=None, 
             problem = "the model chose graph without a valid lookup"
         else:
             need = GRAPH_LOOKUPS[lookup][0]
-            said_path, said_record = _none(plan.get("path")), _none(plan.get("record"))
+            said_path, said_record = (
+                _none(plan.get("path")),
+                _none(plan.get("record")),
+            )
             if need == "path":
-                use = said_path if said_path and find_governed_path(said_path, graph) else path
+                use = (
+                    said_path
+                    if said_path and find_governed_path(said_path, graph)
+                    else path
+                )
                 entities = {"path": use}
-                problem = None if use else "the lookup needs a known path and none was found"
+                problem = (
+                    None
+                    if use
+                    else "the lookup needs a known path and none was found"
+                )
             elif need == "record":
-                use = said_record if said_record in records else (found[0] if found else None)
+                use = (
+                    said_record
+                    if said_record in records
+                    else (found[0] if found else None)
+                )
                 entities = {"record": use}
-                problem = None if use else "the lookup needs a known record and none was found"
+                problem = (
+                    None
+                    if use
+                    else "the lookup needs a known record and none was found"
+                )
             else:
                 order = _none(plan.get("order"))
-                entities = {"order": order if order in ("newest", "oldest") else "newest"}
+                entities = {
+                    "order": order if order in ("newest", "oldest") else "newest"
+                }
     if problem:
         chosen, reason = route_with_reason(question, graph, None)
-        return chosen, {**reason, "model_rejected": problem, "llm_reply": (reply or "").strip()[:300]}
-    reason = {"how": "model", "rule": _none(plan.get("reason")) or "chosen by the model", "matched": [],
-              "entities": entities}
+        return chosen, {
+            **reason,
+            "model_rejected": problem,
+            "llm_reply": (reply or "").strip()[:300],
+        }
+    reason = {
+        "how": "model",
+        "rule": _none(plan.get("reason")) or "chosen by the model",
+        "matched": [],
+        "entities": entities,
+    }
     if route == "graph":
         reason["lookup"] = lookup
     if route == "adr":
@@ -121,5 +195,7 @@ def plan_route(question: str, graph: nx.MultiDiGraph, records: dict, chat=None, 
         if isinstance(intent, str):
             intent = {"true": True, "false": False}.get(intent.strip().lower())
         if isinstance(intent, bool):
-            reason["design_intent"] = intent  # absent when the model gave no usable value: retrieval then uses its keyword check
+            reason["design_intent"] = (
+                intent  # absent when the model gave no usable value: retrieval then uses its keyword check
+            )
     return route, reason

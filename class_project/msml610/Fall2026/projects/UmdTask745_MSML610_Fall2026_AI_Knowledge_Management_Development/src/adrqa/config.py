@@ -1,4 +1,7 @@
-"""Paths, the pinned corpus, runtime settings and the B0-B4 flags."""
+"""
+Paths, the pinned corpus, runtime settings and the B0-B4 flags.
+"""
+
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,7 +51,9 @@ def get_settings() -> Settings:
     return Settings(
         openai_api_key=os.environ.get("OPENAI_API_KEY") or None,
         chat_model=os.environ.get("OPENAI_CHAT_MODEL") or None,
-        embedding_model=os.environ.get("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
+        embedding_model=os.environ.get(
+            "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"
+        ),
         stale_warn_threshold=float(os.environ.get("STALE_WARN_THRESHOLD", 15)),
         nli_threshold=float(os.environ.get("NLI_THRESHOLD", 0.5)),
         router=os.environ.get("ROUTER", "model"),
