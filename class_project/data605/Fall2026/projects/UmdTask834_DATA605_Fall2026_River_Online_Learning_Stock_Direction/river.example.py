@@ -72,6 +72,11 @@ raw.head()
 
 # %% [markdown]
 # ## 2. Validation and cleaning
+#
+# `validate_ohlcv` counts duplicate dates, missing prices, impossible prices
+# (zero or negative, high below low) and zero-volume days for each stock;
+# `clean_ohlcv` drops bad rows instead of filling them in, because inventing a
+# price for a missing day would create a fake zero return. This data has none.
 
 # %%
 display(rivutil.validate_ohlcv(raw))
@@ -96,8 +101,9 @@ panel[feature_cols].describe().T
 # %% [markdown]
 # ## 4. First online model: logistic regression
 #
-# Test-then-train with a one-trading-day label delay. The first 250 trading
-# days (about a year) are a warm-up and are not scored.
+# Test-then-train evaluation replaces k-fold cross-validation, which would
+# train on future days and test on past ones. Section 5's monthly walk-forward
+# refits are the time-series version of cross-validation for batch models.
 
 # %%
 model = compose.Pipeline(

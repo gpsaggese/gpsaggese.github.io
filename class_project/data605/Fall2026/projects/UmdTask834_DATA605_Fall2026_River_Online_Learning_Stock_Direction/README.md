@@ -84,6 +84,8 @@ here, adapting meant reacting to noise.
 - Run `river.API.ipynb`, then `river.example.ipynb` (Run All, about 12
   minutes). The first run downloads about 34k rows from Yahoo Finance and
   caches them in `data/`; later runs are offline
+- No network? Set `USE_SYNTHETIC = True` in the first cell of
+  `river.example.ipynb` to run the whole pipeline on simulated prices
 - For details on the Docker scripts, see the
   [project template README](/class_project/project_template/docker_scripts.README.md)
 
@@ -171,6 +173,8 @@ here, adapting meant reacting to noise.
   worked best here, as an explicit model
 - Longer horizons (weekly or monthly direction), where trends may be more
   persistent than daily noise
+- News sentiment as an extra feature group, the project description's
+  remaining bonus idea
 
 ## Roadmap
 - [x] Project scaffold from the class template, Docker setup
