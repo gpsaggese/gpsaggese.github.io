@@ -72,6 +72,8 @@
 
 - To do research for credit, follow the
   [DATA699 Independent Research Process](https://docs.google.com/document/d/1j9pQ334gR0movJkXFbv9i4_UuYtbjgbtiA7tbspJf1U)
+- See also the markdown version of the process in
+  [`policies/all.DATA699_Independent_Research.how_to_guide.md`](/policies/all.DATA699_Independent_Research.how_to_guide.md)
 
 ## Complete the Form to be Added
 
