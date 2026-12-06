@@ -4,10 +4,10 @@
 
 | Milestone | Target date | Status | PR |
 | :-------- | :---------- | :----- | :- |
-| M1: Checkpoint and Resume | - | Done (2026-11-11), not yet merged | PR 2 (to open) |
-| M2: Blame Profiles | December 1, 2026 (project) | Not started | - |
-| M3: Taxonomy and Transfer | December 1, 2026 (project) | Not started | - |
-| M4: Cheap Surrogate and Feedback Loop | December 1, 2026 (project) | Not started | - |
+| M1: Checkpoint and Resume | - | Done (2026-11-11), merged 2026-11-14 | #917 |
+| M2: Blame Profiles | December 1, 2026 (project) | Done (2026-11-19) | #977 |
+| M3: Taxonomy and Transfer | December 1, 2026 (project) | Pilot, confirmation and effort screen done (2026-11-23); taxonomy review done (2026-11-29); effort-transfer confirmation done (2026-11-30); Sokoban environment built, not run; PR pending | - |
+| M4: Cheap Surrogate and Feedback Loop | December 1, 2026 (project) | Not started; handoff bundle on Linu's Google Drive (`caaf_m4_handoff_20261130`) | - |
 
 - Tracking: GitHub project board and milestones on the fork
   (`linuteresa/gpsaggese.github.io`, issues #1-#16)
@@ -69,8 +69,14 @@
 | 2026-11-11 | Docker setup changed for chess: Docker CLI, host-socket mount, SWE evaluator and `requirements.eval.txt` removed; the image builds natively on arm64 and the 11 unit tests pass inside it |
 | 2026-11-11 | Reproduction notes added to `milestone1.md` (environment, tablebase hashes, seeds and positions, model settings, commands, ledger by phase in `results/ledger_summary.json`); checked: tasks regenerate byte-identically from the seeds and the 62 replay checks pass again on a copy of the store with no API calls |
 | 2026-11-11 | PR 2 opened (#917) and merged with upstream master; `docker_jupyter.sh` tested on the new image; checkpoint stores and ledger archived (66 MB, sha256 recorded) and put on the project's UMD Google Drive folder, one subfolder per run, with instructions in `milestone1.md` for getting them and for running with your own API key |
+| 2026-11-22 | M3 moved to `milestone3/`; five runner defects fixed before any outcome; transfer pilot run: 160/160 jobs, every call on the pinned Haiku 4.5, $2.25 settled; Haiku 4.5 is at the floor (1/160 wins, 156 rook losses), so transfer is not measurable with it; write-up in `milestone3.md` |
+| 2026-11-23 | M3 confirmation run: 1,256/1,260 continuations (4 lost to a provider outage, not retried), $14.80 ledger total; the three M2 Holm-resolved Haiku 5.5 gains replicate (+63, +53, +33 pp); Haiku 4.5 at the floor again (1/478 wins); a runner defect that recorded never-dispatched jobs as errors was fixed and the run resumed |
+| 2026-11-23 | M3 effort screen: Haiku 5.5 at effort high continuing Haiku 5.5 checkpoints, 156/160 continuations (4 lost to a provider outage, cap raised from $5 to $8 to finish); 7 of 8 decisions informative, so it passes the go rule for a transfer confirmation; 24 of 729 replies cut off at max_tokens; $4.96 ledger total |
+| 2026-11-29 | M3 taxonomy reviewed independently by Linu: 44/48 decisions agree on labels with the first review, 4 disagreements kept side by side (`milestone3/review/REVIEW_AGREEMENT.md`); Sokoban built as the second task family (`D8`): environment, exact solver, referee and seeded tasks in `milestone3/sokoban/`, checked against exhaustive search, no model calls |
+| 2026-11-30 | M3 effort-transfer confirmation: Haiku 5.5 at effort high (max_tokens 64,000), 479/480 continuations (1 request timeout, not retried; timeout raised to 900 s for long-output policies), $8.26 ledger total of $15; the ranking of blamed decisions transfers (Spearman 0.77, same sign at 5 of 6 informative decisions), but the size differs at all three Holm-resolved decisions (Ke2 +27 vs +63 pp; the other two +83 vs +53 and +33); M3 tab added to the research doc; M4 handoff bundle built and put on Linu's Google Drive (`caaf_m4_handoff_20261130`), not in git |
 
 ## Open Work
 
-- PR #917: waiting for review
-- Research Google Doc: not started (PR 3)
+- M3: open the M3-only PR
+- M3 (optional): wire Sokoban into the agent and run a pilot
+- M4: start from the handoff bundle on Linu's Google Drive (`caaf_m4_handoff_20261130`)
