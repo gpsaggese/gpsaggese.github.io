@@ -73,3 +73,4 @@ tensorboard/
 .env
 .env.*
 tutorials/tutorial_llamaindex/data/gutenberg/
+.ipynb_checkpoints/
