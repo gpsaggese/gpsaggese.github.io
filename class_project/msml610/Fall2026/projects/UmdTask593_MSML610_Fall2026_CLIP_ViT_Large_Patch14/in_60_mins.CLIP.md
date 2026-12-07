@@ -6,7 +6,6 @@ authors:
   - hardikkamboj
   - nishanthadidela
 date: 2026-12-07
-description:
 categories:
   - Deep Learning
   - Machine Learning
