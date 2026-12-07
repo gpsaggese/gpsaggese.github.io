@@ -1,0 +1,9 @@
+{
+ "checkpoint": "../../m3_main_s0/src/out/policy_after_D.pt",
+ "n_graphs": 100,
+ "score_float32": -0.2594436336806819,
+ "score_float16": -0.2594436336806819,
+ "share_identical_scores": 1.0,
+ "max_abs_score_diff": 0.0,
+ "bytes": 385417
+}

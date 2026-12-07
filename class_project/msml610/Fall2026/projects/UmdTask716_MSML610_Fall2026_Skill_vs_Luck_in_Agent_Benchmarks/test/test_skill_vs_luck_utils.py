@@ -6,9 +6,11 @@ import test.test_skill_vs_luck_utils as ttsvlut
 
 import logging
 import pprint
+from typing import Tuple
 
 import numpy as np
 import pandas as pd
+import pytest
 
 import helpers.hunit_test as hunitest
 
@@ -331,6 +333,234 @@ class Test_holm_adjust(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_find_records
+# #############################################################################
+
+
+def _get_record_inputs() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """
+    Build 3 submissions on 40 tasks where each one sets a record.
+
+    The second record solves 2 more tasks than the first, too few to tell
+    them apart, and the third solves 18 more than the second.
+
+    :return: outcome matrix, the records from `find_records()`, and the
+        audit from `audit_records()`
+    """
+    outcomes = pd.DataFrame(
+        [
+            [1] * 10 + [0] * 30,
+            [1] * 12 + [0] * 28,
+            [1] * 30 + [0] * 10,
+        ],
+        index=["sub_a", "sub_b", "sub_c"],
+    )
+    submissions = pd.DataFrame(
+        {
+            "name": ["Agent A", "Agent B", "Agent C"],
+            "date": ["2024-01-01", "2024-02-01", "2024-03-01"],
+            "agent": ["", "", ""],
+            "attempts": ["1", "1", "2+"],
+        },
+        index=outcomes.index,
+    )
+    leaderboard = utils.compute_leaderboard(outcomes, submissions)
+    records = utils.find_records(leaderboard)
+    audit = utils.audit_records(outcomes, records, n_boot=200)
+    return outcomes, records, audit
+
+
+class Test_find_records(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.find_records()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a tie with the record, a tie on the same day, and a day with a
+        weaker second submission.
+        """
+        # Prepare inputs: `sub_c` only ties the record of `sub_a`, and `sub_d`
+        # and `sub_e` tie on the same day, so the first folder name wins.
+        outcomes = pd.DataFrame(
+            [
+                [1, 1, 0, 0],
+                [1, 0, 0, 0],
+                [0, 1, 1, 0],
+                [1, 1, 1, 0],
+                [0, 1, 1, 1],
+                [1, 1, 1, 1],
+            ],
+            index=["sub_a", "sub_b", "sub_c", "sub_d", "sub_e", "sub_f"],
+        )
+        submissions = pd.DataFrame(
+            {
+                "name": ["A", "B", "C", "D", "E", "F"],
+                "date": [
+                    "2024-01-01",
+                    "2024-01-01",
+                    "2024-02-01",
+                    "2024-03-01",
+                    "2024-03-01",
+                    "2024-04-01",
+                ],
+                "agent": [""] * 6,
+                "attempts": ["1"] * 6,
+            },
+            index=outcomes.index,
+        )
+        leaderboard = utils.compute_leaderboard(outcomes, submissions)
+        # Prepare outputs.
+        expected = """
+              previous        date  n_resolved
+        sub_a           2024-01-01           2
+        sub_d    sub_a  2024-03-01           3
+        sub_f    sub_d  2024-04-01           4
+        """
+        # Run test.
+        records = utils.find_records(leaderboard)
+        # Check outputs.
+        actual = records[["previous", "date", "n_resolved"]].to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_audit_records
+# #############################################################################
+
+
+class Test_audit_records(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.audit_records()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a record too close to the one it broke and a record far above.
+        """
+        # Prepare inputs.
+        _, _, audit = _get_record_inputs()
+        # Prepare outputs.
+        # `sub_b` wins its 2 disagreements with `sub_a`, so the exact McNemar
+        # p-value is 2 * 0.5^2 = 0.5, and `sub_c` wins 18 of 18, so it is
+        # 2 * 0.5^18 = 7.6e-06, doubled by Holm.
+        expected = """
+                record previous   gap  only_a  only_b   p_value    p_holm  distinguishable
+        sub_b  Agent B  Agent A  0.05       2       0  0.500000  0.500000            False
+        sub_c  Agent C  Agent B  0.45      18       0  0.000008  0.000015             True
+        """
+        # Run test.
+        columns = ["record", "previous", "gap", "only_a", "only_b"]
+        columns += ["p_value", "p_holm", "distinguishable"]
+        actual = audit[columns].to_string()
+        # Check outputs.
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_summarize_records
+# #############################################################################
+
+
+class Test_summarize_records(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.summarize_records()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the counts and the share of the progress from distinguishable
+        steps.
+        """
+        # Prepare inputs.
+        outcomes, records, audit = _get_record_inputs()
+        # Prepare outputs.
+        # The 2 steps add 2 and 18 tasks out of 40 and only the second is
+        # distinguishable, so it carries 18 / 20 of the progress. The last
+        # record wins 20 of 20 disagreements with the first: p = 2 * 0.5^20.
+        expected = """
+        {'distinguishable_share': 0.9,
+         'n_distinguishable': 1,
+         'n_multi_attempt': 1,
+         'n_records': 2,
+         'p_first_last': 1.91e-06,
+         'total_gap': 0.5}
+        """
+        # Run test.
+        summary = utils.summarize_records(outcomes, records, audit)
+        # Check outputs.
+        actual = {key: round(value, 8) for key, value in summary.items()}
+        actual = pprint.pformat(actual)
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_check_record_predictions
+# #############################################################################
+
+
+class Test_check_record_predictions(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.check_record_predictions()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that exactly half of the records being distinguishable misses A1,
+        while A2 and A3 hold.
+        """
+        # Prepare inputs.
+        outcomes, records, audit = _get_record_inputs()
+        summary = utils.summarize_records(outcomes, records, audit)
+        # Prepare outputs.
+        expected = """
+        A1: False, 1 of 2 records distinguishable
+        A2: True, gap of 50.0 points, exact McNemar p 1.91e-06
+        A3: True, 90% of the points
+        """
+        # Run test.
+        table = utils.check_record_predictions(summary)
+        # Check outputs.
+        actual = "\n".join(
+            f"{name}: {row['holds']}, {row['observed']}"
+            for name, row in table.iterrows()
+        )
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_find_distinct_levels
+# #############################################################################
+
+
+class Test_find_distinct_levels(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.find_distinct_levels()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a close record stays in the level of the first one and a far
+        one starts a new level.
+        """
+        # Prepare inputs.
+        outcomes, records, _ = _get_record_inputs()
+        # Prepare outputs.
+        # `sub_b` is 2 tasks above `sub_a` (p = 0.5), so it joins its level,
+        # and `sub_c` is 20 tasks above `sub_a` (p = 2 * 0.5^20).
+        expected = """
+               n_records  gap   p_value
+        sub_a          2  NaN       NaN
+        sub_c          1  0.5  0.000002
+        """
+        # Run test.
+        levels = utils.find_distinct_levels(outcomes, records)
+        # Check outputs.
+        actual = levels[["n_records", "gap", "p_value"]].round(6).to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
 # Test_compute_min_tasks
 # #############################################################################
 
@@ -493,3 +723,693 @@ class Test_simulate_outcomes(hunitest.TestCase):
         outcomes_2 = utils.simulate_outcomes(abilities, 50, seed=7)
         # Check outputs.
         self.assertTrue(outcomes_1.equals(outcomes_2))
+
+
+# #############################################################################
+# Test_compute_rank_intervals
+# #############################################################################
+
+
+class Test_compute_rank_intervals(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.compute_rank_intervals()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test 3 agents whose order never changes across the samples.
+        """
+        # Prepare inputs: `sub_a` solves every task and `sub_c` none, so no
+        # sample of tasks can change the order.
+        outcomes = pd.DataFrame(
+            [[1] * 20, [1, 0] * 10, [0] * 20],
+            index=["sub_a", "sub_b", "sub_c"],
+        )
+        # Prepare outputs.
+        expected = """
+               score  rank  median_rank  rank_low  rank_high  p_first
+        sub_a    1.0     1          1.0       1.0        1.0      1.0
+        sub_b    0.5     2          2.0       2.0        2.0      0.0
+        sub_c    0.0     3          3.0       3.0        3.0      0.0
+        """
+        # Run test.
+        rank_intervals = utils.compute_rank_intervals(
+            outcomes, n_boot=200, seed=1
+        )
+        # Check outputs.
+        actual = rank_intervals.to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that 2 identical agents split the first place.
+        """
+        # Prepare inputs: the 2 agents solve the same tasks, so they are tied
+        # in every sample.
+        outcomes = pd.DataFrame(
+            [[1, 0, 1, 1] * 5, [1, 0, 1, 1] * 5, [0, 0, 1, 0] * 5],
+            index=["sub_a", "sub_b", "sub_c"],
+        )
+        # Prepare outputs.
+        expected = """
+               rank  median_rank  p_first
+        sub_a     1          1.5      0.5
+        sub_b     1          1.5      0.5
+        sub_c     3          3.0      0.0
+        """
+        # Run test.
+        rank_intervals = utils.compute_rank_intervals(
+            outcomes, n_boot=200, seed=1
+        )
+        # Check outputs.
+        actual = rank_intervals[["rank", "median_rank", "p_first"]].to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_check_ranking_recovery
+# #############################################################################
+
+
+class Test_check_ranking_recovery(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.check_ranking_recovery()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that abilities far apart are always ranked correctly.
+        """
+        # Prepare inputs: with gaps of 10 logits, an agent solves almost none,
+        # about half, or almost all of the tasks.
+        abilities = [-10.0, 0.0, 10.0]
+        # Prepare outputs.
+        expected = """
+        p_best_first    1.0
+        spearman        1.0
+        kendall         1.0
+        """
+        # Run test.
+        recovery = utils.check_ranking_recovery(
+            abilities, 50, n_trials=20, seed=2
+        )
+        # Check outputs.
+        actual = recovery.round(4).to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that equal abilities are rejected.
+        """
+        # Prepare inputs.
+        abilities = [0.0, 0.0]
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            utils.check_ranking_recovery(abilities, 10, n_trials=2)
+
+
+# #############################################################################
+# Test_compute_split_half_correlation
+# #############################################################################
+
+
+class Test_compute_split_half_correlation(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.compute_split_half_correlation()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test 3 agents whose order is the same on every half.
+        """
+        # Prepare inputs: `sub_a` solves every task and `sub_c` none, so on
+        # any half `sub_b` sits strictly between them.
+        outcomes = pd.DataFrame(
+            [[1] * 20, [1, 0] * 10, [0] * 20],
+            index=["sub_a", "sub_b", "sub_c"],
+        )
+        # Prepare outputs.
+        expected = """
+        spearman    1.0
+        kendall     1.0
+        """
+        # Run test.
+        correlations = utils.compute_split_half_correlation(
+            outcomes, n_splits=50, seed=1
+        )
+        # Check outputs.
+        actual = correlations.mean().round(4).to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_compute_held_out_drop
+# #############################################################################
+
+
+class Test_compute_held_out_drop(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.compute_held_out_drop()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test an agent that leads every half with no luck involved.
+        """
+        # Prepare inputs: `sub_a` solves every task, so it leads both halves
+        # with a score of 1.
+        outcomes = pd.DataFrame(
+            [[1] * 20, [1, 0] * 10],
+            index=["sub_a", "sub_b"],
+        )
+        # Prepare outputs.
+        expected = """
+        score_selected    1.0
+        score_held_out    1.0
+        drop              0.0
+        same_leader       1.0
+        """
+        # Run test.
+        held_out = utils.compute_held_out_drop(outcomes, n_splits=50, seed=1)
+        # Check outputs.
+        actual = held_out.mean().round(4).to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that 2 identical agents split the lead and drop by the same
+        amount.
+        """
+        # Prepare inputs: the 2 agents solve the same tasks, so they are tied
+        # on every half.
+        outcomes = pd.DataFrame(
+            [[1, 0, 1, 1] * 5, [1, 0, 1, 1] * 5],
+            index=["sub_a", "sub_b"],
+        )
+        # Run test.
+        held_out = utils.compute_held_out_drop(outcomes, n_splits=50, seed=1)
+        # Check outputs: a tied leader is always the other half's leader too.
+        self.assertTrue((held_out["same_leader"] == 1.0).all())
+        drop = held_out["score_selected"] - held_out["score_held_out"]
+        self.assertTrue(np.allclose(held_out["drop"], drop))
+
+
+# #############################################################################
+# Test_simulate_winners_curse
+# #############################################################################
+
+
+class Test_simulate_winners_curse(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.simulate_winners_curse()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the true score, the standard error, and the correction.
+        """
+        # Prepare inputs: with ability 0 and symmetric difficulties, the true
+        # score is 0.5, so `sigma` = sqrt(0.25 / 100) = 0.05 and the correction
+        # for K = 2 is 0.05 * sqrt(2 ln 2) = 0.0589; the mean of the larger of 2
+        # standard normals is 1 / sqrt(pi) = 0.5642, so the exact one is 0.0282.
+        n_variants = 2
+        n_tasks = 100
+        # Prepare outputs.
+        expected = """
+        true_score          0.5000
+        sigma               0.0500
+        correction          0.0589
+        correction_exact    0.0282
+        """
+        # Run test.
+        curse = utils.simulate_winners_curse(
+            n_variants, n_tasks, n_trials=5, seed=1
+        )
+        # Check outputs.
+        columns = ["true_score", "sigma", "correction", "correction_exact"]
+        actual = curse[columns].round(4)
+        actual = actual.to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that a single variant has no correction.
+        """
+        # Run test.
+        curse = utils.simulate_winners_curse(1, 50, n_trials=5, seed=1)
+        # Check outputs.
+        self.assertEqual(curse["correction"], 0.0)
+        self.assertAlmostEqual(curse["correction_exact"], 0.0)
+
+    def test3(self) -> None:
+        """
+        Test that the noise given the tasks is the binomial one on equal tasks.
+        """
+        # Prepare inputs: with no spread in the difficulties, every solve
+        # probability is 0.5, so both `sigma` are sqrt(0.25 / 100) = 0.05.
+        n_variants = 2
+        n_tasks = 100
+        # Run test.
+        curse = utils.simulate_winners_curse(
+            n_variants, n_tasks, n_trials=5, difficulty_sd=0.0, seed=1
+        )
+        # Check outputs.
+        self.assertAlmostEqual(curse["sigma_given_tasks"], 0.05)
+        self.assertAlmostEqual(
+            curse["correction_given_tasks"], curse["correction_exact"]
+        )
+
+    def test4(self) -> None:
+        """
+        Test that the noise given the tasks is below the binomial one when the
+        tasks differ.
+        """
+        # Prepare inputs: with difficulties of std 1, E[p (1 - p)] is about
+        # 0.207 instead of 0.25, so the noise is about 10% lower.
+        n_variants = 2
+        n_tasks = 400
+        # Run test.
+        curse = utils.simulate_winners_curse(
+            n_variants, n_tasks, n_trials=50, seed=1
+        )
+        # Check outputs.
+        ratio = curse["sigma"] / curse["sigma_given_tasks"]
+        self.assertAlmostEqual(ratio, 1.1, delta=0.01)
+
+
+# #############################################################################
+# Test_fit_irt_2pl
+# #############################################################################
+
+
+class Test_fit_irt_2pl(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.fit_irt_2pl()`.
+    """
+
+    @pytest.mark.slow
+    def test1(self) -> None:
+        """
+        Test that the fit recovers the order of 3 well separated agents.
+        """
+        # Prepare inputs: abilities 4 logits apart are easy to tell apart on
+        # 200 tasks.
+        outcomes = utils.simulate_outcomes([-2.0, 0.0, 2.0], 200, seed=4)
+        # Prepare outputs.
+        expected = "['agent_0', 'agent_1', 'agent_2']"
+        # Run test.
+        fit = utils.fit_irt_2pl(outcomes, n_steps=2000, n_samples=200)
+        # Check outputs.
+        actual = str(fit["agents"]["ability"].sort_values().index.tolist())
+        self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_compute_task_information
+# #############################################################################
+
+
+class Test_compute_task_information(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.compute_task_information()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a task at the ability of the agent and a task far from it.
+        """
+        # Prepare inputs: at ability 0, task `t1` (difficulty 0) is solved half
+        # of the time, so its information is 1^2 * 0.5 * 0.5 = 0.25, while
+        # task `t2` (difficulty 10) is almost never solved.
+        tasks = pd.DataFrame(
+            {"difficulty": [0.0, 10.0], "discrimination": [1.0, 1.0]},
+            index=["t1", "t2"],
+        )
+        # Prepare outputs.
+        expected = """
+        t1    0.25
+        t2    0.00
+        """
+        # Run test.
+        information = utils.compute_task_information([0.0], tasks)
+        # Check outputs.
+        actual = information.round(4).to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_compute_effective_size
+# #############################################################################
+
+
+class Test_compute_effective_size(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.compute_effective_size()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that 4 equally informative tasks are worth 4 tasks.
+        """
+        # Prepare inputs.
+        information = pd.Series([0.2, 0.2, 0.2, 0.2])
+        # Run test.
+        effective_size = utils.compute_effective_size(information)
+        # Check outputs.
+        self.assertAlmostEqual(effective_size, 4.0)
+
+    def test2(self) -> None:
+        """
+        Test that 1 task with all the information is worth 1 task.
+        """
+        # Prepare inputs.
+        information = pd.Series([0.0, 0.5, 0.0, 0.0])
+        # Run test.
+        effective_size = utils.compute_effective_size(information)
+        # Check outputs.
+        self.assertAlmostEqual(effective_size, 1.0)
+
+
+# #############################################################################
+# Test_count_informative_tasks
+# #############################################################################
+
+
+class Test_count_informative_tasks(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.count_informative_tasks()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that tasks solved by all or by none are not counted.
+        """
+        # Prepare inputs: `t1` is solved by all, `t2` by none, and only `t3`
+        # tells the agents apart.
+        outcomes = pd.DataFrame(
+            [[1, 0, 1], [1, 0, 0]],
+            index=["sub_a", "sub_b"],
+            columns=["t1", "t2", "t3"],
+        )
+        # Run test.
+        n_informative = utils.count_informative_tasks(outcomes)
+        # Check outputs.
+        self.assertEqual(n_informative, 1)
+
+
+# #############################################################################
+# Test_compute_selection_effect
+# #############################################################################
+
+
+class Test_compute_selection_effect(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.compute_selection_effect()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test agents so far apart that the 2 ways of picking give the same group.
+        """
+        # Prepare inputs: with sharp tasks between the abilities, `sub_a` solves
+        # all the tasks, `sub_b` 2 / 3, `sub_c` 1 / 3, and `sub_d` none, so the
+        # order of the top 3 is the same on any half.
+        fit = {
+            "agents": pd.DataFrame(
+                {"ability": [9.0, 3.0, -3.0, -9.0]},
+                index=["sub_a", "sub_b", "sub_c", "sub_d"],
+            ),
+            "tasks": pd.DataFrame(
+                {"difficulty": [-6.0, 0.0, 6.0] * 20, "discrimination": 5.0},
+                index=[f"task_{i}" for i in range(60)],
+            ),
+        }
+        # Prepare outputs.
+        expected = """
+                 kendall  negative
+        score        1.0       0.0
+        ability      1.0       0.0
+        """
+        # Run test.
+        selection_effect = utils.compute_selection_effect(
+            fit, top_k=3, n_trials=5, n_splits=5, seed=1
+        )
+        # Check outputs.
+        actual = selection_effect.to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that picking close agents on their score lowers the correlation.
+        """
+        # Prepare inputs: 30 agents with close abilities, so the score of the
+        # top 5 depends a lot on luck.
+        n_agents = 30
+        n_tasks = 200
+        fit = {
+            "agents": pd.DataFrame(
+                {"ability": np.linspace(-0.5, 0.5, n_agents)},
+                index=[f"agent_{i}" for i in range(n_agents)],
+            ),
+            "tasks": pd.DataFrame(
+                {
+                    "difficulty": np.linspace(-2, 2, n_tasks),
+                    "discrimination": 1.0,
+                },
+                index=[f"task_{i}" for i in range(n_tasks)],
+            ),
+        }
+        # Run test.
+        selection_effect = utils.compute_selection_effect(
+            fit, top_k=5, n_trials=50, n_splits=5, seed=1
+        )
+        # Check outputs.
+        self.assertLess(
+            selection_effect.loc["score", "kendall"],
+            selection_effect.loc["ability", "kendall"],
+        )
+
+
+# #############################################################################
+# Test_simulate_outcomes_with_probabilities
+# #############################################################################
+
+
+class Test_simulate_outcomes_with_probabilities(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils._simulate_outcomes_with_probabilities()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the outcomes match `simulate_outcomes()` and that the
+        probabilities are in (0, 1).
+        """
+        # Prepare inputs.
+        abilities = [-1.0, 0.5]
+        # Run test.
+        outcomes, probabilities = utils._simulate_outcomes_with_probabilities(
+            abilities, 40, seed=5
+        )
+        # Check outputs.
+        self.assertTrue(
+            outcomes.equals(utils.simulate_outcomes(abilities, 40, seed=5))
+        )
+        self.assertEqual(probabilities.shape, (2, 40))
+        self.assertTrue(((probabilities > 0) & (probabilities < 1)).all())
+
+
+# #############################################################################
+# Test_fit_pass_chances
+# #############################################################################
+
+
+def _get_irt_inputs() -> pd.DataFrame:
+    """
+    Build 4 agents x 5 tasks where no agent and no task is all 0 or all 1.
+    """
+    outcomes = pd.DataFrame(
+        [
+            [1, 1, 1, 0, 0],
+            [1, 1, 0, 1, 0],
+            [1, 0, 1, 0, 1],
+            [0, 1, 0, 0, 1],
+        ],
+        index=["agent_0", "agent_1", "agent_2", "agent_3"],
+        columns=["task_0", "task_1", "task_2", "task_3", "task_4"],
+    )
+    return outcomes
+
+
+class Test_fit_pass_chances(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.fit_pass_chances()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that with almost no penalty the Rasch fit expects as many passes
+        as each agent and each task have.
+        """
+        # Prepare inputs.
+        outcomes = _get_irt_inputs()
+        # Prepare outputs.
+        expected = """
+        agents: [3.0, 3.0, 3.0, 2.0]
+        tasks: [3.0, 3.0, 2.0, 1.0, 2.0]
+        """
+        # Run test.
+        chances = utils.fit_pass_chances(outcomes, penalty=1e-6)
+        # Check outputs.
+        actual = "\n".join(
+            [
+                f"agents: {chances.sum(axis=1).round(3).tolist()}",
+                f"tasks: {chances.sum(axis=0).round(3).tolist()}",
+            ]
+        )
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that a task solved by every agent gets the highest chance of each
+        agent, still below 1.
+        """
+        # Prepare inputs.
+        outcomes = _get_irt_inputs()
+        outcomes["task_easy"] = 1
+        # Prepare outputs.
+        expected = """
+        chances: [0.993, 0.993, 0.993, 0.981]
+        highest: ['task_easy', 'task_easy', 'task_easy', 'task_easy']
+        """
+        # Run test.
+        chances = utils.fit_pass_chances(outcomes)
+        # Check outputs.
+        actual = "\n".join(
+            [
+                f"chances: {chances['task_easy'].round(3).tolist()}",
+                f"highest: {chances.idxmax(axis=1).tolist()}",
+            ]
+        )
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test3(self) -> None:
+        """
+        Test that agents with the same score get the same chances with Rasch
+        but not with 2PL, which also looks at which tasks they solve.
+        """
+        # Prepare inputs.
+        outcomes = _get_irt_inputs()
+        # Prepare outputs.
+        expected = """
+        rasch: True
+        2pl: False
+        """
+        # Run test.
+        rasch = utils.fit_pass_chances(outcomes)
+        two_pl = utils.fit_pass_chances(outcomes, irt_model="2pl")
+        # Check outputs.
+        # `agent_0` and `agent_1` both solve 3 of the 5 tasks.
+        same_rasch = np.allclose(rasch.loc["agent_0"], rasch.loc["agent_1"])
+        same_2pl = np.allclose(two_pl.loc["agent_0"], two_pl.loc["agent_1"])
+        actual = f"rasch: {same_rasch}\n2pl: {same_2pl}"
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test4(self) -> None:
+        """
+        Test that an unknown model is rejected.
+        """
+        # Prepare inputs.
+        outcomes = _get_irt_inputs()
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            utils.fit_pass_chances(outcomes, irt_model="3pl")
+
+
+# #############################################################################
+# Test_estimate_run_share
+# #############################################################################
+
+
+class Test_estimate_run_share(hunitest.TestCase):
+    """
+    Test `skill_vs_luck_utils.estimate_run_share()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the estimate is close to the true run share when the agents
+        follow the Rasch model.
+        """
+        # Prepare inputs.
+        rng = np.random.default_rng(0)
+        abilities = np.linspace(-1.5, 1.5, 30)
+        difficulties = rng.normal(0, 1.5, size=400)
+        true_chances = 1 / (
+            1 + np.exp(difficulties[None, :] - abilities[:, None])
+        )
+        solved = rng.random(true_chances.shape) < true_chances
+        outcomes = pd.DataFrame(solved.astype(int))
+        # The true run share of each agent comes from its true chances.
+        true_score = true_chances.mean(axis=1)
+        truth = (true_chances * (1 - true_chances)).mean(axis=1) / (
+            true_score * (1 - true_score)
+        )
+        # Prepare outputs.
+        expected = """
+        truth: [0.75, 0.71, 0.74]
+        estimate: [0.72, 0.69, 0.7]
+        max_error: 0.036
+        """
+        # Run test.
+        estimates = utils.estimate_run_share(outcomes)
+        # Check outputs.
+        errors = np.abs(estimates["run_share"].to_numpy() - truth)
+        agents = [0, 15, 29]
+        estimate = estimates["run_share"].iloc[agents].round(2).tolist()
+        actual = "\n".join(
+            [
+                f"truth: {np.round(truth[agents], 2).tolist()}",
+                f"estimate: {estimate}",
+                f"max_error: {round(float(errors.max()), 3)}",
+            ]
+        )
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that an agent that solves every task gets no run share.
+        """
+        # Prepare inputs.
+        outcomes = _get_irt_inputs()
+        outcomes.loc["agent_4"] = 1
+        # Prepare outputs.
+        expected = """
+                 score  sigma2_run  run_share
+        agent_0    0.6       0.206      0.857
+        agent_1    0.6       0.206      0.857
+        agent_2    0.6       0.206      0.857
+        agent_3    0.4       0.209      0.869
+        agent_4    1.0       0.009        NaN
+        """
+        # Run test.
+        estimates = utils.estimate_run_share(outcomes)
+        # Check outputs.
+        actual = estimates.round(3).to_string()
+        self.assert_equal(actual, expected, dedent=True)
+
+    def test3(self) -> None:
+        """
+        Test that the calibration factor scales the run share.
+        """
+        # Prepare inputs.
+        outcomes = _get_irt_inputs()
+        # Prepare outputs.
+        expected = "[0.5, 0.5, 0.5, 0.5]"
+        # Run test.
+        base = utils.estimate_run_share(outcomes)
+        scaled = utils.estimate_run_share(outcomes, calibration=0.5)
+        # Check outputs.
+        ratio = scaled["run_share"] / base["run_share"]
+        actual = str(ratio.round(6).tolist())
+        self.assert_equal(actual, expected)

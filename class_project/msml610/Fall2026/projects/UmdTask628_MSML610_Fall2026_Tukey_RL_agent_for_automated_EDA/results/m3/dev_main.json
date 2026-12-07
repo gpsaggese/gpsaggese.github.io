@@ -1,0 +1,39 @@
+{
+ "n_seeds": 5,
+ "n_graphs": 600,
+ "reference": "proto_scripted",
+ "policy_score": -0.2739392528276813,
+ "reference_score": -0.41507431022530744,
+ "policy_shd_target": 4.23,
+ "reference_shd_target": 5.87,
+ "policy_calls": 69.025,
+ "reference_calls": 75.13333333333334,
+ "score_diff": 0.1411350573976261,
+ "score_diff_ci": [
+  0.12802771443550914,
+  0.15414985650116128
+ ],
+ "shd_diff": -1.64,
+ "shd_diff_ci": [
+  -1.8230083333333333,
+  -1.4573250000000002
+ ],
+ "per_seed_score_diff": [
+  0.13848789562018998,
+  0.13993043552943518,
+  0.14656358027217262,
+  0.14397353633770466,
+  0.13671983922862807
+ ],
+ "per_seed_shd_diff": [
+  -1.645,
+  -1.605,
+  -1.7183333333333333,
+  -1.6283333333333334,
+  -1.6033333333333333
+ ],
+ "wilcoxon_p_score": 5.504178727496289e-65,
+ "wilcoxon_p_shd": 8.52787747343174e-51,
+ "seeds_favourable_on_both": 5,
+ "criterion_met": true
+}
