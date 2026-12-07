@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>From MT-Bench files to the answer bank and the vote log</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="470" fill="#FFFFFF"/>
+
+  <rect x="250" y="24" width="400" height="60" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+  <text x="450" y="49" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">Two parquet files</text>
+  <text x="450" y="69" text-anchor="middle" font-size="12" fill="#4B5563">human: 3,355 votes · gpt4_pair: 2,400 votes</text>
+  <line x1="450" y1="84" x2="450" y2="116" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="120" width="400" height="60" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="450" y="145" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">load_mt_bench()</text>
+  <text x="450" y="165" text-anchor="middle" font-size="12" fill="#1A3FA0">download once, cache, check row counts</text>
+
+  <path d="M350 180 L350 200 L210 200 L210 224" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M550 180 L550 200 L690 200 L690 224" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="228" width="300" height="60" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="210" y="253" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">build_answer_bank()</text>
+  <text x="210" y="273" text-anchor="middle" font-size="12" fill="#1A3FA0">split conversations by turn, drop repeats</text>
+
+  <rect x="540" y="228" width="300" height="60" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="690" y="253" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">build_vote_log() → make_vote()</text>
+  <text x="690" y="273" text-anchor="middle" font-size="12" fill="#1A3FA0">sort the pair, flip the winner, count words</text>
+
+  <line x1="210" y1="288" x2="210" y2="326" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="690" y1="288" x2="690" y2="326" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="330" width="300" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="210" y="357" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">Answer bank</text>
+  <text x="210" y="377" text-anchor="middle" font-size="12" fill="#115E59">up to 80 questions × 2 turns × 6 models</text>
+
+  <rect x="540" y="330" width="300" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="690" y="357" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">Vote log</text>
+  <text x="690" y="377" text-anchor="middle" font-size="12" fill="#115E59">5,755 votes, checked by check_vote_log()</text>
+
+  <text x="450" y="436" text-anchor="middle" font-size="12" fill="#4B5563">The voting widget and the Phase B judge add votes through the same make_vote(), so the vote log never changes shape.</text>
+</svg>
