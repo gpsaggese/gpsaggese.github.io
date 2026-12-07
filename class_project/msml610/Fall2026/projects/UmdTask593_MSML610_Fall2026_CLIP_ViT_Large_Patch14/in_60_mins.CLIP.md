@@ -2,9 +2,9 @@
 title: "CLIP in 60 Minutes"
 draft: true
 authors:
-  - hardikkamboj
   - eunsoo-suk
-  - gpsaggese
+  - hardikkamboj
+  - nishanthadidela
 date: 2026-12-07
 description:
 categories:
