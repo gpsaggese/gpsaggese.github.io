@@ -80,7 +80,7 @@
 
 ## Next
 
-1. Merge the DA-Agent and OpenDsStar PR (#1004, #1005) and the QRData fix
+1. Merge the DA-Agent and OpenDsStar PR (#1055) and the QRData fix (#1057)
 2. `PR_M5`: 10 tasks per benchmark for the three agents, then the full sample,
    on the OpenRouter key GP is funding
 3. `PR_M7`: cost per task in the summary
@@ -100,8 +100,8 @@
 | 2026-11-19 | Merged #941: Bake-off moved here; benchmark loaders and scorers (`PR_M1`)                         |
 | 2026-11-20 | Merged #955: Milestone 1 paper draft with Claude Code results (`PR_M6`, draft)                    |
 | 2026-11-27 | Merged #1008: Milestone 1 entries in the plan (`PR_M1` to `PR_M6`)                                |
+| 2026-11-27 | Merged #1009: benchmark runner with Claude Code and smolagents (`PR_M2`)                          |
 | 2026-11-30 | Plan agreed with GP: Milestone 1 by 2026-12-10, then task groups 2 and 3; cost per task (D-8, D-9) |
-| 2026-12-01 | Merged #1009: benchmark runner with Claude Code and smolagents (`PR_M2`)                          |
 | 2026-12-01 | Opened #1030: free LLM tokens for the runs                                                        |
 | 2026-12-06 | Setup check of the three new agents on a free model; four bugs fixed (Finding 5)                  |
 
