@@ -8,10 +8,10 @@ authors:
     - Under-the-stars
     - LinuTeresa
     - gpsaggese
-date: 2026-11-15
+date: 2026-12-07
 categories:
     - AI Research
-draft: true
+draft: false
 ---
 
 **TL;DR:** A reviewer agent did not make our data science pipeline more
