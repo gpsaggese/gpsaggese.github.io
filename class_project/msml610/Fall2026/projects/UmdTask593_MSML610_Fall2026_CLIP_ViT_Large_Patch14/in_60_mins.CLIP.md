@@ -6,13 +6,14 @@ authors:
   - hardikkamboj
   - nishanthadidela
 date: 2026-12-07
+description:
 categories:
   - Deep Learning
   - Machine Learning
 ---
 
 TL;DR: Learn how to use OpenAI's CLIP in 60 minutes, from comparing images and
-texts to predicting the sentiment of tweets with an image.
+texts to predicting the sentiment of tweets from their image and text.
 
 <!-- more -->
 
@@ -26,7 +27,7 @@ other in the same vector space.
 Key capabilities:
 
 - **Shared space for images and text**: Compare any image with any sentence
-  using a cosine similarity
+  using cosine similarity
 - **Zero-shot classification**: Describe each class in words and pick the
   closest one, with no labeled data
 - **Search**: Find images from a text query, or similar images from an image
@@ -37,8 +38,9 @@ This tutorial's goal is to show you in 60 minutes:
 
 - The basic API of CLIP (`openai/clip-vit-large-patch14`) with Hugging Face
   `transformers`
-- A concrete example of using CLIP to predict the sentiment of tweets that
-  contain both an image and a text (MVSA-Multiple dataset)
+- A concrete example of using CLIP to predict the sentiment (negative, neutral,
+  or positive) of tweets that contain both an image and a text, using the
+  MVSA-Multiple dataset, with CLIP frozen and small heads trained on top
 
 ## Official References
 
@@ -49,23 +51,40 @@ This tutorial's goal is to show you in 60 minutes:
 ## Tutorial Content
 
 This tutorial includes all the code, notebooks, and Docker containers in
-[class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14)
+[`class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14`](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14)
 
 - [`README.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/README.md):
-  Instructions to download the data and run the tutorial
+  Instructions to download the data, build the Docker image, and run the
+  notebooks
 - A Docker system to build and run the environment using our standardized
-  approach
+  approach, described in
+  [`docker_scripts.README.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/docker_scripts.README.md)
 - [`clip.API.ipynb`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/clip.API.ipynb):
   Tutorial notebook on the CLIP API
+  - What CLIP is and when to use it
   - Preprocessing images and texts
   - Embeddings and cosine similarity
   - Zero-shot classification with text prompts
 - [`clip.example.ipynb`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/clip.example.ipynb):
   Complete sentiment analysis workflow on tweets with an image
+  - Data loading and evaluation protocol
   - Baselines: majority class, zero-shot CLIP, and logistic regression on the
     frozen embeddings
-  - Custom fusion heads that combine the image and the text of each tweet
+  - Three custom fusion heads that combine the image and the text of each
+    tweet: a stack head, a gated fusion head, and a token-level cross-modal
+    attention head
+  - Analysis of where each modality helps: modality ablation, label
+    disagreement between text and image, image-text similarity, misclassified
+    posts, and image types
+  - Robustness checks: results over multiple random seeds and a leakage check
+    between the train, validation, and test splits
+- [`clip.API.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/clip.API.py)
+  and [`clip.example.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/clip.example.py):
+  Script versions of the notebooks, paired with Jupytext
 - [`clip_utils.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/clip_utils.py):
   Utility functions required by the notebooks
 - [`extract_tokens.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/extract_tokens.py):
-  Script that extracts the token features used by one of the fusion heads
+  Script that extracts the token features used by the cross-modal attention
+  head
+- [`test/test_clip_utils.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask593_MSML610_Fall2026_CLIP_ViT_Large_Patch14/test/test_clip_utils.py):
+  Unit tests for the utility functions
