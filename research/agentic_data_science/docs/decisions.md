@@ -89,9 +89,12 @@
 
 ### D-9. Develop on cheap models, run Claude when tokens are free
 
-- **Decision**: while the setup is built, agents run on cheap models (Qwen,
-  DeepSeek through OpenRouter) and on small runs (2, then 10 tasks); the full
-  runs on Claude wait for free research tokens or GP's budget
+- **Decision**: while the setup is built, agents run on cheap or free models
+  through OpenRouter and on small runs (1 task, then 10, then the full sample);
+  the full runs on Claude wait for free research tokens or GP's budget
+- **Update 2026-12-07**: no free Qwen or DeepSeek model was available, so the
+  setup check used `nvidia/nemotron-3-ultra-550b-a55b:free`; GP is funding an
+  OpenRouter key ($100) for the experiments; free-token applications in #1030
 - **Why**: the full Claude runs cost about $120, and setup bugs found on 2 tasks
   are cheap to fix
 - **Alternatives**: pay for the full Claude runs now
