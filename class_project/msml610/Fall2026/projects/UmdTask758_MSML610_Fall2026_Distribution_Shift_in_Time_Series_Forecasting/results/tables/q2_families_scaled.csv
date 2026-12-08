@@ -1,0 +1,8 @@
+shift,phase,delta_classical,delta_foundation,diff,diff_low,diff_high,mase_classical,mase_foundation,mase_diff,mase_diff_low,mase_diff_high,foundation_better,equivalent
+covariate,transition,0.89815,0.6277,-0.27045,-0.48897,-0.094097,1.369,1.0684,-0.30051,-0.43727,-0.17817,True,False
+covariate,settled,0,-6.781e-05,-6.781e-05,-0.0011108,0.00094607,0.82301,0.82048,-0.0025367,-0.014871,0.009202,False,True
+concept,transition,0.25047,0.14823,-0.10224,-0.21493,-0.036556,0.88817,0.75939,-0.12879,-0.19753,-0.085552,True,False
+concept,settled,0.21994,0.037135,-0.18281,-0.21291,-0.15691,0.99909,0.84708,-0.15201,-0.1812,-0.12732,True,False
+temporal,transition,0.033973,0.1143,0.08033,0.049438,0.12119,0.74553,0.74103,-0.0045012,-0.031723,0.02368,False,False
+temporal,settled,0.0010704,-0.0047409,-0.0058113,-0.017395,0.0058747,0.82531,0.81892,-0.0063852,-0.018476,0.0050417,False,True
+label,label,0.33046,0.35904,0.028577,0.01661,0.039631,1.1193,1.0832,-0.036039,-0.058598,-0.016296,False,True
