@@ -106,7 +106,7 @@ Backend = Callable[[LLMRequest], LLMResponse]
 
 
 def _now() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return datetime.datetime.now(datetime.UTC).isoformat()
 
 
 # #############################################################################
@@ -283,7 +283,9 @@ class LLMClient:
 
     def _backend(self, provider: str) -> Backend:
         if provider not in PROVIDERS:
-            raise ValueError(f"Unknown provider '{provider}', expected {PROVIDERS}")
+            raise ValueError(
+                f"Unknown provider '{provider}', expected {PROVIDERS}"
+            )
         if provider not in self._backends:
             self._backends[provider] = _BACKEND_FACTORIES[provider]()
         return self._backends[provider]
@@ -315,6 +317,27 @@ class LLMClient:
         resp = self._backend(req.provider)(req)
         self._save(req, resp)
         return resp
+
+    def count_input_tokens(self, req: LLMRequest) -> int:
+        """
+        Return the input tokens of `req` without running the model.
+
+        Only Anthropic models: their `count_tokens` endpoint counts with the
+        tokenizer of the named model. Used to price a run before paying.
+
+        :raises NotImplementedError: for other providers
+        """
+        if req.provider != "anthropic":
+            raise NotImplementedError(f"No token count for '{req.provider}'")
+        import anthropic
+
+        kwargs: Dict[str, Any] = {
+            "model": req.model,
+            "messages": [{"role": "user", "content": req.prompt}],
+        }
+        if req.system:
+            kwargs["system"] = req.system
+        return anthropic.Anthropic().messages.count_tokens(**kwargs).input_tokens
 
     def _save(self, req: LLMRequest, resp: LLMResponse) -> None:
         """
