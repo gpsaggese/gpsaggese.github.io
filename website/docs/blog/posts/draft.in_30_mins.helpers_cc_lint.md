@@ -2,17 +2,20 @@
 title: "cc_lint.py in 30 mins"
 draft: true
 authors:
-  - HarshitGadge
+    - HarshitGadge
 date: 2026-12-09
 description:
+    Apply your team's written rules to a file with Claude Code, one rule at a
+    time
 categories:
-  - AI Coding
-  - Developer Tools
-  - LLM
+    - AI Coding
+    - Developer Tools
+    - LLM
 ---
 
-TL;DR: `cc_lint.py` makes Claude Code apply your team's written rules to a file, one
-rule at a time, and either fixes the file or leaves a TODO for each rule it breaks
+TL;DR: `cc_lint.py` makes Claude Code apply your team's written rules to a file,
+one rule at a time, and either fixes the file or leaves a TODO for each rule it
+breaks
 
 <!-- more -->
 
@@ -22,17 +25,17 @@ rule at a time, and either fixes the file or leaves a TODO for each rule it brea
 
 ## What Is `cc_lint.py`?
 
-- Teams write their conventions down: how to name functions, write docstrings, log,
-  format markdown
+- Teams write their conventions down: how to name functions, write docstrings,
+  log, format markdown
 - Reading a rule does not mean following it, so files drift from the rules
 - [`linters2/cc_lint.py`](https://github.com/causify-ai/helpers/blob/master/linters2/cc_lint.py)
-  closes the gap: it starts Claude Code with the rules for a file type and asks it to
-  apply them to the file
-- The rules are plain markdown files in `.claude/skills/`, e.g., `coding.rules.md`,
-  `markdown.rules.md`, `text.rules.md`
+  closes the gap: it starts Claude Code with the rules for a file type and asks
+  it to apply them to the file
+- The rules are plain markdown files in `.claude/skills/`, e.g.,
+  `coding.rules.md`, `markdown.rules.md`, `text.rules.md`
 - It picks the rules from the file name when no option is given:
-  - `.py` uses `coding`, `test_*.py` uses `testing`, `.md` uses `markdown`, `.ipynb`
-    uses `notebook`
+    - `.py` uses `coding`, `test_*.py` uses `testing`, `.md` uses `markdown`,
+      `.ipynb` uses `notebook`
 
 ## When to Use `cc_lint.py`
 
@@ -46,8 +49,8 @@ rule at a time, and either fixes the file or leaves a TODO for each rule it brea
 
 - For rules that code can check: `lint_text.py` fixes formatting for free and in
   seconds, while `cc_lint.py` calls an LLM for every rule
-- On tiny or throwaway files: the rules are applied as written, so a 2-line function
-  gets a logger, a docstring, and debug logs
+- On tiny or throwaway files: the rules are applied as written, so a 2-line
+  function gets a logger, a docstring, and debug logs
 - When nobody will review the result: always read the diff and run the code
 
 # How It Works
@@ -58,83 +61,179 @@ rule at a time, and either fixes the file or leaves a TODO for each rule it brea
 
 - `--topic`: a set of rule files, e.g., `coding`, `markdown`, `blog`
 - `--rule`: one section of a rule file, by line or by keyword:
-  ```bash
-  > cc_lint.py --files "file.py" --rule ".claude/skills/coding.rules.md:58"
-  > cc_lint.py --files "file.py" --rule "dassert"
-  ```
+    ```bash
+    > cc_lint.py --files "file.py" --rule ".claude/skills/coding.rules.md:58"
+    > cc_lint.py --files "file.py" --rule "dassert"
+    ```
 - `--skill`: a Claude Code skill, e.g., `coding.add_comments`
 
 ## How to Apply It: One Shot, Session, or Stateless
 
 - `--mode` decides how the rules reach Claude Code (default: `session`)
-  - `one_shot`: all the rules in one message
-  - `session`: one rule per turn in the same conversation, so later rules see the
-    earlier edits
-  - `stateless`: a fresh conversation for each rule, so each rule gets full attention
-    but no shared context
+    - `one_shot`: all the rules in one message
+    - `session`: one rule per turn in the same conversation, so later rules see
+      the earlier edits
+    - `stateless`: a fresh conversation for each rule, so each rule gets full
+      attention but no shared context
 - In `session` and `stateless`, the rules are split by section into chunks, and
   Claude must answer each chunk with `LLM> NO-OP` or `LLM> CHANGED: <summary>`
-  - A file that already follows a rule gets no edit
+    - A file that already follows a rule gets no edit
 
 ## Fix or Flag: `--add_todos`
 
 - By default, `cc_lint.py` edits the file
-- With `--add_todos`, it only adds a comment for each rule the file breaks, pointing
-  to the rule:
-  ```python
-  # TODO(ai_gp): <what to do and why> (<rule_file>:<rule header>)
-  ```
+- With `--add_todos`, it only adds a comment for each rule the file breaks,
+  pointing to the rule:
+    ```python
+    # TODO(ai_gp): <what to do and why> (<rule_file>:<rule header>)
+    ```
 
 # Real-World Scenarios
 
-- All the runs below use the default model, `claude-haiku-4-5`, on this 2-line file:
-  ```python
-  def add(a, b):
-      return a+b
-  ```
+- All the runs below use the default model, `claude-haiku-4-5`, on this 2-line
+  file:
+    ```python
+    def add(a, b):
+        return a+b
+    ```
 
 ## Scenario 1: Preview the Prompt with `--dry_run`
 
 - See what would be sent, without calling the LLM:
-  ```bash
-  > cc_lint.py --files tmp_ccl/example.py --dry_run
-  ```
-- It picks the `coding` topic, splits it into 14 rule chunks, and writes the full
-  prompt to `tmp.cc_lint_dry_run.txt`
+    ```bash
+    > cc_lint.py --files tmp_ccl/example.py --dry_run
+    ```
+- It picks the `coding` topic, splits it into 14 rule chunks, and writes the
+  full prompt to `tmp.cc_lint_dry_run.txt`
 - Use it to check which rules apply before spending anything
 
 ## Scenario 2: Flag a Python File with `--add_todos`
 
 - Ask for TODOs instead of edits:
-  ```bash
-  > cc_lint.py --files tmp_ccl/example.py --add_todos
-  ```
-- After 14 chunks in about 2.5 minutes, the code is untouched and 2 TODOs point to
-  the broken rules:
-  ```python
-  # TODO(ai_gp): Add type hints and docstring following template style
-  # (coding.rules.md:## Follow the Coding Style From the Template)
-  # TODO(ai_gp): Add debug logging at function entry
-  # (coding.rules.md:## Add Debug Logging for Function Entry)
-  def add(a, b):
-      return a+b
-  ```
+    ```bash
+    > cc_lint.py --files tmp_ccl/example.py --add_todos
+    ```
+- After 14 chunks in about 2.5 minutes, the code is untouched and 2 TODOs point
+  to the broken rules:
+    ```python
+    # TODO(ai_gp): Add type hints and docstring following template style
+    # (coding.rules.md:## Follow the Coding Style From the Template)
+    # TODO(ai_gp): Add debug logging at function entry
+    # (coding.rules.md:## Add Debug Logging for Function Entry)
+    def add(a, b):
+        return a+b
+    ```
 - A reviewer can check each TODO against the rule it names, and decide
 
 ## Scenario 3: Fix a Python File
 
+- Run the same command without `--add_todos`:
+    ```bash
+    > cc_lint.py --files tmp_ccl/example.py
+    ```
+- In about 1.5 minutes, the 2 lines become 19:
+
+    ```python
+    import logging
+
+    import helpers.hprint as hprint
+
+    _LOG = logging.getLogger(__name__)
+
+
+    def add(a: int, b: int) -> int:
+        """
+        Add two integers.
+
+        :param a: First integer
+        :param b: Second integer
+        :return: Sum of the two integers
+        """
+        _LOG.debug(hprint.to_str("a b"))
+        result = a + b
+        _LOG.debug("return=%s", result)
+        return result
+    ```
+
+- The type hints, the docstring, and the debug logs each come from a rule in
+  `coding.rules.md`
+- On real code this is the house style; on a 2-line function it is more than
+  needed
+
 ## Scenario 4: Session vs Stateless on the Same File
 
+- Run the fix again, with a fresh conversation for each rule:
+    ```bash
+    > cc_lint.py --files tmp_ccl/example.py --mode stateless
+    ```
+- It took about 4 minutes instead of 1.5, about twice the cost, and the result
+  does not run:
+    - `import hprint` instead of `import helpers.hprint as hprint`
+    - `hprint.to_str("a b", a=a, b=b)`, but `to_str()` has no `a` and `b`
+      arguments
+    - A new `sys.exit(1)` when not on Linux or macOS, from the rule "Only Linux
+      and MacOS"
+- In `stateless`, each rule sees the file but not the conversation that changed
+  it, so each rule makes its own guesses
+- Use `session` when rules depend on each other, and run the code after any fix
+
 ## Scenario 5: Lint a Markdown File
+
+- Flag a planning doc against `markdown.rules.md` and `text.rules.md`:
+    ```bash
+    > cc_lint.py --files tmp_ccl/idea.md --add_todos
+    ```
+- After 12 chunks, it adds 6 TODOs:
+    - 3 for the "List of Items" rule, e.g., `Existing code:` should be
+      `**Existing code**:`
+    - 2 for headers that are not capitalized, e.g., `Next steps`
+    - 1 to turn a numbered list into bullets
+- For markdown, `cc_lint.py` also runs `lint_text.py` on the file, which needs
+  Docker
+    - On macOS, set `CSFY_DOCKER_ENGINE=docker`
+- `lint_text.py` fixes the 2 header TODOs by itself, with code, in a second
+    - Run the code checks first, and use the LLM for the rules that need
+      judgment
 
 # Advanced Features
 
 ## Resume an Interrupted Run
 
+- Each chunk's outcome is saved in `tmp.cc_lint_journal.json`
+- If a run stops (rate limit, crash, Ctrl-C), `--resume` skips the chunks that
+  are already done:
+    ```bash
+    > cc_lint.py --files "file.py" --mode stateless --resume
+    ```
+
 ## Pick the Rules That Matter
+
+- `--filter_rules_by_relevance`: an LLM first drops the rules that do not apply
+  to the file
+- `--order_rules_by_dependency`: applies the rules about meaning first, then
+  structure, then formatting
+- `--rule_level` and `--max_chunk_tokens` control how the rules are split into
+  chunks
 
 ## Choose the Model
 
+- `--model` picks another model (default: `claude-haiku-4-5-20251001`)
+
 # Comparison with Alternatives
 
+- `lint_text.py`: code only, fast and free, formatting only
+- Claude Code with a prompt like "apply these rules": no rule-by-rule chunks, no
+  `NO-OP` answer, no resume, no TODO mode
+- [`llm_cli.py`](in_30_mins.helpers_llm_cli.md): one prompt applied to a file,
+  not rule by rule
+- Classic linters like `ruff` or `pylint`: fixed rules written in code, so they
+  cannot apply a team's written rules
+
 # References
+
+- [`linters2/cc_lint.py`](https://github.com/causify-ai/helpers/blob/master/linters2/cc_lint.py)
+- [`linters2/cc_lint.README.md`](https://github.com/causify-ai/helpers/blob/master/linters2/cc_lint.README.md)
+- [`dev_scripts_helpers/ai/cc_lib.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/ai/cc_lib.py)
+- [`.claude/skills/coding.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/coding.rules.md)
+- [`.claude/skills/markdown.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/markdown.rules.md)
+- [`.claude/skills/text.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/text.rules.md)
