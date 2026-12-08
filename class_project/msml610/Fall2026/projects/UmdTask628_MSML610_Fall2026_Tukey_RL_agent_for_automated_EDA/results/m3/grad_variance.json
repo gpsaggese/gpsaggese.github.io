@@ -1,0 +1,25 @@
+{
+ "n_graphs": 8,
+ "n_rollouts": 8,
+ "n_reps": 50,
+ "checkpoints": {
+  "../../m3_main_s0/src/out/policy_after_B.pt": {
+   "variance_shaped": 269.9983983342882,
+   "variance_unshaped": 15.239710713674489,
+   "variance_ratio_unshaped_to_shaped": 0.056443707843059215,
+   "snr_shaped": 0.026826792150647576,
+   "snr_unshaped": 0.030980925381709212,
+   "cosine_of_means": 0.26736257517851464,
+   "mean_gap_ratio": 1.2097355414686217
+  },
+  "../../m3_main_s0/src/out/policy_after_C.pt": {
+   "variance_shaped": 29.24910760239163,
+   "variance_unshaped": 11.918966077393971,
+   "variance_ratio_unshaped_to_shaped": 0.40749845224062103,
+   "snr_shaped": 0.038357394711305295,
+   "snr_unshaped": 0.15702908936637625,
+   "cosine_of_means": 0.6110691215607553,
+   "mean_gap_ratio": 2.057869725343356
+  }
+ }
+}
