@@ -15,11 +15,18 @@
   * [LLM Providers](#llm-providers)
   * [Execution Trace](#execution-trace)
   * [Metric Check](#metric-check)
+  * [Explanation Check](#explanation-check)
+- [Tutorial Notebooks](#tutorial-notebooks)
+  * [API Notebook](#api-notebook)
+  * [Example Notebook](#example-notebook)
+  * [Notebook Conventions](#notebook-conventions)
+- [Semantic Kernel Compared with LangChain and LangGraph](#semantic-kernel-compared-with-langchain-and-langgraph)
 - [Project Files](#project-files)
 - [Setup](#setup)
   * [Docker Image](#docker-image)
   * [LLM Configuration](#llm-configuration)
 - [Running the Project](#running-the-project)
+  * [Running the Notebooks](#running-the-notebooks)
 - [Testing](#testing)
 - [Verified Results](#verified-results)
   * [Model Comparison](#model-comparison)
@@ -46,6 +53,11 @@
   and the model explains the results
 - Every function call, including calls that Semantic Kernel rejects, is
   recorded in an execution trace
+- The numbers in each answer are checked against the function results. This
+  covers dataset facts, model metrics, and the reported coefficients and
+  feature importances
+- Two tutorial notebooks teach the Semantic Kernel API and show the full
+  application. Both run without a language model by default
 - The language model is a local Ollama server (default) or the GroqCloud
   Free plan, both used through Semantic Kernel's OpenAI connector
 - The project runs inside the Docker environment provided by the course
@@ -76,12 +88,17 @@
 - The implementation is organized in layers:
 
   ```text
+  *.API.ipynb             tutorial notebooks, paired with *.py files by Jupytext
+  *.example.ipynb
+     |-- *_utils.py           notebook helpers, offline scripted model,
+     |                        recorded answers
+     v
   housing_agent.py        ChatCompletionAgent with FunctionChoiceBehavior.Auto():
      |                    the model chooses functions; Semantic Kernel invokes them
      |-- housing_llm.py       chat service: Ollama (default) or Groq,
      |                        through the Semantic Kernel OpenAI connector
      |-- housing_trace.py     execution trace of invoked and rejected calls
-     |-- housing_verify.py    check of labeled metrics in the answer
+     |-- housing_verify.py    check of the numbers in the answer
      v
   housing_kernel.py       Kernel with the HousingAnalysis plugin registered
      v
@@ -170,14 +187,18 @@
 
 ### Semantic Kernel Plugin
 
-- `housing_plugins/housing_plugin.py` defines `HousingAnalysisPlugin` with two
+- `housing_plugins/housing_plugin.py` defines `HousingAnalysisPlugin` with three
   functions decorated with `@kernel_function`:
 
   | Kernel function   | Description                                         | Output (JSON)                                  |
   | ----------------- | --------------------------------------------------- | ---------------------------------------------- |
   | `dataset_summary` | Number of rows, feature names, target, missing values | `rows`, `features`, `target`, `missing_values` |
   | `compare_models`  | Trains both models and returns their test scores    | `MAE`, `RMSE`, `R2` for each model             |
+  | `explain_models`  | Linear Regression coefficients with units; Random Forest feature importances, ranked | `target`, `linear_regression`, `random_forest`, `notes` |
 
+- `explain_models` reuses the models trained for `compare_models`. Its notes
+  state that raw coefficients are not comparable across units and that
+  importances do not show causation
 - Results are cached per plugin instance: the dataset is downloaded at most
   once and the models are trained at most once, however often the functions
   are called. Failed downloads are not cached
@@ -269,6 +290,158 @@
   (sentences, lists, and markdown tables). It does not show that the
   explanations, comparisons, or conclusions in an answer are correct
 
+### Explanation Check
+
+- When the trace contains a successful `explain_models` result, the same
+  function also checks the explanation values that the answer reports:
+  - Linear Regression coefficients
+  - Random Forest feature importances
+- A value is linked to a feature by its full name
+  (`X3 distance to the nearest MRT station`), its description
+  (`distance to the nearest MRT station`), or its code (`X3`). The closest
+  feature named before the value is used, or else the closest one after it
+- Values are read from three formats:
+  - Sentences with a "coefficient" or "importance" label, using the first
+    value within 40 characters after the label
+  - Markdown tables with a coefficient or importance column. Unit columns
+    are skipped
+  - Bullet or numbered list items under a heading that names one kind, such
+    as "Random Forest feature importances"
+- Rounding works as for metrics: a value matches when it equals the result
+  rounded to the decimals used in the answer. Importances may also be given
+  as percentages
+  - For example, the recorded Groq answer in `test/test_housing_verify.py`
+    reports the latitude importance 0.12495 as 0.1249. Rounded to 4 decimals
+    it is 0.1250, so this value is a `mismatch`
+- Signs:
+  - A coefficient with an explicit sign must match in sign and value, so
+    `+0.0048` for a coefficient of -0.0048 is a `mismatch`
+  - A negative coefficient reported without a sign, such as "decreases by
+    0.0048", gets the status `magnitude_only`. The size matches, but the
+    direction was not checked. This status does not fail the check
+- A check is added only for values the answer reports. Values the check
+  cannot read are skipped and never shown as verified
+- Main limitations:
+  - Features named in other words (e.g., "MRT distance") are not recognized
+  - Only the first value after a label or in a list item is read
+  - Values without a decimal point, list items that start with `*`, and the
+    intercept are not checked
+  - Direction words and ranking claims (e.g., "ranks first") are not checked
+
+## Tutorial Notebooks
+
+- The project has two notebooks, following the course format for a "Learn X
+  in 60 minutes" tutorial
+- Each notebook is paired with a `.py` file in Jupytext percent format, and
+  both use the shared helper module
+  `UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer_utils.py`
+- The notebooks call the project modules directly. They do not reimplement
+  the data loading, models, plugin, agent, trace, or checks
+
+### API Notebook
+
+- File: `UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer.API.ipynb`
+- It teaches the main Semantic Kernel concepts using the `HousingAnalysis`
+  plugin:
+  - Part 1: create a `Kernel`, register the plugin, and inspect the function
+    names and descriptions that the model sees
+  - Part 2: call `dataset_summary`, `compare_models`, and `explain_models`
+    directly with `kernel.invoke()`, and show that results are cached
+  - Part 3: create a `ChatCompletionAgent` with
+    `FunctionChoiceBehavior.Auto()` and read the conversation with the
+    function call and its result
+  - Part 4: inspect the execution trace, including a call that Semantic
+    Kernel rejects
+  - Part 5: configure Ollama or Groq without printing the API key, and
+    optionally call the configured model
+- It runs fully offline. It uses synthetic data with the UCI column names
+  and a scripted chat model that replays fixed function calls. Semantic
+  Kernel runs everything else as usual
+- It has 22 code cells and runs in a few seconds
+
+### Example Notebook
+
+- File: `UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer.example.ipynb`
+- It applies the agent to the real UCI dataset:
+  - Part 1: load and validate the data
+  - Part 2: compute reference results with `train_models()` in plain Python
+  - Parts 3 and 4: ask three questions about the dataset, model performance,
+    and feature importance, and show the trace of each answer
+  - Part 5: show the coefficients with units and plot the feature
+    importances
+  - Part 6: check the answers against the function results and the
+    function results against Python. This includes an answer with a
+    deliberately wrong number
+- It needs internet access to download the dataset from UCI. Nothing else
+  uses the network
+- By default, the answers are recorded answers from live Groq runs
+  (`openai/gpt-oss-120b`). They are labeled as recorded in the notebook
+  output. A scripted model makes the same function calls that Groq made, so
+  the trace and the checks run on real function results
+- Live calls are optional. Set `RUN_LIVE = True` in Cell 3.2 to send the
+  same questions to the model configured in `.env` (Groq or Ollama). Live
+  answers change between runs
+- It has 23 code cells
+
+### Notebook Conventions
+
+- The notebooks follow the course rules in
+  `.claude/skills/notebook.rules.md` and
+  `.claude/skills/tutorial_in_60_mins.rules.md`:
+  - `# Part N:` and `## Cell N.M:` headings
+  - One result per code cell, followed by an `# Outcome:` comment
+  - The standard setup cells with `hnotebook.config_notebook()` and
+    `utils.init_loggers()`
+  - Helper functions in the utils module, named after the cell that uses
+    them (e.g., `cell2_3_importances_frame()` and
+    `example_cell5_2_plot_importances()`)
+  - `## Library Overview` and `## Summary: The Mental Model` sections in the
+    API notebook
+  - Jupytext pairing, and execution from a fresh kernel in Docker
+- After the notebooks were written, three course skills were applied to both
+  notebooks and the shared utils module by following their `SKILL.md`
+  instructions:
+  - `notebook.lint_numbered_cells`: checked the cell numbering, which was
+    already consecutive, and renamed two helpers to match the cells that use
+    them (`cell3_1_answer_best_model()` and
+    `example_cell4_1_create_service()`). Helpers shared by both notebooks
+    keep the names of their API notebook cells, as the shared-utils
+    exception in `notebook.rules.md` allows
+  - `notebook.split_cells`: split two cells that did two separate tasks
+    (API Cell 3.1 and example Cell 6.4)
+  - `notebook.fix_logging`: reviewed the logging setup and confirmed that it
+    follows the course template. Nothing changed
+- The saved outputs come from offline runs, so they are the same on every
+  run except for the logger banner in the setup cell
+- The notebooks use top-level `await` for Semantic Kernel calls, which
+  Jupyter supports. The paired `.py` files therefore run in Jupyter but not
+  as plain `python` scripts
+
+## Semantic Kernel Compared with LangChain and LangGraph
+
+- The three frameworks connect language models to code, but they organize
+  the work differently:
+
+  | Aspect         | Semantic Kernel                                                      | LangChain                                                    | LangGraph                                                      |
+  | -------------- | -------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+  | Tools          | Methods with `@kernel_function`, grouped into plugins on a `Kernel`  | Functions with `@tool`, passed to a model or an agent        | Tools run inside graph nodes (e.g., `ToolNode`)                |
+  | Control flow   | The model picks functions, and the agent loop runs them              | Chains (`prompt \| model \| parser`) and prebuilt agents      | An explicit graph of nodes, edges, and shared state            |
+  | Hooks          | Filters around each function call                                    | Callbacks                                                    | State and checkpoints at each step                             |
+  | Languages      | Python, C#, Java                                                     | Python, JavaScript                                           | Python, JavaScript                                             |
+
+- Why this project uses Semantic Kernel:
+  - Semantic Kernel is the technology assigned for this course project
+  - The task is a short loop in which the model chooses among a few
+    analysis functions. Automatic function calling fits this well
+  - Function invocation filters made it possible to record the execution
+    trace without changing the plugin code
+  - The OpenAI connector works with both the Groq and Ollama endpoints, so
+    no extra packages were needed
+- A workflow with fixed branches, long-running state, or human approval
+  steps would be easier to express as an explicit LangGraph graph. The
+  course tutorials `tutorials/LangChain/`, `tutorials/LangGraph/`, and
+  `tutorials/LangChain_LangGraph/` cover these patterns
+
 ## Project Files
 
 - Project-specific files:
@@ -282,7 +455,7 @@
   | `housing_llm.py`                    | LLM provider configuration and chat service                 |
   | `housing_agent.py`                  | Natural-language agent and command-line interface           |
   | `housing_trace.py`                  | Execution trace                                             |
-  | `housing_verify.py`                 | Check of labeled metrics in agent answers                   |
+  | `housing_verify.py`                 | Check of the numbers reported in agent answers              |
   | `.env.example`                      | Template for the local LLM configuration                    |
   | `.gitignore`                        | Keeps `.env`, caches, and generated test files out of Git   |
   | `test/test_housing_data.py`         | Tests for dataset validation and preprocessing              |
@@ -290,16 +463,24 @@
   | `test/test_housing_kernel.py`       | Tests for plugin registration and invocation                |
   | `test/test_housing_llm.py`          | Tests for the LLM configuration and Groq request format     |
   | `test/test_housing_agent.py`        | Tests for the agent, function calling, trace, and caching   |
-  | `test/test_housing_verify.py`       | Tests for the metric check                                  |
+  | `test/test_housing_verify.py`       | Tests for the metric and explanation checks                 |
   | `requirements.txt`                  | Python dependencies installed in the Docker image           |
   | `docker_name.sh`                    | Docker image name for this project                          |
 
+- Notebook files (all start with `UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer`):
+
+  | File suffix       | Purpose                                                              |
+  | ----------------- | -------------------------------------------------------------------- |
+  | `.API.ipynb`      | Semantic Kernel API notebook                                         |
+  | `.API.py`         | Jupytext pair of the API notebook                                    |
+  | `.example.ipynb`  | Housing Price Analyzer example notebook                              |
+  | `.example.py`     | Jupytext pair of the example notebook                                |
+  | `_utils.py`       | Notebook helpers, offline scripted model, and recorded Groq answers  |
+
 - The remaining files (`Dockerfile`, `docker_*.sh`, `utils.sh`, `version.sh`,
-  `run_jupyter.sh`, `*.API.*`, `*.example.*`, `*_utils.py`, and
-  `test/test_docker_template.py`) come from the course project template
+  `run_jupyter.sh`, and `test/test_docker_template.py`) come from the course
+  project template
   - Their usage is described in `docker_scripts.README.md`
-  - The `*.API.*` and `*.example.*` notebooks and scripts are still the
-    template versions and do not yet contain project content
 
 ## Setup
 
@@ -308,7 +489,9 @@
 - Prerequisites:
   - Docker installed and running
   - A clone of the class repository
-  - Internet access, which is required to download the dataset from UCI
+  - Internet access to build the image and to download the dataset from
+    UCI. The API notebook and 107 of the 108 tests run without network
+    access
 
 - Go to the project directory:
 
@@ -417,10 +600,32 @@
   > ./docker_cmd.sh "cd /git_root/class_project/msml610/Fall2026/projects/UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer && python housing_agent.py \"Compare the two models.\""
   ```
 
-- Start JupyterLab (default port 8888):
+### Running the Notebooks
+
+- Start JupyterLab from the project directory on the host (default port
+  8888, change it with `-p`):
 
   ```bash
   > ./docker_jupyter.sh
+  ```
+
+- Open `localhost:8888`, open a notebook, and run it with Kernel > Restart
+  Kernel and Run All Cells
+- Alternatively, run a notebook from a fresh kernel without the browser.
+  Inside the container, from the project directory:
+
+  ```bash
+  > jupyter nbconvert --to notebook --execute --output /tmp/api.ipynb UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer.API.ipynb
+  > jupyter nbconvert --to notebook --execute --output /tmp/example.ipynb UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer.example.ipynb
+  ```
+
+  - Each notebook runs in a few seconds. The executed copies are written to
+    `/tmp`, so the saved notebooks are not changed
+- After editing a paired `.py` file, update its notebook with Jupytext. Use
+  an absolute path, because a relative path fails inside the container:
+
+  ```bash
+  > jupytext --sync $PWD/UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer.API.py
   ```
 
 ## Testing
@@ -431,17 +636,18 @@
   > python -m pytest test/test_housing_data.py test/test_housing_models.py test/test_housing_kernel.py test/test_housing_llm.py test/test_housing_agent.py test/test_housing_verify.py
   ```
 
-- Expected result: `71 passed`
+- Expected result: `108 passed`
 - No test calls a language model, and no test needs an API key or an Ollama
   server:
   - The agent tests replace the language model with a scripted chat service
-    that returns fixed function calls. The agent, Semantic Kernel's automatic
-    function invocation, the plugin, the models, and the trace run unchanged
+    that returns fixed function calls. The same service is used by the
+    notebooks. The agent, Semantic Kernel's automatic function invocation,
+    the plugin, the models, and the trace run unchanged
   - The plugin in the agent tests uses synthetic data
   - The Groq request format is checked with a mock HTTP transport, so no
     request is sent
 - Only `test_kernel_invocation` downloads the UCI dataset and requires
-  internet access. The other 70 tests also pass without network access
+  internet access. The other 107 tests also pass without network access
 - Test coverage:
 
   | Test file               | Tests | Verifies                                                                                     |
@@ -450,11 +656,12 @@
   | `test_housing_models.py` |    2 | Model training, metric validity, reproducibility with the fixed seed                          |
   | `test_housing_kernel.py` |    2 | Plugin registration and invocation through the kernel                                         |
   | `test_housing_llm.py`    |   17 | Provider configuration, required credentials, hidden API keys, Groq request without `name`    |
-  | `test_housing_agent.py`  |   20 | Function selection, results returned to the model, multi-step order, errors, rejected calls, invocation limit, caching |
-  | `test_housing_verify.py` |   20 | Metric check on real agent answers, rounding, mismatches, swapped models, unsupported values  |
+  | `test_housing_agent.py`  |   27 | Function selection, results returned to the model, multi-step order, errors, rejected calls, invocation limit, caching, `explain_models` |
+  | `test_housing_verify.py` |   50 | Metric and explanation checks on real agent answers, rounding, signs, tables, section lists, mismatches, unsupported values |
 
-- `test/test_docker_template.py` belongs to the course template and tests the
-  template notebooks. It is not part of the project test suite
+- `test/test_docker_template.py` runs the Docker scripts and both project
+  notebooks from the host. It is not part of the project test suite, and it
+  skips its tests where the `docker` command is not available
 
 ## Verified Results
 
@@ -512,8 +719,8 @@
 - Impurity-based importances can favor continuous features with many distinct
   values, and they describe the fitted model rather than causal effects on
   price
-- The coefficients and importances are printed by `housing_models.py`, but
-  they are not yet available to the agent as plugin functions
+- The coefficients and importances are printed by `housing_models.py` and
+  returned to the agent by the `explain_models` plugin function
 
 ### Live Agent Runs
 
@@ -548,9 +755,8 @@
 
 ## Current Scope and Limitations
 
-- The agent currently has two plugin functions. Exploratory data analysis,
-  correlation analysis, cross-validation, and model explanations (e.g.,
-  coefficients and feature importances) are not yet available as plugin
+- The agent has three plugin functions. Exploratory data analysis,
+  correlation analysis, and cross-validation are not yet available as plugin
   functions
 - Model evaluation uses a single train/test split. Cross-validation is not
   yet implemented
@@ -563,14 +769,16 @@
 - The `openai/gpt-oss-120b` model on Groq does not issue parallel function
   calls, so each function call takes one model request, and it occasionally
   sends invalid arguments that cost an extra request
-- The metric check covers only labeled dataset facts and model metrics. It
-  does not validate explanations
+- The answer check covers labeled dataset facts, model metrics, and the
+  coefficients and importances it can read. It does not check reasoning,
+  wording, or causal claims
 - The dataset is downloaded once per plugin instance (i.e., once per script
   run), so running the project requires access to the UCI repository
 - The Python dependencies in `requirements.txt` are not pinned to specific
   versions, so a rebuilt image may install newer versions than those listed
   in [Verified Results](#verified-results)
-- The project notebooks do not yet contain project content
+- The example notebook needs internet access for the dataset. Its default
+  answers are recorded Groq answers, not new model output
 
 ## Troubleshooting
 
@@ -595,7 +803,11 @@
     Do not disable it with `-p no:cacheprovider`
 - **Network or download errors from `ucimlrepo`**
   - The dataset is fetched from the UCI repository. Check the internet
-    connection and retry
+    connection and retry. The UCI server sometimes returns HTTP 502 for a
+    short time, so retrying a minute later usually works
+- **`jupytext` reports that the `.py` file does not exist**
+  - Pass an absolute path inside the container, e.g.,
+    `jupytext --sync $PWD/<file>.py`
 
 ## Team
 

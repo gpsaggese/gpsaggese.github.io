@@ -60,10 +60,14 @@ merged as plain Python.
      example `~/src`).
 2. **A W&B account** for Weave, with an API key from
    <https://wandb.ai/authorize>.
-3. **A Hugging Face account with access to
+3. **Optional: access to
    [`gtfintechlab/FOMC-RoBERTa`](https://huggingface.co/gtfintechlab/FOMC-RoBERTa).**
-   The model is gated: request access on the model page (approval is manual
-   and can take time), then create a **read** token at
+   The official model is gated: its authors approve access requests by hand,
+   which can take weeks. Without access, `FomcRobertaModel` falls back to a
+   public copy of the same model,
+   [`tim9510019/FOMC-RoBERTa`](https://huggingface.co/tim9510019/FOMC-RoBERTa),
+   which the instructor approved on issue #657, and logs a warning. To use the
+   official model, request access on its page and create a **read** token at
    <https://huggingface.co/settings/tokens>. A fine-grained token also needs
    the permission to read public gated repos you have access to.
 
@@ -80,7 +84,7 @@ never committed:
 
 ```bash
 WANDB_API_KEY=<your W&B API key>
-HF_TOKEN=<your Hugging Face read token>
+HF_TOKEN=<your Hugging Face read token, optional>
 ```
 
 Build the image (the first build downloads PyTorch and takes several minutes):
@@ -114,19 +118,20 @@ The full project. Results go to the Weave project `msml610-weave-fomc`.
 
 - **First run**: downloads the labeled sentences, about 85 FOMC statements,
   11 years of Treasury yield files, and two Hugging Face models (BART-MNLI,
-  about 1.6 GB, and FOMC-RoBERTa, about 1.4 GB). Expect 15–20 minutes,
-  mostly for the downloads and the zero-shot evaluation.
+  about 1.6 GB, and FOMC-RoBERTa, about 1.4 GB). A full run takes about 30
+  minutes on a laptop CPU, mostly for the downloads and the zero-shot
+  evaluation.
 - **Later runs**: read everything from `data/`. Delete a file in `data/` to
   download it again.
-- The zero-shot model takes about 1 second per sentence on CPU, so its
-  evaluation on the 496 test sentences takes about 8 minutes.
+- The zero-shot model takes 1 to 2 seconds per sentence on CPU, so its
+  evaluation on the 496 test sentences takes 10 to 20 minutes.
 
 ## 6. Models and Evaluation
 
 | Model | Description | Where it comes from |
 |---|---|---|
 | `TfidfLogRegModel` | TF-IDF (unigrams and bigrams) + logistic regression | Fit on `train.csv` |
-| `FomcRobertaModel` | RoBERTa-large fine-tuned on FOMC sentences | [`gtfintechlab/FOMC-RoBERTa`](https://huggingface.co/gtfintechlab/FOMC-RoBERTa) |
+| `FomcRobertaModel` | RoBERTa-large fine-tuned on FOMC sentences | [`gtfintechlab/FOMC-RoBERTa`](https://huggingface.co/gtfintechlab/FOMC-RoBERTa), or its public copy [`tim9510019/FOMC-RoBERTa`](https://huggingface.co/tim9510019/FOMC-RoBERTa) without access |
 | `ZeroShotModel` | Zero-shot NLI classifier with a short description of each label | [`facebook/bart-large-mnli`](https://huggingface.co/facebook/bart-large-mnli) |
 
 Every model's `predict(sentence)` returns
@@ -171,7 +176,7 @@ The container follows the class template with these changes:
 
 | Symptom | Fix |
 |---|---|
-| `OSError: You are trying to access a gated repo` | Access to FOMC-RoBERTa is not approved yet, or `HF_TOKEN` is missing from `.env` |
+| Warning `No access to gtfintechlab/FOMC-RoBERTa ... using the public copy` | Expected without approved access: the notebook continues with the public copy |
 | `WANDB_API_KEY is missing` | Add the key to `.env` in the project folder |
 | `BuildKit is enabled but the buildx component is missing` | Install the buildx plugin (see Prerequisites) |
 | `docker_jupyter.sh` prints `denied: requested access to the resource is denied` | Harmless: the script tries to pull the image from Docker Hub first, then uses the local build |

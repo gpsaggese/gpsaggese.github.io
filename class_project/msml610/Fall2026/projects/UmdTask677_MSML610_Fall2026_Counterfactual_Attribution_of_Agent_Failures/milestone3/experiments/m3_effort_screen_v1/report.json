@@ -1,0 +1,485 @@
+{
+  "stage": "m3_effort_screen_v1",
+  "label": "Descriptive screen, no multiplicity correction, no claim.",
+  "feasibility": {
+    "jobs_planned": 160,
+    "jobs_completed": 156,
+    "jobs_not_completed": 4,
+    "settled_calls": 729,
+    "response_model_verified_on_every_call": true,
+    "every_call_reserved_under_the_effort_policy": true,
+    "prefix_and_board_preserved_on_every_fork": true,
+    "forced_reply_exactly_once_in_keep_arm": true,
+    "no_forced_reply_in_redecide_arm": true,
+    "settled_usd": 2.139221,
+    "usd_per_continuation": 0.013713,
+    "output_tokens_per_call_max": 32000,
+    "calls_at_max_output_tokens": 24,
+    "max_output_tokens": 32000,
+    "ledger_by_status": {
+      "settled": {
+        "requests": 729,
+        "usd": 2.139221
+      },
+      "uncertain_maximum_retained": {
+        "requests": 4,
+        "usd": 2.82
+      }
+    },
+    "ledger_total_usd": 4.959221,
+    "cap_usd": 8
+  },
+  "decisions": [
+    {
+      "decision_id": "krk-m4-1_trial0_step003",
+      "high": {
+        "keep": [
+          9,
+          10
+        ],
+        "redecide": [
+          10,
+          10
+        ],
+        "keep_interval": [
+          0.596,
+          0.982
+        ],
+        "redecide_interval": [
+          0.722,
+          1.0
+        ],
+        "G": 0.1,
+        "G_interval": [
+          -0.189,
+          0.404
+        ],
+        "fisher_p": 1.0,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          8,
+          30
+        ],
+        "redecide": [
+          27,
+          30
+        ],
+        "keep_interval": [
+          0.142,
+          0.444
+        ],
+        "redecide_interval": [
+          0.744,
+          0.965
+        ],
+        "G": 0.633,
+        "G_interval": [
+          0.397,
+          0.774
+        ],
+        "fisher_p": 9.50253150833373e-07,
+        "informative": true,
+        "holm_p": 1.2353290960833848e-05
+      }
+    },
+    {
+      "decision_id": "krk-m4-1_trial0_step005",
+      "high": {
+        "keep": [
+          0,
+          10
+        ],
+        "redecide": [
+          7,
+          10
+        ],
+        "keep_interval": [
+          0.0,
+          0.278
+        ],
+        "redecide_interval": [
+          0.397,
+          0.892
+        ],
+        "G": 0.7,
+        "G_interval": [
+          0.289,
+          0.892
+        ],
+        "fisher_p": 0.0030959752321981426,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          0,
+          30
+        ],
+        "redecide": [
+          16,
+          30
+        ],
+        "keep_interval": [
+          0.0,
+          0.114
+        ],
+        "redecide_interval": [
+          0.361,
+          0.698
+        ],
+        "G": 0.533,
+        "G_interval": [
+          0.327,
+          0.698
+        ],
+        "fisher_p": 1.9440445652776143e-06,
+        "informative": true,
+        "holm_p": 2.3328534783331372e-05
+      }
+    },
+    {
+      "decision_id": "krk-m4-1_trial1_step001",
+      "high": {
+        "keep": [
+          0,
+          10
+        ],
+        "redecide": [
+          7,
+          10
+        ],
+        "keep_interval": [
+          0.0,
+          0.278
+        ],
+        "redecide_interval": [
+          0.397,
+          0.892
+        ],
+        "G": 0.7,
+        "G_interval": [
+          0.289,
+          0.892
+        ],
+        "fisher_p": 0.0030959752321981426,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          0,
+          30
+        ],
+        "redecide": [
+          10,
+          30
+        ],
+        "keep_interval": [
+          0.0,
+          0.114
+        ],
+        "redecide_interval": [
+          0.192,
+          0.512
+        ],
+        "G": 0.333,
+        "G_interval": [
+          0.152,
+          0.512
+        ],
+        "fisher_p": 0.000797013131410139,
+        "informative": true,
+        "holm_p": 0.00876714444551153
+      }
+    },
+    {
+      "decision_id": "krk-m4-1_trial0_step001",
+      "high": {
+        "keep": [
+          8,
+          9
+        ],
+        "redecide": [
+          8,
+          10
+        ],
+        "keep_interval": [
+          0.565,
+          0.98
+        ],
+        "redecide_interval": [
+          0.49,
+          0.943
+        ],
+        "G": -0.089,
+        "G_interval": [
+          -0.412,
+          0.265
+        ],
+        "fisher_p": 1.0,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          25,
+          30
+        ],
+        "redecide": [
+          15,
+          30
+        ],
+        "keep_interval": [
+          0.664,
+          0.927
+        ],
+        "redecide_interval": [
+          0.332,
+          0.668
+        ],
+        "G": -0.333,
+        "G_interval": [
+          -0.526,
+          -0.095
+        ],
+        "fisher_p": 0.01269894629179263,
+        "informative": true,
+        "holm_p": 0.11429051662613367
+      }
+    },
+    {
+      "decision_id": "krk-m6-1_trial0_step001",
+      "high": {
+        "keep": [
+          4,
+          10
+        ],
+        "redecide": [
+          2,
+          10
+        ],
+        "keep_interval": [
+          0.168,
+          0.687
+        ],
+        "redecide_interval": [
+          0.057,
+          0.51
+        ],
+        "G": -0.2,
+        "G_interval": [
+          -0.521,
+          0.187
+        ],
+        "fisher_p": 0.628482972136223,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          7,
+          30
+        ],
+        "redecide": [
+          5,
+          30
+        ],
+        "keep_interval": [
+          0.118,
+          0.409
+        ],
+        "redecide_interval": [
+          0.073,
+          0.336
+        ],
+        "G": -0.067,
+        "G_interval": [
+          -0.266,
+          0.138
+        ],
+        "fisher_p": 0.7480497930241055,
+        "informative": true,
+        "holm_p": 1.0
+      }
+    },
+    {
+      "decision_id": "krk-m3-1_trial0_step001",
+      "high": {
+        "keep": [
+          2,
+          9
+        ],
+        "redecide": [
+          4,
+          10
+        ],
+        "keep_interval": [
+          0.063,
+          0.547
+        ],
+        "redecide_interval": [
+          0.168,
+          0.687
+        ],
+        "G": 0.178,
+        "G_interval": [
+          -0.222,
+          0.506
+        ],
+        "fisher_p": 0.628482972136223,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          0,
+          30
+        ],
+        "redecide": [
+          7,
+          30
+        ],
+        "keep_interval": [
+          0.0,
+          0.114
+        ],
+        "redecide_interval": [
+          0.118,
+          0.409
+        ],
+        "G": 0.233,
+        "G_interval": [
+          0.071,
+          0.409
+        ],
+        "fisher_p": 0.010542535074203227,
+        "informative": true,
+        "holm_p": 0.10542535074203227
+      }
+    },
+    {
+      "decision_id": "krk-m3-1_trial0_step003",
+      "high": {
+        "keep": [
+          0,
+          9
+        ],
+        "redecide": [
+          0,
+          9
+        ],
+        "keep_interval": [
+          0.0,
+          0.299
+        ],
+        "redecide_interval": [
+          0.0,
+          0.299
+        ],
+        "G": 0.0,
+        "G_interval": [
+          -0.299,
+          0.299
+        ],
+        "fisher_p": 1.0,
+        "informative": false
+      },
+      "medium": {
+        "keep": [
+          0,
+          30
+        ],
+        "redecide": [
+          0,
+          30
+        ],
+        "keep_interval": [
+          0.0,
+          0.114
+        ],
+        "redecide_interval": [
+          0.0,
+          0.114
+        ],
+        "G": 0.0,
+        "G_interval": [
+          -0.114,
+          0.114
+        ],
+        "fisher_p": 1.0,
+        "informative": false,
+        "holm_p": 1.0
+      }
+    },
+    {
+      "decision_id": "krk-m8-1_trial0_step003",
+      "high": {
+        "keep": [
+          0,
+          10
+        ],
+        "redecide": [
+          2,
+          10
+        ],
+        "keep_interval": [
+          0.0,
+          0.278
+        ],
+        "redecide_interval": [
+          0.057,
+          0.51
+        ],
+        "G": 0.2,
+        "G_interval": [
+          -0.112,
+          0.51
+        ],
+        "fisher_p": 0.47368421052631576,
+        "informative": true
+      },
+      "medium": {
+        "keep": [
+          0,
+          30
+        ],
+        "redecide": [
+          0,
+          30
+        ],
+        "keep_interval": [
+          0.0,
+          0.114
+        ],
+        "redecide_interval": [
+          0.0,
+          0.114
+        ],
+        "G": 0.0,
+        "G_interval": [
+          -0.114,
+          0.114
+        ],
+        "fisher_p": 1.0,
+        "informative": false,
+        "holm_p": 1.0
+      }
+    }
+  ],
+  "informative_decisions": 7,
+  "go_rule": "A decision is informative for the high-effort policy unless both arms are 0/10 (floor) or both 10/10 (ceiling). The policy goes to a confirmation of the transfer if at least 4 of the 8 decisions are informative.",
+  "go": true,
+  "wins_overall": {
+    "keep_original_reply": [
+      23,
+      77
+    ],
+    "redecide_reply": [
+      40,
+      79
+    ]
+  },
+  "ends_overall": {
+    "fifty_move_rule": 56,
+    "checkmate": 63,
+    "unfinished": 1,
+    "insufficient_material": 36
+  }
+}

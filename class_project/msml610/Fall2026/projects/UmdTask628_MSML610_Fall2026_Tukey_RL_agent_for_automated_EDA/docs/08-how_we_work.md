@@ -5,7 +5,7 @@
 ## Resources
 
 - Issue [#628](https://github.com/gpsaggese/gpsaggese.github.io/issues/628);
-  research Google Doc: to be linked from #628
+  [research Google Doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
 - Plan: [`04-plan.md`](04-plan.md); log: [`07-progress.md`](07-progress.md),
   one history row per day of work
 

@@ -35,6 +35,29 @@
   a random Black (adds noise that is not the agent's)
 - **Status**: accepted (2026-11-10)
 
+### `D8` (Sokoban is the second task family, in `milestone3/sokoban/`)
+
+- **Decision**: the second task family for Milestone 3 is Sokoban on the
+  DeepMind Boxoban levels (10x10, 4 boxes; Apache-2.0,
+  `google-deepmind/boxoban-levels` at commit `78011d8`). It follows `D1`-`D3`:
+  the agent's only commands are `play show` and `play move <steps>` (a string
+  of U, D, L, R, applied atomically); the whole state is the game record (level,
+  move budget, accepted commands); an exact A* solver says whether a position
+  is still solvable within the steps left, as the tablebase does in chess; the
+  game also ends when a box is pushed onto a dead square, like insufficient
+  material. Tasks are seeded, with a budget of the optimal length plus a slack.
+  The code lives in `milestone3/sokoban/`, with M3's virtualenv and tests,
+  so the Milestone 1 code at the project root is unchanged
+- **Why**: issue #677 asks for the analysis across task families; Sokoban has
+  an exact, free scorer and its failures (pushing a box into a corner, running
+  out of moves) are observable like the chess ones
+- **Alternatives**: Connect Four, SQLite or Python bug-fix tasks, other chess
+  endgames (chosen by Linu against these, 2026-11-29); Microban levels (license
+  less clear); code at the project root next to `caaf_chess.py` (would change
+  the Milestone 1 code)
+- **Status**: accepted (2026-11-29); environment, solver and referee built
+  without any model calls; agent wiring and paid runs not started
+
 ## Policy
 
 ### `D4` (Haiku 5.5 plays with thinking on)
