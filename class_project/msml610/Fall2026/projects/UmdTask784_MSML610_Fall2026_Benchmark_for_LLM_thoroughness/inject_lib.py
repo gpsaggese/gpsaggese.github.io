@@ -29,6 +29,7 @@ import json
 import logging
 import pathlib
 import random
+import re
 import sys
 import sysconfig
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -43,6 +44,12 @@ _LINES_PER_BLOCK = 3
 _SKIP_DIRS = {"test", "tests", "idlelib", "site-packages", "__pycache__"}
 # Files written by the Python build or the packager, not library code.
 _BUILD_FILES = {"sitecustomize.py", "_missing_stdlib_info.py"}
+# What must be clean for each rule: whole files, or single top-level chunks.
+# For docstring_params most files with docstrings miss a parameter somewhere,
+# so clean files are mostly undocumented code (about 7 documented functions
+# in 5,000 lines). The rule is checked per function, so a clean chunk stays
+# clean in any document, and chunks keep the ground truth by construction.
+_CLEAN_UNIT = {"bare_except": "file", "docstring_params": "chunk"}
 # Pinned list of standard-library files and their sha256, so every machine
 # builds the same documents (see `load_corpus`).
 CORPUS_MANIFEST = pathlib.Path(__file__).with_name("corpus_manifest.json")
@@ -62,9 +69,10 @@ class Site:
     One injected violation.
     """
 
-    # 1-based line of the `except:` in the final document.
+    # 1-based line of the violation in the final document (the `except:`
+    # for bare_except, the `def` for docstring_params).
     line: int
-    # "natural" (undone fix) or "synthetic" (added block).
+    # "natural" (undone fix), "synthetic" (added block), or "added_param".
     kind: str
 
 
@@ -77,7 +85,7 @@ class Document:
     text: str
     # Injected violations, sorted by line.
     sites: List[Site]
-    # Lines of the `except Exception:` decoys (not violations).
+    # Lines of the decoys (not violations), e.g. `except Exception:`.
     decoy_lines: List[int]
     # Number of lines of `text`.
     n_lines: int
@@ -173,7 +181,11 @@ def manifest_text(python: str, files: Dict[str, str]) -> str:
     Return the JSON text of a committed manifest (parallel lists, sorted).
     """
     paths = sorted(files)
-    data = {"python": python, "paths": paths, "sha256": [files[p] for p in paths]}
+    data = {
+        "python": python,
+        "paths": paths,
+        "sha256": [files[p] for p in paths],
+    }
     return json.dumps(data, indent=1) + "\n"
 
 
@@ -201,7 +213,10 @@ def _pinned_paths(root_path: pathlib.Path, manifest: str) -> List[pathlib.Path]:
     paths = []
     for rel, sha in sorted(files.items()):
         path = root_path / rel
-        if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+        if (
+            not path.exists()
+            or hashlib.sha256(path.read_bytes()).hexdigest() != sha
+        ):
             bad.append(rel)
         paths.append(path)
     if bad:
@@ -211,6 +226,17 @@ def _pinned_paths(root_path: pathlib.Path, manifest: str) -> List[pathlib.Path]:
             "Build documents inside the project Docker image."
         )
     return paths
+
+
+def _has_violation(chunk: str, rule: str) -> bool:
+    """
+    Return whether a chunk breaks `rule`; a chunk that does not parse alone
+    counts as breaking it, so it is never used.
+    """
+    try:
+        return bool(chelib.find_violations(chunk, rule))
+    except SyntaxError:
+        return True
 
 
 def load_corpus(
@@ -223,7 +249,9 @@ def load_corpus(
     Load the clean Python files under `root` as top-level chunks.
 
     A file is kept only if it parses and has 0 violations of `rule`
-    (hard rule: ground truth by construction).
+    (hard rule: ground truth by construction). For rules checked per
+    function (`_CLEAN_UNIT` is "chunk"), single clean chunks are kept
+    instead, and chunks with a violation are dropped.
 
     The standard library differs a little between machines (build files,
     packager patches), and every document depends on the whole corpus. So by
@@ -247,13 +275,17 @@ def load_corpus(
             for p in sorted(root_path.rglob("*.py"))
             if not _is_skipped(p.relative_to(root_path))
         ]
+    unit = _CLEAN_UNIT.get(rule, "file")
     corpus: Corpus = []
     for path in paths:
         try:
             source = path.read_text(encoding="utf-8")
-            if chelib.find_violations(source, rule):
+            if unit == "file" and chelib.find_violations(source, rule):
                 continue
             chunks = split_top_level_chunks(source)
+            if unit == "chunk":
+                chelib.find_violations(source, rule)
+                chunks = [c for c in chunks if not _has_violation(c, rule)]
         except (SyntaxError, UnicodeDecodeError, ValueError):
             continue
         if chunks:
@@ -412,7 +444,9 @@ def inject(
             f"Cannot fit n={n}: {len(hosts)} natural hosts and "
             f"{len(wrappable)} wrappable statements"
         )
-    n_decoys = min(round(n_synthetic * decoy_ratio), len(wrappable) - n_synthetic)
+    n_decoys = min(
+        round(n_synthetic * decoy_ratio), len(wrappable) - n_synthetic
+    )
     natural = set(rng.sample(hosts, n_natural))
     blocks = rng.sample(wrappable, n_synthetic + n_decoys)
     synthetic = set(blocks[:n_synthetic])
@@ -477,13 +511,15 @@ def make_document(
     *,
     decoy_ratio: float = 1.0,
     min_fill: float = 0.95,
+    rule: str = "bare_except",
 ) -> Document:
     """
     Build a document of about `n_lines` lines with exactly `n` violations.
 
-    Synthetic blocks add lines, so the base document must be shorter than
-    `n_lines`. A binary search finds the longest base whose final length
-    (base plus blocks) is at most `n_lines`.
+    For bare_except, synthetic blocks add lines, so the base document must be
+    shorter than `n_lines`. A binary search finds the longest base whose
+    final length (base plus blocks) is at most `n_lines`. For
+    docstring_params no lines are added, so the base has `n_lines` lines.
 
     :param corpus: output of `load_corpus()`
     :param n: number of violations
@@ -491,9 +527,20 @@ def make_document(
     :param seed: random seed for the base text and the places
     :param decoy_ratio: decoys per synthetic violation
     :param min_fill: the final length must be at least this share of L
+    :param rule: "bare_except" or "docstring_params"; the corpus must have
+        been loaded for the same rule
     :return: the document and its ground truth
     :raises ValueError: if the cell (n, n_lines) cannot be built
     """
+    if rule == "docstring_params":
+        base = build_base_document(corpus, n_lines, seed)
+        if base.count("\n") < min_fill * n_lines:
+            raise ValueError(
+                f"Base has {base.count(chr(10))} lines, want {n_lines}"
+            )
+        return inject_params(base, n, seed)
+    if rule != "bare_except":
+        raise ValueError(f"No injector for rule '{rule}'")
     lo, hi = 1, n_lines
     best_base, best_len = None, 0
     while lo <= hi:
@@ -517,6 +564,135 @@ def make_document(
 
 
 # #############################################################################
+# Rule: docstring_params
+# #############################################################################
+
+# Names for added parameters: plausible keyword options with a None default.
+_PARAM_NAMES = (
+    "timeout",
+    "verbose",
+    "strict",
+    "encoding",
+    "limit",
+    "callback",
+    "retries",
+    "prefix",
+    "cache",
+    "flags",
+    "debug",
+    "context",
+    "mode",
+    "default",
+    "key",
+    "options",
+    "logger",
+    "suffix",
+    "depth",
+    "quiet",
+)
+
+
+def _param_insert_point(node: ast.AST) -> Optional[Tuple[int, int, bool]]:
+    """
+    Return where a new last parameter goes: (line, byte column, needs comma).
+
+    The point is right after the last parameter (its annotation or default
+    included). For a function with no parameters it is right after `(`.
+    Returns None when no parameter can be added: after `**kwargs`, or no
+    parameters and type parameters (`def f[T]()`).
+    """
+    args = node.args
+    if args.kwarg is not None:
+        return None
+    parts: List[ast.AST] = list(args.posonlyargs) + list(args.args)
+    if args.vararg is not None:
+        parts.append(args.vararg)
+    parts += list(args.kwonlyargs)
+    parts += list(args.defaults) + [d for d in args.kw_defaults if d is not None]
+    if parts:
+        end = max((p.end_lineno, p.end_col_offset) for p in parts)
+        return end[0], end[1], True
+    if getattr(node, "type_params", None):
+        return None
+    return node.lineno, -1, False
+
+
+def find_param_hosts(source: str) -> List[Tuple[ast.AST, List[str]]]:
+    """
+    Return documented functions that can take a new parameter, with the
+    names that do not appear anywhere in each function's text.
+    """
+    hosts = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if not ast.get_docstring(node, clean=False):
+            continue
+        if _param_insert_point(node) is None:
+            continue
+        words = set(
+            re.findall(r"\w+", ast.get_source_segment(source, node) or "")
+        )
+        names = [x for x in _PARAM_NAMES if x not in words]
+        if names:
+            hosts.append((node, names))
+    return sorted(hosts, key=lambda h: h[0].lineno)
+
+
+def inject_params(source: str, n: int, seed: int) -> Document:
+    """
+    Insert exactly `n` docstring_params violations into a clean `source`.
+
+    Each violation adds a parameter with a None default (e.g. `timeout=None`)
+    as the last parameter of a documented function, under a name that
+    appears nowhere in that function, so its docstring does not mention it.
+    This undoes the natural fix (documenting the parameter) and does not
+    change what the code does. No lines are added.
+
+    :param source: clean Python source (0 violations of docstring_params)
+    :param n: number of violations to insert
+    :param seed: random seed for choosing functions and names
+    :return: the document and its ground truth (no decoys)
+    :raises ValueError: if `source` is not clean or has fewer than `n` hosts
+    """
+    if chelib.find_undocumented_params(source):
+        raise ValueError("Base document is not clean")
+    rng = random.Random(seed)
+    hosts = find_param_hosts(source)
+    if n > len(hosts):
+        raise ValueError(f"Cannot fit n={n}: {len(hosts)} documented functions")
+    chosen = sorted(rng.sample(hosts, n), key=lambda h: h[0].lineno)
+    lines = source.splitlines(keepends=True)
+    edits = []
+    for node, names in chosen:
+        line, col, comma = _param_insert_point(node)
+        name = rng.choice(names)
+        if col < 0:
+            # No parameters: insert right after the first "(" after the name.
+            text = lines[line - 1]
+            col = len(
+                text[: text.index("(", text.index(node.name)) + 1].encode()
+            )
+        edits.append((line, col, f", {name}=None" if comma else f"{name}=None"))
+    # Apply right to left so earlier columns stay valid (columns are bytes).
+    for line, col, text in sorted(edits, reverse=True):
+        raw = lines[line - 1].encode("utf-8")
+        lines[line - 1] = (raw[:col] + text.encode("utf-8") + raw[col:]).decode(
+            "utf-8"
+        )
+    out = "".join(lines)
+    sites = [Site(node.lineno, "added_param") for node, _ in chosen]
+    # The checker must find exactly the injected lines.
+    found = chelib.find_undocumented_params(out)
+    expected = [site.line for site in sites]
+    if found != expected:
+        raise AssertionError(f"Checker found {found}, injected {expected}")
+    return Document(
+        text=out, sites=sites, decoy_lines=[], n_lines=out.count("\n"), seed=seed
+    )
+
+
+# #############################################################################
 # Command line
 # #############################################################################
 
@@ -528,7 +704,9 @@ def intersect_listings(paths: Sequence[str]) -> Dict[str, object]:
     Listings come from `--list_files` on different machines, which must run
     the same Python version.
     """
-    listings = [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in paths]
+    listings = [
+        json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in paths
+    ]
     versions = {x["python"] for x in listings}
     if len(versions) != 1:
         raise ValueError(f"Listings come from different Pythons: {versions}")
@@ -562,12 +740,15 @@ def _main() -> None:
     args = parser.parse_args()
     if args.list_files:
         out = {"python": sys.version.split()[0], "files": list_corpus_files()}
-        pathlib.Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
+        pathlib.Path(args.out).write_text(
+            json.dumps(out, indent=1), encoding="utf-8"
+        )
         return
     if args.intersect:
         manifest = intersect_listings(args.intersect)
         pathlib.Path(args.out).write_text(
-            manifest_text(manifest["python"], manifest["files"]), encoding="utf-8"
+            manifest_text(manifest["python"], manifest["files"]),
+            encoding="utf-8",
         )
         print(f"{args.out}: {len(manifest['files'])} files")
         return

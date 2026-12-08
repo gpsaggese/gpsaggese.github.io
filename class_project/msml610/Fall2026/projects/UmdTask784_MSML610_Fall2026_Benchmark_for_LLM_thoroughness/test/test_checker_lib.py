@@ -1,9 +1,9 @@
 import logging
 import textwrap
 
-import helpers.hunit_test as hunitest
-
 import checker_lib as chelib
+
+import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
@@ -209,3 +209,47 @@ class Test_find_violations(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(ValueError):
             chelib.find_violations("x = 1\n", "no_such_rule")
+
+
+# #############################################################################
+# Test_find_undocumented_params
+# #############################################################################
+
+
+class Test_find_undocumented_params(hunitest.TestCase):
+    """
+    Test the docstring_params rule.
+    """
+
+    def test1(self) -> None:
+        """
+        Test documented, undocumented, method and decorated functions.
+        """
+        # Prepare inputs.
+        source = (
+            "def f(a, b):\n"
+            '    """Use a and b."""\n'
+            "def g(a, b):\n"
+            '    """Use a."""\n'
+            "def h(a):\n"
+            "    return a\n"
+            "class C:\n"
+            "    @staticmethod\n"
+            "    def m(self, x, *args, **kw):\n"
+            '        """Take x, args and kw."""\n'
+            "    def n(self, y):\n"
+            '        """Nothing here mentions why."""\n'
+        )
+        # Run test.
+        actual = chelib.find_undocumented_params(source)
+        # Check outputs: g misses b, n misses y; h has no docstring.
+        self.assertEqual(actual, [3, 11])
+
+    def test2(self) -> None:
+        """
+        Test that a mention must be a whole word.
+        """
+        # Prepare inputs.
+        source = 'def f(key):\n    """Use the keyboard."""\n'
+        # Run test and check outputs.
+        self.assertEqual(chelib.find_undocumented_params(source), [1])
