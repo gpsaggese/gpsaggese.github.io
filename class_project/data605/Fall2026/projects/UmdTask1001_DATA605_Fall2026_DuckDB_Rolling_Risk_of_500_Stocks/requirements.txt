@@ -1,0 +1,18 @@
+# Core: the engine under study and the two engines it is compared with.
+duckdb==2.0.1
+pandas==3.0.5
+polars==2.2.0
+pyarrow==26.0.1
+numpy==2.5.3
+
+# Data: daily bars of the S&P 500 members and of SPY.
+yfinance==1.8.0
+
+# Plots and notebook widgets.
+ipywidgets
+matplotlib==3.11.2
+seaborn==0.13.2
+tqdm
+
+# Dev.
+pytest
