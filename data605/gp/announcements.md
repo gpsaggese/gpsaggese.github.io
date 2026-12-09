@@ -138,3 +138,28 @@ Hello team,
   - Make sure to follow the instructions carefully (very carefully\!) since part
     of the class grade also comes from your ability to understand and follow
     directions
+
+## Last Class: One-on-One Project Work (Fall 2026)
+
+- Title: `Last class today (Dec 8): one-on-one project work`
+- Status: draft, not posted on ELMS
+
+Hello DATA605 team,
+
+We have covered all the topics of the class. Thank you for your attention and
+your questions during the semester.
+
+Our last class is today, Tuesday and we will use the class for one-on-one work
+on your projects. Pls use the form to reserve a spot so we know how needs help.
+
+How to come prepared:
+- Check the
+  [project instructions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md)
+  first: the answer may already be there
+- Write down your questions
+- Have your repo, GitHub issue, or notebook open, ready to share your screen
+- Tell me what you did, where you are blocked, and which decision you need
+  from me
+
+Best,
+GP
