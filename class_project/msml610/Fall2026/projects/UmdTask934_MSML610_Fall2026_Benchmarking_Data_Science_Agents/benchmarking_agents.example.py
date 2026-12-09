@@ -261,7 +261,10 @@ comparison_coverage = model_scores.notna().sum(axis=1).sort_values(
 )
 print("models_on_two_or_more_selected_splits=",
       int((comparison_coverage >= 2).sum()))
-display(model_scores.head(10))
+multi_benchmark_models = comparison_coverage.loc[
+    comparison_coverage >= 2
+].index
+display(model_scores.loc[multi_benchmark_models].head(10))
 
 # %% [markdown]
 # ## Cell 2.1: Compare benchmark rankings
@@ -282,6 +285,9 @@ display(model_scores.head(10))
 # - The `n` beside every cell is the number of shared models, not submissions
 # - Small samples give wide intervals; the DSBench pairs below the threshold
 #   are deliberately not estimated
+# - GAIA and MLE-bench have only 5 shared models; rho flips from 0.70 (max)
+#   to -0.30 (median), and the max 95% interval spans [-1, 1], so treat this
+#   result as unstable
 # - These associations are not causal: model versions, evaluation dates,
 #   scaffolds and tools differ across leaderboards
 
@@ -343,6 +349,8 @@ plt.show()
 # Compare GAIA's level rankings on validation and test, and MLE-bench's low,
 # medium and high competition rankings. Each model contributes its maximum
 # score per level. Small shared-model counts make these estimates uncertain.
+# The GAIA test n=371 includes opaque numeric labels such as 000, 1 and 11,
+# so interpret that stability estimate cautiously.
 
 # %%
 level_stability = pd.concat(

@@ -290,7 +290,8 @@ model_scores = bagutil.get_model_scores(
 median_model_scores = bagutil.get_model_scores(
     scores, splits=comparison_splits, agg="median"
 )
-display(model_scores.head())
+models_on_multiple_benchmarks = model_scores.notna().sum(axis=1) >= 2
+display(model_scores.loc[models_on_multiple_benchmarks].head())
 
 # %% [markdown]
 # ## Compute pairwise rank correlations
