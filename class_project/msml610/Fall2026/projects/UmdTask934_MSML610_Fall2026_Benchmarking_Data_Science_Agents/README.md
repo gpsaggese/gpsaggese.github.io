@@ -286,7 +286,7 @@ data/
   in the denominator. Recorded totals are 114 requests and 431,107 tokens,
   including estimates and resumed partial attempts; prior pilot charges are separate.
 - **Target**: The saved 2024 Hugging Face Agents and Llama-3-70B result is 16/53
-  (30.19%) on GAIA level-1 validation. The approved free-tier replacement uses
+  (30.19%) on GAIA level-1 validation. The chosen free-tier replacement uses
   Groq `openai/gpt-oss-120b` and `smolagents==1.26.0` `CodeAgent`.
   - This changes the model, framework, prompts, tools, and runtime limits.
   - It is an **adapted audit**, not an exact replication.
