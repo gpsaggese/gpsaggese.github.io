@@ -17,7 +17,7 @@
 | Step 3: What happens per horizon in different market conditions (no causal analysis yet, `D17`) | Nov 19 | Done | #926 |
 | Robustness: do the results hold with a different target? (#905) | Nov 26 | Done | #931, #932 |
 | Step 4: Trade only in volatile markets, walk-forward backtest with costs | Nov 26 | Done | #933 |
-| Step 5: Write-up (`tradability.report.md`), README, video, final PR | Dec 14 | In review | |
+| Step 5: Paper (`paper/`), blog (`tradability.blog.md`), README, video, final PR | Dec 18 | In review | #1077 |
 
 ## Built
 
@@ -148,7 +148,7 @@
 
 ## Next
 
-1. Step 5: video (write-up and README are in the final PR)
+1. Step 5: video (paper, blog, and README are in the final PR)
 2. Check the 1d volatile-market strategy on other coins or earlier years,
    to get more trades (after class)
 
@@ -178,6 +178,7 @@
 | 2026-11-14 | PRs #926, #931, #932, #933 merged |
 | 2026-11-27 | Office hours with GP: write up the results as a 5-6 page paper |
 | 2026-11-30 | Step 5: write-up and README |
+| 2026-12-09 | Step 5: paper in LaTeX (`paper/`) and blog, as asked in the final notice |
 
 ## Open Work
 

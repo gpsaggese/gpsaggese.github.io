@@ -9,7 +9,8 @@
   (@oladri-renuka), Sankeerth Billa (@sankeerth-billa), Srimlika Nomula
   (@srimlika)
 
-Start with the write-up: [`tradability.report.md`](tradability.report.md).
+Start with the paper, [`paper/paper.pdf`](paper/paper.pdf), or its short
+summary, the blog post [`tradability.blog.md`](tradability.blog.md).
 
 ## Main Results
 
@@ -30,7 +31,8 @@ Start with the write-up: [`tradability.report.md`](tradability.report.md).
 | `data/` | Downloaded prices, cached as parquet. Not committed; the notebooks create it |
 | `docs/` | Decisions, progress log, and data sources |
 | `test/` | Unit tests, including checks that no feature or prediction uses future data |
-| `tradability.report.figs/` | Figures used in the write-up |
+| `paper/` | The paper in LaTeX (`paper.tex` and one file per section), its figures, and the PDF |
+| `tradability.blog.figs/` | Figures used in the blog post |
 
 ## Description of Files
 
@@ -43,14 +45,15 @@ Start with the write-up: [`tradability.report.md`](tradability.report.md).
 | `docs/data_sources.reference.md` | Where each dataset comes from and how to get it | Docs |
 | `exercise1.ipynb` | Step 0: chance of profit against the hit rate; corrected minimum hit rate p\* | Notebook |
 | `exercise1_spy.ipynb` | Step 0 on SPY next to BTC, with and without the overnight bar | Notebook |
+| `paper/paper.pdf` | The paper: question, data, method, experiments, related work, limitations | Docs |
 | `predict_utils.py` | Walk-forward split, the three models, four training targets, hit rates, PnL, cost sweep | Library |
 | `regime_utils.py` | Labels each bar as calm, normal, or volatile, and falling, flat, or rising, from past data | Library |
 | `tradability.backtest.ipynb` | Step 4: backtest that trades only in volatile markets, with costs | Notebook |
+| `tradability.blog.md` | Blog post: short summary of the results for a general reader | Docs |
 | `tradability.data.ipynb` | Step 1: data quality, features, labels per horizon | Notebook |
 | `tradability.gaps.ipynb` | The 15 Binance outages: when they happen and what data they cost | Notebook |
 | `tradability.models.ipynb` | Step 2: three models per horizon, tested on 2022-2026, with costs | Notebook |
 | `tradability.regimes.ipynb` | Step 3: the step 2 results split by market condition | Notebook |
-| `tradability.report.md` | The write-up: question, method, results, what worked, lessons, limits | Docs |
 | `tradability.targets.ipynb` | Robustness: the step 2 model trained on four targets | Notebook |
 | `tradability_utils.py` | Loads Binance and Yahoo prices, simulates PnL for a hit rate, effective number of trades | Library |
 
@@ -82,6 +85,12 @@ Run the commands from this directory.
   ```bash
   > jupyter nbconvert --to notebook --execute --inplace tradability.models.ipynb
   > jupytext --sync tradability.models.ipynb
+  ```
+
+- Build the paper PDF (LaTeX runs in a Docker container), from the `paper` dir:
+  ```bash
+  > CSFY_DOCKER_ENGINE=docker PYTHONPATH=$(git rev-parse --show-toplevel)/helpers_root \
+      make RUN_LATEX_ACTIONS="--skip_action open_pdf"
   ```
 
 Data:
