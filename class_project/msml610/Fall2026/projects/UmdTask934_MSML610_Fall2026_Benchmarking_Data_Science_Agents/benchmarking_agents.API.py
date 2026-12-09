@@ -269,3 +269,100 @@ display(
     .reset_index()
 )
 display(scores.head())
+
+# %% [markdown]
+# ## Select one score per model and benchmark
+#
+# `get_model_scores()` selects one split per benchmark, keeps overall rows,
+# and aggregates submissions from the same model. The default maximum shows
+# each model's best submitted system; the median is a sensitivity check.
+
+# %%
+comparison_splits = {
+    "swe_bench": "verified",
+    "gaia": "test",
+    "mle_bench": "main",
+    "dsbench": "data_analysis",
+}
+model_scores = bagutil.get_model_scores(
+    scores, splits=comparison_splits, agg="max"
+)
+median_model_scores = bagutil.get_model_scores(
+    scores, splits=comparison_splits, agg="median"
+)
+display(model_scores.head())
+
+# %% [markdown]
+# ## Compute pairwise rank correlations
+#
+# `compute_rank_correlations()` compares only models scored on both
+# benchmarks. It reports the shared-model count and a model-resampled
+# bootstrap 95% interval; pairs with fewer than five models are not estimated.
+
+# %%
+rank_correlations = bagutil.compute_rank_correlations(
+    model_scores, min_n=5, n_boot=1000, seed=0
+)
+display(rank_correlations)
+
+# %% [markdown]
+# ## Check difficulty-level stability
+#
+# `compute_level_stability()` compares rankings between difficulty levels
+# within one benchmark and split. It reduces multiple submissions per model
+# and level to their maximum score.
+
+# %%
+level_stability = pd.concat(
+    [
+        bagutil.compute_level_stability(
+            scores, benchmark="gaia", split="validation",
+            levels=["level1", "level2", "level3"],
+        ),
+        bagutil.compute_level_stability(
+            scores, benchmark="gaia", split="test",
+            levels=["level1", "level2", "level3"],
+        ),
+        bagutil.compute_level_stability(
+            scores, benchmark="mle_bench", split="main",
+            levels=["low", "medium", "high"],
+        ),
+    ],
+    ignore_index=True,
+)
+display(level_stability)
+
+# %% [markdown]
+# ## Plot the correlation heatmap
+#
+# `plot_correlation_heatmap()` annotates each pair with Spearman's rho and
+# its sample size. An `NA` cell is below the minimum sample-size threshold.
+
+# %%
+ax = bagutil.plot_correlation_heatmap(rank_correlations)
+display(ax.figure)
+
+# %% [markdown]
+# ## Plot a pair of benchmark scores
+#
+# `plot_capability_scatter()` labels each model shared by the selected
+# benchmarks. The axes retain their original score scales; compare ranks,
+# not the raw values across different metrics.
+
+# %%
+ax = bagutil.plot_capability_scatter(
+    model_scores, x="swe_bench", y="gaia"
+)
+display(ax.figure)
+
+# %% [markdown]
+# ## Plot rank percentiles across benchmarks
+#
+# `plot_capability_radar()` puts each benchmark on a within-benchmark rank
+# percentile scale. Missing scores remain gaps and are not treated as zero.
+
+# %%
+radar_coverage = model_scores.notna().sum(axis=1)
+radar_models = radar_coverage.loc[radar_coverage >= 3].head(4).index.tolist()
+ax = bagutil.plot_capability_radar(model_scores, models=radar_models)
+display(ax.figure)

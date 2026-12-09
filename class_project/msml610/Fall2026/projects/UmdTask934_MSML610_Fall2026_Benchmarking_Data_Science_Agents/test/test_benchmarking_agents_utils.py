@@ -1265,3 +1265,319 @@ class Test_plot_taxonomy_heatmap(hunitest.TestCase):
         self.assertEqual(cells[0][2], 1)
         self.assertEqual(cells[1][2], 0)
         plt.close(ax.figure)
+
+
+# #############################################################################
+# Correlation
+# #############################################################################
+
+
+class Test_get_model_scores(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.get_model_scores()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test max and median aggregation, split selection, and missing values.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(model="gpt-4o", score=0.4, agent="Agent A"),
+                _make_row(model="gpt-4o", score=0.8, agent="Agent B"),
+                _make_row(
+                    benchmark="gaia",
+                    split="test",
+                    model="gpt-4o",
+                    score=0.7,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="test",
+                    model="gpt-4o",
+                    difficulty="level1",
+                    score=0.99,
+                ),
+                _make_row(model="o3", score=0.6),
+                _make_row(model="unknown", score=1.0),
+            ],
+            ignore_index=True,
+        )
+        splits = {"swe_bench": "verified", "gaia": "test", "mle_bench": "main"}
+        # Run tests.
+        maximum = bagutil.get_model_scores(df, splits=splits)
+        median = bagutil.get_model_scores(df, splits=splits, agg="median")
+        # Check outputs.
+        self.assertEqual(list(maximum.columns), list(splits))
+        self.assertEqual(list(maximum.index), ["gpt-4o", "o3"])
+        self.assertAlmostEqual(maximum.loc["gpt-4o", "swe_bench"], 0.8)
+        self.assertAlmostEqual(median.loc["gpt-4o", "swe_bench"], 0.6)
+        self.assertAlmostEqual(maximum.loc["gpt-4o", "gaia"], 0.7)
+        self.assertTrue(pd.isna(maximum.loc["gpt-4o", "mle_bench"]))
+
+
+class Test_compute_rank_correlations(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.compute_rank_correlations()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test perfectly matching rankings.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {"swe_bench": [0.1, 0.2, 0.3, 0.4, 0.5], "gaia": [1, 2, 3, 4, 5]},
+            index=["a", "b", "c", "d", "e"],
+        )
+        # Run test.
+        actual = bagutil.compute_rank_correlations(
+            scores, n_boot=50, seed=3
+        ).iloc[0]
+        # Check outputs.
+        self.assertEqual(actual["n"], 5)
+        self.assertAlmostEqual(actual["spearman"], 1.0)
+
+    def test2(self) -> None:
+        """
+        Test perfectly reversed rankings.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {"swe_bench": [1, 2, 3, 4, 5], "gaia": [5, 4, 3, 2, 1]}
+        )
+        # Run test.
+        actual = bagutil.compute_rank_correlations(
+            scores, n_boot=50, seed=3
+        ).iloc[0]
+        # Check outputs.
+        self.assertAlmostEqual(actual["spearman"], -1.0)
+
+    def test3(self) -> None:
+        """
+        Test that a pair below the minimum count has no coefficient or CI.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [1, 2, 3, 4],
+                "gaia": [4, 3, 2, float("nan")],
+            }
+        )
+        # Run test.
+        actual = bagutil.compute_rank_correlations(
+            scores, min_n=5, n_boot=20
+        ).iloc[0]
+        # Check outputs.
+        self.assertEqual(actual["n"], 3)
+        self.assertTrue(pd.isna(actual["spearman"]))
+        self.assertTrue(pd.isna(actual["ci_low"]))
+        self.assertTrue(pd.isna(actual["ci_high"]))
+
+    def test4(self) -> None:
+        """
+        Test that the same seed produces the same confidence interval.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [1, 3, 2, 5, 4, 6],
+                "gaia": [2, 1, 4, 3, 6, 5],
+            }
+        )
+        # Run tests.
+        actual1 = bagutil.compute_rank_correlations(
+            scores, n_boot=100, seed=9
+        )
+        actual2 = bagutil.compute_rank_correlations(
+            scores, n_boot=100, seed=9
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual1, actual2)
+
+
+class Test_compute_level_stability(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.compute_level_stability()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test max-over-agents scores and shared models for each level pair.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-a",
+                    difficulty="level1",
+                    score=0.1,
+                    agent="Agent A",
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-a",
+                    difficulty="level1",
+                    score=0.2,
+                    agent="Agent B",
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-b",
+                    difficulty="level1",
+                    score=0.5,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-c",
+                    difficulty="level1",
+                    score=0.8,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-a",
+                    difficulty="level2",
+                    score=0.3,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-b",
+                    difficulty="level2",
+                    score=0.4,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-c",
+                    difficulty="level2",
+                    score=0.7,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="other-split",
+                    difficulty="level1",
+                    score=0.9,
+                ),
+            ],
+            ignore_index=True,
+        )
+        # Run test.
+        actual = bagutil.compute_level_stability(
+            df, benchmark="gaia", split="validation", levels=["level1", "level2"]
+        ).iloc[0]
+        # Check outputs.
+        self.assertEqual(actual["n"], 3)
+        self.assertAlmostEqual(actual["spearman"], 1.0)
+
+
+class Test_plot_correlation_heatmap(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_correlation_heatmap()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the heatmap labels and annotations for skipped pairs.
+        """
+        # Prepare inputs.
+        corr = pd.DataFrame(
+            [
+                {
+                    "benchmark_a": "swe_bench",
+                    "benchmark_b": "gaia",
+                    "n": 7,
+                    "spearman": 0.5,
+                    "ci_low": 0.1,
+                    "ci_high": 0.9,
+                },
+                {
+                    "benchmark_a": "swe_bench",
+                    "benchmark_b": "mle_bench",
+                    "n": 3,
+                    "spearman": float("nan"),
+                    "ci_low": float("nan"),
+                    "ci_high": float("nan"),
+                },
+            ]
+        )
+        # Run test.
+        ax = bagutil.plot_correlation_heatmap(corr)
+        self.addCleanup(plt.close, ax.figure)
+        # Check outputs.
+        self.assertEqual(
+            [label.get_text() for label in ax.get_xticklabels()],
+            ["SWE-bench", "GAIA", "MLE-bench", "DSBench"],
+        )
+        annotations = [text.get_text() for text in ax.texts]
+        self.assertIn("rho=0.50\nn=7", annotations)
+        self.assertIn("NA\nn=3", annotations)
+
+
+class Test_plot_capability_scatter(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_capability_scatter()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that scatter plots label shared models only.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [0.2, 0.8, 0.4],
+                "gaia": [0.3, float("nan"), 0.7],
+            },
+            index=["model-a", "model-b", "model-c"],
+        )
+        # Run test.
+        ax = bagutil.plot_capability_scatter(
+            scores, x="swe_bench", y="gaia"
+        )
+        self.addCleanup(plt.close, ax.figure)
+        # Check outputs.
+        self.assertEqual(len(ax.collections[0].get_offsets()), 2)
+        self.assertEqual(
+            [text.get_text() for text in ax.texts], ["model-a", "model-c"]
+        )
+
+
+class Test_plot_capability_radar(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_capability_radar()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test radar labels and preservation of missing benchmark scores.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [0.2, 0.8],
+                "gaia": [0.5, 0.3],
+                "mle_bench": [0.4, float("nan")],
+            },
+            index=["model-a", "model-b"],
+        )
+        # Run test.
+        ax = bagutil.plot_capability_radar(
+            scores, models=["model-a", "model-b"]
+        )
+        self.addCleanup(plt.close, ax.figure)
+        # Check outputs.
+        self.assertEqual(
+            [label.get_text() for label in ax.get_xticklabels()],
+            ["SWE-bench", "GAIA", "MLE-bench"],
+        )
+        self.assertEqual(len(ax.lines), 2)
+        self.assertTrue(pd.isna(ax.lines[1].get_ydata()[2]))

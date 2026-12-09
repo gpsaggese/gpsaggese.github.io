@@ -28,6 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import matplotlib.axes as maxes
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 import helpers.hdbg as hdbg
@@ -62,6 +63,13 @@ SCHEMA_COLUMNS: List[str] = [
 
 # Benchmarks that the table can hold (PR 2 extends this set).
 BENCHMARKS: List[str] = ["swe_bench", "gaia", "mle_bench", "dsbench"]
+
+_BENCHMARK_LABELS: Dict[str, str] = {
+    "swe_bench": "SWE-bench",
+    "gaia": "GAIA",
+    "mle_bench": "MLE-bench",
+    "dsbench": "DSBench",
+}
 
 # Format of the `date` and `retrieved` columns.
 _DATE_FORMAT = "%Y-%m-%d"
@@ -252,6 +260,220 @@ def get_model_coverage(df: pd.DataFrame) -> pd.DataFrame:
     coverage = coverage.set_index("model")
     coverage.columns.name = None
     return coverage
+
+
+# #############################################################################
+# Correlation
+# #############################################################################
+
+
+def get_model_scores(
+    df: pd.DataFrame, *, splits: Dict[str, str], agg: str = "max"
+) -> pd.DataFrame:
+    """
+    Return one overall score per model and selected benchmark.
+
+    Only `difficulty="all"` rows are used. Multiple submissions for one model
+    and benchmark are combined with `agg`; models with no score on a benchmark
+    remain NaN. Rows for `unknown` models are excluded.
+
+    :param df: unified scores table
+    :param splits: benchmark-to-split selection
+    :param agg: `max` or `median` across agents and submissions
+    :return: model-indexed scores with one column per selected benchmark
+    """
+    validate_scores(df)
+    hdbg.dassert_isinstance(splits, dict)
+    hdbg.dassert_lt(0, len(splits), "At least one benchmark split is required")
+    hdbg.dassert(
+        all(benchmark in BENCHMARKS for benchmark in splits),
+        "Unknown benchmark in splits: %s",
+        splits,
+    )
+    hdbg.dassert(
+        all(isinstance(split, str) and split for split in splits.values()),
+        "Each split must be a non-empty string: %s",
+        splits,
+    )
+    hdbg.dassert_in(agg, ["max", "median"], "Unsupported aggregation: %s", agg)
+    selected = df.loc[df["benchmark"].isin(splits)].copy()
+    selected = selected.loc[
+        selected["split"].eq(selected["benchmark"].map(splits))
+        & selected["difficulty"].eq("all")
+        & selected["model"].ne("unknown")
+    ]
+    model_scores = (
+        selected.groupby(["model", "benchmark"])["score"]
+        .agg(agg)
+        .unstack("benchmark")
+        .reindex(columns=list(splits))
+    )
+    model_scores.index.name = "model"
+    model_scores.columns.name = None
+    return model_scores
+
+
+def _spearman_correlation(x: pd.Series, y: pd.Series) -> float:
+    """
+    Compute Spearman correlation using pandas only.
+
+    :param x: first score vector
+    :param y: second score vector
+    :return: Spearman's rho, or NaN when it is undefined
+    """
+    paired = pd.DataFrame({"x": x, "y": y})
+    return float(paired.corr(method="spearman").loc["x", "y"])
+
+
+def compute_rank_correlations(
+    scores: pd.DataFrame,
+    *,
+    min_n: int = 5,
+    n_boot: int = 1000,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """
+    Compute pairwise Spearman correlations and bootstrap confidence intervals.
+
+    Models are the resampling units. A pair with fewer than `min_n` shared
+    models keeps its sample size and has NaN correlation and interval bounds.
+
+    :param scores: model-indexed score matrix
+    :param min_n: minimum number of shared models required
+    :param n_boot: number of bootstrap resamples
+    :param seed: random seed for reproducible resampling
+    :return: pairwise benchmark correlations with sample sizes and 95% CIs
+    """
+    hdbg.dassert_isinstance(scores, pd.DataFrame)
+    hdbg.dassert_lte(2, len(scores.columns), "At least two benchmarks are needed")
+    hdbg.dassert(scores.index.is_unique, "Scores must have one row per model")
+    hdbg.dassert_lte(2, min_n, "min_n must be at least 2")
+    hdbg.dassert_lte(1, n_boot, "n_boot must be positive")
+    hdbg.dassert_lte(0, seed, "seed must be non-negative")
+    rows = []
+    rng = np.random.default_rng(seed)
+    benchmarks = list(scores.columns)
+    for i, benchmark_a in enumerate(benchmarks):
+        for benchmark_b in benchmarks[i + 1 :]:
+            pair = scores[[benchmark_a, benchmark_b]].apply(
+                pd.to_numeric, errors="raise"
+            ).dropna()
+            n = len(pair)
+            rho = float("nan")
+            ci_low = float("nan")
+            ci_high = float("nan")
+            if n >= min_n:
+                rho = _spearman_correlation(pair[benchmark_a], pair[benchmark_b])
+                if np.isfinite(rho):
+                    estimates = []
+                    values = pair.to_numpy(dtype=float)
+                    for _ in range(n_boot):
+                        sample = rng.integers(0, n, size=n)
+                        estimate = _spearman_correlation(
+                            pd.Series(values[sample, 0]),
+                            pd.Series(values[sample, 1]),
+                        )
+                        if np.isfinite(estimate):
+                            estimates.append(estimate)
+                    if estimates:
+                        ci_low, ci_high = np.percentile(
+                            estimates, [2.5, 97.5]
+                        )
+            rows.append(
+                {
+                    "benchmark_a": benchmark_a,
+                    "benchmark_b": benchmark_b,
+                    "n": n,
+                    "spearman": rho,
+                    "ci_low": ci_low,
+                    "ci_high": ci_high,
+                }
+            )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "benchmark_a",
+            "benchmark_b",
+            "n",
+            "spearman",
+            "ci_low",
+            "ci_high",
+        ],
+    )
+
+
+def compute_level_stability(
+    df: pd.DataFrame,
+    *,
+    benchmark: str,
+    split: str,
+    levels: List[str],
+) -> pd.DataFrame:
+    """
+    Compare model rankings across difficulty levels within one benchmark.
+
+    Multiple submissions by the same model at one level are reduced to their
+    maximum score before comparing the levels.
+
+    :param df: unified scores table
+    :param benchmark: benchmark identifier
+    :param split: benchmark split to analyze
+    :param levels: difficulty levels to compare
+    :return: one Spearman correlation and shared-model count per level pair
+    """
+    validate_scores(df)
+    hdbg.dassert_in(benchmark, BENCHMARKS)
+    hdbg.dassert_isinstance(levels, list)
+    hdbg.dassert_lte(2, len(levels), "At least two levels are required")
+    hdbg.dassert_eq(len(set(levels)), len(levels), "Levels must be unique")
+    selected = df.loc[
+        (df["benchmark"] == benchmark)
+        & (df["split"] == split)
+        & df["difficulty"].isin(levels)
+        & (df["model"] != "unknown")
+    ]
+    hdbg.dassert_lt(
+        0,
+        len(selected),
+        "No scores for benchmark '%s', split '%s', levels %s",
+        benchmark,
+        split,
+        levels,
+    )
+    level_scores = (
+        selected.groupby(["model", "difficulty"])["score"]
+        .max()
+        .unstack("difficulty")
+        .reindex(columns=levels)
+    )
+    rows = []
+    for i, level_a in enumerate(levels):
+        for level_b in levels[i + 1 :]:
+            pair = level_scores[[level_a, level_b]].dropna()
+            rho = float("nan")
+            if len(pair) >= 2:
+                rho = _spearman_correlation(pair[level_a], pair[level_b])
+            rows.append(
+                {
+                    "benchmark": benchmark,
+                    "split": split,
+                    "level_a": level_a,
+                    "level_b": level_b,
+                    "n": len(pair),
+                    "spearman": rho,
+                }
+            )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "benchmark",
+            "split",
+            "level_a",
+            "level_b",
+            "n",
+            "spearman",
+        ],
+    )
 
 
 # #############################################################################
@@ -1189,13 +1411,7 @@ def plot_best_score_over_time(
         linewidth=2,
         label="Best overall score to date",
     )
-    labels = {
-        "swe_bench": "SWE-bench",
-        "gaia": "GAIA",
-        "mle_bench": "MLE-bench",
-        "dsbench": "DSBench",
-    }
-    label = labels.get(benchmark, benchmark)
+    label = _BENCHMARK_LABELS.get(benchmark, benchmark)
     ax.set_title(f"{label} {split.title()}: best published score")
     ax.set_xlabel("Submission date")
     ax.set_ylabel("Score (fraction)")
@@ -1229,5 +1445,139 @@ def plot_taxonomy_heatmap(taxonomy: pd.DataFrame) -> maxes.Axes:
     ax.set_yticks(range(len(cells)), labels=taxonomy["benchmark"].tolist())
     ax.tick_params(axis="x", labelrotation=30)
     ax.set_title("Tools each benchmark requires")
+    ax.figure.tight_layout()
+    return ax
+
+
+def plot_correlation_heatmap(corr: pd.DataFrame) -> maxes.Axes:
+    """
+    Plot pairwise benchmark correlations with sample sizes.
+
+    :param corr: result returned by `compute_rank_correlations()`
+    :return: axes with rho and n annotated in each off-diagonal cell
+    """
+    expected_columns = [
+        "benchmark_a",
+        "benchmark_b",
+        "n",
+        "spearman",
+        "ci_low",
+        "ci_high",
+    ]
+    hdbg.dassert_eq(list(corr.columns), expected_columns)
+    n_benchmarks = len(BENCHMARKS)
+    values = np.full((n_benchmarks, n_benchmarks), np.nan)
+    counts = np.zeros((n_benchmarks, n_benchmarks), dtype=int)
+    for row in corr.itertuples(index=False):
+        hdbg.dassert_in(row.benchmark_a, BENCHMARKS)
+        hdbg.dassert_in(row.benchmark_b, BENCHMARKS)
+        i = BENCHMARKS.index(row.benchmark_a)
+        j = BENCHMARKS.index(row.benchmark_b)
+        values[i, j] = row.spearman
+        values[j, i] = row.spearman
+        counts[i, j] = row.n
+        counts[j, i] = row.n
+    cmap = plt.get_cmap("coolwarm").copy()
+    cmap.set_bad("#d9d9d9")
+    _, ax = plt.subplots(figsize=(7, 6))
+    image = ax.imshow(
+        np.ma.masked_invalid(values),
+        cmap=cmap,
+        vmin=-1,
+        vmax=1,
+        aspect="equal",
+    )
+    labels = [_BENCHMARK_LABELS.get(name, name) for name in BENCHMARKS]
+    ax.set_xticks(range(n_benchmarks), labels=labels, rotation=30, ha="right")
+    ax.set_yticks(range(n_benchmarks), labels=labels)
+    for i in range(n_benchmarks):
+        for j in range(n_benchmarks):
+            if i == j:
+                continue
+            rho = values[i, j]
+            annotation = (
+                f"rho={rho:.2f}\nn={counts[i, j]}"
+                if np.isfinite(rho)
+                else f"NA\nn={counts[i, j]}"
+            )
+            ax.text(j, i, annotation, ha="center", va="center")
+    ax.set_title("Cross-benchmark Spearman rank correlations")
+    ax.figure.colorbar(image, ax=ax, label="Spearman's rho")
+    ax.figure.tight_layout()
+    return ax
+
+
+def plot_capability_scatter(
+    scores: pd.DataFrame, *, x: str, y: str
+) -> maxes.Axes:
+    """
+    Plot one labeled point per model shared by two benchmarks.
+
+    :param scores: model-indexed score matrix
+    :param x: benchmark column for the horizontal axis
+    :param y: benchmark column for the vertical axis
+    :return: axes with shared models labeled
+    """
+    hdbg.dassert_in(x, scores.columns)
+    hdbg.dassert_in(y, scores.columns)
+    paired = scores[[x, y]].dropna()
+    hdbg.dassert_lt(
+        0, len(paired), "No models are shared by '%s' and '%s'", x, y
+    )
+    _, ax = plt.subplots(figsize=(8, 6))
+    ax.scatter(paired[x], paired[y])
+    for model, row in paired.iterrows():
+        ax.annotate(model, (row[x], row[y]), xytext=(3, 3), textcoords="offset points")
+    ax.set_xlabel(_BENCHMARK_LABELS.get(x, x) + " score")
+    ax.set_ylabel(_BENCHMARK_LABELS.get(y, y) + " score")
+    ax.set_title(f"{_BENCHMARK_LABELS.get(x, x)} vs. {_BENCHMARK_LABELS.get(y, y)}")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.grid(True, alpha=0.3)
+    ax.figure.tight_layout()
+    return ax
+
+
+def plot_capability_radar(
+    scores: pd.DataFrame, *, models: List[str]
+) -> maxes.Axes:
+    """
+    Compare selected models using within-benchmark rank percentiles.
+
+    Missing model/benchmark scores remain gaps rather than being treated as
+    zero. A percentile near one indicates a stronger relative score.
+
+    :param scores: model-indexed score matrix
+    :param models: model names to plot
+    :return: polar axes with one rank-percentile line per model
+    """
+    hdbg.dassert_lte(3, len(scores.columns), "At least three benchmarks are needed")
+    hdbg.dassert_isinstance(models, list)
+    hdbg.dassert_lt(0, len(models), "At least one model is required")
+    hdbg.dassert_eq(len(set(models)), len(models), "Models must be unique")
+    missing_models = [model for model in models if model not in scores.index]
+    hdbg.dassert(not missing_models, "Unknown models: %s", missing_models)
+    percentiles = scores.rank(axis=0, method="average", pct=True)
+    angles = np.linspace(0, 2 * np.pi, len(scores.columns), endpoint=False)
+    closed_angles = np.append(angles, angles[0])
+    _, ax = plt.subplots(
+        figsize=(7, 7), subplot_kw={"projection": "polar"}
+    )
+    for model in models:
+        values = percentiles.loc[model].to_numpy(dtype=float)
+        ax.plot(
+            closed_angles,
+            np.append(values, values[0]),
+            marker="o",
+            label=model,
+        )
+    labels = [
+        _BENCHMARK_LABELS.get(name, name) for name in scores.columns
+    ]
+    ax.set_xticks(angles, labels=labels)
+    ax.set_ylim(0, 1)
+    ax.set_yticks([0.25, 0.5, 0.75, 1.0])
+    ax.set_title("Model rank percentile by benchmark")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.05, 1.05))
     ax.figure.tight_layout()
     return ax
