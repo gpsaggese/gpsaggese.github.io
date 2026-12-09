@@ -11,14 +11,35 @@
       "mismatches": []
     },
     "template": {
-      "typed": "What is 12 * 24 - 150?",
-      "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
-      "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "cases": [
+        {
+          "typed": "What is 12 * 24 - 150?",
+          "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "ok": true
+        },
+        {
+          "typed": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+          "prompt": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "expected": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "ok": true
+        }
+      ],
       "ok": true
     },
     "generation": {
-      "n": 20,
-      "identical": 20,
+      "n": 40,
+      "identical": 40,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 20,
+          "identical": 20
+        },
+        "real_pw-depth5": {
+          "n": 20,
+          "identical": 20
+        }
+      },
       "examples": []
     }
   },
@@ -30,15 +51,15 @@
         "real_gsm8k-test": {
           "n": 300,
           "exact_match": 0.4666666666666667,
-          "seconds": 2526.5
+          "seconds": 1038.6
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.66,
-          "seconds": 878.2
+          "seconds": 613.4
         }
       },
-      "tokens_per_s": 9.474248615283226
+      "tokens_per_s": 12.871433057063973
     },
     {
       "file": "logi-luffy-1.3B-q8_0.gguf",
@@ -47,15 +68,15 @@
         "real_gsm8k-test": {
           "n": 300,
           "exact_match": 0.48333333333333334,
-          "seconds": 284.9
+          "seconds": 116.4
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.66,
-          "seconds": 342.7
+          "seconds": 147.3
         }
       },
-      "tokens_per_s": 30.860022415488206
+      "tokens_per_s": 74.22165276821708
     },
     {
       "file": "logi-luffy-1.3B-q4_k_m.gguf",
@@ -64,18 +85,17 @@
         "real_gsm8k-test": {
           "n": 300,
           "exact_match": 0.45666666666666667,
-          "seconds": 369.8
+          "seconds": 175.0
         },
         "real_pw-depth5": {
           "n": 300,
-          "exact_match": 0.65,
-          "seconds": 476.8
+          "exact_match": 0.6633333333333333,
+          "seconds": 205.2
         }
       },
-      "tokens_per_s": 25.346803607802638
+      "tokens_per_s": 49.075088726814435
     }
   ],
   "model": "models/grpo2_q1.5b/final",
-  "pick": "logi-luffy-1.3B-q4_k_m.gguf",
-  "note": "check and eval ran as two commands: `all` passed the check (logged: tokenizer 907 / 907 identical, template ok, generation 20 / 20 identical), then llama-server did not start within 300 s for the eval (memory still held by the 1.3B Hugging Face model); the eval was rerun with `gguf_export.py eval` on the same three files."
+  "pick": "logi-luffy-1.3B-q4_k_m.gguf"
 }

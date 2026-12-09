@@ -11,14 +11,35 @@
       "mismatches": []
     },
     "template": {
-      "typed": "What is 12 * 24 - 150?",
-      "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
-      "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "cases": [
+        {
+          "typed": "What is 12 * 24 - 150?",
+          "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "ok": true
+        },
+        {
+          "typed": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+          "prompt": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "expected": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "ok": true
+        }
+      ],
       "ok": true
     },
     "generation": {
-      "n": 20,
-      "identical": 20,
+      "n": 40,
+      "identical": 40,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 20,
+          "identical": 20
+        },
+        "real_pw-depth5": {
+          "n": 20,
+          "identical": 20
+        }
+      },
       "examples": []
     }
   },
@@ -30,15 +51,15 @@
         "real_gsm8k-test": {
           "n": 300,
           "exact_match": 0.023333333333333334,
-          "seconds": 5.6
+          "seconds": 5.4
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.5933333333333334,
-          "seconds": 11.8
+          "seconds": 11.0
         }
       },
-      "tokens_per_s": 1116.4471832128404
+      "tokens_per_s": 1164.9377784776007
     },
     {
       "file": "logi-chopper-1M-q8_0.gguf",
@@ -47,15 +68,15 @@
         "real_gsm8k-test": {
           "n": 300,
           "exact_match": 0.016666666666666666,
-          "seconds": 4.2
+          "seconds": 6.1
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.61,
-          "seconds": 8.5
+          "seconds": 9.1
         }
       },
-      "tokens_per_s": 1517.0070303404414
+      "tokens_per_s": 1359.6339270905373
     },
     {
       "file": "logi-chopper-1M-q4_k_m.gguf",
@@ -63,16 +84,16 @@
       "sets": {
         "real_gsm8k-test": {
           "n": 300,
-          "exact_match": 0.03,
-          "seconds": 5.5
+          "exact_match": 0.023333333333333334,
+          "seconds": 5.7
         },
         "real_pw-depth5": {
           "n": 300,
-          "exact_match": 0.59,
-          "seconds": 7.7
+          "exact_match": 0.5766666666666667,
+          "seconds": 7.8
         }
       },
-      "tokens_per_s": 1341.5427332714662
+      "tokens_per_s": 1322.1437032716574
     }
   ],
   "model": "models/grpo2_q1m_lr2e-5/final",

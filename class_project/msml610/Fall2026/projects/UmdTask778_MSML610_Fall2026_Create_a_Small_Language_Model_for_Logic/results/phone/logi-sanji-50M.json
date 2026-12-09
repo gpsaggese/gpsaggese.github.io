@@ -11,14 +11,35 @@
       "mismatches": []
     },
     "template": {
-      "typed": "What is 12 * 24 - 150?",
-      "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
-      "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+      "cases": [
+        {
+          "typed": "What is 12 * 24 - 150?",
+          "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "ok": true
+        },
+        {
+          "typed": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+          "prompt": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "expected": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "ok": true
+        }
+      ],
       "ok": true
     },
     "generation": {
-      "n": 20,
-      "identical": 20,
+      "n": 40,
+      "identical": 40,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 20,
+          "identical": 20
+        },
+        "real_pw-depth5": {
+          "n": 20,
+          "identical": 20
+        }
+      },
       "examples": []
     }
   },
@@ -29,16 +50,16 @@
       "sets": {
         "real_gsm8k-test": {
           "n": 300,
-          "exact_match": 0.29333333333333333,
-          "seconds": 60.9
+          "exact_match": 0.29,
+          "seconds": 61.2
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.6166666666666667,
-          "seconds": 73.6
+          "seconds": 74.9
         }
       },
-      "tokens_per_s": 146.22714376807133
+      "tokens_per_s": 145.6075026586521
     },
     {
       "file": "logi-sanji-50M-q8_0.gguf",
@@ -47,15 +68,15 @@
         "real_gsm8k-test": {
           "n": 300,
           "exact_match": 0.29333333333333333,
-          "seconds": 24.0
+          "seconds": 23.8
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.6133333333333333,
-          "seconds": 34.6
+          "seconds": 32.7
         }
       },
-      "tokens_per_s": 351.0584476109708
+      "tokens_per_s": 353.7044687537202
     },
     {
       "file": "logi-sanji-50M-q4_k_m.gguf",
@@ -63,16 +84,16 @@
       "sets": {
         "real_gsm8k-test": {
           "n": 300,
-          "exact_match": 0.3,
-          "seconds": 42.6
+          "exact_match": 0.2966666666666667,
+          "seconds": 42.7
         },
         "real_pw-depth5": {
           "n": 300,
           "exact_match": 0.5966666666666667,
-          "seconds": 82.6
+          "seconds": 56.1
         }
       },
-      "tokens_per_s": 205.1560346836304
+      "tokens_per_s": 214.08565703181463
     }
   ],
   "model": "models/grpo2_q50m/final",

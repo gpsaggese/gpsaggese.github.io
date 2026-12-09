@@ -7,6 +7,10 @@ involved; the model file is on the phone and runs on its CPU.
 The point it makes: a model small enough to run offline on a phone is the
 practical payoff of the project's question, how good small models can get.
 
+**Status.** The phone files are exported, checked and evaluated on a laptop
+CPU (below). The test on a real phone in airplane mode (Step 5) is not done
+yet, so the demo is not verified on a phone; do Step 5 before presenting.
+
 ## How It Works
 
 ```
@@ -35,7 +39,7 @@ Hugging Face checkpoint  --deploy/gguf_export.py-->  <name>-f16.gguf  --llama-qu
   split rule (llama.cpp: `qwen2`), which gives the same token ids on all our
   eval texts. `gguf_export.py` detects which form it has, declares it, and
   then *checks* that the token ids are identical to the Hugging Face
-  tokenizer's.
+  tokenizer's; a mismatch stops the run.
 
 ## What Was Verified
 
@@ -60,31 +64,39 @@ On a laptop, with llama.cpp `v1.1.0` and small models trained with our code
 ProofWriter depth-5 problems, evenly spaced over each file). Reports:
 `results/phone/<name>.json`.
 
-Checks, every size: token ids identical on 907 / 907 texts (probes plus the
-prompt and gold solution of every eval problem), template correct, greedy
-solutions identical to Hugging Face on 20 / 20 problems.
+Checks, every size (`check` in each report):
+- token ids identical on 907 / 907 texts: 7 probes, 300 GSM8K prompts, the
+  same 300 prompts with their gold solutions, and 300 ProofWriter prompts
+  (ProofWriter eval records have no gold solution);
+- template correct in llama.cpp for a typed question and a typed `Premises:`
+  logic problem;
+- greedy solutions identical to Hugging Face on 40 / 40 problems: 20 / 20
+  GSM8K and 20 / 20 ProofWriter.
 
 | Size | File to ship | Size on disk | GSM8K (16-bit / shipped) | ProofWriter d5 (16-bit / shipped) | Full eval, HF model (GSM8K / PW) |
 |---|---|---|---|---|---|
-| 1M | `logi-chopper-1M-q4_k_m.gguf` | 6 MB | 2.3 / 3.0 | 59.3 / 59.0 | 2.9 / 57.5 |
-| 10M | `logi-nami-10M-q4_k_m.gguf` | 23 MB | 18.7 / 17.3 | 58.7 / 58.3 | 17.3 / 58.0 |
-| 50M | `logi-sanji-50M-q4_k_m.gguf` | 58 MB | 29.3 / 30.0 | 61.7 / 59.7 | 27.4 / 62.0 |
+| 1M | `logi-chopper-1M-q4_k_m.gguf` | 6 MB | 2.3 / 2.3 | 59.3 / 57.7 | 2.9 / 57.5 |
+| 10M | `logi-nami-10M-q4_k_m.gguf` | 23 MB | 18.7 / 17.3 | 58.7 / 58.7 | 17.3 / 58.0 |
+| 50M | `logi-sanji-50M-q4_k_m.gguf` | 58 MB | 29.0 / 29.7 | 61.7 / 59.7 | 27.4 / 62.0 |
 | 119M | `logi-robin-119M-q8_0.gguf` | 154 MB | 40.0 / 41.0 | 64.7 / 66.7 | 38.4 / 68.3 |
 | 358M | `logi-zoro-358M-q8_0.gguf` | 413 MB | 43.0 / 42.0 | 69.7 / 69.3 | 42.3 / 67.5 |
-| 1.31B | `logi-luffy-1.3B-q4_k_m.gguf` | 831 MB | 46.7 / 45.7 | 66.0 / 65.0 | 46.3 / 66.0 |
+| 1.31B | `logi-luffy-1.3B-q4_k_m.gguf` | 831 MB | 46.7 / 45.7 | 66.0 / 66.3 | 46.3 / 66.0 |
 
 - The GGUF files score like the original models (last column: the full test
   sets from `results/eval/`, greedy, Hugging Face). With 300 problems a
   difference of 1-3 points is within noise (standard error ≈ 2.8 points at
   40%).
-- 119M and 358M ship the 8-bit file: their 4-bit files lost 3.3 and 3.0 GSM8K
-  points, more than the 2-point rule allows. For the other sizes the 4-bit
-  file is within 2 points.
+- 119M and 358M ship the 8-bit file because their 4-bit files lost 3.0 and
+  2.7 GSM8K points, just over the 2-point rule. This is noise-level: the
+  119M 4-bit file also *gained* 3.6 points on ProofWriter, and the 358M one
+  tied. The rule is conservative, not evidence that 4-bit hurts these sizes.
+- Repeat runs of the same file can differ by about 1 point (`llama-server`
+  answers 4 requests in one batch, which is not bit-identical from run to
+  run); the picks did not change between our two runs.
 - Speed on the laptop CPU (4 parallel requests) ranges from ~1,300 tokens/s
-  (1M) to ~25 tokens/s (1.31B, 4-bit); phone speed is measured in step 5.
-- The 1.31B evaluation was rerun with `gguf_export.py eval` after its first
-  `llama-server` start timed out (memory still held by the 1.31B Hugging Face
-  model used in the check); the report's `note` field records this.
+  (1M) to ~50 tokens/s (1.31B, 4-bit); phone speed is measured in step 5.
+- Each report comes from one `export_all.sh` run; all six sizes took 1.5
+  hours.
 
 ## Step 1: Build llama.cpp (Once)
 
@@ -138,15 +150,24 @@ For each size this:
 1. converts the GRPO checkpoint (`models/grpo2_<size>/final`, for 1M
    `models/grpo2_q1m_lr2e-5/final`) to `models/gguf/<name>-f16.gguf`;
 2. quantizes it to `-q8_0.gguf` and `-q4_k_m.gguf`;
-3. checks the 16-bit file: identical token ids on the probes plus the prompt
-   and gold solution of every eval problem, the template, and identical
-   greedy solutions on 20 problems;
-4. evaluates the three files on `LIMIT` (default 500) GSM8K and ProofWriter
+3. checks the 16-bit file:
+   - identical token ids on 7 probe strings, every GSM8K prompt, every GSM8K
+     prompt + gold solution, and every ProofWriter prompt (ProofWriter eval
+     records have no gold solution; a probe covers a logic solution in our
+     format);
+   - the template, rendered by llama.cpp, for a typed question and a typed
+     `Premises:` logic problem;
+   - identical greedy solutions on 20 problems from *each* eval set;
+   - a token id mismatch or a wrong template stops the script here with an
+     error (non-zero exit code), before the evaluation;
+4. evaluates the three files on `LIMIT` (default 300) GSM8K and ProofWriter
    depth-5 problems, evenly spaced over each file (greedy, CPU, through
-   `llama-server`), and measures tokens/s. All six sizes take about 2 hours
-   on a laptop with `LIMIT=300`, most of it for 1.31B;
+   `llama-server`), and measures tokens/s. All six sizes take about 1.5 hours
+   on a laptop, most of it for 1.31B;
 5. picks the smallest file whose accuracy on *both* sets is within 2 points of
-   16-bit;
+   16-bit. The rule is conservative, but with 300 problems it is driven by
+   noise (standard error ≈ 2.8 points): a 4-bit file can miss it by chance and
+   the larger 8-bit file is shipped instead;
 6. writes `results/phone/<name>.json` (commit it; the `.gguf` files stay in
    `models/`, which is gitignored).
 
@@ -169,12 +190,14 @@ Single steps, for debugging:
     --eval data/processed/corpus_v2/eval/real_gsm8k-test.jsonl --limit 100
 ```
 
-**How to read the report.** `check.tokenizer.identical` must equal
-`check.tokenizer.n`; any mismatch is listed with both id sequences.
-`check.generation.identical` should be (nearly) all: 16-bit and 32-bit
-arithmetic can flip a close call, but a systematic difference means the
-conversion is wrong. `eval` lists each file's size, accuracy per set and
-tokens/s; `pick` is the file to ship.
+**How to read the report.** A report is written only when the check passed:
+`check.tokenizer.identical` equals `check.tokenizer.n` and every
+`check.template.cases` entry is `ok` (otherwise `check` and `all` print the
+check, with the mismatches, and exit with an error). `check.generation`
+gives the identical greedy solutions per eval set; it should be (nearly) all:
+16-bit and 32-bit arithmetic can flip a close call, but a systematic
+difference means the conversion is wrong. `eval` lists each file's size,
+accuracy per set and tokens/s; `pick` is the file to ship.
 
 ## Step 3: Copy the File to the Phone
 
@@ -256,11 +279,12 @@ See `demo_problems.md` for the exact problems and answers.
 |---|---|
 | Converter: `BPE pre-tokenizer was not recognized` | `convert_hf_to_gguf.py` was run directly; use `gguf_export.py`, which declares the pre-tokenizer |
 | `unexpected tokenizer` from `gguf_export.py` | the checkpoint's tokenizer is not ours (the check refuses anything llama.cpp would split differently) |
-| Token id mismatches in the report | do not ship; the mismatch list shows the text and both id sequences |
+| `check failed ...: token ids differ` | do not ship; the printed check lists the texts and both id sequences |
 | The model answers in chat style or repeats the question | the app replaced the template: select the file's template or use raw mode |
 | The answer never ends | stop token not set; add `<\|endoftext\|>` as a stop word, max tokens 512 |
 | Out of memory on the phone | use the 4-bit file, or a smaller size; 1.31B needs ~1 GB free |
-| `llama-server did not start in 300 s` during `export_all.sh` | the laptop is short of memory (the 1.31B check loads the full Hugging Face model); rerun only the evaluation with `gguf_export.py eval --gguf models/gguf/<name>-*.gguf ...` |
+| `llama-server exited with code ...` | the error ends with the last lines of `llama-server`'s log (wrong path, file not GGUF, out of memory) |
+| `llama-server did not start in 600 s` | the laptop is short of memory or slow; close other programs, or wait longer with `--server-timeout` (`gguf_export.py`) |
 
 ## Licenses
 

@@ -56,23 +56,37 @@ class Test_chat_template:
         for ex in lsmam1.generate_dataset(5, 0):
             assert _render([ex.problem]) == lsform.render_prompt(ex)
 
+    def test_check_cases_are_right(self) -> None:
+        """
+        The cases `check` runs in llama.cpp give the expected prompts in jinja2
+        too, and cover both branches of the template.
+        """
+        for typed, expected in gguf_export.TEMPLATE_CASES:
+            assert _render([typed]) == expected
+        typed = [t for t, _ in gguf_export.TEMPLATE_CASES]
+        assert any(t.startswith("Premises:") for t in typed)
+        assert any(not t.startswith(("Problem:", "Premises:")) for t in typed)
 
-@pytest.fixture(scope="module")
-def tiny_model(tmp_path_factory):
+
+def _make_tiny_model(path, vocab_size: int):
     """
-    A random 2-layer Qwen2 model with a tokenizer built like ours.
+    Save a random 2-layer Qwen2 model with a tokenizer built like ours.
     """
     texts = [lsform.render_example(e) for e in lsmam3.generate_dataset(300, 1)]
     texts += [lsform.render_example(e) for e in lsmam1.generate_dataset(300, 1)]
-    tok = lstok.build_tokenizer(texts, 600)
+    tok = lstok.build_tokenizer(texts, vocab_size)
     cfg = lsmod.make_config("qtiny", len(tok), eos_token_id=tok.eos_token_id,
                             pad_token_id=tok.pad_token_id, max_position_embeddings=512)
     torch.manual_seed(0)
     model = lsmod.make_model(cfg)
-    path = tmp_path_factory.mktemp("tiny") / "model"
     model.save_pretrained(str(path))
     tok.save_pretrained(str(path))
     return path
+
+
+@pytest.fixture(scope="module")
+def tiny_model(tmp_path_factory):
+    return _make_tiny_model(tmp_path_factory.mktemp("tiny") / "model", 600)
 
 
 def _released_form(tj: dict) -> dict:
@@ -145,6 +159,14 @@ class Test_helpers:
         assert texts[:len(gguf_export.TOKENIZER_PROBES)] == gguf_export.TOKENIZER_PROBES
         assert texts[-2:] == [recs[0]["prompt"], recs[0]["prompt"] + recs[0]["solution"]]
 
+    def test_tokenizer_texts_without_solution(self) -> None:
+        """
+        ProofWriter eval records have no gold solution: only the prompt is checked.
+        """
+        recs = [{"prompt": "Premises: p.\nQuestion: p?\nSolution:\n", "solution": ""}]
+        texts = gguf_export.tokenizer_texts(recs)
+        assert texts == gguf_export.TOKENIZER_PROBES + [recs[0]["prompt"]]
+
     def test_compare_token_ids(self) -> None:
         out = gguf_export.compare_token_ids([[1, 2], [3]], [[1, 2], [4]], ["a", "b"])
         assert out["n"] == 2 and out["identical"] == 1
@@ -160,6 +182,45 @@ class Test_helpers:
     def test_missing_checkpoint(self, tmp_path) -> None:
         with pytest.raises(FileNotFoundError, match="not a saved checkpoint"):
             gguf_export.convert(str(tmp_path), str(tmp_path / "out"), "x", str(tmp_path))
+
+
+class Test_generation_prompts:
+    def test_every_set_is_compared(self) -> None:
+        """
+        The generation check takes problems from each set, spread over it, not
+        the first problems of the first set.
+        """
+        sets = {"gsm": [{"prompt": f"g{i}"} for i in range(300)],
+                "pw": [{"prompt": f"p{i}"} for i in range(300)]}
+        out = gguf_export.generation_prompts(sets, 3)
+        assert out == {"gsm": ["g0", "g100", "g200"], "pw": ["p0", "p100", "p200"]}
+
+    def test_small_set(self) -> None:
+        out = gguf_export.generation_prompts({"x": [{"prompt": "a"}, {"prompt": "b"}]}, 20)
+        assert out == {"x": ["a", "b"]}
+
+
+def _check_report(identical: int = 907, template_ok=(True, True)) -> dict:
+    cases = [{"typed": t, "ok": ok} for (t, _), ok in zip(gguf_export.TEMPLATE_CASES, template_ok)]
+    return {"tokenizer": {"n": 907, "identical": identical},
+            "template": {"cases": cases, "ok": all(template_ok)},
+            "generation": {"n": 40, "identical": 31}}
+
+
+class Test_check_failures:
+    def test_passes(self) -> None:
+        """
+        Generation differences alone do not rule a file out.
+        """
+        assert gguf_export.check_failures(_check_report()) == []
+
+    def test_token_mismatch(self) -> None:
+        out = gguf_export.check_failures(_check_report(identical=905))
+        assert out == ["token ids differ on 2 of 907 texts"]
+
+    def test_wrong_template(self) -> None:
+        out = gguf_export.check_failures(_check_report(template_ok=(True, False)))
+        assert len(out) == 1 and "Premises" in out[0]
 
 
 def _result(name: str, size: int, gsm: float, pw: float) -> dict:
@@ -204,14 +265,45 @@ class Test_with_llama_cpp:
         recs = [{"prompt": lsform.render_prompt(e), "solution": lsform.render_solution(e),
                  "answer": e.answer, "task": "math"}
                 for e in lsmam3.generate_dataset(30, 7, template_split="heldout")]
-        report = gguf_export.check(str(tiny_model), files["F16"], _LLAMA, recs,
-                                   n_generate=5, max_new_tokens=16)
+        sets = {"m3": recs[:20], "m3b": recs[20:]}
+        report = gguf_export.check(str(tiny_model), files["F16"], _LLAMA, sets,
+                                   n_generate=3, max_new_tokens=16)
         tk = report["tokenizer"]
         assert tk["identical"] == tk["n"], tk["mismatches"]
         assert report["template"]["ok"], report["template"]
-        assert report["generation"]["identical"] >= 4
+        assert len(report["template"]["cases"]) == len(gguf_export.TEMPLATE_CASES)
+        gen = report["generation"]
+        assert {k: v["n"] for k, v in gen["sets"].items()} == {"m3": 3, "m3b": 3}
+        assert gen["identical"] >= 5
+        assert gguf_export.check_failures(report) == []
         res = gguf_export.evaluate(files["Q4_K_M"], _LLAMA, {"m3": recs[:6]}, max_new_tokens=8)
         assert res["sets"]["m3"]["n"] == 6 and res["bytes"] < os.path.getsize(files["F16"])
+
+    def test_mismatch_stops_before_eval(self, tiny_model, tmp_path) -> None:
+        """
+        `check` (and `all`, which runs it before the evaluation) exits non-zero
+        when the GGUF tokenizer is not the checkpoint's (here: a file made from
+        another tokenizer).
+        """
+        other = _make_tiny_model(tmp_path / "other", 400)
+        files = gguf_export.convert(str(other), str(tmp_path / "gguf"), "other", _LLAMA, [])
+        evals = tmp_path / "m3.jsonl"
+        evals.write_text("".join(
+            json.dumps({"prompt": lsform.render_prompt(e), "solution": lsform.render_solution(e),
+                        "answer": e.answer, "task": "math"}) + "\n"
+            for e in lsmam3.generate_dataset(5, 7)))
+        with pytest.raises(SystemExit, match="check failed.*token ids differ"):
+            gguf_export._main(["check", "--model", str(tiny_model), "--gguf", files["F16"],
+                               "--eval", str(evals), "--n-generate", "1", "--llama-cpp", _LLAMA])
+
+    def test_startup_error_shows_the_log(self, tmp_path) -> None:
+        """
+        A `llama-server` that cannot start reports why, not only an exit code.
+        """
+        bad = tmp_path / "not_a_model.gguf"
+        bad.write_text("not a GGUF file")
+        with pytest.raises(RuntimeError, match="last lines of .*llama-server-.*log"):
+            gguf_export.LlamaServer(_LLAMA, str(bad), timeout_s=60)
 
 
 class Test_read_jsonl:

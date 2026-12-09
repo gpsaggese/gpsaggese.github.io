@@ -10,8 +10,11 @@ llama.cpp run fully offline. Steps, one subcommand each:
   `<name>-q8_0.gguf` and `<name>-q4_k_m.gguf` (`llama-quantize`).
 - `check`: the tokenizer gives identical token ids in GGUF and in Hugging Face
   (main risk: our own BPE with one token per digit and reserved logic
-  symbols), and the 16-bit GGUF file writes the same greedy solutions as the
-  Hugging Face model (same architecture, same weights).
+  symbols), the file's prompt template builds our prompts (a typed question
+  and a typed logic problem), and the 16-bit GGUF file writes the same greedy
+  solutions as the Hugging Face model on problems from every eval set. A
+  token id mismatch or a wrong template stops the run with a non-zero exit
+  code, before the evaluation.
 - `eval`: accuracy, speed and size of each GGUF file on eval sets, through
   `llama-server` (CPU; what a phone runs).
 - `all`: the three steps above plus the choice of the file to put on the phone
@@ -26,7 +29,7 @@ the GPT-2 byte-level regex) is the one llama.cpp already implements as
 same tokenizer re-saved by `transformers` as a `Qwen2Tokenizer` (Qwen2's split
 regex, also one token per digit), which llama.cpp implements as `qwen2`.
 `pretokenizer_name()` checks the `tokenizer.json` config and the converter is
-told which one to use; `check` then proves the token ids are identical.
+told which one to use; `check` then verifies that the token ids are identical.
 
 The prompt template stored in the file wraps what the user types in our format
 (`Problem: <text>\nSolution:\n`, see `CHAT_TEMPLATE`), so chat apps work
@@ -49,6 +52,7 @@ import gguf_export
 
 import argparse
 import concurrent.futures
+import gc
 import json
 import logging
 import os
@@ -68,6 +72,9 @@ import logic_slm_scorers as lssco  # noqa: E402
 
 _LOG = logging.getLogger("gguf_export")
 
+# Seconds to wait for `llama-server` to load a file (`--server-timeout`).
+SERVER_TIMEOUT_S = 600.0
+
 QUANT_TYPES = ["Q8_0", "Q4_K_M"]
 EOS = "<|endoftext|>"
 # Wraps the last user message in our prompt format. Text that already starts
@@ -84,6 +91,15 @@ CHAT_TEMPLATE = (
     "{% endif -%}"
     "{%- endfor -%}"
 )
+# What `check` types into the file's template, and the prompt it must build:
+# a plain question gets the `Problem:` header; a typed logic problem (demo
+# problems 8-10) is kept as typed. llama.cpp renders the template with its own
+# engine, so both branches are checked in llama.cpp, not only in Python.
+TEMPLATE_CASES = [
+    ("What is 12 * 24 - 150?", "Problem: What is 12 * 24 - 150?\nSolution:\n"),
+    ("Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+     "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n"),
+]
 # Strings the tokenizer check always covers besides the eval texts: digits in
 # every context, reserved symbols, whitespace runs, punctuation, non-ASCII.
 TOKENIZER_PROBES = [
@@ -142,9 +158,11 @@ def pretokenizer_name(tokenizer_json: Dict[str, Any]) -> str:
     - as released on the Hub (re-saved by `transformers` 5 as a
       `Qwen2Tokenizer`): a `Split` with Qwen2's regex, then `ByteLevel` without
       regex, NFC normalizer: llama.cpp's `qwen2` pre-tokenizer.
-    The two give identical token ids on all 4,738 GSM8K and ProofWriter eval
-    texts (prompts and gold solutions); `check` verifies the ids of every
-    exported file against the checkpoint's own tokenizer anyway.
+    The two give identical token ids on all 4,738 eval texts (the 1,319 GSM8K
+    prompts, alone and with their gold solutions, and the 2,100 ProofWriter
+    prompts; ProofWriter eval records have no gold solution); `check` verifies
+    the ids of every exported file against the checkpoint's own tokenizer
+    anyway.
 
     :param tokenizer_json: parsed `tokenizer.json`
     :return: "smollm" or "qwen2"
@@ -270,11 +288,13 @@ class LlamaServer:
     """
     A `llama-server` process serving one GGUF file on localhost (CPU only).
 
-    Used as a context manager; it is stopped on exit.
+    Used as a context manager; it is stopped on exit. Its output goes to a
+    temporary log file; if it fails to start, the error includes the end of
+    that log, and the log is kept.
     """
 
     def __init__(self, llama_dir: str, gguf: str, *, ctx: int = 2048, parallel: int = 4,
-                 threads: int = 0, timeout_s: float = 300.0) -> None:
+                 threads: int = 0, timeout_s: float = SERVER_TIMEOUT_S) -> None:
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         cmd = [llama_bin(llama_dir, "llama-server"), "-m", gguf, "--host", "127.0.0.1",
@@ -282,19 +302,24 @@ class LlamaServer:
                "-ngl", "0", "--jinja"]
         if threads:
             cmd += ["-t", str(threads)]
-        self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        fd, self.log_path = tempfile.mkstemp(prefix="llama-server-", suffix=".log")
+        self._log = os.fdopen(fd, "w")
+        self.proc = subprocess.Popen(cmd, stdout=self._log, stderr=subprocess.STDOUT)
         deadline = time.time() + timeout_s
         while True:
             if self.proc.poll() is not None:
-                raise RuntimeError(f"llama-server exited with code {self.proc.returncode}: {cmd}")
+                self._log.close()
+                raise RuntimeError(f"llama-server exited with code {self.proc.returncode}: "
+                                   f"{cmd}\n{self._log_tail()}")
             try:
                 if self._get("/health").get("status") == "ok":
                     break
             except OSError:
                 pass
             if time.time() > deadline:
-                self.close()
-                raise TimeoutError(f"llama-server did not start in {timeout_s} s")
+                self._stop()
+                raise TimeoutError(f"llama-server did not start in {timeout_s} s (raise it with "
+                                   f"--server-timeout)\n{self._log_tail()}")
             time.sleep(0.2)
 
     def _get(self, path: str) -> Dict[str, Any]:
@@ -334,13 +359,27 @@ class LlamaServer:
         return self.post("/apply-template",
                          {"messages": [{"role": "user", "content": user_text}]})["prompt"]
 
-    def close(self) -> None:
+    def _log_tail(self, n_lines: int = 20) -> str:
+        with open(self.log_path, errors="replace") as f:
+            tail = f.readlines()[-n_lines:]
+        return f"last lines of {self.log_path}:\n" + "".join(tail)
+
+    def _stop(self) -> None:
         if self.proc.poll() is None:
             self.proc.terminate()
             try:
                 self.proc.wait(timeout=20)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+        self._log.close()
+
+    def close(self) -> None:
+        """
+        Stop the server and delete its log (it started, so the log is not needed).
+        """
+        self._stop()
+        if os.path.exists(self.log_path):
+            os.remove(self.log_path)
 
     def __enter__(self) -> "LlamaServer":
         return self
@@ -354,24 +393,38 @@ class LlamaServer:
 # #############################################################################
 
 
+def spread(items: Sequence[Any], n: int) -> List[Any]:
+    """
+    Keep `n` items evenly spaced over `items` (all of them if `n` is 0 or larger).
+
+    Used instead of the first `n`: eval files can be sorted by difficulty
+    (ProofWriter depth-5 is ordered by proof depth 0..5), so a prefix would
+    only test the easy part.
+    """
+    if not n or n >= len(items):
+        return list(items)
+    return [items[i * len(items) // n] for i in range(n)]
+
+
 def read_jsonl(path: str, limit: int = 0) -> List[dict]:
     """
     Read eval records (`prompt`, `solution`, `answer`, `task`).
 
-    With `limit`, keep `limit` records evenly spaced over the file, not the
-    first ones: eval files can be sorted by difficulty (ProofWriter depth-5 is
-    ordered by proof depth 0..5), so a prefix would only test the easy part.
+    With `limit`, keep `limit` records evenly spaced over the file (`spread`).
     """
     with open(path) as f:
         out = [json.loads(line) for line in f if line.strip()]
-    if limit and limit < len(out):
-        out = [out[i * len(out) // limit] for i in range(limit)]
-    return out
+    return spread(out, limit)
 
 
 def tokenizer_texts(records: Iterable[dict]) -> List[str]:
     """
-    Texts for the tokenizer check: the probes plus each record's prompt and full text.
+    Texts for the tokenizer check: the probes, each record's prompt and, when the
+    record has a gold solution, prompt + solution.
+
+    GSM8K records have a solution; ProofWriter eval records do not (only the
+    answer), so for them only the prompt is checked. The probes include a
+    logic solution in our format.
     """
     texts = list(TOKENIZER_PROBES)
     for r in records:
@@ -415,53 +468,104 @@ def hf_greedy(model_dir: str, prompts: Sequence[str], max_new_tokens: int) -> Li
             gen = model.generate(**ids, max_new_tokens=max_new_tokens, do_sample=False,
                                  eos_token_id=tok.eos_token_id, pad_token_id=tok.pad_token_id)
         out.append(tok.decode(gen[0, ids["input_ids"].shape[1]:], skip_special_tokens=True))
+    # Free the weights now: `all` starts `llama-server` right after, and the
+    # 1.31B model in float32 (~5 GB) would still hold the memory it needs.
+    del model
+    gc.collect()
     return out
 
 
-def check(model: str, gguf: str, llama_dir: str, records: Sequence[dict], *,
-          n_generate: int = 20, max_new_tokens: int = 128, parallel: int = 4) -> Dict[str, Any]:
+def generation_prompts(eval_sets: Dict[str, List[dict]], n_per_set: int) -> Dict[str, List[str]]:
+    """
+    Prompts for the Hugging Face vs. GGUF generation comparison.
+
+    `n_per_set` prompts from every eval set (evenly spaced, `spread`), so math
+    and logic problems are both compared.
+
+    :return: set name -> prompts
+    """
+    return {name: [r["prompt"] for r in spread(recs, n_per_set)]
+            for name, recs in eval_sets.items()}
+
+
+def check(model: str, gguf: str, llama_dir: str, eval_sets: Dict[str, List[dict]], *,
+          n_generate: int = 20, max_new_tokens: int = 128, parallel: int = 4,
+          server_timeout_s: float = SERVER_TIMEOUT_S) -> Dict[str, Any]:
     """
     Check a 16-bit GGUF file against its Hugging Face checkpoint.
 
-    - Tokenizer: identical ids on the probes and on every record's text.
-    - Template: the file's chat template turns a typed question into our prompt.
-    - Generation: greedy solutions on the first `n_generate` records; 16-bit vs.
-      32-bit arithmetic can change a close call, so a few differences are
-      expected, but most solutions must be identical.
+    - Tokenizer: identical ids on the probes and on every record's text
+      (`tokenizer_texts`).
+    - Template: the file's chat template, rendered by llama.cpp, builds the
+      expected prompt for every case of `TEMPLATE_CASES`.
+    - Generation: greedy solutions on `n_generate` problems of each eval set;
+      16-bit vs. 32-bit arithmetic can change a close call, so a few
+      differences are expected, but most solutions must be identical.
 
+    :param eval_sets: set name -> records
+    :param n_generate: problems per eval set for the generation comparison
     :return: report with `tokenizer`, `template` and `generation` sections
+        (`check_failures` says whether the file can be used)
     """
     import transformers
 
+    records = [r for recs in eval_sets.values() for r in recs]
     texts = tokenizer_texts(records)
     tok = transformers.AutoTokenizer.from_pretrained(model)
     hf_ids = [tok.encode(t, add_special_tokens=False) for t in texts]
-    prompts = [r["prompt"] for r in records[:n_generate]]
-    with LlamaServer(llama_dir, gguf, parallel=parallel) as srv:
+    by_set = generation_prompts(eval_sets, n_generate)
+    names = [name for name, ps in by_set.items() for _ in ps]
+    prompts = [p for ps in by_set.values() for p in ps]
+    with LlamaServer(llama_dir, gguf, parallel=parallel, timeout_s=server_timeout_s) as srv:
         gguf_ids = _parallel(srv.tokenize, texts, parallel)
-        typed = "What is 12 * 24 - 150?"
-        template = {"typed": typed, "prompt": srv.apply_template(typed),
-                    "expected": f"Problem: {typed}\nSolution:\n"}
-        template["ok"] = template["prompt"] == template["expected"]
+        cases = [{"typed": typed, "prompt": srv.apply_template(typed), "expected": expected}
+                 for typed, expected in TEMPLATE_CASES]
         gguf_out = _parallel(lambda p: srv.complete(p, max_new_tokens)["text"], prompts, parallel)
+    for c in cases:
+        c["ok"] = c["prompt"] == c["expected"]
+    template = {"cases": cases, "ok": all(c["ok"] for c in cases)}
     hf_out = hf_greedy(model, prompts, max_new_tokens)
     same = [a.strip() == b.strip() for a, b in zip(hf_out, gguf_out)]
-    report = {
-        "tokenizer": compare_token_ids(hf_ids, gguf_ids, texts),
-        "template": template,
-        "generation": {"n": len(prompts), "identical": sum(same),
-                       "examples": [{"prompt": p, "hf": h, "gguf": g}
-                                    for p, h, g, s in zip(prompts, hf_out, gguf_out, same)
-                                    if not s][:3]},
+    generation: Dict[str, Any] = {
+        "n": len(prompts), "identical": sum(same),
+        "sets": {name: {"n": names.count(name),
+                        "identical": sum(s for n_, s in zip(names, same) if n_ == name)}
+                 for name in by_set},
+        "examples": [{"set": n_, "prompt": p, "hf": h, "gguf": g}
+                     for n_, p, h, g, s in zip(names, prompts, hf_out, gguf_out, same)
+                     if not s][:3],
     }
+    report = {"tokenizer": compare_token_ids(hf_ids, gguf_ids, texts), "template": template,
+              "generation": generation}
     tk = report["tokenizer"]
-    _LOG.info("tokenizer: %d / %d texts identical; template ok: %s; generation: %d / %d identical",
-              tk["identical"], tk["n"], template["ok"], sum(same), len(prompts))
+    _LOG.info("tokenizer: %d / %d texts identical; template ok: %s; generation: %d / %d identical "
+              "(%s)", tk["identical"], tk["n"], template["ok"], sum(same), len(prompts),
+              ", ".join(f"{k} {v['identical']} / {v['n']}" for k, v in generation["sets"].items()))
     return report
 
 
+def check_failures(report: Dict[str, Any]) -> List[str]:
+    """
+    The reasons a `check` report rules the file out (empty: the file can be used).
+
+    A token id mismatch or a wrong template means the phone app would not see
+    the inputs the model was trained on, so the file must not be shipped.
+    Generation differences are reported but not fatal: 16-bit arithmetic can
+    flip a close call.
+    """
+    out = []
+    tk = report["tokenizer"]
+    if tk["identical"] != tk["n"]:
+        out.append(f"token ids differ on {tk['n'] - tk['identical']} of {tk['n']} texts")
+    bad = [c["typed"] for c in report["template"]["cases"] if not c["ok"]]
+    if bad:
+        out.append(f"the template builds a wrong prompt for {bad}")
+    return out
+
+
 def evaluate(gguf: str, llama_dir: str, eval_sets: Dict[str, List[dict]], *,
-             max_new_tokens: int = 512, parallel: int = 4) -> Dict[str, Any]:
+             max_new_tokens: int = 512, parallel: int = 4,
+             server_timeout_s: float = SERVER_TIMEOUT_S) -> Dict[str, Any]:
     """
     Greedy accuracy (same scorer as `evaluate.py`) and speed of one GGUF file.
 
@@ -471,7 +575,7 @@ def evaluate(gguf: str, llama_dir: str, eval_sets: Dict[str, List[dict]], *,
     res: Dict[str, Any] = {"file": os.path.basename(gguf), "bytes": os.path.getsize(gguf),
                            "sets": {}}
     speeds = []
-    with LlamaServer(llama_dir, gguf, parallel=parallel) as srv:
+    with LlamaServer(llama_dir, gguf, parallel=parallel, timeout_s=server_timeout_s) as srv:
         for name, recs in eval_sets.items():
             t0 = time.time()
             outs = _parallel(lambda r: srv.complete(r["prompt"], max_new_tokens), recs, parallel)
@@ -492,7 +596,9 @@ def pick_file(results: Sequence[Dict[str, Any]], max_drop: float = 0.02) -> Opti
 
     The reference is the 16-bit file (the first entry). A file qualifies when its
     accuracy on every eval set is at least the reference's minus `max_drop`
-    (0.02 = 2 points).
+    (0.02 = 2 points). The rule is conservative, and with a few hundred
+    problems it is driven by noise (standard error ~2.8 points at 300
+    problems): a file can miss it by chance and fall back to a larger one.
 
     :param results: `evaluate` outputs, the 16-bit file first
     :return: the chosen entry (the reference itself if nothing smaller qualifies)
@@ -514,7 +620,7 @@ def _eval_sets(paths: Sequence[str], limit: int) -> Dict[str, List[dict]]:
     return {os.path.splitext(os.path.basename(p))[0]: read_jsonl(p, limit) for p in paths}
 
 
-def _main(argv: List[str] = None) -> Dict[str, Any]:
+def _main(argv: Optional[List[str]] = None) -> Dict[str, Any]:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for cmd in ("convert", "check", "eval", "all"):
@@ -533,9 +639,11 @@ def _main(argv: List[str] = None) -> Dict[str, Any]:
             p.add_argument("--eval", nargs="+", required=True, help="eval JSONL files")
             p.add_argument("--limit", type=int, default=300, help="problems per eval set")
             p.add_argument("--max-new-tokens", type=int, default=512)
+            p.add_argument("--server-timeout", type=float, default=SERVER_TIMEOUT_S,
+                           help="seconds to wait for llama-server to load a file")
         if cmd in ("check", "all"):
             p.add_argument("--n-generate", type=int, default=20,
-                           help="problems for the HF vs. GGUF generation comparison")
+                           help="problems per eval set for the HF vs. GGUF generation comparison")
         if cmd == "all":
             p.add_argument("--max-drop", type=float, default=2.0, help="points (pick rule)")
             p.add_argument("--report", default="", help="default: results/phone/<name>.json")
@@ -550,12 +658,18 @@ def _main(argv: List[str] = None) -> Dict[str, Any]:
         sets = _eval_sets(a.eval, a.limit)
         files = a.gguf if a.cmd != "all" else list(out["files"].values())
     if a.cmd in ("check", "all"):
-        recs = [r for v in sets.values() for r in v]
-        out["check"] = check(a.model, files[0], llama_dir, recs, n_generate=a.n_generate,
-                             max_new_tokens=min(a.max_new_tokens, 256), parallel=a.parallel)
+        out["check"] = check(a.model, files[0], llama_dir, sets, n_generate=a.n_generate,
+                             max_new_tokens=min(a.max_new_tokens, 256), parallel=a.parallel,
+                             server_timeout_s=a.server_timeout)
+        failures = check_failures(out["check"])
+        if failures:
+            # Stop before the (long) evaluation: this file must not be shipped.
+            print(json.dumps(out["check"], indent=2))
+            raise SystemExit(f"check failed for {files[0]}: " + "; ".join(failures))
     if a.cmd in ("eval", "all"):
         out["eval"] = [evaluate(f, llama_dir, sets, max_new_tokens=a.max_new_tokens,
-                                parallel=a.parallel) for f in files]
+                                parallel=a.parallel, server_timeout_s=a.server_timeout)
+                       for f in files]
     if a.cmd == "all":
         out["model"] = os.path.normpath(a.model)
         out["pick"] = pick_file(out["eval"], a.max_drop / 100)["file"]

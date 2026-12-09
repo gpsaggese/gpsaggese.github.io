@@ -15,13 +15,13 @@
 # Environment variables:
 #   EVAL_DIR   dir with real_gsm8k-test.jsonl and real_pw-depth5.jsonl
 #              (default: data/processed/corpus_v2/eval)
-#   LIMIT      problems per eval set (default: 500)
+#   LIMIT      problems per eval set (default: 300)
 #   PARALLEL   parallel requests to llama-server (default: 4)
 # """
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 EVAL_DIR=${EVAL_DIR:-data/processed/corpus_v2/eval}
-LIMIT=${LIMIT:-500}
+LIMIT=${LIMIT:-300}
 PARALLEL=${PARALLEL:-4}
 PY=${PY:-python}
 # Size -> "checkpoint dir:release name" (released GRPO models, see
