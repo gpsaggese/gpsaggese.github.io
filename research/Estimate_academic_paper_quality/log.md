@@ -46,9 +46,9 @@
 ## Plan
   ```text
   claude> /sw_project.create_plan research/Estimate_academic_paper_quality/docs/02-design.architecture.md
-  claude> /auto_task.criticize research/Estimate_academic_paper_quality/docs/04-plan.md
-  claude> /auto_task.create_plan_for_feature research/Estimate_academic_paper_quality/docs/04-plan.md PR_A1
-  claude> /auto_task.criticize research/Estimate_academic_paper_quality/docs/05-tasks.md
+  claude> /task.criticize research/Estimate_academic_paper_quality/docs/04-plan.md
+  claude> /task.create_plan_for_feature research/Estimate_academic_paper_quality/docs/04-plan.md PR_A1
+  claude> /task.criticize research/Estimate_academic_paper_quality/docs/05-tasks.md
   ```
 
 - [ ] Read open_md.py -i research/Estimate_academic_paper_quality/docs/02.*

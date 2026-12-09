@@ -284,8 +284,8 @@ caption=The four phases of a project (teal), each passed only through a human ga
     ("Define", raw("01-prd.md"), raw("sw_project.write_prd")),
     ("", raw("02*-design.*.md"), raw("sw_project.write_design")),
     ("Plan", raw("04-plan.md"), raw("sw_project.create_plan")),
-    ("", [#raw("05-tasks.md"), #raw("06-spec.*.md")], raw("auto_task.create_plan_for_feature")),
-    ("Build", "Code, tests, PR", raw("auto_task.execute_*")),
+    ("", [#raw("05-tasks.md"), #raw("06-spec.*.md")], raw("task.create_plan_for_feature")),
+    ("Build", "Code, tests, PR", raw("task.execute_*")),
     ("Close", [#raw("04-plan.md"), #raw("07-progress.md"), #raw("03-decisions.md")], raw("sw_project.update_progress")),
   ),
   caption: "Each phase writes its docs with a skill, and a human reviews them",
@@ -553,7 +553,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
 :::
 
 * Ordering the PRs
-// From: .claude/skills/auto_task.create_plan_for_feature/SKILL.md:90 '## Rank the PRs'
+// From: .claude/skills/task.create_plan_for_feature/SKILL.md:90 '## Rank the PRs'
 // From: .claude/skills/sw_project.rules.md:264 '## Structure the Plan File'
 // From: helpers_root/docs/work_organization/all.scrum.explanation.md:89 '## High-priority vs lower-priority tasks'
 
@@ -625,7 +625,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
   `03-decisions.md` and cite the tag it departs from
 
 * When a PR Needs a Spec
-// From: .claude/skills/auto_task.create_plan_for_feature/SKILL.md:47 '## Decide Which PRs Need a Full Spec'
+// From: .claude/skills/task.create_plan_for_feature/SKILL.md:47 '## Decide Which PRs Need a Full Spec'
 // From: .claude/skills/sw_project.rules.md:235 '## Write a Spec for a Complex PR'
 
 - @Problem@: a PR entry of ten lines is too short for a PR that adds an
@@ -643,7 +643,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
   - Facts from reading the code, kept apart from the decisions
 
 - @Techniques@: mark the PR with `Spec: needed` in the plan, and write the spec
-  with `/auto_task.create_plan_for_feature` before the work starts
+  with `/task.create_plan_for_feature` before the work starts
 
 - @Remark@: a mechanical PR (a rename, a config change, a new test) needs only
   its plan entry
@@ -669,7 +669,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
 - @Remark@: the rule _"ask, do not guess"_ is the most important line of every
   planning skill
   - `sw_project.write_prd`, `sw_project.write_design`, `sw_project.create_plan`,
-    and `auto_task.criticize` all stop and wait when the input is unclear
+    and `task.criticize` all stop and wait when the input is unclear
 
 * Tracing Requirements to PRs and Tests
 // From: .claude/skills/sw_project.create_plan/SKILL.md:81 '# Verification'
@@ -865,12 +865,12 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
 # Planning With an AI
 
 * Task Lists for Agents
-// From: .claude/templates/auto_task.template.md:3 '### [ ] <Title of the GitHub Issue>'
-// From: helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md:60 '## Step 1: Create a Task List'
+// From: .claude/templates/task.template.md:3 '### [ ] <Title of the GitHub Issue>'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:60 '## Step 1: Create a Task List'
 
 ::: columns
 :::: {.column width=50%}
-- @Definition@: an **auto_task** is a unit of work that an agent completes end
+- @Definition@: a **task** is a unit of work that an agent completes end
   to end for one GitHub issue: a spec, branches, and PRs
 
 - @Components@: the task template
@@ -879,8 +879,8 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
   - _Solution_: one `PR<N>` block per PR
 
 - @Techniques@: two sources of a task list
-  - A plan PR, via `auto_task.create_plan_for_feature`
-  - TODOs in the code, via `auto_task.create_specs_from_todos`
+  - A plan PR, via `task.create_plan_for_feature`
+  - TODOs in the code, via `task.create_specs_from_todos`
 ::::
 :::: {.column width=50%}
 
@@ -928,16 +928,16 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
   on a schedule, not through the queue
 
 * Criticize Before Executing
-// From: .claude/skills/auto_task.criticize/SKILL.md:6 '# Goal'
-// From: .claude/skills/auto_task.rules.md:21 '## Ask for Clarification Before Executing an Unclear Plan'
-// From: helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md:68 '## Step 2: Criticize the Plan'
+// From: .claude/skills/task.criticize/SKILL.md:6 '# Goal'
+// From: .claude/skills/task.rules.md:21 '## Ask for Clarification Before Executing an Unclear Plan'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:68 '## Step 2: Criticize the Plan'
 
 ::: columns
 :::: {.column width=55%}
 - @Problem@: an agent that executes an unclear task guesses, and builds the
   next tasks on top of the guess
 
-- @Solution@: `/auto_task.criticize` reads the plan before any execution, and
+- @Solution@: `/task.criticize` reads the plan before any execution, and
   checks that
   - The problem and the solution are clear and complete
   - Each affected repo is identified
@@ -970,7 +970,7 @@ digraph Criticize {
 
     Tasks [label="tasks.md",
            fillcolor="#B7DDD0", color="#6FA890", fontcolor="#1F4E39"];
-    Crit  [label="/auto_task.criticize",
+    Crit  [label="/task.criticize",
            fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
     Ask   [label="Ask the human,\nfix the spec",
            fillcolor="#F6E1E8", color="#D98CA8", fontcolor="#6B2A44"];
@@ -991,9 +991,9 @@ caption=The criticize step (blue) sends a clear plan (teal) to execution (coral)
 :::
 
 * Executing the Plan in a Loop
-// From: helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md:83 '## Step 3: Choose an Execution Mode'
-// From: .claude/skills/auto_task.rules.md:48 '## Track Task Status'
-// From: .claude/skills/auto_task.rules.md:55 '## The User Owns Commit and Merge Decisions'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:83 '## Step 3: Choose an Execution Mode'
+// From: .claude/skills/task.rules.md:48 '## Track Task Status'
+// From: .claude/skills/task.rules.md:55 '## The User Owns Commit and Merge Decisions'
 
 ```{=typst}
 #styled-table(
@@ -1030,11 +1030,11 @@ caption=The criticize step (blue) sends a clear plan (teal) to execution (coral)
   claude> /sw_project.write_design 01-prd.md
   > Plan
   claude> /sw_project.create_plan       02-design.architecture.md
-  claude> /auto_task.criticize       04-plan.md
-  claude> /auto_task.create_plan_for_feature 04-plan.md PR_A1
-  claude> /auto_task.criticize       05-tasks.md
+  claude> /task.criticize       04-plan.md
+  claude> /task.create_plan_for_feature 04-plan.md PR_A1
+  claude> /task.criticize       05-tasks.md
   > Build (choose one execution mode)
-  claude> /auto_task.execute_interactively 05-tasks.md
+  claude> /task.execute_interactively 05-tasks.md
   > Close (after the human merges)
   claude> /sw_project.update_progress   PR_A1
 ```

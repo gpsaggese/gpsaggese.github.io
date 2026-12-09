@@ -285,7 +285,7 @@
   - [25%]: a Claude Code PR workflow with worktrees and small steps
 - `research/ideas/draft.Tutorial_claude_agent_sdk.md`
   - [25%]: building agents with the Claude Agent SDK
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [20%]: running Claude Code tasks on GitHub and choosing an execution mode
 - `website/docs/blog/posts/how_to.Use_Claude_Code_with_Openrouter.md`
   - [20%]: running the Claude Code harness with other models
@@ -342,11 +342,11 @@
   - [40%]: workflow patterns and advanced features
 - `helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md`
   - [40%]: coding workflows such as implementing TODOs and cleaning up a file
-- `.claude/skills/auto_task.execute_interactively/SKILL.md`
+- `.claude/skills/task.execute_interactively/SKILL.md`
   - [35%]: execute, review, commit loop over a task list
 - `website/docs/blog/posts/draft.how_to.A_queue_of_AI_coding_agents.md`
   - [30%]: a task queue that feeds agents asynchronously
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [30%]: task lists, criticizing the plan, execution modes
 - `website/docs/blog/posts/draft.how_to.How_to_run_Claude_on_GitHub.md`
   - [30%]: `@claude` on issues and PRs as asynchronous help
@@ -542,13 +542,13 @@
   - [35%]: principles and team setup for agentic AI development
 - `website/docs/blog/posts/draft.how_to.My_agentic_engineering_flow.md`
   - [30%]: criticize first, agents do not commit on their own
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [30%]: the human criticizes the plan before execution
 - `helpers_root/docs/coding/all.submit_code_for_review.how_to_guide.md`
   - [25%]: edit code written by AI, test in layers
 - `research/ideas/draft.How_to_measure_LLM_compliance.md`
   - [20%]: measuring how well an LLM follows instructions
-- `.claude/skills/auto_task.criticize/SKILL.md`
+- `.claude/skills/task.criticize/SKILL.md`
   - [20%]: criticize a plan before execution
 - `helpers_root/papers/AIgentic_Development_System/part4.AI_optimized_development.tex`
   - [20%]: guardrails and provenance for autonomous changes
@@ -928,15 +928,15 @@
   - [70%]: rules for the PRD, design, plan, progress, and decisions docs
 - `.claude/skills/sw_project.create_plan/SKILL.md`
   - [60%]: end-to-end plan of a project from its design docs
-- `.claude/skills/auto_task.create_plan_for_feature/SKILL.md`
+- `.claude/skills/task.create_plan_for_feature/SKILL.md`
   - [55%]: break a feature into an ordered PR plan
 - `.claude/skills/sw_project.write_prd/SKILL.md`
   - [50%]: turn an idea into a PRD
-- `.claude/skills/auto_task.rules.md`
+- `.claude/skills/task.rules.md`
   - [50%]: plan format and executing a task list
 - `helpers_root/docs/planning/all.document_research.how_to_guide.md`
   - [45%]: research log, reproducible research, daily entries
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [45%]: task lists, criticizing the plan, execution modes
 - `website/docs/blog/posts/draft.how_to.A_queue_of_AI_coding_agents.md`
   - [45%]: a task queue, the unit of work, specs
@@ -948,9 +948,9 @@
   - [40%]: sprint process, weekly summary, carryover of unfinished issues
 - `website/docs/blog/posts/draft.how_to.My_agentic_engineering_flow.md`
   - [40%]: spec before code, criticize first, then execute
-- `.claude/skills/auto_task.create_specs_from_todos/SKILL.md`
+- `.claude/skills/task.create_specs_from_todos/SKILL.md`
   - [40%]: turn a list of TODOs into a plan
-- `.claude/skills/auto_task.criticize/SKILL.md`
+- `.claude/skills/task.criticize/SKILL.md`
   - [35%]: review a plan or issue before execution
 - `helpers_root/docs/work_organization/all.organize_your_work.how_to_guide.md`
   - [35%]: golden rules, roles, starting work, organizing research
@@ -1181,13 +1181,13 @@
   - [40%]: synchronize repository settings
 - `.claude/skills/github_pr.split_branch/SKILL.md`
   - [40%]: split Git changes into small cohesive PRs
-- `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`
+- `.claude/skills/task.execute_with_stacked_prs/SKILL.md`
   - [40%]: execute tasks as a stack of branches and PRs
 - `website/docs/blog/posts/draft.how_to.i_git_merge_master.md`
   - [35%]: three flows for catching up with master
 - `research/ideas/draft.Codebase_automerge.md`
   - [35%]: automate stacked-PR splitting and sequential merging
-- `.claude/skills/auto_task.restack/SKILL.md`
+- `.claude/skills/task.restack/SKILL.md`
   - [30%]: propagate reviewed changes down a PR stack
 - `data605/lectures_source/Lesson02.1-Git.smd`
   - [30%]: version control basics, Git remotes, GitHub
@@ -1492,12 +1492,6 @@
 
 | Skill                                          | Chapters           | Description                                                                                          |
 | ---------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `auto_task.create_plan_for_feature`            | 11 (55%)           | Break a complex feature into an ordered PR plan, with a spec per complex PR                          |
-| `auto_task.create_specs_from_todos`            | 11 (40%)           | Create a plan for fixing a list of TODOs                                                             |
-| `auto_task.criticize`                          | 06 (20%), 11 (35%) | Review a plan or GitHub issue for an `auto_task` before execution                                    |
-| `auto_task.execute_interactively`              | 03 (35%)           | Execute a sequence of tasks in a loop "execute, review, commit"                                      |
-| `auto_task.execute_with_stacked_prs`           | 14 (40%)           | Execute a sequence of tasks as one stack of branches and PRs                                         |
-| `auto_task.restack`                            | 14 (30%)           | Propagate reviewed changes down an existing PR stack, keeping every PR mergeable                     |
 | `coding.factor_common_code`                    | 12 (30%)           | Identify and refactor duplicated code into shared functions across Python files                      |
 | `coding.find_doc`                              | 10 (40%)           | Find and summarize documentation for a dir, file, class, or function                                 |
 | `coding.fix_comments`                          | 08 (25%)           | Update docstrings and comments in a Python file without changing logic                               |
@@ -1533,6 +1527,12 @@
 | `sw_project.update_progress`                   | 11 (40%)           | Update the plan, the log, and the decisions after a PR is merged                                     |
 | `sw_project.write_design`                      | 11 (40%), 12 (45%) | Write the design docs of a project from its PRD, before the code                                     |
 | `sw_project.write_prd`                         | 11 (50%)           | Turn an idea into a product requirements doc (PRD) for a project                                     |
+| `task.create_plan_for_feature`                 | 11 (55%)           | Break a complex feature into an ordered PR plan, with a spec per complex PR                          |
+| `task.create_specs_from_todos`                 | 11 (40%)           | Create a plan for fixing a list of TODOs                                                             |
+| `task.criticize`                               | 06 (20%), 11 (35%) | Review a plan or GitHub issue for a `task` before execution                                          |
+| `task.execute_interactively`                   | 03 (35%)           | Execute a sequence of tasks in a loop "execute, review, commit"                                      |
+| `task.execute_with_stacked_prs`                | 14 (40%)           | Execute a sequence of tasks as one stack of branches and PRs                                         |
+| `task.restack`                                 | 14 (30%)           | Propagate reviewed changes down an existing PR stack, keeping every PR mergeable                     |
 | `testing.fix_unit_tests`                       | 07 (25%)           | Apply the conventions usually not followed in the unit test                                          |
 | `testing.reach_coverage`                       | 07 (35%)           | Increase unit test coverage toward 100 percent for a function or file                                |
 | `testing.update_test_outcomes`                 | 09 (20%)           | Update the expected outcome of failing unit tests                                                    |

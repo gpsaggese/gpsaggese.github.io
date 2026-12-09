@@ -45,7 +45,7 @@
     [`D25`](/research/Estimate_academic_paper_quality/docs/03-decisions.md#d25-the-parser-joins-the-lines-of-a-wrapped-bullet)
     hold what the specs would
 - A PR marked `Spec: needed` gets `06-spec.<PR_ID>.md` before the work starts, with
-  [`.claude/skills/auto_task.create_plan_for_feature/SKILL.md`](/.claude/skills/auto_task.create_plan_for_feature/SKILL.md)
+  [`.claude/skills/task.create_plan_for_feature/SKILL.md`](/.claude/skills/task.create_plan_for_feature/SKILL.md)
 - A PR id is `PR_<component letter><number>`:
 
   | Letter | Component                         | Design                                                                                                                    |
