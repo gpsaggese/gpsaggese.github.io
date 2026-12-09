@@ -97,19 +97,14 @@ topic.
 - Rules for auto_task Plans:
   `helpers_root/.claude/skills/auto_task.rules.md`
 - Rules for Project Docs (PRD, design, plan, progress log, decisions):
-  `helpers_root/.claude/skills/project.rules.md`
+  `helpers_root/.claude/skills/sw_project.rules.md`
 - Skills for Project Docs:
-  `helpers_root/.claude/skills/project.write_prd/SKILL.md`,
-  `helpers_root/.claude/skills/architecture.write_design/SKILL.md`,
-  `helpers_root/.claude/skills/project.create_plan/SKILL.md`,
-  `helpers_root/.claude/skills/project.update_progress/SKILL.md`
-- Project Doc Templates:
-  `helpers_root/.claude/templates/project_prd.template.md`,
-  `helpers_root/.claude/templates/project_design.template.md`,
-  `helpers_root/.claude/templates/project_plan.template.md`,
-  `helpers_root/.claude/templates/project_progress.template.md`,
-  `helpers_root/.claude/templates/project_decisions.template.md`,
-  `helpers_root/.claude/templates/project_how_we_work.template.md`
+  `helpers_root/.claude/skills/sw_project.write_prd/SKILL.md`,
+  `helpers_root/.claude/skills/sw_project.write_design/SKILL.md`,
+  `helpers_root/.claude/skills/sw_project.create_plan/SKILL.md`,
+  `helpers_root/.claude/skills/sw_project.update_progress/SKILL.md`
+- Project Doc Templates: `helpers_root/docs/planning/template/`, one file per doc
+  of the project
 - PR Description Template:
   `helpers_root/.claude/templates/github_pr_description.template.md`
 - AI Instruction Template:

@@ -1028,4 +1028,4 @@
 - Script rules: [`.claude/skills/script.rules.md`](/.claude/skills/script.rules.md)
 - Layers and imports:
   [`.claude/skills/architecture.rules.md`](/.claude/skills/architecture.rules.md)
-- Project docs: [`.claude/skills/project.rules.md`](/.claude/skills/project.rules.md)
+- Project docs: [`.claude/skills/sw_project.rules.md`](/.claude/skills/sw_project.rules.md)
