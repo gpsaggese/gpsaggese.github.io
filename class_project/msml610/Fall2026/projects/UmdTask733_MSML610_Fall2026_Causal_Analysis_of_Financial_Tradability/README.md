@@ -74,7 +74,7 @@ Run the commands from this directory.
 - Run the unit tests inside the container:
   ```bash
   > P=class_project/msml610/Fall2026/projects/UmdTask733_MSML610_Fall2026_Causal_Analysis_of_Financial_Tradability
-  > DOCKER_ENGINE=docker ./docker_cmd.sh "cd /git_root/$P && python -m pytest test"
+  > DOCKER_ENGINE=docker ./docker_cmd.sh "cd /git_root/$P && python -m pytest test/test_*.py"
   ```
 
 - Run one notebook end to end and update its paired `.py` file (inside the
