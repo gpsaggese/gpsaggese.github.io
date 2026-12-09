@@ -371,9 +371,9 @@ class Paper:
   - `git blame` finds the author, and the fix goes in a PR or an issue
 
 - @Techniques@: an agent turns TODOs into work
-  - `coding.annotate_with_todoai` writes a `TODO(ai_gp)` for each rule
+  - `todo.annotate_with_ai` writes a `TODO(ai_gp)` for each rule
     violation in a file
-  - `coding.todoai_gp` implements each `TODO(ai_gp)` and removes it
+  - `todo.ai_gp` implements each `TODO(ai_gp)` and removes it
 
 * Rules That Override Agent Defaults
 // From: .claude/skills/coding.rules.md:1005 '## Add Comments Liberally'
@@ -769,7 +769,7 @@ caption=Code view of the bibliographic clients: one service class and the frozen
 
 * Update Docs in the Same PR
 // From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:300 '## Keep Docs in Sync'
-// From: .claude/skills/project.rules.md:393 '## Map Each Event to the Doc to Update'
+// From: .claude/skills/sw_project.rules.md:393 '## Map Each Event to the Doc to Update'
 // From: .claude/skills/readme_dir.rules.md:32 '# Writing Conventions'
 
 - @Problem@: _"update the docs later"_ means never
@@ -794,13 +794,13 @@ caption=Code view of the bibliographic clients: one service class and the frozen
 )
 ```
 
-- @Techniques@: `/project.update_progress` drafts the updates of the plan, the
+- @Techniques@: `/sw_project.update_progress` drafts the updates of the plan, the
   progress log, and the decisions log
 
 * READMEs for a File and a Directory
 // From: .claude/skills/readme_file.rules.md:13 '# Overall Structure'
 // From: .claude/skills/readme_dir.rules.md:11 '# Overall Structure'
-// From: .claude/skills/project.rules.md:139 '## Say How a Doc Was Generated'
+// From: .claude/skills/sw_project.rules.md:139 '## Say How a Doc Was Generated'
 
 ```{=typst}
 #styled-table(
@@ -1049,7 +1049,7 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
 # Project Docs
 
 * One Doc per Question
-// From: .claude/skills/project.rules.md:21 '## Use One Doc per Question'
+// From: .claude/skills/sw_project.rules.md:21 '## Use One Doc per Question'
 // From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:98 '## Plan Documents'
 
 - @Problem@: one big project doc mixes requirements, design, plan, and status,
@@ -1079,8 +1079,8 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
   - Writing the PRD and the plan is covered in detail in Lesson 11.01
 
 * Slot Numbers and Linkable IDs
-// From: .claude/skills/project.rules.md:43 '## Name the Docs with a Slot Number'
-// From: .claude/skills/project.rules.md:178 '## Link Requirements and Decisions'
+// From: .claude/skills/sw_project.rules.md:43 '## Name the Docs with a Slot Number'
+// From: .claude/skills/sw_project.rules.md:178 '## Link Requirements and Decisions'
 
 ::: columns
 :::: {.column width=62%}
@@ -1125,7 +1125,7 @@ docs/
 :::
 
 * Decision Records
-// From: .claude/skills/project.rules.md:373 '## Record Every Non-Obvious Choice'
+// From: .claude/skills/sw_project.rules.md:373 '## Record Every Non-Obvious Choice'
 // From: research/Estimate_academic_paper_quality/docs/03-decisions.md:703 '### `D27` (The Pipeline Is Split Into One Executable Per Stage)'
 
 // TODO(gp): Check the reference for ADRs: Nygard's post "Documenting

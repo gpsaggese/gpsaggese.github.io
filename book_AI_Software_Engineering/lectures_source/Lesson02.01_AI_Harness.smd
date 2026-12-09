@@ -753,7 +753,7 @@ caption=The client (teal) reaches a server (violet) that exposes three capabilit
 
 * Hooks as Hard Gates
 // From: .claude/hooks/check_git_auth.sh:2 '# PreToolUse hook: gate `git commit` / `git push` behind an explicit,'
-// From: helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md:17 '## Prerequisite: Authorize Git Commits and Pushes'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:17 '## Prerequisite: Authorize Git Commits and Pushes'
 
 ::: columns
 :::: {.column width=58%}
@@ -1026,8 +1026,8 @@ caption=The hook (teal) runs the commit (green) only if the flag exists, else it
   review first, and by brand second
 
 * A Team Permission Policy
-// From: helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md:17 '## Prerequisite: Authorize Git Commits and Pushes'
-// From: helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md:83 '## Step 3: Choose an Execution Mode'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:17 '## Prerequisite: Authorize Git Commits and Pushes'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:83 '## Step 3: Choose an Execution Mode'
 // From: helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md:105 '## 9. Open the PR'
 
 - @Example@: the policy of this repo, in two flows

@@ -278,7 +278,7 @@ caption=A topic groups skills (teal), a rule file (blue), and a template (orange
 - @Examples@:
   - `coding.template.py` for `.py` files
   - `testing.template.py` for `test_*.py` files
-  - `slides.template.md`, `project_prd.template.md`,
+  - `slides.template.md`, `specs.template.md`,
     `github_pr_split_plan.template.md`
 
 - @Intuition@: one template serves two readers
