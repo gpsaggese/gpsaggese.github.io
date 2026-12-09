@@ -23,7 +23,7 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 import matplotlib.axes as maxes
 import matplotlib.dates as mdates
@@ -61,7 +61,7 @@ SCHEMA_COLUMNS: List[str] = [
 ]
 
 # Benchmarks that the table can hold (PR 2 extends this set).
-BENCHMARKS: List[str] = ["swe_bench", "gaia"]
+BENCHMARKS: List[str] = ["swe_bench", "gaia", "mle_bench", "dsbench"]
 
 # Format of the `date` and `retrieved` columns.
 _DATE_FORMAT = "%Y-%m-%d"
@@ -139,6 +139,119 @@ def normalize_model_name(name: str) -> str:
     if not normalized:
         normalized = "unknown"
     return normalized
+
+
+# #############################################################################
+# Model aliases
+# #############################################################################
+
+
+# Curated map from normalized to canonical model names.
+ALIASES_FILE = "model_aliases.csv"
+# Scope of an alias that applies to every benchmark.
+_ALL_BENCHMARKS = "all"
+
+
+def load_model_aliases(file_name: str) -> Dict[Tuple[str, str], str]:
+    """
+    Load the curated map from normalized to canonical model names.
+
+    The CSV has columns `benchmark,model,canonical,note`. `benchmark` is
+    `all` or one id of `BENCHMARKS`: a scoped alias handles a name that is
+    ambiguous elsewhere (e.g., DSBench's "Claude" is Claude 3.5 Sonnet, while
+    a GAIA "claude" can be any version). The file is rejected if a key
+    repeats, a canonical name is empty, or an alias leads to another alias.
+
+    :param file_name: path to the aliases CSV
+    :return: canonical name keyed by `(benchmark, model)`
+    """
+    raw = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+    hdbg.dassert_eq(
+        list(raw.columns), ["benchmark", "model", "canonical", "note"]
+    )
+    hdbg.dassert_is_subset(
+        set(raw["benchmark"]), set(BENCHMARKS) | {_ALL_BENCHMARKS}
+    )
+    keys = list(zip(raw["benchmark"], raw["model"]))
+    duplicates = sorted({key for key in keys if keys.count(key) > 1})
+    hdbg.dassert(not duplicates, "Duplicate aliases: %s", duplicates)
+    empty = raw.loc[raw["canonical"].str.strip() == "", "model"].tolist()
+    hdbg.dassert(not empty, "Aliases with an empty canonical name: %s", empty)
+    aliases = dict(zip(keys, raw["canonical"]))
+    # A canonical name must not be renamed again in a scope it applies to:
+    # aliases are applied once, so a chain would stop halfway.
+    models_by_scope = {}
+    for benchmark, model in keys:
+        models_by_scope.setdefault(benchmark, set()).add(model)
+    for (benchmark, model), canonical in aliases.items():
+        if benchmark == _ALL_BENCHMARKS:
+            scopes = list(models_by_scope)
+        else:
+            scopes = [benchmark, _ALL_BENCHMARKS]
+        chained = [
+            scope
+            for scope in scopes
+            if canonical in models_by_scope.get(scope, set())
+        ]
+        hdbg.dassert(
+            not chained,
+            "Alias '%s' -> '%s' leads to another alias in %s",
+            model,
+            canonical,
+            chained,
+        )
+    return aliases
+
+
+def apply_model_aliases(
+    df: pd.DataFrame, aliases: Dict[Tuple[str, str], str]
+) -> pd.DataFrame:
+    """
+    Replace `model` with its canonical name where an alias matches.
+
+    A benchmark-scoped alias wins over an `all` alias. `model_raw` keeps the
+    published name, and the input is not modified.
+
+    :param df: scores table
+    :param aliases: map returned by `load_model_aliases()`
+    :return: copy of the table with canonical names in `model`
+    """
+    df = df.copy()
+    pairs = zip(df["benchmark"], df["model"])
+    df["model"] = [
+        aliases.get(
+            (benchmark, model), aliases.get((_ALL_BENCHMARKS, model), model)
+        )
+        for benchmark, model in pairs
+    ]
+    return df
+
+
+def get_model_coverage(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Report on which benchmarks each model has an overall score.
+
+    Only `difficulty == "all"` rows count, and `unknown` is left out. This is
+    the sample available to a cross-benchmark comparison.
+
+    :param df: scores table
+    :return: one row per model, one bool column per benchmark of
+        `BENCHMARKS`, plus `n_benchmarks`; sorted by `n_benchmarks`
+        (descending), then by model
+    """
+    overall = df.loc[(df["difficulty"] == "all") & (df["model"] != "unknown")]
+    coverage = (
+        pd.crosstab(overall["model"], overall["benchmark"])
+        .reindex(columns=BENCHMARKS, fill_value=0)
+        .gt(0)
+    )
+    coverage["n_benchmarks"] = coverage[BENCHMARKS].sum(axis=1)
+    coverage = coverage.reset_index().sort_values(
+        ["n_benchmarks", "model"], ascending=[False, True]
+    )
+    coverage = coverage.set_index("model")
+    coverage.columns.name = None
+    return coverage
 
 
 # #############################################################################
@@ -331,11 +444,217 @@ def load_gaia(
 
 
 # #############################################################################
+# MLE-bench
+# #############################################################################
+
+
+# Columns of the MLE-bench leaderboard table that hold scores, with the
+# difficulty each one maps to.
+_MLE_BENCH_SCORE_COLUMNS: Dict[str, str] = {
+    "Low == Lite (%)": "low",
+    "Medium (%)": "medium",
+    "High (%)": "high",
+    "All (%)": "all",
+}
+# Columns that must be in the table header.
+_MLE_BENCH_COLUMNS: List[str] = (
+    ["Agent", "LLM(s) used"] + list(_MLE_BENCH_SCORE_COLUMNS) + ["Date"]
+)
+
+
+def _strip_markdown(cell: str) -> str:
+    """
+    Turn a markdown table cell into plain text.
+
+    E.g., "[CAIR](url) [MARS+](url)" becomes "CAIR MARS+", and
+    "Gemini-3-Pro-Preview[^4]" becomes "Gemini-3-Pro-Preview".
+
+    :param cell: content of the cell
+    :return: the cell without links, footnotes and line breaks
+    """
+    # Drop footnote marks like `[^3]`.
+    text = re.sub(r"\[\^\w+\]", "", cell)
+    # Keep the text of each link.
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    # Turn HTML line breaks into spaces and collapse whitespace.
+    text = re.sub(r"<br\s*/?>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def _parse_mle_bench_score(cell: str) -> float:
+    """
+    Parse an MLE-bench score cell into a fraction.
+
+    E.g., "80.3 ± 1.52" becomes 0.803. The error bar after `±` and any
+    footnote mark are dropped.
+
+    :param cell: content of a score cell, as a percent
+    :return: the mean score as a fraction
+    """
+    text = _strip_markdown(cell)
+    mean = text.split("±")[0].strip()
+    score = float(mean) / 100
+    return score
+
+
+def _split_markdown_row(line: str) -> List[str]:
+    """
+    Split a markdown table row into its stripped cells.
+
+    :param line: row like "| a | b |"
+    :return: the cells, e.g., ["a", "b"]
+    """
+    cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    return cells
+
+
+def load_mle_bench(
+    file_name: str, *, source_url: str, retrieved: str
+) -> pd.DataFrame:
+    """
+    Load the MLE-bench README leaderboard into the unified scores schema.
+
+    Only the main table under `## Leaderboard` is read: the README says the
+    "Additional Leaderboard Submissions" are not comparable. Each agent
+    yields 4 rows (`low`, `medium`, `high`, `all`), with the "Any Medal (%)"
+    mean as a fraction.
+
+    :param file_name: path to the saved MLE-bench README
+    :param source_url: URL of the README snapshot
+    :param retrieved: date the snapshot was retrieved, as `YYYY-MM-DD`
+    :return: validated scores table with `SCHEMA_COLUMNS` in order
+    """
+    lines = hio.from_file(file_name).split("\n")
+    stripped = [line.strip() for line in lines]
+    hdbg.dassert_in(
+        "## Leaderboard", stripped, "No '## Leaderboard' heading in the README"
+    )
+    # Keep the table rows between the heading and the next heading.
+    table = []
+    for line in stripped[stripped.index("## Leaderboard") + 1 :]:
+        if line.startswith("#"):
+            break
+        if line.startswith("|"):
+            table.append(line)
+    hdbg.dassert_lte(3, len(table), "No MLE-bench table under the heading")
+    header = _split_markdown_row(table[0])
+    for column in _MLE_BENCH_COLUMNS:
+        hdbg.dassert_in(
+            column, header, "MLE-bench table is missing column '%s'", column
+        )
+    rows: List[Dict[str, Any]] = []
+    # Skip the header and the `|---|` separator.
+    for line in table[2:]:
+        cells = _split_markdown_row(line)
+        hdbg.dassert_eq(len(cells), len(header), "Bad MLE-bench row: %s", line)
+        record = dict(zip(header, cells))
+        model_raw = _strip_markdown(record["LLM(s) used"])
+        for column, difficulty in _MLE_BENCH_SCORE_COLUMNS.items():
+            rows.append(
+                {
+                    "benchmark": "mle_bench",
+                    "split": "main",
+                    "agent": _strip_markdown(record["Agent"]),
+                    "model_raw": model_raw,
+                    "model": normalize_model_name(model_raw),
+                    "task_type": "ml_engineering",
+                    "metric": "any_medal_rate",
+                    "difficulty": difficulty,
+                    "score": _parse_mle_bench_score(record[column]),
+                    "cost_usd": float("nan"),
+                    "date": record["Date"],
+                    "source_url": source_url,
+                    "retrieved": retrieved,
+                }
+            )
+    df = pd.DataFrame(rows, columns=SCHEMA_COLUMNS)
+    validate_scores(df)
+    _LOG.info("MLE-bench: loaded %s score rows", len(df))
+    return df
+
+
+# #############################################################################
+# DSBench
+# #############################################################################
+
+
+# Hand-typed DSBench results and the file recording their source.
+DSBENCH_FILE = "dsbench.csv"
+MANUAL_SOURCES_FILE = "sources.json"
+# Metric of each DSBench split: task-level accuracy is the paper's headline
+# number for data analysis; for data modeling, the Relative Performance Gap
+# measures model quality, while "task success" only counts bug-free runs.
+_DSBENCH_METRICS: Dict[str, str] = {
+    "data_analysis": "accuracy",
+    "data_modeling": "rpg",
+}
+_DSBENCH_COLUMNS: List[str] = [
+    "split",
+    "framework",
+    "model_raw",
+    "score_pct",
+    "cost_usd",
+    "reference",
+]
+
+
+def load_dsbench(
+    file_name: str, *, source_url: str, date: str, retrieved: str
+) -> pd.DataFrame:
+    """
+    Load the DSBench results typed in from the paper.
+
+    DSBench publishes results only in its paper (Tables 4 and 6 of arXiv
+    2409.07703v3), so `file_name` holds one row per framework and model, with
+    the score as a percent.
+
+    :param file_name: path to the hand-typed CSV with `_DSBENCH_COLUMNS`
+    :param source_url: URL of the paper version the rows come from
+    :param date: publication date of that paper version, as `YYYY-MM-DD`
+    :param retrieved: date the rows were typed in, as `YYYY-MM-DD`
+    :return: validated scores table with `SCHEMA_COLUMNS` in order
+    """
+    raw = pd.read_csv(file_name)
+    hdbg.dassert_eq(list(raw.columns), _DSBENCH_COLUMNS)
+    hdbg.dassert_is_subset(set(raw["split"]), set(_DSBENCH_METRICS))
+    # A score above 100 is a typo, e.g., a misplaced decimal point.
+    bad = raw.loc[(raw["score_pct"] < 0) | (raw["score_pct"] > 100)]
+    hdbg.dassert(bad.empty, "DSBench scores outside 0-100:\n%s", bad)
+    df = pd.DataFrame(
+        {
+            "benchmark": "dsbench",
+            "split": raw["split"],
+            "agent": raw["framework"],
+            "model_raw": raw["model_raw"],
+            "model": raw["model_raw"].map(normalize_model_name),
+            "task_type": raw["split"],
+            "metric": raw["split"].map(_DSBENCH_METRICS),
+            "difficulty": "all",
+            "score": raw["score_pct"] / 100,
+            "cost_usd": raw["cost_usd"],
+            "date": date,
+            "source_url": source_url,
+            "retrieved": retrieved,
+        },
+        columns=SCHEMA_COLUMNS,
+    )
+    validate_scores(df)
+    _LOG.info("DSBench: loaded %s score rows", len(df))
+    return df
+
+
+# #############################################################################
 # Table build
 # #############################################################################
 
 
-def build_scores_table(raw_dir: str) -> pd.DataFrame:
+def build_scores_table(
+    raw_dir: str,
+    *,
+    manual_dir: Optional[str] = None,
+    aliases_file: Optional[str] = None,
+) -> pd.DataFrame:
     """
     Build the unified scores table from the raw snapshots in a directory.
 
@@ -344,13 +663,23 @@ def build_scores_table(raw_dir: str) -> pd.DataFrame:
       edited after the download is caught
     - loads each snapshot, stamping its rows with the file's URL and download
       date
+    - adds the hand-typed rows in `manual_dir`, if given
+    - maps `model` to canonical names with `aliases_file`, if given
     - drops exact duplicate rows, sorts the rows and validates the table
 
-    :param raw_dir: directory with `SWE_BENCH_FILE`, `GAIA_FILE` and
-        `PROVENANCE_FILE`
+    :param raw_dir: directory with `SWE_BENCH_FILE`, `GAIA_FILE`,
+        `MLE_BENCH_FILE` and `PROVENANCE_FILE`
+    :param manual_dir: directory with `DSBENCH_FILE` and
+        `MANUAL_SOURCES_FILE`; `None` loads only the downloaded snapshots
+    :param aliases_file: CSV read by `load_model_aliases()`; `None` keeps
+        the names from `normalize_model_name()`
     :return: scores table with `SCHEMA_COLUMNS`
     """
-    loaders = {SWE_BENCH_FILE: load_swe_bench, GAIA_FILE: load_gaia}
+    loaders = {
+        SWE_BENCH_FILE: load_swe_bench,
+        GAIA_FILE: load_gaia,
+        MLE_BENCH_FILE: load_mle_bench,
+    }
     provenance = hio.from_json(os.path.join(raw_dir, PROVENANCE_FILE))
     hdbg.dassert_eq(sorted(provenance), sorted(loaders))
     dfs = []
@@ -368,7 +697,21 @@ def build_scores_table(raw_dir: str) -> pd.DataFrame:
         )
         df = loader(path, source_url=entry["url"], retrieved=entry["retrieved"])
         dfs.append(df)
+    if manual_dir is not None:
+        # The paper's results were typed in by hand, so there's no download
+        # hash: `sources.json` records the paper version and the typing date.
+        sources = hio.from_json(os.path.join(manual_dir, MANUAL_SOURCES_FILE))
+        entry = sources[DSBENCH_FILE]
+        df = load_dsbench(
+            os.path.join(manual_dir, DSBENCH_FILE),
+            source_url=entry["url"],
+            date=entry["date"],
+            retrieved=entry["retrieved"],
+        )
+        dfs.append(df)
     df = pd.concat(dfs, ignore_index=True)
+    if aliases_file is not None:
+        df = apply_model_aliases(df, load_model_aliases(aliases_file))
     # Drop exact duplicates only: distinct submissions of a model all stay.
     n_rows = len(df)
     df = df.drop_duplicates()
@@ -396,9 +739,12 @@ SWE_BENCH_SITE_SHA = "193160a463a435d05cf44a1fa9dc5eac832113c3"
 # expect. The datasets-server only serves the latest revision, so
 # `fetch_gaia()` records the revision it actually got.
 GAIA_REVISION = "4b950a33b8d76784ea3dc2e660c7823a0fde03c0"
+# Commit of `openai/mle-bench` to read `README.md` from.
+MLE_BENCH_SHA = "507f92e1138bb6e40dac5c6ee7a6758e6424bf97"
 
 # Names of the raw snapshot files.
 SWE_BENCH_FILE = "swe_bench_leaderboards.json"
+MLE_BENCH_FILE = "mle_bench_readme.md"
 # The GAIA snapshot and the scores table are gzipped to stay under the repo's
 # 500 KB limit per file.
 GAIA_FILE = "gaia_results.json.gz"
@@ -429,6 +775,9 @@ GAIA_SPLITS: List[str] = ["validation", "test"]
 _SWE_BENCH_URL = (
     "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/"
     "{sha}/data/leaderboards.json"
+)
+_MLE_BENCH_URL = (
+    "https://raw.githubusercontent.com/openai/mle-bench/{sha}/README.md"
 )
 _GAIA_DATASET = "gaia-benchmark/results_public"
 _GAIA_CONFIG = "2023"
@@ -464,6 +813,38 @@ def _is_temporary_error(error: Exception) -> bool:
     return is_temporary
 
 
+def _download_text(
+    url: str, *, n_attempts: int = 5, wait_in_secs: float = 5.0
+) -> str:
+    """
+    Download a URL as text, retrying temporary errors.
+
+    :param url: URL to download
+    :param n_attempts: number of attempts before giving up
+    :param wait_in_secs: wait before the first retry, doubled at each retry
+    :return: the body of the response, decoded as UTF-8
+    """
+    hdbg.dassert_lte(1, n_attempts)
+    for attempt in range(1, n_attempts + 1):
+        _LOG.debug("Downloading %s (attempt %s)", url, attempt)
+        try:
+            with urllib.request.urlopen(
+                url, timeout=_TIMEOUT_IN_SECS
+            ) as response:
+                txt = response.read().decode("utf-8")
+            return txt
+        except (urllib.error.URLError, TimeoutError) as error:
+            if attempt == n_attempts or not _is_temporary_error(error):
+                raise
+            wait = wait_in_secs * 2 ** (attempt - 1)
+            _LOG.warning(
+                "Download failed (%s), retrying in %s s: %s", error, wait, url
+            )
+            time.sleep(wait)
+    # Not reachable: the loop either returns or raises.
+    hdbg.dfatal(f"Could not download {url}")
+
+
 def _download_json(
     url: str, *, n_attempts: int = 5, wait_in_secs: float = 5.0
 ) -> Any:
@@ -475,25 +856,9 @@ def _download_json(
     :param wait_in_secs: wait before the first retry, doubled at each retry
     :return: the parsed JSON
     """
-    hdbg.dassert_lte(1, n_attempts)
-    for attempt in range(1, n_attempts + 1):
-        _LOG.debug("Downloading %s (attempt %s)", url, attempt)
-        try:
-            with urllib.request.urlopen(
-                url, timeout=_TIMEOUT_IN_SECS
-            ) as response:
-                data = json.load(response)
-            return data
-        except (urllib.error.URLError, TimeoutError) as error:
-            if attempt == n_attempts or not _is_temporary_error(error):
-                raise
-            wait = wait_in_secs * 2 ** (attempt - 1)
-            _LOG.warning(
-                "Download failed (%s), retrying in %s s: %s", error, wait, url
-            )
-            time.sleep(wait)
-    # Not reachable: the loop either returns or raises.
-    hdbg.dfatal(f"Could not download {url}")
+    txt = _download_text(url, n_attempts=n_attempts, wait_in_secs=wait_in_secs)
+    data = json.loads(txt)
+    return data
 
 
 def _today() -> str:
@@ -576,6 +941,25 @@ def make_provenance_entry(
     return entry
 
 
+def update_provenance(
+    file_name: str, entries: Dict[str, Dict[str, str]]
+) -> None:
+    """
+    Add or replace entries of `provenance.json`, keeping the others.
+
+    Refetching one benchmark must not drop the provenance of the snapshots
+    that were not refetched.
+
+    :param file_name: path of `provenance.json`; created if missing
+    :param entries: provenance entries keyed by snapshot file name
+    """
+    provenance: Dict[str, Dict[str, str]] = {}
+    if os.path.exists(file_name):
+        provenance = hio.from_json(file_name)
+    provenance.update(entries)
+    hio.to_json(file_name, provenance)
+
+
 def fetch_swe_bench(dst_dir: str, *, sha: str) -> Dict[str, str]:
     """
     Download the SWE-bench leaderboards at a commit and save a slim copy.
@@ -594,6 +978,28 @@ def fetch_swe_bench(dst_dir: str, *, sha: str) -> Dict[str, str]:
     )
     file_name = os.path.join(dst_dir, SWE_BENCH_FILE)
     hio.to_json(file_name, data)
+    entry = make_provenance_entry(
+        file_name, url=url, revision=sha, retrieved=_today()
+    )
+    return entry
+
+
+def fetch_mle_bench(dst_dir: str, *, sha: str) -> Dict[str, str]:
+    """
+    Download the MLE-bench README at a commit and save it unchanged.
+
+    The leaderboard is a markdown table in the README; `load_mle_bench()`
+    parses it.
+
+    :param dst_dir: directory to save `MLE_BENCH_FILE` into
+    :param sha: commit of `openai/mle-bench`
+    :return: provenance entry of the saved file
+    """
+    url = _MLE_BENCH_URL.format(sha=sha)
+    txt = _download_text(url)
+    file_name = os.path.join(dst_dir, MLE_BENCH_FILE)
+    hio.to_file(file_name, txt)
+    _LOG.info("MLE-bench: saved the README (%s bytes)", len(txt))
     entry = make_provenance_entry(
         file_name, url=url, revision=sha, retrieved=_today()
     )
@@ -668,6 +1074,63 @@ def fetch_gaia(dst_dir: str, *, revision: str) -> Dict[str, str]:
 
 
 # #############################################################################
+# Taxonomy
+# #############################################################################
+
+
+# One row per benchmark, loaded in the table or not.
+TAXONOMY_FILE = "taxonomy.csv"
+_TAXONOMY_COLUMNS: List[str] = [
+    "benchmark",
+    "full_name",
+    "task_style",
+    "metric",
+    "tools",
+    "n_tasks",
+    "in_table",
+    "source_url",
+]
+# Tools a benchmark can require, in the order of the heatmap columns.
+TAXONOMY_TOOLS: List[str] = [
+    "python",
+    "bash",
+    "web_browser",
+    "file_io",
+    "sql",
+    "vision",
+]
+
+
+def load_taxonomy(file_name: str) -> pd.DataFrame:
+    """
+    Load the benchmark taxonomy table.
+
+    `tools` is a `;`-separated subset of `TAXONOMY_TOOLS`, and `in_table`
+    says whether the benchmark's results are in the scores table. Every
+    benchmark of `BENCHMARKS` must be present with `in_table == "yes"`.
+
+    :param file_name: path to the taxonomy CSV
+    :return: the taxonomy, one row per benchmark, all columns as strings
+    """
+    taxonomy = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+    hdbg.dassert_eq(list(taxonomy.columns), _TAXONOMY_COLUMNS)
+    hdbg.dassert(
+        taxonomy["benchmark"].is_unique, "Benchmarks repeat in the taxonomy"
+    )
+    hdbg.dassert_is_subset(set(taxonomy["in_table"]), {"yes", "no"})
+    for tools in taxonomy["tools"]:
+        hdbg.dassert_is_subset(tools.split(";"), TAXONOMY_TOOLS)
+    loaded = set(taxonomy.loc[taxonomy["in_table"] == "yes", "benchmark"])
+    missing = sorted(set(BENCHMARKS) - loaded)
+    hdbg.dassert(
+        not missing,
+        "Benchmarks in the table but not in the taxonomy: %s",
+        missing,
+    )
+    return taxonomy
+
+
+# #############################################################################
 # Notebook helpers
 # #############################################################################
 
@@ -726,7 +1189,13 @@ def plot_best_score_over_time(
         linewidth=2,
         label="Best overall score to date",
     )
-    label = {"swe_bench": "SWE-bench", "gaia": "GAIA"}[benchmark]
+    labels = {
+        "swe_bench": "SWE-bench",
+        "gaia": "GAIA",
+        "mle_bench": "MLE-bench",
+        "dsbench": "DSBench",
+    }
+    label = labels.get(benchmark, benchmark)
     ax.set_title(f"{label} {split.title()}: best published score")
     ax.set_xlabel("Submission date")
     ax.set_ylabel("Score (fraction)")
@@ -738,4 +1207,27 @@ def plot_best_score_over_time(
     ax.legend(loc="lower right")
     ax.figure.tight_layout()
     _LOG.debug("Plotted '%s' submission dates", len(best_so_far))
+    return ax
+
+
+def plot_taxonomy_heatmap(taxonomy: pd.DataFrame) -> maxes.Axes:
+    """
+    Plot which tools each benchmark requires, as a benchmark x tool grid.
+
+    :param taxonomy: table returned by `load_taxonomy()`
+    :return: axes with one row per benchmark and one column per tool of
+        `TAXONOMY_TOOLS`; a filled cell means the tool is needed
+    """
+    # 1 where the benchmark lists the tool, 0 otherwise.
+    cells = [
+        [int(tool in tools.split(";")) for tool in TAXONOMY_TOOLS]
+        for tools in taxonomy["tools"]
+    ]
+    _, ax = plt.subplots(figsize=(7, 0.5 * len(cells) + 1.5))
+    ax.imshow(cells, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    ax.set_xticks(range(len(TAXONOMY_TOOLS)), labels=TAXONOMY_TOOLS)
+    ax.set_yticks(range(len(cells)), labels=taxonomy["benchmark"].tolist())
+    ax.tick_params(axis="x", labelrotation=30)
+    ax.set_title("Tools each benchmark requires")
+    ax.figure.tight_layout()
     return ax

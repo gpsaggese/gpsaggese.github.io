@@ -10,5 +10,11 @@
         "revision": "abc123",
         "retrieved": "2026-11-23",
         "sha256": "c60098acb69a608222df0bf6dff517b05757c597559f8a106078b6ec6fde01b6"
+    },
+    "mle_bench_readme.md": {
+        "url": "https://example.com/mle_bench_readme.md",
+        "revision": "abc123",
+        "retrieved": "2026-12-01",
+        "sha256": "8897c99c93867c53e0418cadcba75447b2e28c12f1d8f70bb2f47fcefb3751f0"
     }
 }
