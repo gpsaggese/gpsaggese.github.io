@@ -61,9 +61,9 @@
   already lost: proposed categories that emerged after the results were seen
   ([details](#sokoban-taxonomy-stage-34))
 - **Surrogate on Sokoban (Phase 5)**: dropped by the approver
-- **Cost**: $13.14 billed for the stages through 3.3 (the approver's API
-  console), plus $2.05 for 3.3b (ledger). The ledger held $11.78 as a worst
-  case for 3.3's 15 failed requests, whose real cost was about $0.04
+- **Cost**: $15.19 billed for Milestone 4 (the approver's API console),
+  3.3b's $2.05 included. The ledger held $11.78 as a worst case for 3.3's 15
+  failed requests, whose real cost was about $0.04
   ([by stage](#cost-by-stage))
 
 ## Stages and Records
@@ -102,16 +102,15 @@
 | 4a v2 Re-pilot | $2.00 | 59 | $0.057 | $0 | $0.057 |
 | 4b Scaffold A/B | $10.00 | 2,959 | $2.657 | $0 | $2.657 |
 | **Total** | $64.00 | 11,436 | **$15.147** | **$11.775** | **$26.922** |
-| **Billed** (API console, through 3.3) | | | | | **$13.14** |
+| **Billed** (API console) | | | | | **$15.19** |
 
 - Settled: the cost of each completed request from its reported token
   usage. Held: each of 3.3's 15 failed requests (14 server errors, 1
   timeout) keeps its maximum cost, $0.785, because the client never learned
   its real cost; the held amount is a worst-case bound, not a charge
-- Billed: $13.14 for the stages through 3.3, from the approver's API console
-  (read before 3.3b ran). Against the $13.10 settled by then, the 15 failed
-  requests cost about $0.04, not the $11.78 held for them. 3.3b's $2.05 is
-  the ledger's figure
+- Billed: $15.19 for Milestone 4, 3.3b's $2.05 included, from the
+  approver's API console. Against the $15.15 settled, the 15 failed requests
+  cost about $0.04, not the $11.78 held for them
 
 ## Phase 1: Surrogate for `G` (chess, 2026-12-03)
 
