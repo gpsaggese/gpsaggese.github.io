@@ -35,7 +35,7 @@
 | Substack `gpsresearch` | **Admin** (Stats and Subscribers are Admin-only) | GP |
 | Google Analytics property `gpsaggese_github` (`G-4QREMZZGV6`) | **Viewer** or more | GP |
 | `Blog_stats` gsheet  | **Editor**                       | GP or any editor |
-| LinkedIn group posts | Admin of the group (to open "View analytics") | GP |
+| LinkedIn post analytics | The **author of the post** (only the author sees "View analytics") | Each author |
 
 # 1. Substack Tab
 
@@ -105,9 +105,13 @@
   - `linkedin.com / referral` are links shared without the UTM tags: put the
     number in the notes of the `other_group` row
 - **Posts, Members / Followers, Reactions, Comments, Reposts** (Linu)
-  - For each group post of the window, open "View analytics" and read
+  - LinkedIn has no API for group analytics, so this part stays manual
+  - The author of each post opens "View analytics" on it and reads
     impressions, reactions, comments, and reposts
-  - Add them up per channel and type the totals in the row
+  - These are **lifetime** numbers of the post, not numbers inside the 30-day
+    window: a post keeps adding to them after the week it was published
+  - Add them up per channel and type the totals in the row, and say in the notes
+    which posts are counted
   - Members: the member count shown on the group page
 
 # 4. Post the Highlights
@@ -133,5 +137,6 @@ Weekly report, <Report Date> (numbers in the Blog_stats sheet). Highlights:
 - In the gsheet, a cell that starts with `+` or `=` becomes a formula; start
   notes with a word
 - Keep the same window rule every week, otherwise the rows can't be compared
+  - The LinkedIn post numbers are the exception: they are lifetime totals
 - Substack's "30d views" date picker may start before the 30 days; copy the
   range it shows
