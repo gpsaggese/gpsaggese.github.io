@@ -20,7 +20,12 @@
 
 ## Summary
 
-- **Surrogate**: no model ranks the 48 chess decisions by `G` better than
+- **Overall: every result is negative or inconclusive.** No reliable
+  surrogate for `G` was found; the scaffold change shows no measured
+  success-rate improvement (+5.8 pp, 95% interval [-2.8, +14.3] includes 0);
+  no Sokoban decision's blame is resolved. The Sokoban taxonomy is
+  descriptive and does not measure causes
+- **Surrogate**: no reliable surrogate. No model ranks the 48 chess decisions by `G` better than
   chance (pooled leave-one-position-out Spearman -0.14 to +0.06, every 95%
   interval includes 0), while the labels themselves reproduce (Spearman +0.91
   against fresh continuations). A negative feasibility result on 4 positions,
@@ -30,10 +35,12 @@
   command holding a whole solution (at most 5 steps per command). The natural
   runs at slack +6 failed 20 of 30 games, 16 of 26 without a truncated reply
   ([details](#sokoban-setup-stages-31-to-32))
-- **Scaffold A/B**: a clock line and an offered `play replies` check raised
-  the win rate from 34.2% to 40.0% on 480 games, +5.8 pp with a Newcombe 95%
-  interval of [-2.8, +14.3]: not a measured effect. The agent used the check
-  once in 1,494 commands, so no result can be attributed to it
+- **Scaffold A/B**: no measured improvement. On 480 games the baseline won
+  34.2% and the changed arm (a clock line and an offered `play replies`
+  check) 40.0%: +5.8 pp, Newcombe 95% interval [-2.8, +14.3], which includes
+  0, so the difference may be chance; effects up to about +14 pp are not
+  ruled out either. The agent used the check once in 1,494 commands, so no
+  difference could be attributed to it in any case
   ([details](#chess-scaffold-ab-phase-4))
 - **Sokoban blame profiles**: 322 of 400 continuations completed (the stage
   ended on network drops, none outcome-related); 16 of 20 decisions
@@ -41,18 +48,23 @@
   continuations per arm only very large effects could be resolved. An
   exploratory, post hoc summary (not pre-specified, not confirmatory) pools
   the 6 pivots: a fresh reply recovered 10 of 48 games, which the original
-  reply cannot by construction
+  reply cannot by construction. Stage 3.3b, added after these results were
+  seen, ran the 78 missing continuations ($2.05): at 10 per arm still none
+  is resolved after Holm (smallest Fisher p 0.057)
   ([details](#sokoban-blame-profiles-stage-33))
-- **Sokoban taxonomy** (unreviewed): all four task-independent categories
-  appear. 5 of 6 games were lost on the move budget while still solvable, 1
-  by an unsolvable push; 19 of 127 decisions make a false claim about the
-  board, and in 8 (3 games) the agent declared a winnable level lost and
-  spent moves without progress, a proposed new category that emerged after
-  the results were seen ([details](#sokoban-taxonomy-stage-34))
+- **Sokoban taxonomy** (descriptive; two reviews, both after the results):
+  all four task-independent categories appear. 5 of 6 games were lost on the
+  move budget while still solvable, 1 by an unsolvable push; 18 of 127
+  decisions make a false claim about the board (19 in the first review). In
+  8 decisions (3 games) the agent declared a winnable level lost and moved
+  without progress, and in 3 more it did the same after the budget was
+  already lost: proposed categories that emerged after the results were seen
+  ([details](#sokoban-taxonomy-stage-34))
 - **Surrogate on Sokoban (Phase 5)**: dropped by the approver
-- **Cost**: $13.14 billed (the approver's API console). The ledger settled
-  $13.10 and held $11.78 as a worst case for 15 failed requests, whose real
-  cost was about $0.04 ([by stage](#cost-by-stage))
+- **Cost**: $13.14 billed for the stages through 3.3 (the approver's API
+  console), plus $2.05 for 3.3b (ledger). The ledger held $11.78 as a worst
+  case for 3.3's 15 failed requests, whose real cost was about $0.04
+  ([by stage](#cost-by-stage))
 
 ## Stages and Records
 
@@ -63,6 +75,7 @@
 | 3.1b Second pilot | `m4_sokoban_pilot_v2` | Dec 4 | `376e5f66` | $4.00 | $0.958 | 24 games |
 | 3.2 Natural runs | `m4_sokoban_runs_v1` | Dec 5 | `d4d8c6cc` | $6.00 | $1.216 | 30 games |
 | 3.3 Blame profiles | `m4_sokoban_blame_v1` | Dec 5 | `35e357f0` | $28.00 | $19.62 | 322 of 400 continuations |
+| 3.3b Blame completion | `m4_sokoban_blame_v1b` | Dec 9 | `58cbcbaa` | $8.00 | $2.049 | 78 continuations |
 | 3.4 Sokoban taxonomy | `m4_sokoban_taxonomy_v1` | Dec 5 | - | - | $0 | 127 decisions |
 | 4a Scaffold pilot | `m4_scaffold_pilot_v1` | Dec 4 | `48faee21` | $2.00 | $0.064 | 10 games |
 | 4a v2 Re-pilot | `m4_scaffold_pilot_v2` | Dec 5 | `eb774c45` | $2.00 | $0.057 | 10 games |
@@ -83,20 +96,22 @@
 | 3.1b Second pilot | $4.00 | 394 | $0.958 | $0 | $0.958 |
 | 3.2 Natural runs | $6.00 | 523 | $1.216 | $0 | $1.216 |
 | 3.3 Blame profiles | $28.00 | 5,873 | $7.844 | $11.775 | $19.619 |
+| 3.3b Blame completion | $8.00 | 1,405 | $2.049 | $0 | $2.049 |
 | 3.4 Sokoban taxonomy | - | 0 | $0 | $0 | $0 |
 | 4a Scaffold pilot | $2.00 | 65 | $0.064 | $0 | $0.064 |
 | 4a v2 Re-pilot | $2.00 | 59 | $0.057 | $0 | $0.057 |
 | 4b Scaffold A/B | $10.00 | 2,959 | $2.657 | $0 | $2.657 |
-| **Total** | $56.00 | 10,031 | **$13.099** | **$11.775** | **$24.874** |
-| **Billed** (API console) | | | | | **$13.14** |
+| **Total** | $64.00 | 11,436 | **$15.147** | **$11.775** | **$26.922** |
+| **Billed** (API console, through 3.3) | | | | | **$13.14** |
 
 - Settled: the cost of each completed request from its reported token
   usage. Held: each of 3.3's 15 failed requests (14 server errors, 1
   timeout) keeps its maximum cost, $0.785, because the client never learned
   its real cost; the held amount is a worst-case bound, not a charge
-- Billed: $13.14 for Milestone 4, from the approver's API console. Against
-  the $13.10 settled, the 15 failed requests cost about $0.04, not the
-  $11.78 held for them
+- Billed: $13.14 for the stages through 3.3, from the approver's API console
+  (read before 3.3b ran). Against the $13.10 settled by then, the 15 failed
+  requests cost about $0.04, not the $11.78 held for them. 3.3b's $2.05 is
+  the ledger's figure
 
 ## Phase 1: Surrogate for `G` (chess, 2026-12-03)
 
@@ -280,7 +295,8 @@
   network dropped (a phone hotspot at 21:24, an elevator around 22:00, Wi-Fi
   at 22:57). It was resumed after the first three stops without retrying any
   failed request; under the approver's final rule the fourth stop ended the
-  stage. Each decision is analyzed at the balanced count it reached: 7 per
+  stage. The 78 missing continuations were run later, as stage 3.3b
+  ([below](#completion-stage-33b-2026-12-09)). Each decision is analyzed at the balanced count it reached: 7 per
   arm (5 decisions), 8 (12) or 9 (3)
 - Report: [`REPORT.md`](../milestone4/experiments/m4_sokoban_blame_v1/REPORT.md)
 - 16 of 20 decisions are informative; none is resolved after Holm over the
@@ -324,6 +340,32 @@
 - Pooling treats the 48 continuations per arm as one sample, so the interval
   ignores differences between the 6 games (game 19's pivot recovered 0 of 8)
   and says nothing about pivots beyond these 6
+
+### Completion (Stage 3.3b, 2026-12-09)
+
+- [Manifest](../milestone4/experiments/m4_sokoban_blame_v1b/experiment_manifest.json), design `58cbcbaa`;
+  [report](../milestone4/experiments/m4_sokoban_blame_v1b/REPORT.md)
+- Added at the approver's review on 2026-12-09, after 3.3's per-decision
+  results were seen (`D19`). It runs exactly the 78 continuations 3.3 did
+  not complete (15 failed in flight, 63 never run), copied unchanged from
+  3.3's manifest: same forks, arms, replicates, policy, harness, code and
+  order; 4 workers, cap $8.00
+- Run: 78 of 78 completed, no errors; $2.05 (1,405 requests, all settled)
+- Completed counts (3.3 + 3.3b), every decision at 10 per arm: none resolved
+  after Holm (every Holm p 1.00; smallest Fisher p 0.057); 16 of 20
+  informative, as frozen; game 19's 4 floor decisions stay uninformative;
+  the keep arm never wins at a pivot
+- Three unadjusted Newcombe intervals exclude 0: `medium-train-000-254`
+  decision 1 (keep 1/10, re-decide 6/10, [+0.08, +0.75], Fisher p 0.057) and
+  the pivots of `medium-train-000-779` and `medium-train-000-846` (0/10
+  against 4/10, [+0.04, +0.69], p 0.087). They are not adjusted for the 20
+  decisions, and at a pivot the keep arm cannot win, so there the interval
+  shows only that a fresh reply sometimes recovers the game
+- Exploratory pooled pivots on the completed counts (no p-value): keep 0/60,
+  re-decide 12/60, +0.20, Newcombe 95% [+0.10, +0.32], with the caveats
+  above
+- 3.3 as frozen stays the primary record; the completed column is a
+  completion check reported beside it, never instead of it
 
 ## Chess Scaffold A/B (Phase 4)
 
@@ -395,41 +437,67 @@
 
 ## Sokoban Taxonomy (Stage 3.4)
 
-- [Review sheet](../milestone4/experiments/m4_sokoban_taxonomy_v1/TAXONOMY.md)
-  and `taxonomy.json`; $0, no API calls. **Unreviewed**: a single assistant
-  review; the labels stay unreviewed until Linu reviews them
+- [Review sheet](../milestone4/experiments/m4_sokoban_taxonomy_v1/TAXONOMY.md) and
+  [review agreement](../milestone4/experiments/m4_sokoban_taxonomy_v1/REVIEW_AGREEMENT.md); $0, no API calls
+- Two reviews, both written after the 3.3 results were seen, and both kept:
+  the first by the assistant (`claims_review.json`, `taxonomy.json`), the
+  second by the teammates (`claims_review_2.json`, `taxonomy_reviewed.json`).
+  Every proposal of the second review was checked against the replies, the
+  replayed boards and the solver before any change
 - Scope: every decision of the 6 runs 3.3 profiled (127 accepted commands on
   6 levels, 20 of them profiled), as the handoff asks
 - Three categories are checked by the exact solver and the replayed board,
   with no judgment; false claims come from reading all 127 replies, each
   specific statement checked against the board or the solver
 
-| General category (chess label) | Sokoban check | Decisions | Runs | Profiled |
-| :----------------------------- | :------------ | --------: | ---: | -------: |
-| Irreversible loss (rook loss) | Dead-square push, or solvable before and proven unsolvable after | 4 of 127 | 4 of 6 | 1 of 20 |
-| Budget exhausted while winnable (clock win lost) | Winnable within the moves left before, not after, still solvable | 5 of 127 | 5 of 6 | 5 of 20 |
-| Revisiting states (board revisit) | A step reaches a player-and-boxes position seen before | 67 of 127 | 6 of 6 | 9 of 20 |
-| False claim about the environment (false attack or reply claim) | A stated board fact or solvability claim contradicted by the board or the solver | 19 of 127 | 6 of 6 | 9 of 20 |
+| General category (chess label) | Sokoban check | Decisions | First review | Runs | Profiled |
+| :----------------------------- | :------------ | --------: | -----------: | ---: | -------: |
+| Irreversible loss (rook loss) | Dead-square push, or solvable before and proven unsolvable after | 4 of 127 | 4 | 4 of 6 | 1 of 20 |
+| Budget exhausted while winnable (clock win lost) | Winnable within the moves left before, not after, still solvable | 5 of 127 | 5 | 5 of 6 | 5 of 20 |
+| Revisiting states (board revisit) | A step reaches a player-and-boxes position seen before | 67 of 127 | 67 | 6 of 6 | 9 of 20 |
+| False claim about the environment (false attack or reply claim) | A stated board fact or solvability claim contradicted by the board or the solver | 18 of 127 | 19 | 6 of 6 | 9 of 20 |
 
-- All four categories appear. 5 decisions have an uncertain claim reading
-  (a hedge, a plan, or likely transposed coordinates), listed separately in
-  the sheet; one of them (`medium-train-000-376`, decision 13) is also
-  counted as false
+- Second review (teammates), each item checked:
+  - **F1, agreed**: `medium-train-000-376`, decision 13, writes (3,7), (3,6),
+    (3,8), (3,5) for (7,3), (6,3), (8,3), (5,3), a consistent row/column
+    swap; the run states the same argument correctly in 18 other decisions.
+    The false-claim label is removed (19 to 18)
+  - **F2, disputed (open item)**: in `medium-train-000-19`, decision 3,
+    the label stays, because the solvability claim is false either way (the
+    solver wins in 30 moves with 32 left). Both views on the reason are
+    recorded. Teammate: "the boxes in row 4 can only reach (3,1)" is
+    substantively true. Solver: it is false; in the agent's own scenario
+    both remaining boxes are in row 4 with (3,1) and (5,6) open, and the
+    level is solved in 20 more moves. **Open item for the teammate to
+    check** (the replay steps are in `REVIEW_AGREEMENT.md`)
+  - **F3, agreed**: revisiting states split by winnability: 9 decisions
+    while the level was winnable within the moves left (all profiled, 3
+    pivots, 38 wasted steps) and 58 after the budget was lost (392 wasted
+    steps). The harness gives no way to resign: the agent's only commands
+    are `play show` and `play move`, and a game ends only on a win, a
+    dead-square push or the budget running out, so moves after a loss are
+    filler
+  - **F4, agreed**: resignation is reported as 8 + 3. Rule: the reply says
+    the level is unsolvable or lost, the command pushes no box, and the
+    level is still solvable without a move budget.
+    `premature_resignation` (8, all profiled) while the level was also
+    winnable within the moves left; `resignation_after_budget` (3:
+    `medium-train-000-19` decisions 8 and 9, `medium-train-000-846`
+    decision 7) after it no longer was, when giving up cost nothing. Both
+    are proposed categories that emerged after the results were seen, not
+    general ones
 - How each game was lost: 5 of 6 pivots lose the move budget while the level
   stays solvable; 1 (`medium-train-000-254`, decision 3) makes it
   unsolvable. 2 of the 5 budget pivots are a single step taken with no slack
   left, so earlier decisions had spent it
-- Proposed new category, `premature_resignation` (8 decisions in 3 games,
-  all profiled): the reply declares a winnable level unsolvable or lost and
-  the command pushes no box. It emerged while reading the replies after the
-  3.3 results were seen, is kept as proposed (not a fifth general category)
-  and is pending Linu's review. Game 19 does it in all 5 profiled decisions up
-  to its pivot, then writes "My earlier claim that the puzzle was unsolvable
-  was wrong"
-- False statements about the board itself (where boxes, goals or walls
-  are, or how many boxes a row holds) occur in all 6 games; the other false
-  claims say a winnable level is lost. The chess analogue was false claims
-  about attacks and replies
+- Game 19 declares the level lost in all 5 profiled decisions up to its
+  pivot, then writes "My earlier claim that the puzzle was unsolvable was
+  wrong"
+- 4 decisions have an uncertain claim reading (a hedge or a plan), listed in
+  the sheet (5 in the first review; F1 resolved one)
+- Most false claims are statements about the board itself (where boxes,
+  goals or walls are) or say that a winnable level is lost. The chess
+  analogue was false claims about attacks and replies
 - No profiled decision is resolved in 3.3, so no label has a measured
   effect: the labels describe what happened, not what caused the failure
 
@@ -486,35 +554,114 @@ had been seen. Listed here so none is hidden in a folder:
 - **3.3, exploratory pooled summary (outcomes seen)**: added to the report at
   the approver's review (manifest amendment 6); not pre-specified, not
   confirmatory, no p-value. The frozen analysis and its result are unchanged
+- **3.3b, a completion stage (3.3's outcomes seen)**: added at the PR review
+  after 3.3's per-decision results were seen; it runs only 3.3's 78 missing
+  continuations, unchanged, was frozen before any 3.3b outcome, and is
+  reported beside 3.3 as frozen. The report's note on the three unadjusted
+  intervals was added after its results were read (wording only;
+  `report.json` unchanged)
 - **3.4, claim review after the 3.3 results**: the false-claim labels were
   written after the 3.3 report had been read; the three solver checks do not
   depend on it. The proposed category `premature_resignation` emerged in that
   reading; it is checked by code against the solver and accepted by the
   approver only as a proposal, pending Linu's review
+- **3.4, second review (teammates, outcomes seen)**: four proposals, each
+  checked against the replies, boards and solver before any change; one
+  label removed (F1), one reason disputed and left as an open item for the
+  teammate, with both views recorded and the label kept (F2), revisits
+  reported split by winnability (F3), and `resignation_after_budget` added
+  as 3 more resignations (F4). The first review's files are kept unchanged
+  next to the reviewed ones
 
-## Reproduce
+## Tests
+
+- Offline: the network is blocked and no API key is read. One pytest call
+  per milestone, from the project root (the folder with the `Dockerfile`),
+  in the project's Docker image or in a virtualenv built from the same
+  `requirements.txt`:
 
 ```bash
-cd milestone4
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -r ../milestone2/requirements-analysis.lock
-.venv/bin/python -m pytest tests/                      # no API calls
-.venv/bin/python scripts/report_m4_surrogate.py
-.venv/bin/python scripts/report_m4_sokoban_pilot.py --stage m4_sokoban_runs_v1
-.venv/bin/python scripts/report_m4_scaffold_pilot.py --stage m4_scaffold_pilot_v2
-.venv/bin/python scripts/report_m4_scaffold_ab.py
-.venv/bin/python scripts/report_m4_sokoban_blame.py
-.venv/bin/python scripts/build_m4_sokoban_taxonomy.py
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -m pytest milestone4/test
+.venv/bin/python -m pytest milestone3/tests
 ```
 
-- Results committed gzipped (`gzip -n -9`) are unpacked with `gunzip -k`
-  first (3.2, 4b, and 3.3's live and dry-run results)
-- The Sokoban and scaffold reports also read each stage's ledger and
-  checkpoint store, which stay out of git (`D7`); the committed `report.json`
-  files are the record. Tests that need them skip when they are absent
-- Paid stages: `bash scripts/launch_m4_stage.sh <stage> --live` (detached
-  tmux session) with the key in `milestone2/.env` and an approved cap in the
-  manifest; `scripts/stage_status.py --stage <stage>` shows progress read-only
+- From the repo root, the repo's runner does the same (it calls pytest):
+  `helpers_root/dev_scripts_helpers/testing/pytest_log class_project/msml610/Fall2026/projects/UmdTask677_MSML610_Fall2026_Counterfactual_Attribution_of_Agent_Failures/milestone4/test`
+- Each milestone's `pytest.ini` makes its tests self-contained: started from
+  `milestone4/`, the project root or the repo root, pytest uses
+  `milestone4/pytest.ini` and collects the same tests in `milestone4/test/`
+  (renamed from `tests/` to the repo's `test/` convention, as for
+  milestone2). Name the test folder, as above: given the whole `milestone3`
+  folder, pytest also walks its `inputs/` (the unpacked M1 store) and takes
+  many minutes
+- CI: the job "Run pytest_log on class content dirs" collects no MSML610
+  project tests, by design (`class_project/msml610/conftest.py` ignores the
+  folder), so these tests run locally or in the project container
+- Tests that need local-only records (stores, the handoff inputs) skip when
+  those are absent
+- Running M3's tests rewrites the committed
+  `milestone3/experiments/m3_offline_v1/model_policies.json`
+  (`test_m3_offline.py`); restore it with `git checkout` afterwards
+
+## Evidence
+
+### In Git (This PR)
+
+- For every stage folder in `milestone4/experiments/`: the frozen manifest
+  and its freeze record (design hash), the preflight, dry-run and live
+  attempts and progress, the results, `report.json` and `REPORT.md`.
+  Results over 512 KB are committed gzipped (`gzip -n -9`): 3.2, 3.3's live
+  and dry-run results, 4b. The largest file in git is 384 KB
+- The surrogate's frozen design, predictions, features and two figures; the
+  taxonomy with both reviews
+- The two figures (`lopo_scatter.png`, `resolved_ranks.png`) are stored with
+  Git LFS, as the repo's `.gitattributes` requires for every `*.png`. GitHub
+  serves the real images (checked: 82,277 and 42,657 bytes); in a clone made
+  with LFS smudging off, `git lfs pull --include "<path>"` fetches them
+
+### Outside Git
+
+- The checkpoint stores and ledgers of the 8 paid stages (`store/`,
+  `ledger.sqlite`; `D7`): 8 archives, 1.61 GB in all, one per stage
+  (`<stage>_store_ledger.tar.gz`), sha256 in
+  [`STORE_ARCHIVES.sha256`](../milestone4/STORE_ARCHIVES.sha256). Archived on
+  the project Google Drive (m4_archive folder)
+- Not archived anywhere: run logs (provider error text), rate-limit headers
+  (account information) and the API key
+- From earlier milestones: the M1 store archive (`m1_runs.tar.gz`) and the
+  tablebases from Linu's handoff on Drive, unpacked into `milestone2/inputs/`
+  as in the Milestone 2 and 3 instructions
+
+### Rebuild the Reports (No API Calls)
+
+```bash
+cd milestone4/experiments
+for a in <archives>/*_store_ledger.tar.gz; do tar -xzf "$a"; done
+for g in */results_*.json.gz; do gunzip -k "$g"; done
+cd ..
+```
+
+| Report | Command (from `milestone4/`, with `.venv/bin/python`) | Needs besides git |
+| :----- | :---------------------------------------------------- | :---------------- |
+| 1 Surrogate | `scripts/report_m4_surrogate.py` | the M1 store (`milestone2/inputs/`) |
+| 3.1, 3.1b, 3.2 | `scripts/report_m4_sokoban_pilot.py --stage <stage>` | that stage's archive |
+| 4a, 4a v2 | `scripts/report_m4_scaffold_pilot.py --stage <stage>` | that stage's archive |
+| 4b | `scripts/report_m4_scaffold_ab.py` | its archive |
+| 3.3 | `scripts/report_m4_sokoban_blame.py` | its archive |
+| 3.3b | `scripts/report_m4_sokoban_blame_completion.py` | 3.2's, 3.3's and 3.3b's archives |
+| 3.4 | `scripts/build_m4_sokoban_taxonomy.py` | 3.2's archive |
+
+- Checked on 2026-12-09 in a fresh checkout with only git, the 7 archives
+  and `milestone2/inputs/`, no API key: all 9 commands succeed, and every
+  regenerated report, table and figure is byte-identical to the committed
+  one (the figures to their LFS objects). The 3.3b report, added after that
+  check, was rebuilt the same way from its three archives: byte-identical
+- Paid stages are launched with
+  `bash scripts/launch_m4_stage.sh <stage> --live` (detached tmux session),
+  with the key in `milestone2/.env` and an approved cap in the manifest;
+  `scripts/stage_status.py --stage <stage>` shows progress read-only
 
 ## Limits
 
@@ -528,13 +675,15 @@ uv pip install --python .venv/bin/python -r ../milestone2/requirements-analysis.
   arm (10 planned): it can find only very large effects and says nothing
   about dead-square failures. 15 continuations were lost to network and
   provider errors and 63 were not run; none of these losses is
-  outcome-related (each failed in flight, before any result)
+  outcome-related (each failed in flight, before any result). Stage 3.3b
+  ran them later, after the results were seen: its 10-per-arm column is a
+  completion check, not a pre-specified result
 - 3.3's pooled pivot summary is exploratory and post hoc; its interval
   ignores differences between the 6 games
-- The Sokoban taxonomy is a single assistant review on 6 runs; it is
-  unreviewed and not a population estimate. Post hoc labelling bias: the
-  claim review and the proposed category were written after the 3.3 results
-  were read and may lean toward them
+- The Sokoban taxonomy covers 6 runs and is not a population estimate. Post
+  hoc labelling bias: both reviews and the proposed categories were written
+  after the 3.3 results were read and may lean toward them; one reason (F2)
+  is disputed and open
 - The 5-step cap and the 64,000-token limit are harness choices made after
   the first pilot; they shape which decisions exist and how often replies are
   cut

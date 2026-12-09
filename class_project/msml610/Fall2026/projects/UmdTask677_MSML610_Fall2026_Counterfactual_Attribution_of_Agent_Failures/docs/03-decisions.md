@@ -264,8 +264,13 @@
 - **Alternatives**: labelling only the 20 profiled decisions (misses how
   games were lost after the profiled window); adding the category to the
   general set now (it was found after the results)
-- **Status**: accepted by the approver (2026-12-05) as a single review
-  pending Linu's; post hoc labelling bias is listed in the limits
+- **Status**: accepted by the approver (2026-12-05) as a single review;
+  post hoc labelling bias is listed in the limits. Second review by the
+  teammates (2026-12-09, after the results), each proposal checked against
+  the boards and the solver: one label removed (19 to 18 false claims),
+  revisits split by winnability, `resignation_after_budget` added (8 + 3),
+  and one reason disputed and left as an open item for the teammate (F2).
+  Both reviews are kept side by side
 
 ### `D18` (Phase 5, the chess surrogate on Sokoban decisions, is dropped)
 
@@ -275,3 +280,39 @@
   order of what to drop, it comes right after the optional stage 3.5
 - **Alternatives**: running it as a check, not a validation, as planned
 - **Status**: accepted (2026-12-05, Aahan)
+
+### `D19` (Stage 3.3b completes 3.3 with its 78 missing continuations)
+
+- **Decision**: a separate stage, `m4_sokoban_blame_v1b`, runs exactly the 78
+  continuations stage 3.3 did not complete (15 failed in flight, 63 never
+  run), copied unchanged from 3.3's frozen manifest: same forks, arms,
+  replicates, policy, harness, code and order, 4 workers. The report shows 3.3
+  as frozen and, beside it, the same per-decision analysis on the completed
+  3.3 + 3.3b continuations
+- **Why**: 3.3 ended at 7-9 continuations per arm on network drops, none
+  outcome-related; completing it brings every decision to the planned 10
+  per arm without changing 3.3's record
+- **Alternatives**: leave 3.3 at its balanced counts (its final rule; still
+  its frozen result); resume 3.3 itself (would rewrite a stage closed under
+  the approver's final rule); new replicates beyond 10 (not the planned
+  design)
+- **Status**: accepted (2026-12-09, Aahan, cap $8.00, design `58cbcbaa`).
+  Added after 3.3's per-decision results were seen, so the completed column
+  is a completion check reported next to 3.3 as frozen, never instead of it.
+  Ran 78/78 on 2026-12-09 for $2.05: at 10 per arm no decision is resolved
+  after Holm (smallest Fisher p 0.057)
+
+### `D20` (Tests live in `milestone4/test/` and run one milestone at a time)
+
+- **Decision**: the M4 tests are in `milestone4/test/` (renamed from
+  `tests/`), run with their own `pytest.ini` by naming the test folder, from
+  the project root in the project's Docker image or a virtualenv built from
+  its `requirements.txt`
+- **Why**: the repo's convention is `test/` (63 folders; milestone2 was
+  renamed the same way); the repo's CI collects no MSML610 project tests by
+  design (`class_project/msml610/conftest.py`), so the project container is
+  where they run
+- **Alternatives**: changing the shared conftest so CI collects them (would
+  affect every MSML610 project); one pytest call for all milestones (their
+  configurations differ)
+- **Status**: accepted (2026-12-09, after the PR review)
