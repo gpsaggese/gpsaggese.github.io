@@ -3,7 +3,9 @@ Stage 3.4's taxonomy: the solver-checked labels on made-up positions, and the
 build on 3.2's local records (skipped when they are absent). No network.
 """
 
+import copy
 import importlib.util
+import json
 import pathlib
 import sys
 from typing import Any
@@ -105,3 +107,55 @@ def test_build_on_local_records(tmp_path: pathlib.Path) -> None:
         r["labels"]["false_claim_about_environment"] is None for r in rows
     )
     assert tax["summary"]["claims_reviewed"] == 0
+
+
+def _row(win: bool, solvable: bool, revisit: bool, wasted: int) -> dict:
+    return {
+        "labels": {"revisiting_states": revisit},
+        "before": {"win": win, "solvable": solvable},
+        "profiled": win,
+        "at_pivot": False,
+        "revisits": [{"wasted": wasted}] if revisit else [],
+    }
+
+
+def test_revisit_split_by_winnability() -> None:
+    rows = [
+        _row(True, True, True, 2),
+        _row(False, True, True, 4),
+        _row(False, False, True, 6),
+        _row(False, False, False, 0),
+    ]
+    out = TAX.revisit_split(rows)
+    assert out["decisions"] == 3
+    assert out["while_winnable"]["decisions"] == 1
+    assert out["while_winnable"]["wasted_steps"] == 2
+    lost = out["after_budget_lost"]
+    assert (lost["decisions"], lost["wasted_steps"]) == (2, 10)
+    assert (lost["solvable_without_budget"], lost["unsolvable"]) == (1, 1)
+
+
+@pytest.mark.skipif(not LOCAL, reason="3.2's store is local only (not in git)")
+def test_second_review_keeps_the_first(tmp_path: pathlib.Path) -> None:
+    stage = m4offl.EXPERIMENTS / TAX.STAGE
+    first = json.loads((stage / TAX.CLAIMS).read_text())
+    second = json.loads((stage / TAX.SECOND).read_text())
+    (tmp_path / TAX.CLAIMS).write_text(json.dumps(first))
+    tax = TAX.build(SOURCE, m4offl.EXPERIMENTS / TAX.BLAME, tmp_path)
+    reviewed = TAX.apply_second_review(tax, first, second)
+    label = "false_claim_about_environment"
+    # The first review is left as it was; only the copy changes.
+    assert tax["summary"]["label_counts"][label]["decisions"] == 19
+    assert reviewed["summary"]["label_counts"][label]["decisions"] == 18
+    res = reviewed["summary"]["resignation"]
+    assert (res[TAX.RESIGNATION], res[TAX.LATE]) == (8, 3)
+    split = reviewed["summary"]["revisits"]
+    assert split["while_winnable"]["decisions"] == 9
+    assert split["after_budget_lost"]["decisions"] == 58
+    # A late resignation is checked: one on a still-winnable decision fails.
+    bad = copy.deepcopy(second)
+    bad["items"][3]["decisions"]["medium-train-000-19:d03"] = {
+        "add_new_labels": [TAX.LATE]
+    }
+    with pytest.raises(AssertionError):
+        TAX.apply_second_review(tax, first, bad)

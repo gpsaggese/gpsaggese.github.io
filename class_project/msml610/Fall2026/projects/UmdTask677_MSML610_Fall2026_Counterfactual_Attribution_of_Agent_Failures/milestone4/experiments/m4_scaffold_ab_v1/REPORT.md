@@ -19,6 +19,7 @@
 
 - **Difference (changed arm - baseline): +5.8 pp, Newcombe 95% [-2.8, +14.3] pp; Fisher exact two-sided p = 0.2192**
 - The test treats the two games on each position as independent; the paired check below does not
+- **The interval includes 0: no win-rate improvement is shown.** Effects up to the interval's upper end (+14.3 pp) are not ruled out
 
 # Paired Check over Positions
 

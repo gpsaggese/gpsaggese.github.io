@@ -17,6 +17,7 @@
 | `ridge_B` | B | -0.04 | [-0.33, +0.04] | -0.12 | 0.086 |
 | `tree_B` | B | -0.14 | [-0.53, +0.00] | -0.11 | 0.114 |
 
+- **No reliable surrogate is shown: every ranked model's pooled interval includes 0 or lies below it; the lowest error is `zero`'s**
 - Informative decisions (not 0 wins in both arms): 17 of 48
 
 ## Paired Differences (Same Bootstrap Resamples)

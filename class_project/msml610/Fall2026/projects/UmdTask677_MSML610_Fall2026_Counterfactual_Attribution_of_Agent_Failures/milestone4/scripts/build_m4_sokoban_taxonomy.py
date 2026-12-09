@@ -20,14 +20,20 @@ review of every reply (`claims_review.json` in the stage folder), each claim
 checked against the replayed board or the solver. Decisions without a review
 are listed as pending.
 
-Labels are descriptive and unreviewed until Linu reviews them. The measured
-3.3 statistics are attached to the 20 profiled decisions; no label is a
-causal claim.
+Labels are descriptive. The measured 3.3 statistics are attached to the 20
+profiled decisions; no label is a causal claim.
+
+A second review (`claims_review_2.json`, the teammates', after the results)
+is applied to a copy of the first: the first review's files stay as they
+were, and both are written side by side, each change checked by code where
+it can be.
 
 Reads  : `experiments/m4_sokoban_runs_v1/` (manifest, results, tapes; read
          only), `experiments/m4_sokoban_blame_v1/` (manifest, `report.json`)
 Writes : `experiments/m4_sokoban_taxonomy_v1/`: `taxonomy.json`,
-         `taxonomy.csv`, `TAXONOMY.md` (the review sheet); with `--sheet
+         `taxonomy.csv` (first review), `taxonomy_reviewed.json`,
+         `taxonomy_reviewed.csv` and `REVIEW_AGREEMENT.md` (with the second
+         review), `TAXONOMY.md` (the review sheet, both reviews); with `--sheet
          <path>`, also a reading sheet (board, reply and solver facts per
          decision) for the claim review
 
@@ -39,6 +45,7 @@ No model calls, no network.
 """
 
 import argparse
+import copy
 import csv
 import gzip
 import hashlib
@@ -62,8 +69,18 @@ STAGE = "m4_sokoban_taxonomy_v1"
 SOURCE = "m4_sokoban_runs_v1"
 BLAME = "m4_sokoban_blame_v1"
 CLAIMS = "claims_review.json"
+# The teammates' second review, applied to a copy of the first.
+SECOND = "claims_review_2.json"
 # Proposed new category, checked against the solver when tagged.
 RESIGNATION = "premature_resignation"
+# The same behaviour after the budget was lost (second review), also checked.
+LATE = "resignation_after_budget"
+# Why revisits after the budget was lost are filler, not search.
+NO_RESIGN = (
+    "the agent cannot end a lost game: its only commands are `play show` and "
+    "`play move`, and a game ends only on a win, a dead-square push or the "
+    "move budget running out"
+)
 # Move budget standing in for "no budget": far above any level's optimum here
 # (30-40 moves), so a `None` from the solver means unsolvable, not too long.
 UNBOUNDED = 400
@@ -284,11 +301,10 @@ def build(
     blame = json.loads((blame_dir / "experiment_manifest.json").read_text())
     stats = _stats(json.loads((blame_dir / "report.json").read_text()))
     claims_path = stage_dir / CLAIMS
-    claims = (
-        json.loads(claims_path.read_text())["decisions"]
-        if claims_path.exists()
-        else {}
+    review_doc = (
+        json.loads(claims_path.read_text()) if claims_path.exists() else {}
     )
+    claims = review_doc.get("decisions", {})
     rows_out = []
     for g in blame["selection"]["selected"]:
         job, task = results[g["job_id"]], tasks[g["job_id"]]
@@ -380,7 +396,7 @@ def build(
                     "m4_3_3_statistics": stats.get(decision_id),
                 }
             )
-    return {"decisions": rows_out, "summary": summarize(rows_out, claims_path)}
+    return {"decisions": rows_out, "summary": summarize(rows_out, review_doc)}
 
 
 def _count(rows: List[Dict], label: str) -> Dict[str, int]:
@@ -401,16 +417,15 @@ def _count_new(rows: List[Dict], name: str) -> Dict[str, int]:
     }
 
 
-def summarize(rows: List[Dict], claims_path: pathlib.Path) -> Dict[str, Any]:
+def summarize(rows: List[Dict], review: Dict) -> Dict[str, Any]:
     """
     Return label counts with decision, run and level denominators.
 
     :param rows: labelled decisions
-    :param claims_path: the hand-written claim review
+    :param review: the hand-written claim review (empty if none)
     :return: summary
     """
     profiled = [r for r in rows if r["profiled"]]
-    review = json.loads(claims_path.read_text()) if claims_path.exists() else {}
     out = {
         "schema": "caaf.m4.sokoban_taxonomy/1",
         "api_calls": 0,
@@ -454,17 +469,124 @@ def summarize(rows: List[Dict], claims_path: pathlib.Path) -> Dict[str, Any]:
     return out
 
 
+def revisit_split(rows: List[Dict]) -> Dict[str, Any]:
+    """
+    Split the revisiting decisions by whether the level was still winnable.
+
+    After the budget is lost the agent cannot end the game, so revisits there
+    are filler moves rather than a failed search.
+
+    :param rows: labelled decisions
+    :return: decisions and wasted steps, while winnable and after the loss
+    """
+    rev = [r for r in rows if r["labels"]["revisiting_states"]]
+    win = [r for r in rev if r["before"]["win"]]
+    lost = [r for r in rev if not r["before"]["win"]]
+    out = {
+        "decisions": len(rev),
+        "while_winnable": {
+            "decisions": len(win),
+            "profiled": sum(r["profiled"] for r in win),
+            "pivots": sum(r["at_pivot"] for r in win),
+            "wasted_steps": sum(x["wasted"] for r in win for x in r["revisits"]),
+        },
+        "after_budget_lost": {
+            "decisions": len(lost),
+            "solvable_without_budget": sum(
+                r["before"]["solvable"] is True for r in lost
+            ),
+            "unsolvable": sum(r["before"]["solvable"] is False for r in lost),
+            "wasted_steps": sum(
+                x["wasted"] for r in lost for x in r["revisits"]
+            ),
+        },
+        "why_filler": NO_RESIGN,
+    }
+    return out
+
+
+def apply_second_review(tax: Dict, first: Dict, second: Dict) -> Dict:
+    """
+    Return the taxonomy with the second review applied to a copy of the first.
+
+    A resignation after the budget is checked, not trusted: a false claim, a
+    command that pushes no box, and a level solvable without a budget but no
+    longer winnable within the moves left.
+
+    :param tax: output of `build()` (first review, left unchanged)
+    :param first: the first claim review (`claims_review.json`)
+    :param second: the second review (`claims_review_2.json`)
+    :return: reviewed taxonomy, with the shape of `build()`'s output
+    """
+    rows = copy.deepcopy(tax["decisions"])
+    by_id = {r["decision_id"]: r for r in rows}
+    for item in second["items"]:
+        for decision_id, change in item["decisions"].items():
+            r = by_id[decision_id]
+            rv = r["claim_review"]
+            for key in ("false_claim", "uncertain", "claims"):
+                if key in change:
+                    rv[key] = change[key]
+            rv["second_review"] = {
+                "item": item["id"],
+                "verdict": item["verdict"],
+            }
+            r["labels"]["false_claim_about_environment"] = bool(
+                rv["false_claim"]
+            )
+            r["new_labels"] = r["new_labels"] + change.get("add_new_labels", [])
+            r["observed_labels"] = [x for x in LABELS if r["labels"][x]]
+            r["uncertain"] = [x for x in LABELS if r["labels"][x] is None] + (
+                ["false_claim_interpretation"] if rv.get("uncertain") else []
+            )
+            if LATE in r["new_labels"]:
+                before = r["before"]
+                assert r["labels"]["false_claim_about_environment"], decision_id
+                assert r["accepted"].islower(), decision_id
+                assert not before["win"] and before["solvable"], decision_id
+    merged = {
+        "new_categories": first.get("new_categories", [])
+        + second.get("new_categories", []),
+        "review_status": "two reviews, both written after the 3.3 results "
+        "were seen: the first by the assistant, the second by the teammates "
+        "(each change checked against the board and the solver)",
+        "reviewer": f"first: {first.get('reviewer')}; second: "
+        f"{second.get('reviewer')}",
+    }
+    summary = summarize(rows, merged)
+    summary["revisits"] = revisit_split(rows)
+    summary["resignation"] = {
+        "rule": "the reply says the level is unsolvable or lost, the command "
+        "pushes no box, and the level is still solvable without a move budget",
+        RESIGNATION: sum(RESIGNATION in r["new_labels"] for r in rows),
+        LATE: sum(LATE in r["new_labels"] for r in rows),
+    }
+    summary["second_review"] = [
+        {
+            k: item[k]
+            for k in ("id", "proposal", "verdict", "check", "views", "open_item")
+            if k in item
+        }
+        for item in second["items"]
+    ]
+    out = {"decisions": rows, "summary": summary}
+    return out
+
+
 # #############################################################################
 # Outputs
 # #############################################################################
 
 
-def write_csv(rows: List[Dict], path: pathlib.Path) -> None:
+def write_csv(
+    rows: List[Dict], path: pathlib.Path, *, new_labels: bool = False
+) -> None:
     """
     Write one row per decision.
 
     :param rows: labelled decisions
     :param path: CSV file
+    :param new_labels: also write the proposed categories of each decision
     """
     cols = [
         "decision_id",
@@ -477,7 +599,7 @@ def write_csv(rows: List[Dict], path: pathlib.Path) -> None:
         "uncertain",
         "G",
         "causal_status",
-    ]
+    ] + (["new_labels"] if new_labels else [])
     with path.open("w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(cols)
@@ -496,6 +618,7 @@ def write_csv(rows: List[Dict], path: pathlib.Path) -> None:
                     st.get("G"),
                     st.get("causal_status"),
                 ]
+                + ([";".join(r["new_labels"])] if new_labels else [])
             )
 
 
@@ -523,7 +646,7 @@ def _findings(rows: List[Dict]) -> List[str]:
     false = [r for r in rows if r["labels"]["false_claim_about_environment"]]
     early = [r for r in false if not r["after_pivot"]]
     resign = [r for r in rows if RESIGNATION in r["new_labels"]]
-    lines = [
+    lines: List[str] = [
         "# Findings (Descriptive)",
         "",
         f"- Pivots: {len(budget)} of {len(pivots)} lose the move budget while "
@@ -549,6 +672,27 @@ def _findings(rows: List[Dict]) -> List[str]:
         + ", ".join(sorted({f"`{r['game']}`" for r in resign}))
         + "); "
         + f"{sum(r['at_pivot'] for r in resign)} of them are pivots",
+    ]
+    late = [r for r in rows if LATE in r["new_labels"]]
+    if late:
+        lines.append(
+            f"- With the second review, resignation counts {len(resign)} + "
+            f"{len(late)}: `{RESIGNATION}` while the level was winnable within "
+            f"the moves left, `{LATE}` after the budget was lost ("
+            + ", ".join(f"`{r['decision_id']}`" for r in late)
+            + "). Rule: the reply says the level is unsolvable or lost, the "
+            "command pushes no box, and the level is still solvable without a "
+            "move budget"
+        )
+    split = revisit_split(rows)
+    win, lost = split["while_winnable"], split["after_budget_lost"]
+    lines += [
+        f"- Revisiting states: {split['decisions']} decisions, "
+        f"{win['decisions']} while the level was winnable within the moves "
+        f"left ({win['profiled']} profiled, {win['pivots']} pivots, "
+        f"{win['wasted_steps']} wasted steps) and {lost['decisions']} after "
+        f"the budget was lost ({lost['wasted_steps']} wasted steps), when "
+        f"{NO_RESIGN}",
         "- No profiled decision is resolved in 3.3, so no label has a "
         "measured effect; the labels describe what happened, not what caused "
         "the failure",
@@ -557,14 +701,21 @@ def _findings(rows: List[Dict]) -> List[str]:
     return lines
 
 
-def write_markdown(tax: Dict, path: pathlib.Path) -> None:
+def write_markdown(
+    tax: Dict, path: pathlib.Path, *, reviewed: Optional[Dict] = None
+) -> None:
     """
     Write the review sheet.
 
-    :param tax: output of `build()`
+    :param tax: output of `build()` (first review)
     :param path: markdown file
+    :param reviewed: output of `apply_second_review()`; when given, the sheet
+        shows it, with the first review's counts beside it
     """
-    s = tax["summary"]
+    view = reviewed or tax
+    s = view["summary"]
+    rows = view["decisions"]
+    first = tax["summary"]
     den = s["denominators"]
     lines = [
         "# M4 Stage 3.4: Sokoban Taxonomy (Review Sheet)",
@@ -584,9 +735,9 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
         "# Categories",
         "",
         "| Category | Decisions | Runs | Levels | Profiled decisions | "
-        "Uncertain |",
+        "Uncertain |" + (" First review |" if reviewed else ""),
         "| :------- | --------: | ---: | -----: | -----------------: | "
-        "--------: |",
+        "--------: |" + (" -----------: |" if reviewed else ""),
     ]
     # A reviewed claim label is never undecided; its uncertain readings are
     # counted here.
@@ -602,6 +753,7 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
             f"of {den['runs']} | {c['levels']} of {den['levels']} | "
             f"{p['decisions']} of {den['profiled_decisions']} | "
             f"{s['uncertain'][x] + extra.get(x, 0)} |"
+            + (f" {first['label_counts'][x]['decisions']} |" if reviewed else "")
         )
     lines += [
         "",
@@ -619,7 +771,8 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
             or "none"
         ),
         "",
-        *_findings(tax["decisions"]),
+        *_findings(rows),
+        *(_second_review_lines(s) if reviewed else []),
         "# Definitions",
         "",
     ]
@@ -633,7 +786,7 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
         "| :------- | :---: | ---------: | -------------: | :----- | --: | "
         ":----- |",
     ]
-    for r in tax["decisions"]:
+    for r in rows:
         if not r["profiled"]:
             continue
         st = r["m4_3_3_statistics"] or {}
@@ -647,7 +800,7 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
             f"{st.get('G'):+.2f} | {st.get('causal_status')} |"
         )
     lines += ["", "# All Decisions by Game", ""]
-    for game in dict.fromkeys(r["game"] for r in tax["decisions"]):
+    for game in dict.fromkeys(r["game"] for r in rows):
         lines += [
             f"## `{game}`",
             "",
@@ -656,7 +809,7 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
             "| --: | :--- | :---: | :---: | ---: | ---: | :---: | :---: | "
             ":---: | :---: |",
         ]
-        for r in tax["decisions"]:
+        for r in rows:
             if r["game"] != game:
                 continue
             lab = r["labels"]
@@ -674,7 +827,7 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
         lines.append("")
     claimed = [
         r
-        for r in tax["decisions"]
+        for r in rows
         if r["claim_review"]
         and (
             r["claim_review"]["false_claim"]
@@ -687,7 +840,7 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
         tag = "uncertain" if rv.get("uncertain") else "false"
         lines.append(f"- `{r['decision_id']}` ({tag}):")
         for c in rv["claims"]:
-            if c.get("verdict") in ("false", "uncertain"):
+            if c.get("verdict") in ("false", "uncertain", "disputed"):
                 lines.append(f'  - "{c["quote"]}": {c["verdict"]}; {c["check"]}')
     if not claimed:
         lines.append("- none")
@@ -695,12 +848,18 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
         "",
         "# Limits",
         "",
-        "- Single assistant review; labels stay unreviewed until Linu reviews "
-        "them",
-        "- Post hoc labelling bias: the claim review and the proposed "
-        "`premature_resignation` category were written after the 3.3 results "
-        "were seen, so they may lean toward what the results suggest. The "
-        "three solver checks do not depend on the results",
+        (
+            "- Two reviews: the assistant's, then the teammates' (each "
+            "change checked against the board and the solver); the reason for "
+            "`medium-train-000-19:d03` is disputed and pending the approver"
+            if reviewed
+            else "- Single assistant review; labels stay unreviewed until "
+            "Linu reviews them"
+        ),
+        "- Post hoc labelling bias: both claim reviews and the proposed "
+        "categories were written after the 3.3 results were seen, so they "
+        "may lean toward what the results suggest. The three solver checks "
+        "do not depend on the results",
         "- 6 runs on 6 levels, all failed by using up the move budget; not a "
         "population estimate",
         "- Labels overlap and are descriptive. A label does not say that the "
@@ -716,6 +875,118 @@ def write_markdown(tax: Dict, path: pathlib.Path) -> None:
         "> cd milestone4",
         "> .venv/bin/python scripts/build_m4_sokoban_taxonomy.py",
         "```",
+        "",
+    ]
+    path.write_text("\n".join(lines))
+
+
+def _second_review_lines(summary: Dict) -> List[str]:
+    """
+    Return the sheet's section listing the second review's items.
+
+    :param summary: reviewed summary
+    :return: markdown lines
+    """
+    lines = [
+        "# Second Review (Teammates, After the Results)",
+        "",
+        "- Both reviews are kept: `claims_review.json` and `taxonomy.json` "
+        "(first), `claims_review_2.json` and `taxonomy_reviewed.json` "
+        "(second); agreement in `REVIEW_AGREEMENT.md`",
+        "",
+    ]
+    for item in summary["second_review"]:
+        lines += [
+            f"- **{item['id']} ({item['verdict']})**: {item['proposal']}",
+            f"  - Check: {item['check']}",
+        ]
+        lines += [
+            f"  - View, {who}: {view}"
+            for who, view in item.get("views", {}).items()
+        ]
+        if item.get("open_item"):
+            lines.append(f"  - **Open item**: {item['open_item']}")
+    lines.append("")
+    return lines
+
+
+def write_agreement(
+    tax: Dict, reviewed: Dict, second: Dict, path: pathlib.Path
+) -> None:
+    """
+    Write how the second review compares with the first, as in M3.
+
+    :param tax: first review (`build()`)
+    :param reviewed: second review (`apply_second_review()`)
+    :param second: the second review's input
+    :param path: markdown file
+    """
+    a = {r["decision_id"]: r for r in tax["decisions"]}
+    b = {r["decision_id"]: r for r in reviewed["decisions"]}
+    n = len(a)
+    label = "false_claim_about_environment"
+    changed = [d for d in a if a[d]["labels"][label] != b[d]["labels"][label]]
+    unc = [
+        d
+        for d in a
+        if bool(a[d]["claim_review"].get("uncertain"))
+        != bool(b[d]["claim_review"].get("uncertain"))
+    ]
+    added = [d for d in a if b[d]["new_labels"] != a[d]["new_labels"]]
+    lines = [
+        "# Review Agreement: M4 Sokoban Taxonomy (Stage 3.4)",
+        "",
+        f"- First review: {tax['summary']['reviewer']}",
+        f"- Second review: {second['reviewer']}; seen before it: "
+        f"{second['seen_before_review']}",
+        f"- Checks: {second['checked_by']}",
+        f"- False-claim label: same on {n - len(changed)} of {n} decisions; "
+        "changed on " + (", ".join(f"`{d}`" for d in changed) or "none"),
+        f"- Uncertain flag: same on {n - len(unc)} of {n}",
+        "- Categories added: "
+        + (
+            ", ".join(f"`{d}` ({', '.join(b[d]['new_labels'])})" for d in added)
+            or "none"
+        ),
+        "",
+        "## Items",
+        "",
+    ]
+    for item in second["items"]:
+        lines += [
+            f"### {item['id']}: {item['verdict']}",
+            "",
+            f"- Proposal: {item['proposal']}",
+            f"- Check: {item['check']}",
+        ]
+        lines += [
+            f"- View, {who}: {view}"
+            for who, view in item.get("views", {}).items()
+        ]
+        for d in item["decisions"]:
+            lines.append(
+                f"- `{d}`: false claim in the first review: "
+                f"{_mark(a[d]['labels'][label]) or 'no'}; in the second: "
+                f"{_mark(b[d]['labels'][label]) or 'no'}; categories added: "
+                + (
+                    ", ".join(
+                        sorted(set(b[d]["new_labels"]) - set(a[d]["new_labels"]))
+                    )
+                    or "none"
+                )
+            )
+        lines.append("")
+    open_items = [i for i in second["items"] if i.get("open_item")]
+    lines += ["## Open Items", ""]
+    lines += [f"- {i['id']}: {i['open_item']}" for i in open_items] or ["- none"]
+    lines += [
+        "",
+        "## How to Read This",
+        "",
+        "This compares the teammates' review with one earlier assistant pass. "
+        "It is not an inter-rater kappa, and agreement does not make either "
+        "pass correct. Both reviews were written after the 3.3 results were "
+        "seen. Both versions are kept; neither replaces the other.",
         "",
     ]
     path.write_text("\n".join(lines))
@@ -774,7 +1045,19 @@ def main() -> int:
     tax = build(source_dir, m4offl.EXPERIMENTS / BLAME, stage_dir)
     m4stag.save_json(stage_dir / "taxonomy.json", tax)
     write_csv(tax["decisions"], stage_dir / "taxonomy.csv")
-    write_markdown(tax, stage_dir / "TAXONOMY.md")
+    reviewed = None
+    if (stage_dir / SECOND).exists():
+        first = json.loads((stage_dir / CLAIMS).read_text())
+        second = json.loads((stage_dir / SECOND).read_text())
+        reviewed = apply_second_review(tax, first, second)
+        m4stag.save_json(stage_dir / "taxonomy_reviewed.json", reviewed)
+        write_csv(
+            reviewed["decisions"],
+            stage_dir / "taxonomy_reviewed.csv",
+            new_labels=True,
+        )
+        write_agreement(tax, reviewed, second, stage_dir / "REVIEW_AGREEMENT.md")
+    write_markdown(tax, stage_dir / "TAXONOMY.md", reviewed=reviewed)
     if args.sheet:
         write_sheet(tax, source_dir, pathlib.Path(args.sheet))
     print(json.dumps(tax["summary"]["label_counts"], indent=1))

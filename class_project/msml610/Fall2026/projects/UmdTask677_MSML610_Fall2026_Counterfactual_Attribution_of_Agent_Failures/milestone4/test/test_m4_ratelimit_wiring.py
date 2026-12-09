@@ -25,7 +25,7 @@ HEADERS = {
 
 
 def _stage_tests() -> Any:
-    path = ROOT / "tests" / "test_m4_stage.py"
+    path = ROOT / "test" / "test_m4_stage.py"
     spec = importlib.util.spec_from_file_location("stage_tests", path)
     module: Any = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

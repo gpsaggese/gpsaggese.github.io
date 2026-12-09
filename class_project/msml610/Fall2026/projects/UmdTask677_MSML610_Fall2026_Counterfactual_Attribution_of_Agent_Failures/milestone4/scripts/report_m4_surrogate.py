@@ -636,8 +636,28 @@ def write_markdown(report: Dict[str, Any]) -> None:
             )
         else:
             lines.append(f"| `{name}` | - | n/a | n/a | n/a | {row['mae']:.3f} |")
+    # State the reading in words: a model counts as a surrogate only if its
+    # pooled interval lies above 0.
+    above = [
+        name
+        for name in RANKED
+        if pm[name]["spearman_pooled_interval"]["low"] > 0
+    ]
+    if above:
+        verdict = (
+            "- Pooled interval above 0 for: "
+            + ", ".join(f"`{n}`" for n in above)
+        )
+    else:
+        lowest = min(ALL_MODELS, key=lambda n: pm[n]["mae"])
+        verdict = (
+            "- **No reliable surrogate is shown: every ranked model's pooled "
+            "interval includes 0 or lies below it; the lowest error is "
+            f"`{lowest}`'s**"
+        )
     lines += [
         "",
+        verdict,
         f"- Informative decisions (not 0 wins in both arms): "
         f"{report['data']['informative']} of 48",
         "",

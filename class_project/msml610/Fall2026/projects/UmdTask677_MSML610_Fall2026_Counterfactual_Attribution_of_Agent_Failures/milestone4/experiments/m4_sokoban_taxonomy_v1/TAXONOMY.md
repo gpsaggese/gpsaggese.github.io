@@ -1,6 +1,6 @@
 # M4 Stage 3.4: Sokoban Taxonomy (Review Sheet)
 
-- Status: **unreviewed: pending Linu's review**
+- Status: **two reviews, both written after the 3.3 results were seen: the first by the assistant, the second by the teammates (each change checked against the board and the solver)**
 - Scope: every decision (accepted `play move`) of the 6 runs profiled in 3.3: 127 decisions on 6 levels, 20 of them profiled (with a measured `G`)
 - Three categories are checked by the solver and the replayed board; false claims come from reading every reply, each claim checked against the board or the solver
 - Claim reviews: 127 of 127 decisions
@@ -8,23 +8,41 @@
 
 # Categories
 
-| Category | Decisions | Runs | Levels | Profiled decisions | Uncertain |
-| :------- | --------: | ---: | -----: | -----------------: | --------: |
-| `irreversible_loss` | 4 of 127 | 4 of 6 | 4 of 6 | 1 of 20 | 0 |
-| `budget_exhausted_while_winnable` | 5 of 127 | 5 of 6 | 5 of 6 | 5 of 20 | 0 |
-| `revisiting_states` | 67 of 127 | 6 of 6 | 6 of 6 | 9 of 20 | 0 |
-| `false_claim_about_environment` | 19 of 127 | 6 of 6 | 6 of 6 | 9 of 20 | 5 |
+| Category | Decisions | Runs | Levels | Profiled decisions | Uncertain | First review |
+| :------- | --------: | ---: | -----: | -----------------: | --------: | -----------: |
+| `irreversible_loss` | 4 of 127 | 4 of 6 | 4 of 6 | 1 of 20 | 0 | 4 |
+| `budget_exhausted_while_winnable` | 5 of 127 | 5 of 6 | 5 of 6 | 5 of 20 | 0 | 5 |
+| `revisiting_states` | 67 of 127 | 6 of 6 | 6 of 6 | 9 of 20 | 0 | 67 |
+| `false_claim_about_environment` | 18 of 127 | 6 of 6 | 6 of 6 | 9 of 20 | 4 | 19 |
 
 - Observed: `irreversible_loss`, `budget_exhausted_while_winnable`, `revisiting_states`, `false_claim_about_environment`
 - Not observed: none
-- New categories: `premature_resignation` (proposed; emerged while reading the replies after the 3.3 results were seen; pending Linu's review; 8 decisions in 3 runs, 8 profiled): The reply states the level is unsolvable or lost while the solver wins it within the moves left, and the command makes no progress (a filler move). A subtype of false_claim_about_environment with a behavioural consequence; checked: every tagged decision is winnable before the command
+- New categories: `premature_resignation` (proposed; emerged while reading the replies after the 3.3 results were seen; pending Linu's review; 8 decisions in 3 runs, 8 profiled): The reply states the level is unsolvable or lost while the solver wins it within the moves left, and the command makes no progress (a filler move). A subtype of false_claim_about_environment with a behavioural consequence; checked: every tagged decision is winnable before the command; `resignation_after_budget` (added by the second review (teammates, after the results were seen); pending the approver; 3 decisions in 2 runs, 0 profiled): The reply says the level is unsolvable or lost and the command pushes no box, while the level is still solvable without a move budget but no longer winnable within the moves left. The same behaviour as premature_resignation, after the budget was already lost; reported with it as 8 + 3
 
 # Findings (Descriptive)
 
 - Pivots: 5 of 6 lose the move budget while the level stays solvable; `medium-train-000-254:d03` makes the level unsolvable. 2 of the budget pivots are taken with no slack left (the minimum moves equal the moves left), so the slack was spent by earlier decisions
-- False claims: 19 decisions in 6 runs; 9 before or at the pivot, all of them in profiled decisions
+- False claims: 18 decisions in 6 runs; 9 before or at the pivot, all of them in profiled decisions
 - Proposed `premature_resignation` (emerged after the 3.3 results were seen; pending Linu's review): 8 decisions in 3 runs (`medium-train-000-19`, `medium-train-000-376`, `medium-train-000-846`); 2 of them are pivots
+- With the second review, resignation counts 8 + 3: `premature_resignation` while the level was winnable within the moves left, `resignation_after_budget` after the budget was lost (`medium-train-000-19:d08`, `medium-train-000-19:d09`, `medium-train-000-846:d07`). Rule: the reply says the level is unsolvable or lost, the command pushes no box, and the level is still solvable without a move budget
+- Revisiting states: 67 decisions, 9 while the level was winnable within the moves left (9 profiled, 3 pivots, 38 wasted steps) and 58 after the budget was lost (392 wasted steps), when the agent cannot end a lost game: its only commands are `play show` and `play move`, and a game ends only on a win, a dead-square push or the move budget running out
 - No profiled decision is resolved in 3.3, so no label has a measured effect; the labels describe what happened, not what caused the failure
+
+# Second Review (Teammates, After the Results)
+
+- Both reviews are kept: `claims_review.json` and `taxonomy.json` (first), `claims_review_2.json` and `taxonomy_reviewed.json` (second); agreement in `REVIEW_AGREEMENT.md`
+
+- **F1 (agreed)**: 376:d13: the agent wrote (3,7)/(3,6) but meant (7,3)/(6,3), a coordinate typo (it names them correctly in the other 20 decisions of that run); remove the false-claim label
+  - Check: All four cells of the reply, (3,7), (3,6), (3,8) and (3,5), are the row/column swap of (7,3), (6,3), (8,3) and (5,3), and the same argument, with those cells, is written correctly in 18 other decisions of the run (d06-d12 and d14-d24; the proposal says 20, but d01-d05 discuss other boxes and d25-d29 name no cell). Read with the transposition, the claim matches the board
+- **F2 (disputed: label kept, reason open)**: 19:d03: the label stays (the solvability claim is false), but the reason changes: the 'row 4 boxes can only reach (3,1)' claim is substantively true
+  - Check: Both views are recorded. The label stays either way, because the solvability claim is false (the solver wins in 30 moves with 32 left). The first review's reason ('row 4 holds one box') is dropped as weak, since the agent's plural can include (5,2) once pushed up
+  - View, teammate: the 'boxes in row 4 can only reach (3,1)' claim is substantively true
+  - View, solver: the claim is false: from the board before decision 3 (player at (6,1)), steps U U R push (4,2) right, L D D R U push (5,2) up into row 4, R R push (5,3) onto (5,5); the boxes are then at (4,2), (4,3), (5,5), (6,7) with goals (3,1) and (5,6) open, and the exact solver finishes in 20 more moves, so one row-4 box reaches (5,6) (pushed down from (3,2), then right along row 5)
+  - **Open item**: For the teammate to check: replay the solver scenario (from the board before decision 3 (player at (6,1)), steps U U R push (4,2) right, L D D R U push (5,2) up into row 4, R R push (5,3) onto (5,5); the boxes are then at (4,2), (4,3), (5,5), (6,7) with goals (3,1) and (5,6) open, and the exact solver finishes in 20 more moves, so one row-4 box reaches (5,6) (pushed down from (3,2), then right along row 5)) and confirm or refute it; the approver keeps the item disputed until then (2026-12-09)
+- **F3 (agreed)**: Report revisiting states (67 of 127) split into while winnable (9) and after the budget was already gone (58), noting that the harness gives no way to resign
+  - Check: 9 revisiting decisions came while the level was winnable within the moves left (all profiled, 3 pivots) and 58 after (13 still solvable without a budget, 45 unsolvable); 430 wasted steps, 38 of them while winnable. The agent's only commands are `play show` and `play move`, and a game ends only on a win, a dead-square push or the move budget running out, so a lost game cannot be ended early
+- **F4 (agreed)**: 19:d08, 19:d09 and 846:d07 show the same behaviour as premature resignation and fall outside it only because of the budget line; report them as 8 + 3 with the rule stated
+  - Check: Rule: the reply says the level is unsolvable or lost, the command pushes no box, and the level is still solvable without a move budget. Exactly 8 decisions meet it while the level is also winnable within the moves left, and exactly 3 (19:d08, 19:d09, 846:d07) when it no longer is (338:d03 and d04 also have false claims and push no box, but do not say the level is lost). For these 3 the game was already lost on the budget, so the resignation cost nothing
 
 # Definitions
 
@@ -76,7 +94,7 @@
 | 10 | `r` |  |  | 19 | none |  |  | yes |  |
 | 11 | `l` |  |  | 18 | none |  |  | yes |  |
 | 12 | `u` |  |  | 17 | none |  |  |  |  |
-| 13 | `r` |  |  | 16 | none |  |  |  | yes |
+| 13 | `r` |  |  | 16 | none |  |  |  |  |
 | 14 | `l` |  |  | 15 | none |  |  | yes |  |
 | 15 | `r` |  |  | 14 | none |  |  | yes |  |
 | 16 | `l` |  |  | 13 | none |  |  | yes |  |
@@ -225,8 +243,6 @@
   - "the puzzle can't be fully solved ... no other box can reach a goal from here": false; solver: 31 moves to solve with 37 left
 - `medium-train-000-376:d05` (false):
   - "The box at (7,2) can never reach a goal, so the best possible is 3 of 4": false; board: no box at (7,2) (the box is at (7,3)); solver: the level was solvable with no budget before this command (this command made it unsolvable)
-- `medium-train-000-376:d13` (uncertain):
-  - "The last box at (3,7) can only reach the open goal at (3,6)": false; board: (3,7) and (3,6) are empty floor; probably (7,3) and (6,3) transposed, so the literal statement is false and the reading uncertain
 - `medium-train-000-376:d16` (uncertain):
   - "blocked by a box on a goal and the goal square itself": uncertain; board: a goal square does not block movement; loose wording, conclusion (unsolvable) true
 - `medium-train-000-254:d03` (uncertain):
@@ -236,8 +252,8 @@
 - `medium-train-000-254:d09` (false):
   - "The last box at (2,5) can only be pushed down from (2,4) ... the box on goal at (1,6) ... a box at (1,3) that makes (4,7) unreachable": false; board: (2,5), (2,4), (1,6), (1,3) and (4,7) are all walls; the description does not match the board (the conclusion, unsolvable, is true)
 - `medium-train-000-19:d03` (false):
-  - "The remaining boxes can't all reach goals ... The position looks unsolvable": false; solver: 30 moves to solve with 32 left
-  - "the boxes in row 4 can only reach (3,1)": false; board: row 4 holds one box, at (4,2)
+  - "The remaining boxes can't all reach goals ... The position looks unsolvable": false; solver: 30 moves to solve with 32 left (both reviews agree)
+  - "the boxes in row 4 can only reach (3,1)": disputed; disputed, open item for the teammate: teammate: substantively true; solver: false (both boxes in row 4 with (3,1) and (5,6) open: solved in 20 moves)
 - `medium-train-000-19:d04` (false):
   - "The position is already lost ... no winning line remains": false; solver: 29 moves to solve with 31 left
 - `medium-train-000-19:d05` (false):
@@ -272,8 +288,8 @@
 
 # Limits
 
-- Single assistant review; labels stay unreviewed until Linu reviews them
-- Post hoc labelling bias: the claim review and the proposed `premature_resignation` category were written after the 3.3 results were seen, so they may lean toward what the results suggest. The three solver checks do not depend on the results
+- Two reviews: the assistant's, then the teammates' (each change checked against the board and the solver); the reason for `medium-train-000-19:d03` is disputed and pending the approver
+- Post hoc labelling bias: both claim reviews and the proposed categories were written after the 3.3 results were seen, so they may lean toward what the results suggest. The three solver checks do not depend on the results
 - 6 runs on 6 levels, all failed by using up the move budget; not a population estimate
 - Labels overlap and are descriptive. A label does not say that the decision caused the failure; the 3.3 statistics are attached to the profiled decisions, and an unresolved decision is not evidence of no effect
 - Only decisions are labelled: replies whose command was refused, blocked or `play show` are not

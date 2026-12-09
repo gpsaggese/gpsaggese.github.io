@@ -370,6 +370,15 @@ def write_markdown(report: Dict, path: pathlib.Path) -> None:
             "- The test treats the two games on each position as independent; "
             "the paired check below does not",
         ]
+        # State the reading in words, so the point estimate is never read as
+        # a measured improvement.
+        low, high = d["newcombe_95"]
+        if low <= 0 <= high:
+            lines.append(
+                "- **The interval includes 0: no win-rate improvement is "
+                "shown.** Effects up to the interval's upper end "
+                f"({100 * high:+.1f} pp) are not ruled out"
+            )
         if d["floor_or_ceiling"]:
             lines.append(
                 "- Both arms are at the floor or the ceiling: the result is "
