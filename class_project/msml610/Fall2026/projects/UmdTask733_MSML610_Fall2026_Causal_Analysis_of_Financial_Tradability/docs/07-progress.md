@@ -12,12 +12,12 @@
 | Step 0: Exercise 1 on SPY (asked on #733) | Oct 29 | Done | #820 |
 | Step 1: Data, cleaning, features, labels | Nov 5 | Done | #820 |
 | Step 2: Predictability vs horizon, hit rate and PnL with costs | Nov 5 | Done | #820 |
-| Follow-ups from GP's answers: stale bars, SPY overnight bar, cost sweep, data sources | Nov 12 | In review | |
-| Gap analysis (#904) | Nov 19 | In review | |
-| Step 3: What happens per horizon in different market conditions (no causal analysis yet, `D17`) | Nov 19 | In review | |
-| Robustness: do the results hold with a different target? | Nov 26 | In review | #905 |
-| Step 4: Trade only in volatile markets, walk-forward backtest with costs | Nov 26 | In review | |
-| Step 5: Write-up, video, final PR | Dec 3 | Not started | |
+| Follow-ups from GP's answers: stale bars, SPY overnight bar, cost sweep, data sources | Nov 12 | Done | #908 |
+| Gap analysis (#904) | Nov 19 | Done | #915 |
+| Step 3: What happens per horizon in different market conditions (no causal analysis yet, `D17`) | Nov 19 | Done | #926 |
+| Robustness: do the results hold with a different target? (#905) | Nov 26 | Done | #931, #932 |
+| Step 4: Trade only in volatile markets, walk-forward backtest with costs | Nov 26 | Done | #933 |
+| Step 5: Write-up (`tradability.report.md`), README, video, final PR | Dec 14 | In review | |
 
 ## Built
 
@@ -148,7 +148,7 @@
 
 ## Next
 
-1. Step 5: write-up, video, final PR
+1. Step 5: video (write-up and README are in the final PR)
 2. Check the 1d volatile-market strategy on other coins or earlier years,
    to get more trades (after class)
 
@@ -174,15 +174,18 @@
 | 2026-11-12 | Robustness: the step 2 model trained on other targets (#905) |
 | 2026-11-12 | Robustness: the volatile-market result with the other targets (#905) |
 | 2026-11-12 | Step 4: walk-forward backtest, trading only in volatile markets |
+| 2026-11-13 | PR #915 merged (gap analysis): "Very good team"; GP answered the gap questions |
+| 2026-11-14 | PRs #926, #931, #932, #933 merged |
+| 2026-11-27 | Office hours with GP: write up the results as a 5-6 page paper |
+| 2026-11-30 | Step 5: write-up and README |
 
 ## Open Work
 
 - A wrong call loses the move, or counts as zero? (`D4`, GP is
   double-checking)
-- Let the 7-day feature windows run across gaps of a few hours, to get back
-  most of the 4% of bars without features? (#904)
-- Treat the zero-volume bar on 2021-01-11 08:05 (both coins) as missing?
-  (#904)
+- Forward fill across short gaps so the 7-day features don't restart,
+  documented, with a warning and an option to turn it off (GP's answer on
+  #915; not done yet)
 
 ## 2026-10-28: UmdTask733_MSML610_Fall2026_Causal_Analysis_of_Financial_Tradability
 
