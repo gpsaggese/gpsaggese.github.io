@@ -1,0 +1,3 @@
+benchmark,model,canonical,note
+all,claude-sonnet-4,claude-4-sonnet,a
+all,claude-sonnet-4,claude-4-opus,b

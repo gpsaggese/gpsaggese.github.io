@@ -1,0 +1,10 @@
+benchmark,full_name,task_style,metric,tools,n_tasks,in_table,source_url
+swe_bench,SWE-bench,coding,resolved_rate,python;bash;file_io,2294,yes,https://www.swebench.com
+gaia,GAIA,reasoning,accuracy,python;web_browser;file_io;vision,466,yes,https://huggingface.co/datasets/gaia-benchmark/GAIA
+mle_bench,MLE-bench,ml_engineering,any_medal_rate,python;bash;file_io,75,yes,https://github.com/openai/mle-bench
+dsbench,DSBench,data_analysis,accuracy;rpg,python;file_io;vision,540,yes,https://arxiv.org/abs/2409.07703
+da_code,DA-Code,data_analysis,accuracy,python;bash;sql;file_io,500,no,https://arxiv.org/abs/2410.07331
+datascibench,DataSciBench,data_analysis,tfc_score,python;file_io,,no,https://arxiv.org/abs/2502.13897
+dabstep,DABstep,data_analysis,accuracy,python;file_io,450,no,https://arxiv.org/abs/2506.23719
+insightbench,InsightBench,insight_discovery,llm_judge,python;file_io,100,no,https://arxiv.org/abs/2407.06423
+blade,BLADE,insight_discovery,expert_match,python;file_io,12,no,https://arxiv.org/abs/2408.09667

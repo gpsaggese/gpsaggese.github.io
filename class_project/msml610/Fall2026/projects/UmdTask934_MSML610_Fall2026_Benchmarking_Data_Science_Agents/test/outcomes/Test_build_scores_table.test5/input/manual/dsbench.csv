@@ -1,0 +1,4 @@
+split,framework,model_raw,score_pct,cost_usd,reference
+data_analysis,Model-only,GPT-4o,28.11,67.56,Table 4
+data_modeling,AutoGen,GPT-4o,34.74,12.27,Table 6
+data_analysis,Model-only,Llama3-8b,16.95,,Table 4

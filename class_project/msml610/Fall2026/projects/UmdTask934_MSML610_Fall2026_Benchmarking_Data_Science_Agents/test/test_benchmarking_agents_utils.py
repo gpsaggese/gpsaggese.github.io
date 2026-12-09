@@ -15,6 +15,7 @@ from typing import Any, Dict, List
 import matplotlib.pyplot as plt
 import pandas as pd
 
+import helpers.hio as hio
 import helpers.hunit_test as hunitest
 
 import benchmarking_agents_utils as bagutil
@@ -129,6 +130,150 @@ class Test_validate_scores(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             bagutil.validate_scores(df)
+
+
+# #############################################################################
+# Test_load_model_aliases
+# #############################################################################
+
+
+class Test_load_model_aliases(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_model_aliases()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that aliases load, keyed by benchmark scope and name.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "model_aliases.csv")
+        # Run test.
+        aliases = bagutil.load_model_aliases(file_name)
+        # Check outputs.
+        self.assertEqual(aliases[("all", "claude-sonnet-4")], "claude-4-sonnet")
+        self.assertEqual(aliases[("dsbench", "claude")], "claude-3.5-sonnet")
+        self.assertEqual(len(aliases), 3)
+
+    def test2(self) -> None:
+        """
+        Test that a duplicate key, an empty name and a chain are rejected.
+        """
+        for name in ["duplicate.csv", "empty.csv", "chain.csv"]:
+            file_name = os.path.join(self.get_input_dir(), name)
+            # Run test and check outputs.
+            with self.assertRaises(AssertionError, msg=name):
+                bagutil.load_model_aliases(file_name)
+
+    def test3(self) -> None:
+        """
+        Test the committed alias file: normalized keys, no merged releases.
+        """
+        # Prepare inputs.
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_name = os.path.join(project_dir, "data", bagutil.ALIASES_FILE)
+        # Run test.
+        aliases = bagutil.load_model_aliases(file_name)
+        # Check outputs: keys and names are in `normalize_model_name()` form,
+        # so none can silently miss.
+        for (_, model), canonical in aliases.items():
+            self.assertEqual(model, bagutil.normalize_model_name(model))
+            self.assertEqual(canonical, bagutil.normalize_model_name(canonical))
+        # The two Claude 3.5 Sonnet releases keep dated names; an undated name
+        # stays undated, since it can be either release.
+        june = "claude-3.5-sonnet-20240620"
+        self.assertEqual(aliases[("all", "claude-3-5-sonnet-20240620")], june)
+        self.assertEqual(aliases[("dsbench", "claude")], june)
+        self.assertEqual(
+            aliases[("all", "claude-3-5-sonnet")], "claude-3.5-sonnet"
+        )
+        # Different releases are not merged.
+        self.assertNotIn(("all", "deepseek-v3-0324"), aliases)
+        self.assertNotIn(("all", "devstral-small-2512"), aliases)
+        # Spelling variants without a dash map to the canonical name.
+        self.assertEqual(aliases[("all", "gpt5")], "gpt-5")
+        self.assertEqual(aliases[("all", "gpt4.1")], "gpt-4.1")
+        self.assertEqual(aliases[("all", "gemini2.5-flash")], "gemini-2.5-flash")
+        self.assertEqual(aliases[("all", "gpt-o3")], "o3")
+
+
+# #############################################################################
+# Test_apply_model_aliases
+# #############################################################################
+
+
+class Test_apply_model_aliases(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.apply_model_aliases()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that global and benchmark-scoped aliases are applied.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(benchmark="gaia", model_raw="Gemini 3 Pro Preview",
+                          model="gemini-3-pro-preview"),
+                _make_row(benchmark="dsbench", model_raw="Claude",
+                          model="claude"),
+                _make_row(benchmark="gaia", model_raw="Claude", model="claude"),
+            ],
+            ignore_index=True,
+        )
+        aliases = {
+            ("all", "gemini-3-pro-preview"): "gemini-3-pro",
+            ("dsbench", "claude"): "claude-3.5-sonnet",
+        }
+        # Run test.
+        actual = bagutil.apply_model_aliases(df, aliases)
+        # Check outputs: the GAIA "claude" is ambiguous and stays.
+        self.assertEqual(
+            actual["model"].tolist(),
+            ["gemini-3-pro", "claude-3.5-sonnet", "claude"],
+        )
+        self.assertEqual(actual["model_raw"].tolist(), df["model_raw"].tolist())
+        self.assertEqual(df["model"].iloc[0], "gemini-3-pro-preview")
+
+
+# #############################################################################
+# Test_get_model_coverage
+# #############################################################################
+
+
+class Test_get_model_coverage(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.get_model_coverage()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the benchmarks of each model, overall rows only, no unknown.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(benchmark="swe_bench", model="gpt-4o"),
+                _make_row(benchmark="gaia", model="gpt-4o", split="test"),
+                _make_row(benchmark="dsbench", model="gpt-4o"),
+                _make_row(benchmark="gaia", model="o3", difficulty="level1"),
+                _make_row(benchmark="swe_bench", model="o3"),
+                _make_row(benchmark="gaia", model="unknown"),
+            ],
+            ignore_index=True,
+        )
+        # Run test.
+        cov = bagutil.get_model_coverage(df)
+        # Check outputs.
+        self.assertEqual(list(cov.index), ["gpt-4o", "o3"])
+        self.assertEqual(cov.loc["gpt-4o", "n_benchmarks"], 3)
+        self.assertEqual(cov.loc["o3", "n_benchmarks"], 1)
+        self.assertTrue(cov.loc["gpt-4o", "dsbench"])
+        self.assertFalse(cov.loc["gpt-4o", "mle_bench"])
+        self.assertEqual(
+            list(cov.columns), bagutil.BENCHMARKS + ["n_benchmarks"]
+        )
 
 
 # #############################################################################
@@ -324,6 +469,139 @@ class Test_load_gaia(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             self.helper()
+
+
+# #############################################################################
+# Test_load_mle_bench
+# #############################################################################
+
+
+class Test_load_mle_bench(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_mle_bench()`.
+    """
+
+    def helper(self) -> pd.DataFrame:
+        """
+        Load the README fixture of the current test.
+        """
+        file_name = os.path.join(self.get_input_dir(), "README.md")
+        df = bagutil.load_mle_bench(
+            file_name,
+            source_url="https://example.com/README.md",
+            retrieved="2026-12-01",
+        )
+        return df
+
+    def test1(self) -> None:
+        """
+        Test that the main table loads, with marked-up cells cleaned.
+        """
+        # Run test.
+        df = self.helper()
+        # Check outputs: 4 agents x 4 difficulties, the extra table ignored.
+        self.assertEqual(list(df.columns), bagutil.SCHEMA_COLUMNS)
+        self.assertEqual(len(df), 16)
+        self.assertEqual(set(df["split"]), {"main"})
+        self.assertEqual(
+            set(df["difficulty"]), {"low", "medium", "high", "all"}
+        )
+        row = df[(df["agent"] == "CAIR MARS+") & (df["difficulty"] == "all")]
+        self.assertAlmostEqual(row["score"].item(), 0.6267)
+        self.assertEqual(row["model"].item(), "gemini-3-pro-preview")
+        self.assertEqual(row["date"].item(), "2026-02-17")
+        pi_evolve = df[df["agent"] == "PiEvolve (Fractal AI Research)"]
+        self.assertEqual(pi_evolve["model_raw"].iloc[0], "Gemini-3-Pro-Preview")
+        self.assertNotIn("Disarray", set(df["agent"]))
+
+    def test2(self) -> None:
+        """
+        Test that score cells with an error bar or a footnote parse.
+        """
+        # Run test and check outputs.
+        self.assertAlmostEqual(
+            bagutil._parse_mle_bench_score("80.3 ± 1.52"), 0.803
+        )
+        self.assertAlmostEqual(
+            bagutil._parse_mle_bench_score("40.0 ± 0.00[^3]"), 0.4
+        )
+        self.assertAlmostEqual(bagutil._parse_mle_bench_score(" 40.0 "), 0.4)
+
+    def test3(self) -> None:
+        """
+        Test that a renamed column is reported by name.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper()
+        self.assertIn("All (%)", str(cm.exception))
+
+
+# #############################################################################
+# Test_load_dsbench
+# #############################################################################
+
+
+class Test_load_dsbench(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_dsbench()`.
+    """
+
+    def helper(self, file_name: str) -> pd.DataFrame:
+        """
+        Load a DSBench CSV with fixed provenance.
+        """
+        df = bagutil.load_dsbench(
+            file_name,
+            source_url="https://arxiv.org/abs/2409.07703v3",
+            date="2025-04-11",
+            retrieved="2026-12-01",
+        )
+        return df
+
+    def test1(self) -> None:
+        """
+        Test the metric of each split, the scale and an empty cost.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "dsbench.csv")
+        # Run test.
+        df = self.helper(file_name)
+        # Check outputs.
+        self.assertEqual(list(df.columns), bagutil.SCHEMA_COLUMNS)
+        self.assertEqual(df["metric"].tolist(), ["accuracy", "rpg", "accuracy"])
+        self.assertEqual(df["agent"].tolist()[:2], ["Model-only", "AutoGen"])
+        self.assertAlmostEqual(df["score"].iloc[0], 0.2811)
+        self.assertTrue(pd.isna(df["cost_usd"].iloc[2]))
+        self.assertEqual(set(df["benchmark"]), {"dsbench"})
+
+    def test2(self) -> None:
+        """
+        Test that the committed file matches the paper's Tables 4 and 6.
+        """
+        # Prepare inputs.
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_name = os.path.join(project_dir, "data", "manual", "dsbench.csv")
+        # Run test.
+        df = self.helper(file_name)
+        # Check outputs: row counts and spot values.
+        counts = df.groupby("split").size().to_dict()
+        self.assertEqual(counts, {"data_analysis": 19, "data_modeling": 10})
+        gpt4o = df[(df["agent"] == "AutoGen") & (df["model_raw"] == "GPT-4o")]
+        self.assertEqual(sorted(gpt4o["score"].round(4)), [0.3412, 0.3474])
+        gemini = df[df["model_raw"] == "Gemini"]
+        self.assertAlmostEqual(gemini["score"].item(), 0.3155)
+        self.assertAlmostEqual(gemini["cost_usd"].item(), 18.26)
+
+    def test3(self) -> None:
+        """
+        Test that a score typed outside 0-100 is rejected.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "dsbench.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            self.helper(file_name)
 
 
 # #############################################################################
@@ -575,6 +853,78 @@ class Test__download_json(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_update_provenance
+# #############################################################################
+
+
+def _provenance_entry(name: str) -> Dict[str, str]:
+    """
+    Build a fake provenance entry.
+
+    :param name: tag that makes the entry distinct
+    :return: dict with the provenance fields
+    """
+    entry = {
+        "url": f"https://example.com/{name}",
+        "revision": name,
+        "retrieved": "2026-12-01",
+        "sha256": name * 4,
+    }
+    return entry
+
+
+class Test_update_provenance(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.update_provenance()`.
+    """
+
+    def helper(self, old: Dict[str, Any], new: Dict[str, Any]) -> Dict:
+        """
+        Write `old` as `provenance.json`, update it with `new`, read it back.
+        """
+        file_name = os.path.join(self.get_scratch_space(), "provenance.json")
+        hio.to_json(file_name, old)
+        bagutil.update_provenance(file_name, new)
+        actual = hio.from_json(file_name)
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test that a new entry is added and existing entries are kept.
+        """
+        # Prepare inputs.
+        old = {"swe_bench_leaderboards.json": _provenance_entry("swe")}
+        new = {"mle_bench_readme.md": _provenance_entry("mle")}
+        # Run test.
+        actual = self.helper(old, new)
+        # Check outputs.
+        self.assertEqual(
+            actual["swe_bench_leaderboards.json"], _provenance_entry("swe")
+        )
+        self.assertEqual(actual["mle_bench_readme.md"], _provenance_entry("mle"))
+
+    def test2(self) -> None:
+        """
+        Test that refetching one benchmark doesn't touch the other entries.
+        """
+        # Prepare inputs.
+        old = {
+            "gaia_results.json.gz": _provenance_entry("gaia"),
+            "mle_bench_readme.md": _provenance_entry("mle1"),
+        }
+        new = {"mle_bench_readme.md": _provenance_entry("mle2")}
+        # Run test.
+        actual = self.helper(old, new)
+        # Check outputs.
+        self.assertEqual(
+            actual["gaia_results.json.gz"], _provenance_entry("gaia")
+        )
+        self.assertEqual(
+            actual["mle_bench_readme.md"], _provenance_entry("mle2")
+        )
+
+
+# #############################################################################
 # Test_build_scores_table
 # #############################################################################
 
@@ -583,22 +933,25 @@ class Test_build_scores_table(hunitest.TestCase):
     """
     Test `benchmarking_agents_utils.build_scores_table()`.
 
-    Each fixture is a mini `raw/` dir with 3 SWE-bench results, GAIA rows and
-    `provenance.json`.
+    Each fixture is a mini `raw/` dir with 3 SWE-bench results, GAIA rows, 4
+    MLE-bench agents and `provenance.json`.
     """
 
     def test1(self) -> None:
         """
-        Test that both benchmarks load, with the source of each file.
+        Test that all 3 benchmarks load, with the source of each file.
         """
         # Prepare inputs.
         raw_dir = os.path.join(self.get_input_dir(), "raw")
         # Run test.
         df = bagutil.build_scores_table(raw_dir)
         # Check outputs.
-        # 3 SWE-bench rows, plus 4 rows for each of the 2 GAIA submissions.
-        self.assertEqual(len(df), 11)
-        self.assertEqual(set(df["benchmark"]), {"swe_bench", "gaia"})
+        # 3 SWE-bench rows, 4 rows for each of the 2 GAIA submissions, and 4
+        # rows for each of the 4 MLE-bench agents.
+        self.assertEqual(len(df), 27)
+        self.assertEqual(
+            set(df["benchmark"]), {"swe_bench", "gaia", "mle_bench"}
+        )
         source_urls = df.groupby("benchmark")["source_url"].unique()
         self.assertEqual(
             list(source_urls["swe_bench"]),
@@ -608,7 +961,11 @@ class Test_build_scores_table(hunitest.TestCase):
             list(source_urls["gaia"]),
             ["https://example.com/gaia_results.json.gz"],
         )
-        self.assertEqual(list(df.index), list(range(11)))
+        self.assertEqual(
+            list(source_urls["mle_bench"]),
+            ["https://example.com/mle_bench_readme.md"],
+        )
+        self.assertEqual(list(df.index), list(range(27)))
 
     def test2(self) -> None:
         """
@@ -619,7 +976,7 @@ class Test_build_scores_table(hunitest.TestCase):
         # Run test.
         df = bagutil.build_scores_table(raw_dir)
         # Check outputs.
-        self.assertEqual(len(df), 11)
+        self.assertEqual(len(df), 27)
         self.assertFalse(df.duplicated().any())
 
     def test3(self) -> None:
@@ -633,6 +990,43 @@ class Test_build_scores_table(hunitest.TestCase):
             bagutil.build_scores_table(raw_dir)
         self.assertIn("sha256", str(cm.exception))
         self.assertIn("gaia_results.json", str(cm.exception))
+
+    def test4(self) -> None:
+        """
+        Test that the hand-typed DSBench rows are added from `manual_dir`.
+        """
+        # Prepare inputs.
+        raw_dir = os.path.join(self.get_input_dir(), "raw")
+        manual_dir = os.path.join(self.get_input_dir(), "manual")
+        # Run test.
+        df = bagutil.build_scores_table(raw_dir, manual_dir=manual_dir)
+        # Check outputs: the 27 rows of test1 plus 3 DSBench rows.
+        self.assertEqual(len(df), 30)
+        dsbench = df[df["benchmark"] == "dsbench"]
+        self.assertEqual(
+            set(dsbench["source_url"]), {"https://arxiv.org/abs/2409.07703v3"}
+        )
+        self.assertEqual(set(dsbench["date"]), {"2025-04-11"})
+
+    def test5(self) -> None:
+        """
+        Test that the alias map is applied, keeping the published names.
+        """
+        # Prepare inputs.
+        raw_dir = os.path.join(self.get_input_dir(), "raw")
+        manual_dir = os.path.join(self.get_input_dir(), "manual")
+        aliases_file = os.path.join(self.get_input_dir(), "model_aliases.csv")
+        # Run test.
+        df = bagutil.build_scores_table(
+            raw_dir, manual_dir=manual_dir, aliases_file=aliases_file
+        )
+        # Check outputs: the 4 MLE-bench fixture agents use Gemini 3 Pro
+        # Preview (3 of them) or GPT-4o.
+        mle = df[(df["benchmark"] == "mle_bench") & (df["difficulty"] == "all")]
+        self.assertEqual(
+            sorted(mle["model"]), ["gemini-3-pro"] * 3 + ["gpt-4o-2024-08-06"]
+        )
+        self.assertIn("Gemini-3-Pro-Preview", set(mle["model_raw"]))
 
 
 # #############################################################################
@@ -688,6 +1082,42 @@ class Test__to_json_gz(hunitest.TestCase):
         with open(file_name1, "rb") as file1, open(file_name2, "rb") as file2:
             self.assertEqual(file1.read(), file2.read())
         self.assertEqual(bagutil._from_json(file_name1), obj)
+
+
+# #############################################################################
+# Test_load_taxonomy
+# #############################################################################
+
+
+class Test_load_taxonomy(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.load_taxonomy()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the committed file covers every loaded benchmark.
+        """
+        # Prepare inputs.
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        file_name = os.path.join(project_dir, "data", bagutil.TAXONOMY_FILE)
+        # Run test.
+        taxonomy = bagutil.load_taxonomy(file_name)
+        # Check outputs.
+        loaded = taxonomy.loc[taxonomy["in_table"] == "yes", "benchmark"]
+        self.assertEqual(set(loaded), set(bagutil.BENCHMARKS))
+        self.assertTrue(taxonomy["benchmark"].is_unique)
+
+    def test2(self) -> None:
+        """
+        Test that a loaded benchmark missing from the file is rejected.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "taxonomy.csv")
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            bagutil.load_taxonomy(file_name)
+        self.assertIn("dsbench", str(cm.exception))
 
 
 # #############################################################################
@@ -780,3 +1210,374 @@ class Test_plot_best_score_over_time(hunitest.TestCase):
             bagutil.plot_best_score_over_time(
                 df, benchmark=benchmark, split=split
             )
+
+
+    def test4(self) -> None:
+        """
+        Test that an MLE-bench selection plots, titled with its name.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(benchmark="mle_bench", split="main", score=0.2),
+                _make_row(
+                    benchmark="mle_bench",
+                    split="main",
+                    score=0.4,
+                    date="2025-06-01",
+                ),
+            ],
+            ignore_index=True,
+        )
+        # Run test.
+        ax = bagutil.plot_best_score_over_time(
+            df, benchmark="mle_bench", split="main"
+        )
+        # Check outputs.
+        self.assertIn("MLE-bench", ax.get_title())
+        plt.close(ax.figure)
+
+
+class Test_plot_taxonomy_heatmap(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_taxonomy_heatmap()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one row per benchmark and one column per tool.
+        """
+        # Prepare inputs.
+        file_name = os.path.join(self.get_input_dir(), "taxonomy.csv")
+        taxonomy = pd.read_csv(file_name, dtype=str, keep_default_na=False)
+        # Run test.
+        ax = bagutil.plot_taxonomy_heatmap(taxonomy)
+        # Check outputs.
+        rows = [label.get_text() for label in ax.get_yticklabels()]
+        self.assertEqual(rows, ["gaia", "swe_bench"])
+        columns = [label.get_text() for label in ax.get_xticklabels()]
+        self.assertEqual(
+            columns,
+            ["python", "bash", "web_browser", "file_io", "sql", "vision"],
+        )
+        # GAIA needs a web browser; SWE-bench doesn't.
+        cells = ax.images[0].get_array()
+        self.assertEqual(cells[0][2], 1)
+        self.assertEqual(cells[1][2], 0)
+        plt.close(ax.figure)
+
+
+# #############################################################################
+# Correlation
+# #############################################################################
+
+
+class Test_get_model_scores(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.get_model_scores()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test max and median aggregation, split selection, and missing values.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(model="gpt-4o", score=0.4, agent="Agent A"),
+                _make_row(model="gpt-4o", score=0.8, agent="Agent B"),
+                _make_row(
+                    benchmark="gaia",
+                    split="test",
+                    model="gpt-4o",
+                    score=0.7,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="test",
+                    model="gpt-4o",
+                    difficulty="level1",
+                    score=0.99,
+                ),
+                _make_row(model="o3", score=0.6),
+                _make_row(model="unknown", score=1.0),
+            ],
+            ignore_index=True,
+        )
+        splits = {"swe_bench": "verified", "gaia": "test", "mle_bench": "main"}
+        # Run tests.
+        maximum = bagutil.get_model_scores(df, splits=splits)
+        median = bagutil.get_model_scores(df, splits=splits, agg="median")
+        # Check outputs.
+        self.assertEqual(list(maximum.columns), list(splits))
+        self.assertEqual(list(maximum.index), ["gpt-4o", "o3"])
+        self.assertAlmostEqual(maximum.loc["gpt-4o", "swe_bench"], 0.8)
+        self.assertAlmostEqual(median.loc["gpt-4o", "swe_bench"], 0.6)
+        self.assertAlmostEqual(maximum.loc["gpt-4o", "gaia"], 0.7)
+        self.assertTrue(pd.isna(maximum.loc["gpt-4o", "mle_bench"]))
+
+
+class Test_compute_rank_correlations(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.compute_rank_correlations()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test perfectly matching rankings.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {"swe_bench": [0.1, 0.2, 0.3, 0.4, 0.5], "gaia": [1, 2, 3, 4, 5]},
+            index=["a", "b", "c", "d", "e"],
+        )
+        # Run test.
+        actual = bagutil.compute_rank_correlations(
+            scores, n_boot=50, seed=3
+        ).iloc[0]
+        # Check outputs.
+        self.assertEqual(actual["n"], 5)
+        self.assertAlmostEqual(actual["spearman"], 1.0)
+
+    def test2(self) -> None:
+        """
+        Test perfectly reversed rankings.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {"swe_bench": [1, 2, 3, 4, 5], "gaia": [5, 4, 3, 2, 1]}
+        )
+        # Run test.
+        actual = bagutil.compute_rank_correlations(
+            scores, n_boot=50, seed=3
+        ).iloc[0]
+        # Check outputs.
+        self.assertAlmostEqual(actual["spearman"], -1.0)
+
+    def test3(self) -> None:
+        """
+        Test that a pair below the minimum count has no coefficient or CI.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [1, 2, 3, 4],
+                "gaia": [4, 3, 2, float("nan")],
+            }
+        )
+        # Run test.
+        actual = bagutil.compute_rank_correlations(
+            scores, min_n=5, n_boot=20
+        ).iloc[0]
+        # Check outputs.
+        self.assertEqual(actual["n"], 3)
+        self.assertTrue(pd.isna(actual["spearman"]))
+        self.assertTrue(pd.isna(actual["ci_low"]))
+        self.assertTrue(pd.isna(actual["ci_high"]))
+
+    def test4(self) -> None:
+        """
+        Test that the same seed produces the same confidence interval.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [1, 3, 2, 5, 4, 6],
+                "gaia": [2, 1, 4, 3, 6, 5],
+            }
+        )
+        # Run tests.
+        actual1 = bagutil.compute_rank_correlations(
+            scores, n_boot=100, seed=9
+        )
+        actual2 = bagutil.compute_rank_correlations(
+            scores, n_boot=100, seed=9
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual1, actual2)
+
+
+class Test_compute_level_stability(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.compute_level_stability()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test max-over-agents scores and shared models for each level pair.
+        """
+        # Prepare inputs.
+        df = pd.concat(
+            [
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-a",
+                    difficulty="level1",
+                    score=0.1,
+                    agent="Agent A",
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-a",
+                    difficulty="level1",
+                    score=0.2,
+                    agent="Agent B",
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-b",
+                    difficulty="level1",
+                    score=0.5,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-c",
+                    difficulty="level1",
+                    score=0.8,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-a",
+                    difficulty="level2",
+                    score=0.3,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-b",
+                    difficulty="level2",
+                    score=0.4,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="model-c",
+                    difficulty="level2",
+                    score=0.7,
+                ),
+                _make_row(
+                    benchmark="gaia",
+                    split="validation",
+                    model="other-split",
+                    difficulty="level1",
+                    score=0.9,
+                ),
+            ],
+            ignore_index=True,
+        )
+        # Run test.
+        actual = bagutil.compute_level_stability(
+            df, benchmark="gaia", split="validation", levels=["level1", "level2"]
+        ).iloc[0]
+        # Check outputs.
+        self.assertEqual(actual["n"], 3)
+        self.assertAlmostEqual(actual["spearman"], 1.0)
+
+
+class Test_plot_correlation_heatmap(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_correlation_heatmap()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the heatmap labels and annotations for skipped pairs.
+        """
+        # Prepare inputs.
+        corr = pd.DataFrame(
+            [
+                {
+                    "benchmark_a": "swe_bench",
+                    "benchmark_b": "gaia",
+                    "n": 7,
+                    "spearman": 0.5,
+                    "ci_low": 0.1,
+                    "ci_high": 0.9,
+                },
+                {
+                    "benchmark_a": "swe_bench",
+                    "benchmark_b": "mle_bench",
+                    "n": 3,
+                    "spearman": float("nan"),
+                    "ci_low": float("nan"),
+                    "ci_high": float("nan"),
+                },
+            ]
+        )
+        # Run test.
+        ax = bagutil.plot_correlation_heatmap(corr)
+        self.addCleanup(plt.close, ax.figure)
+        # Check outputs.
+        self.assertEqual(
+            [label.get_text() for label in ax.get_xticklabels()],
+            ["SWE-bench", "GAIA", "MLE-bench", "DSBench"],
+        )
+        annotations = [text.get_text() for text in ax.texts]
+        self.assertIn("rho=0.50\nn=7", annotations)
+        self.assertIn("NA\nn=3", annotations)
+
+
+class Test_plot_capability_scatter(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_capability_scatter()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that scatter plots label shared models only.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [0.2, 0.8, 0.4],
+                "gaia": [0.3, float("nan"), 0.7],
+            },
+            index=["model-a", "model-b", "model-c"],
+        )
+        # Run test.
+        ax = bagutil.plot_capability_scatter(
+            scores, x="swe_bench", y="gaia"
+        )
+        self.addCleanup(plt.close, ax.figure)
+        # Check outputs.
+        self.assertEqual(len(ax.collections[0].get_offsets()), 2)
+        self.assertEqual(
+            [text.get_text() for text in ax.texts], ["model-a", "model-c"]
+        )
+
+
+class Test_plot_capability_radar(hunitest.TestCase):
+    """
+    Test `benchmarking_agents_utils.plot_capability_radar()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test radar labels and preservation of missing benchmark scores.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "swe_bench": [0.2, 0.8],
+                "gaia": [0.5, 0.3],
+                "mle_bench": [0.4, float("nan")],
+            },
+            index=["model-a", "model-b"],
+        )
+        # Run test.
+        ax = bagutil.plot_capability_radar(
+            scores, models=["model-a", "model-b"]
+        )
+        self.addCleanup(plt.close, ax.figure)
+        # Check outputs.
+        self.assertEqual(
+            [label.get_text() for label in ax.get_xticklabels()],
+            ["SWE-bench", "GAIA", "MLE-bench"],
+        )
+        self.assertEqual(len(ax.lines), 2)
+        self.assertTrue(pd.isna(ax.lines[1].get_ydata()[2]))
