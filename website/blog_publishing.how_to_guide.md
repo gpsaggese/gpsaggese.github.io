@@ -68,11 +68,19 @@
 
 ## 2. Create an Issue
 
+- Use the `Blog` issue template: New issue → `Blog`
+  - It fills the title and the checklist below, and adds the issue to the
+    `Blogs_Tutorials` project
+  - Assign it to the author and the 2 reviewers
 - Title: `Blog: <Title of the blog>`
-- Add it to the `Blogs_Tutorials` project
-- Use this template as the body:
+- The template body, for reference:
 
   ```markdown
+  ## Who
+  - Author(s): @...
+  - Reviewer 1: @...
+  - Reviewer 2: @...
+
   ## Blog
   - File: `website/docs/blog/posts/draft.<name>.md`
   - Current readiness (from `README.blog.md`): XX%
@@ -92,8 +100,9 @@
   - [ ] `mkdocs build --strict` passes
   - [ ] Previewed on the local website
   - [ ] PR: #...
-  - [ ] Reviewer 1: @...
-  - [ ] Reviewer 2: @...
+  - [ ] Reviewer 1 approved
+  - [ ] Reviewer 2 approved
+  - [ ] Reviewers credited (co-author or thanks line, see step 5)
   - [ ] PR merged
   - [ ] Publication week set in the gsheet
   - [ ] Substack entry created
@@ -221,6 +230,24 @@
 - The PR is merged when it is a clear improvement, even if the blog is not
   ready to publish yet
 - Update the issue checklist and the gsheet
+
+### Credit the Reviewers
+
+- Reviewers get credit in the blog, so that helping with reviews pays off
+- A reviewer who changed the blog becomes a **co-author**, listed after the
+  people who wrote it
+  - E.g., ran and fixed the commands, added examples or plots, rewrote sections
+  - Add them to `authors:` in the front matter and to `.authors.yml`; GP
+    approves it in the PR
+- A reviewer who only reviewed (comments in the PR) is **thanked** in a line at
+  the end of the blog:
+  ```markdown
+  _Thanks to [Name](https://github.com/<id>) and [Name](https://github.com/<id>)
+  for reviewing this post._
+  ```
+- Both show on the website and on Substack; tag the reviewers in the LinkedIn
+  post too
+- The author adds the credit before the blog is marked ready (step 8)
 
 ## 6. Schedule the Blog for Publication
 
