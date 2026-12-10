@@ -937,6 +937,42 @@
           48.98
         ]
       }
+    },
+    "power_law": {
+      "note": "Descriptive: larger models also saw more tokens, and at the compared tokens the runs are at different points of their learning-rate schedules.",
+      "tokens_compared_billion": 0.5,
+      "val_loss_at_compared_tokens": [
+        2.43364,
+        1.9495755126953125,
+        1.808631944580078,
+        1.8890546697998047,
+        1.8599898315429688,
+        1.8601482958984374
+      ],
+      "final_val_loss": {
+        "all_sizes": {
+          "exponent": 0.10781861405117317,
+          "coefficient": 10.436173924951548,
+          "r2": 0.9853020099777395
+        },
+        "from_10M": {
+          "exponent": 0.09662922585805117,
+          "coefficient": 8.418567967092613,
+          "r2": 0.9788657357707441
+        }
+      },
+      "val_loss_at_equal_tokens": {
+        "all_sizes": {
+          "exponent": 0.03447784645736728,
+          "coefficient": 3.6168428634075513,
+          "r2": 0.657128099280464
+        },
+        "from_10M": {
+          "exponent": 0.006750228674125295,
+          "coefficient": 2.123840887522927,
+          "r2": 0.2106084004113511
+        }
+      }
     }
   },
   "stages": {

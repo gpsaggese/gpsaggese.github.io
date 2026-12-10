@@ -5,6 +5,8 @@ The figures themselves are checked by looking at them; the tests cover the logic
 that turns saved predictions into plotted numbers.
 """
 
+from typing import Dict, List
+
 import make_figures as mf
 import numpy as np
 import pytest
@@ -39,3 +41,36 @@ class Test_smooth:
         out = mf._smooth([0.0, 3.0, 6.0], 3)
         # Ends average two points, the middle averages three.
         assert out == pytest.approx([1.5, 3.0, 4.5])
+
+
+class Test_power_law_fit:
+    def test_recovers_an_exact_power_law(self) -> None:
+        params = [1e6, 1e7, 1e8, 1e9]
+        losses = [5.0 * p**-0.1 for p in params]
+        fit = mf._power_law_fit(params, losses)
+        assert fit["exponent"] == pytest.approx(0.1)
+        assert fit["coefficient"] == pytest.approx(5.0)
+        assert fit["r2"] == pytest.approx(1.0)
+
+    def test_a_flat_loss_has_no_exponent(self) -> None:
+        fit = mf._power_law_fit([1e6, 1e7, 1e8], [2.0, 2.0, 2.0])
+        assert fit["exponent"] == pytest.approx(0.0, abs=1e-12)
+
+    def test_fewer_than_three_points_raise(self) -> None:
+        with pytest.raises(ValueError):
+            mf._power_law_fit([1e6, 1e7], [2.0, 1.9])
+
+    def test_mismatched_lengths_raise(self) -> None:
+        with pytest.raises(ValueError):
+            mf._power_law_fit([1e6, 1e7, 1e8], [2.0, 1.9])
+
+
+class Test_loss_at_tokens:
+    def _val(self) -> Dict[str, List[float]]:
+        return {"tokens": [100.0, 200.0, 400.0], "loss": [3.0, 2.0, 1.0]}
+
+    def test_exact_at_a_logged_point(self) -> None:
+        assert mf._loss_at_tokens(self._val(), 200.0) == pytest.approx(2.0)
+
+    def test_interpolates_between_points(self) -> None:
+        assert mf._loss_at_tokens(self._val(), 300.0) == pytest.approx(1.5)

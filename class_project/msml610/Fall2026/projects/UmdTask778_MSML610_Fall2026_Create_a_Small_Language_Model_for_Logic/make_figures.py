@@ -402,9 +402,50 @@ def _save(ctx: _Ctx, fig: plt.Figure, name: str) -> None:
 # #############################################################################
 
 
+def _loss_at_tokens(val: Dict[str, List[float]], tokens: float) -> float:
+    """
+    Validation loss of a run after `tokens` training tokens, by linear
+    interpolation between its logged points.
+
+    :param val: the `tokens` and `loss` lists of a run's validation curve
+    """
+    return float(np.interp(tokens, val["tokens"], val["loss"]))
+
+
+def _power_law_fit(
+    params: Sequence[float], losses: Sequence[float]
+) -> Dict[str, float]:
+    """
+    Fit `loss = coefficient * params ** -exponent` by least squares on the logs.
+
+    There is no irreducible-loss term: a third parameter cannot be identified
+    from six points, so the fit is descriptive.
+
+    :return: the exponent, the coefficient and the R^2 of the fit in log space
+    """
+    if len(params) != len(losses) or len(params) < 3:
+        raise ValueError(
+            f"Need at least 3 matching points, got {len(params)} sizes and "
+            f"{len(losses)} losses"
+        )
+    x = np.log(np.asarray(params, dtype=float))
+    y = np.log(np.asarray(losses, dtype=float))
+    slope, intercept = np.polyfit(x, y, 1)
+    resid = y - (slope * x + intercept)
+    r2 = 1.0 - float(np.sum(resid**2) / np.sum((y - y.mean()) ** 2))
+    return {
+        "exponent": float(-slope),
+        "coefficient": float(np.exp(intercept)),
+        "r2": r2,
+    }
+
+
 def _fig_scaling(ctx: _Ctx) -> dict:
     """
     Pretraining loss and GSM8K accuracy against model size (research question 1).
+
+    The data also holds a descriptive power-law fit of the validation loss
+    against size, at the end of training and at a fixed number of tokens.
     """
     params: List[int] = []
     val_loss: List[float] = []
@@ -476,12 +517,36 @@ def _fig_scaling(ctx: _Ctx) -> dict:
     )
     fig.tight_layout()
     _save(ctx, fig, "fig1_scaling")
+    curves = _read_json(
+        os.path.join(ctx.results_dir, "analysis", "training_curves.json")
+    )
+    equal = [
+        _loss_at_tokens(curves["pretraining"][label]["val"], _EQUAL_TOKENS)
+        for label in labels
+    ]
     return {
         "sizes": labels,
         "non_embedding_params": params,
         "val_loss": val_loss,
         "pretraining_tokens": tokens,
         "gsm8k_greedy_percent": data,
+        "power_law": {
+            "note": (
+                "Descriptive: larger models also saw more tokens, and at the "
+                "compared tokens the runs are at different points of their "
+                "learning-rate schedules."
+            ),
+            "tokens_compared_billion": _EQUAL_TOKENS / 1e9,
+            "val_loss_at_compared_tokens": equal,
+            "final_val_loss": {
+                "all_sizes": _power_law_fit(params, val_loss),
+                "from_10M": _power_law_fit(params[1:], val_loss[1:]),
+            },
+            "val_loss_at_equal_tokens": {
+                "all_sizes": _power_law_fit(params, equal),
+                "from_10M": _power_law_fit(params[1:], equal[1:]),
+            },
+        },
     }
 
 
