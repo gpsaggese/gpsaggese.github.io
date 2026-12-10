@@ -24,3 +24,10 @@
 - [.] notes/IN_PROGRESS.finance.Causal_Factor_Investing.de_Prado.2023.md
 
 - [ ] https://www.bradyneal.com/causal-inference-course
+
+### [ ] Study Matthew Dixon TOC for book on finance
+- Find Matthew Dixon AI for risk and finance topic book from LinkedIn
+- Agentic AI Under Risk: Quantitative Methods for Validation, Governance, and
+  Decision Intelligence (Wiley, forthcoming Fall 2027)
+- matthew-dixon.com/books: has the entry on his forthcoming book, Agentic AI Under
+  Risk

@@ -1,3 +1,20 @@
+# IN PROGRESS
+
+## umd_msml610 (IN PROGRESS)
+
+### [ ] fix nbconvert test stuck in umd_classes
+
+pytest msml610/tutorials/L05_statistical_learning/test/test_docker_all.py::Test_docker::test1 -s --dbg
+
+Add a way to see the output and then maybe switch to papermill?
+
+### [ ] Improve docker_jupyter.sh
+
+Modify docker_jupyter.sh
+to open the directory that it's
+
+http://localhost:8888/lab/workspaces/auto-n/tree/git_root/msml610/tutorials/L05_statistical_learning
+
 # BACKLOG
 
 ## umd_msml610 (BACKLOG)
