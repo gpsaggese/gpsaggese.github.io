@@ -362,6 +362,8 @@
 
 - Projects found under `class_project/data605` and `class_project/msml610`
   that don't have a corresponding row in the tables above yet
+- The research projects (not tutorials) are tracked in
+  [`research/ideas/README.md`](../research/ideas/README.md)
 
 ### DATA605
 
@@ -374,25 +376,3 @@
 - `class_project/msml610/Fall2025/projects/UmdTask77_Retail_Sales_Forecasting_with_LSTMs`
   (uses both `jax` and `flax` — unclear whether it maps to the `JAX` row (Done,
   add as Result 2) or the `Flax` row (still blank); needs a call before moving)
-
-| Project name | Status | Authors | GitHub Issue | Result | Session |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Implement_Avellaneda_model | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/SorrIssue3_Implement_Avellaneda_model) | Spring2023 |
-| Implement_sandbox_for_Alpha_Vantage | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue24_Team5_Implement_sandbox_for_Alpha_Vantage) | Spring2023 |
-| Implement_sandbox_for_Bitquery_and_Uniswap | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue25_Team6_Implement_sandbox_for_Bitquery_and_Uniswap) | Spring2023 |
-| Implement_sandbox_for_Blockchain | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue23_Team4_Implement_sandbox_for_Blockchain) | Spring2023 |
-| Implement_sandbox_for_Blockchain_2 | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue23_Team4_Implement_sandbox_for_Blockchain_2) | Spring2023 |
-| Implement_sandbox_for_Chainlink | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue26_Team7_Implement_sandbox_for_Chainlink) | Spring2023 |
-| Implement_sandbox_for_Coinmarketcap | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue22_Team3_Implement_sandbox_for_Coinmarketcap) | Spring2023 |
-| Implement_sandbox_for_GitHub_2 | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/SorrIssue21_Team2_Implement_sandbox_for_GitHub_2) | Spring2023 |
-| Implement_sandbox_for_Google_Trends | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/SorrIssue14_Team1_Implement_sandbox_for_Google_Trends) | Spring2023 |
-| Implement_sandbox_for_Kaiko | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue28_Team9_Implement_sandbox_for_Kaiko) | Spring2023 |
-| [Implement_sandbox_for_Yahoo_Finance](../class_project/data605/Spring2023/ml_projects/Issue27_Team8_Implement_sandbox_for_Yahoo_Finance/README.md) | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue27_Team8_Implement_sandbox_for_Yahoo_Finance) | Spring2023 |
-| Implement_sandbox_for_coingecko | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/Issue29_Team10_Implement_sandbox_for_coingecko) | Spring2023 |
-| Predict_large_asset_movements_with_NLP | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/SorrIssue1_Predict_large_asset_movements_with_NLP) | Spring2023 |
-| Predict_Intraday_Trading_Volume | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/SorrIssue8_Predict_Intraday_Trading_Volume) | Spring2023 |
-| Predict_bid_ask_with_order_book_data | Done | — | — | [Result](../class_project/data605/Spring2023/ml_projects/SorrIssue4_Predict_bid_ask_movements_with_order_book_data) | Spring2023 |
-| Benchmarking_Data_Science_Agents | Done | [Venkata Sripada](https://github.com/vsripada2423), Amulya Grace Bandlamudi | [UmdTask444](https://github.com/gpsaggese/gpsaggese.github.io/issues/444) | [Result 1](../class_project/data605/Spring2026/projects/UmdTask444_DATA605_Spring2026_Benchmarking_Data_Science_Agents)<br>[Result 2](../class_project/data605/Spring2026/projects/UmdTask447_DATA605_Spring2026_Benchmarking_Data_Science_Agents) | Spring2026<br>Spring2026 |
-| Benchmarking_in_Agentic_Reasoning_for_Data_Science | Done | [Shobha Gupta](https://github.com/Under-the-stars) | [UmdTask435](https://github.com/gpsaggese/gpsaggese.github.io/issues/435) | [Result](../class_project/data605/Spring2026/projects/UmdTask435_DATA605_Spring2026_Benchmarking_in_Agentic_Reasoning_for_Data_Science) | Spring2026 |
-| Build_A_Conversational_Diagram_Designer | Done | [Niveda Jawahar](https://github.com/Niveda-227) | [UmdTask440](https://github.com/gpsaggese/gpsaggese.github.io/issues/440) | [Result](../class_project/data605/Spring2026/projects/UmdTask440_DATA605_Spring2026_Build_A_Conversational_Diagram_Designer) | Spring2026 |
-| Comparison_of_Data_Science_Agents | Done | [Annu Sharma](https://github.com/AnupamaSharma2000) | [UmdTask403](https://github.com/gpsaggese/gpsaggese.github.io/issues/403) | [Result](../class_project/data605/Spring2026/projects/UmdTask403_DATA605_Spring2026_Comparison_of_Data_Science_Agents) | Spring2026 |

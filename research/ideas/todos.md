@@ -135,12 +135,39 @@ Also check the GitHub issues to make sure they are all in sync
     `Fixes gpsaggese/umd_classes#N` (it has its own `TODO(javin)`), and about 60
     other files still name the old repo `umd_classes`
 
+### [x] 
+
+Move the `## Projects Not Yet Covered` that are not tutorials but research
+projects to research/ideas/README.md
+
+- **Notes**:
+  - Per GP, all the 19 rows of the table in `tutorials/README.md` section
+    `## Projects Not Yet Covered` are research projects (DATA605 Spring2023
+    `ml_projects/` and Spring2026); the 4 bullets stay there as tutorials
+  - Created 15 idea files in `research/ideas/` from the content of the result
+    dirs: `Implement_Avellaneda_model.md`, `Predict_*.md` (3),
+    `Implement_sandbox_for_*.md` (10), and
+    `Benchmarking_in_Agentic_Reasoning_for_Data_Science.md`
+    - `Blockchain` and `Blockchain_2` (same team, Issue23) share
+      `Implement_sandbox_for_Blockchain.md`; `GitHub_2` became
+      `Implement_sandbox_for_GitHub.md`
+    - `SorrIssue3_Implement_Avellaneda_model` and
+      `SorrIssue4_Predict_bid_ask_movements_with_order_book_data` have no code,
+      so their files are stubs (10% specs)
+  - `research/ideas/README.md`: added the 15 rows (`done`, empty `Priority`,
+    `Specs Reviewed` = `no`) with `[result]` links in `Links`, and re-sorted
+  - The 3 projects with an idea file (`Benchmarking_Data_Science_Agents`,
+    `Build_A_Conversational_Diagram_Designer`, `Comparison_of_Data_Science_Agents`)
+    keep their Fall2026 values and got `[Spring2026 result]` links in `Links`
+  - `tutorials/README.md`: removed the table and added a pointer to
+    `research/ideas/README.md`
+
 ### [ ] Update and sync
+
+Update the table research/ideas/README.md with /research_idea.update
 
 tutorials/README.md
 
 with 
 
 research/ideas/README.md
-
-### [ ] Update the table research/ideas/README.md with /research_idea.update

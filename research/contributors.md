@@ -69,8 +69,12 @@
 - **Google docs**: [Causal Analysis of Age and Startup Success](https://docs.google.com/document/d/1CtprGDbLg_a2tZZOo1b29r-Of5eFcjCWEdl5YHWRmn4)
 - **Asana board**:
 - **Google drive**: [Causal_Analysis_of_Age_and_Startup_Success](https://drive.google.com/drive/folders/1H2pZTVsonaG4oHSR_tHSZtK5xFeGtZBw)
-- **GitHub code**: [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Age_and_Startup_Success)
+- **GitHub code**:
+  - [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Age_and_Startup_Success)
+  - [UmdTask542 branch (Under-the-stars fork)](https://github.com/Under-the-stars/umd_classes/tree/UmdTask542_Causal_Analysis_of_Age_and_Startup_Success/research/Causal_Analysis_of_Age_and_Startup_Success)
 - **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Causal_Analysis_of_Age_and_Startup_Success/paper.pdf)
+- **Other**:
+  - [GitHub issue #612: discussion](https://github.com/gpsaggese/gpsaggese.github.io/issues/612#issuecomment-6638229420)
 
 ### Academic paper quality
 
@@ -98,6 +102,7 @@
 - **GitHub project**: [Agentic_Data_Science](https://github.com/users/gpsaggese/projects/9)
 - **Google docs**:
   - [AgenticDS - Project](https://docs.google.com/document/d/12W5HbAlpj_r0DE7mwtEkDFExL_ufapGzECJJ9MJ4axM)
+  - [Agentic Data Science: vision and plan](https://docs.google.com/document/d/1fAao18l5oqeGvmGq4V4S0RGvXggXAFtsiv9gMIt0UlU)
   - [RL_for_AutoEDA](https://docs.google.com/document/d/10jHugxaXnLuMr0b7nZN6oI7uri3mkgghWn4dSrKbCoA)
   - [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8)
   - [CrewAI (#802): research doc](https://docs.google.com/document/d/14TTelaXrCq2gIhQEe7YMnIZwCeTt4NVaI66ayCiBQxw)
@@ -108,6 +113,7 @@
   - [CrewAI (#802)](https://drive.google.com/drive/folders/1yUhSuIRlE9PthALNjnYsgXe_H99Daxnu)
 - **GitHub code**:
   - [agentic_data_science](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/agentic_data_science)
+  - [agentic_data_science/bakeoff](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/agentic_data_science/bakeoff)
   - [Reinforcement Learning for Automated Exploratory Data Analysis](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md)
   - [Comparison of Data Science Agents](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Comparison_of_Data_Science_Agents.md)
 - **Whitepaper**:
@@ -179,7 +185,7 @@
 
 - **Assignee**: gpsaggese, aahanrembersu07, linuteresa, SriRammSS
 - **GitHub project**:
-- **Google docs**:
+- **Google docs**: [Counterfactual Attribution of Agent Failures: research doc](https://docs.google.com/document/d/1U7ZVjkG01Ba_PxDo_10wlvjIRB2eZwoguw2bH2Qn4as)
 - **Asana board**:
 - **Google drive**: [Counterfactual_Attribution_of_Agent_Failures](https://drive.google.com/drive/folders/1LUvrqmsK3RAW-YqEDqNxw_61YBbmCBMZ)
 - **GitHub code**:
@@ -237,6 +243,8 @@
 - **Whitepaper**:
   - Noesis: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Noesis/Noesis.pdf)
   - Noesis_Probing_Model_Quality: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Noesis_Probing_Model_Quality/paper.pdf)
+- **Other**:
+  - [Noesis Markets website](https://www.noesismarkets.com/)
 
 ### Process
 
@@ -278,7 +286,9 @@
 - **Google docs**: [Project](https://docs.google.com/document/d/14a0cGAyI0oFh6Wm4_PjjtQ7Hb9CxltHltA59WMjIh28/edit?tab=t.9ltqvxyaodth)
 - **Asana board**: [Tymes.ai Asana board](https://app.asana.com/1/1208279338421005/project/1219815724731424/task/1219815724917292)
 - **Google drive**: [Tymes.ai](https://drive.google.com/drive/folders/1lKgMLzN-OvWFzepqLXO_zJzkyM-Yp0tZ)
-- **GitHub code**: [tymes-ai](https://github.com/tymes-ai/)
+- **GitHub code**:
+  - [tymes-ai](https://github.com/tymes-ai/)
+  - [New outreach workflow docs (TymesTask35 branch)](https://github.com/tymes-ai/tymes/tree/TymesTask35_new_outreach_v2/current_workflow/new_outreach/docs)
 - **Whitepaper**:
 
 ### Tyrn.dev
