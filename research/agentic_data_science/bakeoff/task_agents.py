@@ -9,6 +9,8 @@ answer plus cost and usage. The runner (`run_benchmarks.py`) scores the answer.
 | :---------- | :------------------------------------- | :--------------------------- |
 | claude_code | Claude Code, through the Agent SDK     | `BAKEOFF_MODEL` or default   |
 | smolagents  | Hugging Face smolagents `CodeAgent`    | `BAKEOFF_MODEL` (LiteLLM id) |
+| da_agent    | DA-Agent from DA-Code, run locally     | `BAKEOFF_MODEL` (LiteLLM id) |
+| open_ds_star| OpenDsStar, IBM's open DS-STAR         | `BAKEOFF_MODEL` (LiteLLM id) |
 | oracle      | Returns the gold answer (testing only) | none                         |
 
 All LLM agents receive the same prompt (`build_prompt`) and must end with
@@ -23,7 +25,7 @@ import re
 import time
 import traceback
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Type
+from typing import Any, Dict, List, Optional, Type
 
 import research.agentic_data_science.bakeoff.benchmarks as radsbben
 
@@ -53,6 +55,11 @@ FINISH_TOOL = (
     "When you are done, call final_answer with your answer, in the format the "
     "question asks for."
 )
+FINISH_TERMINATE = (
+    "When you are done, use the Terminate action with your answer, in the format "
+    "the question asks for, as its output."
+)
+FINISH_PLAIN = "Give your final answer in the format the question asks for."
 
 
 @dataclass
@@ -251,7 +258,7 @@ class SmolagentsAgent(TaskAgent):
         import smolagents
 
         agent = smolagents.CodeAgent(
-            tools=[],
+            tools=[_make_read_text_tool(workdir)],
             model=smolagents.LiteLLMModel(model_id=self.model_id),
             additional_authorized_imports=self._IMPORTS,
             max_steps=self.max_steps,
@@ -289,6 +296,220 @@ def _litellm_cost(model: str, tokens_in: int, tokens_out: int) -> Optional[float
 
 
 # #############################################################################
+# DA-Agent
+# #############################################################################
+
+
+class DAAgent(TaskAgent):
+    """
+    DA-Agent, the agent shipped with DA-Code, run locally (`da_agent_port.py`).
+
+    It keeps DA-Agent's prompt, actions and loop with the DA-Code `run.py`
+    settings (20 steps, memory of 15 turns, temperature 0, 1500 output tokens).
+    `top_p=0.9` is not sent, because recent Claude models do not accept both
+    `temperature` and `top_p`.
+    """
+
+    name = "da_agent"
+
+    def __init__(self, max_steps: int = 20, max_memory_length: int = 15) -> None:
+        self.max_steps = max_steps
+        self.max_memory_length = max_memory_length
+        self.model_id = os.environ.get(MODEL_ENV)
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        if not self.model_id:
+            return TaskResult(error=f"Set {MODEL_ENV} to a LiteLLM model id")
+        import litellm
+
+        import research.agentic_data_science.bakeoff.da_agent_port as radsbdaap
+
+        usage = {"in": 0, "out": 0, "cost": 0.0}
+        # Free models have no LiteLLM price; skip its "Provider List" banner.
+        litellm.suppress_debug_info = True
+
+        def complete(messages: List[Dict[str, str]]) -> str:
+            resp = litellm.completion(
+                model=self.model_id, messages=messages, temperature=0.0,
+                max_tokens=1500,
+            )
+            usage["in"] += resp.usage.prompt_tokens or 0
+            usage["out"] += resp.usage.completion_tokens or 0
+            try:
+                usage["cost"] += litellm.completion_cost(completion_response=resp)
+            except Exception:  # pylint: disable=broad-except
+                pass
+            return resp.choices[0].message.content or ""
+
+        out = radsbdaap.run_da_agent(
+            build_prompt(task, workdir, finish=FINISH_TERMINATE),
+            workdir,
+            complete,
+            max_steps=self.max_steps,
+            max_memory_length=self.max_memory_length,
+        )
+        return TaskResult(
+            answer=str(out["answer"]).strip(),
+            raw=out["trajectory"][-1][0] if out["trajectory"] else "",
+            tokens_in=usage["in"],
+            tokens_out=usage["out"],
+            cost_usd=round(usage["cost"], 6) if usage["cost"] else None,
+            model=self.model_id,
+            extra={"steps": out["steps"], "terminated": out["done"]},
+        )
+
+
+# #############################################################################
+# OpenDsStar
+# #############################################################################
+
+
+def _workdir_path(workdir: str, filename: str) -> str:
+    """
+    Return the real path of `filename` inside `workdir`, refusing paths outside it.
+    """
+    root = os.path.realpath(workdir)
+    path = os.path.realpath(os.path.join(root, filename))
+    if os.path.commonpath([root, path]) != root:
+        raise ValueError(f"{filename} is outside the working directory")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"{filename} not found; files: {sorted(os.listdir(root))}")
+    return path
+
+
+def _make_read_text_tool(workdir: str) -> Any:
+    """
+    Build the smolagents `read_text_file` tool.
+
+    smolagents' code sandbox forbids `open()`, so text files such as a task's
+    README can only be read through a tool.
+    """
+    import smolagents
+
+    @smolagents.tool
+    def read_text_file(filename: str) -> str:
+        """
+        Read a text file (e.g. README.md, a .txt or .sql file) from the working
+        directory. Use pandas for tables.
+
+        Args:
+            filename: name of the file in the working directory
+        """
+        with open(_workdir_path(workdir, filename), encoding="utf-8", errors="replace") as f:
+            return f.read()
+
+    return read_text_file
+
+
+def _make_load_file_tool(workdir: str) -> Any:
+    """
+    Build the `load_file` tool that OpenDsStar's generated code uses to read data.
+
+    OpenDsStar tells the model its code has no filesystem access and must read
+    files through tools, so without this tool the model has to ignore its own
+    instructions. Tables come back as DataFrames, other files as text.
+    """
+    from langchain_core.tools import StructuredTool
+
+    def load_file(filename: str) -> Any:
+        """
+        Load a data file from the working directory.
+
+        CSV, TSV, Excel, JSON and Parquet files are returned as a pandas
+        DataFrame; any other file is returned as text. Example:
+        df = load_file(filename="data.csv")
+        """
+        path = _workdir_path(workdir, filename)
+        import pandas as pd
+
+        ext = os.path.splitext(path)[1].lower()
+        if ext == ".csv":
+            return pd.read_csv(path)
+        if ext == ".tsv":
+            return pd.read_csv(path, sep="\t")
+        if ext in (".xlsx", ".xls"):
+            return pd.read_excel(path)
+        if ext == ".parquet":
+            return pd.read_parquet(path)
+        if ext == ".json":
+            try:
+                return pd.read_json(path)
+            except ValueError:
+                pass
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+
+    return StructuredTool.from_function(func=load_file, name="load_file")
+
+
+class OpenDsStarTaskAgent(TaskAgent):
+    """
+    OpenDsStar (`pip install OpenDsStar`), IBM's open implementation of DS-STAR.
+
+    It plans, writes and runs code step by step, and a verifier decides when the
+    answer is sufficient. Settings: 10 planning steps, 5 debug tries per step,
+    60 seconds per code run, temperature 0.
+    """
+
+    name = "open_ds_star"
+
+    # Prefixes of OpenDsStar's `fatal_error` when it hits its own limits.
+    _GAVE_UP = ("Max step limit reached", "Max debug attempts reached")
+
+    def __init__(self, max_steps: int = 10, code_timeout: int = 60) -> None:
+        self.max_steps = max_steps
+        self.code_timeout = code_timeout
+        self.model_id = os.environ.get(MODEL_ENV)
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        if not self.model_id:
+            return TaskResult(error=f"Set {MODEL_ENV} to a LiteLLM model id")
+        from OpenDsStar.agents.ds_star.open_ds_star_agent import OpenDsStarAgent
+        from OpenDsStar.agents.utils.model_builder import ModelBuilder
+
+        model, _ = ModelBuilder.build(self.model_id, temperature=0.0, framework="langchain")
+        agent = OpenDsStarAgent(
+            model=model,
+            tools=[_make_load_file_tool(workdir)],
+            max_steps=self.max_steps,
+            code_timeout=self.code_timeout,
+        )
+        # OpenDsStar logs every prompt at INFO; keep only its warnings.
+        logging.getLogger("OpenDsStar").setLevel(logging.WARNING)
+        prompt = build_prompt(task, workdir, finish=FINISH_PLAIN)
+        # Generated code resolves relative paths against the process cwd.
+        cwd = os.getcwd()
+        os.chdir(workdir)
+        try:
+            out = agent.invoke(prompt)
+        finally:
+            os.chdir(cwd)
+        raw = str(out.get("answer") or "")
+        fatal = out.get("fatal_error") or None
+        # Running out of steps or debug tries is the agent failing the task, not
+        # a crash: the finalizer still answers from what it has. Only other fatal
+        # errors (e.g. the model API failing) are errors, so `--retry-errors`
+        # does not re-run tasks the agent simply could not solve.
+        gave_up = bool(fatal) and fatal.startswith(self._GAVE_UP)
+        tokens_in = int(out.get("input_tokens") or 0)
+        tokens_out = int(out.get("output_tokens") or 0)
+        return TaskResult(
+            answer=extract_final_answer(raw) or raw.strip(),
+            raw=raw,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cost_usd=_litellm_cost(self.model_id, tokens_in, tokens_out),
+            error=None if gave_up else fatal,
+            model=self.model_id,
+            extra={
+                "steps": out.get("steps_used"),
+                "verifier_sufficient": out.get("verifier_sufficient"),
+                "gave_up": fatal if gave_up else None,
+            },
+        )
+
+
+# #############################################################################
 # Registry
 # #############################################################################
 
@@ -296,6 +517,8 @@ def _litellm_cost(model: str, tokens_in: int, tokens_out: int) -> Optional[float
 TASK_AGENTS: Dict[str, Type[TaskAgent]] = {
     "claude_code": ClaudeCodeAgent,
     "smolagents": SmolagentsAgent,
+    "da_agent": DAAgent,
+    "open_ds_star": OpenDsStarTaskAgent,
     "oracle": OracleAgent,
 }
 
