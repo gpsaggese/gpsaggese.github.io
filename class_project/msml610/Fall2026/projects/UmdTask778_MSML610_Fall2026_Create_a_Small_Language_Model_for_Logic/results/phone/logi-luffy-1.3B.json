@@ -1,0 +1,101 @@
+{
+  "files": {
+    "F16": "models/gguf/logi-luffy-1.3B-f16.gguf",
+    "Q8_0": "models/gguf/logi-luffy-1.3B-q8_0.gguf",
+    "Q4_K_M": "models/gguf/logi-luffy-1.3B-q4_k_m.gguf"
+  },
+  "check": {
+    "tokenizer": {
+      "n": 907,
+      "identical": 907,
+      "mismatches": []
+    },
+    "template": {
+      "cases": [
+        {
+          "typed": "What is 12 * 24 - 150?",
+          "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "ok": true
+        },
+        {
+          "typed": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+          "prompt": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "expected": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    "generation": {
+      "n": 40,
+      "identical": 40,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 20,
+          "identical": 20
+        },
+        "real_pw-depth5": {
+          "n": 20,
+          "identical": 20
+        }
+      },
+      "examples": []
+    }
+  },
+  "eval": [
+    {
+      "file": "logi-luffy-1.3B-f16.gguf",
+      "bytes": 2722777888,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.4666666666666667,
+          "seconds": 1038.6
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.66,
+          "seconds": 613.4
+        }
+      },
+      "tokens_per_s": 12.871433057063973
+    },
+    {
+      "file": "logi-luffy-1.3B-q8_0.gguf",
+      "bytes": 1447290688,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.48333333333333334,
+          "seconds": 116.4
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.66,
+          "seconds": 147.3
+        }
+      },
+      "tokens_per_s": 74.22165276821708
+    },
+    {
+      "file": "logi-luffy-1.3B-q4_k_m.gguf",
+      "bytes": 831098528,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.45666666666666667,
+          "seconds": 175.0
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.6633333333333333,
+          "seconds": 205.2
+        }
+      },
+      "tokens_per_s": 49.075088726814435
+    }
+  ],
+  "model": "models/grpo2_q1.5b/final",
+  "pick": "logi-luffy-1.3B-q4_k_m.gguf"
+}

@@ -1,0 +1,120 @@
+// data : green | training stage : orange | result or evaluation : blue | control or reference : purple
+digraph Pipeline {
+    bgcolor="transparent";
+    pad="0.15";
+    splines=spline;
+    compound=true;
+    newrank=true;
+    nodesep=0.35;
+    ranksep=0.6;
+    rankdir=TB;
+
+    node [shape=box,
+          style="rounded,filled",
+          penwidth=1.8,
+          fontname="Helvetica",
+          fontsize=12,
+          margin="0.22,0.14",
+          height=0.50];
+
+    edge [color="#A3B1C0",
+          penwidth=1.3,
+          arrowhead=vee,
+          arrowsize=0.75,
+          fontname="Helvetica",
+          fontsize=10,
+          fontcolor="#7B8794"];
+
+    // Data
+    real   [label=<<b>Real math data (90%)</b><br/>FineMath, TinyGSM, OpenMathInstruct-2,<br/>MetaMathQA, Orca-Math, GSM8K train>,
+            fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+    synth  [label=<<b>Synthetic data (10%)</b><br/>Arithmetic, symbolic math, word problems,<br/>logic with labels checked by z3>,
+            fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+    corpus [label=<<b>Corpus v2</b><br/>6.9B tokens, 32k vocabulary>,
+            fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+    fixes  [label=<<b>Targeted fix data</b><br/>60k ProofWriter proofs, state-tracking<br/>arithmetic steps, 120k synthetic>,
+            fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+
+    // Training stages
+    subgraph cluster_stages {
+        label     = "Training stages (six sizes, 1M to 1.31B parameters)";
+        labelloc  = "t";
+        labeljust = "r";
+        fontname  = "Helvetica-Bold";
+        fontsize  = 12.5;
+        fontcolor = "#3A4A5C";
+        style     = "rounded,filled";
+        fillcolor = "#F7F9FB";
+        color     = "#C7D0DA";
+        penwidth  = 1.0;
+        margin    = 18;
+
+        pretrain [label=<<b>Pretraining</b><br/>from scratch,<br/>0.5B to 12B tokens>,
+                  fillcolor="#FFC98A", color="#D98E2B", fontcolor="#6B4517"];
+        sftfix   [label=<<b>SFT + fixes</b><br/>3 epochs,<br/>best by pass@8>,
+                  fillcolor="#FFC98A", color="#D98E2B", fontcolor="#6B4517"];
+        rft      [label=<<b>RFT</b><br/>own correct answers,<br/>25k problems x 8 samples>,
+                  fillcolor="#FFC98A", color="#D98E2B", fontcolor="#6B4517"];
+        grpo     [label=<<b>GRPO</b><br/>exact-match reward,<br/>1,000 steps>,
+                  fillcolor="#FFC98A", color="#D98E2B", fontcolor="#6B4517"];
+        { rank=same; pretrain; sftfix; rft; grpo; }
+    }
+
+    // Controls and references
+    plain  [label=<<b>Plain SFT</b><br/>baseline without the fixes>,
+            fillcolor="#E8D9F7", color="#9B7DB1", fontcolor="#4A2E5C"];
+    e11    [label=<<b>Supervised control (E11)</b><br/>same GPU time as GRPO>,
+            fillcolor="#E8D9F7", color="#9B7DB1", fontcolor="#4A2E5C"];
+    openm  [label=<<b>Open models</b><br/>SmolLM2, Qwen2.5, few-shot>,
+            fillcolor="#E8D9F7", color="#9B7DB1", fontcolor="#4A2E5C"];
+
+    // Results
+    models [label=<<b>Six final models</b><br/>one per size>,
+            fillcolor="#9CC4F2", color="#3C6FB0", fontcolor="#1F4E79"];
+    eval   [label=<<b>Evaluation after every stage</b><br/>GSM8K, SVAMP, MATH-500, ProofWriter,<br/>13 synthetic sets, 95% intervals>,
+            fillcolor="#9CC4F2", color="#3C6FB0", fontcolor="#1F4E79"];
+
+    // Rows
+    { rank=same; real; synth; }
+    { rank=same; corpus; fixes; }
+    { rank=same; plain; e11; models; openm; }
+
+    // Main flow
+    real -> corpus  [label="  13-gram decontamination  "];
+    synth -> corpus;
+    corpus -> pretrain;
+    fixes -> sftfix;
+    pretrain -> sftfix;
+    sftfix -> rft;
+    rft -> grpo;
+    grpo -> models;
+
+    // Controls
+    pretrain -> plain [style=dashed, color="#8C8C8C"];
+    rft -> e11 [style=dashed, color="#8C8C8C"];
+
+    // Evaluation of every stage, controls and references
+    plain -> eval [style=dashed, color="#8C8C8C"];
+    e11 -> eval [style=dashed, color="#8C8C8C"];
+    models -> eval [style=dashed, color="#8C8C8C", label="  Evaluate every stage  "];
+    openm -> eval [style=dashed, color="#8C8C8C"];
+
+    // Legend
+    subgraph cluster_legend {
+        label     = "";
+        style     = "rounded,filled";
+        fillcolor = "#F7F9FB";
+        color     = "#C7D0DA";
+        penwidth  = 1.0;
+        margin    = 14;
+        node [height=0.3, fontsize=10, margin="0.14,0.06"];
+
+        l1 [label="Data", fillcolor="#A9DDB0", color="#4F9A5C", fontcolor="#1F4E2E"];
+        l2 [label="Training stage", fillcolor="#FFC98A", color="#D98E2B", fontcolor="#6B4517"];
+        l3 [label="Result or evaluation", fillcolor="#9CC4F2", color="#3C6FB0", fontcolor="#1F4E79"];
+        l4 [label="Control or reference", fillcolor="#E8D9F7", color="#9B7DB1", fontcolor="#4A2E5C"];
+        { rank=same; l1; l2; l3; l4; }
+        l1 -> l2 -> l3 -> l4 [style=invis];
+    }
+    eval -> l2 [style=invis];
+}
