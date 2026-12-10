@@ -29,7 +29,8 @@ run "$DOCKER_CMD image ls | grep '$FULL_IMAGE_NAME' || true"
 # - Port forwarding for Jupyter or other services
 # - Git root mounted to /git_root inside container
 CONTAINER_NAME="${IMAGE_NAME}.bash"
-PORT=
+# Publish the port of the Streamlit dashboard (`dashboard_app.py`).
+PORT=8501
 DOCKER_CMD=$(get_docker_bash_command)
 DOCKER_CMD_OPTS=$(get_docker_bash_options $CONTAINER_NAME $PORT)
 # Remove a stale container from an interrupted run and clean up on exit.
