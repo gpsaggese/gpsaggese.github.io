@@ -597,7 +597,7 @@ https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/data6
 2) Start on the your project by following the instructions
 
 - `class_project/README.md`: main guidelines (rules, workflow, video, grading)
-- `class_project/how_to_contribute.md`: contribution steps
+- `policies/fork_and_pr.how_to_guide.md`: contribution steps
 - `class_project/create_project.README.md`: docs for create_project.py
 - `class_project/project_template/docker_scripts.README.md`: Docker scripts instructions
 - `tutorials/README.md`: project descriptions overview

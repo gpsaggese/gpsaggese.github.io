@@ -2,7 +2,7 @@
 
 - `class_project/README.md`: Project rules for DATA605 and MSML610. Two project
   types, team size, deliverables. Start here
-- `class_project/how_to_contribute.md`: Fork and PR workflow for student
+- `policies/fork_and_pr.how_to_guide.md`: Fork and PR workflow for student
   contributions
 
 # Project Template and Creation
