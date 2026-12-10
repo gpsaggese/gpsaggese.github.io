@@ -1,0 +1,91 @@
+{
+  "additional_protocol_check_tokens": {
+    "2026-12-03": 24379
+  },
+  "daily_tokens": {
+    "2026-12-02": 96194,
+    "2026-12-03": 158439
+  },
+  "estimated_requests": [
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 6152
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 4566
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 4724
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 4881
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 5038
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 5195
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 5352
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 4556
+    }
+  ],
+  "pending": null,
+  "prior_runs_tokens": {
+    "2026-12-02": 96194,
+    "2026-12-03": 70111
+  },
+  "retained_unknown_requests": [
+    {
+      "day": "2026-12-03",
+      "reason": "pilot stopped during request; full reservation remains charged",
+      "source": "pilot_1024/audit_state.json",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 3956
+    }
+  ],
+  "task_usage": {
+    "0383a3ee-47a7-41a4-b493-519bdefe0488": {
+      "steps": 7,
+      "tokens": 26360
+    },
+    "11af4e1a-5f45-467d-9aeb-46f4bb0bf034": {
+      "steps": 1,
+      "tokens": 2173
+    },
+    "23dd907f-1261-4488-b21c-e9185af91d5e": {
+      "steps": 7,
+      "tokens": 30860
+    },
+    "305ac316-eef6-4446-960a-92d80d542f82": {
+      "steps": 1,
+      "tokens": 4556
+    }
+  }
+}

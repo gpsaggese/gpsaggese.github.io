@@ -1,0 +1,441 @@
+{
+  "daily_tokens": {
+    "2026-12-02": 96194,
+    "2026-12-03": 291517,
+    "2026-12-04": 176139,
+    "2026-12-05": 121890
+  },
+  "estimated_requests": [
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 4587
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 4969
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 4587
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 5993
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 5086
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+      "tokens": 6599
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5057
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5214
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5371
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "305ac316-eef6-4446-960a-92d80d542f82",
+      "tokens": 5528
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4585
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4743
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4900
+    },
+    {
+      "day": "2026-12-03",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4585
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4585
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "tool_use_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4743
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4900
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 5057
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 5571
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 4806
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 4963
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 5120
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 5277
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 5434
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 4599
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 4757
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 4914
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 5766
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "5a0c1adf-205e-4841-a666-7c3ef95def9d",
+      "tokens": 5923
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "72e110e7-464c-453c-a309-90a95aed6538",
+      "tokens": 4598
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "72e110e7-464c-453c-a309-90a95aed6538",
+      "tokens": 6119
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a0c07678-e491-4bbc-8f0b-07405144218f",
+      "tokens": 4613
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a0c07678-e491-4bbc-8f0b-07405144218f",
+      "tokens": 4771
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a0c07678-e491-4bbc-8f0b-07405144218f",
+      "tokens": 4928
+    },
+    {
+      "day": "2026-12-04",
+      "error_code": "json_validate_failed",
+      "task_id": "a1e91b78-d3d8-4675-bb8d-62741b4b68a6",
+      "tokens": 4814
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 4611
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 4769
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 5434
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 5591
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "b816bfce-3d80-4913-a07d-69b752ce6377",
+      "tokens": 5748
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 4595
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 4753
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 4910
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 5067
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 5224
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+      "tokens": 5381
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "cabe07ed-9eca-40ea-8ead-410ef5e83f91",
+      "tokens": 5978
+    },
+    {
+      "day": "2026-12-05",
+      "error_code": "json_validate_failed",
+      "task_id": "e1fc63a2-da7a-432f-be78-7c4a95598703",
+      "tokens": 7253
+    }
+  ],
+  "failure_reasons": {
+    "ec09fa32-d03f-4bf8-84b0-1f16922c3ae4": "request_context_limit"
+  },
+  "pending": null,
+  "prior_runs_tokens": {
+    "2026-12-02": 96194,
+    "2026-12-03": 158439
+  },
+  "quota_credits": {},
+  "quota_reconciliations": [
+    {
+      "day": "2026-12-03",
+      "evidence": {
+        "day": "2026-12-03",
+        "displayed_total": "50.6K",
+        "last_request_stopped_at": "2026-12-03T02:00:54Z",
+        "model": "openai/gpt-oss-120b",
+        "note": "Rounded dashboard total; upper bound rounded up to 51000 after reporting delay. No audit requests active.",
+        "observed_at": "2026-12-03T02:21:55.897Z",
+        "provider_upper_bound": 51000,
+        "reporting_delay_minutes": 15,
+        "source": "https://console.groq.com/settings/organization/usage?tab=activity"
+      },
+      "provider_upper_bound": 51000,
+      "raw_upper_bound": 175728,
+      "reason": "Activity dashboard total does not match provider TPD counter; credits disabled.",
+      "status": "invalidated"
+    }
+  ],
+  "retained_unknown_requests": [
+    {
+      "day": "2026-12-03",
+      "reason": "pilot stopped during request; full reservation remains charged",
+      "source": "pilot_1024/audit_state.json",
+      "task_id": "5188369a-3bbe-43d8-8b94-11558f909a08",
+      "tokens": 3956
+    },
+    {
+      "day": "2026-12-03",
+      "reason": "Known HTTP 429 rejection at 2026-12-03T02:51:55Z; full estimate retained before controlled resume; usage unknown",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 5057
+    },
+    {
+      "day": "2026-12-03",
+      "reason": "HTTP 429 TPD confirmed by provider_rate_limit.json; full estimate retained; usage unknown",
+      "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+      "tokens": 4743
+    }
+  ],
+  "run_status": {
+    "accuracy": 0.1,
+    "completed": 20,
+    "n_correct": 2,
+    "n_incorrect": 18,
+    "note": "All frozen selected IDs scored exactly once. Pilot rows excluded. No runner active.",
+    "results_sha256": "4dcee265da8f9ea79f6ddac19bf7fc58b0724dcedc06613747e8b2e8328c1514",
+    "status": "completed",
+    "stopped_at": "2026-12-05T01:32:30Z",
+    "target": 20
+  },
+  "task_usage": {
+    "0383a3ee-47a7-41a4-b493-519bdefe0488": {
+      "steps": 12,
+      "tokens": 44742
+    },
+    "11af4e1a-5f45-467d-9aeb-46f4bb0bf034": {
+      "steps": 1,
+      "tokens": 2339
+    },
+    "23dd907f-1261-4488-b21c-e9185af91d5e": {
+      "steps": 7,
+      "tokens": 24989
+    },
+    "305ac316-eef6-4446-960a-92d80d542f82": {
+      "steps": 7,
+      "tokens": 27143
+    },
+    "3cef3a44-215e-4aed-8e3b-b1e3f08063b7": {
+      "steps": 2,
+      "tokens": 5252
+    },
+    "3f57289b-8c60-48be-bd80-01f8099ca449": {
+      "steps": 13,
+      "tokens": 57553
+    },
+    "42576abe-0deb-4869-8c63-225c2d75a95a": {
+      "steps": 1,
+      "tokens": 2596
+    },
+    "50ec8903-b81f-4257-9450-1085afd2c319": {
+      "steps": 1,
+      "tokens": 2424
+    },
+    "5188369a-3bbe-43d8-8b94-11558f909a08": {
+      "steps": 7,
+      "tokens": 29157
+    },
+    "5a0c1adf-205e-4841-a666-7c3ef95def9d": {
+      "steps": 7,
+      "tokens": 30214
+    },
+    "5d0080cb-90d7-4712-bc33-848150e917d3": {
+      "steps": 7,
+      "tokens": 19004
+    },
+    "72e110e7-464c-453c-a309-90a95aed6538": {
+      "steps": 7,
+      "tokens": 23346
+    },
+    "a0c07678-e491-4bbc-8f0b-07405144218f": {
+      "steps": 5,
+      "tokens": 20319
+    },
+    "a1e91b78-d3d8-4675-bb8d-62741b4b68a6": {
+      "steps": 7,
+      "tokens": 20139
+    },
+    "b816bfce-3d80-4913-a07d-69b752ce6377": {
+      "steps": 7,
+      "tokens": 30184
+    },
+    "bda648d7-d618-4883-88f4-3466eabd860e": {
+      "steps": 7,
+      "tokens": 31068
+    },
+    "cabe07ed-9eca-40ea-8ead-410ef5e83f91": {
+      "steps": 7,
+      "tokens": 25401
+    },
+    "dc28cf18-6431-458b-83ef-64b3ce566c10": {
+      "steps": 1,
+      "tokens": 2908
+    },
+    "e1fc63a2-da7a-432f-be78-7c4a95598703": {
+      "steps": 6,
+      "tokens": 24680
+    },
+    "ec09fa32-d03f-4bf8-84b0-1f16922c3ae4": {
+      "steps": 2,
+      "tokens": 7649
+    }
+  }
+}
