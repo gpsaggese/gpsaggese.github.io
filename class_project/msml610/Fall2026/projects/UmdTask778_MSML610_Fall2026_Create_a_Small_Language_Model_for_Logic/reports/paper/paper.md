@@ -5,12 +5,12 @@ author:
     department: "Master of Science in Machine Learning"
     organization: "University of Maryland, College Park"
     location: "College Park, MD, USA"
-    email: "`TODO email`{=typst}"
+    email: "`gsakthiv@umd.edu`{=typst}"
   - name: Basil Varghese
     department: "Master of Science in Machine Learning"
     organization: "University of Maryland, College Park"
     location: "College Park, MD, USA"
-    email: "`TODO email`{=typst}"
+    email: "`basil106@umd.edu`{=typst}"
 abstract: |
   Small language models are cheap to train and can run on a phone, but it is
   not clear how small a model can be and still solve problems that need several
@@ -233,16 +233,43 @@ training pairs (17,093 at 1M, 65,205 at 1.31B), mixed with about 20% replayed
 SFT data, for 2 epochs at half the SFT learning rate.
 
 **GRPO.** One thousand steps with TRL [@vonwerra2020trl] and vLLM sampling
-[@kwon2023vllm], each with 32 problems and 8 answers per problem. The reward is
-1 for an answer matching the dataset, plus 0.1 for a clean final line. The
-problems do not overlap with those of SFT and RFT. Learning rates are per size,
-from 1e-5 to 5e-5.
+[@kwon2023vllm], each with 32 problems and 8 answers per problem (temperature
+1.0, up to 512 new tokens). A run therefore draws 32,000 problems from a pool of
+25,466 (every problem at least once, about 6,500 twice) and samples 256,000
+answers. The reward is 1 for an answer matching the dataset, plus 0.1 for a
+clean final line. The problems do not overlap with those of SFT and RFT. The
+loss is the DAPO variant with a clip of 0.2 and one update per batch; training
+and sampling share one GPU. Learning rates are per size, from 1e-5 to 5e-5.
+
+## Hyperparameters
+
+Table III lists what changes with size. Every stage uses AdamW (betas 0.9 and
+0.95) with weight decay 0.1 on matrices only and gradient clipping at 1.0.
+Pretraining and SFT warm up linearly (over 2% and 3% of the steps) and then
+decay the learning rate with a cosine to 10% of its peak; RFT reuses the SFT
+trainer (attention dropout 0.1, bf16 autocast with fp32 weights). All pretraining runs use seed 1234, and all SFT and RFT runs seed 4321.
+SFT trains for 3 epochs on 577,295 examples (13,530 steps of 128 sequences) at
+every size. RFT trains for 2 epochs on 133k (1M) to 181k (1.31B) examples, the
+sampled pairs plus replayed SFT data, at half the SFT learning rate. GRPO keeps
+the learning rate constant after a 20-step warmup and uses no KL penalty
+(`beta` is 0).
+
+: Batch and learning rate of each stage (pretraining batch in tokens).
+
+| Size | Pretrain steps | Batch | Pretrain LR | SFT LR | RFT LR | GRPO LR |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1M | 1,907 | 262,144 | 2e-3 | 3e-4 | 1.5e-4 | 2e-5 |
+| 10M | 3,814 | 262,144 | 1.5e-3 | 2.5e-4 | 1.25e-4 | 5e-5 |
+| 50M | 7,629 | 262,144 | 1e-3 | 1.5e-4 | 7.5e-5 | 3e-5 |
+| 119M | 9,536 | 524,288 | 6e-4 | 1e-4 | 5e-5 | 2e-5 |
+| 358M | 15,258 | 524,288 | 4e-4 | 5e-5 | 2.5e-5 | 1e-5 |
+| 1.31B | 22,888 | 524,288 | 2.5e-4 | 3e-5 | 1.5e-5 | 1e-5 |
 
 # Results
 
 ## Size Sets the Real-Benchmark Score
 
-Table III gives the final (GRPO) models. Validation loss falls steadily with
+Table IV gives the final (GRPO) models. Validation loss falls steadily with
 size, and GSM8K rises from 2.9% to 46.3%, but the gain per doubling shrinks:
 from 358M to 1.31B, 3.7 times more parameters add 4 points (Fig. 2). The gap
 between greedy accuracy and pass@8 is large (46.3% against 70.0% at 1.31B): a
@@ -262,16 +289,61 @@ choice.
 
 ![Validation loss and GSM8K accuracy against model size. Loss falls steadily; GSM8K rises but flattens at the top, and post-training barely moves it.](figures/fig1_scaling.png)
 
+Sampling several answers shows how much a selection step could add. Table V
+compares greedy decoding with majority@8, the most common final answer among 8
+samples, and with pass@8, where any of the 8 samples is right. A vote needs no
+verifier. It adds 5 to 7 points on GSM8K from 50M up (6.7 at 1.31B) and nothing
+at 1M and 10M. Pass@8 is 23 to 25 points above greedy from 50M up, so a selector
+that picked the right sample would add far more than a vote does; a trained
+verifier does this in [@cobbe2021gsm8k], and we did not train one.
+
+: Greedy, majority@8 and pass@8 accuracy (%) of the final models.
+
+| Size | GSM8K greedy | maj@8 | pass@8 | SVAMP greedy | maj@8 | pass@8 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1M | 2.9 | 2.7 | 12.0 | 7.7 | 11.0 | 28.7 |
+| 10M | 17.3 | 18.1 | 30.5 | 30.3 | 31.7 | 45.7 |
+| 50M | 27.4 | 32.8 | 51.6 | 35.3 | 44.0 | 62.0 |
+| 119M | 38.4 | 44.5 | 61.3 | 48.3 | 52.3 | 69.0 |
+| 358M | 42.3 | 48.7 | 66.9 | 57.0 | 58.7 | 79.7 |
+| 1.31B | 46.3 | 53.0 | 70.0 | 57.3 | 61.0 | 79.7 |
+
+**Training curves.** Fig. 3 shows how the loss and the reward evolved.
+Validation loss is measured on a held-out set of 5.5M tokens: 500 generated
+problems per generator whose prompts appear in no synthetic test set, and the
+first held-out documents of each real source, which are never sampled for
+training. The set includes logic, so the loss of the no-logic variants is not
+comparable with the other runs. The validation loss falls smoothly for every size, with no divergence. The dashed
+line marks 0.5B tokens, which all six runs reached. There the five sizes from 10M
+to 1.31B are within 0.14 of each other (1.81 to 1.95), while their final losses
+differ by 0.67 (1.14 to 1.81): much of the loss gap between those sizes comes
+with the extra tokens, not only with the extra parameters. The comparison is
+only indicative, because at 0.5B tokens the larger runs are early in their
+schedule, at a high learning rate, and have taken half as many optimizer steps
+(954 against 1,907). The 1M model is 0.48 above the 10M model at equal tokens
+(2.43 against 1.95). The right panel shows the share of correct answers in the
+GRPO training batches. It rises in the first 100 to 200 steps and then changes
+little. From the first to the last 50 steps it gains 7.8 points at 10M, 6.3 at
+50M and 4.8 at 119M, but only 2.0 at 1M, 1.6 at 358M and 1.8 at 1.31B, in line
+with GRPO changing GSM8K only at small sizes (Section V-C). The curves of all
+sizes bump at the same step, around 630, because every size sees the same
+problems in the same order: a bump is an easy batch, not learning.
+
+![Left: validation loss against tokens for the six pretraining runs; the dashed line and the dots mark 0.5B tokens. Right: share of correct answers in the GRPO training batches (32 problems with 8 answers each per step), raw (faint) and as a moving average of 9 logged points.](figures/fig10_training_curves.png)
+
 ## Minimum Size for Multi-Step Reasoning (Q1)
 
 We call a size reliable when it reaches at least 90% accuracy. On generated
 word problems (M3), pretrained models cross that line for 2 and 3 steps at
 50M (98% and 92%); the 10M model is below it (86% and 80%) and the 1M model
 fails (11% and 3%). Arithmetic expressions need more as the number of
-operations grows (Fig. 3): 2 operations reach 95% at 50M, 3 operations reach
+operations grows (Fig. 4): 2 operations reach 95% at 50M, 3 operations reach
 95% at 119M (87% at 50M, within noise of the line), and 4 operations reach 97%
 at 358M. Our answer to Q1 is therefore about 50M non-embedding parameters for
-2-3-step word problems, and about 120M for 3-operation arithmetic.
+2-3-step word problems, and about 120M for 3-operation arithmetic. These
+thresholds are bracketed, not pinned: the next size below, 10M, is a factor of
+five smaller, and it also saw half the tokens of the 50M model (1B against 2B),
+so part of the gap may be data (Section VII).
 
 ![Arithmetic accuracy by number of operations and size. Training covered 1-4 operations; 5-8 test extrapolation.](figures/fig2_arithmetic_by_steps.png)
 
@@ -286,11 +358,16 @@ For the comparison with stories asked by the project idea, we have only the
 literature: TinyStories reports coherent stories below 10M parameters, while
 reliable multi-step reasoning needed about 50M here. Tasks, data and metrics
 differ, so this suggests, but does not show, that reasoning needs more capacity
-than fluent narration.
+than fluent narration. The project idea also names a Python variant, which we
+did not train. The closest published point is phi-1 [@gunasekar2023textbooks], a
+1.3B code model chosen for its scale, not found by a size sweep, so it bounds the
+size needed for code from above and gives no minimum. We therefore cannot say
+whether restricting the domain shrinks the model equally for language, math and
+code: we have a small-model point for the first two only.
 
 ## What Each Stage Adds
 
-Table IV gives GSM8K after each stage. SFT does not raise GSM8K at any size
+Table VI gives GSM8K after each stage. SFT does not raise GSM8K at any size
 (it is significantly lower at 10M, by 2.4 points), and RFT changes nothing
 significant. GRPO raises GSM8K significantly at 10M (+4.8 points, interval
 [2.9, 6.9]) and 119M (+3.0, [0.7, 5.2]); at the other sizes the change is
@@ -312,7 +389,7 @@ format (95-99% of their answers end with a final line at 119M and above).
 
 ![Paired change in accuracy between consecutive stages, in points. Blue: the 95% interval excludes 0.](figures/fig4_stage_effects.png)
 
-The fixes are where post-training matters (Fig. 4). SFT with fixes raises
+The fixes are where post-training matters (Fig. 5). SFT with fixes raises
 ProofWriter by 45 to 62 points at every size and 5-8-operation arithmetic by 15
 points (10M) to 48 points (1.31B). Plain SFT without them leaves ProofWriter at
 8-21% and long arithmetic at 17-30% at 119M-1.31B. GRPO has a cost:
@@ -325,7 +402,7 @@ After pretraining, ProofWriter accuracy was 0.4% to 13%, below the 34% of
 always giving the most common label: most completions did not end with an
 answer at all (4% to 59% did, depending on size), because the pretraining
 logic data used template English and ProofWriter's phrasing was new. Adding
-60k ProofWriter proofs to SFT brought every size to 51-64% (Fig. 5).
+60k ProofWriter proofs to SFT brought every size to 51-64% (Fig. 6).
 
 ![ProofWriter accuracy before and after SFT with fixes, and by proof depth after GRPO.](figures/fig3_proofwriter.png)
 
@@ -342,7 +419,10 @@ To separate the effect of the reward from the effect of more training, we
 trained a control from the same RFT checkpoint with ordinary supervised
 learning on the same problems GRPO used, with the datasets' own solutions, for
 about 20% more GPU time than GRPO (4,482 s against 3,673 s at 119M, 6,546 s
-against 5,440 s at 358M).
+against 5,440 s at 358M). Matching GPU time does not match the data seen: the
+control does not sample, so it takes 4,220 steps (4,185 at 358M) against 1,000
+and passes over the 25,466 problems about 21 times, while GRPO draws each
+problem about 1.3 times.
 
 : Matched-compute control, greedy accuracy (%).
 
@@ -354,9 +434,11 @@ against 5,440 s at 358M).
 | 358M | ProofWriter | 66.5 | 62.6 | 67.5 |
 
 GRPO beats the control on GSM8K by 11.1 points [8.6, 13.6] at 119M and 8.3
-[5.9, 10.8] at 358M (Table V, Fig. 6). The control, however, fell below its own
-starting point on every real benchmark: it made about 21 passes over the 25k
-problems and overfit. Part of the gap is the control getting worse, so the
+[5.9, 10.8] at 358M (Table VII, Fig. 7). The control, however, fell below its own
+starting point on every real benchmark. We kept the epoch with the best
+validation pass@8, which was epoch 2 at both sizes (about 10 passes), so even the
+kept checkpoint had overfit; its validation pass@8 was nearly flat across
+epochs (0.83 to 0.85 at 119M), so that choice was close to arbitrary. Part of the gap is the control getting worse, so the
 conservative estimate of what the reward adds is GRPO's gain over RFT: +3.0
 points at 119M (significant) and +0.9 at 358M (within noise). Our answer to Q3
 is yes, with that caveat. The project idea asks about supervised pretraining
@@ -376,8 +458,23 @@ new templates score 53% and English logic 48% at 1.31B, against 99% and 98% on
 seen templates, and English logic on new templates barely improves with size
 (35% at 1M and 45% at 1.31B, pretrained). This matches the failure the project
 idea predicted: individual steps are right, but the model loses track of the
-whole problem. Writing the state down after each step fixes much of it for
-arithmetic; we did not test it on word problems.
+whole problem. For arithmetic we can measure it (Fig. 8), which compares, for
+the pretrained models, the problems whose every step is a correct `a op b = c`
+with the problems whose final answer is right. Inside the training range the two
+agree within 6 points at every size, so a failure there is an arithmetic slip.
+Beyond it they separate. At 8 operations, 83% of the 1.31B model's problems have
+every step correct and 3% have the right answer, and the gap does not close with
+size: 53 points at 50M, 67 at 119M, 62 at 358M and 80 at 1.31B. The wrong
+completions show what is lost. For `94 * 55 + 217 / 7 + 203 + 246 - 3 / 3 / 1`
+the pretrained 119M model writes six correct steps but never uses `94 * 55` and
+uses `203` twice; for `0 + 1 + 8 * 7 + 9 + 841 - 293` it ends at `0 + 907 = 907`
+and forgets `- 293`. Writing the rest of the expression after each step (the
+state-tracking fix of Section IV-B) raises 5-8-operation accuracy by 15 to 48
+points (Section V-C), but the step checker cannot read those completions, so
+Fig. 8 shows only the pretrained models. We did not test state tracking on word
+problems.
+
+![Pretrained models: problems with every arithmetic step correct (orange) against problems with the right final answer (blue), by number of operations. The shaded gap is steps right, answer wrong; the dashed line ends the training range (1-4 operations).](figures/fig11_failure_mode.png)
 
 ## Real Against Generated Data
 
@@ -395,7 +492,7 @@ difference explains a score near zero.
 
 At 10M and 50M we pretrained two variants with the same token count: one
 without the logic data (its 5% of tokens went to math), and one that orders the
-generated problems from easy to hard (Fig. 7). Removing logic does not change
+generated problems from easy to hard (Fig. 9). Removing logic does not change
 GSM8K, SVAMP or in-distribution arithmetic beyond noise (GSM8K +0.6 and +1.8
 points, intervals including 0); 5-8-operation arithmetic is lower without
 logic at 10M (-3.6 points, [-6.0, -1.4]). With 16 comparisons, one interval
@@ -410,7 +507,7 @@ We evaluated SmolLM2 [@allal2025smollm2] and Qwen2.5 [@qwen2024qwen25] base
 models with our scorer, giving them 8 worked examples (math) or 6 (logic) in
 our format. Our 119M model (38.4% on GSM8K) is ahead of SmolLM2-1.7B (27.1%)
 and Qwen2.5-0.5B (34.6%), while Qwen2.5-1.5B (62.2%) is 16 points ahead of our
-1.31B model (Fig. 8). The comparison is fair on scoring but not on prompting
+1.31B model (Fig. 10). The comparison is fair on scoring but not on prompting
 or data: ours are fine-tuned on this format and the open models are not, and
 they were trained on trillions of tokens against our 0.5-12B. ProofWriter
 favors our models, which saw its training split.
@@ -435,12 +532,20 @@ including evaluations, ablations, controls and failed runs, used about 32k SU.
 # Deployment
 
 The six final models are public on Hugging Face (huggingface.co/ShigaGo9).
-Each was also converted to GGUF for llama.cpp-based phone apps. The converted
-files give identical token ids on 907 of 907 test texts and identical greedy
-answers on 40 of 40 problems (20 GSM8K, 20 ProofWriter). The files we ship
-range from 6 MB (1M, 4-bit) to 831 MB (1.31B, 4-bit) and score within noise of
-the original models. The test on a phone in airplane mode has not been done
-yet.
+Each was also converted to GGUF for llama.cpp-based phone apps with
+`deploy/gguf_export.py`; the GGUF files are local and not yet published. The
+16-bit files give identical token ids on 907 of 907 test texts and identical
+greedy solutions on 40 of 40 problems (20 GSM8K, 20 ProofWriter). For each model
+we picked one file: the 8-bit file at 119M and 358M and the file named `Q4_K_M`
+for the others. They range from 6 MB (1M) to 831 MB (1.31B). The name overstates
+the compression of the small models: by file size, the 1M, 10M and 50M files use
+at most 9.7, 8.9 and 6.8 bits per weight, and only the 1.31B file (4.9) is close
+to 4 bits. On 300 GSM8K problems the picked files are within 2.3 points of the
+original models. On 300 ProofWriter problems four of the six are 3 to 5 points
+below them, and the 16-bit file of the 119M model is already 7 points below, so
+that gap is not caused by quantization. We have not found its cause; the
+original numbers come from batched bf16 inference, the files from llama.cpp. The
+test on a phone in airplane mode has not been done yet.
 
 # Discussion and Limitations
 
@@ -449,7 +554,12 @@ training noise; differences of 1-3 points between stages could change with a
 second run.
 
 **Token budget grows with size.** Larger models saw more tokens (0.5B to 12B),
-so the size curve mixes model size and data size.
+so the size curve mixes model size and data size. At 0.5B tokens, which every
+run reached, the validation losses from 10M to 1.31B differ by only 0.14, against
+0.67 at the end of the runs (Fig. 3), so much of that gap comes with the extra
+tokens. For Q1, the 10M model saw 1B tokens and the 50M model 2B, so the
+threshold may be lower with equal data. Equal-token runs would separate the two;
+we did not do them.
 
 **Bundled fixes.** ProofWriter proofs, state-tracking solutions and more
 generated data were added together; we attribute each gain to the fix aimed at
@@ -461,7 +571,15 @@ separate and decontaminated, but part of GRPO's GSM8K gain may be
 in-distribution.
 
 **Control strength.** The supervised control overfit, so the 8-11-point gap
-overstates what the reward adds against a well-tuned supervised baseline.
+overstates what the reward adds against a well-tuned supervised baseline. A
+control with one or two passes, closer to the data GRPO sees, was not run.
+
+**Interrupted SFT runs.** The shared storage quota filled during SFT. The 358M
+and 1.31B runs were interrupted (at epochs 3 and 2) and continued from the saved
+weights with a fresh optimizer state and a 100-step warmup; the 119M run
+finished its three epochs but failed in its final evaluation, so we use its
+saved best checkpoint. The schedule at these three sizes therefore differs
+slightly from the others.
 
 **Learning rates.** Only the 10M GRPO learning rate was tested before the full
 runs; the 1M run collapsed at 1e-4 and was repeated at 2e-5.
@@ -476,15 +594,17 @@ fine-tuned, and decontamination catches 13-gram overlaps but not paraphrases.
 We score final answers only; step validity is measured on generated sets, not
 on real problems.
 
-**Sizes not trained.** The project milestone lists 5M and 25M; we trained 1M,
-10M and 50M plus three larger sizes, so the shape of the rise between 1M and
-10M is unresolved.
+**Sizes between 10M and 50M.** The project plan sweeps 1M, 10M, 50M and 125M
+parameters. We added 358M and 1.31B but trained nothing between 10M and 50M, so
+the minimum size for 2-3-step problems is bracketed only by a factor of five, and
+the shape of the rise between 1M and 10M is unresolved.
 
 # Conclusion and Future Work
 
 With one recipe from 1M to 1.31B parameters, about 50M parameters is enough
 for reliable 2-3-step word problems, and 3-operation arithmetic needs about
-120M. Size and pretraining data decide real-benchmark accuracy; SFT and RFT
+120M. The 10M model, just below the 50M threshold, also saw half its tokens.
+Size and pretraining data decide real-benchmark accuracy; SFT and RFT
 reshape the format and fix named failures, and GRPO with an exact-match reward
 is the only stage that raised GSM8K, by 3-5 points at small sizes. Logic data
 did not transfer to real math, and a curriculum did not help. Every result
@@ -493,7 +613,8 @@ verified.
 
 Future work:
 
-1. Train 5M and 25M models to resolve the shape of the rise below 50M.
+1. Pretrain 10M, 25M and 50M models on the same token budget, to separate size
+   from data in the answer to Q1 and to resolve the rise below 50M.
 2. Ablate the fine-tuning fixes one at a time, and test state tracking on word
    problems.
 3. Run a lighter supervised control (1-2 passes) and a pretraining control at
