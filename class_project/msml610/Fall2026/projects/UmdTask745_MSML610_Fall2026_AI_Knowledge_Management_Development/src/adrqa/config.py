@@ -1,4 +1,7 @@
-"""Paths, the pinned corpus and runtime settings for the offline half."""
+"""
+Paths, the pinned corpus, runtime settings and the B0-B4 flags.
+"""
+
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,19 +33,45 @@ RECORDS = [
 ]
 
 load_dotenv(ROOT / ".env")
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
 
 
 @dataclass(frozen=True)
 class Settings:
-    """The model settings are optional. Without them the build uses the rule-based parser only."""
     openai_api_key: str | None
     chat_model: str | None
+    embedding_model: str
     stale_warn_threshold: float
+    nli_threshold: float
+    nli_model: str = "cross-encoder/nli-MiniLM2-L6-H768"
+    router: str = "rules"  # "model": the chat model picks graph, adr or code. "rules": rule-based router only.
 
 
 def get_settings() -> Settings:
     return Settings(
         openai_api_key=os.environ.get("OPENAI_API_KEY") or None,
         chat_model=os.environ.get("OPENAI_CHAT_MODEL") or None,
+        embedding_model=os.environ.get(
+            "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"
+        ),
         stale_warn_threshold=float(os.environ.get("STALE_WARN_THRESHOLD", 15)),
+        nli_threshold=float(os.environ.get("NLI_THRESHOLD", 0.5)),
+        router=os.environ.get("ROUTER", "model"),
     )
+
+
+@dataclass(frozen=True)
+class Flags:
+    use_adrs: bool
+    use_links: bool
+    decision_aware: bool
+    verify: bool
+
+
+CONFIGS = {
+    "B0": Flags(False, False, False, False),
+    "B1": Flags(True, False, False, False),
+    "B2": Flags(True, True, False, False),
+    "B3": Flags(True, True, True, False),
+    "B4": Flags(True, True, True, True),
+}
