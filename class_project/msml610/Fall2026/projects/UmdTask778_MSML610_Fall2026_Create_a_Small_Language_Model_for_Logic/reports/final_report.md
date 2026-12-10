@@ -713,6 +713,8 @@ Done:
       closed as not planned)
 - [x] Paper (`reports/paper/paper.md`), README with a Results in Brief section, figures
       and the descriptive power-law fit (issues #47 and #25)
+- [x] Team review of every claim and number in the paper against `results/`, and
+      approval of the "Use of AI Tools" paragraph, which now names the AI models used
 - [x] Pull request #57 (`_7` into `master` of the fork): conflicts in the two notebooks
       resolved, then merged on 2026-12-10 with a merge commit, so every author's
       commits are kept. Its CI check failed at the `helpers_root` submodule checkout
@@ -728,8 +730,6 @@ Done:
 
 Open:
 
-- [ ] Team review of every claim and number in the paper against `results/` (Basil),
-      and approval of the "Use of AI Tools" paragraph (`TODO(team)` in `paper.md`)
 - [ ] Open the course pull request from the fork into `gpsaggese/gpsaggese.github.io`:
       the only pull request of this project found there is the merged template (#780)
 - [ ] Build `Dockerfile.gpu` on an x86 machine with an NVIDIA GPU and run a training

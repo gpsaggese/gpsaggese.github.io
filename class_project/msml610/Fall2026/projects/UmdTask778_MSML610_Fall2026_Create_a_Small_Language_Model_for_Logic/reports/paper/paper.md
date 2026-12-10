@@ -644,13 +644,13 @@ Future work:
 
 # Use of AI Tools
 
-<!-- TODO(team): review and approve this paragraph before submission. -->
-
-We used an AI coding assistant to help write and debug code, run and monitor
-jobs on the cluster, check numbers against result files, and edit text. The
-research questions, design decisions and interpretations are ours. We reviewed
-the code and text, and every number in this paper can be reproduced from the
-files in the project's `results/` folder with the scripts in the repository.
+We used Claude Opus and Claude Fable, AI models from Anthropic, as coding
+assistants throughout this project, to help write and debug code, run and
+monitor jobs on the cluster, check numbers against result files, and edit text.
+The research questions, design decisions and interpretations are ours. We
+reviewed the code and text, and every number in this paper can be reproduced
+from the files in the project's `results/` folder with the scripts in the
+repository.
 
 # Author Contributions
 
