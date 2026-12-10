@@ -1,7 +1,5 @@
 # IN PROGRESS
 
-## umd_msml610 (IN PROGRESS)
-
 ### [ ] fix nbconvert test stuck in umd_classes
 
 pytest msml610/tutorials/L05_statistical_learning/test/test_docker_all.py::Test_docker::test1 -s --dbg
@@ -16,8 +14,6 @@ to open the directory that it's
 http://localhost:8888/lab/workspaces/auto-n/tree/git_root/msml610/tutorials/L05_statistical_learning
 
 # BACKLOG
-
-## umd_msml610 (BACKLOG)
 
 ### [ ] Finish MCTS slides and tutorials in msml610
 
@@ -115,7 +111,5 @@ Unclear which one is best
   - Post-hoc calibration (e.g., temperature scaling)
 
 # ICEBOX
-
-## umd_msml610 (ICEBOX)
 
 ### [ ] Consider merging L02.1 and L02.2

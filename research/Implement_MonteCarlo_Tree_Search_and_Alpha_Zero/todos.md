@@ -1,7 +1,5 @@
 # BACKLOG
 
-## Research (BACKLOG)
-
 ### [ ] Write paper on research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero/
 research/ideas/draft.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md
 research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero/

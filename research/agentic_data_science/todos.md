@@ -1,7 +1,5 @@
 # BACKLOG
 
-## Research (BACKLOG)
-
 ### [ ] Write paper on research/agentic_data_science/
 
 - Look at project class

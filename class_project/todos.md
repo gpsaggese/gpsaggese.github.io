@@ -1,7 +1,5 @@
 # IN PROGRESS
 
-## UMD Class Projects (IN PROGRESS)
-
 ### [ ] Update UMD classes
 
 DATA605 -> data605
