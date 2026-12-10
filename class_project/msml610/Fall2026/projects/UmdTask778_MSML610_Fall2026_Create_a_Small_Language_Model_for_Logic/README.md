@@ -75,7 +75,7 @@ All paths are relative to this directory.
 | `try_models.py` | Try trained models on your own problems |
 | `deploy/` | Hugging Face release (model cards, upload, demo Space) and the phone demo (`deploy/gguf_export.py`, `deploy/phone/`) |
 | `results/` | Committed evaluation summaries, post-training statistics, confidence intervals, cost |
-| `reports/` | Final report, figures, video script |
+| `reports/` | Final report and figures |
 | `references/` | Format specifications |
 | `data/`, `models/` | Downloads, corpora and checkpoints (gitignored) |
 | `Dockerfile`, `Dockerfile.gpu`, `docker_*.sh`, `docker_images.md` | CPU class image and GPU training image |
@@ -259,6 +259,6 @@ how to run them.
 | Code, notebooks, utils | this directory |
 | Docker (CPU class image, GPU image) | `Dockerfile`, `Dockerfile.gpu`, `docker_images.md` |
 | Final report | `reports/final_report.md` |
-| Video (10-20 min) | script in `reports/video_script.md`; recording uploaded to the class Drive folder |
+| Video (10-20 min) | recording uploaded to the class Drive folder |
 | Model cards and checkpoints | `deploy/model_card.py`; [huggingface.co/ShigaGo9](https://huggingface.co/ShigaGo9) (public) |
 | Phone demo | `deploy/phone/README.md` |
