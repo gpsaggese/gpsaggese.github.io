@@ -1,0 +1,146 @@
+### [x] Rename the proposal files in research/ideas
+
+- Remove draft, in progress, done since the state should be only captured in STATUS
+  from the table in research/ideas/README.md
+- Update all the references
+
+### [x] Update the schema in research/ideas/README.md
+
+| File | Links | Status | Assignee | Specs Complete | GitHub Issue | Result |
+
+- Remove "Result"
+- Rename "Specs Complete" -> "Specs Reviewed" (yes, no) depending if a human has
+  reviewed them or not (and we are ready to start working)
+- Add priority (high, "") assigned by GP to mark the ones that are more interesting
+  and relevant to current research
+
+- Use this to update research/ideas/README.md
+
+- **Notes**:
+  - New table schema in `research/ideas/README.md`:
+    `| File | Links | Status | Priority | Assignee | Specs Reviewed | GitHub Issue |`
+  - `Specs Reviewed` is `yes` for the 7 rows `in progress` or `done`, `no` for the
+    other 118; `Priority` is empty for all rows
+  - Rows sorted by `Priority`, then `Specs Reviewed`, then file name
+  - Described the two columns in the README text and updated the closing note
+  - Updated `helpers_root/.claude/skills/research_idea.rules.md` and
+    `research_idea.update_readme/SKILL.md` with the new columns, fill rules, and
+    sort order
+
+### [x] Move the proposal from research/ideas/to_review to research/ideas
+
+Update the research/ideas/README.md with the new content
+
+- **Notes**:
+  - Moved the 9 idea files from `research/ideas/to_review/` to `research/ideas/`
+    with `git mv` and removed the empty `to_review/` dir
+  - Replaced the `## Status` block of each file with
+    `## Specs` / `- **Complete Specs**: N%`, since the status lives only in the
+    README table
+  - Added 9 rows to the table in `research/ideas/README.md` (`draft`, empty
+    `Priority`, `Specs Reviewed` = `no`) and re-sorted it
+  - `herdr_approach_for_tmux.md` and
+    `Spurious_Correlations_in_Long_Economic_Time_Series.md` still have no row:
+    left to the task "Update the table research/ideas/README.md"
+
+### [x] Move to tutorials
+
+Move class_project/project_descriptions/all_projects.md
+class_project/project_descriptions/README.md to tutorials
+and update all the references
+
+- **Notes**:
+  - Moved both files with `git mv` to `tutorials/README.md` and
+    `tutorials/all_projects.md`, keeping the names
+  - Rewrote the 551 relative links of `tutorials/README.md` to point to
+    `../class_project/project_descriptions/{DATA605,MSML610}/` and
+    `../class_project/{data605,msml610}/`: all targets exist on disk
+  - Updated the references, including the GitHub URLs, in `class_project/`
+    (`README.md`, `gp/README.md`, `gp/email.*.md`, `todos.md`,
+    `project_descriptions/prompt.*.md`),
+    `msml610/lectures_source/Class_Mechanics.aux.md`, and
+    `policies/how_to_join_the_research_team.md`
+  - Fixed the stale link `class_project/all_projects.md` in
+    `class_project/gp/email.project.md`
+  - Updated 5 files in `helpers_root/.claude/` (`tutorial_specs.rules.md`,
+    `tutorial_in_60_mins.rules.md`, `related_python_packages.rules.md`,
+    `related_python_packages.create/SKILL.md`,
+    `templates/tutorial_specs.template.md`)
+  - Left the old URL in the binary PDFs `{data605,msml610}/lectures_pdf/Lesson01.1-Intro.pdf`
+    until they are regenerated
+  - The other tasks of this file still name the old path
+    `class_project/project_descriptions/README.md`
+
+### [x] Update files
+
+Update
+
+research/ideas/README.md and class_project/project_descriptions/README.md
+
+with the content of
+
+./class_project/data605/Fall2026/chosen_projects.csv
+./class_project/msml610/Fall2026/chosen_projects.csv
+
+Also check the GitHub issues to make sure they are all in sync
+
+- **Notes**:
+  - `class_project/project_descriptions/README.md` is now `tutorials/README.md`
+  - Took the projects from `chosen_projects.csv` and the students and issues from
+    `class_project.csv`, also adding DATA605 River (#834) and igraph (#822), which
+    are missing from `chosen_projects.csv`
+  - Ran `/class_project.update_gh_issues Fall2026`: filled the issue columns of
+    15 rows of `class_project.csv` (DATA605 G1, G3, G4, G6; MSML610 G8 with
+    #854, G24, G25, G26, G30)
+  - `tutorials/README.md`: added the 25 Fall2026 tool tutorials to their rows,
+    appended with `<br>` to the rows already used, with `In_progress` on the
+    blank rows and the `Result` dir when it exists
+  - `research/ideas/README.md`: set `in progress` and filled `Assignee` and
+    `GitHub Issue` for the 21 research ideas of Fall2026
+  - Still open, in `class_project.update_gh_issues.Fall2026.md` (not in git):
+    - No issue for MSML610 G14 (#934 is from the G8 team), G20 (#992 closed,
+      #924 asks for a switch), G37 AutoGluon, G38 trl
+    - G28 `research/Causal_Analysis_of_Agent_Skill_And_Luck/` has no idea file
+    - GitHub project #8: 12 issues of the tables are missing from it
+  - Set `Done` / `done` in the READMEs for the 5 projects `Done` in project #8:
+    MLlib (#656), Polars (#751), Gensim (#782),
+    `Counterfactual_Attribution_of_Agent_Failures.md` (#677),
+    `Mean_Variance_Optimization_with_NN.md` (#760)
+
+### [x] Where to move class_project/how_to_contribute.md
+
+- Is it redudant?
+- Does it apply to both class projects and research?
+
+- **Notes**:
+  - Redundant in part: `class_project/README.md`,
+    `policies/pr_process.how_to_guide.md`, and `research/Noesis/docs/08-how_we_work.md`
+    repeat its branch and PR steps; only the fork and `upstream` sync steps were
+    unique to it
+  - It applies to both: nothing in it is class specific, and both class docs and
+    research docs (onboarding issue template, `pr_process.how_to_guide.md`, Noesis)
+    link to it
+  - Moved it with `git mv` to `policies/fork_and_pr.how_to_guide.md`, next to
+    `pr_process.how_to_guide.md`, and added an intro on who uses it
+  - Fixed the stale repo name `umd_classes` -> `gpsaggese.github.io` in the clone,
+    `upstream`, and commit examples, and replaced `Fixes ...` with
+    `Closes #{issue_number}`, as in `pr_process.how_to_guide.md`
+  - `class_project/README.md` section "Create a Local Branch to Work in" now links
+    to the guide for the fork steps instead of cloning upstream
+  - Updated the references in `README.md`, `CLAUDE.md` (it named a root
+    `how_to_contribute.md` that did not exist), `.github/ISSUE_TEMPLATE/research_onboarding.md`,
+    `policies/pr_process.how_to_guide.md`, `class_project/gp/README.md`,
+    `class_project/gp/email.MSML610_Fall2026.md`, and `research/Noesis/docs/`
+  - Left as is: `research/Noesis/docs/08-how_we_work.md` still uses
+    `Fixes gpsaggese/umd_classes#N` (it has its own `TODO(javin)`), and about 60
+    other files still name the old repo `umd_classes`
+
+### [ ] Update and sync
+
+tutorials/README.md
+
+with 
+
+research/ideas/README.md
+
+### [ ] Update the table research/ideas/README.md with /research_idea.update
