@@ -2,23 +2,30 @@
 
 Chenhongshu Yu (@Ghostbrush) · MSML610 Fall 2026 · Group 25 · [Project issue #1088](https://github.com/gpsaggese/gpsaggese.github.io/issues/1088)
 
-## First checkpoint
+## Milestone 1
 
-The research question is how much a backtest's best Sharpe ratio increases
-when a researcher tries more strategies. This first checkpoint sets up the
-environment and two starter notebooks. Each notebook has one executable cell.
-The API notebook prints `TRADING_DAYS`, and the example notebook prints
-`SEARCH_SIZES`. Both settings come from [backtesting_utils.py](backtesting_utils.py).
-The output is fixed. The synthetic experiment uses random draws and belongs
-to a later checkpoint.
+If every strategy has zero expected excess return, how good can the best
+backtest look just because we tried more strategies?
 
-| Notebook | Expected output after Run All Cells |
-| --- | --- |
-| [backtesting.API.ipynb](backtesting.API.ipynb) | `Trading days per year = 252` |
-| [backtesting.example.ipynb](backtesting.example.ipynb) | `Candidate counts = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)` |
+1. Start with [backtesting.API.ipynb](backtesting.API.ipynb). It generates
+   independent daily returns for 10 candidates. Rank them by their annualized
+   Sharpe over the first 756 trading days, keep the winner's ID, then look up
+   its Sharpe over the next 252 days.
+2. Run [backtesting.example.ipynb](backtesting.example.ipynb) to repeat that
+   choice in 2,000 simulated experiments. Within each experiment, the pool
+   expands from the first candidate to the first 10,000. For speed, the
+   notebook samples the Sharpe scores directly from their exact distribution
+   under the independent, zero-mean Gaussian return model.
 
-Each notebook has a paired `.py` source. No market data or credentials are
-needed to run the cells.
+With seed `1234` and 10,000 candidates, winners averaged 2.232 in sample
+and −0.018 out of sample. Their mean gap was 2.250 Sharpe units. On the 13
+pool sizes, the fit against log(N) had R² = 0.973 and the fit against
+sqrt(log(N)) had R² = 0.982. These fits describe the simulated gap. The
+experiment does not measure the VC dimension of a trading strategy.
+
+The example saves its figure and two CSV tables to the local `results/`
+directory. Both notebooks use [backtesting_utils.py](backtesting_utils.py)
+and run without market data.
 
 ## References
 
@@ -35,7 +42,7 @@ needed to run the cells.
 The project uses the course template's unchanged `Dockerfile` and
 `requirements.txt`. The default `python:3.12-slim` image is sufficient for
 these Python notebooks. It includes JupyterLab and Jupytext for editing the
-paired files, plus NumPy, pandas and Matplotlib for the planned experiment.
+paired files, plus NumPy, pandas and Matplotlib for the simulation.
 
 Start Docker and run these commands from this project directory inside the
 course repository, with its `helpers_root` submodule available. The course
@@ -60,4 +67,6 @@ DOCKER_ENGINE=docker ./docker_jupyter.sh -p 127.0.0.1:8888
 Open [JupyterLab on this computer](http://127.0.0.1:8888/lab) and navigate
 to `git_root/class_project/msml610/Fall2026/projects/UmdTask1088_MSML610_Fall2026_Backtesting_Complexity`.
 Open each notebook, choose the Python 3 kernel if prompted, then select
-**Run → Run All Cells** and compare the output with the table above.
+**Run → Run All Cells**. In the example notebook, the left panel shows the
+winner's mean Sharpe in each period. The right panel shows their mean
+difference and the two fits.
