@@ -817,8 +817,6 @@
 # Review roadmap
 
 - Use this section to plan the review of the dir
-- The checklist of the review is `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/code_tour.md`
-  - It is made from this section by `.claude/skills/review.create_code_tour/SKILL.md`
 - **Purpose**: Train six small models from scratch on math and logic, and measure
   what size and each training stage add
 - Entry points, in run order:
@@ -942,8 +940,8 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/utils.sh` | code | 778 | 39 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/version.sh` | code | 28 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/export_all.sh` | code | 60 | 3 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/README.md` |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 1024 | 35 | yes |  |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | doc | 810 | 27 | no |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 1022 | 35 | yes |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | doc | 800 | 27 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | doc | 662 | 23 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v1.md` | doc | 78 | 3 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v2.md` | doc | 99 | 4 | no |  |  |

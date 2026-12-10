@@ -696,24 +696,14 @@ the total in SU._
     `smoke_cpu.py` with its configuration
   - Notebooks (issue #23, PR #49): `*_utils.py` with its tests, the API notebook and
     the example notebook, both executed inside the CPU image
-  - Phone demo (issue #45, PR #51, in review): export of the six models to GGUF with
+  - Phone demo (issue #45, PR #51, merged): export of the six models to GGUF with
     checks that the tokenizer, the prompt template and the greedy answers match the
     Hugging Face models. It found that the released `tokenizer.json` has another
     form from the one trained (same token ids on all 4,738 GSM8K and ProofWriter
     eval texts), and that taking the first N records of the depth-ordered ProofWriter
     set made accuracy look far higher than on the full set
 
-## 9. Open Items
-
-- [ ] Offline phone demo: the GGUF export, the checks and the results of the six
-      models are in PR #51 (open); the test on a phone in airplane mode is not done
-      (Basil)
-- [ ] Build `Dockerfile.gpu` on an x86 machine with an NVIDIA GPU and run a training
-      script in it (not verified in PR #48)
-- [ ] Final project total of SU, from `sacct`
-- [ ] Video recording of the project
-
-## 10. Related Work
+## 9. Related Work
 
 Each note says what the paper did, and what it means for this project. The notes on
 the five papers named in the assigned idea are from their abstracts.
@@ -770,7 +760,7 @@ the five papers named in the assigned idea are from their abstracts.
   1M to 1.31B parameters, a supervised control at equal compute, and intervals on
   every comparison, with exact match as the only judge
 
-## 11. References
+## 10. References
 
 - 2025, Allal et al., "SmolLM2: When Smol Goes Big - Data-Centric Training of a Small
   Language Model" (https://arxiv.org/abs/2502.02737)
