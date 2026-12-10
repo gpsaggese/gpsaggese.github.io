@@ -1,0 +1,1798 @@
+{
+ "model": "gpt-5.6-terra",
+ "n": 44,
+ "summary": {
+  "rules": {
+   "route_accuracy": 0.4090909090909091,
+   "fully_correct": 0.4090909090909091,
+   "graph_recall": 0.037037037037037035,
+   "graph_fully_correct": 0.037037037037037035
+  },
+  "rules+llm": {
+   "route_accuracy": 0.4090909090909091,
+   "fully_correct": 0.4090909090909091,
+   "graph_recall": 0.037037037037037035,
+   "graph_fully_correct": 0.037037037037037035
+  },
+  "model": {
+   "route_accuracy": 0.9772727272727273,
+   "fully_correct": 0.9772727272727273,
+   "graph_recall": 0.9629629629629629,
+   "graph_fully_correct": 0.9629629629629629
+  }
+ },
+ "rows": [
+  {
+   "id": "G1",
+   "type": "governing_records",
+   "question": "Which decisions govern spi/control-plane-spi/src/main/java/org/eclipse/edc/protocol/spi/DataspaceProfileContextRegistry.java?",
+   "expected": "graph",
+   "expected_lookup": "governing_records",
+   "systems": {
+    "rules": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "rule",
+     "entities": {
+      "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/protocol/spi/DataspaceProfileContextRegistry.java"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "rule",
+     "entities": {
+      "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/protocol/spi/DataspaceProfileContextRegistry.java"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "model",
+     "entities": {
+      "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/protocol/spi/DataspaceProfileContextRegistry.java"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "G2",
+   "type": "governing_records",
+   "question": "What decisions were made about spi/core-spi/src/main/java/org/eclipse/edc/spi/iam/ClaimToken.java?",
+   "expected": "graph",
+   "expected_lookup": "governing_records",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "model",
+     "entities": {
+      "path": "spi/core-spi/src/main/java/org/eclipse/edc/spi/iam/ClaimToken.java"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "G3",
+   "type": "governing_records",
+   "question": "Is there a decision record behind data-protocols/dsp/dsp-virtual/dsp-2025-virtual?",
+   "expected": "graph",
+   "expected_lookup": "governing_records",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "model",
+     "entities": {
+      "path": "data-protocols/dsp/dsp-virtual/dsp-2025-virtual"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "G4",
+   "type": "governing_records",
+   "question": "Show me the ADRs for spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/asset/spi/index/AssetIndex.java",
+   "expected": "graph",
+   "expected_lookup": "governing_records",
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "model",
+     "entities": {
+      "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/asset/spi/index/AssetIndex.java"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "G5",
+   "type": "governing_records",
+   "question": "Who decided how spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/contract/spi/types/offer/ContractDefinition.java should work?",
+   "expected": "graph",
+   "expected_lookup": "governing_records",
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "model",
+     "entities": {
+      "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/contract/spi/types/offer/ContractDefinition.java"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "G6",
+   "type": "governing_records",
+   "question": "Is data-protocols/dsp/dsp-virtual/dsp-2025-virtual covered by any decision record?",
+   "expected": "graph",
+   "expected_lookup": "governing_records",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governing_records",
+     "how": "model",
+     "entities": {
+      "path": "data-protocols/dsp/dsp-virtual/dsp-2025-virtual"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "F1",
+   "type": "governed_files",
+   "question": "Which code does the Participant Context Configuration decision cover?",
+   "expected": "graph",
+   "expected_lookup": "governed_files",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governed_files",
+     "how": "model",
+     "entities": {
+      "record": "2025-10-15-participant-context-config"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "F2",
+   "type": "governed_files",
+   "question": "What files does 2026-05-11-multi-profile-virtual-connector govern?",
+   "expected": "graph",
+   "expected_lookup": "governed_files",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governed_files",
+     "how": "model",
+     "entities": {
+      "record": "2026-05-11-multi-profile-virtual-connector"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "F3",
+   "type": "governed_files",
+   "question": "List the code files linked to the Remove the Atomikos transaction extension record.",
+   "expected": "graph",
+   "expected_lookup": "governed_files",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "governed_files",
+     "how": "model",
+     "entities": {
+      "record": "2026-09-24-remove-atomikos"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "S1",
+   "type": "superseded_by",
+   "question": "Has the Participant Context (EDC Virtual) decision been replaced by anything?",
+   "expected": "graph",
+   "expected_lookup": "superseded_by",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "superseded_by",
+     "how": "model",
+     "entities": {
+      "record": "2025-08-26-participant-context"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "S2",
+   "type": "superseded_by",
+   "question": "Is 2025-08-26-participant-context still the current decision?",
+   "expected": "graph",
+   "expected_lookup": "superseded_by",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "superseded_by",
+     "how": "model",
+     "entities": {
+      "record": "2025-08-26-participant-context"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "S3",
+   "type": "superseded_by",
+   "question": "Which newer record overrides part of Participant Context (EDC Virtual)?",
+   "expected": "graph",
+   "expected_lookup": "superseded_by",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "superseded_by",
+     "how": "model",
+     "entities": {
+      "record": "2025-08-26-participant-context"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "P1",
+   "type": "supersedes",
+   "question": "What did the Per-participant resource identifiers decision replace?",
+   "expected": "graph",
+   "expected_lookup": "supersedes",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "supersedes",
+     "how": "model",
+     "entities": {
+      "record": "2026-09-22-per-participant-resource-ids"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "P2",
+   "type": "supersedes",
+   "question": "Which older record does 2026-09-22-per-participant-resource-ids supersede?",
+   "expected": "graph",
+   "expected_lookup": "supersedes",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "supersedes",
+     "how": "model",
+     "entities": {
+      "record": "2026-09-22-per-participant-resource-ids"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "R1",
+   "type": "references",
+   "question": "Which other records does Participants Identifiers resolution link to?",
+   "expected": "graph",
+   "expected_lookup": "references",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "references",
+     "how": "model",
+     "entities": {
+      "record": "2025-10-29-participant-identifiers"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "type": "referenced_by",
+   "question": "Which records refer back to Dataspace Profile Context?",
+   "expected": "graph",
+   "expected_lookup": "referenced_by",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "referenced_by",
+     "how": "model",
+     "entities": {
+      "record": "2025-05-28-dataspace-profile-context"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "L1",
+   "type": "list_superseded",
+   "question": "Are there any conflicting decision records?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    }
+   }
+  },
+  {
+   "id": "L2",
+   "type": "list_superseded",
+   "question": "List all decisions that have been replaced.",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "L3",
+   "type": "list_superseded",
+   "question": "Which decisions are outdated because a newer one took their place?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "L4",
+   "type": "list_superseded",
+   "question": "Give me every replacement relation between the records.",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "D1",
+   "type": "list_by_date",
+   "question": "What are the most recent decision records?",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "D2",
+   "type": "list_by_date",
+   "question": "Which was the first decision recorded?",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "oldest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "D3",
+   "type": "list_by_date",
+   "question": "Show the latest decisions.",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "T1",
+   "type": "list_stale",
+   "question": "Which decisions may be out of date because the code changed a lot since?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "type": "list_stale",
+   "question": "Which decision is the most stale?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "U1",
+   "type": "list_unlinked",
+   "question": "Which decisions have no code linked to them?",
+   "expected": "graph",
+   "expected_lookup": "list_unlinked",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_unlinked",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "U2",
+   "type": "list_unlinked",
+   "question": "For which decision records could no matching code be found?",
+   "expected": "graph",
+   "expected_lookup": "list_unlinked",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_unlinked",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A1",
+   "type": "reasons",
+   "question": "Why was the Atomikos transaction extension removed?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A2",
+   "type": "reasons",
+   "question": "What trade-offs were considered for participant identifier resolution?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A3",
+   "type": "reasons",
+   "question": "What was the motivation for deprecating the HTTP proxy in the data plane?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A4",
+   "type": "reasons",
+   "question": "How did participant ID resolution evolve across the decision records?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A5",
+   "type": "reasons",
+   "question": "Which decisions go out of their way to preserve backward compatibility for existing single-participant setups?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A6",
+   "type": "reasons",
+   "question": "What are the consequences of making identifiers unique only within a participant context?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A7",
+   "type": "reasons",
+   "question": "Why did the project choose Jersey as its REST framework?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A8",
+   "type": "reasons",
+   "question": "Explain the reasoning behind the DAPS deprecation.",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A9",
+   "type": "reasons",
+   "question": "Did the store and service interfaces for assets change to support participant contexts?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A10",
+   "type": "reasons",
+   "question": "What problem does the Participant Context Configuration record set out to solve?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "A11",
+   "type": "reasons",
+   "question": "How did the decision to remove Atomikos come about?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "K1",
+   "type": "implementation",
+   "question": "How does the connector get the participant ID for a given protocol?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "K2",
+   "type": "implementation",
+   "question": "Which SPI resolves the dataspace profiles a participant is associated with?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "K3",
+   "type": "implementation",
+   "question": "Where in the code are contract definitions stored?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "K4",
+   "type": "implementation",
+   "question": "How does the HTTP data plane build the proxy URL?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "K5",
+   "type": "implementation",
+   "question": "Which class implements the asset index?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "K6",
+   "type": "implementation",
+   "question": "What does DataspaceProfileContextRegistry do?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  }
+ ]
+}

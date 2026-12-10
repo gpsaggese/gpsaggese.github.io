@@ -38,8 +38,8 @@
 | Clean HTML put on the clipboard         | Headings, lists, bold, inline code, code blocks, links, and images are kept |
 
 - The script does the last route, with the fixes below
-- E.g., [How to Use OpenRouter with Simonw's LLM CLI](https://ameersohail.substack.com/p/how-to-use-openrouter-with-simonws)
-  was converted this way
+- E.g., all the posts on https://gpsresearch.substack.com were converted this
+  way
 
 # Setup
 
@@ -116,13 +116,21 @@
 
 - Open the publication's dashboard and click **Create → Article** (not
   **Note**, which is a short social post)
+- Check that the publication switcher (top left) says **GP's AI Research**, not
+  your own Substack
 - Fill in:
   - **Title**: the post's `title`
+    - For a long title, click the subtitle box only after the title has
+      wrapped, or the subtitle ends up inside the title
   - **Subtitle**: the post's `description`, if any
   - **Body**: click "Start writing..." and paste with Cmd+V
     - Wait a few seconds for long posts
     - If nothing is pasted, reload the page (Cmd+R) and paste again
-- Byline: see [Authors](#authors)
+- **Byline**: add **GP Saggese** (the **+** next to your name) and remove your
+  own name (the ✕ on your chip), see [Authors](#authors)
+- To update a post that is already on Substack (e.g., a short version), don't
+  create a new one: **Posts → Published →** the post **→ Edit**, click the body,
+  Cmd+A, then paste
 
 # 4. Check the Draft
 
@@ -132,10 +140,14 @@
   - [ ] Code blocks are in grey boxes with the right line breaks
   - [ ] Images are shown; replace any "Image not found" with an upload
   - [ ] Tables are readable
+  - [ ] No "EDIT & ENTER LATEX EXPRESSIONS HERE" boxes, no raw `flowchart` or
+    `// TODO` lines (see [Known Issues](#known-issues))
+  - [ ] Links to other posts open the live post, not a `.md` file
   - [ ] Nothing is missing at the end
-- Set the date: post settings (bottom right in the editor) → date and time at the
-  bottom → the post's `date`
-  - Set the year first, or the change may not stick
+- **Social preview**: post settings (bottom right in the editor) → **Social
+  preview → Edit → Description** → paste the post's TL;DR, then **Save**
+  - Otherwise Substack uses the first line, "Originally published on ...", as
+    the excerpt in the Archive, in emails, and on social media
 
 # 5. Publish
 
@@ -144,14 +156,31 @@
     - Old posts copied from the website: uncheck it, so subscribers do not get
       a burst of emails for posts that are not new
     - New posts on their publication day: leave it checked
+    - The button says **Send to everyone now** while email is checked, and
+      **Publish now** when it is not
   - **Scheduling**: leave it unchecked to publish now
-- Click **Publish**
+- Click **Publish now** (or **Update now** for a post you edited)
+- Pop-ups you may get:
+  - "Do you want to send this post via email?": for old posts pick **Publish on
+    web only**; leave "Don't ask again" unchecked
+  - Adding subscribe buttons: pick **Publish without buttons**, so the post
+    stays as you checked it
+- **Date**:
+  - New posts go out on their publication day: don't change the date
+  - Old posts copied from the website keep their original date: after
+    publishing, open the post again (**Edit**) → post settings → **Displayed
+    publication date** → the post's `date` (DD/MM/YYYY) → **Done → Continue →
+    Update now**, with "Send via email" unchecked
+    - The date can only be changed after the post is published
 - Open the post in a private window to check that anyone can see it
 
 # 6. Track It
 
 - In the [publishing gsheet](https://docs.google.com/spreadsheets/d/1EXprKVLcm6rkqaxM4GYhthGNq3YQwgMzr1ORf7c8C1I),
-  add the Substack link to the post's row and mark it published
+  add the Substack link to the post's row (**Substack** column) and tick **On
+  Substack**
+- Send the Substack link to whoever posts on LinkedIn (see
+  [`blog_linkedin.how_to_guide.md`](blog_linkedin.how_to_guide.md))
 - For a new blog, also tick "Substack entry created" in its issue (see
   [`blog_publishing.how_to_guide.md`](blog_publishing.how_to_guide.md))
 
@@ -160,13 +189,18 @@
 - Substack shows the people who wrote a post as its byline, while our authors are
   the GitHub handles in the post's `authors:` and in `website/docs/.authors.yml`
 - The script always adds the "Originally published ... by" line with the authors
-- For the byline itself, publish as the publication's own account and remove
-  your own name from the byline (the ✕ on the author chip under the title)
-  - Pending: GP to confirm which Substack account to use for the byline
+- The byline is always **GP Saggese**: add him and remove your own name (the ✕
+  on your chip under the title)
+  - Substack emails GP when he is added to a byline; that's expected
 
 # Known Issues
 
-- Images that are not on the live website must be uploaded by hand, e.g., the
-  images of `how_to.Render_md_from_terminal.md` live in a `draft.*.figs` folder,
-  which the website build skips (`exclude_docs` in `website/mkdocs.yml`)
+| Problem                                                     | What to do                                                                                                   |
+| :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| ```` ```text ```` code blocks turn into empty "EDIT & ENTER LATEX EXPRESSIONS HERE" boxes | Delete the box and paste the code into a code block with the editor's `<>` button, or fix the script to drop the code block language |
+| Links between posts (`[...](how_to.Other_post.md)`) are pasted as `.md` links and break | Replace them by hand with the live post URL (Cmd+K on the link text)                                        |
+| `// TODO` lines in the post are copied as text              | Delete them in the editor before publishing                                                                  |
+| Mermaid blocks (```` ```mermaid ````) show as raw code, since Substack can't draw them | Render them first with `render_images.py -i <post> --action render --run_dockerized`, or replace the block with a one-line flow |
+| Images in a `draft.*.figs` folder show "Image not found", since the website build skips `draft.*` (`exclude_docs` in `website/mkdocs.yml`) | Point the image to `https://media.githubusercontent.com/media/gpsaggese/gpsaggese.github.io/master/<path>` (works for Git LFS files too), or upload it by hand |
+
 - Raw HTML in a post (other than comments and `<div>` tags) is not converted

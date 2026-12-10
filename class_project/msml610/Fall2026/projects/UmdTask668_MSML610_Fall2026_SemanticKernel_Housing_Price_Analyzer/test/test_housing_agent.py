@@ -1,8 +1,9 @@
 """
 Deterministic tests for the housing analysis agent.
 
-The language model is replaced by `ScriptedChatService`, which returns a
-fixed sequence of function calls and a final answer. Everything else is real:
+The language model is replaced by `ScriptedChatService` from the project
+utils, which returns a fixed sequence of function calls and a final answer.
+Everything else is real:
 the `ChatCompletionAgent`, Semantic Kernel's automatic function invocation
 loop, the housing plugin, the models, and the execution trace. The plugin
 uses synthetic data, so no network access, Ollama server, or API key is
@@ -11,91 +12,27 @@ needed.
 
 import asyncio
 import json
-from collections.abc import Callable
-from typing import Any, ClassVar
+import re
 
 import numpy as np
 import pandas as pd
 import pytest
-from pydantic import PrivateAttr
-from semantic_kernel.connectors.ai.chat_completion_client_base import (
-    ChatCompletionClientBase,
-)
-from semantic_kernel.contents import (
-    AuthorRole,
-    ChatHistory,
-    ChatMessageContent,
-    FunctionCallContent,
-)
+from semantic_kernel.contents import AuthorRole, ChatHistory
 
 import housing_agent
 import housing_kernel
+import housing_models
 from housing_plugins import housing_plugin
 from housing_plugins.housing_plugin import HousingAnalysisPlugin
+from UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer_utils import (
+    ScriptedChatService,
+    Turn,
+    cell1_1_synthetic_housing_data,
+    tool_results,
+)
 
 PLUGIN = housing_kernel.PLUGIN_NAME
 N_ROWS = 60
-
-# A scripted model turn: a list of function calls, or a function that builds
-# the final answer from the chat history. A function call is a function name
-# (called with `{}`) or a `(function name, raw JSON arguments)` pair.
-Turn = list[str | tuple[str, str]] | Callable[[ChatHistory], str]
-
-
-class ScriptedChatService(ChatCompletionClientBase):
-    """Chat service that replays scripted turns instead of calling a model."""
-
-    SUPPORTS_FUNCTION_CALLING: ClassVar[bool] = True
-    _turns: list[Turn] = PrivateAttr(default_factory=list)
-    _requests: int = PrivateAttr(default=0)
-    _offered_functions: list[str] = PrivateAttr(default_factory=list)
-
-    def __init__(self, turns: list[Turn]) -> None:
-        super().__init__(ai_model_id="scripted-model")
-        self._turns = list(turns)
-
-    @property
-    def requests(self) -> int:
-        """Return the number of model requests received."""
-        return self._requests
-
-    @property
-    def offered_functions(self) -> list[str]:
-        """Return the functions advertised to the model as tools."""
-        return self._offered_functions
-
-    def _update_function_choice_settings_callback(self):
-        def callback(configuration, settings, choice_type):
-            self._offered_functions = sorted(
-                function.fully_qualified_name
-                for function in configuration.available_functions or []
-            )
-
-        return callback
-
-    async def _inner_get_chat_message_contents(
-        self, chat_history: ChatHistory, settings: Any
-    ) -> list[ChatMessageContent]:
-        turn = self._turns[self._requests]
-        self._requests += 1
-        if callable(turn):
-            return [
-                ChatMessageContent(
-                    role=AuthorRole.ASSISTANT, content=turn(chat_history)
-                )
-            ]
-        calls = []
-        for index, call in enumerate(turn):
-            name, arguments = call if isinstance(call, tuple) else (call, "{}")
-            calls.append(
-                FunctionCallContent(
-                    id=f"call-{self._requests}-{index}",
-                    plugin_name=PLUGIN,
-                    function_name=name,
-                    arguments=arguments,
-                )
-            )
-        return [ChatMessageContent(role=AuthorRole.ASSISTANT, items=calls)]
 
 
 def _synthetic_data() -> tuple[pd.DataFrame, pd.Series]:
@@ -126,16 +63,6 @@ def _failing_loader() -> tuple[pd.DataFrame, pd.Series]:
     raise ConnectionError("dataset download failed")
 
 
-def _tool_results(chat_history: ChatHistory) -> list[str]:
-    """Return the function results that were sent back to the model."""
-    return [
-        str(item.result)
-        for message in chat_history.messages
-        if message.role == AuthorRole.TOOL
-        for item in message.items
-    ]
-
-
 def _run(prompt: str, turns: list[Turn], loader=None, **kwargs):
     service = ScriptedChatService(turns)
     plugin = HousingAnalysisPlugin(data_loader=loader or _synthetic_data)
@@ -149,12 +76,13 @@ def _run(prompt: str, turns: list[Turn], loader=None, **kwargs):
 
 
 def test_agent_offers_only_existing_housing_functions():
-    """The model sees exactly the two existing plugin functions as tools."""
+    """The model sees exactly the three plugin functions as tools."""
     _, service = _run("Hello", [lambda history: "Hi."])
 
     assert service.offered_functions == [
         f"{PLUGIN}-compare_models",
         f"{PLUGIN}-dataset_summary",
+        f"{PLUGIN}-explain_models",
     ]
 
 
@@ -163,7 +91,7 @@ def test_agent_invokes_the_function_chosen_by_the_model():
     loader = CountingLoader()
 
     def answer(history: ChatHistory) -> str:
-        summary = json.loads(_tool_results(history)[-1])
+        summary = json.loads(tool_results(history)[-1])
         return f"The dataset has {summary['rows']} rows."
 
     result, service = _run(
@@ -182,7 +110,7 @@ def test_agent_invokes_the_function_chosen_by_the_model():
 
 def test_compare_models_result_is_returned_to_the_model():
     def answer(history: ChatHistory) -> str:
-        scores = json.loads(_tool_results(history)[-1])
+        scores = json.loads(tool_results(history)[-1])
         return ", ".join(sorted(scores))
 
     result, _ = _run("Which model is better?", [["compare_models"], answer])
@@ -212,7 +140,7 @@ def test_trace_records_function_errors():
     """A failing function is traced as an error and reported to the model."""
 
     def answer(history: ChatHistory) -> str:
-        return _tool_results(history)[-1]
+        return tool_results(history)[-1]
 
     result, _ = _run(
         "Summarize the dataset.", [["dataset_summary"], answer], _failing_loader
@@ -411,7 +339,7 @@ def test_normal_run_has_no_rejected_section():
 
 def test_run_result_includes_metric_check():
     def answer(history: ChatHistory) -> str:
-        summary = json.loads(_tool_results(history)[-1])
+        summary = json.loads(tool_results(history)[-1])
         return f"The dataset has {summary['rows']} rows and 7 features."
 
     result, _ = _run(
@@ -430,3 +358,360 @@ def test_run_agent_rejects_empty_prompt(prompt):
         asyncio.run(
             housing_agent.run_agent(prompt, service=ScriptedChatService([]))
         )
+
+
+def test_explain_models_matches_fitted_models():
+    """Coefficients and importances come from the models of train_models."""
+    X, y = _synthetic_data()
+    models, _ = housing_models.train_models(X, y)
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    result = json.loads(plugin.explain_models())
+
+    linear = result["linear_regression"]
+    assert [c["feature"] for c in linear["coefficients"]] == list(X.columns)
+    assert [c["coefficient"] for c in linear["coefficients"]] == [
+        float(value) for value in models["Linear Regression"].coef_
+    ]
+    assert linear["intercept"] == float(
+        models["Linear Regression"].intercept_
+    )
+    forest = models["Random Forest"]
+    expected = dict(zip(forest.feature_names_in_, forest.feature_importances_))
+    importances = result["random_forest"]["feature_importances"]
+    assert {i["feature"]: i["importance"] for i in importances} == {
+        feature: float(value) for feature, value in expected.items()
+    }
+
+
+def test_explain_models_ranks_importances_from_highest():
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    importances = json.loads(plugin.explain_models())["random_forest"][
+        "feature_importances"
+    ]
+
+    values = [i["importance"] for i in importances]
+    assert values == sorted(values, reverse=True)
+    assert [i["rank"] for i in importances] == list(range(1, 7))
+    # The synthetic price depends only on X1 and X3.
+    assert {i["feature"] for i in importances[:2]} == {"X1", "X3"}
+
+
+def test_explain_models_reports_uci_units():
+    """UCI features get units; the coefficient unit is target per feature."""
+
+    def uci_loader():
+        X, y = _synthetic_data()
+        X.columns = list(housing_plugin.UNITS)[:6]
+        return X, y.rename("Y house price of unit area")
+
+    plugin = HousingAnalysisPlugin(data_loader=uci_loader)
+
+    result = json.loads(plugin.explain_models())
+
+    assert result["target"]["unit"] == "10,000 New Taiwan Dollar per ping"
+    distance = result["linear_regression"]["coefficients"][2]
+    assert distance["feature"] == "X3 distance to the nearest MRT station"
+    assert distance["feature_unit"] == "meter"
+    assert distance["coefficient_unit"] == (
+        "10,000 New Taiwan Dollar per ping per meter"
+    )
+
+
+def test_explain_models_unknown_units_are_null():
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    result = json.loads(plugin.explain_models())
+
+    assert result["target"] == {"name": "price", "unit": None}
+    coefficient = result["linear_regression"]["coefficients"][0]
+    assert coefficient["feature_unit"] is None
+    assert coefficient["coefficient_unit"] is None
+
+
+def test_explain_models_includes_interpretation_notes():
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    notes = " ".join(json.loads(plugin.explain_models())["notes"])
+
+    assert "not directly comparable" in notes
+    assert "not that a feature causes price changes" in notes
+
+
+def test_explain_and_compare_share_one_training(monkeypatch):
+    """explain_models reuses the models trained for compare_models."""
+    trainings = []
+    original_train_models = housing_plugin.train_models
+
+    def counting_train_models(X, y):
+        trainings.append(1)
+        return original_train_models(X, y)
+
+    monkeypatch.setattr(housing_plugin, "train_models", counting_train_models)
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+    fresh = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    plugin.explain_models()
+    comparison = plugin.compare_models()
+    plugin.explain_models()
+
+    assert len(trainings) == 1
+    # Training first through explain_models does not change compare_models.
+    # The parallel Random Forest can differ in the last bit between runs.
+    expected = json.loads(fresh.compare_models())
+    actual = json.loads(comparison)
+    assert actual.keys() == expected.keys()
+    for model, scores in expected.items():
+        assert actual[model] == pytest.approx(scores, rel=1e-12)
+
+
+def test_agent_invokes_explain_models():
+    def answer(history: ChatHistory) -> str:
+        result = json.loads(tool_results(history)[-1])
+        top = result["random_forest"]["feature_importances"][0]
+        return f"The most important feature is {top['feature']}."
+
+    result, _ = _run(
+        "Which feature matters most?", [["explain_models"], answer]
+    )
+
+    assert result.trace.function_names == [f"{PLUGIN}.explain_models"]
+    assert result.trace.records[0].status == "ok"
+    assert result.answer in {
+        "The most important feature is X1.",
+        "The most important feature is X3.",
+    }
+
+
+# #############################################################################
+# Agent evaluation scenarios
+# #############################################################################
+
+
+def _statuses(result) -> dict[str, str]:
+    return {check.metric: check.status for check in result.metric_check.checks}
+
+
+def test_metrics_without_function_calls_are_issues():
+    """A metric that the model states without calling a function is flagged."""
+    result, service = _run(
+        "How good is the Random Forest?",
+        [lambda history: "Random Forest has a test RMSE of 4.10."],
+    )
+
+    assert result.trace.records == []
+    assert service.requests == 1
+    assert not result.metric_check.ok
+    assert result.metric_check.issues == [
+        "RMSE 4.10 is reported, but no compare_models result supports it"
+    ]
+
+
+def test_parallel_calls_in_one_request():
+    """Two calls in one model request both run and share its request index."""
+
+    def answer(history: ChatHistory) -> str:
+        results = [json.loads(r) for r in tool_results(history)]
+        summary = next(r for r in results if "rows" in r)
+        scores = next(r for r in results if "Random Forest" in r)
+        rmse = scores["Random Forest"]["RMSE"]
+        return (
+            f"The dataset has {summary['rows']} rows. Random Forest has a"
+            f" test RMSE of {rmse:.4f}."
+        )
+
+    result, service = _run(
+        "Describe the data and the best model.",
+        [["dataset_summary", "compare_models"], answer],
+    )
+
+    records = result.trace.records
+    assert sorted(r.function for r in records) == [
+        "compare_models",
+        "dataset_summary",
+    ]
+    assert [r.request_index for r in records] == [0, 0]
+    assert all(r.status == "ok" for r in records)
+    assert service.requests == 2
+    statuses = _statuses(result)
+    assert statuses["rows"] == "verified"
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert result.metric_check.ok
+
+
+def test_retry_after_function_error_uses_successful_result():
+    """A failed call is traced, and only the successful retry is checked."""
+    attempts = []
+
+    def flaky_loader():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise ConnectionError("temporary failure")
+        return _synthetic_data()
+
+    def answer(history: ChatHistory) -> str:
+        scores = json.loads(tool_results(history)[-1])
+        return (
+            "Random Forest has a test RMSE of"
+            f" {scores['Random Forest']['RMSE']:.4f}."
+        )
+
+    result, _ = _run(
+        "Compare the models.",
+        [["compare_models"], ["compare_models"], answer],
+        flaky_loader,
+    )
+
+    records = result.trace.records
+    assert [(r.request_index, r.status) for r in records] == [
+        (0, "error"),
+        (1, "ok"),
+    ]
+    assert records[0].error == "ConnectionError: temporary failure"
+    assert len(attempts) == 2
+    statuses = _statuses(result)
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert result.metric_check.issues == []
+
+
+def test_explanation_answer_is_checked_end_to_end():
+    """`run_agent` checks the coefficient and importance in the answer."""
+
+    def answer(history: ChatHistory) -> str:
+        explanation = json.loads(tool_results(history)[-1])
+        coefficient = next(
+            c for c in explanation["linear_regression"]["coefficients"]
+            if c["feature"] == "X3"
+        )
+        top = explanation["random_forest"]["feature_importances"][0]
+        return (
+            f"X3 has a coefficient of {coefficient['coefficient']:+.4f}."
+            f" {top['feature']} has the highest importance,"
+            f" {top['importance']:.4f}."
+        )
+
+    result, _ = _run(
+        "Explain the models.", [["explain_models"], answer]
+    )
+
+    explanation_statuses = {
+        metric: status for metric, status in _statuses(result).items()
+        if " coefficient: " in metric or " importance: " in metric
+    }
+    assert result.trace.function_names == [f"{PLUGIN}.explain_models"]
+    assert len(explanation_statuses) == 2
+    assert set(explanation_statuses.values()) == {"verified"}
+    assert result.metric_check.ok
+
+
+def test_repeated_runs_share_one_plugin(monkeypatch):
+    """Runs that share a plugin reuse its data and models but not traces."""
+    loader = CountingLoader()
+    trainings = []
+    original_train_models = housing_plugin.train_models
+
+    def counting_train_models(X, y):
+        trainings.append(1)
+        return original_train_models(X, y)
+
+    def answer(history: ChatHistory) -> str:
+        scores = json.loads(tool_results(history)[-1])
+        return (
+            "Random Forest has a test RMSE of"
+            f" {scores['Random Forest']['RMSE']:.4f}."
+        )
+
+    monkeypatch.setattr(housing_plugin, "train_models", counting_train_models)
+    plugin = HousingAnalysisPlugin(data_loader=loader)
+    results = [
+        asyncio.run(
+            housing_agent.run_agent(
+                "Compare the models.",
+                service=ScriptedChatService([["compare_models"], answer]),
+                kernel=housing_kernel.create_kernel(plugin),
+            )
+        )
+        for _ in range(2)
+    ]
+
+    assert loader.calls == 1
+    assert len(trainings) == 1
+    for result in results:
+        assert [(r.step, r.function) for r in result.trace.records] == [
+            (1, "compare_models")
+        ]
+    assert results[0].answer == results[1].answer
+    assert _statuses(results[0]) == _statuses(results[1])
+
+
+# #############################################################################
+# Grounding of dataset claims
+# #############################################################################
+
+# These tests show the intended workflow with a scripted model. They do not
+# prove that a live model always follows the instructions.
+
+NYC_QUESTION = (
+    "Can you predict the exact selling price of my apartment in New York"
+    " City? If not, explain why."
+)
+
+
+def test_grounding_rule_is_sent_to_the_model():
+    """The system message sent to the model contains the grounding rules."""
+    system_messages = []
+
+    def capture(history: ChatHistory) -> str:
+        system_messages.extend(
+            str(message.content) for message in history.messages
+            if message.role in (AuthorRole.SYSTEM, AuthorRole.DEVELOPER)
+        )
+        return "Done."
+
+    _run(NYC_QUESTION, [["dataset_summary"], capture])
+
+    assert system_messages == [housing_agent.AGENT_INSTRUCTIONS]
+    instructions = system_messages[0]
+    assert "only using results from dataset_summary" in instructions
+    assert "Call dataset_summary before making such claims" in instructions
+    assert "Sindian District, New Taipei City, Taiwan" in instructions
+    assert "Call only the functions that the question needs" in instructions
+
+
+def test_out_of_scope_prediction_is_grounded_in_dataset_summary():
+    """A refusal describes the dataset with facts from `dataset_summary`."""
+
+    def answer(history: ChatHistory) -> str:
+        summary = json.loads(tool_results(history)[-1])
+        return (
+            "I cannot predict the exact selling price of an apartment in New"
+            " York City. The models were trained on"
+            f" {summary['rows']} rows of property transactions from Sindian"
+            " District, New Taipei City, Taiwan, with"
+            f" {len(summary['features'])} features:"
+            f" {', '.join(summary['features'])}. The target is"
+            f" {summary['target']}, so the models do not apply to New York"
+            " City."
+        )
+
+    result, service = _run(
+        NYC_QUESTION,
+        [["dataset_summary"], answer],
+        cell1_1_synthetic_housing_data,
+    )
+
+    assert result.trace.function_names == [f"{PLUGIN}.dataset_summary"]
+    summary = json.loads(result.trace.records[0].result)
+    for feature in summary["features"]:
+        assert feature in result.answer
+    assert summary["target"] in result.answer
+    for invented in ("lot area", "living area", "number of rooms"):
+        assert invented not in result.answer.lower()
+    statuses = _statuses(result)
+    assert statuses["rows"] == "verified"
+    assert statuses["features"] == "verified"
+    assert result.metric_check.ok
+    # No price is given for the apartment, and no model is trained.
+    assert not re.search(r"\$\s?\d|\d\s*(?:dollars|USD)", result.answer)
+    assert "compare_models" not in [r.function for r in result.trace.records]

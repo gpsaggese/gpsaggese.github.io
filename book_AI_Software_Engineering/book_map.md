@@ -285,7 +285,7 @@
   - [25%]: a Claude Code PR workflow with worktrees and small steps
 - `research/ideas/draft.Tutorial_claude_agent_sdk.md`
   - [25%]: building agents with the Claude Agent SDK
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [20%]: running Claude Code tasks on GitHub and choosing an execution mode
 - `website/docs/blog/posts/how_to.Use_Claude_Code_with_Openrouter.md`
   - [20%]: running the Claude Code harness with other models
@@ -342,11 +342,11 @@
   - [40%]: workflow patterns and advanced features
 - `helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md`
   - [40%]: coding workflows such as implementing TODOs and cleaning up a file
-- `.claude/skills/auto_task.execute_interactively/SKILL.md`
+- `.claude/skills/task.execute_interactively/SKILL.md`
   - [35%]: execute, review, commit loop over a task list
 - `website/docs/blog/posts/draft.how_to.A_queue_of_AI_coding_agents.md`
   - [30%]: a task queue that feeds agents asynchronously
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [30%]: task lists, criticizing the plan, execution modes
 - `website/docs/blog/posts/draft.how_to.How_to_run_Claude_on_GitHub.md`
   - [30%]: `@claude` on issues and PRs as asynchronous help
@@ -354,9 +354,9 @@
   - [25%]: creating a script from scratch with Claude Code
 - `website/docs/blog/posts/draft.how_to.Apply_Coding_AI_to_ML_Data_Science.md`
   - [20%]: coding assistants in ML and data science work
-- `.claude/skills/coding.todoai_gp/SKILL.md`
+- `.claude/skills/todo.ai_gp/SKILL.md`
   - [20%]: implement the TODO items left in a file
-- `.claude/skills/coding.annotate_with_todoai/SKILL.md`
+- `.claude/skills/todo.annotate_with_ai/SKILL.md`
   - [15%]: let the rules write TODOs that the agent implements
 - `book_Agentic_AI/lectures_source/Lesson06.1-Inference_time_techniques.smd`
   - [10%]: iterative refinement with grounded feedback
@@ -542,13 +542,13 @@
   - [35%]: principles and team setup for agentic AI development
 - `website/docs/blog/posts/draft.how_to.My_agentic_engineering_flow.md`
   - [30%]: criticize first, agents do not commit on their own
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [30%]: the human criticizes the plan before execution
 - `helpers_root/docs/coding/all.submit_code_for_review.how_to_guide.md`
   - [25%]: edit code written by AI, test in layers
 - `research/ideas/draft.How_to_measure_LLM_compliance.md`
   - [20%]: measuring how well an LLM follows instructions
-- `.claude/skills/auto_task.criticize/SKILL.md`
+- `.claude/skills/task.criticize/SKILL.md`
   - [20%]: criticize a plan before execution
 - `helpers_root/papers/AIgentic_Development_System/part4.AI_optimized_development.tex`
   - [20%]: guardrails and provenance for autonomous changes
@@ -787,7 +787,7 @@
   - [40%]: analyze and fix failing local tests
 - `.claude/skills/pytest.fix_ci_tests/SKILL.md`
   - [35%]: analyze and fix failing tests in GitHub CI
-- `.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
+- `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
   - [30%]: monitor CI checks and fix failures until they pass
 - `helpers_root/docs/tools/testing_profiling/all.profiling.how_to_guide.md`
   - [30%]: profiling a command, Python code, and notebooks
@@ -795,7 +795,7 @@
   - [30%]: run tests inside the container, pytest logs
 - `helpers_root/docs/build_system/all.pytest_allure.how_to_guide.md`
   - [25%]: test reports for finding failures
-- `.claude/skills/github.get_pr_to_pass_local_tests/SKILL.md`
+- `.claude/skills/github_pr.pass_local_tests/SKILL.md`
   - [25%]: make the local tests pass for a PR
 - `helpers_root/docs/coding/all.coding_style.how_to_guide.md`
   - [25%]: logging levels, assertions, and reporting warnings
@@ -924,33 +924,33 @@
 
 - `helpers_root/docs/planning/all.plan_work.how_to_guide.md`
   - [85%]: planning hierarchy, plan docs, end-to-end plan, progress log
-- `.claude/skills/project.rules.md`
+- `.claude/skills/sw_project.rules.md`
   - [70%]: rules for the PRD, design, plan, progress, and decisions docs
-- `.claude/skills/project.create_plan/SKILL.md`
+- `.claude/skills/sw_project.create_plan/SKILL.md`
   - [60%]: end-to-end plan of a project from its design docs
-- `.claude/skills/auto_task.create_plan_for_feature/SKILL.md`
+- `.claude/skills/task.create_plan_for_feature/SKILL.md`
   - [55%]: break a feature into an ordered PR plan
-- `.claude/skills/project.write_prd/SKILL.md`
+- `.claude/skills/sw_project.write_prd/SKILL.md`
   - [50%]: turn an idea into a PRD
-- `.claude/skills/auto_task.rules.md`
+- `.claude/skills/task.rules.md`
   - [50%]: plan format and executing a task list
 - `helpers_root/docs/planning/all.document_research.how_to_guide.md`
   - [45%]: research log, reproducible research, daily entries
-- `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [45%]: task lists, criticizing the plan, execution modes
 - `website/docs/blog/posts/draft.how_to.A_queue_of_AI_coding_agents.md`
   - [45%]: a task queue, the unit of work, specs
-- `.claude/skills/architecture.write_design/SKILL.md`
+- `.claude/skills/sw_project.write_design/SKILL.md`
   - [40%]: write design docs from the PRD, before the code
-- `.claude/skills/project.update_progress/SKILL.md`
+- `.claude/skills/sw_project.update_progress/SKILL.md`
   - [40%]: update plan, log, and decisions after a merge
 - `helpers_root/docs/work_organization/all.github_projects_process.reference.md`
   - [40%]: sprint process, weekly summary, carryover of unfinished issues
 - `website/docs/blog/posts/draft.how_to.My_agentic_engineering_flow.md`
   - [40%]: spec before code, criticize first, then execute
-- `.claude/skills/auto_task.create_specs_from_todos/SKILL.md`
+- `.claude/skills/task.create_specs_from_todos/SKILL.md`
   - [40%]: turn a list of TODOs into a plan
-- `.claude/skills/auto_task.criticize/SKILL.md`
+- `.claude/skills/task.criticize/SKILL.md`
   - [35%]: review a plan or issue before execution
 - `helpers_root/docs/work_organization/all.organize_your_work.how_to_guide.md`
   - [35%]: golden rules, roles, starting work, organizing research
@@ -1016,7 +1016,7 @@
   - [50%]: C4 diagrams with PlantUML
 - `helpers_root/docs/tools/codebase/all.imports_and_packages.how_to_guide.md`
   - [50%]: package goals, hierarchy, cycle prevention, anatomy of a package
-- `.claude/skills/architecture.write_design/SKILL.md`
+- `.claude/skills/sw_project.write_design/SKILL.md`
   - [45%]: write design docs before the code
 - `research/ideas/draft.AI_Architecture_Decision_Support.md`
   - [45%]: AI support for architecture decisions
@@ -1179,15 +1179,15 @@
   - [45%]: interactive flows, task lists, and stacked PRs
 - `helpers_root/docs/tools/dev_system/all.synchronize_gh_settings.how_to_guide.md`
   - [40%]: synchronize repository settings
-- `.claude/skills/github.split_branch_in_PRs/SKILL.md`
+- `.claude/skills/github_pr.split_branch/SKILL.md`
   - [40%]: split Git changes into small cohesive PRs
-- `.claude/skills/auto_task.execute_with_stacked_prs/SKILL.md`
+- `.claude/skills/task.execute_with_stacked_prs/SKILL.md`
   - [40%]: execute tasks as a stack of branches and PRs
 - `website/docs/blog/posts/draft.how_to.i_git_merge_master.md`
   - [35%]: three flows for catching up with master
 - `research/ideas/draft.Codebase_automerge.md`
   - [35%]: automate stacked-PR splitting and sequential merging
-- `.claude/skills/auto_task.restack/SKILL.md`
+- `.claude/skills/task.restack/SKILL.md`
   - [30%]: propagate reviewed changes down a PR stack
 - `data605/lectures_source/Lesson02.1-Git.smd`
   - [30%]: version control basics, Git remotes, GitHub
@@ -1195,7 +1195,7 @@
   - [25%]: `@claude` on issues and PRs
 - `helpers_root/docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md`
   - [25%]: copy a Git branch with invoke
-- `.claude/skills/github.create_child_pr/SKILL.md`
+- `.claude/skills/github_pr.create_child/SKILL.md`
   - [25%]: build a child PR from the current branch
 - `.claude/skills/git.merge_conflicts/SKILL.md`
   - [20%]: resolve merge, rebase, and cherry-pick conflicts
@@ -1239,7 +1239,7 @@
   - [70%]: general rules, author and reviewer points of view, workflows
 - `helpers_root/docs/tools/ai/all.code_review_tools.reference.md`
   - [60%]: Copilot, Graphite, CodeRabbit, and Deepcode: features and prices
-- `.claude/skills/github.describe_pr_for_review/SKILL.md`
+- `.claude/skills/github_pr.describe/SKILL.md`
   - [50%]: describe a PR in a fixed format, score it, suggest a review order
 - `helpers_root/docs/work_organization/all.use_github.how_to_guide.md`
   - [50%]: PR filing, review, and addressing comments
@@ -1257,7 +1257,7 @@
   - [25%]: opening and following up on a PR
 - `website/docs/blog/posts/draft.how_to.How_to_run_Claude_on_GitHub.md`
   - [25%]: `@claude` on PRs for review help
-- `.claude/skills/github.get_pr_ready_to_merge/SKILL.md`
+- `.claude/skills/github_pr.get_ready_to_merge/SKILL.md`
   - [20%]: get the PR to a state that can be reviewed and merged
 - `helpers_root/docs/planning/all.plan_work.how_to_guide.md`
   - [20%]: from idea to merged PR, review and merge
@@ -1391,7 +1391,7 @@
   - [40%]: automated build and test, release workflow file
 - `helpers_root/docs/tools/testing_profiling/all.codecov.how_to_guide.md`
   - [40%]: coverage upload from the GitHub Actions workflow
-- `.claude/skills/github.get_pr_to_pass_ci_tests/SKILL.md`
+- `.claude/skills/github_pr.pass_ci_tests/SKILL.md`
   - [40%]: monitor CI checks and fix failures until they pass
 - `.claude/skills/pytest.fix_ci_tests/SKILL.md`
   - [35%]: analyze and fix failing tests in GitHub CI
@@ -1405,7 +1405,7 @@
   - [30%]: the workflow that runs Claude on issues and PRs
 - `helpers_root/papers/AIgentic_Development_System/part3.containerized_development.tex`
   - [30%]: integration with CI/CD and quality gates, buildmeister dashboard
-- `.claude/skills/github.get_pr_ready_to_merge/SKILL.md`
+- `.claude/skills/github_pr.get_ready_to_merge/SKILL.md`
   - [30%]: get the PR to a state that can be reviewed and merged
 - `helpers_root/docs/build_system/all.semgrep_workflow.explanation.md`
   - [25%]: Semgrep as a GitHub Actions security gate
@@ -1492,14 +1492,6 @@
 
 | Skill                                          | Chapters           | Description                                                                                          |
 | ---------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `architecture.write_design`                    | 11 (40%), 12 (45%) | Write the design docs of a project from its PRD, before the code                                     |
-| `auto_task.create_plan_for_feature`            | 11 (55%)           | Break a complex feature into an ordered PR plan, with a spec per complex PR                          |
-| `auto_task.create_specs_from_todos`            | 11 (40%)           | Create a plan for fixing a list of TODOs                                                             |
-| `auto_task.criticize`                          | 06 (20%), 11 (35%) | Review a plan or GitHub issue for an `auto_task` before execution                                    |
-| `auto_task.execute_interactively`              | 03 (35%)           | Execute a sequence of tasks in a loop "execute, review, commit"                                      |
-| `auto_task.execute_with_stacked_prs`           | 14 (40%)           | Execute a sequence of tasks as one stack of branches and PRs                                         |
-| `auto_task.restack`                            | 14 (30%)           | Propagate reviewed changes down an existing PR stack, keeping every PR mergeable                     |
-| `coding.annotate_with_todoai`                  | 03 (15%)           | Annotate file with TODOs based on the convention and rule violations                                 |
 | `coding.factor_common_code`                    | 12 (30%)           | Identify and refactor duplicated code into shared functions across Python files                      |
 | `coding.find_doc`                              | 10 (40%)           | Find and summarize documentation for a dir, file, class, or function                                 |
 | `coding.fix_comments`                          | 08 (25%)           | Update docstrings and comments in a Python file without changing logic                               |
@@ -1508,22 +1500,18 @@
 | `coding.fix_type_hints`                        | 07 (30%)           | Fix type hints in a file to follow the typing module conventions                                     |
 | `coding.improve_code_for_humans`               | 10 (10%)           | Make the code more readable and debuggable                                                           |
 | `coding.make_function_private`                 | 12 (15%)           | Identify private or public functions in a file and rename with underscore                            |
-| `coding.todoai_gp`                             | 03 (20%)           | Implement TODO(ai_gp) items in a file: renames, code updates, references                             |
 | `coding_qa.review`                             | 10 (20%), 15 (35%) | Review Python files for bugs, suggest fixes, and provide test cases                                  |
 | `docker.shrink_container`                      | 16 (35%)           | Propose ways to shrink and speed up a Docker container, same behavior                                |
 | `docker.shrink_requirements`                   | 16 (25%)           | Find unused packages in requirements.txt not needed by the project code                              |
 | `docker.use_standard_style`                    | 16 (35%)           | Align Docker files in a project to the standard project template style                               |
 | `docs.add_content`                             | 08 (35%)           | Add content to the docs without redundancy and report skipped parts                                  |
 | `git.merge_conflicts`                          | 14 (20%)           | Resolve git merge, rebase, or cherry-pick conflicts and finalize the operation                       |
-| `github.create_child_pr`                       | 14 (25%)           | Write instructions to build a child PR from the current branch                                       |
-| `github.describe_pr_for_review`                | 15 (50%)           | Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order |
-| `github.get_pr_ready_to_merge`                 | 15 (20%), 17 (30%) | Get the current PR to a state where it can be reviewed and merged                                    |
-| `github.get_pr_to_pass_ci_tests`               | 09 (30%), 17 (40%) | Monitor GitHub CI checks for the current PR and fix any failures until they pass                     |
-| `github.get_pr_to_pass_local_tests`            | 09 (25%)           | Make the local unit tests pass for the current PR                                                    |
-| `github.split_branch_in_PRs`                   | 14 (40%)           | Split current Git changes into small, cohesive PRs to simplify merging                               |
-| `project.create_plan`                          | 11 (60%)           | Write the end-to-end plan of a project from its design docs                                          |
-| `project.update_progress`                      | 11 (40%)           | Update the plan, the log, and the decisions after a PR is merged                                     |
-| `project.write_prd`                            | 11 (50%)           | Turn an idea into a product requirements doc (PRD) for a project                                     |
+| `github_pr.create_child`                       | 14 (25%)           | Write instructions to build a child PR from the current branch                                       |
+| `github_pr.describe`                           | 15 (50%)           | Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order |
+| `github_pr.get_ready_to_merge`                 | 15 (20%), 17 (30%) | Get the current PR to a state where it can be reviewed and merged                                    |
+| `github_pr.pass_ci_tests`                      | 09 (30%), 17 (40%) | Monitor GitHub CI checks for the current PR and fix any failures until they pass                     |
+| `github_pr.pass_local_tests`                   | 09 (25%)           | Make the local unit tests pass for the current PR                                                    |
+| `github_pr.split_branch`                       | 14 (40%)           | Split current Git changes into small, cohesive PRs to simplify merging                               |
 | `pytest.fix_ci_tests`                          | 09 (35%), 17 (35%) | Analyze and fix failure of tests in GitHub CI                                                        |
 | `pytest.fix_local_tests`                       | 09 (40%)           | Analyze and fix failure of local tests                                                               |
 | `readme_file.explain_code`                     | 08 (25%), 10 (45%) | Document a Python file's classes, functions, and relationships in markdown                           |
@@ -1535,10 +1523,22 @@
 | `skill.check_refs`                             | 05 (20%)           | Check the references in all the skill files                                                          |
 | `skill.consolidate_skills`                     | 05 (15%)           | Consolidate and rename skills by topic to remove redundancy                                          |
 | `skill.reorganize_rules`                       | 05 (15%)           | Reorganize the rules in a skill rules file                                                           |
+| `sw_project.create_plan`                       | 11 (60%)           | Write the end-to-end plan of a project from its design docs                                          |
+| `sw_project.update_progress`                   | 11 (40%)           | Update the plan, the log, and the decisions after a PR is merged                                     |
+| `sw_project.write_design`                      | 11 (40%), 12 (45%) | Write the design docs of a project from its PRD, before the code                                     |
+| `sw_project.write_prd`                         | 11 (50%)           | Turn an idea into a product requirements doc (PRD) for a project                                     |
+| `task.create_plan_for_feature`                 | 11 (55%)           | Break a complex feature into an ordered PR plan, with a spec per complex PR                          |
+| `task.create_specs_from_todos`                 | 11 (40%)           | Create a plan for fixing a list of TODOs                                                             |
+| `task.criticize`                               | 06 (20%), 11 (35%) | Review a plan or GitHub issue for a `task` before execution                                          |
+| `task.execute_interactively`                   | 03 (35%)           | Execute a sequence of tasks in a loop "execute, review, commit"                                      |
+| `task.execute_with_stacked_prs`                | 14 (40%)           | Execute a sequence of tasks as one stack of branches and PRs                                         |
+| `task.restack`                                 | 14 (30%)           | Propagate reviewed changes down an existing PR stack, keeping every PR mergeable                     |
 | `testing.fix_unit_tests`                       | 07 (25%)           | Apply the conventions usually not followed in the unit test                                          |
 | `testing.reach_coverage`                       | 07 (35%)           | Increase unit test coverage toward 100 percent for a function or file                                |
 | `testing.update_test_outcomes`                 | 09 (20%)           | Update the expected outcome of failing unit tests                                                    |
 | `testing.write_unit_tests`                     | 07 (40%)           | Propose a plan for unit testing a file and then implement it                                         |
+| `todo.ai_gp`                                   | 03 (20%)           | Implement TODO(ai_gp) items in a file: renames, code updates, references                             |
+| `todo.annotate_with_ai`                        | 03 (15%)           | Annotate file with TODOs based on the convention and rule violations                                 |
 | `tutorial_in_60_mins.propagate_docker_changes` | 16 (15%)           | Sync tutorial and class-project Docker files to match project_template                               |
 
 - 48 of 165 skills map to a chapter (58 skill and chapter pairs)

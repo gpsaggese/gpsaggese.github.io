@@ -190,7 +190,11 @@
 
 # Prompts
 
-- `class_project/prompt.readme.md`: Rules for the project CSV (Team column, GroupId)
+- `.claude/skills/class_project.update_projects/SKILL.md`: Update the project
+  tables
+- `.claude/skills/class_project.update_gh_issues/SKILL.md`: Link the projects to
+  their GitHub issues
+- `.claude/skills/class_project.rules.md`: Rules for the project tables and issues
 - `class_project/project_descriptions/prompt.analysis.md`: Prompt for project
   analysis
 - `class_project/project_descriptions/prompt.update_README.md`: Prompt to update the

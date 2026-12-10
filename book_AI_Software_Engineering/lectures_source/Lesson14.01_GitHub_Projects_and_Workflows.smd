@@ -47,7 +47,7 @@
 * GitHub Objects: Project, Issue, Branch, PR
 // From: helpers_root/docs/work_organization/all.use_github.how_to_guide.md:38 '### Projects'
 // From: helpers_root/docs/work_organization/all.use_github.how_to_guide.md:60 '### Issue'
-// From: .claude/skills/auto_task.rules.md:67 '## One GitHub Issue Is the Unit of Work'
+// From: .claude/skills/task.rules.md:67 '## One GitHub Issue Is the Unit of Work'
 
 ::: columns
 :::: {.column width=60%}
@@ -340,7 +340,7 @@ caption=Four statuses of a lean board: teal for normal flow, red for a blocked i
 
 * Naming an Issue
 // From: helpers_root/docs/work_organization/all.use_github.how_to_guide.md:186 '### Naming an Issue'
-// From: .claude/skills/auto_task.rules.md:74 '## Name Branches and PRs After the Issue'
+// From: .claude/skills/task.rules.md:74 '## Name Branches and PRs After the Issue'
 
 - @Characteristics@ of a good title:
   - Informative, in the form of an action, e.g., _"Do this and that"_
@@ -446,7 +446,7 @@ caption=Four statuses of a lean board: teal for normal flow, red for a blocked i
 * Parent Issues, Sub-Issues, and Splitting Work
 // From: helpers_root/docs/work_organization/all.github_projects_process.reference.md:338 '## Parent and sub-issues'
 // From: helpers_root/docs/work_organization/all.use_github.how_to_guide.md:60 '### Issue'
-// From: .claude/skills/auto_task.rules.md:67 '## One GitHub Issue Is the Unit of Work'
+// From: .claude/skills/task.rules.md:67 '## One GitHub Issue Is the Unit of Work'
 
 - @Definition@: GitHub **sub-issues** break a high-level issue (aka an "Epic")
   into smaller issues under a parent
@@ -468,7 +468,7 @@ caption=Four statuses of a lean board: teal for normal flow, red for a blocked i
 # Pull Request Workflows
 
 * From Issue to Branch
-// From: .claude/skills/auto_task.rules.md:74 '## Name Branches and PRs After the Issue'
+// From: .claude/skills/task.rules.md:74 '## Name Branches and PRs After the Issue'
 // From: helpers_root/docs/tools/git/all.manual_flow.how_to_guide.md:57 '#### `git_create_issue_and_branch.py`'
 // From: helpers_root/docs/tools/git/all.manual_flow.how_to_guide.md:102 '#### `git_branch_create`'
 // From: helpers_root/docs/tools/git/all.git.how_to_guide.md:540 '#### Work in a Worktree'
@@ -743,7 +743,7 @@ caption=A merge joins the branch (orange) and master (green) in a commit M, whil
 // From: data605/lectures_source/Lesson02.2-Git_Branching.smd:344 '* Golden Rule of Rebasing'
 // From: data605/lectures_source/Lesson02.2-Git_Branching.smd:403 '* Rebase vs Merge: Philosophical Considerations'
 // From: helpers_root/docs/tools/git/all.git.how_to_guide.md:600 '### Rebasing'
-// From: .claude/skills/auto_task.execute_with_stacked_prs/SKILL.md:84 '# How the Stack Gets Merged'
+// From: .claude/skills/task.execute_with_stacked_prs/SKILL.md:84 '# How the Stack Gets Merged'
 
 - @Problem@: a rebase abandons existing commits and creates new ones that are
   similar but different
@@ -895,12 +895,12 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
   - _Expensive corrections_: a fix low in the stack must reach every PR above
 
 * Building a Stack
-// From: .claude/skills/auto_task.execute_with_stacked_prs/SKILL.md:6 '# Goal'
-// From: .claude/skills/auto_task.execute_with_stacked_prs/SKILL.md:54 '## Stack Each Following Branch (`_<ID>`)'
+// From: .claude/skills/task.execute_with_stacked_prs/SKILL.md:6 '# Goal'
+// From: .claude/skills/task.execute_with_stacked_prs/SKILL.md:54 '## Stack Each Following Branch (`_<ID>`)'
 // From: website/docs/blog/posts/draft.how_to.Use_GitHub_Stacked_PR_workflow.md:62 '## Building a Stack of Branches'
 // From: website/docs/blog/posts/draft.how_to.Use_GitHub_Stacked_PR_workflow.md:183 '## Adopting Existing Branches into a Stack'
 
-- @Algorithm@: the `auto_task.execute_with_stacked_prs` skill
+- @Algorithm@: the `task.execute_with_stacked_prs` skill
   1. Create the issue and the branch `<BASE>_1` off `master`
   2. Implement the task, run its tests, commit, and push
   3. Create `<BASE>_<ID>` off `<BASE>_<ID-1>`, not off `master`
@@ -922,9 +922,9 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
 
 * Fixing an Earlier Layer
 // From: website/docs/blog/posts/draft.how_to.Use_GitHub_Stacked_PR_workflow.md:115 '## Updating an Earlier PR and Cascading the Fix'
-// From: .claude/skills/auto_task.restack/SKILL.md:6 '# Goal'
-// From: .claude/skills/auto_task.restack/SKILL.md:70 '## Propagate Changes Down the Stack'
-// From: .claude/skills/auto_task.restack/SKILL.md:121 '# Constraints'
+// From: .claude/skills/task.restack/SKILL.md:6 '# Goal'
+// From: .claude/skills/task.restack/SKILL.md:70 '## Propagate Changes Down the Stack'
+// From: .claude/skills/task.restack/SKILL.md:121 '# Constraints'
 
 - @Problem@: a review comment lands on PR `_1`, while PRs `_2` and `_3` build
   on it
@@ -938,7 +938,7 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
     > gh stack rebase --upstack
     > gh stack push
     ```
-  - _Merge forward_ (`auto_task.restack`): merge each branch into the next one,
+  - _Merge forward_ (`task.restack`): merge each branch into the next one,
     bottom-up, with no rebase and no force-push
 
 - @Characteristics@ of a safe merge forward:
@@ -949,7 +949,7 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
   preserves the review history at the cost of merge commits
 
 * Merging a Stack Bottom-Up
-// From: .claude/skills/auto_task.execute_with_stacked_prs/SKILL.md:84 '# How the Stack Gets Merged'
+// From: .claude/skills/task.execute_with_stacked_prs/SKILL.md:84 '# How the Stack Gets Merged'
 // From: website/docs/blog/posts/draft.how_to.Use_GitHub_Stacked_PR_workflow.md:150 '## Merging the Stack'
 // From: research/ideas/draft.Codebase_automerge.md:26 '## Key Examples'
 
@@ -976,7 +976,7 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
 
 * When to Stack and When Not To
 // From: website/docs/blog/posts/draft.how_to.Stacked_PRs_for_agentic_developent.md:175 '## When to Use Each Strategy'
-// From: .claude/skills/auto_task.execute_with_stacked_prs/SKILL.md:20 '# When to Use This Skill'
+// From: .claude/skills/task.execute_with_stacked_prs/SKILL.md:20 '# When to Use This Skill'
 
 ```{=typst}
 #styled-table(
@@ -1003,25 +1003,25 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
 
 * Splitting a Large Branch Into PRs
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:684 '* Splitting Work: Child PRs and Branch Splitting'
-// From: .claude/skills/github.split_branch_in_PRs/SKILL.md:41 '## Propose PRs'
-// From: .claude/skills/github.split_branch_in_PRs/SKILL.md:53 '## Order the PRs'
+// From: .claude/skills/github_pr.split_branch/SKILL.md:41 '## Propose PRs'
+// From: .claude/skills/github_pr.split_branch/SKILL.md:53 '## Order the PRs'
 // From: helpers_root/docs/tools/git/all.manual_flow.how_to_guide.md:537 '### How to Split Large PRs'
 // From: helpers_root/docs/tools/invoke/all.invoke_git_branch_copy.how_to_guide.md:20 '## Introduction'
 
 - @Problem@: a long-lived branch mixes refactoring and behavior changes
   - The reviewer cannot separate _what moved_ from _what changed_
 
-- @Algorithm@: the `github.split_branch_in_PRs` skill
+- @Algorithm@: the `github_pr.split_branch` skill
   1. List the files changed against `origin/master`
   2. Group the tightly coupled changes into PRs
   3. Keep whole files in one PR, and each file with its test file
   4. Order the PRs: low risk and many files first
-  5. Write `github_PR_plan.md`, plus `pr<NUM>.files.txt` and
-     `pr<NUM>.pytest.sh` for each PR
+  5. Write `github_pr.split_branch.<BRANCH>.md`, plus one `*.pr<NUM>.files.txt`
+     and one `*.pr<NUM>.pytest.sh` for each PR
 
 - @Example@: build each child PR from the plan
   ```bash
-  claude> /github.create_child_pr PR2
+  claude> /github_pr.create_child PR2
   ```
 
 - @Key idea@: develop a large feature in one shot, but merge it in small chunks

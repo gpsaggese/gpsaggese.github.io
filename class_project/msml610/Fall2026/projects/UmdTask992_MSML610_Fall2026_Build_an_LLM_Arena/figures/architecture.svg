@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>LLM Arena architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="640" fill="#FFFFFF"/>
+
+  <rect x="80" y="30" width="320" height="60" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+  <text x="240" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">MT-Bench judgments</text>
+  <text x="240" y="75" text-anchor="middle" font-size="12" fill="#4B5563">Hugging Face, pinned commit</text>
+
+  <rect x="500" y="30" width="320" height="60" rx="8" fill="#FFFFFF" stroke="#6B7280" stroke-dasharray="5 4"/>
+  <text x="660" y="55" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">Phase B generation</text>
+  <text x="660" y="75" text-anchor="middle" font-size="12" fill="#4B5563">one model × decoding settings, LLM judge</text>
+
+  <rect x="40" y="128" width="820" height="122" rx="12" fill="none" stroke="#9CA3AF" stroke-dasharray="4 4"/>
+  <text x="56" y="146" font-size="12" fill="#4B5563">Section 1: data layer</text>
+  <line x1="240" y1="90" x2="240" y2="158" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="660" y1="90" x2="660" y2="158" stroke="#4B5563" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+  <rect x="80" y="162" width="320" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="240" y="189" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">Answer bank</text>
+  <text x="240" y="209" text-anchor="middle" font-size="12" fill="#115E59">one row per question, turn, contestant</text>
+
+  <rect x="500" y="162" width="320" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="660" y="189" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">Vote log</text>
+  <text x="660" y="209" text-anchor="middle" font-size="12" fill="#115E59">one row per vote, human or LLM judge</text>
+
+  <line x1="240" y1="226" x2="240" y2="286" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="80" y="290" width="320" height="60" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="240" y="315" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">Voting widget</text>
+  <text x="240" y="335" text-anchor="middle" font-size="12" fill="#1A3FA0">Section 3, blind pairs from the bank</text>
+  <path d="M400 320 L620 320 L620 230" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <path d="M760 226 L760 404" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="40" y="390" width="820" height="110" rx="12" fill="none" stroke="#9CA3AF" stroke-dasharray="4 4"/>
+  <text x="56" y="408" font-size="12" fill="#4B5563">Analyses (read only the vote log)</text>
+
+  <rect x="60" y="424" width="180" height="58" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="150" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">Bradley–Terry</text>
+  <text x="150" y="467" text-anchor="middle" font-size="12" fill="#1A3FA0">Section 2, ratings + CIs</text>
+
+  <rect x="260" y="424" width="180" height="58" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="350" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">Vote budget</text>
+  <text x="350" y="467" text-anchor="middle" font-size="12" fill="#1A3FA0">Section 5, Q1</text>
+
+  <rect x="460" y="424" width="180" height="58" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="550" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">Judge audit</text>
+  <text x="550" y="467" text-anchor="middle" font-size="12" fill="#1A3FA0">Section 4, Q2</text>
+
+  <rect x="660" y="424" width="180" height="58" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="750" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">Category flips</text>
+  <text x="750" y="467" text-anchor="middle" font-size="12" fill="#1A3FA0">Section 6, Q3</text>
+
+  <line x1="450" y1="500" x2="450" y2="532" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="250" y="536" width="400" height="56" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+  <text x="450" y="560" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">Notebooks, README, video</text>
+  <text x="450" y="579" text-anchor="middle" font-size="12" fill="#4B5563">API tour, end-to-end study, results notebook</text>
+
+  <rect x="80" y="610" width="22" height="12" rx="2" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="110" y="620" font-size="12" fill="#374151">Built</text>
+  <rect x="270" y="610" width="22" height="12" rx="2" fill="#FFFFFF" stroke="#2457D6" stroke-dasharray="4 3"/>
+  <text x="300" y="620" font-size="12" fill="#374151">Phase B, by Dec 14</text>
+  <rect x="440" y="610" width="22" height="12" rx="2" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="470" y="620" font-size="12" fill="#374151">Stored table</text>
+</svg>

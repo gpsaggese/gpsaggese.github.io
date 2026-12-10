@@ -19,7 +19,7 @@ Import as:
 
 import river_utils as rivutil
 """
-
+# importing all packages
 import datetime
 import json
 import logging
@@ -32,17 +32,17 @@ import scipy.stats
 
 _LOG = logging.getLogger(__name__)
 
-# Default universe: liquid large caps from different sectors plus the S&P 500
+# default universe: liquid large caps from different sectors plus the S&P 500
 # ETF, which is also used as a market-wide feature.
 DEFAULT_TICKERS = [
-    "SPY",
-    "AAPL",
-    "MSFT",
-    "JPM",
-    "XOM",
-    "JNJ",
-    "WMT",
-    "NVDA",
+    "SPY", # state Street ETF
+    "AAPL", # apple
+    "MSFT", # microsoft
+    "JPM", # JPMorgan Chase & Co
+    "XOM", # exxon Mobil
+    "JNJ", # johnson & Johnson
+    "WMT", # walmart
+    "NVDA", # NVIDIA
 ]
 MARKET_TICKER = "SPY"
 DEFAULT_START = "2010-01-01"
@@ -50,11 +50,7 @@ DEFAULT_END = "2026-10-31"
 DATA_DIR = pathlib.Path(__file__).resolve().parent / "data"
 OHLCV_COLUMNS = ["open", "high", "low", "close", "adj_close", "volume"]
 
-
-# #############################################################################
-# 1. Data acquisition
-# #############################################################################
-
+# 1. data acquisition
 
 def _cache_path(
     tickers: List[str], start: str, end: str, cache_dir: pathlib.Path
@@ -97,7 +93,7 @@ def download_ohlcv(
     if path.exists() and not force:
         _LOG.info("Loading cached data from %s", path)
         return pd.read_parquet(path)
-    # Import lazily so the rest of the module works without network access.
+    # import lazily so the rest of the module works without network access.
     import yfinance as yf
 
     _LOG.info("Downloading %d tickers from Yahoo Finance", len(tickers))
@@ -154,11 +150,7 @@ def _wide_to_long(raw: pd.DataFrame, tickers: List[str]) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None)
     return df.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-
-# #############################################################################
-# 2. Validation and cleaning
-# #############################################################################
-
+# 2. validation and cleaning
 
 def validate_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -205,11 +197,7 @@ def clean_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
     _LOG.info("clean_ohlcv: dropped %d of %d rows", n0 - len(out), n0)
     return out.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-
-# #############################################################################
-# 3. Feature engineering
-# #############################################################################
-
+# 3. feature engineering
 
 def _rsi(close: pd.Series, window: int = 14) -> pd.Series:
     """
@@ -230,17 +218,17 @@ def _ticker_features(g: pd.DataFrame) -> pd.DataFrame:
     g = g.sort_values("date").copy()
     logret = np.log(g["adj_close"]).diff()
     feats = pd.DataFrame({"date": g["date"], "ticker": g["ticker"]})
-    # Lagged returns: `ret_lag0` is today's return (close t-1 to close t).
+    # lagged returns: `ret_lag0` is today's return (close t-1 to close t).
     for lag in range(5):
         feats[f"ret_lag{lag}"] = logret.shift(lag)
     # Multi-day momentum.
     feats["mom_5"] = logret.rolling(5).sum()
     feats["mom_20"] = logret.rolling(20).sum()
-    # Realized volatility.
+    # realized volatility.
     feats["vol_5"] = logret.rolling(5).std()
     feats["vol_20"] = logret.rolling(20).std()
     feats["vol_ratio"] = feats["vol_5"] / feats["vol_20"]
-    # Price relative to moving averages.
+    # price relative to moving averages.
     for w in (10, 50):
         sma = g["adj_close"].rolling(w).mean()
         feats[f"px_to_sma{w}"] = g["adj_close"] / sma - 1
@@ -249,11 +237,11 @@ def _ticker_features(g: pd.DataFrame) -> pd.DataFrame:
     ema12 = g["adj_close"].ewm(span=12, adjust=False).mean()
     ema26 = g["adj_close"].ewm(span=26, adjust=False).mean()
     feats["macd_norm"] = (ema12 - ema26) / g["adj_close"]
-    # Intraday range and where the close sits inside it.
+    # intraday range and where the close sits inside it.
     rng = (g["high"] - g["low"]).replace(0, np.nan)
     feats["hl_range"] = rng / g["close"]
     feats["close_loc"] = ((g["close"] - g["low"]) / rng).fillna(0.5)
-    # Volume surprise relative to the last 20 days.
+    # volume surprise relative to the last 20 days.
     logvol = np.log1p(g["volume"])
     feats["volume_z"] = (logvol - logvol.rolling(20).mean()) / logvol.rolling(
         20
@@ -279,20 +267,22 @@ def build_features(
         [_ticker_features(g) for _, g in df.groupby("ticker")],
         ignore_index=True,
     )
-    # Market context: same-day market return and volatility (known at close t).
+    # market context: same-day market return and volatility (known at close t).
     mkt = feats.loc[
         feats["ticker"] == market_ticker, ["date", "ret_lag0", "vol_20"]
     ].rename(columns={"ret_lag0": "mkt_ret", "vol_20": "mkt_vol_20"})
     feats = feats.merge(mkt, on="date", how="left")
     feats["excess_ret"] = feats["ret_lag0"] - feats["mkt_ret"]
-    # Calendar feature.
+    # calendar feature.
     feats["day_of_week"] = feats["date"].dt.dayofweek
     feature_cols = feature_columns(feats)
     n0 = len(feats)
     # Warm-up rows lack history; the last row per ticker lacks a label.
     feats = feats.replace([np.inf, -np.inf], np.nan)
     feats = feats.dropna(subset=feature_cols + ["target_ret"])
-    _LOG.info("build_features: dropped %d warm-up/unlabeled rows", n0 - len(feats))
+    _LOG.info(
+        "build_features: dropped %d warm-up/unlabeled rows", n0 - len(feats)
+    )
     return feats.sort_values(["date", "ticker"]).reset_index(drop=True)
 
 
@@ -303,11 +293,7 @@ def feature_columns(feats: pd.DataFrame) -> List[str]:
     excluded = {"date", "ticker", "target_ret", "target_up"}
     return [c for c in feats.columns if c not in excluded]
 
-
-# #############################################################################
-# 4. Labels
-# #############################################################################
-
+# 4. labels
 
 def add_direction_label(
     feats: pd.DataFrame, dead_zone: float = 0.0
@@ -328,11 +314,7 @@ def add_direction_label(
     out["target_up"] = out["target_ret"] > 0
     return out.reset_index(drop=True)
 
-
-# #############################################################################
-# 5. Streaming
-# #############################################################################
-
+# 5. streaming
 
 def iter_days(
     panel: pd.DataFrame, feature_cols: List[str], target_col: str = "target_up"
@@ -360,10 +342,7 @@ def iter_days(
         yield date, rows
 
 
-# #############################################################################
-# 6. Prequential evaluation
-# #############################################################################
-
+# 6. prequential evaluation
 
 def run_prequential(
     model: Any,
@@ -402,7 +381,7 @@ def run_prequential(
     pending: List[Tuple[Dict[str, float], Any]] = []
     detector = drift_detector_factory() if drift_detector_factory else None
     for i, (date, rows) in enumerate(iter_days(panel, feature_cols, target_col)):
-        # Labels of the previous day are revealed at today's close.
+        # labels of the previous day are revealed at today's close.
         for x_prev, y_prev in pending:
             model.learn_one(x_prev, y_prev)
         pending = []
@@ -455,11 +434,7 @@ def summarize_predictions(preds: pd.DataFrame) -> pd.Series:
     )
     return pd.Series(out)
 
-
-# #############################################################################
-# 7. Statistical tests
-# #############################################################################
-
+# 7. statistical tests
 
 def binomial_test_vs_baseline(preds: pd.DataFrame) -> Dict[str, float]:
     """
@@ -522,7 +497,9 @@ def block_bootstrap_accuracy(
     }
 
 
-def mcnemar_test(preds_a: pd.DataFrame, preds_b: pd.DataFrame) -> Dict[str, float]:
+def mcnemar_test(
+    preds_a: pd.DataFrame, preds_b: pd.DataFrame
+) -> Dict[str, float]:
     """
     Compare two models evaluated on the same stream with McNemar's test.
 
@@ -538,11 +515,7 @@ def mcnemar_test(preds_a: pd.DataFrame, preds_b: pd.DataFrame) -> Dict[str, floa
     p = scipy.stats.binomtest(n01, n01 + n10, 0.5).pvalue if n01 + n10 else 1.0
     return {"a_right_b_wrong": n01, "a_wrong_b_right": n10, "p_value": p}
 
-
-# #############################################################################
-# Synthetic data (for tests and offline demos)
-# #############################################################################
-
+# synthetic data (for tests and offline demos)
 
 def make_synthetic_ohlcv(
     tickers: Optional[List[str]] = None,
@@ -591,16 +564,12 @@ def make_synthetic_ohlcv(
             )
         )
     df = pd.concat(frames, ignore_index=True)
-    # Make high/low consistent with open.
+    # make high/low consistent with open.
     df["high"] = df[["high", "open", "close"]].max(axis=1)
     df["low"] = df[["low", "open", "close"]].min(axis=1)
     return df.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-
-# #############################################################################
-# 8. Baselines and model comparison
-# #############################################################################
-
+# 8. baselines and model comparison
 
 class PersistenceClassifier:
     """
@@ -656,10 +625,10 @@ def run_walk_forward(
     days = np.sort(panel["date"].unique())
     first_scored = days[warmup_days]
     scored = days[days >= first_scored]
-    # Refit on the first trading day of each period.
+    # refit on the first trading day of each period.
     periods = pd.DatetimeIndex(scored).to_period(refit_period)
     refit_days = scored[np.r_[True, periods[1:] != periods[:-1]]]
-    # Sentinel so the last block runs to the end of the data.
+    # sentinel so the last block runs to the end of the data.
     refit_days = np.append(refit_days, days[-1] + np.timedelta64(1, "D"))
     out = []
     for start, end in zip(refit_days[:-1], refit_days[1:]):
@@ -705,6 +674,7 @@ def compare_models(
         ci = block_bootstrap_accuracy(p, n_boot=n_boot)
         row["acc_ci_low"], row["acc_ci_high"] = ci["ci_low"], ci["ci_high"]
         row["share_pred_up"] = p["y_pred"].mean()
+        row["down_call_accuracy"] = down_call_accuracy(p)
         row[f"mcnemar_p_vs_{reference}"] = (
             np.nan
             if name == reference
@@ -712,3 +682,447 @@ def compare_models(
         )
         rows[name] = row
     return pd.DataFrame(rows).T
+
+# 9. River model comparison
+
+def down_call_accuracy(preds: pd.DataFrame) -> float:
+    """
+    Fraction of "down" predictions that were correct.
+
+    Always predicting "up" is right on the share of up days (about 53%). A
+    model can beat it only if its "down" calls are right more than half the
+    time; otherwise each "down" call replaces a likely hit with a likely miss.
+
+    :param preds: output of `run_prequential` or `run_walk_forward`
+    :return: accuracy of the "down" calls, or NaN if the model never says down
+    """
+    down = preds[~preds["y_pred"]]
+    return float((~down["y_true"]).mean()) if len(down) else float("nan")
+
+
+def make_river_logreg(
+    lr: float = 0.01, l2: float = 0.0, intercept_lr: float = 0.01
+) -> Any:
+    """
+    Build a standardized online logistic regression.
+
+    :param lr: SGD learning rate for the weights (the River default is 0.01)
+    :param l2: L2 penalty that pulls the weights toward zero
+    :param intercept_lr: learning rate for the intercept, which tracks the
+        recent share of up days (the River default is 0.01)
+    :return: River pipeline
+    """
+    from river import compose, linear_model, optim, preprocessing
+
+    return compose.Pipeline(
+        preprocessing.StandardScaler(),
+        # the intercept has its own learning rate, separate from the weights.
+        linear_model.LogisticRegression(
+            optimizer=optim.SGD(lr), l2=l2, intercept_lr=intercept_lr
+        ),
+    )
+
+
+def make_river_models(seed: int = 0) -> Dict[str, Callable[[], Any]]:
+    """
+    Return factories for the River models compared in the example notebook.
+
+    Factories (not model objects) are returned so that every run starts from
+    an untrained model.
+
+    :param seed: random seed for the models that use randomness
+    :return: model name -> callable returning a fresh model
+    """
+    from river import ensemble, forest, naive_bayes, preprocessing, tree
+
+    return {
+        "river_gaussian_nb": lambda: preprocessing.StandardScaler()
+        | naive_bayes.GaussianNB(),
+        "river_hoeffding_tree": lambda: tree.HoeffdingTreeClassifier(),
+        "river_hoeffding_adaptive_tree": (
+            lambda: tree.HoeffdingAdaptiveTreeClassifier(seed=seed)
+        ),
+        "river_adaptive_random_forest": lambda: forest.ARFClassifier(
+            n_models=10, seed=seed
+        ),
+        "river_bagged_hoeffding_trees": lambda: ensemble.BaggingClassifier(
+            tree.HoeffdingTreeClassifier(), n_models=10, seed=seed
+        ),
+    }
+
+
+def run_models(
+    factories: Dict[str, Callable[[], Any]],
+    panel: pd.DataFrame,
+    feature_cols: List[str],
+    *,
+    warmup_days: int = 250,
+) -> Tuple[Dict[str, pd.DataFrame], pd.Series]:
+    """
+    Run `run_prequential` for several models on the same stream.
+
+    :param factories: model name -> callable returning a fresh model
+    :param panel: labeled feature panel
+    :param feature_cols: model input columns
+    :param warmup_days: initial trading days that are not scored
+    :return: predictions per model, and wall-clock seconds per model
+    """
+    import time
+
+    preds, seconds = {}, {}
+    for name, factory in factories.items():
+        start = time.perf_counter()
+        preds[name] = run_prequential(
+            factory(), panel, feature_cols, warmup_days=warmup_days
+        )
+        seconds[name] = time.perf_counter() - start
+        _LOG.info("%s: %.1f s", name, seconds[name])
+    return preds, pd.Series(seconds, name="seconds")
+
+
+def split_preds(
+    preds: Dict[str, pd.DataFrame], split_date: str
+) -> Tuple[Dict[str, pd.DataFrame], Dict[str, pd.DataFrame]]:
+    """
+    Split every model's predictions into a selection period and a test period.
+
+    Choosing settings by looking at the same predictions we report would
+    overstate the chosen model. Settings are chosen on the dates before
+    `split_date` and results are reported on the dates from `split_date` on.
+    Models keep learning through the split; only the scoring is divided.
+
+    :param preds: model name -> predictions
+    :param split_date: first date of the test period, `YYYY-MM-DD`
+    :return: (selection-period predictions, test-period predictions)
+    """
+    cut = pd.Timestamp(split_date)
+    early = {k: v[v["date"] < cut] for k, v in preds.items()}
+    late = {k: v[v["date"] >= cut] for k, v in preds.items()}
+    return early, late
+
+
+# 10. drift and regimes
+
+
+def daily_mean(preds: pd.DataFrame, column: str) -> pd.Series:
+    """
+    Average a per-prediction quantity over the stocks of each trading day.
+
+    :param preds: output of `run_prequential` or `run_walk_forward`
+    :param column: "correct" for the daily accuracy, "up" for the share of
+        stocks that closed higher the next day, or any column of `preds`
+    :return: one value per trading day, indexed by date
+    """
+    # pick the per-prediction values to average.
+    if column == "correct":
+        # 1 when the model called the direction right, 0 otherwise.
+        values = preds["y_true"] == preds["y_pred"]
+    elif column == "up":
+        # 1 when the stock closed higher the next day.
+        values = preds["y_true"]
+    else:
+        values = preds[column]
+    # average over the stocks of each day, so ADWIN sees one value per day.
+    return values.astype(float).groupby(preds["date"]).mean()
+
+
+def detect_drift(
+    series: pd.Series, *, delta: float = 0.002, clock: int = 1
+) -> List[pd.Timestamp]:
+    """
+    Run ADWIN over a daily series and return the dates where it fires.
+
+    ADWIN keeps a window of recent values and drops the older part when the
+    means of the two parts differ by more than chance allows (controlled by
+    `delta`). A detection comes some time after the true change, because
+    ADWIN needs enough new data to be confident.
+
+    :param series: daily values indexed by date, e.g. from `daily_mean`
+    :param delta: confidence parameter; smaller values mean fewer, more
+        certain detections
+    :param clock: check for drift every `clock` values (1 = every day)
+    :return: dates of the detections
+    """
+    from river import drift
+
+    # a fresh detector, so earlier runs never leak into this one.
+    detector = drift.ADWIN(delta=delta, clock=clock)
+    dates = []
+    # feed the days in time order, exactly as they would arrive live.
+    for date, value in series.items():
+        detector.update(float(value))
+        # record the day on which ADWIN became confident of a change.
+        if detector.drift_detected:
+            dates.append(pd.Timestamp(date))
+    return dates
+
+
+def edge_by_period(
+    preds: Dict[str, pd.DataFrame], reference: str, *, period: str = "Y"
+) -> pd.DataFrame:
+    """
+    Accuracy of each model minus the reference model, per calendar period.
+
+    :param preds: model name -> predictions on the same rows
+    :param reference: model to subtract, e.g. "always_up_online"
+    :param period: pandas period, "Y" (year) or "Q" (quarter)
+    :return: models as rows, periods as columns, in accuracy points
+        (0.01 = one percentage point better than the reference)
+    """
+    acc = {}
+    for name, p in preds.items():
+        # 1 for a correct call, 0 for a miss.
+        correct = (p["y_true"] == p["y_pred"]).astype(float)
+        # accuracy within each year (or quarter).
+        acc[name] = correct.groupby(p["date"].dt.to_period(period)).mean()
+    # one row per model, one column per period.
+    acc = pd.DataFrame(acc).T
+    # subtract the reference row: positive means beating the reference.
+    return acc - acc.loc[reference]
+
+
+class FrozenClassifier:
+    """
+    Wrap a River classifier so that it stops learning after `n_updates`.
+
+    Comparing a frozen copy with the same model that keeps learning shows how
+    much continual (online) learning is worth when the market changes.
+    """
+
+    def __init__(self, model: Any, n_updates: int) -> None:
+        # the model being wrapped.
+        self.model = model
+        # how many labels the model may learn before it is frozen.
+        self.n_updates = n_updates
+        # how many labels it has learned so far.
+        self.n_learned = 0
+
+    def learn_one(self, x: Dict[str, float], y: Any) -> None:
+        # learn only until the budget is used up; after that, ignore labels.
+        if self.n_learned < self.n_updates:
+            self.model.learn_one(x, y)
+            self.n_learned += 1
+
+    def predict_proba_one(self, x: Dict[str, float]) -> Dict[Any, float]:
+        # predictions keep working after the model is frozen.
+        return self.model.predict_proba_one(x)
+
+
+# 11. feature ablation and move size
+
+
+# the model inputs, grouped by the kind of information they carry.
+FEATURE_GROUPS = {
+    # past returns and momentum of the stock itself.
+    "returns": [
+        "ret_lag0", "ret_lag1", "ret_lag2", "ret_lag3", "ret_lag4",
+        "mom_5", "mom_20",
+    ],
+    # how much the stock has been moving, regardless of direction.
+    "volatility": ["vol_5", "vol_20", "vol_ratio", "hl_range"],
+    # classic chart indicators and the volume surprise.
+    "technical": [
+        "px_to_sma10", "px_to_sma50", "rsi_14", "macd_norm",
+        "close_loc", "volume_z",
+    ],
+    # what the whole market (SPY) did, and the stock relative to it.
+    "market": ["mkt_ret", "mkt_vol_20", "excess_ret"],
+    # day of the week.
+    "calendar": ["day_of_week"],
+}
+
+
+def feature_sets() -> Dict[str, List[str]]:
+    """
+    Build nested feature sets by adding one group at a time.
+
+    The order goes from the simplest information (the stock's own past
+    returns) to the broadest (market context and calendar), so each step
+    shows what one more kind of information adds.
+
+    :return: set name -> list of feature columns
+    """
+    sets = {}
+    cols: List[str] = []
+    names: List[str] = []
+    for group, group_cols in FEATURE_GROUPS.items():
+        # add this group's columns to everything added so far.
+        cols = cols + group_cols
+        names.append(group)
+        # e.g. "returns+volatility".
+        sets["+".join(names)] = list(cols)
+    return sets
+
+
+def accuracy_by_move_size(
+    preds: pd.DataFrame, panel: pd.DataFrame, *, n_bins: int = 5
+) -> pd.DataFrame:
+    """
+    Accuracy of a model on days with small vs. large next-day moves.
+
+    The move size is only known after the fact, so this is a diagnostic, not
+    something a trader could act on: it asks whether the model's calls are
+    better on the days that matter most for profit and loss.
+
+    :param preds: output of `run_prequential` or `run_walk_forward`
+    :param panel: labeled feature panel with `target_ret`
+    :param n_bins: number of equal-size groups of move size (5 = quintiles)
+    :return: one row per group with the size range, number of predictions,
+        accuracy, share of up moves, and accuracy of the "down" calls
+    """
+    # attach each prediction's actual next-day return.
+    df = preds.merge(
+        panel[["date", "ticker", "target_ret"]], on=["date", "ticker"]
+    )
+    # size of the move, ignoring direction.
+    df["abs_move"] = df["target_ret"].abs()
+    # split the predictions into groups of equal count, smallest moves first.
+    df["move_bin"] = pd.qcut(df["abs_move"], n_bins, labels=False)
+    rows = []
+    for b, g in df.groupby("move_bin"):
+        # "down" calls in this group, to check whether they carry information.
+        down = g[~g["y_pred"]]
+        rows.append(
+            {
+                "move_bin": int(b) + 1,
+                "abs_move_min_pct": 100 * g["abs_move"].min(),
+                "abs_move_max_pct": 100 * g["abs_move"].max(),
+                "n": len(g),
+                "accuracy": (g["y_true"] == g["y_pred"]).mean(),
+                "share_up": g["y_true"].mean(),
+                "down_call_accuracy": (
+                    (~down["y_true"]).mean() if len(down) else np.nan
+                ),
+            }
+        )
+    return pd.DataFrame(rows).set_index("move_bin")
+
+
+# 12. trading backtest
+
+
+def strategy_returns(
+    preds: pd.DataFrame, panel: pd.DataFrame, *, cost_bps: float = 5.0
+) -> pd.DataFrame:
+    """
+    Daily returns of a long/flat strategy built from a model's predictions.
+
+    At the close of day `t`, each stock is held until the close of `t+1` if
+    the model predicts "up", and sold to cash if it predicts "down". The
+    money is split equally across the stocks every day. Cash earns nothing.
+    Each change of position (buying or selling one stock) pays `cost_bps`
+    basis points of the money moved.
+
+    :param preds: output of `run_prequential` or `run_walk_forward`
+    :param panel: labeled feature panel with `target_ret`
+    :param cost_bps: one-way trading cost in basis points (5 = 0.05%)
+    :return: one row per day with gross return, cost, net return, the share
+        of stocks held (exposure) and the share of positions changed
+        (turnover)
+    """
+    # attach each prediction's actual next-day log return.
+    df = preds.merge(
+        panel[["date", "ticker", "target_ret"]], on=["date", "ticker"]
+    )
+    # put each stock's days in order so position changes can be measured.
+    df = df.sort_values(["ticker", "date"])
+    # 1 = hold the stock overnight, 0 = sit in cash.
+    df["position"] = df["y_pred"].astype(float)
+    # convert the log return to a simple return, which adds across stocks.
+    df["simple_ret"] = np.expm1(df["target_ret"])
+    # change in position since the previous day; the first day is a buy
+    # from cash if the model starts long.
+    df["trade"] = (
+        df.groupby("ticker")["position"].diff().fillna(df["position"]).abs()
+    )
+    # what the stock earns while held, and what each trade costs.
+    df["gross"] = df["position"] * df["simple_ret"]
+    df["cost"] = df["trade"] * cost_bps / 1e4
+    # average over the stocks of each day: equal money in each stock.
+    daily = df.groupby("date").agg(
+        gross=("gross", "mean"),
+        cost=("cost", "mean"),
+        exposure=("position", "mean"),
+        turnover=("trade", "mean"),
+    )
+    daily["net"] = daily["gross"] - daily["cost"]
+    return daily
+
+
+def performance_summary(daily: pd.DataFrame, *, periods: int = 252) -> pd.Series:
+    """
+    Summarize a strategy's daily net returns.
+
+    :param daily: output of `strategy_returns`
+    :param periods: trading days per year, used to annualize
+    :return: annual return, annual volatility, Sharpe ratio (with a zero
+        risk-free rate), worst drawdown, total return, average exposure and
+        average daily turnover
+    """
+    net = daily["net"]
+    # growth of $1 invested at the start.
+    equity = (1 + net).cumprod()
+    n_years = len(net) / periods
+    # compound annual growth rate.
+    annual_return = equity.iloc[-1] ** (1 / n_years) - 1
+    annual_vol = net.std() * np.sqrt(periods)
+    # mean over volatility of daily returns, scaled to a year.
+    sharpe = (
+        net.mean() / net.std() * np.sqrt(periods) if net.std() > 0 else np.nan
+    )
+    # worst fall from a previous peak, counting the starting $1 as a peak.
+    with_start = pd.concat([pd.Series([1.0]), equity], ignore_index=True)
+    max_drawdown = (with_start / with_start.cummax() - 1).min()
+    return pd.Series(
+        {
+            "annual_return": annual_return,
+            "annual_vol": annual_vol,
+            "sharpe": sharpe,
+            "max_drawdown": max_drawdown,
+            "total_return": equity.iloc[-1] - 1,
+            "exposure": daily["exposure"].mean(),
+            "daily_turnover": daily["turnover"].mean(),
+        }
+    )
+
+
+def random_timing_sharpes(
+    preds: pd.DataFrame,
+    panel: pd.DataFrame,
+    *,
+    cost_bps: float = 0.0,
+    n_sims: int = 200,
+    seed: int = 0,
+) -> np.ndarray:
+    """
+    Sharpe ratios of random long/flat strategies that hold stocks as often as
+    the model does.
+
+    A strategy that is in cash part of the time has less risk, which can
+    raise its Sharpe ratio without any skill. Random timing with the same
+    share of "up" calls isolates the skill: if the model's Sharpe ratio is
+    not above most of these, its timing adds nothing.
+
+    Compare without trading costs (the default): random calls switch
+    positions far more often than a model does, so with costs they would
+    lose on fees alone and make any model look skillful.
+
+    :param preds: a model's predictions; only the share of "up" calls is used
+    :param panel: labeled feature panel with `target_ret`
+    :param cost_bps: one-way trading cost in basis points (keep at 0 for a
+        fair skill comparison)
+    :param n_sims: number of random strategies
+    :param seed: random seed
+    :return: one Sharpe ratio per random strategy
+    """
+    rng = np.random.default_rng(seed)
+    # how often the model is invested.
+    p_up = preds["y_pred"].mean()
+    sharpes = np.empty(n_sims)
+    for i in range(n_sims):
+        # same rows as the model, but "up" calls drawn at random.
+        fake = preds.copy()
+        fake["y_pred"] = rng.random(len(fake)) < p_up
+        daily = strategy_returns(fake, panel, cost_bps=cost_bps)
+        sharpes[i] = performance_summary(daily)["sharpe"]
+    return sharpes

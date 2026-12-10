@@ -1,0 +1,14 @@
+{
+  "architecture": "aarch64",
+  "packages": {
+    "ddgs": "9.16.1",
+    "huggingface-hub": "2.5.0",
+    "markdownify": "1.2.4",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "smolagents": "1.26.0",
+    "tiktoken": "0.14.0"
+  },
+  "python": "3.12.16",
+  "system": "Linux"
+}
