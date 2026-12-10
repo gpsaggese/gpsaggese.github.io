@@ -47,11 +47,13 @@ breaks
 
 ## When NOT to Use `cc_lint.py`
 
-- For rules that code can check: `lint_text.py` fixes formatting for free and in
-  seconds, while `cc_lint.py` calls an LLM for every rule
-- On tiny or throwaway files: the rules are applied as written, so a 2-line
+- **For rules that code can check**:
+  [`lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
+  fixes formatting for free and in seconds, while `cc_lint.py` calls an LLM for
+  every rule
+- **On tiny or throwaway files**: the rules are applied as written, so a 2-line
   function gets a logger, a docstring, and debug logs
-- When nobody will review the result: always read the diff and run the code
+- **When nobody will review the result**: always read the diff and run the code
 
 # How It Works
 
@@ -90,12 +92,31 @@ breaks
 
 # Real-World Scenarios
 
-- All the runs below use the default model, `claude-haiku-4-5`, on this 2-line
-  file:
+- All the runs below (Dec 2026) use the default model,
+  `claude-haiku-4-5-20251001`, on this 2-line file:
     ```python
     def add(a, b):
         return a+b
     ```
+- Costs are the real cost of each run: in `session` mode, the `total cost`
+  printed at the end is too high, e.g., $1.49 for a $0.21 run
+
+## Setup
+
+- Clone [`helpers`](https://github.com/causify-ai/helpers) and run the commands
+  from the repo root, with the repo on the path:
+    ```bash
+    > export PYTHONPATH=$(pwd)
+    ```
+- Install the two Python packages it needs:
+    ```bash
+    > pip install claude-agent-sdk tqdm
+    ```
+- Install Claude Code and log in: `cc_lint.py` runs it for every rule
+- The examples call `cc_lint.py`: from the repo root, it is
+  `python linters2/cc_lint.py`
+- For markdown files, start Docker, which `lint_text.py` needs
+    - On macOS, also set `CSFY_DOCKER_ENGINE=docker`
 
 ## Scenario 1: Preview the Prompt with `--dry_run`
 
@@ -105,7 +126,7 @@ breaks
     ```
 - It picks the `coding` topic, splits it into 14 rule chunks, and writes the
   full prompt to `tmp.cc_lint_dry_run.txt`
-- Use it to check which rules apply before spending anything
+- It is free: use it to check which rules apply before spending anything
 
 ## Scenario 2: Flag a Python File with `--add_todos`
 
@@ -113,8 +134,8 @@ breaks
     ```bash
     > cc_lint.py --files tmp_ccl/example.py --add_todos
     ```
-- After 14 chunks in about 2.5 minutes, the code is untouched and 2 TODOs point
-  to the broken rules:
+- After 14 chunks, in about 2.5 minutes and $0.22, the code is untouched and 2
+  TODOs point to the broken rules:
     ```python
     # TODO(ai_gp): Add type hints and docstring following template style
     # (coding.rules.md:## Follow the Coding Style From the Template)
@@ -123,7 +144,6 @@ breaks
     def add(a, b):
         return a+b
     ```
-- A reviewer can check each TODO against the rule it names, and decide
 
 ## Scenario 3: Fix a Python File
 
@@ -131,7 +151,7 @@ breaks
     ```bash
     > cc_lint.py --files tmp_ccl/example.py
     ```
-- In about 1.5 minutes, the 2 lines become 19:
+- In about 1.5 minutes and $0.21, the 2 lines become 19:
 
     ```python
     import logging
@@ -155,10 +175,8 @@ breaks
         return result
     ```
 
-- The type hints, the docstring, and the debug logs each come from a rule in
-  `coding.rules.md`
-- On real code this is the house style; on a 2-line function it is more than
-  needed
+- Each change comes from a rule in `coding.rules.md`: the house style on real
+  code, but more than a 2-line function needs
 
 ## Scenario 4: Session vs Stateless on the Same File
 
@@ -166,13 +184,60 @@ breaks
     ```bash
     > cc_lint.py --files tmp_ccl/example.py --mode stateless
     ```
-- It took about 4 minutes instead of 1.5, about twice the cost, and the result
-  does not run:
-    - `import hprint` instead of `import helpers.hprint as hprint`
+- It took about 4 minutes and $0.41, against 1.5 minutes and $0.21 in Scenario
+  3, and the 2 lines become 40 that do not run:
+
+    ```python
+    """
+    Example stateless utility module for basic operations.
+    """
+    import logging
+    import sys
+    from typing import Any
+
+    import hprint
+
+    # #############################################################################
+    # Logging
+    # #############################################################################
+
+    _LOG = logging.getLogger(__name__)
+
+    # #############################################################################
+    # Configuration
+    # #############################################################################
+
+    # Validate platform compatibility before running.
+    if sys.platform not in ('linux', 'darwin'):
+        _LOG.error("This script only supports Linux and macOS")
+        sys.exit(1)
+
+    # #############################################################################
+    # Utility Functions
+    # #############################################################################
+
+    def add(a: Any, b: Any) -> Any:
+        """
+        Add two values together.
+
+        :param a: First value to add
+        :param b: Second value to add
+        :return: Sum of `a` and `b`
+        """
+        _LOG.debug(hprint.to_str("a b", a=a, b=b))
+        result = a + b
+        _LOG.debug("return=%s", result)
+        return result
+    ```
+
+- Compared with Scenario 3:
+    - `import hprint` instead of `import helpers.hprint as hprint`, so the
+      import fails
     - `hprint.to_str("a b", a=a, b=b)`, but `to_str()` has no `a` and `b`
       arguments
     - A new `sys.exit(1)` when not on Linux or macOS, from the rule "Only Linux
       and MacOS"
+    - `Any` instead of `int`, and a module docstring guessed from the file name
 - In `stateless`, each rule sees the file but not the conversation that changed
   it, so each rule makes its own guesses
 - Use `session` when rules depend on each other, and run the code after any fix
@@ -183,15 +248,15 @@ breaks
     ```bash
     > cc_lint.py --files tmp_ccl/idea.md --add_todos
     ```
-- After 12 chunks, it adds 6 TODOs:
+- After 12 chunks, in about 4.5 minutes and $0.37, it adds 6 TODOs:
     - 3 for the "List of Items" rule, e.g., `Existing code:` should be
       `**Existing code**:`
     - 2 for headers that are not capitalized, e.g., `Next steps`
     - 1 to turn a numbered list into bullets
-- For markdown, `cc_lint.py` also runs `lint_text.py` on the file, which needs
-  Docker
-    - On macOS, set `CSFY_DOCKER_ENGINE=docker`
-- `lint_text.py` fixes the 2 header TODOs by itself, with code, in a second
+- For markdown, `cc_lint.py` runs `lint_text.py` on the file after the LLM pass,
+  so the LLM flags the 2 headers before `lint_text.py` gets to them
+- Running `lint_text.py` alone on the same file fixes the 2 headers by itself,
+  with code, in a second
     - Run the code checks first, and use the LLM for the rules that need
       judgment
 
@@ -217,7 +282,8 @@ breaks
 
 ## Choose the Model
 
-- `--model` picks another model (default: `claude-haiku-4-5-20251001`)
+- `--model` picks another model (default as of Dec 2026:
+  `claude-haiku-4-5-20251001`)
 
 # Comparison with Alternatives
 
@@ -233,6 +299,7 @@ breaks
 
 - [`linters2/cc_lint.py`](https://github.com/causify-ai/helpers/blob/master/linters2/cc_lint.py)
 - [`linters2/cc_lint.README.md`](https://github.com/causify-ai/helpers/blob/master/linters2/cc_lint.README.md)
+- [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
 - [`dev_scripts_helpers/ai/cc_lib.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/ai/cc_lib.py)
 - [`.claude/skills/coding.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/coding.rules.md)
 - [`.claude/skills/markdown.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/markdown.rules.md)
