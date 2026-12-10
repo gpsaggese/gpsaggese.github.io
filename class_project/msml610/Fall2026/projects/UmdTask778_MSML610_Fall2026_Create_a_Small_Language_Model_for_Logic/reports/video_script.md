@@ -141,7 +141,8 @@ the sampler. We found it
 through the importance-sampling ratio, and the code now stops itself if it
 happens again."
 
-**B (optional phone demo, 1 minute):** "Small also means it runs on a phone.
+**B (optional phone demo, 1 minute; only if the airplane-mode test in
+`deploy/phone/README.md`, Step 5, passed):** "Small also means it runs on a phone.
 This is the 119M model converted to GGUF, running in PocketPal AI in airplane
 mode." *(Ask one problem from `deploy/phone/demo_problems.md`, show the steps
 and the answer.)* "The conversion script checks that the phone model gives the

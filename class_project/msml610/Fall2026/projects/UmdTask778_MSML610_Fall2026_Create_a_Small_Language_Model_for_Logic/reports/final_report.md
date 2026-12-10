@@ -39,8 +39,9 @@ Main findings:
    (M1) and word problems (M3), for the GRPO models. The 50M model scores
    80-93% (arithmetic) and 88-96% (word problems) at 2-4 steps; the 10M
    model falls to 66% and 49% at 3 and 4 arithmetic steps, the 1M model to
-   14% at 3. Above 50M the gains per size doubling become small for 2-4
-   steps.
+   14% at 3. 50M is exactly at the line (80.0% at 4 arithmetic steps), so
+   the threshold lies between 10M and 119M rather than sharply at 50M. Above
+   50M the gains per size doubling become small for 2-4 steps.
 2. **Pretraining data decides real-benchmark ability.** A 125M model pretrained
    only on our synthetic data scores 0.6% on GSM8K; a 119M model pretrained on
    90% real math text scores 36.5%. (The two runs also differ in tokens, 2.5B
@@ -320,6 +321,11 @@ Training used 1-4 steps; 5-8 steps were never seen.
   every length from 2 to 4 steps, on both arithmetic (here: 80-93%) and word
   problems (below: 88-96%), GRPO models. Going from 50M to 1.31B (26x
   larger) adds 5-12 arithmetic points in that range.
+- **50M is exactly at the line**: 80.0% at 4 arithmetic steps (124 of 155
+  problems; 95% interval about 74-86%). Another test sample could put it on
+  either side of 80%, so the answer is "between 10M and 119M, at about 50M",
+  not a sharp boundary. The next size, 119M, clears the line with 85.2% at 4
+  steps.
 - Larger models extrapolate further: at 6 unseen steps, 45% (50M) vs 80%
   (1.31B).
 
@@ -487,11 +493,14 @@ of the cost at 1M-10M and 6% at 1.31B.
 - **Phone demo** (`deploy/phone/README.md`). `deploy/gguf_export.py` converts a
   checkpoint to GGUF (f16, Q8_0, Q4_K_M) for llama.cpp-based phone apps, with
   the chat template embedded, and checks that the GGUF tokenizer and greedy
-  outputs match the Hugging Face model. On the six released models every
-  check passed (907 / 907 identical token ids, 20 / 20 identical greedy
-  answers), and the files to ship (6 MB at 1M to 831 MB at 1.31B) score
-  within noise of the original models (`results/phone/`). The demo runs fully
-  offline on the phone.
+  outputs match the Hugging Face model; a token or template mismatch stops
+  the export. On the six released models every check passed (907 / 907
+  identical token ids, both template cases, 40 / 40 identical greedy answers:
+  20 GSM8K and 20 ProofWriter), and the files to ship (6 MB at 1M to 831 MB
+  at 1.31B) score within noise of the original models (`results/phone/`).
+  These checks ran on a laptop CPU with llama.cpp. The test on a real phone
+  in airplane mode is not done yet, so running offline on a phone is the
+  goal, not a verified result.
 
 ## 11. Reproducibility
 
@@ -510,8 +519,9 @@ of the cost at 1M-10M and 6% at 1.31B.
 
 - **Answer to the assigned question:** with our recipe, about **50M
   parameters** is the smallest reliable size (≥ 80% at 2-4 steps, GRPO
-  models: 80-93% on arithmetic, 88-96% on word problems); 10M models handle
-  1-2 steps; 1M models handle single steps only.
+  models: 80-93% on arithmetic, 88-96% on word problems), exactly at the
+  line (80.0% at 4 arithmetic steps); 10M models handle 1-2 steps; 1M models
+  handle single steps only.
 - **Compared with stories:** no Kids_Book sibling results exist, so the
   comparison rests on the literature: TinyStories reports coherent stories
   below 10M total parameters, while reliable multi-step reasoning here needs

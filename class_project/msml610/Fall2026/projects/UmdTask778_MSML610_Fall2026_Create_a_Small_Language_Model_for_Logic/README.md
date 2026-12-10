@@ -24,7 +24,8 @@ reinforcement learning with a correctness reward (GRPO).
 - **~50M parameters is the smallest size with reliable multi-step
   reasoning.** *Reliable* means at least 80% accuracy at every length from 2
   to 4 steps, on both synthetic arithmetic and word problems (GRPO models):
-  50M scores 80-93% and 88-96%; 10M falls to 49% at 4 arithmetic steps.
+  50M scores 80-93% and 88-96%, exactly at the line at 4 arithmetic steps
+  (80.0%); 10M falls to 49% at 4 arithmetic steps.
 - Pretraining provides almost all of the GSM8K ability: SFT and RFT move it by
   less than 2.5 points, and GRPO adds a significant 3-5 points only at 10M and
   119M. Post-training is what teaches the logic task (ProofWriter 0.4-13% after
@@ -218,7 +219,8 @@ The learning rates and step counts of each size are recorded in
 
 **6. Release and phone demo**: `deploy/prepare_release.py` and
 `deploy/upload_hf.py` (Hugging Face), `deploy/phone/README.md` (GGUF files for
-llama.cpp phone apps, fully offline).
+llama.cpp phone apps; checked on a laptop, the on-phone airplane-mode test is
+not done yet).
 
 ## Design Decisions
 
