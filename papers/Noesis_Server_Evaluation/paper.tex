@@ -1,0 +1,64 @@
+\input{papers/template/style.tex}
+
+% ##############################################################################
+% Notation shared with the Noesis white paper (`papers/Noesis`).
+% ##############################################################################
+
+% Protocol names.
+\newcommand{\Noesis}{\textsc{Noesis}}
+\newcommand{\NoesisMarket}{\textsc{NoesisMarket}}
+\newcommand{\NoesisServer}{\textsc{NoesisServer}}
+
+\newtheorem{problem}{Problem}[section]
+\newtheorem{example}{Example}[section]
+
+% Contract attributes, as in the intelligence-contract definition of the white paper.
+\newcommand{\ntasksattr}{\textnormal{\texttt{n\_tasks}}}
+\newcommand{\sclassattr}{\textnormal{\texttt{s\_class}}}
+\newcommand{\rminattr}{\textnormal{\texttt{R\_min}}}
+\newcommand{\priceattr}{\textnormal{\texttt{P}}}
+
+% Contract attributes of the MVP implementation only.
+\newcommand{\lmaxattr}{\textnormal{\texttt{L\_max}}}
+\newcommand{\qminattr}{\textnormal{\texttt{Q\_min}}}
+
+% Notation specific to this paper.
+\newcommand{\bank}{\mathcal{B}}
+\newcommand{\family}{\mathcal{F}}
+\newcommand{\grade}{\mathrm{grade}}
+\newcommand{\acc}{\mathrm{acc}}
+
+% Table icons for the comparison tables.
+\newcommand{\ngood}{\textbf{\textcolor{green!50!black}{+}}}
+\newcommand{\npartial}{\textbf{\textcolor{yellow!85!black}{o}}}
+\newcommand{\nbad}{\textbf{\textcolor{red!70!black}{-}}}
+
+\begin{document}
+  \input{papers/Noesis_Server_Evaluation/01_introduction.tex}
+
+  \input{papers/Noesis_Server_Evaluation/02_background.tex}
+
+  \input{papers/Noesis_Server_Evaluation/03_architecture.tex}
+
+  \input{papers/Noesis_Server_Evaluation/04_bank_and_grading.tex}
+
+  \input{papers/Noesis_Server_Evaluation/05_calibration.tex}
+
+  \input{papers/Noesis_Server_Evaluation/06_probing.tex}
+
+  \input{papers/Noesis_Server_Evaluation/07_verdict.tex}
+
+  \input{papers/Noesis_Server_Evaluation/08_drift_detectors.tex}
+
+  \input{papers/Noesis_Server_Evaluation/09_drift_experiments.tex}
+
+  \input{papers/Noesis_Server_Evaluation/10_validation.tex}
+
+  \input{papers/Noesis_Server_Evaluation/11_related_work.tex}
+
+  \input{papers/Noesis_Server_Evaluation/12_limitations.tex}
+
+  \input{papers/Noesis_Server_Evaluation/13_conclusion.tex}
+
+  \input{papers/Noesis_Server_Evaluation/reference.tex}
+\end{document}

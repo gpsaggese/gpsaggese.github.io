@@ -1,0 +1,18 @@
+{
+  "stage": "m4_sokoban_blame_v1",
+  "mode": "preflight",
+  "design_sha256": "35e357f0c229046587d6198c965b218f7e31872b3e9a14af06e7c1736b21b804",
+  "jobs_total": 400,
+  "jobs_recorded": 400,
+  "preflight_ok": 400,
+  "completed": 0,
+  "won": 0,
+  "errors": 0,
+  "interrupted_pending": 0,
+  "model_calls": 0,
+  "cost_usd": 0,
+  "elapsed_seconds": 33,
+  "budget": {
+    "api_calls": 0
+  }
+}

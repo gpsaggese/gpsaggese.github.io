@@ -1,0 +1,9 @@
+task_id,correct,model_id,framework,steps,tokens,run_date
+0383a3ee-47a7-41a4-b493-519bdefe0488,False,openai/gpt-oss-120b,smolagents==1.26.0,7,26561,2026-12-02
+11af4e1a-5f45-467d-9aeb-46f4bb0bf034,True,openai/gpt-oss-120b,smolagents==1.26.0,1,2173,2026-12-02
+23dd907f-1261-4488-b21c-e9185af91d5e,False,openai/gpt-oss-120b,smolagents==1.26.0,7,22020,2026-12-02
+305ac316-eef6-4446-960a-92d80d542f82,False,openai/gpt-oss-120b,smolagents==1.26.0,7,24745,2026-12-02
+3cef3a44-215e-4aed-8e3b-b1e3f08063b7,False,openai/gpt-oss-120b,smolagents==1.26.0,2,5254,2026-12-02
+3f57289b-8c60-48be-bd80-01f8099ca449,False,openai/gpt-oss-120b,smolagents==1.26.0,7,24683,2026-12-03
+42576abe-0deb-4869-8c63-225c2d75a95a,False,openai/gpt-oss-120b,smolagents==1.26.0,1,2501,2026-12-03
+50ec8903-b81f-4257-9450-1085afd2c319,False,openai/gpt-oss-120b,smolagents==1.26.0,7,26000,2026-12-03

@@ -58,8 +58,8 @@
 
 - AI Workflows: Topics, Skills, and Rules:
   `helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md`
-- Auto_task Workflow: From Task List to Merged PR:
-  `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+- Task Workflow: From Task List to Merged PR:
+  `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
 - How to Create a PR With Claude Code:
   `helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`
 - Plan Work, with the sequence of skills from idea to merged PR:
@@ -94,28 +94,23 @@ topic.
   `helpers_root/.claude/skills/skill.rules.md`
 - Templates (directory):
   `helpers_root/.claude/templates/`
-- Rules for auto_task Plans:
-  `helpers_root/.claude/skills/auto_task.rules.md`
+- Rules for task Plans:
+  `helpers_root/.claude/skills/task.rules.md`
 - Rules for Project Docs (PRD, design, plan, progress log, decisions):
-  `helpers_root/.claude/skills/project.rules.md`
+  `helpers_root/.claude/skills/sw_project.rules.md`
 - Skills for Project Docs:
-  `helpers_root/.claude/skills/project.write_prd/SKILL.md`,
-  `helpers_root/.claude/skills/architecture.write_design/SKILL.md`,
-  `helpers_root/.claude/skills/project.create_plan/SKILL.md`,
-  `helpers_root/.claude/skills/project.update_progress/SKILL.md`
-- Project Doc Templates:
-  `helpers_root/.claude/templates/project_prd.template.md`,
-  `helpers_root/.claude/templates/project_design.template.md`,
-  `helpers_root/.claude/templates/project_plan.template.md`,
-  `helpers_root/.claude/templates/project_progress.template.md`,
-  `helpers_root/.claude/templates/project_decisions.template.md`,
-  `helpers_root/.claude/templates/project_how_we_work.template.md`
+  `helpers_root/.claude/skills/sw_project.write_prd/SKILL.md`,
+  `helpers_root/.claude/skills/sw_project.write_design/SKILL.md`,
+  `helpers_root/.claude/skills/sw_project.create_plan/SKILL.md`,
+  `helpers_root/.claude/skills/sw_project.update_progress/SKILL.md`
+- Project Doc Templates: `helpers_root/docs/planning/template/`, one file per doc
+  of the project
 - PR Description Template:
-  `helpers_root/.claude/templates/github_PR_description.template.md`
+  `helpers_root/.claude/templates/github_pr_description.template.md`
 - AI Instruction Template:
   `helpers_root/.claude/templates/ai.instruction_template.md`
-- auto_task Template:
-  `helpers_root/.claude/templates/auto_task.template.md`
+- task Template:
+  `helpers_root/.claude/templates/task.template.md`
 - Implementation Spec Template:
   `helpers_root/.claude/templates/specs.template.md`
 - Code Reviewer Agent:

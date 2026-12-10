@@ -4,3 +4,15 @@ numpy
 pandas
 seaborn
 tqdm
+chromadb==1.5.9
+lizard==1.25.0
+markdown-it-py==4.0.0
+networkx==3.5
+openai==2.31.0
+python-dotenv
+rank_bm25
+tiktoken==0.12.0
+torch==2.8.0
+transformers==5.22.1
+jsonschema==4.25.1
+pytest==8.3.5

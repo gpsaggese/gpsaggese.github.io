@@ -1,0 +1,18 @@
+{
+  "stage": "m4_sokoban_runs_v1",
+  "mode": "preflight",
+  "design_sha256": "d4d8c6ccd7d4ea54fa448de196a3e4a0ed236ea68c0e8c09440f07632fab7d79",
+  "jobs_total": 30,
+  "jobs_recorded": 30,
+  "preflight_ok": 30,
+  "completed": 0,
+  "won": 0,
+  "errors": 0,
+  "interrupted_pending": 0,
+  "model_calls": 0,
+  "cost_usd": 0,
+  "elapsed_seconds": 3,
+  "budget": {
+    "api_calls": 0
+  }
+}

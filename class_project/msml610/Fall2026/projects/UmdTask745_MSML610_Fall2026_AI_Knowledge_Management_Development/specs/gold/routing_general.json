@@ -1,0 +1,47 @@
+{
+  "status": "DRAFT, single annotator, needs teammate review",
+  "guideline": "General questions with no file path, record id or record title in them, worded the way a developer might ask without knowing the corpus. Same labels as routing.json: graph (exact lookup over the decision graph), adr (search decision text), code (search source). Only the list lookups can apply when no entity is named. Written after the first routing set, and the router prompt was not changed in between. Questions that could fairly go two ways were left out, so this set is easier than real traffic.",
+  "items": [
+    {"id": "E1", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Have any of our architectural decisions been overturned?"},
+    {"id": "E2", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Where do the decision records contradict each other?"},
+    {"id": "E3", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Which decisions no longer apply?"},
+    {"id": "E4", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "What has been replaced by newer decisions?"},
+    {"id": "E5", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Were any decisions partially revised later?"},
+    {"id": "E6", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "How many decisions have been replaced by later ones?"},
+    {"id": "E7", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Where did we change our minds?"},
+
+    {"id": "E8", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "What did the team decide most recently?"},
+    {"id": "E9", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "What's the oldest decision on file?"},
+    {"id": "E10", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "What's new in the decision log?"},
+    {"id": "E11", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "Which decisions came first?"},
+
+    {"id": "E12", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "Which decisions should we re-check because the code has moved on?"},
+    {"id": "E13", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "Are our decision records still up to date?"},
+    {"id": "E14", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "Where has the code drifted furthest from what we decided?"},
+    {"id": "E15", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "Which records are going stale?"},
+    {"id": "E16", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "How up to date are the decisions?"},
+
+    {"id": "E17", "type": "list_unlinked", "route": "graph", "lookup": "list_unlinked", "question": "Which decisions can't be tied to any code?"},
+    {"id": "E18", "type": "list_unlinked", "route": "graph", "lookup": "list_unlinked", "question": "Are there decisions that don't show up anywhere in the codebase?"},
+    {"id": "E19", "type": "list_unlinked", "route": "graph", "lookup": "list_unlinked", "question": "Which records have nothing in the code to point to?"},
+
+    {"id": "E20", "type": "reasons", "route": "adr", "question": "Why do we handle identifiers per participant?"},
+    {"id": "E21", "type": "reasons", "route": "adr", "question": "What were the main trade-offs the team weighed?"},
+    {"id": "E22", "type": "reasons", "route": "adr", "question": "Which choices were made to keep old setups working?"},
+    {"id": "E23", "type": "reasons", "route": "adr", "question": "What drove the decision to simplify transaction handling?"},
+    {"id": "E24", "type": "reasons", "route": "adr", "question": "What was the reasoning for dropping legacy security support?"},
+    {"id": "E25", "type": "reasons", "route": "adr", "question": "Is there a recorded reason for using a particular web framework?"},
+    {"id": "E26", "type": "reasons", "route": "adr", "question": "How has our thinking on participant handling changed over time?"},
+    {"id": "E27", "type": "reasons", "route": "adr", "question": "What risks did the team accept in these decisions?"},
+    {"id": "E28", "type": "reasons", "route": "adr", "question": "What are the downsides of the approach we picked for supporting several tenants?"},
+    {"id": "E29", "type": "reasons", "route": "adr", "question": "What principle runs through the decisions about configuration?"},
+
+    {"id": "E30", "type": "implementation", "route": "code", "question": "Where is the logic that picks the participant for an incoming request?"},
+    {"id": "E31", "type": "implementation", "route": "code", "question": "How does contract negotiation get started in the code?"},
+    {"id": "E32", "type": "implementation", "route": "code", "question": "Which interface do extensions implement to add a data plane?"},
+    {"id": "E33", "type": "implementation", "route": "code", "question": "Where do assets get stored?"},
+    {"id": "E34", "type": "implementation", "route": "code", "question": "How are policies evaluated at runtime?"},
+    {"id": "E35", "type": "implementation", "route": "code", "question": "Which module handles transfers?"},
+    {"id": "E36", "type": "implementation", "route": "code", "question": "Show me the code that issues tokens."}
+  ]
+}

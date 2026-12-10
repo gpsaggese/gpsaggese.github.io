@@ -26,7 +26,8 @@
 
 - **Decision**: score = -`lam` x (target SHD / true edges) - (1 - `lam`) x
   (prediction shortfall on the test rows)
-- **Why**: prediction alone rewards dense graphs (`lam = 0` collapses to them);
+- **Why**: prediction alone barely penalizes extra parents (`lam = 0` reaches an
+  SHD of 16.8 against the rule's 5.9);
   structure alone (`lam = 1`) scored -0.278 against -0.274 on development
   graphs, with no significance test (results arrive with `PR_R1`)
 - **Alternatives**: structure only
@@ -86,6 +87,11 @@
   entropy bonus)
 - **Why**: the spec allows REINFORCE or PPO; cloning avoids a random start
 - **Alternatives**: PPO from scratch
+- **Limits**: the tool head's shaped return (value baseline, terminal score
+  averaged over decoder samples) showed no benefit in development: learning
+  was not faster and the gradient variance was higher (example notebook,
+  Cell 3.5). It stays in the main recipe because the confirmatory run was
+  frozen with it
 - **Status**: accepted
 
 ## Process

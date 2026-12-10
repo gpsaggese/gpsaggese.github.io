@@ -20,6 +20,26 @@
   - SOTA: `../RL_for_auto_EDA_sota_review.md`,
     `../RL_for_auto_EDA_benchmark_scoping.md`, `../sota_eda.md`
 
+## Horizons
+
+- **Short term, to 2026-12-10**: finish Milestone 1 (`v0.2`)
+  - Merge the runner and the two new agents, run all four agents on the 160
+    tasks, and finish the paper
+  - Report what each agent costs, not only how accurate it is: tokens and
+    dollars per task, and dollars per correct answer
+  - Until free tokens are in place, develop on cheap models (Qwen, DeepSeek
+    through OpenRouter) with small runs: 2 tasks, then 10, then the full sample
+- **Medium to long term**: the Bake-off is split into three task groups, so
+  each group can be given to different people
+  - Task group 1: questions with known answers (Milestone 1, mostly done)
+  - Task group 2: prediction and robustness on real data (`v0.3`)
+  - Task group 3: causal structure, using Tukey's environment (`v0.4`)
+  - Then: quality of open-ended analyses (`v0.5`) and the Bake-off paper across
+    the three groups (`v1.0`)
+- Who works on what, the class teams, and the meeting notes are in the
+  [project Gdoc](https://docs.google.com/document/d/12W5HbAlpj_r0DE7mwtEkDFExL_ufapGzECJJ9MJ4axM);
+  each PR below names its owner
+
 ## Plan Hierarchy
 
 - This file: what to build and in which order
@@ -38,20 +58,29 @@
   - [x] `PR_R1`
   - [x] `PR_R2`
   - [x] `PR_B1`
-- `v0.2`: first real comparison: `schema_agent` and one external agent scored on
-  the real UCI Heart and NYC Taxi data
-  - [ ] `PR_B2`
-  - [ ] `PR_B3`
-  - [ ] `PR_B4`
-- `v0.3`: insight quality is scored, not only "did it run"
-  - [ ] `PR_B5`
-  - [ ] `PR_B6`
-  - [ ] `PR_R3`
-- `v0.4`: every in-house agent is an entrant
-  - [ ] `PR_B7`
-  - [ ] `PR_B8`
-  - [ ] `PR_B9`
-- `v1.0`: results table and a "Bake-off in 60 minutes" tutorial
+- `v0.2` (Milestone 1): four state-of-the-art data-science agents compared on four
+  tabular benchmarks with known answers, written up as a paper
+  - [x] `PR_M1`
+  - [ ] `PR_M2`
+  - [ ] `PR_M3`
+  - [ ] `PR_M4`
+  - [ ] `PR_M5`
+  - [ ] `PR_M6`
+  - [ ] `PR_M7`
+- Milestone 2: fix what Milestone 1 shows is not done properly; scoped from the
+  failure analysis of `PR_M5`
+- `v0.3`: task group 2, prediction and robustness on real data
+  - [ ] `PR_P1`
+  - [ ] `PR_P2`
+  - [ ] `PR_P3`
+  - [ ] `PR_P4`
+- `v0.4`: task group 3, causal structure
+  - [ ] `PR_C1`
+  - [ ] `PR_C2`
+  - [ ] `PR_C3`
+- `v0.5`: open-ended analyses are scored for quality, not only "did it run"
+  - [ ] `PR_Q1`
+- `v1.0`: Bake-off paper across the three task groups, and a tutorial
   - [ ] `PR_B10`
 - Releases are cumulative: a version also needs the PRs of the versions before it
 
@@ -70,10 +99,8 @@
 
 1. Resolved: the Bake-off moved to `research/agentic_data_science/bakeoff/`, see
    `decisions.md` D-3
-2. Is the class project
-   `UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents` (PR #859)
-   building the same comparison? If so, its team should add entrants
-   to this harness instead of writing a second one
+2. Resolved: the class project #850 builds task group 2 inside the Bake-off
+   (`PR_P1`, `PR_P2`) instead of a second harness
 3. How large a sample of NYC Taxi and Amazon Reviews keeps a full run under a few
    minutes and the API cost low?
 
@@ -107,7 +134,7 @@
    task set may need its own project -> Project
 2. On synthetic data from a known graph, insight quality is checkable: does a
    claimed relation match an edge of the graph? This reuses the RL-for-EDA
-   scoring, see `PR_B5`
+   scoring, see `PR_C1`
 
 ## RL-for-EDA Benchmark
 
@@ -161,81 +188,185 @@
 - Dataset registry with offline samples, `Agent` interface with `DummyAgent`,
   `Scorecard`, `run_bakeoff.py --list/--run`, 12 unit tests
 
-## v0.2: First Real Comparison
+## v0.2: Milestone 1, Comparison of Data-Science Agents
 
-### `PR_B2`: [ ] Load the real UCI Heart and NYC Taxi data
+- Goal: understand and try the state of the art; set by GP on 2026-11-10
+- Problem: tabular data analysis, since almost every data-agent benchmark is tabular
+- Benchmarks (50 tasks each, fixed sample in `../bakeoff/benchmark_sample.json`):
+  InfiAgent-DABench, QRData, DA-Code (text-answer tasks), DABstep (10 dev tasks)
+- Agents, all on the same model (`BAKEOFF_MODEL`): A1 smolagents `CodeAgent`,
+  A2 DA-Agent, A3 Claude Code, A4 OpenDsStar
+- Output: a paper with the methodology and the results
+- Dependencies: `PR_M2` needs `PR_M1`; `PR_M3` and `PR_M4` need `PR_M2`; `PR_M5`
+  needs `PR_M2` (and `PR_M3`, `PR_M4` for all four agents); `PR_M6` needs `PR_M5`
 
-- Background: `Dataset.load(real=True)` in `bakeoff/datasets.py` reads
-  `data/<name>.csv` or raises `NotImplementedError`; no dataset has a real loader
-- Add a `real_loader` for `uci_heart` (UCI repository, 303 rows) and for
-  `nyc_taxi` (one month of TLC Yellow Taxi data, a fixed sample of 10k rows)
-- Cache each download in `bakeoff/data/`, which is git-ignored
-- Add `--real` to `run_bakeoff.py` to run on real data
-- Unit tests: the loaders return the expected columns and dtypes on a small
-  fixture CSV, with no network access; `--real` without a cache gives a clear
-  error
-- Result: the Bake-off runs on two real datasets
+### `PR_M1`: [x] Benchmark loaders and scorers
 
-### `PR_B3`: [ ] `schema_agent` as an entrant
+- Owner: Dev; merged in #941
+- Move the Bake-off from the archived `tutorials` repo (D-3)
+- `benchmarks.py`: load each benchmark as tasks (question, data files, gold
+  answer) and score answers with the benchmark's own rules; vendor the official
+  DABstep scorer
+- `download_benchmarks.py`: download the data, write the fixed sample, check that
+  every gold answer scores 1 and an empty answer scores 0
+- Result: all four benchmarks pass the check (160 tasks)
 
-- Background: `research/agentic_data_science/schema_agent/schema_agent.py data.csv`
-  writes `data_profile_report.json` and `data_profile_summary.md`; it needs
-  `OPENAI_API_KEY`
-- Add `SchemaAgent(Agent)` in `bakeoff/agents.py` that writes the dataset to a
-  temp CSV, runs the pipeline, and maps the column roles, quality notes, and
-  hypotheses in the JSON report to `AgentResult.insights`
-- Register it in `all_agents()`; skip it with a clear reason when the key or the
-  code is missing
-- Depends on Open Question 1 of the Bake-off Harness: where the code lives
-- Unit tests: the mapping from a saved example JSON report to insights; the skip
-  path when the key is missing
-- Result: the scorecard compares `schema_agent` with `DummyAgent` on UCI Heart and
-  NYC Taxi
+### `PR_M2`: [ ] Benchmark runner with Claude Code and smolagents
 
-### `PR_B4`: [ ] External baseline agent
+- Owner: Dev
+- `task_agents.py`: `TaskAgent` interface; Claude Code (A3) through the Agent SDK,
+  smolagents (A1) through LiteLLM, and an oracle agent to test the pipeline
+- `run_benchmarks.py`: run agents on the sample in fresh working directories, score
+  each answer, log tokens, cost and time, resume after an interruption, summarize
+  accuracy with 95% bootstrap confidence intervals
+- `--retry-errors` reruns failed tasks; a run stops after 5 failures in a row
+- Result: the oracle scores 1 on every benchmark; Claude Code runs on all 160
+  tasks (see `progress.md`, Findings)
 
-- Background: the comparison spec names PandasAI and Data Interpreter as
-  reference agents; none runs in the repo
-- Add `PandasAIAgent(Agent)` that asks a fixed set of EDA questions and collects
-  the answers as insights
-- Pin the version in the requirements of the runnable dir
-- Unit tests: the wrapper with the LLM call mocked; the error path is recorded as
-  a failure
-- Result: an external reference point next to the in-house agents
+### `PR_M3`: [ ] DA-Agent wrapper
 
-## v0.3: Score Insight Quality
+- Owner: Dev
+- Wrap DA-Agent (ships with DA-Code, `yiyihum/da-code`, `da_agent/`) as a
+  `TaskAgent` in `task_agents.py`, on the model from `BAKEOFF_MODEL`
+- Unit tests with the LLM call mocked; one live run on 2 tasks
+- Result: `run_benchmarks.py --agents da_agent` runs on all four benchmarks
 
-- `PR_B5`: synthetic causal dataset in the Bake-off, generated by the RL-for-EDA
-  environment, where an insight is scored against the true graph
-- `PR_B6`: rubric scoring of `insight_quality` and `code_quality` on the real
-  datasets
-- `PR_R3`: the Claude Code agent from `PR_R1` as an entrant in both harnesses
+### `PR_M4`: [ ] OpenDsStar wrapper
 
-## v0.4: All In-House Agents
+- Owner: Dev
+- Wrap OpenDsStar (IBM's open DS-STAR, `pip install OpenDsStar`) as a `TaskAgent`,
+  on the model from `BAKEOFF_MODEL`
+- Unit tests with the LLM call mocked; one live run on 2 tasks
+- Result: `run_benchmarks.py --agents open_ds_star` runs on all four benchmarks
 
-- `PR_B7`: time-series agent from
-  `tutorials/agentic_eda/intermediate_v0_timeseries_agent/`
-- `PR_B8`: AgenTUI (prompt -> executed notebook -> insights)
-- `PR_B9`: the Tukey policy (#628) as an entrant, once it is merged
+### `PR_M5`: [ ] Full runs and analysis
+
+- Owner: Dev
+- Runs grow in steps: 2 tasks per agent, then 10, then the 160 sampled tasks;
+  each step is checked before the next one
+- Develop on a cheap model; the full runs on Claude wait for free tokens
+- Re-run crashes once
+- Commit the summary (not the working dirs): accuracy per agent and benchmark
+  with 95% confidence intervals, cost per task (see `PR_M7`), time, and error
+  counts
+- Failure analysis of about 20 wrong answers, grouped by cause; it scopes
+  Milestone 2
+- Result: `results/` summary table and a findings section in `progress.md`
+
+### `PR_M6`: [ ] Milestone 1 paper
+
+- Owner: Dev
+- Draft with the method and the Claude Code results merged in #955
+  (`papers/Comparison_of_Data_Science_Agents/`); the final version adds the
+  other three agents and the failure analysis
+- Paper in `papers/`: problem, benchmarks and why, agents, setup (same model,
+  same prompt, fixed sample), results, failure analysis, limits (DABstep dev
+  only, DA-Code text tasks only)
+- Result: paper reviewed by GP
+
+### `PR_M7`: [ ] Cost per task
+
+- Owner: Dev
+- Goal: compare agents on what they cost, not only on accuracy; two agents with
+  the same accuracy can differ by 10x in tokens
+- The runner already logs tokens in and out, dollars and time for each task;
+  `--summary` adds, for each agent and model:
+  - mean tokens and mean dollars per task
+  - dollars per correct answer
+- Run each agent on more than one model (e.g. Qwen3 Coder, DeepSeek, Claude), so
+  the cost of the agent is separated from the cost of the model
+- Plot accuracy against cost per task for the paper; the agents that are not
+  beaten on both are the ones to recommend
+- Unit tests: the summary on a small fixture of runs
+- Result: a cost table and an accuracy-cost plot in the paper
+
+## v0.3: Task Group 2, Prediction and Robustness
+
+- Goal: score agents on what a data scientist is paid for, a model that works on
+  unseen rows, and on whether they notice broken data
+- Datasets: the four in `../bakeoff/datasets.py` (UCI Heart, NYC Taxi, OpenAQ,
+  Amazon Reviews), plus a finance dataset (Group 14) and Airbnb prices (Group 37)
+
+### `PR_P1`: [ ] Prediction tasks with held-out scoring
+
+- Owner: Group 16 (#850), with Group 14 for the finance tasks
+- Background: the Spring 2026 project UmdTask403 defines 18 tasks in
+  `configs/tasks.yaml`, with the same prompt for every agent; only its PandasAI
+  runner exists
+- Load the prediction tasks as `benchmarks.Task`: the agent sees the training
+  rows and returns predictions for the test rows; the gold is the hidden test
+  target, scored with F1 (classification) or RMSE (regression)
+- Unit tests: scoring on a small fixture; the agent never sees the test target
+- Result: `run_benchmarks.py --benchmarks predict` runs every agent
+
+### `PR_P2`: [ ] Robustness to broken data
+
+- Owner: Group 16 (#850), with Group 8
+- Inject one error per task variant: missing values, duplicate rows, the target
+  leaked into a feature, train rows copied into the test rows
+- Score two things: did the agent report the error, and is its held-out score
+  close to the score on clean data
+- Result: a robustness column in the scorecard
+
+### `PR_P3`: [ ] AutoML entrants
+
+- Owner: Dev (#673), with Group 37
+- AutoGluon and PyCaret as `TaskAgent`s for task group 2; no LLM, no token cost
+- Result: the no-LLM baseline that LLM agents must beat on prediction
+
+### `PR_P4`: [ ] Multi-agent entrant
+
+- Owner: Group 13 (#802)
+- Adapt their three-agent CrewAI crew from FRED briefings to a general
+  `TaskAgent` with code-running tools
+- Result: tells whether a multi-agent design helps over a single agent
+
+## v0.4: Task Group 3, Causal Structure
+
+- Goal: score agents on recovering the process that generated the data, which
+  has an exact answer on synthetic data
+
+### `PR_C1`: [ ] Causal-structure tasks from Tukey's environment
+
+- Owner: Dev, with Group 31 (#628)
+- Use `tukey_env.py`, `tukey_sets.py` and `tukey_scoring.py` from the Tukey
+  project as a Bake-off task group: the agent gets the table and returns a
+  graph, scored against the true graph
+- Supersedes `PR_R5` and the old `PR_B5`
+
+### `PR_C2`: [ ] Tukey and classic baselines as entrants
+
+- Owner: Group 31 (#628)
+- The trained Tukey policy, its scripted rule, and PC and GES as `TaskAgent`s
+
+### `PR_C3`: [ ] LLM agents on causal structure
+
+- Owner: Dev
+- The four LLM agents asked to return a graph in a fixed format
+
+## v0.5: Quality of Open-Ended Analyses
+
+- `PR_Q1`: score open-ended analyses (EDA reports, explanations) with a
+  required-claims checklist, the method of the CrewAI project (#802), plus a
+  rubric; fills the `insight_quality` column
 
 ## v1.0: Results and Tutorial
 
-- `PR_B10`: full agent-by-dataset results table, written up, and a "Bake-off in
-  60 minutes" tutorial
+- `PR_B10`: results across the three task groups, written up as a paper, and a
+  "Bake-off in 60 minutes" tutorial
 
 ## Unscheduled: RL-for-EDA Benchmark
 
 - `PR_R4`: add NOTEARS and DirectLiNGAM to `RL_for_auto_EDA_benchmark.py`, and
   report TPR and FDR next to SHD
-- `PR_R5`: shared environment and scoring module, if Open Question 2 is answered
-  yes
+- `PR_R5`: superseded by `PR_C1`
 
 ## Unscheduled: Benchmark Meta-Dataset
 
-- `PR_M1`: schema and store, with two benchmarks loaded by hand
-- `PR_M2`: the remaining benchmarks, with a source for each row
-- `PR_M3`: cross-benchmark correlation of the models on two or more leaderboards
-- `PR_M4`: reproducibility audit of 10 to 20 tasks from one benchmark
+- `PR_D1`: schema and store, with two benchmarks loaded by hand
+- `PR_D2`: the remaining benchmarks, with a source for each row
+- `PR_D3`: cross-benchmark correlation of the models on two or more leaderboards
+- `PR_D4`: reproducibility audit of 10 to 20 tasks from one benchmark
 
 ## Conventions
 
