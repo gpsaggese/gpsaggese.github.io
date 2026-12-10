@@ -17,7 +17,7 @@ huggingface_hub==2.4.0
 tensorboard==2.21.0
 # Labels and step checking.
 z3-solver==5.4.1.0
-python-sat==1.9.dev22
+python-sat==1.9.dev23
 sympy==1.14.0
 # Notebooks and tests.
 # Below 7: ipykernel 7.x randomly stops answering execute requests, which hangs

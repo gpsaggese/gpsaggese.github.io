@@ -696,7 +696,7 @@ the total in SU._
     `smoke_cpu.py` with its configuration
   - Notebooks (issue #23, PR #49): `*_utils.py` with its tests, the API notebook and
     the example notebook, both executed inside the CPU image
-  - Phone demo (issue #45, PR #51, in review): export of the six models to GGUF with
+  - Phone demo (issue #45, PR #51, merged): export of the six models to GGUF with
     checks that the tokenizer, the prompt template and the greedy answers match the
     Hugging Face models. It found that the released `tokenizer.json` has another
     form from the one trained (same token ids on all 4,738 GSM8K and ProofWriter
@@ -705,13 +705,37 @@ the total in SU._
 
 ## 9. Open Items
 
-- [ ] Offline phone demo: the GGUF export, the checks and the results of the six
-      models are in PR #51 (open); the test on a phone in airplane mode is not done
-      (Basil)
+Done:
+
+- [x] Offline phone demo, reduced scope: the GGUF export, the checks and the results of
+      the six models are merged (PR #51). The GGUF files were run on a laptop only and
+      are not published; the test on a phone in airplane mode was dropped (issue #45,
+      closed as not planned)
+- [x] Paper (`reports/paper/paper.md`), README with a Results in Brief section, figures
+      and the descriptive power-law fit (issues #47 and #25)
+- [x] Pull request #57 (`_7` into `master` of the fork): conflicts in the two notebooks
+      resolved, then merged on 2026-12-10 with a merge commit, so every author's
+      commits are kept. Its CI check failed at the `helpers_root` submodule checkout
+      (the commit that `master` points to is not in the helpers repository), as it
+      does on `master` itself
+- [x] Docker build fixed: `python-sat==1.9.dev22` had been removed from PyPI, so
+      `docker_build.sh` stopped with "No matching distribution found". The pin is now
+      `1.9.dev23` in `requirements.in` and `requirements.txt` (all 115 pins of
+      `requirements.txt` were checked against PyPI). In the rebuilt CPU image, 483
+      tests pass (13 skipped: datasets not downloaded, llama.cpp not built) and both
+      notebooks run in Jupyter without an error. `Dockerfile.gpu` uses the same
+      requirements file but was not built
+
+Open:
+
+- [ ] Team review of every claim and number in the paper against `results/` (Basil),
+      and approval of the "Use of AI Tools" paragraph (`TODO(team)` in `paper.md`)
+- [ ] Open the course pull request from the fork into `gpsaggese/gpsaggese.github.io`:
+      the only pull request of this project found there is the merged template (#780)
 - [ ] Build `Dockerfile.gpu` on an x86 machine with an NVIDIA GPU and run a training
       script in it (not verified in PR #48)
-- [ ] Final project total of SU, from `sacct`
-- [ ] Video recording of the project
+- [ ] Final project total of SU, from `sacct` (the paper says about 32k)
+- [ ] Video recording of the project (to be recorded later)
 
 ## 10. Related Work
 

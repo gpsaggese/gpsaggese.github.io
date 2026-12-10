@@ -259,7 +259,7 @@ python-dateutil==4.0.0
     #   jupyter-client
     #   matplotlib
     #   pandas
-python-sat==1.9.dev22
+python-sat==1.9.dev23
     # via -r requirements.in
 pyyaml==6.0.3
     # via
