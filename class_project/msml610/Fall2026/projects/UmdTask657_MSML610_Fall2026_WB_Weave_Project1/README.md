@@ -28,6 +28,7 @@ relates to the change in the 2-year Treasury yield on the announcement day.
 UmdTask657_MSML610_Fall2026_WB_Weave_Project1/
 ├── README.md                  # This file
 ├── progress.md                # Experiment log: status, findings, and history
+├── in_60_mins.Weave.md        # Blog post (copy of the one on the class website)
 ├── weave.API.ipynb / .py      # Tutorial on the Weave API with a toy classifier
 ├── weave.example.ipynb / .py  # The FOMC project, end to end
 ├── weave_utils.py             # Tone models, scorers, and evaluation helpers
@@ -205,6 +206,7 @@ application.
 | `README.md` | Tutorial setup instructions and learning resources |
 
 An accompanying blog post is available in
+[`in_60_mins.Weave.md`](in_60_mins.Weave.md), a copy of the one published from
 [`website/docs/blog/posts/in_60_mins.Weave.md`](../../../../../website/docs/blog/posts/in_60_mins.Weave.md).
 
 ### Completed Development (November 18, 2026)
