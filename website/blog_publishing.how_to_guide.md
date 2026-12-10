@@ -96,6 +96,7 @@
   - [ ] Ran every command / notebook in the blog and they work
   - [ ] Scratch notes at the end turned into content or removed
   - [ ] No TODOs left in the file
+  - [ ] Ran `/blog.humanize` and `/blog.add_links`
   - [ ] Formatted and linted
   - [ ] `mkdocs build --strict` passes
   - [ ] Previewed on the local website
@@ -107,6 +108,8 @@
   - [ ] Publication week set in the gsheet
   - [ ] Substack entry created
   - [ ] Published on website / Substack / LinkedIn
+  - [ ] No dead links, locally and on the live site
+  - [ ] Issue closed and the gsheet row marked as published
   ```
 
 - Post an update in the issue every 2-3 days: done, next, blockers
@@ -234,11 +237,12 @@
 ### Credit the Reviewers
 
 - Reviewers get credit in the blog, so that helping with reviews pays off
-- A reviewer who changed the blog becomes a **co-author**, listed after the
-  people who wrote it
+- A reviewer who changed the blog becomes a **co-author**
   - E.g., ran and fixed the commands, added examples or plots, rewrote sections
-  - Add them to `authors:` in the front matter and to `.authors.yml`; GP
-    approves it in the PR
+  - Author order: the people who wrote it first, then the reviewers, then GP
+    last (as GP set on #919)
+  - The author proposes it in the PR, and GP approves it
+  - Add them to `authors:` in the front matter and to `.authors.yml`
 - A reviewer who only reviewed (comments in the PR) is **thanked** in a line at
   the end of the blog:
   ```markdown

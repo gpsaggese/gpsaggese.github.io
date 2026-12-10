@@ -34,6 +34,7 @@ days: done, next, blockers.
 - [ ] Ran every command / notebook in the blog and they work
 - [ ] Scratch notes at the end turned into content or removed
 - [ ] No TODOs left in the file
+- [ ] Ran `/blog.humanize` and `/blog.add_links`
 - [ ] Formatted and linted
 - [ ] `mkdocs build --strict` passes
 - [ ] Previewed on the local website
@@ -45,3 +46,5 @@ days: done, next, blockers.
 - [ ] Publication week set in the gsheet
 - [ ] Substack entry created
 - [ ] Published on website / Substack / LinkedIn
+- [ ] No dead links, locally and on the live site
+- [ ] Issue closed and the gsheet row marked as published
