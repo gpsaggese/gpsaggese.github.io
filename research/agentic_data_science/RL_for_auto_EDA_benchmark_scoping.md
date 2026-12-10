@@ -3,7 +3,7 @@
 **Author:** @Delvitron1019
 **Issue:** #506 — RL agents for EDA and ML
 **Scope:** Step 2 ("find a benchmark"). What to measure the agent against, which datasets and
-baselines to adopt, and two technical issues in `draft.RL_for_auto_EDA.md` that the benchmark
+baselines to adopt, and two technical issues in `RL_for_auto_EDA.md` that the benchmark
 literature forces us to fix.
 **Status:** first pass for GP review.
 

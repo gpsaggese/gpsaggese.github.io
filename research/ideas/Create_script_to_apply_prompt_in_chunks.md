@@ -64,7 +64,7 @@
   model, and re-runs, with a hard iteration cap
 - **Loop over sites within a file**: a file with 40 rule violations is
   processed one violation at a time, which is the mitigation tested in
-  `draft.Create_LLM_Benchmark_for_thoroughness.md`
+  `Create_LLM_Benchmark_for_thoroughness.md`
 - **Failure mode**: units that are not independent, e.g., renaming a symbol in
   file A breaks file B, so the driver needs either a dependency order or a
   final global consistency pass

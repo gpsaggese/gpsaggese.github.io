@@ -10,7 +10,7 @@
   automates the lifecycle of the resulting stack: track inter-PR
   dependencies, keep each PR rebased on its parent as earlier PRs merge, and
   auto-merge each PR in order once its CI passes and it's approved
-- Related to `draft.Codebase_autocleanup.md` (automated cleanup) as part of
+- Related to `Codebase_autocleanup.md` (automated cleanup) as part of
   a broader "reduce manual PR-herding toil" theme
 - Core research question: how much of the stacked-PR workflow (dependency
   tracking, rebase-on-merge, sequential auto-merge) can be automated safely

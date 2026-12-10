@@ -26,7 +26,7 @@
     under-optimized source of economic value, but the exact share of GDP
     lost to poor decisions is currently unknown and not credibly quantified
 - Goal: build a causal simulation framework, extending
-  `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`'s skill-versus-luck
+  `Causal_Analysis_of_Hedge_Fund_Performance.md`'s skill-versus-luck
   approach (see the Saggese et al. framework in References), to produce a
   defensible, non-vendor-backed estimate of the value lost to poor business
   decisions

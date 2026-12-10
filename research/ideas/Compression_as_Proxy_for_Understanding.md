@@ -58,7 +58,7 @@
   architecture decision record to the context versus adding the equivalent
   number of tokens of raw code
   - This turns "is this documentation useful" into a measured number, feeding
-    `draft.AI_Knowledge_Management_Development.md`
+    `AI_Knowledge_Management_Development.md`
 - **Failure mode**: highly repetitive boilerplate compresses well and predicts
   nothing about competence, so the metric must be normalized against a
   syntactic baseline compressor
@@ -90,8 +90,8 @@
 - **Cheap surrogates**: check whether a small model's context gain predicts a
   large model's competence, which would make the metric practical
 - **Theory link**: relate the measured gain to the description length terms in
-  `draft.MDL_Extensions_with_Research_Process.md` and to the drift signal in
-  `draft.Kolmogorov_Complexity_Over_Time.md`
+  `MDL_Extensions_with_Research_Process.md` and to the drift signal in
+  `Kolmogorov_Complexity_Over_Time.md`
 
 ## Next steps
 - [ ] Look for related research (what has already been done)
@@ -138,6 +138,6 @@
 - Rissanen, _Modeling by Shortest Data Description_ (1978)
 - Li and Vitanyi, _An Introduction to Kolmogorov Complexity and Its
   Applications_ (2008)
-- `draft.Kolmogorov_Complexity_Over_Time.md`
-- `draft.MDL_Extensions_with_Research_Process.md`
-- `draft.AI_Knowledge_Management_Development.md`
+- `Kolmogorov_Complexity_Over_Time.md`
+- `MDL_Extensions_with_Research_Process.md`
+- `AI_Knowledge_Management_Development.md`

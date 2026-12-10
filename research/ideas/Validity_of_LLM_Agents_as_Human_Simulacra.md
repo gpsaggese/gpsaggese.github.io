@@ -57,7 +57,7 @@
   while human offers and rejection thresholds are widely dispersed
   - A committee simulation built on such agents will find consensus far too
     easily, which is exactly the quantity
-    `draft.Agentic_Analysis_of_Committee_vs_Authority.md` tries to measure
+    `Agentic_Analysis_of_Committee_vs_Authority.md` tries to measure
 - **Keynesian beauty contest**: humans display level-k reasoning with a
   characteristic distribution of guesses, while agents may jump to the
   equilibrium answer
@@ -65,7 +65,7 @@
 - **Anchoring and sunk cost**: whether agents show human-like anchoring
   determines whether a simulated startup pivots at human-like rates, which is
   the core outcome in
-  `draft.Causal_Analysis_Planning_vs_execution.md`
+  `Causal_Analysis_Planning_vs_execution.md`
 - **Contamination control**: rerun the ultimatum game with renamed roles,
   altered payoff units, and an unfamiliar cover story
   - If behavior changes sharply, the original match was recall of the
@@ -97,7 +97,7 @@
   and altered surface form, and compare behavior against the canonical form
 - **Prompt sensitivity**: measure how much conclusions move under paraphrases
   of the instructions, linking to
-  `draft.Measuring_Quality_of_Skills_and_Prompts.md`
+  `Measuring_Quality_of_Skills_and_Prompts.md`
 - **Calibration and reweighting**: fit persona mixtures to human data and test
   out-of-protocol extrapolation
 - **Retrofit**: re-run the existing agentic simulations in this directory
@@ -149,5 +149,5 @@
 - Horton, _Large Language Models as Simulated Economic Agents_ (2023)
 - Park et al., _Generative Agents: Interactive Simulacra of Human Behavior_
   (2023)
-- `draft.Agentic_Analysis_of_Committee_vs_Authority.md`
-- `draft.Causal_Analysis_Planning_vs_execution.md`
+- `Agentic_Analysis_of_Committee_vs_Authority.md`
+- `Causal_Analysis_Planning_vs_execution.md`

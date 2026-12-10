@@ -215,13 +215,13 @@
   - [30%]: tokenization, attention, context window, KV cache, decoding
 - `website/docs/blog/posts/how_to.LLM_effort.md`
   - [20%]: reasoning effort, token billing, a code generation example
-- `research/ideas/draft.Create_LLM_Benchmark_for_thoroughness.md`
+- `research/ideas/Create_LLM_Benchmark_for_thoroughness.md`
   - [15%]: benchmark design for multi-site tasks
 - `book_Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd`
   - [15%]: chain-of-thought as serial computation, limits of self-correction
 - `website/docs/blog/posts/draft.LLM_issues.md`
   - [10%]: LLMs as interpolators, correction loops
-- `research/ideas/draft.Skill_vs_Luck_in_Agent_Benchmarks.md`
+- `research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md`
   - [10%]: noise in agent benchmark scores
 - _Not covered_
   - [45%]: code model families, code-specific training data, SWE-bench results,
@@ -271,7 +271,7 @@
   - [70%]: Claude Code surfaces, integrations, and working away from a terminal
 - `website/docs/blog/posts/draft.pidev_vs_claude_code_comparison.md`
   - [55%]: pi.dev versus Claude Code: core concepts and workflows
-- `research/ideas/in_progress.Comparison_of_Coding_Agents.md`
+- `research/ideas/Comparison_of_Coding_Agents.md`
   - [50%]: comparison of coding agents
 - `website/docs/blog/posts/draft.survey.tools_to_generate_sw_with_agents.md`
   - [40%]: orchestrators, managed platforms, spec-driven tools
@@ -283,13 +283,13 @@
   - [30%]: tool overview, when to use each tool, cost tracking
 - `helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`
   - [25%]: a Claude Code PR workflow with worktrees and small steps
-- `research/ideas/draft.Tutorial_claude_agent_sdk.md`
+- `research/ideas/Tutorial_claude_agent_sdk.md`
   - [25%]: building agents with the Claude Agent SDK
 - `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
   - [20%]: running Claude Code tasks on GitHub and choosing an execution mode
 - `website/docs/blog/posts/how_to.Use_Claude_Code_with_Openrouter.md`
   - [20%]: running the Claude Code harness with other models
-- `research/ideas/draft.Document_MCP.md`
+- `research/ideas/Document_MCP.md`
   - [20%]: Model Context Protocol
 - `book_Agentic_AI/lectures_source/Lesson03.1-History_of_LLM_Agents.smd`
   - [15%]: ReAct, acting on the world, early agent failures
@@ -399,17 +399,17 @@
 - `book_Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd`
   - [45%]: chain-of-thought variants, self-consistency, tree of thought, premise
     order
-- `research/ideas/draft.Prompt_fine_tuning.md`
+- `research/ideas/Prompt_fine_tuning.md`
   - [40%]: automated input/output loop to tune a prompt
 - `book_Agentic_AI/lectures_source/Lesson06.1-Inference_time_techniques.smd`
   - [30%]: LLMs as optimizers, prompt optimization against a grounded score
 - `.claude/templates/ai.instruction_template.md`
   - [30%]: patterns for writing an AI instruction file
-- `research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md`
+- `research/ideas/Measuring_Quality_of_Skills_and_Prompts.md`
   - [30%]: measuring the quality of a prompt
 - `website/docs/blog/posts/draft.how_to.Compress_LLM_in_out_tokens.md`
   - [25%]: terse prompts and terse output to cut tokens
-- `research/ideas/draft.How_to_measure_LLM_compliance.md`
+- `research/ideas/How_to_measure_LLM_compliance.md`
   - [25%]: measuring instruction-following compliance
 - `book_Agentic_AI/lectures_source/Lesson03.1-History_of_LLM_Agents.smd`
   - [25%]: in-context learning, from prompting to acting, ReAct traces
@@ -417,7 +417,7 @@
   - [20%]: prompts as decorated functions: classification and extraction
 - `helpers_root/docs/tools/helpers/all.hllm.explanation.md`
   - [20%]: LLM calls with caching, cost, and testing
-- `research/ideas/draft.Create_script_to_apply_prompt_in_chunks.md`
+- `research/ideas/Create_script_to_apply_prompt_in_chunks.md`
   - [15%]: apply one prompt to a file in chunks
 - `website/docs/blog/posts/in_30_mins.helpers_llm_cli.md`
   - [15%]: prompting from the command line
@@ -482,11 +482,11 @@
   - [30%]: mapping from file type to rules and templates
 - `.claude/skills/skill.auto_add/SKILL.md`
   - [25%]: update a skill from lessons learned in Git history
-- `research/ideas/draft.Unit_Testing_LLM_Skills.md`
+- `research/ideas/Unit_Testing_LLM_Skills.md`
   - [25%]: unit tests for LLM skills
 - `.claude/skills/skill.check_refs/SKILL.md`
   - [20%]: check the references between skills and rules
-- `research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md`
+- `research/ideas/Measuring_Quality_of_Skills_and_Prompts.md`
   - [20%]: quality metrics for skills
 - `website/docs/blog/posts/draft.how_to.Enforce_rules_in_Claude_Code.md`
   - [20%]: hooks that force the agent to load the rules for a file type
@@ -546,7 +546,7 @@
   - [30%]: the human criticizes the plan before execution
 - `helpers_root/docs/coding/all.submit_code_for_review.how_to_guide.md`
   - [25%]: edit code written by AI, test in layers
-- `research/ideas/draft.How_to_measure_LLM_compliance.md`
+- `research/ideas/How_to_measure_LLM_compliance.md`
   - [20%]: measuring how well an LLM follows instructions
 - `.claude/skills/auto_task.criticize/SKILL.md`
   - [20%]: criticize a plan before execution
@@ -556,7 +556,7 @@
   - [20%]: author and reviewer points of view
 - `website/docs/blog/posts/draft.article.2026.Ribeiro_et_al.Why_Should_I_Trust_You.md`
   - [15%]: when to trust a model prediction
-- `research/ideas/draft.Counterfactual_Attribution_of_Agent_Failures.md`
+- `research/ideas/Counterfactual_Attribution_of_Agent_Failures.md`
   - [15%]: attributing failures to agent steps
 - `helpers_root/docs/work_organization/all.use_github.how_to_guide.md`
   - [15%]: PR review and addressing review comments
@@ -633,7 +633,7 @@
   - [40%]: code quality, unit testing, and coverage (section outline)
 - `.claude/skills/testing.reach_coverage/SKILL.md`
   - [35%]: raise unit test coverage toward 100 percent
-- `research/ideas/draft.Use_agents_for_unit_test_coverage.md`
+- `research/ideas/Use_agents_for_unit_test_coverage.md`
   - [35%]: agents that raise unit test coverage
 - `helpers_root/docs/tools/git/all.git_hooks.how_to_guide.md`
   - [35%]: install pre-commit hooks and skip the checks
@@ -641,7 +641,7 @@
   - [30%]: the linter as a GitHub workflow
 - `helpers_root/docs/tools/codebase/all.imports_and_packages.how_to_guide.md`
   - [30%]: package goals, hierarchy, cycle prevention
-- `research/ideas/draft.Comparison_of_Testing_Agents.md`
+- `research/ideas/Comparison_of_Testing_Agents.md`
   - [30%]: comparison of AI testing agents
 - `.claude/skills/coding.fix_type_hints/SKILL.md`
   - [30%]: fix type hints to follow the typing conventions
@@ -653,7 +653,7 @@
   - [25%]: a hook that runs Ruff after every edit
 - `.claude/skills/coding.fix_docstring/SKILL.md`
   - [20%]: fix Python docstrings
-- `research/ideas/draft.Codebase_autocleanup.md`
+- `research/ideas/Codebase_autocleanup.md`
   - [20%]: TODO-driven codebase cleanup by agents
 - `website/docs/blog/posts/draft.how_to.VS_Code_Quick_Fix.md`
   - [15%]: linter output as quickfix entries
@@ -697,11 +697,11 @@
   - [55%]: conventions for writing docs
 - `helpers_root/docs/documentation_meta/all.diataxis.explanation.md`
   - [50%]: tutorial, how-to guide, reference, explanation
-- `research/ideas/draft.Comparison_of_Documentation_Agents.md`
+- `research/ideas/Comparison_of_Documentation_Agents.md`
   - [45%]: comparison of AI code documentation agents
 - `helpers_root/docs/documentation_meta/all.architecture_diagrams.explanation.md`
   - [40%]: C4 levels, PlantUML conventions, class diagrams
-- `research/ideas/draft.Use_agents_to_update_repo_doc.md`
+- `research/ideas/Use_agents_to_update_repo_doc.md`
   - [40%]: agents that keep repo docs up to date
 - `.claude/skills/readme_dir.rules.md`
   - [40%]: README for a directory with executables
@@ -781,7 +781,7 @@
   - [55%]: self-debugging, grounded versus self-judged feedback, verifier design
 - `.claude/skills/pytest.rules.md`
   - [45%]: root-cause diagnosis, fix plan, verification of a fix
-- `research/ideas/draft.Comparison_of_Debugging_Agents.md`
+- `research/ideas/Comparison_of_Debugging_Agents.md`
   - [45%]: comparison of AI code debugging agents
 - `.claude/skills/pytest.fix_local_tests/SKILL.md`
   - [40%]: analyze and fix failing local tests
@@ -799,7 +799,7 @@
   - [25%]: make the local tests pass for a PR
 - `helpers_root/docs/coding/all.coding_style.how_to_guide.md`
   - [25%]: logging levels, assertions, and reporting warnings
-- `research/ideas/draft.Counterfactual_Attribution_of_Agent_Failures.md`
+- `research/ideas/Counterfactual_Attribution_of_Agent_Failures.md`
   - [25%]: attributing agent failures to steps
 - `website/docs/blog/posts/draft.TIL.Apple_container_running_notebook.md`
   - [20%]: a worked debugging story: problem, root cause, fix
@@ -864,7 +864,7 @@
   - [45%]: document classes, functions, and relationships of a file
 - `.claude/skills/coding.find_doc/SKILL.md`
   - [40%]: find and summarize docs for a dir, file, class, or function
-- `research/ideas/draft.Code_Visualization.md`
+- `research/ideas/Code_Visualization.md`
   - [40%]: visualizing Python codebases
 - `helpers_root/docs/coding/all.code_design.how_to_guide.md`
   - [35%]: design philosophy, invariants, pure functions, and roles
@@ -1018,7 +1018,7 @@
   - [50%]: package goals, hierarchy, cycle prevention, anatomy of a package
 - `.claude/skills/architecture.write_design/SKILL.md`
   - [45%]: write design docs before the code
-- `research/ideas/draft.AI_Architecture_Decision_Support.md`
+- `research/ideas/AI_Architecture_Decision_Support.md`
   - [45%]: AI support for architecture decisions
 - `helpers_root/docs/tools/dev_system/all.create_a_runnable_dir.how_to_guide.md`
   - [40%]: create a runnable dir as a sub-directory under a super-repo
@@ -1026,7 +1026,7 @@
   - [40%]: package structure, import cycle detection, single versus multiple repo
 - `helpers_root/docs/tools/dev_system/all.create_a_super_repo_with_helpers.how_to_guide.md`
   - [35%]: create a super-repo with the helpers sub-repo
-- `research/ideas/draft.AI_Technical_Debt_Management.md`
+- `research/ideas/AI_Technical_Debt_Management.md`
   - [35%]: quantifying and remediating technical debt with AI
 - `website/docs/blog/posts/draft.monorepo_vs_multirepo.md`
   - [30%]: monorepo versus multirepo trade-offs
@@ -1040,7 +1040,7 @@
   - [25%]: thin environment shared across repos
 - `.claude/skills/skill.add_architecture/SKILL.md`
   - [25%]: add a rule to the architecture rules
-- `research/ideas/draft.Code_Visualization.md`
+- `research/ideas/Code_Visualization.md`
   - [20%]: visualizing Python codebases
 - `.claude/skills/coding.make_function_private/SKILL.md`
   - [15%]: mark functions private or public
@@ -1185,7 +1185,7 @@
   - [40%]: execute tasks as a stack of branches and PRs
 - `website/docs/blog/posts/draft.how_to.i_git_merge_master.md`
   - [35%]: three flows for catching up with master
-- `research/ideas/draft.Codebase_automerge.md`
+- `research/ideas/Codebase_automerge.md`
   - [35%]: automate stacked-PR splitting and sequential merging
 - `.claude/skills/auto_task.restack/SKILL.md`
   - [30%]: propagate reviewed changes down a PR stack
@@ -1261,7 +1261,7 @@
   - [20%]: get the PR to a state that can be reviewed and merged
 - `helpers_root/docs/planning/all.plan_work.how_to_guide.md`
   - [20%]: from idea to merged PR, review and merge
-- `research/ideas/draft.Codebase_automerge.md`
+- `research/ideas/Codebase_automerge.md`
   - [15%]: automated sequential merging of PRs
 - `.github/workflows/claude.yml`
   - [15%]: the workflow that runs Claude on issues and PRs
@@ -1322,7 +1322,7 @@
   - [40%]: Dockerfile, building and running containers
 - `.claude/skills/docker.use_standard_style/SKILL.md`
   - [35%]: align Docker files to the standard project template
-- `research/ideas/draft.Improve_dockerized_executables.md`
+- `research/ideas/Improve_dockerized_executables.md`
   - [35%]: make dockerized executables more transparent
 - `.claude/skills/docker.shrink_container/SKILL.md`
   - [35%]: shrink and speed up a Docker container

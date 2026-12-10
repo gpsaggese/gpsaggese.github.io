@@ -55,7 +55,7 @@
   - Number of data points $n$ and noise level $\sigma$
 - Evaluation is recovery of the ground-truth expression, checked symbolically,
   not string match, using the harness from
-  `draft.Symbolic_regression.md` so results are comparable to genetic
+  `Symbolic_regression.md` so results are comparable to genetic
   programming and neural-guided baselines
 
 ## Key Examples
@@ -115,9 +115,9 @@
   skeleton plus constant-fitting decode
 - **Search integration**: how residual feedback is presented to the model, and
   whether the loop should be beam search, evolutionary, or MCTS-style, which
-  connects to `draft.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md`
-- **Baselines**: the library comparison in `draft.Symbolic_regression.md`, and
-  the related framing in `draft.Closed_Form_Formula_Discovery.md`
+  connects to `Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md`
+- **Baselines**: the library comparison in `Symbolic_regression.md`, and
+  the related framing in `Closed_Form_Formula_Discovery.md`
 
 ## Next steps
 - [ ] Look for related research (what has already been done)

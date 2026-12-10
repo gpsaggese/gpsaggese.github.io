@@ -137,40 +137,40 @@
 
 ## Key Examples
 
-- **draft.Differentiable_Relaxation.md**: variable-level, biased/low-variance
+- **Differentiable_Relaxation.md**: variable-level, biased/low-variance
   cell, generic LP/box relaxation template; worked example is expected to be
   a combinatorial 0/1 decision problem (e.g. a knapsack-style or set-cover-
   style integer program) relaxed to $[0,1]$ box constraints, solved
   continuously, then rounded, compared against the exact discrete optimum.
-- **draft.Differentiable_Gumbel_Softmax.md**: variable-level, biased/low-
+- **Differentiable_Gumbel_Softmax.md**: variable-level, biased/low-
   variance cell, categorical/simplex template; worked example is expected to
   be a discrete-choice or discrete-latent-variable problem (e.g. a
   categorical VAE latent or a discrete architecture/gate selection),
   compared against hard-argmax training.
-- **draft.Differentiable_Straight_Through_Estimator.md**: the straddling
+- **Differentiable_Straight_Through_Estimator.md**: the straddling
   cell (variable-level discrete op, loss-level-style gradient patch);
   worked example is expected to be a quantization/binarization problem (e.g.
   training a binary or low-bit-width neural network), comparing STE-trained
   discrete weights/activations against a continuous-relaxation baseline.
-- **draft.Differentiable_Reparameterization.md**: variable-level cell,
+- **Differentiable_Reparameterization.md**: variable-level cell,
   categorical/simplex template via the Gumbel-Max trick, exact until further
   relaxed (at which point it converges with the Gumbel-Softmax cell); worked
   example is expected to be sampling-based, e.g. a discrete latent-variable
   generative model trained by pushing randomness outside the differentiable
   path.
-- **draft.Differentiable_REINFORCE.md**: variable-level (or
+- **Differentiable_REINFORCE.md**: variable-level (or
   objective-through-stochastic-policy), unbiased/high-variance cell, no
   relaxation template required, so applicable to arbitrary discrete
   structure; worked example is expected to be a discrete-action or discrete-
   attention selection problem trained by policy gradient with a baseline.
-- **draft.Differentiable_Sinkhorn.md**: variable-level, biased/low-variance
+- **Differentiable_Sinkhorn.md**: variable-level, biased/low-variance
   cell, permutation/doubly-stochastic (Birkhoff polytope) template; worked
   example is expected to be a matching/assignment or differentiable-sorting
   problem, comparing the Sinkhorn-relaxed solution against the exact
   discrete matching.
 - Note for completeness: the loss-level, biased/zero-variance cell
   (**surrogate losses**, cross-entropy vs 0/1 loss and similar) is covered
-  by the separate sibling file draft.Differentiable_Surrogate_Losses.md,
+  by the separate sibling file Differentiable_Surrogate_Losses.md,
   not by this synthesis file; it is the other half of the variable-vs-loss
   split this taxonomy is built around.
 

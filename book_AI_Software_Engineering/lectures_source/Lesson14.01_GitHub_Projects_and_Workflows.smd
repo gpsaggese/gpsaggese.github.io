@@ -951,7 +951,7 @@ caption=Issue #123 as a stack: each PR (orange) targets the branch below it, and
 * Merging a Stack Bottom-Up
 // From: .claude/skills/auto_task.execute_with_stacked_prs/SKILL.md:84 '# How the Stack Gets Merged'
 // From: website/docs/blog/posts/draft.how_to.Use_GitHub_Stacked_PR_workflow.md:150 '## Merging the Stack'
-// From: research/ideas/draft.Codebase_automerge.md:26 '## Key Examples'
+// From: research/ideas/Codebase_automerge.md:26 '## Key Examples'
 
 - @Algorithm@: merge a stack, one PR at a time
   1. Review and merge the bottom PR into `master`

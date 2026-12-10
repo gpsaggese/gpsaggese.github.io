@@ -72,7 +72,7 @@
 2. Do models that self-report "all instances fixed" have calibrated confidence, or is
    the claim of completeness uncorrelated with actual recall?
 3. Does an externalized loop (find all sites, then fix one at a time) recover recall
-   to near 1? See `draft.Create_script_to_apply_prompt_in_chunks.md`
+   to near 1? See `Create_script_to_apply_prompt_in_chunks.md`
 4. If thoroughness is the binding constraint rather than capability, agent
    evaluations that score single-shot output are measuring the wrong thing
 
@@ -89,7 +89,7 @@
   passes, each scored on the same curve
 - **Calibration**: correlation between self-reported completion and measured recall
 - **Relation to compliance**: thoroughness is recall for one rule over many sites,
-  compliance is recall over many rules, see `draft.How_to_measure_LLM_compliance.md`
+  compliance is recall over many rules, see `How_to_measure_LLM_compliance.md`
 
 ## Next steps
 

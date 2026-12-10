@@ -12,8 +12,8 @@
 - The interesting question isn't "can an LLM solve TSP optimally" (it can't,
   at any interesting scale) but **what kind of combinatorial-structure signal
   can an LLM extract from problem instances without a hand-coded algorithm**
-- Related to `draft.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md` and
-  `draft.LLM_for_Symbolic_Regression.md`: same family of "can an LLM replace
+- Related to `Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md` and
+  `LLM_for_Symbolic_Regression.md`: same family of "can an LLM replace
   or augment a classical search/optimization algorithm" questions
 
 ## Formalization

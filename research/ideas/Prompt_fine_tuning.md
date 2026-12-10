@@ -61,7 +61,7 @@
   gap = score(p*, D_train) - score(p*, D_heldout)
   ```
 - Effective capacity grows with the number of candidate prompts evaluated, so
-  the same selection penalty as in `draft.Backtesting_Complexity.md` applies:
+  the same selection penalty as in `Backtesting_Complexity.md` applies:
   ```text
   penalty ~ sqrt(log(N_prompts_tried) / n_heldout)
   ```

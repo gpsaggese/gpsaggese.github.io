@@ -148,7 +148,7 @@
 - **Interruptions**: Mark et al. find that interrupted people finished faster with
   equal quality, but with more stress and effort
 - **In-repo building blocks**:
-  - `research/ideas/draft.herdr_approach_for_tmux.md`: hooks, tmux window marks, a
+  - `research/ideas/herdr_approach_for_tmux.md`: hooks, tmux window marks, a
     waiting queue, and jump to pane for iTerm2
   - `helpers_root/helpers/htmux.py`: tmux window name management
   - `helpers_root/dev_scripts_helpers/coding_tools/notify.py`: tmux blink and macOS
@@ -181,7 +181,7 @@
   ```
 
 - Milestone 0: measure before building (1-2 days of code, 1 week of use)
-  - Extend the hooks of `research/ideas/draft.herdr_approach_for_tmux.md` to append
+  - Extend the hooks of `research/ideas/herdr_approach_for_tmux.md` to append
     one JSON line per event
   - Report blocked time per day
   - Proposed kill criterion: stop if blocked time is under 10% of agent time

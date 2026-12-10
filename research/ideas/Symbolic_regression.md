@@ -50,7 +50,7 @@
   - Number of input variables $d$ and presence of irrelevant variables
 - Selection effect: running many methods, each with many hyperparameter
   settings, and reporting the best is the same search penalty described in
-  `draft.Backtesting_Complexity.md`, so the trial count must be logged
+  `Backtesting_Complexity.md`, so the trial count must be logged
 
 ## Key Examples
 
@@ -82,8 +82,8 @@
 3. Do the methods degrade gracefully with irrelevant input variables, or is
    variable selection a separate prerequisite step?
 4. Where does an LLM-driven proposer fit against these baselines? This is the
-   question in `draft.LLM_for_Symbolic_Regression.md` and
-   `draft.Closed_Form_Formula_Discovery.md`, and the benchmark built here is
+   question in `LLM_for_Symbolic_Regression.md` and
+   `Closed_Form_Formula_Discovery.md`, and the benchmark built here is
    what those ideas must be measured against
 
 ## Research Topics
@@ -95,7 +95,7 @@
   brute-force with pruning, and physics-informed decomposition
 - **Complexity penalties**: node count vs MDL-style description length, and
   the effect on the recovered expression, which connects to
-  `draft.MDL_Extensions_with_Research_Process.md`
+  `MDL_Extensions_with_Research_Process.md`
 - **Symbolic equivalence checking**: using `sympy` to compare candidate and
   ground truth rather than comparing strings
 - **Reproducibility**: pinning environments per library, since these packages

@@ -155,8 +155,8 @@
 
 ## Skills
 
-- `.claude/skills/research_idea.add_from_file/SKILL.md`: Split a raw idea dump into
-  idea files
+- `.claude/skills/research_idea.add/SKILL.md`: Split a raw idea dump, from a file or
+  text, into idea files
 - `.claude/skills/research_idea.brainstorm/SKILL.md`: Brainstorm 5 new ideas
 - `.claude/skills/research_idea.check_redundant/SKILL.md`: Find and merge
   overlapping ideas

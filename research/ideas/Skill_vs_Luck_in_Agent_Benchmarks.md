@@ -11,13 +11,13 @@
   from one run over a few hundred tasks
   - Small score gaps are read as real capability differences
 - The same decomposition applied to hedge fund managers in
-  `draft.Causal_Analysis_of_Hedge_Fund_Performance.md` applies here: an observed
+  `Causal_Analysis_of_Hedge_Fund_Performance.md` applies here: an observed
   benchmark score is skill plus luck
   - Luck enters through task sampling, decoding stochasticity, environment flakiness,
     and harness/scaffold configuration
 - The non-obvious part is the selection effect: a lab tries many scaffolds, prompts,
   and checkpoints, then reports the best
-  - This is exactly the backtest overfitting of `draft.Backtesting_Complexity.md`, so
+  - This is exactly the backtest overfitting of `Backtesting_Complexity.md`, so
     the reported score must be charged a penalty that grows with the size of the
     search
 - Deliverable: a statistical protocol that reports agent scores with error bars,
@@ -94,10 +94,10 @@
   estimate the shrinkage needed for reported scores
 - **Contamination control**: compare pre- and post-cutoff task subsets to separate
   memorization from capability
-- **Related ideas**: `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`,
-  `draft.Backtesting_Complexity.md`, `draft.Measure_ability_to_predict_events.md`,
-  `draft.Benchmarking_Data_Science_Agents.md`, and
-  `in_progress.Comparison_of_Coding_Agents.md`
+- **Related ideas**: `Causal_Analysis_of_Hedge_Fund_Performance.md`,
+  `Backtesting_Complexity.md`, `Measure_ability_to_predict_events.md`,
+  `Benchmarking_Data_Science_Agents.md`, and
+  `Comparison_of_Coding_Agents.md`
 
 ## Next steps
 

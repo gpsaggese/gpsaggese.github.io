@@ -13,8 +13,8 @@
 - Picking the maximum over $N$ noisy proxy evaluations is structurally identical to
   backtesting $N$ strategies and deploying the best one
   - The effective complexity of the answer grows with the search, not with the model
-  - This connects `draft.Backtesting_Complexity.md` and
-    `draft.MDL_Extensions_with_Research_Process.md` directly to LLM inference
+  - This connects `Backtesting_Complexity.md` and
+    `MDL_Extensions_with_Research_Process.md` directly to LLM inference
 - The prediction is non-obvious and testable: true quality should rise, peak, and
   then decline with $N$
   - Reason: the selection increasingly exploits proxy noise rather than real quality
@@ -128,9 +128,9 @@
   token budget, with the overfitting penalty as the explanatory variable
 - **Connection to MDL**: express the search as extra description length and check
   whether the MDL penalty predicts the observed degradation
-- **Related ideas**: `draft.Backtesting_Complexity.md`,
-  `draft.MDL_Extensions_with_Research_Process.md`, and
-  `draft.Skill_vs_Luck_in_Agent_Benchmarks.md`
+- **Related ideas**: `Backtesting_Complexity.md`,
+  `MDL_Extensions_with_Research_Process.md`, and
+  `Skill_vs_Luck_in_Agent_Benchmarks.md`
 
 ## Next steps
 
@@ -175,7 +175,7 @@
   - Apply the same analysis where the search unit is a full agent run scored by a
     proxy (visible tests, self-critique)
   - This is the result: a correction factor for reported agent scaffold gains,
-    feeding `draft.Skill_vs_Luck_in_Agent_Benchmarks.md`
+    feeding `Skill_vs_Luck_in_Agent_Benchmarks.md`
 
 ## References
 

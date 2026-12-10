@@ -515,7 +515,7 @@ Thank you everyone, for agreeing to move class to help me with the time differen
 
 4) For some reason, no student wanted to work on the Reinforcement Learning for racket sports
 
-https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_pickleball.md
+https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_pickleball.md
 
 https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Optimal_strategy_for_racket_sports/paper.pdf
 

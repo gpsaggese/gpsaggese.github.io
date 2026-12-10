@@ -15,8 +15,8 @@
   - Vision and roadmap:
     [Google Doc](https://docs.google.com/document/d/1fAao18l5oqeGvmGq4V4S0RGvXggXAFtsiv9gMIt0UlU)
   - Paper: `papers/RL_for_Automated_EDA/`
-  - Specs: `research/ideas/in_progress.Comparison_of_Data_Science_Agents.md`,
-    `research/ideas/in_progress.RL_for_auto_EDA.md`
+  - Specs: `research/ideas/Comparison_of_Data_Science_Agents.md`,
+    `research/ideas/RL_for_auto_EDA.md`
   - SOTA: `../RL_for_auto_EDA_sota_review.md`,
     `../RL_for_auto_EDA_benchmark_scoping.md`, `../sota_eda.md`
 

@@ -22,9 +22,9 @@
     class of size $N$
   - Charge the apparent skill a penalty that grows with the size of the search
 - This is the human-forecaster version of the same decomposition applied to
-  agents in `draft.Skill_vs_Luck_in_Agent_Benchmarks.md` and to funds in
-  `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`, and it shares the
-  multiple-testing machinery of `draft.Backtesting_Complexity.md`
+  agents in `Skill_vs_Luck_in_Agent_Benchmarks.md` and to funds in
+  `Causal_Analysis_of_Hedge_Fund_Performance.md`, and it shares the
+  multiple-testing machinery of `Backtesting_Complexity.md`
 
 ## Formalization
 

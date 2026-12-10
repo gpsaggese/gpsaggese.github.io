@@ -7,7 +7,7 @@
 ## Core Idea
 
 - After running a causal or skill-vs-luck analysis (e.g., the skill/luck
-  decomposition used in `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`),
+  decomposition used in `Causal_Analysis_of_Hedge_Fund_Performance.md`),
   the fitted relationship is typically a black-box model
 - Instead, fit a closed-form symbolic formula that approximates the same
   relationship, and test whether that formula continues to hold
@@ -33,7 +33,7 @@
 
 - **Hedge fund skill/luck distillation**: distilling a skill-vs-luck causal
   model for hedge fund performance (see
-  `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`) into an
+  `Causal_Analysis_of_Hedge_Fund_Performance.md`) into an
   interpretable formula, then checking whether it still predicts
   performance in a later market regime
 - **Cross-population transfer check**: checking whether a formula
@@ -49,13 +49,13 @@
 2. How should the complexity penalty and basis functions be chosen so the
    discovered formula isn't simply overfitting in a different way?
 3. Can existing symbolic regression tools (see
-   `draft.Symbolic_regression.md`) be applied directly to the outputs of a
+   `Symbolic_regression.md`) be applied directly to the outputs of a
    causal skill/luck framework, or do they need to be adapted?
 
 ## Research Topics
 
 - **Symbolic regression tools**: apply symbolic regression (PySR, AI
-  Feynman, gplearn, see `draft.Symbolic_regression.md`) to distill causal
+  Feynman, gplearn, see `Symbolic_regression.md`) to distill causal
   skill/luck models
 - **Out-of-sample stability**: measure the stability of the discovered
   formula across time periods and populations
@@ -78,7 +78,7 @@
 - **Milestone 1: produce a black-box relationship and held-out splits**
   - Take the fitted relationship $\hat{g}(x)$ from an existing causal or
     skill/luck analysis, for example the hedge fund performance model in
-    `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`
+    `Causal_Analysis_of_Hedge_Fund_Performance.md`
   - Build a reproducible time-based split (train period versus later
     market regime) and a population-based split (disjoint set of
     agents/funds) for later out-of-sample evaluation
@@ -110,6 +110,6 @@
 ## References
 
 - Saggese et al., _Causal Analysis of Agent Skill and Luck_
-- `draft.Symbolic_regression.md`
-- `draft.Causal_Analysis_of_Hedge_Fund_Performance.md`
+- `Symbolic_regression.md`
+- `Causal_Analysis_of_Hedge_Fund_Performance.md`
 - Derived from `draft.Misc_ML_ideas.md` (Section: Closed Formulization)

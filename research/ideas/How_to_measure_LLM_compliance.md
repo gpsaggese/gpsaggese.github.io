@@ -93,7 +93,7 @@
   post-hoc self-check passes, measured against the same curve
 - **Relation to thoroughness**: compliance is per-instruction, thoroughness is
   per-application-site of one instruction, see
-  `draft.Create_LLM_Benchmark_for_thoroughness.md`
+  `Create_LLM_Benchmark_for_thoroughness.md`
 
 ## Next steps
 

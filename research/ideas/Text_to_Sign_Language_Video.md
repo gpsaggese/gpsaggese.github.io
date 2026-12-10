@@ -67,7 +67,7 @@
   poorly with comprehension
 - **Provenance/watermarking**: watermarking of generated video, linking to
   the detection side of
-  [draft.Detecting_and_Humanizing_LLM_Text](draft.Detecting_and_Humanizing_LLM_Text.md)
+  [draft.Detecting_and_Humanizing_LLM_Text](Detecting_and_Humanizing_LLM_Text.md)
 
 ## Next steps
 

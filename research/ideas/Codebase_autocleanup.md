@@ -91,7 +91,7 @@
   review measured in minutes per retired TODO
 - **Regression safety**: what test selection is sufficient before opening a
   PR, and whether the transitive test closure is needed, see
-  `draft.Compute_Test_Transitive_Closure.md`
+  `Compute_Test_Transitive_Closure.md`
 - **Related work**: automated program repair, Sapienz/SapFix-style industrial
   auto-fix pipelines, and Renovate/Dependabot as an existing model for
   bot-authored PRs at scale

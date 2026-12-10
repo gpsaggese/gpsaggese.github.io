@@ -63,7 +63,7 @@
 - **Selective loading by an agent**: instead of reading a whole rules file, an
   agent calls `get_chunk` for the one section relevant to the current task,
   which reduces context and is the same motivation as
-  `draft.How_to_measure_LLM_compliance.md`
+  `How_to_measure_LLM_compliance.md`
 - **CI staleness check**: `check_stale` runs in CI and fails when a source
   chunk changed without the dependents being regenerated, which is the
   mechanism that actually prevents drift

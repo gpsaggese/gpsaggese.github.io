@@ -87,8 +87,8 @@ Here are the instructions for the class project.
 - To select a project you need to use its description
   1. For a small research project use a link selected from
      https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/README.md
-     - E.g., https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.AI_Architecture_Decision_Support.md
-       for the project "draft.AI_Architecture_Decision_Support.md"
+     - E.g., https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/AI_Architecture_Decision_Support.md
+       for the project "AI_Architecture_Decision_Support.md"
   2. For a tutorial use a link selected from the lists
      [DATA605](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md#data605-big-data-systems)
      [MSML610](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md#msml610-advanced-machine-learning)

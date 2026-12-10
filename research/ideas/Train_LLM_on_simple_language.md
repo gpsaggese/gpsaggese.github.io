@@ -83,7 +83,7 @@
    tasks after decoding, or does the decode step give back the savings?
 4. Does the model trained on the compressed language reason better, since the
    surface form is closer to a logical form? This connects to
-   `draft.Create_a_Small_Large_Language_Model_for_Logic.md`
+   `Create_a_Small_Large_Language_Model_for_Logic.md`
 5. If a compressed register is strictly better for machine-to-machine text,
    agents should communicate in it and translate only at the human boundary
 
@@ -99,7 +99,7 @@
 - **Scaling comparison**: matched-compute training runs of $M_E$ and $M_S$ at
   small scale, e.g., a few hundred million parameters
 - **Relation to compression-as-understanding**: this idea compresses the data,
-  while `draft.Compression_as_Proxy_for_Understanding.md` uses compression as
+  while `Compression_as_Proxy_for_Understanding.md` uses compression as
   the measurement, so the two should share the same metrics
 
 ## Next steps

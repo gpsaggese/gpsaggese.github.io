@@ -91,10 +91,10 @@
 - **Failure taxonomy**: cluster blame profiles into recurring modes (wrong file, lost
   constraint, premature commit, tool misuse) across benchmarks
 - **Feedback into scaffolds**: use recurring blame modes to auto-generate skill and
-  prompt fixes, connecting to `draft.Measuring_Quality_of_Skills_and_Prompts.md`
-- **Related ideas**: `draft.Comparison_of_Debugging_Agents.md`,
-  `in_progress.Comparison_of_Coding_Agents.md`, and
-  `draft.Skill_vs_Luck_in_Agent_Benchmarks.md`
+  prompt fixes, connecting to `Measuring_Quality_of_Skills_and_Prompts.md`
+- **Related ideas**: `Comparison_of_Debugging_Agents.md`,
+  `Comparison_of_Coding_Agents.md`, and
+  `Skill_vs_Luck_in_Agent_Benchmarks.md`
 
 ## Next steps
 
