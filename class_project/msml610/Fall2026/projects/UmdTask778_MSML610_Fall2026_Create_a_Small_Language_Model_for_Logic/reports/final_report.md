@@ -703,41 +703,7 @@ the total in SU._
     eval texts), and that taking the first N records of the depth-ordered ProofWriter
     set made accuracy look far higher than on the full set
 
-## 9. Open Items
-
-Done:
-
-- [x] Offline phone demo, reduced scope: the GGUF export, the checks and the results of
-      the six models are merged (PR #51). The GGUF files were run on a laptop only and
-      are not published; the test on a phone in airplane mode was dropped (issue #45,
-      closed as not planned)
-- [x] Paper (`reports/paper/paper.md`), README with a Results in Brief section, figures
-      and the descriptive power-law fit (issues #47 and #25)
-- [x] Team review of every claim and number in the paper against `results/`, and
-      approval of the "Use of AI Tools" paragraph, which now names the AI models used
-- [x] Pull request #57 (`_7` into `master` of the fork): conflicts in the two notebooks
-      resolved, then merged on 2026-12-10 with a merge commit, so every author's
-      commits are kept. Its CI check failed at the `helpers_root` submodule checkout
-      (the commit that `master` points to is not in the helpers repository), as it
-      does on `master` itself
-- [x] Docker build fixed: `python-sat==1.9.dev22` had been removed from PyPI, so
-      `docker_build.sh` stopped with "No matching distribution found". The pin is now
-      `1.9.dev23` in `requirements.in` and `requirements.txt` (all 115 pins of
-      `requirements.txt` were checked against PyPI). In the rebuilt CPU image, 483
-      tests pass (13 skipped: datasets not downloaded, llama.cpp not built) and both
-      notebooks run in Jupyter without an error. `Dockerfile.gpu` uses the same
-      requirements file but was not built
-
-Open:
-
-- [ ] Open the course pull request from the fork into `gpsaggese/gpsaggese.github.io`:
-      the only pull request of this project found there is the merged template (#780)
-- [ ] Build `Dockerfile.gpu` on an x86 machine with an NVIDIA GPU and run a training
-      script in it (not verified in PR #48)
-- [ ] Final project total of SU, from `sacct` (the paper says about 32k)
-- [ ] Video recording of the project (to be recorded later)
-
-## 10. Related Work
+## 9. Related Work
 
 Each note says what the paper did, and what it means for this project. The notes on
 the five papers named in the assigned idea are from their abstracts.
@@ -794,7 +760,7 @@ the five papers named in the assigned idea are from their abstracts.
   1M to 1.31B parameters, a supervised control at equal compute, and intervals on
   every comparison, with exact match as the only judge
 
-## 11. References
+## 10. References
 
 - 2025, Allal et al., "SmolLM2: When Smol Goes Big - Data-Centric Training of a Small
   Language Model" (https://arxiv.org/abs/2502.02737)

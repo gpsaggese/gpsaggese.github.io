@@ -864,7 +864,7 @@
   - Read code: 20
   - Read tests: 40
 - `Mins` is the time to read a whole file top to bottom at the speed of its kind
-  - Total to read every file once: 1164 mins, about 19 hours
+  - Total to read every file once: 1163 mins, about 19 hours
 - The kinds come in this order: code, doc, test, data. Inside each kind, the rows
   are in reading order:
   - **Code**: Python modules bottom up in the import graph (smaller file first among
@@ -941,7 +941,7 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/version.sh` | code | 28 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/export_all.sh` | code | 60 | 3 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 1022 | 35 | yes |  |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | doc | 834 | 28 | no |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | doc | 800 | 27 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | doc | 662 | 23 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v1.md` | doc | 78 | 3 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v2.md` | doc | 99 | 4 | no |  |  |
