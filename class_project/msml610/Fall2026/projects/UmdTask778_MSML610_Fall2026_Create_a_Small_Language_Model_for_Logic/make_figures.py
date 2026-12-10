@@ -3,7 +3,9 @@
 Make the figures of the final report from the saved evaluation results.
 
 Every plotted number is read from files under `results/` and `models/` (evaluation
-summaries, per-problem predictions, bootstrap intervals, training cost).
+summaries, per-problem predictions, bootstrap intervals, training cost). The
+training curves come from `results/analysis/training_curves.json`, which
+`export_training_curves.py` writes from the TensorBoard files of the runs.
 
 The values behind every figure are also written to `figure_data.json`, so each
 figure has a table view.
@@ -25,19 +27,20 @@ import collections
 import json
 import logging
 import os
+import re
 from typing import Callable, Dict, List, Sequence, Tuple
 
 import matplotlib
 
 matplotlib.use("Agg")
 
+import confidence_intervals as ci  # noqa: E402
+import logic_slm_scorers as scorers  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, to_rgb  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import NullLocator  # noqa: E402
-
-import confidence_intervals as ci  # noqa: E402
 
 _LOG = logging.getLogger(__name__)
 
@@ -75,6 +78,24 @@ _SEQ_BLUE = [
 ]
 _BLUE_LIGHT = "#84b9f3"
 _BLUE_DARK = "#1b64be"
+# One color per model size, light = small, dark = large (steps 300 to 700 of the
+# ramp plus the two darkest, so the smallest line stays visible on white).
+_SIZE_COLORS = [_SEQ_BLUE[i] for i in (2, 4, 6, 8, 10, 12)]
+
+# Tokens at which the validation loss of the sizes is compared (all six sizes have
+# seen this many; the 1M model has seen exactly this many at the end).
+_EQUAL_TOKENS = 0.5e9
+# Points of the moving average of the GRPO training reward (logged every 5 steps).
+_SMOOTH_WINDOW = 9
+# Logged GRPO points averaged for the start and the end of a run (50 steps).
+_GRPO_EDGE_POINTS = 10
+
+# The expression of an arithmetic prompt, and one operator inside it.
+_EXPR_RE = re.compile(r"Problem:\s*(.*?)\s*=\s*\?")
+_OPERATOR_RE = re.compile(r" [-+*/] ")
+# Number of operations of the arithmetic test sets: 1-4 in the training range and
+# 5-8 beyond it.
+_OPS = list(range(1, 9))
 
 # (metrics name, label) of the synthetic test sets, grouped by generator.
 _SYNTH_ROWS: List[Tuple[str, str]] = [
@@ -871,6 +892,267 @@ def _fig_cost(ctx: _Ctx) -> dict:
     return data
 
 
+def _smooth(values: Sequence[float], window: int) -> np.ndarray:
+    """
+    Moving average whose window shrinks at the two ends of the series.
+
+    :param window: number of points of the window, odd
+    """
+    arr = np.asarray(values, dtype=float)
+    half = window // 2
+    return np.array(
+        [arr[max(0, i - half) : i + half + 1].mean() for i in range(len(arr))]
+    )
+
+
+def _fig_training_curves(ctx: _Ctx) -> dict:
+    """
+    Pretraining validation loss against tokens and GRPO training reward against
+    steps, for the six sizes (research questions 1 and 3).
+    """
+    curves = _read_json(
+        os.path.join(ctx.results_dir, "analysis", "training_curves.json")
+    )
+    labels = ctx.size_labels
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8))
+    loss_at_equal: Dict[str, float] = {}
+    final_loss: Dict[str, float] = {}
+    # Left: validation loss against the tokens seen. The dashed line marks the
+    # tokens at which the sizes are compared in the text.
+    _style_axes(ax1, grid_axis="both")
+    ax1.axvline(_EQUAL_TOKENS / 1e9, color=_MUTED, lw=1, ls=(0, (4, 3)))
+    for label, color in zip(labels, _SIZE_COLORS):
+        val = curves["pretraining"][label]["val"]
+        tokens = np.array(val["tokens"]) / 1e9
+        loss = np.array(val["loss"])
+        ax1.plot(tokens, loss, "-", color=color, lw=2)
+        loss_at_equal[label] = float(np.interp(_EQUAL_TOKENS / 1e9, tokens, loss))
+        final_loss[label] = float(loss[-1])
+        ax1.plot(
+            [_EQUAL_TOKENS / 1e9],
+            [loss_at_equal[label]],
+            "o",
+            color=color,
+            ms=5,
+            mec="white",
+            mew=1.2,
+        )
+        ax1.text(
+            tokens[-1] * 1.07,
+            loss[-1],
+            label,
+            color=color,
+            fontsize=8.5,
+            va="center",
+            fontweight="semibold",
+        )
+    ax1.set_xscale("log")
+    ax1.set_xticks([0.1, 0.5, 1, 2, 5, 12])
+    ax1.set_xticklabels(["0.1B", "0.5B", "1B", "2B", "5B", "12B"])
+    ax1.xaxis.set_minor_locator(NullLocator())
+    # The first validation points (loss above 3) would squeeze the rest.
+    ax1.set_xlim(0.045, 20)
+    ax1.set_ylim(1.0, 3.2)
+    _title(ax1, "Validation loss while pretraining")
+    _labels(ax1, xlabel="Tokens seen (log scale)", ylabel="Validation loss")
+    # Right: share of correct answers in the GRPO training batches (32 problems with
+    # 8 answers each per step), raw and smoothed.
+    _style_axes(ax2)
+    grpo: Dict[str, Dict[str, float]] = {}
+    for label, color in zip(labels, _SIZE_COLORS):
+        run = curves["grpo"][label]
+        step = np.array(run["step"])
+        correct = 100 * np.array(run["correctness"])
+        smooth = _smooth(correct, _SMOOTH_WINDOW)
+        ax2.plot(step, correct, "-", color=color, lw=0.8, alpha=0.25)
+        ax2.plot(step, smooth, "-", color=color, lw=2)
+        ax2.text(
+            step[-1] + 12,
+            smooth[-1],
+            label,
+            color=color,
+            fontsize=8.5,
+            va="center",
+            fontweight="semibold",
+        )
+        grpo[label] = {
+            "first_50_steps": float(correct[:_GRPO_EDGE_POINTS].mean()),
+            "last_50_steps": float(correct[-_GRPO_EDGE_POINTS:].mean()),
+            "learning_rate": run["learning_rate"],
+        }
+    ax2.set_xlim(0, 1100)
+    ax2.set_ylim(bottom=0)
+    _title(ax2, "GRPO training reward")
+    _labels(
+        ax2, xlabel="GRPO step", ylabel="Correct answers in the batch (%)"
+    )
+    fig.tight_layout()
+    _save(ctx, fig, "fig10_training_curves")
+    return {
+        "sizes": labels,
+        "tokens_compared_billion": _EQUAL_TOKENS / 1e9,
+        "val_loss_at_compared_tokens": loss_at_equal,
+        "final_val_loss": final_loss,
+        "grpo_training_correct_percent": grpo,
+    }
+
+
+def _ops_of(prompt: str) -> int:
+    """
+    Count the operations of an arithmetic prompt.
+
+    E.g., `Problem: 1 + 2 * 3 = ?` has 2 operations.
+    """
+    match = _EXPR_RE.search(prompt)
+    if match is None:
+        raise ValueError(f"not an arithmetic prompt: '{prompt[:60]}'")
+    return len(_OPERATOR_RE.findall(match.group(1)))
+
+
+def _ops_correct_and_valid(
+    ctx: _Ctx, run: str
+) -> Tuple[List[float], List[float]]:
+    """
+    Share (%) of arithmetic problems with a correct final answer, and with every
+    step correct, for each number of operations 1 to 8.
+
+    The answers come from the saved greedy predictions. They are checked against
+    the accuracy by operations that the evaluation saved.
+
+    :param run: run name, e.g., `pt2_q125m`
+    :return: (final answer correct, every step correct), eight values each
+    """
+    correct: Dict[int, List[bool]] = {k: [] for k in _OPS}
+    valid: Dict[int, List[bool]] = {k: [] for k in _OPS}
+    for part in ("m1_test_id", "m1_test_extrap"):
+        path = os.path.join(
+            ctx.results_dir, "eval", run, "synthetic", f"pred_{part}.jsonl"
+        )
+        with open(path, "r") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                k = _ops_of(row["prompt"])
+                correct[k].append(bool(row["correct"]))
+                valid[k].append(scorers.math_steps_valid(row["completion"]))
+    per_set = _per_set_metrics(ctx, run, "synthetic")
+    for k in _OPS:
+        part = "m1_test_id" if k <= 4 else "m1_test_extrap"
+        saved = per_set[part][f"exact_match@ops={k}"]
+        if abs(np.mean(correct[k]) - saved) > 1e-6:
+            raise ValueError(f"'{run}': accuracy at {k} operations differs")
+    return (
+        [100 * float(np.mean(correct[k])) for k in _OPS],
+        [100 * float(np.mean(valid[k])) for k in _OPS],
+    )
+
+
+def _fig_failure_mode(ctx: _Ctx) -> dict:
+    """
+    Arithmetic problems solved with every step correct against problems with the
+    right answer, by number of operations, for the pretrained models.
+
+    Only the pretrained models are drawn: the step checker reads one step per
+    line as `a op b = c`, and the models after SFT write the rest of the
+    expression on the same line, which it counts as invalid.
+    """
+    fig, axes = plt.subplots(2, 3, figsize=(10, 5.4), sharex=True, sharey=True)
+    data: Dict[str, object] = {}
+    for ax, (label, key) in zip(axes.flat, ci.SIZES):
+        correct, valid = _ops_correct_and_valid(
+            ctx, ci.run_name("pretrained", key)
+        )
+        _style_axes(ax)
+        # Dashed line: the end of the training range (1-4 operations).
+        ax.axvline(4.5, color=_AXIS, lw=1, ls=(0, (4, 3)))
+        ax.fill_between(
+            _OPS,
+            correct,
+            valid,
+            where=np.array(valid) >= np.array(correct),
+            interpolate=True,
+            color=_ORANGE,
+            alpha=0.18,
+            lw=0,
+            label="Steps right, answer wrong",
+        )
+        ax.plot(
+            _OPS,
+            valid,
+            "-o",
+            color=_ORANGE,
+            lw=2,
+            ms=4.5,
+            mec="white",
+            mew=1,
+            label="Every step correct",
+        )
+        ax.plot(
+            _OPS,
+            correct,
+            "-o",
+            color=_BLUE,
+            lw=2,
+            ms=4.5,
+            mec="white",
+            mew=1,
+            label="Final answer correct",
+        )
+        ax.set_xticks(_OPS)
+        ax.set_ylim(0, 103)
+        _title(ax, label)
+        data[label] = {
+            "operations": _OPS,
+            "final_answer_correct_percent": correct,
+            "every_step_correct_percent": valid,
+        }
+    axes[0][0].legend(frameon=False, fontsize=8.5, loc="upper right")
+    for ax in axes[1]:
+        _labels(ax, xlabel="Number of operations")
+    for ax in axes[:, 0]:
+        _labels(ax, ylabel="Problems (%)")
+    fig.tight_layout()
+    _save(ctx, fig, "fig11_failure_mode")
+    return data
+
+
+def _table_inference_modes(ctx: _Ctx) -> dict:
+    """
+    Greedy, majority-of-8 and pass@8 accuracy (%) of the final models.
+
+    This entry has no image: it is the data of a table of the paper.
+    """
+    out: Dict[str, object] = {}
+    for label, key in ci.SIZES:
+        per_set = _per_set_metrics(ctx, ci.run_name("grpo", key), "real")
+        out[label] = {
+            name: {
+                "greedy": 100 * per_set[metrics_set]["exact_match"],
+                "majority@8": 100 * per_set[metrics_set]["majority@8"],
+                "pass@8": 100 * per_set[metrics_set]["pass@8"],
+            }
+            for name, metrics_set in (
+                ("GSM8K", "real_gsm8k-test"),
+                ("SVAMP", "real_svamp"),
+            )
+        }
+    return out
+
+
+def _table_hyperparameters(ctx: _Ctx) -> dict:
+    """
+    Training settings of the six final models, as exported by
+    `export_training_curves.py` from the run configs.
+
+    This entry has no image: it is the data of a table of the paper.
+    """
+    curves = _read_json(
+        os.path.join(ctx.results_dir, "analysis", "training_curves.json")
+    )
+    return {label: curves["settings"][label] for label in ctx.size_labels}
+
+
 # Figure key -> function.
 _FIGURES: Dict[str, Callable[[_Ctx], dict]] = {
     "scaling": _fig_scaling,
@@ -882,6 +1164,10 @@ _FIGURES: Dict[str, Callable[[_Ctx], dict]] = {
     "ablations": _fig_ablations,
     "baselines": _fig_baselines,
     "cost": _fig_cost,
+    "training_curves": _fig_training_curves,
+    "failure_mode": _fig_failure_mode,
+    "inference_modes": _table_inference_modes,
+    "hyperparameters": _table_hyperparameters,
 }
 
 # #############################################################################
