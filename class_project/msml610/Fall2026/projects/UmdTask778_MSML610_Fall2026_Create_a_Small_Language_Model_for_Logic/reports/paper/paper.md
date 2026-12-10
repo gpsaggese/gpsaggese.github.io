@@ -27,8 +27,8 @@ abstract: |
   <!-- -->
   About 50M parameters is the smallest size that solves 2-3-step word problems
   with at least 90% accuracy; 3-operation arithmetic needs about 120M. Size and
-  pretraining data set the GSM8K score (2.1% at 1M, 47.5% at 1.31B); SFT and
-  RFT do not move it, and GRPO adds 3-5 points only at 10M and 119M. Targeted
+  pretraining data set the GSM8K score (2.1% at 1M and 47.5% at 1.31B before
+  post-training); SFT and RFT do not move it, and GRPO adds 3-5 points only at 10M and 119M. Targeted
   fine-tuning data raises ProofWriter accuracy from at most 13% to 51-64% at
   every size, logic data does not transfer to real math, and an easy-to-hard
   curriculum does not help. Each model was trained once, so differences of a
@@ -289,6 +289,21 @@ choice.
 
 ![Validation loss and GSM8K accuracy against model size. Loss falls steadily; GSM8K rises but flattens at the top, and post-training barely moves it.](figures/fig1_scaling.png)
 
+**A fitted scaling law.** The project idea lists scaling laws for narrow-domain
+models as a research topic, so we fitted a power law, loss proportional to N to
+the power minus alpha, of validation loss against non-embedding parameters N, by
+least squares on the logs. There is no irreducible-loss term, because six points
+cannot identify a third parameter: the fit is descriptive. The final losses give
+an exponent of 0.108 (R² 0.985) over all six sizes and 0.097 (R² 0.979) from 10M
+up, which looks like a clean law. It is not a law of size alone, because the
+larger models also saw more tokens (Table II). At the same 0.5B tokens (Fig. 3)
+the exponent falls to 0.034 over all six sizes (R² 0.657) and to 0.007 from 10M
+up (R² 0.211), so from 10M up the loss at a fixed number of tokens hardly depends
+on size. The runs are at different points of their learning-rate schedules at
+0.5B tokens, so this does not show what runs trained to completion on 0.5B tokens
+each would reach. Separating size from data needs equal token budgets, which we
+did not run (Section VII).
+
 Sampling several answers shows how much a selection step could add. Table V
 compares greedy decoding with majority@8, the most common final answer among 8
 samples, and with pass@8, where any of the 8 samples is right. A vote needs no
@@ -531,7 +546,9 @@ including evaluations, ablations, controls and failed runs, used about 32k SU.
 
 # Deployment
 
-The six final models are public on Hugging Face (huggingface.co/ShigaGo9).
+The six final models are public on Hugging Face under huggingface.co/ShigaGo9,
+as `logi-chopper-1M`, `logi-nami-10M`, `logi-sanji-50M`, `logi-robin-119M`,
+`logi-zoro-358M` and `logi-luffy-1.3B` (license CC BY 4.0).
 Each was also converted to GGUF for llama.cpp-based phone apps with
 `deploy/gguf_export.py`; the GGUF files are local and not yet published. The
 16-bit files give identical token ids on 907 of 907 test texts and identical

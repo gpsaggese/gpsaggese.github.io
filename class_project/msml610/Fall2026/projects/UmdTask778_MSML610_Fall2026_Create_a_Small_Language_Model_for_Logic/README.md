@@ -9,10 +9,14 @@
   - The synthetic generators of this dir: M1 to M3 (math) and L1 to L3 (logic)
 - **Output**:
   - Checkpoints and training metrics in `models/<run>/`, weights not versioned
-  - The six final models, public on the Hugging Face Hub at
-    https://huggingface.co/ShigaGo9 (`logi-chopper-1M`, `logi-nami-10M`,
-    `logi-sanji-50M`, `logi-robin-119M`, `logi-zoro-358M`, `logi-luffy-1.3B`;
-    license CC-BY-4.0)
+  - The six final models, public on the Hugging Face Hub
+    (https://huggingface.co/ShigaGo9; license CC-BY-4.0):
+    - [`logi-chopper-1M`](https://huggingface.co/ShigaGo9/logi-chopper-1M)
+    - [`logi-nami-10M`](https://huggingface.co/ShigaGo9/logi-nami-10M)
+    - [`logi-sanji-50M`](https://huggingface.co/ShigaGo9/logi-sanji-50M)
+    - [`logi-robin-119M`](https://huggingface.co/ShigaGo9/logi-robin-119M)
+    - [`logi-zoro-358M`](https://huggingface.co/ShigaGo9/logi-zoro-358M)
+    - [`logi-luffy-1.3B`](https://huggingface.co/ShigaGo9/logi-luffy-1.3B)
   - Evaluation results in `results/`, with the analysis in `results/analysis/`
   - The paper `reports/paper/paper.md`, the final deliverable (the PDF is built from
     it with `make` in `reports/paper/` and is not versioned)
@@ -22,6 +26,35 @@
     (local for now, not on the Hub): see `deploy/phone/README.md`
 - **Users**: Course graders reading the paper and running the notebooks in Docker,
   and the team re-running stages on a Slurm cluster
+
+## Results in Brief
+
+- The answers to the questions of the project idea; the numbers, intervals and
+  caveats are in the paper (`reports/paper/paper.md`)
+- **Q1: minimum size for reliable 2-3-step reasoning** (at least 90% accuracy)
+  - About 50M non-embedding parameters for 2-3-step word problems: pretrained 50M
+    reaches 98% and 92%, 10M reaches 86% and 80%, 1M reaches 11% and 3%
+  - About 120M for 3-operation arithmetic (95% at 119M, 87% at 50M)
+  - Bracketed, not pinned: the next size below is 10M, and it also saw half the
+    pretraining tokens of the 50M model
+  - Kids_Book and Python comparison: literature only (TinyStories reports coherent
+    stories below 10M); those variants were not trained
+- **Q2: does logic transfer to arithmetic?** No. Removing the logic data changes
+  GSM8K by less than 2 points at 10M and 50M, within noise. An easy-to-hard
+  curriculum does not help. Targeted fine-tuning data does raise ProofWriter from at
+  most 13% to 51-64% at every size
+- **Q3: is a checkable reward better than next-token prediction?** Yes, with a
+  caveat. On GSM8K, GRPO beats a supervised control by 11.1 points at 119M and 8.3
+  at 358M, but the control overfit. GRPO's gain over its own starting point is
+  +3.0 points at 119M (significant) and +0.9 at 358M (within noise). The control is
+  supervised fine-tuning, not pretraining
+- **Failure mode** (steps right, problem lost): at 8 operations, 83% of the 1.31B
+  pretrained model's problems have every step correct, and 3% have the right answer
+- **Scaling**: final-model GSM8K rises from 2.9% (1M) to 46.3% (1.31B), and the
+  validation loss follows a power law in size with exponent 0.108, a description
+  that is mixed with the larger token budgets of the larger models
+- **Not done**: every number is one training run; pretraining at equal token budgets,
+  a lighter supervised control and the on-phone test were not run
 
 ## Structure of the Dir
 
@@ -824,7 +857,7 @@
   - Read code: 20
   - Read tests: 40
 - `Mins` is the time to read a whole file top to bottom at the speed of its kind
-  - Total to read every file once: 1157 mins, about 19 hours
+  - Total to read every file once: 1162 mins, about 19 hours
 - The kinds come in this order: code, doc, test, data. Inside each kind, the rows
   are in reading order:
   - **Code**: Python modules bottom up in the import graph (smaller file first among
@@ -876,7 +909,7 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/analyze_eval.py` | code | 154 | 8 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/confidence_intervals.py` | code | 123 | 7 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_confidence_intervals.py` |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/export_training_curves.py` | code | 314 | 16 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_export_training_curves.py` |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/make_figures.py` | code | 1243 | 63 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md`, `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_make_figures.py` |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/make_figures.py` | code | 1308 | 66 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md`, `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_make_figures.py` |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/vllm_check.py` | code | 89 | 5 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/prepare_release.py` | code | 111 | 6 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/upload_hf.py` | code | 52 | 3 | no |  |  |
@@ -900,9 +933,9 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/utils.sh` | code | 778 | 39 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/version.sh` | code | 28 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/export_all.sh` | code | 60 | 3 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/README.md` |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 982 | 33 | yes |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 1015 | 34 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | doc | 810 | 27 | no |  |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | doc | 643 | 22 | yes |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | doc | 662 | 23 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v1.md` | doc | 78 | 3 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v2.md` | doc | 99 | 4 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_images.md` | doc | 134 | 5 | no |  |  |
@@ -935,7 +968,7 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_try_models.py` | test | 19 | 1 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_confidence_intervals.py` | test | 57 | 2 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_export_training_curves.py` | test | 67 | 2 | yes |  |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_make_figures.py` | test | 41 | 2 | yes |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_make_figures.py` | test | 73 | 2 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_notebook_utils.py` | test | 195 | 5 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/test/test_docker_template.py` | test | 69 | 2 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/requirements.in` | data | 27 | 1 | no |  |  |
@@ -956,7 +989,7 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/Makefile` | data | 105 | 4 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/ieee-template.typ` | data | 60 | 2 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/references.bib` | data | 166 | 6 | yes |  |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/figures/figure_data.json` | data | 1727 | - | yes |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/figures/figure_data.json` | data | 1763 | - | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/results/analysis/confidence.json` | data | 1222 | - | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/results/analysis/training_curves.json` | data | 1 | 1 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/results/analysis/training_cost.json` | data | 161 | 6 | no |  |  |
