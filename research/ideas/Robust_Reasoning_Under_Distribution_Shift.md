@@ -1,9 +1,8 @@
 # Robust Reasoning Under Distribution Shift
 
-## Status
-**Status:** draft  
-**Complete Specs:** 20%  
-**Assignee:** —
+## Specs
+
+- **Complete Specs**: 20%
 
 # Core Idea [REQUIRED]
 Current LLMs exhibit brittle reasoning that fails under superficial

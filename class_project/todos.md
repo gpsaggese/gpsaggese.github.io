@@ -5,7 +5,7 @@
 DATA605 -> data605
 MSML610 -> msml610
 
-Update ../class_project/project_descriptions/README.md with the prompt
+Update ../tutorials/README.md with the prompt
 
 UmdTask584_Improve_research_ideas_1
 

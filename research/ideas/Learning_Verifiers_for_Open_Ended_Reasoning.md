@@ -1,9 +1,8 @@
 # Learning Verifiers for Open-Ended Reasoning
 
-## Status
-**Status:** draft  
-**Complete Specs:** 20%  
-**Assignee:** —
+## Specs
+
+- **Complete Specs**: 20%
 
 # Core Idea [REQUIRED]
 Verification is powerful for agent training when ground truth is available:

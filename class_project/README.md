@@ -25,7 +25,7 @@
 - Examples are in:
   - `class_project/project_descriptions/DATA605`
   - `class_project/project_descriptions/MSML610`
-  - `class_project/project_descriptions/all_projects.md`
+  - `tutorials/all_projects.md`
 - Each tutorial is similar in spirit to the tutorials for various technologies we
   have looked at and studied in classes
   - E.g., `Git`, `Docker`, `SQL`, `Mongo`, `Airflow`, `Dask`

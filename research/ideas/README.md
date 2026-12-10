@@ -27,9 +27,9 @@
     confirmation, merge them into the file with the most complete specs
 
 - Track ideas:
-  - `/research_idea.update_readme`: refresh the table below from the idea files
-    changed since the last update timestamp, sorted by `Priority`, then
-    `Specs Reviewed`, then file name
+  - `/research_idea.update_readme`: refresh the table below from the new idea
+    files and the ones changed since the last commit of this README, sorted by
+    `Priority`, then `Specs Reviewed`, then file name
   - Change the status by editing the `Status` column of the table below
 
 - Turn an idea into a paper:
@@ -131,11 +131,13 @@
 | `Faster_Autoregressive_Generation_via_Word_Stem_Chunks_and_Diffusion.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Faster_Autoregressive_Generation_via_Word_Stem_Chunks_and_Diffusion.md) | draft |  | vyomya | no | [#658](https://github.com/gpsaggese/gpsaggese.github.io/issues/658) |
 | `Forgetting_Mechanisms.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Forgetting_Mechanisms.md) | draft |  | - | no | - |
 | `Fouriered_Learning.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Fouriered_Learning.md) | draft |  | - | no | - |
+| `Hierarchical_Planning_with_Uncertainty.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Hierarchical_Planning_with_Uncertainty.md) | draft |  | - | no | - |
 | `Hierarchical_Training.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Hierarchical_Training.md) | draft |  | - | no | - |
 | `Homomorphic_Style_Encryption_of_Neural_Network_Weights.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Homomorphic_Style_Encryption_of_Neural_Network_Weights.md) | draft |  | - | no | - |
 | `How_alpha_evolve.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/How_alpha_evolve.md) | draft |  | - | no | - |
 | `How_to_improve_over_Google_Nest.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/How_to_improve_over_Google_Nest.md) | draft |  | - | no | - |
 | `How_to_measure_LLM_compliance.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/How_to_measure_LLM_compliance.md) | draft |  | evankennedy5237 | no | [#882](https://github.com/gpsaggese/gpsaggese.github.io/issues/882) |
+| `Hybrid_Memory_Scalable_Retrieval_and_Reasoning.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Hybrid_Memory_Scalable_Retrieval_and_Reasoning.md) | draft |  | - | no | - |
 | `Improve_dockerized_executables.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Improve_dockerized_executables.md) | draft |  | - | no | - |
 | `Intelligence_Market.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Intelligence_Market.md) | draft |  | - | no | - |
 | `Intelligence_Server.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Intelligence_Server.md) | draft |  | - | no | - |
@@ -147,8 +149,11 @@
 | `Learned_Image_and_Video_Compression_via_Adaptive_Regions.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learned_Image_and_Video_Compression_via_Adaptive_Regions.md) | draft |  | - | no | - |
 | `Learned_Optimal_Embedding_Encoding_for_a_Corpus.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learned_Optimal_Embedding_Encoding_for_a_Corpus.md) | draft |  | - | no | - |
 | `Learned_Optimizers.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learned_Optimizers.md) | draft |  | - | no | - |
+| `Learning_Rate_Scheduling_Architecture_Comparison.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learning_Rate_Scheduling_Architecture_Comparison.md) | draft |  | - | no | - |
+| `Learning_Verifiers_for_Open_Ended_Reasoning.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learning_Verifiers_for_Open_Ended_Reasoning.md) | draft |  | - | no | - |
 | `LLM_Collaborative_Editor.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/LLM_Collaborative_Editor.md) | draft |  | - | no | - |
 | `LLM_for_Symbolic_Regression.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/LLM_for_Symbolic_Regression.md) | draft |  | - | no | - |
+| `LLM_Reasoning_Failures_Scale.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/LLM_Reasoning_Failures_Scale.md) | draft |  | - | no | - |
 | `Math_Primitives_for_Neural_Networks.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Math_Primitives_for_Neural_Networks.md) | draft |  | - | no | - |
 | `MDL_Extensions_with_Research_Process.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/MDL_Extensions_with_Research_Process.md) | draft |  | - | no | - |
 | `Mean_Variance_Optimization_with_NN.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Mean_Variance_Optimization_with_NN.md) | draft |  | bcai1-stack | no | [#760](https://github.com/gpsaggese/gpsaggese.github.io/issues/760) |
@@ -169,9 +174,11 @@
 | `Prompt_fine_tuning.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Prompt_fine_tuning.md) | draft |  | - | no | - |
 | `Ranking_under_uncertainty.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Ranking_under_uncertainty.md) | draft |  | - | no | - |
 | `Removing_and_Externalizing_Factual_Knowledge_from_Neural_Networks.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Removing_and_Externalizing_Factual_Knowledge_from_Neural_Networks.md) | draft |  | - | no | - |
+| `Robust_Reasoning_Under_Distribution_Shift.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Robust_Reasoning_Under_Distribution_Shift.md) | draft |  | - | no | - |
 | `Skill_vs_Luck_in_Agent_Benchmarks.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md) | draft |  | prathambharati, Shraddhac-14 | no | [#716](https://github.com/gpsaggese/gpsaggese.github.io/issues/716) |
 | `Solve_TSP_with_LLM.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Solve_TSP_with_LLM.md) | draft |  | - | no | - |
 | `Solving_Differential_Equations_with_NN.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Solving_Differential_Equations_with_NN.md) | draft |  | - | no | - |
+| `Streaming_Algorithms_Accuracy_Memory_Tradeoff.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Streaming_Algorithms_Accuracy_Memory_Tradeoff.md) | draft |  | - | no | - |
 | `Structural_breaks.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Structural_breaks.md) | draft |  | - | no | - |
 | `Survey_of_LLM_Quantization_Techniques.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Survey_of_LLM_Quantization_Techniques.md) | draft |  | - | no | - |
 | `Survey_of_Open_Problems_Across_ML_Causal_AI_and_Finance.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Survey_of_Open_Problems_Across_ML_Causal_AI_and_Finance.md) | draft |  | - | no | - |
@@ -179,6 +186,7 @@
 | `Test_Time_Search_Overfitting.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Test_Time_Search_Overfitting.md) | draft |  | sahilm97 | no | - |
 | `Text_to_Sign_Language_Video.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Text_to_Sign_Language_Video.md) | draft |  | - | no | - |
 | `Time_as_a_Feature_in_Learning_Theory.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Time_as_a_Feature_in_Learning_Theory.md) | draft |  | - | no | - |
+| `Tool_Agnostic_Few_Shot_Learning.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Tool_Agnostic_Few_Shot_Learning.md) | draft |  | - | no | - |
 | `Track_Agents_in_Tmux.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Track_Agents_in_Tmux.md) | draft |  | - | no | - |
 | `Train_Financial_Sentinment_Analysis_Using_Prices.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Train_Financial_Sentinment_Analysis_Using_Prices.md) | draft |  | ypeng12 | no | [#861](https://github.com/gpsaggese/gpsaggese.github.io/issues/861) |
 | `Train_LLM_on_simple_language.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Train_LLM_on_simple_language.md) | draft |  | - | no | - |
@@ -187,6 +195,7 @@
 | `Use_agents_for_unit_test_coverage.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Use_agents_for_unit_test_coverage.md) | draft |  | - | no | - |
 | `Use_agents_to_update_repo_doc.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Use_agents_to_update_repo_doc.md) | draft |  | - | no | - |
 | `Validity_of_LLM_Agents_as_Human_Simulacra.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Validity_of_LLM_Agents_as_Human_Simulacra.md) | draft |  | - | no | - |
+| `VC_Dimension_Dependent_Classifiers.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/VC_Dimension_Dependent_Classifiers.md) | draft |  | - | no | - |
 | `VC_Dimension_of_Causal_Networks.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/VC_Dimension_of_Causal_Networks.md) | draft |  | - | no | - |
 | `Visualizing_Model_Weights_and_Gradients_to_Find_Compressible_Parts.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Visualizing_Model_Weights_and_Gradients_to_Find_Compressible_Parts.md) | draft |  | - | no | - |
 | `Wealth_Redistribution_Policy_in_an_AI_Driven_Abundance_Economy.md` | [proposal](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Wealth_Redistribution_Policy_in_an_AI_Driven_Abundance_Economy.md) | draft |  | - | no | - |

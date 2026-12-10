@@ -1,9 +1,8 @@
 # VC Dimension Bounds for Ensemble Methods with Dependent Classifiers
 
-## Status
-**Status:** draft  
-**Complete Specs:** 0%  
-**Assignee:** TBD
+## Specs
+
+- **Complete Specs**: 0%
 
 # Template A: Theory / Draft Sketch
 

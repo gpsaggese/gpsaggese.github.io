@@ -600,8 +600,8 @@ https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/data6
 - `class_project/how_to_contribute.md`: contribution steps
 - `class_project/create_project.README.md`: docs for create_project.py
 - `class_project/project_template/docker_scripts.README.md`: Docker scripts instructions
-- `class_project/project_descriptions/README.md`: project descriptions overview
-- `class_project/project_descriptions/all_projects.md`: list of all projects
+- `tutorials/README.md`: project descriptions overview
+- `tutorials/all_projects.md`: list of all projects
 - `class_project/project_descriptions/DATA605/`: DATA605 project descriptions
 - `class_project/project_descriptions/MSML610/`: MSML610 project descriptions
 - `class_project/project_template/`: starter template (Docker files, template.API.ipynb, template.example.ipynb)

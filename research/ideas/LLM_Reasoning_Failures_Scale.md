@@ -1,9 +1,8 @@
 # Causal Analysis of Large Language Model Reasoning Failures and Model Scale
 
-## Status
-**Status:** draft  
-**Complete Specs:** 0%  
-**Assignee:** TBD
+## Specs
+
+- **Complete Specs**: 0%
 
 # Template A: Theory / Draft Sketch
 

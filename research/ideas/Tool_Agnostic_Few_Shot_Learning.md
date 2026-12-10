@@ -1,9 +1,8 @@
 # Tool-Agnostic and Few-Shot Tool Learning for Agents
 
-## Status
-**Status:** draft  
-**Complete Specs:** 22%  
-**Assignee:** —
+## Specs
+
+- **Complete Specs**: 22%
 
 # Core Idea [REQUIRED]
 Agents trained on a specific set of tools (web navigation + APIs + code sandbox)

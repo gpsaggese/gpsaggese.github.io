@@ -5,7 +5,7 @@ model: haiku
 --- 
 
 # Goal
-- Update the `<README>` file `class_project/project_descriptions/README.md` given
+- Update the `<README>` file `tutorials/README.md` given
   the content of the files in the directory
   `class_project/data605` and `class_project/msml610`
 

@@ -1,9 +1,8 @@
 # Empirical Analysis of Memory-Accuracy Tradeoffs in Streaming Algorithms
 
-## Status
-**Status:** draft  
-**Complete Specs:** 0%  
-**Assignee:** TBD
+## Specs
+
+- **Complete Specs**: 0%
 
 # Template B: Full Research Project
 

@@ -1,9 +1,8 @@
 # Hybrid Memory: Scalable Retrieval with In-Weight Reasoning
 
-## Status
-**Status:** draft  
-**Complete Specs:** 20%  
-**Assignee:** —
+## Specs
+
+- **Complete Specs**: 20%
 
 # Core Idea [REQUIRED]
 Million-token context windows enable agents to stuff large documents into

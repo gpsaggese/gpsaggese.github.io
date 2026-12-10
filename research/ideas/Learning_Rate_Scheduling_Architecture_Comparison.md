@@ -1,9 +1,8 @@
 # Data-Driven Study of Optimal Learning Rate Schedules Across Neural Network Architectures
 
-## Status
-**Status:** draft  
-**Complete Specs:** 0%  
-**Assignee:** TBD
+## Specs
+
+- **Complete Specs**: 0%
 
 # Template B: Full Research Project
 

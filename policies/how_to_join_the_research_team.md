@@ -10,7 +10,7 @@
   - [GP's AI research](https://github.com/gpsaggese/gpsaggese.github.io)
   - [Papers](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/website/docs/06_research.md)
   - [Blog](https://gpsaggese.github.io/blog/)
-  - [Past projects](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md)
+  - [Past projects](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md)
 
 ## Open Your Onboarding Issue
 

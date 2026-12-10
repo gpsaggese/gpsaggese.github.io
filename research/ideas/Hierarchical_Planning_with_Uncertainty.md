@@ -1,9 +1,8 @@
 # Hierarchical Planning with Uncertainty Quantification
 
-## Status
-**Status:** draft  
-**Complete Specs:** 25%  
-**Assignee:** —
+## Specs
+
+- **Complete Specs**: 25%
 
 # Core Idea [REQUIRED]
 Current agentic systems (ReAct) operate reactively: perceive current state,
