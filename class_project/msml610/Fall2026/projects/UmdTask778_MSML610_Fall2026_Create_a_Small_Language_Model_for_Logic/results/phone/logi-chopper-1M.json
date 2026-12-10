@@ -1,0 +1,101 @@
+{
+  "files": {
+    "F16": "models/gguf/logi-chopper-1M-f16.gguf",
+    "Q8_0": "models/gguf/logi-chopper-1M-q8_0.gguf",
+    "Q4_K_M": "models/gguf/logi-chopper-1M-q4_k_m.gguf"
+  },
+  "check": {
+    "tokenizer": {
+      "n": 907,
+      "identical": 907,
+      "mismatches": []
+    },
+    "template": {
+      "cases": [
+        {
+          "typed": "What is 12 * 24 - 150?",
+          "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "ok": true
+        },
+        {
+          "typed": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+          "prompt": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "expected": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    "generation": {
+      "n": 40,
+      "identical": 40,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 20,
+          "identical": 20
+        },
+        "real_pw-depth5": {
+          "n": 20,
+          "identical": 20
+        }
+      },
+      "examples": []
+    }
+  },
+  "eval": [
+    {
+      "file": "logi-chopper-1M-f16.gguf",
+      "bytes": 11507328,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.023333333333333334,
+          "seconds": 5.4
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.5933333333333334,
+          "seconds": 11.0
+        }
+      },
+      "tokens_per_s": 1164.9377784776007
+    },
+    {
+      "file": "logi-chopper-1M-q8_0.gguf",
+      "bytes": 6654176,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.016666666666666666,
+          "seconds": 6.1
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.61,
+          "seconds": 9.1
+        }
+      },
+      "tokens_per_s": 1359.6339270905373
+    },
+    {
+      "file": "logi-chopper-1M-q4_k_m.gguf",
+      "bytes": 6328544,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.023333333333333334,
+          "seconds": 5.7
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.5766666666666667,
+          "seconds": 7.8
+        }
+      },
+      "tokens_per_s": 1322.1437032716574
+    }
+  ],
+  "model": "models/grpo2_q1m_lr2e-5/final",
+  "pick": "logi-chopper-1M-q4_k_m.gguf"
+}
