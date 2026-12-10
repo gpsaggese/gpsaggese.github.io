@@ -1,0 +1,7 @@
+severity,phase,covariate_excludes_0,concept_within_10,verdict
+0.25,settled,True,True,supported
+0.25,transition,True,True,supported
+0.5,settled,True,True,supported
+0.5,transition,True,True,supported
+1,settled,True,False,inconclusive
+1,transition,True,False,inconclusive

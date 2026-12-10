@@ -1,0 +1,15 @@
+unit,model,twin,shifted,delta_adj
+celsius,arima,3.2564,7.6366,0.17254
+celsius,chronos_bolt,3.1964,7.7738,0.21603
+celsius,esn,3.1964,10.842,0.69597
+celsius,moirai,3.2357,8.2355,0.2726
+celsius,prophet,3.1457,19.334,2.073
+celsius,snaive,3.8861,10.303,0.32565
+celsius,timesfm,3.3272,7.5254,0.1309
+fahrenheit,arima,5.8616,18.881,0.61058
+fahrenheit,chronos_bolt,5.7534,17.686,0.53703
+fahrenheit,esn,5.7535,39.835,2.4619
+fahrenheit,moirai,5.8243,19.727,0.69352
+fahrenheit,prophet,5.79,66.426,4.7362
+fahrenheit,snaive,6.9949,23.117,0.65242
+fahrenheit,timesfm,5.9889,16.903,0.41123

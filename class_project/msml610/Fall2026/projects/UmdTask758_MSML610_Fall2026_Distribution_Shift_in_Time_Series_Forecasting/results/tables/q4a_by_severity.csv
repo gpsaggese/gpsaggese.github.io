@@ -1,0 +1,13 @@
+phase,rule,error_change_vs_accuracy,low,high,supported,severity
+settled,combined,-0.014382,-0.03918,0.0071406,False,0.25
+settled,robustness,0.13805,0.10116,0.17534,False,0.25
+transition,combined,-0.028276,-0.047587,-0.0088062,True,0.25
+transition,robustness,0.10978,0.070948,0.14789,False,0.25
+settled,combined,-0.1094,-0.14291,-0.077375,True,0.5
+settled,robustness,0.020414,-0.023221,0.064924,False,0.5
+transition,combined,-0.079803,-0.10457,-0.054258,True,0.5
+transition,robustness,-0.02985,-0.068749,0.011466,False,0.5
+settled,combined,-0.23634,-0.26922,-0.20094,True,1
+settled,robustness,-0.17783,-0.21245,-0.14172,True,1
+transition,combined,-0.21744,-0.24016,-0.19261,True,1
+transition,robustness,-0.17981,-0.20465,-0.1547,True,1

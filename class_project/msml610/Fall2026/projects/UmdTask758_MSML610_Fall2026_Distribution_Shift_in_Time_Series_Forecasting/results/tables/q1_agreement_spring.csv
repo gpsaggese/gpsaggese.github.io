@@ -1,0 +1,8 @@
+shift,phase,kendall_w,w_low,w_high,p_value,mean_spearman,n_flips,n_flips_t_test,best,worst,supported
+covariate,transition,0.70635,0.57937,0.74603,0.016992,0.55952,0,0,chronos_bolt,prophet,True
+covariate,settled,0.6627,0.09127,0.81349,0.013493,0.61163,0,0,snaive,prophet,False
+concept,transition,0.23016,0.10317,0.34147,0.71614,-0.15476,9,0,moirai,esn,False
+concept,settled,0.8254,0.62679,0.9127,0.0029985,0.7381,0,0,timesfm,arima,True
+temporal,transition,0.68254,0.38095,0.85734,0.023988,0.52381,0,0,snaive,prophet,False
+temporal,settled,0.48413,0.2381,0.62698,0.18791,0.22619,0,0,arima,prophet,False
+label,label,0.38095,0.11905,0.62698,0.36582,0.071429,3,0,snaive,prophet,False
