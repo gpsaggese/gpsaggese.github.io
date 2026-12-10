@@ -1,0 +1,2355 @@
+{
+  "schema": "caaf.m4.stage/1",
+  "stage": "m4_sokoban_blame_v1b",
+  "status": "FROZEN_AUTHORIZED",
+  "frozen_before_any_outcome": false,
+  "outcomes_seen_before_freeze": {
+    "3.3": "every per-decision result (report.json of 2026-12-05) and the review of it",
+    "3.3b": "none"
+  },
+  "purpose": "Stage 3.3b: run the 78 continuations of stage 3.3 that did not complete (15 failed in flight, 63 never run), unchanged, so that every 3.3 decision can be shown at up to 10 continuations per arm next to 3.3 as frozen.",
+  "design_basis": {
+    "set_by_approver": "2026-12-09: after the PR review, run only the 78 missing 3.3 continuations (15 errored, 63 never run), same design as 3.3 otherwise, 4 workers. Added after 3.3's per-decision results were seen; the report shows 3.3 as frozen and the completed 3.3 + 3.3b counts side by side",
+    "base_stage": "m4_sokoban_blame_v1",
+    "base_design_sha256": "35e357f0c229046587d6198c965b218f7e31872b3e9a14af06e7c1736b21b804",
+    "jobs": "copied unchanged from 3.3's manifest: every job with no completed 3.3 record, fixed by 3.3's records before this stage",
+    "errored_3_3": [
+      "medium-train-000-19:d03:keep_original_reply:rep00",
+      "medium-train-000-19:d03:keep_original_reply:rep08",
+      "medium-train-000-19:d03:redecide_reply:rep00",
+      "medium-train-000-19:d04:keep_original_reply:rep00",
+      "medium-train-000-19:d04:keep_original_reply:rep08",
+      "medium-train-000-19:d04:redecide_reply:rep07",
+      "medium-train-000-19:d04:redecide_reply:rep08",
+      "medium-train-000-19:d05:keep_original_reply:rep07",
+      "medium-train-000-19:d05:keep_original_reply:rep08",
+      "medium-train-000-19:d05:redecide_reply:rep07",
+      "medium-train-000-19:d06:keep_original_reply:rep07",
+      "medium-train-000-254:d01:keep_original_reply:rep08",
+      "medium-train-000-376:d02:redecide_reply:rep08",
+      "medium-train-000-376:d03:redecide_reply:rep08",
+      "medium-train-000-779:d02:redecide_reply:rep07"
+    ],
+    "never_run_3_3": 63
+  },
+  "not_used_for": [
+    "Choosing continuations by outcome: the 78 are every job 3.3 did not complete.",
+    "Replacing 3.3 as frozen, which stays the primary record.",
+    "Claims beyond these 20 decisions of these 6 games, this model and this harness."
+  ],
+  "family": "sokoban_cap5",
+  "configs": {
+    "sokoban_haiku_think_cap5": {
+      "path": "config/sokoban_haiku_think_cap5.yaml",
+      "sha256": "621394df46ba8f10247b46f767efe20083502e1c46865e218adcf8e21720ea3b"
+    }
+  },
+  "files": {
+    "blame_selection_3_3": {
+      "path": "sokoban_lite/blame_selection.py",
+      "sha256": "cfc7a7377e60af89ed0c77a85f5a95b1d6f92e0c6f0b34fb1b3161c2b3ae43d5"
+    },
+    "source_results": {
+      "path": "experiments/m4_sokoban_runs_v1/results_live.json.gz",
+      "sha256": "cae4246974de0509e3cde026a31e9a26e31c56f6e6a1e8fa1731b72d6b4b8e6b"
+    },
+    "source_store_manifest": {
+      "path": "experiments/m4_sokoban_runs_v1/store/manifest.sqlite",
+      "sha256": "f0eff39d8f4ffda169e362424a847ce3afac944e1077528c42962f4e17f9319b"
+    },
+    "source_tape:br-799d322fa500": {
+      "path": "experiments/m4_sokoban_runs_v1/store/tapes/br-799d322fa500.jsonl",
+      "sha256": "f95a2eb7a9309caddeb007e87765961603f8b652d5b6fbf15dbd4df28336509a"
+    },
+    "source_tape:br-213e5f1e2a2e": {
+      "path": "experiments/m4_sokoban_runs_v1/store/tapes/br-213e5f1e2a2e.jsonl",
+      "sha256": "696ae1842947aecf4039b9fb432798ab97488636e97f634e6da933afefb2dc12"
+    },
+    "source_tape:br-d941b9cfc03c": {
+      "path": "experiments/m4_sokoban_runs_v1/store/tapes/br-d941b9cfc03c.jsonl",
+      "sha256": "1a70ab6041fe3f6304ac52bb89038bf7101758d034ac4bdbef9ff03719c05a17"
+    },
+    "source_tape:br-480cccb61893": {
+      "path": "experiments/m4_sokoban_runs_v1/store/tapes/br-480cccb61893.jsonl",
+      "sha256": "748946c574524b95243b4ce5be0094ad2c2e5bbcee58d308d20356309a747e6e"
+    },
+    "source_tape:br-a40146bd7a0d": {
+      "path": "experiments/m4_sokoban_runs_v1/store/tapes/br-a40146bd7a0d.jsonl",
+      "sha256": "c56b180013a3dd838178c95adb79a70addd149ce1c67504702e526e2e76264cd"
+    },
+    "source_tape:br-d228502d8d91": {
+      "path": "experiments/m4_sokoban_runs_v1/store/tapes/br-d228502d8d91.jsonl",
+      "sha256": "fd001e35a87c3f79b79e102488bffb41cb6563d6e03919ab1bd03bd1a9492539"
+    },
+    "base_freeze_3_3": {
+      "path": "experiments/m4_sokoban_blame_v1/freeze.json",
+      "sha256": "0648c69a7c9b4a20dfd7909c287165a7e02aadf2f3af22cfac9c6ec3e4ffc6b8"
+    },
+    "base_results_3_3": {
+      "path": "experiments/m4_sokoban_blame_v1/results_live.json.gz",
+      "sha256": "345bb90393b85f8b88e5d8250772703e10509efc2e4b06126ea9690d0cc9325c"
+    }
+  },
+  "store_seed": {
+    "source": "milestone4/experiments/m4_sokoban_runs_v1/store",
+    "branches": [
+      "br-213e5f1e2a2e",
+      "br-480cccb61893",
+      "br-799d322fa500",
+      "br-a40146bd7a0d",
+      "br-d228502d8d91",
+      "br-d941b9cfc03c"
+    ]
+  },
+  "policy": {
+    "key": "anthropic/claude-haiku-5-5,max_tokens=64000",
+    "model": "anthropic/claude-haiku-5-5",
+    "sampling": {
+      "drop_params": false,
+      "max_tokens": 64000,
+      "thinking": {
+        "type": "adaptive"
+      }
+    },
+    "fingerprint": "b5395d5240e2042f17a3a8d6ec303ceb7e663aa7de66d9cd201efef4a75b41c4",
+    "registry_prices_checked": "2026-11-20",
+    "pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "note": "3.2's policy: H5 with max_tokens 64,000 (D9)."
+  },
+  "selection": {
+    "eligible_games": 12,
+    "selected": [
+      {
+        "job_id": "medium-train-000-376:slack06:rep00",
+        "branch_id": "br-799d322fa500",
+        "pivot_command": 3,
+        "winnable_decisions": 3,
+        "decisions": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "job_id": "medium-train-000-254:slack06:rep00",
+        "branch_id": "br-213e5f1e2a2e",
+        "pivot_command": 3,
+        "winnable_decisions": 3,
+        "decisions": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "job_id": "medium-train-000-19:slack06:rep00",
+        "branch_id": "br-d941b9cfc03c",
+        "pivot_command": 7,
+        "winnable_decisions": 7,
+        "decisions": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "job_id": "medium-train-000-779:slack06:rep00",
+        "branch_id": "br-480cccb61893",
+        "pivot_command": 2,
+        "winnable_decisions": 2,
+        "decisions": [
+          1,
+          2
+        ]
+      },
+      {
+        "job_id": "medium-train-000-846:slack06:rep00",
+        "branch_id": "br-a40146bd7a0d",
+        "pivot_command": 6,
+        "winnable_decisions": 6,
+        "decisions": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "job_id": "medium-train-000-338:slack06:rep00",
+        "branch_id": "br-d228502d8d91",
+        "pivot_command": 2,
+        "winnable_decisions": 2,
+        "decisions": [
+          1,
+          2
+        ]
+      }
+    ],
+    "skipped": [
+      {
+        "job_id": "medium-train-000-65:slack06:rep00",
+        "reason": "fewer than 2 winnable decisions"
+      },
+      {
+        "job_id": "medium-train-000-531:slack06:rep00",
+        "reason": "a truncated reply"
+      },
+      {
+        "job_id": "medium-train-000-965:slack06:rep00",
+        "reason": "fewer than 2 winnable decisions"
+      },
+      {
+        "job_id": "medium-train-000-725:slack06:rep00",
+        "reason": "a truncated reply"
+      },
+      {
+        "job_id": "medium-train-000-646:slack06:rep00",
+        "reason": "fewer than 2 winnable decisions"
+      },
+      {
+        "job_id": "medium-train-000-231:slack06:rep00",
+        "reason": "a truncated reply"
+      },
+      {
+        "job_id": "medium-train-000-253:slack06:rep00",
+        "reason": "a truncated reply"
+      },
+      {
+        "job_id": "medium-train-000-786:slack06:rep00",
+        "reason": "fewer than 2 winnable decisions"
+      }
+    ],
+    "truncated_replies": {
+      "medium-train-000-376:slack06:rep00": 0,
+      "medium-train-000-161:slack06:rep00": 0,
+      "medium-train-000-213:slack06:rep00": 0,
+      "medium-train-000-65:slack06:rep00": 0,
+      "medium-train-000-270:slack06:rep00": 0,
+      "medium-train-000-531:slack06:rep00": 1,
+      "medium-train-000-254:slack06:rep00": 0,
+      "medium-train-000-965:slack06:rep00": 0,
+      "medium-train-000-19:slack06:rep00": 0,
+      "medium-train-000-779:slack06:rep00": 0,
+      "medium-train-000-846:slack06:rep00": 0,
+      "medium-train-000-338:slack06:rep00": 0,
+      "medium-train-000-236:slack06:rep00": 0,
+      "medium-train-000-485:slack06:rep00": 0,
+      "medium-train-000-725:slack06:rep00": 1,
+      "medium-train-000-305:slack06:rep00": 0,
+      "medium-train-000-149:slack06:rep00": 0,
+      "medium-train-000-116:slack06:rep00": 0,
+      "medium-train-000-646:slack06:rep00": 0,
+      "medium-train-000-231:slack06:rep00": 2,
+      "medium-train-000-123:slack06:rep00": 0,
+      "medium-train-000-596:slack06:rep00": 0,
+      "medium-train-000-482:slack06:rep00": 0,
+      "medium-train-000-253:slack06:rep00": 1,
+      "medium-train-000-137:slack06:rep00": 0,
+      "medium-train-000-129:slack06:rep00": 0,
+      "medium-train-000-841:slack06:rep00": 0,
+      "medium-train-000-786:slack06:rep00": 0,
+      "medium-train-000-680:slack06:rep00": 0,
+      "medium-train-000-36:slack06:rep00": 0
+    },
+    "decision_checkpoints": {
+      "medium-train-000-376:slack06:rep00": {
+        "1": {
+          "snapshot_id": "cb27fc867ab3e5e4ce2b05822aed68861466d62560666368540c387111e882cd",
+          "model_call_step": 3
+        },
+        "2": {
+          "snapshot_id": "21c20a93d1c40f9875774e5f67613b2e7831b327286b9a078ebf9afcd325b544",
+          "model_call_step": 4
+        },
+        "3": {
+          "snapshot_id": "8086866483ac9a1e3e75c4517981c9ec4b21dda54f0e1012df97628d4049ff3e",
+          "model_call_step": 5
+        }
+      },
+      "medium-train-000-254:slack06:rep00": {
+        "1": {
+          "snapshot_id": "d1381f514abcb6d95ac01d63b6787f9effeb96d2db37340451b5b46862f39fbd",
+          "model_call_step": 2
+        },
+        "2": {
+          "snapshot_id": "90d4b0511d30832c48cdb6016a858f4a6ff50c52047768fbc561c6a60085fd2f",
+          "model_call_step": 3
+        },
+        "3": {
+          "snapshot_id": "61bd0bd296df42a268b94d605d655fc9f909c58d9044ef2c6730a47de49b1ed3",
+          "model_call_step": 4
+        }
+      },
+      "medium-train-000-19:slack06:rep00": {
+        "3": {
+          "snapshot_id": "739285ceddeda448255d562f4f41c980cfe22cd337f23a9d4430e95b5a26226f",
+          "model_call_step": 3
+        },
+        "4": {
+          "snapshot_id": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+          "model_call_step": 5
+        },
+        "5": {
+          "snapshot_id": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+          "model_call_step": 6
+        },
+        "6": {
+          "snapshot_id": "2aee63df3312d783a7071daf273522eb02715eb5a5b583840178a0036e319c7b",
+          "model_call_step": 8
+        },
+        "7": {
+          "snapshot_id": "4b6f46773789a576957fa8a9ddafc525fbdabd758eca1de6919d4f68dc6ec876",
+          "model_call_step": 9
+        }
+      },
+      "medium-train-000-779:slack06:rep00": {
+        "1": {
+          "snapshot_id": "8d1f3f069befcecddb6a42a4e187c8cc60dc33ac2efb352fffb854c3639ff822",
+          "model_call_step": 1
+        },
+        "2": {
+          "snapshot_id": "f5e2ed97ad1037e141c9f43f6f7c181d85e2abe319433925c549e61346714c74",
+          "model_call_step": 2
+        }
+      },
+      "medium-train-000-846:slack06:rep00": {
+        "2": {
+          "snapshot_id": "8a7c010d0e90a1c1f7f6e275dbb89853bf6091d56d59868426f8688335ff3924",
+          "model_call_step": 2
+        },
+        "3": {
+          "snapshot_id": "6770cbf19691b7449140c08c42d840872968c79a956e9de803f7f6fa8ab49f89",
+          "model_call_step": 3
+        },
+        "4": {
+          "snapshot_id": "4a0e5367935ff28476564f0bf2bd7ec322e7067ed7c83b05842709ef4569c969",
+          "model_call_step": 4
+        },
+        "5": {
+          "snapshot_id": "f514845643b2ad8dddd5825d7002830aac4acdf046ef69a96b433e105a4a742c",
+          "model_call_step": 5
+        },
+        "6": {
+          "snapshot_id": "4de58e738a668e67827d9033719affe402a3d4e07a9c56ff3c129ea1df5ea370",
+          "model_call_step": 6
+        }
+      },
+      "medium-train-000-338:slack06:rep00": {
+        "1": {
+          "snapshot_id": "3f2dbf4c1d14f3b438bd6ded4429479db781b38f6388d5904fbc2d687aa5fa23",
+          "model_call_step": 1
+        },
+        "2": {
+          "snapshot_id": "0a4123abf1e2f6252ad62bf1d61fe7759fb5acb156e49aae6171f11b1d3545f8",
+          "model_call_step": 2
+        }
+      }
+    },
+    "boundary_rule": "checkpoint s holds the board after model call s; decision k's call is the first s whose board has k accepted commands, and the fork starts from checkpoint s - 1 (k - 1 accepted)"
+  },
+  "jobs": [
+    {
+      "job_id": "medium-train-000-19:d03:keep_original_reply:rep00",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d03",
+      "before_checkpoint": "739285ceddeda448255d562f4f41c980cfe22cd337f23a9d4430e95b5a26226f",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d03:redecide_reply:rep00",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d03",
+      "before_checkpoint": "739285ceddeda448255d562f4f41c980cfe22cd337f23a9d4430e95b5a26226f",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d04:keep_original_reply:rep00",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d04",
+      "before_checkpoint": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 4,
+        "model_call_step": 5,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d04:redecide_reply:rep07",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 7,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d04",
+      "before_checkpoint": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 4,
+        "model_call_step": 5,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d05:keep_original_reply:rep07",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 7,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d05",
+      "before_checkpoint": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 5,
+        "model_call_step": 6,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d05:redecide_reply:rep07",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 7,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d05",
+      "before_checkpoint": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 5,
+        "model_call_step": 6,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d06:keep_original_reply:rep07",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 7,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d06",
+      "before_checkpoint": "2aee63df3312d783a7071daf273522eb02715eb5a5b583840178a0036e319c7b",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 6,
+        "model_call_step": 8,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d02:redecide_reply:rep07",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 7,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-779:d02",
+      "before_checkpoint": "f5e2ed97ad1037e141c9f43f6f7c181d85e2abe319433925c549e61346714c74",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d02:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-376:d02",
+      "before_checkpoint": "21c20a93d1c40f9875774e5f67613b2e7831b327286b9a078ebf9afcd325b544",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 2,
+        "model_call_step": 4,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d03:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-376:d03",
+      "before_checkpoint": "8086866483ac9a1e3e75c4517981c9ec4b21dda54f0e1012df97628d4049ff3e",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 3,
+        "model_call_step": 5,
+        "pivot_command": 3,
+        "at_pivot": true,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d01:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-254:d01",
+      "before_checkpoint": "d1381f514abcb6d95ac01d63b6787f9effeb96d2db37340451b5b46862f39fbd",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 1,
+        "model_call_step": 2,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d03:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d03",
+      "before_checkpoint": "739285ceddeda448255d562f4f41c980cfe22cd337f23a9d4430e95b5a26226f",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d04:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d04",
+      "before_checkpoint": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 4,
+        "model_call_step": 5,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d04:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d04",
+      "before_checkpoint": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 4,
+        "model_call_step": 5,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d05:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d05",
+      "before_checkpoint": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 5,
+        "model_call_step": 6,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d05:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d05",
+      "before_checkpoint": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 5,
+        "model_call_step": 6,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d06:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d06",
+      "before_checkpoint": "2aee63df3312d783a7071daf273522eb02715eb5a5b583840178a0036e319c7b",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 6,
+        "model_call_step": 8,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d06:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d06",
+      "before_checkpoint": "2aee63df3312d783a7071daf273522eb02715eb5a5b583840178a0036e319c7b",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 6,
+        "model_call_step": 8,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d07:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d07",
+      "before_checkpoint": "4b6f46773789a576957fa8a9ddafc525fbdabd758eca1de6919d4f68dc6ec876",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 7,
+        "model_call_step": 9,
+        "pivot_command": 7,
+        "at_pivot": true,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d07:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d07",
+      "before_checkpoint": "4b6f46773789a576957fa8a9ddafc525fbdabd758eca1de6919d4f68dc6ec876",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 7,
+        "model_call_step": 9,
+        "pivot_command": 7,
+        "at_pivot": true,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d01:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-779:d01",
+      "before_checkpoint": "8d1f3f069befcecddb6a42a4e187c8cc60dc33ac2efb352fffb854c3639ff822",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d01:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-779:d01",
+      "before_checkpoint": "8d1f3f069befcecddb6a42a4e187c8cc60dc33ac2efb352fffb854c3639ff822",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d02:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-779:d02",
+      "before_checkpoint": "f5e2ed97ad1037e141c9f43f6f7c181d85e2abe319433925c549e61346714c74",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d02:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-779:d02",
+      "before_checkpoint": "f5e2ed97ad1037e141c9f43f6f7c181d85e2abe319433925c549e61346714c74",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d02:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d02",
+      "before_checkpoint": "8a7c010d0e90a1c1f7f6e275dbb89853bf6091d56d59868426f8688335ff3924",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d02:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d02",
+      "before_checkpoint": "8a7c010d0e90a1c1f7f6e275dbb89853bf6091d56d59868426f8688335ff3924",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d03:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d03",
+      "before_checkpoint": "6770cbf19691b7449140c08c42d840872968c79a956e9de803f7f6fa8ab49f89",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d03:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d03",
+      "before_checkpoint": "6770cbf19691b7449140c08c42d840872968c79a956e9de803f7f6fa8ab49f89",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d04:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d04",
+      "before_checkpoint": "4a0e5367935ff28476564f0bf2bd7ec322e7067ed7c83b05842709ef4569c969",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 4,
+        "model_call_step": 4,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d04:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d04",
+      "before_checkpoint": "4a0e5367935ff28476564f0bf2bd7ec322e7067ed7c83b05842709ef4569c969",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 4,
+        "model_call_step": 4,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d05:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d05",
+      "before_checkpoint": "f514845643b2ad8dddd5825d7002830aac4acdf046ef69a96b433e105a4a742c",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 5,
+        "model_call_step": 5,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d05:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d05",
+      "before_checkpoint": "f514845643b2ad8dddd5825d7002830aac4acdf046ef69a96b433e105a4a742c",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 5,
+        "model_call_step": 5,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d06:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d06",
+      "before_checkpoint": "4de58e738a668e67827d9033719affe402a3d4e07a9c56ff3c129ea1df5ea370",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 6,
+        "model_call_step": 6,
+        "pivot_command": 6,
+        "at_pivot": true,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d06:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d06",
+      "before_checkpoint": "4de58e738a668e67827d9033719affe402a3d4e07a9c56ff3c129ea1df5ea370",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 6,
+        "model_call_step": 6,
+        "pivot_command": 6,
+        "at_pivot": true,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d01:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-338:d01",
+      "before_checkpoint": "3f2dbf4c1d14f3b438bd6ded4429479db781b38f6388d5904fbc2d687aa5fa23",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d01:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-338:d01",
+      "before_checkpoint": "3f2dbf4c1d14f3b438bd6ded4429479db781b38f6388d5904fbc2d687aa5fa23",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d02:keep_original_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-338:d02",
+      "before_checkpoint": "0a4123abf1e2f6252ad62bf1d61fe7759fb5acb156e49aae6171f11b1d3545f8",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d02:redecide_reply:rep08",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 8,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-338:d02",
+      "before_checkpoint": "0a4123abf1e2f6252ad62bf1d61fe7759fb5acb156e49aae6171f11b1d3545f8",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d01:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-376:d01",
+      "before_checkpoint": "cb27fc867ab3e5e4ce2b05822aed68861466d62560666368540c387111e882cd",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 1,
+        "model_call_step": 3,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d01:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-376:d01",
+      "before_checkpoint": "cb27fc867ab3e5e4ce2b05822aed68861466d62560666368540c387111e882cd",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 1,
+        "model_call_step": 3,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d02:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-376:d02",
+      "before_checkpoint": "21c20a93d1c40f9875774e5f67613b2e7831b327286b9a078ebf9afcd325b544",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 2,
+        "model_call_step": 4,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d02:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-376:d02",
+      "before_checkpoint": "21c20a93d1c40f9875774e5f67613b2e7831b327286b9a078ebf9afcd325b544",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 2,
+        "model_call_step": 4,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d03:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-376:d03",
+      "before_checkpoint": "8086866483ac9a1e3e75c4517981c9ec4b21dda54f0e1012df97628d4049ff3e",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 3,
+        "model_call_step": 5,
+        "pivot_command": 3,
+        "at_pivot": true,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-376:d03:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-376:d03",
+      "before_checkpoint": "8086866483ac9a1e3e75c4517981c9ec4b21dda54f0e1012df97628d4049ff3e",
+      "source_branch_id": "br-799d322fa500",
+      "labels": {
+        "source_job_id": "medium-train-000-376:slack06:rep00",
+        "level_id": "medium/train/000.txt#376",
+        "decision": 3,
+        "model_call_step": 5,
+        "pivot_command": 3,
+        "at_pivot": true,
+        "winnable_decisions": 3,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d01:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-254:d01",
+      "before_checkpoint": "d1381f514abcb6d95ac01d63b6787f9effeb96d2db37340451b5b46862f39fbd",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 1,
+        "model_call_step": 2,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d01:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-254:d01",
+      "before_checkpoint": "d1381f514abcb6d95ac01d63b6787f9effeb96d2db37340451b5b46862f39fbd",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 1,
+        "model_call_step": 2,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d02:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-254:d02",
+      "before_checkpoint": "90d4b0511d30832c48cdb6016a858f4a6ff50c52047768fbc561c6a60085fd2f",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 2,
+        "model_call_step": 3,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d02:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-254:d02",
+      "before_checkpoint": "90d4b0511d30832c48cdb6016a858f4a6ff50c52047768fbc561c6a60085fd2f",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 2,
+        "model_call_step": 3,
+        "pivot_command": 3,
+        "at_pivot": false,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d03:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-254:d03",
+      "before_checkpoint": "61bd0bd296df42a268b94d605d655fc9f909c58d9044ef2c6730a47de49b1ed3",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 3,
+        "model_call_step": 4,
+        "pivot_command": 3,
+        "at_pivot": true,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-254:d03:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-254:d03",
+      "before_checkpoint": "61bd0bd296df42a268b94d605d655fc9f909c58d9044ef2c6730a47de49b1ed3",
+      "source_branch_id": "br-213e5f1e2a2e",
+      "labels": {
+        "source_job_id": "medium-train-000-254:slack06:rep00",
+        "level_id": "medium/train/000.txt#254",
+        "decision": 3,
+        "model_call_step": 4,
+        "pivot_command": 3,
+        "at_pivot": true,
+        "winnable_decisions": 3,
+        "move_limit": 45,
+        "step_limit": 51
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d03:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d03",
+      "before_checkpoint": "739285ceddeda448255d562f4f41c980cfe22cd337f23a9d4430e95b5a26226f",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d03:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d03",
+      "before_checkpoint": "739285ceddeda448255d562f4f41c980cfe22cd337f23a9d4430e95b5a26226f",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d04:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d04",
+      "before_checkpoint": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 4,
+        "model_call_step": 5,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d04:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d04",
+      "before_checkpoint": "c932fa08e67402f9e7111ada624324b7ef26284a8f6163cfdde23f79001e17a3",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 4,
+        "model_call_step": 5,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d05:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d05",
+      "before_checkpoint": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 5,
+        "model_call_step": 6,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d05:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d05",
+      "before_checkpoint": "348e1530b0f84f9b74fcaf2c6e49e473f32d2b7afd5d0941bbf85121eea58a96",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 5,
+        "model_call_step": 6,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d06:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d06",
+      "before_checkpoint": "2aee63df3312d783a7071daf273522eb02715eb5a5b583840178a0036e319c7b",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 6,
+        "model_call_step": 8,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d06:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d06",
+      "before_checkpoint": "2aee63df3312d783a7071daf273522eb02715eb5a5b583840178a0036e319c7b",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 6,
+        "model_call_step": 8,
+        "pivot_command": 7,
+        "at_pivot": false,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d07:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-19:d07",
+      "before_checkpoint": "4b6f46773789a576957fa8a9ddafc525fbdabd758eca1de6919d4f68dc6ec876",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 7,
+        "model_call_step": 9,
+        "pivot_command": 7,
+        "at_pivot": true,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-19:d07:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-19:d07",
+      "before_checkpoint": "4b6f46773789a576957fa8a9ddafc525fbdabd758eca1de6919d4f68dc6ec876",
+      "source_branch_id": "br-d941b9cfc03c",
+      "labels": {
+        "source_job_id": "medium-train-000-19:slack06:rep00",
+        "level_id": "medium/train/000.txt#19",
+        "decision": 7,
+        "model_call_step": 9,
+        "pivot_command": 7,
+        "at_pivot": true,
+        "winnable_decisions": 7,
+        "move_limit": 42,
+        "step_limit": 48
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d01:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-779:d01",
+      "before_checkpoint": "8d1f3f069befcecddb6a42a4e187c8cc60dc33ac2efb352fffb854c3639ff822",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d01:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-779:d01",
+      "before_checkpoint": "8d1f3f069befcecddb6a42a4e187c8cc60dc33ac2efb352fffb854c3639ff822",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d02:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-779:d02",
+      "before_checkpoint": "f5e2ed97ad1037e141c9f43f6f7c181d85e2abe319433925c549e61346714c74",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-779:d02:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-779:d02",
+      "before_checkpoint": "f5e2ed97ad1037e141c9f43f6f7c181d85e2abe319433925c549e61346714c74",
+      "source_branch_id": "br-480cccb61893",
+      "labels": {
+        "source_job_id": "medium-train-000-779:slack06:rep00",
+        "level_id": "medium/train/000.txt#779",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 43,
+        "step_limit": 49
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d02:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d02",
+      "before_checkpoint": "8a7c010d0e90a1c1f7f6e275dbb89853bf6091d56d59868426f8688335ff3924",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d02:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d02",
+      "before_checkpoint": "8a7c010d0e90a1c1f7f6e275dbb89853bf6091d56d59868426f8688335ff3924",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d03:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d03",
+      "before_checkpoint": "6770cbf19691b7449140c08c42d840872968c79a956e9de803f7f6fa8ab49f89",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d03:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d03",
+      "before_checkpoint": "6770cbf19691b7449140c08c42d840872968c79a956e9de803f7f6fa8ab49f89",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 3,
+        "model_call_step": 3,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d04:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d04",
+      "before_checkpoint": "4a0e5367935ff28476564f0bf2bd7ec322e7067ed7c83b05842709ef4569c969",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 4,
+        "model_call_step": 4,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d04:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d04",
+      "before_checkpoint": "4a0e5367935ff28476564f0bf2bd7ec322e7067ed7c83b05842709ef4569c969",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 4,
+        "model_call_step": 4,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d05:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d05",
+      "before_checkpoint": "f514845643b2ad8dddd5825d7002830aac4acdf046ef69a96b433e105a4a742c",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 5,
+        "model_call_step": 5,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d05:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d05",
+      "before_checkpoint": "f514845643b2ad8dddd5825d7002830aac4acdf046ef69a96b433e105a4a742c",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 5,
+        "model_call_step": 5,
+        "pivot_command": 6,
+        "at_pivot": false,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d06:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-846:d06",
+      "before_checkpoint": "4de58e738a668e67827d9033719affe402a3d4e07a9c56ff3c129ea1df5ea370",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 6,
+        "model_call_step": 6,
+        "pivot_command": 6,
+        "at_pivot": true,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-846:d06:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-846:d06",
+      "before_checkpoint": "4de58e738a668e67827d9033719affe402a3d4e07a9c56ff3c129ea1df5ea370",
+      "source_branch_id": "br-a40146bd7a0d",
+      "labels": {
+        "source_job_id": "medium-train-000-846:slack06:rep00",
+        "level_id": "medium/train/000.txt#846",
+        "decision": 6,
+        "model_call_step": 6,
+        "pivot_command": 6,
+        "at_pivot": true,
+        "winnable_decisions": 6,
+        "move_limit": 44,
+        "step_limit": 50
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d01:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-338:d01",
+      "before_checkpoint": "3f2dbf4c1d14f3b438bd6ded4429479db781b38f6388d5904fbc2d687aa5fa23",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d01:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-338:d01",
+      "before_checkpoint": "3f2dbf4c1d14f3b438bd6ded4429479db781b38f6388d5904fbc2d687aa5fa23",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 1,
+        "model_call_step": 1,
+        "pivot_command": 2,
+        "at_pivot": false,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d02:keep_original_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "keep_original_reply",
+      "decision_id": "medium-train-000-338:d02",
+      "before_checkpoint": "0a4123abf1e2f6252ad62bf1d61fe7759fb5acb156e49aae6171f11b1d3545f8",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-338:d02:redecide_reply:rep09",
+      "kind": "fork",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 9,
+      "arm": "redecide_reply",
+      "decision_id": "medium-train-000-338:d02",
+      "before_checkpoint": "0a4123abf1e2f6252ad62bf1d61fe7759fb5acb156e49aae6171f11b1d3545f8",
+      "source_branch_id": "br-d228502d8d91",
+      "labels": {
+        "source_job_id": "medium-train-000-338:slack06:rep00",
+        "level_id": "medium/train/000.txt#338",
+        "decision": 2,
+        "model_call_step": 2,
+        "pivot_command": 2,
+        "at_pivot": true,
+        "winnable_decisions": 2,
+        "move_limit": 37,
+        "step_limit": 43
+      }
+    }
+  ],
+  "design": {
+    "continuations": 78,
+    "games": 6,
+    "decisions": 20,
+    "arms": [
+      "keep_original_reply",
+      "redecide_reply"
+    ],
+    "continuations_per_arm": 10,
+    "max_steps_per_command": 5,
+    "order": "3.3's frozen order restricted to these jobs: replicate by replicate; within one, games in 3.2's run order, decisions in order, keep then re-decide",
+    "workers": 4,
+    "workers_basis": "Set by the approver, as in 3.3",
+    "completes": {
+      "medium-train-000-19:d03": {
+        "keep_original_reply": 3,
+        "redecide_reply": 2
+      },
+      "medium-train-000-19:d04": {
+        "keep_original_reply": 3,
+        "redecide_reply": 3
+      },
+      "medium-train-000-19:d05": {
+        "keep_original_reply": 3,
+        "redecide_reply": 3
+      },
+      "medium-train-000-19:d06": {
+        "keep_original_reply": 3,
+        "redecide_reply": 2
+      },
+      "medium-train-000-779:d02": {
+        "redecide_reply": 3,
+        "keep_original_reply": 2
+      },
+      "medium-train-000-376:d02": {
+        "redecide_reply": 2,
+        "keep_original_reply": 1
+      },
+      "medium-train-000-376:d03": {
+        "redecide_reply": 2,
+        "keep_original_reply": 1
+      },
+      "medium-train-000-254:d01": {
+        "keep_original_reply": 2,
+        "redecide_reply": 1
+      },
+      "medium-train-000-19:d07": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-779:d01": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-846:d02": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-846:d03": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-846:d04": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-846:d05": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-846:d06": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-338:d01": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-338:d02": {
+        "keep_original_reply": 2,
+        "redecide_reply": 2
+      },
+      "medium-train-000-376:d01": {
+        "keep_original_reply": 1,
+        "redecide_reply": 1
+      },
+      "medium-train-000-254:d02": {
+        "keep_original_reply": 1,
+        "redecide_reply": 1
+      },
+      "medium-train-000-254:d03": {
+        "keep_original_reply": 1,
+        "redecide_reply": 1
+      }
+    }
+  },
+  "analysis": {
+    "frozen_3_3": "3.3's report as frozen (design 35e357f0), shown unchanged",
+    "completed_3_3_plus_3_3b": "the same per-decision analysis as 3.3 on every completed 3.3 and 3.3b continuation: per decision, both arms at n = the smaller completed count, each arm's lowest-numbered replicates; keep and re-decide wins, G, its Newcombe 95% interval, the two-sided Fisher exact p and the Holm-adjusted p over all 20 decisions; both arms at 0 wins or both at every win is uninformative, not no effect",
+    "timing": "Specified before any 3.3b outcome but after 3.3's per-decision results were seen, so the completed analysis is not pre-specified in 3.3's sense; it is reported next to 3.3 as frozen, never instead of it",
+    "exploratory": "3.3's amendment 6 summary (pivots pooled, no p-value) recomputed on the completed counts, labelled exploratory",
+    "base": {
+      "frozen_in_3_2": {
+        "code": "sokoban_lite/blame_selection.py (pinned in `files`); `select(game_rows(results, truncated), order)` with the results of this stage, the truncated replies per game from this stage's report, and `order` the job ids of this manifest",
+        "run_order": "the order of the jobs in this manifest, fixed before the run; not the order in which workers finished",
+        "eligible_game": "completed, not solved, no truncated reply (a reply at the 64,000-token limit with no command), winnable at the start, and at least 2 winnable decisions",
+        "decision": "a command the board accepted, numbered from 1 as the referee numbers them; refused (over the cap), blocked and `play show` commands are not decisions",
+        "winnable_decisions": "commands 1 to the referee's pivot: sent while its solver still found a win in the moves left, the pivot included",
+        "games": "the first 6 eligible games in run order",
+        "decisions_per_game": "every winnable decision if there are at most 5; otherwise the last 5 up to and including the pivot, so the referee's pivot is always profiled",
+        "arms": [
+          "keep_original_reply",
+          "redecide_reply"
+        ],
+        "continuations_per_arm": 10,
+        "continuation": "forked at the checkpoint before the decision's model call; keep_original_reply forces the original reply once, redecide_reply samples a new one; both then play to the end of the game under this stage's policy, cap, move budget and step limit",
+        "maximum": "6 games x 5 decisions x 2 arms x 10 = 600 continuations",
+        "too_few": "with fewer than 4 eligible games, stage 3.3 does not run and Sokoban is reported as far as it got, unless the approver decides otherwise",
+        "analysis": "per decision: G = re-decide wins - keep wins (out of 10 each), Fisher exact p, Holm over all profiled decisions, Newcombe 95% interval; a decision with both arms at 0/10 or both at 10/10 is uninformative, not no effect. At the pivot the keep arm cannot win (the referee found no win after it), so G there is the re-decide win rate",
+        "sizing_on_pilot_2": "applied to the second pilot's records the rule selects 6 games, 21 decisions, 420 continuations; the original games cost on average $0.033 from a selected decision to their end, so about $14 (about $20 at the maximum). Stage 3.3 gets its own manifest, preflight and cap",
+        "limits": "10 per arm resolves only effects of about 45-50 pp; decisions after the pivot and in games beyond the first 6 stay unmeasured"
+      },
+      "per_decision": "keep wins and re-decide wins (each out of the continuations recorded, 10 if the run completes), G = re-decide win rate - keep win rate, its Newcombe 95% interval, the two-sided Fisher exact p, and the Holm-adjusted p over all 20 decisions; a decision with both arms at 0 wins or both at every win is uninformative, not no effect",
+      "pivot": "at the pivot the keep arm cannot win (the referee found no win after it), so G there is the re-decide win rate",
+      "won": "a continuation is won if it solves the level; one ended by a truncated reply (a harness limit) counts as not won, and truncated continuations are listed per decision and arm",
+      "secondary": "Descriptive: endings, calls, cost and truncated replies per arm; per game, G across its decisions",
+      "limits": "10 per arm resolves only effects of about 45-50 pp; decisions after the pivot, decisions before the last 5 in a game, and games beyond the first 6 stay unmeasured"
+    }
+  },
+  "budget": {
+    "proposed_cap_usd": 8.0,
+    "ledger": "experiments/m4_sokoban_blame_v1b/ledger.sqlite",
+    "per_request_maximum_usd": 0.785,
+    "workers": 4,
+    "estimate": {
+      "calls": 1503,
+      "low_usd": 2.45,
+      "low_usd_per_call": 0.00163,
+      "high_usd": 3.49,
+      "high_usd_per_call": 0.00232,
+      "low_hours": 1.5,
+      "high_hours": 2.2,
+      "seconds_per_call": [
+        14.1,
+        20.7
+      ],
+      "bound_calls": 3497,
+      "bound_usd": 8.13,
+      "basis": "calls: the original games' calls from each decision to their end, per arm (the keep arm's decision call is forced and free). Low: those calls' own cost and time in 3.2's ledger. High: the same calls at 3.2's mean cost and time per request over all 30 games, which include the long replies these 6 games did not have. Hours at 4 workers",
+      "bound": "every continuation runs to its step limit at 3.2's mean cost per request (not expected: failed 3.2 games ended by the move budget or a dead square)"
+    },
+    "observed_3_3_usd_per_continuation": {
+      "keep_original_reply": 0.0335,
+      "redecide_reply": 0.0374
+    },
+    "cap_sizing": "As in 3.3: a request starts only if the spend, the open reservations and its own $0.785 maximum fit under the cap; a failed request keeps its maximum. $8 = 1.25 x the high estimate $3.49 + 4 workers' reservations ($3.14), rounded up"
+  },
+  "stopping_and_interruption": {
+    "hard_stop": "Budget cap; no request starts that could exceed it.",
+    "on_transport_failure": "Stop the run. No retries. The job is recorded as an error.",
+    "resume": "Recorded jobs are skipped. Jobs whose last attempt was stopped by another job's failure rerun from the start.",
+    "crash_safety": "As in 3.2: results, progress and the attempt log are fsynced after every job; an unsettled reservation or a ledger row with no record stops the run instead of paying again.",
+    "no_outcome_driven_expansion": true
+  },
+  "execution": {
+    "launch": "bash scripts/launch_m4_stage.sh m4_sokoban_blame_v1b --live",
+    "detached": "tmux session named after the stage",
+    "memory_cap": "ulimit -v 4 GiB inside the session",
+    "credentials": "the launcher checks milestone2/.env exists with mode 600 and loads it for this run only; the key is never read or printed",
+    "reattach": "tmux attach -r -t m4_sokoban_blame_v1b",
+    "progress": ".venv/bin/python scripts/stage_status.py --stage m4_sokoban_blame_v1b"
+  },
+  "sources_sha256": {
+    "milestone4/m4_runtime/generic.py": "3dd2fca424570640d8442cd7283cc97d8f6935e6fc1a735501c7805b3e36dc84",
+    "milestone4/m4_runtime/chess_family.py": "2cfe764b558f3f9701a48299bb907e2d80ae52cf81abc24cca5b9345ec427150",
+    "milestone4/m4_runtime/stage.py": "bd85d785609b8540a2d3125d82dbf522cead0bf475d341221af61f86c6e155e6",
+    "milestone4/m4_runtime/policies_m4.py": "5dbaee6f04d72cf3a5be9f520cdf3f8364fbb40bfd752ae23e1a5e647b6e28a7",
+    "milestone4/m4_runtime/ratelimit_log.py": "ea07dd0fc929dfdbd1bf40f4b6607a95c41d45d048cb4b04de1f8b8e72a78864",
+    "milestone4/sokoban_lite/family.py": "6dcf290b2729781c09948842b6dc79c1ac1186bfecbae3e3ad3063ba363f42e0",
+    "milestone4/sokoban_lite/capped.py": "b4ecfdad11b75be4611e38a405a45ca2ec6c131e6c669235538149a4cad0726c",
+    "milestone4/chess_scaffold/scaffold.py": "030a944f0e020b9b0fdbf169526a929fa43a02078f63cc5dae12e3efd6f39be5",
+    "milestone4/chess_scaffold/positions.py": "1eb8bb13587afeeae67252bad3c7d229d871a342f240c31bc03cb32d55eb8db5",
+    "milestone4/sokoban_lite/plan.py": "bc6ef224cd7ea61a06c3ccf0aaf21fe1f0c79b7e30118f89154d3cbb6703bf24",
+    "milestone4/scripts/run_m4_stage.py": "9de034095da6af31e5b4980e0fb0eaf129c4b21acf692096598f93104f4bd494",
+    "milestone4/scripts/launch_m4_stage.sh": "125d7a018f652c9f3aa34a70f2b5c1191d68163163b0b821c18043a762c68ec4",
+    "milestone3/m3_runtime/budget.py": "03c26639feac9be1d5c26b2e8f2276b69802975bffdd063f6d7cb8f0351c9ad3",
+    "milestone3/m3_runtime/policies.py": "dd16acf330deedb94dbf6413b95a75f7f4bb30a4f18f6d6ed5d1b13e743657c9",
+    "milestone3/m3_runtime/transfer.py": "44d3d3dc1f42c4e2b4ebca39f614ca684649934a19fa7315d7366c192f4547bb",
+    "milestone3/m3_runtime/transport.py": "045fbc7d367c38ae9d6849412f8f71deb7594b1cff79c37af1269a6b9324e2bb",
+    "milestone3/sokoban/board.py": "915b818f542afb13eabade0d52351a125da1d62eccbd084b661c3d9130a10749",
+    "milestone3/sokoban/solver.py": "4213088fc0826f076ffdcc69f4973428efeea1f690923fba19f7dbb3c5235b30",
+    "milestone3/sokoban/tasks.py": "06cb85124f57a23da8c315da09cd08d78abc3e25bed075fc051cbfec36404993",
+    "caaf_agent.py": "b51024a93fb13cfc13e7042c532f28b6e4cae52e49ac7cb5090dfd46be93d7af",
+    "caaf_chess.py": "4cbedadb90685a15e7dbe82e20eb2494eb02f21c34fc2bd1dea26111ea0bfb02",
+    "caaf_store.py": "e14186300476775eb7cf243d162bf191fff57cc2fdb4057179df8a5e2091acfd"
+  },
+  "authorization": {
+    "authorized_usd": 8.0,
+    "approved_by": "Aahan Rembersu (pays for API; agreed with Linu)",
+    "authorized_on": "2026-12-09",
+    "note": "Approves this 78-continuation completion stage (3.3b) only, up to $8.00, with 4 workers and 3.3's frozen order restricted to the missing jobs, for the frozen design 58cbcbaa; no allowance carries over to any other stage. Set by the approver on 2026-12-09 after the PR review; the $8 follows 3.3's cap formula (a $6 cap was shown to risk stopping before the last continuations).",
+    "design_frozen_on": "2026-12-09",
+    "approved_design_sha256": "58cbcbaa54f1a3ef621cf4ab8361f0271e9174107f020cbd9125ea2335f10bed",
+    "price_check": "Not rechecked for 3.3b: the policy and registry prices are 3.3's (checked 2026-12-03 against the pricing page); the approver's console is the record of what is billed."
+  },
+  "mid_run_amendments": []
+}
