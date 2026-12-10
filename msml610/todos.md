@@ -110,6 +110,43 @@ Unclear which one is best
   - Coverage probability and reliability diagrams
   - Post-hoc calibration (e.g., temperature scaling)
 
+## Repo umd_classes (BACKLOG)
+
+### [ ] Rename lecture slide source files to .smd with L-prefix naming
+
+* Repo: umd_classes + helpers
+
+* Problem
+- Lecture slide sources live as `.smd` under `lectures_source/`
+  - E.g., `msml610/lectures_source/Lesson01.1-AI_and_Machine_Learning.txt`
+- Naming is inconsistent and too long
+- The new style is:
+  - `Lesson` -> `L`
+  - Keep `XY.Z` numbering
+  - Words lowercase-with-underscores
+- The goal is to have a name pattern like:
+  `L01.1-AI_and_machine_learning.smd`
+
+* Solution
+
+- [ ] PR1: Update the
+
+- Write a script (or extend `coding.rename` skill flow) that renames all
+  `lectures_source/*.txt` files to the new `L<XY>.<Z>-<name>.smd` pattern
+- Update every reference to the old filenames (slide-gen scripts, `gen_slides.py`,
+  `notes_to_pdf.py`, test fixtures, docs) via `git.move`/`git.update_references`
+  conventions
+- Run affected unit tests (`msml610/test`, `data605/test`) to confirm nothing
+  broke
+
+- [ ] PR2: Port frontmatter
+- Port each file's frontmatter to the style expected by the Latex/Typst
+  pipeline (see `notes_to_pdf.py` frontmatter handling)
+
+- Examples
+  - `msml610/lectures_source/Lesson01.1-Intro.txt` ->
+    `msml610/lectures_source/L01.1-intro.smd`
+
 # ICEBOX
 
 ### [ ] Consider merging L02.1 and L02.2
