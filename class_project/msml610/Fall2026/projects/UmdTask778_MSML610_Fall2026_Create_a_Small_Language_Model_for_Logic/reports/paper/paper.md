@@ -544,8 +544,10 @@ to 4 bits. On 300 GSM8K problems the picked files are within 2.3 points of the
 original models. On 300 ProofWriter problems four of the six are 3 to 5 points
 below them, and the 16-bit file of the 119M model is already 7 points below, so
 that gap is not caused by quantization. We have not found its cause; the
-original numbers come from batched bf16 inference, the files from llama.cpp. The
-test on a phone in airplane mode has not been done yet.
+original numbers come from batched bf16 inference, the files from llama.cpp. We
+ran the files on a laptop with llama.cpp and did not test them on a phone, so
+the claim that these models run offline on a phone rests on the size and the
+laptop results, not on a phone run.
 
 # Discussion and Limitations
 
@@ -608,8 +610,8 @@ Size and pretraining data decide real-benchmark accuracy; SFT and RFT
 reshape the format and fix named failures, and GRPO with an exact-match reward
 is the only stage that raised GSM8K, by 3-5 points at small sizes. Logic data
 did not transfer to real math, and a curriculum did not help. Every result
-comes from one training run per model, and the on-phone demo is not yet
-verified.
+comes from one training run per model, and the models were not run on a
+phone.
 
 Future work:
 
