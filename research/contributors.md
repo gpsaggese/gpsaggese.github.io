@@ -203,14 +203,16 @@
 
 - **Assignee**: gpsaggese, Eyepatch0
 - **GitHub project**: [MCTS_and_Alpha_Zero](https://github.com/users/gpsaggese/projects/7)
-- **Google docs**: [AlphaZero_MCTS_for_TSP](https://docs.google.com/document/d/1msuSbMiAS681EBD8UomuIfZ_a0AobNXn-aWDorNG_TI/edit?tab=t.veaazu3qubjd)
+- **Google docs**: [AlphaZero_MCTS_for_TSP: research and experiment logs](https://docs.google.com/document/d/1msuSbMiAS681EBD8UomuIfZ_a0AobNXn-aWDorNG_TI/edit?tab=t.veaazu3qubjd#heading=h.9849zihnfygb)
 - **Asana board**:
 - **Google drive**: [AlphaZero_MCTS_for_TSP](https://drive.google.com/drive/folders/13Q6om-IjFiBLHYS_aHwO9lROOsHhwRNn)
 - **GitHub code**:
   - [Implement_MonteCarlo_Tree_Search_and_Alpha_Zero](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero)
   - [Implement_AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_AlphaZero)
   - [Implementing Monte Carlo Tree Search and AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md)
-- **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/AlphaZero_MCTS_for_TSP/paper.pdf)
+- **Whitepaper**:
+  - [AlphaZero_MCTS_for_TSP](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/papers/AlphaZero_MCTS_for_TSP)
+  - [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/AlphaZero_MCTS_for_TSP/paper.pdf)
 
 ### Noesis
 
