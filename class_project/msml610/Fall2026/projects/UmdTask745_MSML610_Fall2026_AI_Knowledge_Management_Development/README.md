@@ -10,196 +10,282 @@ designed this way?" with citations, abstaining when no rationale is recorded.
 
 ## Status
 
-- The project is checked in as three PRs, split along the two lanes of the
-  workflow diagram (`docs/architecture.drawio`):
+- The project is split along the two lanes of the workflow diagram
+  ([docs/architecture.md](docs/architecture.md)):
 
-| PR   | Content                                                          | Status    |
-| :--- | :--------------------------------------------------------------- | :-------- |
-| PR 1 | Project skeleton from the course template                        | Merged    |
-| PR 2 | Offline half: build the knowledge base (this directory)          | In review |
-| PR 3 | Online half: search index, router, cited answers, verifier, UI   | Next      |
+| PR   | Content                                                       | Status      |
+| :--- | :------------------------------------------------------------ | :---------- |
+| PR 1 | Project skeleton from the course template                      | Merged      |
+| PR 2 | Offline half: records, code links, graph, staleness, gaps        | Merged      |
+| PR 3 | Online half: search, routing, cited answers, verifier, UI       | This PR     |
 
-- This directory holds the offline half only. It needs no API key
-- It runs on 10 decision records of `eclipse-edc/Connector` at one pinned
-  commit: a first check of the idea on one repository, not a study
+- This directory includes both the offline foundation and the online pipeline
+- It runs on 10 decision records of `eclipse-edc/Connector` at one pinned commit
+- Generated answers and embedding search use an OpenAI API key; offline builds,
+  BM25 retrieval, and tests can run without one
 
-# The Offline Half
+# The Online Half
 
 ## What It Does
 
-- The offline half turns loose Markdown decision records into a decision graph,
-  then scores how current each record looks and which code no record covers:
-
-| Step                                                 | Module                       | Output in `data/`                      |
-| :--------------------------------------------------- | :--------------------------- | :------------------------------------- |
-| Read files at the pinned commit, never check out     | `gitstore.py`                | (used by every step)                   |
-| Read each record: title, date, sections, references  | `parser.py`                  | `records.json`                         |
-| Find which records replace which                     | `parser.py`, `relations.py`  | `supersedes` in `records.json`         |
-| Link each record to the code it governs              | `linker.py`                  | `links.json`, `adr_commit_signal.json` |
-| Build the graph: governs, supersedes, references     | `graph.py`                   | `graph.json`                           |
-| Score staleness                                      | `staleness.py`               | `staleness.json`                       |
-| Rank documentation gaps                              | `gaps.py`                    | `gap_report.json`                      |
-
-- `offline.py` runs the steps in order and `cli.py` exposes them as
-  `python -m adrqa doctor` and `python -m adrqa build`
-- The formulas:
-  - `stale = later commits to the linked code / (1 + later edits to the record)`
-  - `gap = complexity x (1 - coverage)`, per module, where `complexity` is the
-    `lizard` cyclomatic complexity of its main Java code and `coverage` is the
-    share of its files that some record links to
+- PR 3 builds on the records, code links, graph, staleness scores, and gap
+  rankings introduced in PR 2
+- **Hybrid search:** chunks decision records and code, combines BM25 keyword
+  search with embedding similarity, and merges results using reciprocal rank
+  fusion. BM25 retrieval also works without an API key.
+- **Question routing:** routes questions to decision records, code search, or
+  graph lookups. Supports rule-based routing and model-based routing for
+  selecting graph operations.
+- **Decision graph expansion:** adds linked code and related decisions to the
+  answer context, follows replacement chains, and identifies newer decisions
+  that affect an older record.
+- **Answers with citations:** generates answers grounded in retrieved records
+  and code, links claims to their sources, and abstains when no rationale is
+  recorded.
+- **Citation verification:** checks cited evidence with an NLI model, removes
+  unsupported claims, and abstains when no supported answer remains.
+- **Decision warnings:** carries staleness, missing code links, and replacement
+  information into the answer so readers can assess the evidence.
+- **Plain-language explanations:** adds optional “In plain words” summaries,
+  codebase term definitions, and explanations of each decision's pipeline
+  stages.
+- **Web interface:** provides Decisions, Ask, Evaluation, and Documentation gaps
+  views, with source drawers, pipeline traces, a verifier threshold slider, and
+  B0–B4 comparisons.
+- **Evaluation tools:** adds answer evaluation across B0–B4, routing and intent
+  question sets, grading sheets, and result reports.
+- **Online tests and packaging:** adds tests for retrieval, routing, expansion,
+  answers, verification, explanations, and HTTP endpoints, and packages the UI
+  assets with `adrqa`.
 
 ## Layout
 
-- `src/adrqa/`: the pipeline package (offline half only)
-- `test/`: unit tests, plus `corpus` tests that check the real build output
-  against `specs/`
-- `specs/`: design notes (start with `00-overview.md`), corpus measurements and
-  the draft answer keys in `specs/gold/`
-  - The notes describe the whole project and were written before the build:
-    `04` to `07` (online pipeline, evaluation, runtime, UI) arrive with PR 3
-- `eval/offline_results.md`: results of this half
-- `docs/architecture.drawio`: the full architecture, both halves (open it at
-  app.diagrams.net)
-- `*.API.ipynb`: the `adrqa` API one building block at a time, on one record
-- `*.example.ipynb`: the full build on 10 records, scored against the answer
-  keys, with the no-key tuning experiments
-- `*_utils.py`: tables, scoring and plots used by the two notebooks
-- `Dockerfile`, `docker_*.sh`, `requirements.txt`: the course template,
-  unchanged
+- `src/adrqa/`: the offline and online pipeline package
+- `src/adrqa/static/`: web interface scripts, styles, and HTML
+- `test/`: unit, HTTP, and corpus integration tests
+- `specs/`: design notes, corpus measurements, and draft answer keys
+- `specs/04-online-pipeline.md`: retrieval, routing, answering, and verification
+- `specs/05-evaluation.md`: evaluation design and B0–B4 comparisons
+- `specs/06-runtime.md`, `specs/07-ui.md`: runtime and interface design notes
+- `eval/`: reports, grading sheets, and prior evaluation artifacts
+- [docs/architecture.md](docs/architecture.md): the full architecture, both halves
+- `docs/offline-guide.md`: the previous PR 2 README
+- `*.API.ipynb`, `*.example.ipynb`, `*_utils.py`: offline demonstrations and
+  utilities
+- `Dockerfile`, `docker_*.sh`: the course container setup
+- `requirements.txt`: original course packages plus online dependencies
+- `pyproject.toml`: package metadata, runtime dependencies, and UI package data
 
 # How to Run
 
 ## With Docker (Course Setup)
 
-- `Dockerfile` and `requirements.txt` are the course template, unchanged
-  - Following the "Python Dependencies Policy" in `docker_scripts.README.md`,
-    each notebook installs the pinned packages it needs in its first cell
-- Build the image and start Jupyter:
-  ```bash
-  > ./docker_build.sh
-  > ./docker_jupyter.sh
-  ```
-- Run `*.API.ipynb`, then `*.example.ipynb`
-  - The first run clones EDC into `.cache/` (about 70 MB, no checkout) and writes
-    the JSON files to `data/`; both directories are ignored by git
-- Run the tests in the container:
-  ```bash
-  > ./docker_bash.sh
-  docker> cd /git_root/class_project/msml610/Fall2026/projects/UmdTask745_MSML610_Fall2026_AI_Knowledge_Management_Development
-  docker> pip install -q -e ".[test]"
-  docker> python -m adrqa doctor
-  docker> python -m adrqa build
-  docker> python -m pytest
-  ```
-- Expected:
-  - `doctor` passes without a key
-  - `build` ends with
-    `records: 10, links: 128, staleness: 8 scored, 2 null, gap modules: 20`
-  - `pytest` reports `21 passed`; the 7 `corpus` tests are skipped until `build`
-    has run
+- The course notebooks, paired Python files, utility module, Dockerfile, and
+  Docker scripts remain available. The notebooks demonstrate the offline
+  pipeline; use the CLI and web interface above for the online pipeline.
+
+- `requirements.txt` includes both the original course packages and the online
+  dependencies. The package's runtime dependencies are also declared in
+  `pyproject.toml`. The existing `requirements.lock` covers PR 2 only and does
+  not install the online dependencies.
+
+- Build and enter the course container:
+
+```bash
+./docker_build.sh
+./docker_bash.sh
+```
+
+- Inside the container, change to this project directory, then run:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+python -m adrqa build
+python -m pytest
+```
 
 ## Without Docker
 
-- You need Python 3.11 or newer and `git`
-- `requirements.lock` pins every package of an environment where all tests
-  pass:
-  ```bash
-  > python -m venv .venv
-  > .venv/bin/python -m pip install -r requirements.lock
-  > .venv/bin/python -m pip install -e . --no-deps
-  > .venv/bin/python -m adrqa doctor
-  > .venv/bin/python -m adrqa build
-  > .venv/bin/python -m pytest
-  ```
-- On Windows use `.venv/Scripts/python.exe` instead of `.venv/bin/python`
+- Run these commands from this project directory. You need Python 3.11 or newer
+  and git.
 
-## Optional: the Model Relation Extractor
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -e . --no-deps
+```
+
+- On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`.
 
 - Copy `.env.example` to `.env` and set `OPENAI_API_KEY` and `OPENAI_CHAT_MODEL`
-  - Never commit `.env`: it is ignored by git
-- Install the client with `pip install -e ".[llm]"`
-- `build` then also asks the model which records replace which (see below)
-- The tests use a fake model and never need a key
+  to enable generated answers. Set `OPENAI_EMBEDDING_MODEL` for hybrid search.
+  Keep `.env` out of version control.
+
+```bash
+.venv/bin/python -m adrqa doctor
+```
+
+- `doctor` checks configuration and lists the chat models available to your key.
+  Before the first build, it also reports the clone and offline data as missing.
+  Run `build`, then run `doctor` again.
+
+- Hugging Face uses its default cache directory unless you set `HF_HOME`. B4
+  verification downloads its NLI model on first use.
+
+## Build and Ask Questions
+
+- Build the offline knowledge base, search index, and decision explanations:
+
+```bash
+.venv/bin/python -m adrqa build
+```
+
+- Without an API key, the build produces offline data, search chunks, and
+  template explanations. Embedding generation requires a key; generated answers
+  require a key and a chat model.
+
+- Inspect retrieved evidence:
+
+```bash
+.venv/bin/python -m adrqa retrieve "Why was the Atomikos transaction extension removed?"
+```
+
+- Generate an answer, optionally with a plain-language summary:
+
+```bash
+.venv/bin/python -m adrqa ask "Why was the Atomikos transaction extension removed?" --config B4
+.venv/bin/python -m adrqa ask "Why was the Atomikos transaction extension removed?" --config B4 --plain
+```
+
+- The `--config` option selects which features participate:
+
+| Configuration | Features |
+| --- | --- |
+| B0 | Code-only retrieval and answers |
+| B1 | Adds decision records |
+| B2 | Adds code links and routing |
+| B3 | Adds decision-aware context expansion |
+| B4 | Adds citation verification; the full pipeline |
+
+## Web Interface
+
+```bash
+.venv/bin/python -m adrqa ui
+```
+
+- Open `http://localhost:8610`. The server listens on the local machine; press
+  Ctrl+C to stop it.
+
+- **Decisions:** inspect each record through Parse, Link to code, Graph,
+  Staleness, and Index, with explanations of the pipeline output.
+- **Ask:** view answers and their routing, retrieval, expansion, generation,
+  verification, and outcome stages. Compare B0–B4 and inspect how the verifier
+  threshold affects the result.
+- **Evaluation:** compare answers to the evaluation questions across
+  configurations.
+- **Documentation gaps:** inspect complex modules with limited decision
+  coverage.
+
+- Citations and file names open source excerpts in a side drawer. Answers can
+  include plain-language summaries and definitions of codebase terms. API
+  responses and embeddings are cached in `.cache/`; new questions and changed
+  models or prompts can incur API usage.
+
+- To regenerate decision explanations:
+
+```bash
+.venv/bin/python -m adrqa explain
+```
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest
+```
+
+- The tests use fake model responses and do not require an API key. Tests marked
+  `corpus` require the generated build artifacts and are skipped until those
+  artifacts exist. The tokenizer may download its encoding data on first use.
 
 # Results
 
-- Full numbers are in `eval/offline_results.md`; the answer keys in
-  `specs/gold/` are drafts by one person and need a second reviewer
-- **Reading records**: titles, dates, the three sections, the 7 references and
-  the 1 replacement are all correct, but all 10 records use one template
-- **Linking records to code**: 128 links, precision 0.56 (72 of 128), recall
-  0.96 (72 of 75)
-  - Switching one signal off at a time (`*.example.ipynb`, Cell 3.2):
+## Evaluation
 
-| Setting                  | Precision | Recall |
-| :----------------------- | :-------- | :----- |
-| All signals              | 0.56      | 0.96   |
-| Without `explicit_class` | 0.40      | 0.29   |
-| Without `explicit_module` | 0.74      | 0.85   |
-| Without `explicit_path`  | 0.51      | 0.79   |
-| Without `explicit_file`  | 0.56      | 0.95   |
-| Without `adr_commit`     | 0.56      | 0.96   |
+- Run the answer comparison and write `eval/results.md`:
 
-- **Staleness**: 8 records scored, 2 null (no linked code); 3 flagged at the
-  default threshold of 15, 7 at 5, 5 at 10, 2 at 25
-- **Gaps**: the top module is `spi/control-plane-spi` (complexity 1754,
-  coverage 0.091)
+```bash
+.venv/bin/python -m adrqa eval
+```
+
+- Grade answers using `eval/grading_sheet.csv`, save the completed grades as
+  `eval/grades.csv`, and rerun the evaluation to incorporate them. Unchanged
+  model requests reuse cached responses.
+
+- Run routing and intent evaluations:
+
+```bash
+.venv/bin/python -m adrqa eval-routing --set routing
+.venv/bin/python -m adrqa eval-routing --set routing_general
+.venv/bin/python -m adrqa eval-intent
+```
+
+- `eval/` includes existing evaluation artifacts, the historical
+  `before_verifier_fix/` snapshot, and PR 2's `offline_results.md`. These are
+  results from prior runs. Running evaluation writes new reports into this
+  directory. The answer keys in `specs/gold/` are drafts awaiting a second
+  reviewer.
 
 # Design Choices and Tuning Knobs
 
 ## Design Choices
 
-- **Pinned commit**: the repository is read at one SHA, so every run sees the
-  same files even when the upstream repository moves on
-- **`git` instead of PyDriller and a code tree**: `GitStore` reads git objects
-  directly (`git show`, `git cat-file --batch`, `git log --follow`)
-  - It never checks out, which avoids losing the ~100 EDC paths longer than the
-    Windows path limit
-- **Rules first, model optional**: `parser.py` finds replacements only in EDC's
-  own wording ("supersedes" plus a link), and on six other ADR repositories
-  (117 records) it found 0 of 7
-  - With a key, `relations.py` asks a chat model, and keeps a claim only if its
-    target is a real record and its evidence quote appears word for word in the
-    record
-  - Model edges are merged with rule edges, so the model can never remove one
-- **One link kind**: every link is `governs`; the signal that produced it is
-  kept on the link so each signal can be scored on its own
-- **Null, not zero**: a record with no linked code gets no staleness score,
-  because 0 would read as "fresh" when there is nothing to measure
+- **Pinned commit**: records and code are read at one SHA for reproducible
+  inputs
+- **No checkout**: `GitStore` reads git objects directly, avoiding Windows path
+  limits
+- **Hybrid retrieval**: keyword and embedding ranks are combined using
+  reciprocal rank fusion
+- **Decision-aware context**: linked code and replacement records help explain
+  how decisions evolved
+- **Verified answers**: B4 checks cited evidence and removes unsupported claims
+  before returning an answer
+- **Caching**: embeddings and model responses are reused when their inputs and
+  models are unchanged
+- **Offline continuity**: `lizard==1.25.0` preserves PR 2's complexity
+  measurements
 
 ## Tuning Knobs
 
-| Knob                              | Now                                         | Where                     | What to try                                    |
-| :-------------------------------- | :------------------------------------------ | :------------------------ | :--------------------------------------------- |
-| Relation extractor model          | chat model from `.env`                      | `OPENAI_CHAT_MODEL`       | Smaller or larger model on the 117 records     |
-| Extractor input limit             | 9,000 characters per record                 | `relations.py` `MAX_CHARS`| Longer, if records get cut                     |
-| Extractor prompt                  | explicit replacements only, no "amends"     | `relations.py` `SYSTEM`   | Other wording, re-run on the 6 repositories    |
-| Partial vs full on disagreement   | partial wins                                | `relations.py`            | Full wins, or let the model decide             |
-| Linker signals                    | class, module, path, file name, ADR commit  | `linker.py`               | Drop `explicit_module` (see Results)           |
-| Shared config left out of churn   | 4 build files                               | `linker.py` `SHARED_CONFIG`| Add or remove files                           |
-| Stale warning threshold           | 15                                          | `STALE_WARN_THRESHOLD`    | 5, 10, 25 (swept in the example notebook)      |
-| Gap list length                   | top 20                                      | `gaps.py` `rank_gaps()`   | Shorter or longer                              |
+| Knob                    | Setting                            | Where                      |
+| :---------------------- | :--------------------------------- | :------------------------- |
+| Chat model              | A model available to your key      | `OPENAI_CHAT_MODEL`        |
+| Embedding model         | Model used for vector search       | `OPENAI_EMBEDDING_MODEL`   |
+| Router                  | Model-based or rule-based routing  | `ROUTER`                   |
+| Pipeline configuration  | B0 through B4                      | `--config`                 |
+| Stale warning threshold | 15 by default                      | `STALE_WARN_THRESHOLD`     |
+| Verification threshold  | 0.5 by default                     | `NLI_THRESHOLD`            |
+| Model cache directory   | Hugging Face default               | `HF_HOME`                  |
 
 # Known Limits and Next Steps
 
 ## Known Limits
 
-- **Linking precision**: names mentioned in passing and sentences like "this
-  will remain unchanged" create wrong links, and test fixtures can be linked
-  when a class name matches
-- **Staleness is a hint**: it counts every later commit, including the ones that
-  carried the decision out; the threshold of 15 is untested
-- **Gap coverage**: it counts only the 10 records used, out of 113 in the
-  repository
-- **Commit signal**: on EDC the commit that added a record touches only the
-  record, so this signal adds no links
-- **Design notes**: `specs/` was written before the relation extractor; see the
-  note at the top of `specs/03-offline-pipeline.md`
+- **Corpus coverage**: answers use the 10 selected records and their linked code
+- **Linking precision**: name-based links can include unrelated files, affecting
+  retrieved context
+- **Staleness**: commit counts are a warning signal; they include implementation
+  commits
+- **Verification**: NLI scores estimate support from cited text and depend on
+  the chosen threshold
+- **Answer keys**: the labels in `specs/gold/` are drafts awaiting a second
+  reviewer
+- **Dependency lock**: `requirements.lock` covers PR 2 only; use
+  `requirements.txt` for the online pipeline
 
 ## Next Steps
 
-- PR 3: search index (BM25 plus embeddings with reciprocal rank fusion), model
-  router, graph expansion, cited answers with a citation verifier, web UI and
-  the B0 to B4 evaluation
+- Review the answer keys with a second teammate
+- Run the corpus tests after building the knowledge base
+- Rerun the online evaluations with the selected chat and embedding models
 - Update the graph for new commits instead of rebuilding at one pinned SHA
-- A second teammate reviews the answer keys in `specs/gold/`

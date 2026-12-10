@@ -17,7 +17,7 @@ switches, balancing productivity gains against review complexity
 
 - This is the execution half of
   [My Agentic Engineering Flow](/blog/my-agentic-engineering-flow): once a `tasks.md`
-  has passed `/auto_task.criticize`, this post is about which of the two execution
+  has passed `/task.criticize`, this post is about which of the two execution
   modes to pick and how each one is implemented under the hood
 
 ## The Challenge

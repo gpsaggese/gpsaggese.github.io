@@ -5,3 +5,10 @@ pandas
 pytest==9.1.1
 seaborn
 tqdm
+# Adapted audit runtime. Groq requests use Python's standard-library HTTP client.
+smolagents[toolkit]==1.26.0
+huggingface-hub==2.5.0
+pyarrow==26.0.1
+tiktoken==0.14.0
+ddgs==9.16.1
+markdownify==1.2.4

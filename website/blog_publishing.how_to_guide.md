@@ -142,7 +142,7 @@
       needed
   - No TODOs left
     ```bash
-    > cc -p "/coding.todoai_gp $FILE"
+    > cc -p "/todo.ai_gp $FILE"
     ```
   - Remove AI slop
     ```bash
