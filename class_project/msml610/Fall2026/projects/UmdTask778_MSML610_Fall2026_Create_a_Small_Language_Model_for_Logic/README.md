@@ -22,8 +22,9 @@
     it with `make` in `reports/paper/` and is not versioned)
   - The longer project report `reports/final_report.md`, and the figures of both in
     `reports/figures/`
-  - GGUF files of the six models for phone apps, made by `deploy/gguf_export.py`
-    (local for now, not on the Hub): see `deploy/phone/README.md`
+  - GGUF files of the six models for phone apps, made by `deploy/gguf_export.py` and
+    tested on a laptop with llama.cpp; the results are in `results/phone/<name>.json`
+    and in `deploy/phone/README.md`. The files are not published on the Hub
 - **Users**: Course graders reading the paper and running the notebooks in Docker,
   and the team re-running stages on a Slurm cluster
 
@@ -53,6 +54,14 @@
 - **Scaling**: final-model GSM8K rises from 2.9% (1M) to 46.3% (1.31B), and the
   validation loss follows a power law in size with exponent 0.108, a description
   that is mixed with the larger token budgets of the larger models
+- **Deployment (GGUF)**: the six models were converted for llama.cpp and tested on
+  a laptop; the results are in `results/phone/<name>.json`
+  - The 16-bit files give identical token ids on 907 of 907 test texts and identical
+    greedy solutions on 40 of 40 problems
+  - One file per size was picked, from 6 MB (1M) to 831 MB (1.31B)
+  - On 300 GSM8K problems the picked files are within 2.3 points of the original
+    models; on 300 ProofWriter problems four of the six are 3 to 5 points below them,
+    for a reason not found
 - **Not done**: every number is one training run; pretraining at equal token budgets,
   a lighter supervised control and the on-phone test were not run
 
@@ -857,7 +866,7 @@
   - Read code: 20
   - Read tests: 40
 - `Mins` is the time to read a whole file top to bottom at the speed of its kind
-  - Total to read every file once: 1162 mins, about 19 hours
+  - Total to read every file once: 1163 mins, about 19 hours
 - The kinds come in this order: code, doc, test, data. Inside each kind, the rows
   are in reading order:
   - **Code**: Python modules bottom up in the import graph (smaller file first among
@@ -933,7 +942,7 @@
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/utils.sh` | code | 778 | 39 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/version.sh` | code | 28 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/docker_scripts.README.md` |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/export_all.sh` | code | 60 | 3 | yes | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/deploy/phone/README.md` |  |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 1015 | 34 | yes |  |  |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/README.md` | doc | 1024 | 35 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/final_report.md` | doc | 810 | 27 | no |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/reports/paper/paper.md` | doc | 662 | 23 | yes |  |  |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/references/format_v1.md` | doc | 78 | 3 | no |  |  |
