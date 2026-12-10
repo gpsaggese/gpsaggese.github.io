@@ -1,7 +1,6 @@
 # REINFORCE Gradient Estimation for Optimizing Through Discrete Choices
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 20%
 
 ## Core Idea

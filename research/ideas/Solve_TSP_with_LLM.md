@@ -1,7 +1,6 @@
 # Solve the Traveling Salesman Problem with an LLM
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 15%
 
 ## Core Idea

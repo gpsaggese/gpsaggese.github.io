@@ -1,7 +1,6 @@
 # Planning vs Execution: A Causal Analysis of Decision Strategy and Startup Success
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 0-100%
 
 ## Core Idea

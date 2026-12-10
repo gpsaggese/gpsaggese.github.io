@@ -1,7 +1,6 @@
 # Solving Differential Equations with a Neural Network (Physics-Informed NN)
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

@@ -1,8 +1,7 @@
 # Chunked Prompt Execution: Externalizing Control Flow from the Agent
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: 30%
 
 ## Core Idea

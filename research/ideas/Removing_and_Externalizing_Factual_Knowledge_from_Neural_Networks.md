@@ -1,7 +1,6 @@
 # Removing and Externalizing Factual Knowledge from Neural Networks
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

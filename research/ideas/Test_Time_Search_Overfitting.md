@@ -1,8 +1,7 @@
 # Test-Time Search as Backtest Overfitting
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

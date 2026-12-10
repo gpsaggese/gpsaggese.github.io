@@ -1,8 +1,7 @@
 # Counterfactual Attribution of Agent Failures
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

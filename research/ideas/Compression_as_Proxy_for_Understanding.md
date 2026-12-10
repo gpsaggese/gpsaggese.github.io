@@ -1,7 +1,6 @@
 # Compression as a Proxy for Understanding
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 30%
 
 ## Core Idea

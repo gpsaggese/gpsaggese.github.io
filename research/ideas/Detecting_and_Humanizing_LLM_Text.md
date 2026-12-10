@@ -1,7 +1,6 @@
 # Detecting LLM-Generated Text and Humanizing It
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

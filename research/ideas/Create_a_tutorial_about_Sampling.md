@@ -1,7 +1,6 @@
 # Create a Tutorial About Sampling
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: TBD
 
 ## Core Idea

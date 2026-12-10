@@ -1,7 +1,6 @@
 # Surrogate Losses as a Differentiable Proxy for Discrete Objectives
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 20%
 
 ## Core Idea

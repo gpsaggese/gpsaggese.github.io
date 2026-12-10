@@ -1,8 +1,7 @@
 # A Causal Proof of GP's Law
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

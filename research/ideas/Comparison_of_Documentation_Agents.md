@@ -1,8 +1,7 @@
 # Comparison of AI Code Documentation Agents
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

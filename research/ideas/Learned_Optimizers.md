@@ -1,7 +1,6 @@
 # Gradient Descent as a Neural Network (Learned Optimizers)
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

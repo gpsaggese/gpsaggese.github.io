@@ -1,8 +1,7 @@
 # Foundation Model Robustness to Distribution Shifts in Time-Series Forecasting
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

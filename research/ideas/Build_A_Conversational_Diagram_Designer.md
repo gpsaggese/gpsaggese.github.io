@@ -1,7 +1,6 @@
 # Conversational Diagram Designer (CDD)
 
-## Status
-- **Status:**: in_progress
+## Specs
 - **Complete Specs:**: 0-100%
 
 ## Core Idea

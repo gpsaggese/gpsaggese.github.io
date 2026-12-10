@@ -1,8 +1,7 @@
 # Git-Native Merge of Google Docs and Markdown
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 50%
 
 ## Core Idea

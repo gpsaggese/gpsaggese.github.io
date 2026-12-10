@@ -1,7 +1,6 @@
 # Gumbel-Softmax Relaxation for Differentiable Categorical Decisions
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 0%
 
 ## Core Idea

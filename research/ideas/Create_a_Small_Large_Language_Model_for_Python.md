@@ -1,7 +1,6 @@
 # Create a Small Large Language Model for Python Code
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 20%
 
 ## Core Idea

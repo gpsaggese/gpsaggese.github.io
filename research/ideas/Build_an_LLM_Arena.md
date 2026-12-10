@@ -1,8 +1,7 @@
 # Build an LLM Arena for Pairwise Model Comparison
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

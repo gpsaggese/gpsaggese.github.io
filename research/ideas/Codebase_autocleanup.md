@@ -1,7 +1,6 @@
 # Agentic Codebase Auto-Cleanup Driven by TODOs
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 30%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Predicting Sports Outcomes from Player-Level Features
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

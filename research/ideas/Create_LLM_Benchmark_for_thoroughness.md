@@ -1,8 +1,7 @@
 # Benchmark for LLM Thoroughness on Multi-Site Tasks
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

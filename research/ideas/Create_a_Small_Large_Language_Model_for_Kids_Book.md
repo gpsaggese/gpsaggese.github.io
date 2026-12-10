@@ -1,7 +1,6 @@
 # Create a Small Large Language Model for Children's Stories
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 20%
 
 ## Core Idea

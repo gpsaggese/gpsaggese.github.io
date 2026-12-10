@@ -1,8 +1,7 @@
 # Create a Small Large Language Model for Math and Logic
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Validity of LLM Agents as Human Simulacra
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 30%
 
 ## Core Idea

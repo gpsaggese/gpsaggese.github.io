@@ -1,7 +1,6 @@
 # A Taxonomy for Differentiable Optimization of Discrete Problems
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 20%
 
 ## Core Idea

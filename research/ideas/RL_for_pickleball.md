@@ -1,8 +1,7 @@
 # RL for Tennis / Pickleball Rally Strategy
 
-## Status
+## Specs
 
-- **Status:**: in_progress
 - **Complete Specs:**: 50%
 
 ## Core Idea

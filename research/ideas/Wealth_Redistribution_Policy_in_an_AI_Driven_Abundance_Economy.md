@@ -1,7 +1,6 @@
 # Wealth Redistribution Policy in an AI-Driven Abundance Economy
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

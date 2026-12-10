@@ -1,7 +1,6 @@
 # Packing Multiple Integers per Word for SIMD
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

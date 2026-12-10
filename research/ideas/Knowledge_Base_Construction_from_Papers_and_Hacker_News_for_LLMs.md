@@ -1,7 +1,6 @@
 # Knowledge Base Construction from Papers and Hacker News for LLMs
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Comparison of AI Testing Agents
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 0-100%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Use Agents to Update Repo Doc
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 0-100%
 
 ## Core Idea

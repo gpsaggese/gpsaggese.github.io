@@ -1,7 +1,6 @@
 # Text-to-Sign-Language Video with a Chosen Signer's Face
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

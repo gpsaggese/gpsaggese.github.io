@@ -1,7 +1,6 @@
 # Comparison of Coding Agents
 
-## Status
-- **Status:**: in_progress
+## Specs
 - **Complete Specs:**: 0-100%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Intelligence Server
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 15%
 
 ## Core Idea

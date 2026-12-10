@@ -1,7 +1,6 @@
 # Straight-Through Estimators for Differentiable Discrete Operations
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

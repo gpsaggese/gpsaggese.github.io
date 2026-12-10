@@ -1,7 +1,6 @@
 # Survey of Datasets for Pre-Training and Distilling LLMs
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 10%
 
 ## Core Idea

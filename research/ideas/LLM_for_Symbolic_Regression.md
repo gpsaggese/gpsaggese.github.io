@@ -1,8 +1,7 @@
 # Training an LLM from Scratch for Symbolic Regression
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: 30%
 
 ## Core Idea

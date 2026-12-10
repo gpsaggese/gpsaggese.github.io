@@ -1,7 +1,6 @@
 # Library for Embedding LLM in Code
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: TBD
 
 ## Core Idea

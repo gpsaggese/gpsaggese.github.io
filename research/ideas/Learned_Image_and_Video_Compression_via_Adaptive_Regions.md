@@ -1,7 +1,6 @@
 # Learned Image and Video Compression via Adaptive Regions
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

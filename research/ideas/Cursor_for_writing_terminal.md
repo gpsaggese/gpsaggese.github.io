@@ -1,7 +1,6 @@
 # Cursor-Style AI Autocomplete for Prose Writing and the Terminal
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 15%
 
 ## Core Idea

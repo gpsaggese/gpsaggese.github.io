@@ -1,7 +1,6 @@
 # Create a Prediction Market on Blockchain
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 15%
 
 ## Core Idea

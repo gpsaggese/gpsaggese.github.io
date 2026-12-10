@@ -1,7 +1,6 @@
 # Closed-Form Formula Discovery from Causal/Skill Analysis
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 10%
 
 ## Core Idea

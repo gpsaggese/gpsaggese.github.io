@@ -1,8 +1,7 @@
 # Measuring Quality of LLM Skills and Prompts
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 20%
 
 ## Core Idea

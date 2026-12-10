@@ -1,7 +1,6 @@
 # VC Dimension of Causal / Bayesian Networks
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

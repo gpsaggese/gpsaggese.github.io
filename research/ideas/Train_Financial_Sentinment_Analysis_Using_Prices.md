@@ -1,8 +1,7 @@
 # Train Financial Sentiment Analysis Using Price Response as Labels
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

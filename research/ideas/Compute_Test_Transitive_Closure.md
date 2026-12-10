@@ -1,7 +1,6 @@
 # Compute the Transitive Closure of Test-to-Code Dependencies
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 15%
 
 ## Core Idea

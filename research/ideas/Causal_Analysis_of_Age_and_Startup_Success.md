@@ -1,8 +1,7 @@
 # A Causal Analysis of Age and Startup Success
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

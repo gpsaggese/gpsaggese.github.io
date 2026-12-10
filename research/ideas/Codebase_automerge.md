@@ -1,7 +1,6 @@
 # Automate Stacked-PR Splitting and Sequential Merging
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 15%
 
 ## Core Idea

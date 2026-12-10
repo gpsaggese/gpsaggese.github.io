@@ -1,8 +1,7 @@
 # MDL Extensions: Including the Research Process
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 10%
 
 ## Core Idea

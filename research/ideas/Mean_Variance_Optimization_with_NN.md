@@ -1,8 +1,7 @@
 # Solving Mean-Variance Portfolio Optimization with a Neural Network
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

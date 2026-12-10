@@ -1,8 +1,7 @@
 # Backtesting Complexity and Overfitting
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

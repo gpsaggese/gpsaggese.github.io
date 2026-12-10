@@ -1,8 +1,7 @@
 # An Analysis of VC Predictive Power
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

@@ -1,8 +1,7 @@
 # Semantic Testing and Test Sufficiency Analysis
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Code Visualization for Python Codebases
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 0-100%
 
 ## Core Idea

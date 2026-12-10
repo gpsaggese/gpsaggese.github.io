@@ -1,7 +1,6 @@
 # Implementing Monte Carlo Tree Search and AlphaZero
 
-## Status
-- **Status:**: in_progress
+## Specs
 - **Complete Specs:**: 20%
 
 ## Core Idea

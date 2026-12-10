@@ -1,8 +1,7 @@
 # Measuring LLM Instruction-Following Compliance
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

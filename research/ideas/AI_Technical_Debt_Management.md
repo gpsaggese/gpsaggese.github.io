@@ -1,8 +1,7 @@
 # AI-Powered Technical Debt Quantification and Remediation
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

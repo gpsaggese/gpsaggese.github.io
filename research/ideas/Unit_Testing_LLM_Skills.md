@@ -1,7 +1,6 @@
 # Unit Testing LLM Skills
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

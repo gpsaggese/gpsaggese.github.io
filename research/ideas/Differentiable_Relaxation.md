@@ -1,7 +1,6 @@
 # Differentiable Relaxation of Discrete Variables for Combinatorial Optimization
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

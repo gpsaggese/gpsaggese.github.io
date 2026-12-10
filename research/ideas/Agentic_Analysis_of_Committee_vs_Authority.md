@@ -1,8 +1,7 @@
 # Decision by Committee Vs. Single Authority
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

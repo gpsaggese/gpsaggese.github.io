@@ -1,7 +1,6 @@
 # System for Cross-Posting and Measuring Blog Engagement
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 10%
 
 ## Core Idea

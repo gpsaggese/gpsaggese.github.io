@@ -1,7 +1,6 @@
 # Progressive Growing of Network Resolution and Structure
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

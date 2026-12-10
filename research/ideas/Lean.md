@@ -1,7 +1,6 @@
 # Lean
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: TBD
 
 ## Core Idea

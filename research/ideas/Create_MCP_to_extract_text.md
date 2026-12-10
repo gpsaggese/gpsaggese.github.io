@@ -1,8 +1,7 @@
 # MCP Server for Extracting and Injecting Markdown Chunks
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: 30%
 
 ## Core Idea

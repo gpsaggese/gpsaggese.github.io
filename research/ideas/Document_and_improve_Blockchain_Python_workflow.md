@@ -1,7 +1,6 @@
 # Document and Improve a Blockchain Python Toolchain
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 15%
 
 ## Core Idea

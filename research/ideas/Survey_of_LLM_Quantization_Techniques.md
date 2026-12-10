@@ -1,7 +1,6 @@
 # Survey of LLM Quantization Techniques
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

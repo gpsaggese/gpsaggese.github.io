@@ -1,8 +1,7 @@
 # Minimizing an N-Dimensional Function with a Neural Network
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 10%
 
 ## Core Idea

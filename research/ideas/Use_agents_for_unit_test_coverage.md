@@ -1,7 +1,6 @@
 # Use Agents for Unit Test Coverage
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

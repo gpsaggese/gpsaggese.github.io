@@ -1,8 +1,7 @@
 # Benchmarking Data Science Agents: A Comparative Study
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

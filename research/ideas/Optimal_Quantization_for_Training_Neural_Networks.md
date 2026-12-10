@@ -1,7 +1,6 @@
 # Optimal Quantization for Training Neural Networks
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

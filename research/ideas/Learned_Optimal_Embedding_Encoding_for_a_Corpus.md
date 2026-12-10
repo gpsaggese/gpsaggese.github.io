@@ -1,7 +1,6 @@
 # Learned Optimal Embedding Encoding for a Corpus
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

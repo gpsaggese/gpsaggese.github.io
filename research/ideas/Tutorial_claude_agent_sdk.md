@@ -1,7 +1,6 @@
 # Tutorial: Building Agents with the Claude Agent SDK
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 15%
 
 ## Core Idea

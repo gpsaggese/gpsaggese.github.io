@@ -1,8 +1,7 @@
 # Measuring Human Ability to Predict Events: Skill or Luck
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

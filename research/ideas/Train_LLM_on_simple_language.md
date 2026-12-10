@@ -1,8 +1,7 @@
 # Training an LLM on a Compressed, Unambiguous Language
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 30%
 
 ## Core Idea

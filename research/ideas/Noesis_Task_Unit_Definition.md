@@ -1,7 +1,6 @@
 # Noesis: A Concrete Task-Unit Definition
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 15%
 
 ## Core Idea

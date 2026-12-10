@@ -1,8 +1,7 @@
 # Reinforcement Learning for Automated Exploratory Data Analysis
 
-## Status
+## Specs
 
-- **Status:**: in_progress
 - **Complete Specs:**: 90%
 
 ## Core Idea

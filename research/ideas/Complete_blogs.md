@@ -1,7 +1,6 @@
 # Complete Blogs
 
-## Status
-**Status:**: draft
+## Specs
 **Complete Specs:**: 0-100%
 
 ## Core Idea

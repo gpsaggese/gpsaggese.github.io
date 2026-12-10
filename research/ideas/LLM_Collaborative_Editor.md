@@ -1,8 +1,7 @@
 # LLM Collaborative Editor
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 20%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Time as a Feature in Learning Theory
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

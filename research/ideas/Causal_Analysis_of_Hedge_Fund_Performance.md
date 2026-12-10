@@ -1,8 +1,7 @@
 # Causal Analysis of Hedge Fund Performance
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

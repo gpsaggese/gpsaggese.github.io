@@ -1,7 +1,6 @@
 # Forgetting Mechanisms in Non-Stationary Environments
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

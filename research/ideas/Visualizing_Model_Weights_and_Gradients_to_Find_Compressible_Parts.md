@@ -1,7 +1,6 @@
 # Visualizing Model Weights and Gradients to Find Compressible Parts
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

@@ -1,8 +1,7 @@
 # Causal Analysis of Success in Modern Society
 
-## Status
+## Specs
 
-- **Status**: done
 - **Complete Specs**: TBD
 
 ## Core Idea

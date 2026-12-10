@@ -1,8 +1,7 @@
 # Comparison of Data Science Agents
 
-## Status
+## Specs
 
-- **Status:**: in_progress
 - **Complete Specs:**: 90%
 
 ## Core Idea

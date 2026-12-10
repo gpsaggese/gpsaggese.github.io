@@ -1,8 +1,7 @@
 # Analysis of Apple Containers
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 60%
 
 ## Core Idea

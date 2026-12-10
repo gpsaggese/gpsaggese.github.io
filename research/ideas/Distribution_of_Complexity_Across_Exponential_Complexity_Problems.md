@@ -1,7 +1,6 @@
 # Distribution of Complexity Across Exponential-Complexity Problems
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

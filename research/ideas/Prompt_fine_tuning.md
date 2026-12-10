@@ -1,8 +1,7 @@
 # Prompt Fine-Tuning via an Automated Input/Output Loop
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 30%
 
 ## Core Idea

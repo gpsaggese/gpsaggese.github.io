@@ -1,7 +1,6 @@
 # Survey of Open Problems Across ML, Causal AI, and Finance
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

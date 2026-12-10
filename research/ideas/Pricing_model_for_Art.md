@@ -1,7 +1,6 @@
 # Pricing Model for Art
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 40%
 
 ## Core Idea

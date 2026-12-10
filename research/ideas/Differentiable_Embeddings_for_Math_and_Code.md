@@ -1,7 +1,6 @@
 # Differentiable Embeddings for Math and Code
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

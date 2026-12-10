@@ -1,8 +1,7 @@
 # Math Primitives for Neural Networks
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 10%
 
 ## Core Idea

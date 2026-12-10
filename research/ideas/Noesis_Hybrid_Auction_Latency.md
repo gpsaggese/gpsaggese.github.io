@@ -1,7 +1,6 @@
 # Noesis: Resolving Periodic-Auction vs. Interactive-Latency Mismatch
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 10%
 
 ## Core Idea

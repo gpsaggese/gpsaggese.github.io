@@ -1,7 +1,6 @@
 # Number Representations that Speed Up Gradient Descent
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 10%
 
 ## Core Idea

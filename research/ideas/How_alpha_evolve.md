@@ -1,7 +1,6 @@
 # How AlphaEvolve Works (and Reproducing It at Small Scale)
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 15%
 
 ## Core Idea

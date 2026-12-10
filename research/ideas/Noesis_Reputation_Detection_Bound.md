@@ -1,7 +1,6 @@
 # Noesis: Minimum-Detectable-Shortfall Bound for the Reputation Loop
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 15%
 
 ## Core Idea

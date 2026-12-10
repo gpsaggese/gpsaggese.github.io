@@ -1,8 +1,7 @@
 # AI-Assisted Architecture Decision Support Systems
 
-## Status
+## Specs
 
-- **Status**: draft
 - **Complete Specs**: TBD
 
 ## Core Idea

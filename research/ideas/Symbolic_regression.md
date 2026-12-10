@@ -1,8 +1,7 @@
 # Benchmarking Symbolic Regression Libraries
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 30%
 
 ## Core Idea

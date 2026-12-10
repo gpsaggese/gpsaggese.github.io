@@ -1,8 +1,7 @@
 # Autonomous Knowledge Management for Development Teams
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 90%
 
 ## Core Idea

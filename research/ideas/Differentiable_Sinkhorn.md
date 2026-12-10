@@ -1,7 +1,6 @@
 # Sinkhorn Relaxation for Differentiable Combinatorial Matching
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 20%
 
 ## Core Idea

@@ -1,7 +1,6 @@
 # Intelligence Market
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 20%
 
 ## Core Idea

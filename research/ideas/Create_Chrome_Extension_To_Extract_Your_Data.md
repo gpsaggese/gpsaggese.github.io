@@ -1,7 +1,6 @@
 # Chrome Extension to Export Your Own Data from Closed Platforms
 
-## Status
-- **Status**: draft
+## Specs
 - **Complete Specs**: 15%
 
 ## Core Idea

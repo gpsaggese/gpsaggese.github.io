@@ -1,8 +1,7 @@
 # Tracking Coding Agents in tmux and Scheduling Human Attention
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 50%
 
 ## Core Idea

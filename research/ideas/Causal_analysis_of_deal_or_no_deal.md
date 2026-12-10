@@ -1,8 +1,7 @@
 # Causal Analysis of Deal or No Deal
 
-## Status
+## Specs
 
-- **Status:**: draft
 - **Complete Specs:**: 20%
 
 ## Core Idea

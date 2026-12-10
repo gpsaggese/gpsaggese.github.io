@@ -1,7 +1,6 @@
 # Document Model Context Protocol (MCP)
 
-## Status
-- **Status:**: draft
+## Specs
 - **Complete Specs:**: 15%
 
 ## Core Idea
