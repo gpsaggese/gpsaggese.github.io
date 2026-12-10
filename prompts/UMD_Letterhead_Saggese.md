@@ -1,4 +1,7 @@
-**Summary.** Anto combines statistical rigor, strong engineering skill and genuine research curiosity. He is ready to contribute to a research group from his first semester. I recommend him with enthusiasm. Please feel free to contact me at gsaggese@umd.edu if I can provide further information.
+**Summary.** XYZ combines statistical rigor, strong engineering skill and genuine
+research curiosity. He is ready to contribute to a research group from his first
+semester. I recommend him with enthusiasm. Please feel free to contact me at
+gsaggese@umd.edu if I can provide further information.
 
 Sincerely,
 
