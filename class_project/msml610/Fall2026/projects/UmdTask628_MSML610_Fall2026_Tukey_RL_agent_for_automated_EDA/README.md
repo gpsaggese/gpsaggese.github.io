@@ -54,7 +54,7 @@
 | `test/` | `test_tukey_m4.py` (35 tests), `test_tukey_eval_m4.py` (8) and `test_tukey_real_data.py` (9); two more in `test_tukey_utils.py` for the Part 4 tables |
 | `checks/` | Three scripts that recompute stored numbers from the result files, written apart from the evaluation code: the Milestone 3 primary result and the decoder-only control, the Sachs agreement and ranges, the curriculum differences; and the trace table of the report's real-data section |
 | `docs/02-spec-answers.md`, `docs/06-related-work.md` | The spec's three questions, three key examples and four milestones, each with the project's answer and its evidence; related work, one paragraph per entry |
-| `docs/01-overview.md`, `docs/09-blog-part1.md`, `docs/10-blog-part2.md` | A plain-language overview with a glossary, and the blog entry in two parts: how Tukey works, and what it learned and did not |
+| `docs/01-overview.md`, `docs/09-blog.md` | A plain-language overview with a glossary, and the blog post: a short summary of the paper's results |
 | `paper/` | The paper in LaTeX, on the template of `papers/template`: `paper.tex` (title and abstract), one file per section and `reference.tex`; see [Paper](#paper) for the build and for the sections that are still in preparation |
 
 ## From `PR_R1`: Milestone 3
@@ -353,5 +353,4 @@
   [related work](docs/06-related-work.md),
   [how we work](docs/08-how_we_work.md),
   [plain-language overview](docs/01-overview.md),
-  [blog, part 1](docs/09-blog-part1.md),
-  [blog, part 2](docs/10-blog-part2.md), [checks](checks/)
+  [blog post](docs/09-blog.md), [checks](checks/)
