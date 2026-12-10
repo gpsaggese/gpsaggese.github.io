@@ -1,0 +1,104 @@
+# BACKLOG
+
+## umd_msml610 (BACKLOG)
+
+### [ ] Finish MCTS slides and tutorials in msml610
+
+In class_project/project_template/Dockerfile there should be a venv all in the same
+place for all the containers (ideally /opt/...)
+
+- Finish slides for the book msml610/lectures/Lesson09.8-MonteCarlo_Tree_Search.pdf
+- Use the MCTS code as example (e.g., Connect4 or Connect10) of the slides
+  - Create notebook to show various analysis aligned to the slides
+- Create a tutorial for other packages that implement mcts directly
+- Write blog for MCTS (for example)
+
+- Implement AlphaZero / AlphaGo / muZero
+- Same treatment (slides, examples, blog)
+
+- Apply AlphaZero approach to some discrete examples (bin packing, TSP, ...)
+- Read papers from SOTA analysis
+- Implement a few examples, compare to SOTA
+- Paper on the results
+
+### [ ] Use def sign
+- Use eq.delta in all the .typ slides and \def.eq in all smd slides
+- Do this transform as you go
+
+### [ ] Convert png images into diagrams
+/figure.create_tikz or create_svg
+
+Unclear which one is best
+
+### [ ] Create Book Chapter for L04*
+
+- Run msml610/prompt.pipeline.review_slides_and_create_chapter.md
+
+### [ ] Slides for Search Alogs
+- Create slides for minimax, alpha-beta, a*
+- Same style of msml610/lectures_source/Lesson09.8-MonteCarlo_Tree_Search.smd
+- Use prompt `book_proposals/prompt.slides.create_from_topics.md`
+- Create notebooks
+- Move code from research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero/ to msml610
+- Reorg the notebooks
+
+### [ ] Create Slides about Probabilistic Programming
+- Gaussian processes for continuous uncertainty: kernels, posterior inference,
+  and extrapolation
+- Variational inference for scalable Bayesian modeling: ELBO, amortized
+  inference, and gradient estimation
+- Normalizing flows: flexible density estimation for complex posterior
+  approximation
+- Probabilistic programming: specifying generative models in Pyro, NumPyro, and
+  Stan
+- Calibration and uncertainty quantification: coverage guarantees and conformal
+  prediction
+- Neural posterior estimation: learning to invert simulators and likelihood-free
+  inference
+
+### [ ] Create Slides Advanced Topics for Time Series Predictions
+
+- Self-Supervised and Representation Learning for Time Series
+  - Contrastive learning (e.g., TS-TCC, SimCLR adaptations)
+  - Predictive coding models (e.g., CPC)
+  - Applications: few-shot forecasting, anomaly detection
+
+- Hierarchical Bayesian Forecasting
+  - Multi-level time series models
+  - Shrinkage across groups
+  - Handling partial pooling across different but related series
+
+- Reinforcement Learning for Time Series Decision Making
+  - Forecasting coupled with decision making
+  - Inventory control, dynamic pricing
+  - Predict-then-Optimize pipelines
+
+- Transformers and Attention Mechanisms for Time Series
+  - Temporal Fusion Transformer (TFT)
+  - Informer, Autoformer, FEDformer
+  - Handling long-term dependencies better than RNNs
+
+- Energy-Based Models and Diffusion Models for Forecasting
+  - Energy-based forecasting models
+  - Diffusion probabilistic models adapted for sequences
+
+- Time Series Generative Models
+  - GANs for time series (e.g., TimeGAN)
+  - Variational Autoencoders (VAEs) for synthetic data generation
+  - Applications: simulation, data augmentation
+
+- Long-Horizon Forecasting Challenges
+  - Distribution shift over long horizons
+  - Degradation of model accuracy
+  - Specialized architectures: recurrent decoders, multi-resolution forecasting
+
+- Uncertainty Quantification and Calibration
+  - Prediction intervals
+  - Coverage probability and reliability diagrams
+  - Post-hoc calibration (e.g., temperature scaling)
+
+# ICEBOX
+
+## umd_msml610 (ICEBOX)
+
+### [ ] Consider merging L02.1 and L02.2

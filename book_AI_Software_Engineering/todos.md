@@ -2,6 +2,41 @@
 
 - book_AI_Software_Engineering/book_map.md
 
+### [ ] Write AI_Sw_Eng_Book
+
+~/src/umd_classes2_911
+
+- Repos: umd_classes, helpers
+  - [x] 'UmdTask911_Write_AI_Sw_Eng_Book_1'
+  - [ ] 'UmdTask911_Write_AI_Sw_Eng_Book_2'
+
+### [ ] Test and document skills
+
+    [ ] Superpowers                                          Anthropic Directory · 1.1M installs
+        Core skills library for Claude Code: TDD, debugging, collaboration patterns, and proven techniques
+    [ ] code-review                                          Anthropic Directory · 477.6K installs
+        Automated code review for pull requests using multiple specialized agents with confidence-based scoring
+    [ ] context7                                             Anthropic Directory · 441.5K installs
+        Upstash Context7 MCP server for up-to-date documentation lookup. Connects to Context7's hosted remote MCP server (https://mcp.context7.com/mcp) — no local Node.js or…
+    [ ] skill-creator                                        Anthropic Directory · 429K installs
+        Create new skills, improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, update or optimize an existing skill, …
+    [ ] code-simplifier                                      Anthropic Directory · 371.4K installs
+        Agent that simplifies and refines code for clarity, consistency, and maintainability while preserving functionality
+
+ [ ] claude-md-management                                 Anthropic Directory · 314K installs
+      Tools to maintain and improve CLAUDE.md files - audit quality, capture session learnings, and keep project memory current.
+
+          [ ] feature-dev                                          Anthropic Directory · 269.2K installs
+        Comprehensive feature development workflow with specialized agents for codebase exploration, architecture design, and quality review
+
+    [ ] claude-code-setup                                    Anthropic Directory · 221.5K installs
+        Analyze codebases and recommend tailored Claude Code automations such as hooks, skills, MCP servers, and subagents.
+    [ ] ralph-loop                                           Anthropic Directory · 199.3K installs
+        Continuous self-referential AI loops for interactive iterative development, implementing the Ralph Wiggum technique. Run Claude in a while-true loop with the same pr…
+
+    ✔ anthropic-skills:computer-use                 Skill   claude.ai sync · ~241 tok · never used
+  ✔ anthropic-skills:deep-research                Skill   claude.ai sync · ~150 tok · never used
+
 ### [ ] Generate Slides
 
 // From book_scripts/README.md
