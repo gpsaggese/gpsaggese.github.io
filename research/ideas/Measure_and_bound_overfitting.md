@@ -17,7 +17,15 @@
 - You have N points
   - K in training set and M points for test set
 
-- Q: What are the optimal N and M?
+- Q: Given `N = K + M` points, what is the optimal split `K / N`?
+  - Fix `N` and optimize `K / N`, since more data always helps and `N` has no
+    optimum
+  - A larger `K` improves the fit, a larger `M` reduces the variance of the test
+    loss
+  - Q: What objective should the split optimize?
+    - E.g., the MSE between the test loss and the true risk of the fitted model
+    - E.g., the probability that the test set selects the best model
+  - Sweep `N` separately to get learning curves
 
 # Known functional form
 - Assume you know the functional form
@@ -32,7 +40,7 @@
   - Loop on parameters
   - Loop on seed from noise
 
-- Sweep N and K
+- Sweep `N` and `K / N`
 
 - What is the precision on training set, test set, and overfitting
 
@@ -60,14 +68,33 @@
 # 
 
 - Do the analysis in space of polynomials
-  - The complexity of a polynomial is its degrees
-  - Use orthogonal polynomials
+  - The complexity of a polynomial is its degree, regardless of the basis
+  - Use orthogonal polynomials for numerical stability
+    - They span the same space as the monomials of equal degree, so they change
+      the conditioning of the fit, not the capacity
+    - Orthogonality depends on the measure of the inputs: use Hermite
+      polynomials for Gaussian inputs and Legendre polynomials for uniform
+      inputs on $[-1, 1]$
 
-- AR, MA, ... through Laplace transform become polynomials
+- AR, MA, ARMA models become rational functions of the backshift operator `B`
+  (i.e., the Z-transform with `B = z^-1`)
+  - MA(q): `x_t = theta(B) eps_t`, a polynomial of order `q`
+  - AR(p): `phi(B) x_t = eps_t`, a transfer function `1 / phi(B)`
+  - ARMA(p, q): a transfer function `theta(B) / phi(B)`
+  - The lag orders `(p, q)` are a complexity axis separate from the degree of a
+    polynomial regression
 
 - How many samples to approximate a known vs unknown form
-  - Approximate means within x% error of its energy (or the sum of the abs values of
-    its coefficients)
+  - Approximate means a relative L2 error (i.e., energy) below x%
+  - Expand the signal in an orthonormal basis $\{e_i\}$: $f = \sum_i c_i e_i$
+  - Define the relative error, which by Parseval's theorem (valid only for an
+    orthonormal basis) is computed on the coefficients:
+    $$
+    \text{err} = \frac{\|f - \hat{f}\|_2^2}{\|f\|_2^2}
+      = \frac{\sum_i (c_i - \hat{c}_i)^2}{\sum_i c_i^2}
+    $$
+  - Use the L1 norm $\sum_i |c_i - \hat{c}_i|$ only if the sparsity of the
+    coefficients matters
 
 - Do the analysis on sinusoid space since the error is bound
 
@@ -77,7 +104,7 @@
 
 # TODOs
 
-- [ ] Replace the Laplace transform with the Z-transform for AR / MA (L66)
+- [x] Replace the Laplace transform with the Z-transform for AR / MA (L66)
   - TODO(ai_gp): Approved
   - **Problem**
     - Discrete-time AR / MA models use the Z-transform, not the Laplace one
@@ -87,8 +114,14 @@
     - Rewrite L66 using the Z-transform / backshift operator `B`
     - Treat ARMA as a rational transfer function with orders `(p, q)`
     - Keep lag order and regression degree as separate complexity axes
+  - **Notes**:
+    - Rewrote L66 as L66-72, with MA(q), AR(p), ARMA(p, q) in terms of `B`
+    - Wrote the models with `B` and noted `B = z^-1`, since `B` is the usual
+      time-series notation
+    - Shifted the line refs of later TODOs by 6 lines (L72 -> L78, L74 -> L80,
+      L69-70 -> L75-76), as approved by the user
 
-- [ ] Fix the claim that sinusoids have bounded capacity (L72)
+- [ ] Fix the claim that sinusoids have bounded capacity (L99)
   - TODO(gp): Think
   - **Problem**
     - Bounded output does not imply bounded capacity
@@ -99,7 +132,7 @@
     - Use a fixed Fourier basis and measure complexity by number of harmonics
     - Separate the boundedness argument from the capacity argument
 
-- [ ] Use a capacity measure that fits regression (L29)
+- [ ] Use a capacity measure that fits regression (L37)
   - TODO(gp): Create a notebook explaining these
   - **Problem**
     - VC dimension is defined only for binary classifiers
@@ -110,7 +143,7 @@
     - Estimate empirical Rademacher complexity by fitting random-sign targets
     - Keep VC dimension only for the sign-prediction task
 
-- [ ] Treat parameter independence as a hypothesis, not a requirement (L31)
+- [ ] Treat parameter independence as a hypothesis, not a requirement (L39)
   - TODO(gp): Think
   - **Problem**
     - Holds only for correctly specified linear models (OLS, AR via Akaike FPE)
@@ -121,7 +154,7 @@
     - Use the OLS closed form `sigma^2 (1 +/- p / K)` as a sanity check
     - Test independence explicitly by looping over parameters and noise seeds
 
-- [ ] Separate capacity from approximation power (L39-40)
+- [ ] Separate capacity from approximation power (L47-48)
   - TODO(gp): Think
   - **Problem**
     - "Ability to approximate a process" is approximation power
@@ -132,7 +165,7 @@
     - Define estimation error as excess loss of fitted vs best-in-class model
     - Report how each error scales with `K` and with model complexity
 
-- [ ] Reconsider the no-noise assumption (L74)
+- [ ] Reconsider the no-noise assumption (L101)
   - TODO(gp): Think
   - **Problem**
     - With no noise and a known form, train and test loss are 0 once `K >= p`
@@ -143,7 +176,7 @@
     - Add noise at a controlled SNR when studying overfitting
     - Use an absolute gap, not a ratio, in the low-noise regime
 
-- [ ] Ask for the optimal split, not the optimal `N` and `M` (L20)
+- [x] Ask for the optimal split, not the optimal `N` and `M` (L20)
   - TODO(ai_gp): Approved
   - **Problem**
     - `N = K + M`, so `N` and `M` are not independent choices
@@ -153,6 +186,12 @@
     - Fix `N` and optimize the ratio `K / N`
     - Trade off fit quality (grows with `K`) vs test variance (drops with `M`)
     - Sweep `N` separately to get learning curves
+  - **Notes**:
+    - Rewrote L20 as L20-28 with the fixed-`N`, optimize-`K / N` framing
+    - Left the objective as an open question with two candidates (MSE of the
+      risk estimate, model selection), as decided by the user
+    - Changed L43 "Sweep N and K" to "Sweep `N` and `K / N`" for consistency
+    - Shifted the line refs of the open TODOs after L20 by 8 lines
 
 - [ ] Use a more robust overfitting measure (L15)
   - TODO(gp): Think
@@ -165,7 +204,7 @@
     - Use the excess risk `test_loss - sigma^2` when the noise level is known
     - Average over seeds and report mean and standard error
 
-- [ ] Make the signal models consistent with stationarity (L5, L62, L72)
+- [ ] Make the signal models consistent with stationarity (L5, L70, L99)
   - TODO(gp): Think
   - **Problem**
     - A polynomial in time is not stationary
@@ -176,7 +215,7 @@
     - Draw sinusoid phases uniformly at random to keep stationarity
     - Move polynomial trends to a separate non-stationary section
 
-- [ ] Adapt i.i.d. learning-theory tools to time series (L1, L42)
+- [ ] Adapt i.i.d. learning-theory tools to time series (L1, L50)
   - TODO(gp): Think
   - **Problem**
     - Plain k-fold cross-validation leaks information under autocorrelation
@@ -187,7 +226,7 @@
     - Use generalization bounds for beta-mixing processes
     - Estimate the effective sample size from the autocorrelation function
 
-- [ ] Pick one norm for the approximation error (L69-70)
+- [x] Pick one norm for the approximation error (L83-84)
   - TODO(ai_gp): Approved
   - **Problem**
     - Energy is the sum of squared coefficients (L2), not of absolute values
@@ -197,8 +236,12 @@
     - Define the error as relative L2 energy in an orthonormal basis
     - Use L1 only if sparsity of the coefficients matters
     - Write the error formula explicitly in this file
+  - **Notes**:
+    - Rewrote L83-84 as L83-92 with the relative L2 error formula
+    - Wrote the formula in LaTeX math, per `markdown.rules.md`
+    - Shifted the line refs of the open TODOs after L84 by 8 lines
 
-- [ ] Clarify the role of orthogonal polynomials (L63)
+- [x] Clarify the role of orthogonal polynomials (L71)
   - TODO(ai_gp): Approved
   - **Problem**
     - Orthogonal polynomials span the same space as monomials of equal degree
@@ -208,8 +251,11 @@
     - State that orthogonal polynomials are used for numerical stability
     - Match the family to the input distribution (e.g., Hermite, Legendre)
     - Keep degree as the complexity measure regardless of the basis
+  - **Notes**:
+    - Rewrote L71-72 as L71-77, and fixed the typo "degrees" -> "degree"
+    - Shifted the line refs of the open TODOs after L72 by 5 lines
 
-- [ ] Fix the "MRSE" typo (L55)
+- [ ] Fix the "MRSE" typo (L63)
   - TODO(ai_gp): Approved
   - **Problem**
     - "MRSE" is not a standard loss name
@@ -220,7 +266,7 @@
     - Mention RMSE only as a reporting unit
     - Add a one-line formula for each loss
 
-- [ ] State the Gaussianity assumption before removing it (L58)
+- [ ] State the Gaussianity assumption before removing it (L66)
   - TODO(ai_gp): Approved
   - **Problem**
     - The file never states that the noise is Gaussian
