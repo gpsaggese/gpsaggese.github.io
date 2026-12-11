@@ -162,7 +162,7 @@ projects to research/ideas/README.md
   - `tutorials/README.md`: removed the table and added a pointer to
     `research/ideas/README.md`
 
-### [ ] Update and sync
+### [x] Update and sync
 
 Update the table research/ideas/README.md with /research_idea.update
 
@@ -171,3 +171,19 @@ tutorials/README.md
 with 
 
 research/ideas/README.md
+
+- **Notes**:
+  - Update: added the `draft` row of
+    `Spurious_Correlations_in_Long_Economic_Time_Series.md` to
+    `research/ideas/README.md`
+    - Per GP, `herdr_approach_for_tmux.md` has no row: it is a supporting note of
+      `Track_Agents_in_Tmux.md`, not an idea
+  - Sync: no project is in both `tutorials/README.md` and `research/ideas/README.md`
+  - Per GP, only added `[result]` links to the `Links` column of the 11 research
+    rows with a Fall2026 result dir on disk (`[Fall2026 result]` for
+    `Comparison_of_Data_Science_Agents.md`, which already had a Spring2026 one)
+  - Left as is:
+    - `Cross_exchange_arbitrage_CEX_CEX` (Spring2023 `ml_projects/`) is still in
+      the DATA605 table of `tutorials/README.md`
+    - `Causal_analysis_of_deal_or_no_deal.md` is `draft` with no assignee, but has
+      issue #672 and the result dir `UmdTask672_Fall2026_CAASL_...`
