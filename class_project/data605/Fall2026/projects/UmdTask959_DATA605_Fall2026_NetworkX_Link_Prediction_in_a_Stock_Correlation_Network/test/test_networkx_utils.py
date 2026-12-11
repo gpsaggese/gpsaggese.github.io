@@ -287,3 +287,150 @@ class Test_add_same_community_flag(hunitest.TestCase):
         actual = nxutils.add_same_community_flag(scores, communities)
         # Check outputs.
         self.assert_equal(str(actual["same_community"].tolist()), expected)
+
+
+# #############################################################################
+# Test_add_new_link_labels
+# #############################################################################
+
+
+class Test_add_new_link_labels(hunitest.TestCase):
+    """
+    Test `networkx_utils.add_new_link_labels()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that only the pair linked in the next year's graph is labeled 1.
+
+        The edge is written `B-A`, so the order of the tickers must not matter.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame({"ticker_1": ["A", "A"], "ticker_2": ["B", "C"]})
+        next_graph = nx.Graph([("B", "A")])
+        next_graph.add_node("C")
+        # Prepare outputs.
+        expected = "[1, 0]"
+        # Run test.
+        actual = nxutils.add_new_link_labels(scores, next_graph)
+        # Check outputs.
+        self.assert_equal(str(actual["new_link"].tolist()), expected)
+
+
+# #############################################################################
+# Test_add_baseline_scores
+# #############################################################################
+
+
+class Test_add_baseline_scores(hunitest.TestCase):
+    """
+    Test `networkx_utils.add_baseline_scores()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the sector flag and the correlation of two pairs.
+        """
+        # Prepare inputs.
+        corr, sectors = _get_corr_and_sectors()
+        scores = pd.DataFrame({"ticker_1": ["A", "A"], "ticker_2": ["B", "D"]})
+        seed = 42
+        # Prepare outputs.
+        expected_same_sector = "[1, 0]"
+        expected_correlation = "[0.9, 0.3]"
+        # Run test.
+        actual = nxutils.add_baseline_scores(scores, sectors, corr, seed)
+        # Check outputs.
+        self.assert_equal(
+            str(actual["same_sector"].tolist()), expected_same_sector
+        )
+        self.assert_equal(
+            str(actual["correlation"].tolist()), expected_correlation
+        )
+
+    def test2(self) -> None:
+        """
+        Test that the same seed gives the same random score.
+        """
+        # Prepare inputs.
+        corr, sectors = _get_corr_and_sectors()
+        scores = pd.DataFrame({"ticker_1": ["A", "A"], "ticker_2": ["B", "D"]})
+        seed = 42
+        # Run test.
+        first = nxutils.add_baseline_scores(scores, sectors, corr, seed)
+        second = nxutils.add_baseline_scores(scores, sectors, corr, seed)
+        # Check outputs.
+        self.assertEqual(first["random"].tolist(), second["random"].tolist())
+
+
+# #############################################################################
+# Test_evaluate_scores
+# #############################################################################
+
+
+class Test_evaluate_scores(hunitest.TestCase):
+    """
+    Test `networkx_utils.evaluate_scores()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a score that ranks both new links first and one that ranks them
+        last.
+
+        With the new links at ranks 3 and 4, the average precision is
+        (1/3 + 2/4) / 2 = 0.4167.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "new_link": [1, 1, 0, 0],
+                "reversed": [1, 2, 3, 4],
+                "perfect": [4, 3, 2, 1],
+            }
+        )
+        score_names = ["reversed", "perfect"]
+        # Prepare outputs.
+        expected = """
+        roc_auc  average_precision
+        perfect       1.0             1.0000
+        reversed      0.0             0.4167
+        """
+        # Run test.
+        actual = nxutils.evaluate_scores(scores, score_names)
+        # Check outputs.
+        self.assert_equal(
+            actual.round(4).to_string(), expected, dedent=True, fuzzy_match=True
+        )
+
+
+# #############################################################################
+# Test_get_top_predictions
+# #############################################################################
+
+
+class Test_get_top_predictions(hunitest.TestCase):
+    """
+    Test `networkx_utils.get_top_predictions()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a tie at the cutoff is broken by ticker name.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame(
+            {
+                "ticker_1": ["C", "A", "A"],
+                "ticker_2": ["D", "C", "B"],
+                "score": [0.5, 0.5, 0.9],
+            }
+        )
+        top_k = 2
+        # Prepare outputs.
+        expected = "[('A', 'B'), ('A', 'C')]"
+        # Run test.
+        top = nxutils.get_top_predictions(scores, "score", top_k)
+        # Check outputs.
+        actual = list(zip(top["ticker_1"], top["ticker_2"]))
+        self.assert_equal(str(actual), expected)

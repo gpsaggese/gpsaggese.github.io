@@ -22,6 +22,9 @@
 # - The pedagogical arc:
 #   - Build the 2024 graph and describe it
 #   - Score every unlinked pair and detect communities on the 2024 graph
+#   - Label each of those pairs with the 2025 graph
+#   - Evaluate every score against three baselines
+#   - Draw the network with the correctly predicted new links
 
 # %%
 # !pip install -q networkx==3.7 scikit-learn==1.9.1
@@ -266,3 +269,190 @@ same_community_share = scores_2024["same_community"].mean()
 
 print("same_community_share=", round(same_community_share, 3))
 # Outcome: a small share of the candidates fall in the same community.
+
+# %% [markdown]
+# # Part 3: Define the Prediction Problem
+
+# %% [markdown]
+# ## Cell 3.1: Build the 2025 Graph
+#
+# - Same construction as in Part 1, from the 2025 returns only
+# - Linking the top 10% again gives the same number of edges, whatever the overall
+#   level of correlation in 2025
+
+# %%
+# Build the graph of the second year.
+returns_2025 = utils.compute_log_returns(prices, 2025)
+corr_2025 = utils.compute_correlation(returns_2025)
+graph_2025 = utils.build_correlation_graph(corr_2025, sectors, 0.1)
+
+print("graph_2025=", graph_2025)
+print("threshold=", round(graph_2025.graph["threshold"], 4))
+# Outcome: 495 edges again, but the cutoff rises from 0.37 to 0.51: stocks moved
+# together more in 2025.
+
+# %% [markdown]
+# ## Cell 3.2: Label the Candidate Pairs
+#
+# - A candidate, i.e., a pair with no edge in 2024, is positive if it has an edge
+#   in 2025
+# - The 2025 graph is used only for these labels
+#   - Every score is computed from 2024 data
+
+# %%
+# Label each candidate with whether it gained a link in 2025.
+scores_2024 = utils.add_new_link_labels(scores_2024, graph_2025)
+
+print("new_links=", scores_2024["new_link"].sum())
+print("positive_share=", round(scores_2024["new_link"].mean(), 3))
+# Outcome: 259 of the 4455 candidates, about 6%, become links, so the positives
+# are rare.
+
+# %% [markdown]
+# ## Cell 3.3: Count the Links That Persist
+#
+# - Both graphs have 495 edges, so each new link replaces a 2024 link that is gone
+
+# %%
+# Count the 2024 edges that are still edges in 2025.
+kept_links = [edge for edge in graph_2024.edges if graph_2025.has_edge(*edge)]
+
+print("len(kept_links)=", len(kept_links))
+# Outcome: 236 of the 495 links, fewer than half, survive the year.
+
+# %% [markdown]
+# # Part 4: Evaluate the Scores
+
+# %% [markdown]
+# ## Cell 4.1: Add the Baselines
+#
+# - A link score is useful only if it beats what is available without it
+#   - `random`: no information at all
+#   - `same_sector`: known without looking at any price
+#   - `correlation`: the 2024 correlation of the pair, i.e., how close it already
+#     was to being linked
+
+# %%
+# Add the three baselines to the candidate pairs.
+scores_2024 = utils.add_baseline_scores(scores_2024, sectors, corr_2024, 42)
+
+display(scores_2024.head().round(3))
+# Outcome: one row per candidate with the four link scores, the label, and the
+# three baselines.
+
+# %% [markdown]
+# ## Cell 4.2: Compare the Scores
+#
+# - ROC-AUC: probability that a new link scores higher than a pair that stays
+#   unlinked
+#   - 0.5 is chance
+# - Average precision: how many of the top-ranked pairs are really new links
+#   - Chance is the share of positives, about 0.06 here
+# - Both are reported because the positives are rare
+#   - ROC-AUC can be high while most of the top-ranked pairs are still wrong
+
+# %%
+# Compute both metrics for the four link scores and the three baselines.
+link_scores = [
+    "jaccard",
+    "adamic_adar",
+    "preferential_attachment",
+    "same_community",
+]
+baselines = ["random", "same_sector", "correlation"]
+results = utils.evaluate_scores(scores_2024, link_scores + baselines)
+
+display(results.round(3))
+# Outcome: `adamic_adar` has the highest average precision, while `correlation`
+# has the highest ROC-AUC.
+
+# %% [markdown]
+# - The two metrics disagree on the winner
+#   - `adamic_adar` is best at the top of the ranking: average precision 0.24,
+#     against 0.20 for `correlation`
+#   - `correlation` is best over the whole ranking: ROC-AUC 0.81, against 0.77 for
+#     `adamic_adar`
+# - So shared neighbors help to pick the most likely new links, but they do not
+#   order all the pairs better than the past correlation does
+# - `same_sector` is barely better than `random`
+
+# %% [markdown]
+# # Part 5: Visualize the Predicted Links
+
+# %% [markdown]
+# ## Cell 5.1: Select the Predictions
+#
+# - The predictions are the 50 candidates ranked highest by the link score with the
+#   best average precision
+# - A prediction is correct if the pair is linked in 2025
+
+# %%
+# Take the top 50 candidates of the best link score and keep the correct ones.
+best_score = results.loc[link_scores, "average_precision"].idxmax()
+predictions = utils.get_top_predictions(scores_2024, best_score, 50)
+correct = predictions[predictions["new_link"] == 1]
+
+print("best_score=", best_score)
+print("len(correct)=", len(correct))
+# Outcome: 24 of the 50 `adamic_adar` predictions are right, about 8 times the 6%
+# share of positives.
+
+# %%
+# Take the same number of predictions from the correlation baseline.
+correlation_predictions = utils.get_top_predictions(
+    scores_2024, "correlation", 50
+)
+
+print("correct=", correlation_predictions["new_link"].sum())
+# Outcome: 15 of 50, fewer than with `adamic_adar`.
+
+# %%
+# Count the same-sector pairs among the predictions and the correct ones.
+print("same_sector predictions=", predictions["same_sector"].sum())
+print("same_sector correct=", correct["same_sector"].sum())
+# Outcome: 5 of the 50 predictions join two tickers of the same sector, and none
+# of those 5 is correct.
+
+# %% [markdown]
+# ## Cell 5.2: Draw the Network
+#
+# **Goal**
+# - See where in the 2024 network the correctly predicted links appear
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `graph_2024`: the 2024 correlation graph from Cell 1.4
+#   - `correct_pairs`: the correct predictions from Cell 5.1
+#
+# - Panels
+#   - `Network`: tickers colored by sector and sized by 2024 degree, 2024 edges in
+#     gray, correctly predicted new links in black
+
+# %%
+# Draw the 2024 graph with the correct predictions highlighted.
+correct_pairs = list(zip(correct["ticker_1"], correct["ticker_2"]))
+
+utils.plot_predicted_links(graph_2024, correct_pairs, figsize=(16, 11))
+
+# %% [markdown]
+# **Guided usage**
+# - Follow the black lines
+#   - Observe that they all lie in one dense region, where two tickers have many
+#     neighbors in common
+# - Compare the colors at the two ends of each black line
+#   - Observe that they always differ
+# - Find the tickers with no gray edge
+#   - Observe that no black line reaches them: with no neighbors, their
+#     `adamic_adar` is 0
+
+# %% [markdown]
+# **Implementation** `plot_predicted_links(graph, links, figsize=None)`
+# - Places the nodes with `nx.spring_layout()` and a fixed seed
+# - Draws the edges of the graph in gray with `nx.draw_networkx_edges()`, then the
+#   pairs in `links` in black
+# - Colors each node by sector and sizes it by degree
+# - Names only the tickers of the highlighted pairs
+
+# %%
+hintros.print_obj_info(utils.plot_predicted_links)

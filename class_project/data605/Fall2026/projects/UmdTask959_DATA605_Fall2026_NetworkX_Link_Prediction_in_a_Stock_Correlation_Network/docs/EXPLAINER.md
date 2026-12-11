@@ -130,8 +130,27 @@ preferential attachment, the product of the two degrees, favors pairs of hubs.
 
 ## 6. The prediction problem
 
-How the year two graph defines labels, which pairs are candidates, the class
-balance that results, and why scores are computed on year one only.
+The question is whether the 2024 network says anything about which pairs of stocks
+will become strongly correlated in 2025. The 2025 graph is built exactly like the
+2024 one, from 2025 returns only: the top 10% of the 4,950 pairs, so 495 edges
+again.
+
+The candidates are the 4,455 pairs with no edge in 2024. A candidate is positive
+if it has an edge in 2025 and negative otherwise. Pairs already linked in 2024 are
+left out, because the task is to predict new links and not whether old ones last.
+
+259 candidates are positive, 5.8%. Both graphs have 495 edges, so 259 new links
+also means that only 236 of the 2024 edges, 48%, are still there a year later. The
+network changes a great deal from one year to the next.
+
+The overall level of correlation rose as well: the average pairwise correlation
+went from 0.19 to 0.29, and the cutoff for an edge from 0.37 to 0.51. Keeping a
+fixed share of pairs absorbs this. A pair is linked in 2025 because it is among
+the most correlated pairs of that year, not because all stocks moved together more.
+
+Every score is computed from 2024 data. The 2025 graph supplies the labels and
+nothing else; any 2025 information in a score would leak the answer into the
+prediction.
 
 ## 7. Link prediction scores and communities
 
@@ -182,14 +201,107 @@ neighbor but sit in the same densely connected region of the graph.
 
 ## 8. Evaluation
 
-The three baselines and why each is there. Why both ROC-AUC and average precision
-are reported. What the numbers say, including the case where the correlation
-baseline wins.
+| Score | Kind | ROC-AUC | Average precision | Correct in top 50 |
+| :---- | :--- | ------: | ----------------: | ----------------: |
+| Adamic-Adar | link score | 0.773 | 0.242 | 24 |
+| Jaccard | link score | 0.775 | 0.225 | 18 |
+| 2024 correlation | baseline | 0.814 | 0.197 | 15 |
+| Preferential attachment | link score | 0.751 | 0.173 | 17 |
+| Same community | link score | 0.599 | 0.083 | n/a |
+| Same sector | baseline | 0.519 | 0.061 | n/a |
+| Random | baseline | 0.510 | 0.061 | 4 |
+
+Chance is 0.500 for ROC-AUC, 0.058 for average precision, and about 3 correct out
+of 50. The two yes/no flags have no meaningful top 50, because hundreds of pairs
+tie.
+
+The finding is that the network scores are better at the top of the list, and the
+past correlation is better at ranking all pairs:
+
+- At the top of the list, Adamic-Adar and Jaccard have a higher average precision
+  than the 2024 correlation, 0.242 and 0.225 against 0.197. In the top 50, all
+  three neighbor-based scores beat it, with 24, 18, and 17 correct against 15.
+- Over all pairs, the 2024 correlation has the highest ROC-AUC, 0.814, against
+  0.775 for the best network score.
+
+The first point does not hold for every network score: preferential attachment has
+a lower average precision than the correlation, and the same-community flag is
+below it on both metrics.
+
+Each score orders the 4,455 candidates, and the evaluation asks how close to the
+top the 259 new links land. The four link scores are compared with three
+baselines:
+
+- A random score, which shows what no information looks like.
+- The same-sector flag. Companies in one sector tend to move together, and the
+  flag needs no price data, so a network score that cannot beat it adds nothing to
+  what the sector label already says.
+- The 2024 correlation of the pair. This is the strongest simple competitor: a
+  pair just under the cutoff needs only a small change to cross it. The network
+  scores are worth computing only if the shape of the network says something that
+  this one number does not.
+
+Two metrics are reported. ROC-AUC is the probability that a randomly chosen new
+link scores higher than a randomly chosen pair that stays unlinked, so it judges
+the whole ranking, and 0.5 is chance. Average precision averages the precision at
+the rank of each new link, so it is dominated by the top of the ranking, and
+chance is the share of positives, 0.058. With positives this rare, a score can
+have a high ROC-AUC while most of its top-ranked pairs are wrong.
+
+One reason the correlation ranks the whole list better is that Adamic-Adar and
+Jaccard give 0 to every pair without a shared neighbor. 64 of the 259 new links
+are such pairs, which these two scores cannot rank at all. A likely explanation
+for their advantage at the top, which I have not tested, is that one pair's
+correlation over one year is a noisy measurement, while shared neighbors summarize
+many correlations at once. Preferential attachment ranks pairs of hubs first
+whether or not they have anything in common, and the same-community flag only
+splits the candidates into two groups, so it cannot order the pairs within a
+group.
+
+As a test for look-ahead, I replaced every 2025 price with a random number and ran
+the pipeline again. The candidate pairs, the four link scores, and the three
+baselines came out identical, and only the labels changed, so no score or baseline
+depends on 2025 prices. The test does not cover three other points:
+
+- The figure uses Adamic-Adar because it had the best average precision against
+  the 2025 labels, so that choice was made after seeing the outcome. Jaccard and
+  preferential attachment also beat the correlation in the top 50, by smaller
+  margins.
+- The sector labels come from the company list downloaded in November 2026, not
+  from 2024.
+- The 100 stocks were drawn only from companies that had complete prices in both
+  years and were still in the index in late 2026 (section 4).
+
+These results also come from one pair of years and one sample of 100 stocks, and
+the candidate pairs are not independent, since each stock appears in many of them.
+No confidence intervals are computed, so small differences, such as 17 against 15
+correct, should not be read as established.
 
 ## 9. Visualization
 
-What the figure shows, the encoding choices for color and size, and what it shows
-that the numbers do not.
+The last figure of the example notebook draws the 2024 graph with each stock
+colored by its GICS sector and sized by its degree. The 2024 edges are gray. In
+black are the correct predictions: the pairs among the 50 highest Adamic-Adar
+scores that are linked in 2025, 24 of them. The number 50 is a presentation
+choice, large enough to show a pattern and small enough to read. The positions
+come from a spring layout of the 2024 edges only, so the predicted links have no
+influence on where the stocks are drawn. Only the stocks of the highlighted pairs
+are named, since 100 labels would be unreadable.
+
+The figure shows something that the metrics do not: where the predictions fall.
+All the correct ones lie in the dense center of the network, mostly among
+financial, industrial, and materials companies with many links, which is where two
+stocks can share enough neighbors to score high. The stocks on the outside of the
+network, including the isolated ones, get no prediction.
+
+Of the top 50 predictions, 5 paired two stocks of the same sector, and none of
+those 5 came true, so no black line joins two stocks of one sector. Two
+measurements give context. Same-sector pairs were already linked in 2024 far more
+often than other pairs, 26% against 8%, which removes many of them from the
+candidates. And among the candidates, the same-sector flag is close to random
+(ROC-AUC 0.519, average precision 0.061). A likely explanation, which I have not
+tested, is that the same-sector pairs still unlinked in 2024 are the exceptions:
+stocks that share a sector but have some reason not to move together.
 
 ## 10. Library comparison
 
@@ -209,6 +321,10 @@ rejected by hand.
 | 2026-11-18 | `docker.use_standard_style` | Docker files of the project directory | A comparison with `class_project/project_template`: all 19 template files present with the same content and modes, except `IMAGE_NAME=umd_project_networkx` in `docker_name.sh` and the build log `docker_build.version.log`, which is regenerated by each build and ignored. No change needed. | Nothing; I confirmed both differences are intended. |
 | 2026-11-18 | `notebook.create_api_intro` | `networkx.API.ipynb`, from the NetworkX documentation | The starting structure of the notebook: title cell, setup cells, and the parts of its API notebook template (library overview, primitives, composition, API patterns, exploration, summary). | I reviewed and changed the outline before any cell was written. I chose the toy graph (five stocks, three sectors, correlation weights). I renumbered the template's primitive and example headers into the `Part N` / `Cell N.M` headers of `notebook.rules.md`. I removed the "Generated by" line the skill adds to the title cell. I left out the library comparison part, which follows separately. For NetworkX objects I used `hintros.get_public_methods_as_str()` and `hintros.get_function_info_as_str()` instead of `hintros.print_obj_info()`, whose GitHub link fails for code outside the repository. I checked every outcome comment against the executed output and corrected the one on PageRank. |
 | 2026-11-18 | `notebook.fix_packages` | `networkx.API.ipynb`, `networkx.example.ipynb`, `networkx_utils.py` | A list of the third-party packages imported by each notebook and the utils file, compared with the template `requirements.txt` and the pip cells. It found one gap: `networkx.example.ipynb` did not install `scikit-learn`, which `networkx_utils.py` imports. | I added `scikit-learn==1.9.1` to that notebook's pip cell. I skipped the step that adds packages to `requirements.txt`, because the template image stays shared and extra packages go in pinned notebook pip cells. The project `Dockerfile` differs from the template by one line, `safe.directory`, which is needed for `hintros.print_obj_info()`. |
+
+Beyond the skill runs listed above, I used Claude Code to draft code and text
+throughout the project. I reviewed and tested all of it, and I can explain every
+line.
 
 ## 12. Design decisions and trade-offs
 

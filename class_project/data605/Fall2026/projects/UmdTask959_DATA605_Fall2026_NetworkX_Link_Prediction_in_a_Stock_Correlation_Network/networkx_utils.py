@@ -1,7 +1,7 @@
 """
 Utility functions for the NetworkX notebooks: loading the cached stock data,
-building the correlation network, describing it, scoring candidate links, and
-detecting communities.
+building the correlation network, describing it, scoring candidate links,
+detecting communities, and evaluating the scores.
 
 Import as:
 
@@ -329,6 +329,119 @@ def add_same_community_flag(
 
 
 # #############################################################################
+# Labels and evaluation.
+# #############################################################################
+
+
+def add_new_link_labels(
+    scores: pd.DataFrame, next_graph: nx.Graph
+) -> pd.DataFrame:
+    """
+    Label each candidate pair by whether the next year's graph links it.
+
+    The candidates have no edge in the current year, so a label of 1 means that
+    the pair gained a link.
+
+    :param scores: one row per candidate pair with `ticker_1` and `ticker_2`
+    :param next_graph: graph of the following year, on the same tickers
+    :return: a copy of `scores` with the extra `new_link` column, 1 or 0
+    """
+    hdbg.dassert_is_subset(
+        set(scores["ticker_1"]) | set(scores["ticker_2"]), set(next_graph.nodes)
+    )
+    scores = scores.copy()
+    scores["new_link"] = [
+        int(next_graph.has_edge(ticker_1, ticker_2))
+        for ticker_1, ticker_2 in zip(scores["ticker_1"], scores["ticker_2"])
+    ]
+    return scores
+
+
+def add_baseline_scores(
+    scores: pd.DataFrame, sectors: pd.Series, corr: pd.DataFrame, seed: int
+) -> pd.DataFrame:
+    """
+    Add the three baselines that the link scores are compared with.
+
+    - `random`: uniform random number, a score with no information
+    - `same_sector`: 1 if both tickers are in the same GICS sector, else 0
+    - `correlation`: correlation of the pair in the current year
+
+    :param scores: one row per candidate pair with `ticker_1` and `ticker_2`
+    :param sectors: GICS sector of each ticker, indexed by ticker
+    :param corr: correlation matrix of the current year
+    :param seed: seed of the random score
+    :return: a copy of `scores` with the three extra columns
+    """
+    hdbg.dassert_is_subset(
+        set(scores["ticker_1"]) | set(scores["ticker_2"]), set(sectors.index)
+    )
+    scores = scores.copy()
+    scores["random"] = np.random.default_rng(seed).random(len(scores))
+    scores["same_sector"] = (
+        scores["ticker_1"].map(sectors) == scores["ticker_2"].map(sectors)
+    ).astype(int)
+    scores["correlation"] = [
+        corr.at[ticker_1, ticker_2]
+        for ticker_1, ticker_2 in zip(scores["ticker_1"], scores["ticker_2"])
+    ]
+    return scores
+
+
+def evaluate_scores(
+    scores: pd.DataFrame, score_names: List[str]
+) -> pd.DataFrame:
+    """
+    Measure how well each score ranks the new links above the other pairs.
+
+    - `roc_auc`: probability that a random new link scores higher than a random
+      pair that stays unlinked; 0.5 is chance
+    - `average_precision`: precision at the rank of each new link, averaged over
+      the new links; chance is the share of new links among the candidates
+
+    :param scores: one row per candidate pair, with the `new_link` label and the
+        score columns
+    :param score_names: columns of `scores` to evaluate
+    :return: one row per score with both metrics, best average precision first
+    """
+    hdbg.dassert_is_subset(["new_link"] + score_names, scores.columns)
+    labels = scores["new_link"]
+    hdbg.dassert_eq(labels.nunique(), 2, "Both labels are needed to evaluate")
+    metrics = {
+        name: {
+            "roc_auc": sklearn.metrics.roc_auc_score(labels, scores[name]),
+            "average_precision": sklearn.metrics.average_precision_score(
+                labels, scores[name]
+            ),
+        }
+        for name in score_names
+    }
+    results = pd.DataFrame.from_dict(metrics, orient="index")
+    results = results.sort_values("average_precision", ascending=False)
+    return results
+
+
+def get_top_predictions(
+    scores: pd.DataFrame, score_name: str, top_k: int
+) -> pd.DataFrame:
+    """
+    Take the candidate pairs that a score ranks highest.
+
+    Ties are broken by ticker name, so the selection is the same on every run.
+
+    :param scores: one row per candidate pair with `ticker_1` and `ticker_2`
+    :param score_name: column to rank by, highest first
+    :param top_k: number of pairs to take
+    :return: the `top_k` rows of `scores`, best first
+    """
+    hdbg.dassert_in(score_name, scores.columns)
+    ranked = scores.sort_values(
+        [score_name, "ticker_1", "ticker_2"], ascending=[False, True, True]
+    )
+    return ranked.head(top_k)
+
+
+# #############################################################################
 # Plots.
 # #############################################################################
 
@@ -423,6 +536,60 @@ def plot_graph(
     ax.set_title(
         f"{graph.number_of_nodes()} nodes, {graph.number_of_edges()} edges; "
         "color: sector, size: degree, width: weight"
+    )
+    ax.set_axis_off()
+    plt.show()
+
+
+def plot_predicted_links(
+    graph: nx.Graph,
+    links: List[Tuple[str, str]],
+    *,
+    figsize: Optional[Tuple[int, int]] = None,
+) -> None:
+    """
+    Draw a graph by sector and degree, with extra pairs highlighted.
+
+    The edges of the graph are thin and gray. The pairs in `links`, e.g., the
+    correctly predicted new links, are drawn in black and their tickers are
+    named. The layout uses a fixed seed and the edges of `graph` only.
+
+    :param graph: graph whose nodes carry a `sector` attribute
+    :param links: pairs of nodes to highlight
+    :param figsize: figure size, by default the notebook's
+    """
+    if figsize is None:
+        figsize = plt.rcParams["figure.figsize"]
+    _, ax = plt.subplots(figsize=figsize)
+    # A larger `k` than the default spreads the dense center of the graph.
+    pos = nx.spring_layout(graph, k=0.5, seed=0)
+    sectors = nx.get_node_attributes(graph, "sector")
+    sector_names = sorted(set(sectors.values()))
+    # There are 11 GICS sectors and the default palette has only 10 colors.
+    colors = sns.color_palette("tab20", n_colors=len(sector_names))
+    palette = dict(zip(sector_names, colors))
+    nx.draw_networkx_edges(graph, pos, ax=ax, edge_color="lightgray")
+    nx.draw_networkx_edges(
+        graph, pos, ax=ax, edgelist=links, edge_color="black", width=1.5
+    )
+    nx.draw_networkx_nodes(
+        graph,
+        pos,
+        ax=ax,
+        node_color=[palette[sectors[node]] for node in graph.nodes],
+        node_size=[40 + 15 * degree for _, degree in graph.degree()],
+    )
+    # Name only the tickers of the highlighted pairs, to keep the plot legible.
+    named = {node: node for link in links for node in link}
+    nx.draw_networkx_labels(graph, pos, labels=named, ax=ax, font_size=9)
+    # Add a legend entry per sector and one for the highlighted pairs.
+    for name in sector_names:
+        ax.scatter([], [], color=palette[name], label=name)
+    ax.plot([], [], color="black", label="Correctly predicted new link")
+    ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
+    ax.set_title(
+        f"{graph.number_of_nodes()} tickers, {graph.number_of_edges()} edges "
+        f"(gray), {len(links)} correctly predicted new links (black)"
     )
     ax.set_axis_off()
     plt.show()
