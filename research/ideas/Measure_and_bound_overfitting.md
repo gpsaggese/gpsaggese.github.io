@@ -78,6 +78,7 @@
 # TODOs
 
 - [ ] Replace the Laplace transform with the Z-transform for AR / MA (L66)
+  - TODO(ai_gp): Approved
   - **Problem**
     - Discrete-time AR / MA models use the Z-transform, not the Laplace one
     - Only MA is a polynomial; AR is `1/phi(z)` and ARMA is `theta(z)/phi(z)`
@@ -88,6 +89,7 @@
     - Keep lag order and regression degree as separate complexity axes
 
 - [ ] Fix the claim that sinusoids have bounded capacity (L72)
+  - TODO(gp): Think
   - **Problem**
     - Bounded output does not imply bounded capacity
     - `sign(sin(w t))` has one parameter but infinite VC dimension
@@ -98,6 +100,7 @@
     - Separate the boundedness argument from the capacity argument
 
 - [ ] Use a capacity measure that fits regression (L29)
+  - TODO(gp): Create a notebook explaining these
   - **Problem**
     - VC dimension is defined only for binary classifiers
     - The models here are real-valued (regression, quantiles)
@@ -108,6 +111,7 @@
     - Keep VC dimension only for the sign-prediction task
 
 - [ ] Treat parameter independence as a hypothesis, not a requirement (L31)
+  - TODO(gp): Think
   - **Problem**
     - Holds only for correctly specified linear models (OLS, AR via Akaike FPE)
     - Fails for nonlinear models, e.g., sinusoid frequency error depends on SNR
@@ -118,6 +122,7 @@
     - Test independence explicitly by looping over parameters and noise seeds
 
 - [ ] Separate capacity from approximation power (L39-40)
+  - TODO(gp): Think
   - **Problem**
     - "Ability to approximate a process" is approximation power
     - Capacity is the ability to fit arbitrary labels or noise
@@ -128,6 +133,7 @@
     - Report how each error scales with `K` and with model complexity
 
 - [ ] Reconsider the no-noise assumption (L74)
+  - TODO(gp): Think
   - **Problem**
     - With no noise and a known form, train and test loss are 0 once `K >= p`
     - The percentage overfitting measure becomes 0/0
@@ -138,6 +144,7 @@
     - Use an absolute gap, not a ratio, in the low-noise regime
 
 - [ ] Ask for the optimal split, not the optimal `N` and `M` (L20)
+  - TODO(ai_gp): Approved
   - **Problem**
     - `N = K + M`, so `N` and `M` are not independent choices
     - More data always helps, so `N` has no optimum
@@ -148,6 +155,7 @@
     - Sweep `N` separately to get learning curves
 
 - [ ] Use a more robust overfitting measure (L15)
+  - TODO(gp): Think
   - **Problem**
     - The percentage change blows up when the training loss goes to 0
     - It mixes the irreducible noise floor into the measure
@@ -158,6 +166,7 @@
     - Average over seeds and report mean and standard error
 
 - [ ] Make the signal models consistent with stationarity (L5, L62, L72)
+  - TODO(gp): Think
   - **Problem**
     - A polynomial in time is not stationary
     - A fixed sinusoid is wide-sense stationary only with a random phase
@@ -168,6 +177,7 @@
     - Move polynomial trends to a separate non-stationary section
 
 - [ ] Adapt i.i.d. learning-theory tools to time series (L1, L42)
+  - TODO(gp): Think
   - **Problem**
     - Plain k-fold cross-validation leaks information under autocorrelation
     - VC-style bounds assume i.i.d. samples; effective sample size is `< N`
@@ -178,6 +188,7 @@
     - Estimate the effective sample size from the autocorrelation function
 
 - [ ] Pick one norm for the approximation error (L69-70)
+  - TODO(ai_gp): Approved
   - **Problem**
     - Energy is the sum of squared coefficients (L2), not of absolute values
     - The sum of absolute values is the L1 norm, a different criterion
@@ -188,6 +199,7 @@
     - Write the error formula explicitly in this file
 
 - [ ] Clarify the role of orthogonal polynomials (L63)
+  - TODO(ai_gp): Approved
   - **Problem**
     - Orthogonal polynomials span the same space as monomials of equal degree
     - They change the conditioning, not the capacity
@@ -198,6 +210,7 @@
     - Keep degree as the complexity measure regardless of the basis
 
 - [ ] Fix the "MRSE" typo (L55)
+  - TODO(ai_gp): Approved
   - **Problem**
     - "MRSE" is not a standard loss name
     - It likely means RMSE or MSE
@@ -208,6 +221,7 @@
     - Add a one-line formula for each loss
 
 - [ ] State the Gaussianity assumption before removing it (L58)
+  - TODO(ai_gp): Approved
   - **Problem**
     - The file never states that the noise is Gaussian
     - "Remove Assumption of Gaussianity" has nothing to refer to
