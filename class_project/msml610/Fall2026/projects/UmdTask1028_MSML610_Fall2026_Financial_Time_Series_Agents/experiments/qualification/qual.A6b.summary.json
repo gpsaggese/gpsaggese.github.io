@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "job_name": "qual.A6b",
+  "config": "A6b",
+  "config_file": "experiments/qualification/A6b.json",
+  "task": "experiments/qualification/task/qual_exec",
+  "started_utc": "2026-12-11T21:03:05Z",
+  "harbor_args": [
+    "run",
+    "-p",
+    "experiments/qualification/task/qual_exec",
+    "-a",
+    "aider",
+    "-m",
+    "openai/qwen3:8b",
+    "--base-url",
+    "http://host.docker.internal:11436/v1",
+    "--ak",
+    "reasoning_effort=none",
+    "--ae",
+    "OPENAI_API_KEY=ollama",
+    "--ae",
+    "AIDER_API_KEY_SETTINGS=[{\"name\": \"aider/extra_params\", \"extra_params\": {\"api_base\": \"http://host.docker.internal:11436/v1\"}}, {\"name\": \"openai/qwen3:8b\", \"use_temperature\": false, \"accepts_settings\": [\"reasoning_effort\"]}]",
+    "--ae",
+    "AIDER_ANALYTICS_DISABLE=true",
+    "--ae",
+    "AIDER_ANALYTICS=false",
+    "--ae",
+    "AIDER_CHECK_UPDATE=false",
+    "--ae",
+    "AIDER_SHOW_RELEASE_NOTES=false",
+    "--ae",
+    "LITELLM_LOCAL_MODEL_COST_MAP=True",
+    "--ae",
+    "AIDER_FILE=/app/solution/compute.py",
+    "-n",
+    "1"
+  ],
+  "server_version": "0.40.16",
+  "launcher_rc": 0,
+  "wall_s": 112.0,
+  "capped": {
+    "harbor_rc": 0,
+    "label": null,
+    "label_reasons": [],
+    "is_interrupted": false
+  },
+  "job": {
+    "n_trials": 1,
+    "trial_name": "qual_exec__RFNR2gn",
+    "agent_name": "aider",
+    "agent_version_recorded": "0.86.2",
+    "model_info": {
+      "name": "qwen3:8b",
+      "provider": "openai"
+    },
+    "agent_result": {
+      "n_input_tokens": null,
+      "n_output_tokens": null,
+      "cost_usd": null
+    },
+    "times_s": {
+      "environment_setup": 2.4,
+      "agent_setup": 16.5,
+      "agent_execution": 59.3,
+      "verifier": 9.7
+    },
+    "trial_s": 93.4,
+    "rewards": {
+      "reward": 0,
+      "t1": 0,
+      "t2": 0,
+      "t3": 0,
+      "t4": 0
+    },
+    "tests": [
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "passed"
+      },
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T2",
+        "tag": "format",
+        "outcome": "failed"
+      },
+      {
+        "group": "T3",
+        "tag": "numeric",
+        "outcome": "failed"
+      },
+      {
+        "group": "T4",
+        "tag": "execution",
+        "outcome": "failed"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/logs/artifacts",
+        "status": "ok"
+      },
+      {
+        "source": "/app/solution",
+        "status": "ok"
+      },
+      {
+        "source": "/app/output",
+        "status": "ok"
+      }
+    ],
+    "files": [
+      {
+        "path": "/app/solution/compute.py",
+        "bytes": 766
+      }
+    ],
+    "exception_type": null,
+    "exception_message": null
+  },
+  "installed_version": "aider 0.86.2",
+  "agent_env": {
+    "names": [
+      "AIDER_ANALYTICS",
+      "AIDER_ANALYTICS_DISABLE",
+      "AIDER_API_KEY_SETTINGS",
+      "AIDER_CHECK_UPDATE",
+      "AIDER_FILE",
+      "AIDER_SHOW_RELEASE_NOTES",
+      "GPG_KEY",
+      "HOME",
+      "HOSTNAME",
+      "LANG",
+      "LITELLM_LOCAL_MODEL_COST_MAP",
+      "OPENAI_API_KEY",
+      "OPENAI_BASE_URL",
+      "PATH",
+      "PIP_DISABLE_PIP_VERSION_CHECK",
+      "PIP_NO_CACHE_DIR",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "SHLVL",
+      "_"
+    ],
+    "credentials": {
+      "GPG_KEY": "image_env",
+      "OPENAI_API_KEY": "dummy"
+    },
+    "endpoints": {
+      "OPENAI_BASE_URL": "http://host.docker.internal:11436/v1",
+      "AIDER_API_KEY_SETTINGS.api_base": "http://host.docker.internal:11436/v1"
+    },
+    "is_clean": true,
+    "process": [
+      "python",
+      "aider"
+    ]
+  },
+  "requests_log": "experiments/qualification/qual.A6b.requests.jsonl",
+  "requests": {
+    "n_requests": 4,
+    "by_path_status": {
+      "POST /v1/chat/completions 200": 4
+    },
+    "n_refused": 0,
+    "n_model_requests": 4,
+    "n_model_requests_ok": 4,
+    "n_with_authorization": 4,
+    "prompt_tokens_sum": 1491,
+    "prompt_tokens_max": 1301,
+    "completion_tokens_sum": 31,
+    "n_model_requests_without_usage": 2,
+    "stream_chunks_without_usage": 527,
+    "n_responses_with_thinking": 0,
+    "thinking_chars_sum": 0,
+    "n_tool_calls_in_responses": 0,
+    "model_time_s_sum": 53.8,
+    "model_time_s_max": 27.1,
+    "controls": {
+      "model": {
+        "qwen3:8b": 4
+      },
+      "reasoning_effort": {
+        "\"none\"": 4
+      },
+      "think": {
+        "\"<absent>\"": 4
+      },
+      "user_agent": {
+        "OpenAI/Python 2.20.0": 4
+      }
+    }
+  },
+  "thinking_state": "off",
+  "memory": {
+    "n_samples": 11,
+    "before": {
+      "free_share": 0.0099,
+      "reclaimable_share": 0.1479,
+      "ollama_ps": []
+    },
+    "after": {
+      "free_share": 0.008,
+      "reclaimable_share": 0.0788,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    "during_min_free_share": 0.0065,
+    "during_min_reclaimable_share": 0.0731,
+    "ollama_max_size": 6194766806,
+    "ollama_max_size_vram": 6194766806,
+    "ollama_context_length": [
+      8192
+    ],
+    "agent_container_peak_mem": "286.6MiB / 2GiB",
+    "agent_container_peak_mem_perc": 14.0
+  },
+  "memory_samples": [
+    {
+      "t_s": 0.0,
+      "phase": "before",
+      "free_share": 0.0099,
+      "reclaimable_share": 0.1479,
+      "compressed_bytes": 7127302144,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 10.3,
+      "phase": "during",
+      "free_share": 0.0152,
+      "reclaimable_share": 0.1487,
+      "compressed_bytes": 7154483200,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "66.53MiB / 2GiB",
+        "MemPerc": "3.25%",
+        "CPUPerc": "99.64%"
+      }
+    },
+    {
+      "t_s": 21.5,
+      "phase": "during",
+      "free_share": 0.0065,
+      "reclaimable_share": 0.1437,
+      "compressed_bytes": 7212711936,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "274.2MiB / 2GiB",
+        "MemPerc": "13.39%",
+        "CPUPerc": "182.93%"
+      }
+    },
+    {
+      "t_s": 34.9,
+      "phase": "during",
+      "free_share": 0.0176,
+      "reclaimable_share": 0.1055,
+      "compressed_bytes": 4527079424,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "282.9MiB / 2GiB",
+        "MemPerc": "13.81%",
+        "CPUPerc": "0.04%"
+      }
+    },
+    {
+      "t_s": 50.2,
+      "phase": "during",
+      "free_share": 0.0093,
+      "reclaimable_share": 0.0731,
+      "compressed_bytes": 3556720640,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "286.2MiB / 2GiB",
+        "MemPerc": "13.98%",
+        "CPUPerc": "10.37%"
+      }
+    },
+    {
+      "t_s": 61.4,
+      "phase": "during",
+      "free_share": 0.0094,
+      "reclaimable_share": 0.0862,
+      "compressed_bytes": 3590324224,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "286.6MiB / 2GiB",
+        "MemPerc": "14.00%",
+        "CPUPerc": "7.07%"
+      }
+    },
+    {
+      "t_s": 72.6,
+      "phase": "during",
+      "free_share": 0.007,
+      "reclaimable_share": 0.0745,
+      "compressed_bytes": 3638509568,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "286.7MiB / 2GiB",
+        "MemPerc": "14.00%",
+        "CPUPerc": "9.37%"
+      }
+    },
+    {
+      "t_s": 83.7,
+      "phase": "during",
+      "free_share": 0.007,
+      "reclaimable_share": 0.0735,
+      "compressed_bytes": 3608461312,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "276.9MiB / 2GiB",
+        "MemPerc": "13.52%",
+        "CPUPerc": "96.16%"
+      }
+    },
+    {
+      "t_s": 94.9,
+      "phase": "during",
+      "free_share": 0.0083,
+      "reclaimable_share": 0.0738,
+      "compressed_bytes": 3625058304,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_verifier": {
+        "MemUsage": "832KiB / 2GiB",
+        "MemPerc": "0.04%",
+        "CPUPerc": "10.35%"
+      }
+    },
+    {
+      "t_s": 106.2,
+      "phase": "during",
+      "free_share": 0.0094,
+      "reclaimable_share": 0.0746,
+      "compressed_bytes": 3635085312,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "t_s": 112.0,
+      "phase": "after",
+      "free_share": 0.008,
+      "reclaimable_share": 0.0788,
+      "compressed_bytes": 3739549696,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    }
+  ],
+  "containers_seen": [
+    "qual_exec__rfnr2gn__env-main-1",
+    "qual_exec__rfnr2gn__verifier__trial-main-1"
+  ],
+  "leftovers": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "gates": {
+    "model_requests_local": true,
+    "no_key_or_hosted_endpoint": true,
+    "thinking": "off",
+    "version_recorded": true,
+    "graded": true
+  }
+}

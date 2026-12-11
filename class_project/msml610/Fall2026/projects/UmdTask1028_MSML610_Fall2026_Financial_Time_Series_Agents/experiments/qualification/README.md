@@ -27,3 +27,25 @@
   `solve.py` and never ran it
 - Aider: no saved run has a reply that proposes a shell command, so no trace shows
   whether Aider with `--yes` would run one
+
+## Follow-Up: A6b
+
+- The A6 result above stays as recorded: not qualified, cause unknown
+- A6b is A6 plus one agent env var, `AIDER_FILE=/app/solution/compute.py`, which
+  makes Aider add the designated script to the chat at startup: see `A6b.json`
+  - The same rule for the financial tasks: `AIDER_FILE=/app/solution/solve.py`
+    for `fts-01a`, `fts-01b`, and `fts-02a`, the script that each instruction
+    designates
+- The change and the success criterion were recorded before the run, in
+  `plan_A6b.json`; the results are in `results_A6b.json`
+
+| Framework | Version | Model | Job | Agent-side execution | Output | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| Aider (`A6b`) | 0.86.2 | `openai/qwen3:8b` | `qual.A6b`, `b0876e19-291b-4888-8863-01ab974360e7` | None: the agent wrote `compute.py` (edit applied, commit `213a5d4`), but no reply proposed a shell command and no Python ran | `solution/compute.py` only; no `result.json` | Not qualified; cause unknown |
+
+## Decision on Aider
+
+- Aider is closed with the status "agent-side execution not demonstrated", decided
+  by the user on 2026-12-11: see `D65` in `docs/03-decisions.md`
+- `A6` and `A6b` stay as feasibility results and are not in the denominator of the
+  formal financial trials

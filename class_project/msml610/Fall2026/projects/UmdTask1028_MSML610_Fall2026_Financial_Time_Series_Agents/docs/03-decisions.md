@@ -1245,3 +1245,24 @@
 - **Status**: adopted by the coordinator on 2026-12-05; the user confirms the
   Aider settings override and the unpinned Aider version before the protocol
   freeze
+
+### `D65` (Aider is closed: agent-side execution not demonstrated)
+
+- **Decision**: close the qualification of Aider with the status "agent-side
+  execution not demonstrated"
+  - `A6` (job `qual.A6`) and `A6b` (job `qual.A6b`: `A6` plus
+    `AIDER_FILE=/app/solution/compute.py`) stay as feasibility results in
+    `experiments/qualification/`
+  - Neither enters the denominator of
+    [`R21`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r21-denominator-and-retry-policy)
+    for the formal financial trials
+  - The formal trials wait until the comparison settings are frozen
+- **Why**: on the nonfinancial task `qual_exec`, no Aider run executed Python in
+  the agent phase
+  - `qual.A6`: the only model reply asked to add `compute.py` to the chat; no
+    script and no run
+  - `qual.A6b`: the agent wrote `compute.py`, but no reply proposed a shell command,
+    no Python ran, and no `result.json` exists
+  - The cause stays unknown: no trace shows whether Aider with `--yes` runs a
+    proposed shell command
+- **Status**: decided by the user on 2026-12-11
