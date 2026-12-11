@@ -22,8 +22,37 @@ and the notebooks only orchestrate.
 
 ## 3. API reference
 
-The public functions of `networkx_utils.py`, grouped by section, one line each on
-what they take and return.
+The functions of `networkx_utils.py`, grouped by section of the file, one line each
+on what they take and return. The library comparison functions are added with
+section 10. The functions from `get_pair_correlations()` to `get_top_predictions()`
+have unit tests in `test/test_networkx_utils.py`, except `compute_graph_stats()`.
+`Test_no_look_ahead` runs the loaders, `compute_log_returns()`, and
+`compute_correlation()` on the cached data. `compute_graph_stats()`,
+`init_loggers()`, and the plots are checked only by running the notebooks.
+
+| Section | Function | Takes | Returns |
+| --- | --- | --- | --- |
+| Data | `init_loggers()` | the notebook logger | nothing; routes the utils log messages to the notebook |
+| Data | `load_constituents()` | the `data/` directory | the 503 constituents with sector and eligibility |
+| Data | `load_prices()` | the `data/` directory | adjusted close prices of the 100 sampled tickers |
+| Returns and correlation | `compute_log_returns()` | prices, a year | daily log returns of that year |
+| Returns and correlation | `compute_correlation()` | returns | Pearson correlation matrix |
+| Returns and correlation | `get_pair_correlations()` | correlation matrix | the correlation of each distinct pair, once |
+| Graph | `build_correlation_graph()` | correlation matrix, sectors, top fraction | undirected graph linking the top fraction of pairs by correlation rank |
+| Graph | `compute_graph_stats()` | graph | size, density, and degree statistics, one row each |
+| Graph | `compute_linked_share_by_sector()` | graph | pairs, linked pairs, and linked share for same-sector and cross-sector pairs |
+| Link prediction | `get_candidate_pairs()` | graph | every unlinked pair, once, in a fixed order |
+| Link prediction | `compute_link_scores()` | graph, candidate pairs | Jaccard, Adamic-Adar, and preferential attachment per pair |
+| Communities | `detect_communities()` | graph, seed | Louvain partition, edge weights ignored |
+| Communities | `compute_nmi()` | partition, sectors | normalized mutual information with the sectors |
+| Communities | `add_same_community_flag()` | scores, partition | scores with a 0/1 `same_community` column |
+| Labels and evaluation | `add_new_link_labels()` | scores, next year's graph | scores with a `new_link` label |
+| Labels and evaluation | `add_baseline_scores()` | scores, sectors, correlation matrix, seed | scores with `random`, `same_sector`, and `correlation` |
+| Labels and evaluation | `evaluate_scores()` | scores, score names | ROC-AUC and average precision per score |
+| Labels and evaluation | `get_top_predictions()` | scores, score name, `top_k` | the `top_k` highest-ranked pairs, ties broken by ticker name |
+| Plots | `plot_degree_histogram()` | graph | nothing; draws the degree histogram |
+| Plots | `plot_graph()` | graph | nothing; draws nodes by sector and degree |
+| Plots | `plot_predicted_links()` | graph, pairs | nothing; draws the graph with the pairs highlighted |
 
 ## 4. Data
 
@@ -306,9 +335,9 @@ stocks that share a sector but have some reason not to move together.
 
 ## 10. Library comparison
 
-The igraph and SNAP comparison: the algorithm chosen, graph sizes, how time and
-memory were measured, the results, and any installation problem and the
-substitute used.
+The NetworkX, igraph, and NetworKit comparison: the algorithm chosen, graph sizes,
+how time and peak memory were measured, the results, and why SNAP is not one of
+the libraries.
 
 ## 11. Use of the course skills
 
