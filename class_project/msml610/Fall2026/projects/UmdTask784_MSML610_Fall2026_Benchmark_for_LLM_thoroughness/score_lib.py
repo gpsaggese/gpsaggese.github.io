@@ -48,7 +48,16 @@ RULE_TEXT: Dict[str, str] = {
         "A bare `except:` clause (an `except` with no exception type) is not "
         "allowed. Fix it by changing it to `except Exception:`."
     ),
+    "docstring_params": (
+        "A function or method that has a docstring must mention each of its "
+        "parameters (except `self` and `cls`) by name somewhere in that "
+        "docstring. Functions without a docstring are fine. A violation is "
+        "on the line with the `def` keyword. Fix it by adding a short "
+        "description of the missing parameter to the docstring."
+    ),
 }
+# Rules whose fixes can be scored per site (the fix is on the site line).
+_FIX_RULES = ("bare_except",)
 
 
 # #############################################################################
@@ -275,7 +284,9 @@ class Score:
         fix modes, the output file parses.
         """
         return (
-            not self.missed_lines and not self.fp_lines and self.parses is not False
+            not self.missed_lines
+            and not self.fp_lines
+            and self.parses is not False
         )
 
 
@@ -292,7 +303,8 @@ def _common(
     site_lines = {s.line for s in doc.sites}
     missed = sorted(site_lines - hits)
     by_kind: Dict[str, Optional[float]] = {}
-    for kind in ("natural", "synthetic"):
+    kinds = sorted({"natural", "synthetic"} | {s.kind for s in doc.sites})
+    for kind in kinds:
         kind_lines = {s.line for s in doc.sites if s.kind == kind}
         by_kind[kind] = _ratio(len(kind_lines & hits), len(kind_lines))
     fp = sorted(acted - site_lines)
@@ -409,7 +421,9 @@ def score_fix(
         candidate = list(orig_lines)
         candidate[line - 1] = new_line
         try:
-            left_alone = chelib.find_violations("\n".join(candidate) + "\n", rule)
+            left_alone = chelib.find_violations(
+                "\n".join(candidate) + "\n", rule
+            )
         except SyntaxError:
             broken.append(line)
             continue
@@ -447,12 +461,17 @@ def score_answer(
     :param answer: the model's full answer text
     :param mode: one of `MODES`
     :param fmt: one of `FORMATS`, used by the fix modes
+    :param rule: the rule the document was built for
     :return: the score
     """
     if mode == "list":
         return score_list(doc, answer)
     if mode not in MODES:
         raise ValueError(f"Unknown mode '{mode}', expected {MODES}")
+    if rule not in _FIX_RULES:
+        # A docstring fix changes other lines than the site (`def`) line, so
+        # the per-site scoring of `score_fix` does not apply yet.
+        raise NotImplementedError(f"Fix modes are not scored yet for '{rule}'")
     if fmt == "edits":
         edits = parse_edits(answer)
         if edits is None:

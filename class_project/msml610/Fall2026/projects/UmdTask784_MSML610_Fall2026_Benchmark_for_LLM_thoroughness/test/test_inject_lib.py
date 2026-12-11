@@ -5,10 +5,10 @@ import pathlib
 import tempfile
 import textwrap
 
-import helpers.hunit_test as hunitest
-
 import checker_lib as chelib
 import inject_lib as injlib
+
+import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
@@ -398,7 +398,10 @@ class Test_load_corpus(hunitest.TestCase):
             manifest = pathlib.Path(tmp) / "manifest.json"
             manifest.write_text(
                 json.dumps(
-                    {"python": "3.x", "files": injlib.list_corpus_files(str(root))}
+                    {
+                        "python": "3.x",
+                        "files": injlib.list_corpus_files(str(root)),
+                    }
                 ),
                 encoding="utf-8",
             )
@@ -415,8 +418,16 @@ class Test_load_corpus(hunitest.TestCase):
             # Prepare inputs.
             a = pathlib.Path(tmp) / "a.json"
             b = pathlib.Path(tmp) / "b.json"
-            a.write_text(json.dumps({"python": "3.x", "files": {"p.py": "1", "q.py": "2"}}))
-            b.write_text(json.dumps({"python": "3.x", "files": {"p.py": "1", "q.py": "9"}}))
+            a.write_text(
+                json.dumps(
+                    {"python": "3.x", "files": {"p.py": "1", "q.py": "2"}}
+                )
+            )
+            b.write_text(
+                json.dumps(
+                    {"python": "3.x", "files": {"p.py": "1", "q.py": "9"}}
+                )
+            )
             # Run test.
             manifest = injlib.intersect_listings([str(a), str(b)])
             # Check outputs.
@@ -433,14 +444,82 @@ class Test_load_corpus(hunitest.TestCase):
             self._write(root, {"a.py": "x = 1\n", "secrets.py": "y = 2\n"})
             files = injlib.list_corpus_files(str(root))
             old = pathlib.Path(tmp) / "old.json"
-            old.write_text(json.dumps({"python": "3.x", "files": files}, indent=1))
+            old.write_text(
+                json.dumps({"python": "3.x", "files": files}, indent=1)
+            )
             new = pathlib.Path(tmp) / "new.json"
             new.write_text(injlib.manifest_text("3.x", files))
             # Run test.
             corpus = injlib.load_corpus(str(root), manifest=str(new))
             # Check outputs: no line holds a file name and a hash together.
             for line in new.read_text().splitlines():
-                self.assertFalse(".py" in line and any(h in line for h in files.values()))
+                self.assertFalse(
+                    ".py" in line and any(h in line for h in files.values())
+                )
             self.assertEqual(injlib.read_manifest(str(new)), ("3.x", files))
-            self.assertEqual(injlib.corpus_id(str(new)), injlib.corpus_id(str(old)))
-            self.assertEqual([name for name, _ in corpus], ["a.py", "secrets.py"])
+            self.assertEqual(
+                injlib.corpus_id(str(new)), injlib.corpus_id(str(old))
+            )
+            self.assertEqual(
+                [name for name, _ in corpus], ["a.py", "secrets.py"]
+            )
+
+
+# #############################################################################
+# Test_inject_params
+# #############################################################################
+
+
+class Test_inject_params(hunitest.TestCase):
+    """
+    Test the docstring_params injector.
+    """
+
+    def _get_source(self) -> str:
+        return _src(
+            """
+            def f():
+                \"\"\"Do f.\"\"\"
+                return 1
+
+
+            def g(a: int = 1, *args, b=2):
+                \"\"\"Use a, args and b.\"\"\"
+                return a
+
+
+            def h(x, **kw):
+                \"\"\"Use x and kw.\"\"\"
+                return x
+
+
+            def k(y):
+                return y
+            """
+        )
+
+    def test1(self) -> None:
+        """
+        Test that both hosts get a new parameter and the code still parses.
+        """
+        # Prepare inputs.
+        source = self._get_source()
+        # Run test.
+        doc = injlib.inject_params(source, 2, seed=0)
+        # Check outputs: h has **kw and k has no docstring, so only f and g.
+        self.assertEqual([s.line for s in doc.sites], [1, 6])
+        self.assertEqual(chelib.find_undocumented_params(doc.text), [1, 6])
+        self.assertEqual(doc.n_lines, source.count("\n"))
+        lines = doc.text.splitlines()
+        self.assertRegex(lines[0], r"^def f\(\w+=None\):$")
+        self.assertRegex(
+            lines[5], r"^def g\(a: int = 1, \*args, b=2, \w+=None\):$"
+        )
+        ast.parse(doc.text)
+
+    def test2(self) -> None:
+        """
+        Test that asking for more sites than hosts raises.
+        """
+        with self.assertRaises(ValueError):
+            injlib.inject_params(self._get_source(), 3, seed=0)

@@ -1,14 +1,14 @@
+import contextlib
 import json
 import logging
-import contextlib
 import tempfile
 import types
 import unittest.mock as umock
 from typing import List
 
-import helpers.hunit_test as hunitest
-
 import llm_client as llmcli
+
+import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
@@ -273,3 +273,24 @@ class Test_backends(hunitest.TestCase):
         self.assertEqual(resp.text, "partial")
         self.assertEqual(resp.reasoning_tokens, 4)
         self.assertTrue(resp.truncated)
+
+    def test3(self) -> None:
+        """
+        Test counting input tokens without running the model.
+        """
+        # Prepare inputs.
+        sdk_client = umock.MagicMock()
+        sdk_client.messages.count_tokens.return_value = _ns(input_tokens=42)
+        # Run test.
+        with umock.patch("anthropic.Anthropic", return_value=sdk_client):
+            n = llmcli.LLMClient("unused").count_input_tokens(
+                _get_request(system="s")
+            )
+        # Check outputs.
+        kwargs = sdk_client.messages.count_tokens.call_args.kwargs
+        self.assertEqual(n, 42)
+        self.assertEqual(kwargs["system"], "s")
+        with self.assertRaises(NotImplementedError):
+            llmcli.LLMClient("unused").count_input_tokens(
+                _get_request(provider="openai")
+            )
