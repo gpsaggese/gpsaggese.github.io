@@ -1071,8 +1071,8 @@
   - A run counts its time even when `run_submission()` raises; a run not started
     reports `Not run: the runs of solve.py used the time budget of <N> seconds`
   - FTS-01B and FTS-02A replace their own copies with it in their next fix
-- **Status**: adopted by the coordinator on 2026-12-05, for the user to confirm before
-  the protocol freeze
+- **Status**: adopted by the coordinator on 2026-12-05; confirmed as written by the
+  user on 2026-12-11, before the protocol freeze of `D67`
 
 ### `D59` (A failed run in `T6` is an execution error)
 
@@ -1116,8 +1116,9 @@
     finite number, e.g., text or `NaN`
   - The test finds the first session by its date; `T2` checks the row order
   - The rewards, the tolerances, and the expected outputs do not change
-- **Status**: adopted by the coordinator on 2026-12-05, for the user to confirm before
-  the protocol freeze
+- **Status**: adopted by the coordinator on 2026-12-05; confirmed as written by the
+  user on 2026-12-11, including its FTS-01A clarification, before the protocol
+  freeze of `D67`
 
 ### `D60` (FTS-01B has more tests than `02.1` lists)
 
@@ -1277,4 +1278,24 @@
     context is set
   - Neither enters the denominator of the formal financial trials
   - The 3-case pilot runs Goose `A5` only
+- **Status**: decided by the user on 2026-12-11
+
+### `D67` (The protocol of the 3-case Goose pilot is frozen)
+
+- **Decision**: freeze `experiments/pilot_goose/protocol_2026-12-11.json` before the
+  first formal trial
+  - The tasks FTS-01A, FTS-01B, and FTS-02A, with the task hashes that `r6`
+    validated, and the grader revision `59ff5a0`
+  - Goose `A5` (`harbor/cohort/A5.json`) on the local `qwen3:8b` of `D54`, with an
+    8,192-token context, thinking off (`D64`), and an agent limit of 600 seconds
+  - 1 formal attempt per task, in a fresh agent session, run one after the other
+    through the capped launcher of `D53`, which checks the free space before each
+    trial; no retry, so a trial that infrastructure stops from scoring is reported
+    as unscored
+  - The scoring and failure rules stay those of `D11`, `D53`, `D57`, `D58`, and
+    `D59`
+  - FTS-01A was used during development; the exploratory runs in
+    `experiments/cohort/` and the qualification runs in `experiments/qualification/`
+    stay apart from the pilot
+- **Before it**: the user confirmed `D58` and `D59` on 2026-12-11
 - **Status**: decided by the user on 2026-12-11
