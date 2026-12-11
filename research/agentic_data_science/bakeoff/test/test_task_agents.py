@@ -189,3 +189,73 @@ class Test_run_benchmarks(hunitest.TestCase):
             with self.assertRaises(radsbrube.TooManyErrors):
                 radsbrube.run(["fixed"], ["qrdata"], runs_file=runs)
         self.assertEqual(len(radsbrube.latest_runs(runs)), 5)
+
+    def test_stops_on_quota(self) -> None:
+        """
+        A usage quota stops the run at the first task that hits it.
+        """
+        runs = os.path.join(self.get_scratch_space(), "runs.jsonl")
+        tasks = [_task(str(i)) for i in range(4)]
+        quota = _FixedAgent("x")
+        quota.answer = lambda task, workdir: radsbtaag.TaskResult(
+            error="RateLimitError: Rate limit exceeded: free-models-per-day"
+        )
+        with umock.patch.object(
+            radsbtaag, "get_task_agent", return_value=quota
+        ), umock.patch.object(radsbben, "load_sample", return_value=tasks):
+            with self.assertRaises(radsbrube.TooManyErrors):
+                radsbrube.run(["fixed"], ["qrdata"], runs_file=runs)
+        self.assertEqual(len(radsbrube.latest_runs(runs)), 1)
+
+    def test_stops_before_running_without_model(self) -> None:
+        """
+        A missing `BAKEOFF_MODEL` stops the run before any task.
+        """
+        runs = os.path.join(self.get_scratch_space(), "runs.jsonl")
+        with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: ""}), umock.patch.object(
+            radsbben, "load_sample", return_value=[_task()]
+        ):
+            with self.assertRaises(radsbrube.TooManyErrors) as cm:
+                radsbrube.run(["smolagents"], ["qrdata"], runs_file=runs)
+        self.assertIn(radsbtaag.MODEL_ENV, str(cm.exception))
+        self.assertFalse(os.path.exists(runs) and os.path.getsize(runs))
+
+
+# #############################################################################
+# Test_error_kinds
+# #############################################################################
+
+
+class Test_error_kinds(hunitest.TestCase):
+    def test_api_and_quota_errors(self) -> None:
+        """
+        Model-API failures and quotas are told apart from agent failures.
+        """
+        self.assertTrue(radsbtaag.is_api_error("litellm.AuthenticationError: User not found"))
+        self.assertTrue(radsbtaag.is_api_error("Planner invocation failed: RateLimitError"))
+        self.assertFalse(radsbtaag.is_api_error("Max step limit reached (10)"))
+        self.assertFalse(radsbtaag.is_api_error("CodeValidationError: Call to 'open' is not allowed."))
+        self.assertTrue(radsbtaag.is_quota_error("Rate limit exceeded: free-models-per-day"))
+        self.assertFalse(radsbtaag.is_quota_error("Rate limit exceeded: 20 requests per minute"))
+
+    def test_claude_code_needs_claude_model(self) -> None:
+        """
+        Claude Code refuses a non-Claude `BAKEOFF_MODEL`; LiteLLM agents need one.
+        """
+        env = {radsbtaag.MODEL_ENV: "openrouter/nvidia/nemotron:free"}
+        with umock.patch.dict(os.environ, env):
+            self.assertIn("Claude", radsbtaag.ClaudeCodeAgent().config_error())
+            self.assertIsNone(radsbtaag.SmolagentsAgent().config_error())
+        with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: ""}):
+            self.assertIsNone(radsbtaag.ClaudeCodeAgent().config_error())
+            self.assertIn(radsbtaag.MODEL_ENV, radsbtaag.SmolagentsAgent().config_error())
+
+    def test_smolagents_does_not_retry_quota(self) -> None:
+        """
+        smolagents retries per-minute rate limits but not a daily quota.
+        """
+        with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: "openrouter/x/y"}):
+            model = radsbtaag.SmolagentsAgent()._model()
+        retry = model.retryer.retry_predicate
+        self.assertTrue(retry(RuntimeError("429 Rate limit exceeded: per-minute")))
+        self.assertFalse(retry(RuntimeError("429 Rate limit exceeded: free-models-per-day")))

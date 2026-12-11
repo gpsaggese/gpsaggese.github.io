@@ -130,6 +130,14 @@ run resumes. `--summary` prints accuracy per agent and benchmark with a 95%
 bootstrap confidence interval. Agents work in `results/work/`, on copies of the
 data files.
 
+A run records an `error` only when something on our side failed, such as the
+model API (a wrong key, an outage). An agent that gives up, runs out of steps,
+or writes code its sandbox refuses simply fails the task (score 0, reason in
+`extra.gave_up`), so `--retry-errors` reruns only the real errors. The runner
+stops before the first task if a setting is missing (e.g. `BAKEOFF_MODEL` for
+the LiteLLM agents, or a non-Claude model for `claude_code`), at once on a usage
+quota such as OpenRouter's free daily limit, and after 5 errors in a row.
+
 DA-Agent normally runs its actions in a Docker container. `da_agent_port.py`
 keeps its prompt, actions and loop (copied from DA-Code, MIT license) and runs
 the actions in the task's working directory instead, so no Docker is needed.
