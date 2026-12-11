@@ -448,7 +448,8 @@
 - **Why**: the agents have the network during their runs and could find a public
   copy of the grading material
 - **Alternatives**: push as usual and accept the risk
-- **Status**: accepted on 2026-12-03
+- **Status**: accepted on 2026-12-03; clarified by `D68` on 2026-12-11 for the
+  release of the semester pilot
 
 ## Design Review
 
@@ -1298,4 +1299,22 @@
     `experiments/cohort/` and the qualification runs in `experiments/qualification/`
     stay apart from the pilot
 - **Before it**: the user confirmed `D58` and `D59` on 2026-12-11
+- **Status**: decided by the user on 2026-12-11
+
+### `D68` (The project history is released; `D35` is clarified)
+
+- **Decision**: push the full local history of the project branch to the existing
+  public course branch of the fork, so that the professor and the TA can inspect
+  the commits
+  - This clarifies `D35`: for this release, the end of the revised semester pilot
+    replaces its condition, the end of the main experiments and the repetitions
+- **The revised 3-case semester pilot is complete**: 3 formal Goose `A5` trials on
+  FTS-01A, FTS-01B, and FTS-02A under the frozen protocol of `D67`, with 1 of 3
+  passed; a regrade that reproduced every reward and failed test; and a rebuild
+  that reproduced the 3 task hashes
+- **Not run**: the original 12-case matrix of the PRD and its repetitions (`PR_X1`,
+  `PR_X2`)
+- **Consequence**: the released cases, their grading material, and the designs of
+  the other 9 cases are public material for future research; they no longer count
+  as hidden from agents
 - **Status**: decided by the user on 2026-12-11
