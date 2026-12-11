@@ -5,9 +5,11 @@ import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_Netwo
 """
 
 import logging
+import os
 from typing import Tuple
 
 import networkx as nx
+import numpy as np
 import pandas as pd
 
 import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network.networkx_utils as nxutils
@@ -52,6 +54,31 @@ def _get_corr_and_sectors() -> Tuple[pd.DataFrame, pd.Series]:
         }
     )
     return corr, sectors
+
+
+# #############################################################################
+# Test_get_pair_correlations
+# #############################################################################
+
+
+class Test_get_pair_correlations(hunitest.TestCase):
+    """
+    Test `networkx_utils.get_pair_correlations()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that each of the 10 pairs of 5 tickers appears once, without the
+        diagonal.
+        """
+        # Prepare inputs.
+        corr, _ = _get_corr_and_sectors()
+        # Prepare outputs.
+        expected = "[0.9, 0.5, 0.3, 0.1, 0.2, 0.5, 0.1, 0.8, 0.1, 0.1]"
+        # Run test.
+        actual = nxutils.get_pair_correlations(corr)
+        # Check outputs.
+        self.assert_equal(str(actual.tolist()), expected)
 
 
 # #############################################################################
@@ -120,6 +147,40 @@ class Test_build_correlation_graph(hunitest.TestCase):
             f"isolates={sorted(nx.isolates(graph))}"
         )
         self.assert_equal(actual, expected)
+
+
+# #############################################################################
+# Test_compute_linked_share_by_sector
+# #############################################################################
+
+
+class Test_compute_linked_share_by_sector(hunitest.TestCase):
+    """
+    Test `networkx_utils.compute_linked_share_by_sector()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the shares of a 5-ticker graph with the edges `A-B`, `C-D`, `A-C`.
+
+        Both same-sector pairs are linked, and 1 of the 8 other pairs.
+        """
+        # Prepare inputs.
+        corr, sectors = _get_corr_and_sectors()
+        graph = nxutils.build_correlation_graph(corr, sectors, 0.3)
+        # Prepare outputs.
+        expected = """
+        pairs  linked  linked_share
+        same_sector
+        False            8       1         0.125
+        True             2       2         1.000
+        """
+        # Run test.
+        actual = nxutils.compute_linked_share_by_sector(graph)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(), expected, dedent=True, fuzzy_match=True
+        )
 
 
 def _get_two_triangles() -> nx.Graph:
@@ -434,3 +495,64 @@ class Test_get_top_predictions(hunitest.TestCase):
         # Check outputs.
         actual = list(zip(top["ticker_1"], top["ticker_2"]))
         self.assert_equal(str(actual), expected)
+
+
+def _score_and_label(prices: pd.DataFrame, sectors: pd.Series) -> pd.DataFrame:
+    """
+    Run the steps of the example notebook from the prices to the labeled scores.
+
+    :param prices: prices of 2024 and 2025, one column per ticker
+    :param sectors: GICS sector of each ticker, indexed by ticker
+    :return: one row per candidate pair with the four link scores, the
+        `new_link` label, and the three baselines
+    """
+    returns_2024 = nxutils.compute_log_returns(prices, 2024)
+    corr_2024 = nxutils.compute_correlation(returns_2024)
+    graph_2024 = nxutils.build_correlation_graph(corr_2024, sectors, 0.1)
+    candidates = nxutils.get_candidate_pairs(graph_2024)
+    scores = nxutils.compute_link_scores(graph_2024, candidates)
+    communities = nxutils.detect_communities(graph_2024, 42)
+    scores = nxutils.add_same_community_flag(scores, communities)
+    returns_2025 = nxutils.compute_log_returns(prices, 2025)
+    corr_2025 = nxutils.compute_correlation(returns_2025)
+    graph_2025 = nxutils.build_correlation_graph(corr_2025, sectors, 0.1)
+    scores = nxutils.add_new_link_labels(scores, graph_2025)
+    scores = nxutils.add_baseline_scores(scores, sectors, corr_2024, 42)
+    return scores
+
+
+# #############################################################################
+# Test_no_look_ahead
+# #############################################################################
+
+
+class Test_no_look_ahead(hunitest.TestCase):
+    """
+    Test that no score or baseline depends on the 2025 prices.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that replacing every 2025 price of the cached data with a random
+        number changes the labels and nothing else.
+        """
+        # Prepare inputs.
+        data_dir = os.path.join(os.path.dirname(__file__), "..", "data")
+        prices = nxutils.load_prices(data_dir)
+        constituents = nxutils.load_constituents(data_dir)
+        sectors = constituents.set_index("Symbol")["GICS Sector"]
+        is_2025 = prices.index.year == 2025
+        altered_prices = prices.copy()
+        altered_prices.loc[is_2025] = np.random.default_rng(0).uniform(
+            10, 500, (is_2025.sum(), prices.shape[1])
+        )
+        # Run test.
+        actual = _score_and_label(prices, sectors)
+        altered = _score_and_label(altered_prices, sectors)
+        # Check outputs.
+        pd.testing.assert_frame_equal(
+            actual.drop(columns="new_link"), altered.drop(columns="new_link")
+        )
+        self.assertNotEqual(
+            actual["new_link"].tolist(), altered["new_link"].tolist()
+        )

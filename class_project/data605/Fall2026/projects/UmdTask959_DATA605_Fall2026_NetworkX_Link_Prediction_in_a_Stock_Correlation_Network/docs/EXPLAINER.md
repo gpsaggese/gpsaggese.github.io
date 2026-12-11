@@ -77,10 +77,10 @@ which suits a correlation measure.
 
 The Pearson correlation of every pair of tickers gives a 100 by 100 matrix and
 4,950 distinct pairs. In 2024 the average pairwise correlation is 0.19 and the
-largest is 0.97. The 10% of the pairs with the highest correlation become edges,
+largest is 0.96. The 10% of the pairs with the highest correlation become edges,
 which is exactly 495 edges. Pairs are ranked by signed correlation, as the project
 description asks: a strong negative correlation does not create an edge. Negative
-correlations are weak in this sample, the most negative being -0.29, so no pair
+correlations are weak in this sample, the most negative being -0.28, so no pair
 that a ranking by absolute value would add is lost. Ties in the ranking are broken
 by ticker name, so the graph is identical on every run.
 
@@ -192,7 +192,7 @@ have information the others lack, and a better result could come from the weight
 rather than from the community structure. How well the correlation itself predicts
 is a separate question, answered by using it as a baseline. The cost of this choice
 is that, when communities are formed, a pair just above the 0.37 cutoff counts as
-much as the most correlated pair, at 0.97.
+much as the most correlated pair, at 0.96.
 
 The same-community flag is a fourth score: 1 if the two tickers of a candidate
 pair are in the same community, 0 otherwise. It is 1 for 13.9% of the candidates.
@@ -261,7 +261,8 @@ group.
 As a test for look-ahead, I replaced every 2025 price with a random number and ran
 the pipeline again. The candidate pairs, the four link scores, and the three
 baselines came out identical, and only the labels changed, so no score or baseline
-depends on 2025 prices. The test does not cover three other points:
+depends on 2025 prices. The test is `Test_no_look_ahead` in
+`test/test_networkx_utils.py`. It does not cover three other points:
 
 - The figure uses Adamic-Adar because it had the best average precision against
   the 2025 labels, so that choice was made after seeing the outcome. Jaccard and
@@ -328,9 +329,45 @@ line.
 
 ## 12. Design decisions and trade-offs
 
-The choices I would be asked to defend in review, each with the alternatives I
-considered and why I rejected them.
+- **Top 10% by rank, not a fixed cutoff**: both years get 495 edges. With a fixed
+  correlation cutoff, the market-wide rise in 2025 (average correlation 0.19 to
+  0.29) would have added edges everywhere. The cost is that the correlation an edge
+  requires changes between years, from 0.37 to 0.51.
+- **Density is set by the method**: it is 0.10 because 10% of the pairs are linked,
+  and the edge count and mean degree are fixed the same way. The degree
+  distribution is the statistic that describes the data.
+- **Look-ahead is tested**: every score and baseline is computed from 2024 prices.
+  Replacing all 2025 prices with random numbers left all of them identical and
+  changed only the labels (section 8).
+- **Average precision beside ROC-AUC**: only 5.8% of the candidates are positive,
+  so a score can have a high ROC-AUC and still be mostly wrong at the top. The 2024
+  correlation has a ROC-AUC of 0.814, yet 35 of its 50 highest-ranked pairs do not
+  become links.
+- **Louvain without weights**: the same-community flag is compared with three
+  scores that use only which pairs are linked, so it is built from the same
+  information. The correlation is evaluated separately, as a baseline.
+- **NetworKit instead of SNAP**: the project description names igraph and SNAP.
+  `snap-stanford` 6.0.0 supports Python only up to 3.9 and the class image uses
+  3.12, so the instructor asked for NetworKit as the third library.
+- **One line added to the `Dockerfile`**:
+  `git config --global --add safe.directory /git_root`. The container runs as root
+  over a repository owned by the host user, so git refuses to run there, and
+  `hintros.print_obj_info()` needs git to link to the code.
 
 ## 13. Limitations
 
-What this project does not establish, and what would be needed to establish it.
+- **The network does not win overall**: Adamic-Adar and Jaccard beat the 2024
+  correlation at the top of the list (average precision 0.242 and 0.225 against
+  0.197), but the correlation ranks all pairs better (ROC-AUC 0.814 against 0.775
+  at best). Whether the two combined beat either one is not tested; a model fitted
+  on both would show it.
+- **Sector adds little among the candidates**: the same-sector flag is close to
+  random (ROC-AUC 0.519, average precision 0.061). A likely explanation, not
+  tested, is that same-sector pairs were already linked in 2024 far more often (26%
+  against 8%), so those left as candidates are the exceptions.
+- **One sample, one seed, one pair of years**: the results come from one draw of
+  100 stocks and one Louvain run, both with seed 42, over 2024 and 2025. Repeating
+  them over other samples, seeds, and years would show how much the numbers move.
+- **Survivorship bias**: the stocks were drawn from the S&P 500 as listed in late
+  2026, so companies that had left the index are missing. A constituents list as of
+  2024 would remove the bias.

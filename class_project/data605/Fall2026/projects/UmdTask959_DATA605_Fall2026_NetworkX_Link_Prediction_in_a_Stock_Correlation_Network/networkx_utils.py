@@ -8,6 +8,7 @@ Import as:
 import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network.networkx_utils as utils
 """
 
+import itertools
 import logging
 import os
 from typing import Dict, List, Optional, Set, Tuple
@@ -109,6 +110,18 @@ def compute_correlation(returns: pd.DataFrame) -> pd.DataFrame:
     return corr
 
 
+def get_pair_correlations(corr: pd.DataFrame) -> pd.Series:
+    """
+    List the correlation of every distinct pair of tickers once.
+
+    :param corr: square correlation matrix indexed and labeled by ticker
+    :return: one value per unordered pair, without the diagonal
+    """
+    rows, cols = np.triu_indices(len(corr), k=1)
+    values = pd.Series(corr.to_numpy()[rows, cols], name="correlation")
+    return values
+
+
 # #############################################################################
 # Graph.
 # #############################################################################
@@ -196,6 +209,28 @@ def compute_graph_stats(graph: nx.Graph) -> pd.DataFrame:
     }
     stats_df = pd.DataFrame({"value": pd.Series(stats, dtype=object)})
     return stats_df
+
+
+def compute_linked_share_by_sector(graph: nx.Graph) -> pd.DataFrame:
+    """
+    Compare how often pairs within one sector and across sectors are linked.
+
+    :param graph: graph whose nodes carry a `sector` attribute
+    :return: one row for pairs of different sectors (`same_sector` False) and
+        one for pairs of the same sector (True), with the number of `pairs`,
+        the number `linked`, and the `linked_share`
+    """
+    sectors = nx.get_node_attributes(graph, "sector")
+    pairs = pd.DataFrame(
+        [
+            (sectors[u] == sectors[v], graph.has_edge(u, v))
+            for u, v in itertools.combinations(graph.nodes, 2)
+        ],
+        columns=["same_sector", "linked"],
+    )
+    shares = pairs.groupby("same_sector")["linked"].agg(["size", "sum", "mean"])
+    shares.columns = ["pairs", "linked", "linked_share"]
+    return shares
 
 
 # #############################################################################

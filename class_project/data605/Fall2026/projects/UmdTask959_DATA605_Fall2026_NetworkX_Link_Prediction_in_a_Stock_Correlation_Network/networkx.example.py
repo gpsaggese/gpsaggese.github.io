@@ -68,6 +68,8 @@ except ImportError:
 #
 # - `data/` holds the S&P 500 constituents and the adjusted close prices of 100
 #   of them, written once by `download_data.py`
+# - The 100 were drawn from the companies in the index in late 2026
+#   - Companies that had left the index are missing (survivorship bias)
 # - See `data/README.md` for the sources, the seed, and the sampling rule
 
 # %%
@@ -79,6 +81,31 @@ print("constituents.shape=", constituents.shape)
 print("prices.shape=", prices.shape)
 # Outcome: 503 constituents, and 502 trading days (2024 and 2025) of prices for
 # 100 tickers.
+
+# %%
+# Show the trading days per year and the tickers left out of the sampling pool.
+days_per_year = prices.index.year.value_counts().sort_index()
+excluded = constituents[~constituents["eligible"]]
+
+print("days_per_year=", days_per_year.to_dict())
+print("eligible=", constituents["eligible"].sum())
+print("excluded=", len(excluded))
+display(excluded[["Symbol", "days_2024", "days_2025", "reason"]])
+# Outcome: 252 and 250 trading days. 8 tickers lack a complete history (3 have no
+# prices at all, 5 an incomplete 2024), so the 100 were drawn from the other 495.
+
+# %%
+# Check whether the share classes, written with a dot, were sampled.
+share_classes = constituents[
+    constituents["Symbol"].str.contains(".", regex=False)
+]
+
+display(
+    share_classes[["Symbol", "eligible"]].assign(
+        sampled=share_classes["Symbol"].isin(prices.columns)
+    )
+)
+# Outcome: `BRK.B` and `BF.B` are both eligible and neither was drawn.
 
 # %% [markdown]
 # ## Cell 1.2: Compute the 2024 Daily Log Returns
@@ -105,12 +132,22 @@ display(corr_2024.iloc[:5, :5].round(2))
 # Outcome: a 100 x 100 symmetric matrix with ones on the diagonal; most pairs
 # are weakly positive.
 
+# %%
+# Summarize the correlation over the distinct pairs of tickers.
+pair_corr_2024 = utils.get_pair_correlations(corr_2024)
+
+display(pair_corr_2024.describe().to_frame().T.round(2))
+# Outcome: 4950 pairs with an average correlation of 0.19, ranging from -0.28 to
+# 0.96.
+
 # %% [markdown]
 # ## Cell 1.4: Link the Top 10% of Pairs
 #
 # - 100 tickers give $100 \cdot 99 / 2 = 4950$ pairs
 # - The 495 pairs with the highest correlation become edges
 #   - Ties are broken by ticker name, so the graph is the same on every run
+# - A share of the pairs is linked, not every pair above a fixed correlation
+#   - Both years then get the same number of edges, even if all correlations rise
 # - Every ticker is a node with its GICS sector as the `sector` attribute, even if
 #   it has no edge
 
@@ -135,6 +172,18 @@ stats_2024 = utils.compute_graph_stats(graph_2024)
 display(stats_2024)
 # Outcome: density 0.1, a median degree below the mean, 11 isolated tickers,
 # and one large component.
+
+# %%
+# Count the tickers at both ends of the degree distribution, and list the small
+# components with more than one ticker.
+degrees_2024 = pd.Series(dict(graph_2024.degree()))
+components = sorted(nx.connected_components(graph_2024), key=len, reverse=True)
+
+print("at_most_1_edge=", (degrees_2024 <= 1).sum())
+print("at_least_20_edges=", (degrees_2024 >= 20).sum())
+print("small_components=", [sorted(c) for c in components[1:] if len(c) > 1])
+# Outcome: 25 tickers have at most one edge and 22 have 20 or more. Apart from
+# the large component, the only linked tickers are `COR` and `MCK`.
 
 # %% [markdown]
 # - The density is 0.10 by construction, not a finding
@@ -288,8 +337,12 @@ graph_2025 = utils.build_correlation_graph(corr_2025, sectors, 0.1)
 
 print("graph_2025=", graph_2025)
 print("threshold=", round(graph_2025.graph["threshold"], 4))
-# Outcome: 495 edges again, but the cutoff rises from 0.37 to 0.51: stocks moved
-# together more in 2025.
+print(
+    "mean_correlation=",
+    round(utils.get_pair_correlations(corr_2025).mean(), 2),
+)
+# Outcome: 495 edges again, but the average correlation rises from 0.19 to 0.29
+# and the cutoff from 0.37 to 0.51: stocks moved together more in 2025.
 
 # %% [markdown]
 # ## Cell 3.2: Label the Candidate Pairs
@@ -298,6 +351,8 @@ print("threshold=", round(graph_2025.graph["threshold"], 4))
 #   in 2025
 # - The 2025 graph is used only for these labels
 #   - Every score is computed from 2024 data
+#   - A unit test, `Test_no_look_ahead`, replaces all 2025 prices with random
+#     numbers: every score and baseline stays the same and only the labels change
 
 # %%
 # Label each candidate with whether it gained a link in 2025.
@@ -318,7 +373,8 @@ print("positive_share=", round(scores_2024["new_link"].mean(), 3))
 kept_links = [edge for edge in graph_2024.edges if graph_2025.has_edge(*edge)]
 
 print("len(kept_links)=", len(kept_links))
-# Outcome: 236 of the 495 links, fewer than half, survive the year.
+print("kept_share=", round(len(kept_links) / graph_2024.number_of_edges(), 3))
+# Outcome: 236 of the 495 links, 48%, survive the year.
 
 # %% [markdown]
 # # Part 4: Evaluate the Scores
@@ -375,6 +431,65 @@ display(results.round(3))
 # - So shared neighbors help to pick the most likely new links, but they do not
 #   order all the pairs better than the past correlation does
 # - `same_sector` is barely better than `random`
+#   - A likely explanation, not tested: same-sector pairs were already linked in
+#     2024 far more often (26% against 8%, Cell 4.4), so those left as candidates
+#     are the exceptions
+# - All of this rests on one sample of 100 stocks, one seed, and one pair of
+#   years, so small differences between scores may not hold
+
+# %% [markdown]
+# ## Cell 4.3: Count the Correct Predictions in the Top 50
+#
+# - For each score, count the new links among the 50 candidates it ranks highest
+# - Picking at random would get about 3 right: 50 times the share of positives
+# - The two yes/no flags tie hundreds of pairs, so ticker names decide their top
+#   50 and the count says little about the flag
+
+# %%
+# Count the new links among the 50 highest-ranked pairs of every score.
+top_50_correct = pd.Series(
+    {
+        name: utils.get_top_predictions(scores_2024, name, 50)["new_link"].sum()
+        for name in link_scores + baselines
+    },
+    name="correct_in_top_50",
+)
+
+display(top_50_correct.sort_values(ascending=False).to_frame())
+print("expected_by_chance=", round(50 * scores_2024["new_link"].mean(), 1))
+print(
+    "pairs_flagged=",
+    scores_2024[["same_community", "same_sector"]].sum().to_dict(),
+)
+# Outcome: `adamic_adar` gets 24 right, `jaccard` 18, `preferential_attachment`
+# 17, `correlation` 15, and `random` 4. The two flags mark 618 and 422 pairs.
+
+# %%
+# Count the new links whose tickers had no shared neighbor in 2024.
+new_pairs = scores_2024[scores_2024["new_link"] == 1]
+
+print("no_shared_neighbor=", (new_pairs["adamic_adar"] == 0).sum())
+# Outcome: 64 of the 259 new links. `adamic_adar` and `jaccard` give them 0, so
+# these two scores cannot rank them.
+
+# %% [markdown]
+# ## Cell 4.4: Check How Often Same-Sector Pairs Were Already Linked
+#
+# - Only the pairs without a 2024 edge are candidates
+# - The more often same-sector pairs are already linked, the fewer are left to
+#   predict
+
+# %%
+# Compare the linked share of same-sector and cross-sector pairs in 2024.
+linked_by_sector = utils.compute_linked_share_by_sector(graph_2024)
+same_sector_edge_share = (
+    linked_by_sector.loc[True, "linked"] / graph_2024.number_of_edges()
+)
+
+display(linked_by_sector.round(3))
+print("same_sector_share_of_edges=", round(same_sector_edge_share, 3))
+# Outcome: 26% of the same-sector pairs are already linked, against 8% of the
+# others. 30% of the 2024 edges join two tickers of one sector.
 
 # %% [markdown]
 # # Part 5: Visualize the Predicted Links
