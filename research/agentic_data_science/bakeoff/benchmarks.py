@@ -144,21 +144,13 @@ def load_qrdata(root: str) -> List[Task]:
         qtype = meta["question_type"]
         if qtype == "numerical":
             fmt = "Give the final answer as a single number."
-        elif re.search(r"answer with", r["question"], re.IGNORECASE):
-            # The question says how to answer: a letter ("Please answer with A, B,
-            # or C") or a word ("Answer with "yes" or "no""). A second, generic
-            # instruction would contradict the word questions.
-            fmt = ""
         else:
             fmt = "Give the final answer as the letter of the correct option."
-        question = f"{r['data_description']}\n\n{r['question']}"
-        if fmt:
-            question += f"\n\n{fmt}"
         tasks.append(
             Task(
                 benchmark="qrdata",
                 task_id=str(i),
-                question=question,
+                question=f"{r['data_description']}\n\n{r['question']}\n\n{fmt}",
                 files=[os.path.join(d, "data", f) for f in files],
                 gold=r["answer"],
                 meta={"question_type": qtype, "keywords": meta.get("keywords", [])},
