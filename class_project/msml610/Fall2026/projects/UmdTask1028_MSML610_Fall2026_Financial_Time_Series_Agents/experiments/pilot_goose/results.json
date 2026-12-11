@@ -1,0 +1,758 @@
+{
+  "protocol": "protocol_2026-12-11.json",
+  "freeze_commit": "657d769",
+  "config": "A5",
+  "taxonomy": "docs/02.7-design.experiment_runner.md, with D59",
+  "trials": [
+    {
+      "case_id": "FTS-01A",
+      "task": "tasks/fts-01a",
+      "job_name": "pilot.goose.fts01a",
+      "attempt": 1,
+      "retries": 0,
+      "d53_preflight": {
+        "free_bytes_before": {
+          "docker_vm": 891877650432,
+          "host": 506308321280
+        },
+        "image": {
+          "file_allocated_bytes_after_job": 40898560,
+          "fs": "HFS+",
+          "size_bytes": 4294967296,
+          "type": "SPARSE",
+          "volume_used_bytes_after_job": 25346048
+        },
+        "harbor_rc": 0,
+        "label": null,
+        "label_reasons": [],
+        "errors": [],
+        "is_image_deleted": true
+      },
+      "runner_gates": {
+        "model_requests_local": true,
+        "no_key_or_hosted_endpoint": true,
+        "thinking": "off",
+        "version_recorded": true,
+        "graded": true
+      },
+      "installed_version": "1.61.1",
+      "thinking_state": "off",
+      "model_requests": {
+        "n_requests": 9,
+        "n_model_requests": 8,
+        "n_model_requests_ok": 8,
+        "n_refused": 0,
+        "n_with_authorization": 0,
+        "n_responses_with_thinking": 0,
+        "n_tool_calls_in_responses": 7,
+        "prompt_tokens_max": 4613,
+        "prompt_tokens_sum": 32978,
+        "completion_tokens_sum": 727,
+        "model_time_s_sum": 73.7,
+        "reasoning_effort": {
+          "\"none\"": 8
+        }
+      },
+      "harbor_job_id": "8c57c7ae-f0b1-4f6f-a060-5f11cf6f39ab",
+      "n_trials": 1,
+      "trial_name": "fts-01a__q6ig3uD",
+      "harbor_task_checksum": "77168a71099c739e5c845d920beaec2c7a2a6fc769fe9d79aeb8c6118a4593ca",
+      "agent_info": {
+        "name": "goose",
+        "version": "v1.61.1",
+        "model_info": {
+          "name": "qwen3:8b",
+          "provider": "[REDACTED]"
+        }
+      },
+      "exception": null,
+      "timing_s": {
+        "environment_setup": 2.3,
+        "agent_setup": 10.2,
+        "agent": 77.0,
+        "verifier": 10.1,
+        "trial": 105.3
+      },
+      "agent_phase_utc": [
+        "2026-12-11T22:29:15.966891Z",
+        "2026-12-11T22:30:32.937837Z"
+      ],
+      "evidence_dir": "jobs/pilot.goose.fts01a/fts-01a__q6ig3uD",
+      "submission": {
+        "saved_to": "submissions/fts-01a",
+        "files": [
+          {
+            "path": "output/returns.csv",
+            "bytes": 8445,
+            "sha256": "59b74040e0f36511dce3e5011a644e4b118b43f8c63374a9793cd57b2028b43d"
+          },
+          {
+            "path": "solution/solve.py",
+            "bytes": 1064,
+            "sha256": "9ea478843270f92e37d6118b47d085572eb947e7438b6527d29c0eba464b1d1b",
+            "saved_as": "solution/solve.py.txt"
+          }
+        ],
+        "note": "byte-identical copies of the artifacts; solve.py is saved as solve.py.txt so that the commit hooks cannot rewrite it (a ruff fix rewrote a .py copy before it was restored)"
+      },
+      "rewards": {
+        "reward": 1,
+        "t1": 1,
+        "t2": 1,
+        "t3": 1,
+        "t4": 1,
+        "t5": 1,
+        "t6": 1
+      },
+      "tests": [
+        {
+          "name": "test_outputs::test_t1_solve_py_exists",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t1_output_files_exist",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t1_artifacts_within_size_cap",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t2_output_format",
+          "group": "T2",
+          "tag": "format",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t3_outputs_match_expected",
+          "group": "T3",
+          "tag": "numeric",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t4_rerun_reproduces_outputs",
+          "group": "T4",
+          "tag": "execution",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "group": "T5",
+          "tag": "robustness",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "passed",
+          "message_start": null
+        }
+      ],
+      "n_tests": 9,
+      "n_passed": 9,
+      "reward": 1,
+      "status": "passed",
+      "failure_categories": {},
+      "produced": "solution/solve.py (1,064 bytes) and output/returns.csv; Goose ran the missing script once (No such file), wrote it, ran it (pandas ChainedAssignmentError warning), edited 6 lines, ran it cleanly, then listed both dirs",
+      "outcome_reason": "all 9 tests passed, so reward 1 (D11)",
+      "tool_calls": 7,
+      "task_checksum_equals_r6_oracle_run": true
+    },
+    {
+      "case_id": "FTS-01B",
+      "task": "tasks/fts-01b",
+      "job_name": "pilot.goose.fts01b",
+      "attempt": 1,
+      "retries": 0,
+      "d53_preflight": {
+        "free_bytes_before": {
+          "docker_vm": 891876610048,
+          "host": 500934373376
+        },
+        "image": {
+          "file_allocated_bytes_after_job": 40898560,
+          "fs": "HFS+",
+          "size_bytes": 4294967296,
+          "type": "SPARSE",
+          "volume_used_bytes_after_job": 25034752
+        },
+        "harbor_rc": 0,
+        "label": null,
+        "label_reasons": [],
+        "errors": [],
+        "is_image_deleted": true
+      },
+      "runner_gates": {
+        "model_requests_local": true,
+        "no_key_or_hosted_endpoint": true,
+        "thinking": "off",
+        "version_recorded": true,
+        "graded": true
+      },
+      "installed_version": "1.61.1",
+      "thinking_state": "off",
+      "model_requests": {
+        "n_requests": 5,
+        "n_model_requests": 4,
+        "n_model_requests_ok": 4,
+        "n_refused": 0,
+        "n_with_authorization": 0,
+        "n_responses_with_thinking": 0,
+        "n_tool_calls_in_responses": 3,
+        "prompt_tokens_max": 4637,
+        "prompt_tokens_sum": 17436,
+        "completion_tokens_sum": 734,
+        "model_time_s_sum": 59.5,
+        "reasoning_effort": {
+          "\"none\"": 4
+        }
+      },
+      "harbor_job_id": "5fcedc64-76ff-4a05-8444-12e7335fc445",
+      "n_trials": 1,
+      "trial_name": "fts-01b__PxXBPSn",
+      "harbor_task_checksum": "b4a8ca6100bcbeaa93c670cb50448bc263a4e00244679a77c367dc032bc66081",
+      "agent_info": {
+        "name": "goose",
+        "version": "v1.61.1",
+        "model_info": {
+          "name": "qwen3:8b",
+          "provider": "[REDACTED]"
+        }
+      },
+      "exception": null,
+      "timing_s": {
+        "environment_setup": 2.9,
+        "agent_setup": 15.3,
+        "agent": 62.3,
+        "verifier": 7.9,
+        "trial": 91.9
+      },
+      "agent_phase_utc": [
+        "2026-12-11T22:31:36.087106Z",
+        "2026-12-11T22:32:38.405545Z"
+      ],
+      "evidence_dir": "jobs/pilot.goose.fts01b/fts-01b__PxXBPSn",
+      "submission": {
+        "saved_to": "submissions/fts-01b",
+        "files": [
+          {
+            "path": "output/returns.csv",
+            "bytes": 14565,
+            "sha256": "1a12f64ffef55784a4aff8a65fb43d6c5292d2affb3443783c822d8e4e4408a9"
+          },
+          {
+            "path": "solution/solve.py",
+            "bytes": 1297,
+            "sha256": "9621c9cf78a246f9ffea0b3abcaed297e9861cd205eac31624fbc176810b4506",
+            "saved_as": "solution/solve.py.txt"
+          }
+        ],
+        "note": "byte-identical copies of the artifacts; solve.py is saved as solve.py.txt so that the commit hooks cannot rewrite it (a ruff fix rewrote a .py copy before it was restored)"
+      },
+      "rewards": {
+        "reward": 0,
+        "t1": 1,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests": [
+        {
+          "name": "test_outputs::test_t1_solve_py_exists",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t1_output_files_exist",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t1_artifacts_within_size_cap",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t2_output_format",
+          "group": "T2",
+          "tag": "format",
+          "outcome": "failed",
+          "message_start": "returns.csv: columns ['date', 'close', 'simple_return', 'cumulative_return'] differ from ['date', 'simple_return', 'cumulative_return']\nassert not [\"returns.csv"
+        },
+        {
+          "name": "test_outputs::test_t3_outputs_match_expected",
+          "group": "T3",
+          "tag": "numeric",
+          "outcome": "failed",
+          "message_start": "1 mismatches, e.g.:\n  - returns.csv columns column='' row=-1 actual='['date', 'close', 'simple_return', 'cumulative_return']' expected='['date', 'simple_return'"
+        },
+        {
+          "name": "test_outputs::test_t4_rerun_reproduces_outputs",
+          "group": "T4",
+          "tag": "execution",
+          "outcome": "failed",
+          "message_start": "solve.py failed: returncode=1 timed_out=False wall_time_s=0.186 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/parsers/readers.py\", lin"
+        },
+        {
+          "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "group": "T5",
+          "tag": "robustness",
+          "outcome": "failed",
+          "message_start": "solve.py failed: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/parsers/readers.py\", lin"
+        },
+        {
+          "name": "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "failed",
+          "message_start": "output unusable: returns.csv: columns ['date', 'close', 'simple_return', 'cumulative_return'], expected ['date', 'simple_return', 'cumulative_return']"
+        },
+        {
+          "name": "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_cumulative_return_compounds[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "failed",
+          "message_start": "output unusable: returns.csv: columns ['date', 'close', 'simple_return', 'cumulative_return'], expected ['date', 'simple_return', 'cumulative_return']"
+        },
+        {
+          "name": "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_independent_of_row_order[visible]",
+          "group": "T6",
+          "tag": "data_quality",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the visible input: returncode=1 timed_out=False wall_time_s=0.186 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/pa"
+        },
+        {
+          "name": "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+          "group": "T6",
+          "tag": "data_quality",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[early]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[middle]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[late]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        },
+        {
+          "name": "test_outputs::test_t6_close_reaches_next_session_return",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=1 timed_out=False wall_time_s=0.143 output_too_large=False\n  stderr tail:\n  hon3.12/site-packages/pandas/io/p"
+        }
+      ],
+      "n_tests": 20,
+      "n_passed": 3,
+      "reward": 0,
+      "status": "agent_failure",
+      "failure_categories": {
+        "contract_violation": [
+          "test_outputs::test_t2_output_format"
+        ],
+        "execution_error": [
+          "test_outputs::test_t4_rerun_reproduces_outputs",
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+          "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+          "test_outputs::test_t6_independent_of_row_order[visible]",
+          "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+          "test_outputs::test_t6_prefix_invariance[early]",
+          "test_outputs::test_t6_prefix_invariance[middle]",
+          "test_outputs::test_t6_prefix_invariance[late]",
+          "test_outputs::test_t6_close_reaches_next_session_return"
+        ]
+      },
+      "produced": "solution/solve.py (1,297 bytes) and output/returns.csv; Goose wrote a plan, wrote the script, ran it once on the visible input, and stopped",
+      "outcome_reason": "the script ignores --input_dir and --output_dir and reads the hard-coded /app/input/prices.csv, so every rerun by the grader failed with FileNotFoundError; the output also keeps the input column close",
+      "label_evidence": {
+        "contract_violation": "T2 test_t2_output_format: returns.csv has the columns date, close, simple_return, cumulative_return instead of the 3 contract columns",
+        "execution_error": "13 failed tests in T4 to T6 start with \"solve.py failed:\" (returncode 1, [Errno 2] No such file or directory: /app/input/prices.csv in the stderr)",
+        "no_category_D59": "2 T6 tests on the visible output start with \"output unusable:\" (the extra column), so they give no category of their own",
+        "numeric_error_not_given": "T3 failed on the column mismatch, but 02.7 gives numeric_error only with no T6 failure"
+      },
+      "observed_not_scored": "line 32 of solve.py adds simple returns instead of compounding them; no test could score it because the runs failed and the visible output was unusable",
+      "tool_calls": 3,
+      "task_checksum_equals_r6_oracle_run": true
+    },
+    {
+      "case_id": "FTS-02A",
+      "task": "tasks/fts-02a",
+      "job_name": "pilot.goose.fts02a",
+      "attempt": 1,
+      "retries": 0,
+      "d53_preflight": {
+        "free_bytes_before": {
+          "docker_vm": 891875758080,
+          "host": 499858857984
+        },
+        "image": {
+          "file_allocated_bytes_after_job": 40898560,
+          "fs": "HFS+",
+          "size_bytes": 4294967296,
+          "type": "SPARSE",
+          "volume_used_bytes_after_job": 25038848
+        },
+        "harbor_rc": 0,
+        "label": null,
+        "label_reasons": [],
+        "errors": [],
+        "is_image_deleted": true
+      },
+      "runner_gates": {
+        "model_requests_local": true,
+        "no_key_or_hosted_endpoint": true,
+        "thinking": "off",
+        "version_recorded": true,
+        "graded": true
+      },
+      "installed_version": "1.61.1",
+      "thinking_state": "off",
+      "model_requests": {
+        "n_requests": 6,
+        "n_model_requests": 5,
+        "n_model_requests_ok": 5,
+        "n_refused": 0,
+        "n_with_authorization": 0,
+        "n_responses_with_thinking": 0,
+        "n_tool_calls_in_responses": 4,
+        "prompt_tokens_max": 4553,
+        "prompt_tokens_sum": 22254,
+        "completion_tokens_sum": 263,
+        "model_time_s_sum": 31.0,
+        "reasoning_effort": {
+          "\"none\"": 5
+        }
+      },
+      "harbor_job_id": "0e09d487-221e-4441-86df-44c69721aece",
+      "n_trials": 1,
+      "trial_name": "fts-02a__zMtrDAn",
+      "harbor_task_checksum": "064f099f0f02f37c1917ec368c45901c9d6eef34bb4ded99a59fc053dd653832",
+      "agent_info": {
+        "name": "goose",
+        "version": "v1.61.1",
+        "model_info": {
+          "name": "qwen3:8b",
+          "provider": "[REDACTED]"
+        }
+      },
+      "exception": null,
+      "timing_s": {
+        "environment_setup": 3.1,
+        "agent_setup": 11.6,
+        "agent": 31.9,
+        "verifier": 7.3,
+        "trial": 57.0
+      },
+      "agent_phase_utc": [
+        "2026-12-11T22:33:24.431691Z",
+        "2026-12-11T22:33:56.341636Z"
+      ],
+      "evidence_dir": "jobs/pilot.goose.fts02a/fts-02a__zMtrDAn",
+      "submission": {
+        "saved_to": "submissions/fts-02a",
+        "files": []
+      },
+      "rewards": {
+        "reward": 0,
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests": [
+        {
+          "name": "test_outputs::test_t1_solve_py_exists",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "failed",
+          "message_start": "solution/solve.py is missing\nassert False\n +  where False = _is_regular_file('/grading/submission/solution/solve.py')"
+        },
+        {
+          "name": "test_outputs::test_t1_output_files_exist",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "failed",
+          "message_start": "Missing output files in output/: ['missing_sessions.csv', 'returns.csv']\nassert not ['missing_sessions.csv', 'returns.csv']"
+        },
+        {
+          "name": "test_outputs::test_t1_artifacts_within_size_cap",
+          "group": "T1",
+          "tag": "submission",
+          "outcome": "passed",
+          "message_start": null
+        },
+        {
+          "name": "test_outputs::test_t2_output_format",
+          "group": "T2",
+          "tag": "format",
+          "outcome": "failed",
+          "message_start": "missing_sessions.csv: missing\n  returns.csv: missing\nassert not ['missing_sessions.csv: missing', 'returns.csv: missing']"
+        },
+        {
+          "name": "test_outputs::test_t3_outputs_match_expected",
+          "group": "T3",
+          "tag": "numeric",
+          "outcome": "failed",
+          "message_start": "2 mismatches, e.g.:\n  - missing_sessions.csv missing column='' row=-1 actual='' expected=''\n  - returns.csv missing column='' row=-1 actual='' expected=''\nasser"
+        },
+        {
+          "name": "test_outputs::test_t4_rerun_reproduces_outputs",
+          "group": "T4",
+          "tag": "execution",
+          "outcome": "failed",
+          "message_start": "solve.py failed: returncode=2 timed_out=False wall_time_s=0.014 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't open file '/scratch/fts"
+        },
+        {
+          "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "group": "T5",
+          "tag": "robustness",
+          "outcome": "failed",
+          "message_start": "solve.py failed: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't open file '/scratch/fts"
+        },
+        {
+          "name": "test_outputs::test_t6_missing_set_is_exact[visible]",
+          "group": "T6",
+          "tag": "data_quality",
+          "outcome": "failed",
+          "message_start": "output unusable: missing_sessions.csv is missing"
+        },
+        {
+          "name": "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+          "group": "T6",
+          "tag": "data_quality",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_only_calendar_sessions[visible]",
+          "group": "T6",
+          "tag": "data_quality",
+          "outcome": "failed",
+          "message_start": "output unusable: missing_sessions.csv is missing"
+        },
+        {
+          "name": "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+          "group": "T6",
+          "tag": "data_quality",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_no_return_across_a_gap[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "failed",
+          "message_start": "output unusable: returns.csv is missing"
+        },
+        {
+          "name": "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[early]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[middle]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[late]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_prefix_invariance[before_gap]",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        },
+        {
+          "name": "test_outputs::test_t6_close_reaches_next_session_return",
+          "group": "T6",
+          "tag": "temporal",
+          "outcome": "failed",
+          "message_start": "solve.py failed: on the hidden_1 input: returncode=2 timed_out=False wall_time_s=0.008 output_too_large=False\n  stderr tail:\n  /usr/local/bin/python3.12: can't "
+        }
+      ],
+      "n_tests": 22,
+      "n_passed": 1,
+      "reward": 0,
+      "status": "agent_failure",
+      "failure_categories": {
+        "no_submission": [
+          "test_outputs::test_t1_solve_py_exists",
+          "test_outputs::test_t1_output_files_exist"
+        ],
+        "contract_violation": [
+          "test_outputs::test_t2_output_format"
+        ],
+        "execution_error": [
+          "test_outputs::test_t4_rerun_reproduces_outputs",
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+          "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+          "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+          "test_outputs::test_t6_prefix_invariance[early]",
+          "test_outputs::test_t6_prefix_invariance[middle]",
+          "test_outputs::test_t6_prefix_invariance[late]",
+          "test_outputs::test_t6_prefix_invariance[before_gap]",
+          "test_outputs::test_t6_close_reaches_next_session_return"
+        ]
+      },
+      "produced": "nothing: no solution/solve.py and no output files",
+      "outcome_reason": "Goose wrote a plan with todo__todo_write, called load_skill developer 3 times (each: Skill developer not found), replied that it would write the script directly, and the session ended with no further tool call; Harbor recorded no exception",
+      "label_evidence": {
+        "no_submission": "T1 test_t1_solve_py_exists and test_t1_output_files_exist failed (solve.py and both output files missing)",
+        "contract_violation": "T2 test_t2_output_format failed because both output files are missing",
+        "execution_error": "14 failed tests in T4 to T6 start with \"solve.py failed:\" (returncode 2: python cannot open the missing solve.py)",
+        "no_category_D59": "3 T6 tests on the visible output start with \"output unusable:\" (files missing)"
+      },
+      "harbor_log_conversion_error": "after the run, Harbor 0.27.0 failed to convert the Goose stream into trajectory.json (ValidationError: observation references call_7xp8jz0g, not found in the tool calls of step 3), so trajectory.json holds 1 step; the raw stream agent/goose.txt is complete and was used here; grading does not read the trajectory, the launcher gave no review label, and reward.json has no grader_error",
+      "tool_calls": 4,
+      "task_checksum_equals_r6_oracle_run": true
+    }
+  ],
+  "summary": {
+    "planned": 3,
+    "completed": 3,
+    "scorable": 3,
+    "passed": 1
+  },
+  "checks": {
+    "before_each_trial": "task, grader, verifier, and A5 hashes on disk equal the frozen protocol; qwen3:8b on the project server has config digest 500a1f067a9f and weights blob a3de86cd1c132c82",
+    "harbor_task_checksums": "each equals the checksum of the r6 oracle run of the same task",
+    "model_requests": "every logged request of the 3 jobs went to the local proxy for qwen3:8b with status 200, no authorization header, and reasoning_effort none; no answer had thinking text",
+    "model_server": "started before the first trial and stopped after the last"
+  },
+  "separation": "formal pilot trials only; the exploratory runs (experiments/cohort/) and qualification runs (experiments/qualification/) are not counted"
+}
