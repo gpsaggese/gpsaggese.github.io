@@ -86,8 +86,17 @@ def done_runs(path: str, retry_errors: bool = False) -> Set[Tuple[str, str, str]
 
 class TooManyErrors(RuntimeError):
     """
-    Raised when an agent fails many tasks in a row (e.g., a usage limit).
+    Raised when the run must stop: a missing setting, a usage quota, or many
+    failures in a row.
     """
+
+
+def _last_line(text: Optional[str]) -> str:
+    """
+    Return the last non-empty line of an error, shortened.
+    """
+    lines = [l for l in (text or "").strip().splitlines() if l.strip()]
+    return lines[-1][:200] if lines else ""
 
 
 def run(
@@ -111,10 +120,15 @@ def run(
     os.makedirs(os.path.dirname(runs_file), exist_ok=True)
     work_root = os.path.join(os.path.dirname(runs_file), "work")
     done = done_runs(runs_file, retry_errors)
+    # Check every agent's settings before running any task.
+    task_agents = {name: radsbtaag.get_task_agent(name) for name in agents}
+    problems = [p for p in (a.config_error() for a in task_agents.values()) if p]
+    if problems:
+        raise TooManyErrors("Cannot run: " + "; ".join(problems))
     n_new = 0
     errors_in_a_row = 0
     for agent_name in agents:
-        agent = radsbtaag.get_task_agent(agent_name)
+        agent = task_agents[agent_name]
         for bench in benchmarks:
             tasks = radsbben.load_sample(bench, bench_root)[:limit]
             for task in tasks:
@@ -134,11 +148,16 @@ def run(
                 with open(runs_file, "a", encoding="utf-8") as f:
                     f.write(json.dumps(row, default=str) + "\n")
                 n_new += 1
+                if radsbtaag.is_quota_error(res.error):
+                    raise TooManyErrors(
+                        f"{agent_name}: usage quota reached ({_last_line(res.error)}). "
+                        "Wait for the reset or add credits, then rerun with --retry-errors"
+                    )
                 errors_in_a_row = errors_in_a_row + 1 if res.error else 0
                 if errors_in_a_row >= max_consecutive_errors:
                     raise TooManyErrors(
                         f"{agent_name}: {errors_in_a_row} failures in a row, last: "
-                        f"{(res.error or '').strip().splitlines()[-1][:200]}. "
+                        f"{_last_line(res.error)}. "
                         "Check the account limits, then rerun with --retry-errors"
                     )
                 _LOG.info(

@@ -233,6 +233,41 @@ class Test_wrappers(hunitest.TestCase):
         res = run("Planner invocation failed: AuthenticationError")
         self.assertEqual(res.error, "Planner invocation failed: AuthenticationError")
         self.assertIsNone(res.extra["gave_up"])
+        res = run("No steps found after verification.")
+        self.assertIsNone(res.error)
+        self.assertEqual(res.extra["gave_up"], "No steps found after verification.")
+
+    def test_open_ds_star_sandbox_violation(self) -> None:
+        """
+        Code that breaks OpenDsStar's sandbox rules fails the task; it is not an
+        error. A model-API exception stays an error.
+        """
+        workdir = _workdir(self.get_scratch_space())
+        raised = {}
+
+        class CodeValidationError(Exception):
+            pass
+
+        class FakeAgent:
+            def __init__(self, model, tools, max_steps, code_timeout):
+                pass
+
+            def invoke(self, query):
+                raise raised["exc"]
+
+        def run(exc):
+            raised["exc"] = exc
+            with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: "anthropic/test-model"}), \
+                    umock.patch("OpenDsStar.agents.ds_star.open_ds_star_agent.OpenDsStarAgent", FakeAgent), \
+                    umock.patch("OpenDsStar.agents.utils.model_builder.ModelBuilder.build",
+                                return_value=("model", "anthropic/test-model")):
+                return radsbtaag.OpenDsStarTaskAgent().timed_answer(_task(), workdir)
+
+        res = run(CodeValidationError("Call to 'open' is not allowed."))
+        self.assertIsNone(res.error)
+        self.assertIn("not allowed", res.extra["gave_up"])
+        res = run(RuntimeError("litellm.RateLimitError: Rate limit exceeded"))
+        self.assertIn("RateLimitError", res.error)
 
     def test_load_file_tool(self) -> None:
         """

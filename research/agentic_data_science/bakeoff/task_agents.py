@@ -34,6 +34,41 @@ _LOG = logging.getLogger(__name__)
 # Model used by every LLM agent, so the comparison is between agents.
 MODEL_ENV = "BAKEOFF_MODEL"
 
+# Text of model-API failures: these are errors on our side (key, limits,
+# outages), not the agent failing the task.
+_API_ERROR_MARKERS = (
+    "litellm.",
+    "AuthenticationError",
+    "RateLimitError",
+    "APIConnectionError",
+    "APIError",
+    "ServiceUnavailable",
+    "InternalServerError",
+    "Timeout",
+)
+# Text of usage limits that last until a reset or a top-up: retrying is useless.
+_QUOTA_MARKERS = (
+    "free-models-per-day",
+    "insufficient credits",
+    "requires more credits",
+    "exceeded your current quota",
+)
+
+
+def is_api_error(text: Optional[str]) -> bool:
+    """
+    Return whether `text` describes a failure of the model API.
+    """
+    return bool(text) and any(m in text for m in _API_ERROR_MARKERS)
+
+
+def is_quota_error(text: Optional[str]) -> bool:
+    """
+    Return whether `text` describes a usage limit that retrying cannot fix.
+    """
+    low = (text or "").lower()
+    return any(m in low for m in _QUOTA_MARKERS)
+
 _PROMPT = """You are a data scientist. Answer the question below using the data files.
 
 Data files (in your working directory):
@@ -129,6 +164,19 @@ class TaskAgent(abc.ABC):
     """
 
     name: str = "task_agent"
+    # Whether the agent needs `BAKEOFF_MODEL` to run.
+    needs_model: bool = False
+
+    def config_error(self) -> Optional[str]:
+        """
+        Return why the agent cannot run with the current settings, or None.
+
+        The runner checks this before any task, so a missing setting stops the
+        run instead of being recorded as one failed task after another.
+        """
+        if self.needs_model and not os.environ.get(MODEL_ENV):
+            return f"{self.name}: set {MODEL_ENV} to a LiteLLM model id"
+        return None
 
     @abc.abstractmethod
     def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
@@ -176,6 +224,13 @@ class ClaudeCodeAgent(TaskAgent):
     """
 
     name = "claude_code"
+
+    def config_error(self) -> Optional[str]:
+        model = os.environ.get(MODEL_ENV)
+        if model and "claude" not in model.lower():
+            return (f"claude_code runs only Claude models, but {MODEL_ENV}={model}; "
+                    "run it separately, without that setting")
+        return None
 
     def __init__(
         self, max_turns: int = 30, timeout_s: int = 600, max_budget_usd: float = 1.0
@@ -241,6 +296,7 @@ class SmolagentsAgent(TaskAgent):
     """
 
     name = "smolagents"
+    needs_model = True
 
     _IMPORTS = [
         "pandas", "numpy", "scipy", "scipy.*", "statsmodels", "statsmodels.*",
@@ -252,6 +308,22 @@ class SmolagentsAgent(TaskAgent):
         self.max_steps = max_steps
         self.model_id = os.environ.get(MODEL_ENV)
 
+    def _model(self) -> Any:
+        """
+        Build the LiteLLM model, retrying per-minute rate limits but not quotas.
+
+        smolagents waits about 2, 5 and 14 minutes between retries of any rate
+        limit; for a daily quota every retry fails, so give up at once.
+        """
+        import smolagents
+        import smolagents.models
+
+        model = smolagents.LiteLLMModel(model_id=self.model_id)
+        model.retryer.retry_predicate = lambda e: (
+            smolagents.models.is_rate_limit_error(e) and not is_quota_error(str(e))
+        )
+        return model
+
     def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
         if not self.model_id:
             return TaskResult(error=f"Set {MODEL_ENV} to a LiteLLM model id")
@@ -259,7 +331,7 @@ class SmolagentsAgent(TaskAgent):
 
         agent = smolagents.CodeAgent(
             tools=[_make_read_text_tool(workdir)],
-            model=smolagents.LiteLLMModel(model_id=self.model_id),
+            model=self._model(),
             additional_authorized_imports=self._IMPORTS,
             max_steps=self.max_steps,
             verbosity_level=0,
@@ -311,6 +383,7 @@ class DAAgent(TaskAgent):
     """
 
     name = "da_agent"
+    needs_model = True
 
     def __init__(self, max_steps: int = 20, max_memory_length: int = 15) -> None:
         self.max_steps = max_steps
@@ -384,9 +457,9 @@ def _make_read_text_tool(workdir: str) -> Any:
     smolagents' code sandbox forbids `open()`, so text files such as a task's
     README can only be read through a tool.
     """
-    import smolagents
+    from smolagents import tool
 
-    @smolagents.tool
+    @tool
     def read_text_file(filename: str) -> str:
         """
         Read a text file (e.g. README.md, a .txt or .sql file) from the working
@@ -424,9 +497,9 @@ def _make_load_file_tool(workdir: str) -> Any:
 
         ext = os.path.splitext(path)[1].lower()
         if ext == ".csv":
-            return pd.read_csv(path)
+            return pd.read_csv(path, low_memory=False)
         if ext == ".tsv":
-            return pd.read_csv(path, sep="\t")
+            return pd.read_csv(path, sep="\t", low_memory=False)
         if ext in (".xlsx", ".xls"):
             return pd.read_excel(path)
         if ext == ".parquet":
@@ -452,9 +525,7 @@ class OpenDsStarTaskAgent(TaskAgent):
     """
 
     name = "open_ds_star"
-
-    # Prefixes of OpenDsStar's `fatal_error` when it hits its own limits.
-    _GAVE_UP = ("Max step limit reached", "Max debug attempts reached")
+    needs_model = True
 
     def __init__(self, max_steps: int = 10, code_timeout: int = 60) -> None:
         self.max_steps = max_steps
@@ -482,15 +553,22 @@ class OpenDsStarTaskAgent(TaskAgent):
         os.chdir(workdir)
         try:
             out = agent.invoke(prompt)
+        except Exception as e:  # pylint: disable=broad-except
+            # OpenDsStar raises when the code the model wrote breaks its own
+            # sandbox rules (e.g. "Call to 'open' is not allowed"): the agent
+            # failed the task. Model-API failures stay errors.
+            if is_api_error(f"{type(e).__name__}: {e}"):
+                raise
+            out = {"answer": "", "fatal_error": f"{type(e).__name__}: {e}"}
         finally:
             os.chdir(cwd)
         raw = str(out.get("answer") or "")
         fatal = out.get("fatal_error") or None
-        # Running out of steps or debug tries is the agent failing the task, not
-        # a crash: the finalizer still answers from what it has. Only other fatal
-        # errors (e.g. the model API failing) are errors, so `--retry-errors`
-        # does not re-run tasks the agent simply could not solve.
-        gave_up = bool(fatal) and fatal.startswith(self._GAVE_UP)
+        # Running out of steps or debug tries, or a sandbox violation, is the
+        # agent failing the task, not a crash. Only model-API failures are
+        # errors, so `--retry-errors` does not rerun tasks the agent could not
+        # solve.
+        gave_up = bool(fatal) and not is_api_error(fatal)
         tokens_in = int(out.get("input_tokens") or 0)
         tokens_out = int(out.get("output_tokens") or 0)
         return TaskResult(
