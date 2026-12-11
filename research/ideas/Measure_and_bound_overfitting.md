@@ -1,87 +1,32 @@
-- The goal is to create a theory of statistical learning and overfitting for time
-  series
-  - Capacity of models
+# Polynomials
 
-- Given a stationary signal
-  - Create a library to generate random signals with certain characteristics (see
-    slides)
-  - There are random parameters and noise
-    - The noise is i.i.d. Gaussian $\epsilon_t \sim \mathcal{N}(0, \sigma^2)$
-
-- Q: How to learn the models
-
-- Q: Given a functional form what are the most powerful features?
-  - E.g., the ones that require fewer samples?
-
-- Overfitting is measured as percentage change of loss from training to test set
-
-- You have N points
-  - K in training set and M points for test set
-
-- Q: Given `N = K + M` points, what is the optimal split `K / N`?
-  - Fix `N` and optimize `K / N`, since more data always helps and `N` has no
-    optimum
-  - A larger `K` improves the fit, a larger `M` reduces the variance of the test
-    loss
-  - Q: What objective should the split optimize?
-    - E.g., the MSE between the test loss and the true risk of the fitted model
-    - E.g., the probability that the test set selects the best model
-  - Sweep `N` separately to get learning curves
-
-# Known functional form
-- Assume you know the functional form
-  - Learn the signal from K points
-  - Measure the overfitting on M points
-
-- Q: In a certain sense you are still trying multiple hypothesis
-  - How to quantify it?
-    - What is the VC dimension of a known form
-
-- There should be no dependency from the parameters of the model
-  - Loop on parameters
-  - Loop on seed from noise
-
-- Sweep `N` and `K / N`
-
-- What is the precision on training set, test set, and overfitting
-
-- Q: How to measure the capacity of a "model"?
-  - Ability to approximate a certain process
-
-## Add cross-validation
-
-# Unknown functional form
-
-- Now one needs to try multiple hypothesis that are very different
-
-# Consider different losses
-
-- Predict sign, quantile, continuous value
-
-- Create a loss, averaged over the samples, with residual $u = y - \hat{y}$
-  - Binary (0-1) loss: $\mathbb{1}[\text{sign}(\hat{y}) \neq \text{sign}(y)]$
-  - Quantile (pinball) loss: $\rho_\tau(u) = u \, (\tau - \mathbb{1}[u < 0])$
-  - MSE: $u^2$
-    - Report RMSE $= \sqrt{\text{MSE}}$ only as a unit, since it has the same
-      minimizer
-  - MAD: $|u|$
-
-# Remove Assumption of Gaussianity
-
-- Replace the Gaussian noise with Student-t noise with $\nu$ degrees of
-  freedom (e.g., $\nu = 3$) to test heavy tails
-- Compare the losses (MSE vs MAD) under each noise model
-
-# 
-
-- Do the analysis in space of polynomials
+- Consider the space of polynomials defined in $[0, T]$
   - The complexity of a polynomial is its degree, regardless of the basis
-  - Use orthogonal polynomials for numerical stability
-    - They span the same space as the monomials of equal degree, so they change
-      the conditioning of the fit, not the capacity
-    - Orthogonality depends on the measure of the inputs: use Hermite
-      polynomials for Gaussian inputs and Legendre polynomials for uniform
-      inputs on $[-1, 1]$
+
+- Coefficients have a certain distribution
+- There is a noise term
+
+- Use orthogonal polynomials for numerical stability
+  - They span the same space as the monomials of equal degree, so they change
+    the conditioning of the fit, not the capacity
+  - Orthogonality depends on the measure of the inputs:
+    - Use Hermite polynomials for Gaussian inputs
+    - Use Legendre polynomials for uniform inputs on $[-1, 1]$
+
+- Generate a random polynomial
+
+- Sample it randomly over x (without overlapping of points)
+  - How many points are needed to identify it?
+    - If I know the funcional form?
+    - If I don't know the form?
+
+- What if the sampling is not uniform but in a grid?
+
+- Is there a set of optimal points that give maximal information?
+
+- **Q**: How to extend to rational forms
+
+## From Polynomials to Time Series
 
 - AR, MA, ARMA models become rational functions of the backshift operator `B`
   (i.e., the Z-transform with `B = z^-1`)
@@ -108,6 +53,90 @@
 - Assume no noise
 
 - How many more samples do you need to 
+
+# Time Series
+
+- The goal is to create a theory of statistical learning and overfitting for time
+  series
+  - What is the capacity of classical models (e.g., ARMA, ARIMA, ...)
+  - What is the optimal split of training / test set?
+  - What is the effect of overfitting on probability of true discovery?
+  - What is the number of effective samples when a time series has structure?
+
+- Given a stationary signal
+  - Create a library to generate random signals with certain characteristics (see
+    slides)
+    - E.g., AR, MA, ARIMA
+  - There are random parameters and noise
+    - The noise is i.i.d. Gaussian $\epsilon_t \sim \mathcal{N}(0, \sigma^2)$
+    - The noise energy can be known or not
+  - Random parameters have a certain distribution
+    - It can be known or not
+
+- **Q**: How to learn the models?
+  - Box-Jenkins
+
+- **Q:** Given a functional form what are the most powerful features?
+  - E.g., the ones that require fewer samples to learn the model?
+
+- Overfitting is measured as percentage change of loss from training to test set
+
+- You have N points
+  - K in training set and M points for test set
+
+- **Q:** Given `N = K + M` points, what is the optimal split `K / N`?
+  - Fix `N` and optimize `K / N`, since more data always helps and `N` has no
+    optimum
+  - A larger `K` improves the fit, a larger `M` reduces the variance of the test
+    loss
+  - **Q:** What objective should the split optimize?
+    - E.g., the MSE between the test loss and the true risk of the fitted model
+    - E.g., the probability that the test set selects the best model
+  - Sweep `N` separately to get learning curves
+
+# Known functional form
+- Assume you know the functional form
+  - Learn the signal from K points
+  - Measure the overfitting on M points
+
+- **Q:** In a certain sense you are still trying multiple hypothesis
+  - How to quantify it?
+    - What is the VC dimension of a known form
+
+- There should be no dependency from the parameters of the model
+  - Loop on parameters
+  - Loop on seed from noise
+
+- Sweep `N` and `K / N`
+
+- What is the precision on training set, test set, and overfitting
+
+- **Q:** How to measure the capacity of a "model"?
+  - Ability to approximate a certain process
+
+## Add cross-validation
+
+# Unknown functional form
+
+- Now one needs to try multiple hypothesis that are very different
+
+# Consider different losses
+
+- Predict sign, quantile, continuous value
+
+- Create a loss, averaged over the samples, with residual $u = y - \hat{y}$
+  - Binary (0-1) loss: $\mathbb{1}[\text{sign}(\hat{y}) \neq \text{sign}(y)]$
+  - Quantile (pinball) loss: $\rho_\tau(u) = u \, (\tau - \mathbb{1}[u < 0])$
+  - MSE: $u^2$
+    - Report RMSE $= \sqrt{\text{MSE}}$ only as a unit, since it has the same
+      minimizer
+  - MAD: $|u|$
+
+# Remove Assumption of Gaussianity
+
+- Replace the Gaussian noise with Student-t noise with $\nu$ degrees of
+  freedom (e.g., $\nu = 3$) to test heavy tails
+- Compare the losses (MSE vs MAD) under each noise model
 
 # TODOs
 

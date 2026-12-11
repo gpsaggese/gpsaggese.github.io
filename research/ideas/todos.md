@@ -1,3 +1,32 @@
+### [ ] Update the some work done
+
+- Find pointers for each of these ideas to what was done and update / add references
+
+Analysis_of_Apple_Containers
+Blog_Cross_Posting_and_Engagement_System
+Track_Agents_in_Tmux
+Code_Visualization
+Codebase_autocleanup
+Codebase_automerge
+Use_agents_to_update_repo_doc
+
+### [ ] Mark as high priority
+
+Closed_Form_Formula_Discovery
+Spurious_Correlations_in_Long_Economic_Time_Series
+Complete_blogs
+Causal_Analysis_of_GPs_law
+Causal_Analysis_of_Hedge_Fund_Performance
+Symbolic_regression
+How_alpha_evolve
+
+### [ ] Rename
+
+Intelligence_Market -> Noesis_ ...
+Intelligence_Server -> Noesis_ ...
+
+# DONE
+
 ### [x] Rename the proposal files in research/ideas
 
 - Remove draft, in progress, done since the state should be only captured in STATUS
