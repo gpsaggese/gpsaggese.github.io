@@ -39,7 +39,7 @@
 
 # System libraries.
 import logging
-from typing import Any, Callable, Dict, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 # Third-party libraries.
 import numpy as np
@@ -119,6 +119,8 @@ def evaluate(
     policies: Dict[str, Callable],
     regime_configs: Dict[str, Dict[str, Any]],
     episodes: Dict[str, int],
+    *,
+    risk_aversion: Optional[float] = None,
 ) -> Tuple[pd.DataFrame, Dict[str, np.ndarray]]:
     """
     Run each policy on the test paths and summarize them by regime.
@@ -126,6 +128,7 @@ def evaluate(
     :param policies: policy name to policy for `rlutils.run_episodes()`
     :param regime_configs: regime name to environment config
     :param episodes: regime name to number of episodes
+    :param risk_aversion: as in `rlutils.summarize_episodes()`
     :return: summary with one row per regime and policy, and the inventory
         paths of all the episodes of each policy
     """
@@ -142,7 +145,9 @@ def evaluate(
             name: pd.concat([res[r][0] for r in regimes], ignore_index=True)
             for name, res in results.items()
         }
-        tables[regime] = rlutils.summarize_episodes(costs)
+        tables[regime] = rlutils.summarize_episodes(
+            costs, risk_aversion=risk_aversion
+        )
     summary = pd.concat(tables, names=["regime", "policy"])
     inventory = {
         name: np.concatenate([res[r][1] for r in episodes])
@@ -187,6 +192,8 @@ def train_and_evaluate(
     env_config: Dict[str, Any],
     regime_configs: Dict[str, Dict[str, Any]],
     seeds: Tuple[int, ...] = (0, 1, 2),
+    *,
+    risk_aversion: Optional[float] = None,
 ) -> Tuple[pd.DataFrame, np.ndarray, Dict[str, pd.DataFrame]]:
     """
     Train one DQN agent per seed and evaluate each one on the test paths.
@@ -195,9 +202,11 @@ def train_and_evaluate(
     :param env_config: training environment config
     :param regime_configs: regime name to test environment config
     :param seeds: training seeds
+    :param risk_aversion: as in `rlutils.summarize_episodes()`
     :return: summary rows of the agent averaged over the seeds, with the std
-        of the expected cost across seeds; inventory paths of all the seeds;
-        learning curve of each seed
+        across seeds of the expected cost, or of the risk-adjusted cost if
+        `risk_aversion` is set; inventory paths of all the seeds; learning
+        curve of each seed
     """
     rows = []
     paths = []
@@ -206,14 +215,18 @@ def train_and_evaluate(
         algo, curves[f"seed {seed}"] = rlutils.train_dqn(env_config, seed=seed)
         policy = rlutils.get_greedy_policy(algo.get_module())
         summary, inventory = evaluate(
-            {**baselines, name: policy}, regime_configs, regime_episodes
+            {**baselines, name: policy},
+            regime_configs,
+            regime_episodes,
+            risk_aversion=risk_aversion,
         )
         algo.stop()
         rows.append(summary.xs(name, level="policy"))
         paths.append(inventory[name])
     grouped = pd.concat(rows).groupby(level=0, sort=False)
     agent = grouped.mean()
-    agent["expected cost std over seeds"] = grouped["expected cost"].std()
+    metric = "expected cost" if risk_aversion is None else "risk-adjusted cost"
+    agent[f"{metric} std over seeds"] = grouped[metric].std()
     agent.index = pd.MultiIndex.from_product(
         [agent.index, [name]], names=["regime", "policy"]
     )
@@ -301,6 +314,68 @@ for pct_adv in (1.0, 5.0, 10.0):
 sweep = pd.concat(rows, names=["order", "policy"])
 display(sweep.round(3))
 
+# %% [markdown]
+# ## Bonus: Almgren-Chriss Risk Aversion
+#
+# - The objective becomes `expected cost + risk_aversion * variance`, where
+#   the variance is that of the shortfall from the price noise on the shares
+#   still held
+#   - Each step pays `risk_aversion` times the variance of its price shock,
+#     so the episode return is minus this objective, still without the noise
+# - Its optimum is the Almgren-Chriss schedule, which sells faster early along
+#   a sinh curve and is TWAP when `risk_aversion = 0`
+#   - `rlutils.almgren_chriss_shares()` computes it from the calibration of
+#     each environment
+# - Two risk aversions, in 1/bps: `1e-5` moves the schedule slightly away
+#   from TWAP, `1e-4` sells ~5x the TWAP pace at the first step
+# - The actions go up to 8x the TWAP pace, so that the agent can follow the
+#   faster schedule; TWAP is still the action 1.0
+# - Compare the risk-adjusted cost, since TWAP has the lowest expected cost
+
+# %%
+ac_multiples = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0)
+ac_policies = {
+    "TWAP": lambda env, obs: rlutils.twap_shares(env),
+    "Almgren-Chriss": lambda env, obs: rlutils.almgren_chriss_shares(env),
+}
+rows = {}
+ac_inventory = {}
+for risk_aversion in (1e-5, 1e-4):
+    risk = {"risk_aversion": risk_aversion, "twap_multiples": ac_multiples}
+    env_config = {**train_config, "reward": "expected_cost", **risk}
+    configs = {k: {**v, **risk} for k, v in test_configs.items()}
+    summary_base, inventory_base = evaluate(
+        ac_policies, configs, regime_episodes, risk_aversion=risk_aversion
+    )
+    name = "DQN (risk-averse)"
+    summary_agent, inventory_agent, _ = train_and_evaluate(
+        name, env_config, configs, risk_aversion=risk_aversion
+    )
+    summary_risk = pd.concat([summary_base, summary_agent])
+    rows[f"{risk_aversion:g}"] = summary_risk.loc["all"]
+    ac_inventory[f"{risk_aversion:g}"] = {
+        **inventory_base,
+        name: inventory_agent,
+    }
+risk_summary = pd.concat(rows, names=["risk aversion", "policy"])
+columns = [
+    "expected cost",
+    "variance",
+    "risk-adjusted cost",
+    "risk-adjusted cost std over seeds",
+    "shortfall std",
+]
+display(risk_summary[columns].round(3))
+
+# %% [markdown]
+# - Average fraction of the inventory left at each step for each risk
+#   aversion
+
+# %%
+for risk_aversion, inventory_risk in ac_inventory.items():
+    print("risk aversion:", risk_aversion)
+    rlutils.plot_inventory(inventory_risk)
+
 # %%
 ray.shutdown()
 
@@ -313,5 +388,8 @@ ray.shutdown()
 #   cost, so an agent can at best match it on average
 # - The `expected_cost` reward removes the price noise from training without
 #   changing the objective
-# - The Almgren-Chriss variance penalty (bonus) is where an agent can beat
-#   TWAP, since selling earlier lowers the risk
+# - With the Almgren-Chriss variance penalty, selling earlier lowers the
+#   risk, so the analytic schedule beats TWAP on the risk-adjusted cost
+#   - DQN beats TWAP at the higher risk aversion but stays far from the
+#     analytic schedule, and learns about the same schedule at both risk
+#     aversions
