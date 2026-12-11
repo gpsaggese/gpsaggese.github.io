@@ -331,3 +331,62 @@ class Test_get_gates:
             "version_recorded": True,
             "graded": True,
         }
+
+
+# #############################################################################
+# Test_parse_proc_net_tcp
+# #############################################################################
+
+
+class Test_parse_proc_net_tcp:
+    def test1(self) -> None:
+        """
+        Keep the remote endpoints of IPv4 and IPv6 sockets, and skip listening
+        sockets, loopback peers, and unknown states.
+        """
+        # Prepare inputs: a listener, a connection to 192.168.65.254:11436, a
+        # loopback peer, a TIME_WAIT to 104.16.0.1:443 as an IPv4-mapped IPv6
+        # address, and a socket in the unrecorded state 0A.
+        text = "\n".join(
+            [
+                "  sl  local_address rem_address   st tx_queue rx_queue",
+                "   0: 00000000:1F90 00000000:0000 0A 00000000:00000000",
+                "   1: 0200110A:A1B2 FE41A8C0:2CAC 01 00000000:00000000",
+                "   2: 0100007F:A1B3 0100007F:1F90 01 00000000:00000000",
+                (
+                    "  sl  local_address                         remote_address"
+                    "                        st"
+                ),
+                (
+                    "   0: 0000000000000000FFFF00000200110A:A1B4"
+                    " 0000000000000000FFFF000001001068:01BB 06"
+                ),
+                (
+                    "   1: 0000000000000000FFFF00000200110A:A1B5"
+                    " 0000000000000000FFFF000001001068:01BB 0A"
+                ),
+            ]
+        )
+        # Run test.
+        actual = fitarco.parse_proc_net_tcp(text)
+        # Check outputs.
+        expected = [
+            ("192.168.65.254", 11436, "ESTABLISHED"),
+            ("104.16.0.1", 443, "TIME_WAIT"),
+        ]
+        assert actual == expected
+
+    def test2(self) -> None:
+        """
+        Decode an IPv4-mapped IPv6 peer as its IPv4 address.
+        """
+        # Prepare inputs.
+        text = (
+            "   0: 0000000000000000FFFF00000200110A:A1B4"
+            " 0000000000000000FFFF0000010010AC:01BB 06"
+        )
+        # Run test.
+        actual = fitarco.parse_proc_net_tcp(text)
+        # Check outputs.
+        expected = [("172.16.0.1", 443, "TIME_WAIT")]
+        assert actual == expected

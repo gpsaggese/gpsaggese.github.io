@@ -358,7 +358,13 @@ def classify_env(
 
 
 # Command lines of the run of an agent, not of its install.
-_RUN_PATTERNS = {"goose": r"goose run\b", "aider": r"aider --yes\b"}
+_RUN_PATTERNS = {
+    "goose": r"goose run\b",
+    "aider": r"aider --yes\b",
+    # The install also runs a process named `opencode`, e.g., `npm i -g
+    # opencode-ai`: match only the launch of the agent.
+    "opencode": r"opencode --model=\S+ run\b",
+}
 
 
 def check_agent_env(
@@ -406,7 +412,156 @@ _VERSION_COMMANDS = {
     ' [ -x "$b" ] && "$b" --version && break; done',
     "aider": "for b in /root/.local/bin/aider /home/*/.local/bin/aider; do"
     ' [ -x "$b" ] && "$b" --version && break; done',
+    # The adapter installs OpenCode with the npm of the Node of nvm: print both.
+    "opencode": "for b in /root/.nvm/versions/node/*/bin/opencode"
+    " /home/*/.nvm/versions/node/*/bin/opencode; do"
+    ' [ -x "$b" ] && echo "opencode $("$b" --version)"'
+    ' && echo "node $("$(dirname "$b")/node" --version)" && break; done',
 }
+
+
+# #############################################################################
+# Connections of the agent container
+# #############################################################################
+
+# The states of `/proc/net/tcp` that the sampler records.
+_TCP_STATES = {
+    "01": "ESTABLISHED",
+    "02": "SYN_SENT",
+    "04": "FIN_WAIT1",
+    "05": "FIN_WAIT2",
+    "06": "TIME_WAIT",
+    "08": "CLOSE_WAIT",
+    "09": "LAST_ACK",
+}
+# Agents whose container connections the runner samples.
+CONNECTION_AGENTS = ("opencode",)
+DEFAULT_CONNECTION_SAMPLE_S = 1.0
+
+
+def _decode_proc_address(text: str) -> Tuple[str, int]:
+    """
+    Decode an address of `/proc/net/tcp` or `/proc/net/tcp6`.
+
+    :param text: e.g., `0100007F:1F90`, i.e., 127.0.0.1 port 8080
+    :return: the IP address and the port
+    """
+    host_hex, port_hex = text.split(":")
+    raw = bytes.fromhex(host_hex)
+    # The kernel prints each 32-bit word in host order, little-endian here.
+    words = [raw[i : i + 4][::-1] for i in range(0, len(raw), 4)]
+    packed = b"".join(words)
+    if len(packed) == 4:
+        ip = socket.inet_ntop(socket.AF_INET, packed)
+    else:
+        ip = socket.inet_ntop(socket.AF_INET6, packed)
+        if ip.startswith("::ffff:") and "." in ip:
+            ip = ip.removeprefix("::ffff:")
+    return ip, int(port_hex, 16)
+
+
+def parse_proc_net_tcp(text: str) -> List[Tuple[str, int, str]]:
+    """
+    Return the remote endpoints of the TCP sockets in `/proc/net/tcp*`.
+
+    Listening sockets and loopback peers are skipped.
+
+    :param text: the content of `/proc/net/tcp` and `/proc/net/tcp6`
+    :return: the remote IP address, the remote port, and the state
+    """
+    endpoints = []
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) < 4 or fields[3] not in _TCP_STATES:
+            continue
+        try:
+            ip, port = _decode_proc_address(fields[2])
+        except ValueError:
+            continue
+        if port == 0 or ip in ("127.0.0.1", "::1"):
+            continue
+        endpoints.append((ip, port, _TCP_STATES[fields[3]]))
+    return endpoints
+
+
+class ConnectionSampler(threading.Thread):
+    """
+    Record the remote TCP endpoints of the agent container while a job runs.
+
+    The sampler reads `/proc/net/tcp*` of the container every
+    `sample_s` seconds: a connection that opens and closes between 2 samples,
+    without a `TIME_WAIT` state on the container side, is missed.
+    """
+
+    def __init__(self, task_name: str, sample_s: float) -> None:
+        super().__init__(daemon=True)
+        self._task_name = task_name
+        self._sample_s = sample_s
+        self._stop_event = threading.Event()
+        self.endpoints: Dict[str, Dict[str, Any]] = {}
+        self.host_names: Dict[str, str] = {}
+        self.n_samples = 0
+
+    def sample(self) -> None:
+        container = find_containers(self._task_name).get("agent")
+        if container is None:
+            return
+        if not self.host_names:
+            rc, out = _run(
+                [
+                    "docker",
+                    "exec",
+                    container,
+                    "getent",
+                    "ahostsv4",
+                    "host.docker.internal",
+                ]
+            )
+            if rc == 0 and out.split():
+                self.host_names[out.split()[0]] = "host.docker.internal"
+        rc, out = _run(
+            [
+                "docker",
+                "exec",
+                "-u",
+                "0",
+                container,
+                "cat",
+                "/proc/net/tcp",
+                "/proc/net/tcp6",
+            ]
+        )
+        if rc != 0:
+            return
+        self.n_samples += 1
+        now = _now_utc()
+        for ip, port, state in parse_proc_net_tcp(out):
+            key = f"{ip}:{port}"
+            endpoint = self.endpoints.setdefault(
+                key, {"first_utc": now, "states": []}
+            )
+            endpoint["last_utc"] = now
+            if state not in endpoint["states"]:
+                endpoint["states"].append(state)
+
+    def run(self) -> None:
+        while not self._stop_event.wait(self._sample_s):
+            self.sample()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        self.join(timeout=60)
+
+    def summary(self) -> Dict[str, Any]:
+        endpoints = {
+            key: {**value, "name": self.host_names.get(key.rsplit(":", 1)[0])}
+            for key, value in sorted(self.endpoints.items())
+        }
+        return {
+            "sample_s": self._sample_s,
+            "n_samples": self.n_samples,
+            "endpoints": endpoints,
+        }
 
 
 def get_installed_version(container: str, agent: str) -> Optional[str]:
@@ -869,6 +1024,9 @@ def run_config(
     task_name = os.path.basename(os.path.normpath(task_dir))
     agent = config["harbor_agent"]
     monitor = Monitor(task_name, agent, get_dummy_values(config), sample_s)
+    connections: Optional[ConnectionSampler] = None
+    if agent in CONNECTION_AGENTS:
+        connections = ConnectionSampler(task_name, DEFAULT_CONNECTION_SAMPLE_S)
     monitor.sample("before")
     started_utc = _now_utc()
     start = time.monotonic()
@@ -876,6 +1034,8 @@ def run_config(
     launcher_rc: Optional[int] = None
     try:
         monitor.start()
+        if connections is not None:
+            connections.start()
         cmd = [
             sys.executable,
             _LAUNCHER,
@@ -890,6 +1050,8 @@ def run_config(
         launcher_rc = subprocess.call(cmd)
     finally:
         monitor.stop()
+        if connections is not None:
+            connections.stop()
         _stop_proxy(proxy)
     wall_s = round(time.monotonic() - start, 1)
     monitor.sample("after")
@@ -923,6 +1085,8 @@ def run_config(
         "containers_seen": monitor.containers_seen,
         "leftovers": _list_leftovers(task_name),
     }
+    if connections is not None:
+        summary["agent_connections"] = connections.summary()
     summary["gates"] = get_gates(summary)
     text = json.dumps(summary, indent=2, sort_keys=False)
     text = text.replace(_PROJECT_DIR, "<project>")

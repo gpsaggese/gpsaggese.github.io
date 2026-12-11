@@ -49,3 +49,21 @@
   by the user on 2026-12-11: see `D65` in `docs/03-decisions.md`
 - `A6` and `A6b` stay as feasibility results and are not in the denominator of the
   formal financial trials
+
+## OpenCode: A7
+
+- `A7` is OpenCode 1.19.6 on the local `qwen3:8b` of `A5`, through the proxy only:
+  see `A7.json`; the plan and the offline pre-flight are in `plan_A7.json`, the
+  results in `results_A7.json`
+
+| Framework | Version | Model | Job | Agent-side execution | Output | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| OpenCode (`A7`) | 1.19.6, Node v22.24.0 | `ollama/qwen3:8b` | `qual.A7`, `b965fe76-590b-4a03-a5bb-cc12244c811a` | Partly: one inline `python3 -c` piped to the missing `jq`; no script written; then 14 `sudo apt-get` attempts until the 600 s timeout | `output/result.json` empty (0 bytes); no `compute.py` | Not qualified |
+
+- Thinking: off, verified on all 33 requests
+- One external endpoint, `104.16.1.34:443`, was still seen in the agent phase; its
+  host and purpose are unknown
+- Reviewed by the user on 2026-12-11: all 33 logged model requests went to the
+  local `qwen3:8b`; one external HTTPS connection remains unattributed
+- Hypothesis, not observed: the compaction after every step came from prompts of
+  about 6.4k tokens above the 6,144 tokens that the 2,048-token output limit leaves
