@@ -1,3 +1,72 @@
+# How to run your docker container
+
+### Step 1: Default
+
+- All commands should be run from inside the project directory
+  ```bash
+  > cd tutorials/$UmdTask822_DATA605_Fall2026_igraph_Project_Description
+  ```
+
+- To build the container for a project
+  ```bash
+  > cd $UmdTask822_DATA605_Fall2026_igraph_Project_Description
+  # Build the container.
+  > docker_build.sh
+  # Build without cache (pass extra args after -v).
+  > docker_build.sh --no-cache
+  # Test the container.
+  > docker_bash.sh ls
+  ```
+
+- Enable verbose (trace) output with `-v`
+  ```bash
+  > docker_build.sh -v
+  > docker_bash.sh -v
+  ```
+
+- Get help for any docker script
+  ```bash
+  > docker_build.sh -h
+  > docker_jupyter.sh -h
+  ```
+
+- Start Jupyter
+  ```bash
+  > docker_jupyter.sh
+  # Go to localhost:8888
+  ```
+
+- Start Jupyter on a specific port with vim support
+  ```bash
+  > docker_jupyter.sh -p 8890 -u
+  # Go to localhost:8890
+  ```
+
+### Step 1: Alternatively, if you have Windows
+- Install/Open Docker Desktop
+- In Powershell, navigate to project folder. Make sure you are in the folder with Dockerfile.
+- Create container
+  ```bash
+  > docker run -it --rm -p 8888:8888 -v "${PWD}:/workspace" my-project:latest bash
+  ```
+- Move pointer to workspace. There should be a # to the left of your cursor.
+  ```bash
+  >  cd /workspace
+  >  jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+  ```
+- Among the output, there should be a link that starts with "http://46c7efcfc840:8888/lab?token=". Copy what is left of that equals sign.
+- Go to http://localhost:8888 in your browser.
+- Paste your token id into the browser.
+
+
+Get coding!
+
+
+---
+Older Code
+----
+
+
 # Summary
 This directory contains a Docker-based development environment template with:
 
