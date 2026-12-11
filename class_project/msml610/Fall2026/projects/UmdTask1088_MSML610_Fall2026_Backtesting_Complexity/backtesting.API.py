@@ -38,27 +38,24 @@ rng = np.random.default_rng(1234)
 train = rng.normal(0, 0.01, size=(10, 756))
 test = rng.normal(0, 0.01, size=(10, 252))
 train_scores = utils.annualized_sharpe(train)
-test_scores = utils.annualized_sharpe(test)
 
 # %% [markdown]
 # ## Freeze the winner before evaluating it
 #
-# Sort only by the in-sample column. The row index identifies the same
-# candidate in the two time periods.
+# Rank the strategies using only the first three years. Keep the winner's
+# row number so we can check that same strategy in year four.
 
 # %%
-scores = pd.DataFrame({"IS Sharpe": train_scores, "OOS Sharpe": test_scores})
+scores = pd.DataFrame({"IS Sharpe": train_scores})
 scores.index.name = "Candidate"
+winner = train_scores.argmax()
 display(scores.sort_values("IS Sharpe", ascending=False).round(3))
+print(f"Winner = {winner}")
+print(f"Selected IS Sharpe = {train_scores[winner]:.3f}")
 
 # %%
-winner = train_scores.argmax()
-best_is, same_oos = utils.select_winners(
-    train_scores[None, :], test_scores[None, :], [len(train_scores)]
-)
-print(f"Winner = {winner}")
-print(f"Selected IS Sharpe = {best_is[0, 0]:.3f}")
-print(f"Same winner's OOS Sharpe = {same_oos[0, 0]:.3f}")
+winner_oos = utils.annualized_sharpe(test[winner])
+print(f"Same winner's OOS Sharpe = {winner_oos:.3f}")
 
 # %% [markdown]
 # A single winner can get lucky twice. The companion experiment repeats

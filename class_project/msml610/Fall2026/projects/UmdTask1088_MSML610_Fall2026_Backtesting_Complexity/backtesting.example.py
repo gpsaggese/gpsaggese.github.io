@@ -80,14 +80,24 @@ plt.show()
 # - At $N=1$, no strategy selection occurs. The mean gap should be near zero.
 # - As $N$ grows, the maximum IS score can only increase or stay constant.
 #   Fresh OOS scores still have expectation zero under this model.
-# - The proposed $VC_{\mathrm{eff}}=VC(\mathcal H)+\log N$ adds a search
-#   term to complexity. Mapping it to an observed Sharpe gap requires
-#   further assumptions. We fit both $\log N$ and $\sqrt{\log N}$ with
-#   intercepts because maxima of independent Gaussian scores grow on
-#   a square-root-log scale in the large-sample approximation.
-# - The fits describe the grid of mean gaps. Shared candidate pools make
-#   neighboring points dependent. A high $R^2$ alone cannot establish
-#   the proposed VC relationship or its applicability to market returns.
+#
+# ### Why fit the gap against $\log N$?
+#
+# The project proposes $VC_{\mathrm{eff}}(N) = VC(\mathcal H) + \log N$.
+# If we hold $VC(\mathcal H)$ fixed, the extra complexity of testing $N$
+# strategies instead of one is
+#
+# $$
+# VC_{\mathrm{eff}}(N) - VC_{\mathrm{eff}}(1) = \log N.
+# $$
+#
+# We fit the mean Sharpe gap against this search term. A fixed baseline
+# would just shift the intercept. The fit does not estimate the VC dimension.
+#
+# We also fit $\sqrt{\log N}$ because the maximum of independent Gaussian
+# scores grows roughly at that rate. The 13 candidate pools overlap, so
+# their mean gaps are dependent. A high $R^2$ alone cannot confirm the
+# proposed VC relationship.
 #
 # ## References
 #
