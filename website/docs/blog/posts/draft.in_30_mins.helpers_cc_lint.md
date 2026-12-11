@@ -27,10 +27,12 @@ breaks
 
 - Teams write their conventions down: how to name functions, write docstrings,
   log, format markdown
-- Reading a rule does not mean following it, so files drift from the rules
+- Teams read their rules but do not always follow them, so files drift from the
+  rules
 - [`linters2/cc_lint.py`](https://github.com/causify-ai/helpers/blob/master/linters2/cc_lint.py)
-  closes the gap: it starts Claude Code with the rules for a file type and asks
-  it to apply them to the file
+  closes the gap: it starts
+  [Claude Code](https://code.claude.com/docs/en/overview) with the rules for a
+  file type and asks it to apply them to the file
 - The rules are plain markdown files in `.claude/skills/`, e.g.,
   `coding.rules.md`, `markdown.rules.md`, `text.rules.md`
 - It picks the rules from the file name when no option is given:
@@ -98,8 +100,9 @@ breaks
     def add(a, b):
         return a+b
     ```
-- Costs are the real cost of each run: in `session` mode, the `total cost`
-  printed at the end is too high, e.g., $1.49 for a $0.21 run
+- Costs are the [real cost of each run](how_to.Count_cost.md): in `session`
+  mode, the `total cost` printed at the end is too high, e.g., $1.49 for a $0.21
+  run
 
 ## Setup
 
@@ -112,7 +115,8 @@ breaks
     ```bash
     > pip install claude-agent-sdk tqdm
     ```
-- Install Claude Code and log in: `cc_lint.py` runs it for every rule
+- [Install Claude Code](https://code.claude.com/docs/en/setup) and log in:
+  `cc_lint.py` runs it for every rule
 - The examples call `cc_lint.py`: from the repo root, it is
   `python linters2/cc_lint.py`
 - For markdown files, start Docker, which `lint_text.py` needs
@@ -282,8 +286,8 @@ breaks
 
 ## Choose the Model
 
-- `--model` picks another model (default as of Dec 2026:
-  `claude-haiku-4-5-20251001`)
+- `--model` picks [another model](how_to.Compare_LLM_models.md) (default as of
+  Dec 2026: `claude-haiku-4-5-20251001`)
 
 # Comparison with Alternatives
 
@@ -292,8 +296,9 @@ breaks
   `NO-OP` answer, no resume, no TODO mode
 - [`llm_cli.py`](in_30_mins.helpers_llm_cli.md): one prompt applied to a file,
   not rule by rule
-- Classic linters like `ruff` or `pylint`: fixed rules written in code, so they
-  cannot apply a team's written rules
+- Classic linters like [`ruff`](https://docs.astral.sh/ruff/) or
+  [`pylint`](https://pylint.readthedocs.io/): fixed rules written in code, so
+  they cannot apply a team's written rules
 
 # References
 
