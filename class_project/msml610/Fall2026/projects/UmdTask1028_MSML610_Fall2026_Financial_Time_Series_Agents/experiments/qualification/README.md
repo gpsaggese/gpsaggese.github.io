@@ -67,3 +67,17 @@
   local `qwen3:8b`; one external HTTPS connection remains unattributed
 - Hypothesis, not observed: the compaction after every step came from prompts of
   about 6.4k tokens above the 6,144 tokens that the 2,048-token output limit leaves
+
+## OpenCode: A7b Not Run
+
+- OpenCode 1.19.6 rejects a model limit with the 8,192-token context and no output
+  limit ("Missing key ... limit.output"); without any limit it resolves context 0
+  and output 0: see `A7b_check.json`
+- So no single change omits the output limit and keeps the context; A7b was not run
+- Status of A7b: configuration checked, no trial run
+
+## Decision on OpenCode
+
+- OpenCode is closed, decided by the user on 2026-12-11: `A7` not qualified (job
+  `qual.A7`, result unchanged), `A7b` configuration checked, no trial run: see `D66`
+  in `docs/03-decisions.md`

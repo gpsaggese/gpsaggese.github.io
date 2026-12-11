@@ -1266,3 +1266,15 @@
   - The cause stays unknown: no trace shows whether Aider with `--yes` runs a
     proposed shell command
 - **Status**: decided by the user on 2026-12-11
+
+### `D66` (OpenCode is closed; the pilot uses Goose only)
+
+- **Decision**: close the qualification of OpenCode
+  - `A7` (OpenCode 1.19.6 on the local `qwen3:8b`, job `qual.A7`): not qualified;
+    the result stays as observed in `experiments/qualification/results_A7.json`
+  - `A7b` (`A7` without the 2,048-token output limit): configuration checked, no
+    trial run; OpenCode 1.19.6 needs an output limit whenever the 8,192-token
+    context is set
+  - Neither enters the denominator of the formal financial trials
+  - The 3-case pilot runs Goose `A5` only
+- **Status**: decided by the user on 2026-12-11
