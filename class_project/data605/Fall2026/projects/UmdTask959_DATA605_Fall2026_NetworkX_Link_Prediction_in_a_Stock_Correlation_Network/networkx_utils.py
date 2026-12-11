@@ -1,6 +1,7 @@
 """
 Utility functions for the NetworkX notebooks: loading the cached stock data,
-building the correlation network, and describing it.
+building the correlation network, describing it, scoring candidate links, and
+detecting communities.
 
 Import as:
 
@@ -9,13 +10,14 @@ import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_Netwo
 
 import logging
 import os
-from typing import Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import sklearn.metrics
 
 import helpers.hdbg as hdbg
 import helpers.hnotebook as hnotebo
@@ -197,6 +199,136 @@ def compute_graph_stats(graph: nx.Graph) -> pd.DataFrame:
 
 
 # #############################################################################
+# Link prediction.
+# #############################################################################
+
+
+def get_candidate_pairs(graph: nx.Graph) -> List[Tuple[str, str]]:
+    """
+    List every pair of nodes that is not linked, once, in a fixed order.
+
+    :param graph: graph whose missing links are the candidates
+    :return: unlinked pairs, each written with its nodes in sorted order, and
+        the list sorted
+    """
+    pairs = sorted(tuple(sorted(pair)) for pair in nx.non_edges(graph))
+    return pairs
+
+
+def compute_link_scores(
+    graph: nx.Graph, pairs: List[Tuple[str, str]]
+) -> pd.DataFrame:
+    """
+    Score candidate pairs with three neighborhood-based link predictors.
+
+    The scores use only the structure of `graph`, not its edge weights:
+    - `jaccard`: shared neighbors divided by the union of the neighbors
+    - `adamic_adar`: shared neighbors, each weighted by $1 / \\log(degree)$, so
+      a shared neighbor with few links counts more
+    - `preferential_attachment`: product of the two degrees
+
+    :param graph: graph the scores are computed on
+    :param pairs: pairs to score, e.g., from `get_candidate_pairs()`
+    :return: one row per pair with `ticker_1`, `ticker_2`, and one column per
+        score, in the order of `pairs`
+    """
+    scores = pd.DataFrame(pairs, columns=["ticker_1", "ticker_2"])
+    for name, func in [
+        ("jaccard", nx.jaccard_coefficient),
+        ("adamic_adar", nx.adamic_adar_index),
+        ("preferential_attachment", nx.preferential_attachment),
+    ]:
+        # Each predictor returns a lazy iterator of `(u, v, score)` triples in
+        # the order of `pairs`.
+        scores[name] = [score for _, _, score in func(graph, pairs)]
+    return scores
+
+
+# #############################################################################
+# Communities.
+# #############################################################################
+
+
+def detect_communities(graph: nx.Graph, seed: int) -> List[Set[str]]:
+    """
+    Partition the nodes with the Louvain method, ignoring edge weights.
+
+    Louvain is randomized, so a fixed `seed` makes the partition reproducible.
+    Edge weights are ignored so that the communities, like the link scores,
+    depend only on which pairs are linked. Isolated nodes form communities of
+    their own.
+
+    :param graph: graph to partition
+    :param seed: seed of the Louvain method
+    :return: communities ordered by size, largest first, then by their
+        alphabetically first node
+    """
+    communities = nx.community.louvain_communities(
+        graph, weight=None, seed=seed
+    )
+    communities = sorted(communities, key=lambda c: (-len(c), min(c)))
+    return communities
+
+
+def _get_community_labels(communities: List[Set[str]]) -> Dict[str, int]:
+    """
+    Map each node to the index of its community.
+
+    :param communities: partition of the nodes
+    :return: community index of each node
+    """
+    labels = {
+        node: idx
+        for idx, community in enumerate(communities)
+        for node in community
+    }
+    return labels
+
+
+def compute_nmi(communities: List[Set[str]], sectors: pd.Series) -> float:
+    """
+    Compare a partition with the GICS sectors by normalized mutual information.
+
+    NMI is 1 when the communities match the sectors exactly, up to renaming,
+    and close to 0 when knowing one says nothing about the other.
+
+    :param communities: partition of the nodes, e.g., from
+        `detect_communities()`
+    :param sectors: GICS sector of each node, indexed by node
+    :return: normalized mutual information between the two labelings
+    """
+    labels = _get_community_labels(communities)
+    nodes = sorted(labels)
+    hdbg.dassert_is_subset(nodes, sectors.index)
+    nmi = sklearn.metrics.normalized_mutual_info_score(
+        [sectors[node] for node in nodes], [labels[node] for node in nodes]
+    )
+    return float(nmi)
+
+
+def add_same_community_flag(
+    scores: pd.DataFrame, communities: List[Set[str]]
+) -> pd.DataFrame:
+    """
+    Add a `same_community` score: 1 if both tickers share a community, else 0.
+
+    :param scores: one row per pair with `ticker_1` and `ticker_2`
+    :param communities: partition of the nodes, e.g., from
+        `detect_communities()`
+    :return: a copy of `scores` with the extra `same_community` column
+    """
+    labels = _get_community_labels(communities)
+    hdbg.dassert_is_subset(
+        set(scores["ticker_1"]) | set(scores["ticker_2"]), labels
+    )
+    scores = scores.copy()
+    scores["same_community"] = (
+        scores["ticker_1"].map(labels) == scores["ticker_2"].map(labels)
+    ).astype(int)
+    return scores
+
+
+# #############################################################################
 # Plots.
 # #############################################################################
 
@@ -242,4 +374,55 @@ def plot_degree_histogram(
     ax.set_xlabel("Degree")
     ax.set_ylabel("Number of nodes")
     ax.legend()
+    plt.show()
+
+
+def plot_graph(
+    graph: nx.Graph,
+    *,
+    figsize: Optional[Tuple[int, int]] = None,
+) -> None:
+    """
+    Draw a graph with nodes colored by sector and sized by degree.
+
+    Edge width grows with the `weight` attribute when edges have one. The
+    layout uses a fixed seed, so the drawing is the same on every run.
+
+    :param graph: graph whose nodes carry a `sector` attribute
+    :param figsize: figure size, by default the notebook's
+    """
+    if figsize is None:
+        figsize = plt.rcParams["figure.figsize"]
+    _, ax = plt.subplots(figsize=figsize)
+    pos = nx.spring_layout(graph, seed=0)
+    # One color per sector, assigned in alphabetical order of the sectors.
+    sectors = nx.get_node_attributes(graph, "sector")
+    sector_names = sorted(set(sectors.values()))
+    colors = sns.color_palette(n_colors=len(sector_names))
+    palette = dict(zip(sector_names, colors))
+    node_colors = [palette[sectors[node]] for node in graph.nodes]
+    # Size nodes by degree, with a minimum so that isolated nodes stay visible.
+    node_sizes = [300 + 300 * degree for _, degree in graph.degree()]
+    edge_widths = [
+        1 + 4 * weight
+        for _, _, weight in graph.edges(data="weight", default=0)
+    ]
+    nx.draw_networkx(
+        graph,
+        pos=pos,
+        ax=ax,
+        node_color=node_colors,
+        node_size=node_sizes,
+        width=edge_widths,
+        edge_color="gray",
+    )
+    # Add a legend entry per sector.
+    for name in sector_names:
+        ax.scatter([], [], color=palette[name], label=name)
+    ax.legend(loc="best")
+    ax.set_title(
+        f"{graph.number_of_nodes()} nodes, {graph.number_of_edges()} edges; "
+        "color: sector, size: degree, width: weight"
+    )
+    ax.set_axis_off()
     plt.show()

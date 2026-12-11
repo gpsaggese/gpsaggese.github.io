@@ -21,19 +21,24 @@
 #   predicts which pairs become linked in 2025
 # - The pedagogical arc:
 #   - Build the 2024 graph and describe it
+#   - Score every unlinked pair and detect communities on the 2024 graph
 
 # %%
-# !pip install -q networkx==3.7
+# !pip install -q networkx==3.7 scikit-learn==1.9.1
 
 import networkx as nx
+import sklearn
 
 print("networkx version: ", nx.__version__)
+print("scikit-learn version: ", sklearn.__version__)
 
 # %%
 # %load_ext autoreload
 # %autoreload 2
 
 import logging
+
+import pandas as pd
 
 # %%
 import helpers.hintrospection as hintros
@@ -179,3 +184,85 @@ utils.plot_degree_histogram(graph_2024)
 
 # %%
 hintros.print_obj_info(utils.plot_degree_histogram)
+
+# %% [markdown]
+# # Part 2: Link Scores and Communities on the 2024 Graph
+
+# %% [markdown]
+# ## Cell 2.1: List the Candidate Pairs
+#
+# - A candidate is a pair of tickers not linked in 2024
+# - All scores below use the 2024 graph only; 2025 will only supply the labels
+
+# %%
+# List every unlinked pair of the 2024 graph.
+candidates = utils.get_candidate_pairs(graph_2024)
+
+print("len(candidates)=", len(candidates))
+# Outcome: 4455 candidates, the 4950 pairs minus the 495 edges.
+
+# %% [markdown]
+# ## Cell 2.2: Score the Candidate Pairs
+#
+# - `jaccard` and `adamic_adar` count shared neighbors
+# - `preferential_attachment` multiplies the two degrees
+
+# %%
+# Compute the three link scores of every candidate pair.
+scores_2024 = utils.compute_link_scores(graph_2024, candidates)
+
+display(scores_2024.describe().round(3))
+# Outcome: at least half of the candidates share no neighbor, so their
+# `jaccard` and `adamic_adar` are 0.
+
+# %%
+# Show the candidates with the most shared neighbors.
+display(
+    scores_2024.sort_values("adamic_adar", ascending=False).head(5).round(3)
+)
+# Outcome: the top pairs share many neighbors and involve high-degree tickers.
+
+# %% [markdown]
+# ## Cell 2.3: Detect Communities
+#
+# - Louvain on the 2024 graph, with a fixed seed because the method is randomized
+# - Edge weights are ignored (`weight=None`), although every edge stores its
+#   correlation
+#   - The communities then depend only on which pairs are linked, as the three
+#     link scores do
+#   - So the same-community flag is comparable with those scores
+#   - How well the correlation itself predicts is a separate question, answered by
+#     using it as a baseline
+
+# %%
+# Partition the 2024 graph and count the tickers per community.
+communities_2024 = utils.detect_communities(graph_2024, 42)
+community_sizes = pd.Series(
+    [len(community) for community in communities_2024], name="tickers"
+)
+
+display(community_sizes.to_frame().T)
+# Outcome: a few large communities, plus one community per isolated ticker.
+
+# %% [markdown]
+# ## Cell 2.4: Compare the Communities With the Sectors
+
+# %%
+# Measure how much the communities and the GICS sectors agree.
+nmi_2024 = utils.compute_nmi(communities_2024, sectors)
+
+print("nmi_2024=", round(nmi_2024, 3))
+# Outcome: well above 0 and well below 1: the communities follow the sectors
+# only in part.
+
+# %% [markdown]
+# ## Cell 2.5: Add the Same-Community Flag
+
+# %%
+# Flag the candidate pairs whose tickers share a community.
+scores_2024 = utils.add_same_community_flag(scores_2024, communities_2024)
+
+same_community_share = scores_2024["same_community"].mean()
+
+print("same_community_share=", round(same_community_share, 3))
+# Outcome: a small share of the candidates fall in the same community.

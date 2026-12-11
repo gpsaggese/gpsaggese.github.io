@@ -120,3 +120,170 @@ class Test_build_correlation_graph(hunitest.TestCase):
             f"isolates={sorted(nx.isolates(graph))}"
         )
         self.assert_equal(actual, expected)
+
+
+def _get_two_triangles() -> nx.Graph:
+    """
+    Build two triangles joined by one edge, plus an isolated node.
+
+    - Triangle `A-B-C` and triangle `D-E-F`, joined by the bridge `C-D`
+    - `G` has no edge
+
+    :return: the graph, with no edge weights
+    """
+    graph = nx.Graph()
+    graph.add_nodes_from(["A", "B", "C", "D", "E", "F", "G"])
+    graph.add_edges_from(
+        [("A", "B"), ("A", "C"), ("B", "C"), ("C", "D")]
+        + [("D", "E"), ("D", "F"), ("E", "F")]
+    )
+    return graph
+
+
+# #############################################################################
+# Test_get_candidate_pairs
+# #############################################################################
+
+
+class Test_get_candidate_pairs(hunitest.TestCase):
+    """
+    Test `networkx_utils.get_candidate_pairs()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a path `A-B-C` has the single candidate pair `A-C`.
+        """
+        # Prepare inputs.
+        graph = nx.Graph([("B", "A"), ("C", "B")])
+        # Prepare outputs.
+        expected = "[('A', 'C')]"
+        # Run test.
+        actual = nxutils.get_candidate_pairs(graph)
+        # Check outputs.
+        self.assert_equal(str(actual), expected)
+
+
+# #############################################################################
+# Test_compute_link_scores
+# #############################################################################
+
+
+class Test_compute_link_scores(hunitest.TestCase):
+    """
+    Test `networkx_utils.compute_link_scores()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the three scores of `A-D`, which share only the neighbor `C`.
+
+        - `jaccard`: 1 shared neighbor out of {B, C, E, F} = 0.25
+        - `adamic_adar`: 1 / log(3), since `C` has degree 3
+        - `preferential_attachment`: degree 2 times degree 3 = 6
+        """
+        # Prepare inputs.
+        graph = _get_two_triangles()
+        pairs = [("A", "D"), ("A", "G")]
+        # Prepare outputs.
+        expected = """
+        ticker_1 ticker_2  jaccard  adamic_adar  preferential_attachment
+        0        A        D     0.25       0.9102                        6
+        1        A        G     0.00       0.0000                        0
+        """
+        # Run test.
+        actual = nxutils.compute_link_scores(graph, pairs)
+        # Check outputs.
+        self.assert_equal(
+            actual.round(4).to_string(), expected, dedent=True, fuzzy_match=True
+        )
+
+
+# #############################################################################
+# Test_detect_communities
+# #############################################################################
+
+
+class Test_detect_communities(hunitest.TestCase):
+    """
+    Test `networkx_utils.detect_communities()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the two triangles are two communities and `G` is alone.
+        """
+        # Prepare inputs.
+        graph = _get_two_triangles()
+        seed = 42
+        # Prepare outputs.
+        expected = "[['A', 'B', 'C'], ['D', 'E', 'F'], ['G']]"
+        # Run test.
+        communities = nxutils.detect_communities(graph, seed)
+        # Check outputs.
+        actual = [sorted(community) for community in communities]
+        self.assert_equal(str(actual), expected)
+
+
+# #############################################################################
+# Test_compute_nmi
+# #############################################################################
+
+
+class Test_compute_nmi(hunitest.TestCase):
+    """
+    Test `networkx_utils.compute_nmi()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that communities matching the sectors up to renaming give 1.
+        """
+        # Prepare inputs.
+        communities = [{"A", "B"}, {"C", "D"}]
+        sectors = pd.Series(
+            {"A": "Energy", "B": "Energy", "C": "Utilities", "D": "Utilities"}
+        )
+        # Run test.
+        actual = nxutils.compute_nmi(communities, sectors)
+        # Check outputs.
+        self.assertEqual(round(actual, 6), 1.0)
+
+    def test2(self) -> None:
+        """
+        Test that communities that split every sector evenly give 0.
+        """
+        # Prepare inputs.
+        communities = [{"A", "C"}, {"B", "D"}]
+        sectors = pd.Series(
+            {"A": "Energy", "B": "Energy", "C": "Utilities", "D": "Utilities"}
+        )
+        # Run test.
+        actual = nxutils.compute_nmi(communities, sectors)
+        # Check outputs.
+        self.assertEqual(round(actual, 6), 0.0)
+
+
+# #############################################################################
+# Test_add_same_community_flag
+# #############################################################################
+
+
+class Test_add_same_community_flag(hunitest.TestCase):
+    """
+    Test `networkx_utils.add_same_community_flag()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `A-B` share a community and `A-D` do not.
+        """
+        # Prepare inputs.
+        scores = pd.DataFrame({"ticker_1": ["A", "A"], "ticker_2": ["B", "D"]})
+        communities = [{"A", "B", "C"}, {"D", "E", "F"}]
+        # Prepare outputs.
+        expected = "[1, 0]"
+        # Run test.
+        actual = nxutils.add_same_community_flag(scores, communities)
+        # Check outputs.
+        self.assert_equal(str(actual["same_community"].tolist()), expected)
