@@ -53,7 +53,7 @@ def run_variant(events, train, test, categorical_features, variant_name):
 
     predictions_output["baseline_prediction"] = baseline_predictions
 
-    # Ridge chronological cross-validation
+    # Ridge
     unique_train_dates = np.sort(
         train["filing_date"].unique()
     )
@@ -127,7 +127,7 @@ def run_variant(events, train, test, categorical_features, variant_name):
 
     predictions_output["ridge_prediction"] = ridge_predictions
 
-    # Random Forest chronological cross-validation
+    # Random Forest
     rf_cv_results, best_rf_params = model.tune_random_forest(
         X_train,
         y_train,
@@ -179,7 +179,7 @@ def main():
         subset=[model.TARGET]
     ).copy()
 
-    # Exclude during-market announcements from both experiments
+    # Exclude during-market announcements from both
     events = events[
         events["market_period"].isin(
             ["pre_market", "after_hours"]
@@ -213,7 +213,7 @@ def main():
     print("Training end:", train["filing_date"].max())
     print("Testing start:", test["filing_date"].min())
 
-    # Variant A: numeric features plus announcement timing
+    # numeric features plus announcement timing
     results_a, predictions_a = run_variant(
         events,
         train,
@@ -222,7 +222,7 @@ def main():
         "with_market_period"
     )
 
-    # Variant B: numeric features only
+    # numeric features only
     results_b, predictions_b = run_variant(
         events,
         train,
@@ -231,7 +231,7 @@ def main():
         "without_market_period"
     )
 
-    # Restore the original model configuration
+    # Restore the original model
     model.CATEGORICAL_FEATURES = ["market_period"]
 
     metrics = pd.DataFrame(results_a + results_b)

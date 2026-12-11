@@ -303,8 +303,7 @@ def extract_earnings_events(ticker, cik):
             re.search(r"(?<!\d)2\.02(?!\d)", items)
         )
 
-        # If metadata does not identify Item 2.02,
-        # inspect the actual primary filing document.
+        # If metadata does not identify Item 2.02,inspect the actual primary filing document.
         if not has_item_202:
 
             try:
@@ -594,7 +593,7 @@ def main():
             "market reaction calculations"
         )
 
-    # Create final dataset
+    # Final dataset
     output = pd.DataFrame(all_results)
 
     if not output.empty:

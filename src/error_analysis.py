@@ -135,7 +135,7 @@ def main():
     print(f"Loaded observations: {len(predictions)}")
     print(f"Models evaluated: {len(MODEL_COLUMNS)}")
 
-    # 1. Overall model performance
+    # 1. Overall performance
     overall = summarize_errors(errors, ["model"])
 
     overall = overall.sort_values("mae")
