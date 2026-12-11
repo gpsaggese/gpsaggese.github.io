@@ -1104,6 +1104,18 @@
   - A skip would be unsafe: a submission that crashes only on a perturbed input
     could then pass every test
 - **Changes** no reward, only the failure labels
+- **Clarification for FTS-01A**: decided by the user on 2026-12-11, before the
+  formal trials, for `test_t6_first_row_empty_and_kept`
+  - If `returns.csv` is readable and structurally usable, a missing first
+    session, or a number as its return, is a financial error; a first session
+    present with an empty return passes the test
+  - A missing, unreadable, empty, or malformed `returns.csv` fails with
+    `output unusable:`: other columns than the contract, a row of the wrong
+    field count, a date that is not `YYYY-MM-DD`, several rows of the first
+    session, or a return of the first session that is neither empty nor a
+    finite number, e.g., text or `NaN`
+  - The test finds the first session by its date; `T2` checks the row order
+  - The rewards, the tolerances, and the expected outputs do not change
 - **Status**: adopted by the coordinator on 2026-12-05, for the user to confirm before
   the protocol freeze
 

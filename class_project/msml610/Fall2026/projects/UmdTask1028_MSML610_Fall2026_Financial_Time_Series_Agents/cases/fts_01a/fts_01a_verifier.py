@@ -69,6 +69,10 @@ _PRICES_FILE = "prices.csv"
 _RETURNS_FILE = "returns.csv"
 _RETURN_COLUMN = "simple_return"
 
+# Start of the message of a `T6` failure on an output that the test cannot
+# check, which does not count toward the tag of the test (`D59`).
+_UNUSABLE = "output unusable:"
+
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _INT_RE = re.compile(r"-?\d+")
 _HIDDEN_RE = re.compile(r"hidden_[1-9][0-9]*")
@@ -304,6 +308,66 @@ def _describe_run(outcome: fitagrad.RunOutcome) -> str:
     return text
 
 
+def _unusable(message: str) -> AssertionError:
+    """
+    Return the failure of a `T6` test whose output it cannot check (`D59`).
+    """
+    return AssertionError(f"{_UNUSABLE} {message}")
+
+
+def _get_contract_columns(contract: Dict[str, Any], name: str) -> List[str]:
+    """
+    Return the columns of an output of the contract, in the order of its file.
+    """
+    columns = [
+        list(output["columns"])
+        for output in contract["outputs"]
+        if output["file"] == name
+    ]
+    assert len(columns) == 1, f"contract.json has {len(columns)} entries {name}"
+    return columns[0]
+
+
+def _read_usable_records(path: str, columns: List[str]) -> List[Dict[str, str]]:
+    """
+    Read the data rows of a CSV output whose structure a `T6` test can check.
+
+    :param path: path of the output file
+    :param columns: the columns of the output in the contract
+    :return: one dict of text fields per data row
+    :raises AssertionError: `output unusable:` if the file is missing,
+        unreadable, without a data row, without exactly the contract columns,
+        with a row of the wrong field count, or with a date that is not
+        `YYYY-MM-DD` (`D59`)
+    """
+    name = os.path.basename(path)
+    if not _is_regular_file(path):
+        raise _unusable(f"{name} is missing")
+    try:
+        rows = _read_csv_rows(path)
+    except ValueError as e:
+        raise _unusable(f"{name}: {e}") from e
+    if not rows:
+        raise _unusable(f"{name} is empty, without a header row")
+    header = rows[0]
+    if header != columns:
+        raise _unusable(f"{name}: columns {header}, expected {columns}")
+    if len(rows) < 2:
+        raise _unusable(f"{name} has no data row")
+    records = []
+    for row_idx, row in enumerate(rows[1:]):
+        line = row_idx + 2
+        if len(row) != len(header):
+            raise _unusable(f"{name}: line {line} has {len(row)} fields")
+        record = dict(zip(header, row))
+        try:
+            _parse_field(record["date"], "date")
+        except ValueError as e:
+            raise _unusable(f"{name}: line {line} column 'date': {e}") from e
+        records.append(record)
+    return records
+
+
 # #############################################################################
 # Fixtures
 # #############################################################################
@@ -523,15 +587,25 @@ def test_t5_hidden_variant_matches_expected(
 @pytest.mark.parametrize("variant", [_VISIBLE] + _HIDDEN_VARIANTS)
 def test_t6_first_row_empty_and_kept(
     variant: str,
+    contract: Dict[str, Any],
     run_variant: Callable[[str], Tuple[fitagrad.RunOutcome, str]],
 ) -> None:
     """
     Check that the first session keeps its row with an empty return.
 
-    The first session has no previous close, so its return is undefined: the
-    row must be there, first, with an empty field, not dropped and not 0. The
+    The first session has no previous close, so its return is undefined: its
+    row must be there with an empty field, not dropped and not a number. The
     visible variant uses the submitted outputs, a hidden one the run of
-    `solve.py`.
+    `solve.py`. `T2` checks the row order.
+
+    The failure labels follow the clarification of `D59` for FTS-01A:
+    - `output unusable:` if `returns.csv` is missing, unreadable, empty, or
+      malformed: other columns than the contract, a row of the wrong field
+      count, a date that is not `YYYY-MM-DD`, several rows of the first
+      session, or a return of the first session that is neither empty nor a
+      finite number
+    - Otherwise a missing first session, or a number as its return, is a
+      financial error
     """
     if variant == _VISIBLE:
         output_dir = _get_output_dir()
@@ -544,25 +618,31 @@ def test_t6_first_row_empty_and_kept(
     )
     date_idx = input_rows[0].index("date")
     first_date = min(row[date_idx] for row in input_rows[1:])
-    # Check the first row of the output.
-    path = os.path.join(output_dir, _RETURNS_FILE)
-    assert _is_regular_file(path), f"{_RETURNS_FILE} is missing"
-    try:
-        rows = _read_csv_rows(path)
-    except ValueError as e:
-        pytest.fail(f"{_RETURNS_FILE}: {e}")
-    assert len(rows) >= 2, f"{_RETURNS_FILE} has no data row"
-    header, first_row = rows[0], rows[1]
-    assert "date" in header and _RETURN_COLUMN in header, (
-        f"{_RETURNS_FILE}: columns {header} lack 'date' or '{_RETURN_COLUMN}'"
+    # Find the rows of the first session in a usable output.
+    records = _read_usable_records(
+        os.path.join(output_dir, _RETURNS_FILE),
+        _get_contract_columns(contract, _RETURNS_FILE),
     )
-    assert len(first_row) == len(header), f"{_RETURNS_FILE}: bad first row"
-    first = dict(zip(header, first_row))
-    assert first["date"] == first_date, (
-        f"The first row has date '{first['date']}', but the first session"
-        f" '{first_date}' must be kept as the first row"
+    first_rows = [record for record in records if record["date"] == first_date]
+    if len(first_rows) > 1:
+        raise _unusable(
+            f"{_RETURNS_FILE}: the first session '{first_date}' has"
+            f" {len(first_rows)} rows"
+        )
+    assert first_rows, (
+        f"The first session '{first_date}' has no row, but it must be kept"
+        " with an empty return"
     )
-    assert first[_RETURN_COLUMN] == "", (
+    text = first_rows[0][_RETURN_COLUMN]
+    if text != "":
+        try:
+            _parse_field(text, "float")
+        except ValueError as e:
+            raise _unusable(
+                f"{_RETURNS_FILE}: the return of the first session"
+                f" '{first_date}': {e}"
+            ) from e
+    assert text == "", (
         f"The return of the first session '{first_date}' is undefined and must"
-        f" be an empty field, not '{first[_RETURN_COLUMN]}'"
+        f" be an empty field, not '{text}'"
     )

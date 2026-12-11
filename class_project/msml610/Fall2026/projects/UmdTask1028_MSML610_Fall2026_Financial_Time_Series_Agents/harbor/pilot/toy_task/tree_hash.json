@@ -19,7 +19,7 @@
     "toy/tests/docker-compose.yaml": "2d363f3453d6012f35f11fcefe24ce1242e1d82bafa4ec3349ecdf6bfa07122c",
     "toy/tests/expected/hidden_1/returns.csv": "43ca1431c3e40a6ddac49a762c6c19b51aa650403f718dffe0d1950d3f707182",
     "toy/tests/expected/visible/returns.csv": "a7741643bbd6abcb49f6c311b4ed10b22ec1ddb44942282ea3f8ae6171592845",
-    "toy/tests/fin_ts_agents_grading.py": "0ae8da9de55b88c30b92489cb86539e7e31b7463433e2f118f8c5cb7db014872",
+    "toy/tests/fin_ts_agents_grading.py": "1845d380eeb4a44bad39e9812e84ba47c3c3e7c1007e5a5f3350c1f9843372af",
     "toy/tests/hidden_1/params.json": "69b6e75aaea2738d8dcce225058af25f7224b45c7080047e3a2b339d1df798e6",
     "toy/tests/hidden_1/prices.csv": "e9083c8c6d1dc5e553aae64be12f5f23b9ab508ff036418ef6abc601f338f810",
     "toy/tests/test.sh": "5ed37df6fd1dcffd45682aecc372bdafe0947b9b7c9abefaa300969b7571ae8f",
@@ -32,5 +32,5 @@
   "tasks": [
     "toy"
   ],
-  "tree_sha256": "a9d9d401a3217a87ccf1da4aa52dcb266d67076672047f186e8854d2bfe32f98"
+  "tree_sha256": "70b4e6f7825ef52fba64be7b53cec9ff9f5097b112e73a1424a55b82928be448"
 }

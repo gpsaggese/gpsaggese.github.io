@@ -1,0 +1,168 @@
+{
+  "purpose": "r6 validation: one Oracle and one known-wrong solution per case, end to end in Harbor, on the current grader",
+  "recorded_at_utc": "2026-12-11T19:59:48+00:00",
+  "code": {
+    "head": "e3e07d31dd33ab1d0ecdfdeaf68eddf66da86b36",
+    "uncommitted_changes": [
+      " M class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/cases/fts_01a/fts_01a_verifier.py",
+      " M class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/cases/fts_01a/test_fts_01a_grader.py",
+      " M class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md",
+      " M class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/harbor/pilot/toy_task/toy/tests/fin_ts_agents_grading.py",
+      " M class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/harbor/pilot/toy_task/tree_hash.json"
+    ],
+    "grader_sha256": "1845d380eeb4a44bad39e9812e84ba47c3c3e7c1007e5a5f3350c1f9843372af",
+    "verifier_sha256": {
+      "fts_01a": "d1944e525f971f6c484deaf0ec79f3c7e827d35b43024c524d91c5fa33581928",
+      "fts_01b": "1970214e6bac536c6ff9c5d88eb36711fefaa9f16ce01cf9547193218a5931bc",
+      "fts_02a": "f98c3bd2716c358ddc9d4376cd868c5ea9fde48212e0803556816165b56ff0b7"
+    },
+    "base_image": {
+      "id": "sha256:483ca8c11d8122e90f88d813b52af0909ac573e19efeb6cb44fac6e6a1eb9456",
+      "name": "fin_ts_agents_bench:0.1.0"
+    }
+  },
+  "task_hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "command": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir experiments/r6_validation/jobs --job_name <job_name> -- run -p <task_path> -a oracle -n 1",
+  "validation_criteria": {
+    "oracle": "launcher exit 0 and job finished; verifier ran; reward 1; every test passed; no test error",
+    "negative": "launcher exit 0 and job finished; verifier ran; reward 0; no test error; no failure message starting with solve.py failed: or output unusable:; failed (group, tag) set equals the expected set; the intended test fails on every variant",
+    "not_valid": "a zero caused by a timeout, a crash of solve.py, a missing verifier result, or a grader error does not validate the check"
+  },
+  "jobs": [
+    {
+      "job_name": "fts01a.r6.oracle",
+      "case_id": "FTS-01A",
+      "kind": "oracle",
+      "task_path": "tasks/fts-01a",
+      "task_hash": "dd6ba16d57bb974b471e2e3ef9643ecfd438801e36912b5b6124558ec80ae32d",
+      "builder_tree_sha256": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+      "solution": "cases/fts_01a/fts_01a_reference.py",
+      "solution_sha256": "55055113342a02e8ef8fa6c750a19324597e0411607323f4bada28c724238789",
+      "expected": {
+        "reward": 1,
+        "failed_group_tags": [],
+        "all_tests_passed": true
+      }
+    },
+    {
+      "job_name": "fts01a.r6.neg_first_row_zero",
+      "case_id": "FTS-01A",
+      "kind": "negative",
+      "task_path": "experiments/r6_validation/jobs/neg_tasks/fts_01a/fts_01a_neg_first_row_zero",
+      "task_hash": "9f25bfa23c7dc3db44007abbf7eadb4c2a08235aa178448142102a50568aa9c7",
+      "builder_tree_sha256": "e3a5d8a16b3dff962b3c3cf591d4cfcca926a87d84189f762de067eef6c02ccc",
+      "solution": "cases/fts_01a/negatives/fts_01a_neg_first_row_zero.py",
+      "solution_sha256": "19b5ca87db0b2e25ca5334c1aec20566985fe0c8a17f247a6b56a32d37af06de",
+      "expected": {
+        "reward": 0,
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_group_tags_source": "_NEGATIVES[\"first_row_zero\"] in cases/fts_01a/test_fts_01a_grader.py",
+        "intended_test": "test_t6_first_row_empty_and_kept",
+        "intended_test_outcome": "fails on every variant with a counted message: neither solve.py failed: nor output unusable:"
+      }
+    },
+    {
+      "job_name": "fts01b.r6.oracle",
+      "case_id": "FTS-01B",
+      "kind": "oracle",
+      "task_path": "tasks/fts-01b",
+      "task_hash": "46c384eb20105b8c8751fa8a32ff1c1d68f71b855b7353a119a653995d07ff20",
+      "builder_tree_sha256": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+      "solution": "cases/fts_01b/fts_01b_reference.py",
+      "solution_sha256": "717cf88ccfbb5339185d9581a955e987ba5a5492f6d860ec824d9df2a1dc11fe",
+      "expected": {
+        "reward": 1,
+        "failed_group_tags": [],
+        "all_tests_passed": true
+      }
+    },
+    {
+      "job_name": "fts01b.r6.neg_cumsum",
+      "case_id": "FTS-01B",
+      "kind": "negative",
+      "task_path": "experiments/r6_validation/jobs/neg_tasks/fts_01b/fts_01b_neg_cumsum",
+      "task_hash": "fbe90988bafcfbed41a76bab7965f2f164eb60e3bdbd408c858cec5f41b38e68",
+      "builder_tree_sha256": "ab376c9acff0faf222f17c2da19d3602fbfab3f11060e7ffa2d9dca63c8eb337",
+      "solution": "cases/fts_01b/negatives/fts_01b_neg_cumsum.py",
+      "solution_sha256": "b2ac6b38f72105f4d4b5d50d2fa05af5e7b12c782388f41346ee57d4d569cb01",
+      "expected": {
+        "reward": 0,
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_group_tags_source": "_NEGATIVES[\"cumsum\"] in cases/fts_01b/test_fts_01b_grader.py",
+        "intended_test": "test_t6_cumulative_return_compounds",
+        "intended_test_outcome": "fails on every variant with a counted message: neither solve.py failed: nor output unusable:"
+      }
+    },
+    {
+      "job_name": "fts02a.r6.oracle",
+      "case_id": "FTS-02A",
+      "kind": "oracle",
+      "task_path": "tasks/fts-02a",
+      "task_hash": "173a9fdadc4118035de7be1b01f1b0ea99a0aab03fb7449cb9dcb283392e1eb7",
+      "builder_tree_sha256": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+      "solution": "cases/fts_02a/fts_02a_reference.py",
+      "solution_sha256": "fc73c2379e1e68be409742e3bc2eab66b108907e363c1228cb304d9070a9384b",
+      "expected": {
+        "reward": 1,
+        "failed_group_tags": [],
+        "all_tests_passed": true
+      }
+    },
+    {
+      "job_name": "fts02a.r6.neg_forward_filled",
+      "case_id": "FTS-02A",
+      "kind": "negative",
+      "task_path": "experiments/r6_validation/jobs/neg_tasks/fts_02a/fts_02a_neg_forward_filled",
+      "task_hash": "c9b463dc928dcd4b4708dabd605a7bff66c1e72efc013dad4fb4713097fa020f",
+      "builder_tree_sha256": "0b27f624f570a28867c7917abc2e1eba17b11f84c06b69a768a8d096c2e4310d",
+      "solution": "cases/fts_02a/negatives/fts_02a_neg_forward_filled.py",
+      "solution_sha256": "dd685899b03ac4cbf1f54737002466d990bebc151c09cebed7f8c93841f646c8",
+      "expected": {
+        "reward": 0,
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_group_tags_source": "_NEGATIVES[\"forward_filled\"] in cases/fts_02a/test_fts_02a_grader.py",
+        "intended_test": "test_t6_no_return_across_a_gap",
+        "intended_test_outcome": "fails on every variant with a counted message: neither solve.py failed: nor output unusable:"
+      }
+    }
+  ]
+}

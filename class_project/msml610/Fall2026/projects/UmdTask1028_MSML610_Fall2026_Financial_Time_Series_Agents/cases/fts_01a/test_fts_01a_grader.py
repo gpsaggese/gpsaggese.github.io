@@ -15,6 +15,8 @@ Project tests of the grader of the case FTS-01A.
 - Each negative misses by at least 100 times the tolerance (`D31`)
 - A submission that hard-codes the visible outputs fails on the hidden variant
   (`R10`)
+- `T6` labels a missing, unreadable, empty, or malformed output as unusable, and
+  a missing first session or a number as its return as a financial error (`D59`)
 - The committed data match the manifest (`R5`), once `PR_D1` generated them
 
 The generated data and every run live in temp dirs. In the benchmark image, as
@@ -96,6 +98,81 @@ _NUMERIC_NEGATIVES = ("log_returns", "percent_units", "forward_returns")
 _STRUCTURAL_NEGATIVES = {"first_row_dropped": "rows", "first_row_zero": "empty"}
 
 _VARIANT_NAMES = [variant.get_name() for variant in ft01spec.SPEC.get_variants()]
+
+# Starts of the message of a `T6` failure that does not count toward the tag of
+# the test (`D59`).
+_RUN_FAILED = "solve.py failed:"
+_UNUSABLE = "output unusable:"
+
+# The reference or a negative -> the label of each of its `T6` tests, by the
+# clarification of `D59` for FTS-01A: `passed`, or `counted` for a financial
+# error.
+_CASE_FILE_T6_LABELS = {
+    "reference": "passed",
+    "log_returns": "passed",
+    "percent_units": "passed",
+    "forward_returns": "counted",
+    "first_row_dropped": "counted",
+    "first_row_zero": "counted",
+}
+
+# Start of a `solve.py` that prepares a usable `returns.csv`: the first session
+# with an empty return, the other sessions with 0.
+_T6_SOLVE_HEAD = (
+    "import argparse\nimport csv\nimport os\n"
+    "parser = argparse.ArgumentParser()\n"
+    "parser.add_argument('--input_dir', required=True)\n"
+    "parser.add_argument('--output_dir', required=True)\n"
+    "args = parser.parse_args()\n"
+    "with open(os.path.join(args.input_dir, 'prices.csv'), newline='') as f:\n"
+    "    rows = list(csv.reader(f))\n"
+    "date_idx = rows[0].index('date')\n"
+    "dates = sorted(row[date_idx] for row in rows[1:])\n"
+    "lines = [['date', 'simple_return']] + [[d, '0.0'] for d in dates]\n"
+    "lines[1][1] = ''\n"
+    "os.makedirs(args.output_dir, exist_ok=True)\n"
+    "path = os.path.join(args.output_dir, 'returns.csv')\n"
+)
+_T6_SOLVE_WRITE = (
+    "with open(path, 'w', newline='') as f:\n"
+    "    csv.writer(f).writerows(lines)\n"
+)
+
+# Submission -> the end of its `solve.py` after `_T6_SOLVE_HEAD`, and the label
+# of each of its `T6` tests.
+_T6_SUBMISSIONS: Dict[str, Tuple[str, str]] = {
+    "missing_output": ("", "unusable"),
+    "unreadable": (
+        "open(path, 'wb').write(b'date,simple_return\\n\\xff,\\n')\n",
+        "unusable",
+    ),
+    "empty_file": ("open(path, 'w').close()\n", "unusable"),
+    "header_only": ("lines = lines[:1]\n" + _T6_SOLVE_WRITE, "unusable"),
+    "renamed_column": (
+        "lines[0] = ['date', 'return']\n" + _T6_SOLVE_WRITE,
+        "unusable",
+    ),
+    "extra_column": (
+        "lines = [line + ['x'] for line in lines]\n" + _T6_SOLVE_WRITE,
+        "unusable",
+    ),
+    "short_row": ("lines[1] = lines[1][:1]\n" + _T6_SOLVE_WRITE, "unusable"),
+    "bad_date": (
+        "lines[1][0] = lines[1][0].replace('-', '/')\n" + _T6_SOLVE_WRITE,
+        "unusable",
+    ),
+    "duplicate_first": (
+        "lines.insert(2, list(lines[1]))\n" + _T6_SOLVE_WRITE,
+        "unusable",
+    ),
+    "text_first_return": ("lines[1][1] = 'n/a'\n" + _T6_SOLVE_WRITE, "unusable"),
+    "nan_first_return": ("lines[1][1] = 'NaN'\n" + _T6_SOLVE_WRITE, "unusable"),
+    # The first session is present with an empty return, in the last row.
+    "descending": (
+        "lines = lines[:1] + lines[:0:-1]\n" + _T6_SOLVE_WRITE,
+        "passed",
+    ),
+}
 
 
 # #############################################################################
@@ -370,6 +447,31 @@ def _grade(env: _CaseEnv, name: str, solve_code: str) -> _Grade:
     root = _make_submission(env, name, solve_code)
     grade = _run_verifier(env, root)
     return grade
+
+
+def _get_t6_labels(grade: _Grade) -> List[str]:
+    """
+    Return the label of each `T6` test of a grade, in test order (`D59`).
+
+    :return: `passed`, `run_failed`, `unusable`, or `counted` for a failure
+        that counts toward the tag of the test
+    """
+    labels = []
+    for result in grade.results:
+        if result["group"] != "T6":
+            continue
+        # Harbor and `write_reward()` keep the exception type in the message.
+        message = result["message"].removeprefix("AssertionError: ")
+        if result["outcome"] == "passed":
+            label = "passed"
+        elif message.startswith(_RUN_FAILED):
+            label = "run_failed"
+        elif message.startswith(_UNUSABLE):
+            label = "unusable"
+        else:
+            label = "counted"
+        labels.append(label)
+    return labels
 
 
 @pytest.fixture(scope="module")
@@ -848,6 +950,10 @@ class Test_verifier:
             ("T5", "robustness"),
             ("T6", "financial"),
         }, grade.pytest_output
+        # The hidden output lacks the first session or gives it a number.
+        assert _get_t6_labels(grade) == ["passed", "counted"], (
+            grade.pytest_output
+        )
 
     def test5(self, case_env: _CaseEnv) -> None:
         """
@@ -911,6 +1017,44 @@ class Test_verifier:
         # Check outputs.
         assert grade.reward == 0
         assert grade.get_failed() == {("T1", "submission")}, grade.pytest_output
+
+
+# #############################################################################
+# Test_t6_labels
+# #############################################################################
+
+
+class Test_t6_labels:
+    """
+    Check the failure labels of `T6` by the clarification of `D59` for FTS-01A.
+    """
+
+    @pytest.mark.parametrize("name", sorted(_CASE_FILE_T6_LABELS))
+    def test1(self, get_grade: Callable[[str], _Grade], name: str) -> None:
+        """
+        Check that a missing first session or a number as its return is a
+        financial error, and that an empty return passes.
+        """
+        # Run test.
+        grade = get_grade(name)
+        # Check outputs.
+        expected = [_CASE_FILE_T6_LABELS[name]] * len(_VARIANT_NAMES)
+        assert _get_t6_labels(grade) == expected, grade.pytest_output
+
+    @pytest.mark.parametrize("name", sorted(_T6_SUBMISSIONS))
+    def test2(self, case_env: _CaseEnv, name: str) -> None:
+        """
+        Check that a missing, unreadable, empty, or malformed output fails `T6`
+        as unusable, and that a row order, which `T2` checks, does not fail it.
+        """
+        # Prepare inputs.
+        code, label = _T6_SUBMISSIONS[name]
+        # Run test.
+        grade = _grade(case_env, f"t6_{name}", _T6_SOLVE_HEAD + code)
+        # Check outputs.
+        assert grade.reward == 0
+        expected = [label] * len(_VARIANT_NAMES)
+        assert _get_t6_labels(grade) == expected, grade.pytest_output
 
 
 # #############################################################################

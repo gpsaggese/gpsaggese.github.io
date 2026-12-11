@@ -602,6 +602,130 @@ def run_submission(
 
 
 # #############################################################################
+# Run budget
+# #############################################################################
+
+
+# Wall-clock limit of one run of `solve.py`, per input (`02.4`).
+RUN_TIMEOUT_S = 120.0
+
+# Wall-clock budget of all the runs of one grade, with their copies and
+# cleanups; it leaves 240 of the 600 seconds of the verifier to the rest (`D58`).
+MAX_RUN_BUDGET_S = 360.0
+
+# Env var that can only lower the budget, e.g., in the tests of a case.
+RUN_BUDGET_ENV = "FTS_RUN_BUDGET_S"
+
+# A run is not started with less budget left than this.
+MIN_RUN_S = 1.0
+
+
+def get_run_budget_s() -> float:
+    """
+    Return the budget of all the runs of one grade.
+
+    `$FTS_RUN_BUDGET_S` can only lower `MAX_RUN_BUDGET_S`: a text that is not a
+    number, `nan`, `inf`, 0, or a negative number leaves the maximum (`D58`).
+
+    :return: the budget in seconds
+    """
+    text = os.environ.get(RUN_BUDGET_ENV, "")
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    budget_s = MAX_RUN_BUDGET_S
+    if math.isfinite(value) and value > 0:
+        budget_s = min(MAX_RUN_BUDGET_S, value)
+    return budget_s
+
+
+class RunBudget:
+    """
+    Share one wall-clock budget among the runs of `solve.py` in one grade.
+
+    A run gets the time left in the budget, at most `timeout_s`; with less than
+    `MIN_RUN_S` left, it is not started and fails like a timed-out run, with a
+    `stderr_tail` that says so (`D58`). The time of a run counts even when
+    `run_submission()` raises.
+    """
+
+    def __init__(
+        self,
+        *,
+        timeout_s: float = RUN_TIMEOUT_S,
+        budget_s: Optional[float] = None,
+    ) -> None:
+        """
+        Constructor.
+
+        :param timeout_s: limit of one run, a finite positive number
+        :param budget_s: budget of all the runs, a finite positive number that
+            is capped at `MAX_RUN_BUDGET_S`; `None` for `get_run_budget_s()`
+        :raises ValueError: if `timeout_s` or `budget_s` is not a finite
+            positive number
+        """
+        if budget_s is None:
+            budget_s = get_run_budget_s()
+        for name, value in (("timeout_s", timeout_s), ("budget_s", budget_s)):
+            if not (math.isfinite(value) and value > 0):
+                raise ValueError(
+                    f"{name}={value} is not a finite positive number"
+                )
+        self.timeout_s = timeout_s
+        self.budget_s = min(MAX_RUN_BUDGET_S, budget_s)
+        # Seconds used by the runs so far.
+        self.used_s = 0.0
+
+    def run(
+        self,
+        solution_dir: str,
+        input_dir: str,
+        output_dir: str,
+        *,
+        user: Optional[str] = RUNNER_USER,
+        limits: Limits = DEFAULT_LIMITS,
+    ) -> RunOutcome:
+        """
+        Run `solve.py` once with `run_submission()`, within the budget.
+
+        :param solution_dir: dir with `solve.py`
+        :param input_dir: dir of the input
+        :param output_dir: dir that receives the output files
+        :param user: user that runs the code; `None` for the current user
+        :param limits: resource limits of the run
+        :return: the outcome of the run, or of the run not started
+        """
+        left_s = self.budget_s - self.used_s
+        if left_s < MIN_RUN_S:
+            outcome = RunOutcome(
+                returncode=-1,
+                timed_out=True,
+                wall_time_s=0.0,
+                stdout_tail="",
+                stderr_tail=(
+                    "Not run: the runs of solve.py used the time budget of"
+                    f" {self.budget_s:g} seconds"
+                ),
+                output_files=[],
+            )
+        else:
+            start = time.monotonic()
+            try:
+                outcome = run_submission(
+                    solution_dir,
+                    input_dir,
+                    output_dir,
+                    min(self.timeout_s, left_s),
+                    user=user,
+                    limits=limits,
+                )
+            finally:
+                self.used_s += time.monotonic() - start
+        return outcome
+
+
+# #############################################################################
 # Comparing outputs
 # #############################################################################
 
