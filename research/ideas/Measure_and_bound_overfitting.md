@@ -1,28 +1,116 @@
 # Polynomials
 
-- Consider the space of polynomials defined in $[0, T]$
-  - The complexity of a polynomial is its degree, regardless of the basis
+## Model
 
-- Coefficients have a certain distribution
-- There is a noise term
+- Consider the space of polynomials of degree $\le d$ defined in $[0, T]$
+  - The complexity of a polynomial is its degree, regardless of the basis
+  - Map the domain to $[-1, 1]$ with $u = 2x / T - 1$
+    - Without noise, $T$ does not change the results: only the sampling density
+      matters
+
+- The generative model is:
+  $$
+  y_i = \sum_{k=0}^{d} c_k L_k(u_i) + \varepsilon_i,
+  \qquad \varepsilon_i \sim \mathcal{N}(0, \sigma^2) \text{ i.i.d.}
+  $$
+  - $L_k$: orthonormal Legendre polynomial of degree $k$ on $[-1, 1]$
+  - $c_k$: random coefficients
+  - $\varepsilon_i$: noise term
+
+- Coefficients have a prior distribution $c_k \sim \mathcal{N}(0, \tau_k^2)$
+  - The decay of $\tau_k$ with $k$ sets the smoothness of the polynomial
+    - E.g., $\tau_k^2 = \rho^k$ with $\rho < 1$
+  - Define the prior in the orthonormal basis, not in the monomial basis
+    - The degree does not depend on the basis, but the prior does
+    - I.i.d. coefficients on $1, u, u^2, \ldots$ give a different distribution of
+      functions than i.i.d. coefficients on $L_0, L_1, L_2, \ldots$
+  - With an orthonormal basis, the Parseval relative error (see
+    `## From Polynomials to Time Series`) applies directly to the coefficients
 
 - Use orthogonal polynomials for numerical stability
   - They span the same space as the monomials of equal degree, so they change
     the conditioning of the fit, not the capacity
   - Orthogonality depends on the measure of the inputs:
-    - Use Hermite polynomials for Gaussian inputs
     - Use Legendre polynomials for uniform inputs on $[-1, 1]$
+    - Use Hermite polynomials only for Gaussian inputs on $\mathbb{R}$, which do
+      not fit the bounded domain $[0, T]$
 
-- Generate a random polynomial
+- Generate a random polynomial by sampling the coefficients $c_k$ from the prior
 
-- Sample it randomly over x (without overlapping of points)
-  - How many points are needed to identify it?
-    - If I know the funcional form?
-    - If I don't know the form?
+## How Many Points Identify a Polynomial?
 
-- What if the sampling is not uniform but in a grid?
+- Sample the polynomial without noise at random distinct points
+  $u_1, \ldots, u_n$
 
-- Is there a set of optimal points that give maximal information?
+- If the degree $d$ is known: $n = d + 1$ distinct points are enough
+  - The Vandermonde matrix on distinct points is invertible
+  - So the interpolant of degree $\le d$ is unique
+
+- If the degree $d$ is unknown:
+  - In the worst case, no finite $n$ is enough
+    - A polynomial of higher degree can pass through any $n$ points
+  - With random points from a continuous distribution, $n = d + 2$ points identify
+    the polynomial with probability 1
+    - The interpolant of degree $\le n - 1$ has leading coefficient equal to the
+      divided difference $f[u_1, \ldots, u_n]$
+    - If $d \le n - 2$, then $f[u_1, \ldots, u_n] = 0$ and the interpolant is $f$
+    - If $d \ge n - 1$, then $f[u_1, \ldots, u_n] \ne 0$ almost surely
+  - Stopping rule: add points until the interpolant degree is $\le n - 2$
+
+- With noise, no number of points certifies the degree
+  - Pick the degree with model selection (e.g., AIC, BIC, cross-validation)
+
+## Overfitting as a Function of the Fitted Degree
+
+- Fit a polynomial of degree $k$ by least squares on $n$ noisy points
+  - Assume a fixed design with orthonormal columns
+
+- If $k \ge d$ (overfit), the in-sample excess risk is:
+  $$
+  \frac{\sigma^2 (k + 1)}{n}
+  $$
+  - Each extra coefficient adds $\sigma^2 / n$ of variance
+
+- If $k < d$ (underfit), add the bias from the coefficients left out:
+  $$
+  \text{bias} = \sum_{j > k} c_j^2
+  $$
+
+- These two terms measure overfitting as a function of $k$, $d$, $n$, $\sigma^2$
+- The out-of-sample error peaks at $k + 1 = n$, where the fit interpolates the
+  noise
+  - For $k + 1 > n$, the minimum-norm solution gives double descent
+
+## Grid vs Random Sampling
+
+- An equispaced grid gives an unstable fit for large $d$
+  - Runge phenomenon: the interpolant oscillates near the end points
+  - The Lebesgue constant grows like $2^d$
+  - The condition number of the Vandermonde matrix grows exponentially in $d$
+- Uniform random points need $n \sim d^2 \log d$ for a stable least-squares fit
+  (Cohen, Davenport, Leviatan 2013)
+- Points sampled from the Chebyshev (arcsine) density $1 / (\pi \sqrt{1 - u^2})$
+  need only $n \sim d \log d$
+
+## Optimal Sampling Points
+
+- Define "maximal information" as the largest Fisher information
+  $X^\top X / \sigma^2$, where $X$ is the design matrix
+- The D-optimal design maximizes $\det(X^\top X)$
+  - For degree $d$ on $[-1, 1]$, it puts equal weight $1 / (d + 1)$ on $d + 1$
+    points: $\pm 1$ and the roots of $P_d'$
+  - These are the Gauss-Lobatto-Legendre points (Guest 1958)
+- By the Kiefer-Wolfowitz theorem, the D-optimal design is also G-optimal
+  - G-optimal: it minimizes the largest prediction variance on $[-1, 1]$
+- With the prior on the coefficients (Bayesian design), maximize instead:
+  $$
+  \log \det\left(I + \sigma^{-2} \Sigma X^\top X\right),
+  \qquad \Sigma = \mathrm{diag}(\tau_0^2, \ldots, \tau_d^2)
+  $$
+  - This is twice the mutual information between the coefficients and the
+    samples
+
+## Extensions
 
 - **Q**: How to extend to rational forms
 
@@ -47,6 +135,12 @@
     $$
   - Use the L1 norm $\sum_i |c_i - \hat{c}_i|$ only if the sparsity of the
     coefficients matters
+  - E.g., AR(1) $x_t = \phi x_{t-1} + \varepsilon_t$ is an MA($\infty$) with
+    weights $\psi_k = \phi^k$
+    - Truncating after $K$ lags leaves a relative energy error $\phi^{2K}$
+    - An error below $x$ needs $K = \log x / (2 \log |\phi|)$ lags
+    - In general, AR(p) weights decay like $|r|^{-k}$, where $r$ is the root of
+      $\phi(B)$ closest to the unit circle
 
 - Do the analysis on sinusoid space since the error is bound
 
