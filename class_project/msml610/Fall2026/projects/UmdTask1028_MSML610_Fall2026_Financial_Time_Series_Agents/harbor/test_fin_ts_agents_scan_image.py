@@ -319,3 +319,46 @@ class Test_scan:
         assert [layer["n_files"] for layer in summary_report["layers"]] == [
             len(layer["files"]) for layer in report["layers"]
         ]
+
+    @pytest.mark.parametrize("path", fitascim.DEFAULT_FORBIDDEN_FILES)
+    def test3(
+        self,
+        tmp_path: pathlib.Path,
+        monkeypatch: pytest.MonkeyPatch,
+        path: str,
+    ) -> None:
+        """
+        Check that the command line forbids each data manifest by default,
+        and names it relative to the project dir, without a host path.
+        """
+        # Prepare inputs.
+        monkeypatch.chdir(fitascim._PROJECT_DIR)
+        task_dir = tmp_path / "task"
+        _write_task(task_dir)
+        with open(path, "rb") as file:
+            content = file.read()
+        source = tmp_path / "source.tar"
+        _make_archive(
+            source, [_make_layer({"app/copy.json": content}, compress=False)]
+        )
+        monkeypatch.setattr(
+            fitascim,
+            "_save_image",
+            lambda image, archive: shutil.copyfile(source, archive),
+        )
+        monkeypatch.setattr(fitascim, "_get_image_id", lambda image: "sha256:1")
+        listing = tmp_path / "listing.json"
+        argv = ["scan", "--image", "x:1", "--task_dir", str(task_dir)]
+        monkeypatch.setattr(sys, "argv", argv + ["--listing_json", str(listing)])
+        # Run test.
+        actual = fitascim._main(fitascim._parse())
+        # Check outputs.
+        assert actual == 1
+        with open(listing) as file:
+            report = json.load(file)
+        rel_path = os.path.relpath(path, fitascim._PROJECT_DIR)
+        assert [m["source"] for m in report["matches"]] == [rel_path]
+        assert report["forbidden_files"] == [
+            "data/manifest.json",
+            "data/verification_manifest.json",
+        ]

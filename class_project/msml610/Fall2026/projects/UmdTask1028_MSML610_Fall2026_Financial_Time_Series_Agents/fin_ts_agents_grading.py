@@ -28,6 +28,7 @@ import json
 import logging
 import math
 import os
+import pwd
 import resource
 import shutil
 import signal
@@ -70,6 +71,14 @@ _REAP_TIMEOUT_S = 5.0
 # Highest OOM score adjustment: the kernel kills a run before the grader when the
 # memory of the container runs out (`D53`).
 _OOM_SCORE_ADJ = "1000"
+
+# Environment variable that names the dir of the work dirs of the runs, e.g., a
+# size- and inode-limited `tmpfs` of the verifier (`D53`).
+SCRATCH_DIR_ENV = "FTS_SCRATCH_DIR"
+
+# Shared temp dirs where a run as `runner` can leave files; the grader empties
+# them of the files of `runner` after each run (`D53`).
+_RUNNER_TMP_DIRS = ("/tmp", "/var/tmp", "/dev/shm")
 
 # Mandatory test groups of every case.
 GROUPS = ("T1", "T2", "T3", "T4", "T5", "T6")
@@ -346,7 +355,37 @@ def _restore_oom_score_adj(
             proc.wait()
             if user is not None:
                 _kill_user_processes(user)
+                _reap_children(_REAP_TIMEOUT_S)
         raise
+
+
+def _remove_user_files(dir_path: str, uid: int) -> None:
+    """
+    Remove every file and dir owned by `uid` below `dir_path`, without following
+    a link.
+
+    A dir of another owner is searched, not removed. Errors are ignored: the
+    caller runs it only after every process of `uid` was killed.
+    """
+    try:
+        entries = list(os.scandir(dir_path))
+    except OSError:
+        entries = []
+    for entry in entries:
+        try:
+            info = entry.stat(follow_symlinks=False)
+        except OSError:
+            continue
+        if info.st_uid == uid:
+            if stat.S_ISDIR(info.st_mode):
+                shutil.rmtree(entry.path, ignore_errors=True)
+            else:
+                try:
+                    os.unlink(entry.path)
+                except OSError:
+                    pass
+        elif stat.S_ISDIR(info.st_mode):
+            _remove_user_files(entry.path, uid)
 
 
 def _chown_tree(root: str, user: str) -> None:
@@ -442,10 +481,13 @@ def run_submission(
     Run `solve.py` of a submission on one input, as an unprivileged user.
 
     The function copies the solution and the input into a fresh temp dir owned by
-    `user`, runs `python solve.py --input_dir <INPUT> --output_dir <OUTPUT>` there
-    with an empty environment, the resource limits, and a wall-clock timeout that
-    kills the whole process group. Then it kills every process left to `user`,
-    reaps them, and copies the regular output files into `output_dir`.
+    `user`, under `$FTS_SCRATCH_DIR` when it is set, runs `python solve.py
+    --input_dir <INPUT> --output_dir <OUTPUT>` there with an empty environment,
+    the resource limits, and a wall-clock timeout that kills the whole process
+    group. Then it kills every process left to `user`, reaps them, copies the
+    regular output files into `output_dir`, and removes the files of `user` from
+    the work dir and from the shared temp dirs, so that the next run starts
+    clean.
 
     The stdout and stderr logs live in a separate temp dir that only the grader
     can open, so the run cannot replace them with a link or a FIFO. A run as
@@ -463,7 +505,10 @@ def run_submission(
     :param limits: resource limits, applied on Linux only
     :return: the outcome of the run
     """
-    work_dir = tempfile.mkdtemp(prefix="fts_run_")
+    # `None` gives the default temp dir.
+    work_dir = tempfile.mkdtemp(
+        prefix="fts_run_", dir=os.environ.get(SCRATCH_DIR_ENV)
+    )
     solution_copy = os.path.join(work_dir, "solution")
     input_copy = os.path.join(work_dir, "input")
     output_copy = os.path.join(work_dir, "output")
@@ -547,8 +592,137 @@ def run_submission(
     )
     shutil.rmtree(work_dir, ignore_errors=True)
     shutil.rmtree(log_dir, ignore_errors=True)
+    if user is not None:
+        # Leave no file of the run for the next run to find.
+        uid = pwd.getpwnam(user).pw_uid
+        for dir_path in _RUNNER_TMP_DIRS:
+            _remove_user_files(dir_path, uid)
     _LOG.debug("outcome=%s", outcome)
     return outcome
+
+
+# #############################################################################
+# Run budget
+# #############################################################################
+
+
+# Wall-clock limit of one run of `solve.py`, per input (`02.4`).
+RUN_TIMEOUT_S = 120.0
+
+# Wall-clock budget of all the runs of one grade, with their copies and
+# cleanups; it leaves 240 of the 600 seconds of the verifier to the rest (`D58`).
+MAX_RUN_BUDGET_S = 360.0
+
+# Env var that can only lower the budget, e.g., in the tests of a case.
+RUN_BUDGET_ENV = "FTS_RUN_BUDGET_S"
+
+# A run is not started with less budget left than this.
+MIN_RUN_S = 1.0
+
+
+def get_run_budget_s() -> float:
+    """
+    Return the budget of all the runs of one grade.
+
+    `$FTS_RUN_BUDGET_S` can only lower `MAX_RUN_BUDGET_S`: a text that is not a
+    number, `nan`, `inf`, 0, or a negative number leaves the maximum (`D58`).
+
+    :return: the budget in seconds
+    """
+    text = os.environ.get(RUN_BUDGET_ENV, "")
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    budget_s = MAX_RUN_BUDGET_S
+    if math.isfinite(value) and value > 0:
+        budget_s = min(MAX_RUN_BUDGET_S, value)
+    return budget_s
+
+
+class RunBudget:
+    """
+    Share one wall-clock budget among the runs of `solve.py` in one grade.
+
+    A run gets the time left in the budget, at most `timeout_s`; with less than
+    `MIN_RUN_S` left, it is not started and fails like a timed-out run, with a
+    `stderr_tail` that says so (`D58`). The time of a run counts even when
+    `run_submission()` raises.
+    """
+
+    def __init__(
+        self,
+        *,
+        timeout_s: float = RUN_TIMEOUT_S,
+        budget_s: Optional[float] = None,
+    ) -> None:
+        """
+        Constructor.
+
+        :param timeout_s: limit of one run, a finite positive number
+        :param budget_s: budget of all the runs, a finite positive number that
+            is capped at `MAX_RUN_BUDGET_S`; `None` for `get_run_budget_s()`
+        :raises ValueError: if `timeout_s` or `budget_s` is not a finite
+            positive number
+        """
+        if budget_s is None:
+            budget_s = get_run_budget_s()
+        for name, value in (("timeout_s", timeout_s), ("budget_s", budget_s)):
+            if not (math.isfinite(value) and value > 0):
+                raise ValueError(
+                    f"{name}={value} is not a finite positive number"
+                )
+        self.timeout_s = timeout_s
+        self.budget_s = min(MAX_RUN_BUDGET_S, budget_s)
+        # Seconds used by the runs so far.
+        self.used_s = 0.0
+
+    def run(
+        self,
+        solution_dir: str,
+        input_dir: str,
+        output_dir: str,
+        *,
+        user: Optional[str] = RUNNER_USER,
+        limits: Limits = DEFAULT_LIMITS,
+    ) -> RunOutcome:
+        """
+        Run `solve.py` once with `run_submission()`, within the budget.
+
+        :param solution_dir: dir with `solve.py`
+        :param input_dir: dir of the input
+        :param output_dir: dir that receives the output files
+        :param user: user that runs the code; `None` for the current user
+        :param limits: resource limits of the run
+        :return: the outcome of the run, or of the run not started
+        """
+        left_s = self.budget_s - self.used_s
+        if left_s < MIN_RUN_S:
+            outcome = RunOutcome(
+                returncode=-1,
+                timed_out=True,
+                wall_time_s=0.0,
+                stdout_tail="",
+                stderr_tail=(
+                    "Not run: the runs of solve.py used the time budget of"
+                    f" {self.budget_s:g} seconds"
+                ),
+                output_files=[],
+            )
+        else:
+            start = time.monotonic()
+            try:
+                outcome = run_submission(
+                    solution_dir,
+                    input_dir,
+                    output_dir,
+                    min(self.timeout_s, left_s),
+                    user=user,
+                    limits=limits,
+                )
+            finally:
+                self.used_s += time.monotonic() - start
+        return outcome
 
 
 # #############################################################################

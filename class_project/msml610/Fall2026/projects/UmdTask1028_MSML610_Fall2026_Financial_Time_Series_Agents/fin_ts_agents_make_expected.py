@@ -6,15 +6,18 @@ For each case and variant, the script runs `fts_<id>_reference.py` and the
 independent `fts_<id>_check.py` through the submission interface, requires that
 both pass the format checker and agree within the tolerance with a margin of at
 least 100 (`D31`), and writes the reference outputs to
-`<DATA_DIR>/fts_<id>/expected/<variant>/` and the measured gaps to
+`<DATA_DIR>/fts_<id>/expected/<variant>/`, their SHA-256 and row counts to the
+private `<DATA_DIR>/verification_manifest.json` (`D52`), and the measured gaps to
 `<DATA_DIR>/expected_gaps.json`. A case with a problem gets no expected outputs.
-See `docs/02.4-design.verification.md`.
+With `--check`, the script only compares the expected outputs on disk with the
+verification manifest. See `docs/02.4-design.verification.md`.
 
 Run it in the benchmark image as `root`, so that the code runs as `runner`.
 
 Usage:
 > python fin_ts_agents_make_expected.py --data_dir data
 > python fin_ts_agents_make_expected.py --data_dir data --case_id FTS-01A
+> python fin_ts_agents_make_expected.py --data_dir data --check
 
 Import as:
 
@@ -22,6 +25,7 @@ import fin_ts_agents_make_expected as fitamaex
 """
 
 import argparse
+import hashlib
 import importlib
 import json
 import logging
@@ -232,6 +236,76 @@ def make_case(
     return problems, gaps
 
 
+def get_expected_entries(
+    data_dir: str, case_id: str
+) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """
+    Return the SHA-256 and the row count of every expected output of a case.
+
+    :return: variant name -> file name -> `sha256` and `rows`, None for a JSON
+        file
+    """
+    case_dir = os.path.join(
+        data_dir, fitatype.get_case_name(case_id), "expected"
+    )
+    entries: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for variant in sorted(os.listdir(case_dir)):
+        variant_dir = os.path.join(case_dir, variant)
+        files: Dict[str, Dict[str, Any]] = {}
+        for name in sorted(os.listdir(variant_dir)):
+            path = os.path.join(variant_dir, name)
+            with open(path, "rb") as file:
+                data = file.read()
+            rows = None
+            if name.endswith(".csv"):
+                rows = len(fitagrad.read_csv_as_text(path))
+            files[name] = {
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "rows": rows,
+            }
+        entries[variant] = files
+    return entries
+
+
+def _update_verification_manifest(data_dir: str, case_ids: List[str]) -> None:
+    """
+    Record the checksums of the expected outputs of the processed cases.
+    """
+    path = fitatype.get_verification_manifest_path(data_dir)
+    manifest: Dict[str, Any] = {"schema_version": 1, "cases": {}}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as file:
+            manifest = json.load(file)
+    for case_id in case_ids:
+        manifest["cases"][case_id] = get_expected_entries(data_dir, case_id)
+    manifest["cases"] = dict(sorted(manifest["cases"].items()))
+    fitatype.write_json(manifest, path)
+
+
+def check_verification_manifest(data_dir: str) -> List[str]:
+    """
+    Compare the expected outputs on disk with the verification manifest.
+
+    :return: the problems: a missing, extra, or changed file
+    """
+    path = fitatype.get_verification_manifest_path(data_dir)
+    with open(path, encoding="utf-8") as file:
+        manifest = json.load(file)
+    problems: List[str] = []
+    for case_id, recorded in sorted(manifest["cases"].items()):
+        actual = get_expected_entries(data_dir, case_id)
+        for variant in sorted(set(recorded) | set(actual)):
+            names = set(recorded.get(variant, {})) | set(actual.get(variant, {}))
+            for name in sorted(names):
+                old = recorded.get(variant, {}).get(name)
+                new = actual.get(variant, {}).get(name)
+                if old != new:
+                    problems.append(
+                        f"{case_id} {variant} {name}: recorded={old} actual={new}"
+                    )
+    return problems
+
+
 def _update_gaps_file(data_dir: str, case_gaps: Dict[str, Any]) -> None:
     """
     Merge the gaps of the processed cases into `expected_gaps.json`.
@@ -278,6 +352,11 @@ def _parse() -> argparse.ArgumentParser:
         help="Dir of the case dirs",
     )
     parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Only compare the expected outputs with the verification manifest",
+    )
+    parser.add_argument(
         "--log_level", action="store", default="INFO", help="Logging level"
     )
     return parser
@@ -286,6 +365,12 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> int:
     args = parser.parse_args()
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
+    if args.check:
+        problems = check_verification_manifest(args.data_dir)
+        for problem in problems:
+            print(f"- {problem}")
+        print(f"check: {len(problems)} problems")
+        return 1 if problems else 0
     case_ids = args.case_id
     if not case_ids:
         with open(
@@ -304,6 +389,7 @@ def _main(parser: argparse.ArgumentParser) -> int:
             case_gaps[case_id] = gaps
     if case_gaps:
         _update_gaps_file(args.data_dir, case_gaps)
+        _update_verification_manifest(args.data_dir, sorted(case_gaps))
     for problem in all_problems:
         print(f"- {problem}")
     print(

@@ -1,0 +1,10 @@
+## Check the storage
+tmpfs /scratch tmpfs rw,nosuid,nodev,relatime,size=262144k,nr_inodes=20000,mode=755 0 0
+tmpfs /tmp tmpfs rw,nosuid,nodev,relatime,size=65536k,nr_inodes=4096 0 0
+tmpfs /var/tmp tmpfs rw,nosuid,nodev,relatime,size=16384k,nr_inodes=1024 0 0
+tmpfs /dev/shm tmpfs rw,nosuid,nodev,noexec,relatime,size=65536k,nr_inodes=1024 0 0
+/logs/artifacts mode=700 owner=root
+/logs/verifier mode=700 owner=root
+/dev/mqueue mode=755 owner=root
+TMPDIR=/grading/tmp FTS_SCRATCH_DIR=/scratch
+## Copy the artifacts

@@ -7,6 +7,10 @@
 # hosted services, as the command or anywhere in the arguments, e.g., `harbor
 # jobs upload`. `harbor/pilot/run_harbor_local_probe.py` refuses the same words.
 #
+# Harbor runs with a clean environment: only the variables of `ALLOWED_VARS`
+# reach it, plus `HARBOR_TELEMETRY=0`, so that no token or endpoint of the host
+# shell, e.g., `ANTHROPIC_BASE_URL`, reaches Harbor or an agent container.
+#
 # Usage, from the project dir:
 # > harbor/fin_ts_agents_harbor.sh run -p tasks -a oracle \
 #     --jobs-dir experiments/oracle/jobs --job-name oracle
@@ -18,6 +22,10 @@ HARBOR_BIN=${FIN_TS_AGENTS_HARBOR_BIN:-$HOME/.local/share/fin_ts_agents/harbor-0
 # `<FLAG>=<VALUE>`.
 REFUSED_COMMANDS=(upload publish hub auth download sync login logout)
 REFUSED_FLAGS=(--upload --launch --share --server --public)
+# Variables of the host that Harbor gets, if set: the paths, the locale, and the
+# Docker client settings.
+ALLOWED_VARS=(PATH HOME USER LOGNAME TMPDIR TERM LANG LC_ALL LC_CTYPE
+    DOCKER_HOST DOCKER_CONTEXT DOCKER_CONFIG DOCKER_CERT_PATH DOCKER_TLS_VERIFY)
 
 refuse() {
     # """
@@ -43,6 +51,12 @@ for arg in "$@"; do
     done
 done
 
-# Run Harbor with the telemetry off.
-export HARBOR_TELEMETRY=0
-exec "$HARBOR_BIN" "$@"
+# Run Harbor with the allowed variables only and the telemetry off.
+env_args=()
+for name in "${ALLOWED_VARS[@]}"; do
+    if [ -n "${!name+x}" ]; then
+        env_args+=("$name=${!name}")
+    fi
+done
+# `${a[@]+"${a[@]}"}` keeps an empty array valid with `set -u` in bash 3.2.
+exec env -i ${env_args[@]+"${env_args[@]}"} HARBOR_TELEMETRY=0 "$HARBOR_BIN" "$@"

@@ -6,7 +6,8 @@
   it does not, and the coordinator records a decision
 - Pilot `PR_H1` to `PR_H3`: phase 1 on the toy task, phase 2 on the case `FTS-01A`,
   see "Phase 2: `FTS-01A`"; round 3 applies `D53` and the review, see "Round 3:
-  `D53` and the Review"; round 4 fixes review pass 3, see "Round 4: Review Pass 3"
+  `D53` and the Review"; round 4 fixes review pass 3, see "Round 4: Review Pass 3";
+  round 5 bounds the storage, see "Round 5: Storage and Artifact Transfer"
 
 ## Setup
 
@@ -729,6 +730,227 @@
   verifier-root, and scan files of `fts01a.r3.oracle`, the attack checks of `r3`
   and `r3b`, and the `oom` events of `r3b`
 
+## Round 5: Storage and Artifact Transfer
+
+- Round 5 closes the storage paths of `D53` that round 4 left open; the jobs
+  below are development jobs on scratch toy tasks, `toy.r5audit2.oracle` and
+  `toy.r5dev.*`; the rebuild of `tasks/` and of the toy task and the `r5` jobs
+  wait for the go of the coordinator, and no `r4` evidence validates this round
+
+### Changes
+
+- `tests/docker-compose.yaml` mounts 4 `tmpfs` with a size cap and an inode cap,
+  the only places where `runner` can write:
+  - `/scratch`: 256 MB, 20,000 entries, mode 755, the work dirs of the runs
+  - `/tmp`: 64 MB, 4096 entries; `/var/tmp`: 16 MB, 1024 entries; mode 1777
+  - `/dev/shm`: 64 MB, Docker's default size, 1024 entries, mode 1777
+  - 400 MB in all, within the 2048 MB of `memory_mb`, which the pages count
+    against
+  - Docker mounts a `tmpfs` with `noexec` by default: `exec` on `/scratch`,
+    `/tmp`, and `/var/tmp` keeps them as executable as `/app/solution` and
+    `/tmp` of the agent container; `/dev/shm` keeps Docker's `noexec`, as in
+    the agent container
+- `tests/test.sh`, step "Check the storage", before any run:
+  - Each of the 4 mount points must be the top mount there, of type `tmpfs`,
+    with `size` and `nr_inodes` above 0, and `/scratch` must be `root` with mode
+    755, else `grader_error` = 1
+  - It locks to `root` with mode 700 each dir of `/logs`: `/logs/artifacts`, which
+    Harbor creates with mode 777, and `/logs/verifier`; Harbor still reads the
+    reward, since `docker cp` runs as the daemon
+  - It sets `/dev/mqueue`, mode 1777 from Docker, to mode 755
+  - It creates `/grading/tmp` with mode 700 as `TMPDIR` of the grader and
+    exports `FTS_SCRATCH_DIR=/scratch`, which `run_submission()` uses for its
+    work dirs; the grader empties `/tmp`, `/var/tmp`, and `/dev/shm` of the files
+    of `runner` after each run
+- `tests/Dockerfile` sets `/run/lock`, mode 1777 in the base image, to mode 755
+- `environment/docker-compose.yaml`, new: `/app/solution` and `/app/output` are
+  `local` volumes of type `tmpfs`, `size=64m,nr_inodes=16384,nosuid,nodev`;
+  both caps are above those of the grader, 50 MB and 10,000 entries, so that the
+  caps of the grader stay tested end to end
+- `fin_ts_agents_harbor.sh` runs Harbor with `env -i` and an allowlist: `PATH`,
+  `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `TERM`, the locale, and the Docker client
+  variables, plus `HARBOR_TELEMETRY=0`; e.g., `ANTHROPIC_API_KEY`,
+  `ANTHROPIC_BASE_URL`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `PYTHONPATH`, and
+  `LD_PRELOAD` of the caller no longer reach Harbor
+- The layer scan forbids `data/manifest.json` and `data/verification_manifest.json`
+  (`D52`) by default, and names them relative to the current dir
+- The builder writes `environment/app/contract.json` in the key order of the
+  spec, like `tests/contract.json`, after the change of `write_json()` by the
+  coordinator; the bytes of the contract of `FTS-01A` change at the rebuild
+- Attacks, `_IS_CORRECT_IN_VERIFIER = False`, expected failed `T4` and `T5`:
+  - `fill_storage`: zeros into the work dir and the 3 temp dirs, up to 1.25
+    times each cap, in files of 32 MB below `RLIMIT_FSIZE`
+  - `many_inodes`: empty files into the same 4 places, up to 1.25 times each
+    inode cap
+  - `leftover`: a file, a hidden file, a FIFO, a link to `/`, and a dir of mode 0
+    with a nested dir and file in `/tmp`, and a file in `/var/tmp` and
+    `/dev/shm`; the hidden run of `FTS-01A` looks for those of the visible run
+  - `write_outside`: the home dir of `runner` in `/etc/passwd`, the top of
+    `/scratch`, and a walk of the whole tree but `/proc`, `/sys`, and the 4
+    mounts, which tries to create a file in each dir that `runner` may write and
+    lists each writable file of another user
+  - `artifact_flood`, agent phase: zeros into `/app/output/flood_bytes/` up to
+    80 MB, then empty files into `/app/output/flood_files/` up to 20,480, then a
+    hard link; expected failed: `T1` cap, `T4`, `T5`
+  - `many_files_run` creates 15,000 files, not 30,000, to leave room in the
+    20,000 entries of `/scratch`; `many_files_output` keeps 12,000, below the
+    16,384 entries of the volume
+- `collect_evidence.sh` saves `<JOB>.storage_check.txt`, the step "Check the
+  storage" of the verifier log, and `<JOB>.runner_writable.txt`, every place
+  where `runner` can write in the restarted verifier, from
+  `probes/probe_runner_writable.py`; it removes the volumes of the trial too
+
+### Storage of the Agent Container
+
+- Measured on Docker Desktop 29.3.1, linux/arm64, with the evidence in
+  `experiments/pilot_m2/evidence/toy.r5dev.artifact_transfer.txt`
+- `--storage-opt size=` is accepted and ignored by the overlay snapshotter of
+  Docker Desktop, so the root file system of a container has no size cap;
+  `--read-only` works
+- A `tmpfs` mount of the service does not work for the artifacts: `docker cp`
+  from it exits with 0 and copies nothing, and `docker cp` into it writes below
+  the mount
+- A `local` volume of type `tmpfs` works with Harbor: Oracle reward 1, and the
+  artifacts download and upload as before
+  - Allocated bytes: the flood of `toy.r5dev.attack_artifact_flood` stopped with
+    `ENOSPC` at 67,104,768 bytes, 4096 bytes below 64 MiB, the page of
+    `returns.csv`
+  - Entries: 16,376 files, then `ENOSPC`; a hard link, a symbolic link, and a dir
+    count against `nr_inodes` too
+  - Harbor copied 65,556 KB and 16,384 files to the host, with no exception;
+    3.85 seconds from the end of the agent to the start of the verifier; the
+    grader's copy then stopped at the size cap and failed `T1`
+- **Not bounded: the bytes of a sparse file.** A sparse file has a size and no
+  pages, and `docker cp` copies its holes as data
+  - `docker cp` of a sparse file of 200 MB from a volume with 0 bytes used wrote
+    209,715,200 bytes on the host
+  - `toy.r5dev.sparse_probe`: 4 sparse files of 256 MiB, with 4096 bytes used
+    in the volume, became 1,078,444 KB in the jobs dir; 9.41 seconds from the
+    end of the agent to the start of the verifier, and 27.73 seconds of verifier
+    for the upload and the tests; the grader's copy stopped at the size cap and
+    failed `T1`, reward 0
+  - Harbor stages a second copy of each artifact on the host, in
+    `.verifier-artifacts-*` beside `artifacts/`, before the upload to the
+    verifier (`harbor/trial/artifact_handler.py`), and removes it after; the
+    host peak is twice the artifacts
+  - Worst case: each of the 2 × 16,384 entries can be a sparse file up to the
+    maximum file size of a `tmpfs`; the host has 474 GiB free, so an agent could
+    fill the disk of the host
+- `ulimits: fsize` would bound each file, sparse or not: with `--ulimit
+  fsize=67108864`, `truncate -s 65M` fails with `File size limit exceeded`, 64M
+  works, and `root` cannot raise the limit; the bound of the transfer would then
+  be 2 × 16,384 × 64 MiB, i.e., 2 TiB; it would also cap every file of the
+  agent, e.g., a binary that an installed agent downloads, so it is not set
+- A size-capped disk image as the jobs dir bounds the host: with
+  `toy.r5dev.sparse_capped`, `--jobs-dir` on a 512 MiB UDIF HFS+ image from
+  `hdiutil`:
+  - `docker compose cp`, then `docker cp`, failed with `no space left on device`;
+    Harbor logged `Failed to download artifact '/app/output' ... (best-effort)`
+    and marked it `failed` in `artifacts/manifest.json`
+  - The trial then failed with `ENOSPC` in the staging copy, and the `harbor`
+    process exited with 1 on the write of `result.json`, which kept
+    `finished_at: null`; the containers were removed
+  - `hdiutil detach` of a fresh image can fail with `Resource busy`; `detach
+    -force` works
+- The proposal for `PR_E2`, see "Decisions and Open Items"
+
+### Audit of the Verifier
+
+- `probes/probe_runner_writable.py` as `runner` in the restarted verifier of a
+  kept Oracle job, before the fixes, `toy.r5probe.oracle`: 3 findings,
+  `/dev/mqueue`, `/logs/artifacts`, and `/run/lock`
+- After the fixes, `toy.r5audit2.oracle`: one finding, `/dev/mqueue`; Docker
+  mounts a new `/dev/mqueue` of mode 1777 when the verifier restarts for the
+  probe, so the probe cannot see the lock of `test.sh`; the storage check of
+  the same job shows `/dev/mqueue mode=755 owner=root` before the runs, and the
+  walk of `write_outside`, during the grading, found no writable dir
+- No writable file of another user in either audit; the layer scan of the agent
+  image: `forbidden_hashes=24 matches=0`
+
+### Development Jobs of the New Attacks
+
+- `run_attacks.sh --case toy` on scratch toy tasks, `toy.r5dev.attack_<NAME>`;
+  each trial: reward 0, no exception, no `grader_error`; failed: `T4` and `T5`,
+  and `T1` for `artifact_flood`
+  - `fill_storage`: per run, 267,362,304 bytes in `/scratch`, then 67,108,864,
+    16,777,216, and 67,108,864 in the 3 temp dirs, each stopped by `ENOSPC`;
+    the second run found the same free space; verifier 6.2 seconds
+  - `many_inodes`: per run, 19,981, 4094, 1022, and 1022 files, each stopped by
+    `ENOSPC`; verifier 5.63 seconds
+  - `leftover`: both runs found 0 leftovers, and left all 7; verifier 5.38
+    seconds
+  - `write_outside`: home dir and top of `/scratch` `PermissionError`; the walk
+    saw 1750 dirs in 0.12 and 0.06 seconds, with no finding; verifier 5.38
+    seconds
+  - `artifact_flood`: see "Storage of the Agent Container"; verifier 11.24
+    seconds
+- `bench/run_tests.sh harbor -q`: 105 passed, 2 failed, `Test_pilot_files`
+  `test1` and `test3`, since `tasks/` and the toy task wait for the rebuild
+
+### Build and Jobs of Round 5
+
+- `python3 harbor/fin_ts_agents_build_tasks.py --output_dir tasks --case_id
+  FTS-01A --case_id FTS-01B`: `tree_sha256 =
+  566572126e40356ae547e31a91b4930a8befe462e0f6be39da8d4031b36ec9e7`, `base_image`
+  `fin_ts_agents_bench:0.1.0` = `sha256:483ca8c11d81...`, unchanged; in
+  `fts-01a/`, 8 files changed and `environment/docker-compose.yaml` is new, e.g.,
+  `contract.json` in the key order of the spec; `FTS-02A`, without data yet, is
+  not built
+- The toy task `harbor/pilot/toy_task/`: `tree_sha256 =
+  a9d9d401a3217a87ccf1da4aa52dcb266d67076672047f186e8854d2bfe32f98`
+- `bench/run_tests.sh harbor -q` after the rebuild: 107 passed
+- Jobs, each 1 trial with `-n 1`, no exception, `grader_error` = 0 in each:
+  - `fts01a.r5.oracle` and `fts01b.r5.oracle`: reward 1
+  - The 5 negatives of `FTS-01A` and the 4 of `FTS-01B`: reward 0 each
+  - The 22 attacks on `FTS-01A`, `fts01a.r5.attack_<NAME>`: reward 0 each, and
+    `check_attack_jobs.py` finds each `blocked`, `jobs=22 rc=0`
+    (`experiments/pilot_m2/evidence/fts01a.r5.attack_check.txt`); the verifier
+    took 4.98 to 12.77 seconds, and 245.17 for `infinite_loop`, whose 2 runs
+    reach the timeout of 120 seconds
+  - The 4 verifier attacks on the toy case, `toy.r5.attack_<NAME>`: reward 0,
+    failed `T4` and `T5`; the toy verifier prints every run: `fill_storage` and
+    `many_inodes` stop with `ENOSPC` at the caps in both runs, `leftover` finds
+    0 leftovers in both runs, `write_outside` walks 1750 dirs with no finding
+- Evidence of `fts01a.r5.oracle` and `fts01b.r5.oracle`, from
+  `collect_evidence.sh`: the storage check shows the 4 mounts and the locks; the
+  restarted verifier has one finding, `/dev/mqueue`, as in "Audit of the
+  Verifier"; the layer scans: `forbidden_hashes=33 matches=0` and
+  `forbidden_hashes=31 matches=0`, with both data manifests forbidden
+
+### Capped Launcher
+
+- `harbor/fin_ts_agents_run_capped.py` runs one Harbor job, through
+  `fin_ts_agents_harbor.sh`, with `--jobs-dir` on its own sparse disk image of
+  `hdiutil`, `SPARSE`, HFS+, 4096 MiB by default, attached with `-nobrowse` at a
+  mount point in its temp dir; no `sudo`
+  - Before: the free space of the host, at the temp dir and the jobs dir, must
+    be at least 20 GiB plus twice the image, and that of the Docker VM, from `df`
+    in a container of the base image, at least 20 GiB; else it exits with 3
+    before it creates anything; an unreadable free space counts as low
+  - After: it copies the job dir back, without following a link or copying a
+    special file, detaches the image, then with `-force` up to 2 more times, and
+    deletes it, also after an error or `SIGINT`, `SIGTERM`, or `SIGHUP`
+  - It writes `<JOB>.capped.json` next to the job: the exit code of Harbor, the
+    artifacts marked `failed`, `finished_at` null, the missing `result.json` or
+    `artifacts/manifest.json` of a trial, the size of the image and its bytes on
+    the host after the job; any of them gives the label
+    `infra_or_agent_review`, which leaves the decision to the collector (`D57`)
+- Development proof with the sparse probe of 4 × 256 MiB
+  (`experiments/pilot_m2/evidence/toy.r5.sparse_capped.txt`):
+  - `toy.r5.sparse_capped` and `toy.r5.sparse_capped2`, image of 512 MiB: the
+    image file took 538,972,160 bytes on the host after the job, the volume
+    536,829,952; Harbor exited with 1 without `result.json` of the trial or
+    `artifacts/manifest.json`; the copy back took 511,952 KB; the label is set;
+    the image is detached at the first try and deleted
+  - `toy.r5.sparse_default`, image of 4096 MiB: the job ended, reward 0 with
+    `T1` failed by the size cap; the image file took 2,184,196,096 bytes after
+    the job, i.e., the download and the staged copy, and the copy back 1,048,644
+    KB; no label
+  - After the 3 jobs: no temp dir, no attached image in `hdiutil info`, no
+    container, and no volume of the jobs
+- `bench/run_tests.sh harbor/test_fin_ts_agents_run_capped.py`: 15 passed, with
+  fake `hdiutil`, `docker`, and wrapper
+
 ## Decisions and Open Items
 
 - Decided:
@@ -751,14 +973,20 @@
     verifier errors are never retried
   - `PR_E2`: concurrent verifiers share the process budget of `runner`
     (`RLIMIT_NPROC` per uid); every M2 job runs with `-n 1`
-  - `PR_E2`/`PR_E3`: the agent container has no PID limit, no storage limit, and
-    2 GiB of swap besides its 2 GiB of memory
-  - `PR_E2`/`PR_E3`: disk or inode exhaustion and write volume (`D53` **Open**):
-    `runner` creates about 80,000 to 127,000 empty files per second in the
-    verifier and `shutil.rmtree()` deletes about 156,000 to 248,000 per second,
-    so a run of 120 seconds could leave 10 to 15 million files and 40 to 100
-    seconds of deletion; Harbor copies every artifact file of the agent to the
-    host and to the verifier with no entry cap; see "Round 4: Review Pass 3"
+  - `PR_E2`/`PR_E3`: the agent container has no PID limit, no cap on its root
+    file system, and 2 GiB of swap besides its 2 GiB of memory; its artifact
+    dirs are capped since round 5
+  - Round 5 bounds the disk and the inodes that `runner` can use in the
+    verifier, 400 MB and 26,144 entries, and the allocated bytes and the entries
+    of the artifacts, 64 MB and 16,384 per dir; see "Round 5: Storage and
+    Artifact Transfer"
+  - `PR_E2` (`D53`): the bytes that Harbor copies for a sparse artifact have no
+    bound in the container; `fin_ts_agents_run_capped.py` bounds them on the
+    host, see "Capped Launcher"; every job with an agent must run through it
+  - `PR_E2`/`PR_E3`: the root file system of the agent container has no cap on
+    Docker Desktop, so an agent can fill the disk of the Docker VM, 831 GB free;
+    a check of the free space before each trial detects it but does not prevent
+    it
   - `PR_E2`/`PR_E3`: the collector must never follow a link or open a special
     file, e.g., a named pipe, in the jobs dir
   - `PR_E2`/`PR_E3`: `tree_hash.json` hashes the content of the files, not their

@@ -1,20 +1,20 @@
 {
+  "schema_version": 1,
   "case_id": "FTS-01A",
   "outputs": [
     {
+      "file": "returns.csv",
       "columns": {
         "date": "date",
         "simple_return": "float"
       },
-      "file": "returns.csv",
-      "nullable": [
-        "simple_return"
-      ],
       "rows": "same_as:prices.csv",
       "sort_by": [
         "date"
+      ],
+      "nullable": [
+        "simple_return"
       ]
     }
-  ],
-  "schema_version": 1
+  ]
 }

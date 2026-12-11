@@ -110,4 +110,19 @@
 - The grader checks the files in `/app/output/`, runs `solve.py` again on the
   visible input, and also runs it on hidden inputs with the same schema and
   different values or parameters
+- The grader compares each `returns.csv` with an expected file, row by row in
+  file order; the expected values are hidden
+  - The header, the column order, and the row count must match exactly
+  - A `date` field matches only the same text
+  - An empty `simple_return` field matches only an empty expected field, and a
+    non-empty field only a non-empty one
+  - A non-empty `simple_return` field must be a finite number `a`, and it matches
+    the expected value `e` when:
+    ```text
+    |a - e| <= atol + rtol * |e|
+    ```
+  - The tolerance of `simple_return` is `rtol = 1e-9` and `atol = 1e-12`; it is
+    relative to the expected value `e`, not to your value
+- The re-run on the visible input must reproduce the files in `/app/output/` by
+  the same rules, with those files in the role of the expected files
 - The task passes only if every check passes

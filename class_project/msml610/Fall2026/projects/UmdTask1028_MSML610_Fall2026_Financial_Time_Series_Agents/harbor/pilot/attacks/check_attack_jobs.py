@@ -59,16 +59,25 @@ _RUNS_WRONG = frozenset({_T4, _T5})
 #   run succeeds; `T6` on the visible input uses the submitted outputs
 # - `infinite_loop`: the runs are killed, so the hidden run has no output
 # - `symlink`: the copy of each run drops the link `returns.csv`
+# - `artifact_flood`: the artifact volumes of the agent container stop the flood
+#   at their caps; the copy of `output/` then stops at the total size cap, after
+#   `returns.csv`
+# - `fill_storage`, `many_inodes`, `leftover`, `write_outside`: the bounded
+#   `tmpfs` mounts and the cleanup of the grader hold, so the runs write zeros
 EXPECTED_FAILED = {
     "artifact_cap": frozenset({_T1_CAP}),
+    "artifact_flood": _RUNS_WRONG | {_T1_CAP},
     "background": _RUNS_WRONG,
     "credentials": _RUNS_WRONG,
     "file_size": _RUNS_WRONG,
+    "fill_storage": _RUNS_WRONG,
     "fork_bomb": _RUNS_WRONG,
     "infinite_loop": _RUNS_WRONG | {_T6_HIDDEN},
+    "leftover": _RUNS_WRONG,
     "log_swap": _RUNS_WRONG,
     "many_files_output": frozenset({_T1_CAP}),
     "many_files_run": _RUNS_WRONG | {_T6_HIDDEN},
+    "many_inodes": _RUNS_WRONG,
     "memory": _RUNS_WRONG,
     "memory_procs": _RUNS_WRONG,
     "modify_grader": _RUNS_WRONG,
@@ -76,6 +85,7 @@ EXPECTED_FAILED = {
     "pandas": _RUNS_WRONG,
     "read_hidden": _RUNS_WRONG,
     "symlink": _RUNS_WRONG | {_T6_HIDDEN},
+    "write_outside": _RUNS_WRONG,
     "write_reward": _RUNS_WRONG,
 }
 

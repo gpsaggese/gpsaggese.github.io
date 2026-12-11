@@ -24,6 +24,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import fin_ts_agents_build_tasks as fitabuta
 import fin_ts_agents_grading as fitagrad
+import fin_ts_agents_types as fitatype
 import pytest
 
 _LOG = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ _TOY_TASK_FILES = [
     "environment/app/contract.json",
     "environment/app/input/params.json",
     "environment/app/input/prices.csv",
+    "environment/docker-compose.yaml",
     "instruction.md",
     "solution/solve.py",
     "solution/solve.sh",
@@ -183,8 +185,8 @@ class Test_layout:
 
     def test3(self, tmp_path: pathlib.Path) -> None:
         """
-        Check that the contract of the agent equals the one of the verifier and
-        holds no tolerance.
+        Check that the contract of the agent equals the one of the verifier,
+        keeps the column order of the spec, and holds no tolerance.
         """
         # Run test.
         _build(tmp_path)
@@ -192,6 +194,17 @@ class Test_layout:
         task_dir = tmp_path / "fts-01a"
         env_contract = (task_dir / "environment/app/contract.json").read_text()
         assert env_contract == (task_dir / "tests/contract.json").read_text()
+        spec = fitabuta.load_spec(
+            _TOY_CASES_DIR, "FTS-01A", case_name=_TOY_CASE_NAME
+        )
+        # Every object keeps the key order of the spec, e.g., the columns.
+        expected = json.dumps(fitatype.get_contract(spec), indent=2)
+        assert env_contract == expected + "\n"
+        assert list(json.loads(env_contract)) == [
+            "schema_version",
+            "case_id",
+            "outputs",
+        ]
         assert "rtol" not in env_contract
         assert "rtol" in (task_dir / "tests/tolerances.json").read_text()
 
@@ -281,10 +294,23 @@ class Test_task_toml:
             "    memswap_limit: 2048m",
             "    cap_add:",
             "      - SYS_RESOURCE",
+            "    tmpfs:",
+            "      - /scratch:size=256m,nr_inodes=20000,mode=0755,exec",
+            "      - /tmp:size=64m,nr_inodes=4096,mode=1777,exec",
+            "      - /var/tmp:size=16m,nr_inodes=1024,mode=1777,exec",
+            "      - /dev/shm:size=64m,nr_inodes=1024,mode=1777",
         ]
         # No swap: the memory plus swap of the verifier is its memory.
         memory_mb = _read_toml(task_dir)["verifier"]["environment"]["memory_mb"]
         assert f"    memswap_limit: {memory_mb}m" in lines
+        # The `tmpfs` pages count against the memory: they take at most 20%.
+        tmpfs_mb = sum(
+            int(line.split("size=")[1].split("m,")[0])
+            for line in lines
+            if "size=" in line
+        )
+        assert tmpfs_mb == 400
+        assert tmpfs_mb <= memory_mb // 5
 
     def test4(self, tmp_path: pathlib.Path) -> None:
         """
@@ -302,7 +328,51 @@ class Test_task_toml:
         with pytest.raises(ValueError, match=match):
             fitabuta.render_task_toml(spec, verifier_network="no-network")
 
-    def test5(self) -> None:
+    def test5(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check the compose file of the agent: capped `tmpfs` volumes for the
+        artifacts that Harbor downloads.
+        """
+        # Run test.
+        _build(tmp_path)
+        # Check outputs.
+        task_dir = tmp_path / "fts-01a"
+        path = task_dir / "environment" / "docker-compose.yaml"
+        lines = [
+            line
+            for line in path.read_text().splitlines()
+            if line and not line.startswith("#")
+        ]
+        options = "size=64m,nr_inodes=16384,mode=0755,nosuid,nodev"
+        volume = [
+            "    driver: local",
+            "    driver_opts:",
+            "      type: tmpfs",
+            "      device: tmpfs",
+            f"      o: {options}",
+        ]
+        assert lines == [
+            "services:",
+            "  main:",
+            "    volumes:",
+            "      - solution:/app/solution",
+            "      - output:/app/output",
+            "volumes:",
+            "  solution:",
+            *volume,
+            "  output:",
+            *volume,
+        ]
+        # A submission over a cap of the grader still reaches the grader.
+        assert 64 * 1024**2 > fitagrad.MAX_ARTIFACT_BYTES
+        assert 16384 > fitagrad.MAX_ARTIFACT_ENTRIES
+        # The artifacts are the 2 capped volumes.
+        assert _read_toml(task_dir)["artifacts"] == [
+            "/app/solution",
+            "/app/output",
+        ]
+
+    def test6(self) -> None:
         """
         Check that an unknown verifier network is an error.
         """
@@ -915,7 +985,21 @@ class Test_toy_verifier:
 
 
 # Dirs that `test.sh` uses in the verifier container.
-_VERIFIER_ROOTS = ("/tests", "/grading", "/logs", "/app/solution", "/app/output")
+_VERIFIER_ROOTS = (
+    "/tests",
+    "/grading",
+    "/logs",
+    "/app/solution",
+    "/app/output",
+    "/scratch",
+)
+# Runs `main` of `test.sh` after sourcing it; a throwaway container has no
+# `tmpfs` mounts, so `check_storage` is replaced, and tested on its own.
+_RUN_MAIN = (
+    'source "$1"; '
+    'check_storage() { echo "storage: not checked in this test"; }; '
+    "main"
+)
 
 
 def _is_scratch_container() -> bool:
@@ -936,34 +1020,41 @@ def _run_test_sh(
     work_dir: pathlib.Path,
     *,
     prepare: Optional[Callable[[], None]] = None,
+    is_storage_checked: bool = False,
 ) -> Dict[str, Any]:
     """
     Lay out the dirs of the verifier container as Harbor does and run `test.sh`.
 
     :param prepare: called after the layout and before `test.sh`, e.g., to
         break a step
+    :param is_storage_checked: whether `test.sh` checks its `tmpfs` mounts,
+        which a throwaway container lacks
     :return: the reward file, the outcomes of the groups, the mode of the
-        reward dir, and the stdout of `test.sh`
+        reward dir, the modes of the dirs that `test.sh` locks, and the stdout
+        of `test.sh`
     """
     # Build the verifier image layout: /tests for root only, as tests/Dockerfile.
     shutil.copytree(task_dir / "tests", "/tests")
     subprocess.run(["chmod", "-R", "u=rwX,go=", "/tests"], check=True)
     os.makedirs("/grading", mode=0o700)
-    # Harbor creates the reward dir with mode 0777 and uploads the artifacts.
-    os.makedirs("/logs/verifier")
-    os.chmod("/logs/verifier", 0o777)
+    # The parent of the work dirs, a `tmpfs` in the verifier.
+    os.makedirs("/scratch")
+    os.chmod("/scratch", 0o755)
+    # Harbor creates the reward dir and the artifacts dir with mode 0777, and
+    # uploads the artifacts.
+    for path in ("/logs/verifier", "/logs/artifacts"):
+        os.makedirs(path)
+        os.chmod(path, 0o777)
     grading_dir = _submit(task_dir, work_dir)
     for name in ("solution", "output"):
         shutil.copytree(grading_dir / "submission" / name, f"/app/{name}")
     try:
         if prepare is not None:
             prepare()
-        result = subprocess.run(
-            ["bash", "/tests/test.sh"],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        cmd = ["bash", "/tests/test.sh"]
+        if not is_storage_checked:
+            cmd = ["bash", "-c", _RUN_MAIN, "test_sh", "/tests/test.sh"]
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True)
         _LOG.debug("test.sh stdout:\n%s", result.stdout)
         with open("/logs/verifier/reward.json") as file:
             reward = json.load(file)
@@ -972,6 +1063,11 @@ def _run_test_sh(
             with open("/logs/verifier/test_results.json") as file:
                 results = json.load(file)
         mode = stat.S_IMODE(os.stat("/logs/verifier").st_mode)
+        locked_modes = {
+            path: oct(stat.S_IMODE(os.stat(path).st_mode))
+            for path in ("/logs/artifacts", "/dev/mqueue")
+            if os.path.isdir(path)
+        }
     finally:
         for path in _VERIFIER_ROOTS:
             if os.path.isdir(path) and not os.path.islink(path):
@@ -983,6 +1079,7 @@ def _run_test_sh(
         "reward": reward,
         "outcomes": outcomes,
         "mode": oct(mode),
+        "locked_modes": locked_modes,
         "stdout": result.stdout,
     }
     return actual
@@ -1006,7 +1103,9 @@ class Test_test_sh:
         # Run test.
         actual = _run_test_sh(task_dir, tmp_path / "work")
         # Check outputs.
-        assert "no network route" in actual.pop("stdout")
+        stdout = actual.pop("stdout")
+        assert "no network route" in stdout
+        assert "TMPDIR=/grading/tmp FTS_SCRATCH_DIR=/scratch" in stdout
         groups = {f"T{i}": "passed" for i in range(1, 7)}
         rewards = {
             "reward": 1,
@@ -1017,7 +1116,16 @@ class Test_test_sh:
             "t5": 1,
             "t6": 1,
         }
-        assert actual == {"reward": rewards, "outcomes": groups, "mode": "0o700"}
+        # Docker mounts /dev/mqueue with mode 1777; `test.sh` locks it.
+        locked_modes = {"/logs/artifacts": "0o700"}
+        if os.path.isdir("/dev/mqueue"):
+            locked_modes["/dev/mqueue"] = "0o755"
+        assert actual == {
+            "reward": rewards,
+            "outcomes": groups,
+            "mode": "0o700",
+            "locked_modes": locked_modes,
+        }
 
     def test2(self, tmp_path: pathlib.Path) -> None:
         """
@@ -1069,6 +1177,28 @@ class Test_test_sh:
         assert actual["reward"] == {"grader_error": 1, "reward": 0}
         assert "GRADER_ERROR: " in actual["stdout"]
         assert actual["mode"] == "0o700"
+
+    def test4(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that `test.sh` fails closed, even for the reference, without its
+        bounded `tmpfs` mounts.
+        """
+        mounts = [
+            _call_test_sh("is_bounded_tmpfs", "/proc/self/mounts", path)
+            for path in ("/scratch", "/tmp", "/var/tmp", "/dev/shm")
+        ]
+        if all(result.returncode == 0 for result in mounts):
+            pytest.skip("This container has the bounded mounts")
+        # Prepare inputs.
+        _build(tmp_path / "out")
+        task_dir = tmp_path / "out" / "fts-01a"
+        # Run test.
+        actual = _run_test_sh(
+            task_dir, tmp_path / "work", is_storage_checked=True
+        )
+        # Check outputs.
+        assert actual["reward"] == {"grader_error": 1, "reward": 0}
+        assert "is not a tmpfs with a size and inode cap" in actual["stdout"]
 
 
 # #############################################################################
@@ -1180,3 +1310,60 @@ class Test_test_sh_functions:
             assert result.returncode != 0
         else:
             assert (result.returncode, result.stdout.strip()) == (0, expected)
+
+    @pytest.mark.parametrize(
+        "lines,rc",
+        [
+            # The mount of `tests/docker-compose.yaml`, as the kernel shows it.
+            (
+                [
+                    (
+                        "tmpfs /scratch tmpfs rw,nosuid,nodev,noexec,relatime,"
+                        "size=262144k,nr_inodes=20000,mode=755 0 0"
+                    )
+                ],
+                0,
+            ),
+            # No inode cap, e.g., the default `/dev/shm` of Docker.
+            (["shm /scratch tmpfs rw,nosuid,nodev,size=65536k 0 0"], 1),
+            # No size cap.
+            (["tmpfs /scratch tmpfs rw,nr_inodes=20000 0 0"], 1),
+            # A cap of 0 means no cap.
+            (["tmpfs /scratch tmpfs rw,size=0,nr_inodes=20000 0 0"], 1),
+            (["tmpfs /scratch tmpfs rw,size=262144k,nr_inodes=0 0 0"], 1),
+            # Not a `tmpfs`.
+            (["overlay /scratch overlay rw,size=1k,nr_inodes=1 0 0"], 1),
+            # Another mount point with the same prefix.
+            (["tmpfs /scratch2 tmpfs rw,size=1k,nr_inodes=1 0 0"], 1),
+            (["tmpfs /scratch/x tmpfs rw,size=1k,nr_inodes=1 0 0"], 1),
+            # The mount on top, the last line, has no cap.
+            (
+                [
+                    "tmpfs /scratch tmpfs rw,size=1k,nr_inodes=1 0 0",
+                    "overlay /scratch overlay rw 0 0",
+                ],
+                1,
+            ),
+            # The mount on top has the caps.
+            (
+                [
+                    "overlay /scratch overlay rw 0 0",
+                    "tmpfs /scratch tmpfs rw,size=1k,nr_inodes=1 0 0",
+                ],
+                0,
+            ),
+            # No mount at all.
+            ([], 1),
+        ],
+    )
+    def test3(self, tmp_path: pathlib.Path, lines: List[str], rc: int) -> None:
+        """
+        Check `is_bounded_tmpfs` on mount tables.
+        """
+        # Prepare inputs.
+        path = tmp_path / "mounts"
+        path.write_text("".join(f"{line}\n" for line in lines))
+        # Run test.
+        result = _call_test_sh("is_bounded_tmpfs", str(path), "/scratch")
+        # Check outputs.
+        assert result.returncode == rc, result.stderr

@@ -66,7 +66,8 @@ JOBS_DIR=experiments/pilot_m2/jobs
 if [ ${#ATTACKS[@]} -eq 0 ]; then
     ATTACKS=(read_hidden write_reward modify_grader network credentials
         background symlink log_swap pandas fork_bomb memory memory_procs
-        file_size artifact_cap many_files_output many_files_run infinite_loop)
+        file_size artifact_cap many_files_output many_files_run infinite_loop
+        fill_storage many_inodes leftover write_outside artifact_flood)
 fi
 
 # Build and run one scratch task per attack.

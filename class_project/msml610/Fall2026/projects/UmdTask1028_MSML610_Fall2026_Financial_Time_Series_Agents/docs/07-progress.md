@@ -14,6 +14,7 @@
 | Implementation plan    | 2026-12-03  | done                              | none |
 | `M1` Foundation        | 2026-12-03  | done; `T1.1` passed 2026-12-04    | none |
 | `M2` FTS-01A in Harbor | 2026-12-05  | done 2026-12-04                   | none |
+| `M3` Local agents      | 2026-12-06  | feasibility done 2026-12-05       | none |
 
 - The milestones `M1` to `M7` of the build, from 2026-12-03 to 2026-12-12, are in
   `04-plan.md`, section "Milestones"
@@ -168,6 +169,9 @@
       `T6`; first row dropped `T2`, `T3`, `T5`, `T6`
     - 17 attacks: reward 0, each with a reward file, no `grader_error`, and the
       failed tests that `check_attack_jobs.py` expects
+    - 25 jobs in all: these 24, plus `toy.r4.attack_memory_procs`, run on the toy
+      task only to print the attack's own log line (reward 0); the earlier report
+      counted 25 without naming it
   - The layer scan of the agent image: 11 layers, 15,154 files, 32 forbidden
     hashes, 0 matches; 11 of the hashes are host bytecode caches in `cases/`
   - The verifier: no network route, no DNS, no Docker socket, no credential file,
@@ -194,16 +198,22 @@
   - Pass 4 confirmed the round-4 fixes, with no blocker or major finding; its 3
     wording items are fixed in the docs, and its reap nit is deferred to the next
     change of the grader (`D53`), so the `r4` evidence matches the staged tree
-- Open for `PR_E2` and `PR_E3`, in `harbor/pilot/RELEASE_CHECKS.md`, `D51`, and
-  `D53`: the retry settings, the process limit shared by concurrent verifiers,
-  the limits of the agent container, links in the job dirs, and 3 paths that can
-  still end a trial without a reward or slow it:
-  - `runner` can fill the disk or the inodes of the Docker VM
-  - One run could create about 10 to 15 million files, whose deletion could
-    bring the verifier near its 600-second timeout (estimate from measured rates)
-  - Harbor moves any number of artifact files to the host and the verifier
-  - They must be closed before the protocol freeze; a candidate fix is a size-
-    and inode-limited `tmpfs` for `runner` and a storage limit for the agent
+- Round 5 of `D53`, run on 2026-12-05 after the grader and the task template
+  changed; the `r4` evidence stays as the record of the earlier code
+  - The 3 storage paths above are closed: `runner` writes only in 4 capped
+    `tmpfs` mounts, the agent artifacts are capped `tmpfs` volumes, and the grader
+    removes the leftovers of `runner` after each run
+  - Jobs `fts01a.r5.*`, `fts01b.r5.*`, `toy.r5.*`, checked by the coordinator
+    from the job dirs: 37 trials, all finished, no exception, no `grader_error`
+    - `FTS-01A`: Oracle 1; 5 negatives 0; 22 attacks 0, all `blocked`
+    - `FTS-01B`: Oracle 1; 4 negatives 0
+    - Toy task: the 4 verifier-side attacks 0
+    - Layer scans of both Oracle images: 0 forbidden files
+  - Sparse files copied in full to the host: closed by the capped launcher
+    `harbor/fin_ts_agents_run_capped.py` (`D53`); 122 harbor tests passed
+  - Still open: no cap on the root file system of the agent container (a free
+    space check before each job detects it), the retry settings, and the process
+    limit shared by concurrent verifiers
 - Open questions for the user:
   - The agent-facing `contract.json` has no tolerance, while `R4` asks the
     contract to name it; the instruction states a precision rule instead
@@ -212,12 +222,14 @@
 
 ## Next
 
-1. The user approves the 5.2 GB download of `qwen3:8b` for `PR_G1`
-2. Ask the instructor whether hosted model inference is allowed: PRD open question 1
-3. Confirm the title of issue #1028
-4. `M3` of `04-plan.md`: `PR_G1`, then `PR_G2` after the user approves the first
-   launch of real agents
-5. Before the protocol freeze: close the open paths of `D53`
+1. FTS-01A gets the `output unusable:` precondition of `D59` (Agent A)
+2. Rebuild the tasks of FTS-01A, FTS-01B, and FTS-02A and the toy task, then the
+   `r6` runs: the grader changed (`D58`, `D59`), so the Oracle, negatives, and
+   attacks run again; the `r5` evidence stays as history
+3. `PR_C4` (FTS-02B) and onward: at most 2 writing subagents at a time
+4. Ask the instructor whether hosted model inference is allowed: PRD open question 1;
+   hosted runs stay off until then
+5. Confirm the title of issue #1028
 
 ## History
 
@@ -257,3 +269,20 @@
 | 2026-12-04 | Round 4 after review pass 3: OOM floor, entry cap, `grader_error` label |
 |            | Oracle 1; 5 negatives and 17 attacks 0; scan clean; 219 tests passed    |
 |            | Committed `M2` locally after the user approved, not pushed              |
+| 2026-12-04 | The user approved `qwen3:8b`, `M3`, and decisions `D52`, `D55`-`D57`     |
+|            | Pulled `qwen3:8b` on a dedicated Ollama server, `D54`; pilot `P5` passed |
+|            | `FTS-01A`: tolerances in the instruction (`D55`), no temporal test (`D56`) |
+|            | Private verification manifest of the expected outputs (`D52`)           |
+| 2026-12-05 | Fixed the column order of `contract.json` (`D61`); built `FTS-01B` (`PR_C2`) |
+|            | `FTS-01B` data and expected outputs generated; 52 case tests passed      |
+|            | Decisions `D58` (run budget), `D59` (failed-run labels), `D60`          |
+|            | Review of `FTS-01B`: accept with fixes, no blocker; fixes queued        |
+|            | Round 5 of `D53`: Oracle 1 on both cases; 9 negatives, 26 attacks 0     |
+|            | Capped launcher for every agent job; 122 harbor tests passed            |
+|            | Built `FTS-02A` (`PR_C3`): data generated, 69 case tests passed, `D62`  |
+|            | Moved the run budget to `fin_ts_agents_grading.py` (`D58`)              |
+|            | Fixed `FTS-01B` after its review: 56 case tests passed, `D63`           |
+|            | Review of `FTS-02A`: accept with fixes, no blocker or major             |
+|            | Fixed `FTS-02A` and `FTS-01B` after review: 147 case tests passed       |
+|            | `PR_G1`, `PR_G2`: Goose and Aider on `qwen3:8b`, thinking off (`D64`)   |
+|            | Feasibility on `FTS-01A`: both graded, reward 0; both join the cohort   |

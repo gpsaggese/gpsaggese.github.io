@@ -583,6 +583,257 @@ for i in range({n_files}):
         assert time.monotonic() - start < 10
         assert _get_user_pids(uid) == []
 
+    @_requires_image
+    def test14(
+        self, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """
+        Check that a run works in `$FTS_SCRATCH_DIR`, which is then emptied.
+        """
+        # Prepare inputs.
+        scratch_dir = tempfile.mkdtemp(prefix="fts_scratch_", dir="/tmp")
+        os.chmod(scratch_dir, 0o755)
+        monkeypatch.setenv(fitagrad.SCRATCH_DIR_ENV, scratch_dir)
+        code = "print(os.getcwd())\n"
+        # Run test.
+        try:
+            outcome, _ = _run(tmp_path, code)
+            left = os.listdir(scratch_dir)
+        finally:
+            shutil.rmtree(scratch_dir)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        assert outcome.stdout_tail.startswith(scratch_dir + "/fts_run_")
+        assert left == []
+
+    @_requires_image
+    def test15(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the files a run leaves in the shared temp dirs are removed,
+        and the files of other users are kept.
+        """
+        # Prepare inputs.
+        kept = tempfile.mkdtemp(prefix="fts_root_", dir="/tmp")
+        code = """
+for dir_path in ("/tmp", "/var/tmp", "/dev/shm"):
+    with open(os.path.join(dir_path, "fts_left.txt"), "w") as file:
+        file.write("x")
+    os.makedirs(os.path.join(dir_path, "fts_left_dir", "sub"))
+    os.symlink("/etc", os.path.join(dir_path, "fts_left_link"))
+"""
+        names = ["fts_left.txt", "fts_left_dir", "fts_left_link"]
+        # Run test.
+        try:
+            outcome, _ = _run(tmp_path, code)
+            left = [
+                os.path.join(dir_path, name)
+                for dir_path in ("/tmp", "/var/tmp", "/dev/shm")
+                for name in names
+                if os.path.lexists(os.path.join(dir_path, name))
+            ]
+            is_kept = os.path.isdir(kept)
+        finally:
+            shutil.rmtree(kept)
+        # Check outputs.
+        assert outcome.is_success(), outcome.stderr_tail
+        assert left == []
+        assert is_kept
+        assert os.path.isdir("/etc")
+
+
+# #############################################################################
+# Test_get_run_budget_s
+# #############################################################################
+
+
+class Test_get_run_budget_s:
+    """
+    Check that `$FTS_RUN_BUDGET_S` can only lower the budget.
+    """
+
+    @pytest.mark.parametrize(
+        "text,expected",
+        [
+            (None, 360.0),
+            ("100", 100.0),
+            ("0.5", 0.5),
+            ("1000", 360.0),
+            ("", 360.0),
+            ("abc", 360.0),
+            ("nan", 360.0),
+            ("inf", 360.0),
+            ("0", 360.0),
+            ("-5", 360.0),
+        ],
+    )
+    def test1(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        text: object,
+        expected: float,
+    ) -> None:
+        """
+        Check the budget for a value of the env var, or none.
+        """
+        # Prepare inputs.
+        if text is None:
+            monkeypatch.delenv(fitagrad.RUN_BUDGET_ENV, raising=False)
+        else:
+            monkeypatch.setenv(fitagrad.RUN_BUDGET_ENV, str(text))
+        # Run test.
+        actual = fitagrad.get_run_budget_s()
+        # Check outputs.
+        assert actual == expected
+
+
+# #############################################################################
+# Test_RunBudget
+# #############################################################################
+
+
+class Test_RunBudget:
+    """
+    Check that the runs of one grade share the budget.
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that runs within the budget succeed and count their time.
+        """
+        # Prepare inputs.
+        solution_dir = tmp_path / "solution"
+        solution_dir.mkdir()
+        (solution_dir / "solve.py").write_text(
+            _SOLVE_HEADER + "print('ok')\n", encoding="utf-8"
+        )
+        input_dir = tmp_path / "input"
+        input_dir.mkdir()
+        budget = fitagrad.RunBudget(timeout_s=30.0, budget_s=60.0)
+        # Run test.
+        outcomes = [
+            budget.run(
+                str(solution_dir),
+                str(input_dir),
+                str(tmp_path / f"output_{idx}"),
+                user=None,
+            )
+            for idx in range(2)
+        ]
+        # Check outputs.
+        assert [outcome.is_success() for outcome in outcomes] == [True, True]
+        assert 0.0 < budget.used_s < 60.0
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a run is not started with less than `MIN_RUN_S` left.
+        """
+        # Prepare inputs.
+        budget = fitagrad.RunBudget(timeout_s=30.0, budget_s=10.0)
+        budget.used_s = 9.5
+        # Run test.
+        outcome = budget.run(
+            str(tmp_path / "missing_solution"),
+            str(tmp_path / "missing_input"),
+            str(tmp_path / "output"),
+            user=None,
+        )
+        # Check outputs.
+        assert outcome.timed_out
+        assert outcome.returncode == -1
+        assert not outcome.is_success()
+        assert outcome.stderr_tail == (
+            "Not run: the runs of solve.py used the time budget of 10 seconds"
+        )
+        assert budget.used_s == 9.5
+        assert not (tmp_path / "output").exists()
+
+    def test3(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a run gets only the time left in the budget.
+        """
+        # Prepare inputs.
+        solution_dir = tmp_path / "solution"
+        solution_dir.mkdir()
+        (solution_dir / "solve.py").write_text(
+            _SOLVE_HEADER + "import time\ntime.sleep(60)\n", encoding="utf-8"
+        )
+        input_dir = tmp_path / "input"
+        input_dir.mkdir()
+        budget = fitagrad.RunBudget(timeout_s=30.0, budget_s=3.0)
+        # Run test.
+        outcome = budget.run(
+            str(solution_dir),
+            str(input_dir),
+            str(tmp_path / "output"),
+            user=None,
+        )
+        # Check outputs.
+        assert outcome.timed_out
+        assert outcome.wall_time_s < 10
+        assert 2.0 < budget.used_s < 10.0
+
+    def test4(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """
+        Check that the budget comes from the env var by default.
+        """
+        # Prepare inputs.
+        monkeypatch.setenv(fitagrad.RUN_BUDGET_ENV, "nan")
+        # Run test.
+        budget = fitagrad.RunBudget()
+        # Check outputs.
+        assert budget.budget_s == fitagrad.MAX_RUN_BUDGET_S
+        assert budget.timeout_s == fitagrad.RUN_TIMEOUT_S
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"budget_s": float("nan")},
+            {"budget_s": float("inf")},
+            {"budget_s": 0.0},
+            {"budget_s": -5.0},
+            {"timeout_s": float("nan")},
+            {"timeout_s": 0.0},
+        ],
+    )
+    def test5(self, kwargs: dict) -> None:
+        """
+        Check that an explicit value that is not a finite positive number fails.
+        """
+        # Run test and check outputs.
+        with pytest.raises(ValueError, match="is not a finite positive number"):
+            fitagrad.RunBudget(**kwargs)
+
+    def test6(self) -> None:
+        """
+        Check that an explicit budget can only lower the maximum.
+        """
+        # Run test.
+        budget = fitagrad.RunBudget(budget_s=1000.0)
+        # Check outputs.
+        assert budget.budget_s == fitagrad.MAX_RUN_BUDGET_S
+
+    def test7(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a run counts its time even when `run_submission()` raises.
+        """
+        # Prepare inputs: an unknown user makes `run_submission()` raise.
+        solution_dir = tmp_path / "solution"
+        solution_dir.mkdir()
+        (solution_dir / "solve.py").write_text("print('ok')\n", encoding="utf-8")
+        input_dir = tmp_path / "input"
+        input_dir.mkdir()
+        budget = fitagrad.RunBudget(timeout_s=30.0, budget_s=60.0)
+        # Run test.
+        with pytest.raises(LookupError):
+            budget.run(
+                str(solution_dir),
+                str(input_dir),
+                str(tmp_path / "output"),
+                user="fts_no_such_user",
+            )
+        # Check outputs.
+        assert budget.used_s > 0.0
+
 
 # #############################################################################
 # Test_is_close

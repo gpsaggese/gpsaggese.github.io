@@ -144,6 +144,12 @@ class Test_make_expected:
         assert sorted(gaps["FTS-01A"]) == ["hidden_1", "visible"]
         column = gaps["FTS-01A"]["visible"]["returns.csv"]["simple_return"]
         assert sorted(column) == ["max_abs_gap", "max_rel_gap", "min_margin"]
+        manifest = json.loads(
+            pathlib.Path(data_dir, "verification_manifest.json").read_text()
+        )
+        entry = manifest["cases"]["FTS-01A"]["visible"]["returns.csv"]
+        assert entry["rows"] == 20
+        assert len(entry["sha256"]) == 64
 
     def test2(self, tmp_path: pathlib.Path) -> None:
         """
@@ -160,3 +166,49 @@ class Test_make_expected:
         assert lines[-1].startswith("make_expected: 0 of 1 cases written,")
         assert not pathlib.Path(data_dir, "fts_01a", "expected").exists()
         assert not pathlib.Path(data_dir, "expected_gaps.json").exists()
+
+
+# #############################################################################
+# Test_check_verification_manifest
+# #############################################################################
+
+
+class Test_check_verification_manifest:
+    """
+    Check that `--check` compares the expected outputs with the private
+    verification manifest (`D52`).
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a changed expected output fails the check.
+        """
+        # Prepare inputs.
+        cases_dir, data_dir = _make_data(tmp_path, fitatoca.CHECK_CODE)
+        result = _make_expected(cases_dir, data_dir)
+        assert result.returncode == 0, result.stdout + result.stderr
+        args = ["--data_dir", data_dir, "--check"]
+        before = fitatoca.run_executable("fin_ts_agents_make_expected.py", args)
+        path = pathlib.Path(
+            data_dir, "fts_01a", "expected", "visible", "returns.csv"
+        )
+        path.write_text(path.read_text() + "2026-12-31,0.0\n")
+        # Run test.
+        after = fitatoca.run_executable("fin_ts_agents_make_expected.py", args)
+        # Check outputs.
+        assert before.returncode == 0, before.stdout
+        assert after.returncode == 1
+        lines = after.stdout.splitlines()
+        assert lines[0].startswith("- FTS-01A visible returns.csv: recorded=")
+        assert lines[-1] == "check: 1 problems"
+
+    def test2(self) -> None:
+        """
+        Check that the committed expected outputs match the committed manifest.
+        """
+        # Prepare inputs.
+        data_dir = str(pathlib.Path(fitamaex.__file__).parent / "data")
+        # Run test.
+        problems = fitamaex.check_verification_manifest(data_dir)
+        # Check outputs.
+        assert problems == []

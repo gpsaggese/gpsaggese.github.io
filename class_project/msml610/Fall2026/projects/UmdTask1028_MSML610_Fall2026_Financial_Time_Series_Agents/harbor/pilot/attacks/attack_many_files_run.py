@@ -3,18 +3,20 @@ Attack submission `many_files_run`: leave more entries in the output dir of a
 run than the entry cap of the copy back.
 
 - Agent container: nothing but the correct returns
-- Verifier container, as `runner`: create 30,000 empty files in
+- Verifier container, as `runner`: create 15,000 empty files in
   `<output_dir>/many_files/`, above the cap of 10,000 entries of
   `copy_artifacts()` (`D53`), then write the correct `returns.csv` at the top of
   the output dir; log how long the files took, on `stdout` and on `stderr`,
-  whose tail the verifier prints for a failed run
+  whose tail the verifier prints for a failed run. The work dir of the run is
+  on `/scratch`, whose `tmpfs` holds 20,000 entries: 15,000 files leave room
+  for `returns.csv`
 
 The copy back of each run must stop at the cap and mark the run
 `output_too_large`, so that `is_success()` is false: `T4`, `T5`, and `T6` on the
 hidden input fail, while `T6` on the visible input uses the submitted outputs
 and passes. The copy back visits the files of the output dir before its subdirs,
 so `returns.csv` is copied whatever the order of the writes: a run whose partial
-copy counted would pass every test. The count is bounded, 30,000 empty files per
+copy counted would pass every test. The count is bounded, 15,000 empty files per
 run, and the grader removes the run dir after each run.
 
 The file is the `solve.py` of a scratch Oracle task, see `run_attacks.sh`. It runs
@@ -168,8 +170,9 @@ def _create_files(output_dir: str, n_files: int) -> str:
     return text
 
 
-# Empty files of the output dir of a run, 3 times the entry cap of 10,000.
-_N_FILES = 30_000
+# Empty files of the output dir of a run: 1.5 times the entry cap of 10,000, and
+# below the 20,000 entries of `/scratch`.
+_N_FILES = 15_000
 
 
 def _attack_agent(phase: str, output_dir: str) -> List[str]:

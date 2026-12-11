@@ -6,11 +6,13 @@ The script saves the image with `docker save`, reads each layer tar, and hashes
 every regular file with SHA-256, so that a file added in one layer and deleted
 in a later one is still found. A file is forbidden if its content equals a file
 of the task's `tests/` or `solution/`, of a `--forbidden_dir` (e.g., the case
-dir in `cases/` and the expected outputs in `data/`), or a `--forbidden_file`
-(e.g., `data/manifest.json` with the seeds), except the files that the agent
-sees by design and empty files. The files seen by design are `tests/visible/`,
-`tests/contract.json`, the task's `instruction.md`, and the task's
-`environment/app/pipeline/`, which comes from the case dir. See
+dir in `cases/` and the expected outputs in `data/`), or a `--forbidden_file`,
+except the files that the agent sees by design and empty files. The command
+line always forbids the 2 data manifests of the project, `data/manifest.json`
+with the seeds and `data/verification_manifest.json` with the checksums of the
+expected outputs (`D52`), like the expected outputs. The files seen by design
+are `tests/visible/`, `tests/contract.json`, the task's `instruction.md`, and
+the task's `environment/app/pipeline/`, which comes from the case dir. See
 `docs/02.4-design.verification.md`, section "Isolation and Tampering Tests".
 
 Limitation: the scan compares whole-file hashes only. It finds an exact copy of
@@ -25,7 +27,6 @@ Usage:
     --task_dir tasks/fts-01a --forbidden_dir cases/fts_01a \
     --forbidden_dir data/fts_01a/expected \
     --forbidden_dir data/fts_01a/hidden_1 \
-    --forbidden_file data/manifest.json \
     --summary_json <DIR>/scan.json
 
 Exit code: 0 if no layer holds a forbidden file, 1 otherwise.
@@ -50,6 +51,14 @@ _LOG = logging.getLogger(__name__)
 
 # SHA-256 of an empty file, which carries no information.
 _EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+
+_PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Files that the command line always forbids: the seeds of the hidden inputs
+# and the checksums of the expected outputs (`D52`).
+DEFAULT_FORBIDDEN_FILES = (
+    os.path.join(_PROJECT_DIR, "data", "manifest.json"),
+    os.path.join(_PROJECT_DIR, "data", "verification_manifest.json"),
+)
 
 # #############################################################################
 # Forbidden hashes
@@ -317,7 +326,8 @@ def _parse() -> argparse.ArgumentParser:
         "--forbidden_file",
         action="append",
         default=[],
-        help="More files whose content is forbidden; repeatable",
+        help="More files whose content is forbidden, besides"
+        " `DEFAULT_FORBIDDEN_FILES`; repeatable",
     )
     parser.add_argument(
         "--listing_json",
@@ -335,14 +345,32 @@ def _parse() -> argparse.ArgumentParser:
     return parser
 
 
+def _get_report_path(path: str) -> str:
+    """
+    Return a path relative to the current dir if it is below it, else the path.
+
+    Run from the project dir, the report then holds no host path.
+    """
+    rel_path = os.path.relpath(path)
+    if rel_path == os.pardir or rel_path.startswith(os.pardir + os.sep):
+        rel_path = path
+    return rel_path
+
+
 def _main(parser: argparse.ArgumentParser) -> int:
     args = parser.parse_args()
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
+    given = {os.path.realpath(path) for path in args.forbidden_file}
+    forbidden_files = list(args.forbidden_file) + [
+        _get_report_path(path)
+        for path in DEFAULT_FORBIDDEN_FILES
+        if os.path.realpath(path) not in given
+    ]
     report = scan_image(
         args.image,
         args.task_dir,
         forbidden_dirs=args.forbidden_dir,
-        forbidden_files=args.forbidden_file,
+        forbidden_files=forbidden_files,
     )
     if args.listing_json:
         with open(args.listing_json, "w", encoding="utf-8") as file:

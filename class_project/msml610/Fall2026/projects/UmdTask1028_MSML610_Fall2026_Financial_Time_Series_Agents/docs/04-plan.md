@@ -47,8 +47,8 @@
   - [x] `PR_H3`
 - `v0.3` Real-agent compatibility: every target configuration has a feasibility
   result on `FTS-01A`
-  - [ ] `PR_G1`
-  - [ ] `PR_G2`
+  - [x] `PR_G1`
+  - [x] `PR_G2`
   - [ ] `PR_G3`
 - `v0.4` Complete benchmark: 12 tasks, the Oracle passes all of them, every grader
   self-test passes, and the reviewer signs off
@@ -400,7 +400,7 @@
 
 ## v0.3: Real-Agent Compatibility
 
-### `PR_G1`: [ ] Cohort configurations and the local model
+### `PR_G1`: [x] Cohort configurations and the local model
 
 - **Background**: the cohort exists only as a table ([`D27`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d27-ollama-serves-the-local-model-on-the-host), [`D37`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d37-both-gemini-authentication-methods-are-candidates), [`R15`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r15-exact-configuration-record))
 - **Changes**:
@@ -408,15 +408,21 @@
     unpaid API key), `A2.json` to `A7.json`, per `02.6`
   - The coordinator, after the user approves the download: pulls 1 or 2 candidate
     Qwen models with Ollama, sets the context length, and records the digests
+    - Done on 2026-12-04: `qwen3:8b` only, on a dedicated server with an
+      8,192-token context ([`D54`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d54-a-dedicated-ollama-server-serves-the-local-model)), recorded in
+      `experiments/cohort/local_model.json`
   - The coordinator checks pilot `P5`: a container reaches
-    `http://host.docker.internal:11434`
+    `http://host.docker.internal:11435`; passed on 2026-12-04
 - **Unit tests**: each configuration file loads and names every field of [`R15`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r15-exact-configuration-record)
 - **Result**: every target can be launched with one runner call
 - **Depends on**: `PR_H1`; complexity `S`
 - **Owner and due date**: Agent D and the coordinator, 2026-12-06
 - **Acceptance**: pilot `P5` passes; no secret is in any file (`gitleaks`)
+- Done on 2026-12-05 for the local targets: `A5.json`, `A6.json`, the record-only
+  proxy, and the cohort runner (`D64`); 149 harbor tests passed; `A1` to `A4` wait
+  for the hosted decision, `A7` for the approval of its install
 
-### `PR_G2`: [ ] Local feasibility tests
+### `PR_G2`: [x] Local feasibility tests
 
 - **Background**: no real agent has run ([`D38`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d38-the-cohort-stays-at-6-targets-until-the-feasibility-tests-end), [`R13`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r13-feasibility-test), [`R39`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r39-run-settings))
 - **Changes**:
@@ -432,6 +438,9 @@
 - **Owner and due date**: coordinator, 2026-12-06
 - **Acceptance**: each local target ends with a graded result or a recorded reason;
   the run times inform the time limit
+- Done on 2026-12-05: 3 toy smoke runs, then `fts01a.g2.A5` and `fts01a.g2.A6`,
+  both graded with reward 0 in 130 and 229 seconds; `A7` not run (install not
+  approved); `experiments/cohort/feasibility.json`
 
 ### `PR_G3`: [ ] Hosted feasibility tests
 
@@ -459,10 +468,29 @@
 ### `PR_C2`: [ ] Case FTS-01B
 
 - Agent A, 2026-12-05; depends on `PR_C1`
+- Built on 2026-12-05: 52 case tests pass in the image; the inputs and the expected
+  outputs are in `data/`, with margins of 5,484 to 11,000; adds `D58` to `D60`
+  - It needed a shared fix: `write_json()` sorted the columns of `contract.json`;
+    the contract now keeps the column order of the spec
+  - The builder keeps the column order too (`D61`)
+  - Review of 2026-12-05: accept with fixes; no blocker; 2 majors on the failure
+    labels (`D59` messages and an `output unusable:` precondition) and 4 minors
+  - Fixed on 2026-12-05 by Agent A: 56 case tests pass; shared run budget; the
+    compounding check compares growth factors (`D63`)
+  - Left: the Oracle and negatives in Harbor again
 
 ### `PR_C3`: [ ] Case FTS-02A
 
 - Agent A, 2026-12-05; depends on `PR_C1`; follows [`D36`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/03-decisions.md#d36-returns-stay-undefined-across-missing-sessions)
+- Built on 2026-12-05 with the rules of `D58` and `D59`: 69 case tests pass in the
+  image with the committed data; margins of 8,531 and 13,390; adds `D62`
+  - The second case with the run budget, so the budget moved to
+    `fin_ts_agents_grading.py` (`D58`)
+  - Review of 2026-12-05: accept with fixes; no blocker, no major; 6 minors and 2
+    nits on labels, the shared budget, and the doc
+  - Fixed on 2026-12-05 by Agent A and the coordinator: 82 case tests pass; shared
+    run budget; 11 runs; FTS-01B got the same 2 label fixes (65 case tests)
+  - Left: the Oracle and negatives in Harbor
 
 ### `PR_C4`: [ ] Case FTS-02B
 

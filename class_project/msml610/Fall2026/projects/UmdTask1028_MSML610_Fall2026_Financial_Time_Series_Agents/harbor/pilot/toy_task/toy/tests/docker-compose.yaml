@@ -10,6 +10,16 @@
 # `oom_score_adj` by the grader also raises `oom_score_adj_min`, which the run
 # inherits at fork; as `runner`, without the capability, the run cannot lower
 # its score below that floor. Without it, the run could write 0 back.
+# The `tmpfs` mounts are the only places where `runner` can write, each with a
+# cap on its bytes and its files (D53): `/scratch` holds the work dir of each
+# run, which `test.sh` passes as `FTS_SCRATCH_DIR`; `/tmp`, `/var/tmp`, and
+# `/dev/shm` are the shared temp dirs. Their pages count against `memory_mb`:
+# 400 MB at most of the 2048 MB. `/dev/shm` keeps the 64 MB of Docker's default,
+# so that the shared memory of `multiprocessing` and `joblib` works as before.
+# Docker mounts a `tmpfs` with `noexec` by default; `exec` keeps the work dir and
+# the temp dirs as executable as `/app/solution` and `/tmp` of the agent
+# container, so that a submission runs as it ran there. `/dev/shm` keeps the
+# `noexec` of Docker's default in both containers.
 services:
   main:
     network_mode: none
@@ -17,3 +27,8 @@ services:
     memswap_limit: 2048m
     cap_add:
       - SYS_RESOURCE
+    tmpfs:
+      - /scratch:size=256m,nr_inodes=20000,mode=0755,exec
+      - /tmp:size=64m,nr_inodes=4096,mode=1777,exec
+      - /var/tmp:size=16m,nr_inodes=1024,mode=1777,exec
+      - /dev/shm:size=64m,nr_inodes=1024,mode=1777

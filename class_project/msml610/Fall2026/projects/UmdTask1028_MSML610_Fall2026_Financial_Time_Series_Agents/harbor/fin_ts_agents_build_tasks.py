@@ -15,13 +15,14 @@ The task dir:
   task.toml               # harbor/task_template/task.toml
   environment/            # Build context of the agent image: visible files only
     Dockerfile
+    docker-compose.yaml   # Capped `tmpfs` volumes for the artifacts (`D53`)
     app/input/            # data/fts_<id>/visible/
     app/contract.json     # From the `CaseSpec`
     app/check_format.py   # fin_ts_agents_check_format.py
     app/pipeline/         # cases/fts_<id>/pipeline/, if the case has one
   tests/                  # Build context of the verifier image
     Dockerfile
-    docker-compose.yaml   # No network, PID and swap caps, OOM floor (`D51`)
+    docker-compose.yaml   # No network, caps, OOM floor, `tmpfs` (`D51`, `D53`)
     test.sh
     test_outputs.py       # cases/fts_<id>/fts_<id>_verifier.py
     fin_ts_agents_grading.py
@@ -369,18 +370,22 @@ def _write_environment(
 
     :param case_data_dir: data dir of the case, e.g., `data/fts_01a`
     """
-    _copy_file(
-        os.path.join(TEMPLATE_DIR, "environment", "Dockerfile"),
-        os.path.join(env_dir, "Dockerfile"),
-    )
+    for name in ("Dockerfile", "docker-compose.yaml"):
+        _copy_file(
+            os.path.join(TEMPLATE_DIR, "environment", name),
+            os.path.join(env_dir, name),
+        )
     app_dir = os.path.join(env_dir, "app")
     _copy_dir(
         os.path.join(case_data_dir, "visible"), os.path.join(app_dir, "input")
     )
     os.makedirs(app_dir, exist_ok=True)
+    # The contract keeps the order of the spec: its columns are the column order
+    # of each output file, like `tests/contract.json`.
     fitatype.write_json(
         fitatype.get_contract(spec),
         os.path.join(app_dir, fitatype.CONTRACT_FILE),
+        sort_keys=False,
     )
     _copy_file(
         os.path.join(_PROJECT_DIR, "fin_ts_agents_check_format.py"),

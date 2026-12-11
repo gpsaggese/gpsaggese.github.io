@@ -854,8 +854,14 @@
 - **Alternatives**: `fin_ts_agents_make_expected.py` records the SHA-256 and the
   row count of each expected file and folds them into `data_version`, a change of
   `D48`
-- **Status**: accepted by the coordinator on 2026-12-04; the user may choose the
-  alternative
+- **Status**: accepted by the coordinator on 2026-12-04; changed by the user on
+  2026-12-04: the expected outputs get their SHA-256 and row counts in a private
+  verification manifest, `data/verification_manifest.json`, apart from the data
+  manifest of the inputs
+  - `fin_ts_agents_make_expected.py` writes it with the expected outputs, and
+    `--check` compares the files on disk with it
+  - `data/manifest.json`, its schema, and `data_version` do not change (`D48`)
+  - The tests and the tree hash above stay as further checks
 
 ### `D53` (Every trial ends with a reward, and a run cannot starve the grader)
 
@@ -910,29 +916,320 @@
   `RunOutcome.output_too_large`, which `is_success()` now checks; the command line
   gains the optional `--max_bytes` and `--max_entries`, and `reward.json` the
   optional key `grader_error`
-- **Open**, for `PR_E2`/`PR_E3`:
-  - Disk or inode exhaustion: `runner` can write in its work dir, `/tmp`, and
-    `/var/tmp` until the disk of the Docker VM is full; only each file is capped,
-    at 100 MB, and then `test.sh` cannot write the reward
-  - Write volume: a run that creates files for its whole 120 seconds makes the
-    grader delete them afterwards, which adds time to the verifier
-    - Measured on 2026-12-04 in the verifier, 82,000 and 127,000 empty files per
-      second created by one process; in a plain container with the limits of the
-      verifier, 105,000 to 143,000 per second created and 156,000 to 248,000 per
-      second deleted (`experiments/pilot_m2/evidence/fts01a.r4.write_volume.txt`)
-    - One 120-second run could so create about 10 to 15 million files, 16% to 25%
-      of the free inodes of the Docker VM, and the 2 runs of `FTS-01A` could take
-      about 320 to 440 of the 600 seconds of the verifier: an estimate from runs
-      of at most 300,000 files
-  - Harbor copies every file of the artifacts to the host and into the verifier
-    with no entry cap: the 12,000 files of `many_files_output` added about 1
-    second to the transfer and 4 seconds to the verifier; only the copy of
-    `test.sh` stops at 10,000 entries
-  - A candidate fix for the 2 first: give `runner` only a size- and inode-limited
-    `tmpfs` to write in; the third needs a storage limit on the agent container
-  - With the next change of the grader: when the restore of the OOM score fails,
-    reap the orphans of the run too, as the normal path does; today the next run
-    reaps them (review pass 4)
+- **Closed in round 5** (2026-12-05); the round-4 text of these items is in Git
+  history, and the r4 evidence stays as the record of the earlier code
+  - Disk, inode, and write-volume exhaustion in the verifier: `runner` can write
+    only in 4 `tmpfs` mounts, each capped in bytes and entries: `/scratch` 256 MB
+    and 20,000 entries for the work dirs (`FTS_SCRATCH_DIR`), `/tmp` 64 MB and
+    4,096, `/var/tmp` 16 MB and 1,024, `/dev/shm` 64 MB and 1,024
+    - The 400 MB count against the 2,048 MB of the verifier; the first 3 mounts
+      are `exec`, as `/tmp` of the agent container is, so a submission runs as it
+      ran there
+    - `test.sh` checks every mount before a run and fails closed with
+      `grader_error`; it also locks `/logs`, `/dev/mqueue`, and `/run/lock`
+    - The grader empties the work dir and removes the files of `runner` from the
+      3 temp dirs after each run, never following a link
+  - Orphans after a failed restore of the OOM score: the grader now kills and
+    reaps them at once
+  - The artifacts of the agent container: `/app/solution` and `/app/output` are
+    `tmpfs` volumes of 64 MB and 16,384 entries each, above the caps of 50 MB and
+    10,000 of the grader, so both caps of the grader stay tested end to end
+  - Attacks `fill_storage`, `many_inodes`, `leftover`, `write_outside`, and
+    `artifact_flood` hit the caps with reward 0 and no `grader_error` in dev runs
+  - Harbor runs with a clean environment (`env -i` and an allowlist), so no host
+    token or endpoint reaches it
+  - Sparse files: a `tmpfs` caps the allocated bytes, but `docker cp` copies the
+    holes of a sparse file as data; 4 sparse files of 256 MiB with 4 KB allocated
+    became 1.03 GiB on the host, and Harbor stages a second copy before the
+    upload
+    - Closed by `harbor/fin_ts_agents_run_capped.py`: it runs one Harbor job with
+      its jobs dir on its own sparse disk image, 4 GiB by default, after checking
+      that the host and the Docker VM have at least 20 GiB free; it copies the job
+      back, detaches and deletes the image, also on an error or a signal
+    - Proof (`toy.r5.sparse_capped*`): with a 512 MiB image, Harbor crashed on the
+      full disk and the image file stayed at 539 MB; with 4 GiB, the trial was
+      graded with reward 0; the host peak is at most about twice the image
+    - The launcher writes `<JOB>.capped.json`; a non-zero exit, an interrupt, a
+      failed or missing artifact manifest, a missing `result.json`, or a null
+      `finished_at` gives the label `infra_or_agent_review`, which a person then
+      settles under [`D57`](#d57-a-grader_error-is-an-infrastructure-failure-only-with-evidence); the code never decides
+    - Rules: every job with an agent runs through the launcher, with 1 trial per
+      job, since the label is per job; the record keeps the Harbor arguments as
+      given, so it goes into evidence only without host paths
+    - `hdiutil` prints deprecation warnings on this macOS but works as a normal
+      user; a later macOS may need `diskutil image`
+- **Open**
+  - `ulimits: fsize` is not set on the agent container: it would cap each file but
+    no total (2 x 16,384 files), and it could break the installs of the agents
+  - The root file system of the agent container has no cap, so an agent can fill
+    the disk of the Docker VM; the check before each trial detects it but does not
+    prevent it
+  - The pilot launcher `harbor/pilot/run_harbor_local_probe.py` keeps the caller's
+    environment; no experiment job uses it
 - **Alternatives**: rely on the job config to retry verifier errors; a submission
   that causes them on purpose would cause them at every retry
-- **Status**: accepted on 2026-12-04; amended on 2026-12-04 after review pass 3
+- **Status**: accepted on 2026-12-04; amended on 2026-12-04 after review pass 3, and
+  on 2026-12-05 after round 5
+
+### `D54` (A dedicated Ollama server serves the local model)
+
+- **Decision**: serve `qwen3:8b` from a project Ollama server on `127.0.0.1:11435`,
+  started with `ollama serve` of the installed Ollama 0.40.16, apart from the
+  Ollama app on port 11434
+  - Settings: `OLLAMA_NO_CLOUD=1`, `OLLAMA_CONTEXT_LENGTH=8192`,
+    `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_KEEP_ALIVE=30m`,
+    `OLLAMA_NOPRUNE=1`, and an empty environment otherwise; the log shows "Ollama
+    cloud disabled: true"
+  - The agent containers reach it at `http://host.docker.internal:11435`
+    (pilot `P5` passed); the verifier has no network
+  - The model, its digests, its quantization `Q4_K_M`, and the checks are in
+    `experiments/cohort/local_model.json`
+- **Why**:
+  - The app server runs with the settings of the user's app, e.g., its context
+    length and cloud access; changing them would change the user's own setup
+  - The project needs a fixed context window, one request at a time, and no cloud
+    inference, recorded per [`R15`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r15-exact-configuration-record)
+  - `OLLAMA_NOPRUNE` keeps the project server from pruning blobs of the app server,
+    which shares `~/.ollama/models`
+- **Measured** on 2026-12-04: tool calls work through the native and the
+  OpenAI-compatible APIs; about 15 tokens per second generated; 110 to 175 prompt
+  tokens per second on short prompts; 6.2 GB loaded with the 8,192-token context;
+  the free memory of the Mac fell from 28% to 11%
+- **Open**: `qwen3:8b` thinks by default: a one-line arithmetic question took 61
+  seconds and 742 tokens with thinking, and under 1 second without; `A5` and `A6`
+  must use the same setting, which the feasibility tests of `PR_G2` record
+- **Alternatives**: the app server with its settings changed; Ollama in a container,
+  which has no GPU (`D27`)
+- **Status**: accepted on 2026-12-04, after the user approved the download of
+  `qwen3:8b`; it changes the port of `D27`
+
+### `D55` (The instruction states the numerical tolerances)
+
+- **Decision**: each agent-facing instruction states the exact tolerances of the
+  grader: `rtol`, `atol`, the values they apply to, and how empty fields compare;
+  the expected outputs stay hidden
+  - A test of each case fails when the stated numbers differ from its
+    `tolerances.json`
+- **Why**: [`R4`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r4-output-contract) asks the contract to name the tolerance, and the frozen
+  `contract.json` schema (`D48`) has no field for it
+- **Status**: decided by the user on 2026-12-04; `FTS-01A` done in round 5
+
+### `D56` (The temporal tag marks only tests of temporal integrity)
+
+- **Decision**: a test gets the tag `temporal` only if it measures chronology, date
+  alignment, or temporal integrity, e.g., the perturbation and prefix checks of
+  `D29`; no tag is added only to count toward [`R28`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r28-temporal-error-rate)
+- **Applied** to `FTS-01A`: none of its tests qualifies, so it has no `temporal`
+  test, and its forward-returns negative does not count toward `R28`
+  - `T6` checks that the first return is empty; it catches forward returns only as
+    a side effect, and it equally catches the non-temporal "first row 0" negative
+- **Open**: a `D29` perturbation test for `FTS-01A` would measure temporal
+  integrity; it would add a test that `02.1` does not define, so it waits for the
+  user
+- **Status**: decided by the user on 2026-12-04
+
+### `D57` (A `grader_error` is an infrastructure failure only with evidence)
+
+- **Decision**: an attempt with reward 0 and `grader_error` = 1 is labeled
+  `agent_failure`, and stays in the denominator, unless evidence shows an
+  infrastructure cause; it is then relabeled `infra_failure`, and the agreed retry
+  policy of [`D12`](#d12-retries-and-the-denominator) applies
+  - Evidence: a regrade of the same stored artifacts in a fresh verifier ends
+    without `grader_error`, or the Oracle fails the same way on the same machine,
+    or the `GRADER_ERROR:` reason names a step that no file of the submission can
+    affect
+  - Each relabel is logged as a decision, as for agent timeouts ([`R22`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r22-failure-attribution))
+- **Why**: some paths of `D53` stay open, so a submission may still cause a
+  `grader_error`; excluding such attempts automatically could reward a failure
+- **Replaces** the provisional row of `02.7` that labeled every `grader_error` as an
+  infrastructure failure and retried it
+- **Status**: decided by the user on 2026-12-04
+
+### `D58` (All the runs of one grade share a time budget)
+
+- **Decision**: all the runs of `solve.py` in one grade never exceed a wall-clock
+  budget of 360 seconds, including their copies and cleanup
+  - A run gets the time left in the budget, at most the per-run timeout of 120
+    seconds, and is not started with less than 1 second left; a run not started
+    fails like a timed-out run
+  - A verifier that runs `solve.py` more than 3 times enforces the budget in code,
+    and the instruction of its case states it; with at most 3 runs of at most 120
+    seconds, the per-run timeout already keeps the budget
+  - The env var `FTS_RUN_BUDGET_S` can only lower the budget, so tests can check the
+    mechanism; a value that is not a finite positive number is ignored
+- **Why**: FTS-01B runs `solve.py` 11 times in one grade; at 120 seconds each, a slow
+  submission would reach the 600-second verifier timeout and end the trial with no
+  reward ([`D53`](#d53-every-trial-ends-with-a-reward-and-a-run-cannot-starve-the-grader)); with the budget, it gets reward 0 from a failed test
+  - FTS-01A runs `solve.py` at most 3 times, so it already stays within the budget
+  - FTS-04A, FTS-04B, and FTS-06A will also run it many times
+- **How**: `fin_ts_agents_grading.py` holds it since 2026-12-05, when FTS-02A
+  became the second case to need it: `RunBudget(timeout_s=, budget_s=).run()`,
+  `get_run_budget_s()`, and the constants `RUN_TIMEOUT_S`, `MAX_RUN_BUDGET_S`,
+  `MIN_RUN_S`, `RUN_BUDGET_ENV`
+  - An addition to the frozen interfaces of [`D48`](#d48-the-shared-interfaces-are-frozen-after-m1): no existing function
+    changes, and FTS-01A does not use it
+  - A run counts its time even when `run_submission()` raises; a run not started
+    reports `Not run: the runs of solve.py used the time budget of <N> seconds`
+  - FTS-01B and FTS-02A replace their own copies with it in their next fix
+- **Status**: adopted by the coordinator on 2026-12-05, for the user to confirm before
+  the protocol freeze
+
+### `D59` (A failed run in `T6` is an execution error)
+
+- **Decision**: a `T6` test still fails, and never skips, when a run of `solve.py`
+  fails; the collector then labels the attempt `execution_error`, not the tag of
+  that test
+  - Every verifier reports a failed run with a message that starts with
+    `solve.py failed:`; FTS-01A, FTS-02A, and, after its review fix of
+    2026-12-05, FTS-01B do
+  - A `T6` test that needs a usable output first checks it: the file exists with
+    the exact contract columns, each date it compares has exactly one row, and
+    each value it compares is empty or a finite number; otherwise it fails with a
+    message that starts with `output unusable:`; `T1` to `T3` already label such
+    an output
+    - A perturbation or prefix test also needs ISO dates and compared dates that
+      strictly increase up to the cut, so that a format or sort error does not
+      fire the `temporal` tag
+    - A sensitivity test also needs an output that changes when a close changes;
+      a constant or coarsely rounded output is unusable there, not a temporal
+      error
+  - Harbor stores each failure message in `junit.xml` after `AssertionError: `, so
+    the collector of `PR_E1` drops that prefix first; it then gives the tag of a
+    failed `T6` test only when the message starts with neither
+    `solve.py failed:` nor `output unusable:`
+- **Why**: a crash or a missing output says nothing about the chronology,
+  conventions, or data quality
+  of a solution; labeling it with every `T6` tag would inflate those error rates
+  ([`R27`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r27-failure-categories))
+  - A skip would be unsafe: a submission that crashes only on a perturbed input
+    could then pass every test
+- **Changes** no reward, only the failure labels
+- **Status**: adopted by the coordinator on 2026-12-05, for the user to confirm before
+  the protocol freeze
+
+### `D60` (FTS-01B has more tests than `02.1` lists)
+
+- **Decision**: keep 3 additions of the FTS-01B case
+  - A fourth negative, `first_cumulative_empty`: an empty cumulative return in the
+    first row, the natural result of a running product from an undefined first
+    return
+  - 7 `T6` tests tagged `temporal` on the hidden input: future perturbation after
+    20%, 50%, and 80% of the sessions, the same 3 prefixes, and the sensitivity of
+    the next return to a change of the close at the middle cut
+  - More changes in the hidden variant: 317 sessions instead of 250, another start
+    price, start date, and volatility
+- **Why**: computing returns before sorting pairs a session with a later one, which
+  is look-ahead on the descending hidden input; these tests measure chronology, so
+  the tag follows [`D56`](#d56-the-temporal-tag-marks-only-tests-of-temporal-integrity)
+  - `input_order` writes the rows in input order, which is descending on the
+    hidden input, so it fails the 6 perturbation and prefix tests as unusable;
+    its counted categories do not change
+  - The other 3 negatives pass the 7 temporal tests; with the precondition of
+    [`D59`](#d59-a-failed-run-in-t6-is-an-execution-error), a missing or unusable output does not count either, so the tag
+    fires only on chronology errors
+- **Status**: accepted by the coordinator on 2026-12-05; the review of 2026-12-05
+  found that a missing output passed or failed these tests for reasons unrelated to
+  chronology, which the precondition of `D59` fixes
+
+### `D61` (Contracts keep the column order of the spec)
+
+- **Decision**: `write_json()` of `fin_ts_agents_types.py` gains the keyword
+  `sort_keys`, `True` by default; `write_contract_and_tolerances()` and the task
+  builder write `contract.json` and `tolerances.json` with `sort_keys=False`
+  - A change of a frozen interface ([`D48`](#d48-the-shared-interfaces-are-frozen-after-m1)): the old calls keep their behavior,
+    but the bytes of `contract.json` and `tolerances.json` change for every case,
+    so `tasks/tree_hash.json` changes at the next rebuild
+  - `Test_write_contract_and_tolerances.test2` and `Test_write_json` check it
+- **Why**: with sorted keys, the contract of FTS-01B listed `cumulative_return`,
+  `date`, `simple_return`, against the order of its output file; the format
+  checker of the agent would then reject a correct header; FTS-01A was unaffected
+  only because its 2 columns are in alphabetical order
+- **Status**: done by the coordinator on 2026-12-05, found while building FTS-01B
+
+### `D62` (FTS-02A has more tests than `02.1` lists)
+
+- **Decision**: keep the additions of the FTS-02A case
+  - A fourth negative, `interpolated`: it fills a missing session by linear
+    interpolation, which uses the next close after the gap
+  - 9 `T6` tests tagged `temporal` on the hidden input: future perturbation after
+    an early, a middle, and a late cut and after the first session of the longest
+    gap; prefixes at the first 3 cuts and at the priced session just before the
+    longest gap; the sensitivity of the next return to the close at the middle
+    cut; with the 2 graded runs, 11 runs of `solve.py` in one grade
+    - The 3 main cuts are sessions whose next session has a close and is the next
+      weekday, so that a calendar error does not fire the tag
+  - A second `data_quality` test: no holiday or other non-session in either output,
+    and exactly one row per session in `returns.csv`
+  - The `financial` test also checks the first session and the missing sessions,
+    and the converse: every defined return is a number, so treating a holiday as
+    a gap gets this tag; the `weekday_calendar` negative now counts it too
+  - More changes in the hidden variant: 300 sessions, the first session missing,
+    the isolated gap right after a holiday, 4 consecutive missing sessions, another
+    start price and volatility
+  - The synthetic holidays are checked against the US federal holidays, so that no
+    real holiday is a missing session
+- **Why**: interpolation, which [`D36`](#d36-returns-stay-undefined-across-missing-sessions) bans, is look-ahead: the value at a
+  missing session depends on a later close; only the `interpolated` negative fails
+  a temporal test on its merits, and the precondition of [`D59`](#d59-a-failed-run-in-t6-is-an-execution-error) keeps the
+  `weekday_calendar` negative out of the tag on the hidden input
+- **Status**: accepted by the coordinator on 2026-12-05; amended the same day after
+  the read-only review (accept with fixes), whose fixes are in
+
+### `D63` (The compounding check of FTS-01B compares growth factors)
+
+- **Decision**: the `financial` test of FTS-01B that checks the compounding
+  compares the growth factor `a = 1 + R_t` with `e = (1 + R_{t-1}) * (1 + r_t)`,
+  where `R_0 = 0`, with the tolerance of `cumulative_return` (`rtol = 1e-9`,
+  `atol = 1e-12`), relative to `e`; the instruction states this
+- **Why**: a real defect of the case, found by the review of 2026-12-05; the old
+  check compared `R_t` with `(1 + R_{t-1}) * (1 + r_t) - 1`, which near `R_t = 0`
+  falls to `atol`, so a correct solution that writes the 12 significant digits
+  the instruction allows had a worst-case margin of about 5, against 100 for
+  [`D31`](#d31-tolerances-come-from-measured-gaps); a precision limit was then labeled a convention error
+  - Measured with a 12-digit solution: the smallest margin is now 20,320 visible
+    and 962 hidden, and the worst-case bound 414 and 348
+- **Changes** no tolerance value and no expected output, only the compared quantity;
+  no agent had run the case
+- **Status**: done by Agent A and accepted by the coordinator on 2026-12-05
+
+### `D64` (Goose and Aider reach `qwen3:8b` with the same settings)
+
+- **Decision**: `A5` and `A6` (`harbor/cohort/A5.json`, `A6.json`) send the same
+  model settings: thinking off with `reasoning_effort: "none"` on
+  `/v1/chat/completions`, no sampling parameter (the model defaults, temperature
+  0.6, top_p 0.95, top_k 20), no `num_ctx` (the 8,192 tokens of the server), and
+  no maximum of output tokens
+  - `A5` Goose v1.61.1, pinned with the agent kwarg `version` and
+    `GOOSE_VERSION`: Harbor's adapter picks Goose's `openai` provider when given
+    a base URL, which cannot turn thinking off, so `GOOSE_PROVIDER=ollama` with
+    `GOOSE_THINKING_EFFORT=off` overrides it; telemetry off
+  - `A6` Aider: the adapter installs the latest release, so the version cannot be
+    pinned; 0.86.2 is recorded per trial; the model is `openai/qwen3:8b` on
+    `/v1`, not `ollama_chat/`, because Aider sets its own `num_ctx` for Ollama;
+    a model-settings override (`use_temperature: false`) stops Aider from sending
+    temperature 0; analytics and update checks off
+  - Both carry a dummy key, since both clients refuse to start without one
+  - Every model call goes through a record-only proxy on `127.0.0.1:11436`
+    (`harbor/fin_ts_agents_llm_proxy.py`) that allows only the inference paths
+    and the model `qwen3:8b`, and logs the controls and the token counts, never
+    the message text
+  - Every agent job runs through `harbor/fin_ts_agents_run_cohort.py`, which
+    starts the proxy, runs `fin_ts_agents_run_capped.py` with 1 trial, samples
+    the memory, checks the agent env, and writes the gates of the job
+- **Why**: [`R16`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/docs/01-prd.md#r16-controlled-comparisons) asks the 2 configurations to differ only in the framework; with thinking
+  on, one answer took 61 seconds and 742 tokens of the 8,192 (`D54`)
+  - Measured on 2026-12-05: every request of both tools carried
+    `reasoning_effort: "none"`, returned no thinking text, and sent no sampling
+    parameter; Goose's own token counts equal the proxy's sums
+- **Known limits**
+  - The agent container has public network, for the installs: Goose downloaded
+    the public models.dev catalog, and Aider may fetch LiteLLM's metadata; no key
+    exists, so no call can be charged, and the token cross-check shows that the
+    model calls went through the proxy
+  - A new Aider release during the main runs would change `A6`: the runner of
+    `PR_E2` compares the recorded version of each trial with the configuration
+    and labels a mismatch
+  - The Mac slept during one smoke verifier; the main runs need it kept awake
+- **Status**: adopted by the coordinator on 2026-12-05; the user confirms the
+  Aider settings override and the unpinned Aider version before the protocol
+  freeze

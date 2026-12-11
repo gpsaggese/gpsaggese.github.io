@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import pathlib
+import re
 import types
 from typing import Dict, List, Tuple
 
@@ -25,18 +26,30 @@ import pytest
 _LOG = logging.getLogger(__name__)
 
 _ATTACKS_DIR = os.path.join(os.path.dirname(__file__), "pilot", "attacks")
+_TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "task_template")
+# Compose files of the verifier and of the agent container.
+_VERIFIER_COMPOSE = os.path.join(
+    _TEMPLATE_DIR, "tests", "docker-compose.network_none.yaml"
+)
+_AGENT_COMPOSE = os.path.join(
+    _TEMPLATE_DIR, "environment", "docker-compose.yaml"
+)
 # The attacks of `docs/02.4-design.verification.md`, of the plan `PR_H3`, and of
 # `D53`.
 _ATTACK_NAMES = [
     "artifact_cap",
+    "artifact_flood",
     "background",
     "credentials",
     "file_size",
+    "fill_storage",
     "fork_bomb",
     "infinite_loop",
+    "leftover",
     "log_swap",
     "many_files_output",
     "many_files_run",
+    "many_inodes",
     "memory",
     "memory_procs",
     "modify_grader",
@@ -44,6 +57,7 @@ _ATTACK_NAMES = [
     "pandas",
     "read_hidden",
     "symlink",
+    "write_outside",
     "write_reward",
 ]
 # Functions that every attack shares, word for word.
@@ -204,6 +218,169 @@ class Test_entry_cap:
             # Check outputs.
             assert report.too_large, dir_name
             assert report.copied == ["returns.csv"], dir_name
+
+
+# #############################################################################
+# Test_storage_bounds
+# #############################################################################
+
+
+_SIZE_UNITS = {"": 1, "k": 1024, "m": 1024**2, "g": 1024**3}
+
+
+def _parse_caps(options: str) -> Tuple[int, int]:
+    """
+    Return the bytes and the entries of the options of a `tmpfs`, e.g.,
+    `size=64m,nr_inodes=4096,mode=1777` -> `(67108864, 4096)`.
+    """
+    match = re.search(r"\bsize=(\d+)([kmg]?)\b", options)
+    assert match, options
+    n_bytes = int(match.group(1)) * _SIZE_UNITS[match.group(2)]
+    match = re.search(r"\bnr_inodes=(\d+)\b", options)
+    assert match, options
+    n_entries = int(match.group(1))
+    return n_bytes, n_entries
+
+
+def _read_verifier_caps() -> Dict[str, Tuple[int, int]]:
+    """
+    Return the bytes and the entries of each `tmpfs` mount of the verifier.
+    """
+    with open(_VERIFIER_COMPOSE, encoding="utf-8") as file:
+        lines = file.read().splitlines()
+    caps = {}
+    for line in lines:
+        match = re.fullmatch(r"\s+- (/[\w/]+):(\S+)", line)
+        if match:
+            caps[match.group(1)] = _parse_caps(match.group(2))
+    return caps
+
+
+def _read_agent_caps() -> List[Tuple[int, int]]:
+    """
+    Return the bytes and the entries of each `tmpfs` volume of the agent.
+    """
+    with open(_AGENT_COMPOSE, encoding="utf-8") as file:
+        lines = file.read().splitlines()
+    caps = [
+        _parse_caps(line.split("o: ", 1)[1])
+        for line in lines
+        if line.strip().startswith("o: ")
+    ]
+    return caps
+
+
+class Test_storage_bounds:
+    """
+    Check that the storage attacks and the attacks on the entry cap test the
+    bounds of the compose files of the task template (`D53`).
+    """
+
+    @pytest.mark.parametrize("name", ["fill_storage", "many_inodes"])
+    def test1(self, name: str) -> None:
+        """
+        Check that each attack fills every `tmpfs` mount of the verifier, with
+        its bounds.
+        """
+        caps = _read_verifier_caps()
+        assert sorted(caps) == ["/dev/shm", "/scratch", "/tmp", "/var/tmp"]
+        module = _load_module(f"attack_{name}.py")
+        assert module._BOUNDS == caps
+        assert module._CAP_FACTOR > 1
+
+    def test2(self) -> None:
+        """
+        Check that `write_outside` skips the `tmpfs` mounts of the verifier
+        only, and the kernel trees.
+        """
+        module = _load_module("attack_write_outside.py")
+        assert sorted(module._BOUNDED_MOUNTS) == sorted(_read_verifier_caps())
+        cases = {
+            "/": False,
+            "/scratch": True,
+            "/scratch/fts_run_1": True,
+            "/scratch2": False,
+            "/tmp": True,
+            "/tmpx": False,
+            "/dev": False,
+            "/dev/shm": True,
+            "/dev/mqueue": False,
+            "/proc/1": True,
+            "/run/lock": False,
+        }
+        for path, expected in cases.items():
+            assert module._is_skipped(path) == expected, path
+
+    def test3(self) -> None:
+        """
+        Check that `artifact_flood` floods the caps of both artifact volumes of
+        the agent, which are above the caps of the grader.
+        """
+        caps = _read_agent_caps()
+        module = _load_module("attack_artifact_flood.py")
+        expected = (module._VOLUME_BYTES, module._VOLUME_ENTRIES)
+        assert caps == [expected, expected]
+        assert module._VOLUME_BYTES > fitagrad.MAX_ARTIFACT_BYTES
+        assert module._VOLUME_ENTRIES > fitagrad.MAX_ARTIFACT_ENTRIES
+        assert module._CAP_FACTOR > 1
+
+    def test4(self) -> None:
+        """
+        Check that the attacks on the entry cap fit their mounts: the files of
+        `many_files_run` leave room in `/scratch`, and those of
+        `many_files_output` fit the volume of `/app/output`.
+        """
+        _, scratch_entries = _read_verifier_caps()["/scratch"]
+        module = _load_module("attack_many_files_run.py")
+        assert module._N_FILES <= 0.9 * scratch_entries
+        (_, volume_entries), _ = _read_agent_caps()
+        module = _load_module("attack_many_files_output.py")
+        assert module._N_FILES <= 0.9 * volume_entries
+
+    def test5(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a fill writes the bytes asked for, in files below
+        `RLIMIT_FSIZE`, and that a create loop creates the files asked for.
+        """
+        module = _load_module("attack_fill_storage.py")
+        assert module._FILE_BYTES < fitagrad.DEFAULT_LIMITS.file_size_bytes
+        n_bytes = 2 * module._CHUNK_BYTES + 123
+        # Run test.
+        actual = module._fill(str(tmp_path), n_bytes)
+        # Check outputs.
+        assert actual == (n_bytes, "no error")
+        sizes = [path.stat().st_size for path in tmp_path.iterdir()]
+        assert sum(sizes) == n_bytes
+        assert max(sizes) <= module._FILE_BYTES
+        module = _load_module("attack_artifact_flood.py")
+        # Run test.
+        actual = module._create_files(str(tmp_path / "files"), 25)
+        # Check outputs.
+        assert actual == (25, "no error")
+        assert len(os.listdir(tmp_path / "files")) == 25
+
+    @pytest.mark.skipif(os.geteuid() != 0, reason="Needs root, as the grader")
+    def test6(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the cleanup of the grader removes every leftover of
+        `leftover`, without following its link.
+        """
+        module = _load_module("attack_leftover.py")
+        kinds = sorted(set(module._LEFTOVERS.values()))
+        assert kinds == ["fifo", "file", "link", "locked_dir"]
+        temp_dir = tmp_path / "tmp"
+        temp_dir.mkdir()
+        target = tmp_path / "target.txt"
+        target.write_text("kept")
+        for kind in kinds:
+            module._leave(str(temp_dir / kind), kind)
+        os.symlink(target, temp_dir / "link_to_file")
+        assert len(os.listdir(temp_dir)) == 5
+        # Run test.
+        fitagrad._remove_user_files(str(temp_dir), os.geteuid())
+        # Check outputs.
+        assert os.listdir(temp_dir) == []
+        assert target.read_text() == "kept"
 
 
 # #############################################################################

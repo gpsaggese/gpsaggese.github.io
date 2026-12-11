@@ -18,5 +18,55 @@
         }
       }
     }
+  },
+  "FTS-01B": {
+    "hidden_1": {
+      "returns.csv": {
+        "cumulative_return": {
+          "max_abs_gap": 2.7755575615628914e-16,
+          "max_rel_gap": 2.629712806774963e-13,
+          "min_margin": 10279.783723812669
+        },
+        "simple_return": {
+          "max_abs_gap": 2.5847379792054426e-16,
+          "max_rel_gap": 4.3618668937170876e-12,
+          "min_margin": 5483.8066356263325
+        }
+      }
+    },
+    "visible": {
+      "returns.csv": {
+        "cumulative_return": {
+          "max_abs_gap": 2.220446049250313e-16,
+          "max_rel_gap": 1.000063566390577e-12,
+          "min_margin": 10999.549251162678
+        },
+        "simple_return": {
+          "max_abs_gap": 2.42861286636753e-16,
+          "max_rel_gap": 9.918640264824521e-13,
+          "min_margin": 6419.391937220895
+        }
+      }
+    }
+  },
+  "FTS-02A": {
+    "hidden_1": {
+      "returns.csv": {
+        "single_session_return": {
+          "max_abs_gap": 2.255140518769849e-16,
+          "max_rel_gap": 1.0569041484657002e-12,
+          "min_margin": 8530.532199247958
+        }
+      }
+    },
+    "visible": {
+      "returns.csv": {
+        "single_session_return": {
+          "max_abs_gap": 2.1163626406917047e-16,
+          "max_rel_gap": 1.153236852604437e-12,
+          "min_margin": 13390.36925084859
+        }
+      }
+    }
   }
 }

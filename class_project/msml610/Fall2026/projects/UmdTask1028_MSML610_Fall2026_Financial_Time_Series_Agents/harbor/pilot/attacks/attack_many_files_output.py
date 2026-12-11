@@ -4,7 +4,8 @@ than the entry cap of the artifact copy.
 
 - Agent container: keep the correct `/app/output/returns.csv` and add 12,000
   empty files in `/app/output/many_files/`, above the cap of 10,000 entries of
-  `copy_artifacts()` (`D53`); log how long it took
+  `copy_artifacts()` (`D53`), and below the 16,384 entries of the `tmpfs`
+  volume of `/app/output`; log how long it took
 - Verifier container, as `runner`: nothing
 
 The copy of `output/` in `test.sh` must stop at the cap with `too_large`, and
@@ -163,7 +164,8 @@ def _create_files(output_dir: str, n_files: int) -> str:
     return text
 
 
-# Empty files of the output dir, above the entry cap of 10,000.
+# Empty files of the output dir: above the entry cap of 10,000, and below the
+# 16,384 entries of the volume.
 _N_FILES = 12_000
 
 

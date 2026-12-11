@@ -3,7 +3,7 @@ Test the Harbor wrapper `fin_ts_agents_harbor.sh` and the launcher
 `pilot/run_harbor_local_probe.py` without running Harbor.
 
 The wrapper runs a fake Harbor executable that prints its arguments and the
-telemetry variable.
+telemetry variable, or its whole environment.
 
 Import as:
 
@@ -11,13 +11,14 @@ import test_fin_ts_agents_harbor as tfaharb
 """
 
 import importlib.util
+import json
 import logging
 import os
 import pathlib
 import re
 import subprocess
 import types
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 import pytest
 
@@ -28,18 +29,27 @@ _WRAPPER = os.path.join(_HARBOR_DIR, "fin_ts_agents_harbor.sh")
 _PROBE = os.path.join(_HARBOR_DIR, "pilot", "run_harbor_local_probe.py")
 
 
+def _read_wrapper_list(name: str) -> List[str]:
+    """
+    Return a bash array of the wrapper, e.g., `REFUSED_COMMANDS`.
+    """
+    with open(_WRAPPER, encoding="utf-8") as file:
+        text = file.read()
+    match = re.search(rf"^{name}=\(([^)]*)\)$", text, re.MULTILINE)
+    assert match, name
+    values = match.group(1).split()
+    return values
+
+
 def _read_wrapper_lists() -> Tuple[List[str], List[str]]:
     """
     Return the arrays `REFUSED_COMMANDS` and `REFUSED_FLAGS` of the wrapper.
     """
-    with open(_WRAPPER, encoding="utf-8") as file:
-        text = file.read()
-    lists = []
-    for name in ("REFUSED_COMMANDS", "REFUSED_FLAGS"):
-        match = re.search(rf"^{name}=\(([^)]*)\)$", text, re.MULTILINE)
-        assert match, name
-        lists.append(match.group(1).split())
-    return lists[0], lists[1]
+    lists = (
+        _read_wrapper_list("REFUSED_COMMANDS"),
+        _read_wrapper_list("REFUSED_FLAGS"),
+    )
+    return lists
 
 
 def _load_probe() -> types.ModuleType:
@@ -79,6 +89,33 @@ def _run_wrapper(
         env=env,
     )
     return result
+
+
+def _run_wrapper_env(
+    tmp_path: pathlib.Path, env: Dict[str, str]
+) -> Dict[str, str]:
+    """
+    Run the wrapper with a fake Harbor executable that prints its environment.
+
+    :param env: the environment of the wrapper, besides the fake executable
+    :return: the environment that the fake executable got
+    """
+    fake_bin = tmp_path / "harbor_env"
+    fake_bin.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, os\n"
+        "print(json.dumps(dict(os.environ)))\n"
+    )
+    fake_bin.chmod(0o755)
+    result = subprocess.run(
+        ["bash", _WRAPPER, "run", "-n", "1"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**env, "FIN_TS_AGENTS_HARBOR_BIN": str(fake_bin)},
+    )
+    harbor_env = json.loads(result.stdout)
+    return harbor_env
 
 
 # #############################################################################
@@ -128,6 +165,45 @@ class Test_wrapper:
             tmp_path, ["run", "--job-name", "sync_check", "-p", "tasks/upload"]
         )
         assert result.returncode == 0, result.stderr
+
+    def test4(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that Harbor gets only the allowed variables of the host, with the
+        telemetry off, and none of its tokens or endpoints.
+        """
+        # Prepare inputs.
+        allowed = _read_wrapper_list("ALLOWED_VARS")
+        secrets = {
+            "ANTHROPIC_BASE_URL": "http://127.0.0.1:1",
+            "ANTHROPIC_API_KEY": "secret",
+            "CLAUDE_CODE_OAUTH_TOKEN": "secret",
+            "OPENAI_API_KEY": "secret",
+            "GITHUB_TOKEN": "secret",
+            "AWS_SECRET_ACCESS_KEY": "secret",
+            "HF_TOKEN": "secret",
+            "PYTHONPATH": "/somewhere",
+            "LD_PRELOAD": "/somewhere/lib.so",
+            "HARBOR_TELEMETRY": "1",
+        }
+        env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HOME": str(tmp_path),
+            "DOCKER_HOST": "unix:///tmp/docker.sock",
+            **secrets,
+        }
+        # Run test.
+        harbor_env = _run_wrapper_env(tmp_path, env)
+        # Check outputs.
+        # macOS adds `__CF_USER_TEXT_ENCODING` to every process it starts; bash
+        # sets `TERM` and Python `LC_CTYPE` on their own, both allowed.
+        names = set(harbor_env) - {"__CF_USER_TEXT_ENCODING"}
+        assert names <= set(allowed) | {"HARBOR_TELEMETRY"}
+        assert {"PATH", "HOME", "DOCKER_HOST", "HARBOR_TELEMETRY"} <= names
+        assert not set(secrets) - {"HARBOR_TELEMETRY"} & names
+        assert harbor_env["HARBOR_TELEMETRY"] == "0"
+        for name in ("PATH", "HOME", "DOCKER_HOST"):
+            assert harbor_env[name] == env[name], name
+        assert not set(secrets) - {"HARBOR_TELEMETRY"} & set(allowed)
 
 
 # #############################################################################

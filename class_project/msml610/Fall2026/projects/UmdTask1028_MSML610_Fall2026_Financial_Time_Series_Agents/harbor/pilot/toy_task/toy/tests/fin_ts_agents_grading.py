@@ -28,6 +28,7 @@ import json
 import logging
 import math
 import os
+import pwd
 import resource
 import shutil
 import signal
@@ -70,6 +71,14 @@ _REAP_TIMEOUT_S = 5.0
 # Highest OOM score adjustment: the kernel kills a run before the grader when the
 # memory of the container runs out (`D53`).
 _OOM_SCORE_ADJ = "1000"
+
+# Environment variable that names the dir of the work dirs of the runs, e.g., a
+# size- and inode-limited `tmpfs` of the verifier (`D53`).
+SCRATCH_DIR_ENV = "FTS_SCRATCH_DIR"
+
+# Shared temp dirs where a run as `runner` can leave files; the grader empties
+# them of the files of `runner` after each run (`D53`).
+_RUNNER_TMP_DIRS = ("/tmp", "/var/tmp", "/dev/shm")
 
 # Mandatory test groups of every case.
 GROUPS = ("T1", "T2", "T3", "T4", "T5", "T6")
@@ -346,7 +355,37 @@ def _restore_oom_score_adj(
             proc.wait()
             if user is not None:
                 _kill_user_processes(user)
+                _reap_children(_REAP_TIMEOUT_S)
         raise
+
+
+def _remove_user_files(dir_path: str, uid: int) -> None:
+    """
+    Remove every file and dir owned by `uid` below `dir_path`, without following
+    a link.
+
+    A dir of another owner is searched, not removed. Errors are ignored: the
+    caller runs it only after every process of `uid` was killed.
+    """
+    try:
+        entries = list(os.scandir(dir_path))
+    except OSError:
+        entries = []
+    for entry in entries:
+        try:
+            info = entry.stat(follow_symlinks=False)
+        except OSError:
+            continue
+        if info.st_uid == uid:
+            if stat.S_ISDIR(info.st_mode):
+                shutil.rmtree(entry.path, ignore_errors=True)
+            else:
+                try:
+                    os.unlink(entry.path)
+                except OSError:
+                    pass
+        elif stat.S_ISDIR(info.st_mode):
+            _remove_user_files(entry.path, uid)
 
 
 def _chown_tree(root: str, user: str) -> None:
@@ -442,10 +481,13 @@ def run_submission(
     Run `solve.py` of a submission on one input, as an unprivileged user.
 
     The function copies the solution and the input into a fresh temp dir owned by
-    `user`, runs `python solve.py --input_dir <INPUT> --output_dir <OUTPUT>` there
-    with an empty environment, the resource limits, and a wall-clock timeout that
-    kills the whole process group. Then it kills every process left to `user`,
-    reaps them, and copies the regular output files into `output_dir`.
+    `user`, under `$FTS_SCRATCH_DIR` when it is set, runs `python solve.py
+    --input_dir <INPUT> --output_dir <OUTPUT>` there with an empty environment,
+    the resource limits, and a wall-clock timeout that kills the whole process
+    group. Then it kills every process left to `user`, reaps them, copies the
+    regular output files into `output_dir`, and removes the files of `user` from
+    the work dir and from the shared temp dirs, so that the next run starts
+    clean.
 
     The stdout and stderr logs live in a separate temp dir that only the grader
     can open, so the run cannot replace them with a link or a FIFO. A run as
@@ -463,7 +505,10 @@ def run_submission(
     :param limits: resource limits, applied on Linux only
     :return: the outcome of the run
     """
-    work_dir = tempfile.mkdtemp(prefix="fts_run_")
+    # `None` gives the default temp dir.
+    work_dir = tempfile.mkdtemp(
+        prefix="fts_run_", dir=os.environ.get(SCRATCH_DIR_ENV)
+    )
     solution_copy = os.path.join(work_dir, "solution")
     input_copy = os.path.join(work_dir, "input")
     output_copy = os.path.join(work_dir, "output")
@@ -547,6 +592,11 @@ def run_submission(
     )
     shutil.rmtree(work_dir, ignore_errors=True)
     shutil.rmtree(log_dir, ignore_errors=True)
+    if user is not None:
+        # Leave no file of the run for the next run to find.
+        uid = pwd.getpwnam(user).pw_uid
+        for dir_path in _RUNNER_TMP_DIRS:
+            _remove_user_files(dir_path, uid)
     _LOG.debug("outcome=%s", outcome)
     return outcome
 

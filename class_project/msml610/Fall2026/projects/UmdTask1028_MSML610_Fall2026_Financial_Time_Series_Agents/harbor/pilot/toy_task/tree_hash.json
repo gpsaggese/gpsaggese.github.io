@@ -6,24 +6,25 @@
   "files": {
     "toy/environment/Dockerfile": "63ad6925738dbb06b6267fd87aa13f1a615b7fe9c9c7bdac76ed5dc4d0617d31",
     "toy/environment/app/check_format.py": "2e07cf8365ea5000fb71ad1ff80ba17147dd4fce7763ec364ab013e3e5ef8184",
-    "toy/environment/app/contract.json": "0b58dc92efc9f18733d9d105fd6dd480616228e2353effa7c0cc6bea140d2df1",
+    "toy/environment/app/contract.json": "6c8785a81dc84726413df3e0d531c4c554997b0e2d394154e17198ccb385bb79",
     "toy/environment/app/input/params.json": "236efd8098d203ad00f38a0ffe16f7f6a9c51d428c9ae4e06cde3fa3f10b7330",
     "toy/environment/app/input/prices.csv": "052254b2ba72c0301480d0f13bb0c72a2be52315532da36a6e52a33be3b0e620",
+    "toy/environment/docker-compose.yaml": "53c410d306ec6d1379ca18dd5a013cf8ba63afd42b32e281064cf6d394eb45c2",
     "toy/instruction.md": "74f43c97d6f91eb09f3b2970c4e1955ab63d197d9491e996f57715422ccc1f92",
     "toy/solution/solve.py": "a9eabcc94144691f3e11255bd3d9ac4e2aacd1409426e02193e59ccab859e0da",
     "toy/solution/solve.sh": "4c2bbf2aca9e52541ea82f6e4413127acfae614269ce37fe2aa1c735f46a3f62",
     "toy/task.toml": "06e298c06693f691ad3f677fd3c4d515c6f4ed9e1bdc2d878dea067f2dbc8e72",
-    "toy/tests/Dockerfile": "cf89e907a037201e5c338752322c7be0e968e1cb58b176d14c9843face1097bd",
-    "toy/tests/contract.json": "0b58dc92efc9f18733d9d105fd6dd480616228e2353effa7c0cc6bea140d2df1",
-    "toy/tests/docker-compose.yaml": "5574a7ac4f83cbd1451eb8b46d35b6a1055050b854e0263018cc5df2ddb63afb",
+    "toy/tests/Dockerfile": "b68499d79114d4d233b2432d769f997a794e86dba4ab3fdaf806238fcbbda534",
+    "toy/tests/contract.json": "6c8785a81dc84726413df3e0d531c4c554997b0e2d394154e17198ccb385bb79",
+    "toy/tests/docker-compose.yaml": "2d363f3453d6012f35f11fcefe24ce1242e1d82bafa4ec3349ecdf6bfa07122c",
     "toy/tests/expected/hidden_1/returns.csv": "43ca1431c3e40a6ddac49a762c6c19b51aa650403f718dffe0d1950d3f707182",
     "toy/tests/expected/visible/returns.csv": "a7741643bbd6abcb49f6c311b4ed10b22ec1ddb44942282ea3f8ae6171592845",
-    "toy/tests/fin_ts_agents_grading.py": "801cb82778eac0b4ca4e2507d1c5d9eef3b46d5ae45e8db6d86c92ea3a577791",
+    "toy/tests/fin_ts_agents_grading.py": "0ae8da9de55b88c30b92489cb86539e7e31b7463433e2f118f8c5cb7db014872",
     "toy/tests/hidden_1/params.json": "69b6e75aaea2738d8dcce225058af25f7224b45c7080047e3a2b339d1df798e6",
     "toy/tests/hidden_1/prices.csv": "e9083c8c6d1dc5e553aae64be12f5f23b9ab508ff036418ef6abc601f338f810",
-    "toy/tests/test.sh": "aff594ba97eb7bbd6cacc6d214125aa0e8fd2f031195ed3658b300960794c5ad",
+    "toy/tests/test.sh": "5ed37df6fd1dcffd45682aecc372bdafe0947b9b7c9abefaa300969b7571ae8f",
     "toy/tests/test_outputs.py": "a144ad1e644ec45ca154bbc54edeb55e615801bad898c8dea3982c91371df2f6",
-    "toy/tests/tolerances.json": "fb8a1723219c396f217bbdfc40e52923f513a52f6b69570bf615515c590f08fe",
+    "toy/tests/tolerances.json": "6cbaf31b00215fdd7d9707c55653498d28b47fe04a8b148ff5b68ac1c88fae45",
     "toy/tests/visible/params.json": "236efd8098d203ad00f38a0ffe16f7f6a9c51d428c9ae4e06cde3fa3f10b7330",
     "toy/tests/visible/prices.csv": "052254b2ba72c0301480d0f13bb0c72a2be52315532da36a6e52a33be3b0e620"
   },
@@ -31,5 +32,5 @@
   "tasks": [
     "toy"
   ],
-  "tree_sha256": "960663d41edc89d84caff7ab65d8dec5673f33ead1ebcba0c71431c864a458a8"
+  "tree_sha256": "a9d9d401a3217a87ccf1da4aa52dcb266d67076672047f186e8854d2bfe32f98"
 }

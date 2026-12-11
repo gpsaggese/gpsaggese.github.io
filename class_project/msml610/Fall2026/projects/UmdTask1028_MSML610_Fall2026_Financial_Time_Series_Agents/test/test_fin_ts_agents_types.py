@@ -327,6 +327,64 @@ class Test_write_contract_and_tolerances:
         with open(paths[1], encoding="utf-8") as file:
             assert json.load(file) == expected_tolerances
 
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the contract keeps a column order that is not alphabetical.
+        """
+        # Prepare inputs.
+        spec = _get_toy_spec()
+        # Prepare outputs.
+        expected = [
+            ["date", "simple_return"],
+            ["n_rows", "mean_return", "counts"],
+        ]
+        # Run test.
+        paths = fitatype.write_contract_and_tolerances(spec, str(tmp_path))
+        # Check outputs.
+        with open(paths[0], encoding="utf-8") as file:
+            contract = json.load(file)
+        actual = [list(output["columns"]) for output in contract["outputs"]]
+        assert actual == expected
+
+
+# #############################################################################
+# Test_write_json
+# #############################################################################
+
+
+class Test_write_json:
+    """
+    Check the key order of the written JSON.
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the keys are sorted by default.
+        """
+        # Prepare inputs.
+        path = str(tmp_path / "data.json")
+        # Run test.
+        fitatype.write_json({"b": 1, "a": {"d": 2, "c": 3}}, path)
+        # Check outputs.
+        with open(path, encoding="utf-8") as file:
+            actual = file.read()
+        expected = '{\n  "a": {\n    "c": 3,\n    "d": 2\n  },\n  "b": 1\n}\n'
+        assert actual == expected
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that `sort_keys=False` keeps the order of the data.
+        """
+        # Prepare inputs.
+        path = str(tmp_path / "data.json")
+        # Run test.
+        fitatype.write_json({"b": 1, "a": 2}, path, sort_keys=False)
+        # Check outputs.
+        with open(path, encoding="utf-8") as file:
+            actual = file.read()
+        expected = '{\n  "b": 1,\n  "a": 2\n}\n'
+        assert actual == expected
+
 
 # #############################################################################
 # Test_path_getters

@@ -33,6 +33,7 @@ import json
 import logging
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -638,6 +639,7 @@ class Test_instruction:
             "dropna",
             "cumprod",
             "float_format",
+            "isclose",
         ]
         # Run test.
         text = self._read()
@@ -647,8 +649,9 @@ class Test_instruction:
 
     def test3(self) -> None:
         """
-        Check that the text reveals no value of the hidden variant or of the
-        grading.
+        Check that the text reveals no value of the hidden variant.
+
+        The tolerances are disclosed on purpose (`R4`), so they are not secrets.
         """
         # Prepare inputs.
         hidden = ft01spec.GENERATION[1]
@@ -658,9 +661,6 @@ class Test_instruction:
             hidden["start_date"],
             "drawdown",
             "hidden_1",
-            "1e-9",
-            "1e-12",
-            "tolerance",
             "jump",
         ]
         # Run test.
@@ -668,6 +668,37 @@ class Test_instruction:
         # Check outputs.
         for secret in secrets:
             assert secret not in text, secret
+
+    def test4(self, case_env: _CaseEnv) -> None:
+        """
+        Check that the text states exactly the tolerance of `tolerances.json`
+        that the verifier applies (`R4`).
+        """
+        # Prepare inputs.
+        path = os.path.join(case_env.tests_dir, fitatype.TOLERANCES_FILE)
+        with open(path, encoding="utf-8") as file:
+            tolerances = json.load(file)
+        # Run test.
+        text = self._read()
+        stated = {
+            name: [
+                float(value)
+                for value in re.findall(rf"\b{name} = ([0-9.eE+-]+)`", text)
+            ]
+            for name in ("rtol", "atol")
+        }
+        # Check outputs.
+        # One float column, so one statement of each number.
+        columns = {f: sorted(c) for f, c in tolerances["files"].items()}
+        assert columns == {"returns.csv": ["simple_return"]}
+        tolerance = tolerances["files"]["returns.csv"]["simple_return"]
+        assert stated == {
+            "rtol": [tolerance["rtol"]],
+            "atol": [tolerance["atol"]],
+        }
+        assert "`returns.csv`" in text
+        assert "The tolerance of `simple_return` is" in text
+        assert "|a - e| <= atol + rtol * |e|" in text
 
 
 # #############################################################################

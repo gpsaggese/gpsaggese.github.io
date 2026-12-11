@@ -92,6 +92,33 @@ argument-hint: "<CASE_ID>"
   `docs/01-prd.md` wins over any other doc
 - Follow the repo-root `.claude/skills/coding.rules.md` and
   `.claude/skills/testing.rules.md` for Python code and tests
+- Rules added after `M2`, from the reviews of FTS-01B and FTS-02A; see
+  `docs/03-decisions.md`
+  - The instruction states the tolerances, `rtol`, `atol`, the formula, and how
+    empty fields compare; a test ties them to `tolerances.json` (`D55`)
+  - Tag a test `temporal` only if it measures chronology or date alignment
+    (`D56`); test it with perturbation, prefix, and sensitivity checks (`D29`)
+  - A verifier with more than 3 runs of `solve.py` holds one
+    `fitagrad.RunBudget()` per grade, and the instruction states 120 seconds per
+    run and 360 in all (`D58`)
+  - A failed run gives a message that starts with `solve.py failed:`, with any
+    context after it (`D59`)
+  - Every `T6` test checks first that the output is usable, and fails with a
+    message that starts with `output unusable:` if not: the file exists with the
+    exact contract columns, each compared date has exactly one row, and each
+    compared value is empty or a finite number; a perturbation or prefix test
+    also needs ISO dates that strictly increase up to the cut, and a sensitivity
+    test an output that changes with the input (`D59`)
+  - No `T6` test skips or passes on an empty comparison (`D59`)
+  - A `T6` check that recomputes a value from the agent's own rounded outputs
+    keeps a margin of at least 100 at 12 significant digits (`D31`, `D63`)
+  - Declare the columns of an output in the order of its file: the contract keeps
+    the order of the spec (`D61`)
+  - The grader tests assert the failed and the counted sets of each negative and
+    of a hard-coded output, a crash, and a renamed column; "counted" leaves out
+    the `T6` failures with either prefix
+  - List every addition beyond `02.1` in the report, so that the coordinator can
+    record it
 
 # Constraints
 

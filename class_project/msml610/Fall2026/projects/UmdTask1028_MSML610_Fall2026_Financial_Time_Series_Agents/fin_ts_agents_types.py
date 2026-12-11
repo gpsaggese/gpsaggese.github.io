@@ -73,6 +73,9 @@ CONTRACT_FILE = "contract.json"
 TOLERANCES_FILE = "tolerances.json"
 MANIFEST_FILE = "manifest.json"
 EXPECTED_GAPS_FILE = "expected_gaps.json"
+# Private checksums of the expected outputs, apart from the data manifest of the
+# inputs (`D52`).
+VERIFICATION_MANIFEST_FILE = "verification_manifest.json"
 
 # Output files of an experiment dir, per `ARCH3.6`.
 _EXPERIMENT_FILES: Dict[str, str] = {
@@ -450,11 +453,16 @@ def get_tolerances(spec: CaseSpec) -> Dict[str, Any]:
     return tolerances
 
 
-def write_json(data: Dict[str, Any], path: str) -> None:
+def write_json(
+    data: Dict[str, Any], path: str, *, sort_keys: bool = True
+) -> None:
     """
-    Write `data` to `path` as sorted, indented JSON with a final newline.
+    Write `data` to `path` as indented JSON with a final newline.
+
+    :param sort_keys: sort the keys of every object; pass `False` to keep the
+        order of `data`, e.g., the column order of a contract
     """
-    text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+    text = json.dumps(data, indent=2, sort_keys=sort_keys) + "\n"
     with open(path, "w", encoding="utf-8") as file:
         file.write(text)
 
@@ -463,12 +471,15 @@ def write_contract_and_tolerances(spec: CaseSpec, dst_dir: str) -> List[str]:
     """
     Write `contract.json` and `tolerances.json` of a case into `dst_dir`.
 
+    Both files keep the order of the spec: the columns of a contract are the
+    column order of the output file.
+
     :return: the paths of the written files
     """
     contract_path = os.path.join(dst_dir, CONTRACT_FILE)
     tolerances_path = os.path.join(dst_dir, TOLERANCES_FILE)
-    write_json(get_contract(spec), contract_path)
-    write_json(get_tolerances(spec), tolerances_path)
+    write_json(get_contract(spec), contract_path, sort_keys=False)
+    write_json(get_tolerances(spec), tolerances_path, sort_keys=False)
     _LOG.debug("Wrote '%s' and '%s'", contract_path, tolerances_path)
     return [contract_path, tolerances_path]
 
@@ -526,6 +537,14 @@ def get_manifest_path(data_dir: str) -> str:
     Return the path of the data manifest, e.g., `data/manifest.json`.
     """
     return os.path.join(data_dir, MANIFEST_FILE)
+
+
+def get_verification_manifest_path(data_dir: str) -> str:
+    """
+    Return the path of the private checksums of the expected outputs, e.g.,
+    `data/verification_manifest.json`.
+    """
+    return os.path.join(data_dir, VERIFICATION_MANIFEST_FILE)
 
 
 def get_expected_gaps_path(data_dir: str) -> str:
