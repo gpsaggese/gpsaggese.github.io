@@ -17,7 +17,8 @@ model: haiku
 ## Create List of Files to Process
 
 - For each file in `<FILES>` complete a row in the same format as the table
-  in the README (to the best of your ability)
+  in the README (to the best of your ability), following
+  `.claude/skills/research_idea.rules.md` `# README Tracking Table`
   ```
-  | Project name | Status | Authors | GitHub Issue | Result | Session |
+  | Project name | Link | Priority | Status | Authors | GitHub Issue | Session | Result |
   ```

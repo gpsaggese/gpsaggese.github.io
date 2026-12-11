@@ -187,3 +187,98 @@ research/ideas/README.md
       the DATA605 table of `tutorials/README.md`
     - `Causal_analysis_of_deal_or_no_deal.md` is `draft` with no assignee, but has
       issue #672 and the result dir `UmdTask672_Fall2026_CAASL_...`
+
+### [x] 
+
+research/ideas/README.md and tutorials/README.md have a different schema, like
+
+| Project name | Status | Authors | GitHub Issue | Result | Session |
+
+| File | Links | Status | Priority | Assignee | Specs Reviewed | GitHub Issue |
+
+Instead they need to have the same schema like
+
+| Project name | Link | Priority | Status | GitHub Issue | Session | Result |
+
+- Project name: the name of the md file or of the package (AWS_Glue) without `
+- Link: link to the description as a clickable link [link](https://github....
+- Priority: high or ""
+
+- Status: status should be
+01.draft
+02.ready
+03.in_progress
+04.done
+
+- GitHub issue: all the ones with 04.done need to have a link with 
+
+- Remove "specs reviewed" since 02.ready, 03.in_progress and 0.4 done must have specs
+  already reviewed, while the ones in 01.draft need to be reviewed so they can pass
+  to "0.2ready" state
+
+- Session: when the work was done (e.g., DATA605_Fall2026)
+- Result: a link to the repo with the result
+
+- All the rows with 04.done need to have GitHub Issue, Session, Result set
+
+- Change the skills and the document
+
+- **Notes**:
+  - Per GP, both READMEs now use
+    `| Project name | Link | Priority | Status | Authors | GitHub Issue | Session | Result |`
+    (`Authors` kept, merging the old `Assignee`)
+  - `research/ideas/README.md` (150 rows): `draft`/`ready`/`in progress`/`done` ->
+    `01.draft`/`02.ready`/`03.in_progress`/`04.done`; dropped `Specs Reviewed`;
+    moved the result links out of `Links` into `Result`, with `Session` taken from
+    the result path
+  - `tutorials/README.md` (328 rows): empty status -> `02.ready` (per GP),
+    `In_progress` -> `03.in_progress`, `Done` -> `04.done`; sessions now have the
+    course prefix (e.g., `DATA605_Spring2025`)
+  - `Link` and `Result` use absolute `.../tree/master/...` URLs; all 726 links
+    resolve to paths on disk; empty cells replace `-` and `—`
+  - Rows sorted by `Priority`, then `Status`, then project name
+  - `Causal_Analysis_of_Success_in_Modern_Society`: added issue #200 and its result
+    `msml610/Fall2025/projects/UmdTask200_..._Success_in_Modern_Society`
+    (`MSML610_Fall2025`)
+  - `TODO` marks the 04.done values still to find:
+    - `GitHub Issue` of the 14 Spring2023 research rows (`SorrIssue*`, `Issue2*`:
+      the Sorrentum repo is not reachable)
+    - `GitHub Issue` of 11 tutorial rows (Avro, Spring2024 Redis / Rapidminer /
+      ORM, Cross_exchange_arbitrage_CEX_CEX, Redis_Cache_Optimization,
+      CausalInference, SBert, Weights & Biases) and `Result` of Polars (#751)
+    - Some multi-result cells still have `—` for one of their results (e.g.,
+      EconML, Apache_Kafka)
+  - Rules: the shared schema is in `research_idea.rules.md`
+    `# README Tracking Table`; `tutorial_specs.rules.md` points to it
+  - Updated `research_idea.update_readme`, `research_idea.format`,
+    `research_idea.write_draft_paper`, `tutorial_in_60_mins.rules.md`, and
+    `class_project/project_descriptions/prompt.update_README.md`
+
+### [x]
+
+In research/ideas/README.md 
+
+if Authors	or GitHub Issue	or Session	or Result is set then it's in 03.in_progress or
+04.done
+
+If Session or Result it must 04.done
+
+If there is a result dir, you can extract the Session from that file
+
+- **Notes**:
+  - `research/ideas/README.md`: moved 6 rows from `01.draft` to `03.in_progress`
+    and re-sorted the table
+    - 5 with only a GitHub issue (per GP): `AI_Technical_Debt_Management` (#409),
+      `Analysis_of_Venture_Capital_Predictive_Power` (#385),
+      `Causal_Analysis_of_Age_and_Startup_Success` (#542),
+      `Causal_Analysis_Planning_vs_execution` (#418),
+      `Comparison_of_Refactoring_Agents` (#426)
+    - `Causal_analysis_of_deal_or_no_deal` (#672, Fall2026 result dir)
+  - Per GP, relaxed "Session or Result means `04.done`": a row in `03.in_progress`
+    can have `Session` and `Result` of the ongoing work, so the 10 `03.in_progress`
+    rows with a result dir keep their status
+  - Every row with a `Result` has the `Session` of its result dir, in both READMEs;
+    `tutorials/README.md` needed no change to its rows
+  - Wrote the rules in `research_idea.rules.md` `## Cell Values` and
+    `## Who Sets the Values`, the fill steps and checks in
+    `research_idea.update_readme/SKILL.md`, and the column notes of both READMEs
