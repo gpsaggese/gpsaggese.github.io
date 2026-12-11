@@ -6,6 +6,7 @@
   - Create a library to generate random signals with certain characteristics (see
     slides)
   - There are random parameters and noise
+    - The noise is i.i.d. Gaussian $\epsilon_t \sim \mathcal{N}(0, \sigma^2)$
 
 - Q: How to learn the models
 
@@ -57,13 +58,19 @@
 
 - Predict sign, quantile, continuous value
 
-- Create a loss
-  - Binary loss
-  - Quantile
-  - MRSE
-  - MAD
+- Create a loss, averaged over the samples, with residual $u = y - \hat{y}$
+  - Binary (0-1) loss: $\mathbb{1}[\text{sign}(\hat{y}) \neq \text{sign}(y)]$
+  - Quantile (pinball) loss: $\rho_\tau(u) = u \, (\tau - \mathbb{1}[u < 0])$
+  - MSE: $u^2$
+    - Report RMSE $= \sqrt{\text{MSE}}$ only as a unit, since it has the same
+      minimizer
+  - MAD: $|u|$
 
 # Remove Assumption of Gaussianity
+
+- Replace the Gaussian noise with Student-t noise with $\nu$ degrees of
+  freedom (e.g., $\nu = 3$) to test heavy tails
+- Compare the losses (MSE vs MAD) under each noise model
 
 # 
 
@@ -104,24 +111,7 @@
 
 # TODOs
 
-- [x] Replace the Laplace transform with the Z-transform for AR / MA (L66)
-  - TODO(ai_gp): Approved
-  - **Problem**
-    - Discrete-time AR / MA models use the Z-transform, not the Laplace one
-    - Only MA is a polynomial; AR is `1/phi(z)` and ARMA is `theta(z)/phi(z)`
-    - Lag-polynomial order differs from the degree in polynomial regression
-  - **Solution**
-    - Rewrite L66 using the Z-transform / backshift operator `B`
-    - Treat ARMA as a rational transfer function with orders `(p, q)`
-    - Keep lag order and regression degree as separate complexity axes
-  - **Notes**:
-    - Rewrote L66 as L66-72, with MA(q), AR(p), ARMA(p, q) in terms of `B`
-    - Wrote the models with `B` and noted `B = z^-1`, since `B` is the usual
-      time-series notation
-    - Shifted the line refs of later TODOs by 6 lines (L72 -> L78, L74 -> L80,
-      L69-70 -> L75-76), as approved by the user
-
-- [ ] Fix the claim that sinusoids have bounded capacity (L99)
+- [ ] Fix the claim that sinusoids have bounded capacity (L106)
   - TODO(gp): Think
   - **Problem**
     - Bounded output does not imply bounded capacity
@@ -132,7 +122,7 @@
     - Use a fixed Fourier basis and measure complexity by number of harmonics
     - Separate the boundedness argument from the capacity argument
 
-- [ ] Use a capacity measure that fits regression (L37)
+- [ ] Use a capacity measure that fits regression (L38)
   - TODO(gp): Create a notebook explaining these
   - **Problem**
     - VC dimension is defined only for binary classifiers
@@ -143,7 +133,7 @@
     - Estimate empirical Rademacher complexity by fitting random-sign targets
     - Keep VC dimension only for the sign-prediction task
 
-- [ ] Treat parameter independence as a hypothesis, not a requirement (L39)
+- [ ] Treat parameter independence as a hypothesis, not a requirement (L40)
   - TODO(gp): Think
   - **Problem**
     - Holds only for correctly specified linear models (OLS, AR via Akaike FPE)
@@ -154,7 +144,7 @@
     - Use the OLS closed form `sigma^2 (1 +/- p / K)` as a sanity check
     - Test independence explicitly by looping over parameters and noise seeds
 
-- [ ] Separate capacity from approximation power (L47-48)
+- [ ] Separate capacity from approximation power (L48-49)
   - TODO(gp): Think
   - **Problem**
     - "Ability to approximate a process" is approximation power
@@ -165,7 +155,7 @@
     - Define estimation error as excess loss of fitted vs best-in-class model
     - Report how each error scales with `K` and with model complexity
 
-- [ ] Reconsider the no-noise assumption (L101)
+- [ ] Reconsider the no-noise assumption (L108)
   - TODO(gp): Think
   - **Problem**
     - With no noise and a known form, train and test loss are 0 once `K >= p`
@@ -176,24 +166,7 @@
     - Add noise at a controlled SNR when studying overfitting
     - Use an absolute gap, not a ratio, in the low-noise regime
 
-- [x] Ask for the optimal split, not the optimal `N` and `M` (L20)
-  - TODO(ai_gp): Approved
-  - **Problem**
-    - `N = K + M`, so `N` and `M` are not independent choices
-    - More data always helps, so `N` has no optimum
-    - The objective to optimize is not stated
-  - **Solution**
-    - Fix `N` and optimize the ratio `K / N`
-    - Trade off fit quality (grows with `K`) vs test variance (drops with `M`)
-    - Sweep `N` separately to get learning curves
-  - **Notes**:
-    - Rewrote L20 as L20-28 with the fixed-`N`, optimize-`K / N` framing
-    - Left the objective as an open question with two candidates (MSE of the
-      risk estimate, model selection), as decided by the user
-    - Changed L43 "Sweep N and K" to "Sweep `N` and `K / N`" for consistency
-    - Shifted the line refs of the open TODOs after L20 by 8 lines
-
-- [ ] Use a more robust overfitting measure (L15)
+- [ ] Use a more robust overfitting measure (L16)
   - TODO(gp): Think
   - **Problem**
     - The percentage change blows up when the training loss goes to 0
@@ -204,7 +177,7 @@
     - Use the excess risk `test_loss - sigma^2` when the noise level is known
     - Average over seeds and report mean and standard error
 
-- [ ] Make the signal models consistent with stationarity (L5, L70, L99)
+- [ ] Make the signal models consistent with stationarity (L5, L77, L106)
   - TODO(gp): Think
   - **Problem**
     - A polynomial in time is not stationary
@@ -215,7 +188,7 @@
     - Draw sinusoid phases uniformly at random to keep stationarity
     - Move polynomial trends to a separate non-stationary section
 
-- [ ] Adapt i.i.d. learning-theory tools to time series (L1, L50)
+- [ ] Adapt i.i.d. learning-theory tools to time series (L1, L51)
   - TODO(gp): Think
   - **Problem**
     - Plain k-fold cross-validation leaks information under autocorrelation
@@ -225,54 +198,3 @@
     - Use blocked, purged, or walk-forward cross-validation
     - Use generalization bounds for beta-mixing processes
     - Estimate the effective sample size from the autocorrelation function
-
-- [x] Pick one norm for the approximation error (L83-84)
-  - TODO(ai_gp): Approved
-  - **Problem**
-    - Energy is the sum of squared coefficients (L2), not of absolute values
-    - The sum of absolute values is the L1 norm, a different criterion
-    - Parseval's theorem holds only for an orthonormal basis
-  - **Solution**
-    - Define the error as relative L2 energy in an orthonormal basis
-    - Use L1 only if sparsity of the coefficients matters
-    - Write the error formula explicitly in this file
-  - **Notes**:
-    - Rewrote L83-84 as L83-92 with the relative L2 error formula
-    - Wrote the formula in LaTeX math, per `markdown.rules.md`
-    - Shifted the line refs of the open TODOs after L84 by 8 lines
-
-- [x] Clarify the role of orthogonal polynomials (L71)
-  - TODO(ai_gp): Approved
-  - **Problem**
-    - Orthogonal polynomials span the same space as monomials of equal degree
-    - They change the conditioning, not the capacity
-    - Orthogonality depends on a measure that is not specified
-  - **Solution**
-    - State that orthogonal polynomials are used for numerical stability
-    - Match the family to the input distribution (e.g., Hermite, Legendre)
-    - Keep degree as the complexity measure regardless of the basis
-  - **Notes**:
-    - Rewrote L71-72 as L71-77, and fixed the typo "degrees" -> "degree"
-    - Shifted the line refs of the open TODOs after L72 by 5 lines
-
-- [ ] Fix the "MRSE" typo (L63)
-  - TODO(ai_gp): Approved
-  - **Problem**
-    - "MRSE" is not a standard loss name
-    - It likely means RMSE or MSE
-    - RMSE and MSE have the same minimizer, so listing both is redundant
-  - **Solution**
-    - Replace "MRSE" with "MSE"
-    - Mention RMSE only as a reporting unit
-    - Add a one-line formula for each loss
-
-- [ ] State the Gaussianity assumption before removing it (L66)
-  - TODO(ai_gp): Approved
-  - **Problem**
-    - The file never states that the noise is Gaussian
-    - "Remove Assumption of Gaussianity" has nothing to refer to
-    - Results under Gaussian noise may not carry over to heavy-tailed data
-  - **Solution**
-    - Add "noise is i.i.d. Gaussian" to the setup section
-    - Replace it later with Student-t noise to test heavy tails
-    - Compare losses (MSE vs MAD) under each noise model
