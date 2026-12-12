@@ -13,12 +13,17 @@ FROM python:3.12-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Install CA certificates (needed for HTTPS), git, curl, and basic build tools.
+# `tmux` is a real dependency, not a convenience: a paid stage runs detached in
+# a tmux session named after it, and `milestone4/scripts/stage_status.py` asks
+# tmux whether that session is still alive, so the stage CLI needs it even on a
+# dry run.
 RUN apt-get update && apt-get install -y \
     build-essential \
     ca-certificates \
     curl \
     git \
     graphviz \
+    tmux \
     && rm -rf /var/lib/apt/lists/*
 
 # Install project specific packages. Pin jupytext to avoid jitter in the
