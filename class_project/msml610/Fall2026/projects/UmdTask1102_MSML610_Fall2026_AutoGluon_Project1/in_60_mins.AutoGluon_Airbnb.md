@@ -22,7 +22,7 @@ that simplifies the process of training machine learning models. Its
 tabular API automates feature preprocessing, model training, model
 selection, and ensembling through a common interface.
 
-Some of its main capabilities include:
+Key capabilities include:
 
 - **Automated preprocessing**: Handles numerical, categorical, and text
   features.
@@ -30,8 +30,7 @@ Some of its main capabilities include:
   specified time limit.
 - **Model comparison**: Provides a leaderboard for comparing the
   performance of individual models and ensembles.
-- **Feature importance**: Measures how individual features contribute
-  to predictive performance.
+- **Feature importance**: Measures how predictive performance changes when individual feature values are shuffled.
 - **Model reuse**: Supports saving and loading trained predictors.
 
 This tutorial introduces the AutoGluon API through a synthetic regression
