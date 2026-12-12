@@ -187,6 +187,7 @@ TRL_NUM_SHARDS=4 sbatch --array=0-3 cluster/v4_write.sbatch
 
 [pfq]: https://hf.co/datasets/Akhil-Theerthala/Personal-Finance-Queries
 [kuvera]: https://hf.co/datasets/Akhil-Theerthala/Kuvera-PersonalFinance-V2.1
+[rag_drive]: https://drive.google.com/drive/folders/103mGqBWKf8zzrwYlmKM8vA_XeSyLmFJE?usp=sharing
 
 ### Document library (v4)
 
@@ -213,7 +214,8 @@ TRL_NUM_SHARDS=4 sbatch --array=0-3 cluster/v4_write.sbatch
   - FTC, Bogleheads and SSA (blocked)
   - FINRA (reprinting requires written permission)
   - OpenStax pages were also skipped because they render with JavaScript
-- The library and chunks live on cluster scratch, not in the repo
+- The chunks, their embeddings and the retrieval check are in [Google
+  Drive][rag_drive] (`trl_project2_rag_library.zip`), not in the repo
 
 ### Models
 
@@ -295,9 +297,14 @@ TRL_NUM_SHARDS=4 sbatch --array=0-3 cluster/v4_write.sbatch
   pins the crawler packages
   - `docker_build.sh` writes `docker_build.version.log` locally, with the
     installed package versions; it is not in the repo
-- **Large outputs** (models, sampled answers, judge chunks, the crawled
-  library, embeddings) live on cluster scratch under `TRL_OUT`, not in the
-  repo
+- **Large outputs** (models, sampled answers, judge chunks) live on cluster
+  scratch under `TRL_OUT`, not in the repo
+- **RAG library**: `chunks.jsonl` (6,297 chunks), `embeddings.npy` and
+  `retrieval_check.csv`, crawled in December 2026, are in [Google
+  Drive][rag_drive] as `trl_project2_rag_library.zip`
+  - Unzip it inside `$TRL_OUT/` to skip `build_corpus.py` and
+    `build_index.sbatch`; a new crawl can differ because the source pages
+    change
 - **`results/`** keeps only what the notebook needs: summaries, per question
   answers and scores for the final evaluation, training logs, a slim copy of
   the fact pairs and the manual audit labels
