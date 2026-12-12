@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env*
+.offline_settings/
+*.sqlite
+*.sqlite-*
+
+# Live stage: the frozen manifest and results are published; the writable
+# store, ledger and the reviewer's working sheet are not.
+experiments/m3_live_v1/store/
+review/taxonomy_review_sheet.csv
+experiments/m3_offline_v1/tests.xml
+experiments/m3_confirm_v1/store/
+experiments/m3_effort_screen_v1/store/
+# Over the repository's 512 KB file limit: committed as .json.gz (gzip -n -9).
+experiments/m3_confirm_v1/results_live.json
+experiments/m3_confirm_v1/interrupted_20261123_results_live.json
+experiments/m3_confirm_v1/results.json
+experiments/m3_confirm_v1/experiment_manifest.json
+experiments/m3_effort_confirm_v1/results_live.json
+sokoban/levels/
+experiments/m3_effort_confirm_v1/store/

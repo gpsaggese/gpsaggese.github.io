@@ -1,0 +1,529 @@
+"""
+Agents that answer benchmark tasks.
+
+Each agent gets one `benchmarks.Task` and a private working directory that holds
+copies of the task's data files, and returns a `TaskResult` with its final
+answer plus cost and usage. The runner (`run_benchmarks.py`) scores the answer.
+
+| Name        | Agent                                  | Model                        |
+| :---------- | :------------------------------------- | :--------------------------- |
+| claude_code | Claude Code, through the Agent SDK     | `BAKEOFF_MODEL` or default   |
+| smolagents  | Hugging Face smolagents `CodeAgent`    | `BAKEOFF_MODEL` (LiteLLM id) |
+| da_agent    | DA-Agent from DA-Code, run locally     | `BAKEOFF_MODEL` (LiteLLM id) |
+| open_ds_star| OpenDsStar, IBM's open DS-STAR         | `BAKEOFF_MODEL` (LiteLLM id) |
+| oracle      | Returns the gold answer (testing only) | none                         |
+
+All LLM agents receive the same prompt (`build_prompt`) and must end with
+`FINAL ANSWER: ...`, so differences come from the agent, not the instructions.
+"""
+
+import abc
+import asyncio
+import logging
+import os
+import re
+import time
+import traceback
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Type
+
+import research.agentic_data_science.bakeoff.benchmarks as radsbben
+
+_LOG = logging.getLogger(__name__)
+
+# Model used by every LLM agent, so the comparison is between agents.
+MODEL_ENV = "BAKEOFF_MODEL"
+
+_PROMPT = """You are a data scientist. Answer the question below using the data files.
+
+Data files (in your working directory):
+{files}
+
+Question:
+{question}
+
+You can write and run Python code (pandas, numpy, scipy, statsmodels, sklearn).
+Work only inside your working directory. {finish}
+"""
+
+# How an agent hands back its answer.
+FINISH_MARKER = (
+    "When you are done, end your reply with one line in exactly this form:\n"
+    "FINAL ANSWER: <your answer, in the format the question asks for>"
+)
+FINISH_TOOL = (
+    "When you are done, call final_answer with your answer, in the format the "
+    "question asks for."
+)
+FINISH_TERMINATE = (
+    "When you are done, use the Terminate action with your answer, in the format "
+    "the question asks for, as its output."
+)
+FINISH_PLAIN = "Give your final answer in the format the question asks for."
+
+
+@dataclass
+class TaskResult:
+    """
+    What an agent returns for one task.
+
+    :param answer: final answer text; empty if the agent gave none
+    :param raw: full final message of the agent, for failure analysis
+    :param tokens_in: input tokens used, if known
+    :param tokens_out: output tokens used, if known
+    :param cost_usd: cost in US dollars, if known
+    :param runtime_s: wall-clock seconds, filled by `TaskAgent.timed_answer`
+    :param error: None on success, otherwise the error text
+    :param model: model id the agent used
+    """
+
+    answer: str = ""
+    raw: str = ""
+    tokens_in: Optional[int] = None
+    tokens_out: Optional[int] = None
+    cost_usd: Optional[float] = None
+    runtime_s: Optional[float] = None
+    error: Optional[str] = None
+    model: Optional[str] = None
+    extra: Dict = field(default_factory=dict)
+
+
+def build_prompt(
+    task: radsbben.Task, workdir: str, finish: str = FINISH_MARKER
+) -> str:
+    """
+    Build the prompt every LLM agent receives.
+
+    :param finish: how to hand back the answer; only this part differs by agent
+    """
+    files = [os.path.relpath(f, workdir) for f in workdir_files(workdir)]
+    listing = "\n".join(f"- {f}" for f in files) or "- (none)"
+    return _PROMPT.format(files=listing, question=task.question, finish=finish)
+
+
+def workdir_files(workdir: str) -> List[str]:
+    out = []
+    for dirpath, _, names in os.walk(workdir):
+        out.extend(os.path.join(dirpath, n) for n in sorted(names))
+    return sorted(out)
+
+
+def extract_final_answer(text: str) -> str:
+    """
+    Return what follows the last `FINAL ANSWER:` marker, or "" if there is none.
+    """
+    matches = re.findall(r"FINAL ANSWER:\s*(.*)", text or "", re.IGNORECASE)
+    if not matches:
+        return ""
+    return matches[-1].strip().strip("`").strip()
+
+
+# #############################################################################
+# TaskAgent
+# #############################################################################
+
+
+class TaskAgent(abc.ABC):
+    """
+    Base class of every agent that answers benchmark tasks.
+    """
+
+    name: str = "task_agent"
+
+    @abc.abstractmethod
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        """
+        Answer `task`, reading its data files from `workdir`.
+        """
+
+    def timed_answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        """
+        Run `answer`, timing it and recording a crash as a failed result.
+        """
+        start = time.perf_counter()
+        try:
+            res = self.answer(task, workdir)
+        except Exception:  # pylint: disable=broad-except
+            res = TaskResult(error=traceback.format_exc(limit=5))
+        res.runtime_s = round(time.perf_counter() - start, 2)
+        return res
+
+
+class OracleAgent(TaskAgent):
+    """
+    Answer with the gold answer: checks the pipeline end to end without an LLM.
+
+    Never report its score as a result.
+    """
+
+    name = "oracle"
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        return TaskResult(answer=radsbben.gold_as_prediction(task), model="none")
+
+
+# #############################################################################
+# Claude Code
+# #############################################################################
+
+
+class ClaudeCodeAgent(TaskAgent):
+    """
+    Claude Code running headless through the Claude Agent SDK.
+
+    It uses the user's Claude Code login or `ANTHROPIC_API_KEY`. User settings and
+    CLAUDE.md files are not loaded, so every run starts from the same state.
+    """
+
+    name = "claude_code"
+
+    def __init__(
+        self, max_turns: int = 30, timeout_s: int = 600, max_budget_usd: float = 1.0
+    ) -> None:
+        self.max_turns = max_turns
+        self.timeout_s = timeout_s
+        self.max_budget_usd = max_budget_usd
+        self.model = os.environ.get(MODEL_ENV) or None
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        return asyncio.run(
+            asyncio.wait_for(self._answer(task, workdir), timeout=self.timeout_s)
+        )
+
+    async def _answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        import claude_agent_sdk as cas
+
+        options = cas.ClaudeAgentOptions(
+            cwd=workdir,
+            allowed_tools=["Bash", "Read", "Write", "Edit", "Glob", "Grep"],
+            max_turns=self.max_turns,
+            max_budget_usd=self.max_budget_usd,
+            model=self.model,
+            setting_sources=[],
+        )
+        final: Optional[cas.ResultMessage] = None
+        async for msg in cas.query(prompt=build_prompt(task, workdir), options=options):
+            if isinstance(msg, cas.ResultMessage):
+                final = msg
+        if final is None:
+            return TaskResult(error="No result message from Claude Code")
+        usage = final.usage or {}
+        raw = final.result or ""
+        return TaskResult(
+            answer=extract_final_answer(raw),
+            raw=raw,
+            tokens_in=_sum_keys(usage, "input_tokens", "cache_read_input_tokens",
+                                "cache_creation_input_tokens"),
+            tokens_out=usage.get("output_tokens"),
+            cost_usd=final.total_cost_usd,
+            error=f"Claude Code: {final.subtype}" if final.is_error else None,
+            model=self.model or ",".join(sorted(final.model_usage or {})) or None,
+            extra={"num_turns": final.num_turns},
+        )
+
+
+def _sum_keys(d: Dict, *keys: str) -> Optional[int]:
+    vals = [d[k] for k in keys if isinstance(d.get(k), int)]
+    return sum(vals) if vals else None
+
+
+# #############################################################################
+# smolagents
+# #############################################################################
+
+
+class SmolagentsAgent(TaskAgent):
+    """
+    Hugging Face smolagents `CodeAgent`: it acts by writing Python code.
+
+    The model is a LiteLLM id from `BAKEOFF_MODEL` (e.g. an `anthropic/...` id);
+    the matching API key must be set (e.g. `ANTHROPIC_API_KEY`).
+    """
+
+    name = "smolagents"
+
+    _IMPORTS = [
+        "pandas", "numpy", "scipy", "scipy.*", "statsmodels", "statsmodels.*",
+        "sklearn", "sklearn.*", "json", "math", "statistics", "re", "os",
+        "os.path", "collections", "datetime", "itertools",
+    ]
+
+    def __init__(self, max_steps: int = 20) -> None:
+        self.max_steps = max_steps
+        self.model_id = os.environ.get(MODEL_ENV)
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        if not self.model_id:
+            return TaskResult(error=f"Set {MODEL_ENV} to a LiteLLM model id")
+        import smolagents
+
+        agent = smolagents.CodeAgent(
+            tools=[_make_read_text_tool(workdir)],
+            model=smolagents.LiteLLMModel(model_id=self.model_id),
+            additional_authorized_imports=self._IMPORTS,
+            max_steps=self.max_steps,
+            verbosity_level=0,
+        )
+        prompt = build_prompt(task, workdir, finish=FINISH_TOOL)
+        # The local executor resolves relative paths against the process cwd.
+        cwd = os.getcwd()
+        os.chdir(workdir)
+        try:
+            out = agent.run(prompt)
+        finally:
+            os.chdir(cwd)
+        counts = agent.monitor.get_total_token_counts()
+        return TaskResult(
+            answer=str(out).strip(),
+            raw=str(out),
+            tokens_in=counts.input_tokens,
+            tokens_out=counts.output_tokens,
+            cost_usd=_litellm_cost(self.model_id, counts.input_tokens, counts.output_tokens),
+            model=self.model_id,
+        )
+
+
+def _litellm_cost(model: str, tokens_in: int, tokens_out: int) -> Optional[float]:
+    try:
+        import litellm
+
+        cin, cout = litellm.cost_per_token(
+            model=model, prompt_tokens=tokens_in, completion_tokens=tokens_out
+        )
+        return round(cin + cout, 6)
+    except Exception:  # pylint: disable=broad-except
+        return None
+
+
+# #############################################################################
+# DA-Agent
+# #############################################################################
+
+
+class DAAgent(TaskAgent):
+    """
+    DA-Agent, the agent shipped with DA-Code, run locally (`da_agent_port.py`).
+
+    It keeps DA-Agent's prompt, actions and loop with the DA-Code `run.py`
+    settings (20 steps, memory of 15 turns, temperature 0, 1500 output tokens).
+    `top_p=0.9` is not sent, because recent Claude models do not accept both
+    `temperature` and `top_p`.
+    """
+
+    name = "da_agent"
+
+    def __init__(self, max_steps: int = 20, max_memory_length: int = 15) -> None:
+        self.max_steps = max_steps
+        self.max_memory_length = max_memory_length
+        self.model_id = os.environ.get(MODEL_ENV)
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        if not self.model_id:
+            return TaskResult(error=f"Set {MODEL_ENV} to a LiteLLM model id")
+        import litellm
+
+        import research.agentic_data_science.bakeoff.da_agent_port as radsbdaap
+
+        usage = {"in": 0, "out": 0, "cost": 0.0}
+        # Free models have no LiteLLM price; skip its "Provider List" banner.
+        litellm.suppress_debug_info = True
+
+        def complete(messages: List[Dict[str, str]]) -> str:
+            resp = litellm.completion(
+                model=self.model_id, messages=messages, temperature=0.0,
+                max_tokens=1500,
+            )
+            usage["in"] += resp.usage.prompt_tokens or 0
+            usage["out"] += resp.usage.completion_tokens or 0
+            try:
+                usage["cost"] += litellm.completion_cost(completion_response=resp)
+            except Exception:  # pylint: disable=broad-except
+                pass
+            return resp.choices[0].message.content or ""
+
+        out = radsbdaap.run_da_agent(
+            build_prompt(task, workdir, finish=FINISH_TERMINATE),
+            workdir,
+            complete,
+            max_steps=self.max_steps,
+            max_memory_length=self.max_memory_length,
+        )
+        return TaskResult(
+            answer=str(out["answer"]).strip(),
+            raw=out["trajectory"][-1][0] if out["trajectory"] else "",
+            tokens_in=usage["in"],
+            tokens_out=usage["out"],
+            cost_usd=round(usage["cost"], 6) if usage["cost"] else None,
+            model=self.model_id,
+            extra={"steps": out["steps"], "terminated": out["done"]},
+        )
+
+
+# #############################################################################
+# OpenDsStar
+# #############################################################################
+
+
+def _workdir_path(workdir: str, filename: str) -> str:
+    """
+    Return the real path of `filename` inside `workdir`, refusing paths outside it.
+    """
+    root = os.path.realpath(workdir)
+    path = os.path.realpath(os.path.join(root, filename))
+    if os.path.commonpath([root, path]) != root:
+        raise ValueError(f"{filename} is outside the working directory")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"{filename} not found; files: {sorted(os.listdir(root))}")
+    return path
+
+
+def _make_read_text_tool(workdir: str) -> Any:
+    """
+    Build the smolagents `read_text_file` tool.
+
+    smolagents' code sandbox forbids `open()`, so text files such as a task's
+    README can only be read through a tool.
+    """
+    import smolagents
+
+    @smolagents.tool
+    def read_text_file(filename: str) -> str:
+        """
+        Read a text file (e.g. README.md, a .txt or .sql file) from the working
+        directory. Use pandas for tables.
+
+        Args:
+            filename: name of the file in the working directory
+        """
+        with open(_workdir_path(workdir, filename), encoding="utf-8", errors="replace") as f:
+            return f.read()
+
+    return read_text_file
+
+
+def _make_load_file_tool(workdir: str) -> Any:
+    """
+    Build the `load_file` tool that OpenDsStar's generated code uses to read data.
+
+    OpenDsStar tells the model its code has no filesystem access and must read
+    files through tools, so without this tool the model has to ignore its own
+    instructions. Tables come back as DataFrames, other files as text.
+    """
+    from langchain_core.tools import StructuredTool
+
+    def load_file(filename: str) -> Any:
+        """
+        Load a data file from the working directory.
+
+        CSV, TSV, Excel, JSON and Parquet files are returned as a pandas
+        DataFrame; any other file is returned as text. Example:
+        df = load_file(filename="data.csv")
+        """
+        path = _workdir_path(workdir, filename)
+        import pandas as pd
+
+        ext = os.path.splitext(path)[1].lower()
+        if ext == ".csv":
+            return pd.read_csv(path)
+        if ext == ".tsv":
+            return pd.read_csv(path, sep="\t")
+        if ext in (".xlsx", ".xls"):
+            return pd.read_excel(path)
+        if ext == ".parquet":
+            return pd.read_parquet(path)
+        if ext == ".json":
+            try:
+                return pd.read_json(path)
+            except ValueError:
+                pass
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+
+    return StructuredTool.from_function(func=load_file, name="load_file")
+
+
+class OpenDsStarTaskAgent(TaskAgent):
+    """
+    OpenDsStar (`pip install OpenDsStar`), IBM's open implementation of DS-STAR.
+
+    It plans, writes and runs code step by step, and a verifier decides when the
+    answer is sufficient. Settings: 10 planning steps, 5 debug tries per step,
+    60 seconds per code run, temperature 0.
+    """
+
+    name = "open_ds_star"
+
+    # Prefixes of OpenDsStar's `fatal_error` when it hits its own limits.
+    _GAVE_UP = ("Max step limit reached", "Max debug attempts reached")
+
+    def __init__(self, max_steps: int = 10, code_timeout: int = 60) -> None:
+        self.max_steps = max_steps
+        self.code_timeout = code_timeout
+        self.model_id = os.environ.get(MODEL_ENV)
+
+    def answer(self, task: radsbben.Task, workdir: str) -> TaskResult:
+        if not self.model_id:
+            return TaskResult(error=f"Set {MODEL_ENV} to a LiteLLM model id")
+        from OpenDsStar.agents.ds_star.open_ds_star_agent import OpenDsStarAgent
+        from OpenDsStar.agents.utils.model_builder import ModelBuilder
+
+        model, _ = ModelBuilder.build(self.model_id, temperature=0.0, framework="langchain")
+        agent = OpenDsStarAgent(
+            model=model,
+            tools=[_make_load_file_tool(workdir)],
+            max_steps=self.max_steps,
+            code_timeout=self.code_timeout,
+        )
+        # OpenDsStar logs every prompt at INFO; keep only its warnings.
+        logging.getLogger("OpenDsStar").setLevel(logging.WARNING)
+        prompt = build_prompt(task, workdir, finish=FINISH_PLAIN)
+        # Generated code resolves relative paths against the process cwd.
+        cwd = os.getcwd()
+        os.chdir(workdir)
+        try:
+            out = agent.invoke(prompt)
+        finally:
+            os.chdir(cwd)
+        raw = str(out.get("answer") or "")
+        fatal = out.get("fatal_error") or None
+        # Running out of steps or debug tries is the agent failing the task, not
+        # a crash: the finalizer still answers from what it has. Only other fatal
+        # errors (e.g. the model API failing) are errors, so `--retry-errors`
+        # does not re-run tasks the agent simply could not solve.
+        gave_up = bool(fatal) and fatal.startswith(self._GAVE_UP)
+        tokens_in = int(out.get("input_tokens") or 0)
+        tokens_out = int(out.get("output_tokens") or 0)
+        return TaskResult(
+            answer=extract_final_answer(raw) or raw.strip(),
+            raw=raw,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cost_usd=_litellm_cost(self.model_id, tokens_in, tokens_out),
+            error=None if gave_up else fatal,
+            model=self.model_id,
+            extra={
+                "steps": out.get("steps_used"),
+                "verifier_sufficient": out.get("verifier_sufficient"),
+                "gave_up": fatal if gave_up else None,
+            },
+        )
+
+
+# #############################################################################
+# Registry
+# #############################################################################
+
+
+TASK_AGENTS: Dict[str, Type[TaskAgent]] = {
+    "claude_code": ClaudeCodeAgent,
+    "smolagents": SmolagentsAgent,
+    "da_agent": DAAgent,
+    "open_ds_star": OpenDsStarTaskAgent,
+    "oracle": OracleAgent,
+}
+
+
+def get_task_agent(name: str) -> TaskAgent:
+    if name not in TASK_AGENTS:
+        raise KeyError(f"Unknown agent '{name}'. Known: {sorted(TASK_AGENTS)}")
+    return TASK_AGENTS[name]()

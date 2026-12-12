@@ -136,7 +136,7 @@
 | `benchmark/seeded/`        | 20 snippets with one planted vulnerability each                      |
 | `benchmark/secure/`        | 18 safe snippets that look like vulnerabilities                     |
 | `benchmark/cve/`           | 12 real CVEs as `_vuln` and `_fixed` pairs                          |
-| `benchmark/exploit_tests/` | Tests that run each attack to prove the labels                      |
+| `benchmark/exploit_tests/test/` | Tests that run each attack to prove the labels                      |
 | `docker/`                  | Vulnhuntr Docker image and the hook that logs its API calls          |
 | `runners/`                 | One script per agent, writing normalized findings                   |
 | `results/raw/`             | Anonymized snippets, raw agent output, and the API usage ledger, git-ignored |

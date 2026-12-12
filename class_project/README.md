@@ -196,31 +196,109 @@
   - Minimum: 10 minutes
   - Maximum: 20 minutes
 - Submission method:
-  - Students should upload the video in this
-    [Google Drive dir](https://drive.google.com/drive/folders/1QLtgPCAS0mqE9cr1hE3UVoIbzakCNtaC)
-- Required video structure:
+  - Upload the video to the Google Drive folder of your course:
+    - DATA605:
+      [DATA605 class project folder](https://drive.google.com/drive/folders/1qaQJTSOubRdZd7r_Eq1X6X05Su1E1ixp)
+    - MSML610:
+      [MSML610 class project folder](https://drive.google.com/drive/folders/1TCgFt1qETfd0eDW4PITIXaHfMYvNwHG6)
+- For other questions, check the
+  [FAQs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/FAQ.md)
+- Required video structure, for both research projects and tutorials:
   - Step 1: Introduction
-    - Name, UID, tool and difficulty, project title
+    - Name, UID, project title, and project type (research project or tutorial)
+    - Research project: state the research question
+    - Tutorial: name the technology
   - Step 2: Showcase all files in the PR and confirm naming conventions
   - Step 3: Execute the `Docker` image and show the successful execution message
     - If there was a problem with `Docker`, explain what it was and how you
       worked around it
-  - Step 4: Open Jupyter Notebook
+  - Step 4: Open the Jupyter notebook or the main script of your project
   - Steps 1 to 4 combined should take approximately 1 to 2 minutes
   - Step 5: Full project walkthrough
-    - Run every required code cell
-    - Provide clear verbal explanation of what each cell does
-    - Demonstrate functionality and correctness of the tool
+    - Run the code and explain clearly what each cell or step does
+    - Research project:
+      - Explain the approach and the experiments
+      - If an experiment takes too long to run, show its saved results
+    - Tutorial:
+      - Run every required code cell
+      - Demonstrate functionality and correctness of the technology
     - Students should spend the majority of time here
   - Step 6: Discuss results
-    - Interpret the outputs
-    - Explain what the results mean
-    - Describe how the chosen tool helped address the problem statement
+    - Interpret the outputs and explain what the results mean
+    - Research project:
+      - Explain how the results answer the research question
+      - Discuss the limitations
+    - Tutorial: describe how the chosen technology helped address the problem
+      statement
   - Step 7: Documentation review
     - Show how the documentation is organized
+    - Research project: show the paper and the blog
+    - Tutorial: show the tutorial documentation and the blog
     - Explain how a non-technical reader can understand the project using the
       documentation
     - Highlight completeness and clarity
+
+## Final Submission
+
+- The deadline for Fall 2026 is Friday, December 18, 2026, at 11:59 PM ET, for
+  both DATA605 and MSML610
+- If you need extra time, send us an email (with the TAs in cc) so we can track
+  the submissions
+- Check your work against the [grading rubric](#grading-rubric) before you submit
+
+### Deliverables
+
+| Deliverable | Research projects | Tutorials |
+| :---------- | :---------------- | :-------- |
+| Code        | Yes               | Yes       |
+| Paper       | Yes               | No        |
+| Blog        | Yes               | Yes       |
+| Video       | Yes               | Yes       |
+
+### Code
+
+- Check in all your code in your
+  [project directory](#add-files-only-in-your-project-directory)
+- Deliver the code with a [Pull Request](#create-a-pull-request-pr)
+- Do not check in large files, such as input data, model weights, and outputs
+  - If you want, save them in the
+    [Research_Class_Projects Google Drive folder](https://drive.google.com/drive/folders/1f919-48iv0WvT7kufXewNG7-OvqR-XFv)
+    and add the link to your README
+
+### Paper (Research Projects Only)
+
+- Follow the
+  [`paper.write_draft` skill](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/paper.write_draft/SKILL.md)
+  and the
+  [paper rules](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/paper.rules.md)
+- Use the format of the
+  [paper template](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/papers/template)
+- Write the paper in LaTeX, in a `paper` directory inside your project directory
+  - E.g.,
+    `class_project/{course_code}/{Term}{Year}/projects/{branch_name}/paper/paper.tex`
+- Do not invent content: every claim and number must come from your work or from a
+  reference that you checked
+
+### Blog
+
+- Follow the
+  [blog rules](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/blog.rules.md)
+- Start from the
+  [blog template](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/website/docs/blog/posts/draft.blog_template.md)
+- Save the blog in your project directory
+- Tutorial: the blog is only a pointer to the actual tutorial
+  - Give a short description of the technology and link to the tutorial files
+  - Do not repeat the content of the tutorial
+  - E.g.,
+    [BambooAI in 60 Minutes](https://gpsaggese.github.io/blog/bambooai-in-60-minutes/)
+- Research project: the blog is a summary of the high-level results of the paper
+  - Write it in a short form
+  - E.g., the Google Research post on the "Attention Is All You Need" paper:
+    [Transformer: A Novel Neural Network Architecture](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/)
+
+### Video
+
+- Follow the [video recording guidelines](#video-recording-guidelines)
 
 ## Examples of a Class Project
 
@@ -295,3 +373,14 @@
   - Are there major parts of the project that are missing or obviously broken
   - Does the submission fail to meet critical functional or structural expectations
   - Are there signs that the project was rushed or left unfinished
+
+## After the Class
+
+- After the submission, we will see if there is a way to publish your research in
+  the appropriate venues
+- If you want to continue to work on your project, send an email to
+  `gsaggese@umd.edu` to receive the instructions for DATA699
+- If you did a good job, you can apply to join the research team
+  - Read
+    [how to join](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/how_to_join_the_research_team.md)
+  - Send an email to the instructor

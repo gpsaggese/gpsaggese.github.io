@@ -5,7 +5,7 @@
 **Complete Specs:**: 15%
 
 ## Core Idea
-- The `github.split_branch_in_PRs` skill already proposes how to split a
+- The `github_pr.split_branch` skill already proposes how to split a
   large diff into small, cohesive PRs; this idea goes one step further and
   automates the lifecycle of the resulting stack: track inter-PR
   dependencies, keep each PR rebased on its parent as earlier PRs merge, and

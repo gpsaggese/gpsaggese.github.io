@@ -185,17 +185,52 @@ def _label_id_from_hf(raw_label: str) -> int:
     return LABEL_IDS[raw_label.lower()]
 
 
+# Use the official FOMC-RoBERTa repo when the account has access to it. The repo
+# is gated and its authors approve requests by hand, which can take weeks, so
+# fall back to a public copy of the same model. The instructor approved this
+# copy on issue #657.
+OFFICIAL_FOMC_ROBERTA = "gtfintechlab/FOMC-RoBERTa"
+PUBLIC_FOMC_ROBERTA = "tim9510019/FOMC-RoBERTa"
+
+
+def pick_fomc_roberta_repo() -> str:
+    """
+    Return the official FOMC-RoBERTa repo if it is readable, else the public copy.
+
+    The check downloads only the small `config.json`, using `HF_TOKEN` from
+    `.env` when it is set.
+
+    :return: Hugging Face repo id to load
+    """
+    import huggingface_hub
+    from huggingface_hub.errors import HfHubHTTPError
+
+    try:
+        huggingface_hub.hf_hub_download(OFFICIAL_FOMC_ROBERTA, "config.json")
+        return OFFICIAL_FOMC_ROBERTA
+    except HfHubHTTPError as error:
+        _LOG.warning(
+            "No access to %s (%s), so using the public copy %s",
+            OFFICIAL_FOMC_ROBERTA,
+            type(error).__name__,
+            PUBLIC_FOMC_ROBERTA,
+        )
+        return PUBLIC_FOMC_ROBERTA
+
+
 class FomcRobertaModel(weave.Model):
     """
     RoBERTa-large fine-tuned on FOMC sentences by the Trillion Dollar Words
     authors.
 
     The model uses the same label order as the dataset (LABEL_0 dovish,
-    LABEL_1 hawkish, LABEL_2 neutral). The repository is gated on Hugging
-    Face, so HF_TOKEN in `.env` has to belong to an account with access.
+    LABEL_1 hawkish, LABEL_2 neutral). The official repository is gated on
+    Hugging Face, so `model_name` defaults to the official repo when the
+    account in `HF_TOKEN` has access, and to its public copy otherwise. Weave
+    records `model_name`, so every trace shows which copy produced it.
     """
 
-    model_name: str = "gtfintechlab/FOMC-RoBERTa"
+    model_name: str = pydantic.Field(default_factory=pick_fomc_roberta_repo)
     max_length: int = 256
     _pipe: Any = pydantic.PrivateAttr(default=None)
     # Serialize calls with a lock, since Weave evaluates rows in parallel
