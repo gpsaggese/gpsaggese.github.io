@@ -57,7 +57,9 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - The column `Portal` holds only the public URL of the portal: follow
     `<PROMPTS>/lor.rules.md` `# Tracker`
   - Never send an email
-- Set only the statuses `to_write` and `removed`
+- Set only the statuses `to_write`, `removed`, and `submitted`
+  - Set `submitted` only when the user confirms that GP already sent the letter:
+    follow `<PROMPTS>/lor.rules.md` `# Status Values`
 - Read the Drive folder of this student only
 - Consider the letter draft of the student: it is a source of the tracker
   - Take from it only what the tracker needs: see `## Read the Drive Folder`
@@ -82,7 +84,8 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
     - Write it in `Notes` of each program that it names
 - Get today with `date`, and resolve the dates without year
   - Follow `<PROMPTS>/lor.rules.md` `# Program Table`
-- Set `<INPUT_REF>` to the name of the Drive folder, `FirstName_LastName`
+- Set `<INPUT_REF>` to the name of the Drive folder, `FirstName_LastName`: see
+  `## Read the Drive Folder`
 - If the tracker file exists, read it first
   - Do not reset a status that is later than `drafted`
   - Keep each edit of the user
@@ -94,6 +97,10 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
     `# Sources`, item "Drive folder of the student"
   - If the connector cannot read a file, stop and tell the user
   - Read only this folder
+- Get the name of the folder with `get_file_metadata` on the folder ID: it is
+  `<INPUT_REF>`
+  - The list of the files with `parentId` does not give the name of the folder
+  - If the name is not `FirstName_LastName`, ask the user
 - Follow `<PROMPTS>/lor.rules.md` `# Package`
 - Check that each item is there: facts sheet, letter draft, CV, statement of purpose,
   transcript, program table
@@ -103,6 +110,10 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - The programs and the degrees
   - The letter due dates and the application due dates
   - A sole-author rule, a rating form, or another rule that the table names
+  - The start term of each program, for the dates without a year
+  - A note that GP already sent a letter, e.g., "DONE"
+    - Do not trust it alone: ask the user in `## Open Questions`
+    - Set `submitted` only after the user confirms
 - Take from the facts sheet, the CV, and the statement of purpose:
   - The pronouns, if the email does not give them
   - The LinkedIn and GitHub links, if the email does not give them
@@ -167,15 +178,21 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
 
 ## Check the Dates
 
-- For each program with a letter due date that is `unknown`, or with no source of
-  rank 1 or 2, open the official page of the program
-  - Follow `<PROMPTS>/lor.rules.md` `# Program Table`
+- Open the official page of every program, also when an email gives the dates
+  - Follow `<PROMPTS>/lor.rules.md` `# Program Table` and `## Sole-Author Programs`
   - Take the letter due date, the application due date, the sole-author rule, and
     the way to send the letter
+  - The sole-author rule is often only on the page
 - If the page has no letter due date, write `unknown`, and use the application due
   date as the working date
-- A date with no year on the page is the next such date on or after today
+- A date with no year: follow `<PROMPTS>/lor.rules.md` `# Program Table`
+  - It is the one such date in the 12 months before the start of the program
+  - A past date stays in its year: mark the row late
   - Say in `Notes` that the year is inferred
+- Set `Sole author` as `<PROMPTS>/lor.rules.md` `## Sole-Author Programs` says:
+  `no` when you read the page and no source states the rule, and `unknown` only
+  when you could not read the page
+  - Ask the user about each `unknown` program in `## Open Questions`
 - Tell the user about each date that differs from the email of the student or from the
   email of the college
 
@@ -191,6 +208,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - Set `Updated by` to `/lor.01.create_tracker`
 - Fill the `## Programs` table, one row for each program
   - A new program gets `Status` `to_write`
+    - Or `submitted`, if the user confirmed that GP already sent the letter
   - A program that left the list gets `removed`, and its row stays
   - Write the public portal URL in `Portal`, and leave `Letter hash` empty
   - Put in `Notes`, short and in this order: urgent or late, `Link sent <DATE>`,
@@ -199,6 +217,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
 - Write `not asked yet` in each bullet of `## Judgment of GP`
 - Write the open questions in `## Open Questions`
 - Add one line to `## Log` for each row that you create or change
+  - Get the date and the time with `date` right before each line
   - Follow the line format of the template
   - Use `none` as the old status of a new row
 - Write each row and each log line right after the change, and not at the end of the
@@ -206,6 +225,8 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
 
 ## Add the File to Git
 
+- Before `git add`, check that the working dir is not the public repo of
+  `<PROMPTS>`, as `<PROMPTS>/lor.rules.md` `## Files` says, and stop if it is
 - Run `git add` on the tracker file, right after you create it
   ```bash
   > git add lor/lor.write.<INPUT_REF>.tracker.md
@@ -220,6 +241,8 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - Urgent and late programs
   - Each date that differs between two sources
   - Each program with no request email yet
+  - Each program with `Sole author` `unknown`, with the question for the user
+  - Each note that GP already sent a letter, with the question for the user
   - Each missing item of the package, and each other open question
 - Tell the user the next step:
   ```

@@ -76,6 +76,8 @@
   - Set `Updated` and `Updated by`
   - Add one line to `## Log` for each status change: date, time, skill, program,
     old status, new status, and a short reason
+    - Get the date and the time with `date` right before you write the line
+    - Run `date` again for each line, and never guess the time
 - Never delete a row, a claim, or a log line
 - Never move a status back, unless the user asks
   - E.g., `submitted` does not go back to `ready`
@@ -182,8 +184,12 @@
 # Program Table
 
 - One row per program, sorted by letter due date
+  - On the same date, put first a program that takes no late letters, then the
+    program with the earlier deadline time, e.g., 5 pm Eastern before 11:59 pm
+    Pacific
 - Take the columns of the table of the student, and add these columns:
   - `Sole author`: `yes`, `no`, or `unknown`
+    - Check it for every program: see `## Sole-Author Programs`
   - `Portal`: the public URL of the portal, see `# Tracker`
   - `Status`: see `# Status Values`
 - Write `unknown` for a letter due date that nobody knows
@@ -197,7 +203,15 @@
   - The text of the applicant in the request, the program table, and the email of
     the student
   - If two sources disagree, use the first one and tell the user
-- A date without a year is the next such date on or after today
+- A date without a year is the one such date in the 12 months before the start of
+  the program
+  - E.g., for a Fall 2027 start (August 2027), "December 15" is 2026-12-15 and
+    "January 5" is 2027-01-05
+  - Take the start term from the program table, the request, or the email of the
+    college. If none gives it, ask the user
+  - Never move a past date to the next year: the next year is another cycle
+    - Mark the row late, and tell the user
+  - Say in `Notes` that the year is inferred
   - Get today with `date`
 - A program that the email adds gets a new row with `Status` `to_write`
 - A program that the email removes keeps its row with `Status` `removed`
@@ -287,8 +301,23 @@
 ## Sole-Author Programs
 
 - Some programs require the recommender to be the only author of the letter
-  - Find them in the email of the student, on the official page, or in the portal
+  - Find them in the email of the student, the program table, the email of the
+    college, on the official page, or in the portal
+  - Check the official page of every program for this rule, also when an email
+    gives the dates, since the rule is often only on the page
   - Check the page again at each cycle, since the rules change
+- Set `Sole author`:
+  - `yes`: a source states the rule
+  - `no`: you read the official page of the program, and its page about letters if
+    it links to one, and no source states the rule
+    - Write in `Notes` the pages that you read and the date, e.g.,
+      `No sole-author rule on <URL>, 2026-12-11`
+  - `unknown`: you could not read the official page
+- Do not write the letter of a program with `Sole author` `unknown`
+  - Ask the user: "Does <PROGRAM> require you to write the letter alone?"
+  - Write the answer in the tracker file, with `GP` as the source
+  - Until the user answers, the row stays `to_write`
+  - Never write an `unknown` program from the draft of the student
 - For such a program, write the letter from the facts sheet, the CV, the transcript,
   the statement of purpose, the links, and the class records of GP, and not from the
   draft of the student
@@ -307,6 +336,9 @@
 - Write one `Fit` paragraph for each program
   - Use the statement of purpose, the program table, and the official page
   - Do not invent faculty names, labs, or courses of the program
+  - A statement of purpose can be written for one program: use its faculty names,
+    labs, courses, and phrases like "stay at" or "join" only in the letter of that
+    program
   - If the sources have nothing specific, write a general fit and tell the user
 - Save one letter file for each program: the base letter with the name of the
   program, the degree, and the `Fit` paragraph of the program
@@ -342,8 +374,17 @@
 - `<PROGRAM>` is the program name with `_` for spaces, e.g., `UC_San_Diego`
 - A new run on the same student updates the same files
 - The files have private data of the student
-  - `/lor.02.write` runs `git add` on the letter markdown files, the
-    plan, and the tracker file, and never commits them
+  - `/lor.01.create_tracker` runs `git add` on the tracker file,
+    `/lor.02.write` on the letter markdown files, the plan, and the tracker file,
+    and `/lor.03.submit` on a letter that it changed and on `lor/lor.lessons.md`;
+    none of them commits
+  - Before each skill's first `git add`, check that the working dir is the private
+    notes repo, and not the public repo of `<PROMPTS>`
+    ```bash
+    > git rev-parse --show-toplevel
+    > git -C <PROMPTS> rev-parse --show-toplevel
+    ```
+    - If the two paths are the same, stop and tell the user
   - Never `git add` or commit a PDF, a `tmp.*` file, or a log file
 - The letter `.md` file starts with the HTML comment
   `<!-- Generated by `prompts/.claude/skills/lor.02.write/SKILL.md` -->`
@@ -436,6 +477,11 @@
   - Runs `pandoc` with the template, which makes the PDF with Typst
   - Stops if the PDF has more than two pages, a placeholder, or a word that the
     markdown file has and the PDF does not
+    - The word check ignores the targets of Markdown links, e.g., the URL of
+      `[#123](<URL>)`, since the PDF shows only the text of the link
+  - Writes the PDF only if all the checks pass
+    - On a failure, it removes the PDF of an earlier build, so no PDF that failed a
+      check stays in `lor/`
 - The tools are `pandoc` (with the `typst` engine), `typst`, `pdftotext`, and
   `pdfinfo`
   - Do not install a tool without asking the user
@@ -490,6 +536,8 @@
   - Never type or store a password
 - Check that the applicant name on the page is the student of this run
   - If not, stop
+- If the portal says that the recommender must be the sole author, and the row has
+  `Sole author` `no`, stop and tell the user: the letter came from the draft
 - Fill the recommender fields with the defaults of
   `student_paperwork/paperwork_info.md` `# Defaults for Recommendation Forms`
   - Leave address and phone blank if the form does not need them
@@ -542,8 +590,10 @@
     use `/lor.02.write`
 - Show to the user, for one letter:
   - Path of the letter file and path of the PDF
-  - The program that uses the letter
+  - The program that uses the letter, and its `Sole author` value
   - For the first letter that comes from the base letter, the full text
+    - Print it in the reply to the user, since the user does not see the output of
+      a tool
   - For a later letter that comes from the same base letter, only the lines that
     differ from the base letter
     ```bash
@@ -551,19 +601,60 @@
     ```
   - The class records that the letter uses
   - `## Open Questions` of the tracker file
+- Before you show a letter, check whether GP edited it by hand: see
+  `## Lessons From GP`
 - If the user asks for a change, apply exactly that change to the markdown file
   - Show the change, build the PDF again, and wait for a new approval
   - Do not make any other change: a larger rewrite needs
     `/lor.02.write`
+  - Then follow `## Lessons From GP`
 - The approval covers the text of the letter, not the submission
 - After the approval of the user:
   - Set `Status` to `approved`
   - Write the SHA-256 of the markdown file in `Letter hash`
+  - Run `git add` on the letter, so that a later edit by hand shows in `git diff`
+
+## Lessons From GP
+
+- Each change of GP to a letter can teach a rule for the next letters:
+  - A change that the user asks for in the review
+  - An edit by hand: the letter differs from the copy that a skill staged with
+    `git add`
+    ```bash
+    > git diff -- lor/<LETTER>.md
+    ```
+- Turn each change into one general rule, e.g., "End the letter with one short line
+  that gives the email of GP"
+  - Skip a change that fixes only this letter, e.g., a fact, a number, or a typo
+  - Never put in a rule the name of a student or a program, or a fact about a
+    student
+- Check each rule against this file before you propose it
+  - If it disagrees with this file, e.g., with the order of `## Content`, tell the
+    user: it can take effect only if the user changes this file
+- Show the rules to the user, and save only the rules that the user accepts
+  - Save them in `lor/lor.lessons.md` of the notes repo: one bullet per rule, with
+    the date
+  - The file starts with the comment
+    `<!-- Generated by `prompts/.claude/skills/lor.03.submit/SKILL.md` -->`
+  - Never write a lesson in `<PROMPTS>`, since that repo is public
+- `/lor.02.write` reads `lor/lor.lessons.md` before it writes a letter
+  - It follows each lesson, unless the lesson disagrees with this file: then it
+    follows this file and tells the user
+  - It also applies a new lesson to each letter that is still `drafted`, and never
+    changes an approved letter
+- To keep a lesson for good, the user moves it into this file by hand, and checks
+  that it has no data of a student
 
 # Status Values
 
 - Set by `/lor.01.create_tracker`:
   - `to_write`: no letter yet
+  - `submitted`: only when the user confirms that GP already sent the letter, e.g.,
+    by hand before this flow
+    - A note of the student, e.g., "DONE" in the program table, is not enough: ask
+      the user, and keep `to_write` until the user answers
+    - A row with `submitted` sorts after the open rows, and no skill writes its
+      letter
 - Set by `/lor.02.write`:
   - `drafted`: letter written as markdown, the user did not approve it
 - Set by `/lor.03.submit`:
@@ -574,7 +665,7 @@
   - `submitted`: the user sent the letter in the portal
   - `received`: the portal shows the letter as received
 - Set by `/lor.01.create_tracker` and `/lor.03.submit`, when
-  the email or the user removes the program:
+  the email or the user removes the program, and not for a letter that was sent:
   - `removed`: the program left the list
 - The order of the statuses is `to_write`, `drafted`, `approved`, `waiting_link`,
   `ready`, `filled`, `submitted`, `received`
