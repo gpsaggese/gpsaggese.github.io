@@ -149,6 +149,16 @@
 - If the markdown file changes after the approval, the hash differs, and the skill
   asks for a new review
 
+### Learn From Your Edits
+
+- When you edit a letter by hand, or ask for a change in the review, the skill
+  proposes a general rule, e.g., "End the letter with one short line with my email"
+  - It skips a fix that is only about this letter, e.g., a fact or a typo
+- It saves a rule in `lor/lor.lessons.md` of the notes repo only if you say yes
+- `/lor.02.write` follows these rules in the next letters, for every student
+- To keep a rule for good, move it into `lor.rules.md` yourself, and check that it
+  has no data of a student, since that repo is public
+
 ### Fill In a Portal
 
 - The skill opens the portal in Chrome, and fills in the form from

@@ -148,11 +148,15 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 ## Write the Letters
 
 - Follow `# Letter` of `<PROMPTS>/lor.rules.md`
+- Read `lor/lor.lessons.md`, if it exists, and follow each lesson: see
+  `<PROMPTS>/lor.rules.md` `## Lessons From GP`
 - Do not write a letter for a program with `Sole author` `unknown`
   - It stays `to_write`, and the report lists it with the question for the user
 - Start with the sole-author letters
   - Follow `## Sole-Author Programs`
   - Use a new subagent that does not get the draft of the student
+  - Give it `lor/lor.lessons.md` too: the lessons are rules of GP, not text of the
+    student
 - Then write the base letter from the draft, the facts sheet, and the class records,
   only for the programs with `Sole author` `no`
 - Write the `Fit` paragraph of each program: follow `## Program Fit`
@@ -174,6 +178,9 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
   ```bash
   > git add lor/<LETTER>.md
   ```
+- Run `git add` again after each later change of a letter, so that the staged copy
+  is the last text that you wrote
+  - `/lor.03.submit` compares the letter with it to find the edits of GP
 - Add the plan file and the tracker file too, since they are markdown files of the
   run
 - Never add a PDF, a `tmp.*` file, or a log file
@@ -186,6 +193,7 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
   - The status of every program
   - Urgent and late programs
   - The programs with `Sole author` `unknown`, which have no letter yet
+  - The lessons of `lor/lor.lessons.md` that the letters follow
   - The letters that still have a `[GP: ...]` marker, since the PDF build stops on
     them
   - `## Open Questions`

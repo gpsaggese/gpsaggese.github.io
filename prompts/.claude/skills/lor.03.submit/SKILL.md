@@ -75,6 +75,10 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
   - The column `Portal` of the tracker file holds only the public URL
 - Do not run another skill: the three skills share only the tracker file
 - Never add a PDF to Git
+- Run `git add` only on a letter that you changed or approved, and on
+  `lor/lor.lessons.md`, and never commit
+  - Before the first `git add`, check that the working dir is not the public repo
+    of `<PROMPTS>`, as `<PROMPTS>/lor.rules.md` `## Files` says, and stop if it is
 
 # Workflow
 
@@ -102,6 +106,9 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
     `<NAME>` placeholder
     - If it has one, skip the row, and tell the user to use
       `/lor.02.write`
+  - Check whether GP edited the letter by hand since a skill staged it: follow
+    `<PROMPTS>/lor.rules.md` `## Lessons From GP`
+    - Show the edits and the rules that you propose, with the letter
   - Build the PDF: follow `<PROMPTS>/lor.rules.md` `## Make the PDF`
   - Show the letter to the user
     - For the first letter of a base letter, print the full text in the reply,
@@ -115,10 +122,13 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
   - If the user asks for a change:
     - Apply exactly that change to the markdown file
     - Show the change, build the PDF again, and wait again
+    - Propose a rule for the change: follow `## Lessons From GP`
   - When the user approves:
     - Set `Status` to `approved`
     - Write the SHA-256 of the markdown file in `Letter hash`
     - Add a line to `## Log`
+    - Save the rules that the user accepted in `lor/lor.lessons.md`, and run
+      `git add` on it and on the letter
 - A row with `Status` `approved` or later: check the letter
   - Follow `<PROMPTS>/lor.rules.md` `## Check Before You Open a Portal`
   - If the PDF is missing and the hash matches, build the PDF again
@@ -176,6 +186,7 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
   - The status of every program
   - Programs that wait for a portal link, with the due dates
   - Urgent and late programs
+  - The rules saved in `lor/lor.lessons.md` in this run
   - `## Open Questions` of the tracker file
 - Tell the user the next step, e.g., the programs to submit, or the reminders to
   ask the student to send
