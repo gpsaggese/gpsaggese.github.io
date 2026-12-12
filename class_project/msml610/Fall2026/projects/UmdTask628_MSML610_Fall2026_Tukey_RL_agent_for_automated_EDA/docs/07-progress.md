@@ -29,9 +29,10 @@
   tests, both notebooks, a smoke training of about 2 minutes; `helpers` at
   the commit that its base pins, `63bb4dc8`); Milestones 1-4 rechecked Dec 3
   for `PR_G1` on that Milestone 3 (403 tests, both notebooks, a curriculum
-  smoke training), Dec 5 with the final docs (403 tests, both notebooks) and
-  Dec 7 after the merge of `master`, which now holds Milestone 3 (403 tests,
-  both notebooks; `helpers` at the commit that `master` pins, `06c0eda4`)
+  smoke training), Dec 5 with the final docs (403 tests, both notebooks),
+  Dec 7 after the merge of `master`, which now holds Milestone 3, and Dec 12
+  after the next merge (403 tests, both notebooks; `helpers` at the commit
+  that `master` pins, `21ffc415`)
 - The paper, in [`paper/`](../paper/paper.tex): the abstract and all nine
   sections are written (Sections 1 and 5 by Ronak, 6 and 7 by Sai, the rest by
   Rayhan)
@@ -198,6 +199,12 @@
 |            | abstract and Sections 2, 3, 4, 8 and 9, their numbers      |
 |            | compared with the stored result files; it builds to 10     |
 |            | pages with no undefined reference                          |
+| 2026-12-12 | Sections 1 and 5 (Ronak) and 6 and 7 (Sai) of the paper and |
+|            | Sai's four sentence fixes merged; `master` merged again (it |
+|            | renamed the spec; the links follow): 403 tests passed, both |
+|            | notebooks ran, the three check scripts report 0 differences |
+|            | (`helpers` at `21ffc415`). The paper builds to 16 pages     |
+|            | with no undefined reference                                 |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line

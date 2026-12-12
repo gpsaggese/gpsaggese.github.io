@@ -29,9 +29,9 @@
   tests, both notebooks, a smoke training of about 2 minutes); this PR adds
   Milestone 4 and the paper for the final submission, rechecked on Dec 3 on
   that Milestone 3 (403 tests, both notebooks, a curriculum smoke training),
-  on Dec 5 with the final docs (403 tests, both notebooks) and on Dec 7 after
-  the merge of `master` (403 tests, both notebooks; `helpers` at the commit
-  that `master` pins, `06c0eda4`)
+  on Dec 5 with the final docs (403 tests, both notebooks), on Dec 7 after
+  the merge of `master` and on Dec 12 after the next merge (403 tests, both
+  notebooks; `helpers` at the commit that `master` pins, `21ffc415`)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
