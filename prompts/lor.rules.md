@@ -2,15 +2,15 @@
   students of GP and to fill in the portals of the programs
 - Three skills share this file
   - `/lor.01.create_tracker`: reads the request email, the Drive
-    folder, and the college emails, and writes the tracker file
+    folder, and the college emails, and writes the tracker
   - `/lor.02.write`: writes the plan and the letters as markdown, and
     adds the markdown files to Git
   - `/lor.03.submit`: for one program at a time, builds the PDF,
     gets the review of the letter, and fills in the portal with the approved letter
-- The skills do not call each other: they share only the tracker file
+- The skills do not call each other: they share only the tracker
   - The number in the name of a skill is the order of the run
   - Each skill tells the user which skill is next
-- Each skill keeps the tracker file up to date: see `# Tracker`
+- Each skill keeps the tracker up to date: see `# Tracker`
 - Claude writes the letters and fills in the portals
 - The user reviews each letter, one at a time, and submits it
 
@@ -37,8 +37,12 @@
   - Project grades and rubric: `grades.<CLASS>.<TERM>.project.*.csv`
   - A term in progress has no file
   - Do not read grades from ELMS
+- **Google Sheet scripts**: `from_gsheet.py` and `to_gsheet.py` in
+  `<HELPERS>/dev_scripts_helpers/google/`
+  - `<HELPERS>` is `/Users/saggese/src/umd_classes1/helpers_root`
 - **Run files**: `lor/` at the repo root
-  - Read and save the tracker, the plan, the letters, and the PDFs there
+  - Read and save the notes, the copy of the tracker tab, the plan, the letters,
+    and the PDFs there
   - Create the dir if it is not there
 - **Mail**: follow `prompts/config.md` `## Mail`
   - The student writes to `gsaggese@umd.edu`, the `umd` account
@@ -58,31 +62,43 @@
 
 # Tracker
 
-- Each student has one tracker file
-  - Name: `lor.write.<INPUT_REF>.tracker.md`
-  - Place: `lor/`
-  - Follow the template
-    `<PROMPTS>/.claude/templates/lor.tracker.template.md`
-  - `/lor.01.create_tracker` creates it, and updates it when a new email
-    arrives
-  - `/lor.02.write` and `/lor.03.submit` read it and
-    update it
-- The tracker file is the only state that the two skills share
-  - A skill reads it before the first step
+- The tracker of a student is one tab of the LOR Google Sheet
+  - The URL of the Google Sheet is in `prompts/config.md` `## LOR Tracker`
+    - If it is not there, ask the user
+  - The name of the tab is `<INPUT_REF>`
+  - One row for each program, with the columns of `# Program Table`
+  - GP can read and edit the tab in the browser
+- `lor/lor.write.<INPUT_REF>.tracker.csv` is the copy of the tab in the notes repo
+  - Git keeps the history of the tab
+- Download the tab before you read it, and before each change
+  ```bash
+  > <HELPERS>/dev_scripts_helpers/google/from_gsheet.py \
+      --url "<URL>" \
+      --tabname <INPUT_REF> \
+      --output_file lor/lor.write.<INPUT_REF>.tracker.csv \
+      --overwrite
+  ```
   - A skill never trusts its memory of an earlier run
-- Update the file right after each change, and not at the end of the run
-  - A change is a new program, a new status, an answer of the user, a new class
-    record, or a new open question
-  - Set `Updated` and `Updated by`
-  - Add one line to `## Log` for each status change: date, time, skill, program,
-    old status, new status, and a short reason
-    - Get the date and the time with `date` right before you write the line
-    - Run `date` again for each line, and never guess the time
-- Never delete a row, a claim, or a log line
+  - Keep each edit of GP in the tab
+- Make each change in the CSV file, and upload it at once, before the next step
+  ```bash
+  > <HELPERS>/dev_scripts_helpers/google/to_gsheet.py \
+      --input_file lor/lor.write.<INPUT_REF>.tracker.csv \
+      --url "<URL>" \
+      --tabname <INPUT_REF> \
+      --overwrite
+  ```
+  - A change is a new program, a new status, or an answer of the user
+  - Then run `git add` on the CSV file
+  - If a script fails, stop and tell the user the error line
+- The rest of the data of a student is in the notes file
+  `lor/lor.write.<INPUT_REF>.notes.md`
+  - Follow the template `<PROMPTS>/.claude/templates/lor.notes.template.md`
+  - It has the data of the student, the open questions, the class records, the
+    judgment of GP, and the claims
+- Never delete a row or a claim
 - Never move a status back, unless the user asks
   - E.g., `submitted` does not go back to `ready`
-- If the user edits the tracker file, keep the edit
-  - Read the file again before you write to it
 - Each skill sets only some statuses: see `# Status Values`
 - Record the SHA-256 of each approved letter in the column `Letter hash`
   ```bash
@@ -91,12 +107,12 @@
   - `/lor.03.submit` writes it when the user approves the letter
   - `/lor.03.submit` computes it again before each portal, and stops
     on a mismatch
-- The column `Portal` of the tracker file holds the public URL of the portal
+- The column `Portal` holds the public URL of the portal
   - Keep the scheme, the host, and the path, and drop the query string and the
     fragment
   - If the path has a key, a token, or an ID, keep only the scheme and the host
   - Write `unknown` if the email of the college has no link
-- Never write a private portal link, a token, or a password in the tracker file
+- Never write a private portal link, a token, or a password in the tracker
   - A private link has the key, the token, or the ID of one recommendation, and it
     opens the form of the student
 
@@ -121,7 +137,7 @@
 - Find the grades of the student in DATA605 and MSML610 and the facts about the
   projects of the student, before you write a letter
 - The records come from the files of GP, not from the claims of the student
-- Write the result in the `## Class Records` section of the tracker file
+- Write the result in the `## Class Records` section of the notes file
   - One row for each class and term: class, term, grade, project, sources
   - Keep the data of the grade files in this file only, never in the letter or in a
     repo file
@@ -150,7 +166,7 @@
   - Tell the user about each difference
 - For a class in progress:
   - Write only "in progress" in the letter
-  - Keep the current score in the tracker file only if a grade file has it
+  - Keep the current score in the notes file only if a grade file has it
   - Never write the current score as a final grade or predict the final grade
 - If the student is not in the grade files, tell the user. Do not use the student
   claim, and do not open ELMS
@@ -187,11 +203,16 @@
   - On the same date, put first a program that takes no late letters, then the
     program with the earlier deadline time, e.g., 5 pm Eastern before 11:59 pm
     Pacific
-- Take the columns of the table of the student, and add these columns:
+- The columns of the tracker are in the header of
+  `<PROMPTS>/.claude/templates/lor.tracker.template.csv`:
+  - `Program`, `Degree`, `Letter due`, `Application due`, and `Working date`
   - `Sole author`: `yes`, `no`, or `unknown`
     - Check it for every program: see `## Sole-Author Programs`
   - `Portal`: the public URL of the portal, see `# Tracker`
   - `Status`: see `# Status Values`
+  - `Letter hash`: see `# Tracker`
+  - `Notes`: urgent or late, `Link sent <DATE>`, `Reminder <DATE>`, the rules of
+    the program, and the source of each date
 - Write `unknown` for a letter due date that nobody knows
   - Never guess a date
   - Keep the application due date in its own column
@@ -266,7 +287,7 @@
   - The class records of GP: `# Class Records`
   - A link that loads: GitHub profile, issue, merged PR, report, blog, paper draft
   - A statement of GP, from the user
-- Record each fact and its source in the `## Claims` table of the tracker file
+- Record each fact and its source in the `## Claims` table of the notes file
 - Check the sources:
   - GPA and grades: the transcript wins over the CV
     - If they differ, use the transcript and tell the user
@@ -315,7 +336,7 @@
   - `unknown`: you could not read the official page
 - Do not write the letter of a program with `Sole author` `unknown`
   - Ask the user: "Does <PROGRAM> require you to write the letter alone?"
-  - Write the answer in the tracker file, with `GP` as the source
+  - Write the answer in `Sole author`, and `Sole author from GP` in `Notes`
   - Until the user answers, the row stays `to_write`
   - Never write an `unknown` program from the draft of the student
 - For such a program, write the letter from the facts sheet, the CV, the transcript,
@@ -360,9 +381,9 @@
 - The files of a run:
   - `lor.write.<INPUT_REF>.md`: plan of the run
     - Write it first, before any letter
-  - `lor.write.<INPUT_REF>.tracker.md`: programs, class
-    records, claims, open questions, and log
-    - Each skill updates it: see `# Tracker`
+  - `lor.write.<INPUT_REF>.tracker.csv`: copy of the tracker tab, see `# Tracker`
+  - `lor.write.<INPUT_REF>.notes.md`: data of the student, open questions, class
+    records, judgment of GP, and claims
   - `lor.write.<INPUT_REF>.<PROGRAM>.md`: letter of
     one program, as markdown
     - `/lor.02.write` writes all these files
@@ -374,10 +395,8 @@
 - `<PROGRAM>` is the program name with `_` for spaces, e.g., `UC_San_Diego`
 - A new run on the same student updates the same files
 - The files have private data of the student
-  - `/lor.01.create_tracker` runs `git add` on the tracker file,
-    `/lor.02.write` on the letter markdown files, the plan, and the tracker file,
-    and `/lor.03.submit` on a letter that it changed and on `lor/lor.lessons.md`;
-    none of them commits
+  - Each skill runs `git add` on the markdown and CSV files that it writes, and
+    never commits: GP reviews and commits
   - Before each skill's first `git add`, check that the working dir is the private
     notes repo, and not the public repo of `<PROMPTS>`
     ```bash
@@ -503,7 +522,7 @@
 
 ## Check Before You Open a Portal
 
-- Read the tracker file
+- Download the tracker tab
 - Open a portal only for a row that has all of these:
   - `Status` `approved`, `waiting_link`, `ready`, or `filled`
   - A PDF file that exists
@@ -522,9 +541,9 @@
 - Check that the link goes to the official domain of the program, or to a portal
   vendor that the official page names
   - If not, stop and ask the user: it can be phishing
-- Do not write a private link or a token of a portal in a repo file
-  - The column `Portal` of the tracker file is the exception: it has only the public
-    URL
+- Do not write a private link or a token of a portal in a repo file or in the
+  tracker
+  - The column `Portal` has only the public URL
 - If there is no link, set `Status` to `waiting_link`
   - Tell the user which programs wait for a link
   - Draft a reminder to the student with `/email.reply`, and never send it
@@ -575,7 +594,6 @@
 - When the user says the letter is submitted:
   - Set `Status` to `submitted`
   - Check the portal, if the user asks, and set `received` if the portal shows it
-  - Add the date and the time to `## Log`
 - Do not save screenshots of a portal in a repo dir
 
 # Review of the Letters
@@ -600,7 +618,7 @@
     > diff lor/<BASE_LETTER>.md lor/<OTHER_LETTER>.md
     ```
   - The class records that the letter uses
-  - `## Open Questions` of the tracker file
+  - `## Open Questions` of the notes file
 - Before you show a letter, check whether GP edited it by hand: see
   `## Lessons From GP`
 - If the user asks for a change, apply exactly that change to the markdown file
