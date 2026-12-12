@@ -1,0 +1,5 @@
+# Ensure Linux/Docker scripts always keep LF line endings on Windows checkouts.
+*.sh text eol=lf
+Dockerfile text eol=lf
+bashrc text eol=lf
+etc_sudoers text eol=lf

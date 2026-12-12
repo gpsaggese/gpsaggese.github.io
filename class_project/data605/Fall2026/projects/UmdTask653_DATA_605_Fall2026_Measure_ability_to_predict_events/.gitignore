@@ -1,0 +1,7 @@
+/data/raw/
+/data/derived/
+/__pycache__/
+/test/__pycache__/
+/.pytest_cache/
+/.ipynb_checkpoints/
+/docker_build.log
