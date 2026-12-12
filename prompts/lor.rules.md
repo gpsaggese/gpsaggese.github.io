@@ -184,6 +184,9 @@
 # Program Table
 
 - One row per program, sorted by letter due date
+  - On the same date, put first a program that takes no late letters, then the
+    program with the earlier deadline time, e.g., 5 pm Eastern before 11:59 pm
+    Pacific
 - Take the columns of the table of the student, and add these columns:
   - `Sole author`: `yes`, `no`, or `unknown`
     - Check it for every program: see `## Sole-Author Programs`
@@ -333,6 +336,9 @@
 - Write one `Fit` paragraph for each program
   - Use the statement of purpose, the program table, and the official page
   - Do not invent faculty names, labs, or courses of the program
+  - A statement of purpose can be written for one program: use its faculty names,
+    labs, courses, and phrases like "stay at" or "join" only in the letter of that
+    program
   - If the sources have nothing specific, write a general fit and tell the user
 - Save one letter file for each program: the base letter with the name of the
   program, the degree, and the `Fit` paragraph of the program
