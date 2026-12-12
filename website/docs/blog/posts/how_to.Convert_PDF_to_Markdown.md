@@ -1,10 +1,10 @@
 ---
 title: "How to Convert PDF to Markdown in Python"
-draft: true
+draft: false
 authors:
     - gpsaggese
     - LinuTeresa
-date: 2026-10-23
+date: 2026-12-07
 description:
 categories:
     - Developer Tools
