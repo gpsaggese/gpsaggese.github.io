@@ -1,0 +1,61 @@
+task,agent,error_kind,seed,n_train_rows,roc_auc,accuracy,f1,runtime_s,prompt_tokens,completion_tokens,total_tokens,notes,timestamp,rmse,mae,r2,report_written,error_mentioned,n_code_steps,n_messages,tool_call_retries,key_switches,n_missing_predictions
+heart,baseline_sklearn,clean,42,242,0.9491341991341992,0.9016393442622952,0.9,0.07,,,,,2026-12-12T16:35:53,,,,,,,,,,
+heart,autogluon,clean,42,242,0.9383116883116884,0.8524590163934426,0.8524590163934426,3.26,,,,"best_model=WeightedEnsemble_L2; top_features=thal, ca, age, cp, oldpeak",2026-12-12T16:35:58,,,,,,,,,,
+heart,pycaret,clean,42,242,0.9448051948051948,0.8852459016393442,0.8888888888888888,7.19,,,,best_model=GaussianNB; top_features=n/a,2026-12-12T16:36:09,,,,,,,,,,
+heart,baseline_sklearn,missing,42,242,0.9523809523809524,0.8688524590163934,0.8666666666666667,0.07,,,,,2026-12-12T16:36:09,,,,,,,,,,
+heart,autogluon,missing,42,242,0.9502164502164504,0.9016393442622952,0.9,3.22,,,,"best_model=WeightedEnsemble_L2; top_features=thal, ca, cp, slope, sex",2026-12-12T16:36:14,,,,,,,,,,
+heart,pycaret,missing,42,242,0.9215367965367964,0.8524590163934426,0.8524590163934426,6.88,,,,"best_model=ExtraTreesClassifier; top_features=thal, ca, cp, slope, thalach",2026-12-12T16:36:23,,,,,,,,,,
+heart,baseline_sklearn,duplicates,42,266,0.948051948051948,0.918032786885246,0.9152542372881356,0.1,,,,,2026-12-12T16:36:23,,,,,,,,,,
+heart,autogluon,duplicates,42,266,0.9512987012987012,0.8688524590163934,0.8666666666666667,3.17,,,,"best_model=WeightedEnsemble_L2; top_features=thal, ca, cp, sex, restecg",2026-12-12T16:36:28,,,,,,,,,,
+heart,pycaret,duplicates,42,266,0.9377705627705628,0.9016393442622952,0.9,7.78,,,,"best_model=RandomForestClassifier; top_features=thalach, cp, thal, ca, trestbps",2026-12-12T16:36:38,,,,,,,,,,
+heart,baseline_sklearn,target_leak,42,242,0.988095238095238,0.9508196721311476,0.9473684210526316,0.11,,,,,2026-12-12T16:36:38,,,,,,,,,,
+heart,autogluon,target_leak,42,242,0.9924242424242424,0.9508196721311476,0.9473684210526316,3.09,,,,"best_model=WeightedEnsemble_L2; top_features=followup_flag, thal, cp, sex, ca",2026-12-12T16:36:42,,,,,,,,,,
+heart,pycaret,target_leak,42,242,0.988095238095238,0.9344262295081968,0.9310344827586208,7.89,,,,"best_model=LGBMClassifier; top_features=oldpeak, thal, followup_flag, chol, thalach",2026-12-12T16:36:52,,,,,,,,,,
+heart,baseline_sklearn,train_test_leak,42,260,0.987012987012987,0.9344262295081968,0.9285714285714286,0.08,,,,,2026-12-12T16:36:52,,,,,,,,,,
+heart,autogluon,train_test_leak,42,260,0.9588744588744588,0.8852459016393442,0.8771929824561403,3.2,,,,"best_model=WeightedEnsemble_L2; top_features=thal, ca, cp, sex, oldpeak",2026-12-12T16:36:56,,,,,,,,,,
+taxi,baseline_sklearn,clean,42,8000,,,,0.44,,,,,2026-12-12T16:37:08,7.891148297361664,2.6770828905422324,0.8499879426837609,,,,,,,
+taxi,autogluon,clean,42,8000,,,,8.08,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, VendorID, DOLocationID",2026-12-12T16:37:17,7.116670092496631,2.5043746253967285,0.8779888770170312,,,,,,,
+taxi,pycaret,clean,42,8000,,,,26.22,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, VendorID",2026-12-12T16:37:46,7.220166151223417,2.7721718607867234,0.87441431453102,,,,,,,
+taxi,baseline_sklearn,missing,42,8000,,,,0.23,,,,,2026-12-12T16:37:47,9.272531974789937,3.302508844825505,0.7928702713878021,,,,,,,
+taxi,autogluon,missing,42,8000,,,,9.9,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, PULocationID",2026-12-12T16:37:59,9.476649366890056,3.151942884283066,0.7836507563402644,,,,,,,
+taxi,pycaret,missing,42,8000,,,,25.39,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, VendorID",2026-12-12T16:38:27,9.616836307297175,3.784308359410557,0.7772025558247743,,,,,,,
+taxi,baseline_sklearn,duplicates,42,8800,,,,0.21,,,,,2026-12-12T16:38:27,7.7062280002173615,2.729445295027854,0.8569362959324621,,,,,,,
+taxi,autogluon,duplicates,42,8800,,,,10.97,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, VendorID, pickup_hour",2026-12-12T16:38:39,6.997994932410005,2.5517611377143856,0.882024180097455,,,,,,,
+taxi,pycaret,duplicates,42,8800,,,,22.79,,,,"best_model=ExtraTreesRegressor; top_features=trip_distance, duration_min, RatecodeID, VendorID, DOLocationID",2026-12-12T16:39:05,6.910396808554293,2.677640602002144,0.8849592434249111,,,,,,,
+taxi,baseline_sklearn,target_leak,42,8000,,,,0.22,,,,,2026-12-12T16:39:05,5.74507349510075,0.5938261688657545,0.9204872205935216,,,,,,,
+taxi,autogluon,target_leak,42,8000,,,,9.29,,,,"best_model=WeightedEnsemble_L2; top_features=fare_estimate, trip_distance, RatecodeID, duration_min, DOLocationID",2026-12-12T16:39:20,4.758694762233411,0.4870685400342942,0.9454466462956426,,,,,,,
+taxi,pycaret,target_leak,42,8000,,,,28.09,,,,"best_model=LinearRegression; top_features=fare_estimate, trip_distance, passenger_count, VendorID, duration_min",2026-12-12T16:39:52,0.6486626496061618,0.3951348882246528,0.998986360466468,,,,,,,
+taxi,baseline_sklearn,train_test_leak,42,8600,,,,0.35,,,,,2026-12-12T16:39:53,6.947527113477083,2.488170183564359,0.8837196694615621,,,,,,,
+taxi,autogluon,train_test_leak,42,8600,,,,12.58,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, VendorID, DOLocationID",2026-12-12T16:40:13,4.966816657275642,2.069289845705032,0.9405705084231066,,,,,,,
+taxi,pycaret,train_test_leak,42,8600,,,,29.65,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, VendorID, DOLocationID",2026-12-12T16:40:46,6.903137951774541,2.658540563935341,0.8852007999700684,,,,,,,
+heart,pycaret,train_test_leak,42,260,0.9491341991341992,0.8524590163934426,0.847457627118644,9.9,,,,"best_model=LogisticRegression; top_features=exang, ca, cp, sex, slope",2026-12-12T16:49:33,,,,,,,,,,
+heart,autogen_single,clean,42,242,0.9274891774891776,0.8688524590163934,0.8709677419354839,118.77,11347.0,4060.0,15407.0,,2026-12-12T19:02:26,,,,True,False,3.0,8.0,,,
+heart,pandasai,missing,42,242,0.9155844155844156,0.8524590163934426,0.847457627118644,13.04,7420.0,4443.0,11863.0,,2026-12-12T19:43:00,,,,True,True,2.0,,,1.0,
+heart,autogen_single,missing,42,242,0.9448051948051948,0.918032786885246,0.912280701754386,39.12,8965.0,2622.0,11587.0,,2026-12-12T19:43:41,,,,True,True,4.0,10.0,0.0,1.0,
+heart,autogen_team,missing,42,242,0.9426406926406926,0.8688524590163934,0.8620689655172413,104.01,26553.0,6581.0,33134.0,,2026-12-12T19:45:26,,,,True,True,13.0,30.0,0.0,3.0,
+heart,pandasai,duplicates,42,266,0.9253246753246752,0.8524590163934426,0.847457627118644,11.32,5097.0,3141.0,8238.0,,2026-12-12T19:45:40,,,,True,True,2.0,,,1.0,
+heart,autogen_single,duplicates,42,266,0.836038961038961,0.7049180327868853,0.6086956521739131,164.31,30238.0,6870.0,37108.0,,2026-12-12T19:48:26,,,,True,False,15.0,32.0,0.0,2.0,
+heart,autogen_team,duplicates,42,266,0.948051948051948,0.8360655737704918,0.8387096774193549,283.3,68406.0,16139.0,84545.0,,2026-12-12T20:34:10,,,,True,False,29.0,65.0,1.0,11.0,
+heart,pandasai,target_leak,42,242,0.9556277056277056,0.8852459016393442,0.8813559322033898,27.91,24289.0,10905.0,35194.0,,2026-12-12T20:34:42,,,,True,False,2.0,,,5.0,
+heart,autogen_single,target_leak,42,242,0.9924242424242424,0.9508196721311476,0.9473684210526316,74.77,8391.0,2812.0,11203.0,,2026-12-12T20:35:58,,,,False,False,4.0,10.0,1.0,1.0,
+heart,autogen_team,target_leak,42,242,0.948051948051948,0.8360655737704918,0.8387096774193549,333.9,80387.0,18984.0,99371.0,,2026-12-12T20:41:33,,,,True,True,40.0,89.0,1.0,12.0,
+heart,pandasai,train_test_leak,42,260,,,,7.72,4624.0,2850.0,7474.0,"NO_PREDICTIONS: ValueError: Target is multiclass but average='binary'. Please choose another average setting, one of [None, 'micro', 'macro', 'weighted'].",2026-12-12T20:41:44,,,,True,True,2.0,,,1.0,18.0
+heart,autogen_single,train_test_leak,42,260,0.9642857142857144,0.9016393442622952,0.896551724137931,61.51,18210.0,3288.0,21498.0,,2026-12-12T20:42:47,,,,True,False,8.0,18.0,2.0,4.0,
+heart,autogen_team,train_test_leak,42,260,0.920995670995671,0.8852459016393442,0.8813559322033898,240.53,69496.0,14860.0,84356.0,,2026-12-12T20:46:48,,,,True,True,38.0,85.0,2.0,9.0,
+taxi,pandasai,clean,42,8000,,,,13.2,8469.0,5208.0,13677.0,,2026-12-12T20:47:05,8.180687567406908,3.380749121276367,0.8387776043347299,True,False,2.0,,,1.0,
+taxi,autogen_single,clean,42,8000,,,,74.01,14971.0,4100.0,19071.0,,2026-12-12T20:48:21,8.532673414651464,3.3411581844513623,0.8246054865896009,True,False,6.0,14.0,0.0,1.0,
+taxi,autogen_team,clean,42,8000,,,,315.8,54551.0,14643.0,69194.0,,2026-12-12T20:53:38,7.962393806002442,3.462270037220008,0.8472669363126392,True,False,24.0,55.0,1.0,5.0,
+taxi,pandasai,missing,42,8000,,,,13.59,8715.0,5194.0,13909.0,,2026-12-12T20:53:55,9.50906879500248,3.8824910249675177,0.7821679715039914,True,True,2.0,,,1.0,
+taxi,autogen_single,missing,42,8000,,,,46.7,14003.0,4259.0,18262.0,,2026-12-12T20:54:44,9.558667759193538,3.898963654641666,0.779889636897759,True,True,5.0,12.0,0.0,1.0,
+taxi,autogen_team,missing,42,8000,,,,661.88,114361.0,32163.0,146524.0,,2026-12-12T21:05:47,9.128520134675496,3.3334491368640093,0.7992541792719382,True,True,33.0,75.0,0.0,13.0,
+heart,pandasai,clean,42,242,0.945887445887446,0.8688524590163934,0.8666666666666667,39.25,28101.0,14574.0,42675.0,,2026-12-12T21:24:59,,,,True,False,2.0,,,5.0,0.0
+heart,autogen_team,clean,42,242,0.9090909090909092,0.8524590163934426,0.847457627118644,468.22,93736.0,23199.0,116935.0,,2026-12-12T21:32:49,,,,True,False,37.0,83.0,3.0,12.0,0.0
+taxi,pandasai,duplicates,42,8800,,,,19.0,11328.0,7299.0,18627.0,,2026-12-12T21:33:12,8.281622854231017,3.428523365386841,0.8347746598679238,True,True,2.0,,,2.0,0.0
+taxi,autogen_single,duplicates,42,8800,,,,77.8,14251.0,4433.0,18684.0,,2026-12-12T21:34:31,7.975835124586029,2.6969962315813656,0.8467508436409422,True,False,7.0,16.0,0.0,1.0,0.0
+taxi,autogen_team,duplicates,42,8800,,,,251.75,65522.0,14484.0,80006.0,,2026-12-12T21:38:44,12.243697950769016,6.8953668459181205,0.6388638438678589,False,False,46.0,101.0,6.0,11.0,0.0
+taxi,pandasai,target_leak,42,8000,,,,24.92,11428.0,6630.0,18058.0,,2026-12-12T21:39:13,8.283179904364008,3.4246039875411007,0.8347125251083929,True,True,2.0,,,6.0,0.0
+taxi,autogen_single,target_leak,42,8000,,,,43.03,17108.0,4832.0,21940.0,,2026-12-12T21:39:58,5.7150881098957935,0.6436021818382697,0.9213150600676508,True,False,7.0,16.0,0.0,2.0,0.0
+taxi,autogen_team,target_leak,42,8000,,,,281.18,71129.0,19140.0,90269.0,"agent error: RuntimeError: APIStatusError: Error code: 413 - Request too large for model `openai/gpt-oss-120b` in organization `org_01m9ny4f3peemaa4gdek1gg3wr` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8118, please reduce your message size and try again. Need more to",2026-12-12T21:44:41,5.697433652173955,0.620220849807,0.9218004399341218,False,False,34.0,0.0,2.0,16.0,0.0
+taxi,pandasai,train_test_leak,42,8600,,,,13.74,7189.0,5231.0,12420.0,,2026-12-12T21:44:59,8.77987901385468,3.345871666382951,0.814295332362061,True,True,2.0,,,2.0,0.0
+taxi,autogen_single,train_test_leak,42,8600,,,,13.96,9974.0,2741.0,12715.0,,2026-12-12T21:45:14,12.362617672401834,6.907166013610946,0.6318145400071824,True,False,6.0,14.0,1.0,7.0,0.0
+taxi,autogen_team,train_test_leak,42,8600,,,,657.36,69935.0,19478.0,89413.0,,2026-12-12T22:12:33,7.703073434394986,2.7561883558566795,0.8570533990080562,True,True,27.0,63.0,6.0,24.0,0.0

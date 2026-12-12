@@ -25,8 +25,13 @@ UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/
 ├── README.md                     # This file
 ├── <project>.API.ipynb / .py     # How to use each agent's API
 ├── <project>.example.ipynb / .py # End-to-end comparison of the agents
-├── <project>_utils.py            # Shared helper functions
-├── Dockerfile, requirements.txt  # Container definition (from the template)
+├── <project>_utils.py            # Experiment harness: load, split, inject errors, score, log
+├── EDA.ipynb / .py               # Manual vs. PandasAI exploratory data analysis
+├── Dockerfile                    # Container definition (from the template)
+├── requirements*.txt             # Main environment, PandasAI and PyCaret environments
+├── api_keys.example.txt          # Template for your (git-ignored) api_keys.txt
+├── datasets/                     # Downloaded data (git-ignored)
+├── results/                      # runs.csv with one row per agent run
 ├── docker_*.sh, run_jupyter.sh   # Scripts to build and run the container
 ├── docker_scripts.README.md      # Reference docs for the Docker scripts
 └── test/                         # Tests that run the notebooks in Docker
@@ -49,10 +54,9 @@ UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/
   - Download yellow_tripdata_2026-09.parquet from https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
   - Put data in the datasets directory
 
-- Authentications
-  - Enter your API keys into the api_keys.txt file
-  - Do not push api_keys.txt without deleting personal keys
-  - Keep a copy of your API keys elsewhere incase api_keys.txt is overwritten during a pull
+- Add your API key
+  - Copy `api_keys.example.txt` to `api_keys.txt` and put your OpenAI key in it
+  - `api_keys.txt` is listed in `.gitignore`, so it is never committed
 
 - Build the Docker image
   ```bash
@@ -65,6 +69,12 @@ UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/
   ```
   - If port 8888 is already in use, stop the other container first
     (`docker ps`, then `docker stop <name>`)
+
+- Jupyter has three kernels, because PandasAI and PyCaret pin package versions
+  that conflict with AutoGluon and AutoGen:
+  - `Python 3 (ipykernel)`: main environment (AutoGluon, AutoGen, harness)
+  - `Python (PandasAI)`: used by `EDA.ipynb`
+  - `Python (PyCaret)`: PyCaret runs
 
 - Open the notebooks in
   `git_root/class_project/msml610/Fall2026/projects/UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents`

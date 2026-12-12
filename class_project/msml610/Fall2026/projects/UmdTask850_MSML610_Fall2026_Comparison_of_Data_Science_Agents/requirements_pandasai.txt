@@ -1,0 +1,11 @@
+# Installed in /opt/venv_pandasai (Jupyter kernel "Python (PandasAI)").
+# PandasAI pins scipy==1.10.1 and pillow<11, which conflict with AutoGen.
+pandasai==3.0.0
+pandasai-litellm==0.0.1
+pyarrow<19
+datasets
+# Lets PandasAI's generated code train models like the other agents.
+scikit-learn==1.5.2
+lightgbm==4.5.0
+# Needed by LiteLLM to retry on rate-limit errors.
+tenacity
