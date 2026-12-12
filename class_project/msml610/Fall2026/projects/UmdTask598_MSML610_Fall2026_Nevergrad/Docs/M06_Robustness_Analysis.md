@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M6 — Robustness Analysis`
-> **Timeframe:** Week 7 (Nov 9 – Nov 15)
+> **Timeframe:** Week 7 (Nov 9 – Nov 15) · revised Dec 11: Tue Dec 15
 > **Depends on:** `M5`
 > **Description:**
 > Show how stable the out-of-sample result is to randomness and to the cost assumption. Repeat the full walk-forward pipeline for **five random seeds** and **three cost levels — 0, 10, and 25 basis points** — and, for each cost level, report the **mean and standard deviation across seeds of the out-of-sample Sharpe ratio** (and optionally turnover). Present as a small table and/or an error-bar chart over cost level (§6.6). This separates optimizer noise (the seed spread) from cost sensitivity (how much the edge depends on frictions) — together a direct lever on the Complexity and Depth rubric items. Exit criterion: a robustness table/figure of mean ± std OOS Sharpe for {0, 10, 25} bps across five seeds, with an interpretation.

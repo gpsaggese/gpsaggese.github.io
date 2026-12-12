@@ -4,7 +4,7 @@
 **Course:** MSML610 — Advanced Machine Learning (UMD, MS in Applied Machine Learning)
 **Project type:** "Learn X in 60 Minutes" tutorial — build a cost-aware portfolio optimizer **using Nevergrad**
 **Difficulty:** Hard (confirm the exact rating against the sign-up sheet)
-**Final submission due:** **Monday, December 7, 2026** (from the course class schedule — *not* stated in the Project 1 spec or `class_project/README.md`, both of which defer the date to the schedule's "Class assignment" column)
+**Final submission due:** **Friday, December 18, 2026, 11:59 PM ET** (from `class_project/README.md`, "Final Submission", added Dec 5 2026; it replaces the Dec 7 date this plan first took from the course class schedule. Extra time requires an email to the instructor with the TAs in cc)
 **Spec of record:** `class_project/project_descriptions/MSML610/nevergrad_Project_Description.md` — **Project 1 (Fall2026)** plus the shared **Tutorial** section at the top of that file
 **Prepared:** September 2026 (revised October 2026 to match the updated Project 1 spec)
 
@@ -69,6 +69,7 @@ Four ideas up front make every task fall into place and make the tutorial defens
 7. **Video recording (10–20 min)** — uploaded to the course Google Drive (see §10).
 8. **`version.log`** — auto-generated build record for reproducibility.
 9. **Paired `.py` files** (via `jupytext`) for each notebook, so the code lints and runs end-to-end headless (see §8).
+10. **Blog post** — required for tutorials since Dec 5 2026 (`class_project/README.md`, "Final Submission" → "Blog"): a short pointer to the tutorial, describing Nevergrad and linking the notebooks and README without repeating them. Saved in the project directory, from `website/docs/blog/posts/draft.blog_template.md`, following `.claude/skills/blog.rules.md` (ticket `M8-4`).
 
 ---
 
@@ -146,7 +147,7 @@ Keep the template's exclusions and add project-specific ones. Critically, **do n
 
 The project is delivered the way open-source contributions are: via a GitHub **issue → branch → commits → PR** flow into the `gpsaggese.github.io` repository, with intermediate reviews (Agile). Set this up **first**; the technical work lives inside it. This section is confirmed against `class_project/README.md`, section *Contribution to the Repo*, **and** `class_project/how_to_contribute.md` (the fork-and-PR mechanics in §5.0).
 
-> **Term note:** the deadline (Dec 7, 2026) places this in **Fall 2026**. The guideline's tag pattern literally shows `Spring{year}`; adapt the term to your actual semester and **confirm the exact label (`Fall2026`) and course path with your TA/instructor** before creating the issue and branch.
+> **Term note:** the deadline (Dec 18, 2026) places this in **Fall 2026**. The guideline's tag pattern literally shows `Spring{year}`; adapt the term to your actual semester and **confirm the exact label (`Fall2026`) and course path with your TA/instructor** before creating the issue and branch.
 
 ### 5.0 — Contribution model: fork-and-PR
 Two course docs describe the workflow and they assume **different access levels**. `class_project/README.md` (*Contribution to the Repo*) shows cloning the upstream repo directly and pushing a branch to it — the **collaborator** model, which needs write access. `class_project/how_to_contribute.md` describes the **fork-and-PR** model. You currently have **pull-only** access to upstream (not yet a collaborator), so **fork-and-PR is the flow that applies** — build on it, not README's direct-clone example.
@@ -296,26 +297,24 @@ The tutorial *is* a graded deliverable, split across two notebooks plus a README
 
 ---
 
-## 9. Timeline & Milestones (to Dec 7, 2026)
+## 9. Timeline & Milestones (to Dec 18, 2026)
 
-Expected effort is **~6–8 full days (~40 hours)**, spread across the semester with at least one intermediate checkpoint PR and a final submission. Dates below work back from the **Monday, December 7, 2026** deadline (US Thanksgiving falls Nov 26, so that week is intentionally light).
+The original plan (Sep 28 – Dec 7, ~40 hours across the semester) slipped: by Dec 11, M1–M3-2 and the M3-3 utilities and tests were done, and everything from the M3-3 notebook cells on remained. The deadline also moved to **Fri Dec 18, 11:59 PM ET**. The schedule below, revised on Dec 11, assumes **~6 hours a day**, Dec 11–18. The milestone docs keep their original timeframes, each with its revised dates appended.
 
-The spec defines three high-level milestones — **M1** (container + data + baselines), **M2** (API notebook), **M3** (example notebook end-to-end). The weekly plan below is finer-grained for personal pacing but hits those three as checkpoints. The highest-leverage, easy-to-underweight items are the **out-of-sample evaluation and robustness sweep** (§6.5–§6.6) and making the notebooks read as a genuine **60-minute tutorial** (§8) — together these move the Depth & understanding, Complexity, and Documentation rubric items (5+ pts each), which raw code volume does not.
+The spec defines three high-level milestones — **M1** (container + data + baselines), **M2** (API notebook), **M3** (example notebook end-to-end). The highest-leverage, easy-to-underweight items are the **out-of-sample evaluation and robustness sweep** (§6.5–§6.6) and making the notebooks read as a genuine **60-minute tutorial** (§8) — together these move the Depth & understanding, Complexity, and Documentation rubric items (5+ pts each), which raw code volume does not.
 
-| Week | Dates | Focus | Checkpoint / exit criterion |
-|---|---|---|---|
-| 1 | Sep 28 – Oct 4 | Prereqs (fork/star/Docker/issue), create issue with project tag, branch, copy template into project dir | Issue + branch created; template copied to correct path |
-| 2 | Oct 5 – Oct 11 | Choose base image, `requirements.txt`, build container, launch Jupyter; rename notebooks to `nevergrad.*`; open **draft PR** | `docker_build.sh` succeeds; Jupyter on :8888; PR open with reviewers |
-| 3 | Oct 12 – Oct 18 | Task 6.1 (data + walk-forward folds) and 6.2 (baselines, OOS Sharpe + turnover) — **spec Milestone 1** | Baseline OOS Sharpe/turnover table populated for each test year |
-| 4–5 | Oct 19 – Nov 1 | Task 6.3 (cost-aware losses + 40% constraint) and 6.4 (NGOpt & RandomSearch fronts); finish `nevergrad.API.ipynb` — **spec Milestone 2** | Converged, non-dominated fronts for both optimizers; API notebook complete |
-| — | ~Nov 2 | **Checkpoint PR #1** (data + baselines + working fronts + API notebook); address review; continue on branch `..._1` **without waiting** if review is slow | Intermediate review passed (or next branch already underway) |
-| 6 | Nov 2 – Nov 8 | Task 6.5 (out-of-sample evaluation vs baselines) | Per-fold OOS metric table + cumulative-return figure |
-| 7 | Nov 9 – Nov 15 | Task 6.6 (robustness: 5 seeds × {0,10,25} bps) | Robustness table/figure complete |
-| 8 | Nov 16 – Nov 22 | Bonus 6.7 (CVaR and/or 3rd objective); begin documentation; `nevergrad.example.ipynb` running end-to-end — **spec Milestone 3** | Example notebook runs top-to-bottom; bonus delimited |
-| 9 | Nov 23 – Nov 29 | Documentation + tutorial polish + results narrative (light week: Thanksgiving Nov 26) | README complete; notebooks read as a 60-min tutorial |
-| Final | Nov 30 – Dec 4 | **Record video (10–20 min)**; final review; final PR; upload video | Everything runs top-to-bottom; PR clean |
-| Buffer | Dec 5 – Dec 6 | Weekend buffer: address any last-minute review comments; re-record if needed | — |
-| **Due** | **Mon Dec 7** | **Final submission complete** | Final PR submitted + video in Google Drive |
+**Revised schedule (Dec 11):**
+
+| Day | Focus | Exit criterion |
+|---|---|---|
+| Fri Dec 11 | M3-3: the 6 notebook cells of Parts 1–2 (**spec Milestone 1**); request reviewers on PR #600; start M4-1 | Parts 1–2 run with the numbers in their markdown; reviewers requested |
+| Sat Dec 12 | M4-1 (weights mapping, losses, 40% cap); M4-2 on one fold | One fold's front from the `ask`/`tell` loop |
+| Sun Dec 13 | M4-2 on all folds, NGOpt vs RandomSearch, convergence; start M4-3 | Converged fronts for both optimizers |
+| Mon Dec 14 | M4-3 API notebook (**spec Milestone 2**); M5-1 selection; M5-2 metrics; M5-3 figures | API notebook runs; per-fold OOS table vs baselines |
+| Tue Dec 15 | M6 robustness sweep (runs in the background) and its interpretation. **Checkpoint:** decide on the stretch tickets (M4-5, M5-4, M6-3) and the second bonus (M7-2) from the pace so far | Robustness table/figure |
+| Wed Dec 16 | M7-1 CVaR bonus; M7-3 example notebook end-to-end (**spec Milestone 3**); README and blog drafts (M7-4, M8-2, M8-4) | Example notebook runs top-to-bottom |
+| Thu Dec 17 | M8 polish and freeze; M9-1 final verification, including the upstream template re-check; record the video (M9-2) | Content frozen; video recorded |
+| Fri Dec 18 | Buffer: review comments, re-record if needed; M9-3 final PR out of draft and video upload, by 11:59 PM ET | Final PR submitted + video in Google Drive |
 
 **Milestone checklist:**
 - [ ] Repos forked/starred; Docker installed; issue assigned
@@ -329,24 +328,25 @@ The spec defines three high-level milestones — **M1** (container + data + base
 - [ ] Bonus (CVaR and/or third objective)
 - [ ] **`nevergrad.example.ipynb` runs end-to-end** (spec M3)
 - [ ] Documentation/README complete; results narrative written; Optuna/Ax comparison included
+- [ ] Blog post written (pointer to the tutorial)
 - [ ] Video recorded and uploaded
-- [ ] Final PR submitted by **Dec 7**
+- [ ] Final PR submitted by **Fri Dec 18, 11:59 PM ET**
 
 ---
 
 ## 10. Video Recording (Required Deliverable)
 
-A **10–20 minute** video, uploaded to the course Google Drive folder, presenting the project professionally. Required structure (from `class_project/README.md`):
+A **10–20 minute** video, uploaded to the MSML610 class project folder on Google Drive (linked from `class_project/README.md`), presenting the project professionally. Required structure (from `class_project/README.md`, revised Dec 5 2026):
 
-1. **Introduction** — name, UID, tool + difficulty, project title.
+1. **Introduction** — name, UID, project title, project type (a tutorial), and the technology (Nevergrad).
 2. **File showcase** — show all files in the PR and confirm naming conventions.
 3. **Docker execution** — build/run the image and show the success message (if Docker gave trouble, explain the issue and workaround).
 4. **Open Jupyter** — (steps 1–4 should take ~1–2 minutes total).
 5. **Full walkthrough** — run every required cell with clear verbal explanation of what each does; demonstrate correctness. Spend the majority of the time here.
 6. **Discuss results** — interpret outputs (fronts, out-of-sample metrics vs baselines, robustness) and explain how Nevergrad addressed the cost-aware allocation problem.
-7. **Documentation review** — show how docs are organized and how a non-technical reader could follow the project.
+7. **Documentation review** — show the tutorial documentation and the blog post, how they are organized, and how a non-technical reader could follow the project.
 
-*Plan to record after the notebooks and docs are frozen (Final week), and rehearse once — a clean 12–15 minute run usually beats an unrehearsed 20.*
+*Plan to record after the notebooks and docs are frozen (Thu Dec 17), and rehearse once — a clean 12–15 minute run usually beats an unrehearsed 20.*
 
 ---
 
@@ -416,7 +416,7 @@ Complete when:
 - **Code quality (5):** `nevergrad_utils.py` with docstrings, PEP 8, no duplication; `jupytext`-paired `.py` linted with `lint_cc.py`; test coverage.
 - **PR quality (5):** §5.6 workflow — incremental commits, checkpoint PR, reviewers.
 - **Depth & understanding (5):** §2 framing + §7 justified decisions, defended in the §10 video.
-- **Avoid penalties:** finish by **Dec 7** (§9) with no missing parts (§12).
+- **Avoid penalties:** finish by **Fri Dec 18, 11:59 PM ET** (§9) with no missing parts (§12).
 
 ### Assignment-requirement traceability
 

@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M5 — Out-of-Sample Evaluation`
-> **Timeframe:** Week 6 (Nov 2 – Nov 8)
+> **Timeframe:** Week 6 (Nov 2 – Nov 8) · revised Dec 11: Mon Dec 14
 > **Depends on:** `M4`
 > **Description:**
 > Test the selected Pareto portfolios on held-out years against the baselines — the honest verdict on whether the Nevergrad portfolios are worth the complexity. In each fold, select the **single front point with the highest training Sharpe**, apply its weights and rebalancing frequency to the next (test) year, and report realized **cumulative net return, out-of-sample Sharpe, maximum drawdown, and turnover** alongside the equal-weight and minimum-variance baselines from M3. Plot the training Pareto fronts (NGOpt vs RandomSearch) and the cumulative net-return curves vs baselines (§6.5). In-sample Pareto-optimality does **not** guarantee out-of-sample performance; this is where that gap is measured. Exit criterion: a per-fold OOS metric table vs baselines plus the cumulative-return figure, computed on test-year data only.

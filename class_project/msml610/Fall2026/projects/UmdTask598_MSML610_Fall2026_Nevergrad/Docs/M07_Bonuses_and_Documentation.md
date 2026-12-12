@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M7 — Bonuses & Documentation`
-> **Timeframe:** Week 8 (Nov 16 – Nov 22)
+> **Timeframe:** Week 8 (Nov 16 – Nov 22) · revised Dec 11: Wed Dec 16
 > **Depends on:** `M5`, `M6`
 > **Description:**
 > Add the bonus analyses, get the full example notebook running end-to-end (**spec Milestone 3**), and begin the documentation. The two spec bonuses are a **95% CVaR** risk objective (replacing volatility, fronts compared) and **maximum drawdown as a third objective** (a 3-D Pareto surface). In parallel, assemble `nevergrad.example.ipynb` as a complete narrative — data → folds → baselines → objectives → NGOpt/RandomSearch fronts → out-of-sample → robustness → bonus — and start the README (setup, usage, API description, design decisions) (§6.7, §8). The bonuses plus the out-of-sample and robustness depth are what move the Complexity rubric item, which raw code volume does not. Exit criterion: at least one bonus delimited and interpreted, the example notebook running top-to-bottom, and the README underway.

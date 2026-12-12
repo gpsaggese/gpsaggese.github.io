@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M4 — Nevergrad Multi-Objective Optimization & API Notebook`
-> **Timeframe:** Weeks 4–5 (Oct 19 – Nov 1)
+> **Timeframe:** Weeks 4–5 (Oct 19 – Nov 1) · revised Dec 11: Fri Dec 11 – Mon Dec 14
 > **Depends on:** `M3`
 > **Description:**
 > The core technical work, spanning two weeks, and **spec Milestone 2** (the API notebook). Formalize the cost-aware objectives and the 40% cap; build the Nevergrad search space over a `Dict` of **weights *and* a rebalancing-frequency choice**; run the explicit `ask`/`tell` loop for **both `NGOpt` and `RandomSearch` under one budget** to produce converged, non-dominated Pareto fronts; finish the API teaching notebook; and submit **Checkpoint PR #1** (data + baselines + working fronts + API notebook) around Nov 2 (§6.3–§6.4, §8, §5.6). The teaching point: a general-purpose black-box optimizer solves a mixed continuous/discrete, non-smooth, multi-objective problem where the textbook closed form no longer applies. If the checkpoint review is slow, keep working the next incremental branch rather than waiting.

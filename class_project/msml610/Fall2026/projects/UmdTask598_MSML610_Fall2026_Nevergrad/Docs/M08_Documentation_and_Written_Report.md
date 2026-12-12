@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M8 — Documentation & Written Report`
-> **Timeframe:** Week 9 (Nov 23 – Nov 29) *(light week: Thanksgiving Nov 26)*
+> **Timeframe:** Week 9 (Nov 23 – Nov 29) *(light week: Thanksgiving Nov 26)* · revised Dec 11: Wed Dec 16 – Thu Dec 17
 > **Depends on:** `M7`
 > **Description:**
 > Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, finish the README, and write the full narrative report per the §14 structure (§8, §14). This is intentionally a lighter week (Thanksgiving falls Nov 26), and it is where the notebooks and report are frozen so the video can be recorded cleanly next week. Exit criterion: README complete and the notebooks read end-to-end as a 60-minute tutorial.
@@ -75,3 +75,23 @@
 - [ ] All twelve report sections written, including out-of-sample, robustness, and the Optuna/Ax comparison.
 - [ ] Figures embedded and captioned.
 - [ ] Limitations and assumptions explicitly stated.
+
+---
+
+### `M8-4` — Write the blog post
+- **Assignee:** @jake
+- **Labels:** `documentation`, `blog`
+- **Blocked by:** `M8-2`
+- **Blocks:** `M9-1`
+
+**Context.** On Dec 5 2026 the course added a blog post to the deliverables of every tutorial (`class_project/README.md`, "Final Submission" → "Blog"). For a tutorial the blog is only a pointer: a short description of the technology and links to the tutorial files, without repeating the tutorial. Step 7 of the video shows it (§10).
+
+**Deliverables**
+- A blog post saved in the project directory, started from `website/docs/blog/posts/draft.blog_template.md` and following `.claude/skills/blog.rules.md`; modeled on `website/docs/blog/posts/in_60_mins.BambooAI.md`.
+- A TL;DR, a short description of Nevergrad and what the tutorial teaches, and links to `nevergrad.API.ipynb`, `nevergrad.example.ipynb`, and the README.
+- No repeated tutorial content, and no number that the notebooks do not produce.
+
+**Definition of Done**
+- [ ] Blog post saved in the project directory, following the blog rules and template.
+- [ ] Links to the tutorial files resolve from the PR branch.
+- [ ] Short: a pointer to the tutorial, not a copy of it.
