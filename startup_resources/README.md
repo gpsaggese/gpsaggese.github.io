@@ -17,56 +17,45 @@
   | 2  | `Support`             | `startup_resources/gp_resources.2.Support.csv`             |
   | 3  | `SupportPeople`       | `startup_resources/gp_resources.3.SupportPeople.csv`       |
   | 4  | `Accelerators`        | `startup_resources/gp_resources.4.Accelerators.csv`        |
-  | 5  | `FriendlySalezBizDev` | `startup_resources/gp_resources.5.FriendlySalezBizDev.csv` |
+  | 5  | `FriendlySalesBizDev` | `startup_resources/gp_resources.5.FriendlySalesBizDev.csv` |
   | 6  | `FriendlyAngels`      | `startup_resources/gp_resources.6.FriendlyAngels.csv`      |
   | 7  | `FriendlyVCs`         | `startup_resources/gp_resources.7.FriendlyVCs.csv`         |
-  | 8  | `VC`                  | `startup_resources/gp_resources.8.VC.csv`                  |
+  | 8  | `VCs`                 | `startup_resources/gp_resources.8.VCs.csv`                 |
 - The `Focus` column of the `Grants` tab tells the AI grants, the crypto grants,
   and the other grants apart: `AI`, `Crypto`, or `General`
 - `startup_resources/ai_grants.md` is the notes on the grant programs, not a tab
 
-# Summary of Commands
+# Sync the CSV Files With the Google Sheet
 
-| Action       | Command          | Direction                      |
-| :----------- | :--------------- | :----------------------------- |
-| **Download** | `from_gsheet.py` | Google Sheet to the CSV files  |
-| **Upload**   | `to_gsheet.py`   | CSV files to the Google Sheet  |
-
-# Download
-
-- Run `startup_resources/download_gsheet.sh` to do the command below
-  - Extra arguments go to `from_gsheet.py`, e.g., `--overwrite`
-- Download all the tabs of the Google Sheet to the CSV files:
+- `sync_gsheet.py` compares the CSV files with the tabs of the Google Sheet and
+  updates both sides
+- Run it from the root of the repo:
   ```bash
-  > helpers_root/dev_scripts_helpers/google/from_gsheet.py \
-    --url "https://docs.google.com/spreadsheets/d/1Qa9g-j0NSdStV46W_dc85TMrwywIEPvJAhzV4Ymokb0/edit" \
-    --tabname _ALL_ \
-    --output_file startup_resources/gp_resources.csv
-  ```
-- `--tabname _ALL_` downloads all the tabs, one CSV file for each tab
-- `--output_file` is the prefix of the CSV files, not the name of one file
-- The command fails if a CSV file already exists
-  - Add `--overwrite` to replace the existing CSV files
-  - This also deletes the local changes that are not uploaded
-
-# Upload
-
-- Run `startup_resources/upload_gsheet.sh` to do the command below
-- Upload the CSV files to the tabs of the Google Sheet:
-  ```bash
-  > helpers_root/dev_scripts_helpers/google/to_gsheet.py \
+  > helpers_root/dev_scripts_helpers/google/sync_gsheet.py \
     --input_file startup_resources/gp_resources.csv \
     --url "https://docs.google.com/spreadsheets/d/1Qa9g-j0NSdStV46W_dc85TMrwywIEPvJAhzV4Ymokb0/edit" \
-    --tabname _ALL_ \
-    --overwrite
+    --tabname _ALL_
   ```
-- `--tabname _ALL_` uploads all the CSV files, one tab for each file
 - `--input_file` is the prefix of the CSV files, not the name of one file
-- `--overwrite` replaces the content of the tabs that already exist
-  - Without it, the command fails if a tab already exists
+- For each tab that is different, it opens `vimdiff` with the CSV file on the
+  left and the tab on the right
+  - Copy in the CSV file what you want to keep and save it
+  - Then it asks to upload the CSV file to the tab
+- Add one of these options to change what it does:
+
+  | Goal                                            | Option            |
+  | :---------------------------------------------- | :---------------- |
+  | Only report the differences                     | `--dry_run`       |
+  | Download: overwrite the CSV files with the tabs | `--accept theirs` |
+  | Upload: overwrite the tabs with the CSV files   | `--accept ours`   |
+
+- `--accept theirs` loses the uncommitted changes of the CSV files
+- `--accept ours` loses the changes made only in the Google Sheet
+- Uploading a tab removes its formulas, since the CSV files store only the values
   - This cannot be undone, except with the version history of Google Sheets
-- The CSV files store only the values, so the formulas and the formatting of the
-  Google Sheet are lost
+- A tab renamed in the Google Sheet is seen as a new tab plus a CSV file that is
+  only local
+  - Rename the CSV file to match the tab
 
 # Definitions
 
@@ -80,7 +69,7 @@
   - Only the accelerator and `Grants` files have the `AcceptanceRate` column
     - In the `Grants` file it is filled for the NSF TIP programs only
     - Older rows keep the `Selectivity` in `Notes`
-  - `gp_resources.5.FriendlySalezBizDev.csv` is a contact list and has none of
+  - `gp_resources.5.FriendlySalesBizDev.csv` is a contact list and has none of
     these columns
   - `gp_resources.2.Support.csv` and `gp_resources.3.SupportPeople.csv` have
     advice and help, but no money, so they have none of the money columns
@@ -91,7 +80,7 @@
   file
 - Put a row in a tab by the type of money, not by who gives it
   - Equity (SAFE, convertible note, common stock, or a loan that converts):
-    use the `VC` tab
+    use the `VCs` tab
   - Non-dilutive (grant, prize, or fellowship): use the `Grants` tab
     - Set `Focus` to `Crypto` for a crypto foundation grant, to `AI` for a
       grant for AI work, and to `General` for any other grant
@@ -131,12 +120,12 @@
     - It has no money columns, no `Difficulty`, and no `Deadline`
   - `4.Accelerators` (Programs): cohort accelerators that give cash and mentoring
     for equity, e.g., Alchemist, PearX, YCombinator
-  - `5.FriendlySalezBizDev` (Contacts): people for sales and business
+  - `5.FriendlySalesBizDev` (Contacts): people for sales and business
     development, with no money columns
   - `6.FriendlyAngels` (People): angel investors and family offices in the
     network, who invest their own money
   - `7.FriendlyVCs` (People): partners and staff of VC firms in the network
-  - `8.VC` (Programs): programs and funds that invest for equity and take
+  - `8.VCs` (Programs): programs and funds that invest for equity and take
     applications
     - E.g., Y Combinator, AI Grant, USM Momentum Fund
     - It also holds state, regional, and university seed funds that take equity
@@ -145,11 +134,11 @@
 - A program with both equity and non-dilutive money goes in the tab of its main
   product
   - Write the other product in `Notes`, with the tab where it is listed
-  - E.g., `TEDCO` is in `VC`, and its `Notes` says that MII and BII are in
+  - E.g., `TEDCO` is in `VCs`, and its `Notes` says that MII and BII are in
     `Grants`
 - If the type of money is not known, put the row in `Grants`
   - Write `assumed, not checked` in `Notes`
-  - Move the row to `VC` when the program takes equity
+  - Move the row to `VCs` when the program takes equity
 
 ## Schema
 
@@ -348,7 +337,7 @@
   - `GeoFocus` is a column in the angel, accelerator, VC, grant, and credit
     files
     - It was `Geographical focus` in the accelerator file and `Geo` in the VC file
-  - `gp_resources.5.FriendlySalezBizDev.csv` is a contact list and has no
+  - `gp_resources.5.FriendlySalesBizDev.csv` is a contact list and has no
     `GeoFocus` column
   - Many rows are `N/A`: the angel, VC, and grant files do not state the
     location for those rows

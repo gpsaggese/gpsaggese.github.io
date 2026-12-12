@@ -53,7 +53,8 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
   - If the tracker file is out of date, e.g., a new email arrived, tell the user to run
     `/lor.01.create_tracker` again
 - Read and save all files of a run in `lor/` at the repo root
-  - Tracker, plan, letters, and PDFs
+  - Tracker, plan, and letters: the PDFs are in the staging folders that
+    `/lor.03.submit` makes
   - Read the grades from the grade files of `classes/`, and not from ELMS
 - Each step names the sections of that file to follow
 - The rules file reads the process guide at every run

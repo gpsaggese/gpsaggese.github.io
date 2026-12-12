@@ -5,8 +5,9 @@
     folder, and the college emails, and writes the tracker file
   - `/lor.02.write`: writes the plan and the letters as markdown, and
     adds the markdown files to Git
-  - `/lor.03.submit`: for one program at a time, builds the PDF,
-    gets the review of the letter, and fills in the portal with the approved letter
+  - `/lor.03.submit`: for one program at a time, stages the letter and the form
+    values for the review of the user, and then fills in the portal with what the
+    user approved
 - The skills do not call each other: they share only the tracker file
   - The number in the name of a skill is the order of the run
   - Each skill tells the user which skill is next
@@ -38,7 +39,8 @@
   - A term in progress has no file
   - Do not read grades from ELMS
 - **Run files**: `lor/` at the repo root
-  - Read and save the tracker, the plan, the letters, and the PDFs there
+  - Read and save the tracker, the plan, the letters, and the staging folders
+    there
   - Create the dir if it is not there
 - **Mail**: follow `prompts/config.md` `## Mail`
   - The student writes to `gsaggese@umd.edu`, the `umd` account
@@ -366,18 +368,16 @@
   - `lor.write.<INPUT_REF>.<PROGRAM>.md`: letter of
     one program, as markdown
     - `/lor.02.write` writes all these files
-  - `lor.write.<INPUT_REF>.<PROGRAM>.pdf`: the same
-    letter on the letterhead
-    - `/lor.03.submit` builds it from the markdown file of one
-      program, when it is the turn of that program, and before the review of the
-      user
+  - `<INPUT_REF>.<PROGRAM>/staging/`: what the user reviews for one program,
+    with the only PDF of its letter: see `# Staging`
+    - `/lor.03.submit` makes it when it is the turn of that program
 - `<PROGRAM>` is the program name with `_` for spaces, e.g., `UC_San_Diego`
 - A new run on the same student updates the same files
 - The files have private data of the student
   - `/lor.01.create_tracker` runs `git add` on the tracker file,
     `/lor.02.write` on the letter markdown files, the plan, and the tracker file,
-    and `/lor.03.submit` on a letter that it changed and on `lor/lor.lessons.md`;
-    none of them commits
+    and `/lor.03.submit` on a letter that it changed, on each `REVIEW.md`, and on
+    `lor/lor.lessons.md`; none of them commits
   - Before each skill's first `git add`, check that the working dir is the private
     notes repo, and not the public repo of `<PROMPTS>`
     ```bash
@@ -467,7 +467,7 @@
   ```bash
   > python3 -I <PROMPTS>/.claude/skills/lor.03.submit/build_letter_pdf.py \
       --input_file lor/<LETTER>.md \
-      --output_file lor/<LETTER>.pdf \
+      --output_file lor/<INPUT_REF>.<PROGRAM>/staging/letter.pdf \
       --signature student_paperwork/gp_signature.png
   ```
 - What the script does:
@@ -481,7 +481,7 @@
       `[#123](<URL>)`, since the PDF shows only the text of the link
   - Writes the PDF only if all the checks pass
     - On a failure, it removes the PDF of an earlier build, so no PDF that failed a
-      check stays in `lor/`
+      check stays in the staging folder
 - The tools are `pandoc` (with the `typst` engine), `typst`, `pdftotext`, and
   `pdfinfo`
   - Do not install a tool without asking the user
@@ -490,7 +490,8 @@
 - After the build, check each PDF:
   - Render the first page to an image and look at it
     ```bash
-    > pdftoppm -png -r 60 -f 1 -l 1 lor/<LETTER>.pdf tmp.<LETTER>.page
+    > pdftoppm -png -r 60 -f 1 -l 1 \
+        lor/<INPUT_REF>.<PROGRAM>/staging/letter.pdf tmp.<LETTER>.page
     ```
   - The letterhead shows on the first page, and the footer shows
   - The signature image is above the name, and not cut
@@ -499,14 +500,71 @@
 - If a check fails, fix the cause and build the PDF again
 - Print the path of each PDF
 
+# Staging
+
+- Each letter goes through two stages: staging, and then submission
+  - Staging puts on disk all that the portal will get, for the review of the user
+  - Submission enters in the portal only what the user approved in staging
+- Each program has its staging folder: `lor/<INPUT_REF>.<PROGRAM>/staging/`
+  - `REVIEW.md`: the file that the user reviews, see `## Review File`
+  - `letter.pdf`: the PDF of the letter
+    - This is the only PDF of the letter: keep no copy and no link of it in `lor/`
+  - `letter.md`: link to the letter markdown file
+  - `student_docs/`: links to the files of the student in `lor/<INPUT_REF>/`
+    - If there is no local copy, do not download one: put the link of the Drive
+      folder in `REVIEW.md`
+- Make the folder and the links before you build the PDF
+  ```bash
+  > S=lor/<INPUT_REF>.<PROGRAM>/staging
+  > mkdir -p $S/student_docs
+  > ln -sfn ../../lor.write.<INPUT_REF>.<PROGRAM>.md $S/letter.md
+  # Only if `lor/<INPUT_REF>/` exists.
+  > for f in lor/<INPUT_REF>/*; do
+      ln -sfn "../../../<INPUT_REF>/$(basename "$f")" $S/student_docs/
+    done
+  ```
+- Read the form of the portal without changing it, to list its fields
+  - Follow `## Fill the Form` for the login and for the applicant name
+  - Do not type, check a box, upload, or save
+  - If the form does not show without an action, e.g., to accept terms or to create
+    an account, stop and ask the user
+  - If there is no link yet, say in `REVIEW.md` that the form was not read
+    - When the link arrives, add the fields and ask the user again
+
+## Review File
+
+- `REVIEW.md` has, in this order:
+  - The program, the degree, the letter due date (urgent or late), `Sole author`,
+    and the state of the portal, e.g., nothing entered
+  - `## Documents`: the files of the staging folder, and the class records that the
+    letter uses
+  - `## Your Decisions`: one empty box for each of these
+    - The approval of `letter.pdf`
+    - Each rating, rank, and yes/no question, with the scale of the portal
+    - Each field that the defaults do not cover
+  - `## Form Values`: table with the field, the value, and the source of the value,
+    e.g., defaults, package, portal, prefilled, or user
+  - `## Check Before You Submit`: the open questions, what the portal asks and the
+    letter does not cover, the prefilled values, and what only the user can do
+- Never fill a decision: the user does
+  - You can say which option matches the text of the letter
+- The user marks the file or answers in the chat: write the answers in the file
+- Keep the edits of the user: read the file again before you write to it
+- Never write a private portal link or a token in `REVIEW.md`
+- Run `git add` on `REVIEW.md`, and never on `letter.pdf`
+
 # Portals
 
 ## Check Before You Open a Portal
 
+- The read of the form in `# Staging` changes nothing, and does not need these
+  checks
+
 - Read the tracker file
-- Open a portal only for a row that has all of these:
+- Type or upload in a portal only for a row that has all of these:
   - `Status` `approved`, `waiting_link`, `ready`, or `filled`
-  - A PDF file that exists
+  - A `letter.pdf` in the staging folder
+  - A `REVIEW.md` with no empty box under `## Your Decisions`
   - A `Letter hash` that is the same as the SHA-256 of the markdown file now
 - If a row does not pass, tell the user and skip it
   - A letter that changed after the approval needs a new approval: follow
@@ -546,11 +604,13 @@
   - The classes (`DATA605`, `MSML610`) and the terms
   - Research in the team of GP, if there is
 - Never pick a rating, a rank, or a yes/no question about the student
-  - Ask the user, one time for each portal
+  - Take each one from `REVIEW.md`, where the user decided it
+  - If the form has a field or a scale that `REVIEW.md` does not have, add it there,
+    and ask the user
 - Do not change the waiver of the right to see the letter
   - The student chose it before registering GP
   - If the portal asks the recommender, ask the user
-- Paste the text or upload the PDF, as the portal asks
+- Paste the text or upload `letter.pdf` of the staging folder, as the portal asks
   - Check the word limit before you paste
 
 ## Stop Before Submit
@@ -584,12 +644,12 @@
   not ask for a review
 - `/lor.03.submit` gets the review of one letter at a time, in the
   order of the working date
-  - Build the PDF of the program first, and do not build the PDF of the next
+  - Stage the program first, as `# Staging` says, and do not stage the next
     program before the user answers
   - A letter with a `[GP: ...]` marker is not ready: skip it, and tell the user to
     use `/lor.02.write`
 - Show to the user, for one letter:
-  - Path of the letter file and path of the PDF
+  - Path of the staging folder, of `REVIEW.md`, and of `letter.pdf`
   - The program that uses the letter, and its `Sole author` value
   - For the first letter that comes from the base letter, the full text
     - Print it in the reply to the user, since the user does not see the output of
@@ -608,7 +668,7 @@
   - Do not make any other change: a larger rewrite needs
     `/lor.02.write`
   - Then follow `## Lessons From GP`
-- The approval covers the text of the letter, not the submission
+- The approval covers the letter and `REVIEW.md`, not the submission
 - After the approval of the user:
   - Set `Status` to `approved`
   - Write the SHA-256 of the markdown file in `Letter hash`
@@ -658,7 +718,7 @@
 - Set by `/lor.02.write`:
   - `drafted`: letter written as markdown, the user did not approve it
 - Set by `/lor.03.submit`:
-  - `approved`: the user approved the letter, and the PDF is built
+  - `approved`: the user approved the staged letter
   - `waiting_link`: no portal link yet
   - `ready`: portal link available
   - `filled`: portal form filled, the user did not submit yet
