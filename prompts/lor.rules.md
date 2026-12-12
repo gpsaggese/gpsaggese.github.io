@@ -76,6 +76,8 @@
   - Set `Updated` and `Updated by`
   - Add one line to `## Log` for each status change: date, time, skill, program,
     old status, new status, and a short reason
+    - Get the date and the time with `date` right before you write the line
+    - Run `date` again for each line, and never guess the time
 - Never delete a row, a claim, or a log line
 - Never move a status back, unless the user asks
   - E.g., `submitted` does not go back to `ready`

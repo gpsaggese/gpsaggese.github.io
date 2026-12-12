@@ -212,6 +212,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
 - Write `not asked yet` in each bullet of `## Judgment of GP`
 - Write the open questions in `## Open Questions`
 - Add one line to `## Log` for each row that you create or change
+  - Get the date and the time with `date` right before each line
   - Follow the line format of the template
   - Use `none` as the old status of a new row
 - Write each row and each log line right after the change, and not at the end of the

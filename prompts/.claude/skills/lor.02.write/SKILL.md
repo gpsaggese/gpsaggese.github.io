@@ -60,6 +60,7 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 - If this file and the rules disagree, follow the rules
 - Keep the tracker file up to date: follow `# Tracker` of the rules file
   - Update it after each change, and not at the end of the run
+  - Get the date and the time with `date` right before each line of `## Log`
   - This skill sets only the status `drafted`
   - `/lor.01.create_tracker` sets `to_write`, `submitted`, and `removed`
   - `/lor.03.submit` sets `approved`, after the review of the user
