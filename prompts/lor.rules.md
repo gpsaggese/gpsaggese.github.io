@@ -447,7 +447,7 @@
 - **Design source**: `<PROMPTS>/UMD_Letterhead_Saggese.docx`, a blank letterhead
   that the template copies: never save the text of a letter in it
 - Add the signature image `student_paperwork/gp_signature.png` above the name
-- Sign as `# Letter Layout` says: `Giacinto Paolo Saggese, PhD` and
+- Sign as `## Letter Layout` says: `Giacinto Paolo Saggese, PhD` and
   `University of Maryland, College Park`
   - The position of GP shows in the letterhead, and in the body if the letter needs
     it
