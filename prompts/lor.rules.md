@@ -623,8 +623,6 @@
     ```
   - The class records that the letter uses
   - `## Open Questions` of the notes file
-- Before you show a letter, check whether GP edited it by hand: see
-  `## Lessons From GP`
 - If the user asks for a change, apply exactly that change to the markdown file
   - Show the change, build the PDF again, and wait for a new approval
   - Do not make any other change: a larger rewrite needs
@@ -634,17 +632,13 @@
 - After the approval of the user:
   - Set `Status` to `approved`
   - Write the SHA-256 of the markdown file in `Letter hash`
-  - Run `git add` on the letter, so that a later edit by hand shows in `git diff`
+  - Run `git add` on the letter
 
 ## Lessons From GP
 
-- Each change of GP to a letter can teach a rule for the next letters:
-  - A change that the user asks for in the review
-  - An edit by hand: the letter differs from the copy that a skill staged with
-    `git add`
-    ```bash
-    > git diff -- lor/<LETTER>.md
-    ```
+- Each change that the user asks for in the review can teach a rule for the next
+  letters
+  - The user can also state a rule in the review, e.g., after an edit by hand
 - Turn each change into one general rule, e.g., "End the letter with one short line
   that gives the email of GP"
   - Skip a change that fixes only this letter, e.g., a fact, a number, or a typo
