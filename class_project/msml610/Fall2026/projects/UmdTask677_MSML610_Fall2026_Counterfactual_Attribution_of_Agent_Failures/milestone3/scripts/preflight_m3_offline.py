@@ -1,4 +1,6 @@
 """Check every prepared transfer using temporary stores and mocked inference."""
+import pathlib
+
 from m3_offline_common import ROOT, OUT, agent
 import hashlib
 import json
@@ -20,7 +22,18 @@ def mock_reply(model, content):
         usage={"prompt_tokens":1000,"completion_tokens":100,"total_tokens":1100})
 
 
-def preflight():
+def preflight(report_dir=None):
+    """
+    Run the offline preflight and write its two reports.
+
+    :param report_dir: where to write `preflight.json` and
+        `model_policies.json`; defaults to the stage dir. The tests pass a
+        temporary dir so that a test run does not overwrite the published
+        records, which are dated evidence of the stage
+    :return: the preflight report
+    """
+    out_dir = OUT if report_dir is None else pathlib.Path(report_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     taxonomy = json.loads((OUT/"taxonomy.json").read_text())
     evidence = taxonomy["summary"]["source_files_sha256"]
@@ -102,8 +115,8 @@ def preflight():
         "restore_checks":len(checks),"mock_full_continuations":len(executions),
         "mock_dispatches":sum(e["mock_dispatches"] for e in executions),
         "simulated_costs_are_not_actual_spend":True,"restorations":checks,"mock_executions":executions}
-    (OUT/"preflight.json").write_text(json.dumps(report,indent=2)+"\n")
-    (OUT/"model_policies.json").write_text(json.dumps(registry_document(),indent=2)+"\n")
+    (out_dir/"preflight.json").write_text(json.dumps(report,indent=2)+"\n")
+    (out_dir/"model_policies.json").write_text(json.dumps(registry_document(),indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k not in {"restorations","mock_executions"}}))
     return report
 
