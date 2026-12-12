@@ -57,7 +57,9 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - The column `Portal` holds only the public URL of the portal: follow
     `<PROMPTS>/lor.rules.md` `# Tracker`
   - Never send an email
-- Set only the statuses `to_write` and `removed`
+- Set only the statuses `to_write`, `removed`, and `submitted`
+  - Set `submitted` only when the user confirms that GP already sent the letter:
+    follow `<PROMPTS>/lor.rules.md` `# Status Values`
 - Read the Drive folder of this student only
 - Consider the letter draft of the student: it is a source of the tracker
   - Take from it only what the tracker needs: see `## Read the Drive Folder`
@@ -103,6 +105,9 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - The programs and the degrees
   - The letter due dates and the application due dates
   - A sole-author rule, a rating form, or another rule that the table names
+  - A note that GP already sent a letter, e.g., "DONE"
+    - Do not trust it alone: ask the user in `## Open Questions`
+    - Set `submitted` only after the user confirms
 - Take from the facts sheet, the CV, and the statement of purpose:
   - The pronouns, if the email does not give them
   - The LinkedIn and GitHub links, if the email does not give them
@@ -191,6 +196,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - Set `Updated by` to `/lor.01.create_tracker`
 - Fill the `## Programs` table, one row for each program
   - A new program gets `Status` `to_write`
+    - Or `submitted`, if the user confirmed that GP already sent the letter
   - A program that left the list gets `removed`, and its row stays
   - Write the public portal URL in `Portal`, and leave `Letter hash` empty
   - Put in `Notes`, short and in this order: urgent or late, `Link sent <DATE>`,
@@ -220,6 +226,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - Urgent and late programs
   - Each date that differs between two sources
   - Each program with no request email yet
+  - Each note that GP already sent a letter, with the question for the user
   - Each missing item of the package, and each other open question
 - Tell the user the next step:
   ```

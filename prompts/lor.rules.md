@@ -564,6 +564,12 @@
 
 - Set by `/lor.01.create_tracker`:
   - `to_write`: no letter yet
+  - `submitted`: only when the user confirms that GP already sent the letter, e.g.,
+    by hand before this flow
+    - A note of the student, e.g., "DONE" in the program table, is not enough: ask
+      the user, and keep `to_write` until the user answers
+    - A row with `submitted` sorts after the open rows, and no skill writes its
+      letter
 - Set by `/lor.02.write`:
   - `drafted`: letter written as markdown, the user did not approve it
 - Set by `/lor.03.submit`:
@@ -574,7 +580,7 @@
   - `submitted`: the user sent the letter in the portal
   - `received`: the portal shows the letter as received
 - Set by `/lor.01.create_tracker` and `/lor.03.submit`, when
-  the email or the user removes the program:
+  the email or the user removes the program, and not for a letter that was sent:
   - `removed`: the program left the list
 - The order of the statuses is `to_write`, `drafted`, `approved`, `waiting_link`,
   `ready`, `filled`, `submitted`, `received`

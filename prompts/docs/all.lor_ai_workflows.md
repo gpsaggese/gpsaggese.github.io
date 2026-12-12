@@ -173,7 +173,7 @@
 | `waiting_link` | `/lor.03.submit` | No portal link yet |
 | `ready` | `/lor.03.submit` | Portal link available |
 | `filled` | `/lor.03.submit` | Form filled, you did not submit yet |
-| `submitted` | `/lor.03.submit` | You sent the letter in the portal |
+| `submitted` | `/lor.01.create_tracker`, `/lor.03.submit` | You sent the letter in the portal, or you confirm that you already sent it |
 | `received` | `/lor.03.submit` | The portal shows the letter as received |
 | `removed` | `/lor.01.create_tracker`, `/lor.03.submit` | The program left the list |
 
