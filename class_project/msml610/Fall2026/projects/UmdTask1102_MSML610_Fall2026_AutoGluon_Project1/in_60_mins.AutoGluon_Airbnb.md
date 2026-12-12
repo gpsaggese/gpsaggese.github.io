@@ -45,7 +45,8 @@ whether including listing titles improves prediction accuracy.
 
 In the reported experiments, AutoGluon achieved a test MAE of $46.38
 compared to $57.60 for linear regression using the same input features.
-Including listing titles further reduced AutoGluon's test MAE to $42.27.
+The AutoGluon experiment that included listing titles achieved a lower
+test MAE of $42.19.
 
 ## Official References
 

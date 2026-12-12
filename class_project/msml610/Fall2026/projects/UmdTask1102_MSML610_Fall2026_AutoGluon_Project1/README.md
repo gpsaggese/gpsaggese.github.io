@@ -19,21 +19,21 @@ In this 60-minute tutorial, you will learn how to:
 
 ### NYC Airbnb Price Prediction
 
-The following results are from a recorded run of the tutorial. Training times and results may vary when the notebooks are rerun.
+The following results are from the recorded execution of both notebooks in the course Docker environment. Training times and results may vary when the notebooks are rerun.
 
 After filtering the original 48,895 listings, 19,630 observations remained. The data was split into 15,704 training observations and 3,926 held-out test observations.
 
 | Model | Test MAE ($) | Test RMSE ($) | Test R² |
 |---|---:|---:|---:|
-| AutoGluon (with listing titles) | **42.27** | **83.16** | **0.56** |
-| AutoGluon (without listing titles) | 46.38 | 89.19 | 0.49 |
+| AutoGluon (with listing titles) | **42.19** | **83.21** | **0.56** |
+| AutoGluon (without listing titles) | 46.38 | 89.34 | 0.49 |
 | Linear Regression | 57.60 | 99.74 | 0.36 |
 
-AutoGluon reduced test MAE by 19.5% compared with Linear Regression when both approaches used the same input features. Including listing titles resulted in a further 8.9% reduction in MAE in the reported experiments.
+AutoGluon reduced test MAE by 19.5% compared with Linear Regression when both approaches used the same input features. The AutoGluon experiment with listing titles achieved a 9.0% lower MAE than the experiment without them.
 
-Room type and listing title were the two highest-ranked features according to permutation feature importance. AutoGluon also generated 678 processed features from 11 original input features when listing titles were included.
+AutoGluon generated 564 processed features from 11 original input features when listing titles were included. The number of text-derived features was automatically reduced during preprocessing due to available memory constraints.
 
-Both AutoGluon predictors used the `medium` preset and a 300-second training time limit. Training took approximately 302 seconds with listing titles and 51 seconds without them. The predictors used the same training and test observations, although different candidate models completed training within the time budget. The comparison therefore reflects the performance of the two time-constrained workflows rather than an isolated measurement of the effect of title text.
+Both AutoGluon predictors used the `medium` preset and a 300-second training time limit. Training took approximately 301 seconds with listing titles and 62 seconds without them. The predictors used the same training and test observations, although different candidate models completed training within the time budget. The comparison therefore reflects the performance of the two time-constrained workflows rather than an isolated measurement of the effect of title text.
 
 ### AutoGluon API Demonstration
 
@@ -61,6 +61,7 @@ UmdTask1102_MSML610_Fall2026_AutoGluon_Project1/
 ├── etc_sudoers
 ├── .dockerignore
 ├── .gitignore
+├── in_60_mins.AutoGluon_Airbnb.md  # Tutorial blog
 └── README.md
 ```
 
@@ -216,7 +217,7 @@ The Docker configuration is based on the MSML610 course project template. Python
 
 Model artifacts are saved locally under `AutogluonModels/`. Use a distinct save path for each new experiment to avoid overwriting earlier results. Restarting a notebook kernel does not delete saved predictors.
 
-Actual training times and model performance may vary depending on available CPU resources, memory, and which models complete training within the specified time limit.
+Although the train/test split uses a fixed random seed, exact model results are not guaranteed to be identical across runs. AutoGluon adjusts feature generation and model training based on available memory, CPU resources, and the specified time limit.
 
 ## Troubleshooting
 
