@@ -36,19 +36,26 @@ def _read_json(path: pathlib.Path, default: Any) -> Any:
 
 def _tmux(stage: str) -> str:
     """Return `running`, `ended (exit N)` or `no session`."""
-    r = subprocess.run(
-        [
-            "tmux",
-            "list-panes",
-            "-s",
-            "-t",
-            f"={stage}",
-            "-F",
-            "#{pane_dead} #{pane_dead_status}",
-        ],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        r = subprocess.run(
+            [
+                "tmux",
+                "list-panes",
+                "-s",
+                "-t",
+                f"={stage}",
+                "-F",
+                "#{pane_dead} #{pane_dead_status}",
+            ],
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        # tmux is how a paid stage is launched detached, but reading a stage's
+        # progress does not need it, and macOS does not ship it. With no
+        # binary there is certainly no session, which is what a non-zero exit
+        # from tmux itself means too.
+        return "no session"
     if r.returncode != 0:
         state = "no session"
     else:
