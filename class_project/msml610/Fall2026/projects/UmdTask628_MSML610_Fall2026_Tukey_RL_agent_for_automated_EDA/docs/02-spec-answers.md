@@ -1,7 +1,7 @@
 # The Spec's Questions, Key Examples and Milestones
 
 - The professor's
-  [spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_auto_EDA.md)
+  [spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md)
   has three questions, three key examples and four milestones. This page
   answers each one and links to the files, sections and notebook cells that
   back it up
