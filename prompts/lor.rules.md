@@ -75,6 +75,9 @@
   ```
   - A skill never trusts its memory of an earlier run
   - Keep each edit of GP in the tab
+  - If the tab does not exist, the script fails with `WorksheetNotFound`
+    - `/lor.01.create_tracker` then starts the CSV file from the template
+    - Another skill stops, and tells the user to run `/lor.01.create_tracker`
 - Make each change in the CSV file, and upload it at once, before the next step
   ```bash
   > <HELPERS>/dev_scripts_helpers/google/to_gsheet.py \
