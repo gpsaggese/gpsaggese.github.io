@@ -198,7 +198,15 @@
   - The text of the applicant in the request, the program table, and the email of
     the student
   - If two sources disagree, use the first one and tell the user
-- A date without a year is the next such date on or after today
+- A date without a year is the one such date in the 12 months before the start of
+  the program
+  - E.g., for a Fall 2027 start (August 2027), "December 15" is 2026-12-15 and
+    "January 5" is 2027-01-05
+  - Take the start term from the program table, the request, or the email of the
+    college. If none gives it, ask the user
+  - Never move a past date to the next year: the next year is another cycle
+    - Mark the row late, and tell the user
+  - Say in `Notes` that the year is inferred
   - Get today with `date`
 - A program that the email adds gets a new row with `Status` `to_write`
 - A program that the email removes keeps its row with `Status` `removed`

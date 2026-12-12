@@ -105,6 +105,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - The programs and the degrees
   - The letter due dates and the application due dates
   - A sole-author rule, a rating form, or another rule that the table names
+  - The start term of each program, for the dates without a year
   - A note that GP already sent a letter, e.g., "DONE"
     - Do not trust it alone: ask the user in `## Open Questions`
     - Set `submitted` only after the user confirms
@@ -179,7 +180,9 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - The sole-author rule is often only on the page
 - If the page has no letter due date, write `unknown`, and use the application due
   date as the working date
-- A date with no year on the page is the next such date on or after today
+- A date with no year: follow `<PROMPTS>/lor.rules.md` `# Program Table`
+  - It is the one such date in the 12 months before the start of the program
+  - A past date stays in its year: mark the row late
   - Say in `Notes` that the year is inferred
 - Set `Sole author` as `<PROMPTS>/lor.rules.md` `## Sole-Author Programs` says:
   `no` when you read the page and no source states the rule, and `unknown` only
