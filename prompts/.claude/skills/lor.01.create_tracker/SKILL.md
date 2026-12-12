@@ -219,6 +219,8 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
 
 ## Add the File to Git
 
+- Before `git add`, check that the working dir is not the public repo of
+  `<PROMPTS>`, as `<PROMPTS>/lor.rules.md` `## Files` says, and stop if it is
 - Run `git add` on the tracker file, right after you create it
   ```bash
   > git add lor/lor.write.<INPUT_REF>.tracker.md

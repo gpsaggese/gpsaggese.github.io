@@ -166,6 +166,8 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 ## Add the Files to Git
 
 - Follow `<PROMPTS>/lor.rules.md` `## Files`
+- Before the first `git add`, check that the working dir is not the public repo of
+  `<PROMPTS>`, as `## Files` says, and stop if it is
 - Run `git add` on each letter markdown file that you wrote, right after you save
   it
   ```bash
