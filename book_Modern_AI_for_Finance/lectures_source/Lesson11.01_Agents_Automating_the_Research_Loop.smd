@@ -369,7 +369,7 @@ digraph ResearchLoop {
 
 // From: book_Agentic_AI/lectures_source/Lesson01.1-What_Is_An_Agentic_AI.smd:514 '* Single-Agent vs. Multi-Agent Systems'
 // From: book_Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd:414 '* Can Models Fix Their Own Mistakes?'
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:69 '## Key Examples'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:69 '## Key Examples'
 
 - @Definition@
   - **Single agent**: One controller plans and calls every tool
@@ -393,8 +393,8 @@ digraph ResearchLoop {
 
 * Multi-Agent Frameworks: AutoGen, CrewAI, LangGraph
 
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:54 '### Candidate Agents'
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:92 '## Research Topics'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:54 '### Candidate Agents'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:92 '## Research Topics'
 // From: book_Modern_AI_for_Finance/paper_list.md:234 '### [ ] 2025, Li et al., "R&D-Agent-Quant: A Multi-Agent Framework for'
 
 // TODO(gp): Check the descriptions of CrewAI and LangGraph against their
@@ -588,7 +588,7 @@ digraph ResearchLoop {
 
 * Benchmarks for Data Science Tasks
 
-// From: research/ideas/draft.Benchmarking_Data_Science_Agents.md:40 '### Benchmark Landscape'
+// From: research/ideas/Benchmarking_Data_Science_Agents.md:40 '### Benchmark Landscape'
 // From: research/agentic_data_science/agentic_data_science.report.md:94 '# 5. Benchmark Landscape (Important)'
 // From: research/agentic_data_science/sota_eda.md:617 '### Benchmarks table'
 
@@ -649,8 +649,8 @@ digraph ResearchLoop {
 
 * An Agent Scorecard
 
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:8 '## Core Idea'
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:92 '## Research Topics'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:8 '## Core Idea'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:92 '## Research Topics'
 
 \begingroup \scriptsize
 ```{=typst}
@@ -679,8 +679,8 @@ digraph ResearchLoop {
 * Cost: Accuracy Vs. Tokens Vs. Latency
 
 // From: research/agentic_data_science/sota_eda.md:907 '### Prioritized short-term research agenda (concrete projects/experiments)'
-// From: research/ideas/draft.Benchmarking_Data_Science_Agents.md:73 '## Research Topics'
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:81 '## Questions'
+// From: research/ideas/Benchmarking_Data_Science_Agents.md:73 '## Research Topics'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:81 '## Questions'
 
 - @Problem@: Verification loops, agent debate, and self-consistency raise the
   accuracy and multiply the number of model calls
@@ -760,7 +760,7 @@ and by all $k$ runs (red)_
 
 * Benchmark Limits: Saturation and Kaggle-Style Tasks
 
-// From: research/ideas/draft.Benchmarking_Data_Science_Agents.md:54 '## Key Examples'
+// From: research/ideas/Benchmarking_Data_Science_Agents.md:54 '## Key Examples'
 // From: research/agentic_data_science/agentic_data_science.report.md:162 '# 10. Risks in Agentic Data Science'
 
 ::: columns
@@ -846,8 +846,8 @@ and by all $k$ runs (red)_
 
 * Silent Failures: Leaked Features and Corrupted Labels
 
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:69 '## Key Examples'
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:92 '## Research Topics'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:69 '## Key Examples'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:92 '## Research Topics'
 // From: research/agentic_data_science/agentic_data_science.report.md:162 '# 10. Risks in Agentic Data Science'
 
 - @Definition@: A **silent failure** is a wrong result that raises no error and looks

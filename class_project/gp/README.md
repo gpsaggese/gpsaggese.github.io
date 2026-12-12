@@ -2,7 +2,7 @@
 
 - `class_project/README.md`: Project rules for DATA605 and MSML610. Two project
   types, team size, deliverables. Start here
-- `class_project/how_to_contribute.md`: Fork and PR workflow for student
+- `policies/fork_and_pr.how_to_guide.md`: Fork and PR workflow for student
   contributions
 
 # Project Template and Creation
@@ -14,9 +14,9 @@
 
 # Project Descriptions
 
-- `class_project/project_descriptions/README.md`: Tables of all tool projects for
+- `tutorials/README.md`: Tables of all tool projects for
   DATA605 and MSML610
-- `class_project/project_descriptions/all_projects.md`: Full project list
+- `tutorials/all_projects.md`: Full project list
 - `class_project/project_descriptions/paper_candidates_analysis.md`: Analysis of
   candidate papers for research projects
 - `class_project/project_descriptions/DATA605/<tool>_Project_Description.md`: One
@@ -85,11 +85,11 @@
   - File naming: `<Tool>_Project_Description.md`
   - Sections in order: `# Description`, `# Tutorial`, `# Project`
   - Fields of a project, difficulty ladder, dataset and task rules
-  - Columns of the tracking table in `class_project/project_descriptions/README.md`
+  - Columns of the tracking table in `tutorials/README.md`
 - `.claude/templates/tutorial_specs.template.md`: Template to copy for a new spec
 - `class_project/project_descriptions/{MSML610,DATA605}/`: One spec per tool, named
   `<Tool>_Project_Description.md`
-- `class_project/project_descriptions/README.md`: Tracking table with status,
+- `tutorials/README.md`: Tracking table with status,
   authors, GitHub issue, result dir, and session
 - `class_project/project_descriptions/MSML610/Ax_Project_Description.md`: Example
   with three project options in the standard fields
@@ -155,8 +155,8 @@
 
 ## Skills
 
-- `.claude/skills/research_idea.add_from_file/SKILL.md`: Split a raw idea dump into
-  idea files
+- `.claude/skills/research_idea.add/SKILL.md`: Split a raw idea dump, from a file or
+  text, into idea files
 - `.claude/skills/research_idea.brainstorm/SKILL.md`: Brainstorm 5 new ideas
 - `.claude/skills/research_idea.check_redundant/SKILL.md`: Find and merge
   overlapping ideas

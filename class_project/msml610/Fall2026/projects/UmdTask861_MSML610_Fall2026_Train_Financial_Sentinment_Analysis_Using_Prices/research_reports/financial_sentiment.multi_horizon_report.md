@@ -9,7 +9,7 @@ neither a fresh blind confirmation nor established alpha.
 
 ## Protocol and relation to the course
 
-The [course idea](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Train_Financial_Sentinment_Analysis_Using_Prices.md#implementation-plan)
+The [course idea](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Train_Financial_Sentinment_Analysis_Using_Prices.md#implementation-plan)
 asks for multiple horizons and raw/excess price-response comparisons. **5, 10 and
 20 sessions are this project's registered choices; the course does not prescribe
 that list.** The independent registration timestamp is `2026-10-21T19:54:50.430657+00:00`,

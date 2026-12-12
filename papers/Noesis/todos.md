@@ -8,6 +8,15 @@
 - [ ] Write paper3 based on paper1 (with the structure of paper2)
 - [ ] Merge evaluation from papers/Noesis... into 
 
+### [ ] Improve the LaTeX flow
+
+run_latex.py -i papers/Noesis/paper.tex
+
+Is the makefile worth it?
+
+lint_text.py -f "$(ls papers/Noesis/*.tex)"
+diff_latex.py --input papers/Noesis/paper.tex -m --fast
+
 ## Plan: Merge the Server Evaluation into the Probing Paper
 
 - Source (evaluation):

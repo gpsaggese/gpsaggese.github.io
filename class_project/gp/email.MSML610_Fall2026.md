@@ -515,7 +515,7 @@ Thank you everyone, for agreeing to move class to help me with the time differen
 
 4) For some reason, no student wanted to work on the Reinforcement Learning for racket sports
 
-https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_pickleball.md
+https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_pickleball.md
 
 https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Optimal_strategy_for_racket_sports/paper.pdf
 
@@ -597,11 +597,11 @@ https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/data6
 2) Start on the your project by following the instructions
 
 - `class_project/README.md`: main guidelines (rules, workflow, video, grading)
-- `class_project/how_to_contribute.md`: contribution steps
+- `policies/fork_and_pr.how_to_guide.md`: contribution steps
 - `class_project/create_project.README.md`: docs for create_project.py
 - `class_project/project_template/docker_scripts.README.md`: Docker scripts instructions
-- `class_project/project_descriptions/README.md`: project descriptions overview
-- `class_project/project_descriptions/all_projects.md`: list of all projects
+- `tutorials/README.md`: project descriptions overview
+- `tutorials/all_projects.md`: list of all projects
 - `class_project/project_descriptions/DATA605/`: DATA605 project descriptions
 - `class_project/project_descriptions/MSML610/`: MSML610 project descriptions
 - `class_project/project_template/`: starter template (Docker files, template.API.ipynb, template.example.ipynb)

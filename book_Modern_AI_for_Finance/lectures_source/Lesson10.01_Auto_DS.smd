@@ -22,7 +22,7 @@
 * Why Automate the Model Search
 
 // From: research/agentic_data_science/agentic_data_science.report.md:76 '# 4. Research Trend: Agents as Search Systems'
-// From: research/ideas/draft.MDL_Extensions_with_Research_Process.md:8 '## Core Idea'
+// From: research/ideas/MDL_Extensions_with_Research_Process.md:8 '## Core Idea'
 
 - @Motivation@: A manual research loop tries a handful of models, while an automated
   loop tries thousands
@@ -41,7 +41,7 @@
 
 * AutoML as Search Over a Predefined Space
 
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:20 '- **Data Science Agents** are AI-powered autonomous systems'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:20 '- **Data Science Agents** are AI-powered autonomous systems'
 
 - @Definition@: **AutoML** searches a predefined space $\Theta$ of pipelines for the
   best score of a fixed objective, under a compute budget
@@ -140,7 +140,7 @@ trials](book_Modern_AI_for_Finance/lectures_source/figures/L10.01.Search_Overfit
 
 * AutoML Tools: AutoGluon and PyCaret
 
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:54 '### Candidate Agents'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:54 '### Candidate Agents'
 
 - @Definition@
   - **AutoGluon** trains and ensembles many models on tabular data with little code
@@ -624,7 +624,7 @@ circled and its holdout Sharpe ratio as a red diamond_
 * What a Tracker Logs
 
 // From: book_Modern_AI_for_Finance/lectures_source/Lesson02.01_Strategy_Backtesting.smd:834 '* Experiment Tracking Counts the Trials'
-// From: research/ideas/draft.MDL_Extensions_with_Research_Process.md:96 '- Milestone 2: collect real AutoML search trajectories'
+// From: research/ideas/MDL_Extensions_with_Research_Process.md:96 '- Milestone 2: collect real AutoML search trajectories'
 
 - @Definition@: **Experiment tracking** records every trial of a search, so that the
   results can be reproduced and counted
@@ -727,7 +727,7 @@ the expected maximum Sharpe ratio under three counts of the trials_
 
 * Search Cost Per Trial
 
-// From: research/ideas/draft.MDL_Extensions_with_Research_Process.md:19 '## Formalization'
+// From: research/ideas/MDL_Extensions_with_Research_Process.md:19 '## Formalization'
 // From: research/agentic_data_science/agentic_data_science.report.md:170 '- **Compute Cost**: Long-horizon agent search can be expensive'
 
 - @Definition@: The **search cost** has two parts

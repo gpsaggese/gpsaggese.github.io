@@ -2,7 +2,7 @@
 
 **Author:** @Delvitron1019
 **Issue:** #506 — RL agents for EDA and ML
-**Scope:** Review of `mstaniak/autoEDA-resources` against the `draft.RL_for_auto_EDA.md` framing, plus the adjacent literature the list does not cover.
+**Scope:** Review of `mstaniak/autoEDA-resources` against the `RL_for_auto_EDA.md` framing, plus the adjacent literature the list does not cover.
 **Status:** first pass for GP review.
 
 ## TL;DR

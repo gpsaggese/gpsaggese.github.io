@@ -15,7 +15,7 @@ TL;DR: Ideas Deterministic Skills.
 
 ./helpers/hllm_decorator.py
 
-research/ideas/draft.Language_Mixing_LLM_and_Code.md
+research/ideas/Language_Mixing_LLM_and_Code.md
 
 - LLM are interpolators and sometimes you don't want to interpolate
 

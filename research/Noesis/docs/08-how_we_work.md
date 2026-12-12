@@ -10,7 +10,7 @@
 // TODO(javin): Update since for core controbutors we will just work on the main
 // repo. We can still have the fork approach for external contributors.
 - Contributions use the **fork and PR** method described in
-  `class_project/how_to_contribute.md`
+  `policies/fork_and_pr.how_to_guide.md`
 
 ## The Loop
 
@@ -49,7 +49,7 @@
   - **Merge** (GP), then sync your fork and mirror to the team backup repo
 
 - `gpsaggese/umd_classes` is the repo's former name; GitHub redirects it, and it's
-  the prefix `how_to_contribute.md` uses for issue references
+  the prefix the examples above use for issue references
 
 ## Conventions (GP's Rules)
 
