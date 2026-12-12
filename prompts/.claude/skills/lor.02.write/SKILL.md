@@ -192,7 +192,7 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
   - The paths of the tracker file, the plan, and the letters
 - Tell the user the next step:
   ```
-  > /lor.03.submit lor.write.<INPUT_REF>.tracker.md
+  > /lor.03.submit lor/lor.write.<INPUT_REF>.tracker.md
   ```
 - Offer an email draft to the student with `/email.reply`, e.g., to ask for a
   missing item

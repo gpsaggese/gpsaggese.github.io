@@ -1,5 +1,5 @@
 ---
-description: Build the PDFs, get the review of each letter, and fill in the portals one by one, and stop before submit
+description: Build each letter PDF, get its review, fill its portal, and stop before submit
 model: sonnet
 argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
 ---
@@ -104,7 +104,8 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
       `/lor.02.write`
   - Build the PDF: follow `<PROMPTS>/lor.rules.md` `## Make the PDF`
   - Show the letter to the user
-    - For the first letter of a base letter, show the full text
+    - For the first letter of a base letter, print the full text in the reply,
+      since the user does not see the output of a tool
     - For a letter that comes from a base letter that the user already approved,
       show only the lines that differ
     - Show the `Sole author` value of the program, the class records that the

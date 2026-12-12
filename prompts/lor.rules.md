@@ -585,6 +585,8 @@
   - Path of the letter file and path of the PDF
   - The program that uses the letter, and its `Sole author` value
   - For the first letter that comes from the base letter, the full text
+    - Print it in the reply to the user, since the user does not see the output of
+      a tool
   - For a later letter that comes from the same base letter, only the lines that
     differ from the base letter
     ```bash
