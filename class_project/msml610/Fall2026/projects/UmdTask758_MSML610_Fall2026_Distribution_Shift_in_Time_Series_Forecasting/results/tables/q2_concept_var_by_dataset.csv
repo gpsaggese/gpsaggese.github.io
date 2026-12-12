@@ -1,0 +1,7 @@
+shift,phase,delta_classical,delta_foundation,diff,diff_low,diff_high,mase_classical,mase_foundation,mase_diff,mase_diff_low,mase_diff_high,foundation_better,equivalent,dataset
+concept,transition,1.0306,0.72406,-0.30658,-0.53954,-0.1381,1.2521,0.98519,-0.26689,-0.43971,-0.1372,True,False,energy
+concept,settled,0.62765,0.2402,-0.38746,-0.48746,-0.31369,1.2583,0.94618,-0.31214,-0.38084,-0.24138,True,False,energy
+concept,transition,-0.087455,-0.12431,-0.036854,-0.064593,-0.0095323,1.1192,0.64316,-0.47609,-0.60752,-0.33755,True,True,finance
+concept,settled,0.079162,0.078778,-0.00038354,-0.01621,0.01485,1.5325,0.79946,-0.73302,-0.90399,-0.55572,False,True,finance
+concept,transition,0.23496,0.19005,-0.044904,-0.09179,0.0076559,0.87447,0.84515,-0.02932,-0.07704,0.012853,False,True,weather
+concept,settled,0.16954,0.067884,-0.10166,-0.12675,-0.072777,1.0991,1.023,-0.076084,-0.099034,-0.0568,True,False,weather

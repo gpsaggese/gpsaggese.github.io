@@ -1,0 +1,36 @@
+dataset,event,model,after,before,ratio
+energy,COVID lockdowns,arima,0.63265,0.69656,-0.091749
+energy,COVID lockdowns,chronos_bolt,0.65888,0.73494,-0.10349
+energy,COVID lockdowns,esn,0.7183,0.7064,0.016836
+energy,COVID lockdowns,moirai,0.60875,0.68973,-0.11741
+energy,COVID lockdowns,prophet,2.6972,1.3705,0.96803
+energy,COVID lockdowns,snaive,0.66791,0.80098,-0.16613
+energy,COVID lockdowns,timesfm,0.66044,0.66859,-0.012202
+energy,Winter Storm Uri,arima,1.4912,0.71349,1.09
+energy,Winter Storm Uri,chronos_bolt,1.3428,0.69527,0.93129
+energy,Winter Storm Uri,esn,1.2735,0.68787,0.85135
+energy,Winter Storm Uri,moirai,1.251,0.7148,0.75013
+energy,Winter Storm Uri,prophet,1.3352,0.91942,0.45227
+energy,Winter Storm Uri,snaive,2.0132,0.90163,1.2328
+energy,Winter Storm Uri,timesfm,1.1407,0.69747,0.63543
+finance,COVID crash,arima,4.345,0.63417,5.8514
+finance,COVID crash,chronos_bolt,4.3931,0.61029,6.1984
+finance,COVID crash,esn,6.0657,0.66096,8.1771
+finance,COVID crash,moirai,4.4439,0.60167,6.386
+finance,COVID crash,prophet,6.8597,0.97307,6.0495
+finance,COVID crash,snaive,4.7475,0.84691,4.6057
+finance,COVID crash,timesfm,4.3145,0.60234,6.1628
+finance,Tariff shock,arima,2.0167,0.72597,1.778
+finance,Tariff shock,chronos_bolt,1.6803,0.74925,1.2426
+finance,Tariff shock,esn,2.2493,0.72887,2.086
+finance,Tariff shock,moirai,1.6488,0.74838,1.2031
+finance,Tariff shock,prophet,1.8149,0.83144,1.1828
+finance,Tariff shock,snaive,2.7501,0.96339,1.8546
+finance,Tariff shock,timesfm,1.6512,0.74193,1.2256
+weather,Pacific Northwest heat dome,arima,0.9015,0.9247,-0.025089
+weather,Pacific Northwest heat dome,chronos_bolt,0.97911,0.95041,0.030197
+weather,Pacific Northwest heat dome,esn,0.90324,0.87169,0.036194
+weather,Pacific Northwest heat dome,moirai,1.0724,1.037,0.034175
+weather,Pacific Northwest heat dome,prophet,0.91079,0.91814,-0.0080053
+weather,Pacific Northwest heat dome,snaive,1.2086,1.3538,-0.10725
+weather,Pacific Northwest heat dome,timesfm,0.88864,0.95144,-0.066005

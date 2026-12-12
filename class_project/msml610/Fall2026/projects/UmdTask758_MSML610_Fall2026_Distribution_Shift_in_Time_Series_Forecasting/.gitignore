@@ -1,3 +1,10 @@
-docker_build.version.log
+.venv/
 __pycache__/
+.pytest_cache/
 data/
+results/cache/
+docker_build.version.log
+.mypy_cache/
+.ruff_cache/
+*.log
+tmp.*
