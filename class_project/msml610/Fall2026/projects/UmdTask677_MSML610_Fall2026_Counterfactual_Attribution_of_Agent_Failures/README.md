@@ -1,10 +1,14 @@
 # Counterfactual Attribution of Agent Failures
 
 - Issue: [#677](https://github.com/gpsaggese/gpsaggese.github.io/issues/677)
-- Plan: [`docs/04-plan.md`](docs/04-plan.md); decisions:
-  [`docs/03-decisions.md`](docs/03-decisions.md); progress log:
-  [`docs/07-progress.md`](docs/07-progress.md); Milestone 1 results:
-  [`docs/milestone1.md`](docs/milestone1.md)
+- Documentation: [`docs/README.md`](docs/README.md) indexes every doc and says
+  where to start. New here: [`docs/09-onboarding.md`](docs/09-onboarding.md)
+- Status: Milestones 1 to 4 are done and merged
+  - M1: checkpoint and resume, exact (62 of 62 replays reproduce the ending)
+  - M2: repair gain per decision, 3 of 48 decisions resolved after correction
+  - M3: which decisions matter transfers across effort, how much they matter
+    does not
+  - M4: every result negative or inconclusive, reported as such
 - Idea: when an agent fails, restart the run from a checkpoint before each step,
   let the same agent re-decide, and measure how much the chance of success
   changes; the steps whose re-decision helps most are the ones to blame
@@ -22,19 +26,43 @@
 
 ## Files
 
-| File | Contents |
+| Path | Contents |
 | :--- | :------- |
+| `run_all_tests.sh` | Runs the M1 to M4 suites and attributes every failure to a reason |
+| `fetch_artifacts.sh` | Puts every artifact the tests need in place, sha256-checked |
+| `docker_run.sh` | Runs a command in the project's image, in this directory |
+| `classify_failures.py` | Tells an absent artifact apart from a real defect |
 | `caaf_store.py` | Checkpoint store (content-addressed blobs, SQLite manifest), hash-chained tapes, spending ledger |
 | `caaf_chess.py` | Board program and sealed environment, tablebase values, referee, start positions |
 | `caaf_agent.py` | Recording agent (two hooks, a checkpoint after every step) and `record_run`, `fork`, `run_to_end` |
 | `caaf_utils.py` | Parallel forks, checkpoint lookups, statistics (Wilson, Newcombe, Fisher) |
 | `caaf_m1.py` | Milestone 1 experiments: `tasks`, `pilot`, `replay`, `screen`, `aa`, `report` |
-| `config/chess_haiku_think.yaml` | Model (thinking on), prompts, step limit and the budget cap |
-| `config/chess_haiku.yaml` | The same with thinking off (first Milestone 1 policy) |
+| `milestone2/` | M2: blame profiles on chess, with its stages under `experiments/` |
+| `milestone3/` | M3: transfer across models and effort, and the Sokoban environment and solver |
+| `milestone4/` | M4: the surrogate, the Sokoban stages, the scaffold A/B |
+| `config/` | Model, prompts, step limit and budget cap, one file per policy |
 | `data/tasks.json` | The 20 tasks, 4 reserves and the 5-task pilot |
 | `data/fetch_tablebases.sh` | Downloads and checks the KRvK tables (8 KB) |
-| `results/m1_think/`, `results/m1/` | Experiment summaries, thinking on and off (the stores in `runs/` are not in git) |
-| `test/test_caaf.py` | Unit tests; no API calls |
+| `results/` | Experiment summaries; the stores in `runs/` are not in git |
+| `test/test_caaf.py` | M1 unit tests; no API calls |
+
+**Milestone 1's code is at the top level, not under `milestone1/`.** It was
+built first, in the project root, which is where the class template puts a
+project's code; Milestones 2 to 4 then each took their own directory. M1 is
+`caaf_store.py`, `caaf_chess.py`, `caaf_agent.py`, `caaf_utils.py` and
+`caaf_m1.py`, with `config/`, `data/`, `results/` and `test/test_caaf.py`.
+[`milestone1/README.md`](milestone1/README.md) is a pointer to them.
+
+That layout is load-bearing, so it is kept: `milestone2/vendor/pr917` and
+`milestone3/vendor/pr917` are symlinks to the project root and are how those
+milestones resolve `import caaf_store`, `milestone4/m4_runtime/offline.py` puts
+the project root on `sys.path` for the same reason, and
+`milestone2/source_provenance.json` records M1's 50 files with their sha256 at
+these paths.
+
+Each milestone directory holds its own `pytest.ini` and tests, so pytest stops
+there instead of inheriting the repository root configuration, which needs the
+`helpers` package.
 
 ## What a Checkpoint Holds
 
@@ -53,24 +81,57 @@
 
 ## How to Run
 
-- With Python 3.12 (a laptop, or a Zaratan node; no Docker needed):
-  ```bash
-  > python -m venv .venv && .venv/bin/pip install -r requirements.txt
-  > bash data/fetch_tablebases.sh
-  > .venv/bin/python -m pytest -q -c /dev/null test/test_caaf.py
-  ```
-- The experiments need `ANTHROPIC_API_KEY` in the environment; the ledger stops
-  all calls at the cap in the config. `CAAF_CONFIG` picks the config and
-  `CAAF_RUN` the run name (stores in `runs/<name>`, results in
-  `results/<name>`):
-  ```bash
-  > set -a; source ~/.cf-m1.env; set +a
-  > export CAAF_CONFIG=chess_haiku_think.yaml CAAF_RUN=m1_think
-  > .venv/bin/python caaf_m1.py pilot
-  > .venv/bin/python caaf_m1.py replay
-  > .venv/bin/python caaf_m1.py screen
-  > .venv/bin/python caaf_m1.py aa
-  > .venv/bin/python caaf_m1.py report
-  ```
-- The same commands run in the project's Docker image (`./docker_build.sh`,
-  then `./docker_bash.sh`)
+Nothing below needs an API key, and nothing below costs anything.
+
+```bash
+> ./fetch_artifacts.sh                   # artifacts, sha256-checked
+> ./fetch_artifacts.sh --with-m4-stores  # optional: the 1.6 GB M4 stores too
+> ./docker_build.sh                      # once
+> ./docker_run.sh ./run_all_tests.sh     # every milestone's tests
+```
+
+Use `docker_run.sh`, not `docker_cmd.sh`: the latter mounts the repository at
+`/git_root` and leaves the working directory at `/`, so a relative command is
+not found.
+
+Without Docker, with Python 3.12:
+
+```bash
+> uv venv --python 3.12 .venv && uv pip install -r requirements.txt
+> ./fetch_artifacts.sh
+> ./run_all_tests.sh
+```
+
+With every artifact in place this reports 11 tests for M1, 19 for M2, 59 for
+M3, and 110 with 11 skipped for M4. The skips are M4 tests that stand down when
+a stage store is absent; `run_all_tests.sh` exits non-zero only when a failure
+is not explained by a missing artifact.
+
+A **paid** stage is different: it is frozen, dry-run and preflighted first, then
+launched detached under `tmux` with a spending cap, and it needs
+`ANTHROPIC_API_KEY` in a gitignored `.env`. Read
+[`docs/08-how_we_work.md`](docs/08-how_we_work.md) before running one.
+
+## Large Files
+
+The checkpoint stores and ledgers are too large for the repository, so the
+published record is the frozen manifest, the results and the report, and every
+report rebuilds from those with no API calls.
+
+- The M1 store archive is on
+  [Google Drive](https://drive.google.com/drive/folders/1LUvrqmsK3RAW-YqEDqNxw_61YBbmCBMZ),
+  with its sha256 in that folder's `README.txt`
+- The 8 M4 stage store and ledger archives (1.6 GB; the 3.3 blame profiles are
+  the largest at about 1 GB) are in the
+  [M4 store folder](https://drive.google.com/drive/folders/1GuxHvTi1YtvrFW7CQj5cy7eziexwoDyA)
+  on the project Drive, with a `SHA256SUMS` beside them.
+  [`milestone4/STORE_ARCHIVES.sha256`](milestone4/STORE_ARCHIVES.sha256) is the
+  copy in git, and it is what `./fetch_artifacts.sh` checks each archive
+  against before unpacking. `./fetch_artifacts.sh --with-m4-stores` downloads
+  all eight, provided the folder is readable without signing in; if Google
+  answers with a sign-in page instead, the script says so and you fetch the
+  archives from the folder yourself. Without the flag they are left alone,
+  because no test needs them.
+  `docs/milestone4.md`, section "Evidence", covers extracting them and
+  rebuilding every report with no API calls
+- `./fetch_artifacts.sh` verifies any archive it finds before unpacking it

@@ -12,7 +12,8 @@ found, and how to work on it. Issue `gpsaggese/umd_classes#677`.
 - **Before changing anything**: [`08-how_we_work.md`](08-how_we_work.md), and
   [`03-decisions.md`](03-decisions.md) for why a thing is the way it is
 - **Component READMEs** live with their code: `../README.md` for the project
-  and the Docker and test entry points, `../milestone2/README.md`,
+  and the Docker and test entry points, `../milestone1/README.md` (a pointer:
+  M1's code is at the project root), `../milestone2/README.md` and
   `../milestone3/README.md`. Each stage folder under
   `../milestone4/experiments/` carries its own `REPORT.md`
 
