@@ -25,4 +25,169 @@
 \section{Real Data and the Sim-to-Real Gap}
 \label{sec:real_data}
 
-\emph{This section is in preparation (Sai Katupilla).}
+The agents of Sections~\ref{sec:experiments} and~\ref{sec:generalization} run
+on two real datasets, both lacking a verified true graph.
+
+% ==============================================================================
+\subsection{The Sachs Data and Its Two Reference Graphs}
+\label{sec:sachs}
+
+% Source: data/README.md, docs/05-sim-to-real.md, results/m4/real_final.json
+% ("sachs", "share_at_detector_limit").
+The Sachs data \cite{sachs2005} measure 11 proteins and phospholipids in
+single cells; the paper uses the anti-CD3 and anti-CD28 condition: 853 cells
+from the Zenodo record
+\href{https://doi.org/10.5281/zenodo.7681811}{10.5281/zenodo.7681811}.
+Preprocessing was fixed in advance: values are floored at the detector limit
+of 1 (0.42\% of them) and log-transformed, a seeded permutation forms 20 row
+splits, and columns are standardized with training statistics. Graphs are
+compared on split 0.
+
+% Source: data/sachs/bnlearn_arcs.csv, data/sachs/zenodo_ground_truth.csv,
+% data/README.md.
+Two published reference graphs exist:
+
+\begin{itemize}
+  \item \textbf{bnlearn}: the 17-arc reconstruction Sachs et al.\ made from
+    these data, from the
+    \href{https://www.bnlearn.com/bnrepository/sachs/}{bnlearn repository}.
+  \item \textbf{Zenodo}: the record's \tcode{GroundTruth.csv}, 20 directed
+    edges over 19 pairs. PIP3 and PKA point at each other, so this graph is
+    not a DAG, and the record does not state the file's source.
+\end{itemize}
+
+The graphs share 15 pairs but disagree in direction on one (Plcg and PIP3);
+two pairs appear only in bnlearn and four only in Zenodo. Since neither is a
+verified truth, the results report agreement with each reference, not
+accuracy, and SHD against bnlearn alone.
+
+% ==============================================================================
+\subsection{Results on Sachs}
+\label{sec:sachs_results}
+
+% Source: results/m4/real_final.json ("sachs"), docs/05-sim-to-real.md.
+Seventeen agents are compared:
+
+\begin{itemize}
+  \item \textbf{Reference methods}: the scripted rule, \tcode{scripted\_plus},
+    PC, GES, DirectLiNGAM and the sort-by-relatives baseline
+    (Section~\ref{sec:baselines}).
+  \item \textbf{Trained policies}: five seeds of the main-recipe policy
+    (Section~\ref{sec:experiments}) and three seeds each of the curriculum and
+    no-curriculum policies (Section~\ref{sec:m4_setup}), each capped at the
+    scripted rule's number of tool calls.
+\end{itemize}
+
+Table~\ref{tab:sachs} reports their agreement with both references and
+skeleton F1 on simulated graphs of matching size (Section~\ref{sec:gap}).
+
+% Source: results/m4/real_final.json ("sachs", "sim_matched"),
+% checks/check_sachs.py.
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \begin{tabular}{l|r|r|r|r|r|r|}
+      \emph{Agent} & \emph{Edges} & \emph{F1, bnlearn} & \emph{F1, Zenodo} & \emph{SHD, bnlearn} & \emph{Orientation} & \emph{F1, simulated} \\
+      \hline
+      Scripted rule & 6 & 0.52 & 0.40 & 16 & 0.17 & 0.72 \\
+      \hline
+      \tcode{scripted\_plus} & 6 & 0.52 & 0.40 & 16 & 0.17 & 0.71 \\
+      \hline
+      PC & 7 & 0.58 & 0.46 & 16 & 0.25 & 0.79 \\
+      \hline
+      GES & 6 & 0.52 & 0.40 & 17 & n/a & 0.86 \\
+      \hline
+      DirectLiNGAM & 6 & 0.52 & 0.40 & 17 & 0.00 & 0.87 \\
+      \hline
+      Sort-by-relatives baseline & 6 & 0.52 & 0.40 & 16 & 0.17 & 0.80 \\
+      \hline
+      Main-recipe policy (5 seeds) & 6.4 & 0.53 & 0.41 & 15 to 17 & 0.19 & 0.74 \\
+      \hline
+      Curriculum policy (3 seeds) & 6.0 & 0.52 & 0.40 & 16 & 0.17 & 0.75 \\
+      \hline
+      No-curriculum policy (3 seeds) & 5.3 & 0.48 & 0.36 & 16 & 0.19 & 0.73 \\
+      \hline
+      Empty graph & 0 & 0.00 & 0.00 & 17 & n/a & n/a \\
+      \hline
+    \end{tabular}
+    \caption{Agreement of the graph of each agent on split 0 of the Sachs
+    data with the two reference graphs: number of edges, skeleton F1 against
+    bnlearn and against the Zenodo record, SHD and orientation accuracy
+    against bnlearn, and the mean skeleton F1 on the 200 sealed simulated
+    graphs of the same size. Rows of policies average their seeds.}
+    \label{tab:sachs}
+  \end{table}
+\end{samepage}
+
+% Source: results/m4/real_final.json ("sachs"), checks/real_data_trace.md
+% (notes 1 to 3), checks/check_sachs.py.
+Most agents reach nearly the same graph. Twelve of the 17 emit six edges, all
+inside the bnlearn skeleton, giving precision 1.0, recall 6 of 17 and skeleton
+F1 0.52. Ten of them share bnlearn's direction on one edge, DirectLiNGAM on
+none, and GES leaves all six undirected. Against bnlearn every agent's SHD is
+15 to 17 and the empty graph's is 17: an undirected edge on a bnlearn pair
+counts as one error, like a reversed edge. Every agent's held-out
+log-likelihood gain, averaged over 20 splits, is 1.23 to 1.25 nats per sample.
+Given five to seven largely shared edges, SHDs within 2 of the empty graph's
+and almost equal gains, the Sachs data do not rank the agents. A separate
+script, \tcode{checks/check\_sachs.py}, reproduces these values from the
+stored graphs.
+
+% ==============================================================================
+\subsection{The Gap to Simulated Graphs}
+\label{sec:gap}
+
+% Source: results/m4/real_final.json ("sim_matched", "sim_to_real"),
+% docs/05-sim-to-real.md, example notebook Cell 4.7.
+Written before any result on these graphs, an addendum to the frozen plan
+added 200 sealed simulated graphs sized like the Sachs data
+(\tcode{T\_sachs\_matched}): 11 variables, 17 edges and 853 rows, using the
+same agents, pipeline and cap. No pass or fail criterion applies; the
+comparison is descriptive.
+
+On these graphs the agents' mean skeleton F1 is 0.71 to 0.87, against 0.45 to
+0.58 on Sachs, and for each agent at most 2\% of simulated graphs score at or
+below its Sachs value. The agents strongest in simulation drop furthest: GES
+falls from 0.86 to 0.52 and DirectLiNGAM from 0.87 to 0.52, the value most
+agents reach. Among the 16 agents with a directed edge on Sachs, orientation
+accuracy is 0.62 to 0.81 in simulation but 0.00 to 0.29 on Sachs. These ranges
+treat each agent and seed separately; Table~\ref{tab:sachs} averages each
+policy over its seeds. The results do not show the cause of the gap: Sachs is
+one condition of one dataset.
+
+% ==============================================================================
+\subsection{Diabetes}
+\label{sec:diabetes}
+
+% Source: data/README.md, checks/real_data_trace.md (note 4).
+The diabetes data \cite{efron2004}, shipped with scikit-learn, cover 442
+patients and 11 variables: age, sex, body mass index, blood pressure, six
+blood serum measurements (\tcode{s1} to \tcode{s6}) and disease progression
+one year later (\tcode{y}). With no reference graph, two label-free measures
+are reported:
+
+\begin{itemize}
+  \item \textbf{Held-out gain}: the held-out log-likelihood gain, averaged
+    over 20 splits.
+  \item \textbf{Ruled-out edges}: edges on split 0 that domain knowledge
+    excludes, namely those into age or sex, out of \tcode{y}, or from
+    \tcode{s4} into \tcode{s1} or \tcode{s3}, as \tcode{s4} is computed from
+    those two.
+\end{itemize}
+
+% Source: results/m4/real_final.json ("diabetes": gain_mean,
+% stability.mean_edges),
+% results/post_audit/diabetes_violations.json (definite_total, possible_total).
+The gain is 3.9 nats per sample for GES, DirectLiNGAM and the
+sort-by-relatives baseline, then PC 3.0, the scripted rule 2.8, the policies
+2.6 to 2.7 by arm, and \tcode{scripted\_plus} 2.0. The same three produce the
+densest graphs, averaging 23 to 32 edges across splits, against 17 to 22 for
+the policy seeds, 20 for the scripted rule and 15 for PC. On split 0,
+violations of these rules number 2 to 6 per policy seed and 4 to 6 for the
+scripted rule, \tcode{scripted\_plus}, the sort-by-relatives baseline and GES;
+DirectLiNGAM, with 31 directed edges, has the most, 11. Undirected edges add 1
+possible violation for GES and 3 for PC: rules that one direction of such an
+edge would break. DirectLiNGAM ranks among the best fits while breaking the
+most rules, so a higher gain does not indicate a more plausible graph; lacking
+a reference graph, these data support no claim about accuracy.

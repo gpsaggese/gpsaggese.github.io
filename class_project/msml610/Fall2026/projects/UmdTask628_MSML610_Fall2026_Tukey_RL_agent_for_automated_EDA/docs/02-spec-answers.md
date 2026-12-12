@@ -44,4 +44,5 @@
   heuristics
 - Milestone 4, noise: the curriculum changes the noise family, not the noise
   level, and the noise-level study was not delivered
-- The reviewers still have not agreed on the scoring targets for `D1` and `D2`
+- The scoring targets of `D1` and `D2` are proposals that wait for the
+  reviewers' answer

@@ -80,11 +80,12 @@
   number of relatives", estimates that number by counting sample correlations
   above a threshold. Definitions checked in the full text (v1 and v2)
 - Tukey uses it in three places: the relatives-sortability of the simulated
-  data (example notebook, Cell 1.3: 0.67 to 1.00 in every random-graph family),
-  the sort-by-relatives baseline (`rel_sort_regress`), and the Milestone 4
-  shortcut check (criterion 4, [`05-sim-to-real.md`](05-sim-to-real.md)). The
-  code and Cell 1.3 cite the measure as Eq. 4, its number in v1. In v2 the same
-  definition is Eq. 3
+  data (example notebook, Cell 1.3, and `results/m1/sortability.json`: over the
+  13 random-graph settings, 0.69 to 0.82 with the true number of relatives and
+  0.67 to 0.78 with the estimated number), the sort-by-relatives baseline
+  (`rel_sort_regress`), and the Milestone 4 shortcut check (criterion 4,
+  [`05-sim-to-real.md`](05-sim-to-real.md)). The code and Cell 1.3 cite the
+  measure as Eq. 4 in v1 and Eq. 3 in v2
 
 ### 2024, Annadani et al., "Amortized Active Causal Induction with Deep Reinforcement Learning"
 
@@ -130,10 +131,11 @@
   simulated additive noise models, marginal variance tends to grow along the
   causal order (var-sortability). This explains the strong results of some
   methods, and on standardized data those methods fail
-- Tukey measures the same leak in its generators (var-sortability 0.73-1.00 on
-  raw data, `results/m1/sortability.json`) and standardizes every column using
-  training statistics ([`D4`](03-decisions.md)). In Milestone 4 it checks that
-  a policy trained on raw equal-variance data does not use the variance tool
+- Tukey measures the same leak in its generators (var-sortability on raw data:
+  0.73-1.00 in every family except iSCM, which has 0.49;
+  `results/m1/sortability.json`) and standardizes every column using training
+  statistics ([`D4`](03-decisions.md)). In Milestone 4 it checks that a policy
+  trained on raw equal-variance data does not use the variance tool
   (criterion 3)
 
 ### 2019, Zhu et al., "Causal Discovery with Reinforcement Learning"

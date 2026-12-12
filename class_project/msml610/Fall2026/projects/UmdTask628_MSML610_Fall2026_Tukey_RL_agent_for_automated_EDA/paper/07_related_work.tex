@@ -32,4 +32,125 @@
 \section{Related Work}
 \label{sec:related_work}
 
-\emph{This section is in preparation (Sai Katupilla).}
+This section compares \Tukey{} with five lines of work and with earlier work
+in the course repository, noting for each what the work does and what \Tukey{}
+borrows from it or does differently.
+
+% ==============================================================================
+\subsection{Reinforcement Learning for Causal Discovery}
+\label{sec:rw_rl}
+
+% Source: docs/06-related-work.md (2019, Zhu et al.).
+Zhu et al.~\cite{zhu2020} use reinforcement learning to search over DAGs for a
+single dataset. An encoder-decoder proposes graphs, the reward is a score
+function plus acyclicity penalties, and the output is the best graph found
+during search. \Tukey{} instead trains one policy on many random graphs and
+runs it on a new table with no new search. Its reward combines held-out
+prediction with the distance to the known true graph, which exists only for
+simulated data.
+
+% ==============================================================================
+\subsection{Amortized Causal Discovery}
+\label{sec:rw_amortized}
+
+% Source: docs/06-related-work.md (2022, Lorch et al.).
+Lorch et al.~\cite{lorch2022} present AVICI, a model trained only on simulated
+data that predicts causal structure directly from a dataset, without a score
+function or graph search. The paper reports generalization under distribution
+shift and to larger graphs. \Tukey{} is also trained only on simulated graphs,
+but it reaches its graph through a budget of statistical tests and is trained
+with policy gradients on a verifiable score.
+
+% ==============================================================================
+\subsection{Reinforcement Learning for Causal Experiment Design}
+\label{sec:rw_design}
+
+% Source: docs/06-related-work.md (2024, Annadani et al.).
+Annadani et al.~\cite{annadani2024} present CAASL, a transformer policy
+trained with reinforcement learning on a simulator to choose interventions
+adaptively. Its reward measures how close the true graph is to a posterior
+inferred from the collected data, and the paper reports better graph estimates
+than other strategies and generalization to new settings and higher
+dimensions. \Tukey{} also trains a policy with reinforcement learning on
+simulated graphs, but its actions are statistical tests on observational rows,
+not interventions, and its reward scores the emitted graph directly.
+
+% ==============================================================================
+\subsection{Shortcuts in Simulated Benchmarks}
+\label{sec:rw_shortcuts}
+
+% Source: docs/06-related-work.md (2021, 2023 and 2026, Reisach et al.).
+Across three papers, Reisach et al.\ identify properties of simulated data
+that reveal part of the causal order:
+
+\begin{itemize}
+  \item \textbf{Var-sortability} (2021) \cite{reisach2021}: in commonly
+    simulated additive noise models, the marginal variance tends to grow along
+    the causal order. This explains the strong results of some methods, which
+    fail on standardized data.
+  \item \textbf{R2-sortability} (2023) \cite{reisach2023}: the order of the
+    $R^{2}$ of each variable regressed on all the others. Unlike the variance,
+    it is unchanged when the data are rescaled.
+  \item \textbf{Sortability by relatives} (2026) \cite{reisach2026}: the order
+    of the number of relatives, meaning the descendants of the ancestors. Its
+    Algorithm 1 estimates that number by counting sample correlations above a
+    threshold.
+\end{itemize}
+
+% Source: results/m1/sortability.json (all three measures); Section 2 reports
+% the variance and the relatives values.
+\Tukey{} measures all three for its generators (Section~\ref{sec:sortability}
+reports the first and the third), standardizes each column with training
+statistics, adds the sort-by-relatives baseline (Section~\ref{sec:baselines})
+and checks whether the policies exploit the variance or the relatives shortcut
+(Section~\ref{sec:shortcuts}).
+
+% ==============================================================================
+\subsection{Agentic Causal Discovery}
+\label{sec:rw_agentic}
+
+% Source: docs/06-related-work.md (2026, Ma et al.), README.md ("Preliminary
+% Results").
+Ma et al.~\cite{ma2026} ask whether LLM agents do more than pick and run a
+causal discovery algorithm. They introduce a benchmark of anonymous simulated
+datasets and separate the gain from choosing a better algorithm from the gain
+from examining the data more closely. Of their two stronger agents, one beats
+the best chosen algorithm on all six families, and for the other the abstract
+reports a gain only on the hardest family. The agent of \Tukey{} is not an LLM
+but a small policy trained with reinforcement learning. The paper's question
+is close to the open question of \Tukey{}: whether the gain comes from
+choosing tests or from the step that builds the graph. Because the
+decoder-only control of \Tukey{} recovers almost all of the gain on validation
+graphs (Section~\ref{sec:ablations}), a gain from learned test selection is
+not shown.
+
+% ==============================================================================
+\subsection{Earlier Work in the Course Repository}
+\label{sec:rw_course}
+
+% Source: docs/06-related-work.md ("In This Repository"),
+% results/m2/proto_check.json.
+Three earlier contributions to the research track underlie \Tukey{}:
+
+\begin{itemize}
+  \item \textbf{Prototype}:
+    \href{https://github.com/gpsaggese/gpsaggese.github.io/pull/527}{PR 527},
+    merged Aug 14, 2026, builds a random ground-truth DAG with LiNGAM data,
+    has an LLM agent write a graph scored by SHD, and runs a scripted
+    heuristic instead when called with \tcode{--simulate}. \Tukey{} uses that
+    heuristic as its scripted rule, reproduces its numbers within 0.1 SHD, and
+    clones it before reinforcement learning.
+  \item \textbf{PC and GES benchmark}:
+    \href{https://github.com/gpsaggese/gpsaggese.github.io/pull/587}{PR 587},
+    merged Oct 14, 2026, compares a scripted baseline with PC and GES on
+    \tcode{pgmpy} linear-Gaussian graphs, scoring by default with SHD against
+    the CPDAG. \Tukey{} uses the same target for linear-Gaussian data
+    (Section~\ref{sec:target}) and widens the comparison to 13 methods in 10
+    settings.
+  \item \textbf{Draft paper of the idea}:
+    \href{https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/RL_for_Automated_EDA/paper.md}{the
+    draft} proposes training the EDA agent with verifiable rewards on random
+    graphical models, with an environment, a toolbox, a reward and two
+    hand-traced examples. Its discussion says that nothing has been
+    implemented or measured. \Tukey{} implements and measures this framework.
+\end{itemize}
