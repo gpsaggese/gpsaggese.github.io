@@ -460,6 +460,11 @@
   - Runs `pandoc` with the template, which makes the PDF with Typst
   - Stops if the PDF has more than two pages, a placeholder, or a word that the
     markdown file has and the PDF does not
+    - The word check ignores the targets of Markdown links, e.g., the URL of
+      `[#123](<URL>)`, since the PDF shows only the text of the link
+  - Writes the PDF only if all the checks pass
+    - On a failure, it removes the PDF of an earlier build, so no PDF that failed a
+      check stays in `lor/`
 - The tools are `pandoc` (with the `typst` engine), `typst`, `pdftotext`, and
   `pdfinfo`
   - Do not install a tool without asking the user
