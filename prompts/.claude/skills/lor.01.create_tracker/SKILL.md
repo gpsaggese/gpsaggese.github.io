@@ -84,7 +84,8 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
     - Write it in `Notes` of each program that it names
 - Get today with `date`, and resolve the dates without year
   - Follow `<PROMPTS>/lor.rules.md` `# Program Table`
-- Set `<INPUT_REF>` to the name of the Drive folder, `FirstName_LastName`
+- Set `<INPUT_REF>` to the name of the Drive folder, `FirstName_LastName`: see
+  `## Read the Drive Folder`
 - If the tracker file exists, read it first
   - Do not reset a status that is later than `drafted`
   - Keep each edit of the user
@@ -96,6 +97,10 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
     `# Sources`, item "Drive folder of the student"
   - If the connector cannot read a file, stop and tell the user
   - Read only this folder
+- Get the name of the folder with `get_file_metadata` on the folder ID: it is
+  `<INPUT_REF>`
+  - The list of the files with `parentId` does not give the name of the folder
+  - If the name is not `FirstName_LastName`, ask the user
 - Follow `<PROMPTS>/lor.rules.md` `# Package`
 - Check that each item is there: facts sheet, letter draft, CV, statement of purpose,
   transcript, program table
