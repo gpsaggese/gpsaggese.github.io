@@ -18,27 +18,34 @@ learning models for predicting NYC Airbnb listing prices.
 ## Tutorial in 30 Seconds
 
 AutoGluon is an open-source automated machine learning (AutoML) library
-that simplifies the process of training machine learning models. Its
-tabular API automates feature preprocessing, model training, model
-selection, and ensembling through a common interface.
+that allows users to train and compare multiple machine learning models
+without having to manually configure each one. In this tutorial, we
+focus on its tabular API and its application to regression problems.
 
 Key capabilities include:
 
 - **Automated preprocessing**: Handles numerical, categorical, and text
-  features.
-- **Model training**: Trains multiple machine learning models within a
-  specified time limit.
-- **Model comparison**: Provides a leaderboard for comparing the
-  performance of individual models and ensembles.
-- **Feature importance**: Measures how predictive performance changes when individual feature values are shuffled.
-- **Model reuse**: Supports saving and loading trained predictors.
+  features without requiring extensive manual preprocessing.
+- **Model training**: Trains multiple machine learning models based on
+  a specified preset and time limit.
+- **Model comparison**: Provides a leaderboard that allows users to
+  compare the performance of individual models and ensembles.
+- **Feature importance**: Measures how predictive performance changes
+  when individual feature values are shuffled.
+- **Model reuse**: Allows users to save and load trained predictors
+  without having to retrain them.
 
-This tutorial introduces the AutoGluon API through a synthetic regression
-example before applying it to real Airbnb listings in New York City.
+This tutorial introduces the AutoGluon API using a synthetic regression
+dataset before applying the same methods to real Airbnb listings in
+New York City.
 
-The hands-on example compares AutoGluon with a traditional linear
-regression model and investigates whether including listing titles
-improves prediction performance.
+The goal of the hands-on example is to evaluate how well AutoGluon
+performs compared to traditional linear regression and investigate
+whether including listing titles improves prediction accuracy.
+
+In the reported experiments, AutoGluon achieved a test MAE of $46.38
+compared to $57.60 for linear regression using the same input features.
+Including listing titles further reduced AutoGluon's test MAE to $42.27.
 
 ## Official References
 
@@ -49,22 +56,27 @@ improves prediction performance.
 ## Tutorial Content
 
 The tutorial includes two Jupyter notebooks and a Docker environment
-containing the dependencies required to run them.
+with the dependencies required to run them.
 
 - [`README.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask1102_MSML610_Fall2026_AutoGluon_Project1/README.md):
-  Project documentation, setup instructions, methodology, and results.
+  Project overview, environment setup instructions, modeling approach,
+  and experimental results.
 - [`autogluon.API.ipynb`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask1102_MSML610_Fall2026_AutoGluon_Project1/autogluon.API.ipynb):
-  Introduction to the fundamental AutoGluon classes and methods using
-  synthetic data.
+  Introduction to the main AutoGluon classes and methods using a
+  self-contained synthetic regression example.
+    - Configuring and training a `TabularPredictor`
+    - Generating predictions and evaluating model performance
+    - Comparing trained models using a leaderboard
+    - Interpreting feature importance
+    - Saving and loading trained predictors
 - [`autogluon.example.ipynb`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask1102_MSML610_Fall2026_AutoGluon_Project1/autogluon.example.ipynb):
-  Hands-on application using the
-  [NYC Airbnb dataset](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data).
+  End-to-end regression example using the
+  [2019 NYC Airbnb dataset](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data).
     - Data exploration and preprocessing
-    - Model training and evaluation
-    - Comparison with a linear regression baseline
-    - Permutation feature importance
-    - Exploratory analysis of pricing patterns
-    - Feature selection experiments
-
-Both notebooks can be executed using the provided Docker environment
-without a GPU or paid cloud services.
+    - Model training and evaluation using MAE, RMSE, and R²
+    - Comparison with a linear regression baseline using the same
+      input features
+    - Interpretation of permutation feature importance
+    - Analysis of pricing patterns across boroughs, room types,
+      and amenities mentioned in listing titles
+    - Evaluation of model performance with and without listing titles
