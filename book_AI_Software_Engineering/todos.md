@@ -1,3 +1,28 @@
+### [ ] Add info about workflows
+
+- Add workflows for PR review
+  - Workflows for specs
+  - Workflows for markdown
+  - Workflows for lint
+  - Workflows for review
+  - Workflows for setting up GitHub / project
+  - Workflows for setting up permissions GitHub / Googledrive
+
+### [ ] Consolidate book_scripts into helpers / research
+
+> ls book_scripts/
+prompt.book_chapter.create_latex_from_slides.md     prompt.slides.create_common.md                      prompt.slides.fill_skeleton_from_slides.md
+prompt.book_chapter.create_typst_from_slides.md     prompt.slides.create_from_book_map.md               README.md
+prompt.book_chapter.update_from_slides.md           prompt.slides.create_from_topics.md                 README.md.figs
+prompt.book_map.find_references.md                  prompt.slides.extract_skeleton.md
+prompt.pipeline.review_slides_and_create_chapter.md prompt.slides.fill_skeleton_from_files.md
+
+- Understand what are the prompts indespensible
+
+- Move the prompts to skill
+
+README -> Workflow document
+
 ### [ ] Write AI_Sw_Eng_Book
 
 ~/src/umd_classes2_911
@@ -42,8 +67,8 @@ claude> /model opus
 - Modify book_scripts/prompt.slides.create_from_book_map.md to generate
 claude> Execute book_scripts/prompt.slides.create_from_book_map.md without asking for confirmation
 
-> gen_slides.py -i book_AI_Software_Engineering/14.01
-> gen_slides.py -i book_AI_Software_Engineering/14.01 --action release
+> gen_slides.py -i book_AI_Software_Engineering/15.01
+> gen_slides.py -i book_AI_Software_Engineering/15.01 --action release
 
 > lint_text.py -i book_AI_Software_Engineering/lectures_source/Lesson05.01*.smd --check
 
@@ -52,6 +77,7 @@ claude> /slides.add_visuals Lesson01.01_LLM_Assisted_Code_Generation.smd
 claude> /slides.add_references Lesson01.01_LLM_Assisted_Code_Generation.smd
 ```
 
+- Create slides and book chapter
 ```
 claude> Execute book_scripts/prompt.pipeline.review_slides_and_create_chapter.md book_AI_Software_Engineering/lectures_source/Lesson05.01_Skills_Organization_and_Management.smd
 
@@ -156,7 +182,7 @@ Lesson08.01_Documenting_Code.smd
 Lesson11.01_Planning_Software.smd
 Lesson12.01_Software_Architecture_Guidelines.smd
 Lesson13.01_Principles_of_Good_Software_Design.smd
-Lesson14.01_GitHub_Projects_and_Workflows.smd
+Lesson15.01_GitHub_Projects_and_Workflows.smd
 
 ### [ ] Generate a Typst
 
