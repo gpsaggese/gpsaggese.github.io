@@ -243,6 +243,36 @@ class Test_run_grid(hunitest.TestCase):
             self.assertNotIn("self_report", rows[0])
             self.assertNotIn("sr_count", rows[0])
 
+    def test6(self) -> None:
+        """
+        Test that --rotate sends the rotated document and records the cut.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            # Prepare inputs.
+            corpus = _get_corpus()
+            fake = _ListBackend(corpus)
+            client = llmcli.LLMClient(tmp, backends={"anthropic": fake})
+            kwargs = {
+                "provider": "anthropic",
+                "model": "m",
+                "ns": [4],
+                "ls": [200],
+                "n_docs": 1,
+                "modes": ["list"],
+            }
+            # Run test.
+            plain = runlib.run_grid(client, corpus, **kwargs)
+            plain_prompt = fake.last_prompt
+            rotated = runlib.run_grid(client, corpus, rotate=0.4, **kwargs)
+            # Check outputs.
+            self.assertEqual(fake.calls, 2)
+            self.assertNotEqual(fake.last_prompt, plain_prompt)
+            self.assertNotIn("rotate", plain[0])
+            self.assertEqual(rotated[0]["rotate"], 0.4)
+            self.assertGreater(rotated[0]["rotate_cut"], 1)
+            self.assertEqual(rotated[0]["doc_lines"], plain[0]["doc_lines"])
+            self.assertEqual(rotated[0]["n_sites"], plain[0]["n_sites"])
+
 
 # #############################################################################
 # Test_analysis

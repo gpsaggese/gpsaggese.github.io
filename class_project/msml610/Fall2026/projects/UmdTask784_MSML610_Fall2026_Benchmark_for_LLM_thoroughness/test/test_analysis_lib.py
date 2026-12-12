@@ -186,3 +186,64 @@ class Test_plots(hunitest.TestCase):
             df = _load(tmp, rows)
             with self.assertRaises(ValueError):
                 analib.plot_recall_vs_length(df, os.path.join(tmp, "x.png"), "t")
+
+
+# #############################################################################
+# Test_rotation
+# #############################################################################
+
+
+def _rotation_rows():
+    """
+    Return a plain row and its rotated copy (100 lines, cut at line 61).
+
+    Plain: sites 10, 70, 90, only 10 found. Rotated: 70 and 90 are now lines
+    10 and 30 and are found, 10 is now line 50 and is missed.
+    """
+    plain = _row("bare_except", 3, 40000, 0, [10], [70, 90])
+    rotated = _row("bare_except", 3, 40000, 0, [10, 30], [50])
+    rotated.update({"key": "rotated", "rotate": 0.4, "rotate_cut": 61})
+    return [plain, rotated]
+
+
+class Test_rotation(hunitest.TestCase):
+    """
+    Test matching rotated documents to plain ones (E2).
+    """
+
+    def test1(self) -> None:
+        """
+        Test the per-site table, the summary and the variant task names.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            # Prepare inputs.
+            df = _load(tmp, _rotation_rows())
+            # Run test.
+            table = analib.rotation_table(df).set_index("line")
+            summary = analib.summarize_rotation(table.reset_index())
+        # Check outputs.
+        self.assertEqual(sorted(df["task"]), ["list", "list, rotated 0.4"])
+        self.assertEqual(table.loc[10, "moved"], "to the back")
+        self.assertEqual(
+            (table.loc[10, "hit_before"], table.loc[10, "hit_after"]),
+            (True, False),
+        )
+        self.assertEqual(table.loc[70, "moved"], "to the front")
+        self.assertAlmostEqual(table.loc[70, "position_after"], 0.1)
+        rows = summary.set_index("moved")
+        self.assertEqual(rows.loc["to the front", "sites"], 2)
+        self.assertEqual(rows.loc["to the front", "recall_after"], 1.0)
+        self.assertEqual(rows.loc["to the front", "missed_then_found"], 2)
+        self.assertEqual(rows.loc["to the back", "found_then_missed"], 1)
+
+    def test2(self) -> None:
+        """
+        Test the plot, and that rows without a rotated run are refused.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            df = _load(tmp, _rotation_rows())
+            png = os.path.join(tmp, "rotation.png")
+            analib.plot_rotation(df, png, "test")
+            self.assertGreater(os.path.getsize(png), 0)
+            with self.assertRaises(ValueError):
+                analib.rotation_table(df[df["rotate"].isna()])

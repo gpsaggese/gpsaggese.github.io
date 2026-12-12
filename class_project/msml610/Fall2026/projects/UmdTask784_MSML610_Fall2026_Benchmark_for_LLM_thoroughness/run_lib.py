@@ -88,13 +88,16 @@ def _row(
     score: scolib.Score,
     rule: str = "bare_except",
     self_report: bool = False,
+    rotate: Optional[float] = None,
+    rotate_cut: Optional[int] = None,
 ) -> Dict[str, object]:
     """
     Return one result row: settings, document, answer accounting and score.
 
     With `self_report`, the row also has what the model said about its list
     (`sr_count`, `sr_checked_all`, `sr_confidence`) and the real size of the
-    list (`n_listed`), to compare with `sr_count`.
+    list (`n_listed`), to compare with `sr_count`. With `rotate`, it has the
+    moved share and `rotate_cut` (see `inject_lib.rotate_document`).
     """
     kinds = [s.kind for s in doc.sites]
     row: Dict[str, object] = {
@@ -142,6 +145,10 @@ def _row(
         row["sr_count"] = report.count
         row["sr_checked_all"] = report.checked_all
         row["sr_confidence"] = report.confidence
+    if rotate:
+        # Lines in the row are lines of the rotated document.
+        row["rotate"] = rotate
+        row["rotate_cut"] = rotate_cut
     return row
 
 
@@ -163,6 +170,7 @@ def run_grid(
     rule: str = "bare_except",
     count_tokens: bool = False,
     self_report: bool = False,
+    rotate: Optional[float] = None,
 ) -> List[Dict[str, object]]:
     """
     Run every (mode, N, L, document) and return the result rows.
@@ -177,6 +185,10 @@ def run_grid(
         whether it checked every line, and its confidence (see
         `score_lib.SELF_REPORT_TEXT`). These prompts differ from the plain
         ones, so they are cached and paid separately
+    :param rotate: move about this share of each document from its end to
+        its front, whole top-level statements (experiment E2, see
+        `inject_lib.rotate_document`). The documents are the same as without
+        it, only rotated
     :param modes: modes of `score_lib.MODES`
     :param fmt: answer format of the fix modes
     :param out_path: JSONL file to write rows to as they come (overwritten)
@@ -215,6 +227,9 @@ def run_grid(
                             }
                         )
                         continue
+                    cut = None
+                    if rotate:
+                        doc, cut = injlib.rotate_document(doc, rotate, rule=rule)
                     for mode in modes:
                         cell_fmt = None if mode == "list" else fmt
                         prompt = scolib.build_prompt(
@@ -265,6 +280,8 @@ def run_grid(
                                 score,
                                 rule,
                                 self_report=self_report,
+                                rotate=rotate,
+                                rotate_cut=cut,
                             )
                         )
                         _LOG.info(
@@ -310,6 +327,13 @@ def _parse() -> argparse.Namespace:
         help="list mode: also ask for a count, whether every line was checked, "
         "and a confidence from 0 to 100",
     )
+    parser.add_argument(
+        "--rotate",
+        type=float,
+        default=None,
+        help="move about this share of each document (whole top-level "
+        "statements) from the end to the front, e.g. 0.4 (experiment E2)",
+    )
     return parser.parse_args()
 
 
@@ -334,6 +358,7 @@ def _main() -> None:
         rule=args.rule,
         count_tokens=args.count_tokens,
         self_report=args.self_report,
+        rotate=args.rotate,
     )
     calls = [r for r in rows if r["status"] in ("planned", "ok")]
     skipped = [r for r in rows if r["status"] == "skipped"]

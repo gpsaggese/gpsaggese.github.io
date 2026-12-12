@@ -64,6 +64,18 @@ def load_results(*paths: str) -> pd.DataFrame:
         t if r == "bare_except" else f"{r}: {t}"
         for t, r in zip(df["task"], df["rule"])
     ]
+    # Variants of a cell stay apart: rotated documents (E2) and self-report
+    # prompts (B1) get their own task, e.g. "list, rotated 0.4".
+    if "rotate" in df:
+        df["task"] = [
+            t if pd.isna(r) else f"{t}, rotated {r:g}"
+            for t, r in zip(df["task"], df["rotate"])
+        ]
+    if "self_report" in df:
+        df["task"] = [
+            f"{t}, self-report" if pd.notna(s) and bool(s) else t
+            for t, s in zip(df["task"], df["self_report"])
+        ]
     return df
 
 
@@ -332,15 +344,28 @@ def _style_axis(ax: plt.Axes) -> None:
     ax.tick_params(colors=_TEXT)
 
 
-def _finish(fig: plt.Figure, axes: List[plt.Axes], title: str, out: str) -> None:
+def _finish(
+    fig: plt.Figure,
+    axes: List[plt.Axes],
+    title: str,
+    out: str,
+    *,
+    order: Optional[List[str]] = None,
+) -> None:
     """
-    Add the title and one legend (N order) over all panels, and save.
+    Add the title and one legend over all panels, and save.
+
+    :param order: legend labels in order; defaults to "N = ..." labels
+        sorted by N
     """
     by_label: Dict[str, object] = {}
     for ax in axes:
         for handle, label in zip(*ax.get_legend_handles_labels()):
             by_label.setdefault(label, handle)
-    labels = sorted(by_label, key=lambda x: int(x.split("= ")[1]))
+    if order is None:
+        labels = sorted(by_label, key=lambda x: int(x.split("= ")[1]))
+    else:
+        labels = [x for x in order if x in by_label]
     fig.suptitle(title, color="#0b0b0b", fontsize=12, x=0.01, ha="left")
     fig.legend(
         [by_label[x] for x in labels],
@@ -512,6 +537,159 @@ def plot_miss_positions(
     return table
 
 
+# #############################################################################
+# E2: position or sites
+# #############################################################################
+
+
+def rotation_table(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Return one row per site of each rotated document: hit or miss before and
+    after the rotation (experiment E2).
+
+    Rows with a `rotate` value are the rotated runs. Each is matched with the
+    plain row of the same model, task, N, L and seed (the same document, not
+    rotated), and its lines are mapped back to the plain document's lines.
+    Positions are line / document lines.
+
+    :raises ValueError: if there are no rotated rows, or a matched pair does
+        not have the same sites
+    """
+    if "rotate" not in df or df["rotate"].isna().all():
+        raise ValueError("No rotated rows (run_lib.py --rotate)")
+    # `task` differs between the two (", rotated ..."), so match on the rest.
+    keys = ["model", "rule", "mode", "n", "L", "seed"]
+    plain = {
+        tuple(row[k] for k in keys): row
+        for _, row in df[df["rotate"].isna()].iterrows()
+    }
+    rows = []
+    for _, rot in df[df["rotate"].notna()].iterrows():
+        key = tuple(rot[k] for k in keys)
+        if key not in plain:
+            _LOG.warning("No plain row for %s, skipped", key)
+            continue
+        before = plain[key]
+        n_lines = int(rot["doc_lines"])
+        cut = int(rot["rotate_cut"])
+        moved = n_lines - cut + 1
+
+        def back(line: int, cut: int = cut, moved: int = moved) -> int:
+            return line + cut - 1 if line <= moved else line - moved
+
+        hits_after = {back(x) for x in rot["hit_lines"]}
+        sites_after = hits_after | {back(x) for x in rot["missed_lines"]}
+        hits_before = set(before["hit_lines"])
+        sites_before = hits_before | set(before["missed_lines"])
+        if sites_after != sites_before or n_lines != before["doc_lines"]:
+            raise ValueError(f"The rotated and plain documents differ: {key}")
+        for line in sorted(sites_before):
+            to_front = line >= cut
+            new_line = line - cut + 1 if to_front else line + moved
+            rows.append(
+                {
+                    "model": rot["model"],
+                    "task": before["task"],
+                    "n": rot["n"],
+                    "L": rot["L"],
+                    "seed": rot["seed"],
+                    "line": line,
+                    "moved": "to the front" if to_front else "to the back",
+                    "position_before": line / n_lines,
+                    "position_after": new_line / n_lines,
+                    "hit_before": line in hits_before,
+                    "hit_after": line in hits_after,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def summarize_rotation(table: pd.DataFrame) -> pd.DataFrame:
+    """
+    Return recall before and after per (task, N, L, moved), and how many
+    sites went from missed to found and back.
+    """
+    table = table.assign(
+        gained=~table["hit_before"] & table["hit_after"],
+        lost=table["hit_before"] & ~table["hit_after"],
+    )
+    return (
+        table.groupby(["task", "n", "L", "moved"])
+        .agg(
+            sites=("line", "size"),
+            recall_before=("hit_before", "mean"),
+            recall_after=("hit_after", "mean"),
+            missed_then_found=("gained", "sum"),
+            found_then_missed=("lost", "sum"),
+        )
+        .reset_index()
+    )
+
+
+def plot_rotation(df: pd.DataFrame, out_png: str, title: str) -> pd.DataFrame:
+    """
+    Plot recall before and after the rotation for the sites moved to the
+    front and the sites moved to the back, one panel per (task, N, L).
+
+    If position decides, sites moved to the front gain and sites moved to the
+    back lose. If the sites themselves are hard, both stay where they were.
+
+    :return: the plotted table (`summarize_rotation`)
+    """
+    summary = summarize_rotation(rotation_table(df))
+    panels = list(summary.groupby(["task", "n", "L"]))
+    fig, axes = plt.subplots(
+        1, len(panels), figsize=(4.6 * len(panels), 3.6), squeeze=False
+    )
+    states = [
+        ("recall_before", "before the move", _N_COLORS[0], ""),
+        ("recall_after", "after the move", _N_COLORS[-1], "////"),
+    ]
+    for ax, ((task, n, n_lines), sub) in zip(axes[0], panels):
+        groups = ["to the front", "to the back"]
+        for k, (column, label, color, hatch) in enumerate(states):
+            values = [
+                sub.loc[sub["moved"] == g, column].iloc[0]
+                if (sub["moved"] == g).any()
+                else float("nan")
+                for g in groups
+            ]
+            ax.bar(
+                [i + (k - 0.5) * 0.38 for i in range(len(groups))],
+                values,
+                width=0.38,
+                color=color,
+                hatch=hatch,
+                edgecolor="white",
+                linewidth=1.5,
+                label=label,
+            )
+        sites = {
+            g: int(sub.loc[sub["moved"] == g, "sites"].sum()) for g in groups
+        }
+        ax.set_xticks(range(len(groups)))
+        ax.set_xticklabels(
+            [f"moved {g}\n({sites[g]} sites)" for g in groups], color=_TEXT
+        )
+        ax.set_ylim(0, 1.05)
+        ax.set_title(
+            f"{_panel_title(task)}, N = {n}, L = {n_lines:,}",
+            color=_TEXT,
+            fontsize=11,
+            loc="left",
+        )
+        _style_axis(ax)
+    axes[0][0].set_ylabel("recall of these sites", color=_TEXT)
+    _finish(
+        fig,
+        list(axes[0]),
+        title,
+        out_png,
+        order=["before the move", "after the move"],
+    )
+    return summary
+
+
 def _main() -> None:
     import argparse
 
@@ -524,7 +702,13 @@ def _main() -> None:
     parser.add_argument(
         "--plot",
         default="recall_vs_n",
-        choices=("recall_vs_n", "recall_vs_length", "miss_positions"),
+        choices=(
+            "recall_vs_n",
+            "recall_vs_length",
+            "miss_positions",
+            "rotation",
+        ),
+        help="rotation: give the plain and the --rotate result files",
     )
     parser.add_argument(
         "--L",
@@ -541,6 +725,8 @@ def _main() -> None:
         table = plot_recall_vs_length(df, args.png, args.title)
     elif args.plot == "miss_positions":
         table = plot_miss_positions(df, args.png, args.title, n_lines=args.L)
+    elif args.plot == "rotation":
+        table = plot_rotation(df, args.png, args.title)
     else:
         table = summarize(df)
         plot_recall_vs_n(df, args.png, args.title)
