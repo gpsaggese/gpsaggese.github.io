@@ -22,7 +22,9 @@ import m4_runtime.stage as m4stag  # noqa: E402
 import m3_runtime.budget as m3budg  # noqa: E402
 import m3_runtime.policies as m3poli  # noqa: E402
 
-PYTHON = ROOT / ".venv" / "bin" / "python"
+# The interpreter running the tests, so the suite works in the Docker
+# image and on any machine, not only where a `.venv` was built by hand.
+PYTHON = pathlib.Path(sys.executable)
 RUNNER = ROOT / "scripts" / "run_m4_stage.py"
 # A level a few moves from solved, with a dead square (see test_m4_generic).
 TINY = ["######", "#.   #", "#  $ #", "#   @#", "######"]
