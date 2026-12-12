@@ -49,16 +49,11 @@
   - The portals write to `gsaggese@umd.edu` too
   - Search each account, as `prompts/config.md` says
 - **Drive folder of the student**: the link is in the email of the student
-  - Always read the student files with the Google Drive connector
-    (`mcp__claude_ai_Google_Drive__*` tools)
-    - List the folder with `search_files` and `parentId = '<FOLDER_ID>'`
-    - Read each file with `read_file_content`
-  - Never use Chrome or the `computer` tool for the student files
-  - If the connector cannot list or read a file, stop and tell the user
-    - Do not fall back to Chrome
-  - Use Chrome only for the pages of the universities and of the portals
+  - Read it only with the Google Drive connector: `search_files` with
+    `parentId = '<FOLDER_ID>'`, then `read_file_content` on each file
+  - If the connector cannot read a file, stop and tell the user: never use Chrome
+    or the `computer` tool for the student files
   - Read only the folder of this student
-  - Never open the folder of another student
 
 # Tracker
 
@@ -144,15 +139,11 @@
 
 ## Grades
 
-- Source: the grade files in `classes/` at the repo root
-  - Final grades: `classes/grades.<CLASS>.<TERM>.csv`
-  - Scores of the parts and of the project: the other
-    `classes/grades.<CLASS>.<TERM>*.csv` files, e.g., `.project.*.csv`
-  - `<CLASS>` is `data605` or `msml610`, and `<TERM>` is like `fall2025`
-  - List the files of a class and term with `ls classes/grades.<CLASS>.<TERM>*`
-  - Do not open ELMS for grades
-  - Find the student by the name, the SIS ID, or the login of the student
-    - A name can be `Last, First` or `First Last`: search both
+- Read the grade files of `# Sources`: list them with
+  `ls classes/grades.<CLASS>.<TERM>*`, where `<CLASS>` is `data605` or `msml610`
+  and `<TERM>` is like `fall2025`
+  - Find the student by the name (`Last, First` or `First Last`), the SIS ID, or
+    the login
 - Take for each class and term:
   - The final grade, from the file that has it
   - The score of the student and the scores of the parts, if a file has them
@@ -168,8 +159,8 @@
   - Write only "in progress" in the letter
   - Keep the current score in the notes file only if a grade file has it
   - Never write the current score as a final grade or predict the final grade
-- If the student is not in the grade files, tell the user. Do not use the student
-  claim, and do not open ELMS
+- If the student is not in the grade files, tell the user, and do not use the claim
+  of the student
 
 ## Projects
 
@@ -342,17 +333,12 @@
   - Ask the user: "Does <PROGRAM> require you to write the letter alone?"
   - Write the answer in `Sole author`, and `Sole author from GP` in `Notes`
   - Until the user answers, the row stays `to_write`
-  - Never write an `unknown` program from the draft of the student
-- For such a program, write the letter from the facts sheet, the CV, the transcript,
-  the statement of purpose, the links, and the class records of GP, and not from the
-  draft of the student
-  - Do not read the draft of the student for this letter
+- For such a program, write the letter without the draft of the student
+  - Use a new subagent that gets only the facts sheet, the CV, the transcript, the
+    statement of purpose, the links, the class records, the data of GP, and this
+    section and `## Content`
   - Do not copy a sentence, a structure, or a phrase from the draft
-  - Write the letter in a new subagent that gets only the allowed files, the data of
-    GP, and this section and `## Content`
-  - Do not pass the draft to the subagent
 - If there is no facts sheet, draft an email to the student that asks for one
-  - Do not write the letter from the draft
 
 ## Program Fit
 
@@ -374,13 +360,9 @@
 
 ## Files
 
-- Write all files in `lor/` at the repo root, and read them from
-  there
-  - This is an exception to the current dir rule of
-    `.claude/skills/skill.rules.md` `## Generated File Naming`
-  - The run files keep the fixed prefix `lor.write.` below, for all
-    three skills
-    - The number of a skill is not part of the file names
+- Write all the files in `lor/` at the repo root, and read them from there
+  - This is an exception to `.claude/skills/skill.rules.md`
+    `## Generated File Naming`: all three skills use the prefix `lor.write.`
 - `<INPUT_REF>` is the name of the Drive folder of the student, `FirstName_LastName`
 - The files of a run:
   - `lor.write.<INPUT_REF>.md`: plan of the run
@@ -388,14 +370,10 @@
   - `lor.write.<INPUT_REF>.tracker.csv`: copy of the tracker tab, see `# Tracker`
   - `lor.write.<INPUT_REF>.notes.md`: data of the student, open questions, class
     records, judgment of GP, and claims
-  - `lor.write.<INPUT_REF>.<PROGRAM>.md`: letter of
-    one program, as markdown
-    - `/lor.02.write` writes all these files
-  - `lor.write.<INPUT_REF>.<PROGRAM>.pdf`: the same
-    letter on the letterhead
-    - `/lor.03.submit` builds it from the markdown file of one
-      program, when it is the turn of that program, and before the review of the
-      user
+  - `lor.write.<INPUT_REF>.<PROGRAM>.md`: letter of one program, written by
+    `/lor.02.write`
+  - `lor.write.<INPUT_REF>.<PROGRAM>.pdf`: the same letter on the letterhead, built
+    by `/lor.03.submit` before the review of that letter
 - `<PROGRAM>` is the program name with `_` for spaces, e.g., `UC_San_Diego`
 - A new run on the same student updates the same files
 - The files have private data of the student
@@ -410,9 +388,8 @@
     - If the two paths are the same, stop and tell the user
   - Never `git add` or commit a PDF, a `tmp.*` file, or a log file
 - The letter `.md` file starts with the HTML comment
-  `<!-- Generated by `prompts/.claude/skills/lor.02.write/SKILL.md` -->`
-  - The conversion to PDF drops it
-  - The PDF has no such line, since it cannot hold a comment
+  `<!-- Generated by `prompts/.claude/skills/lor.02.write/SKILL.md` -->`, which the
+  PDF drops
 
 ## Letter Layout
 
@@ -444,7 +421,7 @@
       > awk 'NR > 1 && length($0) > 85' lor/<LETTER>.md
       ```
       which must print nothing
-    - The first line, the comment `Generated by`, is exempt, since a path cannot break
+    - The first line, the comment `Generated by`, is exempt: a path cannot break
   - Do not use a table, an image, a list, or a header level above 2
 - Closing paragraph:
   - Repeat the recommendation
@@ -467,10 +444,8 @@
   - It draws the header, the footer, and the page setup of the letterhead
   - The seal image is `<PROMPTS>/.claude/templates/lor.logo.png`
   - To change the letterhead, edit the template, and not the letters
-- **Design source**: `<PROMPTS>/UMD_Letterhead_Saggese.docx`
-  - The template copies its layout
-  - The body of the file is empty, so the file is a blank letterhead
-  - Never save the text of a letter in this file
+- **Design source**: `<PROMPTS>/UMD_Letterhead_Saggese.docx`, a blank letterhead
+  that the template copies: never save the text of a letter in it
 - Add the signature image `student_paperwork/gp_signature.png` above the name
 - Sign as `# Letter Layout` says: `Giacinto Paolo Saggese, PhD` and
   `University of Maryland, College Park`
@@ -493,18 +468,12 @@
       --output_file lor/<LETTER>.pdf \
       --signature student_paperwork/gp_signature.png
   ```
-- What the script does:
-  - Stops if the markdown file has a `[GP: ...]` marker or a `<NAME>` placeholder
-  - Drops the HTML comment of the markdown file
-  - Adds the signature image after the line `Sincerely,`
-  - Runs `pandoc` with the template, which makes the PDF with Typst
-  - Stops if the PDF has more than two pages, a placeholder, or a word that the
-    markdown file has and the PDF does not
-    - The word check ignores the targets of Markdown links, e.g., the URL of
-      `[#123](<URL>)`, since the PDF shows only the text of the link
-  - Writes the PDF only if all the checks pass
-    - On a failure, it removes the PDF of an earlier build, so no PDF that failed a
-      check stays in `lor/`
+- The script stops on a `[GP: ...]` marker or a `<NAME>` placeholder, drops the
+  HTML comment, adds the signature after `Sincerely,`, and builds the PDF with
+  `pandoc` and Typst
+  - It writes the PDF only if the PDF has at most two pages, no placeholder, and each
+    word of the markdown file, ignoring the targets of Markdown links
+  - On a failure, it removes the PDF of an earlier build
 - The tools are `pandoc` (with the `typst` engine), `typst`, `pdftotext`, and
   `pdfinfo`
   - Do not install a tool without asking the user
@@ -602,12 +571,8 @@
 
 # Review of the Letters
 
-- `/lor.02.write` writes all the letters as markdown files and does
-  not ask for a review
-- `/lor.03.submit` gets the review of one letter at a time, in the
-  order of the working date
-  - Build the PDF of the program first, and do not build the PDF of the next
-    program before the user answers
+- `/lor.03.submit` gets the review of one letter at a time, in the order of the
+  working date, after it builds the PDF of that letter
   - A letter with a `[GP: ...]` marker is not ready: skip it, and tell the user to
     use `/lor.02.write`
 - Show to the user, for one letter:
