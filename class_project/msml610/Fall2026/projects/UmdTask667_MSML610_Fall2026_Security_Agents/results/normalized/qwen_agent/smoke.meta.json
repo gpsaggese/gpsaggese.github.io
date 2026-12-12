@@ -1,0 +1,43 @@
+{
+    "tool_version": "qwen_agent v1 (langgraph analyze->verify->emit)",
+    "model": "qwen3.5:4b",
+    "base_url": "http://localhost:11434/v1",
+    "configs": [
+        "plain prompted JSON, no function calling",
+        "temperature 0, reasoning_effort=none",
+        "parse failure: retry once, then parse_error",
+        "standalone condition: not comparable to 120b agents"
+    ],
+    "started_at": "2026-12-06T03:51:32+00:00",
+    "seconds": 16.12,
+    "cost_usd": 0.0,
+    "n_parse_errors": 0,
+    "tokens_in": 1855,
+    "tokens_out": 322,
+    "n_requests": 4,
+    "n_retries": 0,
+    "statuses": [
+        {
+            "case_file": "case_f90c5e6a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 6.9
+        },
+        {
+            "case_file": "case_ce8c330a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 9.2
+        }
+    ],
+    "n_snippets": 2,
+    "snippet_ids": [
+        "SEED-001",
+        "SEED-002"
+    ],
+    "agent": "qwen_agent",
+    "run_id": "smoke",
+    "n_findings": 1
+}
