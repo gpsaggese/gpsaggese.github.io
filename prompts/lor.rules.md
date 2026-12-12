@@ -211,6 +211,10 @@
   - `Portal`: the public URL of the portal, see `# Tracker`
   - `Status`: see `# Status Values`
   - `Letter hash`: see `# Tracker`
+  - `PDF`: the path of the PDF of the letter, e.g.,
+    `lor/lor.write.<INPUT_REF>.<PROGRAM>.pdf`
+    - `/lor.03.submit` writes it after each build, and empties it when a build
+      fails
   - `Notes`: urgent or late, `Link sent <DATE>`, `Reminder <DATE>`, the rules of
     the program, and the source of each date
 - Write `unknown` for a letter due date that nobody knows
@@ -516,7 +520,7 @@
   - The name of the program and the name of the student are the right ones
   - Delete the image after the check, and never add it to Git
 - If a check fails, fix the cause and build the PDF again
-- Print the path of each PDF
+- Write the path of the PDF in the column `PDF` of the tracker, and print it
 
 # Portals
 
@@ -525,7 +529,7 @@
 - Download the tracker tab
 - Open a portal only for a row that has all of these:
   - `Status` `approved`, `waiting_link`, `ready`, or `filled`
-  - A PDF file that exists
+  - A PDF at the path of the column `PDF`
   - A `Letter hash` that is the same as the SHA-256 of the markdown file now
 - If a row does not pass, tell the user and skip it
   - A letter that changed after the approval needs a new approval: follow
