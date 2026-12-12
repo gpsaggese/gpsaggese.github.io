@@ -2,13 +2,13 @@
 
 > **GitHub Milestone**
 > **Title:** `M1 — Repo, Issue & Template Setup`
-> **Timeframe:** Week 1 (Sep 28 – Oct 4)
+> **Timeframe:** Week 1 (Sep 28 – Oct 4) · done Oct 8
 > **Depends on:** none
 > **Description:**
 > Do the open-source-contribution setup before any code is written. Fork/star/watch the course repos, install a container engine, confirm your issue assignment, create the tagged GitHub issue that becomes the project's discussion thread, cut the working branch off `master`, and copy the course Docker project template into the correct project directory. This is the substrate every later milestone commits into via PRs — there is no technical work here, but it is the one true prerequisite for everything that follows (§5). Confirm the exact term label (`Fall2026`) and course path with your TA/instructor before creating the issue and branch, since the guideline template literally shows `Spring{year}`.
 
 ## Notes
-- **Confirm the term with your TA/instructor first.** The deadline (Mon Dec 7, 2026) places this in Fall 2026, but the guideline's tag pattern shows `Spring{year}`; lock the exact label and course path before creating the issue and branch (§5 term note).
+- **Confirm the term with your TA/instructor first.** The deadline (Fri Dec 18, 2026) places this in Fall 2026, but the guideline's tag pattern shows `Spring{year}`; lock the exact label and course path before creating the issue and branch (§5 term note).
 - **Fork-and-PR, not direct-clone.** You have pull-only access to upstream, so clone your fork and wire the `upstream` remote once; never push to upstream `master` (§5.0). Use `GIT_LFS_SKIP_SMUDGE=1` on the clone to get past upstream's broken LFS object.
 - **Upstream slug is `gpsaggese/gpsaggese.github.io`**, not the old `umd_classes` name the guidelines use (§5.1, GOTCHAS §1).
 - **Files go only under the project directory:** `{GIT_ROOT}/class_project/msml610/Fall2026/projects/{branch_name}` — note the **lowercase** `msml610` even though the tag is uppercase (§5.4, GOTCHAS §5).

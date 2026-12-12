@@ -299,7 +299,7 @@ The tutorial *is* a graded deliverable, split across two notebooks plus a README
 
 ## 9. Timeline & Milestones (to Dec 18, 2026)
 
-The original plan (Sep 28 – Dec 7, ~40 hours across the semester) slipped: by Dec 11, M1–M3-2 and the M3-3 utilities and tests were done, and everything from the M3-3 notebook cells on remained. The deadline also moved to **Fri Dec 18, 11:59 PM ET**. The schedule below, revised on Dec 11, assumes **~6 hours a day**, Dec 11–18. The milestone docs keep their original timeframes, each with its revised dates appended.
+The original plan (Sep 28 – Dec 7, ~40 hours across the semester) slipped: by Dec 11, M1–M3-2 and the M3-3 utilities and tests were done, and everything from the M3-3 notebook cells on remained. The deadline also moved to **Fri Dec 18, 11:59 PM ET**. The schedule below, revised on Dec 11, assumes **~6 hours a day**, Dec 11–18, and includes every ticket: the stretch tickets (M4-5, M5-4, M6-3) and both bonuses (M7-1, M7-2). Each milestone doc gives its revised timeframe (with the original in parentheses), and each open ticket a **Due** date.
 
 The spec defines three high-level milestones — **M1** (container + data + baselines), **M2** (API notebook), **M3** (example notebook end-to-end). The highest-leverage, easy-to-underweight items are the **out-of-sample evaluation and robustness sweep** (§6.5–§6.6) and making the notebooks read as a genuine **60-minute tutorial** (§8) — together these move the Depth & understanding, Complexity, and Documentation rubric items (5+ pts each), which raw code volume does not.
 
@@ -307,14 +307,14 @@ The spec defines three high-level milestones — **M1** (container + data + base
 
 | Day | Focus | Exit criterion |
 |---|---|---|
-| Fri Dec 11 | M3-3: the 6 notebook cells of Parts 1–2 (**spec Milestone 1**); request reviewers on PR #600; start M4-1 | Parts 1–2 run with the numbers in their markdown; reviewers requested |
-| Sat Dec 12 | M4-1 (weights mapping, losses, 40% cap); M4-2 on one fold | One fold's front from the `ask`/`tell` loop |
-| Sun Dec 13 | M4-2 on all folds, NGOpt vs RandomSearch, convergence; start M4-3 | Converged fronts for both optimizers |
-| Mon Dec 14 | M4-3 API notebook (**spec Milestone 2**); M5-1 selection; M5-2 metrics; M5-3 figures | API notebook runs; per-fold OOS table vs baselines |
-| Tue Dec 15 | M6 robustness sweep (runs in the background) and its interpretation. **Checkpoint:** decide on the stretch tickets (M4-5, M5-4, M6-3) and the second bonus (M7-2) from the pace so far | Robustness table/figure |
-| Wed Dec 16 | M7-1 CVaR bonus; M7-3 example notebook end-to-end (**spec Milestone 3**); README and blog drafts (M7-4, M8-2, M8-4) | Example notebook runs top-to-bottom |
-| Thu Dec 17 | M8 polish and freeze; M9-1 final verification, including the upstream template re-check; record the video (M9-2) | Content frozen; video recorded |
-| Fri Dec 18 | Buffer: review comments, re-record if needed; M9-3 final PR out of draft and video upload, by 11:59 PM ET | Final PR submitted + video in Google Drive |
+| Fri Dec 11 | M3-3: the 6 notebook cells of Parts 1–2 (**spec Milestone 1**); request reviewers on PR #600; M4-1 (weights mapping, losses, 40% cap) | Parts 1–2 run with the numbers in their markdown; reviewers requested; losses and cap tested |
+| Sat Dec 12 | M4-2: `ask`/`tell` loop on all folds, NGOpt vs RandomSearch, convergence | Converged fronts for both optimizers |
+| Sun Dec 13 | M4-3 API notebook (**spec Milestone 2**); M4-4 push and ping reviewers; M4-5 analytic-frontier cross-check *(stretch)* | API notebook runs; frontier gap reported |
+| Mon Dec 14 | M5-1 selection; M5-2 metrics; M5-3 figures; M5-4 buy-and-hold benchmark *(stretch)* | Per-fold OOS table vs baselines and benchmark; both figures |
+| Tue Dec 15 | M6-1 sweep (runs in the background); M6-2 table/figure and interpretation; M6-3 weight sensitivity *(stretch)* | Robustness table/figure |
+| Wed Dec 16 | M7-1 CVaR bonus; M7-2 drawdown as a third objective; M7-3 example notebook end-to-end (**spec Milestone 3**); M7-4 README begun | Example notebook runs top-to-bottom; both bonuses interpreted |
+| Thu Dec 17 | M8-1 notebook polish; M8-2 README; M8-3 report; M8-4 blog; content frozen; M9-1 final verification, including the upstream template re-check | Content frozen; DoD checklist green |
+| Fri Dec 18 | M9-2 record the video (morning); M9-3 final PR out of draft and video upload (by mid-afternoon). The rest of the day, until 11:59 PM ET, is buffer | Final PR submitted + video in Google Drive |
 
 **Milestone checklist:**
 - [ ] Repos forked/starred; Docker installed; issue assigned
@@ -346,7 +346,7 @@ A **10–20 minute** video, uploaded to the MSML610 class project folder on Goog
 6. **Discuss results** — interpret outputs (fronts, out-of-sample metrics vs baselines, robustness) and explain how Nevergrad addressed the cost-aware allocation problem.
 7. **Documentation review** — show the tutorial documentation and the blog post, how they are organized, and how a non-technical reader could follow the project.
 
-*Plan to record after the notebooks and docs are frozen (Thu Dec 17), and rehearse once — a clean 12–15 minute run usually beats an unrehearsed 20.*
+*Record on the morning of Fri Dec 18, after the notebooks and docs are frozen on Thu Dec 17, and rehearse once — a clean 12–15 minute run usually beats an unrehearsed 20.*
 
 ---
 

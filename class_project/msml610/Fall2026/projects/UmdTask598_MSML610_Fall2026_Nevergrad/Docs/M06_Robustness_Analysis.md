@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M6 — Robustness Analysis`
-> **Timeframe:** Week 7 (Nov 9 – Nov 15) · revised Dec 11: Tue Dec 15
+> **Timeframe:** Tue Dec 15 *(revised Dec 11; originally Week 7, Nov 9 – Nov 15)*
 > **Depends on:** `M5`
 > **Description:**
 > Show how stable the out-of-sample result is to randomness and to the cost assumption. Repeat the full walk-forward pipeline for **five random seeds** and **three cost levels — 0, 10, and 25 basis points** — and, for each cost level, report the **mean and standard deviation across seeds of the out-of-sample Sharpe ratio** (and optionally turnover). Present as a small table and/or an error-bar chart over cost level (§6.6). This separates optimizer noise (the seed spread) from cost sensitivity (how much the edge depends on frictions) — together a direct lever on the Complexity and Depth rubric items. Exit criterion: a robustness table/figure of mean ± std OOS Sharpe for {0, 10, 25} bps across five seeds, with an interpretation.
@@ -24,6 +24,8 @@
 - **Blocked by:** `M5-2`
 - **Blocks:** `M6-2`
 
+**Due.** Tue Dec 15, 2026.
+
 **Context.** Wrap the full walk-forward pipeline in a sweep over five seeds and three cost levels, re-running optimization and out-of-sample evaluation for each combination with everything else held fixed (§6.6).
 
 **Deliverables**
@@ -44,6 +46,8 @@
 - **Blocked by:** `M6-1`
 - **Blocks:** `M7-3`, `M8-3`
 
+**Due.** Tue Dec 15, 2026.
+
 **Context.** Summarize the sweep as the mean and standard deviation of out-of-sample Sharpe across seeds, per cost level, and interpret what the spreads mean (§6.6).
 
 **Deliverables**
@@ -63,6 +67,8 @@
 - **Labels:** `sensitivity`, `analysis`, `stretch`
 - **Blocked by:** `M6-1`
 - **Blocks:** —
+
+**Due.** Tue Dec 15, 2026.
 
 **Context.** Optional complementary view if the week has slack: for a chosen portfolio (e.g. the selected max-training-Sharpe portfolio from a representative fold), perturb each asset's weight by a fixed delta, renormalize, and record the change in return and risk — a per-asset sensitivity that enriches the seed/cost robustness story. Clearly gated; reuse the portfolio-stats helpers (no duplicated math) (§6.6).
 

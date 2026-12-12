@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M7 — Bonuses & Documentation`
-> **Timeframe:** Week 8 (Nov 16 – Nov 22) · revised Dec 11: Wed Dec 16
+> **Timeframe:** Wed Dec 16 *(revised Dec 11; originally Week 8, Nov 16 – Nov 22)*
 > **Depends on:** `M5`, `M6`
 > **Description:**
 > Add the bonus analyses, get the full example notebook running end-to-end (**spec Milestone 3**), and begin the documentation. The two spec bonuses are a **95% CVaR** risk objective (replacing volatility, fronts compared) and **maximum drawdown as a third objective** (a 3-D Pareto surface). In parallel, assemble `nevergrad.example.ipynb` as a complete narrative — data → folds → baselines → objectives → NGOpt/RandomSearch fronts → out-of-sample → robustness → bonus — and start the README (setup, usage, API description, design decisions) (§6.7, §8). The bonuses plus the out-of-sample and robustness depth are what move the Complexity rubric item, which raw code volume does not. Exit criterion: at least one bonus delimited and interpreted, the example notebook running top-to-bottom, and the README underway.
@@ -24,6 +24,8 @@
 - **Blocked by:** `M5-3`
 - **Blocks:** `M8-3`
 
+**Due.** Wed Dec 16, 2026.
+
 **Context.** Swap the volatility objective for the 95% Conditional Value-at-Risk of portfolio returns, recompute the Pareto front under the same setup, and compare it to the volatility-based front to see whether optimizing tail risk changes the selected portfolios (§6.7).
 
 **Deliverables**
@@ -43,6 +45,8 @@
 - **Labels:** `bonus`, `drawdown`, `optimization`
 - **Blocked by:** `M5-3`
 - **Blocks:** `M8-3`
+
+**Due.** Wed Dec 16, 2026.
 
 **Context.** Add maximum drawdown as a third loss so the front becomes a 3-D Pareto surface, and discuss how `pareto_front()` behaves with three objectives and how to visualize and select from it (§6.7).
 
@@ -64,6 +68,8 @@
 - **Blocked by:** `M6-2`, `M7-1`, `M7-2`
 - **Blocks:** `M8-1`
 
+**Due.** Wed Dec 16, 2026.
+
 **Context.** Assemble `nevergrad.example.ipynb` so the whole cost-aware portfolio application runs top-to-bottom as a readable walkthrough — completing the spec's Milestone 3 (§8).
 
 **Deliverables**
@@ -83,6 +89,8 @@
 - **Labels:** `documentation`, `readme`
 - **Blocked by:** `M6-2`
 - **Blocks:** `M8-2`
+
+**Due.** Wed Dec 16, 2026.
 
 **Context.** Start the README while the work is fresh, covering the required sections, so documentation isn't left to the final crunch (§8).
 

@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M2 — Docker Environment & Draft PR`
-> **Timeframe:** Week 2 (Oct 5 – Oct 11)
+> **Timeframe:** Week 2 (Oct 5 – Oct 11) · done Oct 8
 > **Depends on:** `M1`
 > **Description:**
 > Turn the copied template into a working, reproducible environment and open the draft PR. Choose the base image, pin project dependencies, configure `.dockerignore` so cached data never enters the image, build the container, launch JupyterLab, rename the notebook templates to `nevergrad.*`, and open the draft PR with reviewers added. The guiding principle is **change only what's necessary** — `requirements.txt`, the base-image choice, and `.dockerignore` are essentially all that should move (§4). Getting Docker and the PR working now protects two rubric items (Working Docker, PR quality) and starts the Agile review cadence early.

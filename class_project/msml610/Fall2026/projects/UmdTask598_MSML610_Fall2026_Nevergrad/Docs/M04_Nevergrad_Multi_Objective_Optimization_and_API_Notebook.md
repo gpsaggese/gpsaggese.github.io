@@ -2,10 +2,10 @@
 
 > **GitHub Milestone**
 > **Title:** `M4 — Nevergrad Multi-Objective Optimization & API Notebook`
-> **Timeframe:** Weeks 4–5 (Oct 19 – Nov 1) · revised Dec 11: Fri Dec 11 – Mon Dec 14
+> **Timeframe:** Fri Dec 11 – Sun Dec 13 *(revised Dec 11; originally Weeks 4–5, Oct 19 – Nov 1)*
 > **Depends on:** `M3`
 > **Description:**
-> The core technical work, spanning two weeks, and **spec Milestone 2** (the API notebook). Formalize the cost-aware objectives and the 40% cap; build the Nevergrad search space over a `Dict` of **weights *and* a rebalancing-frequency choice**; run the explicit `ask`/`tell` loop for **both `NGOpt` and `RandomSearch` under one budget** to produce converged, non-dominated Pareto fronts; finish the API teaching notebook; and submit **Checkpoint PR #1** (data + baselines + working fronts + API notebook) around Nov 2 (§6.3–§6.4, §8, §5.6). The teaching point: a general-purpose black-box optimizer solves a mixed continuous/discrete, non-smooth, multi-objective problem where the textbook closed form no longer applies. If the checkpoint review is slow, keep working the next incremental branch rather than waiting.
+> The core technical work, spanning Fri Dec 11 – Sun Dec 13, and **spec Milestone 2** (the API notebook). Formalize the cost-aware objectives and the 40% cap; build the Nevergrad search space over a `Dict` of **weights *and* a rebalancing-frequency choice**; run the explicit `ask`/`tell` loop for **both `NGOpt` and `RandomSearch` under one budget** to produce converged, non-dominated Pareto fronts; finish the API teaching notebook; and submit **Checkpoint PR #1** (data + baselines + working fronts + API notebook) on Sun Dec 13 (§6.3–§6.4, §8, §5.6). The teaching point: a general-purpose black-box optimizer solves a mixed continuous/discrete, non-smooth, multi-objective problem where the textbook closed form no longer applies. If the checkpoint review is slow, keep working the next incremental branch rather than waiting.
 
 ## Notes
 - **Search space is a `Dict`:** `param = ng.p.Dict(weights=ng.p.Array(shape=(n,)), rebal=ng.p.Choice(["monthly", "quarterly", "annual"]))`. A candidate's `.value` is `{"weights": np.ndarray, "rebal": <chosen item>}` (§6.4).
@@ -28,6 +28,8 @@
 - **Blocked by:** `M3-2`
 - **Blocks:** `M4-2`
 
+**Due.** Fri Dec 11, 2026.
+
 **Context.** Build the `Dict` search space (weights `Array` + rebalancing `Choice`), the simplex mapping, the cost-aware two-objective loss, and the 40% constraint, so the optimizer has a clean, correct objective. Turnover is accumulated across the rebalances implied by the chosen frequency (§6.3–§6.4).
 
 **Deliverables**
@@ -49,6 +51,8 @@
 - **Labels:** `nevergrad`, `optimization`, `pareto`, `core`
 - **Blocked by:** `M4-1`
 - **Blocks:** `M4-3`, `M5-1`
+
+**Due.** Sat Dec 12, 2026.
 
 **Context.** Run the explicit `ask`/`tell` loop to a fixed budget for both optimizers under the same budget, optionally seeding the reference point via `tell`, then read `optimizer.pareto_front()` and decode each candidate back to weights, rebalancing frequency, and `(volatility, net_return)`. This is the object the whole project centers on (§6.4).
 
@@ -73,6 +77,8 @@
 - **Blocked by:** `M2-3`, `M4-2`
 - **Blocks:** `M4-4`
 
+**Due.** Sun Dec 13, 2026.
+
 **Context.** Build the API teaching notebook so a reader learns Nevergrad's building blocks in isolation on a *toy* function before seeing the portfolio application — short, self-contained cells, each with a one/two-sentence explanation. This notebook's coverage maps exactly to the spec's Milestone 2 (§8).
 
 **Deliverables**
@@ -93,7 +99,9 @@
 - **Blocked by:** `M2-4`, `M4-2`, `M4-3`
 - **Blocks:** —
 
-**Context.** Submit Checkpoint PR #1 — data pipeline + walk-forward folds + baselines + working fronts + completed API notebook — for intermediate review around Nov 2, then move onto the next incremental branch without stalling if review is slow (§5.6).
+**Due.** Sun Dec 13, 2026.
+
+**Context.** Submit Checkpoint PR #1 — data pipeline + walk-forward folds + baselines + working fronts + completed API notebook — for intermediate review on Sun Dec 13 (reviewers are requested on Fri Dec 11, once the M3-3 cells are done), then move onto the next incremental branch without stalling if review is slow (§5.6).
 
 **Deliverables**
 - Checkpoint PR #1 pushed off the branch with the data/folds/baselines pipeline, both converged fronts, and the API notebook.
@@ -112,6 +120,8 @@
 - **Labels:** `validation`, `scipy`, `stretch`
 - **Blocked by:** `M4-2`
 - **Blocks:** —
+
+**Due.** Sun Dec 13, 2026.
 
 **Context.** Optional, high-leverage validator for the Depth & understanding rubric item: within one training fold, overlay the plain mean-variance efficient frontier computed analytically (closed-form min-variance + a `scipy.optimize` sweep across target returns) and report the max gap to the Nevergrad front. This bounds how far the optimizer is from the no-cost frontier. Clearly gated — it ignores the turnover cost and the rebalancing choice, so it validates the volatility/gross-return structure only, not the net-of-cost front (§6.4, §7).
 

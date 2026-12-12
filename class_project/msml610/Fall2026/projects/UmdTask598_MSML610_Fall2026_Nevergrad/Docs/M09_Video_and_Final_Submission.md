@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M9 — Video & Final Submission`
-> **Timeframe:** Final week + buffer (Nov 30 – Dec 6) · revised Dec 11: Dec 17 – Dec 18
+> **Timeframe:** Thu Dec 17 – Fri Dec 18, 11:59 PM ET *(revised Dec 11; originally Nov 30 – Dec 6)*
 > **Depends on:** `M8`
 > **Description:**
 > The finale. With the notebooks, docs, and blog post frozen, run a final top-to-bottom verification, record the **10–20 minute video** following the required structure, submit the clean final PR, and upload the video to the course Google Drive — all by the **Friday, December 18, 2026, 11:59 PM ET** deadline (§10, §12, §5.6). The strength of the submission is that everything runs end-to-end with fixed seeds and the Nevergrad portfolios are tested **honestly out of sample** — walk-forward against equal-weight and minimum-variance baselines, with a robustness sweep over seeds and cost levels — so the video demonstrates a defensible result, not just a plausible story. Exit criterion: final PR submitted **and** video in the course Google Drive, by Fri Dec 18, 11:59 PM ET.
@@ -12,7 +12,7 @@
 - **The video structure is prescribed:** intro → file showcase → Docker execution → open Jupyter → full walkthrough → discuss results → documentation review (tutorial docs and the blog post); steps 1–4 take ~1–2 min, and the majority of time goes to the walkthrough (§10).
 - **Deadline source:** `class_project/README.md`, "Final Submission" (added Dec 5 2026): Fri Dec 18 2026, 11:59 PM ET. Extra time requires an email to the instructor with the TAs in cc.
 - **The §12 Definition-of-Done gates the submission:** builds/runs cleanly; walk-forward folds non-leaking; both baselines and both optimizers (NGOpt, RandomSearch) produce per-fold results; fronts non-dominated and respect the 40% cap; selected portfolios evaluated out of sample (Sharpe, max drawdown, turnover, cumulative net return) vs baselines; robustness sweep (5 seeds × {0,10,25} bps) reported; all six required tasks + chosen bonus produce labeled outputs; docs complete; PR clean; limitations stated (§12).
-- **Dec 18 is buffer:** address any last-minute review comments or re-record if needed before the 11:59 PM ET deadline (§9).
+- **Fri Dec 18:** record the video in the morning and submit the PR and the video by mid-afternoon; the rest of the day, until 11:59 PM ET, is buffer for a re-record or late review comments (§9).
 - **Re-check upstream on Thu Dec 17:** if the template changed, copy the changed template files into the project directory so they stay identical to the template (§4.4). Upstream's `helpers_root` pointed at an unfetchable commit on Dec 11, so a merge was deferred.
 - **Don't leave the merge-ready check to the last hour;** keep commits scoped and the PR clean (§5.6).
 
@@ -25,6 +25,8 @@
 - **Labels:** `verification`, `qa`
 - **Blocked by:** `M8-1`, `M8-2`, `M8-3`
 - **Blocks:** `M9-2`, `M9-3`
+
+**Due.** Thu Dec 17, 2026.
 
 **Context.** Run the full Definition-of-Done gate before recording: everything builds and runs top-to-bottom in the container with fixed seeds, and the PR is clean (§12).
 
@@ -46,6 +48,8 @@
 - **Blocked by:** `M9-1`
 - **Blocks:** `M9-3`
 
+**Due.** Fri Dec 18, 2026 (morning).
+
 **Context.** Record the 10–20 minute video following the prescribed structure, after content is frozen and rehearsed once (§10).
 
 **Deliverables**
@@ -64,6 +68,8 @@
 - **Labels:** `github`, `pr`, `submission`
 - **Blocked by:** `M9-1`, `M9-2`
 - **Blocks:** —
+
+**Due.** Fri Dec 18, 2026, 11:59 PM ET.
 
 **Context.** Submit the final deliverables by the deadline: the clean final PR (fork branch → upstream `master`) and the video uploaded to the course Google Drive (§10, §5.6).
 

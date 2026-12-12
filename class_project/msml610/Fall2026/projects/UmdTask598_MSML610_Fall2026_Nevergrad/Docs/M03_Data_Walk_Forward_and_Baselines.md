@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M3 — Data, Walk-Forward Folds & Baselines`
-> **Timeframe:** Week 3 (Oct 12 – Oct 18) · revised Dec 11: Fri Dec 11
+> **Timeframe:** Fri Dec 11 *(revised Dec 11; originally Week 3, Oct 12 – Oct 18; M3-1 and M3-2 done Oct 25)*
 > **Depends on:** `M2`
 > **Description:**
 > Build the numerical backbone and complete **spec Milestone 1** (container + data + baselines). Acquire clean, aligned daily returns for the nine-ETF basket since 2006 and cache them with a provenance note; define the **walk-forward folds** (5 training years + 1 test year, rolled yearly) as a non-leaking generator; and implement the two baselines — **equal-weight** and **closed-form minimum-variance** — reporting each test year's out-of-sample Sharpe and turnover (§6.1–§6.2). Every downstream estimate (`μ`, `Σ`, the optimization, baseline weights) is fed **only** its fold's training slice. Exit criterion: a per-test-year baseline OOS Sharpe/turnover table, populated from non-leaking folds.
@@ -68,6 +68,8 @@
 - **Labels:** `baselines`, `finance`, `scipy`, `core`
 - **Blocked by:** `M3-2`
 - **Blocks:** `M5-1`
+
+**Due.** Fri Dec 11, 2026.
 
 **Context.** Establish the naive comparators the Nevergrad portfolios must beat. For each fold, compute the equal-weight (`1/N`) and minimum-variance portfolios from the training slice, hold each through the test year with a shared portfolio simulator (monthly rebalancing, 10 bps cost, chained from the previous fold's holdings), and record out-of-sample Sharpe and turnover — the comparison backbone reused in M5 (§6.2). The closed form `w ∝ Σ⁻¹ 1` goes short in every fold (3–5 assets, down to −47%), so the baseline is the long-only minimum-variance portfolio solved with `scipy.optimize`; it is not capped at 40% (it holds 61–82% IEF in every fold).
 

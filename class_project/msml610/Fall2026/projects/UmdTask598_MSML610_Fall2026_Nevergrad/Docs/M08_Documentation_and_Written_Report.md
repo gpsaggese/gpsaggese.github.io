@@ -2,10 +2,10 @@
 
 > **GitHub Milestone**
 > **Title:** `M8 — Documentation & Written Report`
-> **Timeframe:** Week 9 (Nov 23 – Nov 29) *(light week: Thanksgiving Nov 26)* · revised Dec 11: Wed Dec 16 – Thu Dec 17
+> **Timeframe:** Thu Dec 17 *(revised Dec 11; originally Week 9, Nov 23 – Nov 29)*
 > **Depends on:** `M7`
 > **Description:**
-> Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, finish the README, and write the full narrative report per the §14 structure (§8, §14). This is intentionally a lighter week (Thanksgiving falls Nov 26), and it is where the notebooks and report are frozen so the video can be recorded cleanly next week. Exit criterion: README complete and the notebooks read end-to-end as a 60-minute tutorial.
+> Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, finish the README, and write the full narrative report per the §14 structure (§8, §14). It is where the notebooks, README, report, and blog post are frozen (Thu Dec 17) so the video can be recorded cleanly on Fri Dec 18. Exit criterion: README complete and the notebooks read end-to-end as a 60-minute tutorial.
 
 ## Notes
 - **The tutorial IS a graded deliverable.** A reader who knows Python/ML but not Nevergrad should follow both notebooks end-to-end in ~60 minutes (§8).
@@ -23,6 +23,8 @@
 - **Labels:** `documentation`, `notebooks`, `tutorial`
 - **Blocked by:** `M7-3`
 - **Blocks:** `M9-1`
+
+**Due.** Thu Dec 17, 2026.
 
 **Context.** Make `nevergrad.example.ipynb` read as a coherent narrative walkthrough and confirm the API notebook flows cleanly, so the pair works as a ~60-minute tutorial — the graded teaching deliverable (§8).
 
@@ -44,6 +46,8 @@
 - **Blocked by:** `M7-4`
 - **Blocks:** `M9-1`
 
+**Due.** Thu Dec 17, 2026.
+
 **Context.** Complete the README from the M7 draft so setup, usage, API description, and design decisions are all present and clear enough for a new reader to run the project from the README alone (§8).
 
 **Deliverables**
@@ -64,6 +68,8 @@
 - **Blocked by:** `M7-1`, `M7-2`, `M6-2`
 - **Blocks:** `M9-1`
 
+**Due.** Thu Dec 17, 2026.
+
 **Context.** Write the full narrative report following the §14 twelve-section structure, interpreting the results and stating limitations honestly (§14).
 
 **Deliverables**
@@ -83,6 +89,8 @@
 - **Labels:** `documentation`, `blog`
 - **Blocked by:** `M8-2`
 - **Blocks:** `M9-1`
+
+**Due.** Thu Dec 17, 2026.
 
 **Context.** On Dec 5 2026 the course added a blog post to the deliverables of every tutorial (`class_project/README.md`, "Final Submission" → "Blog"). For a tutorial the blog is only a pointer: a short description of the technology and links to the tutorial files, without repeating the tutorial. Step 7 of the video shows it (§10).
 

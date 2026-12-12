@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M5 — Out-of-Sample Evaluation`
-> **Timeframe:** Week 6 (Nov 2 – Nov 8) · revised Dec 11: Mon Dec 14
+> **Timeframe:** Mon Dec 14 *(revised Dec 11; originally Week 6, Nov 2 – Nov 8)*
 > **Depends on:** `M4`
 > **Description:**
 > Test the selected Pareto portfolios on held-out years against the baselines — the honest verdict on whether the Nevergrad portfolios are worth the complexity. In each fold, select the **single front point with the highest training Sharpe**, apply its weights and rebalancing frequency to the next (test) year, and report realized **cumulative net return, out-of-sample Sharpe, maximum drawdown, and turnover** alongside the equal-weight and minimum-variance baselines from M3. Plot the training Pareto fronts (NGOpt vs RandomSearch) and the cumulative net-return curves vs baselines (§6.5). In-sample Pareto-optimality does **not** guarantee out-of-sample performance; this is where that gap is measured. Exit criterion: a per-fold OOS metric table vs baselines plus the cumulative-return figure, computed on test-year data only.
@@ -25,6 +25,8 @@
 - **Blocked by:** `M4-2`, `M3-3`
 - **Blocks:** `M5-2`, `M5-3`
 
+**Due.** Mon Dec 14, 2026.
+
 **Context.** For each fold, pick the highest-training-Sharpe point from the training Pareto front and apply its weights and rebalancing frequency to the next test year, producing the realized return path the metrics are computed from (§6.5).
 
 **Deliverables**
@@ -44,6 +46,8 @@
 - **Labels:** `out-of-sample`, `evaluation`, `reporting`, `core`
 - **Blocked by:** `M5-1`
 - **Blocks:** `M5-3`, `M5-4`, `M6-1`
+
+**Due.** Mon Dec 14, 2026.
 
 **Context.** Compute the realized out-of-sample metrics for the selected Nevergrad portfolio and both baselines, per test year and aggregated, so the results section has concrete numbers to interpret (§6.5).
 
@@ -65,6 +69,8 @@
 - **Blocked by:** `M5-1`, `M5-2`
 - **Blocks:** `M7-1`, `M7-2`
 
+**Due.** Mon Dec 14, 2026.
+
 **Context.** Produce the two required figures: the training Pareto fronts (NGOpt vs RandomSearch) and the cumulative net-return curves of the selected portfolio vs the baselines, generated reproducibly from cached data (§6.5).
 
 **Deliverables**
@@ -84,6 +90,8 @@
 - **Labels:** `benchmark`, `finance`, `stretch`
 - **Blocked by:** `M5-2`
 - **Blocks:** —
+
+**Due.** Mon Dec 14, 2026.
 
 **Context.** Optional extra comparator: add a passive buy-and-hold benchmark (e.g. 100% SPY, or a static 60/40 equity/bond mix drawn from the basket) to the out-of-sample comparison, as a familiar reference point beyond the two naive baselines. Clearly gated; SPY is already an asset in the basket, so frame it as a single-asset reference, not a new data source (§6.5).
 
