@@ -4,7 +4,7 @@
 - Team: Aditi Karanjkar (@aditik168), Rithvik Kommareddy (@rkommare)
 - GitHub issue: [#850](https://github.com/gpsaggese/gpsaggese.github.io/issues/850)
 - Project description:
-  [`research/ideas/in_progress.Comparison_of_Data_Science_Agents.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.Comparison_of_Data_Science_Agents.md)
+  [`research/ideas/Comparison_of_Data_Science_Agents.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Comparison_of_Data_Science_Agents.md)
 
 ## Goal
 

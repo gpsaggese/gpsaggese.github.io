@@ -4,7 +4,7 @@
   run can be measured by restarting the run from a checkpoint, and that a cheap
   predictor of that effect is feasible
   - Proposal:
-    [`draft.Counterfactual_Attribution_of_Agent_Failures.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Counterfactual_Attribution_of_Agent_Failures.md)
+    [`Counterfactual_Attribution_of_Agent_Failures.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Counterfactual_Attribution_of_Agent_Failures.md)
   - Issue: [#677](https://github.com/gpsaggese/gpsaggese.github.io/issues/677)
 - Priority: Milestone 4, a cheap predictor of which steps matter and a test of
   whether acting on it improves outcomes

@@ -48,7 +48,7 @@ Here are the instructions for the class project.
   - Present your project in a video
 - Resources:
   - [Tutorial descriptions](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions)
-    - [Summary](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md)
+    - [Summary](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md)
     - [DATA605](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions/DATA605),
       [MSML610](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions/MSML610)
   - [Project template](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_template)
@@ -61,10 +61,10 @@ Here are the instructions for the class project.
 
 1. The projects available are the ones not marked `DONE` in the project description
    list:
-   - [DATA605 projects](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md#data605-big-data-systems)
-   - [MSML610 projects](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md#msml610-advanced-machine-learning)
+   - [DATA605 projects](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md#data605-big-data-systems)
+   - [MSML610 projects](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md#msml610-advanced-machine-learning)
 2. There are more packages that would be interesting to study, listed in
-   [all_projects.md](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/all_projects.md)
+   [all_projects.md](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/all_projects.md)
    - These are available only on request, since a project description needs to be
      written first
 3. Improve an old tutorial or project:
@@ -87,11 +87,11 @@ Here are the instructions for the class project.
 - To select a project you need to use its description
   1. For a small research project use a link selected from
      https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/README.md
-     - E.g., https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.AI_Architecture_Decision_Support.md
-       for the project "draft.AI_Architecture_Decision_Support.md"
+     - E.g., https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/AI_Architecture_Decision_Support.md
+       for the project "AI_Architecture_Decision_Support.md"
   2. For a tutorial use a link selected from the lists
-     [DATA605](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md#data605-big-data-systems)
-     [MSML610](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md#msml610-advanced-machine-learning)
+     [DATA605](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md#data605-big-data-systems)
+     [MSML610](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md#msml610-advanced-machine-learning)
       - E.g., enter the link
         https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/MSML610/Hyperopt_Project_Description.md
         for "Hyperopt"

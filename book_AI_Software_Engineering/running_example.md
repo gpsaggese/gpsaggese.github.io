@@ -7,16 +7,16 @@
   - Chapter 10 uses it as the code to read and explain
   - Chapters 11-12 use it as the feature to plan and architect
   - Chapter 13 uses it as the code to refactor by design principles
-  - Chapters 14-17 use it as the product to track, review, containerize, and
-    release
-  - Chapter 18 uses it as the code to harden with robustness techniques
+  - Chapter 14 uses it as the code to keep healthy as features pile up
+  - Chapters 15-18 use it as the product to track, review, containerize, and release
+  - Chapter 19 uses it as the code to harden with robustness techniques
 - Why `shortlink` won over `ledgerlite` and `docsearch`
   - It is the only candidate that is a deployed service
-    - Chapters 16 and 17 get a real container, a health check, and a release gate
+    - Chapters 17 and 18 get a real container, a health check, and a release gate
   - It fills gaps that `book_map.md` marks as not covered
-    - Canary analysis, automated rollback, and production incident loops (chapter 17)
+    - Canary analysis, automated rollback, and production incident loops (chapter 18)
     - Service boundaries and scalability trade-offs (chapter 12)
-  - Its security flaws give chapters 09 and 15 high-stakes debug and review targets
+  - Its security flaws give chapters 09 and 16 high-stakes debug and review targets
 - The rejected candidates are in `Alternatives Considered`
 
 # The Example
@@ -68,7 +68,7 @@
   - Reset to `v0`, run the prompt, and score the output with the oracles above
 - Scoring one run
   - Tests pass or fail
-  - Seeded flaw found or missed (chapters 10 and 15)
+  - Seeded flaw found or missed (chapters 10 and 16)
   - Diff size and cost (chapter 02)
 
 ## Chapter Fit
@@ -90,11 +90,12 @@
 | 11   | Write PRD, design, and plan for aliases, rate limiting, analytics    | Docs follow the project templates              |
 | 12   | Set the layers and write an ADR: SQLite versus Postgres              | No import cycle, dependency direction holds    |
 | 13   | Refactor the collision-handling code into one deep module            | Tests stay green, the public interface shrinks |
-| 14   | Issues, sub-issues, and stacked PRs for the Part III features        | Each PR passes the tests on its own            |
-| 15   | Review a PR that redirects to any URL (open redirect)                | Seeded flaw found by the AI, then the human    |
-| 16   | Build the container image and run it                                 | Smoke test passes inside the container         |
-| 17   | CI with fast and slow tiers, coverage gate, release on tag, canary   | A planted failure is blocked by the gates      |
-| 18   | Add input validation, a storage timeout, and an idempotent create    | Bad input fails fast, a retry makes one link   |
+| 14   | Sync docs after aliases, rename a module, upgrade a dependency       | Tests green, README runs, no stale reference   |
+| 15   | Issues, sub-issues, and stacked PRs for the Part III features        | Each PR passes the tests on its own            |
+| 16   | Review a PR that redirects to any URL (open redirect)                | Seeded flaw found by the AI, then the human    |
+| 17   | Build the container image and run it                                 | Smoke test passes inside the container         |
+| 18   | CI with fast and slow tiers, coverage gate, release on tag, canary   | A planted failure is blocked by the gates      |
+| 19   | Add input validation, a storage timeout, and an idempotent create    | Bad input fails fast, a retry makes one link   |
 
 ## Risks and Mitigations
 
@@ -102,13 +103,13 @@
   - Use SQLite and the framework test client: no external service
   - Ship a `Makefile` or `invoke` target that runs everything in one command
 - Security flaws can pull the discussion away from the workflow topic
-  - Plant flaws only in chapters 09 and 15
+  - Plant flaws only in chapters 09 and 16
   - Keep the fix of each flaw to a few lines
 - Framework boilerplate makes generated diffs noisy and hard to compare
   - Pin one framework and its version in the starter repo
   - Keep `v0` to a few small modules
 - Less reuse of existing repo material than `docsearch`
-  - Reuse the Docker and CI docs cited in chapters 16 and 17 of `book_map.md`
+  - Reuse the Docker and CI docs cited in chapters 17 and 18 of `book_map.md`
 - Borrow from `ledgerlite`
   - Property tests on invariants, e.g., short codes are unique and decode back to the
     URL
@@ -117,16 +118,16 @@
 # Selection Criteria
 
 - Derived from the chapter goals in `book_map.md`
-  - **Chapter coverage**: the system gives a concrete task for each of chapters 01-18
+  - **Chapter coverage**: the system gives a concrete task for each of chapters 01-19
   - **Deterministic oracle**: tests, golden files, or a linter decide if a prompt
     worked
     - Needed to reuse the example as "unit tests" for the book prompts
   - **Seedable defects**: a bug or a design flaw can be planted for chapters 09, 10,
-    and 15
+    and 16
   - **Architecture richness**: enough modules and layers for chapter 12, not so many
     that a reader gets lost
-  - **Delivery fit**: the system maps onto the Docker and CI/CD flows of chapters
-    16 and 17
+  - **Delivery fit**: the system maps onto the Docker and CI/CD flows of chapters 17
+    and 18
   - **Low setup cost**: a reader runs it with no paid service and no cloud account
   - **Reuse of repo material**: the repo already holds docs, skills, or tools about
     the topic
@@ -155,7 +156,7 @@
 | **Total (max 35)**     | **27**               | **29**       | **23**      |
 
 - `ledgerlite` scored higher on paper
-  - The decision weights delivery fit and the gaps in chapters 12 and 17 above the
+  - The decision weights delivery fit and the gaps in chapters 12 and 18 above the
     cheaper setup
 
 ## `ledgerlite`: a Double-Entry Ledger CLI
@@ -167,13 +168,13 @@
 - Strengths:
   - Strongest oracles: golden-file reports and property tests on the invariant
   - Lowest setup cost: no server, no key, no cloud account
-  - A CLI matches the dockerized executables of chapter 16
+  - A CLI matches the dockerized executables of chapter 17
 - Why not chosen:
-  - No running service, so chapter 17 monitoring and rollback stay uncovered
+  - No running service, so chapter 18 monitoring and rollback stay uncovered
   - Dry domain
   - Single-user tool: no concurrency or security stories
 
-## `docsearch`: Question Answering over Markdown Docs
+## `docsearch`: Question Answering Over Markdown Docs
 
 - What it is: a CLI that indexes a directory of Markdown files and answers a question
   with cited passages

@@ -682,7 +682,7 @@ caption=The handler (rose) should talk to its friend the store (blue), not reach
   - Let unexpected errors raise: do not catch what you cannot handle
 
 - @Remark@: the full set of defenses (timeouts, retries, observability) is
-  covered in detail in Lesson 18.01
+  covered in detail in Lesson 19.01
 
 * Define Errors Out of Existence
 // From:

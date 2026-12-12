@@ -916,7 +916,7 @@ caption=A golden file test either updates the stored output (blue) or compares w
 - @Key idea@: the tier sets how often a test gives feedback, so an agent in a
   loop runs the fast tier after each edit
 
-- @Remark@: the CI pipeline for the tiers is covered in detail in Lesson 17.01
+- @Remark@: the CI pipeline for the tiers is covered in detail in Lesson 18.01
 
 * Writing Tests With an Agent
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1223 '* Writing and Extending Unit Tests with AI'
@@ -1048,8 +1048,8 @@ coverage:
 
 * Mutation Testing
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1165 '* Mutation Testing: Verifying That Tests Actually Assert'
-// From: research/ideas/draft.Comparison_of_Testing_Agents.md:87 '## Research Topics'
-// From: research/ideas/draft.Use_agents_for_unit_test_coverage.md:48 '## Implementation plan'
+// From: research/ideas/Comparison_of_Testing_Agents.md:87 '## Research Topics'
+// From: research/ideas/Use_agents_for_unit_test_coverage.md:48 '## Implementation plan'
 
 - @Definition@: **mutation testing** plants a small fault, a **mutant**, in the
   code and reruns the tests _(DeMillo et al., 1978; Jia et al., 2011)_

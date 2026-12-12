@@ -465,7 +465,7 @@ split (top), and daily raw returns with a robust band of 8 (bottom)_
 :::
 
 * Leakage: A Weak Spot of Agents
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:69 '## Key Examples'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:69 '## Key Examples'
 // From: research/agentic_data_science/agentic_data_science.report.md:121 '# 7. Where Agents Still Fail'
 // From: msml610/lectures_source/Lesson02.3-ML_Techniques_Input_Processing.smd:335 '* Fit on Train, Apply to Validation and Test'
 
@@ -893,7 +893,7 @@ digraph AgentLoop {
 * Where Agents Fail
 // From: research/agentic_data_science/sota_eda.md:821 '### Common failure modes observed in benchmarks and deployments'
 // From: research/agentic_data_science/agentic_data_science.report.md:121 '# 7. Where Agents Still Fail'
-// From: research/ideas/draft.Benchmarking_Data_Science_Agents.md:40 '### Benchmark Landscape'
+// From: research/ideas/Benchmarking_Data_Science_Agents.md:40 '### Benchmark Landscape'
 
 \begingroup \scriptsize
 ```{=typst}
@@ -929,7 +929,7 @@ digraph AgentLoop {
 * Generated EDA Notebooks
 // From: research/agentic_data_science/agentic_eda.notes.md:3 '## Goals'
 // From: research/agentic_data_science/sota_eda.md:865 '### Reproducibility, safety, and evaluation recommendations'
-// From: research/ideas/in_progress.Comparison_of_Data_Science_Agents.md:126 '## Implementation plan'
+// From: research/ideas/Comparison_of_Data_Science_Agents.md:126 '## Implementation plan'
 // From: book_springer/lectures_source/Lesson15.1_Deployment_Monitoring_And_Adaptation.smd:69 '* From Notebook to Production: The Gap'
 
 - @Goal@: the output of an EDA agent is a notebook that runs without the agent

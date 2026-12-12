@@ -43,12 +43,13 @@
   - 11, Planning Software
   - 12, Software Architecture Guidelines
   - 13, Principles of Good Software Design
+  - 14, Tending the Code
 - From Pull Request to Production
-  - 14, GitHub Projects and Workflows
-  - 15, Reviewing Pull Requests
-  - 16, Releasing and Docker
-  - 17, Setting CI/CD for AI
-  - 18, Foundations of Robust Software
+  - 15, GitHub Projects and Workflows
+  - 16, Reviewing Pull Requests
+  - 17, Releasing and Docker
+  - 18, Setting CI/CD for AI
+  - 19, Foundations of Robust Software
 
 ## All Lesson Materials
 
@@ -63,7 +64,6 @@
 - `.github/workflows/*.yml` (CI workflows of this repo)
 - `book_AI_Software_Engineering/resources.md`
 - `book_AI_Software_Engineering/running_example.md` (the running example)
-- `book_AI_Software_Engineering/plan.history.md` (era-by-era history outline)
 - `book_AI_Software_Engineering/lectures_source/claude_code.md`
 - `book_Agentic_AI/lectures_source/*.smd`
 - The book's own decks (`book_AI_Software_Engineering/lectures_source/*.smd`) are
@@ -99,20 +99,22 @@
 | 11: Planning Software                             | Lesson11.01_Planning_Software.smd                  |          |           |          |      |
 | 12: Software Architecture Guidelines              | Lesson12.01_Software_Architecture_Guidelines.smd   |          |           |          |      |
 | 13: Principles of Good Software Design            | Lesson13.01_Principles_of_Good_Software_Design.smd |          |           |          |      |
+| 14: Tending the Code                              |                                                    |          |           |          |      |
 | **Part IV: From Pull Request to Production**      |                                                    |          |           |          |      |
-| 14: GitHub Projects and Workflows                 | Lesson14.01_GitHub_Projects_and_Workflows.smd      |          |           |          |      |
-| 15: Reviewing Pull Requests                       |                                                    |          |           |          |      |
-| 16: Releasing and Docker                          |                                                    |          |           |          |      |
-| 17: Setting CI/CD                                 |                                                    |          |           |          |      |
-| 18: Foundations of Robust Software                |                                                    |          |           |          |      |
+| 15: GitHub Projects and Workflows                 | Lesson15.01_GitHub_Projects_and_Workflows.smd      |          |           |          |      |
+| 16: Reviewing Pull Requests                       |                                                    |          |           |          |      |
+| 17: Releasing and Docker                          |                                                    |          |           |          |      |
+| 18: Setting CI/CD                                 |                                                    |          |           |          |      |
+| 19: Foundations of Robust Software                |                                                    |          |           |          |      |
 
 ## TODOs
 
 - Split the shared deck `Tools_source.smd` into per-chapter decks, or keep it as the
-  shared deck for chapters 09, 11, 12, 15, 16, and 17
+  shared deck for chapters 09, 11, 12, 16, 17, and 18
 - Write a dedicated deck for chapter 10
+- Write a deck for chapter 14
 - Resolve the `TODO(gp): Check` notes in the decks of chapters 00, 02, 05, 07, 08,
-  and 14, then fill their `Slides %`
+  and 15, then fill their `Slides %`
 
 # Detailed TOC
 
@@ -169,9 +171,6 @@
 
 ### Lesson Materials
 
-- `book_AI_Software_Engineering/plan.history.md`
-  - [80%]: the ten eras, their tools and practices, open questions, patterns across
-    eras
 - _Not covered_
   - [20%]: cost-of-change data, essential versus accidental complexity, Conway's law,
     empirical studies of AI coding tools
@@ -215,13 +214,13 @@
   - [30%]: tokenization, attention, context window, KV cache, decoding
 - `website/docs/blog/posts/how_to.LLM_effort.md`
   - [20%]: reasoning effort, token billing, a code generation example
-- `research/ideas/draft.Create_LLM_Benchmark_for_thoroughness.md`
+- `research/ideas/Create_LLM_Benchmark_for_thoroughness.md`
   - [15%]: benchmark design for multi-site tasks
 - `book_Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd`
   - [15%]: chain-of-thought as serial computation, limits of self-correction
 - `website/docs/blog/posts/draft.LLM_issues.md`
   - [10%]: LLMs as interpolators, correction loops
-- `research/ideas/draft.Skill_vs_Luck_in_Agent_Benchmarks.md`
+- `research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md`
   - [10%]: noise in agent benchmark scores
 - _Not covered_
   - [45%]: code model families, code-specific training data, SWE-bench results,
@@ -271,7 +270,7 @@
   - [70%]: Claude Code surfaces, integrations, and working away from a terminal
 - `website/docs/blog/posts/draft.pidev_vs_claude_code_comparison.md`
   - [55%]: pi.dev versus Claude Code: core concepts and workflows
-- `research/ideas/in_progress.Comparison_of_Coding_Agents.md`
+- `research/ideas/Comparison_of_Coding_Agents.md`
   - [50%]: comparison of coding agents
 - `website/docs/blog/posts/draft.survey.tools_to_generate_sw_with_agents.md`
   - [40%]: orchestrators, managed platforms, spec-driven tools
@@ -283,13 +282,13 @@
   - [30%]: tool overview, when to use each tool, cost tracking
 - `helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`
   - [25%]: a Claude Code PR workflow with worktrees and small steps
-- `research/ideas/draft.Tutorial_claude_agent_sdk.md`
+- `research/ideas/Tutorial_claude_agent_sdk.md`
   - [25%]: building agents with the Claude Agent SDK
 - `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - [20%]: running Claude Code tasks on GitHub and choosing an execution mode
 - `website/docs/blog/posts/how_to.Use_Claude_Code_with_Openrouter.md`
   - [20%]: running the Claude Code harness with other models
-- `research/ideas/draft.Document_MCP.md`
+- `research/ideas/Document_MCP.md`
   - [20%]: Model Context Protocol
 - `book_Agentic_AI/lectures_source/Lesson03.1-History_of_LLM_Agents.smd`
   - [15%]: ReAct, acting on the world, early agent failures
@@ -399,17 +398,17 @@
 - `book_Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd`
   - [45%]: chain-of-thought variants, self-consistency, tree of thought, premise
     order
-- `research/ideas/draft.Prompt_fine_tuning.md`
+- `research/ideas/Prompt_fine_tuning.md`
   - [40%]: automated input/output loop to tune a prompt
 - `book_Agentic_AI/lectures_source/Lesson06.1-Inference_time_techniques.smd`
   - [30%]: LLMs as optimizers, prompt optimization against a grounded score
 - `.claude/templates/ai.instruction_template.md`
   - [30%]: patterns for writing an AI instruction file
-- `research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md`
+- `research/ideas/Measuring_Quality_of_Skills_and_Prompts.md`
   - [30%]: measuring the quality of a prompt
 - `website/docs/blog/posts/draft.how_to.Compress_LLM_in_out_tokens.md`
   - [25%]: terse prompts and terse output to cut tokens
-- `research/ideas/draft.How_to_measure_LLM_compliance.md`
+- `research/ideas/How_to_measure_LLM_compliance.md`
   - [25%]: measuring instruction-following compliance
 - `book_Agentic_AI/lectures_source/Lesson03.1-History_of_LLM_Agents.smd`
   - [25%]: in-context learning, from prompting to acting, ReAct traces
@@ -417,7 +416,7 @@
   - [20%]: prompts as decorated functions: classification and extraction
 - `helpers_root/docs/tools/helpers/all.hllm.explanation.md`
   - [20%]: LLM calls with caching, cost, and testing
-- `research/ideas/draft.Create_script_to_apply_prompt_in_chunks.md`
+- `research/ideas/Create_script_to_apply_prompt_in_chunks.md`
   - [15%]: apply one prompt to a file in chunks
 - `website/docs/blog/posts/in_30_mins.helpers_llm_cli.md`
   - [15%]: prompting from the command line
@@ -482,11 +481,11 @@
   - [30%]: mapping from file type to rules and templates
 - `.claude/skills/skill.auto_add/SKILL.md`
   - [25%]: update a skill from lessons learned in Git history
-- `research/ideas/draft.Unit_Testing_LLM_Skills.md`
+- `research/ideas/Unit_Testing_LLM_Skills.md`
   - [25%]: unit tests for LLM skills
 - `.claude/skills/skill.check_refs/SKILL.md`
   - [20%]: check the references between skills and rules
-- `research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md`
+- `research/ideas/Measuring_Quality_of_Skills_and_Prompts.md`
   - [20%]: quality metrics for skills
 - `website/docs/blog/posts/draft.how_to.Enforce_rules_in_Claude_Code.md`
   - [20%]: hooks that force the agent to load the rules for a file type
@@ -546,7 +545,7 @@
   - [30%]: the human criticizes the plan before execution
 - `helpers_root/docs/coding/all.submit_code_for_review.how_to_guide.md`
   - [25%]: edit code written by AI, test in layers
-- `research/ideas/draft.How_to_measure_LLM_compliance.md`
+- `research/ideas/How_to_measure_LLM_compliance.md`
   - [20%]: measuring how well an LLM follows instructions
 - `.claude/skills/task.criticize/SKILL.md`
   - [20%]: criticize a plan before execution
@@ -556,7 +555,7 @@
   - [20%]: author and reviewer points of view
 - `website/docs/blog/posts/draft.article.2026.Ribeiro_et_al.Why_Should_I_Trust_You.md`
   - [15%]: when to trust a model prediction
-- `research/ideas/draft.Counterfactual_Attribution_of_Agent_Failures.md`
+- `research/ideas/Counterfactual_Attribution_of_Agent_Failures.md`
   - [15%]: attributing failures to agent steps
 - `helpers_root/docs/work_organization/all.use_github.how_to_guide.md`
   - [15%]: PR review and addressing review comments
@@ -633,7 +632,7 @@
   - [40%]: code quality, unit testing, and coverage (section outline)
 - `.claude/skills/testing.reach_coverage/SKILL.md`
   - [35%]: raise unit test coverage toward 100 percent
-- `research/ideas/draft.Use_agents_for_unit_test_coverage.md`
+- `research/ideas/Use_agents_for_unit_test_coverage.md`
   - [35%]: agents that raise unit test coverage
 - `helpers_root/docs/tools/git/all.git_hooks.how_to_guide.md`
   - [35%]: install pre-commit hooks and skip the checks
@@ -641,7 +640,7 @@
   - [30%]: the linter as a GitHub workflow
 - `helpers_root/docs/tools/codebase/all.imports_and_packages.how_to_guide.md`
   - [30%]: package goals, hierarchy, cycle prevention
-- `research/ideas/draft.Comparison_of_Testing_Agents.md`
+- `research/ideas/Comparison_of_Testing_Agents.md`
   - [30%]: comparison of AI testing agents
 - `.claude/skills/coding.fix_type_hints/SKILL.md`
   - [30%]: fix type hints to follow the typing conventions
@@ -653,7 +652,7 @@
   - [25%]: a hook that runs Ruff after every edit
 - `.claude/skills/coding.fix_docstring/SKILL.md`
   - [20%]: fix Python docstrings
-- `research/ideas/draft.Codebase_autocleanup.md`
+- `research/ideas/Codebase_autocleanup.md`
   - [20%]: TODO-driven codebase cleanup by agents
 - `website/docs/blog/posts/draft.how_to.VS_Code_Quick_Fix.md`
   - [15%]: linter output as quickfix entries
@@ -697,11 +696,11 @@
   - [55%]: conventions for writing docs
 - `helpers_root/docs/documentation_meta/all.diataxis.explanation.md`
   - [50%]: tutorial, how-to guide, reference, explanation
-- `research/ideas/draft.Comparison_of_Documentation_Agents.md`
+- `research/ideas/Comparison_of_Documentation_Agents.md`
   - [45%]: comparison of AI code documentation agents
 - `helpers_root/docs/documentation_meta/all.architecture_diagrams.explanation.md`
   - [40%]: C4 levels, PlantUML conventions, class diagrams
-- `research/ideas/draft.Use_agents_to_update_repo_doc.md`
+- `research/ideas/Use_agents_to_update_repo_doc.md`
   - [40%]: agents that keep repo docs up to date
 - `.claude/skills/readme_dir.rules.md`
   - [40%]: README for a directory with executables
@@ -781,7 +780,7 @@
   - [55%]: self-debugging, grounded versus self-judged feedback, verifier design
 - `.claude/skills/pytest.rules.md`
   - [45%]: root-cause diagnosis, fix plan, verification of a fix
-- `research/ideas/draft.Comparison_of_Debugging_Agents.md`
+- `research/ideas/Comparison_of_Debugging_Agents.md`
   - [45%]: comparison of AI code debugging agents
 - `.claude/skills/pytest.fix_local_tests/SKILL.md`
   - [40%]: analyze and fix failing local tests
@@ -799,7 +798,7 @@
   - [25%]: make the local tests pass for a PR
 - `helpers_root/docs/coding/all.coding_style.how_to_guide.md`
   - [25%]: logging levels, assertions, and reporting warnings
-- `research/ideas/draft.Counterfactual_Attribution_of_Agent_Failures.md`
+- `research/ideas/Counterfactual_Attribution_of_Agent_Failures.md`
   - [25%]: attributing agent failures to steps
 - `website/docs/blog/posts/draft.TIL.Apple_container_running_notebook.md`
   - [20%]: a worked debugging story: problem, root cause, fix
@@ -820,8 +819,8 @@
 
 # Part III: Understanding, Planning, and Design
 
-- Part III covers reading existing code, planning the work, and designing the
-  structure
+- Part III covers reading existing code, planning the work, designing the structure,
+  and tending the code over time
 
 ## 10: Reviewing Existing Code
 
@@ -864,7 +863,7 @@
   - [45%]: document classes, functions, and relationships of a file
 - `.claude/skills/coding.find_doc/SKILL.md`
   - [40%]: find and summarize docs for a dir, file, class, or function
-- `research/ideas/draft.Code_Visualization.md`
+- `research/ideas/Code_Visualization.md`
   - [40%]: visualizing Python codebases
 - `helpers_root/docs/coding/all.code_design.how_to_guide.md`
   - [35%]: design philosophy, invariants, pure functions, and roles
@@ -1018,7 +1017,7 @@
   - [50%]: package goals, hierarchy, cycle prevention, anatomy of a package
 - `.claude/skills/sw_project.write_design/SKILL.md`
   - [45%]: write design docs before the code
-- `research/ideas/draft.AI_Architecture_Decision_Support.md`
+- `research/ideas/AI_Architecture_Decision_Support.md`
   - [45%]: AI support for architecture decisions
 - `helpers_root/docs/tools/dev_system/all.create_a_runnable_dir.how_to_guide.md`
   - [40%]: create a runnable dir as a sub-directory under a super-repo
@@ -1026,7 +1025,7 @@
   - [40%]: package structure, import cycle detection, single versus multiple repo
 - `helpers_root/docs/tools/dev_system/all.create_a_super_repo_with_helpers.how_to_guide.md`
   - [35%]: create a super-repo with the helpers sub-repo
-- `research/ideas/draft.AI_Technical_Debt_Management.md`
+- `research/ideas/AI_Technical_Debt_Management.md`
   - [35%]: quantifying and remediating technical debt with AI
 - `website/docs/blog/posts/draft.monorepo_vs_multirepo.md`
   - [30%]: monorepo versus multirepo trade-offs
@@ -1040,7 +1039,7 @@
   - [25%]: thin environment shared across repos
 - `.claude/skills/skill.add_architecture/SKILL.md`
   - [25%]: add a rule to the architecture rules
-- `research/ideas/draft.Code_Visualization.md`
+- `research/ideas/Code_Visualization.md`
   - [20%]: visualizing Python codebases
 - `.claude/skills/coding.make_function_private/SKILL.md`
   - [15%]: mark functions private or public
@@ -1118,18 +1117,87 @@
 - Chapter 12 has a `Design Philosophy` topic that overlaps with this chapter (KISS,
   encapsulate what changes, pure functions)
 
+## 14: Tending the Code
+
+### Goals
+
+- Treat code upkeep as steady, scheduled work, not a one-off cleanup project
+- Detect and fix drift between code, docs, tests, and agent instructions
+- Track technical debt and pay it down in small PRs that an AI writes and a human
+  reviews
+
+### Topics
+
+- Why Code Rots
+  - Software entropy, Lehman's laws, and broken windows
+  - Why AI speeds up both writing and rotting code
+- Technical Debt
+  - The debt quadrant: deliberate versus inadvertent, prudent versus reckless
+  - Recording debt: owned TODOs, debt issues, and todo queues
+  - Paying debt down: the boy-scout rule, a debt budget per sprint, and small PRs
+- Keeping Docs and Code in Sync
+  - What drifts: docstrings, READMEs, diagrams, `CLAUDE.md`, skills, and derived
+    files
+  - Detecting drift: reference checks, executable docs, and CI checks
+- Mechanical Refactoring with AI
+  - Renames, moves, and deletes with references updated across repos
+  - Dead code, unused dependencies, bloated imports, and thin wrappers
+  - Tests and golden files as the guard for unchanged behavior
+- Dependency and Toolchain Upkeep
+  - Automated upgrade PRs (Dependabot, Renovate), lockfiles, and deprecations
+  - Language, framework, and base-image migrations
+- Scheduled Maintenance with Agents
+  - Recurring sweeps: lint, stale PRs, and doc sync
+  - Guardrails: small diffs, review, and rollback
+- Measuring Code Health
+  - Churn and complexity hotspots, coverage trend, and stale TODO count
+
+### TODO
+
+- [ ] Write the deck `Lesson14.01_Tending_the_Code.smd`
+- [ ] Read these candidates, then move the ones that apply to `### Lesson Materials`
+      with their coverage
+  - `research/ideas/AI_Technical_Debt_Management.md` (also cited by chapter 12)
+  - `research/ideas/Comparison_of_Refactoring_Agents.md`
+  - Refactoring skills: `coding.rename`, `git.move`, `git.delete`,
+    `git.update_references`, `coding.fix_inline`, `coding.fix_bloated_imports`,
+    `coding.fix_constants`, `coding.reorg_functions`, `notebook.delete_dead_code`
+  - Debt-tracking skills: `todo.add`, `todo.execute_next`, `todo.move_done`,
+    `todo.annotate_with_ai`, `github_pr.audit_open`
+  - Sync skills: `readme_dir.create`, `skill.auto_add`, `slides.update_from_source`,
+    `book_chapter.update_from_source`
+- [ ] Decide what moves here from chapter 08 `Maintaining Docs` and chapter 05
+      `Maintaining Skills`, and leave a cross reference in each
+
+### Slides
+
+- N/A: no dedicated deck yet
+
+### Lesson Materials
+
+// TODO(gp): Fill the lesson materials
+- _Not covered_
+  - [100%]: all topics, until the candidates in `### TODO` are read
+
+### Notes
+
+- Overlaps: chapter 05 `Maintaining Skills`, chapter 08 `Maintaining Docs`, and
+  chapter 13 `Design Strategically` (leave code cleaner)
+  - This chapter owns the recurring practice, and the others keep the one-time how-to
+- The `shortlink` task for this chapter is in `running_example.md`
+
 # Part IV: From Pull Request to Production
 
 - Part IV covers how a change moves from an issue and a PR, through review, to a
   released container, and what keeps it robust
 
-## 14: GitHub Projects and Workflows
+## 15: GitHub Projects and Workflows
 
 ### Goals
 
 - Set up a GitHub project with a lean four-status board
 - Name, file, and close issues with consistent conventions
-- Keep a clean PR history with Git branching and rebasing
+- Keep a clean PR history with branching, rebasing, and stacked PRs
 
 ### Topics
 
@@ -1142,20 +1210,20 @@
 - Automation
   - Built-in workflows and GitHub Actions automations
   - Syncing project templates
+  - Branch protection and code ownership
 - Git Branching
   - Branches, merges, rebase, and the golden rule of rebasing
   - Centralized and forking workflows
+- Stacked PRs
+  - Building a stack, fixing an earlier layer, merging bottom-up
+  - When to stack, and splitting a large branch into PRs
 - Parent and Sub-Issues
   - Splitting work across issues
 
-### TODO
-
-- [ ] Write a deck on branch protection and code ownership
-
 ### Slides
 
-- `book_AI_Software_Engineering/lectures_source/Lesson14.01_GitHub_Projects_and_Workflows.smd`
-  (the PR lifecycle is covered in chapter 15)
+- `book_AI_Software_Engineering/lectures_source/Lesson15.01_GitHub_Projects_and_Workflows.smd`
+  (the PR lifecycle is covered in chapter 16)
 
 ### Lesson Materials
 
@@ -1185,7 +1253,7 @@
   - [40%]: execute tasks as a stack of branches and PRs
 - `website/docs/blog/posts/draft.how_to.i_git_merge_master.md`
   - [35%]: three flows for catching up with master
-- `research/ideas/draft.Codebase_automerge.md`
+- `research/ideas/Codebase_automerge.md`
   - [35%]: automate stacked-PR splitting and sequential merging
 - `.claude/skills/task.restack/SKILL.md`
   - [30%]: propagate reviewed changes down a PR stack
@@ -1200,23 +1268,30 @@
 - `.claude/skills/git.merge_conflicts/SKILL.md`
   - [20%]: resolve merge, rebase, and cherry-pick conflicts
 - _Not covered_
-  - [10%]: branch protection, code ownership
+  - [5%]: the `CODEOWNERS` file
 
-## 15: Reviewing Pull Requests
+## 16: Reviewing Pull Requests
 
 ### Goals
 
+- Define the gates a PR must pass before a human reviews it
 - Review a PR with an AI reviewer and then with a human reviewer
 - Compare AI code review tools by features, price, and fit
 - Address review comments with small follow-up commits
 
 ### Topics
 
+- Pre-Review Gates
+  - Automated gates: CI, tests, coverage, lints, type checks, security scans
+  - Author gates: scope, description, self-review, fresh clone, AI review
+  - Anti-gaming gates: no skipped tests, changed goldens, or lowered thresholds
+- Review Hierarchy
+  - Eight levels, from lints to problem fit, ordered by cost to fix
+  - Automate from the bottom, review from the top
 - Review Workflow
   - Filing and reviewing a PR, labels, and review states
   - Addressing a review comment
 - AI Reviewer Tools
-  - The `ai_review` tool and its workflows
   - GitHub Copilot review, Graphite, CodeRabbit, and Deepcode
 - Reviewer Rules and Prompts
   - Checking a PR against the repo rules
@@ -1261,14 +1336,47 @@
   - [20%]: get the PR to a state that can be reviewed and merged
 - `helpers_root/docs/planning/all.plan_work.how_to_guide.md`
   - [20%]: from idea to merged PR, review and merge
-- `research/ideas/draft.Codebase_automerge.md`
+- `research/ideas/Codebase_automerge.md`
   - [15%]: automated sequential merging of PRs
 - `.github/workflows/claude.yml`
   - [15%]: the workflow that runs Claude on issues and PRs
 - _Not covered_
   - [15%]: measured review quality, reviewing AI-written PRs at scale
 
-## 16: Releasing and Docker
+### Notes
+
+- Review hierarchy, ordered from cheapest to most expensive to fix
+  - Automate the cheap levels at the bottom
+  - Reviewers start at the top, because a design comment can make line-level
+    comments pointless
+
+| Level | Problem class        | What to check                                                                                           | Caught by                                               |
+| ----- | -------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 0     | Lints and formatting | Style, import order, line length, unused variables, type errors                                         | Formatter, linter, type checker (pre-commit / CI)       |
+| 1     | Cosmetics            | Naming, docstrings, comments, typos, log and error messages, dead code, following team conventions      | Mostly automatable (AI), with a quick human pass        |
+| 2     | Local readability    | Function length, clarity over cleverness, duplication, idioms, reuse of existing helpers                | Reviewer, AI-assisted                                   |
+| 3     | Correctness          | Logic bugs, edge cases, off-by-one errors, error handling, resource leaks, concurrency, invariants      | Reviewer and tests                                      |
+| 4     | Testing              | Tests exist, test behavior rather than implementation, cover edge cases, little mocking, deterministic  | Reviewer and coverage tools                             |
+| 5     | API and design       | Interfaces, abstractions, module boundaries, coupling, dependencies, fit with the existing architecture | Senior reviewer                                         |
+| 6     | Non-functional       | Performance, scalability, security, observability, backward compatibility, migrations                   | Specialist reviewer                                     |
+| 7     | Problem fit          | Is this the right problem? Is the change needed? Is the scope right, or should the PR be split?         | Author and reviewer, ideally before any code is written |
+
+- Automate from the bottom, review from the top
+  - Every level a tool can handle is one a human does not have to look at
+  - A PR that fails levels 0-1 should not reach a human at all
+- Cost to fix grows going up
+  - A naming issue takes seconds to fix
+  - A wrong abstraction found after merge needs a refactor
+  - A wrong problem means the work gets thrown away
+- With AI, the bottom levels are nearly free
+  - Generated code usually passes levels 0-2, so human attention should go to
+    levels 3-7
+  - Bugs in AI code look plausible, and design drift builds up quietly
+- Gunnar Morling's "Code Review Pyramid" covers the same idea
+  - From bottom to top: code style, tests, documentation, implementation
+    semantics, API semantics
+
+## 17: Releasing and Docker
 
 ### Goals
 
@@ -1322,7 +1430,7 @@
   - [40%]: Dockerfile, building and running containers
 - `.claude/skills/docker.use_standard_style/SKILL.md`
   - [35%]: align Docker files to the standard project template
-- `research/ideas/draft.Improve_dockerized_executables.md`
+- `research/ideas/Improve_dockerized_executables.md`
   - [35%]: make dockerized executables more transparent
 - `.claude/skills/docker.shrink_container/SKILL.md`
   - [35%]: shrink and speed up a Docker container
@@ -1343,7 +1451,7 @@
 - _Not covered_
   - [15%]: production monitoring and rollback
 
-## 17: Setting CI/CD
+## 18: Setting CI/CD
 
 ### Goals
 
@@ -1418,7 +1526,7 @@
 - _Not covered_
   - [25%]: canary analysis, automated rollback, production incident loops
 
-## 18: Foundations of Robust Software
+## 19: Foundations of Robust Software
 
 ### Goals
 
@@ -1469,15 +1577,14 @@
 ### Lesson Materials
 
 - _Not covered_
-  - [100%]: not assessed yet
-// TODO(gp): Fill the lesson materials
+  - [100%]: not assessed yet // TODO(gp): Fill the lesson materials
 
 ### Notes
 
 - Present each technique in one fixed format: what it is, pros, cons, cost, and when
   to skip it
 - Point to the chapter that teaches each technique in depth: 07 (tests, types), 09
-  (root cause), 12 and 13 (design), 15 (review), 16 (containers), and 17 (CI and
+  (root cause), 12 and 13 (design), 16 (review), 17 (containers), and 18 (CI and
   rollback)
 - Add a `shortlink` task for this chapter in `running_example.md`
 
@@ -1500,26 +1607,26 @@
 | `coding.fix_type_hints`                        | 07 (30%)           | Fix type hints in a file to follow the typing module conventions                                     |
 | `coding.improve_code_for_humans`               | 10 (10%)           | Make the code more readable and debuggable                                                           |
 | `coding.make_function_private`                 | 12 (15%)           | Identify private or public functions in a file and rename with underscore                            |
-| `coding_qa.review`                             | 10 (20%), 15 (35%) | Review Python files for bugs, suggest fixes, and provide test cases                                  |
-| `docker.shrink_container`                      | 16 (35%)           | Propose ways to shrink and speed up a Docker container, same behavior                                |
-| `docker.shrink_requirements`                   | 16 (25%)           | Find unused packages in requirements.txt not needed by the project code                              |
-| `docker.use_standard_style`                    | 16 (35%)           | Align Docker files in a project to the standard project template style                               |
+| `coding_qa.review`                             | 10 (20%), 16 (35%) | Review Python files for bugs, suggest fixes, and provide test cases                                  |
+| `docker.shrink_container`                      | 17 (35%)           | Propose ways to shrink and speed up a Docker container, same behavior                                |
+| `docker.shrink_requirements`                   | 17 (25%)           | Find unused packages in requirements.txt not needed by the project code                              |
+| `docker.use_standard_style`                    | 17 (35%)           | Align Docker files in a project to the standard project template style                               |
 | `docs.add_content`                             | 08 (35%)           | Add content to the docs without redundancy and report skipped parts                                  |
-| `git.merge_conflicts`                          | 14 (20%)           | Resolve git merge, rebase, or cherry-pick conflicts and finalize the operation                       |
-| `github_pr.create_child`                       | 14 (25%)           | Write instructions to build a child PR from the current branch                                       |
-| `github_pr.describe`                           | 15 (50%)           | Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order |
-| `github_pr.get_ready_to_merge`                 | 15 (20%), 17 (30%) | Get the current PR to a state where it can be reviewed and merged                                    |
-| `github_pr.pass_ci_tests`                      | 09 (30%), 17 (40%) | Monitor GitHub CI checks for the current PR and fix any failures until they pass                     |
+| `git.merge_conflicts`                          | 15 (20%)           | Resolve git merge, rebase, or cherry-pick conflicts and finalize the operation                       |
+| `github_pr.create_child`                       | 15 (25%)           | Write instructions to build a child PR from the current branch                                       |
+| `github_pr.describe`                           | 16 (50%)           | Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order |
+| `github_pr.get_ready_to_merge`                 | 16 (20%), 18 (30%) | Get the current PR to a state where it can be reviewed and merged                                    |
+| `github_pr.pass_ci_tests`                      | 09 (30%), 18 (40%) | Monitor GitHub CI checks for the current PR and fix any failures until they pass                     |
 | `github_pr.pass_local_tests`                   | 09 (25%)           | Make the local unit tests pass for the current PR                                                    |
-| `github_pr.split_branch`                       | 14 (40%)           | Split current Git changes into small, cohesive PRs to simplify merging                               |
-| `pytest.fix_ci_tests`                          | 09 (35%), 17 (35%) | Analyze and fix failure of tests in GitHub CI                                                        |
+| `github_pr.split_branch`                       | 15 (40%)           | Split current Git changes into small, cohesive PRs to simplify merging                               |
+| `pytest.fix_ci_tests`                          | 09 (35%), 18 (35%) | Analyze and fix failure of tests in GitHub CI                                                        |
 | `pytest.fix_local_tests`                       | 09 (40%)           | Analyze and fix failure of local tests                                                               |
 | `readme_file.explain_code`                     | 08 (25%), 10 (45%) | Document a Python file's classes, functions, and relationships in markdown                           |
 | `readme_file.write_architecture`               | 10 (35%)           | Write architecture documentation for a Python file                                                   |
 | `rules.add`                                    | 05 (15%)           | Add a rule to the set of rules                                                                       |
 | `skill.add_architecture`                       | 12 (25%)           | Add a rule to the set of architecture rules                                                          |
 | `skill.auto_add`                               | 05 (25%)           | Update a skill or prompt using lessons learned from a file's Git history                             |
-| `skill.check_against_rules`                    | 05 (15%), 15 (30%) | Check a file against applicable convention rules and list violations                                 |
+| `skill.check_against_rules`                    | 05 (15%), 16 (30%) | Check a file against applicable convention rules and list violations                                 |
 | `skill.check_refs`                             | 05 (20%)           | Check the references in all the skill files                                                          |
 | `skill.consolidate_skills`                     | 05 (15%)           | Consolidate and rename skills by topic to remove redundancy                                          |
 | `skill.reorganize_rules`                       | 05 (15%)           | Reorganize the rules in a skill rules file                                                           |
@@ -1531,15 +1638,15 @@
 | `task.create_specs_from_todos`                 | 11 (40%)           | Create a plan for fixing a list of TODOs                                                             |
 | `task.criticize`                               | 06 (20%), 11 (35%) | Review a plan or GitHub issue for a `task` before execution                                          |
 | `task.execute_interactively`                   | 03 (35%)           | Execute a sequence of tasks in a loop "execute, review, commit"                                      |
-| `task.execute_with_stacked_prs`                | 14 (40%)           | Execute a sequence of tasks as one stack of branches and PRs                                         |
-| `task.restack`                                 | 14 (30%)           | Propagate reviewed changes down an existing PR stack, keeping every PR mergeable                     |
+| `task.execute_with_stacked_prs`                | 15 (40%)           | Execute a sequence of tasks as one stack of branches and PRs                                         |
+| `task.restack`                                 | 15 (30%)           | Propagate reviewed changes down an existing PR stack, keeping every PR mergeable                     |
 | `testing.fix_unit_tests`                       | 07 (25%)           | Apply the conventions usually not followed in the unit test                                          |
 | `testing.reach_coverage`                       | 07 (35%)           | Increase unit test coverage toward 100 percent for a function or file                                |
 | `testing.update_test_outcomes`                 | 09 (20%)           | Update the expected outcome of failing unit tests                                                    |
 | `testing.write_unit_tests`                     | 07 (40%)           | Propose a plan for unit testing a file and then implement it                                         |
 | `todo.ai_gp`                                   | 03 (20%)           | Implement TODO(ai_gp) items in a file: renames, code updates, references                             |
 | `todo.annotate_with_ai`                        | 03 (15%)           | Annotate file with TODOs based on the convention and rule violations                                 |
-| `tutorial_in_60_mins.propagate_docker_changes` | 16 (15%)           | Sync tutorial and class-project Docker files to match project_template                               |
+| `tutorial_in_60_mins.propagate_docker_changes` | 17 (15%)           | Sync tutorial and class-project Docker files to match project_template                               |
 
 - 48 of 165 skills map to a chapter (58 skill and chapter pairs)
 - The other skills are not cited by any chapter yet

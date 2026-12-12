@@ -69,8 +69,12 @@
 - **Google docs**: [Causal Analysis of Age and Startup Success](https://docs.google.com/document/d/1CtprGDbLg_a2tZZOo1b29r-Of5eFcjCWEdl5YHWRmn4)
 - **Asana board**:
 - **Google drive**: [Causal_Analysis_of_Age_and_Startup_Success](https://drive.google.com/drive/folders/1H2pZTVsonaG4oHSR_tHSZtK5xFeGtZBw)
-- **GitHub code**: [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Age_and_Startup_Success)
+- **GitHub code**:
+  - [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Age_and_Startup_Success)
+  - [UmdTask542 branch (Under-the-stars fork)](https://github.com/Under-the-stars/umd_classes/tree/UmdTask542_Causal_Analysis_of_Age_and_Startup_Success/research/Causal_Analysis_of_Age_and_Startup_Success)
 - **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Causal_Analysis_of_Age_and_Startup_Success/paper.pdf)
+- **Other**:
+  - [GitHub issue #612: discussion](https://github.com/gpsaggese/gpsaggese.github.io/issues/612#issuecomment-6638229420)
 
 ### Academic paper quality
 
@@ -98,6 +102,7 @@
 - **GitHub project**: [Agentic_Data_Science](https://github.com/users/gpsaggese/projects/9)
 - **Google docs**:
   - [AgenticDS - Project](https://docs.google.com/document/d/12W5HbAlpj_r0DE7mwtEkDFExL_ufapGzECJJ9MJ4axM)
+  - [Agentic Data Science: vision and plan](https://docs.google.com/document/d/1fAao18l5oqeGvmGq4V4S0RGvXggXAFtsiv9gMIt0UlU)
   - [RL_for_AutoEDA](https://docs.google.com/document/d/10jHugxaXnLuMr0b7nZN6oI7uri3mkgghWn4dSrKbCoA)
   - [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8)
   - [CrewAI (#802): research doc](https://docs.google.com/document/d/14TTelaXrCq2gIhQEe7YMnIZwCeTt4NVaI66ayCiBQxw)
@@ -108,8 +113,9 @@
   - [CrewAI (#802)](https://drive.google.com/drive/folders/1yUhSuIRlE9PthALNjnYsgXe_H99Daxnu)
 - **GitHub code**:
   - [agentic_data_science](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/agentic_data_science)
-  - [Reinforcement Learning for Automated Exploratory Data Analysis](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_auto_EDA.md)
-  - [Comparison of Data Science Agents](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.Comparison_of_Data_Science_Agents.md)
+  - [agentic_data_science/bakeoff](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/agentic_data_science/bakeoff)
+  - [Reinforcement Learning for Automated Exploratory Data Analysis](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md)
+  - [Comparison of Data Science Agents](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Comparison_of_Data_Science_Agents.md)
 - **Whitepaper**:
   - RL_for_Automated_EDA: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/RL_for_Automated_EDA/paper.pdf)
   - Comparison_of_Data_Science_Agents: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Comparison_of_Data_Science_Agents/paper.pdf)
@@ -121,8 +127,8 @@
 - **Asana board**:
 - **Google drive**: [Blogs](https://drive.google.com/drive/folders/1-IuV3j-Bj3qP8OfQHiKVB6uQwenl7bVR)
 - **GitHub code**:
-  - [System for Cross-Posting and Measuring Blog Engagement](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Blog_Cross_Posting_and_Engagement_System.md)
-  - [Complete Blogs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Complete_blogs.md)
+  - [System for Cross-Posting and Measuring Blog Engagement](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Blog_Cross_Posting_and_Engagement_System.md)
+  - [Complete Blogs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Complete_blogs.md)
   - [Blog posts](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/website/docs/blog/posts)
   - [Blog publishing guide](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/website/blog_publishing.how_to_guide.md)
 - **Whitepaper**:
@@ -145,8 +151,8 @@
   - [Skill vs Luck in Agent Benchmarks](https://drive.google.com/drive/folders/109HmtUwU1IoSb0syjWgTPKHD4oqGNnbu)
 - **GitHub code**:
   - [Causal_Analysis_of_Agent_Skill_And_Luck](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Agent_Skill_And_Luck)
-  - [Causal Analysis of Success in Modern Society](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/done.Causal_Analysis_of_Success_in_Modern_Society.md)
-  - [Skill vs Luck in Agent Benchmarks](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Skill_vs_Luck_in_Agent_Benchmarks.md)
+  - [Causal Analysis of Success in Modern Society](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Causal_Analysis_of_Success_in_Modern_Society.md)
+  - [Skill vs Luck in Agent Benchmarks](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md)
 - **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Causal_Analysis_of_Agent_Skill_And_Luck/Causal_Analysis_of_Agent_Skill_And_Luck.pdf)
 
 ### Causal DAGs from papers
@@ -179,11 +185,11 @@
 
 - **Assignee**: gpsaggese, aahanrembersu07, linuteresa, SriRammSS
 - **GitHub project**:
-- **Google docs**:
+- **Google docs**: [Counterfactual Attribution of Agent Failures: research doc](https://docs.google.com/document/d/1U7ZVjkG01Ba_PxDo_10wlvjIRB2eZwoguw2bH2Qn4as)
 - **Asana board**:
 - **Google drive**: [Counterfactual_Attribution_of_Agent_Failures](https://drive.google.com/drive/folders/1LUvrqmsK3RAW-YqEDqNxw_61YBbmCBMZ)
 - **GitHub code**:
-  - [Counterfactual Attribution of Agent Failures](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Counterfactual_Attribution_of_Agent_Failures.md)
+  - [Counterfactual Attribution of Agent Failures](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Counterfactual_Attribution_of_Agent_Failures.md)
   - [UmdTask677 class project](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask677_MSML610_Fall2026_Counterfactual_Attribution_of_Agent_Failures)
 - **Whitepaper**:
 
@@ -196,21 +202,23 @@
 - **Google drive**: [MSML610_Fall2026_Causal_Analysis_of_Financial_Tradability](https://drive.google.com/drive/folders/1m7U-AzT-frDAFdCXyhcTsxOO1d78u59T)
 - **GitHub code**:
   - [Causal_Analysis_of_Financial_Tradability](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Financial_Tradability)
-  - [Causal Analysis of Financial Tradability](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Causal_Analysis_of_Financial_Tradability.md)
+  - [Causal Analysis of Financial Tradability](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Causal_Analysis_of_Financial_Tradability.md)
 - **Whitepaper**:
 
 ### MCTS / AlphaZero
 
 - **Assignee**: gpsaggese, Eyepatch0
 - **GitHub project**: [MCTS_and_Alpha_Zero](https://github.com/users/gpsaggese/projects/7)
-- **Google docs**: [AlphaZero_MCTS_for_TSP](https://docs.google.com/document/d/1msuSbMiAS681EBD8UomuIfZ_a0AobNXn-aWDorNG_TI/edit?tab=t.veaazu3qubjd)
+- **Google docs**: [AlphaZero_MCTS_for_TSP: research and experiment logs](https://docs.google.com/document/d/1msuSbMiAS681EBD8UomuIfZ_a0AobNXn-aWDorNG_TI/edit?tab=t.veaazu3qubjd#heading=h.9849zihnfygb)
 - **Asana board**:
 - **Google drive**: [AlphaZero_MCTS_for_TSP](https://drive.google.com/drive/folders/13Q6om-IjFiBLHYS_aHwO9lROOsHhwRNn)
 - **GitHub code**:
   - [Implement_MonteCarlo_Tree_Search_and_Alpha_Zero](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero)
   - [Implement_AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_AlphaZero)
-  - [Implementing Monte Carlo Tree Search and AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md)
-- **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/AlphaZero_MCTS_for_TSP/paper.pdf)
+  - [Implementing Monte Carlo Tree Search and AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md)
+- **Whitepaper**:
+  - [AlphaZero_MCTS_for_TSP](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/papers/AlphaZero_MCTS_for_TSP)
+  - [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/AlphaZero_MCTS_for_TSP/paper.pdf)
 
 ### Noesis
 
@@ -229,12 +237,14 @@
   - [Research_results](https://drive.google.com/drive/folders/1LP67v4Ka0NDcTNZesFAnn3rRxRAk2XaX)
 - **GitHub code**:
   - [Noesis](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Noesis)
-  - [Noesis: Resolving Periodic-Auction vs. Interactive-Latency Mismatch](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Noesis_Hybrid_Auction_Latency.md)
-  - [Noesis: Minimum-Detectable-Shortfall Bound for the Reputation Loop](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Noesis_Reputation_Detection_Bound.md)
-  - [Noesis: A Concrete Task-Unit Definition](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Noesis_Task_Unit_Definition.md)
+  - [Noesis: Resolving Periodic-Auction vs. Interactive-Latency Mismatch](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Noesis_Hybrid_Auction_Latency.md)
+  - [Noesis: Minimum-Detectable-Shortfall Bound for the Reputation Loop](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Noesis_Reputation_Detection_Bound.md)
+  - [Noesis: A Concrete Task-Unit Definition](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Noesis_Task_Unit_Definition.md)
 - **Whitepaper**:
   - Noesis: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Noesis/Noesis.pdf)
   - Noesis_Probing_Model_Quality: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Noesis_Probing_Model_Quality/paper.pdf)
+- **Other**:
+  - [Noesis Markets website](https://www.noesismarkets.com/)
 
 ### Process
 
@@ -256,7 +266,7 @@
   - [Optimal_strategy_for_racket_sports](https://drive.google.com/drive/folders/1QPETTDAx9V2wo9PxCMrSV0R5KNyNTQRi)
 - **GitHub code**:
   - [Optimal_strategy_for_racket_sports](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Optimal_strategy_for_racket_sports)
-  - [RL for Tennis / Pickleball Rally Strategy](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_pickleball.md)
+  - [RL for Tennis / Pickleball Rally Strategy](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_pickleball.md)
 - **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Optimal_strategy_for_racket_sports/paper.pdf)
 
 ### System One decision models
@@ -276,7 +286,9 @@
 - **Google docs**: [Project](https://docs.google.com/document/d/14a0cGAyI0oFh6Wm4_PjjtQ7Hb9CxltHltA59WMjIh28/edit?tab=t.9ltqvxyaodth)
 - **Asana board**: [Tymes.ai Asana board](https://app.asana.com/1/1208279338421005/project/1219815724731424/task/1219815724917292)
 - **Google drive**: [Tymes.ai](https://drive.google.com/drive/folders/1lKgMLzN-OvWFzepqLXO_zJzkyM-Yp0tZ)
-- **GitHub code**: [tymes-ai](https://github.com/tymes-ai/)
+- **GitHub code**:
+  - [tymes-ai](https://github.com/tymes-ai/)
+  - [New outreach workflow docs (TymesTask35 branch)](https://github.com/tymes-ai/tymes/tree/TymesTask35_new_outreach_v2/current_workflow/new_outreach/docs)
 - **Whitepaper**:
 
 ### Tyrn.dev

@@ -487,7 +487,7 @@ caption=Every surface (orange) drives the same loop (teal) that calls the model 
 
 * Headless Mode and the Agent SDK
 // From: website/docs/blog/posts/draft.how_to.Coding_Agents.md:228 '#### 5. Use headless mode to automate infra'
-// From: research/ideas/draft.Tutorial_claude_agent_sdk.md:7 '## Core Idea'
+// From: research/ideas/Tutorial_claude_agent_sdk.md:7 '## Core Idea'
 
 - @Definition@: **headless mode** runs the loop without a terminal interface:
   a prompt goes in, and an answer or a stream of events comes out
@@ -540,7 +540,7 @@ caption=Every surface (orange) drives the same loop (teal) that calls the model 
   to change the harness itself
 
 * MCP: Client, Server, Transport
-// From: research/ideas/draft.Document_MCP.md:7 '## Core Idea'
+// From: research/ideas/Document_MCP.md:7 '## Core Idea'
 // From: book_AI_Software_Engineering/lectures_source/Lesson03.01_AI_Pair_Programming_Workflows.smd:604 '* MCP: One Protocol for Many Tools'
 
 ::: columns
@@ -610,7 +610,7 @@ caption=The client (teal) reaches a server (violet) that exposes three capabilit
 :::
 
 * MCP Failure Modes
-// From: research/ideas/draft.Document_MCP.md:26 '## Key Examples'
+// From: research/ideas/Document_MCP.md:26 '## Key Examples'
 
 - @Problem@: an MCP integration often fails without an error message
   - The model does not see the tool, or it sees an error text that it
@@ -862,7 +862,7 @@ caption=The hook (teal) runs the commit (green) only if the flag exists, else it
 * Harness Landscape
 // From: website/docs/blog/posts/draft.survey.tools_to_generate_sw_with_agents.md:49 '## 3. Managed platforms (assign a task, get a PR back)'
 // From: website/docs/blog/posts/draft.survey.tools_to_generate_sw_with_agents.md:32 '## 2. Local orchestrators (several agents on your repo at once)'
-// From: research/ideas/in_progress.Comparison_of_Coding_Agents.md:46 '## Key Examples'
+// From: research/ideas/Comparison_of_Coding_Agents.md:46 '## Key Examples'
 
 // TODO(gp): Check the membership of each family: the field changes fast, and
 // OpenDevin may now go by another name
@@ -885,7 +885,7 @@ caption=The hook (teal) runs the commit (green) only if the flag exists, else it
   the loop or after it
 
 * Autonomy Levels
-// From: research/ideas/in_progress.Comparison_of_Coding_Agents.md:33 '## Formalization'
+// From: research/ideas/Comparison_of_Coding_Agents.md:33 '## Formalization'
 
 - @Definition@: the **autonomy level** is the share of a task that the agent
   completes without a human touching the keyboard
@@ -982,7 +982,7 @@ caption=The hook (teal) runs the commit (green) only if the flag exists, else it
 - @Key idea@: a gateway removes provider lock-in, not harness lock-in
 
 * Evaluating a Harness on Your Tasks
-// From: research/ideas/in_progress.Comparison_of_Coding_Agents.md:82 '- Milestone 1: agent setup and evaluation'
+// From: research/ideas/Comparison_of_Coding_Agents.md:82 '- Milestone 1: agent setup and evaluation'
 // From: website/docs/blog/posts/draft.pidev_vs_claude_code_comparison.md:379 '### Hybrid Approach'
 
 - @Problem@: vendor benchmarks mix the model with the harness and do not
