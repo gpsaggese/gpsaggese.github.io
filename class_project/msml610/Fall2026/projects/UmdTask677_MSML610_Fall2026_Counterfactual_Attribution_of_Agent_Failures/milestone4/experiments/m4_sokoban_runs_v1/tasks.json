@@ -1,0 +1,1522 @@
+{
+  "schema": "caaf.m4.sokoban.tasks/1",
+  "source": "google-deepmind/boxoban-levels@78011d8c86ad423bfb2e1005012393b4c3c24409",
+  "levels_file": "medium/train/000.txt",
+  "levels_sha256": "b44e6dac95d03c0f29158252eafe7b1d97a3f3b447743a23617efa66e735167b",
+  "slacks": [
+    6
+  ],
+  "excluded_from": [
+    "experiments/m4_sokoban_pilot_v1/tasks.json",
+    "experiments/m4_sokoban_pilot_v2/tasks.json"
+  ],
+  "excluded_level_ids": [
+    "medium/train/000.txt#106",
+    "medium/train/000.txt#178",
+    "medium/train/000.txt#250",
+    "medium/train/000.txt#278",
+    "medium/train/000.txt#362",
+    "medium/train/000.txt#448",
+    "medium/train/000.txt#577",
+    "medium/train/000.txt#638",
+    "medium/train/000.txt#642",
+    "medium/train/000.txt#681",
+    "medium/train/000.txt#734",
+    "medium/train/000.txt#790",
+    "medium/train/000.txt#806",
+    "medium/train/000.txt#810",
+    "medium/train/000.txt#822",
+    "medium/train/000.txt#869"
+  ],
+  "seed": 33,
+  "min_optimal": 30,
+  "max_optimal": 40,
+  "levels": [
+    {
+      "level_id": "medium/train/000.txt#376",
+      "level": [
+        "##########",
+        "###  #####",
+        "### . ####",
+        "### $. $@#",
+        "##     $ #",
+        "###.  # ##",
+        "## .#### #",
+        "## $# ## #",
+        "#        #",
+        "##########"
+      ],
+      "optimal_moves": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#161",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##   #####",
+        "### ######",
+        "###  #####",
+        "### $#  ##",
+        "#.$ $.$ ##",
+        "# @. .  ##",
+        "##########"
+      ],
+      "optimal_moves": 40
+    },
+    {
+      "level_id": "medium/train/000.txt#213",
+      "level": [
+        "##########",
+        "#   .  ###",
+        "# $.#$ ###",
+        "#  $ . ###",
+        "# #  # ###",
+        "#  #######",
+        "# .#######",
+        "# $  #####",
+        "#@  ######",
+        "##########"
+      ],
+      "optimal_moves": 35
+    },
+    {
+      "level_id": "medium/train/000.txt#65",
+      "level": [
+        "##########",
+        "#  . $@###",
+        "#.  $ ####",
+        "#$##  ####",
+        "#  #######",
+        "# $#######",
+        "#. #######",
+        "# . ######",
+        "#   ######",
+        "##########"
+      ],
+      "optimal_moves": 30
+    },
+    {
+      "level_id": "medium/train/000.txt#270",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "# .     ##",
+        "# $### $@#",
+        "# $ ##  ##",
+        "#. . $  .#",
+        "##########"
+      ],
+      "optimal_moves": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#531",
+      "level": [
+        "##########",
+        "# $  .   #",
+        "#  $ $.$ #",
+        "# ..#@ ###",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "optimal_moves": 39
+    },
+    {
+      "level_id": "medium/train/000.txt#254",
+      "level": [
+        "##########",
+        "# @#######",
+        "#$ #######",
+        "# ########",
+        "#  #######",
+        "# $#######",
+        "#.  #.####",
+        "#  $.    #",
+        "#.    $ ##",
+        "##########"
+      ],
+      "optimal_moves": 39
+    },
+    {
+      "level_id": "medium/train/000.txt#965",
+      "level": [
+        "##########",
+        "###@  ####",
+        "## $ #####",
+        "##$  #####",
+        "# .$ #####",
+        "# # ######",
+        "#  .######",
+        "#  . $ ###",
+        "#  .    ##",
+        "##########"
+      ],
+      "optimal_moves": 38
+    },
+    {
+      "level_id": "medium/train/000.txt#19",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "#. #######",
+        "# $  # ###",
+        "# $$ .. ##",
+        "#@$    .##",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "optimal_moves": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#779",
+      "level": [
+        "##########",
+        "#    . @ #",
+        "#  # $$  #",
+        "#  ### ###",
+        "#.$  $ .##",
+        "#   .   ##",
+        "##########",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#846",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "###### .##",
+        "#.$ $  $@#",
+        "#.    .$ #",
+        "##########"
+      ],
+      "optimal_moves": 38
+    },
+    {
+      "level_id": "medium/train/000.txt#338",
+      "level": [
+        "##########",
+        "#   # #. #",
+        "# $    . #",
+        "#  .   $ #",
+        "#    ##  #",
+        "#    #####",
+        "##$.######",
+        "## $######",
+        "###@######",
+        "##########"
+      ],
+      "optimal_moves": 31
+    },
+    {
+      "level_id": "medium/train/000.txt#236",
+      "level": [
+        "##########",
+        "#.########",
+        "#  #######",
+        "# ########",
+        "#. #######",
+        "#$ #######",
+        "#  # #####",
+        "#$   $ ###",
+        "#. .   $@#",
+        "##########"
+      ],
+      "optimal_moves": 40
+    },
+    {
+      "level_id": "medium/train/000.txt#485",
+      "level": [
+        "##########",
+        "# ########",
+        "# $.######",
+        "#  #######",
+        "# ########",
+        "#  #######",
+        "# $#######",
+        "#   ### ##",
+        "#@$.. $. #",
+        "##########"
+      ],
+      "optimal_moves": 35
+    },
+    {
+      "level_id": "medium/train/000.txt#725",
+      "level": [
+        "##########",
+        "#.########",
+        "#  #######",
+        "#  #######",
+        "# $  #####",
+        "#.. ######",
+        "#.$#######",
+        "#$$ ######",
+        "#@  ######",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#305",
+      "level": [
+        "##########",
+        "##  .  $.#",
+        "##   # $ #",
+        "######  .#",
+        "#######$ #",
+        "#######. #",
+        "#######  #",
+        "########$#",
+        "########@#",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#149",
+      "level": [
+        "##########",
+        "##########",
+        "####  #  #",
+        "#  $  .$@#",
+        "##.   $  #",
+        "####$   ##",
+        "### . ####",
+        "# .    ###",
+        "#      ###",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#116",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "### #.  .#",
+        "##@$ .$ $#",
+        "### $ .  #",
+        "##########"
+      ],
+      "optimal_moves": 33
+    },
+    {
+      "level_id": "medium/train/000.txt#646",
+      "level": [
+        "##########",
+        "#####   ##",
+        "#####@$  #",
+        "##### $$ #",
+        "######.  #",
+        "######$  #",
+        "###### . #",
+        "###### ..#",
+        "######  ##",
+        "##########"
+      ],
+      "optimal_moves": 39
+    },
+    {
+      "level_id": "medium/train/000.txt#231",
+      "level": [
+        "##########",
+        "###  #####",
+        "# . $@####",
+        "# $.######",
+        "#  .######",
+        "# $ ######",
+        "#  #######",
+        "#.$#######",
+        "#  #######",
+        "##########"
+      ],
+      "optimal_moves": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#123",
+      "level": [
+        "##########",
+        "# $ .#####",
+        "#  $######",
+        "#  $. ####",
+        "#.$  #####",
+        "#  #######",
+        "# ########",
+        "#  #######",
+        "#.@#######",
+        "##########"
+      ],
+      "optimal_moves": 40
+    },
+    {
+      "level_id": "medium/train/000.txt#596",
+      "level": [
+        "##########",
+        "#   .    #",
+        "# $.$ ## #",
+        "#  ##### #",
+        "# $ #### #",
+        "# .$. ## #",
+        "#   @ #  #",
+        "# ###### #",
+        "# #####  #",
+        "##########"
+      ],
+      "optimal_moves": 30
+    },
+    {
+      "level_id": "medium/train/000.txt#482",
+      "level": [
+        "##########",
+        "#. $@ ####",
+        "#.  $$ ###",
+        "# ### ####",
+        "# ###  ###",
+        "#      ###",
+        "#. # #####",
+        "# $ ######",
+        "# . ######",
+        "##########"
+      ],
+      "optimal_moves": 39
+    },
+    {
+      "level_id": "medium/train/000.txt#253",
+      "level": [
+        "##########",
+        "##########",
+        "##  ######",
+        "#  . #####",
+        "# .  $@###",
+        "# $$ #####",
+        "# #. #####",
+        "# $.######",
+        "#       ##",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#137",
+      "level": [
+        "##########",
+        "##########",
+        "#### #####",
+        "#### #####",
+        "###   ####",
+        "#### #####",
+        "###   ####",
+        "#  $$  $@#",
+        "#.  .. $.#",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#129",
+      "level": [
+        "##########",
+        "#   . $@##",
+        "#  $ $$###",
+        "# ..#   ##",
+        "######. ##",
+        "###### ###",
+        "######  ##",
+        "#####  ###",
+        "###    ###",
+        "##########"
+      ],
+      "optimal_moves": 30
+    },
+    {
+      "level_id": "medium/train/000.txt#841",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "#     ####",
+        "# $.$.# ##",
+        "#.$.   $@#",
+        "##########"
+      ],
+      "optimal_moves": 31
+    },
+    {
+      "level_id": "medium/train/000.txt#786",
+      "level": [
+        "##########",
+        "##########",
+        "#### .####",
+        "#### $ $@#",
+        "####   $ #",
+        "#### $####",
+        "####  ####",
+        "####..####",
+        "##  .   ##",
+        "##########"
+      ],
+      "optimal_moves": 35
+    },
+    {
+      "level_id": "medium/train/000.txt#680",
+      "level": [
+        "##########",
+        "# . $@####",
+        "#  $######",
+        "# #  #####",
+        "#   ######",
+        "#   $.  ##",
+        "#.#  .$ ##",
+        "# ########",
+        "# ########",
+        "##########"
+      ],
+      "optimal_moves": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#36",
+      "level": [
+        "##########",
+        "##########",
+        "#### #####",
+        "#    #####",
+        "# $$ #####",
+        "# .   ####",
+        "# . $#  ##",
+        "#     @$ #",
+        "#  .# .  #",
+        "##########"
+      ],
+      "optimal_moves": 36
+    }
+  ],
+  "skipped": [
+    {
+      "level_id": "medium/train/000.txt#111",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#361",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#237",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#413",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#343",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#831",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#37",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#20",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#789",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#182",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#732",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#267",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#997",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#855",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#516",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#212",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#909",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#500",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#4",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#496",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#457",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#664",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#402",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#723",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#121",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#944",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#963",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#56",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#581",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#344",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#754",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#793",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#871",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#957",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#363",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#466",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#503",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#160",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#306",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#208",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#62",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#77",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#771",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#897",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#323",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#627",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#224",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#477",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#700",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#583",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#54",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#481",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#5",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#433",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#857",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#666",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#244",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#458",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#156",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#250",
+      "reason": "excluded"
+    },
+    {
+      "level_id": "medium/train/000.txt#401",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#873",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#735",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#563",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#226",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#890",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#719",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#561",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#38",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#972",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#774",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#136",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#731",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#446",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#47",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#645",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#180",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#590",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#840",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#81",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#217",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#547",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#394",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#691",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#74",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#665",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#145",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#59",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#549",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#620",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#955",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#256",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#257",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#921",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#52",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#278",
+      "reason": "excluded"
+    },
+    {
+      "level_id": "medium/train/000.txt#428",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#146",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#274",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#821",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#769",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#103",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#571",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#211",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#996",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#222",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#166",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#178",
+      "reason": "excluded"
+    },
+    {
+      "level_id": "medium/train/000.txt#558",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#46",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#198",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#572",
+      "reason": "optimal_below_min"
+    },
+    {
+      "level_id": "medium/train/000.txt#300",
+      "reason": "optimal_above_max"
+    },
+    {
+      "level_id": "medium/train/000.txt#938",
+      "reason": "optimal_below_min"
+    }
+  ],
+  "solver_seconds": {
+    "levels_tried": 141,
+    "total": 0.765,
+    "max": 0.053
+  },
+  "tasks": [
+    {
+      "level_id": "medium/train/000.txt#376",
+      "level": [
+        "##########",
+        "###  #####",
+        "### . ####",
+        "### $. $@#",
+        "##     $ #",
+        "###.  # ##",
+        "## .#### #",
+        "## $# ## #",
+        "#        #",
+        "##########"
+      ],
+      "optimal_moves": 36,
+      "slack_moves": 6,
+      "move_limit": 42
+    },
+    {
+      "level_id": "medium/train/000.txt#161",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##   #####",
+        "### ######",
+        "###  #####",
+        "### $#  ##",
+        "#.$ $.$ ##",
+        "# @. .  ##",
+        "##########"
+      ],
+      "optimal_moves": 40,
+      "slack_moves": 6,
+      "move_limit": 46
+    },
+    {
+      "level_id": "medium/train/000.txt#213",
+      "level": [
+        "##########",
+        "#   .  ###",
+        "# $.#$ ###",
+        "#  $ . ###",
+        "# #  # ###",
+        "#  #######",
+        "# .#######",
+        "# $  #####",
+        "#@  ######",
+        "##########"
+      ],
+      "optimal_moves": 35,
+      "slack_moves": 6,
+      "move_limit": 41
+    },
+    {
+      "level_id": "medium/train/000.txt#65",
+      "level": [
+        "##########",
+        "#  . $@###",
+        "#.  $ ####",
+        "#$##  ####",
+        "#  #######",
+        "# $#######",
+        "#. #######",
+        "# . ######",
+        "#   ######",
+        "##########"
+      ],
+      "optimal_moves": 30,
+      "slack_moves": 6,
+      "move_limit": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#270",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "# .     ##",
+        "# $### $@#",
+        "# $ ##  ##",
+        "#. . $  .#",
+        "##########"
+      ],
+      "optimal_moves": 36,
+      "slack_moves": 6,
+      "move_limit": 42
+    },
+    {
+      "level_id": "medium/train/000.txt#531",
+      "level": [
+        "##########",
+        "# $  .   #",
+        "#  $ $.$ #",
+        "# ..#@ ###",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "optimal_moves": 39,
+      "slack_moves": 6,
+      "move_limit": 45
+    },
+    {
+      "level_id": "medium/train/000.txt#254",
+      "level": [
+        "##########",
+        "# @#######",
+        "#$ #######",
+        "# ########",
+        "#  #######",
+        "# $#######",
+        "#.  #.####",
+        "#  $.    #",
+        "#.    $ ##",
+        "##########"
+      ],
+      "optimal_moves": 39,
+      "slack_moves": 6,
+      "move_limit": 45
+    },
+    {
+      "level_id": "medium/train/000.txt#965",
+      "level": [
+        "##########",
+        "###@  ####",
+        "## $ #####",
+        "##$  #####",
+        "# .$ #####",
+        "# # ######",
+        "#  .######",
+        "#  . $ ###",
+        "#  .    ##",
+        "##########"
+      ],
+      "optimal_moves": 38,
+      "slack_moves": 6,
+      "move_limit": 44
+    },
+    {
+      "level_id": "medium/train/000.txt#19",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "#. #######",
+        "# $  # ###",
+        "# $$ .. ##",
+        "#@$    .##",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "optimal_moves": 36,
+      "slack_moves": 6,
+      "move_limit": 42
+    },
+    {
+      "level_id": "medium/train/000.txt#779",
+      "level": [
+        "##########",
+        "#    . @ #",
+        "#  # $$  #",
+        "#  ### ###",
+        "#.$  $ .##",
+        "#   .   ##",
+        "##########",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#846",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "###### .##",
+        "#.$ $  $@#",
+        "#.    .$ #",
+        "##########"
+      ],
+      "optimal_moves": 38,
+      "slack_moves": 6,
+      "move_limit": 44
+    },
+    {
+      "level_id": "medium/train/000.txt#338",
+      "level": [
+        "##########",
+        "#   # #. #",
+        "# $    . #",
+        "#  .   $ #",
+        "#    ##  #",
+        "#    #####",
+        "##$.######",
+        "## $######",
+        "###@######",
+        "##########"
+      ],
+      "optimal_moves": 31,
+      "slack_moves": 6,
+      "move_limit": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#236",
+      "level": [
+        "##########",
+        "#.########",
+        "#  #######",
+        "# ########",
+        "#. #######",
+        "#$ #######",
+        "#  # #####",
+        "#$   $ ###",
+        "#. .   $@#",
+        "##########"
+      ],
+      "optimal_moves": 40,
+      "slack_moves": 6,
+      "move_limit": 46
+    },
+    {
+      "level_id": "medium/train/000.txt#485",
+      "level": [
+        "##########",
+        "# ########",
+        "# $.######",
+        "#  #######",
+        "# ########",
+        "#  #######",
+        "# $#######",
+        "#   ### ##",
+        "#@$.. $. #",
+        "##########"
+      ],
+      "optimal_moves": 35,
+      "slack_moves": 6,
+      "move_limit": 41
+    },
+    {
+      "level_id": "medium/train/000.txt#725",
+      "level": [
+        "##########",
+        "#.########",
+        "#  #######",
+        "#  #######",
+        "# $  #####",
+        "#.. ######",
+        "#.$#######",
+        "#$$ ######",
+        "#@  ######",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#305",
+      "level": [
+        "##########",
+        "##  .  $.#",
+        "##   # $ #",
+        "######  .#",
+        "#######$ #",
+        "#######. #",
+        "#######  #",
+        "########$#",
+        "########@#",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#149",
+      "level": [
+        "##########",
+        "##########",
+        "####  #  #",
+        "#  $  .$@#",
+        "##.   $  #",
+        "####$   ##",
+        "### . ####",
+        "# .    ###",
+        "#      ###",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#116",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "### #.  .#",
+        "##@$ .$ $#",
+        "### $ .  #",
+        "##########"
+      ],
+      "optimal_moves": 33,
+      "slack_moves": 6,
+      "move_limit": 39
+    },
+    {
+      "level_id": "medium/train/000.txt#646",
+      "level": [
+        "##########",
+        "#####   ##",
+        "#####@$  #",
+        "##### $$ #",
+        "######.  #",
+        "######$  #",
+        "###### . #",
+        "###### ..#",
+        "######  ##",
+        "##########"
+      ],
+      "optimal_moves": 39,
+      "slack_moves": 6,
+      "move_limit": 45
+    },
+    {
+      "level_id": "medium/train/000.txt#231",
+      "level": [
+        "##########",
+        "###  #####",
+        "# . $@####",
+        "# $.######",
+        "#  .######",
+        "# $ ######",
+        "#  #######",
+        "#.$#######",
+        "#  #######",
+        "##########"
+      ],
+      "optimal_moves": 36,
+      "slack_moves": 6,
+      "move_limit": 42
+    },
+    {
+      "level_id": "medium/train/000.txt#123",
+      "level": [
+        "##########",
+        "# $ .#####",
+        "#  $######",
+        "#  $. ####",
+        "#.$  #####",
+        "#  #######",
+        "# ########",
+        "#  #######",
+        "#.@#######",
+        "##########"
+      ],
+      "optimal_moves": 40,
+      "slack_moves": 6,
+      "move_limit": 46
+    },
+    {
+      "level_id": "medium/train/000.txt#596",
+      "level": [
+        "##########",
+        "#   .    #",
+        "# $.$ ## #",
+        "#  ##### #",
+        "# $ #### #",
+        "# .$. ## #",
+        "#   @ #  #",
+        "# ###### #",
+        "# #####  #",
+        "##########"
+      ],
+      "optimal_moves": 30,
+      "slack_moves": 6,
+      "move_limit": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#482",
+      "level": [
+        "##########",
+        "#. $@ ####",
+        "#.  $$ ###",
+        "# ### ####",
+        "# ###  ###",
+        "#      ###",
+        "#. # #####",
+        "# $ ######",
+        "# . ######",
+        "##########"
+      ],
+      "optimal_moves": 39,
+      "slack_moves": 6,
+      "move_limit": 45
+    },
+    {
+      "level_id": "medium/train/000.txt#253",
+      "level": [
+        "##########",
+        "##########",
+        "##  ######",
+        "#  . #####",
+        "# .  $@###",
+        "# $$ #####",
+        "# #. #####",
+        "# $.######",
+        "#       ##",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#137",
+      "level": [
+        "##########",
+        "##########",
+        "#### #####",
+        "#### #####",
+        "###   ####",
+        "#### #####",
+        "###   ####",
+        "#  $$  $@#",
+        "#.  .. $.#",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#129",
+      "level": [
+        "##########",
+        "#   . $@##",
+        "#  $ $$###",
+        "# ..#   ##",
+        "######. ##",
+        "###### ###",
+        "######  ##",
+        "#####  ###",
+        "###    ###",
+        "##########"
+      ],
+      "optimal_moves": 30,
+      "slack_moves": 6,
+      "move_limit": 36
+    },
+    {
+      "level_id": "medium/train/000.txt#841",
+      "level": [
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "##########",
+        "#     ####",
+        "# $.$.# ##",
+        "#.$.   $@#",
+        "##########"
+      ],
+      "optimal_moves": 31,
+      "slack_moves": 6,
+      "move_limit": 37
+    },
+    {
+      "level_id": "medium/train/000.txt#786",
+      "level": [
+        "##########",
+        "##########",
+        "#### .####",
+        "#### $ $@#",
+        "####   $ #",
+        "#### $####",
+        "####  ####",
+        "####..####",
+        "##  .   ##",
+        "##########"
+      ],
+      "optimal_moves": 35,
+      "slack_moves": 6,
+      "move_limit": 41
+    },
+    {
+      "level_id": "medium/train/000.txt#680",
+      "level": [
+        "##########",
+        "# . $@####",
+        "#  $######",
+        "# #  #####",
+        "#   ######",
+        "#   $.  ##",
+        "#.#  .$ ##",
+        "# ########",
+        "# ########",
+        "##########"
+      ],
+      "optimal_moves": 37,
+      "slack_moves": 6,
+      "move_limit": 43
+    },
+    {
+      "level_id": "medium/train/000.txt#36",
+      "level": [
+        "##########",
+        "##########",
+        "#### #####",
+        "#    #####",
+        "# $$ #####",
+        "# .   ####",
+        "# . $#  ##",
+        "#     @$ #",
+        "#  .# .  #",
+        "##########"
+      ],
+      "optimal_moves": 36,
+      "slack_moves": 6,
+      "move_limit": 42
+    }
+  ],
+  "peak_rss_mb": 51
+}

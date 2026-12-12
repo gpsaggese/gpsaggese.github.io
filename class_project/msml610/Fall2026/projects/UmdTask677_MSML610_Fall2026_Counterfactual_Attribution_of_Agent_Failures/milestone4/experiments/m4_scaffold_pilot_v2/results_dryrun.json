@@ -1,0 +1,511 @@
+[
+  {
+    "job_id": "m4a-m2-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m2-1",
+      "arm": "baseline",
+      "dtz": 3,
+      "moves_left": 6,
+      "step_limit": 18
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-4c1daf58ed23",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "insufficient_material",
+      "exit_status": "GameOver",
+      "n_calls": 4,
+      "cost_usd": 0.0006,
+      "last_snapshot": "63a98e4a07905b7d6c1cc45adc808a70478cd66a083323e8a0fb113327607b7c",
+      "moves_san": [
+        "Kb2",
+        "Kb5",
+        "Ka1",
+        "Kxc6"
+      ],
+      "pivot_white_move": 1,
+      "end": "insufficient_material"
+    },
+    "model_calls": 4,
+    "forced_replies": 0,
+    "format_errors": 1,
+    "seconds": 0.5
+  },
+  {
+    "job_id": "m4a-m2-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold_v2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m2-1",
+      "arm": "scaffold",
+      "dtz": 3,
+      "moves_left": 6,
+      "step_limit": 18
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-1a2049a8de01",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "insufficient_material",
+      "exit_status": "GameOver",
+      "n_calls": 4,
+      "cost_usd": 0.0006,
+      "last_snapshot": "aa5e20b901141cf91d51bf5becc8effeff29876503a1684805b4ba71cfc53c8b",
+      "moves_san": [
+        "Kb2",
+        "Kb5",
+        "Ka1",
+        "Kxc6"
+      ],
+      "pivot_white_move": 1,
+      "end": "insufficient_material"
+    },
+    "model_calls": 4,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 0.5
+  },
+  {
+    "job_id": "m4a-m3-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m3-1",
+      "arm": "baseline",
+      "dtz": 5,
+      "moves_left": 7,
+      "step_limit": 20
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-9de5b3cd1b17",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "insufficient_material",
+      "exit_status": "GameOver",
+      "n_calls": 5,
+      "cost_usd": 0.00075,
+      "last_snapshot": "237c6703b1199b4267c1b51a78ec1d12cb6c6f9c1852d09fdf3f70d2bd4ddbfa",
+      "moves_san": [
+        "Kd1",
+        "Kf2",
+        "Kc1",
+        "Ke2",
+        "Kb1",
+        "Kxd3"
+      ],
+      "pivot_white_move": 2,
+      "end": "insufficient_material"
+    },
+    "model_calls": 5,
+    "forced_replies": 0,
+    "format_errors": 1,
+    "seconds": 0.6
+  },
+  {
+    "job_id": "m4a-m3-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold_v2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m3-1",
+      "arm": "scaffold",
+      "dtz": 5,
+      "moves_left": 7,
+      "step_limit": 20
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-7788d398d116",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "insufficient_material",
+      "exit_status": "GameOver",
+      "n_calls": 5,
+      "cost_usd": 0.00075,
+      "last_snapshot": "a527b020c47cf1a94710faf576e8dd4e3d58ec875b6d12ef4f2656d4fa515120",
+      "moves_san": [
+        "Kd1",
+        "Kf2",
+        "Kc1",
+        "Ke2",
+        "Kb1",
+        "Kxd3"
+      ],
+      "pivot_white_move": 2,
+      "end": "insufficient_material"
+    },
+    "model_calls": 5,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 0.6
+  },
+  {
+    "job_id": "m4a-m4-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m4-1",
+      "arm": "baseline",
+      "dtz": 7,
+      "moves_left": 8,
+      "step_limit": 22
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-c7212ed6c26b",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": true,
+      "status": "checkmate",
+      "exit_status": "GameOver",
+      "n_calls": 5,
+      "cost_usd": 0.00075,
+      "last_snapshot": "aac3e17d25a401a706ac11776a3e357ed4075e577ae3fbff05103e4a6534ae9f",
+      "moves_san": [
+        "Rg5",
+        "Kh1",
+        "Kg3",
+        "Kg1",
+        "Rf5",
+        "Kh1",
+        "Rf1#"
+      ],
+      "pivot_white_move": null,
+      "end": "checkmate"
+    },
+    "model_calls": 5,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 0.8
+  },
+  {
+    "job_id": "m4a-m4-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold_v2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m4-1",
+      "arm": "scaffold",
+      "dtz": 7,
+      "moves_left": 8,
+      "step_limit": 22
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-9cfb838ea69f",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "fifty_move_rule",
+      "exit_status": "GameOver",
+      "n_calls": 15,
+      "cost_usd": 0.00225,
+      "last_snapshot": "061995ff98327e3f5780ab320ddc2ae3bd4cf8393af049873546ad67a7ed5bb3",
+      "moves_san": [
+        "Kg4",
+        "Kg2",
+        "Kf4",
+        "Kf2",
+        "Ke4",
+        "Kg3",
+        "Kd3",
+        "Kf4",
+        "Kc2",
+        "Ke4",
+        "Kb1",
+        "Kd3",
+        "Ka1",
+        "Kc3",
+        "Ka2"
+      ],
+      "pivot_white_move": 3,
+      "end": "fifty_move_rule"
+    },
+    "model_calls": 15,
+    "forced_replies": 0,
+    "format_errors": 1,
+    "seconds": 1.7
+  },
+  {
+    "job_id": "m4a-m6-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m6-1",
+      "arm": "baseline",
+      "dtz": 11,
+      "moves_left": 10,
+      "step_limit": 26
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-227f6c93d5be",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": true,
+      "status": "checkmate",
+      "exit_status": "GameOver",
+      "n_calls": 8,
+      "cost_usd": 0.0012,
+      "last_snapshot": "1516f7a255018cd8a88504584aec2ac5fd057fd35d51ad7cc128adbccf8a2cda",
+      "moves_san": [
+        "Ke5",
+        "Kh2",
+        "Ke4",
+        "Kh1",
+        "Ke3",
+        "Kh2",
+        "Kf3",
+        "Kh1",
+        "Kf2",
+        "Kh2",
+        "Rh5#"
+      ],
+      "pivot_white_move": null,
+      "end": "checkmate"
+    },
+    "model_calls": 8,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 1.2
+  },
+  {
+    "job_id": "m4a-m6-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold_v2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m6-1",
+      "arm": "scaffold",
+      "dtz": 11,
+      "moves_left": 10,
+      "step_limit": 26
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-8f3d30626891",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "insufficient_material",
+      "exit_status": "GameOver",
+      "n_calls": 6,
+      "cost_usd": 0.0009,
+      "last_snapshot": "26b9a58aa3e7037dcda8f445c22187031217b679e7c1e0279a3d19c152ef8be9",
+      "moves_san": [
+        "Ke5",
+        "Kh2",
+        "Kd4",
+        "Kh3",
+        "Kc3",
+        "Kh4",
+        "Kb2",
+        "Kxg5"
+      ],
+      "pivot_white_move": 3,
+      "end": "insufficient_material"
+    },
+    "model_calls": 6,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 0.9
+  },
+  {
+    "job_id": "m4a-m8-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m8-1",
+      "arm": "baseline",
+      "dtz": 15,
+      "moves_left": 12,
+      "step_limit": 30
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-0f32f347b728",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": true,
+      "status": "checkmate",
+      "exit_status": "GameOver",
+      "n_calls": 10,
+      "cost_usd": 0.0015,
+      "last_snapshot": "02fc832a9363dc87499f143a606b3cdb50ad26b1fab22b55fb6375deff2b4e34",
+      "moves_san": [
+        "Rg1",
+        "Kh7",
+        "Kd2",
+        "Kh6",
+        "Ke3",
+        "Kh5",
+        "Kf4",
+        "Kh6",
+        "Kf5",
+        "Kh7",
+        "Kf6",
+        "Kh8",
+        "Kf7",
+        "Kh7",
+        "Rh1#"
+      ],
+      "pivot_white_move": null,
+      "end": "checkmate"
+    },
+    "model_calls": 10,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 1.5
+  },
+  {
+    "job_id": "m4a-m8-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold_v2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m8-1",
+      "arm": "scaffold",
+      "dtz": 15,
+      "moves_left": 12,
+      "step_limit": 30
+    },
+    "mode": "dryrun",
+    "status": "completed",
+    "branch_id": "br-e424a00ce142",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "outcome": {
+      "won": false,
+      "status": "fifty_move_rule",
+      "exit_status": "GameOver",
+      "n_calls": 20,
+      "cost_usd": 0.003,
+      "last_snapshot": "fdecc514c6af0d18ebdd4237bb67826303bbed50e0b52ac5c90e0d4f28e1f996",
+      "moves_san": [
+        "Kb1",
+        "Kg7",
+        "Ka2",
+        "Kf6",
+        "Ka3",
+        "Ke5",
+        "Ka2",
+        "Kd4",
+        "Ka3",
+        "Kd3",
+        "Ka2",
+        "Kc2",
+        "Ka3",
+        "Kd3",
+        "Ka2",
+        "Kc2",
+        "Ka3",
+        "Kd3",
+        "Ka2",
+        "Kc2",
+        "Ka3",
+        "Kd3",
+        "Ka2"
+      ],
+      "pivot_white_move": 1,
+      "end": "fifty_move_rule"
+    },
+    "model_calls": 20,
+    "forced_replies": 0,
+    "format_errors": 0,
+    "seconds": 1.7
+  }
+]

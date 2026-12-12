@@ -5,7 +5,7 @@
 | Milestone                                     | Target date | Status      | PR                                    |
 | :-------------------------------------------- | :---------- | :---------- | :------------------------------------ |
 | `v0.1`: two harnesses run end to end          | -           | done        | #527, #587, `gpsaggese/tutorials#706` |
-| `v0.2`: Milestone 1, comparison of DS agents  | 2026-11-16  | in progress | #941, #955                            |
+| `v0.2`: Milestone 1, comparison of DS agents  | 2026-12-10  | in progress | #941, #955, #1008, #1009              |
 | `v0.3`: first real comparison on raw datasets | TBD         | planned     | -                                     |
 | `v0.4`: insight quality is scored             | TBD         | planned     | -                                     |
 | `v0.5`: all in-house agents are entrants      | TBD         | planned     | -                                     |
@@ -60,12 +60,31 @@
    - Command: `python research/agentic_data_science/bakeoff/run_benchmarks.py
      --agents claude_code`, run on 2026-11-16
 
+5. Setup check of the three new agents on the free model
+   `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, 1 task per benchmark
+   (not a comparison, only that every agent runs end to end):
+
+   | Agent      | DABench | QRData | DA-Code       | DABStep            |
+   | :--------- | :------ | :----- | :------------ | :----------------- |
+   | smolagents | right   | right  | right         | right              |
+   | DA-Agent   | right   | right  | right         | right              |
+   | OpenDsStar | right   | right  | wrong answer  | ran out of steps   |
+
+   - The check found four bugs, all fixed with tests: OpenDsStar had no tool to
+     read files; smolagents could not read text files; QRData added "answer with
+     a letter" to the 46 questions that ask for a word; OpenDsStar running out of
+     steps was saved as an error
+   - OpenDsStar's DA-Code miss is a data-cleaning error (numbers with thousands
+     separators), the kind of failure `PR_M5` counts
+   - Cost: $0; run on 2026-12-05 and 2026-12-06
+
 ## Next
 
-1. `PR_M2`: benchmark runner with Claude Code and smolagents (open the PR)
-2. `PR_M3`, `PR_M4`: DA-Agent and OpenDsStar wrappers
-3. `PR_M5`: full runs and analysis
-4. `PR_M6`: Milestone 1 paper
+1. Merge the DA-Agent and OpenDsStar PR (#1055) and the QRData fix (#1057)
+2. `PR_M5`: 10 tasks per benchmark for the three agents, then the full sample,
+   on the OpenRouter key GP is funding
+3. `PR_M7`: cost per task in the summary
+4. `PR_M6`: Milestone 1 paper with all four agents
 
 ## History
 
@@ -80,10 +99,16 @@
 | 2026-11-14 | Moved the Bake-off to `research/agentic_data_science/bakeoff/` (`tutorials` archived, D-3)        |
 | 2026-11-19 | Merged #941: Bake-off moved here; benchmark loaders and scorers (`PR_M1`)                         |
 | 2026-11-20 | Merged #955: Milestone 1 paper draft with Claude Code results (`PR_M6`, draft)                    |
+| 2026-11-27 | Merged #1008: Milestone 1 entries in the plan (`PR_M1` to `PR_M6`)                                |
+| 2026-11-27 | Merged #1009: benchmark runner with Claude Code and smolagents (`PR_M2`)                          |
+| 2026-11-30 | Plan agreed with GP: Milestone 1 by 2026-12-10, then task groups 2 and 3; cost per task (D-8, D-9) |
+| 2026-12-01 | Opened #1030: free LLM tokens for the runs                                                        |
+| 2026-12-06 | Setup check of the three new agents on a free model; four bugs fixed (Finding 5)                  |
 
 ## Open Work
 
 - #879: align on the dev process (thin env, Docker, coding rules)
 - #880: this plan, the progress log, and the decisions log
+- #1030: free LLM tokens for the runs
 - #859: class project `Comparison_of_Data_Science_Agents`; overlaps with the Bake-off
 - #865: Tukey class project; builds the trained RL policy on our prototype

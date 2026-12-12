@@ -9,7 +9,7 @@ Chandrashekar), tracked in
   - Luck in running each agent only once
   - Luck in picking the best of many scaffolds, prompts, or attempts
 - The spec is
-  [`draft.Skill_vs_Luck_in_Agent_Benchmarks.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Skill_vs_Luck_in_Agent_Benchmarks.md)
+  [`Skill_vs_Luck_in_Agent_Benchmarks.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md)
 - Everything runs locally in Docker, at no cost, on 3 sources of data:
   - The public per-task results of every SWE-bench Verified submission
   - Our own runs of 3 open coding models on HumanEval+ and MBPP+, served by

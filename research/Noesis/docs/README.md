@@ -13,7 +13,7 @@
 
 - All other docs sit at the top level of `docs/`
   - The number at the start of a name is the slot of the doc and gives the reading
-    order, see `.claude/skills/project.rules.md` section "Name the Docs with a Slot
+    order, see `.claude/skills/sw_project.rules.md` section "Name the Docs with a Slot
     Number"
   - The docs without a number come last in the table below
 
