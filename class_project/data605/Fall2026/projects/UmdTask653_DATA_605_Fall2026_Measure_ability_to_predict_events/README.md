@@ -1,118 +1,94 @@
 # Measuring Human Ability to Predict Events: Skill, Luck, and Selection
 
-DATA605 Fall 2026 research project implementing the proposal in
-[`draft.Measure_ability_to_predict_events.md`](../../../../../../research/ideas/draft.Measure_ability_to_predict_events.md).
+DATA605 Fall 2026 research project implementing
+[`draft.Measure_ability_to_predict_events.md`](../../../../../research/ideas/draft.Measure_ability_to_predict_events.md).
 
 ## Research Question
 
 > How much of an observed human forecasting track record reflects genuine,
 > persistent skill versus chance and candidate-pool selection—and how do
-> selection-adjusted rankings and cohort aggregation perform out of sample?
+> selection-adjusted rankings, difficulty models, and crowd aggregation perform
+> out of sample?
 
 ## Key Findings
 
-1. **Pure-luck selection creates large illusory skill**: Searching `N = 500`
-   equally skilled forecasters over `n = 20` binary events produces an apparent
-   **+8.84 Brier-point** gain (`0.0884` on the `0–1` scale) with **100%**
-   unadjusted false positives. Studentized question-level pairs bootstrap
-   (`max-t`) restores Type-I error to `<= 5%`, while even parametric Bonferroni
-   t-tests inflate to `16–17%` at small `n` due to Brier-loss skewness.
-2. **Real individual skill exists, but few individuals survive multiple-testing
-   correction**: Among unconfounded Year 1 isolated individuals (`Cond 1`,
-   `N = 203`), DerSimonian–Laird Empirical Bayes estimates genuine between-person
-   skill dispersion (`tau = 0.040`, `I^2 = 69.9%`) and strong out-of-sample
-   rank persistence (`Spearman = 0.521`, `95% CI [0.328, 0.680]`, `n = 71`).
-   Yet **0 of 203** individuals beat the peer crowd under `max-t` control—and
-   calibrated simulations (`tau = 0.015`) show **~250–300 resolved questions**
-   are needed for 80% detection power.
-3. **Pooling GJP experimental conditions creates a Simpson's paradox**:
-   Overall `Y1–3 → Y4` returner persistence is `Spearman = 0.622` (`n = 120`),
-   but stratifying by Superforecaster team status (`Cond 5`) collapses
-   within-group persistence to **`0.305`** (never Superteam, `n = 55`) and
-   **`0.199`** (always Superteam, `n = 48`). Furthermore, Year 4 adds >3,300
-   new MOOF participants that dilute the all-forecaster crowd (`0.1509`)
-   relative to the Year 4 Superteam crowd (`0.1043`).
-4. **Empirical Bayes + aggregation beats picking a single winner**:
-   Heteroscedastic Empirical Bayes reduces out-of-sample skill-prediction MSE on
-   every chronological split (`-8%` to `-31%` vs. unpooled excess). Picking `#1`
-   or `Top-5` individuals consistently loses to the peer crowd under attrition
-   and winner's curse, whereas aggregating an **`EB Top-25`** cohort beats the
-   isolated-individual peer crowd (`0.1667` vs. `0.1868` in `Cond 1: Y1 → Y2`)
-   and matches or slightly edges the full Superteam crowd (`0.1032` vs. `0.1043`
-   in `Cond 5: Y2–3 → Y4`).
+| Topic | Verified Empirical & Synthetic Finding |
+| :--- | :--- |
+| **Pure-luck selection optimism** | Searching `N = 500` equally skilled forecasters over `n = 20` events yields an illusory **+0.0884** Brier gain with **100%** unadjusted false positives. Parametric Bonferroni still inflates (`16–17%`) at small `n`, while studentized question-level pairs bootstrap (`max-t`) holds FPR `<= 5%`. |
+| **Individual skill vs. power** | In Year 1 isolated individuals (`Cond 1`, `N = 203`), DerSimonian–Laird Empirical Bayes estimates genuine skill dispersion (`tau = 0.040`, `I^2 = 69.9%`, Y1→Y2 Spearman `0.521`, `n = 71`). Yet **0 individuals** survive `max-t` across all 12 sensitivity configs (`1d`/`7d` × `min_q ∈ {10, 20, 40}`); calibrated power simulations (`tau = 0.015`) show **~250–300 resolved questions** are needed for 80% power. |
+| **Simpson's paradox (Cond 5)** | Pooled `Y1–3 → Y4` persistence is `0.622` (`n = 120`), dropping to **`0.305`** (never Superteam, `n = 55`) and **`0.199`** (always Superteam, `n = 48`) when stratified. Inside `Cond 5` alone (`Y2–3 → Y4`), `tau = 0.010`, `I^2 = 29.2%`, and Spearman drops to `0.154`. |
+| **Difficulty & 2PL Brier-IRT** | Under synthetic easy/hard cherry-picking, raw Brier tracks cherry-picking (`+0.82`) instead of skill (`+0.21`, `1/10` top-10), whereas `EB` (`+0.61`, `7/10`) and weighted **proper Brier 2PL-IRT** (`+0.76`, `8/10`, difficulty recovery `+0.75`) eliminate the bias. On GJP, `EB` lowers future-skill MSE by `8–31%`, and `Top-25` EB/IRT cohorts beat plain peer crowds (`0.1645–0.1667` vs. `0.1853` in `Cond 1`; `0.1020–0.1032` vs. `0.1043` in `Cond 5`). |
+| **Cross-domain transfer** | Across **Politics** (`122`), **Security** (`94`), and **Economics** (`59`), isolated individuals (`Cond 1`) show strong domain-general transfer (Spearman `+0.37` to `+0.50`, all `p < 1e-13`), vanishing to noise (`-0.10` to `+0.12`) inside already-selected Superteams (`Cond 5`). |
+| **Aggregation & extremization** | Picking `#1` or `Top-5` loses to the peer crowd out of sample. Train-fitted Baron et al. (2014) log-odds extremization improves the peer crowd on **4/4 splits** (`+0.010` to `+0.039`), achieving **`0.0940`** on Year 4 Superteams—beating every individual and cohort. |
+
+**Takeaway & Limitations:** Avoid crowning a single `#1` forecaster on short histories (`20–50` events); screen with shrinkage (`EB` / `2PL-IRT`), aggregate a diverse `Top-25+` cohort, and extremize the crowd. Key caveats: ~64% voluntary Year 4 attrition, deterministic keyword domain labels over `ifps.csv`, and approximate question-independence in bootstrap CIs.
 
 ## Project Layout
 
-- [`forecast_skill_utils.py`](forecast_skill_utils.py): Core module covering
-  GJP v1.0 verification & leak-free panel construction, Murphy (1973)
-  decomposition, debiased `N_eff`, DerSimonian–Laird Empirical Bayes,
-  studentized `max-t` multiple testing, condition-stratified rolling splits,
-  and synthetic selection/power simulations.
-- [`forecast_skill.API.ipynb`](forecast_skill.API.ipynb) /
-  [`forecast_skill.API.py`](forecast_skill.API.py): Self-contained API
-  walkthrough on synthetic data (no external data required).
-- [`forecast_skill.example.ipynb`](forecast_skill.example.ipynb) /
-  [`forecast_skill.example.py`](forecast_skill.example.py): Full empirical GJP
-  study reproducing all tables and figures across Milestones 1–4.
-- [`test/test_forecast_skill_utils.py`](test/test_forecast_skill_utils.py):
-  Unit tests verifying Brier scale, exact Murphy identity, zero temporal
-  leakage, debiased `N_eff`, Empirical Bayes shrinkage, and null FPR calibration.
-- `Dockerfile`, `docker_*.sh`, `requirements.txt`: Standard course container
-  scaffolding from `class_project/project_template`.
+```text
+.
+├── Dockerfile / docker_*.sh / run_jupyter.sh  # Standard course Docker workflow
+├── docker_build.version.log                   # Verified container package snapshot
+├── requirements.txt                           # Pinned Python dependencies
+├── jupytext.toml                              # Pairs .ipynb and .py:percent scripts
+├── forecast_skill_utils.py                    # Ingestion, Murphy, EB, N_eff, max-t, 2PL-IRT, extremizer, plots
+├── forecast_skill.API.ipynb / .py             # Synthetic API walkthrough (no downloads)
+├── forecast_skill.example.ipynb / .py         # End-to-end GJP v1.0 study (Milestones 1–4)
+├── test/
+│   ├── test_docker_all.py                     # Boilerplate Docker notebook tests
+│   └── test_forecast_skill_utils.py           # 5 core unit checks (math, leakage, FPR, IRT, transfer)
+└── data/                                      # Gitignored (auto-downloaded & cached on first run)
+```
 
 ## Quick Start
 
-### Option A: Docker (Course Standard)
+### Docker (Course Standard)
 
 ```bash
 cd class_project/data605/Fall2026/projects/UmdTask653_DATA_605_Fall2026_Measure_ability_to_predict_events
+
+# 1. Build the container image (or `docker build -t gpsaggese/umd_project_measure_ability_to_predict_events .`).
 ./docker_build.sh
-./docker_cmd.sh pytest test/
+
+# 2. Run core unit checks inside the container.
+./docker_cmd.sh "pytest --noconftest /git_root/class_project/data605/Fall2026/projects/UmdTask653_DATA_605_Fall2026_Measure_ability_to_predict_events/test/test_forecast_skill_utils.py -v"
+
+# 3. Launch JupyterLab (opens at http://localhost:8888).
 ./docker_jupyter.sh
 ```
 
-### Option B: Local Python (3.11+)
+Host-side Docker notebook tests (from repo root):
+```bash
+pytest class_project/data605/Fall2026/projects/UmdTask653_DATA_605_Fall2026_Measure_ability_to_predict_events/test/test_docker_all.py
+```
+
+See [`docker_scripts.README.md`](../../../../project_template/docker_scripts.README.md) for full container script options.
+
+### Local Python (3.11+)
 
 ```bash
 pip install -r requirements.txt
 python -m unittest discover -s test -v
-python forecast_skill.API.py
-python forecast_skill.example.py
+python forecast_skill.API.py && python forecast_skill.example.py
 ```
 
 ## Data Provenance (GJP v1.0)
 
-Raw survey files are ignored by Git (`data/raw/`) and verified automatically by
-`verify_gjp_manifest()` against Harvard Dataverse v1.0
-([doi:10.7910/DVN/BPCDH5](https://doi.org/10.7910/DVN/BPCDH5), CC0 1.0):
-
-```bash
-mkdir -p data/raw
-curl -fL 'https://dataverse.harvard.edu/api/datasets/:persistentId/versions/1.0?persistentId=doi:10.7910/DVN/BPCDH5' -o data/raw/dataverse-v1.0.json
-curl -fL 'https://dataverse.harvard.edu/api/access/datafile/2917330' -o data/raw/ifps.csv
-curl -fL 'https://dataverse.harvard.edu/api/access/datafile/2917338' -o data/raw/readme-markets.txt
-curl -fL 'https://dataverse.harvard.edu/api/access/datafile/2917350' -o data/raw/readme-survey.txt
-for year in 1 2 3 4; do
-  curl -fL "https://dataverse.harvard.edu/api/access/datafile/$((2917350 + year))?format=original" \
-    -o "data/raw/survey_fcasts.yr${year}.csv"
-done
-```
+Raw GJP files (`data/raw/`, CC0 1.0, Harvard Dataverse v1.0, [doi:10.7910/DVN/BPCDH5](https://doi.org/10.7910/DVN/BPCDH5)) are gitignored and automatically downloaded, MD5-verified, and cached under `data/derived/` on first run via `load_or_build_panel(..., auto_download=True)`.
 
 ## References
 
-- Bailey, D. H., & López de Prado, M. (2014). *The Deflated Sharpe Ratio*.
-- Baron, J., Mellers, B. A., Tetlock, P. E., Stone, E., & Ungar, L. H. (2014).
-  *Two Reasons to Make Aggregated Probability Forecasts More Extreme*.
-- Gneiting, T., & Raftery, A. E. (2007). *Strictly Proper Scoring Rules,
-  Prediction, and Estimation*.
-- Hansen, P. R. (2005). *A Test for Superior Predictive Ability*.
-- Himmelstein, M., Atanasov, P., & Budescu, D. V. (2021). *Forecasting
-  Forecaster Accuracy*.
-- Mellers, B., et al. (2014, 2015). *Psychological Strategies for Winning a
-  Geopolitical Forecasting Tournament*; *Identifying and Cultivating
-  Superforecasters*.
-- Murphy, A. H. (1973). *A New Vector Partition of the Probability Score*.
-- Romano, J. P., & Wolf, M. (2005). *Stepwise Multiple Testing as Formalized
-  Data Snooping*.
-- Tetlock, P. E., & Gardner, D. (2015). *Superforecasting*.
-- White, H. (2000). *A Reality Check for Data Snooping*.
+- Bailey & López de Prado (2014), *The Deflated Sharpe Ratio*
+- Baron et al. (2014), *Two Reasons to Make Aggregated Probability Forecasts More Extreme*
+- Bo et al. (2017), *An IRT Forecasting Model: Linking Proper Scoring Rules to Item Response Theory*
+- Gneiting & Raftery (2007), *Strictly Proper Scoring Rules, Prediction, and Estimation*
+- Hansen (2005), *A Test for Superior Predictive Ability*; White (2000), *A Reality Check for Data Snooping*
+- Himmelstein et al. (2021), *Forecasting Forecaster Accuracy*
+- Mellers et al. (2014, 2015); Tetlock & Gardner (2015), *Superforecasting*
+- Merkle et al. (2016), *Item Response Models of Probability Judgments*
+- Murphy (1973), *A New Vector Partition of the Probability Score*
+- Romano & Wolf (2005), *Stepwise Multiple Testing as Formalized Data Snooping*
+
+## Author and Issue
+
+- Author: `@cmcdaniel2` · Course: DATA605 Fall 2026 · Issue: [#653](https://github.com/gpsaggese/gpsaggese.github.io/issues/653)

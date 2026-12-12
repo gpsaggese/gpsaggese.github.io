@@ -5,4 +5,3 @@
 /.pytest_cache/
 /.ipynb_checkpoints/
 /docker_build.log
-/docker_build.version.log
