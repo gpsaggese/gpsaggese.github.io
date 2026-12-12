@@ -90,6 +90,8 @@
     emails of the colleges
   - Writes one row for each program, with the due dates and the public portal URL
   - Lists the open questions, e.g., a missing transcript or an unknown date
+  - Asks you about each program whose official page it cannot read (for the
+    sole-author rule), and about a note that you already sent a letter
 - `<INPUT_REF>` is the name of the Drive folder, `FirstName_LastName`
 - It writes no letter, builds no PDF, and opens no portal
 

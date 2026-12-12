@@ -77,6 +77,8 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 - Get today with `date`
 - Take from the tracker file:
   - The programs, the working dates, and the sole-author programs
+  - The programs with `Sole author` `unknown`: ask the user about them in the
+    message of `## Ask for the Judgment of GP`, before you write any letter
   - The special instructions of the student, in `Notes`
   - `## Open Questions`, e.g., a missing item of the package, a date that differs
     between two sources, or a statement of the draft that GP must confirm
@@ -112,7 +114,7 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
   - Read only this folder
 - Follow `<PROMPTS>/lor.rules.md` `# Package`
 - Read: facts sheet, CV, statement of purpose, transcript
-- Read the letter draft only for the programs that are not sole-author
+- Read the letter draft only for the programs with `Sole author` `no`
 - If an item is missing, it is in `## Open Questions` of the tracker file
   - Ask the user whether to continue or to draft an email to the student
 
@@ -135,16 +137,23 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 
 - Follow `<PROMPTS>/lor.rules.md` `## Judgment of GP`
 - Ask the questions in one message, with the class records
+- In the same message, ask about each program with `Sole author` `unknown`
+  - Follow `<PROMPTS>/lor.rules.md` `## Sole-Author Programs`
+  - Write the answer in the column `Sole author`, and `Sole author from GP` in
+    `Notes`
 - Write the answers of the user in `## Judgment of GP` of the tracker file
   - Do not write them as facts about the student in a second source
 
 ## Write the Letters
 
 - Follow `# Letter` of `<PROMPTS>/lor.rules.md`
+- Do not write a letter for a program with `Sole author` `unknown`
+  - It stays `to_write`, and the report lists it with the question for the user
 - Start with the sole-author letters
   - Follow `## Sole-Author Programs`
   - Use a new subagent that does not get the draft of the student
-- Then write the base letter from the draft, the facts sheet, and the class records
+- Then write the base letter from the draft, the facts sheet, and the class records,
+  only for the programs with `Sole author` `no`
 - Write the `Fit` paragraph of each program: follow `## Program Fit`
 - Save one markdown file for each program in `lor/`: follow
   `## Files` and `## Letter Layout`
@@ -173,6 +182,7 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 - Report to the user:
   - The status of every program
   - Urgent and late programs
+  - The programs with `Sole author` `unknown`, which have no letter yet
   - The letters that still have a `[GP: ...]` marker, since the PDF build stops on
     them
   - `## Open Questions`

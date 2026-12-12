@@ -88,6 +88,8 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
   - `submitted` and `received`: nothing to fill
   - `to_write`: no letter yet, use `/lor.02.write`
   - `removed`: the program left the list
+- Skip a `drafted` row with `Sole author` `unknown`, and ask the user the question
+  of `<PROMPTS>/lor.rules.md` `## Sole-Author Programs`
 - Mark each urgent and each late row, as `# Program Table` says
 - Show the list to the user, then start with the first program
 
@@ -104,7 +106,8 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
     - For the first letter of a base letter, show the full text
     - For a letter that comes from a base letter that the user already approved,
       show only the lines that differ
-    - Show the class records that the letter uses and `## Open Questions`
+    - Show the `Sole author` value of the program, the class records that the
+      letter uses, and `## Open Questions`
   - Print the path of the PDF, and ask the user to approve the letter
   - Wait
   - If the user asks for a change:

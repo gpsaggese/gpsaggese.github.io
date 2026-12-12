@@ -172,15 +172,19 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
 
 ## Check the Dates
 
-- For each program with a letter due date that is `unknown`, or with no source of
-  rank 1 or 2, open the official page of the program
-  - Follow `<PROMPTS>/lor.rules.md` `# Program Table`
+- Open the official page of every program, also when an email gives the dates
+  - Follow `<PROMPTS>/lor.rules.md` `# Program Table` and `## Sole-Author Programs`
   - Take the letter due date, the application due date, the sole-author rule, and
     the way to send the letter
+  - The sole-author rule is often only on the page
 - If the page has no letter due date, write `unknown`, and use the application due
   date as the working date
 - A date with no year on the page is the next such date on or after today
   - Say in `Notes` that the year is inferred
+- Set `Sole author` as `<PROMPTS>/lor.rules.md` `## Sole-Author Programs` says:
+  `no` when you read the page and no source states the rule, and `unknown` only
+  when you could not read the page
+  - Ask the user about each `unknown` program in `## Open Questions`
 - Tell the user about each date that differs from the email of the student or from the
   email of the college
 
@@ -226,6 +230,7 @@ argument-hint: "<EMAIL_TEXT>|<TRACKER_FILE>"
   - Urgent and late programs
   - Each date that differs between two sources
   - Each program with no request email yet
+  - Each program with `Sole author` `unknown`, with the question for the user
   - Each note that GP already sent a letter, with the question for the user
   - Each missing item of the package, and each other open question
 - Tell the user the next step:

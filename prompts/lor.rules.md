@@ -184,6 +184,7 @@
 - One row per program, sorted by letter due date
 - Take the columns of the table of the student, and add these columns:
   - `Sole author`: `yes`, `no`, or `unknown`
+    - Check it for every program: see `## Sole-Author Programs`
   - `Portal`: the public URL of the portal, see `# Tracker`
   - `Status`: see `# Status Values`
 - Write `unknown` for a letter due date that nobody knows
@@ -287,8 +288,23 @@
 ## Sole-Author Programs
 
 - Some programs require the recommender to be the only author of the letter
-  - Find them in the email of the student, on the official page, or in the portal
+  - Find them in the email of the student, the program table, the email of the
+    college, on the official page, or in the portal
+  - Check the official page of every program for this rule, also when an email
+    gives the dates, since the rule is often only on the page
   - Check the page again at each cycle, since the rules change
+- Set `Sole author`:
+  - `yes`: a source states the rule
+  - `no`: you read the official page of the program, and its page about letters if
+    it links to one, and no source states the rule
+    - Write in `Notes` the pages that you read and the date, e.g.,
+      `No sole-author rule on <URL>, 2026-12-11`
+  - `unknown`: you could not read the official page
+- Do not write the letter of a program with `Sole author` `unknown`
+  - Ask the user: "Does <PROGRAM> require you to write the letter alone?"
+  - Write the answer in the tracker file, with `GP` as the source
+  - Until the user answers, the row stays `to_write`
+  - Never write an `unknown` program from the draft of the student
 - For such a program, write the letter from the facts sheet, the CV, the transcript,
   the statement of purpose, the links, and the class records of GP, and not from the
   draft of the student
@@ -490,6 +506,8 @@
   - Never type or store a password
 - Check that the applicant name on the page is the student of this run
   - If not, stop
+- If the portal says that the recommender must be the sole author, and the row has
+  `Sole author` `no`, stop and tell the user: the letter came from the draft
 - Fill the recommender fields with the defaults of
   `student_paperwork/paperwork_info.md` `# Defaults for Recommendation Forms`
   - Leave address and phone blank if the form does not need them
@@ -542,7 +560,7 @@
     use `/lor.02.write`
 - Show to the user, for one letter:
   - Path of the letter file and path of the PDF
-  - The program that uses the letter
+  - The program that uses the letter, and its `Sole author` value
   - For the first letter that comes from the base letter, the full text
   - For a later letter that comes from the same base letter, only the lines that
     differ from the base letter
