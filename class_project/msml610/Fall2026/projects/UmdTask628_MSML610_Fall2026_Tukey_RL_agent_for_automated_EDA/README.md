@@ -55,7 +55,7 @@
 | `checks/` | Three scripts that recompute stored numbers from the result files, written apart from the evaluation code: the Milestone 3 primary result and the decoder-only control, the Sachs agreement and ranges, the curriculum differences; and the trace table of the report's real-data section |
 | `docs/02-spec-answers.md`, `docs/06-related-work.md` | The spec's three questions, three key examples and four milestones, each with the project's answer and its evidence; related work, one paragraph per entry |
 | `docs/01-overview.md`, `docs/09-blog-part1.md`, `docs/10-blog-part2.md` | A plain-language overview with a glossary, and the blog entry in two parts: how Tukey works, and what it learned and did not |
-| `paper/` | The paper in LaTeX, on the template of `papers/template`: `paper.tex` (title and abstract), one file per section and `reference.tex`; see [Paper](#paper) for the build and for the sections that are still in preparation |
+| `paper/` | The paper in LaTeX, on the template of `papers/template`: `paper.tex` (title and abstract), one file per section and `reference.tex`; see [Paper](#paper) for the build |
 
 ## From `PR_R1`: Milestone 3
 
@@ -319,8 +319,9 @@
 
 - Source: [`paper/paper.tex`](paper/paper.tex) and one `.tex` file per
   section; the style and the `Makefile` are the ones of `papers/template`
-- Written so far: the abstract and Sections 2, 3, 4, 8 and 9. Sections 1, 5,
-  6 and 7 are in preparation
+- Written: the abstract and all nine sections. Rayhan wrote the abstract and
+  Sections 2, 3, 4, 8 and 9, Ronak Sections 1 and 5, Sai Sections 6 and 7;
+  each file names its author
 - The PDF is not committed. Build it from the repository root, with Docker
   running and the `helpers` submodule initialized as in the Quick Start:
 

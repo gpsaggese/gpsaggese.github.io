@@ -9,7 +9,7 @@
 | M3: RLVR training           | Merged (#1017)                             | `PR_R1`              |
 | M4: curriculum, sim-to-real | Ported onto `PR_R1`; results re-checked    | `PR_G1` (in `PR_F1`) |
 | Open research questions     | `PR_X1` result in `PR_R1`; `PR_X2` removed | `PR_X1`, `PR_X2`     |
-| Final submission (Dec 18)   | Docs in; paper, blog and video in progress | `PR_F1`              |
+| Final submission (Dec 18)   | Docs and paper in; blog, video in progress | `PR_F1`              |
 
 - Research doc (results, raw log, questions for the reviewers):
   [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
@@ -32,8 +32,9 @@
   smoke training), Dec 5 with the final docs (403 tests, both notebooks) and
   Dec 7 after the merge of `master`, which now holds Milestone 3 (403 tests,
   both notebooks; `helpers` at the commit that `master` pins, `06c0eda4`)
-- The paper, in [`paper/`](../paper/paper.tex): the abstract and Sections 2,
-  3, 4, 8 and 9 are written; Sections 1, 5, 6 and 7 are in preparation
+- The paper, in [`paper/`](../paper/paper.tex): the abstract and all nine
+  sections are written (Sections 1 and 5 by Ronak, 6 and 7 by Sai, the rest by
+  Rayhan)
 
 ## Contributions
 
@@ -106,9 +107,8 @@
 
 ## Next
 
-1. `PR_F1`: Sections 1 and 5 (Ronak) and 6 and 7 (Sai) of the paper, the blog
-   post, and the video, recorded and uploaded to the class folder; then the
-   review
+1. `PR_F1`: the blog post (Ronak) and the video, recorded and uploaded to the
+   class folder; then the review
 2. Reviewers' answer on `D1` and `D2`
 
 ## History
