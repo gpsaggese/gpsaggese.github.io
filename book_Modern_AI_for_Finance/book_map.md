@@ -774,9 +774,9 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
 - `research/agentic_data_science/RL_for_auto_EDA_sota_review.md`
   - [5%]: Descriptive report generators, search-based pipeline cleaning and feature
     engineering
-- `research/ideas/in_progress.Comparison_of_Data_Science_Agents.md`
+- `research/ideas/Comparison_of_Data_Science_Agents.md`
   - [5%]: Key examples of data science agents, leakage failure case
-- `research/ideas/draft.Benchmarking_Data_Science_Agents.md`
+- `research/ideas/Benchmarking_Data_Science_Agents.md`
   - [5%]: Benchmark landscape for data science agents
 - `book_Modern_AI_for_Finance/lectures_source/Lesson01.01_Why_Finance_Is_Different.smd`
   - [5%]: Running example (momentum strategy), stylized facts and ML failure modes
@@ -1172,10 +1172,10 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
   - [15%]: Agents as search systems, research architecture, current capabilities,
     where agents fail (leakage, metric selection, compute cost), the changing role
     of humans
-- `research/ideas/draft.MDL_Extensions_with_Research_Process.md`
+- `research/ideas/MDL_Extensions_with_Research_Process.md`
   - [10%]: Search cost per trial, hidden complexity of the research process, AutoML
     search trajectories
-- `research/ideas/in_progress.Comparison_of_Data_Science_Agents.md`
+- `research/ideas/Comparison_of_Data_Science_Agents.md`
   - [5%]: Data science agents as search systems, candidate agents
 - `book_Modern_AI_for_Finance/lectures_source/Lesson01.01_Why_Finance_Is_Different.smd`
   - [5%]: Transaction costs for net objectives
@@ -1293,8 +1293,8 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
 ### Notes
 
 - Sources used for the agent topics, also used for chapters 06 and 10:
-  - `research/ideas/in_progress.Comparison_of_Data_Science_Agents.md`
-  - `research/ideas/draft.Benchmarking_Data_Science_Agents.md`
+  - `research/ideas/Comparison_of_Data_Science_Agents.md`
+  - `research/ideas/Benchmarking_Data_Science_Agents.md`
   - `research/agentic_data_science/sota_eda.md`
   - `research/agentic_data_science/deep-research-report.md`
   - `research/agentic_data_science/agentic_data_science.report.md`

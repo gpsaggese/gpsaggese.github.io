@@ -1,0 +1,4 @@
+task_id,correct,model_id,framework,steps,tokens,run_date
+task-a,True,model-a,codeagent-1.0,2,0.5,2026-12-01
+task-b,False,model-a,codeagent-1.0,3,30,2026-12-02
+task-c,1,model-a,codeagent-1.0,1,50,2026-12-02

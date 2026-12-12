@@ -6,7 +6,7 @@
 - Google Drive folder, with the scores of the coding runs:
   [MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks](https://drive.google.com/drive/folders/1rgI_x5rfX9HXiP0kZUHfyq2Zg8WWuV4y)
 - Spec:
-  [draft.Skill_vs_Luck_in_Agent_Benchmarks.md](/research/ideas/draft.Skill_vs_Luck_in_Agent_Benchmarks.md)
+  [Skill_vs_Luck_in_Agent_Benchmarks.md](/research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md)
 
 ## Status
 

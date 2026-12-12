@@ -1,0 +1,51 @@
+{
+  "report": {
+    "action_steps": 4,
+    "agent_instructions": "Use the CodeAgent JSON format for each intermediate step. Tools are Python functions executed by CodeAgent; do not issue native tool calls. When calling final_answer, pass only the short answer without an explanation.",
+    "daily_tokens": {
+      "2026-12-02": 96194,
+      "2026-12-03": 158439
+    },
+    "execution_error_types": [
+      "AgentExecutionError",
+      "AgentMaxStepsError"
+    ],
+    "final_response_valid": true,
+    "generation_rejections": 1,
+    "max_completion_tokens": 2048,
+    "max_steps": 3,
+    "prior_daily_tokens": {
+      "2026-12-02": 96194,
+      "2026-12-03": 147289
+    },
+    "purpose": "Unscored CodeAgent tool-roundtrip check",
+    "requests": {
+      "steps": 4,
+      "tokens": 11150
+    },
+    "status": "completed",
+    "stop_reason": "",
+    "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e"
+  },
+  "state": {
+    "daily_tokens": {
+      "2026-12-02": 96194,
+      "2026-12-03": 158439
+    },
+    "estimated_requests": [
+      {
+        "day": "2026-12-03",
+        "error_code": "json_validate_failed",
+        "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e",
+        "tokens": 5086
+      }
+    ],
+    "pending": null,
+    "task_usage": {
+      "23dd907f-1261-4488-b21c-e9185af91d5e": {
+        "steps": 4,
+        "tokens": 11150
+      }
+    }
+  }
+}

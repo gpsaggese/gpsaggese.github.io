@@ -1,0 +1,1466 @@
+{
+ "model": "gpt-5.6-terra",
+ "n": 36,
+ "summary": {
+  "rules": {
+   "route_accuracy": 0.3888888888888889,
+   "fully_correct": 0.3888888888888889,
+   "graph_recall": 0.0,
+   "graph_fully_correct": 0.0
+  },
+  "rules+llm": {
+   "route_accuracy": 0.4444444444444444,
+   "fully_correct": 0.4444444444444444,
+   "graph_recall": 0.0,
+   "graph_fully_correct": 0.0
+  },
+  "model": {
+   "route_accuracy": 0.9444444444444444,
+   "fully_correct": 0.9444444444444444,
+   "graph_recall": 0.9473684210526315,
+   "graph_fully_correct": 0.9473684210526315
+  }
+ },
+ "rows": [
+  {
+   "id": "E1",
+   "type": "list_superseded",
+   "question": "Have any of our architectural decisions been overturned?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E2",
+   "type": "list_superseded",
+   "question": "Where do the decision records contradict each other?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    }
+   }
+  },
+  {
+   "id": "E3",
+   "type": "list_superseded",
+   "question": "Which decisions no longer apply?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E4",
+   "type": "list_superseded",
+   "question": "What has been replaced by newer decisions?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E5",
+   "type": "list_superseded",
+   "question": "Were any decisions partially revised later?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E6",
+   "type": "list_superseded",
+   "question": "How many decisions have been replaced by later ones?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E7",
+   "type": "list_superseded",
+   "question": "Where did we change our minds?",
+   "expected": "graph",
+   "expected_lookup": "list_superseded",
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_superseded",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E8",
+   "type": "list_by_date",
+   "question": "What did the team decide most recently?",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E9",
+   "type": "list_by_date",
+   "question": "What's the oldest decision on file?",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "oldest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E10",
+   "type": "list_by_date",
+   "question": "What's new in the decision log?",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E11",
+   "type": "list_by_date",
+   "question": "Which decisions came first?",
+   "expected": "graph",
+   "expected_lookup": "list_by_date",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_by_date",
+     "how": "model",
+     "entities": {
+      "order": "oldest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E12",
+   "type": "list_stale",
+   "question": "Which decisions should we re-check because the code has moved on?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E13",
+   "type": "list_stale",
+   "question": "Are our decision records still up to date?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E14",
+   "type": "list_stale",
+   "question": "Where has the code drifted furthest from what we decided?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E15",
+   "type": "list_stale",
+   "question": "Which records are going stale?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E16",
+   "type": "list_stale",
+   "question": "How up to date are the decisions?",
+   "expected": "graph",
+   "expected_lookup": "list_stale",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_stale",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E17",
+   "type": "list_unlinked",
+   "question": "Which decisions can't be tied to any code?",
+   "expected": "graph",
+   "expected_lookup": "list_unlinked",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_unlinked",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E18",
+   "type": "list_unlinked",
+   "question": "Are there decisions that don't show up anywhere in the codebase?",
+   "expected": "graph",
+   "expected_lookup": "list_unlinked",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_unlinked",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E19",
+   "type": "list_unlinked",
+   "question": "Which records have nothing in the code to point to?",
+   "expected": "graph",
+   "expected_lookup": "list_unlinked",
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "graph",
+     "lookup": "list_unlinked",
+     "how": "model",
+     "entities": {
+      "order": "newest"
+     },
+     "route_ok": true,
+     "lookup_ok": true,
+     "entity_ok": true,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E20",
+   "type": "reasons",
+   "question": "Why do we handle identifiers per participant?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E21",
+   "type": "reasons",
+   "question": "What were the main trade-offs the team weighed?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E22",
+   "type": "reasons",
+   "question": "Which choices were made to keep old setups working?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E23",
+   "type": "reasons",
+   "question": "What drove the decision to simplify transaction handling?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E24",
+   "type": "reasons",
+   "question": "What was the reasoning for dropping legacy security support?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E25",
+   "type": "reasons",
+   "question": "Is there a recorded reason for using a particular web framework?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E26",
+   "type": "reasons",
+   "question": "How has our thinking on participant handling changed over time?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E27",
+   "type": "reasons",
+   "question": "What risks did the team accept in these decisions?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E28",
+   "type": "reasons",
+   "question": "What are the downsides of the approach we picked for supporting several tenants?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E29",
+   "type": "reasons",
+   "question": "What principle runs through the decisions about configuration?",
+   "expected": "adr",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "adr",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E30",
+   "type": "implementation",
+   "question": "Where is the logic that picks the participant for an incoming request?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E31",
+   "type": "implementation",
+   "question": "How does contract negotiation get started in the code?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E32",
+   "type": "implementation",
+   "question": "Which interface do extensions implement to add a data plane?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E33",
+   "type": "implementation",
+   "question": "Where do assets get stored?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E34",
+   "type": "implementation",
+   "question": "How are policies evaluated at runtime?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "rule",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "adr",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    }
+   }
+  },
+  {
+   "id": "E35",
+   "type": "implementation",
+   "question": "Which module handles transfers?",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  },
+  {
+   "id": "E36",
+   "type": "implementation",
+   "question": "Show me the code that issues tokens.",
+   "expected": "code",
+   "expected_lookup": null,
+   "systems": {
+    "rules": {
+     "route": "adr",
+     "lookup": null,
+     "how": "default",
+     "entities": null,
+     "route_ok": false,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": false
+    },
+    "rules+llm": {
+     "route": "code",
+     "lookup": null,
+     "how": "fallback",
+     "entities": null,
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    },
+    "model": {
+     "route": "code",
+     "lookup": null,
+     "how": "model",
+     "entities": {},
+     "route_ok": true,
+     "lookup_ok": null,
+     "entity_ok": null,
+     "all": true
+    }
+   }
+  }
+ ]
+}

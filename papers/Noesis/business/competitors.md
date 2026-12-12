@@ -418,7 +418,7 @@ guaranteed. No = absent
 ## Noesis: A Protocol for Trading and Fulfilling Machine Intelligence as a Commodity
 
 - **Year**: 2026
-- **Link**: working paper, `papers/Noesis/Noesis.pdf`
+- **Link**: working paper, `papers/Noesis/paper.pdf`
 - **Key points**:
   - **Problem**: LLM inference sold by static per-model price lists from few
     providers, with no price discovery and no check of what was delivered

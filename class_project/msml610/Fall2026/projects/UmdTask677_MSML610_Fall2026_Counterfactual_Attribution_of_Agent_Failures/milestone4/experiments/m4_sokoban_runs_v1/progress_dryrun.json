@@ -1,0 +1,28 @@
+{
+  "stage": "m4_sokoban_runs_v1",
+  "mode": "dryrun",
+  "design_sha256": "d4d8c6ccd7d4ea54fa448de196a3e4a0ed236ea68c0e8c09440f07632fab7d79",
+  "jobs_total": 30,
+  "jobs_recorded": 30,
+  "preflight_ok": 0,
+  "completed": 30,
+  "won": 12,
+  "errors": 0,
+  "interrupted_pending": 0,
+  "model_calls": 647,
+  "cost_usd": 0.09705,
+  "elapsed_seconds": 83,
+  "budget": {
+    "cap_usd": 6.0,
+    "accounted_plus_reserved_usd": 0.09705,
+    "within_cap": true,
+    "requests": 647,
+    "by_status": [
+      {
+        "status": "settled",
+        "requests": 647,
+        "nanodollars": 97050000
+      }
+    ]
+  }
+}
