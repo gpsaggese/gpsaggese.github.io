@@ -68,11 +68,19 @@
 
 ## 2. Create an Issue
 
+- Use the `Blog` issue template: New issue → `Blog`
+  - It fills the title and the checklist below, and adds the issue to the
+    `Blogs_Tutorials` project
+  - Assign it to the author and the 2 reviewers
 - Title: `Blog: <Title of the blog>`
-- Add it to the `Blogs_Tutorials` project
-- Use this template as the body:
+- The template body, for reference:
 
   ```markdown
+  ## Who
+  - Author(s): @...
+  - Reviewer 1: @...
+  - Reviewer 2: @...
+
   ## Blog
   - File: `website/docs/blog/posts/draft.<name>.md`
   - Current readiness (from `README.blog.md`): XX%
@@ -88,16 +96,20 @@
   - [ ] Ran every command / notebook in the blog and they work
   - [ ] Scratch notes at the end turned into content or removed
   - [ ] No TODOs left in the file
+  - [ ] Ran `/blog.humanize` and `/blog.add_links`
   - [ ] Formatted and linted
   - [ ] `mkdocs build --strict` passes
   - [ ] Previewed on the local website
   - [ ] PR: #...
-  - [ ] Reviewer 1: @...
-  - [ ] Reviewer 2: @...
+  - [ ] Reviewer 1 approved
+  - [ ] Reviewer 2 approved
+  - [ ] Reviewers credited (co-author or thanks line, see step 5)
   - [ ] PR merged
   - [ ] Publication week set in the gsheet
   - [ ] Substack entry created
   - [ ] Published on website / Substack / LinkedIn
+  - [ ] No dead links, locally and on the live site
+  - [ ] Issue closed and the gsheet row marked as published
   ```
 
 - Post an update in the issue every 2-3 days: done, next, blockers
@@ -221,6 +233,25 @@
 - The PR is merged when it is a clear improvement, even if the blog is not
   ready to publish yet
 - Update the issue checklist and the gsheet
+
+### Credit the Reviewers
+
+- Reviewers get credit in the blog, so that helping with reviews pays off
+- A reviewer who changed the blog becomes a **co-author**
+  - E.g., ran and fixed the commands, added examples or plots, rewrote sections
+  - Author order: the people who wrote it first, then the reviewers, then GP
+    last (as GP set on #919)
+  - The author proposes it in the PR, and GP approves it
+  - Add them to `authors:` in the front matter and to `.authors.yml`
+- A reviewer who only reviewed (comments in the PR) is **thanked** in a line at
+  the end of the blog:
+  ```markdown
+  _Thanks to [Name](https://github.com/<id>) and [Name](https://github.com/<id>)
+  for reviewing this post._
+  ```
+- Both show on the website and on Substack; tag the reviewers in the LinkedIn
+  post too
+- The author adds the credit before the blog is marked ready (step 8)
 
 ## 6. Schedule the Blog for Publication
 
