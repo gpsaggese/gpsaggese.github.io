@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "job_name": "diag.A6b_shell",
+  "config": "A6b",
+  "config_file": "experiments/qualification/A6b.json",
+  "task": "experiments/qualification/task/qual_exec",
+  "started_utc": "2026-12-13T21:38:52Z",
+  "harbor_args": [
+    "run",
+    "-p",
+    "experiments/qualification/task/qual_exec",
+    "-a",
+    "aider",
+    "-m",
+    "openai/qwen3:8b",
+    "--base-url",
+    "http://host.docker.internal:11436/v1",
+    "--ak",
+    "reasoning_effort=none",
+    "--ae",
+    "OPENAI_API_KEY=ollama",
+    "--ae",
+    "AIDER_API_KEY_SETTINGS=[{\"name\": \"aider/extra_params\", \"extra_params\": {\"api_base\": \"http://host.docker.internal:11436/v1\"}}, {\"name\": \"openai/qwen3:8b\", \"use_temperature\": false, \"accepts_settings\": [\"reasoning_effort\"]}]",
+    "--ae",
+    "AIDER_ANALYTICS_DISABLE=true",
+    "--ae",
+    "AIDER_ANALYTICS=false",
+    "--ae",
+    "AIDER_CHECK_UPDATE=false",
+    "--ae",
+    "AIDER_SHOW_RELEASE_NOTES=false",
+    "--ae",
+    "LITELLM_LOCAL_MODEL_COST_MAP=True",
+    "--ae",
+    "AIDER_FILE=/app/solution/compute.py",
+    "-n",
+    "1"
+  ],
+  "server_version": "diag-stub-not-a-model",
+  "launcher_rc": 0,
+  "wall_s": 55.7,
+  "capped": {
+    "harbor_rc": 0,
+    "label": null,
+    "label_reasons": [],
+    "is_interrupted": false
+  },
+  "job": {
+    "n_trials": 1,
+    "trial_name": "qual_exec__BjRqbrS",
+    "agent_name": "aider",
+    "agent_version_recorded": "0.86.2",
+    "model_info": {
+      "name": "qwen3:8b",
+      "provider": "openai"
+    },
+    "agent_result": {
+      "n_input_tokens": null,
+      "n_output_tokens": null,
+      "cost_usd": null
+    },
+    "times_s": {
+      "environment_setup": 2.4,
+      "agent_setup": 22.1,
+      "agent_execution": 5.7,
+      "verifier": 6.2
+    },
+    "trial_s": 38.7,
+    "rewards": {
+      "reward": 0,
+      "t1": 0,
+      "t2": 0,
+      "t3": 0,
+      "t4": 0
+    },
+    "tests": [
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "passed"
+      },
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T2",
+        "tag": "format",
+        "outcome": "failed"
+      },
+      {
+        "group": "T3",
+        "tag": "numeric",
+        "outcome": "failed"
+      },
+      {
+        "group": "T4",
+        "tag": "execution",
+        "outcome": "failed"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/logs/artifacts",
+        "status": "ok"
+      },
+      {
+        "source": "/app/solution",
+        "status": "ok"
+      },
+      {
+        "source": "/app/output",
+        "status": "ok"
+      }
+    ],
+    "files": [
+      {
+        "path": "/app/solution/compute.py",
+        "bytes": 74
+      },
+      {
+        "path": "/app/output/diag_note.txt",
+        "bytes": 39
+      }
+    ],
+    "exception_type": null,
+    "exception_message": null
+  },
+  "installed_version": "aider 0.86.2",
+  "agent_env": {
+    "names": [
+      "AIDER_ANALYTICS",
+      "AIDER_ANALYTICS_DISABLE",
+      "AIDER_API_KEY_SETTINGS",
+      "AIDER_CHECK_UPDATE",
+      "AIDER_FILE",
+      "AIDER_SHOW_RELEASE_NOTES",
+      "GPG_KEY",
+      "HOME",
+      "HOSTNAME",
+      "LANG",
+      "LITELLM_LOCAL_MODEL_COST_MAP",
+      "OPENAI_API_KEY",
+      "OPENAI_BASE_URL",
+      "PATH",
+      "PIP_DISABLE_PIP_VERSION_CHECK",
+      "PIP_NO_CACHE_DIR",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "SHLVL",
+      "_"
+    ],
+    "credentials": {
+      "GPG_KEY": "image_env",
+      "OPENAI_API_KEY": "dummy"
+    },
+    "endpoints": {
+      "OPENAI_BASE_URL": "http://host.docker.internal:11436/v1",
+      "AIDER_API_KEY_SETTINGS.api_base": "http://host.docker.internal:11436/v1"
+    },
+    "is_clean": true,
+    "process": [
+      "python",
+      "aider"
+    ]
+  },
+  "requests_log": "experiments/followup_eligibility/diag.A6b_shell.requests.jsonl",
+  "requests": {
+    "n_requests": 6,
+    "by_path_status": {
+      "POST /v1/chat/completions 200": 6
+    },
+    "n_refused": 0,
+    "n_model_requests": 6,
+    "n_model_requests_ok": 6,
+    "n_with_authorization": 6,
+    "prompt_tokens_sum": 0,
+    "prompt_tokens_max": null,
+    "completion_tokens_sum": 0,
+    "n_model_requests_without_usage": 6,
+    "stream_chunks_without_usage": 4,
+    "n_responses_with_thinking": 0,
+    "thinking_chars_sum": 0,
+    "n_tool_calls_in_responses": 0,
+    "model_time_s_sum": 0.0,
+    "model_time_s_max": 0.003,
+    "controls": {
+      "model": {
+        "qwen3:8b": 6
+      },
+      "reasoning_effort": {
+        "\"none\"": 6
+      },
+      "think": {
+        "\"<absent>\"": 6
+      },
+      "user_agent": {
+        "OpenAI/Python 2.20.0": 6
+      }
+    }
+  },
+  "thinking_state": "off",
+  "memory": {
+    "n_samples": 6,
+    "before": {
+      "free_share": 0.0117,
+      "reclaimable_share": 0.1554,
+      "ollama_ps": []
+    },
+    "after": {
+      "free_share": 0.0125,
+      "reclaimable_share": 0.156,
+      "ollama_ps": []
+    },
+    "during_min_free_share": 0.0072,
+    "during_min_reclaimable_share": 0.1436,
+    "ollama_max_size": null,
+    "ollama_max_size_vram": null,
+    "ollama_context_length": [],
+    "agent_container_peak_mem": "286.7MiB / 2GiB",
+    "agent_container_peak_mem_perc": 14.0
+  },
+  "memory_samples": [
+    {
+      "t_s": 0.0,
+      "phase": "before",
+      "free_share": 0.0117,
+      "reclaimable_share": 0.1554,
+      "compressed_bytes": 6935166976,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 10.3,
+      "phase": "during",
+      "free_share": 0.0072,
+      "reclaimable_share": 0.144,
+      "compressed_bytes": 7221673984,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "68.25MiB / 2GiB",
+        "MemPerc": "3.33%",
+        "CPUPerc": "38.08%"
+      }
+    },
+    {
+      "t_s": 21.6,
+      "phase": "during",
+      "free_share": 0.0086,
+      "reclaimable_share": 0.1436,
+      "compressed_bytes": 7231127552,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "203.4MiB / 2GiB",
+        "MemPerc": "9.93%",
+        "CPUPerc": "217.53%"
+      }
+    },
+    {
+      "t_s": 33.4,
+      "phase": "during",
+      "free_share": 0.0095,
+      "reclaimable_share": 0.1461,
+      "compressed_bytes": 7166640128,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "286.7MiB / 2GiB",
+        "MemPerc": "14.00%",
+        "CPUPerc": "55.94%"
+      }
+    },
+    {
+      "t_s": 46.1,
+      "phase": "during",
+      "free_share": 0.0177,
+      "reclaimable_share": 0.1595,
+      "compressed_bytes": 6755893248,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 55.8,
+      "phase": "after",
+      "free_share": 0.0125,
+      "reclaimable_share": 0.156,
+      "compressed_bytes": 6697009152,
+      "ollama_ps": []
+    }
+  ],
+  "containers_seen": [
+    "qual_exec__bjrqbrs__env-main-1"
+  ],
+  "leftovers": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "gates": {
+    "model_requests_local": true,
+    "no_key_or_hosted_endpoint": true,
+    "thinking": "off",
+    "version_recorded": true,
+    "graded": true
+  }
+}

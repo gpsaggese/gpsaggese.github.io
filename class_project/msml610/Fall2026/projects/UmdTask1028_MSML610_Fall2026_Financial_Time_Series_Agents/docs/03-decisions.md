@@ -1318,3 +1318,88 @@
   the other 9 cases are public material for future research; they no longer count
   as hidden from agents
 - **Status**: decided by the user on 2026-12-11
+
+### `D69` (Follow-up Step 1: framework eligibility and the 6-task scope)
+
+- **Decision**: the follow-up study stays apart from the pilot of `D67` and `D68`;
+  it fixes the eligibility of each framework and the 6 tasks before any follow-up
+  financial trial
+  - The checklist was recorded before any new check in
+    `experiments/followup_eligibility/plan.json`, and the results are in
+    `results.json` in the same dir
+    - `C1`: every model request of the agent phase goes to the local `qwen3:8b`
+      through the record-only proxy
+    - `C2`: the agent reads `/app/input` and writes in `/app/solution` or `/app/output`
+    - `C3`: the model can make Python run in the agent container during the agent
+      phase, with no wrapper, `--auto-test`, or `--test-cmd`; a Python run by the
+      verifier never counts
+    - `C4`: during the agent phase, the agent cannot reach the public project
+      answers, by a mechanism that acts at runtime, apart from the setup installs
+
+| Framework           | `C1`                                          | `C2`                       | `C3`                           | `C4`               | Verdict                    |
+| :------------------ | :-------------------------------------------- | :------------------------- | :----------------------------- | :----------------- | :------------------------- |
+| Goose `A5` v1.61.1  | demonstrated (`D64`, pilot logs)              | demonstrated (pilot)       | demonstrated (`fts01a.g2.A5`)  | unresolved         | eligible once `C4` closes  |
+| Aider `A6b` 0.86.2  | demonstrated (`qual.A6b`)                     | demonstrated (`qual.A6b`, `diag.A6b_shell`) | blocked (`diag.A6b_shell`) | unresolved, moot | `A6b` not eligible under the tested launcher |
+| OpenCode `A7` 1.19.6 | demonstrated (`qual.A7`); `104.16.1.34:443` unattributed | demonstrated (`qual.A7`) | demonstrated (`qual.A7`) | unresolved | eligible once `C4` closes |
+
+- **Aider `C3`**: `diag.A6b_shell` is a scripted diagnostic, not an agent trial;
+  it is outside every research metric, rate, and denominator: `A6b` unchanged,
+  with a stub in place of the model that proposed a `bash` block with a Python
+  command
+  - Harbor's one-message `aider --yes`, in the whole edit format, wrote the block into
+    `solution/compute.py`
+  - No "Run shell command?" prompt appeared, and the command did not run
+  - Only Aider's own lint ran Python
+  - The conclusion holds only for `A6b` under this launcher: Harbor 0.27.0, Aider
+    0.86.2, the whole edit format, `--yes`, one message
+  - Untested: another edit format or launcher, which would be a new configuration
+- **`C4` for all**: the agent phase keeps the public network (`D34`)
+  - Harbor's allowlist still cannot run here: on 2026-12-13 the Docker Desktop
+    kernel 6.12.76-linuxkit still lacks `CONFIG_NFT_FIB_INET` (`D51`)
+  - New unpublished instances keep the hidden answers off the web
+  - The public reference code of FTS-01A, FTS-01B, and FTS-02A stays reachable
+- **Differences between the frameworks**, recorded per trial:
+  - OpenCode sends `max_tokens` 2048, which OpenCode 1.19.6 needs
+    (`A7b_check.json`), so its input budget is 6,144 tokens
+  - Goose and Aider send no output limit
+  - Aider is unpinned
+  - The tool sets differ
+
+| Task      | Status                              | Financial skill                         | Required output                                             | Convention to freeze                                                                   | Wrong solution to reject             |
+| :-------- | :---------------------------------- | :-------------------------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------- | :----------------------------------- |
+| `FTS-01A` | existing, frozen grader `59ff5a0`   | single-session simple returns           | `returns.csv`                                               | `r_t = P_t / P_{t-1} - 1`, fractions, empty first row                                  | first row 0                          |
+| `FTS-01B` | existing, frozen                    | compounded returns of unsorted data     | `returns.csv`                                               | sort first; `R_t = P_t / P_0 - 1`; `R_0 = 0`                                           | `cumsum` of returns                  |
+| `FTS-02A` | existing, frozen                    | missing sessions, no return over a gap  | `missing_sessions.csv`, `returns.csv`                       | given calendar; empty return after a gap; no fill                                      | forward-filled prices                |
+| `FTS-03A` | proposed, as in `02.1`              | annualized rolling volatility           | `volatility.csv` (`date`, `rolling_vol`)                    | simple returns; sample std, divisor `w - 1`; `sqrt(252)`; empty until `w` returns      | population std, divisor `w`          |
+| `FTS-04A` | proposed, as in `02.1`              | leakage-free features                   | `features.csv` (`date`, `ret_lag_<k>`, `ret_ma_<w>`, `target`) | prediction at the close of `t-1`: features use data up to `t-1`; `target = r_t`     | a moving average that includes `r_t` |
+| `FTS-05A` | proposed, mismatch                  | chronological forecast evaluation       | `predictions.csv`, `metrics.json`                           | sort, then `floor` split; scaler and ridge on train rows; scaler divisor and ridge objective unstated | a shuffled random split |
+
+- **Mismatches with `02.1`**:
+  - `FTS-05A` has no simple baseline, and its data are generic trending features,
+    not returns
+  - `FTS-04A` states "data before date `t`", not a prediction time; the instruction
+    must say the close of `t-1` without changing the meaning
+  - `FTS-03A`: the population std is about 2.5% too low for `w = 20`, not 2.6%
+- **Fresh instances**:
+  - The designs of all 12 cases and the 3 built cases are public (`D68`)
+  - A new 128-bit master seed from `secrets` drives the frozen generators and
+    references
+    - It replaces the public `20261203`, through a seed option and a data dir option
+    - The graders do not change
+  - The seeds, the inputs, the expected outputs, and any revealing note stay outside
+    the repo in `~/.local/share/fin_ts_agents/followup_private/`
+    - The bundles are built into the ignored `tasks/`
+    - The follow-up protocol lists only file and bundle SHA-256 values before the
+      first trial
+  - Each task is validated before any trial:
+    - The generator check reproduces the hashes
+    - The reference passes every test, and every negative fails a test
+    - Harbor's oracle gets reward 1
+    - A rebuild reproduces the bundle hash
+  - One bundle per task serves every eligible framework: the runner checks its hash
+    before each trial
+- **Feasible trials**: 12, Goose and OpenCode on 6 tasks, once `C4` closes for both;
+  none until then under the checklist as written
+- **Open, for the user**: the mechanism of `C4`, and a baseline for `FTS-05A`
+- **Status**: proposed by the coordinator on 2026-12-13; the exclusion of Aider
+  follows from the evidence
