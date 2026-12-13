@@ -33,18 +33,22 @@ PRICE_DECIMALS = 4
 # #############################################################################
 
 
-def make_rng(case_id: str, variant_no: int) -> np.random.Generator:
+def make_rng(
+    case_id: str, variant_no: int, *, master_seed: int = fitatype.MASTER_SEED
+) -> np.random.Generator:
     """
     Return the random generator of one case variant.
 
-    The stream is `PCG64` seeded with `SeedSequence([MASTER_SEED, case number,
+    The stream is `PCG64` seeded with `SeedSequence([master_seed, case number,
     variant number])`, so each case and variant has its own independent stream.
 
     :param case_id: e.g., `FTS-01A`
     :param variant_no: `0` for visible, `1, 2, ...` for hidden
+    :param master_seed: the public `MASTER_SEED` by default, or the private seed
+        of the follow-up (`D70`)
     :return: a new generator
     """
-    seed = fitatype.get_seed(case_id, variant_no)
+    seed = fitatype.get_seed(case_id, variant_no, master_seed=master_seed)
     rng = np.random.default_rng(np.random.SeedSequence(list(seed)))
     return rng
 

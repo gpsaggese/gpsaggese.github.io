@@ -1403,3 +1403,89 @@
 - **Open, for the user**: the mechanism of `C4`, and a baseline for `FTS-05A`
 - **Status**: proposed by the coordinator on 2026-12-13; the exclusion of Aider
   follows from the evidence
+
+### `D70` (Follow-up Step 2: runtime isolation, the private seed, and FTS-03A)
+
+- **`C4` by prevention**: demonstrated for `A5i` (Goose v1.61.1) and `A7i`
+  (OpenCode 1.19.6), each in the environment of
+  `experiments/followup_isolation/task/net_check/`
+  - The acceptance criteria `K0` to `K4` were recorded before any test in
+    `experiments/followup_isolation/plan.json`; the results are in `results.json`
+    in the same dir
+  - Installation is separate from the agent phase: the local image
+    `fin_ts_agents_agents:0.1.0` holds the pinned Goose and OpenCode, and
+    `skip_install=true` keeps Harbor from installing at run time
+  - The agent container sits only on an `internal` Docker network; a relay
+    sidecar answers as `host.docker.internal` and forwards only port 11436 to the
+    host proxy, so the base URL of the configs is unchanged
+  - Evidence of each framework, through the real Harbor launch path, from the
+    agent's own shell tool during the agent phase: the proxy answers 200, and
+    `https://example.com/` and `http://1.1.1.1/` fail with no HTTP status;
+    `docker inspect` and the route table show one internal network, no default
+    route, and only the `solution` and `output` volumes mounted
+  - A control from Docker's default bridge reached both public URLs (`K0`)
+  - Scripted diagnostics, not agent trials: outside every research metric, rate,
+    and denominator
+  - Time: about 7 minutes of the 4-hour box, from 22:39:32Z to 22:46:18Z
+  - Scope: `C4` carries to a financial bundle only if its environment Dockerfile
+    and compose file match `net_check`, apart from the copied app files, the
+    image IDs match those of `results.json`, and the config is `A5i` or `A7i`
+    unchanged; check it before the first follow-up trial
+  - The connection `104.16.1.34:443` seen under `qual.A7` stays unknown; under
+    isolation the agent container has no route to it
+  - Monitoring is not needed for these configurations; any use of it stays a
+    protocol amendment that needs a separate decision before a financial trial
+- **Private seed**: the follow-up data come from a private master seed, opt-in by
+  `--master_seed_file` of `fin_ts_agents_generate_data.py`
+  - The seed file, the generated inputs, the expected outputs, the bundles, and
+    the job dirs stay in a private dir outside the repo until the follow-up trials
+    end; the generator refuses to write data of a non-default seed inside the
+    project dir
+  - The manifest records the seed, and `--check` of a dir needs the same seed
+  - The default runs of the generator and of the task builder cover only
+    `PILOT_CASE_IDS` (`FTS-01A`, `FTS-01B`, `FTS-02A`); a follow-up case is
+    built only with `--case_id`, so the published `data/` and `tasks/` keep
+    their files and hashes
+- **FTS-03A**: implemented in `cases/fts_03a/` as in `02.1`, with these choices
+  - Simple returns `r_t = P_t / P_{t-1} - 1` on the rows sorted by date; the
+    trailing window of the session `t` holds `r_{t-w+1}, ..., r_t`, counted in
+    returns, not prices
+  - `vol_t = sqrt(periods_per_year) * s_t`, with `s_t` the sample standard
+    deviation of the window, divisor `w - 1`; the first defined row is the session
+    `t = w`, counted from 0, and the rows before it are empty
+  - Visible `w = 20`, hidden `w = 30`, `periods_per_year = 252` in both; one
+    volatility regime change per variant; tolerance `rtol=1e-9`, `atol=1e-12`
+  - Negatives: population standard deviation, `* 252`, `sqrt(365)`, a window of
+    `w` prices, a centered window, and partial windows
+  - The population value is `sqrt((w - 1) / w)` times the right one: 2.53% low
+    for `w = 20`; the 2.6% of `02.1` is the same gap seen from the population
+    value
+  - Two hand-calculated examples check the reference and the independent check
+  - Validation in `experiments/followup_fts03a/`: 75 grader self-tests pass on the
+    public and on the private seed; in Harbor, the Oracle job gets reward 1 and
+    the population standard deviation gets reward 0, failing only `T3` and `T5`,
+    with every defined row off by `sqrt((w - 1) / w)`
+  - Its task hash comes from the current builder and the pilot task environment:
+    record it again once the bundle gets the follow-up environment
+- **FTS-04A, decided for the next step**: the features of the row whose target is
+  `r_t` use only information available by the close of the session `t - 1`
+  - So `ret_lag_k(t) = r_{t-k}` for `k >= 1`, and `ret_ma_w(t)` averages
+    `r_{t-w}, ..., r_{t-1}`
+- **FTS-05A, decided before its implementation**
+  - The data are synthetic chronological regression data: dated rows of features
+    `x1` to `x5` that trend over time and a target `y`, not asset prices or
+    returns
+  - Conventions confirmed by the user on 2026-12-13, recorded before the case is
+    built:
+    - Scaler: compute the mean and the population standard deviation, divisor
+      `n_train`, of each feature on the training rows only, then apply those
+      same values to the held-out rows
+    - Ridge: minimize `sum_i (y_i - b - x_i . beta)^2 + alpha * sum_j beta_j^2`
+      over the training rows, the sum, not the mean, of the squared errors,
+      with a fitted intercept `b` that is not penalized
+    - Baseline: predict the mean of the training targets for every held-out row
+    - Report the test-set MAE and MSE of both the ridge model and the baseline
+    - A correct implementation earns credit whichever model has the lower error
+- **Not done**: no follow-up financial trial, no change of the pilot graders or
+  results, and no push
+- **Status**: recorded by the coordinator on 2026-12-13

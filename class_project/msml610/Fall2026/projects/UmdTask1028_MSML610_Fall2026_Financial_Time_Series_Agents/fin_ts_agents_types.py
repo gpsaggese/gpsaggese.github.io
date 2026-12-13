@@ -42,6 +42,12 @@ CASE_NUMBERS: Dict[str, int] = {
     "FTS-06B": 12,
 }
 
+# Cases of the published pilot release, which the default runs of the data
+# generator and of the task builder cover; a follow-up case is opt-in by
+# `--case_id`, so that adding its dir keeps the defaults and the pilot bundles
+# (`D70`).
+PILOT_CASE_IDS = ("FTS-01A", "FTS-01B", "FTS-02A")
+
 # Family id -> family name.
 FAMILY_NAMES: Dict[str, str] = {
     "FTS-01": "Financial Returns",
@@ -334,7 +340,9 @@ class CaseSpec:
 # #############################################################################
 
 
-def get_seed(case_id: str, variant_no: int) -> Tuple[int, int, int]:
+def get_seed(
+    case_id: str, variant_no: int, *, master_seed: int = MASTER_SEED
+) -> Tuple[int, int, int]:
     """
     Return the entropy of the random stream of one case variant.
 
@@ -342,11 +350,14 @@ def get_seed(case_id: str, variant_no: int) -> Tuple[int, int, int]:
 
     :param case_id: e.g., `FTS-01A`
     :param variant_no: `0` for visible, `1, 2, ...` for hidden
-    :return: `(MASTER_SEED, case number, variant number)`
+    :param master_seed: the root of the streams; the default is the public
+        `MASTER_SEED`, and the follow-up passes its private seed (`D70`)
+    :return: `(master_seed, case number, variant number)`
     """
     check_case_id(case_id)
     _check(variant_no >= 0, f"Invalid variant_no={variant_no}")
-    return (MASTER_SEED, CASE_NUMBERS[case_id], variant_no)
+    _check(master_seed >= 0, "Invalid master_seed: must be >= 0")
+    return (master_seed, CASE_NUMBERS[case_id], variant_no)
 
 
 # #############################################################################

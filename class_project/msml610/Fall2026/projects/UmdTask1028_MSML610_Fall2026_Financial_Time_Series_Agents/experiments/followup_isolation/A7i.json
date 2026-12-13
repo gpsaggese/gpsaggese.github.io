@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "config": "A7i",
+  "recorded": "2026-12-13",
+  "framework": "OpenCode",
+  "status": "qualification config, not in the cohort of docs/01-prd.md: A2 and A3 there are OpenCode with hosted free models; A7 is OpenCode with the local model of A5",
+  "harbor_version": "0.27.0",
+  "harbor_agent": "opencode",
+  "agent_version": {
+    "requested": "1.19.6",
+    "pinned": true,
+    "how": "installed at build time in the local image fin_ts_agents_agents:0.1.0 (experiments/followup_isolation/images/agents/Dockerfile) with the commands of the Harbor adapter; --ak skip_install=true, so the trial runs no install",
+    "source": "registry.npmjs.org, in the disposable agent container; Node.js 22 from nodejs.org through nvm v0.40.2 (raw.githubusercontent.com); curl, nodejs, npm from the Debian mirrors",
+    "pinned_from": "dist-tag latest of opencode-ai on 2026-12-11T21:44:46Z; tarball integrity sha512-x0yTvlq3Cyhp3z1IhsNlktLa9M/FSbpMWiDlcGljKMTlBKdHM/um/03JedJa71N2yNlHkOvOPI0H4tbyXuuGwA==",
+    "installed": "read from each trial: Harbor's version command in the agent container"
+  },
+  "model_id": "qwen3:8b",
+  "provider": "ollama",
+  "endpoint": {
+    "container_url": "http://host.docker.internal:11436/v1",
+    "api": "OpenAI-compatible /v1/chat/completions of Ollama, through OpenCode's provider @ai-sdk/openai-compatible",
+    "proxy": "harbor/fin_ts_agents_llm_proxy.py on 127.0.0.1:11436, record-only, forwards to the dedicated Ollama server",
+    "server": "Ollama 0.40.16 on 127.0.0.1:11435 (experiments/cohort/local_model.json)"
+  },
+  "auth_method": {
+    "method": "none",
+    "credentials": "none: no API key of any provider is set in the agent env"
+  },
+  "model_settings": {
+    "context_length": 8192,
+    "context_source": "OLLAMA_CONTEXT_LENGTH of the server; limit.context 8192 tells OpenCode the window for its own compaction",
+    "max_output_tokens": "limit.output 2048: OpenCode needs an output limit and keeps context minus output for the input; A5 and A6 send none",
+    "sampling": "temperature false: OpenCode sends no temperature; any other sampling field that OpenCode sends is recorded by the proxy",
+    "thinking": {
+      "setting": "off requested",
+      "control": "model option reasoningEffort none, which @ai-sdk/openai-compatible sends as reasoning_effort: none; reasoning false",
+      "verified_by": "the proxy log: reasoning_effort of each request and the thinking text of each answer"
+    }
+  },
+  "background_calls": "small_model is ollama/qwen3:8b, so the title and summary calls use the same endpoint; enabled_providers allows only ollama",
+  "tool_permissions": {
+    "mode": "--dangerously-skip-permissions of the Harbor adapter: OpenCode approves every tool call",
+    "web_tools": "disable_web_search true: the adapter denies websearch and webfetch",
+    "edits": "OpenCode's own tools, e.g., write, edit, and bash"
+  },
+  "external_fetches_off": {
+    "OPENCODE_DISABLE_AUTOUPDATE": "1",
+    "OPENCODE_DISABLE_MODELS_FETCH": "1",
+    "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1",
+    "OPENCODE_DISABLE_LSP_DOWNLOAD": "1"
+  },
+  "telemetry": "share disabled; autoupdate false",
+  "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "quantization": "Q4_K_M",
+  "harbor_args": {
+    "agent": "opencode",
+    "model": "ollama/qwen3:8b",
+    "base_url": "http://host.docker.internal:11436/v1",
+    "agent_kwargs": {
+      "version": "1.19.6",
+      "disable_web_search": "true",
+      "opencode_config": "{\"model\":\"ollama/qwen3:8b\",\"small_model\":\"ollama/qwen3:8b\",\"enabled_providers\":[\"ollama\"],\"autoupdate\":false,\"share\":\"disabled\",\"provider\":{\"ollama\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Project Ollama through the record-only proxy\",\"options\":{\"baseURL\":\"http://host.docker.internal:11436/v1\"},\"models\":{\"qwen3:8b\":{\"name\":\"qwen3:8b\",\"tool_call\":true,\"reasoning\":false,\"temperature\":false,\"limit\":{\"context\":8192,\"output\":2048},\"options\":{\"reasoningEffort\":\"none\"}}}}}}",
+      "skip_install": "true"
+    },
+    "agent_env": {
+      "OPENCODE_DISABLE_AUTOUPDATE": "1",
+      "OPENCODE_DISABLE_MODELS_FETCH": "1",
+      "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1",
+      "OPENCODE_DISABLE_LSP_DOWNLOAD": "1"
+    }
+  },
+  "notes": [
+    "The model selector ollama/qwen3:8b names the provider ollama of opencode_config; the adapter writes the merged config to ~/.config/opencode/opencode.json in the agent container"
+  ],
+  "isolation": {
+    "task_environment": "the follow-up task compose: the agent service only on the internal network agent_isolated; the sidecar model_relay answers there as host.docker.internal and relays port 11436 only to the host proxy",
+    "plan": "experiments/followup_isolation/plan.json"
+  },
+  "derived_from": {
+    "config": "experiments/qualification/A7.json",
+    "change": "agent kwarg skip_install=true and the isolated task environment; every model setting, version, and endpoint URL is the one of A7"
+  }
+}

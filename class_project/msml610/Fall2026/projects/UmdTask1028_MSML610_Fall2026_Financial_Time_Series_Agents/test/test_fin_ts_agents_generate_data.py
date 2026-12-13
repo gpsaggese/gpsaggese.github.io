@@ -154,3 +154,73 @@ class Test_generate_data:
         )
         assert tampered.returncode == 1
         assert tampered.stdout.splitlines() == expected_lines
+
+
+# #############################################################################
+# Test_master_seed
+# #############################################################################
+
+
+class Test_master_seed:
+    """
+    Check the opt-in private master seed of the follow-up (`D70`).
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a private seed changes the data and that `--check` needs it.
+        """
+        # Prepare inputs.
+        cases_dir = fitatoca.write_toy_case(tmp_path)
+        seed_file = tmp_path / "master_seed.txt"
+        seed_file.write_text("123456789012345678901234567890\n")
+        public_dir = str(tmp_path / "public")
+        private_dir = str(tmp_path / "private")
+        # Run test.
+        public = _run(cases_dir, public_dir)
+        private = _run(
+            cases_dir, private_dir, "--master_seed_file", str(seed_file)
+        )
+        check_with_seed = _run(
+            cases_dir,
+            private_dir,
+            "--check",
+            "--master_seed_file",
+            str(seed_file),
+        )
+        check_without_seed = _run(cases_dir, private_dir, "--check")
+        # Check outputs.
+        assert public.returncode == 0, public.stderr
+        assert private.returncode == 0, private.stderr
+        with open(
+            os.path.join(private_dir, "manifest.json"), encoding="utf-8"
+        ) as f:
+            manifest = json.load(f)
+        assert manifest["master_seed"] == 123456789012345678901234567890
+        visible = manifest["cases"]["FTS-01A"]["variants"]["visible"]
+        assert visible["seed"] == [123456789012345678901234567890, 1, 0]
+        public_hashes = _hash_tree(public_dir)
+        private_hashes = _hash_tree(private_dir)
+        name = "fts_01a/visible/prices.csv"
+        assert public_hashes[name] != private_hashes[name]
+        assert check_with_seed.returncode == 0, check_with_seed.stdout
+        assert check_without_seed.returncode == 1
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a private seed never writes inside the project dir.
+        """
+        # Prepare inputs.
+        cases_dir = fitatoca.write_toy_case(tmp_path)
+        seed_file = tmp_path / "master_seed.txt"
+        seed_file.write_text("42\n")
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        output_dir = os.path.join(project_dir, "tmp.test_private_seed")
+        # Run test.
+        result = _run(
+            cases_dir, output_dir, "--master_seed_file", str(seed_file)
+        )
+        # Check outputs.
+        assert result.returncode != 0
+        assert "writes only outside" in result.stderr
+        assert not os.path.exists(output_dir)

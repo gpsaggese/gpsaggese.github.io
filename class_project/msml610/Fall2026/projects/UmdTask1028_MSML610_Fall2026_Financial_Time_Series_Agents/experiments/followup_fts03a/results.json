@@ -1,0 +1,151 @@
+{
+  "question": "Does the FTS-03A bundle grade the reference as passing and the population-standard-deviation solution as failing for the predicted reason, and do the pilot bundles stay unchanged after the follow-up changes of D70?",
+  "recorded_at_utc": "2026-12-13T23:08:00Z",
+  "label": "Validation only: outside every research metric, rate, and denominator",
+  "plan": "plan.json, recorded at 2026-12-13T23:00:16Z, before the Harbor jobs",
+  "task_hashes": {
+    "fts-03a": "ef0a272ca6711360280421472847d97e08bb2c3cec66ad98176347fc62535ba4",
+    "fts-03a_tree_sha256": "0359a3a3403d6abba2d1df38a941898db469dc0ad211b4049789dcb907293b13",
+    "fts-03a-neg-population-std": "db57763d786cf53502ec4ad09ae53450ef700cfd2206d1689f2bfe2a60dd6035",
+    "scope": "Built by the current builder, with the pilot task environment, from the private data of the follow-up seed; the follow-up environment of D70 (agents image and isolated network) will change the bundle, so the hash must be recorded again before trial 1"
+  },
+  "grader_self_tests": {
+    "command": "pytest cases/fts_03a, in fin_ts_agents_bench:0.1.0 with --network none",
+    "public_seed": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0
+    },
+    "private_seed": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "how": "FTS_MASTER_SEED_FILE set to the private seed, data in temp dirs; log in the private dir"
+    },
+    "covered": [
+      "hand-calculated examples w=3 (periods_per_year 252) and w=2 (periods_per_year 4): reference and check give the closed-form values within rel 1e-12",
+      "population standard deviation on the hand examples gives the values times sqrt((w - 1) / w)",
+      "verifier: reference passes 9/9; each of the 6 negatives fails exactly its expected (group, tag) set, every failure counted",
+      "every scaling negative misses every defined row by its predicted factor, at least 100 times the tolerance",
+      "hard-coded visible output, crash, renamed column, size cap, missing or empty copy report, and 15 T6 label cases"
+    ]
+  },
+  "reference_check_gap": {
+    "public_seed": "max_abs_gap below 1e-13 and min_margin at least 100 (asserted by Test_make_expected)",
+    "private_seed": {
+      "visible": {
+        "max_abs_gap": 6.661338147750939e-16,
+        "min_margin": 201273.90714485085
+      },
+      "hidden_1": {
+        "max_abs_gap": 4.718447854656915e-16,
+        "min_margin": 346111.18686021183
+      }
+    }
+  },
+  "harbor_jobs": {
+    "command": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir <PRIVATE>/jobs --job_name <JOB> -- run -p <TASK> -a oracle -n 1",
+    "fts03a.fu.oracle": {
+      "harbor_job_id": "ca32a1cd-186e-43ab-99f6-eb3b597ce833",
+      "harbor_rc": 0,
+      "trial_exception": null,
+      "reward": 1,
+      "tests": "9/9 passed",
+      "verdict": "validated"
+    },
+    "fts03a.fu.neg_population_std": {
+      "harbor_job_id": "08a88cbc-0221-4d81-82b1-504b8fadaa30",
+      "harbor_rc": 0,
+      "trial_exception": null,
+      "reward": 0,
+      "tests": "7/9 passed",
+      "failed": [
+        [
+          "T3",
+          "numeric"
+        ],
+        [
+          "T5",
+          "robustness"
+        ]
+      ],
+      "t6": "both test_t6_first_defined_row tests passed",
+      "failure_prefixes": "no solve.py failed: or output unusable:",
+      "mismatches": {
+        "visible": "280 of 280 defined rows, all of kind value; the shown ratios actual / expected are 0.974679434 = sqrt(19/20), 2.53% low",
+        "hidden_1": "270 of 270 defined rows, all of kind value; the shown ratios are 0.983192080 = sqrt(29/30), 1.68% low"
+      },
+      "verdict": "validated: fails for the predicted reason"
+    },
+    "job_dirs": "in the private dir outside the repo, since the failure messages quote expected values"
+  },
+  "pilot_bundles": {
+    "how": "Default build of the working tree (no --case_id) into a scratch dir outside the repo, in fin_ts_agents_bench:0.1.0 with --network none and read-only sources, as experiments/task_rebuild/",
+    "tasks_built": [
+      "fts-01a",
+      "fts-01b",
+      "fts-02a"
+    ],
+    "fts-01a": {
+      "expected": "dd6ba16d57bb974b471e2e3ef9643ecfd438801e36912b5b6124558ec80ae32d",
+      "match": true
+    },
+    "fts-01b": {
+      "expected": "46c384eb20105b8c8751fa8a32ff1c1d68f71b855b7353a119a653995d07ff20",
+      "match": true
+    },
+    "fts-02a": {
+      "expected": "173a9fdadc4118035de7be1b01f1b0ea99a0aab03fb7449cb9dcb283392e1eb7",
+      "match": true
+    },
+    "tree_sha256": {
+      "expected": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+      "match": true
+    },
+    "files_equal_to_tasks/tree_hash.json": true,
+    "default_data_check": "fin_ts_agents_generate_data.py --output_dir data --check: 0 problems in 3 cases"
+  },
+  "project_tests": {
+    "full_suite": {
+      "command": "python -m pytest -q -p no:cacheprovider (all of pytest.ini)",
+      "environment": "docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 with the project dir mounted read-write, image fin_ts_agents_bench:0.1.0 (Python 3.12.16), as root, Docker Desktop kernel 6.12.76-linuxkit, default capabilities: without the --cap-add SYS_RESOURCE of bench/run_tests.sh",
+      "run_utc": [
+        "2026-12-13T23:01:31Z",
+        "2026-12-13T23:05:56Z"
+      ],
+      "passed": 557,
+      "failed": 3
+    },
+    "failures": {
+      "harbor/test_fin_ts_agents_build_tasks.py::Test_pilot_files::test1": {
+        "cause": "a generated, git-ignored, untracked file harbor/pilot/toy_task/toy/tests/__pycache__/fin_ts_agents_grading.cpython-314.pyc, written by the host Python 3.14 on 2026-12-11 15:23:39 (its magic number matches); the 23 tracked files equal the fresh build",
+        "action": "the file and its empty __pycache__ dir removed on 2026-12-13, after the user approved",
+        "rerun": {
+          "utc": "2026-12-13T23:37:09Z",
+          "environment": "same as the full suite: bench image, Python 3.12.16, root, --network none",
+          "result": "1 passed"
+        }
+      },
+      "test/test_fin_ts_agents_grading.py::Test_run_submission::test11": {
+        "observed_in_full_suite": "failed: expected '1000\\ndenied\\n', got '1000\\nlowered\\n'",
+        "cause": "the test needs CAP_SYS_RESOURCE, as its docstring says and as bench/run_tests.sh adds; the full-suite run had the default capabilities",
+        "rerun_in_documented_environment": {
+          "command": "bash bench/run_tests.sh -q -p no:cacheprovider <test>",
+          "environment": "docker run --rm --network none --cap-add SYS_RESOURCE, sources read-only, bench image",
+          "result": "passed"
+        },
+        "verdict": "an artifact of the full-suite environment, not a code failure"
+      },
+      "test/test_fin_ts_agents_imports.py::Test_find_violations::test1": {
+        "observed": "failed in both environments (full suite and bench/run_tests.sh)",
+        "violations": [
+          "harbor/cohort/test_fin_ts_agents_cohort_configs.py: no import rule",
+          "harbor/cohort/test_fin_ts_agents_cohort_configs.py: imports project module 'fin_ts_agents_run_capped'",
+          "harbor/cohort/test_fin_ts_agents_cohort_configs.py: imports project module 'fin_ts_agents_run_cohort'"
+        ],
+        "origin": "harbor/cohort/test_fin_ts_agents_cohort_configs.py, committed in e3e07d3; no file of this step",
+        "verdict": "a real failure, outside this step; not fixed here"
+      }
+    }
+  }
+}

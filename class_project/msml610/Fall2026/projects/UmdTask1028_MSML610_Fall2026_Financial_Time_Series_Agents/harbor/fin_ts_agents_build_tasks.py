@@ -42,9 +42,19 @@ i.e., with `--solution`, `--task_name`, `--case_name`, other cases or data
 dirs, or another verifier network, into `tasks/`, and refuses any dir inside
 `tasks/`.
 
+Without `--case_id`, the script builds only the cases of the published pilot,
+`fin_ts_agents_types.PILOT_CASE_IDS`: `FTS-01A`, `FTS-01B`, and `FTS-02A`. A
+case of the follow-up, e.g., `FTS-03A`, is built only when `--case_id` names it,
+so that a new case dir never changes the default build or the pilot bundles
+(`D70`).
+
 Usage, from the project dir:
 > python harbor/fin_ts_agents_build_tasks.py --output_dir tasks
 > python harbor/fin_ts_agents_build_tasks.py --output_dir tasks --case_id FTS-01A
+# A follow-up case, from the private data of the follow-up, into a private dir
+# outside the repo:
+> python harbor/fin_ts_agents_build_tasks.py --output_dir <PRIVATE_DIR>/tasks \
+    --data_dir <PRIVATE_DIR>/data --case_id FTS-03A
 # A scratch copy whose Oracle submits a negative, to test it through Harbor,
 # in a dir outside the repo:
 > python harbor/fin_ts_agents_build_tasks.py --output_dir <SCRATCH_DIR> \
@@ -737,7 +747,8 @@ def build_tasks(
     """
     Write the task dirs of the cases and `tree_hash.json`.
 
-    :param case_ids: the cases to build; empty for every case of `cases_dir`
+    :param case_ids: the cases to build; empty for every pilot case of
+        `cases_dir`, i.e., of `fitatype.PILOT_CASE_IDS` (`D70`)
     :param case_name: see `build_task()`; needs exactly one case
     :param solution: see `_write_solution()`; needs exactly one case
     :param task_name: name of the task dir instead of `fts-<id>`; needs exactly
@@ -755,7 +766,13 @@ def build_tasks(
         verifier_network=verifier_network,
     )
     _check_verifier_network(verifier_network)
-    case_ids = case_ids or get_case_ids(cases_dir)
+    if not case_ids:
+        # A follow-up case is built only on request (`D70`).
+        case_ids = [
+            case_id
+            for case_id in get_case_ids(cases_dir)
+            if case_id in fitatype.PILOT_CASE_IDS
+        ]
     if not case_ids:
         raise ValueError(f"No case in '{cases_dir}'")
     if (case_name or solution or task_name) and len(case_ids) != 1:
@@ -800,7 +817,10 @@ def _parse() -> argparse.ArgumentParser:
         "--case_id",
         action="append",
         default=[],
-        help="Case to build, e.g., FTS-01A; repeatable; default: every case",
+        help=(
+            "Case to build, e.g., FTS-01A; repeatable; default: every pilot"
+            " case (D70)"
+        ),
     )
     parser.add_argument(
         "--cases_dir",
