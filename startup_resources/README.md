@@ -3,24 +3,24 @@
 - This dir stores a local copy of the Google Sheet
   [GP's Startup Network](https://docs.google.com/spreadsheets/d/1Qa9g-j0NSdStV46W_dc85TMrwywIEPvJAhzV4Ymokb0/edit)
 - Each tab of the Google Sheet is one CSV file
-  `startup_resources/gp_resources.<ID>.<tab_name>.csv`
+  `startup_resources/startup_resources/gp_resources.<ID>.<tab_name>.csv`
   - `<ID>` is the position of the tab in the Google Sheet, starting from 0
-  - E.g., `startup_resources/gp_resources.6.FriendlyAngels.csv`
+  - E.g., `startup_resources/startup_resources/gp_resources.6.FriendlyAngels.csv`
 - The tab names have no spaces, so that `from_gsheet.py` and `to_gsheet.py` do
   a roundtrip
 - The tabs are:
 
-  | ID | Tab name              | CSV file                                                   |
-  | :- | :-------------------- | :--------------------------------------------------------- |
-  | 0  | `Credits`             | `startup_resources/gp_resources.0.Credits.csv`             |
-  | 1  | `Grants`              | `startup_resources/gp_resources.1.Grants.csv`              |
-  | 2  | `Support`             | `startup_resources/gp_resources.2.Support.csv`             |
-  | 3  | `SupportPeople`       | `startup_resources/gp_resources.3.SupportPeople.csv`       |
-  | 4  | `Accelerators`        | `startup_resources/gp_resources.4.Accelerators.csv`        |
-  | 5  | `FriendlySalesBizDev` | `startup_resources/gp_resources.5.FriendlySalesBizDev.csv` |
-  | 6  | `FriendlyAngels`      | `startup_resources/gp_resources.6.FriendlyAngels.csv`      |
-  | 7  | `FriendlyVCs`         | `startup_resources/gp_resources.7.FriendlyVCs.csv`         |
-  | 8  | `VCs`                 | `startup_resources/gp_resources.8.VCs.csv`                 |
+  | ID | Tab name              | CSV file                                                                     |
+  | :- | :-------------------- | :--------------------------------------------------------------------------- |
+  | 0  | `Credits`             | `startup_resources/startup_resources/gp_resources.0.Credits.csv`             |
+  | 1  | `Grants`              | `startup_resources/startup_resources/gp_resources.1.Grants.csv`              |
+  | 2  | `Support`             | `startup_resources/startup_resources/gp_resources.2.Support.csv`             |
+  | 3  | `SupportPeople`       | `startup_resources/startup_resources/gp_resources.3.SupportPeople.csv`       |
+  | 4  | `Accelerators`        | `startup_resources/startup_resources/gp_resources.4.Accelerators.csv`        |
+  | 5  | `FriendlySalesBizDev` | `startup_resources/startup_resources/gp_resources.5.FriendlySalesBizDev.csv` |
+  | 6  | `FriendlyAngels`      | `startup_resources/startup_resources/gp_resources.6.FriendlyAngels.csv`      |
+  | 7  | `FriendlyVCs`         | `startup_resources/startup_resources/gp_resources.7.FriendlyVCs.csv`         |
+  | 8  | `VCs`                 | `startup_resources/startup_resources/gp_resources.8.VCs.csv`                 |
 - The `Focus` column of the `Grants` tab tells the AI grants, the crypto grants,
   and the other grants apart: `AI`, `Crypto`, or `General`
 - `startup_resources/ai_grants.md` is the notes on the grant programs, not a tab
@@ -29,25 +29,25 @@
 
 - `sync_gsheet.py` compares the CSV files with the tabs of the Google Sheet and
   updates both sides
-- Run it from the root of the repo:
+- Run it with the script, which has the URL and the path of the CSV files:
   ```bash
-  > helpers_root/dev_scripts_helpers/google/sync_gsheet.py \
-    --input_file startup_resources/gp_resources.csv \
-    --url "https://docs.google.com/spreadsheets/d/1Qa9g-j0NSdStV46W_dc85TMrwywIEPvJAhzV4Ymokb0/edit" \
-    --tabname _ALL_
+  > startup_resources/sync_startup_resources.sh
   ```
-- `--input_file` is the prefix of the CSV files, not the name of one file
+- The script passes its options to `sync_gsheet.py`
 - For each tab that is different, it opens `vimdiff` with the CSV file on the
-  left and the tab on the right
+  left and the tab, read-only, on the right
   - Copy in the CSV file what you want to keep and save it
   - Then it asks to upload the CSV file to the tab
 - Add one of these options to change what it does:
 
-  | Goal                                            | Option            |
-  | :---------------------------------------------- | :---------------- |
-  | Only report the differences                     | `--dry_run`       |
-  | Download: overwrite the CSV files with the tabs | `--accept theirs` |
-  | Upload: overwrite the tabs with the CSV files   | `--accept ours`   |
+  | Goal                                            | Option              |
+  | :---------------------------------------------- | :------------------ |
+  | Only report the differences                     | `--dry_run`         |
+  | Download: overwrite the CSV files with the tabs | `--accept theirs`   |
+  | Upload: overwrite the tabs with the CSV files   | `--accept ours`     |
+  | Only download the tabs                          | `--action download` |
+  | Only merge the last download in the CSV files   | `--action compare`  |
+  | Only upload the CSV files                       | `--action upload`   |
 
 - `--accept theirs` loses the uncommitted changes of the CSV files
 - `--accept ours` loses the changes made only in the Google Sheet
@@ -57,12 +57,24 @@
   only local
   - Rename the CSV file to match the tab
 
+# Sync the SOPs With the Google Doc
+
+- `startup_resources/startup_SOPs/` has one Markdown file for each tab of the
+  Google Doc
+  [Startup SOPs](https://docs.google.com/document/d/1Po8aH5aku2eMn6JuT3yrqeFfzTUvvASKcKWn3PU4cBY/edit)
+  ```bash
+  > startup_resources/sync_startup_SOPs.sh
+  ```
+- It takes the same options as `sync_startup_resources.sh`
+- This repo is public, while the Google Doc has internal links: check what you
+  commit
+
 # Definitions
 
 - These definitions apply to the `Difficulty` field in the sections of
   `startup_resources/detailed_info.md`
 - They also apply to the `Difficulty`, `Amount`, `AmountSize`, `GeoFocus`, and
-  `Stage` columns of the CSV files `startup_resources/gp_resources.*.csv`
+  `Stage` columns of the CSV files `startup_resources/startup_resources/gp_resources.*.csv`
   - The angel, accelerator, VC, grant, and credit files have the
     `Difficulty`, `Amount`, `AmountSize`, and `GeoFocus` columns
   - Only the accelerator and `FriendlyVCs` files have the `Stage` column

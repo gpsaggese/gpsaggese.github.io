@@ -39,9 +39,7 @@ _MAX_PAGES = 2
 _SIGNATURE_WIDTH = "1.6in"
 _SKILL_DIR = os.path.dirname(os.path.abspath(__file__))
 _TEMPLATE_DIR = os.path.join(_SKILL_DIR, "..", "..", "templates")
-_DEFAULT_TEMPLATE = os.path.join(
-    _TEMPLATE_DIR, "lor.template.typ"
-)
+_DEFAULT_TEMPLATE = os.path.join(_TEMPLATE_DIR, "lor.template.typ")
 _DEFAULT_LOGO = os.path.join(_TEMPLATE_DIR, "lor.logo.png")
 
 
@@ -135,11 +133,16 @@ def _main(parser: argparse.ArgumentParser) -> None:
         # under its root dir.
         shutil.copyfile(args.logo, os.path.join(tmp_dir, "logo.png"))
         shutil.copyfile(args.signature, os.path.join(tmp_dir, "signature.png"))
-        with open(os.path.join(tmp_dir, "letter.md"), "w", encoding="utf-8") as fd:
+        with open(
+            os.path.join(tmp_dir, "letter.md"), "w", encoding="utf-8"
+        ) as fd:
             fd.write(_add_signature(text, "signature.png"))
         _run(
             ["pandoc", "letter.md", "-f", "markdown", "-o", "letter.pdf"]
-            + ["--pdf-engine=typst", f"--template={os.path.abspath(args.template)}"]
+            + [
+                "--pdf-engine=typst",
+                f"--template={os.path.abspath(args.template)}",
+            ]
             + ["-V", "logo=logo.png"],
             cwd=tmp_dir,
         )
@@ -153,13 +156,17 @@ def _main(parser: argparse.ArgumentParser) -> None:
         pdf_text = _run(["pdftotext", "-layout", pdf_file, "-"], cwd=tmp_dir)
         errors = []
         if num_pages > _MAX_PAGES:
-            errors.append(f"The PDF has {num_pages} pages, more than {_MAX_PAGES}")
+            errors.append(
+                f"The PDF has {num_pages} pages, more than {_MAX_PAGES}"
+            )
         found = _find_placeholders(pdf_text)
         if found:
             errors.append(f"Placeholders in the PDF: {found}")
         missing = _words(_remove_link_targets(text)) - _words(pdf_text)
         if missing:
-            errors.append(f"Words of the letter missing in the PDF: {dict(missing)}")
+            errors.append(
+                f"Words of the letter missing in the PDF: {dict(missing)}"
+            )
         if not errors:
             # Write the PDF only after all the checks pass.
             shutil.copyfile(pdf_file, out_file)
