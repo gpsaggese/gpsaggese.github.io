@@ -2,7 +2,7 @@
 
 > **GitHub Milestone**
 > **Title:** `M3 — Data, Walk-Forward Folds & Baselines`
-> **Timeframe:** Fri Dec 11 *(revised Dec 11; originally Week 3, Oct 12 – Oct 18; M3-1 and M3-2 done Oct 25)*
+> **Timeframe:** Fri Dec 11 *(revised Dec 11; originally Week 3, Oct 12 – Oct 18; M3-1 and M3-2 done Oct 25)* · done Dec 12
 > **Depends on:** `M2`
 > **Description:**
 > Build the numerical backbone and complete **spec Milestone 1** (container + data + baselines). Acquire clean, aligned daily returns for the nine-ETF basket since 2006 and cache them with a provenance note; define the **walk-forward folds** (5 training years + 1 test year, rolled yearly) as a non-leaking generator; and implement the two baselines — **equal-weight** and **closed-form minimum-variance** — reporting each test year's out-of-sample Sharpe and turnover (§6.1–§6.2). Every downstream estimate (`μ`, `Σ`, the optimization, baseline weights) is fed **only** its fold's training slice. Exit criterion: a per-test-year baseline OOS Sharpe/turnover table, populated from non-leaking folds.

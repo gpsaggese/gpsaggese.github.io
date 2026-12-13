@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.6
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -95,9 +95,21 @@ except ImportError:
 
 # %%
 # Load the cached daily returns of the nine ETFs.
-# TODO(Jake): set `data_source`, load the returns with `utils.load_returns()`,
-# read the provenance record with `hio.from_json(utils.PROVENANCE_PATH)`, print
-# the comments, then display the first rows.
+
+data_source = "etf"
+returns = utils.load_returns(data_source = data_source)
+
+provenance = hio.from_json(utils.PROVENANCE_PATH if data_source == "etf"
+                           else utils.FRENCH_PROVENANCE_PATH)
+
+stacked = returns.abs().stack()
+lm_date, lm_ticker = stacked.idxmax()
+
+print(f"Shape {returns.shape}, from {returns.index[0].date()} to {returns.index[-1].date()}.")
+print(f"Fetched {provenance['fetch_date']}, checksum {provenance['sha256'][:12]}")
+print(f"Largest move: {lm_ticker} {returns.loc[lm_date, lm_ticker]:+.1%} on {lm_date.date()}")
+
+display(returns.head())
 
 # %% [markdown]
 # **Guided usage**
@@ -143,9 +155,27 @@ hintros.print_obj_info(utils.load_returns)
 # %%
 # Compare the annualized return and volatility of each ETF, and their
 # correlations.
-# TODO(Jake): set `period`, select its rows of `returns`, apply
-# `utils.annualized_return` and `utils.annualized_volatility` to each column,
-# display both tables, and print the SPY-IEF correlation.
+
+period = "all"
+
+if period == "all":
+    period_returns = returns
+else:
+    period_returns = returns[returns.index.year == period]
+
+risk_return = pd.DataFrame({
+    "ann_return": period_returns.apply(utils.annualized_return),
+    "ann_vol": period_returns.apply(utils.annualized_volatility)
+})
+corr = period_returns.corr()
+
+display(risk_return.round(3))
+display(corr.round(2))
+for ticker in ["SPY", "IEF"]:
+    print(f"{ticker}: return {risk_return.loc[ticker, 'ann_return']:.1%}, "
+          f"volatility {risk_return.loc[ticker, 'ann_vol']:.1%}")
+
+print(f"SPY-IEF correlation ({period}): {corr.loc['SPY', 'IEF']:+.2f}")
 
 # %% [markdown]
 # **Guided usage**
@@ -190,8 +220,15 @@ hintros.print_obj_info(utils.annualized_volatility)
 
 # %%
 # Build the walk-forward folds and show their boundaries.
-# TODO(Jake): call `utils.get_fold_table(returns)`, print the comments, then
-# display the table.
+
+fold_table = utils.get_fold_table(returns)
+
+first = fold_table.iloc[0]
+print(f"{len(fold_table)} folds, test years {fold_table.index[0]} to {fold_table.index[-1]}.")
+print(f"First training window: {first['train_start']} to {first['train_end']}, "
+      f"{first['train_days']:,} days.")
+
+display(fold_table)
 
 # %% [markdown]
 # **Guided usage**
@@ -240,9 +277,27 @@ hintros.print_obj_info(utils.get_fold_table)
 
 # %%
 # Hold the equal-weight portfolio through one year at each rebalancing frequency.
-# TODO(Jake): set `test_year` and `cost_bps`, take the test slice with
-# `utils.split_fold()`, run `utils.simulate_portfolio()` with
-# `utils.equal_weights()` for each frequency, and display the turnover table.
+
+test_year = 2023
+cost_bps = 10.0
+
+_, test = utils.split_fold(returns, test_year)
+weights = utils.equal_weights(test.shape[1])
+
+rows = []
+for rebal_freq in ["monthly", "quarterly", "annual"]:
+    net, turnover, _ = utils.simulate_portfolio(test,
+                                                weights,
+                                                rebal_freq = rebal_freq,
+                                                cost_bps = cost_bps)
+    
+    rows.append({"rebal_freq": rebal_freq,
+                 "turnover": turnover.sum(),
+                 "net_return": (1 + net).prod() - 1})
+turnover_table = pd.DataFrame(rows).set_index("rebal_freq")
+
+print(f"Equal weight in {test_year}, at {cost_bps:g} bps per unit of turnover.")
+display(turnover_table.round(4))
 
 # %% [markdown]
 # **Guided usage**
@@ -292,11 +347,27 @@ hintros.print_obj_info(utils.simulate_portfolio)
 
 # %%
 # Compare the closed form, clipping, and the solver on the training slices.
-# TODO(Jake): set `test_year`, take its training slice with `utils.split_fold()`,
-# build `Weights by method` from `utils.closed_form_min_variance_weights()`,
-# `utils.clip_and_renormalize()`, `utils.min_variance_weights()`, and
-# `utils.equal_weights()`, then display it and
-# `utils.cell2_2_get_min_variance_table(returns)`.
+
+test_year = 2023
+
+train, _ = utils.split_fold(returns, test_year)
+closed = utils.closed_form_min_variance_weights(train)
+
+weights_by_method = pd.DataFrame({
+    "closed_form": closed,
+    "clipped": utils.clip_and_renormalize(closed),
+    "solver": utils.min_variance_weights(train),
+    "equal": utils.equal_weights(train.shape[1]),
+}, index = train.columns)
+method_table = utils.cell2_2_get_min_variance_table(returns)
+
+display(weights_by_method.round(3))
+display(method_table.round(4))
+row = method_table.loc[test_year]
+
+print(f"{test_year}: {row['num_shorts']} closed-form shorts, lowest {row['min_closed_weight']:+.2f}.")
+print(f"Training volatility: clipped {row['clip_vol']:.2%}, solver {row['solver_vol']:.2%}.")
+print(f"Largest solver weight: {row['top_asset']} at {row['top_weight']:.0%}.")
 
 # %% [markdown]
 # **Guided usage**
@@ -350,9 +421,21 @@ hintros.print_obj_info(utils.cell2_2_get_min_variance_table)
 
 # %%
 # Score both baselines on every test year.
-# TODO(Jake): set `cost_bps` and `rebal_freq`, call
-# `utils.get_baseline_table(returns, utils.load_risk_free_rate(), ...)`, display
-# the table and its column means, and print how often min variance wins.
+
+cost_bps = 10.0
+rebal_freq = "monthly"
+
+rf_monthly = utils.load_risk_free_rate()
+baseline_table = utils.get_baseline_table(returns,
+                                          rf_monthly,
+                                          rebal_freq = rebal_freq,
+                                          cost_bps = cost_bps)
+
+display(baseline_table.round(3))
+print("Column means:")
+display(baseline_table.mean().round(3))
+mv_wins = (baseline_table["mv_sharpe"] > baseline_table["ew_sharpe"]).sum()
+print(f"Min variance beats equal weight in {mv_wins} of {len(baseline_table)} years.")
 
 # %% [markdown]
 # **Guided usage**
