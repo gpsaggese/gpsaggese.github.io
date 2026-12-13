@@ -4,7 +4,7 @@
   [#628](https://github.com/gpsaggese/gpsaggese.github.io/issues/628)
 - Team: Rayhan Patel (@Rayhanpatel), Ronak Vimal (@Kytamnh), Sai Katupilla
   (@Anirudh-Ka)
-- [Spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_auto_EDA.md)
+- [Spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md)
 
 ## What Tukey Does
 

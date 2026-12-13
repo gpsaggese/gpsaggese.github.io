@@ -3,7 +3,7 @@
 October 21, 2026. The official project text explicitly names the
 **Loughran–McDonald dictionary** in Milestone 2. Here “LM” means that financial
 sentiment dictionary, rather than a generic language model. The independent
-source check is the [official project idea](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Train_Financial_Sentinment_Analysis_Using_Prices.md#implementation-plan).
+source check is the [official project idea](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Train_Financial_Sentinment_Analysis_Using_Prices.md#implementation-plan).
 Its retrieved UTF-8 source is bound by SHA-256
 `e5c032416b5bae4dbb1e4aab3731ad895e2de0442cac110b9c10571973677f2d`; it matches the previously captured
 project source. No transformer fine-tuning is performed in this slice.

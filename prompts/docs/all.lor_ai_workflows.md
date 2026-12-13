@@ -90,6 +90,8 @@
     emails of the colleges
   - Writes one row for each program, with the due dates and the public portal URL
   - Lists the open questions, e.g., a missing transcript or an unknown date
+  - Asks you about each program whose official page it cannot read (for the
+    sole-author rule), and about a note that you already sent a letter
 - `<INPUT_REF>` is the name of the Drive folder, `FirstName_LastName`
 - It writes no letter, builds no PDF, and opens no portal
 
@@ -147,6 +149,16 @@
 - If the markdown file changes after the approval, the hash differs, and the skill
   asks for a new review
 
+### Learn From Your Edits
+
+- When you edit a letter by hand, or ask for a change in the review, the skill
+  proposes a general rule, e.g., "End the letter with one short line with my email"
+  - It skips a fix that is only about this letter, e.g., a fact or a typo
+- It saves a rule in `lor/lor.lessons.md` of the notes repo only if you say yes
+- `/lor.02.write` follows these rules in the next letters, for every student
+- To keep a rule for good, move it into `lor.rules.md` yourself, and check that it
+  has no data of a student, since that repo is public
+
 ### Fill In a Portal
 
 - The skill opens the portal in Chrome, and fills in the form from
@@ -173,7 +185,7 @@
 | `waiting_link` | `/lor.03.submit` | No portal link yet |
 | `ready` | `/lor.03.submit` | Portal link available |
 | `filled` | `/lor.03.submit` | Form filled, you did not submit yet |
-| `submitted` | `/lor.03.submit` | You sent the letter in the portal |
+| `submitted` | `/lor.01.create_tracker`, `/lor.03.submit` | You sent the letter in the portal, or you confirm that you already sent it |
 | `received` | `/lor.03.submit` | The portal shows the letter as received |
 | `removed` | `/lor.01.create_tracker`, `/lor.03.submit` | The program left the list |
 

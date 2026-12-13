@@ -1,6 +1,6 @@
 # Mean–Variance Portfolio Optimization with Neural Networks
 
-MSML610 · Fall 2026 · [Project specification](../../../../../research/ideas/draft.Mean_Variance_Optimization_with_NN.md) · [Issue #760](https://github.com/gpsaggese/gpsaggese.github.io/issues/760)
+MSML610 · Fall 2026 · [Project specification](../../../../../research/ideas/Mean_Variance_Optimization_with_NN.md) · [Issue #760](https://github.com/gpsaggese/gpsaggese.github.io/issues/760)
 
 Can a neural network allocate a portfolio faster than a convex solver? Does training a return predictor on portfolio utility improve investment decisions? This project studies both questions using nine U.S. sector ETFs. In the recorded experiment, the solver was faster in both constraint settings, and equal weighting delivered the highest out-of-sample net utility.
 

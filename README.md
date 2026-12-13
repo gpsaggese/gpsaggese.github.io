@@ -18,8 +18,8 @@ in the [class_project/](class_project/) directory. See:
 - [class_project/README.md](class_project/README.md): project overview
 - [class_project/tutorials_checklist.md](class_project/tutorials_checklist.md):
   required learning materials
-- [class_project/how_to_contribute.md](class_project/how_to_contribute.md):
-  contribution guidelines
+- [policies/fork_and_pr.how_to_guide.md](policies/fork_and_pr.how_to_guide.md):
+  fork and PR workflow
 
 ## Research Team Onboarding
 

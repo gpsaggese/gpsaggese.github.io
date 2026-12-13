@@ -74,3 +74,9 @@ tensorboard/
 .env.*
 tutorials/tutorial_llamaindex/data/gutenberg/
 .ipynb_checkpoints/
+
+# Private files of the LOR skills: they belong in the private notes repo, never here
+/lor/
+/lor_signed/
+/student_paperwork/
+/classes/
