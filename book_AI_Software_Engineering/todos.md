@@ -188,3 +188,12 @@ Lesson15.01_GitHub_Projects_and_Workflows.smd
 
 From book_scripts/README.md
 - book_scripts/prompt.book_chapter.create_typst_from_slides.md
+
+### [ ] Align book_map.md with book_map.rules.md
+
+- In `book_AI_Software_Engineering/book_map.md`
+  - [ ] Use `NN:` instead of `NN,` in the Short TOC
+  - [ ] Remove the `Part <N>:` prefix from the part rows of the Roadmap
+  - [ ] Add `## Tutorials` after the Roadmap table
+  - [ ] Chapters 14 and 19: keep only the `// TODO(gp)` line in
+        `### Lesson Materials`, without `[100%]`

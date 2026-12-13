@@ -1,5 +1,3 @@
-# IN PROGRESS
-
 ### [ ] fix nbconvert test stuck in umd_classes
 
 pytest msml610/tutorials/L05_statistical_learning/test/test_docker_all.py::Test_docker::test1 -s --dbg
@@ -12,8 +10,6 @@ Modify docker_jupyter.sh
 to open the directory that it's
 
 http://localhost:8888/lab/workspaces/auto-n/tree/git_root/msml610/tutorials/L05_statistical_learning
-
-# BACKLOG
 
 ### [ ] Finish MCTS slides and tutorials in msml610
 
@@ -110,8 +106,6 @@ Unclear which one is best
   - Coverage probability and reliability diagrams
   - Post-hoc calibration (e.g., temperature scaling)
 
-## Repo umd_classes (BACKLOG)
-
 ### [ ] Rename lecture slide source files to .smd with L-prefix naming
 
 * Repo: umd_classes + helpers
@@ -147,6 +141,10 @@ Unclear which one is best
   - `msml610/lectures_source/Lesson01.1-Intro.txt` ->
     `msml610/lectures_source/L01.1-intro.smd`
 
-# ICEBOX
-
 ### [ ] Consider merging L02.1 and L02.2
+
+### [ ] Fix the format of book_map.md
+
+- `msml610/book_map.md` is a progress tracker, with no Summary or Detailed TOC
+  - [ ] Convert it per `book_map.rules.md`, or rename it (e.g., `progress.md`)
+  - [ ] Reconcile its two deck lists

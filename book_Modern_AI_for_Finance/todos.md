@@ -31,3 +31,14 @@
   Decision Intelligence (Wiley, forthcoming Fall 2027)
 - matthew-dixon.com/books: has the entry on his forthcoming book, Agentic AI Under
   Risk
+
+### [ ] Align book_map.md with book_map.rules.md
+
+- In `book_Modern_AI_for_Finance/book_map.md`
+  - [ ] Short TOC: use nested bullets and remove the topics
+    - First move to `### Topics` each topic that is only in the Short TOC
+  - [ ] Point chapters 04 and 11 to their existing decks in `### Slides` and in
+        the Roadmap
+  - [ ] Shorten `### Topics` of chapters 06 and 11 to 25 lines and 200 words
+  - [ ] Rename the Roadmap tutorials heading to `## Tutorials`
+  - [ ] Review the sources below 10% in `### Lesson Materials`, then remove them

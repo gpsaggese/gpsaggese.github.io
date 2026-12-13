@@ -1,18 +1,32 @@
-# IN PROGRESS
+### [x] Check if book_springer/book_map.md follows rules
 
-### [.] Improve Springer Book
+- Check if book_springer/book_map.md follows the book_map rules
+- Does it have a roadmap (like other books) to check if the slides
+  exists, if the book was generated, etc
 
-- Branch: `UmdTask969_Write_Springer_book_1` on umd_classes
-- Worktree: `~/src/umd_classes1_worktree_969`
+- Find problems and propose updates
 
-# BACKLOG
+- **Notes**:
+  - Wrote the problems, 12 proposed updates, and a new Roadmap table in
+    `book_springer/book_map.review.md`
+  - `book_map.md` is unchanged, since the user asked for a report only
+  - A Roadmap exists, but it is stale: no row for chapter 03, shifted titles, and
+    no columns for the slide, tutorial, and chapter files
+  - Not checked: coverage percentages, and whether the slides and `.tex` files
+    compile
 
 ### [ ] Add refs to course slides / tutorials
 
 - For each chapter add references to the slides of my class for more in-depth
   treatment and references to the tutorials
 - How to make it easy to point to that content?
-  - Maybe use a simple
+  - Maybe use a simple URL shortner?
+
+### [ ] Convert gsheet to CSVs in the repo
+
+https://docs.google.com/spreadsheets/d/1dU3crReWWLcSG8jI4jTvA4430-yMkqvdOEXEIbmktPQ/edit?gid=831837256#gid=831837256
+
+Merge with the other files in the repo
 
 ### [ ] Finish Bandits
 
@@ -26,6 +40,13 @@ msml610/tutorials/L09_multi_armed_bandits/
 - Lesson08.7-Causal_experiments.txt
 
 - Add links to code
+
+### [ ] Fill the skeleton slide decks
+
+- Write the content of `Lesson06.1`, `Lesson07.1`, and `Lesson08.1` in
+  `book_springer/lectures_source/`, from the sources cited in each deck
+- Finish `Lesson01.1`, which has only 4 slides
+- Update `Slides %` in the Roadmap of `book_springer/book_map.md`
 
 ### [ ] Create slides
 - `Execute /Users/saggese/src/notes1/book_proposals/prompt.springer.from_toc_to_slides.md`

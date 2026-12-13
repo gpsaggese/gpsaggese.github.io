@@ -11,29 +11,34 @@
   background who build production decision systems
 - Working knowledge of causal basics (DAGs, SCMs, do-calculus) assumed
 
+## Approach of the Book
+- Focus on intuition over math (unless necessary)
+- Emphasize realistic assumptions and numerical methods
+  - Analytical solutions are so 1800s
+- Interactive Jupyter notebook tutorials for hands-on approach
+
 ## Short TOC
-- The sequence of the parts in the books are:
-  - Motivation
-    - 01: Introduction
-    - 02: Why Decisions, Not Predictions
-    - 03: The Cost of Ignoring Causality, Uncertainty and Dynamics
-  - Advanced Modeling Theory & Tools
-    - 04: Knowledge Representation
-    - 05: Probabilistic ML
-    - 06: Causal ML
-  - Data
-    - 07: Building Causal Knowledge
-    - 08: Causal data pipelines
-  - Decision-Making Theory & Tools
-    - 09: Decision Theory Foundations
-    - 10: Taxonomy of Decision-Making Problems and Algorithms
-    - 11: Simple Decisions
-    - 12: Complex Decisions
-    - 13: Agentic Causal Reasoning
-  - Implementation, Deployment, & Governance
-    - 14: Building Stakeholder Alignment
-    - 15: Deployment, Monitoring, and Adaptation
-    - 16: Trust, Explainability, Fairness, and Governance
+- Why Businesses Need Decisions, Not Predictions
+  - 01: Introduction
+  - 02: Why Decisions, Not Predictions
+  - 03: Handling Causality, Uncertainty, Business Objectives, and Dynamics
+- Advanced Modeling Theory & Tools
+  - 04: Knowledge Representation
+  - 05: Probabilistic ML
+  - 06: Causal ML
+- Data
+  - 07: Building Probabilistic and Causal Knowledge
+  - 08: Causal Data Pipelines
+- Decision-Making Theory & Tools
+  - 09: Decision Theory Foundations
+  - 10: Taxonomy of Decision-Making Problems and Algorithms
+  - 11: Simple Decisions
+  - 12: Complex Decisions
+  - 13: Agentic Causal Reasoning
+- Implementation, Deployment, Governance
+  - 14: Building Stakeholder Alignment
+  - 15: Deployment, Monitoring, and Adaptation
+  - 16: Trust, Explainability, Fairness, and Governance
 
 ## All Lesson Materials
 // From ./generate_all_tocs.sh
@@ -44,8 +49,10 @@
 - `msml610/all_tocs.md`
 - `msml610/lectures_source/*.smd`
 
-- `book.Agentic_AI/all_tocs.md`
-- `book.Agentic_AI/lectures_source/*.smd`
+- `book_Agentic_AI/all_tocs.md`
+- `book_Agentic_AI/lectures_source/*.smd`
+
+- `book_cs_refreshers/lectures_source/*.smd`
 
 - `book_springer/all_tocs.md`
 - `book_springer/lectures_source/*.smd`
@@ -61,39 +68,42 @@
 
 // https://docs.google.com/spreadsheets/d/1dU3crReWWLcSG8jI4jTvA4430-yMkqvdOEXEIbmktPQ/edit?gid=831837256#gid=831837256
 
-| Chap                                        |  Slides  | Criticize | Tutorial | Book |
-| --------------------------------------------| -------- | --------- | ---------| -----|
-|                                             |          |           |          |      |
-| **Motivation**                              |          |           |          |      |
-| 01: Why Decisions, Not Predictions          | 50%      |           |          |      |
-| 02: The Cost of Ignoring Causality          |          |           |          |      |
-| **Advanced Modeling Theory & Tools**        |          |           |          |      |
-| 04: Knowledge Representation                |          |           |          |      |
-| 05: Probalistic ML                          |          |           |          |      |
-| 06: Causal ML                               |          |           |          |      |
-| **Data**                                    |          |           |          |      |
-| 07: Building Causal Knowledge               |          |           |          |      |
-| 08: Causal data pipelines                   |          |           |          |      |
-| **Decision-Making Theory & Tools**          |          |           |          |      |
-| 09: Decision Theory Foundations             |          |           |          |      |
-| 10: Taxonomy of Decision-Making Problems    |          |           |          |      |
-| 11: Simple Decisions                        |          |           |          |      |
-| 12: Complex Decisions                       |          |           |          |      |
-| 13: Agentic Causal Reasoning                |          |           |          |      |
-| **Implementation, Deployment, & Governance**|          |           |          |      |
-| 14: Building Stakeholder Alignment          |          |           |          |      |
-| 15: Deployment, Monitoring, and Adaptation  |          |           |          |      |
-| 16: Trust, Explainability, Fairness, and Governance |       |           |          |      |
+| Chap                                                                   | Slides                                                                                                                            | Slides % | Criticize | Tutorial         | Book |
+| :--------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :------- | :-------- | :--------------- | :--- |
+| **Why Businesses Need Decisions, Not Predictions**                     |                                                                                                                                   |          |           |                  |      |
+| 01: Introduction                                                       | Lesson01.1_Introduction.smd                                                                                                       |          |           |                  |      |
+| 02: Why Decisions, Not Predictions                                     | Lesson02.1_From_Data_Science_To_Decision_Science.smd                                                                              | 50%      |           |                  | yes  |
+| 03: Handling Causality, Uncertainty, Business Objectives, and Dynamics | Lesson03.1_Integrating_Causality_And_Probability_in_ML.smd, Lesson03.2_Integrating_Business_Objective_And_Real_World_Dynamics.smd |          |           |                  | 50%  |
+| **Advanced Modeling Theory & Tools**                                   |                                                                                                                                   |          |           |                  |      |
+| 04: Knowledge Representation                                           | Lesson04.1_Knowledge_Representation.smd                                                                                           |          |           |                  | yes  |
+| 05: Probabilistic ML                                                   | Lesson05.1_Probabilistic_ML.smd                                                                                                   |          |           |                  |      |
+| 06: Causal ML                                                          | Lesson06.1_Causal_ML.smd                                                                                                          |          |           |                  |      |
+| **Data**                                                               |                                                                                                                                   |          |           |                  |      |
+| 07: Building Probabilistic and Causal Knowledge                        | Lesson07.1_Building_Probabilistic_And_Causal_Knowledge.smd                                                                        |          |           |                  |      |
+| 08: Causal Data Pipelines                                              | Lesson08.1_Causal_Data_Pipelines.smd                                                                                              |          |           |                  |      |
+| **Decision-Making Theory & Tools**                                     |                                                                                                                                   |          |           |                  |      |
+| 09: Decision Theory Foundations                                        | N/A                                                                                                                               |          |           |                  |      |
+| 10: Taxonomy of Decision-Making Problems and Algorithms                | Lesson10.1_Taxonomy_of_Decision_Problems.smd                                                                                      |          |           | q_learning.ipynb |      |
+| 11: Simple Decisions                                                   | Lesson11.1_Simple_Decisions.smd                                                                                                   |          |           |                  |      |
+| 12: Complex Decisions                                                  | Lesson12.1_Complex_Decisions.smd                                                                                                  |          |           |                  |      |
+| 13: Agentic Causal Reasoning                                           | N/A                                                                                                                               |          |           |                  |      |
+| **Implementation, Deployment, Governance**                             |                                                                                                                                   |          |           |                  |      |
+| 14: Building Stakeholder Alignment                                     | N/A                                                                                                                               |          |           |                  |      |
+| 15: Deployment, Monitoring, and Adaptation                             | Lesson15.1_Deployment_Monitoring_And_Adaptation.smd                                                                               |          |           |                  |      |
+| 16: Trust, Explainability, Fairness, and Governance                    | N/A                                                                                                                               |          |           |                  |      |
 
-## `book_springer` Tutorials
+## Tutorials
 
-> find book_springer/tutorials -name *.ipynb
+> find book_springer/tutorials -name '*.ipynb'
 ```
 book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 ```
 
 ## TODOs
-- Incorporate ./notes/math.Probabilistic_programming_for_hackers.DavidsonPilon.2017.smd
+- Fill the decks `Lesson06.1`, `Lesson07.1`, and `Lesson08.1`, which hold only
+  titles and source pointers, and finish `Lesson01.1`
+- Incorporate `notes/math.Probabilistic_programming_for_hackers.DavidsonPilon.2017.txt`
+  from the `notes1` repo
 
 # Detailed TOC
 
@@ -124,39 +134,29 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - Intended audience and prerequisites
   - How chapters build on each other and fit into the decision pipeline
 
-- Focus on intuition over math (unless necessary)
-- Emphasize realistic assumptions and numerical methods
-  - Analytical solutions are so 1800s
-- Interactive Jupyter notebook tutorials for hands-on approach
-
 ### Slides
 - `book_springer/lectures_source/Lesson01.1_Introduction.smd`
 
 ### Lesson Materials
-- `book_springer/lectures_source/Lesson01.1_Introduction.smd`
-  - [70%]: Decision Pipeline Framework (data→prediction→causal effect→policy,
-    feedback loops, why stages matter), book organization (five-part
-    structure, audience/prerequisites, chapter progression), intuition-first
-    focus, Jupyter tutorials
-- `msml610/lectures_source/Lesson00-Class.smd`
-  - [25%]: "Invariants of a Class Lecture" matches intuition-over-math focus,
-    realistic-assumptions/numerical-methods emphasis, Jupyter tutorials
-- Not covered
-  - [10%]: Role of probabilistic models specifically in decision systems
-    (only causal reasoning is developed); the book's own five-part
-    structure, audience, and prerequisites beyond the book_springer decks
-    themselves
-
-### Book Chapter
-- `book_springer/book/Lesson02.1_From_Data_Science_To_Decision_Science.tex`
+- `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
+  - [55%]: Why prediction is not enough, prediction vs. decision pipelines, causal
+    models for decisions, the decision loop
+- `msml610/lectures_source/Lesson08.1-Causal_AI_intro.smd`
+  - [35%]: Limits of ML prediction, correlation vs. causation, feedback loops
+- `msml610/lectures_source/Lesson08.2-Causal_AI_concepts.smd`
+  - [25%]: Data science to decision science, roadmap from prediction to decision
+    intelligence
+- _Not covered_
+  - [30%]: The book's own organization: five-part structure, audience and
+    prerequisites, chapter progression
 
 ## 02: Why Decisions, Not Predictions
 
 ### Goals
 - Show the gap: High prediction accuracy ≠ good business value (ROI)
 - Distinguish prediction from decision
-- Expose four critical failure modes: ignoring causality, uncertainty
-  quantification, business objectives, and dynamics
+- Expose four failure modes: ignoring causality, uncertainty, objectives, and
+  dynamics
 
 ### Topics
 - Why Decisions, Not Predictions
@@ -173,19 +173,14 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - Why This Matters
   - Roadmap
 
+### TODO
+- [ ] Update the slides from the original material with
+      `/book_chapter.update_from_source`
+
 ### Slides
 - `book_springer/lectures_source/Lesson02.1_From_Data_Science_To_Decision_Science.smd`
-// TODO: Needs update from the original material /book_chapter.update_from_source
 
 ### Lesson Materials
-- `book_springer/lectures_source/Lesson02.1_From_Data_Science_To_Decision_Science.smd`
-  - [97%]: Chapter's own slide deck — near 1:1 with the topic list: why
-    decisions not predictions, cost of ignoring causality (confounding,
-    colliders, Simpson's paradox), cost of ignoring uncertainty (point
-    estimates, aleatoric/epistemic, overfitting), cost of ignoring the
-    business objective (Goodhart's law, asymmetric losses, black-box
-    scores), cost of ignoring dynamics/feedback (shift, performativity,
-    exploration, long-horizon effects), roadmap
 - `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
   - [40%]: Prediction vs. decision pipelines, Simpson's paradox/confounding,
     aleatoric vs. epistemic uncertainty, exploration via VOI/EVPI/EVSI and
@@ -202,14 +197,9 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - [15%]: Confounder/collider examples overlapping "When Correlation
     Misleads" and part of "Structural Failure Modes"; no uncertainty,
     objective, or dynamics content
-- Not covered
-  - [3%]: Book-structural, self-referential content only present in the
-    book's own deck — "Why AI Projects Fail" framing and the explicit Part
-    II–V roadmap synthesis
-
-### Book Chapter
-- `book_springer/book/Lesson02.2_Integrating_Causality_And_Probability_in_ML.tex`
-// TODO: Unclear if we need this
+- _Not covered_
+  - [20%]: Proxy metrics (Goodhart's law), structural failure modes beyond
+    confounding, performativity, long-horizon effects
 
 ## 03: Handling Causality, Uncertainty, Business Objectives, and Dynamics
 
@@ -237,27 +227,17 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - Temporal causality: feedback loops linking past decisions to future causes
   - Performativity: how decisions change the systems they operate on
   - Sequential reasoning: multi-period consequences and adaptation
-// [ ] TODO(ai_gp): Check if this chapter is actually needed
 
-### Slides 
-- `book_springer/lectures_source/Lesson02.2_Integrating_Causality_And_Probability_in_ML.smd`
-- `book_springer/lectures_source/Lesson02.3_Integrating_Business_Objective_And_Real_World_Dynamics.smd`
-// [ ] TODO: Update these
+### TODO
+- [ ] TODO(ai_gp): Check if this chapter is actually needed
+- [ ] Update the two slide decks
+- [ ] Decide if the `Lesson03.1_*.tex` book chapter is needed
+
+### Slides
+- `book_springer/lectures_source/Lesson03.1_Integrating_Causality_And_Probability_in_ML.smd`
+- `book_springer/lectures_source/Lesson03.2_Integrating_Business_Objective_And_Real_World_Dynamics.smd`
 
 ### Lesson Materials
-- `book_springer/lectures_source/Lesson02.2_Integrating_Causality_And_Probability_in_ML.smd`
-  - [55%]: Causal models and effect identification in full (confounders,
-    mediators, colliders, SCMs/DAGs, do-operator, backdoor/front-door, IV,
-    potential outcomes) plus probabilistic uncertainty quantification
-    (posteriors vs. point estimates, epistemic vs. aleatoric, variational
-    inference, calibration/conformal prediction)
-- `book_springer/lectures_source/Lesson02.3_Integrating_Business_Objective_And_Real_World_Dynamics.smd`
-  - [50%]: Business objectives and decision rules in full (utility
-    functions, expected utility, risk preferences, cost asymmetries,
-    multi-objective trade-offs, decision networks) plus most of
-    dynamics/feedback (feedback loops, Granger causality,
-    exploration-exploitation, Bellman equation); performativity present
-    only implicitly, not named
 - `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
   - [40%]: Deeper treatment of utility functions, expected utility, risk
     preferences, multi-criteria trade-offs, decision networks, prior
@@ -269,13 +249,14 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson08.5-Do_calculus.smd`
   - [20%]: Do-operator, backdoor/front-door adjustment, the three formal
     rules of do-calculus
+- `msml610/lectures_source/Lesson10.2-Causal_Inference_for_Time_Series.smd`
+  - [20%]: Temporal causality, feedback loops and simultaneity
 - `msml610/lectures_source/Lesson07.1-Intro_to_Probabilistic_Programming.smd`
   - [15%]: Bayes' theorem, priors and conjugate priors, confidence vs.
     credible intervals
-- Not covered
-  - [8%]: No file gives "performativity" an explicit, formal named
-    treatment (only appears in chapter 02's deck); posterior predictive
-    distributions and explicit decision thresholds receive only glancing
+- _Not covered_
+  - [10%]: No lecture treats performativity by name; posterior predictive
+    distributions and explicit decision thresholds get only glancing
     coverage
 
 # Part II: Advanced Modeling Theory & Tools
@@ -313,11 +294,15 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - From correlation to causal reasoning: what graphs add beyond raw data
   - Choosing a representation: when logic, probability, or causal graphs fit
     best
-// [ ] TODO: Add `## Structural Causal Model`
+
+### TODO
+- [ ] Add `## Structural Causal Model`
+- [.] Update the slides with `/slides.update_from_source`
+- [ ] Update the `.tex` chapter from the slides with
+      `/book_chapter.update_from_source`
 
 ### Slides
 - `book_springer/lectures_source/Lesson04.1_Knowledge_Representation.smd`
-// [.] TODO: Update this with /slides.update_from_source
 
 ### Lesson Materials
 - `msml610/lectures_source/Lesson03.1-Knowledge_representation.smd`
@@ -337,18 +322,10 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson03.2-Propositional_and_first_order_logic.smd`
   - [20%]: In-depth propositional and first-order logic (syntax, semantics,
     inference rules, satisfiability)
-- `msml610/lectures_source/Lesson09.2-Hidden_Markov_Models.smd`
-  - [8%]: Markov logic networks (first-order logic + Markov random fields,
-    weighted formulas, joint distribution)
-- Not covered
-  - [5%]: A genuine decision framework for "when logic, probability, or
-    causal graphs fit best" is only thinly present; what causal graphs add
-    beyond correlational data is treated only implicitly
-
-### Book Chapter
-
-- `book_springer/book/Lesson04.1_Knowledge_Representation.tex`
-// [ ] TODO: Needs update from the smd /book_chapter.update_from_source
+- _Not covered_
+  - [10%]: Markov logic networks; a genuine decision framework for "when logic,
+    probability, or causal graphs fit best" is only thinly present; what causal
+    graphs add beyond correlational data is treated only implicitly
 
 ## 05: Probabilistic ML
 
@@ -392,10 +369,6 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - [45%]: Savage-Dickey ratio, Region of Practical Equivalence, loss
     functions/expected utility, posterior predictive checks, robust
     inference, effect-size comparison
-- `book_springer/lectures_source/Lesson05.1_Probabilistic_ML.smd`
-  - [40%]: Chapter's own outline touching nearly every sub-topic, but each
-    bullet is a single line pointing to msml610 sources rather than a
-    standalone treatment
 - `msml610/lectures_source/Lesson06.2-Using_Bayesian_Networks.smd`
   - [35%]: Bayesian network semantics, exact inference (enumeration,
     variable elimination), Markov blankets, approximate inference
@@ -419,10 +392,7 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson11.2-Probabilistic_deep_learning.smd`
   - [10%]: Explicit aleatoric-vs-epistemic uncertainty, variational
     inference, MCMC/HMC for Bayesian neural nets (deep-learning framing)
-- `msml610/lectures_source/Lesson05.2-Overfitting.smd`
-  - [8%]: Classical bias-variance decomposition and overfitting
-    (non-Bayesian framing)
-- Not covered
+- _Not covered_
   - [12%]: No lecture gives a rigorous general-Bayesian (non-deep-learning)
     treatment of variational inference (mean-field, ELBO/KL derivation), or
     develops epistemic-vs-aleatoric uncertainty beyond a label
@@ -460,10 +430,12 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `book_springer/lectures_source/Lesson06.1_Causal_ML.smd`
 
 ### Lesson Materials
-- `book_springer/lectures_source/Lesson02.2_Integrating_Causality_And_Probability_in_ML.smd`
-  - [55%]: Ladder of causation, SCMs, confounders/mediators/colliders, DAG
-    building, do-operator, backdoor/front-door with worked examples, instrumental
-    variables, potential outcomes, treatment effects
+- `book_springer/lectures_source/Lesson03.1_Integrating_Causality_And_Probability_in_ML.smd`
+  - [55%]: Causal models and effect identification in full (confounders,
+    mediators, colliders, SCMs/DAGs, do-operator, backdoor/front-door, IV,
+    potential outcomes) plus probabilistic uncertainty quantification
+    (posteriors vs. point estimates, epistemic vs. aleatoric, variational
+    inference, calibration/conformal prediction)
 - `msml610/lectures_source/Lesson08.6-Causal_inference_intro.smd`
   - [45%]: Potential outcomes, treatment effects, confounding-bias equation,
     Simpson's paradox, formal d-separation, backdoor adjustment, SCM definition,
@@ -486,14 +458,7 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson12.2-Causal_Discovery.smd`
   - [15%]: Identifiability (Markov equivalence/CPDAG), faithfulness, brief
     sensitivity-analysis bullet in DAG validation
-- `book_springer/lectures_source/Lesson06.1_Causal_ML.smd`
-  - [10%]: Chapter's own outline — headers map 1:1 onto all four topics but
-    content is source pointers only, no prose or examples
-- `book.Agentic_AI/lectures_source/Lesson15.1-Causal_Reasoning_Agents.smd`
-  - [8%]: Brief references to confounders, positivity/no-unmeasured-
-    confounding, sensitivity analysis, and causal DAGs inside agent-prompt
-    templates; no formal identification methods
-- Not covered
+- _Not covered_
   - [15%]: No file gives a full formal treatment of sensitivity analysis for
     unmeasured confounding (e.g., Rosenbaum bounds, E-values); the three
     do-calculus rules and rigorous d-separation are never presented
@@ -552,14 +517,12 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson08.3-Causal_AI_in_business.smd`
   - [20%]: Structured elicitation steps (outcomes, interventions, drivers),
     hybrid-team roles, Step 4 (build causal DAG) with a worked example
-- `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
-  - [7%]: Eliciting and validating priors (quantile elicitation, pairwise
-    judgments, historical calibration, elicitation pitfalls)
-- Not covered
-  - [15%]: No file gives dedicated treatment of handling disagreement in
+- _Not covered_
+  - [20%]: No file gives dedicated treatment of handling disagreement in
     hybrid teams as conflict resolution (only team-roles/process material
     exists); no end-to-end worked example of specifying edges and
-    validating a DAG as a methodology
+    validating a DAG as a methodology; eliciting and
+    validating priors
 
 ## 08: Causal Data Pipelines
 
@@ -625,10 +588,7 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `data605/lectures_source/Lesson02.3-Data_Pipelines.smd`
   - [10%]: General data-engineering content (ingestion, ETL/ELT/EtLT, data
     cleaning) relevant only to generic collection design
-- `msml610/lectures_source/Lesson08.1-Causal_AI_intro.smd`
-  - [8%]: "Problem 6: Distribution Shift" — concept/covariate/label shift
-    defined
-- Not covered
+- _Not covered_
   - [20%]: MCAR/MAR/MNAR missing-data taxonomy is not formalized anywhere;
     measurement-error attenuation and debiasing/correction methods are not
     covered in depth; confounder-balance diagnostics (e.g., standardized
@@ -638,6 +598,11 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 # Part IV: Decision-Making Theory & Tools
 
 ## 09: Decision Theory Foundations
+
+### Goals
+- Justify expected utility from the axioms of rational choice
+- Design utility functions that encode preferences and risk attitudes
+- Solve decision networks and price the value of new information
 
 ### Topics
 - Von Neumann-Morgenstern Axioms
@@ -665,7 +630,7 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - Risk seeking: increasing marginal utility, rare and context-dependent
 
 ### Slides
-- N/A
+- N/A: no dedicated deck yet
 
 ### Lesson Materials
 - `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
@@ -686,12 +651,17 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson09.3-Multi_Armed_Bandits.smd`
   - [50%]: Sequential decision-making, Bayesian bandits, value-of-information
     framing: peripheral to axiomatic utility core
-- Not covered
+- _Not covered_
   - [55%]: Formal VNM axioms (completeness, transitivity, continuity,
     independence) and the utility-existence theorem, stakeholder
     preference-elicitation methodology beyond priors
 
 ## 10: Taxonomy of Decision-Making Problems and Algorithms
+
+### Goals
+- Turn causal effect estimates into expected-value decision rules
+- Match each decision problem to a family of algorithms
+- Assess how robust a decision is when the model is wrong
 
 ### Topics
 - From Causal Effects to Expected Value
@@ -745,6 +715,11 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 
 ## 11: Simple Decisions
 
+### Goals
+- Make decisions under partial information and hidden state
+- Balance exploration and exploitation with bandit algorithms
+- Choose between planning, search, and value-based reinforcement learning
+
 ### Topics
 - Bayesian Inference for Decisions
   - Reasoning over model uncertainty: Bayesian networks, variational inference,
@@ -789,12 +764,17 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - [70%]: Bayesian inference, belief updating, posterior-based reasoning
 - `msml610/lectures_source/Lesson07.2-Posterior_Based_Decisions.smd`
   - [55%]: Loss-function-based decision rules under posterior uncertainty
-- Not covered
+- _Not covered_
   - [35%]: Deterministic/stochastic/adversarial planning and search (A\*, MPC,
     MCTS, minimax): no lecture in any of the four courses covers classical
     search/planning; deep Q-network specifics
 
 ## 12: Complex Decisions
+
+### Goals
+- Apply policy-based, actor-critic, and model-based methods
+- Decompose long-horizon problems and learn safely from logged data
+- Reason about decisions when other agents also act
 
 ### Topics
 - Policy-Based and Actor-Critic Methods
@@ -829,29 +809,34 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - [95%]: Model-based vs. model-free RL, policy search, causal RL, structural
     causal models for MDPs, counterfactual credit assignment, deconfounding
     offline/off-policy data
-- `book_cs_refreshers/lectures_source/Lesson95.Refresher_game_theory.smd`
-  - [50%]: Nash equilibrium, zero-sum games and the minimax theorem, cooperative
-    game theory, mechanism design, multi-agent RL (conceptual foundations, not
-    QMIX/MAPPO/CFR specifics)
 - `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
   - [55%]: Robustness under misspecification (aleatoric/epistemic uncertainty),
     exploration vs. exploitation in a causal-decision frame
 - `msml610/lectures_source/Lesson08.7-Causal_experiments.smd`
   - [55%]: Policy evaluation and off-policy learning: logged-data learning
     without live interaction
+- `book_cs_refreshers/lectures_source/Lesson95.Refresher_game_theory.smd`
+  - [50%]: Nash equilibrium, zero-sum games and the minimax theorem, cooperative
+    game theory, mechanism design, multi-agent RL (conceptual foundations, not
+    QMIX/MAPPO/CFR specifics)
 - `msml610/lectures_source/Lesson10.2-Causal_Inference_for_Time_Series.smd`
   - [35%]: Temporal causal structure, feedback loops/simultaneity, VARs —
     causal-inference methodology, not policy-learning algorithms
 - `msml610/lectures_source/Lesson09.1-Reasoning_over_time.smd`
   - [35%]: Markov process/state-transition fundamentals: loosely supports
     temporal abstraction, no hierarchical-RL content
-- Not covered
+- _Not covered_
   - [50%]: Policy-gradient/actor-critic algorithm details (REINFORCE, PPO, TRPO,
     A2C/A3C, DDPG/TD3/SAC), AlphaGo/AlphaZero/MuZero-style neural+tree search,
     hierarchical RL/options, offline RL algorithm specifics (CQL), deep MARL
     algorithms (QMIX, MAPPO, MADDPG, CFR)
 
 ## 13: Agentic Causal Reasoning
+
+### Goals
+- Explain why LLMs struggle with causal and counterfactual reasoning
+- Augment agents with causal models, tools, and simulation
+- Keep agents trustworthy and adaptive as they learn from outcomes
 
 ### Topics
 - Causal Reasoning in LLMs
@@ -877,33 +862,33 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - Online discovery: learning causal DAGs from live deployment data
 
 ### Slides
-- N/A
+- N/A: no dedicated deck yet
 
 ### Lesson Materials
-- `book.Agentic_AI/lectures_source/Lesson15.1-Causal_Reasoning_Agents.smd`
+- `book_Agentic_AI/lectures_source/Lesson15.1-Causal_Reasoning_Agents.smd`
   - [98%]: LLM causal-reasoning strengths/limits, chain-of-thought
     causal-prompting frameworks, integrating causal DAGs with LLM workflows,
     causal agent architectures, causal MDPs and planning under causal
     uncertainty, transparency/fairness/robustness/safety through causal
     constraints
-- `book.Agentic_AI/lectures_source/Lesson05.1-Reasoning_Memory_and_Planning.smd`
+- `book_Agentic_AI/lectures_source/Lesson05.1-Reasoning_Memory_and_Planning.smd`
   - [60%]: World models for planning: LLM-as-world-model, WebDreamer "simulate
     before you act" (forward-model causal simulation)
-- `book.Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd`
+- `book_Agentic_AI/lectures_source/Lesson04.1-LLM_Reasoning.smd`
   - [55%]: Chain-of-thought/tree-of-thought variants, self-consistency: general
     reasoning scaffolding, not causal-specific decomposition
-- `book.Agentic_AI/lectures_source/Lesson07.1-Tool_use_and_retrieval.smd`
+- `book_Agentic_AI/lectures_source/Lesson07.1-Tool_use_and_retrieval.smd`
   - [45%]: Tool-use/retrieval architecture, grounding on enterprise knowledge —
     the tool-use half of the topic, no causal-simulation content
-- `book.Agentic_AI/lectures_source/Lesson01.1-What_Is_An_Agentic_AI.smd`
+- `book_Agentic_AI/lectures_source/Lesson01.1-What_Is_An_Agentic_AI.smd`
   - [30%]: Generic perceive-plan-act agent architecture and tool/environment
     taxonomy: background context only
-- `book.Agentic_AI/lectures_source/Lesson09.1_Post_training_and_verifiable_agents.smd`
+- `book_Agentic_AI/lectures_source/Lesson09.1_Post_training_and_verifiable_agents.smd`
   - [25%]: Verification, reward hacking: tangential to trustworthy-agent topic,
     not causal/fairness/performativity specific
-- `book.Agentic_AI/lectures_source/Lesson03.1-History_of_LLM_Agents.smd`
+- `book_Agentic_AI/lectures_source/Lesson03.1-History_of_LLM_Agents.smd`
   - [20%]: ReAct and agent history: background context
-- Not covered
+- _Not covered_
   - [30%]: Online causal-discovery algorithms learning DAGs from live deployment
     data, formal performativity mathematics, hybrid symbolic-probabilistic
     uncertainty quantified over causal structure itself
@@ -911,6 +896,11 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 # Part V: Implementation, Deployment, Governance
 
 ## 14: Building Stakeholder Alignment
+
+### Goals
+- Turn expert knowledge into a causal model that stakeholders accept
+- Communicate assumptions and their sensitivity without jargon
+- Secure sign-off on interventions, error costs, and readiness
 
 ### Topics
 - Eliciting and Refining Causal Knowledge
@@ -937,34 +927,36 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - Go/no-go decision: assessing readiness for production deployment
 
 ### Slides
-- N/A
+- N/A: no dedicated deck yet
 
 ### Lesson Materials
 - `msml610/lectures_source/Lesson08.1-Causal_AI_intro.smd`
   - [90%]: Causal AI workflow with hybrid teams, "Roles in Hybrid Teams," Step 4
     (Build Causal DAG), stakeholder alignment in business deployment
-- `msml610/lectures_source/Lesson12.2-Causal_Discovery.smd`
-  - [85%]: Using domain knowledge as constraints, combining discovery with
-    expert judgment, validating a discovered DAG
 - `msml610/lectures_source/Lesson11.1-Decision_Making_with_Causal_Models.smd`
   - [88%]: Communicating uncertainty to stakeholders; prior elicitation methods
     and pitfalls (structured elicitation of causal/prior knowledge)
+- `msml610/lectures_source/Lesson12.2-Causal_Discovery.smd`
+  - [85%]: Using domain knowledge as constraints, combining discovery with
+    expert judgment, validating a discovered DAG
 - `msml610/lectures_source/Lesson08.4-Causal_networks.smd`
-  - [75%]: Building a causal DAG, mediator/moderator/confounder types,
-    documenting causal assumptions for review
+  - [75%]: Building a causal DAG, mediator/moderator/confounder types, DAG
+    structures (chains, forks, colliders, d-separation), confounding bias,
+    backdoor adjustment, documenting causal assumptions for review
 - `msml610/lectures_source/Lesson07.2-Posterior_Based_Decisions.smd`
   - [60%]: Loss-function elicitation, Region of Practical Equivalence: framing
     acceptable error/cost trade-offs for stakeholder sign-off
-- `msml610/lectures_source/Lesson08.4-Causal_networks.smd`
-  - [45%]: Causal DAG structures (chains, forks, colliders, d-separation),
-    confounding bias, backdoor adjustment: supports DAG
-    visualization/communication only
-- Not covered
+- _Not covered_
   - [45%]: Formal structured elicitation methods (interviews, surveys, consensus
     workshops), disagreement-resolution protocols among experts, formal go/no-go
     sign-off procedures
 
 ## 15: Deployment, Monitoring, and Adaptation
+
+### Goals
+- Move a decision system to production with staged rollouts
+- Monitor causal assumptions and roll back when they break
+- Adapt to drift and feedback while controlling technical debt
 
 ### Topics
 - From Notebook to Production
@@ -993,12 +985,6 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `book_springer/lectures_source/Lesson15.1_Deployment_Monitoring_And_Adaptation.smd`
 
 ### Lesson Materials
-- `book_springer/lectures_source/Lesson15.1_Deployment_Monitoring_And_Adaptation.smd`
-  - [98%]: Notebook-to-production gap, serving patterns, phased rollout
-    (shadow/canary/ramp), guardrail metrics, assumption-monitoring taxonomy
-    (directly/indirectly testable/domain-assessed), sensitivity analysis and
-    E-values, negative controls, versioning, error budgets, rollback, feedback
-    loops, performativity, technical debt
 - `msml610/lectures_source/Lesson08.7-Causal_experiments.smd`
   - [85%]: A/B test design, power analysis, SRM, novelty/primacy effects,
     multi-armed bandits, experiment-vs-observe decision framework, off-policy
@@ -1015,11 +1001,16 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `data605/lectures_source/Lesson02.3-Data_Pipelines.smd`
   - [55%]: ETL/ELT paradigms, workflow orchestration, data ingestion —
     production pipeline infrastructure
-- Not covered
-  - [20%]: Vendor-specific monitoring/dashboard tooling, organization-specific
-    runbook templates
+- _Not covered_
+  - [45%]: Serving and latency, shadow and canary rollout, error budgets,
+    rollback, technical debt, negative controls, monitoring tooling
 
 ## 16: Trust, Explainability, Fairness, and Governance
+
+### Goals
+- Explain decisions through causal mechanisms, not only attributions
+- Detect and respond to failures and unfair outcomes across subgroups
+- Set up human oversight, audit trails, and regulatory guardrails
 
 ### Topics
 - Building Trust and Explainability
@@ -1044,13 +1035,13 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
   - Guardrails: safety constraints and graceful degradation under failure
 
 ### Slides
-- N/A
+- N/A: no dedicated deck yet
 
 ### Lesson Materials
 - `msml610/lectures_source/Lesson13.1-Explainability.smd`
   - [95%]: Causal vs statistical explainability, SHAP, LIME, counterfactual
     explanations, faithfulness/stability of explanations
-- `book.Agentic_AI/lectures_source/Lesson15.1-Causal_Reasoning_Agents.smd`
+- `book_Agentic_AI/lectures_source/Lesson15.1-Causal_Reasoning_Agents.smd`
   - [90%]: Counterfactual fairness, path-specific effects, causal definitions of
     fairness/discrimination, causal constraints for fair models,
     safety-through-causal-constraints (guardrails, harmful-outcome prevention),
@@ -1062,13 +1053,13 @@ book_springer/tutorials/Lesson10_01_q_learning/q_learning.ipynb
 - `msml610/lectures_source/Lesson08.1-Causal_AI_intro.smd`
   - [70%]: Interpretability/explainability techniques, causal AI for trustworthy
     and transparent systems
-- `book.Agentic_AI/lectures_source/Lesson01.1-What_Is_An_Agentic_AI.smd`
+- `book_Agentic_AI/lectures_source/Lesson01.1-What_Is_An_Agentic_AI.smd`
   - [55%]: Human-in-the-loop vs full autonomy trade-offs, audit and
     accountability, error-catching before real-world consequences
 - `msml610/lectures_source/Lesson08.9-Effect_heterogeneity_and_Metalearners.smd`
   - [35%]: Effect heterogeneity (CATE) across subgroups: relevant to detecting
     disparate treatment effects, though it defines no fairness metrics
-- Not covered
+- _Not covered_
   - [55%]: Regulatory compliance specifics (GDPR, EU AI Act provisions), formal
     audit-trail/documentation standards, legal coordination processes
 
