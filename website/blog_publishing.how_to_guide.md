@@ -103,7 +103,7 @@
   - [ ] PR: #...
   - [ ] Reviewer 1 approved
   - [ ] Reviewer 2 approved
-  - [ ] Reviewers credited (co-author or thanks line, see step 5)
+  - [ ] Reviewers added as co-authors (see step 5)
   - [ ] PR merged
   - [ ] Publication week set in the gsheet
   - [ ] Substack entry created
@@ -236,22 +236,18 @@
 
 ### Credit the Reviewers
 
-- Reviewers get credit in the blog, so that helping with reviews pays off
-- A reviewer who changed the blog becomes a **co-author**
-  - E.g., ran and fixed the commands, added examples or plots, rewrote sections
+- The 2 reviewers get credit as **co-authors** of the blog, so that helping with
+  reviews pays off
   - Author order: the people who wrote it first, then the reviewers, then GP
-    last (as GP set on #919)
-  - The author proposes it in the PR, and GP approves it
-  - Add them to `authors:` in the front matter and to `.authors.yml`
-- A reviewer who only reviewed (comments in the PR) is **thanked** in a line at
-  the end of the blog:
-  ```markdown
-  _Thanks to [Name](https://github.com/<id>) and [Name](https://github.com/<id>)
-  for reviewing this post._
-  ```
-- Both show on the website and on Substack; tag the reviewers in the LinkedIn
-  post too
-- The author adds the credit before the blog is marked ready (step 8)
+    last
+  - E.g., [#1072](https://github.com/gpsaggese/gpsaggese.github.io/issues/1072):
+    Harshit, Linu, Ameer, GP
+- Add them to `authors:` in the front matter, and to `.authors.yml` if they are
+  not there yet
+- The authors show on the website and on Substack; tag them in the LinkedIn post
+  too
+- The author adds the reviewers before the blog is marked ready (step 8), and GP
+  approves it in the PR
 
 ## 6. Schedule the Blog for Publication
 

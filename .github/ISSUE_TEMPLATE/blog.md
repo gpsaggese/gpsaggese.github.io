@@ -41,7 +41,7 @@ days: done, next, blockers.
 - [ ] PR: #...
 - [ ] Reviewer 1 approved
 - [ ] Reviewer 2 approved
-- [ ] Reviewers credited (co-author or thanks line, see step 5 of the guide)
+- [ ] Reviewers added as co-authors (see step 5 of the guide)
 - [ ] PR merged
 - [ ] Publication week set in the gsheet
 - [ ] Substack entry created
