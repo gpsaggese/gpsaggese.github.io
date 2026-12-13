@@ -596,3 +596,46 @@ class Test_rotate_document(hunitest.TestCase):
         )
         with self.assertRaises(ValueError):
             injlib.rotate_document(single, 0.4)
+
+
+# #############################################################################
+# Test_split_document
+# #############################################################################
+
+
+class Test_split_document(hunitest.TestCase):
+    """
+    Test splitting a document into pieces (E4).
+    """
+
+    def test1(self) -> None:
+        """
+        Test piece sizes, that the pieces rebuild the document, and the sites.
+        """
+        # Prepare inputs.
+        doc = injlib.make_document(_get_corpus(), 10, 200, seed=1)
+        # Run test.
+        pieces = injlib.split_document(doc, 50)
+        # Check outputs.
+        self.assertGreater(len(pieces), 2)
+        self.assertEqual("".join(p.text for _, p in pieces), doc.text)
+        self.assertTrue(all(p.n_lines <= 50 for _, p in pieces))
+        back = sorted(off + s.line for off, p in pieces for s in p.sites)
+        self.assertEqual(back, [s.line for s in doc.sites])
+        decoys = sorted(off + x for off, p in pieces for x in p.decoy_lines)
+        self.assertEqual(decoys, sorted(doc.decoy_lines))
+        offsets = [off for off, _ in pieces]
+        self.assertEqual(offsets[0], 0)
+        for (off, p), nxt in zip(pieces, offsets[1:]):
+            self.assertEqual(off + p.n_lines, nxt)
+
+    def test2(self) -> None:
+        """
+        Test one piece when it fits, and a bad size.
+        """
+        doc = injlib.inject(_get_source_with_hosts(), 2, seed=0)
+        pieces = injlib.split_document(doc, 1000)
+        self.assertEqual(len(pieces), 1)
+        self.assertEqual(pieces[0][1].text, doc.text)
+        with self.assertRaises(ValueError):
+            injlib.split_document(doc, 0)

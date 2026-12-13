@@ -756,6 +756,74 @@ def rotate_document(
     return rotated, cut
 
 
+def _top_level_starts(text: str) -> List[int]:
+    """
+    Return the sorted first lines of the top-level statements (decorators
+    included), always with line 1.
+    """
+    starts = {1}
+    for node in ast.parse(text).body:
+        decorators = getattr(node, "decorator_list", [])
+        starts.add(min([node.lineno] + [d.lineno for d in decorators]))
+    return sorted(starts)
+
+
+def split_document(
+    doc: Document, chunk_lines: int, *, rule: str = "bare_except"
+) -> List[Tuple[int, Document]]:
+    """
+    Split a document into pieces of at most `chunk_lines` lines (experiment
+    E4, chunking).
+
+    Pieces end at top-level statement starts and are filled greedily, so no
+    block is split. A single statement longer than `chunk_lines` becomes a
+    piece of its own. Each piece is a document numbered from line 1 with the
+    sites and decoys inside it, and the checker must find exactly those
+    sites in each piece.
+
+    :param doc: a benchmark document
+    :param chunk_lines: most lines per piece
+    :param rule: the rule of the document, for the check
+    :return: (offset, piece) per piece, in document order. A piece line `x`
+        is document line `offset + x`.
+    """
+    if chunk_lines < 1:
+        raise ValueError(f"chunk_lines must be positive, got {chunk_lines}")
+    lines = doc.text.splitlines(keepends=True)
+    n_lines = len(lines)
+    boundaries = _top_level_starts(doc.text) + [n_lines + 1]
+    cuts = [1]
+    prev = 1
+    for start in boundaries[1:]:
+        if start - cuts[-1] > chunk_lines and prev > cuts[-1]:
+            cuts.append(prev)
+        prev = start
+    pieces = []
+    for first, end in zip(cuts, cuts[1:] + [n_lines + 1]):
+        offset = first - 1
+        text = "".join(lines[first - 1 : end - 1])
+        sites = [
+            Site(s.line - offset, s.kind)
+            for s in doc.sites
+            if first <= s.line < end
+        ]
+        decoys = [x - offset for x in doc.decoy_lines if first <= x < end]
+        # The checker must find exactly the sites of the piece.
+        found = chelib.find_violations(text, rule)
+        expected = [site.line for site in sites]
+        if found != expected:
+            raise AssertionError(f"Checker found {found}, expected {expected}")
+        piece = Document(
+            text=text,
+            sites=sites,
+            decoy_lines=decoys,
+            n_lines=end - first,
+            seed=doc.seed,
+        )
+        pieces.append((offset, piece))
+    return pieces
+
+
 # #############################################################################
 # Command line
 # #############################################################################

@@ -7,6 +7,10 @@ Plots:
   documents (`plot_recall_vs_length`, the E1 surface)
 - missed violations by tenth of the document, one bar per N
   (`plot_miss_positions`)
+- E2: recall of sites before and after moving the end of the document to
+  the front (`plot_rotation`)
+- E3: recall and thinking per effort level (`plot_effort`)
+- E4: recall and list price of one call against pieces (`plot_chunking`)
 
 Import as:
 
@@ -64,12 +68,24 @@ def load_results(*paths: str) -> pd.DataFrame:
         t if r == "bare_except" else f"{r}: {t}"
         for t, r in zip(df["task"], df["rule"])
     ]
-    # Variants of a cell stay apart: rotated documents (E2) and self-report
-    # prompts (B1) get their own task, e.g. "list, rotated 0.4".
+    df["base_task"] = df["task"]
+    # Variants of a cell stay apart: rotated documents (E2), effort levels
+    # (E3), pieces (E4) and self-report prompts (B1) get their own task, e.g.
+    # "list, rotated 0.4". `base_task` keeps the name without the variant.
     if "rotate" in df:
         df["task"] = [
             t if pd.isna(r) else f"{t}, rotated {r:g}"
             for t, r in zip(df["task"], df["rotate"])
+        ]
+    if "effort" in df:
+        df["task"] = [
+            t if pd.isna(e) else f"{t}, effort {e}"
+            for t, e in zip(df["task"], df["effort"])
+        ]
+    if "chunk_lines" in df:
+        df["task"] = [
+            t if pd.isna(c) else f"{t}, pieces of {int(c):,} lines"
+            for t, c in zip(df["task"], df["chunk_lines"])
         ]
     if "self_report" in df:
         df["task"] = [
@@ -77,6 +93,68 @@ def load_results(*paths: str) -> pd.DataFrame:
             for t, s in zip(df["task"], df["self_report"])
         ]
     return df
+
+
+def _is_set(df: pd.DataFrame, column: str) -> pd.Series:
+    """
+    Return where a variant column is set (True for self_report).
+    """
+    if column not in df:
+        return pd.Series(False, index=df.index)
+    if column == "self_report":
+        return df[column].fillna(False).astype(bool)
+    return df[column].notna()
+
+
+def _is_plain(df: pd.DataFrame, *, keep: Sequence[str] = ()) -> pd.Series:
+    """
+    Return where no variant is set, except the columns in `keep`.
+    """
+    plain = pd.Series(True, index=df.index)
+    for column in ("rotate", "effort", "chunk_lines", "self_report"):
+        if column not in keep:
+            plain &= ~_is_set(df, column)
+    return plain
+
+
+# Claude Haiku 5.5 list prices in $ per million tokens (Anthropic's pricing
+# page): one rate for prompts up to 100,000 input tokens, a higher one above.
+_PRICES = {
+    "claude-haiku-5-5": {
+        "step": 100_000,
+        "small": (0.10, 0.50),
+        "large": (0.50, 2.50),
+    }
+}
+
+
+def call_cost(
+    model: str, input_tokens: float, output_tokens: float
+) -> Optional[float]:
+    """
+    Return the list price in $ of one call, or None for a model without
+    prices here.
+    """
+    price = _PRICES.get(model)
+    if price is None:
+        return None
+    big = input_tokens > price["step"]
+    rate_in, rate_out = price["large"] if big else price["small"]
+    return (input_tokens * rate_in + output_tokens * rate_out) / 1e6
+
+
+def row_cost(row: pd.Series) -> Optional[float]:
+    """
+    Return the list price in $ of a row, piece by piece for chunked rows.
+    """
+    pieces = row.get("piece_input_tokens")
+    if isinstance(pieces, list):
+        costs = [
+            call_cost(row["model"], i, o)
+            for i, o in zip(pieces, row["piece_output_tokens"])
+        ]
+        return None if None in costs else sum(costs)
+    return call_cost(row["model"], row["input_tokens"], row["output_tokens"])
 
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
@@ -561,10 +639,11 @@ def rotation_table(df: pd.DataFrame) -> pd.DataFrame:
     keys = ["model", "rule", "mode", "n", "L", "seed"]
     plain = {
         tuple(row[k] for k in keys): row
-        for _, row in df[df["rotate"].isna()].iterrows()
+        for _, row in df[_is_plain(df)].iterrows()
     }
     rows = []
-    for _, rot in df[df["rotate"].notna()].iterrows():
+    rotated = _is_set(df, "rotate") & _is_plain(df, keep=("rotate",))
+    for _, rot in df[rotated].iterrows():
         key = tuple(rot[k] for k in keys)
         if key not in plain:
             _LOG.warning("No plain row for %s, skipped", key)
@@ -690,6 +769,283 @@ def plot_rotation(df: pd.DataFrame, out_png: str, title: str) -> pd.DataFrame:
     return summary
 
 
+# #############################################################################
+# E3: effort, and E4: chunking
+# #############################################################################
+
+
+_EFFORT_ORDER = ["low", "medium", "high", "max"]
+
+
+def effort_table(df: pd.DataFrame, *, seed: int = 0) -> pd.DataFrame:
+    """
+    Return recall and thinking per effort level (experiment E3).
+
+    Only cells (model, rule, mode, N, L) with at least one row at a set
+    effort are kept. Rows without an effort ran at the API default, which
+    is "medium" for claude-haiku-5-5. Thinking is `reasoning_tokens`, or the
+    output tokens when a provider does not report it.
+    """
+    df = df[_is_plain(df, keep=("effort",))].copy()
+    df["effort_level"] = (
+        df["effort"].fillna("medium") if "effort" in df else "medium"
+    )
+    keys = ["model", "rule", "mode", "n", "L"]
+    if "effort" not in df or df["effort"].isna().all():
+        raise ValueError("No rows with a set effort (run_lib.py --effort)")
+    cells = set(map(tuple, df.loc[df["effort"].notna(), keys].values))
+    df = df[[tuple(x) in cells for x in df[keys].values]]
+    thinking = (
+        df["reasoning_tokens"].fillna(df["output_tokens"])
+        if "reasoning_tokens" in df
+        else df["output_tokens"]
+    )
+    df = df.assign(thinking=thinking, cost=df.apply(row_cost, axis=1))
+    rows = []
+    for (model, task, n, n_lines, level), cell in df.groupby(
+        ["model", "base_task", "n", "L", "effort_level"]
+    ):
+        mean, low, high = bootstrap_mean_ci(cell["recall"], seed=seed)
+        rows.append(
+            {
+                "model": model,
+                "task": task,
+                "n": n,
+                "L": n_lines,
+                "effort": level,
+                "docs": len(cell),
+                "recall": mean,
+                "recall_low": low,
+                "recall_high": high,
+                "thinking_mean": cell["thinking"].mean(),
+                "thinking_max": cell["thinking"].max(),
+                "truncated": cell["truncated"].astype(float).mean(),
+                "cost": cell["cost"].sum(),
+            }
+        )
+    table = pd.DataFrame(rows)
+    order = {e: i for i, e in enumerate(_EFFORT_ORDER)}
+    table["_order"] = table["effort"].map(order)
+    table = table.sort_values(["task", "n", "L", "_order"]).drop(
+        columns="_order"
+    )
+    return table.reset_index(drop=True)
+
+
+def plot_effort(df: pd.DataFrame, out_png: str, title: str) -> pd.DataFrame:
+    """
+    Plot recall per effort level (top) and thinking tokens against recall
+    per call (bottom), one column per task (experiment E3).
+
+    :return: the plotted table (`effort_table`)
+    """
+    table = effort_table(df)
+    levels = [e for e in _EFFORT_ORDER if e in set(table["effort"])]
+    step = (len(_N_COLORS) - 1) / max(len(levels) - 1, 1)
+    style = {
+        e: (_N_COLORS[round(i * step)], _N_MARKERS[i % 4])
+        for i, e in enumerate(levels)
+    }
+    calls = df[_is_plain(df, keep=("effort",))]
+    calls = calls.assign(
+        effort_level=calls["effort"].fillna("medium"),
+        thinking=calls["reasoning_tokens"].fillna(calls["output_tokens"]),
+    )
+    tasks = _tasks(table)
+    fig, axes = plt.subplots(
+        2, len(tasks), figsize=(4.6 * len(tasks), 6.4), squeeze=False
+    )
+    for col, task in enumerate(tasks):
+        top, bottom = axes[0][col], axes[1][col]
+        sub = table[table["task"] == task]
+        xs = [levels.index(e) for e in sub["effort"]]
+        yerr = [
+            sub["recall"] - sub["recall_low"],
+            sub["recall_high"] - sub["recall"],
+        ]
+        top.errorbar(
+            xs,
+            sub["recall"],
+            yerr=yerr,
+            color=_N_COLORS[-1],
+            linewidth=2,
+            elinewidth=1.2,
+            capsize=3,
+            marker="o",
+            markersize=6,
+            markeredgecolor="white",
+            markeredgewidth=1.5,
+        )
+        top.set_xticks(range(len(levels)))
+        top.set_xticklabels(levels)
+        top.set_xlim(-0.5, len(levels) - 0.5)
+        top.set_ylim(-0.03, 1.05)
+        cells = sub[["n", "L"]].drop_duplicates()
+        where = ", ".join(f"N = {n}, L = {l:,}" for n, l in cells.values)
+        top.set_title(
+            f"{_panel_title(task)}, {where}",
+            color=_TEXT,
+            fontsize=11,
+            loc="left",
+        )
+        _style_axis(top)
+        mine = calls[calls["base_task"] == task]
+        mine = mine[
+            [
+                tuple(x) in set(map(tuple, cells.values))
+                for x in mine[["n", "L"]].values
+            ]
+        ]
+        for level in levels:
+            pts = mine[mine["effort_level"] == level]
+            color, marker = style[level]
+            bottom.scatter(
+                pts["thinking"],
+                pts["recall"],
+                color=color,
+                marker=marker,
+                s=40,
+                edgecolors="white",
+                linewidths=1,
+                label=f"effort {level}",
+            )
+        bottom.set_xlabel("thinking tokens in the call", color=_TEXT)
+        bottom.set_ylim(-0.03, 1.05)
+        _style_axis(bottom)
+    axes[0][0].set_ylabel("recall (95% bootstrap interval)", color=_TEXT)
+    axes[1][0].set_ylabel("recall of the call", color=_TEXT)
+    _finish(
+        fig,
+        [ax for row in axes for ax in row],
+        title,
+        out_png,
+        order=[f"effort {e}" for e in levels],
+    )
+    return table
+
+
+def chunk_table(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Return one row per chunked document next to the single call on the same
+    document: recall, false positives and list price (experiment E4).
+
+    Chunked rows are matched to the plain row of the same model, rule, mode,
+    N, L and seed, both at the default effort.
+    """
+    chunked = _is_set(df, "chunk_lines") & _is_plain(df, keep=("chunk_lines",))
+    if not chunked.any():
+        raise ValueError("No chunked rows (run_lib.py --chunk_lines)")
+    keys = ["model", "rule", "mode", "n", "L", "seed"]
+    plain = {
+        tuple(r[k] for k in keys): r for _, r in df[_is_plain(df)].iterrows()
+    }
+    rows = []
+    for _, ch in df[chunked].iterrows():
+        key = tuple(ch[k] for k in keys)
+        single = plain.get(key)
+        if single is None:
+            _LOG.warning("No single-call row for %s, skipped", key)
+            continue
+        rows.append(
+            {
+                "model": ch["model"],
+                "task": single["task"],
+                "n": ch["n"],
+                "L": ch["L"],
+                "seed": ch["seed"],
+                "chunk_lines": int(ch["chunk_lines"]),
+                "n_pieces": int(ch["n_pieces"]),
+                "pieces_unparsed": int(ch["pieces_unparsed"]),
+                "recall_single": single["recall"],
+                "recall_pieces": ch["recall"],
+                "fp_single": len(single["fp_lines"]),
+                "fp_pieces": len(ch["fp_lines"]),
+                "cost_single": row_cost(single),
+                "cost_pieces": row_cost(ch),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def summarize_chunking(table: pd.DataFrame) -> pd.DataFrame:
+    """
+    Return mean recall, summed false positives and summed list price per
+    (task, N, L, chunk size), single call against pieces.
+    """
+    return (
+        table.groupby(["task", "n", "L", "chunk_lines"])
+        .agg(
+            docs=("seed", "size"),
+            recall_single=("recall_single", "mean"),
+            recall_pieces=("recall_pieces", "mean"),
+            fp_single=("fp_single", "sum"),
+            fp_pieces=("fp_pieces", "sum"),
+            cost_single=("cost_single", "sum"),
+            cost_pieces=("cost_pieces", "sum"),
+            pieces_unparsed=("pieces_unparsed", "sum"),
+        )
+        .reset_index()
+    )
+
+
+def plot_chunking(df: pd.DataFrame, out_png: str, title: str) -> pd.DataFrame:
+    """
+    Plot mean recall of the single call and of the pieces, one bar pair per
+    N, one panel per (task, L), with the list price per document on top.
+
+    :return: the plotted table (`summarize_chunking`)
+    """
+    summary = summarize_chunking(chunk_table(df))
+    panels = list(summary.groupby(["task", "L"]))
+    fig, axes = plt.subplots(
+        1, len(panels), figsize=(4.6 * len(panels), 3.8), squeeze=False
+    )
+    states = [
+        ("single", "one call", _N_COLORS[0], ""),
+        ("pieces", "pieces", _N_COLORS[-1], "////"),
+    ]
+    for ax, ((task, n_lines), sub) in zip(axes[0], panels):
+        sub = sub.sort_values("n")
+        for k, (name, label, color, hatch) in enumerate(states):
+            xs = [i + (k - 0.5) * 0.38 for i in range(len(sub))]
+            ax.bar(
+                xs,
+                sub[f"recall_{name}"],
+                width=0.38,
+                color=color,
+                hatch=hatch,
+                edgecolor="white",
+                linewidth=1.5,
+                label=label,
+            )
+            for x, recall, cost, docs in zip(
+                xs, sub[f"recall_{name}"], sub[f"cost_{name}"], sub["docs"]
+            ):
+                ax.annotate(
+                    f"${cost / docs:.2f}",
+                    (x, recall),
+                    xytext=(0, 3),
+                    textcoords="offset points",
+                    ha="center",
+                    fontsize=8,
+                    color=_TEXT,
+                )
+        ax.set_xticks(range(len(sub)))
+        ax.set_xticklabels([f"N = {n}" for n in sub["n"]], color=_TEXT)
+        ax.set_ylim(0, 1.12)
+        size = int(sub["chunk_lines"].iloc[0])
+        ax.set_title(
+            f"{_panel_title(task)}, L = {n_lines:,}, pieces of {size:,}",
+            color=_TEXT,
+            fontsize=11,
+            loc="left",
+        )
+        _style_axis(ax)
+    axes[0][0].set_ylabel("mean recall ($ per document on top)", color=_TEXT)
+    _finish(fig, list(axes[0]), title, out_png, order=["one call", "pieces"])
+    return summary
+
+
 def _main() -> None:
     import argparse
 
@@ -707,8 +1063,11 @@ def _main() -> None:
             "recall_vs_length",
             "miss_positions",
             "rotation",
+            "effort",
+            "chunking",
         ),
-        help="rotation: give the plain and the --rotate result files",
+        help="rotation, effort, chunking: give the plain (E1) result files "
+        "too, to compare with",
     )
     parser.add_argument(
         "--L",
@@ -727,6 +1086,10 @@ def _main() -> None:
         table = plot_miss_positions(df, args.png, args.title, n_lines=args.L)
     elif args.plot == "rotation":
         table = plot_rotation(df, args.png, args.title)
+    elif args.plot == "effort":
+        table = plot_effort(df, args.png, args.title)
+    elif args.plot == "chunking":
+        table = plot_chunking(df, args.png, args.title)
     else:
         table = summarize(df)
         plot_recall_vs_n(df, args.png, args.title)

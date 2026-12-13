@@ -273,6 +273,64 @@ class Test_run_grid(hunitest.TestCase):
             self.assertEqual(rotated[0]["doc_lines"], plain[0]["doc_lines"])
             self.assertEqual(rotated[0]["n_sites"], plain[0]["n_sites"])
 
+    def test7(self) -> None:
+        """
+        Test --chunk_lines: one call per piece, lines moved back, one row.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            # Prepare inputs.
+            corpus = _get_corpus()
+            fake = _ListBackend(corpus)
+            client = llmcli.LLMClient(tmp, backends={"anthropic": fake})
+            kwargs = {
+                "provider": "anthropic",
+                "model": "m",
+                "ns": [4],
+                "ls": [200],
+                "n_docs": 1,
+                "modes": ["list"],
+            }
+            # Run test.
+            plain = runlib.run_grid(client, corpus, **kwargs)
+            dry = runlib.run_grid(
+                client, corpus, chunk_lines=60, dry_run=True, **kwargs
+            )
+            calls_before = fake.calls
+            rows = runlib.run_grid(client, corpus, chunk_lines=60, **kwargs)
+            # Check outputs.
+            row = rows[0]
+            self.assertEqual(len(rows), 1)
+            self.assertGreater(row["n_pieces"], 1)
+            self.assertEqual(len(dry), row["n_pieces"])
+            self.assertEqual(fake.calls - calls_before, row["n_pieces"])
+            self.assertEqual(len(row["piece_input_tokens"]), row["n_pieces"])
+            self.assertEqual(row["pieces_unparsed"], 0)
+            self.assertGreaterEqual(row["recall"], plain[0]["recall"])
+            self.assertEqual(row["fp_lines"], [])
+            self.assertNotEqual(row["key"], plain[0]["key"])
+
+    def test8(self) -> None:
+        """
+        Test that --chunk_lines refuses fix modes and self-reports.
+        """
+        corpus = _get_corpus()
+        client = llmcli.LLMClient(offline=True)
+        kwargs = {"provider": "anthropic", "model": "m", "ns": [1], "ls": [200]}
+        with self.assertRaises(ValueError):
+            runlib.run_grid(
+                client, corpus, n_docs=1, modes=["fix"], chunk_lines=60, **kwargs
+            )
+        with self.assertRaises(ValueError):
+            runlib.run_grid(
+                client,
+                corpus,
+                n_docs=1,
+                modes=["list"],
+                chunk_lines=60,
+                self_report=True,
+                **kwargs,
+            )
+
 
 # #############################################################################
 # Test_analysis

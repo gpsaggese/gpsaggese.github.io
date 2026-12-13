@@ -28,6 +28,7 @@ def _row(rule, n, n_lines, seed, hits, missed, model="m", doc_lines=100):
         "n_sites": len(hits) + len(missed),
         "hit_lines": hits,
         "missed_lines": missed,
+        "fp_lines": [],
         "recall": len(hits) / (len(hits) + len(missed)),
         "fp_rate": 0.0,
         "truncated": False,
@@ -247,3 +248,119 @@ class Test_rotation(hunitest.TestCase):
             self.assertGreater(os.path.getsize(png), 0)
             with self.assertRaises(ValueError):
                 analib.rotation_table(df[df["rotate"].isna()])
+
+
+# #############################################################################
+# Test_effort_and_chunking
+# #############################################################################
+
+
+def _effort_rows():
+    """
+    Return E1-style rows (default effort) and E3 rows at low and high.
+    """
+    rows = []
+    for level, recall_hits in ((None, 3), ("low", 2), ("high", 4)):
+        for seed in (0, 1):
+            row = _row(
+                "bare_except",
+                4,
+                40000,
+                seed,
+                list(range(1, recall_hits + 1)),
+                list(range(50, 50 + 4 - recall_hits)),
+                model="claude-haiku-5-5",
+            )
+            row.update(
+                {
+                    "key": f"{level}-{seed}",
+                    "effort": level,
+                    "input_tokens": 700000,
+                    "output_tokens": 1000 * recall_hits,
+                    "reasoning_tokens": 900 * recall_hits,
+                }
+            )
+            rows.append(row)
+    return rows
+
+
+class Test_effort_and_chunking(hunitest.TestCase):
+    """
+    Test the E3 and E4 tables, prices and plots.
+    """
+
+    def test1(self) -> None:
+        """
+        Test effort levels in order, default effort as medium, thinking.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            df = _load(tmp, _effort_rows())
+            table = analib.effort_table(df)
+            png = os.path.join(tmp, "effort.png")
+            analib.plot_effort(df, png, "test")
+            self.assertGreater(os.path.getsize(png), 0)
+        self.assertEqual(list(table["effort"]), ["low", "medium", "high"])
+        self.assertEqual(list(table["recall"]), [0.5, 0.75, 1.0])
+        self.assertEqual(list(table["thinking_mean"]), [1800, 2700, 3600])
+        self.assertIn("list, effort low", set(df["task"]))
+
+    def test2(self) -> None:
+        """
+        Test the price step and a chunked row priced piece by piece.
+        """
+        self.assertAlmostEqual(
+            analib.call_cost("claude-haiku-5-5", 700000, 10000), 0.375
+        )
+        self.assertAlmostEqual(
+            analib.call_cost("claude-haiku-5-5", 90000, 1000), 0.0095
+        )
+        self.assertIsNone(analib.call_cost("m", 1, 1))
+
+    def test3(self) -> None:
+        """
+        Test matching a chunked document to its single call, and the plot.
+        """
+        single = _row(
+            "bare_except",
+            4,
+            40000,
+            0,
+            [10, 20],
+            [70, 90],
+            model="claude-haiku-5-5",
+        )
+        single.update({"input_tokens": 700000, "output_tokens": 10000})
+        pieces = _row(
+            "bare_except",
+            4,
+            40000,
+            0,
+            [10, 20, 70],
+            [90],
+            model="claude-haiku-5-5",
+        )
+        pieces.update(
+            {
+                "key": "pieces",
+                "chunk_lines": 4000,
+                "n_pieces": 2,
+                "pieces_unparsed": 0,
+                "input_tokens": 180000,
+                "output_tokens": 2000,
+                "piece_input_tokens": [90000, 90000],
+                "piece_output_tokens": [1000, 1000],
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            df = _load(tmp, [single, pieces])
+            table = analib.chunk_table(df)
+            png = os.path.join(tmp, "chunking.png")
+            summary = analib.plot_chunking(df, png, "test")
+            self.assertGreater(os.path.getsize(png), 0)
+        row = table.iloc[0]
+        self.assertEqual(
+            (row["recall_single"], row["recall_pieces"]), (0.5, 0.75)
+        )
+        self.assertAlmostEqual(row["cost_single"], 0.375)
+        self.assertAlmostEqual(row["cost_pieces"], 0.019)
+        self.assertEqual(int(summary["docs"].iloc[0]), 1)
