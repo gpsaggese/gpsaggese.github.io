@@ -1,9 +1,12 @@
 ---
 title: "cc_lint.py in 30 mins"
-draft: true
+draft: false
 authors:
     - HarshitGadge
-date: 2026-12-09
+    - LinuTeresa
+    - Sohail-5678
+    - gpsaggese
+date: 2026-12-13
 description:
     Apply your team's written rules to a file with Claude Code, one rule at a
     time
