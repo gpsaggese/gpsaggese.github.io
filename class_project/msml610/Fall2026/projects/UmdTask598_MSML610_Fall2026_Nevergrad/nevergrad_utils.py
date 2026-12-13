@@ -26,6 +26,7 @@ from typing import Iterator, List, Tuple, Union, Optional
 
 import pandas as pd
 import numpy as np
+import nevergrad as ng
 import yfinance as yf
 import scipy.optimize as spo
 
@@ -39,6 +40,7 @@ _LOG = logging.getLogger(__name__)
 TICKERS = ['SPY', 'EFA', 'EEM', 'TLT', 'IEF', 'LQD', 'GLD', 'VNQ', 'DBC']
 START_DATE = "2006-01-01"
 END_DATE = "2026-01-01"
+MAX_WEIGHT = 0.40
 
 PRICES_PATH = "data/etf_prices.csv"
 PROVENANCE_PATH = "data_provenance.json"
@@ -621,6 +623,64 @@ def get_baseline_table(
         rows.append(row)
     return pd.DataFrame(rows).set_index("test_year")
 
+# #############################################################################
+# Search space and objectives
+# #############################################################################
+
+def to_weights(x: np.ndarray) -> np.ndarray:
+    """
+    Map any real vector to long-only weights that sum to 1 (softmax).
+    """
+    x = x.astype(np.float64)
+    hdbg.dassert(
+        np.isfinite(x).all(),
+        "elements '%s' are non-finite; all elements must be finite",
+        np.where(~np.isfinite(x))[0]
+    )
+    x = x - x.max()
+    x = np.exp(x)
+    return x / x.sum()
+
+def portfolio_losses(
+    weights: np.ndarray,
+    rebal_freq: str,
+    train_returns: pd.DataFrame,
+    cost_bps: float
+) -> List[float]:
+    """
+    Compute the two losses of a portfolio: [volatility, -net_return].
+    """
+    sigma = train_returns.cov() * 252
+    var = weights.T @ sigma @ weights
+    vol = np.sqrt(var)
+    
+    net, turnover, w = simulate_portfolio(train_returns,
+                                          weights,
+                                          rebal_freq = rebal_freq,
+                                          cost_bps = cost_bps)
+    
+    net_annual = annualized_return(net)
+    
+    return [float(vol), -float(net_annual)]
+
+def cap_constraint(value: dict) -> float:
+    """
+    Return the room left under the weight cap; >= 0 means allowed.
+    """
+    w = to_weights(value['weights'])
+    return MAX_WEIGHT - w.max()
+
+def make_parametrization(num_assets: int, seed: int) -> ng.p.Dict:
+    """
+    Build the seeded search space over weights and rebalancing, with the cap.
+    """
+    param = ng.p.Dict(
+        weights = ng.p.Array(shape = (num_assets,)),
+        rebal = ng.p.Choice(["monthly", "quarterly", "annual"])
+    )
+    param.register_cheap_constraint(cap_constraint)
+    param.random_state.seed(seed)
+    return param
 
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver

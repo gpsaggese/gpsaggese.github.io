@@ -21,6 +21,7 @@ import unittest.mock as umock
 import zipfile
 from typing import Any, Optional, Union
 
+import nevergrad as ng
 import numpy as np
 import pandas as pd
 
@@ -1944,6 +1945,311 @@ class Test_get_baseline_table(hunitest.TestCase):
         2012      0.0240000  7.7860681    0.0476190  7.7860681    1.6296296
         """
         self.helper(0.0, expected)
+
+
+# #############################################################################
+# Test_to_weights
+# #############################################################################
+
+
+class Test_to_weights(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.to_weights()`.
+    """
+
+    def helper(self, x: np.ndarray, expected: str) -> None:
+        # Run test.
+        actual = nvutils.to_weights(x)
+        # Check outputs.
+        self.assert_equal(_format_weights(actual), expected)
+
+    def test1(self) -> None:
+        """
+        Test softmax on a vector with a closed-form answer.
+        """
+        # Prepare inputs.
+        x = np.log([2.0, 3.0, 5.0])
+        # Prepare outputs.
+        # Exponentiating gives back [2, 3, 5], which sums to 10.
+        expected = "0.200000 0.300000 0.500000"
+        # Run test.
+        self.helper(x, expected)
+
+    def test2(self) -> None:
+        """
+        Test that large values don't overflow, since only differences matter.
+        """
+        # Prepare inputs.
+        # `exp(1000)` is `inf`, so the naive formula gives all `nan`.
+        x = np.log([2.0, 3.0, 5.0]) + 1000
+        # Prepare outputs.
+        expected = "0.200000 0.300000 0.500000"
+        # Run test.
+        self.helper(x, expected)
+
+    def test3(self) -> None:
+        """
+        Test that an all-negative vector still gives valid weights.
+        """
+        # Prepare inputs.
+        x = np.array([-3.0, -3.0, -3.0, -3.0])
+        # Prepare outputs.
+        expected = "0.250000 0.250000 0.250000 0.250000"
+        # Run test.
+        self.helper(x, expected)
+
+    def test4(self) -> None:
+        """
+        Test that random vectors give non-negative weights that sum to 1.
+        """
+        # Prepare inputs.
+        rng = np.random.default_rng(0)
+        vectors = rng.normal(scale=50, size=(100, len(nvutils.TICKERS)))
+        for x in vectors:
+            # Run test.
+            actual = nvutils.to_weights(x)
+            # Check outputs.
+            nvutils.check_weights(actual, len(x))
+            self.assertGreaterEqual(actual.min(), 0.0)
+
+    def test5(self) -> None:
+        """
+        Test that the caller's vector is left unchanged.
+        """
+        # Prepare inputs.
+        # The optimizer passes its own candidate's array.
+        x = np.array([2.0, -1.0, 0.5])
+        # Run test.
+        nvutils.to_weights(x)
+        # Check outputs.
+        np.testing.assert_array_equal(x, [2.0, -1.0, 0.5])
+
+    def test6(self) -> None:
+        """
+        Test that a non-finite value raises an error naming its position.
+        """
+        for value in [np.nan, np.inf, -np.inf]:
+            # Prepare inputs.
+            x = np.array([0.0, value, 0.0])
+            # Run test.
+            with self.assertRaises(AssertionError) as cm:
+                nvutils.to_weights(x)
+            # Check outputs.
+            self.assertIn("elements '[1]' are non-finite", str(cm.exception))
+
+
+# #############################################################################
+# Test_portfolio_losses
+# #############################################################################
+
+
+class Test_portfolio_losses(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.portfolio_losses()`.
+    """
+
+    def helper(
+        self,
+        weights: np.ndarray,
+        rebal_freq: str,
+        cost_bps: float,
+        expected: list,
+    ) -> None:
+        # Prepare inputs.
+        # Two assets on two days that straddle a month boundary, so only
+        # monthly rebalancing trades on the second day.
+        returns = pd.DataFrame(
+            {"A": [0.10, 0.03], "B": [-0.10, 0.01]},
+            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+        )
+        # Run test.
+        actual = nvutils.portfolio_losses(
+            weights, rebal_freq, returns, cost_bps
+        )
+        # Check outputs.
+        np.testing.assert_allclose(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test the two losses with a rebalance that costs money.
+        """
+        # Prepare inputs.
+        weights = np.array([0.5, 0.5])
+        # Prepare outputs.
+        # At fixed weights the daily returns are [0, 0.02], whose variance is
+        # 0.0002, i.e., 0.0504 a year. The weights drift to [0.55, 0.45], so
+        # the rebalance trades 0.1 at 1%: the net returns are [0, 0.019].
+        expected = [np.sqrt(0.0504), -0.0095 * 252]
+        # Run test.
+        self.helper(weights, "monthly", 100, expected)
+
+    def test2(self) -> None:
+        """
+        Test that the rebalancing frequency changes only the return loss.
+        """
+        # Prepare inputs.
+        weights = np.array([0.5, 0.5])
+        # Prepare outputs.
+        # No rebalance, so day 2 earns 0.55 * 0.03 + 0.45 * 0.01 = 0.021.
+        expected = [np.sqrt(0.0504), -0.0105 * 252]
+        # Run test.
+        self.helper(weights, "annual", 100, expected)
+
+    def test3(self) -> None:
+        """
+        Test that the cost changes only the return loss.
+        """
+        # Prepare inputs.
+        weights = np.array([0.5, 0.5])
+        # Prepare outputs.
+        # Without cost the net returns are [0, 0.02].
+        expected = [np.sqrt(0.0504), -0.01 * 252]
+        # Run test.
+        self.helper(weights, "monthly", 0, expected)
+
+    def test4(self) -> None:
+        """
+        Test a portfolio that holds a single asset.
+        """
+        # Prepare inputs.
+        weights = np.array([1.0, 0.0])
+        # Prepare outputs.
+        # Asset A returns [0.10, 0.03]: the variance is 0.00245 a day, and a
+        # single asset never needs to trade.
+        expected = [np.sqrt(0.00245 * 252), -0.065 * 252]
+        # Run test.
+        self.helper(weights, "monthly", 100, expected)
+
+    def test5(self) -> None:
+        """
+        Test that weights which don't sum to 1 raise an error.
+        """
+        # Prepare inputs.
+        weights = np.array([0.6, 0.6])
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            self.helper(weights, "monthly", 100, [])
+
+
+# #############################################################################
+# Test_cap_constraint
+# #############################################################################
+
+
+class Test_cap_constraint(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cap_constraint()`.
+    """
+
+    def helper(self, x: np.ndarray, expected: float) -> None:
+        # Prepare inputs.
+        value = {"weights": x, "rebal": "monthly"}
+        # Run test.
+        actual = nvutils.cap_constraint(value)
+        # Check outputs.
+        self.assertAlmostEqual(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that equal weights leave room under the cap.
+        """
+        self.helper(np.zeros(9), 0.40 - 1 / 9)
+
+    def test2(self) -> None:
+        """
+        Test that the raw vector is mapped to weights before the check.
+        """
+        # All 5s are also equal weights, although each raw value is above 0.40.
+        self.helper(np.full(9, 5.0), 0.40 - 1 / 9)
+
+    def test3(self) -> None:
+        """
+        Test that a portfolio over the cap gives a negative value.
+        """
+        # The weights are [0.2, 0.3, 0.5].
+        self.helper(np.log([2.0, 3.0, 5.0]), -0.10)
+
+    def test4(self) -> None:
+        """
+        Test that Nevergrad accepts and rejects the intended portfolios.
+
+        This pins the sign: Nevergrad reads a float >= 0 as satisfied.
+        """
+        # Prepare inputs.
+        param = ng.p.Dict(
+            weights=ng.p.Array(shape=(3,)),
+            rebal=ng.p.Choice(["monthly", "quarterly", "annual"]),
+        )
+        param.register_cheap_constraint(nvutils.cap_constraint)
+        # Equal weights are 1/3 each; the second vector puts 0.5 in one asset.
+        cases = [(np.zeros(3), True), (np.log([2.0, 3.0, 5.0]), False)]
+        for x, expected in cases:
+            # Run test.
+            child = param.spawn_child(
+                new_value={"weights": x, "rebal": "monthly"}
+            )
+            # Check outputs.
+            self.assertEqual(child.satisfies_constraints(), expected)
+
+
+# #############################################################################
+# Test_make_parametrization
+# #############################################################################
+
+
+class Test_make_parametrization(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.make_parametrization()`.
+    """
+
+    def helper(self, seed: int, *, extra_draws: int = 0) -> list:
+        # Prepare inputs.
+        param = nvutils.make_parametrization(len(nvutils.TICKERS), seed)
+        # Draw from NumPy's global generator between building and first use.
+        np.random.random(extra_draws)
+        # Run test.
+        samples = [param.sample().value for _ in range(5)]
+        return [(s["weights"].tolist(), s["rebal"]) for s in samples]
+
+    def test1(self) -> None:
+        """
+        Test that a seed repeats even after other random draws.
+        """
+        self.assertEqual(self.helper(0), self.helper(0, extra_draws=1))
+
+    def test2(self) -> None:
+        """
+        Test that another seed gives other candidates.
+        """
+        self.assertNotEqual(self.helper(0), self.helper(1))
+
+    def test3(self) -> None:
+        """
+        Test the parts of the search space.
+        """
+        # Run test.
+        param = nvutils.make_parametrization(9, 0)
+        # Check outputs.
+        np.testing.assert_array_equal(param.value["weights"], np.zeros(9))
+        self.assertEqual(
+            param["rebal"].choices.value, ("monthly", "quarterly", "annual")
+        )
+
+    def test4(self) -> None:
+        """
+        Test that the weight cap is registered.
+        """
+        # Prepare inputs.
+        param = nvutils.make_parametrization(9, 0)
+        # Equal weights pass; e^3 against eight 1s puts 0.72 in one asset.
+        cases = [(np.zeros(9), True), (np.r_[3.0, np.zeros(8)], False)]
+        for x, expected in cases:
+            # Run test.
+            child = param.spawn_child(
+                new_value={"weights": x, "rebal": "monthly"}
+            )
+            # Check outputs.
+            self.assertEqual(child.satisfies_constraints(), expected)
 
 
 # #############################################################################

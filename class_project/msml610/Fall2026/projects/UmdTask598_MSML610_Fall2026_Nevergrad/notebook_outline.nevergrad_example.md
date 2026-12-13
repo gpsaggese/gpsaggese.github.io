@@ -309,23 +309,23 @@ cost_bps)` (new)
 
 **Goal**
 - Express the cap the way Nevergrad expects: a function that returns a float
-  `<= 0` when the constraint holds
+  `>= 0` when the constraint holds
 - See which portfolios the cap rejects
 
 **Plots and their descriptions**
-- `Constraint values`: bars of `max(weights) - 0.40` for equal weight, the min
+- `Constraint values`: bars of `0.40 - max(weights)` for equal weight, the min
   variance portfolio of each fold, and 60/40 SPY/IEF, with a line at 0
 - `Comments`: constraint value of each portfolio, and which ones are rejected
 
 **Guided usage**
 - Read the bar of equal weight
-  - Observe -0.29: every weight is 1/9, far below the cap
+  - Observe +0.29: every weight is 1/9, far below the cap
 - Read the bars of min variance
-  - Observe positive values in every fold: IEF takes 61-82%, which is why the
+  - Observe negative values in every fold: IEF takes 61-82%, which is why the
     baseline was left uncapped
 
 **Implementation** `utils.cap_constraint(value)` (new)
-- Decodes the weights with `to_weights()` and returns `max(weights) - 0.40`
+- Decodes the weights with `to_weights()` and returns `0.40 - max(weights)`
 - Is registered with `register_cheap_constraint()` on the parametrization of
   Cell 4.1
 
@@ -354,7 +354,8 @@ cost_bps)` (new)
   - Observe the same candidates as before: the run is reproducible
 
 **Implementation** `utils.make_parametrization(num_assets, seed)` (new)
-- Calls `np.random.seed()` before building the parametrization
+- Seeds the parametrization's own generator with
+  `random_state.seed()`, so other random draws don't change the run
 - Composes `ng.p.Dict`, `ng.p.Array`, and `ng.p.Choice`, then registers
   `cap_constraint()`
 

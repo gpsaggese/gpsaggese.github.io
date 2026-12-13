@@ -10,12 +10,12 @@
 ## Notes
 - **Search space is a `Dict`:** `param = ng.p.Dict(weights=ng.p.Array(shape=(n,)), rebal=ng.p.Choice(["monthly", "quarterly", "annual"]))`. A candidate's `.value` is `{"weights": np.ndarray, "rebal": <chosen item>}` (§6.4).
 - **Map weights to the simplex** (softmax or clip-and-renormalize) so they're long-only and sum to 1. Note the caveat in the tutorial: softmax can't reach exact-zero weights and mildly biases toward the interior — though the hard 40% cap already removes single-asset corner solutions (§6.3–§6.4).
-- **40% cap via `register_cheap_constraint`** returning a float **≤ 0 when satisfied**: `lambda d: float(np.max(to_weights(d["weights"])) - 0.40)` (§6.3).
+- **40% cap via `register_cheap_constraint`** returning a float **≥ 0 when satisfied**: `lambda d: float(0.40 - np.max(to_weights(d["weights"])))` (§6.3).
 - **Objectives are `[volatility, −net_return]`; both minimized.** Volatility = `√(wᵀΣw)·√252`; net return = gross annualized return − `cost_bps` × annual turnover, with turnover from the M3-3 portfolio simulator and **cost = 10 bps** for the main run. Confirm the sign — a flipped sign makes the optimizer reward the wrong thing (§6.3, §11 risks).
 - **Optimizers:** `NGOpt` (meta-optimizer) vs `RandomSearch` (honest baseline), constructed with the `parametrization=` keyword (not the deprecated `instrumentation=`), kept at the **same budget** (~3,000 each; raise if the front is sparse) so the tutorial can ask whether the meta-optimizer beats random search at equal compute (§6.4, §7).
 - **Explicit `ask`/`tell` loop** (the spec asks for this, not `minimize`): `cand = opt.ask()` → decode `w`, `freq` → `losses = portfolio_losses(w, freq, train_returns, cost_bps)` → `opt.tell(cand, losses)`. Optionally set an upper-bound reference first via `opt.tell(ng.p.MultiobjectiveReference(), [vol_ub, negret_ub])` ("highly advised," else auto-inferred) (§6.4).
 - **Read the front with `optimizer.pareto_front()`** → a list of `Parameter` objects, each with `.value` (→ weights + chosen frequency) and `.losses` (§6.4).
-- **Fix random seeds so the front reproduces:** call `np.random.seed(...)` **before the parametrization's first use** — the parametrization pulls its state from numpy's global seed at that moment, so the wrong order means the seed won't actually fix the run (§4.7).
+- **Fix random seeds so the front reproduces:** call `param.random_state.seed(...)` on the parametrization itself. `np.random.seed(...)` fixes the run only if nothing else draws from numpy before the parametrization's first use (§4.7).
 - **After Checkpoint PR #1, continue on an incremental branch (`..._1`)** without waiting for review (§5.6).
 
 ---
@@ -35,13 +35,13 @@
 **Deliverables**
 - `ng.p.Dict(weights=ng.p.Array(shape=(n,)), rebal=ng.p.Choice([...]))` with a `to_weights` simplex mapping, in `nevergrad_utils.py`.
 - `portfolio_losses(weights, rebal_freq, train_returns, cost_bps) → [volatility, −net_return]`, with turnover and cost from the M3-3 portfolio simulator run on `train_returns` at the chosen frequency (no second turnover definition); net return = gross annualized − `cost_bps` × annual turnover.
-- The 40% cap registered via `register_cheap_constraint` (float ≤ 0 when satisfied); the training-window risk-free rate from M3-3 reused for any training Sharpe.
+- The 40% cap registered via `register_cheap_constraint` (float ≥ 0 when satisfied); the training-window risk-free rate from M3-3 reused for any training Sharpe.
 - A documented softmax/simplex caveat for the tutorial narrative.
 
 **Definition of Done**
 - [ ] Simplex-mapped weights are non-negative and sum to 1 for arbitrary input vectors.
 - [ ] `portfolio_losses` returns `[volatility, −net_return]` with the sign confirmed; an equal-weight portfolio yields plausible numbers.
-- [ ] The constraint rejects any portfolio with a weight > 40% (float > 0 there, ≤ 0 otherwise).
+- [ ] The constraint rejects any portfolio with a weight > 40% (float < 0 there, ≥ 0 otherwise).
 - [ ] Turnover is unit-tested on a known weight change.
 
 ---
@@ -82,7 +82,7 @@
 **Context.** Build the API teaching notebook so a reader learns Nevergrad's building blocks in isolation on a *toy* function before seeing the portfolio application — short, self-contained cells, each with a one/two-sentence explanation. This notebook's coverage maps exactly to the spec's Milestone 2 (§8).
 
 **Deliverables**
-- Cells demonstrating, on a toy function: parametrization (`ng.p.Array`, `ng.p.Choice`, composed in `ng.p.Dict`; optimizers built with `parametrization=`), optimizer choice (**`NGOpt` vs `RandomSearch`**), single- vs multi-objective losses, the **`ask`/`tell` loop**, **constraints via `register_cheap_constraint`** (float ≤ 0 when satisfied), the optional reference point via `optimizer.tell(ng.p.MultiobjectiveReference(), [upper_bounds])`, and **`optimizer.pareto_front()`** (`Parameter` objects with `.value`/`.losses`).
+- Cells demonstrating, on a toy function: parametrization (`ng.p.Array`, `ng.p.Choice`, composed in `ng.p.Dict`; optimizers built with `parametrization=`), optimizer choice (**`NGOpt` vs `RandomSearch`**), single- vs multi-objective losses, the **`ask`/`tell` loop**, **constraints via `register_cheap_constraint`** (float ≥ 0 when satisfied), the optional reference point via `optimizer.tell(ng.p.MultiobjectiveReference(), [upper_bounds])`, and **`optimizer.pareto_front()`** (`Parameter` objects with `.value`/`.losses`).
 - Prose before each cell explaining the concept; no deprecated `instrumentation=` or attribute-style `pareto_front`.
 - The notebook runs top-to-bottom in the container; scaffold it with the course `notebook.*` Claude skills and note which produced what (§8).
 
