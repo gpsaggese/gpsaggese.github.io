@@ -1,15 +1,18 @@
 # Agentic Data Science Progress
 
+Running record of the project: updated with every run and PR. The plan and the
+three research outputs are in `plan.md`.
+
 ## Status
 
 | Milestone                                     | Target date | Status      | PR                                    |
 | :-------------------------------------------- | :---------- | :---------- | :------------------------------------ |
 | `v0.1`: two harnesses run end to end          | -           | done        | #527, #587, `gpsaggese/tutorials#706` |
-| `v0.2`: Milestone 1, comparison of DS agents  | 2026-12-10  | in progress | #941, #955, #1008, #1009              |
-| `v0.3`: first real comparison on raw datasets | TBD         | planned     | -                                     |
-| `v0.4`: insight quality is scored             | TBD         | planned     | -                                     |
-| `v0.5`: all in-house agents are entrants      | TBD         | planned     | -                                     |
-| `v1.0`: results table and tutorial            | TBD         | planned     | -                                     |
+| `v0.2`: Milestone 1, comparison of DS agents  | 2026-12-19  | in progress | #941, #955, #1009, #1055, #1057, #1097, #1099 |
+| `v0.3`: task group 2, prediction and robustness | TBD       | planned     | -                                     |
+| `v0.4`: task group 3, causal structure        | TBD         | planned     | -                                     |
+| `v0.5`: quality of open-ended analyses        | TBD         | planned     | -                                     |
+| `v1.0`: Bake-off paper and tutorial           | TBD         | planned     | -                                     |
 
 ## Built
 
@@ -78,13 +81,50 @@
      separators), the kind of failure `PR_M5` counts
    - Cost: $0; run on 2026-12-05 and 2026-12-06
 
+6. First comparison of the three new agents (2026-12-11): 10 tasks per
+   benchmark, all on the same free model
+   (`openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`), priced at the paid
+   rate of that model; Claude Code (Claude, Finding 4) for reference:
+
+   | Agent       | DABench | QRData | DA-Code | DABStep | Correct        | $/task | $/correct |
+   | :---------- | :------ | :----- | :------ | :------ | :------------- | :----- | :-------- |
+   | smolagents  | 0.80    | 0.90   | 0.60    | 0.50    | 28/40 (0.70)   | 0.029  | 0.042     |
+   | DA-Agent    | 1.00    | 0.80   | 0.50    | 0.20    | 25/40 (0.63)   | 0.012  | 0.020     |
+   | OpenDsStar  | 0.70    | 0.80   | 0.30    | 0.10    | 19/40 (0.48)   | 0.015  | 0.031     |
+   | Claude Code | 0.78    | 0.70   | 0.52    | 0.60    | 106/160 (0.66) | 0.25   | 0.37      |
+
+   - smolagents is the most accurate; DA-Agent is the cheapest per correct
+     answer; OpenDsStar is neither
+   - DABStep separates the agents and drives the cost: smolagents uses about
+     246k tokens per DABStep task against 12k on DABench
+   - Claude Code costs about 10x more per correct answer, but it runs a
+     different model, so agent and model are mixed; one paid model for all
+     agents separates them
+   - 10 tasks per benchmark is too few to rank: most 95% CIs overlap
+   - Cost $0; results also on #1006
+
+7. What the agents lack, read from the logs of Finding 6 (not yet counted;
+   `PR_M5` counts them on the full sample):
+   - **Messy values**: numbers with thousands separators (`26,337`) broke
+     OpenDsStar's cleaning on DA-Code, so it answered the wrong country
+   - **Guessing the schema**: code used columns that do not exist
+     (`merchant_name` for `merchant`, `id` for `ID`) instead of reading the
+     column list first
+   - **Nested values**: list-valued fields in DABStep's `fees.json` (e.g. `aci`
+     is `['C', 'B']`) broke `unique()` and matching
+   - **Long, multi-file tasks**: DABStep needs a manual plus several files; all
+     agents score lowest there and spend most tokens there
+   - **Working within the environment**: OpenDsStar's code broke its own
+     sandbox rules (`open`, `__import__`, `locals`, missing `re`), which ended 6
+     of its 40 tasks
+
 ## Next
 
-1. Merge the DA-Agent and OpenDsStar PR (#1055) and the QRData fix (#1057)
-2. `PR_M5`: 10 tasks per benchmark for the three agents, then the full sample,
+1. Merge #1097 (record only real errors) and #1099 (cost per task, `PR_M7`)
+2. `PR_M5`: the full sample for the three agents (running), then one paid model
+   for all agents, then the failure counts by category (#1006),
    on the OpenRouter key GP is funding
-3. `PR_M7`: cost per task in the summary
-4. `PR_M6`: Milestone 1 paper with all four agents
+3. `PR_M6`: Milestone 1 paper with all four agents
 
 ## History
 
@@ -104,6 +144,10 @@
 | 2026-11-30 | Plan agreed with GP: Milestone 1 by 2026-12-10, then task groups 2 and 3; cost per task (D-8, D-9) |
 | 2026-12-01 | Opened #1030: free LLM tokens for the runs                                                        |
 | 2026-12-06 | Setup check of the three new agents on a free model; four bugs fixed (Finding 5)                  |
+| 2026-12-10 | Merged #1054 (plan), #1055 (DA-Agent and OpenDsStar), #1057 (QRData answer format)                |
+| 2026-12-11 | GP funded an OpenRouter key ($100); 10-task comparison of the three agents (Finding 6)            |
+| 2026-12-11 | Opened #1097 (record only real errors) and #1099 (cost per task, `PR_M7`)                         |
+| 2026-12-12 | Research outputs agreed with GP: benchmark, scorecard, what agents lack (`plan.md`)               |
 
 ## Open Work
 

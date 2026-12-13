@@ -99,3 +99,13 @@
   are cheap to fix
 - **Alternatives**: pay for the full Claude runs now
 - **Status**: accepted by GP on 2026-11-30
+
+### D-10. Three research outputs
+
+- **Decision**: the project delivers (1) a benchmark and method for evaluating
+  data-science agents, (2) a scorecard of the main agents and models with
+  accuracy, cost and time, and (3) an analysis of what the agents lack, to
+  guide improvements
+- **Why**: each run feeds all three, and output 3 is what makes the scorecard
+  useful beyond a ranking
+- **Status**: agreed with GP on 2026-12-12
