@@ -90,8 +90,8 @@
 
 # 3. LinkedIn Tab
 
-- Columns: `Report Date | Channel | Posts | Members / Followers | Reactions |
-  Comments | Reposts | Website users from LinkedIn (GA) | Notes`
+- Columns: `Report Date | Channel | Posts | Members / Followers | Impressions |
+  Reactions | Comments | Reposts | Website users from LinkedIn (GA) | Notes`
 - One row per channel, as in #974:
   - `group`: posts in our LinkedIn group
   - `profile`: shares from our own profiles
@@ -104,7 +104,8 @@
     `linkedin / other_group` → `other_group` row (0 if missing)
   - `linkedin.com / referral` are links shared without the UTM tags: put the
     number in the notes of the `other_group` row
-- **Posts, Members / Followers, Reactions, Comments, Reposts** (Linu)
+- **Posts, Members / Followers, Impressions, Reactions, Comments, Reposts**
+  (Linu)
   - LinkedIn has no API for group analytics, so this part stays manual
   - The author of each post opens "View analytics" on it and reads
     impressions, reactions, comments, and reposts
@@ -113,6 +114,9 @@
   - Add them up per channel and type the totals in the row, and say in the notes
     which posts are counted
   - Members: the member count shown on the group page
+- The `LinkedIn posts` tab keeps one row per post, to compare the posts with each
+  other: `Date read | Post | Link | Impressions | Reactions | Comments | Reposts |
+  Notes`
 
 # 4. Post the Highlights
 
