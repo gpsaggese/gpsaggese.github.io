@@ -19,12 +19,15 @@
 # - How much of the improvement from searching more factors carries forward?
 # - Compute training Sharpe ratios, then compare the winners of searches
 #   ranging from one to 360 eligible factors in each universe.
+# - Repeat the search with one factor per distinct training return path.
+# - Estimate selection bias by repeating the full search on resampled days.
 
 # %%
 from pathlib import Path
 
 import backtesting_utils as utils
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from IPython.display import display
 
@@ -165,6 +168,170 @@ winners.to_csv(output / "training_winners.csv")
 # A larger search can only raise or preserve the expected training maximum.
 # Whether the gain persists is a separate question. The one-factor baseline
 # already includes the choice of direction made in training.
+
+# %% [markdown]
+# ## Milestone 2.3 — Do repeated return paths affect the search?
+#
+# Two names with the same history give that path more chances to enter
+# a random subset. For this check only, keep the alphabetically first name
+# when all 727 training returns match exactly. Freeze the mapping separately
+# for each universe. A high correlation alone never removes a factor.
+
+# %%
+representatives = pd.DataFrame(
+    {
+        pool: utils.training_representatives(panel)
+        for pool, panel in training.items()
+    }
+)
+representatives.to_csv(output / "training_representatives.csv")
+unique_training = {
+    pool: panel.loc[:, representatives[pool].unique()]
+    for pool, panel in training.items()
+}
+for pool, names in representatives.items():
+    group_sizes = names.value_counts()
+    repeated = (group_sizes > 1).sum()
+    print(f"{pool}: {len(group_sizes)} paths, {repeated} repeated groups")
+
+# %% [markdown]
+# ## Measure dependence before and after removing duplicates
+#
+# Use daily net returns and signed Pearson correlations. Take the upper
+# triangle without the diagonal so each pair contributes once. The number
+# of distinct paths can still overstate how many independent bets we have.
+
+# %%
+correlations = pd.DataFrame(
+    [
+        {"universe": pool, "sample": label, **utils.correlation_summary(panel)}
+        for label, panels in [("all", training), ("unique", unique_training)]
+        for pool, panel in panels.items()
+    ]
+).set_index(["universe", "sample"])
+display(correlations.round(4))
+correlations.to_csv(output / "training_correlations.csv")
+
+# %% [markdown]
+# ## Compare the same search sizes
+#
+# Use the nine common sizes up to 300. A search of 360 is impossible in
+# the smaller pools. Recompute the probabilities with the smaller denominator
+# and keep the original scores. A positive change means the mean winner's
+# training Sharpe rose when each path had one entry.
+
+# %%
+common_sizes = utils.FACTOR_POOL_SIZES[:-1]
+unique_weights = {}
+comparisons = {}
+for pool, panel in unique_training.items():
+    scores = train_sharpe.loc[panel.columns, pool]
+    unique_weights[pool] = utils.winner_probabilities(scores, common_sizes)
+    reduced = unique_weights[pool].dot(scores)
+    original = training_curve.loc[reduced.index, pool]
+    comparisons[pool] = pd.DataFrame(
+        {"all": original, "unique": reduced, "change": reduced - original}
+    )
+comparison = pd.concat(comparisons, names=["universe", "N"])
+display(comparison["change"].unstack("universe").round(5))
+comparison.to_csv(output / "training_robustness.csv")
+figure = utils.plot_duplicate_effect(comparison)
+figure.savefig(output / "training_robustness.png", dpi=160)
+plt.show()
+
+# %% [markdown]
+# ## What changed?
+#
+# The largest absolute shifts were 0.0061 in the CSI 500 and 0.0172 in the
+# CSI 1000. Neither training winner had a duplicate. At $N=300$, the chance
+# of drawing the CSI 1000 winner rose from $300/360$ to $300/347$ when the
+# repeated entries were removed. This helps explain the small upward shift.
+#
+# Identical paths such as `pct_change` and `ret_d` count once in this check.
+# Even then, 270 and 387 pairs respectively have correlation at least 0.90.
+# Distinct training paths can still be highly dependent. Whether the score
+# differences persist in later periods is still open.
+
+# %% [markdown]
+# ## Milestone 2.4 — How much did selection inflate training Sharpe?
+#
+# Return to all 360 eligible factors per universe. Draw 20-day blocks of
+# uncentered training returns with replacement. A block that runs past
+# December 2022 wraps to January 2020. Keep 36 blocks and the first seven
+# days of the last block. Use the same dates for every factor in both pools
+# to preserve their joint moves and some short-term dependence.
+
+# %%
+train_seed, validation_seed = np.random.SeedSequence(1234).spawn(2)
+train_days = utils.circular_block_indices(
+    n_days=len(periods["Training"]),
+    block_size=20,
+    draws=2000,
+    rng=np.random.Generator(np.random.PCG64(train_seed)),
+)
+
+# %% [markdown]
+# ### Re-select a winner in each draw
+#
+# In draw $b$, let $j_b$ be the factor with the highest resampled Sharpe.
+# Compare its score $S^*_{b,j_b}$ with its own original training score
+# $S_{j_b}$. If a different factor wins the next draw, its reference score
+# changes too. Keep the signed difference, even when it is negative.
+
+# %%
+draws = {
+    pool: utils.bootstrap_winners(panel, train_days)
+    for pool, panel in training.items()
+}
+trace = pd.concat(draws, names=["universe", "draw"])
+display(trace.groupby(level="universe").head(2).round(4))
+trace.to_csv(output / "bootstrap_draws.csv")
+
+# %% [markdown]
+# ### Adjust the original winner's score
+#
+# In the first CSI 500 draw, `cash_conversion_cycle` wins with 2.7655.
+# Its original Sharpe was 1.0433, so this draw contributes 1.7222.
+# The original winner, `q_score`, enters the final subtraction below.
+#
+# For the original training winner $w$, subtract the average optimism
+# across draws. Its identity stays fixed for later evaluation.
+#
+# $$
+# \widehat b = \frac{1}{B}\sum_{b=1}^B (S^*_{b,j_b}-S_{j_b}),
+# \qquad S_{\mathrm{adj}} = S_w - \widehat b.
+# $$
+#
+# This adapts [Tan, Simon and Witten, Algorithm 1](https://arxiv.org/pdf/1405.4251#page=4)
+# to the highest rank using time blocks. The last column counts how often
+# the original winner won again in the 2,000 draws.
+
+# %%
+correction = winners.copy()
+correction["estimated_bias"] = trace["optimism"].groupby(level="universe").mean()
+correction["adjusted_sharpe"] = (
+    correction["training_sharpe"] - correction["estimated_bias"]
+)
+correction["times_reselected"] = pd.Series(
+    {
+        pool: (sample["factor"] == winners.at[pool, "factor"]).sum()
+        for pool, sample in draws.items()
+    }
+)
+display(correction.round(4))
+correction.to_csv(output / "training_correction.csv")
+
+# %% [markdown]
+# The adjustment leaves the CSI 500 estimate near zero and the CSI 1000
+# estimate at 1.22. A negative estimate is possible because the bias is
+# an average over resampled winners and can exceed the observed maximum.
+# We do not clip it or select a different factor.
+#
+# This estimates the average optimism of selecting the top rank from a
+# fixed library. The bootstrap does not repeat the earlier choice of
+# factor directions. The adjusted scores are estimates to compare with
+# later observations. Re-selection counts describe stability under this
+# sampling scheme and have no direct interpretation as p-values.
 #
 # ### Revision history
 #

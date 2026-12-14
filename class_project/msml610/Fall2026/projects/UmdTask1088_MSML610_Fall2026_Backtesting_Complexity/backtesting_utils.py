@@ -1,6 +1,6 @@
 """Measure Sharpe ratios and study selection bias in backtests."""
 
-from math import comb
+from math import ceil, comb
 from pathlib import Path
 from typing import Sequence, Tuple
 
@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
-from matplotlib.ticker import StrMethodFormatter
+from matplotlib.ticker import MultipleLocator, StrMethodFormatter
 
 TRADING_DAYS = 252
 SEARCH_SIZES = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)
@@ -49,6 +49,29 @@ def factor_sharpes(returns: pd.DataFrame) -> pd.Series:
     return pd.Series(scores, index=returns.columns, name="sharpe")
 
 
+def training_representatives(training: pd.DataFrame) -> pd.Series:
+    """Map each factor to the first name with exactly the same daily returns."""
+    first_name = {}
+    representatives = {}
+    for factor in sorted(training.columns):
+        path = tuple(training[factor])
+        representatives[factor] = first_name.setdefault(path, factor)
+    return pd.Series(representatives, name="representative").rename_axis("factor")
+
+
+def correlation_summary(training: pd.DataFrame) -> dict:
+    """Summarize signed Pearson correlations, counting each pair once."""
+    corr = training.corr().to_numpy()
+    pairs = corr[np.triu_indices_from(corr, k=1)]
+    return {
+        "factors": training.shape[1],
+        "pairs": len(pairs),
+        "median_rho": np.median(pairs),
+        "rho_ge_0.90": (pairs >= 0.90).sum(),
+        "rho_le_-0.90": (pairs <= -0.90).sum(),
+    }
+
+
 def winner_probabilities(
     train_scores: pd.Series, sizes: Sequence[int]
 ) -> pd.DataFrame:
@@ -66,6 +89,38 @@ def winner_probabilities(
     return pd.DataFrame.from_dict(
         weights, orient="index", columns=ranked.index
     ).rename_axis("N")
+
+
+def circular_block_indices(
+    n_days: int, block_size: int, draws: int, rng: np.random.Generator
+) -> np.ndarray:
+    """Draw consecutive days with replacement, wrapping within one period."""
+    blocks = ceil(n_days / block_size)
+    starts = rng.integers(n_days, size=(draws, blocks))
+    days = starts[:, :, None] + np.arange(block_size)
+    # Trim only the last block, so every resample has the original length.
+    return days.reshape(draws, -1)[:, :n_days] % n_days
+
+
+def bootstrap_winners(
+    training: pd.DataFrame, day_indices: np.ndarray
+) -> pd.DataFrame:
+    """Compare each resampled winner with its own original training score."""
+    # With alphabetical columns, argmax breaks ties as in winner_probabilities.
+    panel = training.sort_index(axis=1)
+    original = factor_sharpes(panel)
+    returns = panel.to_numpy()
+    records = []
+    for days in day_indices:
+        scores = annualized_sharpe(returns[days].T)
+        j = scores.argmax()
+        records.append((panel.columns[j], scores[j], original.iloc[j]))
+    results = pd.DataFrame(
+        records, columns=["factor", "bootstrap_sharpe", "original_sharpe"],
+        index=pd.RangeIndex(1, len(records) + 1, name="draw"),
+    )
+    results["optimism"] = results["bootstrap_sharpe"] - results["original_sharpe"]
+    return results
 
 
 def plot_training_search(curve: pd.DataFrame) -> Figure:
@@ -99,6 +154,53 @@ def plot_training_search(curve: pd.DataFrame) -> Figure:
     ax.grid(axis="y", color="#E0E7EC")
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.spines["bottom"].set_color("#BCCBD6")
+    return fig
+
+
+def plot_duplicate_effect(comparison: pd.DataFrame) -> Figure:
+    """Show both training curves and their difference at matching search sizes."""
+    fig, (levels, shifts) = plt.subplots(1, 2, figsize=(11, 4.8))
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.76, bottom=0.19, wspace=0.26)
+    fig.suptitle(
+        "Do duplicate factors change the winning Sharpe?",
+        x=0.07, y=0.96, ha="left", weight="bold", color="#162C41", fontsize=16,
+    )
+    levels.set_title("Mean training Sharpe", loc="left", weight="bold")
+    shifts.set_title("Change after removing copies", loc="left", weight="bold")
+    shifts.axhline(0, color="#8294A1", linewidth=1)
+    for pool, color in (("CSI500", "#1D4C79"), ("CSI1000", "#008477")):
+        rows = comparison.loc[pool]
+        label = f"CSI {pool[3:]}"
+        levels.plot(rows.index, rows["all"], color=color, label=label, lw=2)
+        levels.plot(rows.index, rows["unique"], "o", mfc="white", color=color)
+        shifts.plot(rows.index, rows["change"], "o-", color=color, markersize=4)
+        peak = rows["change"].abs().idxmax()
+        change = rows.at[peak, "change"]
+        at_end = peak == rows.index[-1]
+        shifts.annotate(
+            f"{change:+.4f} at N={peak}", (peak, change),
+            xytext=(-4 if at_end else 4, 9), textcoords="offset points",
+            ha="right" if at_end else "left", color=color, weight="bold",
+        )
+    levels.legend(loc="upper left", frameon=False)
+    shifts.margins(y=0.15)
+    shifts.yaxis.set_major_locator(MultipleLocator(0.005))
+    shifts.yaxis.set_major_formatter(StrMethodFormatter("{x:+.3f}"))
+    for axis in (levels, shifts):
+        axis.set_xscale("log")
+        axis.set_xticks([1, 2, 5, 10, 20, 50, 100, 300])
+        axis.xaxis.set_major_formatter(StrMethodFormatter("{x:.0f}"))
+        axis.minorticks_off()
+        axis.set_xlabel("Candidate factors (N, log scale)")
+        axis.set_axisbelow(True)
+        axis.grid(axis="y", color="#E0E7EC")
+        axis.spines[["top", "right", "left"]].set_visible(False)
+        axis.spines["bottom"].set_color("#BCCBD6")
+    fig.text(
+        0.07, 0.03, "2020–2022  /  Lines on the left use all 360 factors. "
+        "Circles keep one factor per distinct training return path.",
+        color="#4C6376", fontsize=10,
+    )
     return fig
 
 

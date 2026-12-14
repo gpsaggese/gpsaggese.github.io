@@ -76,6 +76,53 @@ will show how much of the gain persists.
 - `results/training_winners.csv` records the factor and training Sharpe
   selected from all 360 eligible candidates in each universe.
 
+## Milestone 2.3 — Does counting the same return path twice matter?
+
+The main search keeps all 360 eligible factors. For this check, group
+factors within each universe only when all 727 training returns match.
+Keep the alphabetically first name in each group. Recompute the exact
+selection probabilities at the same nine search sizes from 1 to 300.
+
+| Universe | Distinct paths | Pairs with Pearson ρ ≥ 0.90, before → after | Largest shift in mean winning Sharpe |
+| --- | ---: | ---: | ---: |
+| CSI 500 | 346 | 326 → 270 | +0.0061 at N = 20 |
+| CSI 1000 | 347 | 477 → 387 | +0.0172 at N = 300 |
+
+The shift is the mean training Sharpe with one entry per path minus
+the mean with all 360 entries. The table reports the signed change
+at the largest absolute difference. Both full-pool winners are unchanged.
+The remaining high correlations show why distinct paths can still be
+dependent. This comparison covers training only.
+
+The notebook saves the factor mapping in `results/training_representatives.csv`,
+pair counts and medians in `results/training_correlations.csv`, and the
+matched comparisons in `results/training_robustness.csv` and
+`results/training_robustness.png`.
+
+## Milestone 2.4 — Estimate selection bias in training
+
+The main search uses all 360 eligible factors per universe. In each of
+2,000 draws, resample the same 20-day circular blocks across both pools.
+Each draw has 727 days, including a final seven-day block. The training
+stream is the first PCG64 child of seed 1234.
+
+Pick the highest Sharpe in each draw. Subtract that factor's original
+training Sharpe from its resampled score. Average these signed differences
+and subtract the mean from the original winner's training Sharpe.
+
+| Universe | Training winner | Training Sharpe | Estimated bias | Adjusted Sharpe | Times selected again |
+| --- | --- | ---: | ---: | ---: | ---: |
+| CSI 500 | `q_score` | 1.1756 | 1.1911 | −0.0154 | 177 / 2,000 |
+| CSI 1000 | `profit_trend` | 2.0604 | 0.8397 | 1.2207 | 847 / 2,000 |
+
+The CSI 500 estimate is close to zero. These estimates address only the
+last selection step, conditional on the existing directions and candidate
+list. They rely on the training blocks representing the variation in
+returns. Neither estimate has yet been evaluated against later returns.
+
+See `results/bootstrap_draws.csv` for the winner and both scores in each
+draw, and `results/training_correction.csv` for the two estimates.
+
 **Revision history (December 13, 2026).** The audit flagged the timing
 issue before the initial 361-factor run, in which `pledge_ratio` ranked
 first in the CSI 500. We then applied the exclusion and reran training
@@ -90,6 +137,10 @@ before evaluating either later period in this project.
   [*Pseudo-Mathematics and Financial Charlatanism*](https://carmamaths.org/resources/jon/backtest.pdf#page=9).
   Proposition 2.1 approximates the expected maximum of N independent standard
   normal draws for large N. This motivates the comparison with sqrt(log(N)).
+- Tan, Simon and Witten, [*Selection Bias Correction and Effect Size
+  Estimation under Dependence*](https://arxiv.org/pdf/1405.4251#page=4).
+  We adapt Algorithm 1 to the highest Sharpe rank and resample blocks of
+  trading days to retain short-term dependence.
 
 ## Run locally
 
