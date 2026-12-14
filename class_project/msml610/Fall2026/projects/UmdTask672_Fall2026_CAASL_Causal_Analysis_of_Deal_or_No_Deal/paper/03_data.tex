@@ -1,0 +1,27 @@
+% ##############################################################################
+\section{Data and preparation}
+\label{sec:data}
+The data originate from the replication material of de Roos and Sarafidis~\cite{deroos2010}, covering Australian broadcasts from February 2004 to November 2005. The source records individual rounds, including offers, decisions, and prizes eliminated during play. Each retained decision is associated with a show, round, recorded offer, decision, and reconstructed remaining-prize board. The baseline policy fixes included series to 2.0, 3.0, and 3.1 and excludes special-show flags indicating Chance or Supercase variants.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Preparation stage & Rows & Shows\\
+\midrule
+Raw records & 4,664 & 424\\
+Selected series & 3,905 & 355\\
+Special-show filtering & 3,421 & 311\\
+Board reconstruction & 3,410 & 310\\
+Eligible offer decisions & 2,136 & 291\\
+\bottomrule
+\end{tabular}
+\caption{Audited preparation counts reported by the project pipeline.}
+\label{tab:sample_flow}
+\end{table}
+\end{samepage}
+Table~\ref{tab:sample_flow} shows the successive sample restrictions. Whole-show exclusions total 133 shows relative to the raw source. Rows without eligible offers are not treated as decisions. The pipeline validates numerical values, show-round keys, board size, board means, and chronology. It does not impute missing post-acceptance decisions.
+
+One retained acceptance is flagged because its offer exceeds the largest reconstructed remaining prize: show 4, round 9, offer 400, board $[2,25]$, and EV 13.5. The raw record is retained in the primary analysis and excluded in a sensitivity analysis; we have not independently verified the broadcast footage. The preparation also retains eight exact offer-EV ties.
+% TODO(gp): Independently verify the source's edition-specific game rules and show 4/round 9 against primary broadcast documentation.

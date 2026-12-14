@@ -1,0 +1,30 @@
+{
+  "git_commit": "79b62d2769d92f71e9a9f0591801e5d4aada1a0a",
+  "dirty": true,
+  "raw_sha256": "d51d0343c3f32e3fc2244b62e9903f62a0cfea8a5a0222ca8e702855c7e9715d",
+  "config_sha256": "243dc5f39eab4fae6d913b996de4e53ae7da5a070ddca3bf7bd4089298fe2e61",
+  "status": "complete",
+  "stages": {
+    "prepare": "complete",
+    "evaluate": "complete"
+  },
+  "start_time": "2026-12-09T01:16:53.357258+00:00",
+  "end_time": "2026-12-09T01:16:54.141302+00:00",
+  "artifacts": {
+    "config": "outputs/runs/20261209T011653357258Z-243dc5f3/config.json",
+    "features": "outputs/runs/20261209T011653357258Z-243dc5f3/features.csv",
+    "exclusions": "outputs/runs/20261209T011653357258Z-243dc5f3/exclusions.csv",
+    "stage_counts": "outputs/runs/20261209T011653357258Z-243dc5f3/stage_counts.csv",
+    "sample_ids": "outputs/runs/20261209T011653357258Z-243dc5f3/sample_ids.csv",
+    "manifest": "outputs/runs/20261209T011653357258Z-243dc5f3/manifest.json",
+    "decision_comparison": "outputs/runs/20261209T011653357258Z-243dc5f3/decision_comparison.csv",
+    "accepted_offer_shortfalls": "outputs/runs/20261209T011653357258Z-243dc5f3/accepted_offer_shortfalls.csv",
+    "offer_ev_by_round": "outputs/runs/20261209T011653357258Z-243dc5f3/offer_ev_by_round.csv",
+    "summary": "outputs/runs/20261209T011653357258Z-243dc5f3/summary.csv"
+  },
+  "sample_policy": {
+    "name": "baseline_v1",
+    "reconstruction_failures": "exclude_entire_show",
+    "offer_selection": "observed_nonterminal_offers_through_first_deal"
+  }
+}

@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import skew
 
+from src.strategies.ev_strategy import TOL, validate_tolerance
+
 
 FEATURE_DTYPES = {
     "board_list": "object",
@@ -35,8 +37,9 @@ def _parse_board(value):
         raise ValueError(f"Invalid remaining_board value: {value!r}") from error
 
 
-def build_features(df):
+def build_features(df: pd.DataFrame, *, tol: float = TOL) -> pd.DataFrame:
     """Build lag features before selecting active, nonterminal offer rounds."""
+    validate_tolerance(tol)
     if df.empty:
         return df.assign(**{
             column: pd.Series(dtype=dtype) for column, dtype in FEATURE_DTYPES.items()
@@ -82,9 +85,16 @@ def build_features(df):
     # Board features use every recorded round.
     df["board_list"] = df["remaining_board"].apply(_parse_board)
     sizes = df["board_list"].map(len)
-    for index, values, ev in zip(df.index, df["board_list"], df["board_ev"]):
-        if values and pd.notna(ev) and not np.isclose(ev, np.mean(values)):
-            raise ValueError(f"board_ev disagrees with remaining_board at index {index}")
+    board_means = np.array([
+        np.mean(values) if values else np.nan for values in df["board_list"]
+    ])
+    comparable = sizes.gt(0) & df["board_ev"].notna()
+    invalid_evs = comparable & ~np.isclose(df["board_ev"], board_means, atol=tol, rtol=0)
+    if invalid_evs.any():
+        raise ValueError(
+            f"board_ev disagrees with remaining_board in {int(invalid_evs.sum())} rows"
+        )
+    df.loc[comparable, "board_ev"] = board_means[comparable]
     if "n_remaining" in df:
         counts = pd.to_numeric(df["n_remaining"], errors="coerce")
         if counts.isna().any() or counts.ne(sizes).any():
@@ -103,7 +113,7 @@ def build_features(df):
 
     mask = df["bank_offer"].notna() & df["board_ev"].notna() & df["board_ev"].ne(0)
     recomputed = df.loc[mask, "bank_offer"] / df.loc[mask, "board_ev"]
-    n_bad = int((df.loc[mask, "offer_ev_ratio"].sub(recomputed).abs() > 1e-6).sum())
+    n_bad = int((df.loc[mask, "offer_ev_ratio"].sub(recomputed).abs() > tol).sum())
     if n_bad:
         raise ValueError(
             f"offer_ev_ratio disagrees with bank_offer/board_ev in {n_bad} rows — "
