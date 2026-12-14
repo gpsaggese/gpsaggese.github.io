@@ -12,8 +12,9 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network.networkx_utils as nxutils
 import helpers.hunit_test as hunitest
+
+import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network.networkx_utils as nxutils
 
 _LOG = logging.getLogger(__name__)
 

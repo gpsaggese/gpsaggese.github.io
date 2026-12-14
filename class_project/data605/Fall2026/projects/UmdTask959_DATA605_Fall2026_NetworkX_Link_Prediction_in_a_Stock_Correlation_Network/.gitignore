@@ -8,3 +8,4 @@ venv/
 .DS_Store
 *.log
 data/raw/
+tmp.pytest_repro.sh

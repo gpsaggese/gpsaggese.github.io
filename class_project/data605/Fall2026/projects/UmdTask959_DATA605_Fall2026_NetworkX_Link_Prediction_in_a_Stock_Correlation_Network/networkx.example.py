@@ -284,9 +284,7 @@ display(scores_2024.describe().round(3))
 
 # %%
 # Show the candidates with the most shared neighbors.
-display(
-    scores_2024.sort_values("adamic_adar", ascending=False).head(5).round(3)
-)
+display(scores_2024.sort_values("adamic_adar", ascending=False).head(5).round(3))
 # Outcome: the top pairs share many neighbors and involve high-degree tickers.
 
 # %% [markdown]

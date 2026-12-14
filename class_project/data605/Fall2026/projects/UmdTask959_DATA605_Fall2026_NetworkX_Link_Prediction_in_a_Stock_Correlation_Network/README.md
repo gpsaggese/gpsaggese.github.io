@@ -6,10 +6,10 @@
 ## Quick Start
 
 - Type the commands without the leading `>`
-- Start in a terminal at the root of your clone of the repository (on Windows,
-  a WSL terminal):
+- Clone the repository with `--recursive` into `~/src/umd_classes1`, or change the
+  path below, then in a terminal (on Windows, a WSL terminal):
   ```bash
-  > cd class_project/data605/Fall2026/projects/UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network
+  > cd ~/src/umd_classes1/class_project/data605/Fall2026/projects/UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network
   > ./docker_build.sh
   > ./docker_jupyter.sh
   ```

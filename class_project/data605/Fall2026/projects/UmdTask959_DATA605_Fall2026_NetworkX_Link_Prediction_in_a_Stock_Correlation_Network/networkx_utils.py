@@ -313,9 +313,7 @@ def detect_communities(graph: nx.Graph, seed: int) -> List[Set[str]]:
     :return: communities ordered by size, largest first, then by their
         alphabetically first node
     """
-    communities = nx.community.louvain_communities(
-        graph, weight=None, seed=seed
-    )
+    communities = nx.community.louvain_communities(graph, weight=None, seed=seed)
     communities = sorted(communities, key=lambda c: (-len(c), min(c)))
     return communities
 
@@ -724,8 +722,7 @@ def plot_graph(
     node_sizes = [300 + 300 * degree for _, degree in graph.degree()]
     # Stronger correlations are drawn as thicker edges.
     edge_widths = [
-        1 + 4 * weight
-        for _, _, weight in graph.edges(data="weight", default=0)
+        1 + 4 * weight for _, _, weight in graph.edges(data="weight", default=0)
     ]
     nx.draw_networkx(
         graph,
