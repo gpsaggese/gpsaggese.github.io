@@ -56,6 +56,26 @@ class Test_docker(hdoctest.DockerTestCase):
         self.run_notebook(notebook_name, use_docker_cmd=True, generate_html=False)
 
     @pytest.mark.slow
+    def test5(self) -> None:
+        """
+        Test that `llm_arena.phase_b_reproduce.ipynb` runs without error inside Docker.
+        """
+        # Prepare inputs.
+        notebook_name = "llm_arena.phase_b_reproduce.ipynb"
+        # Run test.
+        self.run_notebook(notebook_name, use_docker_cmd=True, generate_html=False)
+
+    @pytest.mark.slow
+    def test6(self) -> None:
+        """
+        Test that `llm_arena.phase_b_results.ipynb` runs without error inside Docker.
+        """
+        # Prepare inputs.
+        notebook_name = "llm_arena.phase_b_results.ipynb"
+        # Run test.
+        self.run_notebook(notebook_name, use_docker_cmd=True, generate_html=False)
+
+    @pytest.mark.slow
     def test4(self) -> None:
         """
         Test that the unit tests pass inside Docker.
