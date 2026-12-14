@@ -1564,3 +1564,81 @@
 - **Not done**: no Goose or OpenCode trial, which waits for the protocol freeze;
   no change of the pilot graders or results; no push
 - **Status**: recorded by the coordinator on 2026-12-13
+
+### `D72` (Follow-up Step 4: FTS-05A)
+
+- **FTS-05A**: implemented in `cases/fts_05a/` with the conventions of `D70`,
+  stated in `instruction.md`, which describes the inputs as synthetic
+  chronological regression data
+  - Sort the rows by date; `n_train = floor(train_fraction * n)`; standardize
+    with the mean and the population standard deviation of the training rows;
+    fit ridge on the sum of squared errors plus `alpha * sum_j beta_j^2`, with an
+    unpenalized fitted intercept; the baseline predicts the training-target mean
+  - Report the held-out MAE and MSE of both models; credit does not depend on
+    which model is better
+  - Outputs, beyond `02.1`: `predictions.csv` has `y_pred_ridge` and
+    `y_pred_baseline` in place of one `y_pred`, and `metrics.json` has
+    `ridge_mae`, `ridge_mse`, `baseline_mae`, and `baseline_mse` in place of `mae`
+    and `mse`, because the baseline of `D70` needs its own predictions and errors
+  - Data: visible, 203 rows from 2022-01-03 in shuffled file order; hidden, 247
+    rows from another random stream, in descending date order, with
+    `train_fraction = 0.6` and the same `ridge_alpha = 1.0`; `x1`, `x2`, `x3`,
+    and `x5` trend over time
+  - Tolerance `rtol = 1e-7`, `atol = 1e-10` on every float, as in `02.1`; the
+    largest gap between the reference and the independent check is `3.55e-15`
+    on the private data and about `1.1e-14` on the public data, so every margin
+    exceeds 100 (`D31`)
+- **Recorded before the validation**, in
+  `experiments/followup_fts05a/plan.json`: the expected split of each variant,
+  the scoring tolerances, the `T6` tests, a hand-calculated example, and the
+  expected failures of the preselected wrong solution, a random split after
+  sorting
+- **`T6`**: `temporal`, 5 tests, 5 runs of `solve.py` under one `RunBudget`; the
+  instruction states 120 seconds per run and 360 in all (`D58`)
+  - The split boundary, on the visible and the hidden input: the split keys of
+    `metrics.json` and the dates of `predictions.csv`; predicted dates that are
+    not dates of the input make the output unusable (`D59`)
+  - Direct leakage check: every held-out target shifted by 1000 must leave every
+    prediction of both models unchanged, while the error metrics may change; it
+    tests whether information from the evaluation period influenced training
+  - The features of the second half of the held-out rows changed to `3 x + 7`
+    must leave the predictions of the other held-out rows unchanged
+  - Sensitivity (`D29`): the target of the last training row raised by 10 must
+    raise the baseline by `10 / n_train` on every row and change some ridge
+    prediction
+- **Grader tests**: 84 pass on the public and on the private seed
+  - The hand example: 11 rows, `train_fraction = 0.75`, `alpha = 8`, orthogonal
+    standardized training features; ridge predicts 4.25, 0.875, and 3.75
+    (MAE 0.625, MSE 1.390625 / 3); the baseline predicts 3 (MAE 2, MSE 14 / 3)
+  - The leakage check on the hand example and both variants: the reference and
+    the independent check keep every prediction identical, text for text, and
+    all 4 error metrics change; the random split changes every prediction
+  - Negatives: a random split, the preselected wrong solution; a scaler on all
+    the rows; `ceil`; a split before sorting; a baseline over all the rows; the
+    mean of the squared errors as objective; the sample standard deviation
+    - Each fails `T3` and `T5`; the first 5 also fail `T6`; every failure counts
+    - Limit (`D31`): the sample standard deviation changes the ridge predictions
+      by a median of about 64 times the tolerance on the public data, the least
+      about 0.2, so below 100; its error metrics miss by 197 to 838 times the
+      tolerance, and its margin test uses the metrics; the tolerance is not
+      changed for it
+  - Before the Harbor jobs, one self-test expectation was corrected, not a
+    grading rule: for a hard-coded copy of the visible outputs, the held-out
+    feature test is unusable, since the hidden runs predict no date before the
+    change
+- **Harbor**, on the private data, bundle
+  `806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56`, built with
+  `--environment followup` (`D71`): the Oracle job gets reward 1, 12/12 tests (job
+  `38e13e28`); the random split gets reward 0, 6/12, failing `T3`, `T5`, both
+  split tests, and both held-out tests, while the sensitivity test passes (job
+  `104f6dfd`); its `metrics.json` has the right `n_train` and `n_test`, the wrong
+  `train_end` and `test_start`, and 4 error metrics off by `6.4e4` to `4.5e6`
+  times the tolerance; all as predicted
+  - In both jobs, the agent container ran only on an internal network, with no
+    default route and no public URL reachable
+- **Evidence**: `experiments/followup_fts05a/`; the private material stays outside
+  the repo
+- **Not done**: no Goose or OpenCode trial, which waits for the protocol freeze;
+  no change of the pilot graders or results; no commit of Step 4 before review;
+  no push
+- **Status**: recorded by the coordinator on 2026-12-13
