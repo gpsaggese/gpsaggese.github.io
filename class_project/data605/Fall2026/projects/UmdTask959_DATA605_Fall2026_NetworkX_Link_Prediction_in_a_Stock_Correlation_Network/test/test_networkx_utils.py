@@ -497,6 +497,112 @@ class Test_get_top_predictions(hunitest.TestCase):
         self.assert_equal(str(actual), expected)
 
 
+# #############################################################################
+# Test_measure_betweenness
+# #############################################################################
+
+
+class Test_measure_betweenness(hunitest.TestCase):
+    """
+    Test `networkx_utils.measure_betweenness()`, which needs `igraph` and
+    `networkit`.
+    """
+
+    def helper(self, library: str) -> None:
+        """
+        Check the scores of one library on a graph with a known result.
+
+        The graph is the path `A-B-C-D` and the isolated node `E`. Only `B` and
+        `C` are between other nodes: `B` for the pairs `A-C` and `A-D`, `C` for
+        the pairs `A-D` and `B-D`.
+
+        :param library: library to check
+        """
+        # Prepare inputs.
+        graph = nx.path_graph(["A", "B", "C", "D"])
+        graph.add_node("E")
+        num_threads = 1
+        num_runs = 2
+        # Prepare outputs.
+        expected = "[0.0, 2.0, 2.0, 0.0, 0.0]"
+        # Run test.
+        result = nxutils.measure_betweenness(
+            graph, library, num_threads, num_runs
+        )
+        # Check outputs.
+        self.assert_equal(str(result["scores"]), expected)
+        self.assertEqual(len(result["times_s"]), num_runs)
+        self.assertLessEqual(result["baseline_mb"], result["peak_mb"])
+
+    def test1(self) -> None:
+        """
+        Test the scores of NetworkX.
+        """
+        self.helper("networkx")
+
+    def test2(self) -> None:
+        """
+        Test the scores of igraph.
+        """
+        self.helper("igraph")
+
+    def test3(self) -> None:
+        """
+        Test the scores of NetworKit, whose raw values are twice the others.
+        """
+        self.helper("networkit")
+
+    def test4(self) -> None:
+        """
+        Test that the memory of the calling process is not counted.
+        """
+        # Prepare inputs.
+        graph = nx.path_graph(4)
+        num_mb = 500
+        # `b"1"` forces the memory to be used and not only reserved.
+        ballast = b"1" * (num_mb * 1024 * 1024)
+        # Run test.
+        result = nxutils.measure_betweenness(graph, "networkx", 1, 1)
+        # Check outputs.
+        self.assertEqual(len(ballast), num_mb * 1024 * 1024)
+        self.assertLess(result["peak_mb"], num_mb / 2)
+
+
+# #############################################################################
+# Test_compare_libraries
+# #############################################################################
+
+
+class Test_compare_libraries(hunitest.TestCase):
+    """
+    Test `networkx_utils.compare_libraries()`, which needs `igraph` and
+    `networkit`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that every library is measured on the same graph, and NetworKit with
+        one thread and with all the cores.
+        """
+        # Prepare inputs.
+        graph = nx.barabasi_albert_graph(50, 5, seed=42)
+        num_cores = os.cpu_count()
+        # Prepare outputs.
+        expected = [
+            ("NetworkX", 1),
+            ("igraph", 1),
+            ("NetworKit (1 thread)", 1),
+            (f"NetworKit ({num_cores} threads)", num_cores),
+        ]
+        # Run test.
+        results = nxutils.compare_libraries(graph, "test", num_runs=1)
+        # Check outputs.
+        actual = list(zip(results["library"], results["num_threads"]))
+        self.assert_equal(str(actual), str(expected))
+        self.assert_equal(str(results["nodes"].unique().tolist()), "[50]")
+        self.assert_equal(str(results["edges"].unique().tolist()), "[225]")
+
+
 def _score_and_label(prices: pd.DataFrame, sectors: pd.Series) -> pd.DataFrame:
     """
     Run the steps of the example notebook from the prices to the labeled scores.

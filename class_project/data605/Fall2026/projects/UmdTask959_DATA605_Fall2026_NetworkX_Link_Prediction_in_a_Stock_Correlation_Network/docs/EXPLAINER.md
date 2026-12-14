@@ -23,12 +23,13 @@ and the notebooks only orchestrate.
 ## 3. API reference
 
 The functions of `networkx_utils.py`, grouped by section of the file, one line each
-on what they take and return. The library comparison functions are added with
-section 10. The functions from `get_pair_correlations()` to `get_top_predictions()`
-have unit tests in `test/test_networkx_utils.py`, except `compute_graph_stats()`.
-`Test_no_look_ahead` runs the loaders, `compute_log_returns()`, and
-`compute_correlation()` on the cached data. `compute_graph_stats()`,
-`init_loggers()`, and the plots are checked only by running the notebooks.
+on what they take and return. The functions from `get_pair_correlations()` to
+`compare_libraries()` have unit tests in `test/test_networkx_utils.py`, except
+`compute_graph_stats()`. `Test_no_look_ahead` runs the loaders,
+`compute_log_returns()`, and `compute_correlation()` on the cached data.
+`compute_graph_stats()`, `init_loggers()`, `load_benchmark()`, and the plots are
+checked only by running the notebooks, and `run_benchmark()` only by the run that
+wrote the cached results.
 
 | Section | Function | Takes | Returns |
 | --- | --- | --- | --- |
@@ -50,9 +51,14 @@ have unit tests in `test/test_networkx_utils.py`, except `compute_graph_stats()`
 | Labels and evaluation | `add_baseline_scores()` | scores, sectors, correlation matrix, seed | scores with `random`, `same_sector`, and `correlation` |
 | Labels and evaluation | `evaluate_scores()` | scores, score names | ROC-AUC and average precision per score |
 | Labels and evaluation | `get_top_predictions()` | scores, score name, `top_k` | the `top_k` highest-ranked pairs, ties broken by ticker name |
+| Library comparison | `measure_betweenness()` | graph, library, number of threads and runs | run times, memory, and scores of one library, measured in a new process |
+| Library comparison | `compare_libraries()` | graph, its name | time and memory of the three libraries on that graph, after checking that the scores agree |
+| Library comparison | `run_benchmark()` | the `data/` directory | nothing; compares the libraries on four graphs and writes `benchmarks/centrality.csv` |
+| Library comparison | `load_benchmark()` | the `data/` directory | the cached results of `run_benchmark()` |
 | Plots | `plot_degree_histogram()` | graph | nothing; draws the degree histogram |
 | Plots | `plot_graph()` | graph | nothing; draws nodes by sector and degree |
 | Plots | `plot_predicted_links()` | graph, pairs | nothing; draws the graph with the pairs highlighted |
+| Plots | `plot_benchmark()` | benchmark results | nothing; draws run time and memory against graph size |
 
 ## 4. Data
 
@@ -335,9 +341,82 @@ stocks that share a sector but have some reason not to move together.
 
 ## 10. Library comparison
 
-The NetworkX, igraph, and NetworKit comparison: the algorithm chosen, graph sizes,
-how time and peak memory were measured, the results, and why SNAP is not one of
-the libraries.
+Part 6 of `networkx.API.ipynb` runs one centrality algorithm in NetworkX, igraph,
+and NetworKit on the same graphs and compares time and memory. SNAP is not
+included, because `snap-stanford` 6.0.0 supports Python only up to 3.9 and the
+class image uses 3.12.
+
+The algorithm is exact, unweighted betweenness centrality. It has one correct
+answer, so the results can be checked against each other, which would be harder
+with an iterative method such as PageRank, where each library has its own stopping
+rule. It is also slow enough to separate the libraries: the work grows with the
+number of nodes times the number of edges. The edge weights are ignored because
+betweenness reads a weight as a distance, and a correlation is the opposite of one.
+
+The scores are compared without normalization. NetworkX normalizes by default, so
+it is called with `normalized=False`. The igraph method never normalizes. NetworKit
+is called with `normalized=False` too, and its scores are then divided by 2,
+because it counts every path of an undirected graph in both directions. On this
+scale, the score of a node is the sum, over the unordered pairs of other nodes, of
+the share of their shortest paths that pass through the node.
+`compare_libraries()` checks that the three libraries return the same score for
+every node and stops if they do not, so a time is recorded only for a correct
+result.
+
+There are four graphs: the 2024 stock graph, and three synthetic Barabasi-Albert
+graphs with 1,000, 2,000, and 5,000 nodes. In the synthetic graphs every new node
+links to 5 others, which gives a mean degree of about 10, close to the 9.9 of the
+stock graph. They have hubs, but no sectors and no isolated nodes, so they show how
+the time grows with size and not how a larger stock market would behave.
+
+Each library and graph is measured in a process of its own, `benchmark_worker.py`,
+which imports only the library it measures. The time is the median of three runs of
+the algorithm; importing the library and building the graph are not timed. Memory
+has two columns:
+
+- `baseline_mb`: the memory of the process after the library is imported and the
+  graph is built, just before the first run
+- `peak_mb`: the highest memory of the process while the algorithm runs. It
+  includes the baseline, so the algorithm itself adds `peak_mb - baseline_mb`
+
+Both come from the counters Linux keeps for each process, `VmRSS` and `VmHWM` in
+`/proc/self/status`, and the peak is reset just before the first run. `tracemalloc`
+is not used because it sees only memory allocated through Python, and igraph and
+NetworKit do their work in compiled code. `ru_maxrss`, the usual alternative,
+cannot be reset, so it would also count any peak reached during the import.
+
+The results below are cached in `data/benchmarks/centrality.csv`. The run took
+about 3 minutes on an Intel Core i5-13600K with 20 logical cores, inside the class
+container. NetworKit is measured twice, with 1 thread and with 20, because it is the
+only one of the three that runs this algorithm on several cores.
+
+| Library | Stock graph, 100 nodes | 1,000 nodes | 2,000 nodes | 5,000 nodes | Baseline at 5,000 nodes | Peak at 5,000 nodes |
+| --- | --- | --- | --- | --- | --- | --- |
+| NetworkX | 0.0092 s | 1.39 s | 5.96 s | 43.5 s | 40.7 MB | 43.6 MB |
+| igraph | 0.0004 s | 0.049 s | 0.21 s | 1.36 s | 73.7 MB | 74.9 MB |
+| NetworKit, 1 thread | 0.0012 s | 0.18 s | 0.78 s | 5.11 s | 214.5 MB | 215.6 MB |
+| NetworKit, 20 threads | 0.0002 s | 0.016 s | 0.071 s | 0.45 s | 214.6 MB | 230.3 MB |
+
+On time, NetworkX is the slowest at every size. At 5,000 nodes igraph is 32 times
+faster. NetworKit is 9 times faster with 1 thread and 97 times faster with 20, so on
+one core igraph is the faster of the two, and NetworKit overtakes it only by using
+many cores. From 1,000 to 5,000 nodes, the nodes and the edges both grow 5 times, so
+the work grows about 25 times. The measured times grow 28 to 31 times, and the
+ratios between the libraries change little.
+
+On memory the order is reversed, and the reason is the libraries and not the
+algorithm. At 5,000 nodes the algorithm adds 1 to 3 MB, or 16 MB in NetworKit with
+20 threads. The rest is the baseline. NetworkX loads little besides itself, while
+importing NetworKit also loads pandas, SciPy, and scikit-learn. On graphs large
+enough for the graph itself to dominate, the order could change; these sizes do not
+show it, because NetworkX would take too long.
+
+In practice, the speed of NetworkX does not matter for this project: on the
+100-node stock graph all three libraries finish in under 10 ms, and NetworkX has
+all the link prediction scores the project uses. The differences matter at
+thousands of nodes. At 5,000 nodes NetworkX needs 43 s, while igraph and NetworKit
+with 20 threads need less than 1.5 s, so at that size it is worth switching to
+igraph or multi-threaded NetworKit.
 
 ## 11. Use of the course skills
 
@@ -378,6 +457,10 @@ line.
 - **NetworKit instead of SNAP**: the project description names igraph and SNAP.
   `snap-stanford` 6.0.0 supports Python only up to 3.9 and the class image uses
   3.12, so the instructor asked for NetworKit as the third library.
+- **A separate script for the library measurements**: `benchmark_worker.py` is not
+  part of `networkx_utils.py`, because importing the utils also loads NetworkX,
+  Matplotlib, and scikit-learn, and their memory would be counted for every
+  library. For the same reason the script does not use `helpers`.
 - **One line added to the `Dockerfile`**:
   `git config --global --add safe.directory /git_root`. The container runs as root
   over a repository owned by the host user, so git refuses to run there, and
@@ -397,6 +480,9 @@ line.
 - **One sample, one seed, one pair of years**: the results come from one draw of
   100 stocks and one Louvain run, both with seed 42, over 2024 and 2025. Repeating
   them over other samples, seeds, and years would show how much the numbers move.
+- **The library comparison covers one algorithm on one machine**: other algorithms,
+  larger graphs, or fewer cores could change the ratios, and the result for
+  NetworKit depends directly on the number of cores.
 - **Survivorship bias**: the stocks were drawn from the S&P 500 as listed in late
   2026, so companies that had left the index are missing. A constituents list as of
   2024 would remove the bias.

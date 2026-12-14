@@ -3,7 +3,8 @@
 This directory holds the cached input data of the project: the S&P 500
 constituents with their GICS sectors, and daily prices for a random sample of 100
 of them over 2024 and 2025. `download_data.py` wrote these files once. The notebooks
-read them and never download anything.
+read them and never download anything. The directory also holds the cached results
+of the library comparison.
 
 ## Files
 
@@ -20,6 +21,18 @@ read them and never download anything.
 - `raw/prices_all.csv`: The same prices for all 503 constituents
   - Kept so that eligibility can be checked again without a new download
   - Not committed (`data/raw/` is in `.gitignore`)
+- `benchmarks/centrality.csv`: Time and memory of betweenness centrality in
+  NetworkX, igraph, and NetworKit (16 rows), measured on 2026-12-14
+  - One row per graph, library, and number of threads
+  - `num_threads`: Threads the library used
+  - `num_cores`: Logical cores of the machine, an Intel Core i5-13600K
+  - `time_s`: Median of three runs of the algorithm, in seconds, without importing
+    the library and building the graph
+  - `baseline_mb`: Memory of the process after the library is imported and the
+    graph is built, just before the first run
+  - `peak_mb`: Highest memory of the process during the runs, including the
+    baseline
+  - 1 MB is 1024 kB
 
 ## Sources
 
@@ -109,3 +122,6 @@ read them and never download anything.
   > ./docker_cmd.sh "chown -R 1000:1000 \
       /git_root/class_project/data605/Fall2026/projects/<project_dir>/data"
   ```
+- `benchmarks/centrality.csv` is written by Cell 6.3 of `networkx.API.ipynb` when
+  `RERUN_BENCHMARK = True`, in about 3 minutes
+  - The times depend on the machine, so a new run gives different numbers

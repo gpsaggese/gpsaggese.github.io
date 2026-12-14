@@ -1,7 +1,8 @@
 """
 Utility functions for the NetworkX notebooks: loading the cached stock data,
 building the correlation network, describing it, scoring candidate links,
-detecting communities, and evaluating the scores.
+detecting communities, evaluating the scores, and comparing NetworkX with igraph
+and NetworKit.
 
 Import as:
 
@@ -11,7 +12,9 @@ import class_project.data605.Fall2026.projects.UmdTask959_DATA605_Fall2026_Netwo
 import itertools
 import logging
 import os
-from typing import Dict, List, Optional, Set, Tuple
+import sys
+import tempfile
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -19,9 +22,13 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import sklearn.metrics
+import tqdm
 
 import helpers.hdbg as hdbg
+import helpers.hgit as hgit
+import helpers.hio as hio
 import helpers.hnotebook as hnotebo
+import helpers.hsystem as hsystem
 
 _LOG = logging.getLogger(__name__)
 
@@ -477,6 +484,151 @@ def get_top_predictions(
 
 
 # #############################################################################
+# Library comparison.
+# #############################################################################
+
+
+def measure_betweenness(
+    graph: nx.Graph, library: str, num_threads: int, num_runs: int
+) -> Dict[str, Any]:
+    """
+    Measure betweenness centrality in one library, in a process of its own.
+
+    The scores are exact, unweighted, and not normalized: the score of a node is
+    the sum, over the unordered pairs of other nodes, of the share of their
+    shortest paths that pass through the node.
+
+    :param graph: graph to measure; edge attributes are ignored
+    :param library: `networkx`, `igraph`, or `networkit`
+    :param num_threads: threads NetworKit may use; the others use one
+    :param num_runs: number of times the algorithm runs
+    :return: output of `benchmark_worker.py`
+        - `version`: version of the library
+        - `times_s`: seconds of each run of the algorithm, without the import
+          of the library and the construction of the graph
+        - `baseline_mb`: memory of the process after the library is imported
+          and the graph is built, just before the first run
+        - `peak_mb`: highest memory of the process during the runs, which
+          includes the baseline
+        - `scores`: score of each node, in the order of `graph.nodes`
+    """
+    script = hgit.find_file_in_git_tree("benchmark_worker.py")
+    # igraph and NetworKit number the nodes from 0.
+    graph = nx.convert_node_labels_to_integers(graph)
+    lines = [str(graph.number_of_nodes())]
+    lines += [f"{node_1} {node_2}" for node_1, node_2 in graph.edges]
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        in_file = os.path.join(tmp_dir, "tmp.benchmark_worker.graph.txt")
+        out_file = os.path.join(tmp_dir, "tmp.benchmark_worker.result.json")
+        hio.to_file(in_file, "\n".join(lines))
+        cmd = [
+            sys.executable,
+            script,
+            f"--library {library}",
+            f"--num_threads {num_threads}",
+            f"--num_runs {num_runs}",
+            f"--in_file {in_file}",
+            f"--out_file {out_file}",
+        ]
+        hsystem.system(" ".join(cmd))
+        result = hio.from_json(out_file)
+    return result
+
+
+def compare_libraries(
+    graph: nx.Graph, graph_name: str, *, num_runs: int = 3
+) -> pd.DataFrame:
+    """
+    Measure betweenness centrality on one graph in the three libraries.
+
+    NetworKit is measured twice, with one thread and with one thread per logical
+    core of the machine.
+    The function fails if the libraries do not return the same scores.
+
+    :param graph: graph to measure
+    :param graph_name: name of the graph in the table
+    :param num_runs: number of times the algorithm runs in each process
+    :return: one row per library and number of threads
+        - `num_cores`: logical cores of the machine
+        - `time_s`: median seconds of the runs
+        - `baseline_mb` and `peak_mb`: see `measure_betweenness()`
+    """
+    num_cores = os.cpu_count()
+    settings = [
+        ("networkx", 1, "NetworkX"),
+        ("igraph", 1, "igraph"),
+        ("networkit", 1, "NetworKit (1 thread)"),
+        ("networkit", num_cores, f"NetworKit ({num_cores} threads)"),
+    ]
+    rows = []
+    expected_scores: List[float] = []
+    for library, num_threads, label in settings:
+        result = measure_betweenness(graph, library, num_threads, num_runs)
+        # The first library sets the scores that the others have to match.
+        expected_scores = expected_scores or result["scores"]
+        hdbg.dassert(
+            np.allclose(result["scores"], expected_scores, rtol=1e-9),
+            "The scores of '%s' differ from the scores of NetworkX",
+            label,
+        )
+        rows.append(
+            {
+                "graph": graph_name,
+                "nodes": graph.number_of_nodes(),
+                "edges": graph.number_of_edges(),
+                "library": label,
+                "version": result["version"],
+                "num_threads": num_threads,
+                "num_cores": num_cores,
+                "time_s": round(float(np.median(result["times_s"])), 5),
+                "baseline_mb": round(result["baseline_mb"], 1),
+                "peak_mb": round(result["peak_mb"], 1),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def run_benchmark(data_dir: str) -> None:
+    """
+    Compare the libraries on the 2024 stock graph and three larger graphs.
+
+    The larger graphs are Barabasi-Albert graphs in which every new node links
+    to 5 others, so their mean degree is about 10, as in the stock graph. The
+    results are written to `benchmarks/centrality.csv` in `data_dir`.
+
+    :param data_dir: directory written by `download_data.py`
+    """
+    sectors = load_constituents(data_dir).set_index("Symbol")["GICS Sector"]
+    corr = compute_correlation(compute_log_returns(load_prices(data_dir), 2024))
+    graphs = {"Stock graph, 2024": build_correlation_graph(corr, sectors, 0.1)}
+    for num_nodes in [1000, 2000, 5000]:
+        graphs[f"Synthetic, {num_nodes:,} nodes"] = nx.barabasi_albert_graph(
+            num_nodes, 5, seed=42
+        )
+    results = pd.concat(
+        [
+            compare_libraries(graph, name)
+            for name, graph in tqdm.tqdm(graphs.items())
+        ]
+    )
+    out_dir = os.path.join(data_dir, "benchmarks")
+    hio.create_dir(out_dir, incremental=True)
+    results.to_csv(os.path.join(out_dir, "centrality.csv"), index=False)
+
+
+def load_benchmark(data_dir: str) -> pd.DataFrame:
+    """
+    Load the cached results of `run_benchmark()`.
+
+    :param data_dir: directory passed to `run_benchmark()`
+    :return: one row per graph, library, and number of threads
+    """
+    file_name = os.path.join(data_dir, "benchmarks", "centrality.csv")
+    hdbg.dassert_file_exists(file_name)
+    return pd.read_csv(file_name)
+
+
+# #############################################################################
 # Plots.
 # #############################################################################
 
@@ -627,4 +779,62 @@ def plot_predicted_links(
         f"(gray), {len(links)} correctly predicted new links (black)"
     )
     ax.set_axis_off()
+    plt.show()
+
+
+def plot_benchmark(
+    results: pd.DataFrame,
+    *,
+    figsize: Optional[Tuple[int, int]] = None,
+) -> None:
+    """
+    Plot the run time and the memory of each library against the graph size.
+
+    Each library has one color. NetworKit has two lines, dashed for one thread.
+    In the memory plot, the line is the peak and the band below it goes down to
+    the baseline, so the height of the band is what the algorithm adds.
+
+    :param results: output of `load_benchmark()` or `compare_libraries()`
+    :param figsize: figure size, by default the notebook's
+    """
+    if figsize is None:
+        figsize = plt.rcParams["figure.figsize"]
+    _, (ax_time, ax_memory) = plt.subplots(1, 2, figsize=figsize)
+    names = ["NetworkX", "igraph", "NetworKit"]
+    palette = dict(zip(names, sns.color_palette("colorblind")))
+    for label, rows in results.groupby("library", sort=False):
+        name = label.split(" (")[0]
+        style = {
+            "color": palette[name],
+            "linestyle": "--" if label == "NetworKit (1 thread)" else "-",
+            "linewidth": 2,
+            "marker": "o",
+            "markersize": 8,
+            "label": label,
+        }
+        ax_time.plot(rows["nodes"], rows["time_s"], **style)
+        ax_memory.plot(rows["nodes"], rows["peak_mb"], **style)
+        ax_memory.fill_between(
+            rows["nodes"],
+            rows["baseline_mb"],
+            rows["peak_mb"],
+            color=palette[name],
+            alpha=0.3,
+            linewidth=0,
+        )
+    ax_time.set_yscale("log")
+    ax_time.yaxis.set_major_formatter("{x:g}")
+    ax_time.set_ylabel("Median run time (s, log scale)")
+    ax_time.set_title("Run time of betweenness centrality")
+    ax_memory.set_ylim(bottom=0)
+    ax_memory.set_ylabel("Memory of the process (MB)")
+    ax_memory.set_title("Peak memory; band: added to the baseline by the run")
+    for ax in (ax_time, ax_memory):
+        ax.set_xscale("log")
+        ax.set_xticks(sorted(results["nodes"].unique()))
+        ax.xaxis.set_major_formatter("{x:,.0f}")
+        ax.minorticks_off()
+        ax.set_xlabel("Nodes (log scale)")
+    ax_time.legend()
+    plt.tight_layout()
     plt.show()

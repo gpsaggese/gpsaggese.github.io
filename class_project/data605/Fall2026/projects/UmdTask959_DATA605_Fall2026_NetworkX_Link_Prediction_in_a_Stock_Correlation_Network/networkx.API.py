@@ -23,10 +23,13 @@
 #   - Algorithms: shortest paths, centrality, communities, and link prediction
 #   - Drawing a graph with Matplotlib
 #   - The patterns shared by the whole API
+#   - Time and memory of one algorithm in NetworkX, igraph, and NetworKit
 
 # %%
-# !pip install -q networkx==3.7 scipy==1.18.1 scikit-learn==1.9.1
+# !pip install -q networkx==3.7 scipy==1.18.1 scikit-learn==1.9.1 igraph==1.0.0 networkit==11.3
 
+import igraph as ig
+import networkit as nk
 import networkx as nx
 import scipy
 import sklearn
@@ -34,6 +37,8 @@ import sklearn
 print("networkx version: ", nx.__version__)
 print("scipy version: ", scipy.__version__)
 print("scikit-learn version: ", sklearn.__version__)
+print("igraph version: ", ig.__version__)
+print("networkit version: ", nk.__version__)
 
 # %%
 # %load_ext autoreload
@@ -463,6 +468,127 @@ weight = "distance"
 print("path=", nx.shortest_path(G, "A", "E", weight=weight))
 
 # %% [markdown]
+# # Part 6: Comparison With igraph and NetworKit
+
+# %% [markdown]
+# ## Cell 6.1: The Same Algorithm in Three Libraries
+#
+# - igraph and NetworKit run compiled code and number the nodes from 0, so a
+#   NetworkX graph is converted first
+# - The scores are compared without normalization
+#   - NetworkX: `normalized=False`, since it normalizes by default
+#   - igraph: the method never normalizes
+#   - NetworKit: `normalized=False`, and the scores are divided by 2, since it
+#     counts every path of an undirected graph in both directions
+# - SNAP is left out, since `snap-stanford` 6.0.0 supports Python only up to 3.9
+#   and this image uses Python 3.12
+
+# %%
+# Compute the raw betweenness of the toy graph in each library.
+G_ig = ig.Graph.from_networkx(G)
+G_nk = nk.nxadapter.nx2nk(G)
+raw_scores = pd.DataFrame(
+    {"networkx": nx.betweenness_centrality(G, normalized=False)}
+)
+raw_scores["igraph"] = G_ig.betweenness()
+raw_scores["networkit"] = (
+    nk.centrality.Betweenness(G_nk, normalized=False).run().scores()
+)
+
+display(raw_scores)
+# Outcome: NetworkX and igraph agree; every NetworKit score is twice as large.
+
+# %%
+# Put the three columns on the same scale.
+scores = raw_scores.assign(networkit=raw_scores["networkit"] / 2)
+
+print("same scores=", (scores.nunique(axis=1) == 1).all())
+# Outcome: after the division the three libraries return the same scores.
+
+# %% [markdown]
+# ## Cell 6.2: Measure Time and Memory
+#
+# - `utils.compare_libraries()` starts a new process for each library, which
+#   imports only that library, so the memory of one is not counted in another
+# - `time_s`: median of three runs of the algorithm, in seconds
+#   - The import of the library and the construction of the graph are not timed
+# - `baseline_mb`: memory of the process after the library is imported and the
+#   graph is built, just before the first run
+# - `peak_mb`: highest memory of the process while the algorithm runs
+#   - It includes the baseline, so the algorithm adds `peak_mb - baseline_mb`
+# - NetworKit is measured with one thread and with one thread per logical core;
+#   the other two run this algorithm on one core
+# - The function stops if the scores of the libraries differ, on the scale of
+#   Cell 6.1
+
+# %%
+# Measure the libraries on a small synthetic graph.
+small_graph = nx.barabasi_albert_graph(300, 5, seed=42)
+
+display(utils.compare_libraries(small_graph, "Synthetic, 300 nodes"))
+# Outcome: the times change a little on every run, but NetworkX is the slowest
+# and uses the least memory.
+
+# %% [markdown]
+# ## Cell 6.3: Compare the Libraries on Larger Graphs
+#
+# - The full comparison takes about 3 minutes, so its results are cached in
+#   `data/benchmarks/centrality.csv`
+#   - Set `RERUN_BENCHMARK = True` to measure again and replace the file
+# - The graphs, all with a mean degree of about 10:
+#   - The 2024 stock graph of `networkx.example.ipynb`
+#   - Three synthetic Barabasi-Albert graphs, which have hubs but no sectors and
+#     no isolated nodes: they show how the time grows, not a larger stock market
+# - The cached run used an Intel Core i5-13600K with 20 logical cores, so
+#   NetworKit ran with 1 and with 20 threads
+
+# %%
+# Load the cached results.
+RERUN_BENCHMARK = False
+if RERUN_BENCHMARK:
+    utils.run_benchmark("data")
+benchmark = utils.load_benchmark("data")
+
+print("logical cores=", benchmark["num_cores"].unique().tolist())
+display(benchmark.drop(columns=["version", "num_cores"]))
+# Outcome: on the stock graph every library needs less than 0.01 s. At 5,000
+# nodes NetworkX needs 43 s, igraph 1.4 s, and NetworKit 5.1 s with 1 thread and
+# 0.4 s with 20.
+
+# %%
+# Divide the time of NetworkX by the time of each library.
+times = benchmark.pivot(index="nodes", columns="library", values="time_s")
+speedup = times.rdiv(times["NetworkX"], axis=0)
+
+display(speedup.round(1))
+# Outcome: at 5,000 nodes igraph is 32 times faster than NetworkX. NetworKit is
+# 9 times faster with 1 thread and 97 times faster with 20, so it beats igraph
+# only by using many cores.
+
+# %% [markdown]
+# ## Cell 6.4: Plot Time and Memory Against the Graph Size
+#
+# - Left: run time, on log scales, so parallel lines mean a constant ratio
+# - Right: peak memory, with a band from the baseline to the peak
+# - The points at 100 nodes are the stock graph, the others are synthetic
+
+# %%
+# Plot the cached results.
+utils.plot_benchmark(benchmark)
+# Outcome: the ratios between the libraries change little from 1,000 to 5,000
+# nodes. The memory is mostly the baseline: at 5,000 nodes the algorithm adds 1 to
+# 16 MB, while the baseline of NetworKit, which also loads pandas, SciPy, and
+# scikit-learn, is over 200 MB.
+
+# %% [markdown]
+# **Practical takeaway**
+# - On the 100-node stock graph all three libraries finish in under 10 ms, so the
+#   speed of NetworkX does not matter for this project
+# - The differences matter at thousands of nodes: at 5,000 nodes NetworkX needs
+#   43 s, while igraph and NetworKit with 20 threads need less than 1.5 s
+#   - At that size it is worth switching to igraph or multi-threaded NetworKit
+
+# %% [markdown]
 # ## Summary: The Mental Model
 #
 # - A NetworkX graph is a dictionary of dictionaries: nodes map to neighbors,
@@ -473,3 +599,5 @@ print("path=", nx.shortest_path(G, "A", "E", weight=weight))
 #   node or a lazy iterator per pair
 # - `weight` is read as a distance by path algorithms, so a similarity such as a
 #   correlation has to be converted first
+# - NetworkX is fast enough for graphs of hundreds of nodes; for slow algorithms
+#   on thousands of nodes, igraph and NetworKit return the same scores much faster
