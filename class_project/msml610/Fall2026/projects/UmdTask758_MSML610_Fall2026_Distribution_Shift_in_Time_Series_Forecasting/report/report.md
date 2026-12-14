@@ -30,8 +30,8 @@ are more robust, whether errors give an early warning, and what this changes in
 practice. Our contribution is to measure damage, recovery, and detectability
 together, under controlled shifts, with an adjustment for problems that become
 harder for any model. The hypotheses and thresholds were written in the project
-log (`progress.md`) on Dec 2, before the final runs; the log is not
-version-controlled.
+log (`progress.md`) on Dec 2, before the final runs; the log was put under version
+control only after the results, so this order can't be checked in the history.
 
 ## 2. Related work
 
@@ -138,12 +138,12 @@ steps before `t0`.
 
 ### Hypotheses
 
-The hypotheses and thresholds were written in the project log on Dec 2, before
-the final runs; the log is not version-controlled. The threshold values in
-`tsshift/config.py` are the ones in the log. Three settings were added to
-`config.py` on Dec 3: the spring control date (`T0_DATE_SPRING`), the classical
-models that normalize each window (`SCALED`), and the number of bootstrap draws
-for the flips of question 1 (`N_BOOT_FLIPS`).
+The hypotheses and thresholds were written in the project log on Dec 2, before the
+final runs; the log was put under version control only after the results. The
+threshold values in `tsshift/config.py` are the ones in the log. Three settings were
+added to `config.py` on Dec 3: the spring control date (`T0_DATE_SPRING`), the
+classical models that normalize each window (`SCALED`), and the number of bootstrap
+draws for the flips of question 1 (`N_BOOT_FLIPS`).
 
 The log states question 2 as one hypothesis, with a joint rule: supported if the
 difference excludes 0 under covariate shift and is within +-10 points under
