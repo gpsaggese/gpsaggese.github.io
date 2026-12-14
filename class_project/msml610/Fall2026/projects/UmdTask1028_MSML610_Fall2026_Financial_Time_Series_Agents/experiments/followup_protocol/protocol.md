@@ -1,9 +1,12 @@
-# Draft Matched Trial Protocol of the Follow-up
+# Matched Trial Protocol of the Follow-up
 
-- **Status**: draft for review, written on 2026-12-13; not frozen
-  - No trial runs before the user approves this protocol and it is frozen with a
-    date (`R17`)
-  - Any later change is logged as a decision that names the trials it affects
+- **Status**: frozen on 2026-12-13 (local date), approved by the user, before
+  any follow-up trial (`R17`, `D74`)
+  - The commit of this file is recorded in
+    `experiments/followup_trials/slots.json` before trial 1
+  - The inputs, the graders, the prompts, and the configurations stay fixed
+    after the first result; any later change is logged as a decision that names
+    the trials it affects
 - **Scope**: Goose `A5i` and OpenCode `A7i` on the 6 follow-up tasks of `D69`:
   12 planned trials, 1 attempt per framework and task
 - **Outside every count**:
@@ -70,6 +73,33 @@
 |     5 | `fu.fts02a.A5i`    |    11 | `fu.fts05a.A7i`    |
 |     6 | `fu.fts02a.A7i`    |    12 | `fu.fts05a.A5i`    |
 
+## Execution
+
+- Each trial is one call, from the project dir:
+  ```bash
+  > python3 harbor/fin_ts_agents_run_cohort.py \
+      --config experiments/followup_isolation/<A5i|A7i>.json \
+      --task <PRIVATE>/bundles/<bundle> --job_name <trial> \
+      --jobs_dir <PRIVATE>/trials/jobs --summary_dir <PRIVATE>/trials/summaries
+  ```
+  - `<PRIVATE>` is the private dir of the follow-up, outside the repo
+  - The runner starts the record-only proxy with a fresh log for the trial and
+    stops it after the job; the job runs through the capped launcher with `-n 1`
+- Fresh sessions: each trial is a new Harbor job with new containers, volumes,
+  and agent session; no agent state passes between trials
+  - The project model server of `D54` runs for the whole matrix and is stopped
+    after it; it keeps the weights loaded, not any conversation
+- A passive `docker inspect` of the agent and relay containers records the
+  isolation of each trial; nothing runs inside the agent container
+- `experiments/followup_trials/slots.json` holds the state of each slot: its
+  status, its job name and Harbor job ID, its attempts, and UTC times, written
+  before and after each launch
+  - On a resume, a slot that is not `pending` or `done` is inspected first: a
+    finished job is recorded from its job dir, and a running one is waited for;
+    no trial is ever launched twice
+- The matrix runs once, slot after slot; a check before a trial that fails stops
+  the matrix before that trial
+
 ## Time Limits and Resources
 
 - Agent phase: 600 seconds per trial, from `task.toml` `[agent]
@@ -83,7 +113,10 @@
 - The bundle task hash equals the table above
 - The environment files equal `net_check`, and the agent and relay image IDs
   equal the table above
-- The model server answers with the model digest above, and the proxy records
+- The model server is Ollama 0.40.16, and it lists `qwen3:8b` with the
+  manifest digest `b3d9ba7c899cfd112df2574c6a91458a70b724c5e4e50dfffd75574b2d1648e7`,
+  whose weights layer is the digest above (`experiments/cohort/local_model.json`)
+- The proxy port is free, so the runner's proxy is the only one
 - The capped launcher's disk checks pass
 - A failed check stops the session before the trial; it is not a trial result
 
@@ -92,11 +125,13 @@
 - A trial **passes** if it ends without a Harbor exception and its
   `reward.json` has reward 1: every verification test of `T1` to `T6` passes on
   the hashed bundle
-- **Primary result**: per framework, the number of verified tasks passed out of
-  6, e.g., `Goose 3 / 6`
+- **Primary result** (`D74`): per framework, the number of verified tasks passed
+  out of the 6 scheduled tasks, e.g., `Goose 3 / 6`
   - Unscored trials are shown separately next to it, with their reasons, e.g.,
     `1 unscored`; an unscored trial never counts as passed
-  - Secondary, as in `R21`: passed over scored trials
+- **Secondary result** (`D74`): passed over scored trials, the rate of `R21`
+- **Pairs**: per task, both passed, only Goose passed, only OpenCode passed, or
+  both failed; a pair with an unscored trial is listed apart as incomplete
 - Each trial that does not pass gets its categories from the tags of its failed
   tests (`D28`)
 - The 12 results are paired by task, for a per-task comparison of the 2
@@ -116,9 +151,15 @@
   - A model request that does not reach the local model through the relay, or a
     runtime capture that shows the agent container off the internal network,
     is an infrastructure failure
-- A confirmed infrastructure failure is retried at most 2 times, right after
-  it, with the same bundle hash, model digest, and configuration; an agent
-  failure is never retried (`D12`, `R21`)
+- A confirmed infrastructure failure is retried at most 2 times with the same
+  bundle hash, model digest, and configuration; an agent failure is never
+  retried, and a zero score or an agent timeout is kept (`D12`, `R21`)
+  - An exception type that the fixed table labels `infra_failure` is confirmed
+    by the table, and the retry runs right after it
+  - A failure that needs evidence, e.g., `infra_or_agent_review` or a
+    `grader_error`, is decided after the matrix and before the report; if the
+    evidence confirms an infrastructure cause, its retry runs then, and the
+    decision is logged
 - A trial whose infrastructure failure is still unresolved after 2 retries is
   **unscored**
 - Every relabel is logged as a decision
@@ -132,11 +173,11 @@
   (`D35`); the repo gets only hashes, counts, test names, labels, and job IDs
 - A regrade of the stored outputs must give the same test results (`R24`)
 
-## Open Points for Review
+## Decisions of the Freeze (`D74`)
 
-- The primary result counts passes out of 6 and shows unscored trials apart,
-  while `R21` names passed over scored trials as the primary rate; this draft
-  keeps the `R21` rate as secondary
-- 1 attempt per framework and task; the second attempt of `R20` is not planned
-  here
-- Goose sends no output-token limit and OpenCode sends 2,048 (`D69`)
+- The primary result is passes out of the 6 scheduled tasks; the scored-trial
+  rate of `R21` is secondary
+- 1 formal attempt per framework and task; the second attempt of `R20` is not
+  run in the follow-up
+- The output-token limit differs, as documented: OpenCode sends 2,048, and
+  Goose sends none

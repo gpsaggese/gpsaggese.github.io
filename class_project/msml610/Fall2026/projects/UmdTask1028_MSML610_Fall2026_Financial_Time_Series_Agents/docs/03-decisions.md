@@ -1670,3 +1670,29 @@
 - **Not done**: no Goose or OpenCode trial; no change of the pilot graders or
   results; no push
 - **Status**: recorded by the coordinator on 2026-12-13
+
+### `D74` (Follow-up Step 6: the matched trial protocol is frozen)
+
+- **Decision**: freeze `experiments/followup_protocol/protocol.md` before the
+  first follow-up trial; the user approved it on 2026-12-13
+  - 12 trials: Goose `A5i` and OpenCode `A7i` once on each of the 6 tasks, in the
+    alternating order of the protocol, each pair on one bundle with one task hash
+  - Primary result: per framework, the tasks passed out of the 6 scheduled
+    tasks; unscored trials are shown apart and never count as passed
+  - Secondary result: passes over scored trials, the rate of `R21`
+  - 1 formal attempt per framework and task; the second attempt of `R20` is not
+    run in the follow-up
+  - The output-token limit differs, as documented in `D69`: OpenCode sends
+    2,048, Goose sends none; it is not equalized
+  - The retry rule of `D12` applies only to confirmed infrastructure failures;
+    agent timeouts and zero scores are kept
+- **Readiness**: every row of `experiments/followup_dataset/manifest.json` points
+  to the current final isolated task hash, a stored reference job with reward 1,
+  and a stored negative-control job that failed for the predicted reason
+- **Outside every count**: the Goose pilot of `D67` and `D68`, the qualification
+  and isolation jobs, and the model-free validation controls
+- **Why**: `R21` names the scored-trial rate as primary; with 6 tasks per
+  framework, a fixed denominator of scheduled tasks keeps an unscored trial from
+  raising the rate, and the `R21` rate stays visible as the secondary result
+- **Status**: decided by the user on 2026-12-13; the commit of the protocol is
+  recorded in `experiments/followup_trials/slots.json` before trial 1
