@@ -27,6 +27,7 @@ import urllib.request
 from typing import Any, Dict, Iterator, List, Tuple, Union, Optional
 
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import pandas as pd
 import numpy as np
 import nevergrad as ng
@@ -537,7 +538,8 @@ def equal_weights(num_assets: int) -> np.ndarray:
 def min_variance_weights(
     train_returns: pd.DataFrame,
     *,
-    max_weight: float = 1.0
+    max_weight: float = 1.0,
+    min_return: Optional[float] = None
 ) -> np.ndarray:
     n = train_returns.shape[1]
     cov = train_returns.cov().to_numpy() * TRADING_DAYS_PER_YEAR
@@ -548,15 +550,29 @@ def min_variance_weights(
         n,
         max_weight
     )
+    annual_returns = annualized_return(train_returns)
+    constraints = [
+        {
+            "type": "eq",
+            "fun": lambda w: w.sum() - 1,
+            "jac": lambda w: np.ones(n)
+        }
+    ]
+    if min_return is not None:
+        constraints.append(
+            {
+                "type": "ineq",
+                "fun": lambda w: w @ annual_returns - min_return,
+                "jac": lambda w: annual_returns
+            }
+        )
     result = spo.minimize(
         fun = lambda w: w @ cov @ w,
         jac = lambda w: 2 * cov @ w,
         x0 = equal_weights(n),
         method = "SLSQP",
         bounds = [(0, max_weight)] * n,
-        constraints = [{"type": "eq", 
-                        "fun": lambda w: w.sum() - 1,
-                        "jac": lambda w: np.ones(n)}],
+        constraints = constraints,
         options = {"ftol": 1e-12}
     )
     hdbg.dassert(
@@ -829,6 +845,74 @@ def run_all_folds(
             })
     return pd.DataFrame(rows)
 
+# #############################################################################
+# Efficient frontier
+# #############################################################################
+
+def max_return_weights(mean_returns: pd.Series, max_weight: float) -> np.ndarray:
+    """
+    Put as much weight as allowed on the highest-return assets.
+    """
+    sorted_returns = mean_returns.sort_values(ascending = False)
+    remaining_weight = 1.0
+    weights = {}
+    for ticker, _ in sorted_returns.items():
+        weights[ticker] = min(max_weight, remaining_weight)
+        remaining_weight -= weights[ticker]
+    weights = np.array([weights[t] for t in mean_returns.index])
+    check_weights(weights, len(weights))
+    return weights
+
+def get_efficient_frontier(
+    train_returns: pd.DataFrame,
+    *,
+    num_points: int = 101,
+    max_weight: float = MAX_WEIGHT
+) -> pd.DataFrame:
+    """
+    Trace the lowest-volatility portfolios for evenly spaced target returns.
+    
+    The curve ignores trading costs and rebalancing, and is sorted by volatility.
+    """
+    annual_returns = annualized_return(train_returns)
+    cov = train_returns.cov().to_numpy() * TRADING_DAYS_PER_YEAR
+    
+    targets = np.linspace(
+        min_variance_weights(train_returns, max_weight = max_weight) @ annual_returns,
+        max_return_weights(annual_returns, max_weight) @ annual_returns,
+        num = num_points
+    )
+    
+    rows = []
+    for target in targets:
+        w = min_variance_weights(train_returns, max_weight = max_weight, min_return = target)
+        row = {
+            "volatility": np.sqrt(w @ cov @ w),
+            "gross_return": w @ annual_returns
+        }
+        row.update(zip(train_returns.columns, w.tolist()))
+        rows.append(row)
+    
+    return pd.DataFrame(rows)
+
+def get_frontier_gap(
+    front: pd.DataFrame, 
+    frontier: pd.DataFrame, 
+    train_returns: pd.DataFrame
+) -> pd.Series:
+    """
+    Measure how much more return was possible at each portfolio's volatility.
+    
+    Both sides ignore trading costs and drift, so the gap measures only how far
+    the search stopped from the best possible portfolio.
+    """
+    gross_returns = front[train_returns.columns] @ annualized_return(train_returns)
+    best_returns = np.interp(
+        front["volatility"],
+        frontier["volatility"],
+        frontier["gross_return"]
+    )
+    return best_returns - gross_returns
 
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
@@ -880,6 +964,67 @@ def cell2_2_get_min_variance_table(
         })
     return pd.DataFrame(rows).set_index("test_year")
 
+
+# #############################################################################
+# Cell 4.4: How Close to the Best Possible Front
+# #############################################################################
+
+def cell4_4_plot_frontier_gap(
+    fronts: Dict[str, pd.DataFrame],
+    frontier: pd.DataFrame,
+    train_returns: pd.DataFrame,
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the analytic frontier over the fronts, and mark each largest gap.
+
+    Every return is before trading costs and drift, unlike the `net_return` that
+    the optimizers searched on, so that the fronts and the frontier compare.
+
+    :param fronts: optimizer name -> front, e.g., from `load_or_run_fronts()`
+    :param frontier: the curve of `get_efficient_frontier()`
+    :param train_returns: the training window of both, one column per asset
+    """
+    _, ax = plt.subplots(figsize = figsize or (9, 5.5))
+    ax.plot(
+        frontier["volatility"],
+        frontier["gross_return"],
+        color = "black",
+        linewidth = 2,
+        label = "best possible (analytic frontier)"
+    )
+    for (name, front), marker in zip(fronts.items(), "oDs^"):
+        gaps = get_frontier_gap(front, frontier, train_returns)
+        gross_returns = front[train_returns.columns] @ annualized_return(train_returns)
+        points = ax.scatter(
+            front["volatility"],
+            gross_returns,
+            s = 28,
+            marker = marker,
+            label = f"{name} (gap: mean {gaps.mean() * 100:.2f}, "
+                    f"max {gaps.max() * 100:.2f} points)"
+        )
+        worst = gaps.idxmax()
+        ax.vlines(
+            front.loc[worst, "volatility"],
+            gross_returns[worst],
+            gross_returns[worst] + gaps[worst],
+            color = points.get_facecolor(),
+            linewidth = 2
+        )
+    years = train_returns.index.year
+    ax.set_title(
+        f"Training window {years[0]}-{years[-1]}: distance to the best possible front\n"
+        "(vertical lines mark each optimizer's largest gap)"
+    )
+    ax.set_xlabel("volatility, per year")
+    ax.set_ylabel("return before costs, per year")
+    for axis in (ax.xaxis, ax.yaxis):
+        axis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax.grid(alpha = 0.3)
+    ax.legend(loc = "lower right")
+    plt.show()
 
 # #############################################################################
 # nevergrad.API.ipynb

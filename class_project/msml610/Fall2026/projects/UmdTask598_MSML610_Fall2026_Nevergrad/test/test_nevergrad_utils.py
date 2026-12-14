@@ -285,6 +285,27 @@ def _get_hedge_returns(num_years: int = 1) -> pd.DataFrame:
     return returns
 
 
+def _get_frontier_returns() -> pd.DataFrame:
+    """
+    Build two uncorrelated assets with equal volatility and different returns.
+
+    The means are 2% (C) and 6% (D) a year. Both volatilities are 10% a year:
+    the patterns have a sample variance of 4 / 3, and 336 = 252 * 4 / 3.
+
+    With weights (1 - d, d), the return is 2% + 4% * d and the variance is
+    0.01 * ((1 - d)^2 + d^2), which is lowest at d = 0.5: a return of 4%.
+    """
+    scale = 0.10 / np.sqrt(336)
+    returns = pd.DataFrame(
+        {
+            "C": 0.02 / 252 + scale * np.array([1, 1, -1, -1]),
+            "D": 0.06 / 252 + scale * np.array([1, -1, 1, -1]),
+        },
+        index=pd.bdate_range("2010-01-04", periods=4, name="Date"),
+    )
+    return returns
+
+
 # #############################################################################
 # Test_download_data
 # #############################################################################
@@ -1653,6 +1674,35 @@ class Test_min_variance_weights(hunitest.TestCase):
         with self.assertRaises(AssertionError):
             nvutils.min_variance_weights(returns, max_weight=0.4)
 
+    def test5(self) -> None:
+        """
+        Test that a `min_return` below the optimum's return changes nothing.
+        """
+        # The minimum-variance portfolio already returns 4%.
+        actual = nvutils.min_variance_weights(
+            _get_frontier_returns(), min_return=0.03
+        )
+        self.assert_equal(_format_weights(actual), "0.500000 0.500000")
+
+    def test6(self) -> None:
+        """
+        Test that a higher `min_return` is reached exactly.
+        """
+        # 2% + 4% * d = 5% needs d = 0.75, and more would add variance.
+        actual = nvutils.min_variance_weights(
+            _get_frontier_returns(), min_return=0.05
+        )
+        self.assert_equal(_format_weights(actual), "0.250000 0.750000")
+
+    def test7(self) -> None:
+        """
+        Test that a `min_return` above every asset's return raises an error.
+        """
+        with self.assertRaises(AssertionError):
+            nvutils.min_variance_weights(
+                _get_frontier_returns(), min_return=0.07
+            )
+
 
 # #############################################################################
 # Test_closed_form_min_variance_weights
@@ -2506,6 +2556,172 @@ class Test_run_all_folds(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_max_return_weights
+# #############################################################################
+
+
+class Test_max_return_weights(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.max_return_weights()`.
+    """
+
+    def helper(self, max_weight: float, expected: str) -> None:
+        # Prepare inputs.
+        mean_returns = pd.Series(
+            [0.05, -0.01, 0.03, 0.04], index=["A", "B", "C", "D"]
+        )
+        # Run test.
+        actual = nvutils.max_return_weights(mean_returns, max_weight)
+        # Check outputs.
+        self.assertIsInstance(actual, np.ndarray)
+        self.assert_equal(_format_weights(actual), expected)
+
+    def test1(self) -> None:
+        """
+        Test that the weights keep the order of the assets, not of the returns.
+        """
+        # A, D, and C get 30% each, and B the 10% left.
+        self.helper(0.3, "0.300000 0.100000 0.300000 0.300000")
+
+    def test2(self) -> None:
+        """
+        Test that nothing is left for the last assets with a loose cap.
+        """
+        self.helper(0.6, "0.600000 0.000000 0.000000 0.400000")
+
+    def test3(self) -> None:
+        """
+        Test that without a cap everything goes to the best asset.
+        """
+        self.helper(1.0, "1.000000 0.000000 0.000000 0.000000")
+
+    def test4(self) -> None:
+        """
+        Test that a cap too small to reach a total of 1 raises an error.
+        """
+        with self.assertRaises(AssertionError):
+            self.helper(0.2, "")
+
+
+# #############################################################################
+# Test_get_efficient_frontier
+# #############################################################################
+
+
+class Test_get_efficient_frontier(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_efficient_frontier()`.
+    """
+
+    def helper(self, max_weight: float, expected: list) -> None:
+        # Run test.
+        actual = nvutils.get_efficient_frontier(
+            _get_frontier_returns(), num_points=3, max_weight=max_weight
+        )
+        # Check outputs.
+        self.assertEqual(
+            list(actual.columns), ["volatility", "gross_return", "C", "D"]
+        )
+        np.testing.assert_allclose(actual.to_numpy(), expected, atol=1e-6)
+
+    def test1(self) -> None:
+        """
+        Test the whole curve: returns of 4%, 5%, and 6%.
+        """
+        expected = [
+            [0.1 * np.sqrt(0.5), 0.04, 0.5, 0.5],
+            [0.1 * np.sqrt(0.625), 0.05, 0.25, 0.75],
+            [0.1, 0.06, 0.0, 1.0],
+        ]
+        self.helper(1.0, expected)
+
+    def test2(self) -> None:
+        """
+        Test that a 60% cap ends the curve at 60% of D.
+        """
+        expected = [
+            [0.1 * np.sqrt(0.5), 0.04, 0.5, 0.5],
+            [0.1 * np.sqrt(0.505), 0.042, 0.45, 0.55],
+            [0.1 * np.sqrt(0.52), 0.044, 0.4, 0.6],
+        ]
+        self.helper(0.6, expected)
+
+    def test3(self) -> None:
+        """
+        Test that the cap holds at every point, and that risk only rises.
+        """
+        # Prepare inputs.
+        # With a 40% cap, the calmest mix is [0.4, 0.2, 0.4], at 0.2% a day, and
+        # the highest return is [0.2, 0.4, 0.4], at 0.22% a day. Without it,
+        # they would be [0.8, 0, 0.2] and [0, 0, 1].
+        returns = _get_hedge_returns() + np.array([0.001, 0.002, 0.003])
+        # Run test.
+        actual = nvutils.get_efficient_frontier(returns)
+        # Check outputs.
+        weights = actual[["A", "B", "C"]].to_numpy()
+        np.testing.assert_allclose(
+            weights[[0, -1]], [[0.4, 0.2, 0.4], [0.2, 0.4, 0.4]], atol=1e-6
+        )
+        self.assertLessEqual(weights.max(), 0.4 + 1e-6)
+        np.testing.assert_allclose(
+            actual["gross_return"], np.linspace(0.002 * 252, 0.0022 * 252, 101)
+        )
+        self.assertTrue(actual["volatility"].is_monotonic_increasing)
+
+
+# #############################################################################
+# Test_get_frontier_gap
+# #############################################################################
+
+
+class Test_get_frontier_gap(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_frontier_gap()`.
+    """
+
+    def helper(self, max_weight: float, expected: list) -> None:
+        """
+        Measure 100% C, 50/50, and 100% D against the frontier.
+        """
+        # Prepare inputs.
+        returns = _get_frontier_returns()
+        frontier = nvutils.get_efficient_frontier(
+            returns, max_weight=max_weight
+        )
+        # The columns are out of order, and `net_return` must not be used.
+        front = pd.DataFrame(
+            {
+                "volatility": [0.1, 0.1 * np.sqrt(0.5), 0.1],
+                "net_return": [-1.0, -1.0, -1.0],
+                "rebal": ["annual", "monthly", "annual"],
+                "D": [0.0, 0.5, 1.0],
+                "C": [1.0, 0.5, 0.0],
+            },
+            index=[7, 8, 9],
+        )
+        # Run test.
+        actual = nvutils.get_frontier_gap(front, frontier, returns)
+        # Check outputs.
+        self.assertEqual(list(actual.index), [7, 8, 9])
+        np.testing.assert_allclose(actual, expected, atol=1e-6)
+
+    def test1(self) -> None:
+        """
+        Test a portfolio 4 points below the curve, and two on it.
+        """
+        # 100% C has the volatility of 100% D, which returns 6% instead of 2%.
+        self.helper(1.0, [0.04, 0.0, 0.0])
+
+    def test2(self) -> None:
+        """
+        Test volatilities past the end of the curve.
+        """
+        # The capped curve ends at a return of 4.4%, the best at any higher
+        # volatility. Uncapped 100% D beats it, so its gap is negative.
+        self.helper(0.6, [0.024, 0.0, -0.016])
+
+
+# #############################################################################
 # Test_cell2_2_get_min_variance_table
 # #############################################################################
 
@@ -2545,6 +2761,55 @@ class Test_cell2_2_get_min_variance_table(hunitest.TestCase):
             expected,
             dedent=True,
             fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell4_4_plot_frontier_gap
+# #############################################################################
+
+
+class Test_cell4_4_plot_frontier_gap(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell4_4_plot_frontier_gap()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test that the plot shows returns before costs, and the largest gap.
+        """
+        # Prepare inputs.
+        returns = _get_frontier_returns()
+        frontier = nvutils.get_efficient_frontier(returns, max_weight=1.0)
+        # 100% C is 4 points below the curve, and 50/50 is on it.
+        front = pd.DataFrame(
+            {
+                "volatility": [0.1 * np.sqrt(0.5), 0.1],
+                "net_return": [-1.0, -1.0],
+                "C": [0.5, 1.0],
+                "D": [0.5, 0.0],
+            }
+        )
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell4_4_plot_frontier_gap(
+                {"NGOpt": front}, frontier, returns
+            )
+        # Check outputs.
+        ax = plt.gcf().axes[0]
+        points, gap_line = ax.collections
+        np.testing.assert_allclose(
+            points.get_offsets(), [[0.1 * np.sqrt(0.5), 0.04], [0.1, 0.02]]
+        )
+        np.testing.assert_allclose(
+            gap_line.get_segments(), [[[0.1, 0.02], [0.1, 0.06]]], atol=1e-6
+        )
+        self.assertEqual(
+            points.get_label(), "NGOpt (gap: mean 2.00, max 4.00 points)"
         )
 
 

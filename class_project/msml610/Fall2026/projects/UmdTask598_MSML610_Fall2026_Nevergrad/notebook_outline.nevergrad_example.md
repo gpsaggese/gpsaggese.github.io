@@ -420,6 +420,41 @@ seed)` (new)
 - Sorts the front by volatility and sums the rectangles it dominates
 - Draws both fronts with `cell4_3_plot_fronts(...)` (new)
 
+## Cell 4.4: How Close to the Best Possible Front
+
+**Goal**
+- Measure how far the search stops from the best possible front, not only which
+  optimizer wins
+- Without trading costs and the rebalancing choice, the problem has a smooth
+  solution that `scipy` finds directly: the efficient frontier
+- Builds on Cell 2.2: the same solver, with a minimum return added
+
+**Plots and their descriptions**
+- `Frontier and fronts`: the analytic frontier as a black line, with the fronts
+  of `NGOpt` and `RandomSearch`; every return is before costs
+- `Largest gaps`: a vertical line from each optimizer's worst portfolio up to the
+  frontier
+- `Comments`: mean and largest gap of each optimizer, in points of yearly return
+
+**Widgets**
+- `test_year`: dropdown over the 15 folds
+
+**Guided usage**
+- Set `test_year` to `2023`
+  - Observe a mean gap of 0.19 points for `NGOpt` against 1.31 for
+    `RandomSearch`, and largest gaps of 1.10 and 1.94
+- Look at the low-volatility end
+  - Observe the largest gaps there: the frontier is steep, so a small excess of
+    volatility costs a lot of return
+
+**Implementation** `utils.get_efficient_frontier(train_returns, num_points,
+max_weight)`
+- Solves for the lowest volatility at 101 target returns, under the 40% cap
+- `get_frontier_gap()` interpolates the frontier at each portfolio's volatility
+- What it checks: the search over weights, one training window at a time
+- What it does not check: trading costs, the rebalancing choice, and the
+  results on the test years
+
 # Part 5: Out-of-Sample Evaluation
 
 ## Cell 5.1: Pick the Highest Training-Sharpe Portfolio
