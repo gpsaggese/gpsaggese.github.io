@@ -52,9 +52,9 @@ Usage, from the project dir:
 > python harbor/fin_ts_agents_build_tasks.py --output_dir tasks
 > python harbor/fin_ts_agents_build_tasks.py --output_dir tasks --case_id FTS-01A
 # A follow-up case, from the private data of the follow-up, into a private dir
-# outside the repo:
+# outside the repo, with the isolated agent environment of `D70` (`D71`):
 > python harbor/fin_ts_agents_build_tasks.py --output_dir <PRIVATE_DIR>/tasks \
-    --data_dir <PRIVATE_DIR>/data --case_id FTS-03A
+    --data_dir <PRIVATE_DIR>/data --case_id FTS-03A --environment followup
 # A scratch copy whose Oracle submits a negative, to test it through Harbor,
 # in a dir outside the repo:
 > python harbor/fin_ts_agents_build_tasks.py --output_dir <SCRATCH_DIR> \
@@ -103,6 +103,22 @@ _LOG = logging.getLogger(__name__)
 
 
 TEMPLATE_DIR = os.path.join(_HARBOR_DIR, "task_template")
+# Values of `--environment`, the build context of the agent image (`D71`):
+# - `pilot`: the default, `task_template/environment/`, as in the pilot release
+# - `followup`: `task_template_followup/environment/`, byte for byte the
+#   environment of `experiments/followup_isolation/task/net_check/`, where `C4`
+#   was demonstrated for `A5i` and `A7i` (`D70`): the agent image
+#   `fin_ts_agents_agents:0.1.0` on an internal network, and the relay sidecar
+ENVIRONMENTS = ("pilot", "followup")
+DEFAULT_ENVIRONMENT = "pilot"
+ENVIRONMENT_TEMPLATE_DIRS = {
+    "pilot": os.path.join(TEMPLATE_DIR, "environment"),
+    "followup": os.path.join(
+        _HARBOR_DIR, "task_template_followup", "environment"
+    ),
+}
+# Image of the relay sidecar of the `followup` environment.
+RELAY_IMAGE = "fin_ts_agents_model_relay:0.1.0"
 TREE_HASH_FILE = "tree_hash.json"
 # Dir of the real tasks, which never holds a scratch copy.
 TASKS_DIR = os.path.join(_PROJECT_DIR, "tasks")
@@ -373,16 +389,24 @@ def _write_text(path: str, text: str) -> None:
 
 
 def _write_environment(
-    spec: fitatype.CaseSpec, case_dir: str, case_data_dir: str, env_dir: str
+    spec: fitatype.CaseSpec,
+    case_dir: str,
+    case_data_dir: str,
+    env_dir: str,
+    *,
+    environment: str = DEFAULT_ENVIRONMENT,
 ) -> None:
     """
     Write `environment/`, the build context of the agent image.
 
     :param case_data_dir: data dir of the case, e.g., `data/fts_01a`
+    :param environment: one of `ENVIRONMENTS`, the source of the Dockerfile and
+        of the compose file; the app files are the same in each
     """
+    template_dir = ENVIRONMENT_TEMPLATE_DIRS[environment]
     for name in ("Dockerfile", "docker-compose.yaml"):
         _copy_file(
-            os.path.join(TEMPLATE_DIR, "environment", name),
+            os.path.join(template_dir, name),
             os.path.join(env_dir, name),
         )
     app_dir = os.path.join(env_dir, "app")
@@ -565,6 +589,23 @@ def get_base_image() -> str:
     return images.pop()
 
 
+def get_agent_image(environment: str) -> str:
+    """
+    Return the image of the `FROM` line of the agent Dockerfile of an
+    environment, e.g., `fin_ts_agents_agents:0.1.0` for `followup`.
+    """
+    path = os.path.join(ENVIRONMENT_TEMPLATE_DIRS[environment], "Dockerfile")
+    with open(path, encoding="utf-8") as file:
+        images = [
+            line.split()[1]
+            for line in file.read().splitlines()
+            if line.startswith("FROM ")
+        ]
+    if len(images) != 1:
+        raise ValueError(f"'{path}' has FROM {images}")
+    return images[0]
+
+
 def get_image_id(image: str) -> Optional[str]:
     """
     Return the ID of a local image, e.g., `sha256:483c...`.
@@ -598,6 +639,7 @@ def build_task(
     case_name: str = "",
     solution: str = "",
     verifier_network: str = DEFAULT_VERIFIER_NETWORK,
+    environment: str = DEFAULT_ENVIRONMENT,
 ) -> None:
     """
     Write the task dir of one case and check its isolation.
@@ -606,6 +648,7 @@ def build_task(
         name of its data dir; empty for the one of the case id, e.g., `fts_01a`
     :param solution: see `_write_solution()`; empty for the reference
     :param verifier_network: one of `VERIFIER_NETWORKS`
+    :param environment: one of `ENVIRONMENTS`, see `_write_environment()`
     """
     case_name = case_name or fitatype.get_case_name(case_id)
     spec = load_spec(cases_dir, case_id, case_name=case_name)
@@ -630,7 +673,11 @@ def build_task(
         ),
     )
     _write_environment(
-        spec, case_dir, case_data_dir, os.path.join(task_dir, "environment")
+        spec,
+        case_dir,
+        case_data_dir,
+        os.path.join(task_dir, "environment"),
+        environment=environment,
     )
     _write_tests(
         spec,
@@ -701,6 +748,7 @@ def _check_output_dir(
     solution: str,
     task_name: str,
     verifier_network: str,
+    environment: str = DEFAULT_ENVIRONMENT,
 ) -> None:
     """
     Refuse to write a scratch copy into `tasks/`, the dir of the real tasks.
@@ -724,6 +772,7 @@ def _check_output_dir(
         "--data_dir": os.path.realpath(data_dir)
         != os.path.realpath(DEFAULT_DATA_DIR),
         "--verifier_network": verifier_network != DEFAULT_VERIFIER_NETWORK,
+        "--environment": environment != DEFAULT_ENVIRONMENT,
     }
     used = [option for option, is_used in options.items() if is_used]
     if used:
@@ -743,6 +792,7 @@ def build_tasks(
     solution: str = "",
     task_name: str = "",
     verifier_network: str = DEFAULT_VERIFIER_NETWORK,
+    environment: str = DEFAULT_ENVIRONMENT,
 ) -> Dict[str, Any]:
     """
     Write the task dirs of the cases and `tree_hash.json`.
@@ -753,9 +803,15 @@ def build_tasks(
     :param solution: see `_write_solution()`; needs exactly one case
     :param task_name: name of the task dir instead of `fts-<id>`; needs exactly
         one case
+    :param environment: one of `ENVIRONMENTS`; `followup` builds only outside
+        `tasks/`
     :return: the content of `tree_hash.json`: the hashes of
-        `compute_tree_hash()` and `base_image` with its name and ID
+        `compute_tree_hash()` and `base_image` with its name and ID; with the
+        `followup` environment also `environment`, `agent_image`, and
+        `relay_image`, each image with its name and ID
     """
+    if environment not in ENVIRONMENTS:
+        raise ValueError(f"Invalid environment='{environment}'")
     _check_output_dir(
         output_dir,
         cases_dir=cases_dir,
@@ -764,6 +820,7 @@ def build_tasks(
         solution=solution,
         task_name=task_name,
         verifier_network=verifier_network,
+        environment=environment,
     )
     _check_verifier_network(verifier_network)
     if not case_ids:
@@ -790,6 +847,7 @@ def build_tasks(
             case_name=case_name,
             solution=solution,
             verifier_network=verifier_network,
+            environment=environment,
         )
     tree_hash = compute_tree_hash(output_dir)
     # The files alone do not pin the images: record the base image too.
@@ -798,6 +856,19 @@ def build_tasks(
         "name": base_image,
         "id": get_image_id(base_image),
     }
+    if environment != DEFAULT_ENVIRONMENT:
+        # The pilot `tree_hash.json` keeps its keys; the follow-up one records
+        # the images of the agent container and of the relay too.
+        agent_image = get_agent_image(environment)
+        tree_hash["environment"] = environment
+        tree_hash["agent_image"] = {
+            "name": agent_image,
+            "id": get_image_id(agent_image),
+        }
+        tree_hash["relay_image"] = {
+            "name": RELAY_IMAGE,
+            "id": get_image_id(RELAY_IMAGE),
+        }
     fitatype.write_json(tree_hash, os.path.join(output_dir, TREE_HASH_FILE))
     return tree_hash
 
@@ -857,6 +928,16 @@ def _parse() -> argparse.ArgumentParser:
         default=DEFAULT_VERIFIER_NETWORK,
         help="Network of the verifier; the builder refuses `no-network`",
     )
+    parser.add_argument(
+        "--environment",
+        action="store",
+        choices=ENVIRONMENTS,
+        default=DEFAULT_ENVIRONMENT,
+        help=(
+            "Agent environment: `pilot`, or `followup`, the isolated"
+            " environment of D70, only outside tasks/ (D71)"
+        ),
+    )
     parser.add_argument("--log_level", action="store", default="INFO")
     return parser
 
@@ -873,6 +954,7 @@ def _main(parser: argparse.ArgumentParser) -> int:
         solution=args.solution,
         task_name=args.task_name,
         verifier_network=args.verifier_network,
+        environment=args.environment,
     )
     print(
         f"built {len(tree_hash['tasks'])} task dirs in '{args.output_dir}',"

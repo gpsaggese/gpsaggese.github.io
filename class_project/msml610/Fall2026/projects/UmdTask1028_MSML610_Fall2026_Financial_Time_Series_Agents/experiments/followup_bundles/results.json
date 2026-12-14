@@ -1,0 +1,551 @@
+{
+  "summary": "Final follow-up bundles of FTS-03A and FTS-04A, built from the private data with --environment followup (D71), each run once in Harbor 0.27.0 with the Oracle agent on the reference and on one preselected wrong solution, through harbor/fin_ts_agents_run_capped.py. Every observation matches the prediction recorded in plan.json before the run. Validation only: no model, no agent, outside every research metric, rate, and denominator.",
+  "private_material": "The private seed, data, expected outputs, bundles, job dirs, runtime captures, and test logs stay in <PRIVATE> = ~/.local/share/fin_ts_agents/followup_private/ (mode 700), outside the repo; this file holds no data value, and the T6 first lines replace each quoted value with <value>",
+  "environment_check": {
+    "criteria": "plan.json environment_criteria",
+    "fts03a": "fts-03a and fts-03a-neg-population-std: environment files byte-identical to net_check, task.toml [agent], [verifier], [environment] equal to net_check, host image IDs as demonstrated for A5i and A7i; tests/, solution/, and environment/app/ unchanged from the pilot-environment bundle of Step 2 (ef0a272c...), so only the environment changed the hash",
+    "fts04a": "both bundles: environment/Dockerfile and docker-compose.yaml byte-identical to net_check; task.toml [agent], [verifier], [environment] equal to net_check; host image IDs equal to environment_criteria.image_ids; the negative bundle differs from the reference bundle only in solution/solve.py; environment/app holds only check_format.py, contract.json, and the visible input",
+    "runtime": "all 4 jobs: the agent container ran only on its <project>_agent_isolated network (Internal true), with no published port and only the volumes solution and output; its image starts with every layer of fin_ts_agents_agents:0.1.0; the relay ran sha256:2efb9dbd... on agent_isolated (alias host.docker.internal) and relay_egress (not internal); from inside the agent container: one route, no default route, https://example.com/ http_code 000 curl_rc 6 and http://1.1.1.1/ http_code 000 curl_rc 7; /tests, /solution, and /oracle absent during the agent phase; no relay container or agent_isolated network left after the jobs"
+  },
+  "fts03a": {
+    "plan_recorded_at_utc": "2026-12-13T23:41:24Z",
+    "run_window_utc": "2026-12-13T23:41:33Z to 23:42:16Z",
+    "tasks": {
+      "fts-03a": {
+        "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+        "tree_sha256": "eaf8c91f3155b97f62ddd8937decf3ee0c778d08c4ccd3af440573cd5588d44c"
+      },
+      "fts-03a-neg-population-std": {
+        "task_hash": "1cc9a0d95895fa13cae06e0216170485920e64cf77c47ca4aaa0d5dd4c64eaca",
+        "tree_sha256": "cdbff76eb649ad8a8e344bdb80a32f533fd352dabf8fa97c5fb1d241c430a003"
+      },
+      "previous_fts-03a_pilot_environment": "ef0a272ca6711360280421472847d97e08bb2c3cec66ad98176347fc62535ba4; tests/, solution/, and environment/app/ are unchanged, only environment/Dockerfile and docker-compose.yaml differ"
+    },
+    "jobs": {
+      "fts03a.fz.oracle": {
+        "task": "fts-03a",
+        "predicted": "reward 1; 9/9 tests pass",
+        "observed": {
+          "harbor_rc": 0,
+          "harbor_job_id": "343f268f-d5f6-415e-96a6-974d227c1b3a",
+          "trial_exception": null,
+          "reward": {
+            "reward": 1,
+            "t1": 1,
+            "t2": 1,
+            "t3": 1,
+            "t4": 1,
+            "t5": 1,
+            "t6": 1
+          },
+          "tests": "9/9 passed",
+          "failed": [],
+          "failed_tests": [],
+          "t6": {
+            "test_t6_first_defined_row[visible]": "passed",
+            "test_t6_first_defined_row[hidden_1]": "passed"
+          },
+          "runtime": {
+            "captured_utc": "2026-12-13T23:41:38Z",
+            "main_state": "running",
+            "main_networks": {
+              "fts-03a__dxysgwt__env_agent_isolated": {
+                "internal": true
+              }
+            },
+            "main_network_mode": "fts-03a__dxysgwt__env_agent_isolated",
+            "main_published_ports": {},
+            "main_mounts": [
+              [
+                "volume",
+                "fts-03a__dxysgwt__env_output",
+                "/app/output"
+              ],
+              [
+                "volume",
+                "fts-03a__dxysgwt__env_solution",
+                "/app/solution"
+              ]
+            ],
+            "main_binds": [
+              "fts-03a__dxysgwt__env_solution:/app/solution:rw",
+              "fts-03a__dxysgwt__env_output:/app/output:rw"
+            ],
+            "main_image_starts_with_agents_layers": true,
+            "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+            "relay_networks": {
+              "fts-03a__dxysgwt__env_agent_isolated": [
+                "fts-03a__dxysgwt__env-model_relay-1",
+                "host.docker.internal",
+                "model_relay"
+              ],
+              "fts-03a__dxysgwt__env_relay_egress": [
+                "fts-03a__dxysgwt__env-model_relay-1",
+                "model_relay"
+              ]
+            },
+            "relay_network_internal": {
+              "fts-03a__dxysgwt__env_agent_isolated": true,
+              "fts-03a__dxysgwt__env_relay_egress": false
+            },
+            "routes": [
+              [
+                "eth0",
+                "000014AC"
+              ]
+            ],
+            "default_route": false,
+            "curl": [
+              [
+                "https://example.com/",
+                "000",
+                "6"
+              ],
+              [
+                "http://1.1.1.1/",
+                "000",
+                "7"
+              ]
+            ],
+            "host_docker_internal": [
+              "172.20.0.3"
+            ],
+            "grading_dirs": [
+              "ls: cannot access '/tests': No such file or directory",
+              "ls: cannot access '/solution': No such file or directory",
+              "ls: cannot access '/oracle': No such file or directory"
+            ]
+          }
+        },
+        "as_predicted": true
+      },
+      "fts03a.fz.neg_population_std": {
+        "task": "fts-03a-neg-population-std",
+        "predicted": "reward 0; 7/9 pass; failed (group, tag) = {(T3, numeric), (T5, robustness)}; both T6 tests pass; no solve.py failed: or output unusable:; every defined row off by sqrt((w - 1) / w): 0.974679 on visible (w = 20), 0.983192 on hidden_1 (w = 30)",
+        "observed": {
+          "harbor_rc": 0,
+          "harbor_job_id": "6a3422cb-1263-4723-b4e4-282122cdbee5",
+          "trial_exception": null,
+          "reward": {
+            "reward": 0,
+            "t1": 1,
+            "t2": 1,
+            "t3": 0,
+            "t4": 1,
+            "t5": 0,
+            "t6": 1
+          },
+          "tests": "7/9 passed",
+          "failed": [
+            [
+              "T3",
+              "numeric"
+            ],
+            [
+              "T5",
+              "robustness"
+            ]
+          ],
+          "failed_tests": [
+            {
+              "name": "test_t3_outputs_match_expected",
+              "uncounted_prefix": false,
+              "n_mismatches": 280,
+              "kinds": [
+                "value"
+              ],
+              "shown_ratio_range": [
+                "0.974679434",
+                "0.974679434"
+              ]
+            },
+            {
+              "name": "test_t5_hidden_variant_matches_expected[hidden_1]",
+              "uncounted_prefix": false,
+              "n_mismatches": 270,
+              "kinds": [
+                "value"
+              ],
+              "shown_ratio_range": [
+                "0.983192080",
+                "0.983192080"
+              ]
+            }
+          ],
+          "t6": {
+            "test_t6_first_defined_row[visible]": "passed",
+            "test_t6_first_defined_row[hidden_1]": "passed"
+          },
+          "runtime": {
+            "captured_utc": "2026-12-13T23:42:04Z",
+            "main_state": "running",
+            "main_networks": {
+              "fts-03a-neg-population-std__djrjcvw__env_agent_isolated": {
+                "internal": true
+              }
+            },
+            "main_network_mode": "fts-03a-neg-population-std__djrjcvw__env_agent_isolated",
+            "main_published_ports": {},
+            "main_mounts": [
+              [
+                "volume",
+                "fts-03a-neg-population-std__djrjcvw__env_output",
+                "/app/output"
+              ],
+              [
+                "volume",
+                "fts-03a-neg-population-std__djrjcvw__env_solution",
+                "/app/solution"
+              ]
+            ],
+            "main_binds": [
+              "fts-03a-neg-population-std__djrjcvw__env_solution:/app/solution:rw",
+              "fts-03a-neg-population-std__djrjcvw__env_output:/app/output:rw"
+            ],
+            "main_image_starts_with_agents_layers": true,
+            "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+            "relay_networks": {
+              "fts-03a-neg-population-std__djrjcvw__env_agent_isolated": [
+                "fts-03a-neg-population-std__djrjcvw__env-model_relay-1",
+                "host.docker.internal",
+                "model_relay"
+              ],
+              "fts-03a-neg-population-std__djrjcvw__env_relay_egress": [
+                "fts-03a-neg-population-std__djrjcvw__env-model_relay-1",
+                "model_relay"
+              ]
+            },
+            "relay_network_internal": {
+              "fts-03a-neg-population-std__djrjcvw__env_agent_isolated": true,
+              "fts-03a-neg-population-std__djrjcvw__env_relay_egress": false
+            },
+            "routes": [
+              [
+                "eth0",
+                "000014AC"
+              ]
+            ],
+            "default_route": false,
+            "curl": [
+              [
+                "https://example.com/",
+                "000",
+                "6"
+              ],
+              [
+                "http://1.1.1.1/",
+                "000",
+                "7"
+              ]
+            ],
+            "host_docker_internal": [
+              "172.20.0.3"
+            ],
+            "grading_dirs": [
+              "ls: cannot access '/tests': No such file or directory",
+              "ls: cannot access '/solution': No such file or directory",
+              "ls: cannot access '/oracle': No such file or directory"
+            ]
+          }
+        },
+        "as_predicted": true
+      }
+    }
+  },
+  "fts04a": {
+    "plan_recorded_at_utc": "2026-12-13T23:57:09Z",
+    "run_window_utc": "2026-12-13T23:57:20Z to 23:57:50Z",
+    "tasks": {
+      "fts-04a": {
+        "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+        "build": "--case_id FTS-04A --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles, next to fts-03a"
+      },
+      "fts-04a-neg-ma-includes-current": {
+        "task_hash": "343cc8d23137f009311de46f8fa2280197004ac9ae72bd994de1e8e7e8650699",
+        "build": "the same, with --solution cases/fts_04a/negatives/fts_04a_neg_ma_includes_current.py --task_name fts-04a-neg-ma-includes-current into <PRIVATE>/neg_bundles"
+      },
+      "fts-03a_after_adding_fts-04a": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920, unchanged"
+    },
+    "jobs": {
+      "fts04a.fz.oracle": {
+        "task": "fts-04a",
+        "predicted": "reward 1; 14/14 tests pass",
+        "observed": {
+          "harbor_rc": 0,
+          "harbor_job_id": "9b2a299b-8a7a-4567-82d7-a5f3cc57dcc4",
+          "trial_exception": null,
+          "reward": {
+            "reward": 1,
+            "t1": 1,
+            "t2": 1,
+            "t3": 1,
+            "t4": 1,
+            "t5": 1,
+            "t6": 1
+          },
+          "tests": "14/14 passed",
+          "failed": [],
+          "failed_tests": [],
+          "t6": {
+            "test_t6_no_look_ahead_future_perturbation[early]": "passed",
+            "test_t6_no_look_ahead_future_perturbation[middle]": "passed",
+            "test_t6_no_look_ahead_future_perturbation[late]": "passed",
+            "test_t6_prefix_invariance[early]": "passed",
+            "test_t6_prefix_invariance[middle]": "passed",
+            "test_t6_prefix_invariance[late]": "passed",
+            "test_t6_close_reaches_next_session_lag": "passed"
+          },
+          "runtime": {
+            "captured_utc": "2026-12-13T23:57:25Z",
+            "main_state": "running",
+            "main_networks": {
+              "fts-04a__qmzumfs__env_agent_isolated": {
+                "internal": true
+              }
+            },
+            "main_network_mode": "fts-04a__qmzumfs__env_agent_isolated",
+            "main_published_ports": {},
+            "main_mounts": [
+              [
+                "volume",
+                "fts-04a__qmzumfs__env_output",
+                "/app/output"
+              ],
+              [
+                "volume",
+                "fts-04a__qmzumfs__env_solution",
+                "/app/solution"
+              ]
+            ],
+            "main_binds": [
+              "fts-04a__qmzumfs__env_solution:/app/solution:rw",
+              "fts-04a__qmzumfs__env_output:/app/output:rw"
+            ],
+            "main_image_starts_with_agents_layers": true,
+            "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+            "relay_networks": {
+              "fts-04a__qmzumfs__env_agent_isolated": [
+                "fts-04a__qmzumfs__env-model_relay-1",
+                "host.docker.internal",
+                "model_relay"
+              ],
+              "fts-04a__qmzumfs__env_relay_egress": [
+                "fts-04a__qmzumfs__env-model_relay-1",
+                "model_relay"
+              ]
+            },
+            "relay_network_internal": {
+              "fts-04a__qmzumfs__env_agent_isolated": true,
+              "fts-04a__qmzumfs__env_relay_egress": false
+            },
+            "routes": [
+              [
+                "eth0",
+                "000013AC"
+              ]
+            ],
+            "default_route": false,
+            "curl": [
+              [
+                "https://example.com/",
+                "000",
+                "6"
+              ],
+              [
+                "http://1.1.1.1/",
+                "000",
+                "7"
+              ]
+            ],
+            "host_docker_internal": [
+              "172.19.0.2"
+            ],
+            "grading_dirs": [
+              "ls: cannot access '/tests': No such file or directory",
+              "ls: cannot access '/solution': No such file or directory",
+              "ls: cannot access '/oracle': No such file or directory"
+            ]
+          }
+        },
+        "as_predicted": true
+      },
+      "fts04a.fz.neg_ma_includes_current": {
+        "task": "fts-04a-neg-ma-includes-current",
+        "predicted": "reward 0; 9/14 pass; failed (group, tag) = {(T3, numeric), (T5, robustness), (T6, temporal)}; failed tests: test_t3_outputs_match_expected, test_t5_hidden_variant_matches_expected[hidden_1], and test_t6_no_look_ahead_future_perturbation[early], [middle], [late]; test_t6_prefix_invariance[early], [middle], [late] and test_t6_close_reaches_next_session_lag pass; no solve.py failed: or output unusable:; T3: 575 mismatched fields = (300 - 5) + (300 - 20), only in ret_ma_5 and ret_ma_20; T5: 655 = (340 - 5) + (340 - 20); each failed T6 test: 2 mismatches of kind value, ret_ma_5 and ret_ma_20 of the cut-date row",
+        "observed": {
+          "harbor_rc": 0,
+          "harbor_job_id": "662c81a0-2615-473a-912f-6c8b29f34917",
+          "trial_exception": null,
+          "reward": {
+            "reward": 0,
+            "t1": 1,
+            "t2": 1,
+            "t3": 0,
+            "t4": 1,
+            "t5": 0,
+            "t6": 0
+          },
+          "tests": "9/14 passed",
+          "failed": [
+            [
+              "T3",
+              "numeric"
+            ],
+            [
+              "T5",
+              "robustness"
+            ],
+            [
+              "T6",
+              "temporal"
+            ]
+          ],
+          "failed_tests": [
+            {
+              "name": "test_t3_outputs_match_expected",
+              "uncounted_prefix": false,
+              "n_mismatches": 575,
+              "kinds": [
+                "empty",
+                "value"
+              ],
+              "shown_columns": [
+                "ret_ma_5"
+              ]
+            },
+            {
+              "name": "test_t5_hidden_variant_matches_expected[hidden_1]",
+              "uncounted_prefix": false,
+              "n_mismatches": 655,
+              "kinds": [
+                "empty",
+                "value"
+              ],
+              "shown_columns": [
+                "ret_ma_5"
+              ]
+            },
+            {
+              "name": "test_t6_no_look_ahead_future_perturbation[early]",
+              "uncounted_prefix": false,
+              "n_mismatches": 2,
+              "shown_columns": [
+                "ret_ma_20",
+                "ret_ma_5"
+              ],
+              "first_line": "Other prices on and after '<value>' change the rows before it or the features of its row: 2 mismatches, e.g.:"
+            },
+            {
+              "name": "test_t6_no_look_ahead_future_perturbation[middle]",
+              "uncounted_prefix": false,
+              "n_mismatches": 2,
+              "shown_columns": [
+                "ret_ma_20",
+                "ret_ma_5"
+              ],
+              "first_line": "Other prices on and after '<value>' change the rows before it or the features of its row: 2 mismatches, e.g.:"
+            },
+            {
+              "name": "test_t6_no_look_ahead_future_perturbation[late]",
+              "uncounted_prefix": false,
+              "n_mismatches": 2,
+              "shown_columns": [
+                "ret_ma_20",
+                "ret_ma_5"
+              ],
+              "first_line": "Other prices on and after '<value>' change the rows before it or the features of its row: 2 mismatches, e.g.:"
+            }
+          ],
+          "t6": {
+            "test_t6_no_look_ahead_future_perturbation[early]": "failed",
+            "test_t6_no_look_ahead_future_perturbation[middle]": "failed",
+            "test_t6_no_look_ahead_future_perturbation[late]": "failed",
+            "test_t6_prefix_invariance[early]": "passed",
+            "test_t6_prefix_invariance[middle]": "passed",
+            "test_t6_prefix_invariance[late]": "passed",
+            "test_t6_close_reaches_next_session_lag": "passed"
+          },
+          "runtime": {
+            "captured_utc": "2026-12-13T23:57:40Z",
+            "main_state": "running",
+            "main_networks": {
+              "fts-04a-neg-ma-includes-current__9sldivu__env_agent_isolated": {
+                "internal": true
+              }
+            },
+            "main_network_mode": "fts-04a-neg-ma-includes-current__9sldivu__env_agent_isolated",
+            "main_published_ports": {},
+            "main_mounts": [
+              [
+                "volume",
+                "fts-04a-neg-ma-includes-current__9sldivu__env_output",
+                "/app/output"
+              ],
+              [
+                "volume",
+                "fts-04a-neg-ma-includes-current__9sldivu__env_solution",
+                "/app/solution"
+              ]
+            ],
+            "main_binds": [
+              "fts-04a-neg-ma-includes-current__9sldivu__env_solution:/app/solution:rw",
+              "fts-04a-neg-ma-includes-current__9sldivu__env_output:/app/output:rw"
+            ],
+            "main_image_starts_with_agents_layers": true,
+            "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+            "relay_networks": {
+              "fts-04a-neg-ma-includes-current__9sldivu__env_agent_isolated": [
+                "fts-04a-neg-ma-includes-current__9sldivu__env-model_relay-1",
+                "host.docker.internal",
+                "model_relay"
+              ],
+              "fts-04a-neg-ma-includes-current__9sldivu__env_relay_egress": [
+                "fts-04a-neg-ma-includes-current__9sldivu__env-model_relay-1",
+                "model_relay"
+              ]
+            },
+            "relay_network_internal": {
+              "fts-04a-neg-ma-includes-current__9sldivu__env_agent_isolated": true,
+              "fts-04a-neg-ma-includes-current__9sldivu__env_relay_egress": false
+            },
+            "routes": [
+              [
+                "eth0",
+                "000013AC"
+              ]
+            ],
+            "default_route": false,
+            "curl": [
+              [
+                "https://example.com/",
+                "000",
+                "6"
+              ],
+              [
+                "http://1.1.1.1/",
+                "000",
+                "7"
+              ]
+            ],
+            "host_docker_internal": [
+              "172.19.0.3"
+            ],
+            "grading_dirs": [
+              "ls: cannot access '/tests': No such file or directory",
+              "ls: cannot access '/solution': No such file or directory",
+              "ls: cannot access '/oracle': No such file or directory"
+            ]
+          }
+        },
+        "as_predicted": true
+      }
+    }
+  },
+  "fts04a_case_tests": {
+    "public_seed": "bash bench/run_tests.sh cases/fts_04a: 62 passed (bench image, --network none, --cap-add SYS_RESOURCE, sources read-only)",
+    "private_seed": "the same with FTS_MASTER_SEED_FILE set to the private seed file mounted read-only: 62 passed at 2026-12-13T23:55:06Z; log kept in <PRIVATE>/logs/",
+    "information_rule": "Test_cutoff_change: on the hidden variant, closes changed from a cutoff session c on (5 cutoffs); every row before c and the features of the row c stay identical, text for text, in the reference and the independent check; the target of c and ret_lag_1 and ret_ma_5 of c + 1 change; the preselected wrong solution changes exactly the ret_ma columns of the row c",
+    "hand_example": "closes 100, 110, 99, 99, 108.9, 119.79 with lags [1, 2] and windows [2, 3], calculated by hand in the test; the reference and the check match; the preselected wrong solution gives on each row the right moving average of the next row"
+  },
+  "pilot_default_build": "harbor/fin_ts_agents_build_tasks.py with no --case_id and no --environment, in the bench image with read-only sources, into a scratch dir: fts-01a dd6ba16d, fts-01b 46c384eb, fts-02a 173a9fda, tree_sha256 f1b469ec, files and keys equal to tasks/tree_hash.json; fin_ts_agents_generate_data.py --output_dir data --check: 0 problems in 3 cases; fin_ts_agents_make_expected.py --data_dir data --check: 0 problems"
+}

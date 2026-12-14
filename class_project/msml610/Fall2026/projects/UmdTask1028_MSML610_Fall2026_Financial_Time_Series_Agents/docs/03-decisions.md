@@ -1489,3 +1489,78 @@
 - **Not done**: no follow-up financial trial, no change of the pilot graders or
   results, and no push
 - **Status**: recorded by the coordinator on 2026-12-13
+
+### `D71` (Follow-up Step 3: the isolated build, the final FTS-03A bundle, and FTS-04A)
+
+- **Opt-in isolated build**: `harbor/fin_ts_agents_build_tasks.py --environment
+  followup` writes the agent environment of `harbor/task_template_followup/`, a
+  byte copy of the Dockerfile and the compose file of `net_check` (`D70`)
+  - The default stays `pilot`: with no option, the builder writes the 3 pilot
+    tasks with their published hashes, `fts-01a` `dd6ba16d`, `fts-01b`
+    `46c384eb`, `fts-02a` `173a9fda`, and `tree_sha256` `f1b469ec`, checked by a
+    rebuild into a scratch dir
+  - The builder refuses `--environment followup` into `tasks/`, so a follow-up
+    bundle exists only outside the repo
+  - The `tree_hash.json` of a follow-up build also records the environment and
+    the names and IDs of the agent and relay images; the pilot one keeps its keys
+  - The builder tests check the template against `net_check`, and that a
+    follow-up build differs from a pilot one only in the 2 environment files
+- **Environment of the final bundles**: the bundles of FTS-03A and FTS-04A, and
+  their wrong-solution copies, have the environment files of `net_check` byte for
+  byte, its `task.toml` sections `[agent]`, `[verifier]`, and `[environment]`,
+  and the image IDs of `D70`
+  - During each Harbor job, `docker inspect` and a check inside the agent
+    container showed one internal network, no default route, no public URL
+    reachable, and only the `solution` and `output` volumes
+  - So the `C4` evidence of `D70` applies to these bundles under `A5i` and `A7i`
+- **FTS-03A final bundle**: built from the private data with the follow-up
+  environment, task hash `2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920`
+  - It replaces the pilot-environment hash `ef0a272c...` of `D70`; only the 2
+    environment files differ
+  - In Harbor, the Oracle job gets reward 1, 9/9 tests (job `343f268f`); the
+    population standard deviation gets reward 0, 7/9, failing `T3` and `T5` by
+    `sqrt((w - 1) / w)` (job `6a3422cb`), as predicted
+- **FTS-04A**: implemented in `cases/fts_04a/` as in `02.1`, with the information
+  rule of `D70` stated in `instruction.md`: the features for the target return
+  `r_t` may use only information available by the close of the session `t - 1`
+  - `r_t = P_t / P_{t-1} - 1` on the rows sorted by date; `ret_lag_k(t) =
+    r_{t-k}`; `ret_ma_w(t)` averages `r_{t-w}, ..., r_{t-1}`; `target(t) = r_t`;
+    a value that needs a return before `r_1` is empty, and every row is kept
+  - The hidden variant keeps `lags = [1, 2, 5]` and `ma_windows = [5, 20]`,
+    unlike the `[1, 3]` and `[10]` of `02.1`: the column names follow the
+    parameters, and the contract of a `CaseSpec`, which the agent reads, has one
+    column set per output file
+    - The hidden variant changes the data instead: 340 sessions, another start
+      date and start price, and a volatility of 0.35
+    - Limit: the hidden variant does not test that the code reads other
+      parameters; the frozen interface is not changed for it
+  - `T6` is `temporal`, on the hidden variant (`D29`), with 7 tests
+    - Future perturbation at 3 cut dates `t*`: the closes on and after `t*` are
+      permuted, and the rows before `t*` and the features of the row `t*` must
+      not change; the target of `t*` is `r_{t*}` itself and is not compared
+    - The perturbation starts at `t*`, not after it as in `02.1`: with only the
+      closes after `t*` changed, every row up to `t*` keeps its `r_t`, so a
+      moving average that includes `r_t` would pass
+    - Prefix invariance at the same cut dates
+    - Sensitivity: a 5% change of the close of the middle cut date must change
+      `ret_lag_1` of the next session
+  - One `RunBudget` per grade for 9 runs of `solve.py`; the instruction states
+    120 seconds per run and 360 in all (`D58`); the `D59` prefixes apply
+  - Negatives: a moving average that includes `r_t`, the preselected wrong
+    solution; `shift(-k)`; a centered window; the target of the next row
+    - Each fails exactly `T3`, `T5`, and `T6`, and every failure counts
+  - An independently calculated example checks the reference and the
+    independent check; a cutoff test changes the closes from a session `c` on and
+    finds every row before `c` and the features of the row `c` identical, text
+    for text
+  - 62 grader self-tests pass on the public and on the private seed
+  - In Harbor, on the private data, bundle `ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338`:
+    the Oracle job gets reward 1, 14/14 tests (job `9b2a299b`); the moving
+    average that includes `r_t` gets reward 0, 9/14, failing `T3`, `T5`, and the
+    3 future perturbations, each by `ret_ma_5` and `ret_ma_20` of the cut-date
+    row (job `662c81a0`), as predicted
+- **Evidence**: `experiments/followup_bundles/`, with the predictions recorded in
+  `plan.json` before the jobs; the private material stays outside the repo
+- **Not done**: no Goose or OpenCode trial, which waits for the protocol freeze;
+  no change of the pilot graders or results; no push
+- **Status**: recorded by the coordinator on 2026-12-13

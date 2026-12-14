@@ -1367,3 +1367,88 @@ class Test_test_sh_functions:
         result = _call_test_sh("is_bounded_tmpfs", str(path), "/scratch")
         # Check outputs.
         assert result.returncode == rc, result.stderr
+
+
+# #############################################################################
+# Test_followup_environment
+# #############################################################################
+
+
+_NET_CHECK_ENV_DIR = os.path.join(
+    _PROJECT_DIR,
+    "experiments",
+    "followup_isolation",
+    "task",
+    "net_check",
+    "environment",
+)
+
+
+class Test_followup_environment:
+    """
+    Check the opt-in `followup` environment of the agent container (`D71`).
+    """
+
+    def test1(self) -> None:
+        """
+        Check that the `followup` template is byte for byte the environment of
+        `net_check`, where `C4` was demonstrated for `A5i` and `A7i` (`D70`).
+        """
+        # Prepare inputs.
+        template_dir = fitabuta.ENVIRONMENT_TEMPLATE_DIRS["followup"]
+        # Check outputs.
+        assert sorted(os.listdir(template_dir)) == [
+            "Dockerfile",
+            "docker-compose.yaml",
+        ]
+        for name in ("Dockerfile", "docker-compose.yaml"):
+            built = pathlib.Path(template_dir, name).read_bytes()
+            demonstrated = pathlib.Path(_NET_CHECK_ENV_DIR, name).read_bytes()
+            assert built == demonstrated, name
+        assert (
+            fitabuta.get_agent_image("followup") == "fin_ts_agents_agents:0.1.0"
+        )
+        assert fitabuta.get_agent_image("pilot") == fitabuta.get_base_image()
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a `followup` build differs from the default one only in the
+        Dockerfile and the compose file of `environment/`.
+        """
+        # Run test.
+        pilot = _build(tmp_path / "pilot")
+        followup = _build(tmp_path / "followup", environment="followup")
+        # Check outputs.
+        assert sorted(pilot["files"]) == sorted(followup["files"])
+        changed = sorted(
+            path
+            for path in pilot["files"]
+            if pilot["files"][path] != followup["files"][path]
+        )
+        assert changed == [
+            "fts-01a/environment/Dockerfile",
+            "fts-01a/environment/docker-compose.yaml",
+        ]
+        for name in ("Dockerfile", "docker-compose.yaml"):
+            built = tmp_path / "followup" / "fts-01a" / "environment" / name
+            demonstrated = pathlib.Path(_NET_CHECK_ENV_DIR, name)
+            assert built.read_bytes() == demonstrated.read_bytes(), name
+        # The follow-up tree hash names its images; the default one does not.
+        assert "agent_image" not in pilot
+        assert followup["environment"] == "followup"
+        assert followup["agent_image"]["name"] == "fin_ts_agents_agents:0.1.0"
+        assert followup["relay_image"]["name"] == fitabuta.RELAY_IMAGE
+
+    def test3(self) -> None:
+        """
+        Check that the `followup` environment is refused in `tasks/`.
+        """
+        # Run test.
+        with pytest.raises(ValueError, match="--environment"):
+            fitabuta.build_tasks(
+                fitabuta.TASKS_DIR,
+                ["FTS-01A"],
+                cases_dir=fitabuta.DEFAULT_CASES_DIR,
+                data_dir=fitabuta.DEFAULT_DATA_DIR,
+                environment="followup",
+            )
