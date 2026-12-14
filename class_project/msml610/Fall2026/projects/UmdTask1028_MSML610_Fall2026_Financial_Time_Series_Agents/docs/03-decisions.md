@@ -1642,3 +1642,31 @@
   no change of the pilot graders or results; no commit of Step 4 before review;
   no push
 - **Status**: recorded by the coordinator on 2026-12-13
+
+### `D73` (Follow-up Step 5: the 6-case dataset is ready)
+
+- **Fresh instances**: FTS-01A, FTS-01B, and FTS-02A, generated from the private
+  master seed of `D70` with the frozen generators, references, and graders, and
+  built with `--environment followup` (`D71`)
+  - Every price input differs from the published pilot input; the dates, the
+    calendar, and the parameters come from the spec
+  - The instruction, the verifier, the grading library, the contract, and the
+    tolerances of each bundle are byte-identical to the published pilot bundle
+  - The published pilot still builds with its hashes `dd6ba16d`, `46c384eb`,
+    `173a9fda`, and `tree_sha256` `f1b469ec`
+- **Validation**, recorded in `experiments/followup_dataset/plan.json` before the
+  jobs: each reference gets reward 1 with every test passed, and each
+  established wrong solution reward 0, failing its intended financial test on
+  every input with a counted message
+  - `first_row_zero` (FTS-01A), `cumsum` (FTS-01B), and `forward_filled`
+    (FTS-02A), all as predicted; no crash, unusable output, or trial exception
+- **Readiness**: all 6 cases have a private instance, a final isolated bundle with
+  its hash, and a reference and a negative control validated on that bundle;
+  `experiments/followup_dataset/manifest.json` lists the hashes and job IDs
+  - FTS-03A to FTS-05A reuse their evidence after a check of the recorded hashes
+  - A rebuild of the 6 bundles reproduces the 6 hashes
+- **Protocol**: drafted in `experiments/followup_protocol/protocol_draft.md` for
+  the user's review; not frozen
+- **Not done**: no Goose or OpenCode trial; no change of the pilot graders or
+  results; no push
+- **Status**: recorded by the coordinator on 2026-12-13
