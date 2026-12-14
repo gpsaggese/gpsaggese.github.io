@@ -8,7 +8,7 @@ import os
 import subprocess
 import sys
 
-from features import build_features
+from src.features import build_features
 
 
 @pytest.fixture
@@ -161,7 +161,7 @@ def test_duplicate_validation_survives_optimized_python():
     root = Path(__file__).resolve().parents[2]
     code = """
 import pandas as pd
-from features import build_features
+from src.features import build_features
 df = pd.DataFrame({
     'show_id': [1, 1], 'round': [1, 1], 'board_ev': [2., 2.],
     'remaining_board': ['[1,3]', '[1,3]'], 'bank_offer': [1., 1.],
@@ -177,7 +177,7 @@ else:
 """
     result = subprocess.run(
         [sys.executable, "-O", "-c", code], capture_output=True, text=True,
-        env={**os.environ, "PYTHONPATH": str(root / "src")},
+        cwd=root, env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"},
     )
     assert result.returncode == 0, result.stderr
 
@@ -194,3 +194,58 @@ def test_corrupted_offer_ratio_raises(clean_show):
     clean_show.loc[clean_show["bank_offer"].notna(), "offer_ev_ratio"] = 99
     with pytest.raises(ValueError, match="offer_ev_ratio disagrees"):
         build_features(clean_show)
+
+
+def test_project_modules_import_without_pythonpath():
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        [sys.executable, "-c", "import src.cleaner, src.build_dataset"],
+        cwd=root, capture_output=True, text=True,
+        env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"},
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("board_ev,offer", [(2.00001, 2.000005), (100000001., 100000000.5)])
+def test_board_ev_validation_uses_absolute_not_relative_tolerance(clean_show, board_ev, offer):
+    clean_show.loc[1, "remaining_board"] = str([0., 2. * (2. if board_ev < 3. else 100000000.)])
+    clean_show.loc[1, "n_remaining"] = 2
+    clean_show.loc[1, "board_ev"] = board_ev
+    clean_show.loc[1, "bank_offer"] = offer
+    clean_show.loc[1, "offer_ev_ratio"] = offer / board_ev
+
+    with pytest.raises(ValueError, match="board_ev disagrees with remaining_board in 1 rows"):
+        build_features(clean_show, tol=1e-6)
+
+
+def test_tolerated_ev_rounding_uses_board_mean_before_decisions(clean_show):
+    from src.strategies.ev_strategy import apply_ev_strategy
+
+    clean_show.loc[1, "remaining_board"] = "[1,3]"
+    clean_show.loc[1, "n_remaining"] = 2
+    clean_show.loc[1, "board_ev"] = 2.0625
+    clean_show.loc[1, "bank_offer"] = 1.875
+    clean_show.loc[1, "offer_ev_ratio"] = 1.875 / 2.
+    original = clean_show.copy(deep=True)
+
+    features = build_features(clean_show, tol=.125)
+    decisions = apply_ev_strategy(features, tol=.125)
+
+    assert features["board_ev"].tolist() == [2.]
+    assert features["offer_ev_ratio"].tolist() == [.9375]
+    assert decisions["ev_strategy"].tolist() == [1]
+    pd.testing.assert_frame_equal(clean_show, original)
+
+
+def test_offer_ratio_validation_uses_configured_tolerance(clean_show):
+    clean_show.loc[1, "offer_ev_ratio"] += .0625
+
+    assert len(build_features(clean_show, tol=.125)) == 1
+    with pytest.raises(ValueError, match="offer_ev_ratio disagrees"):
+        build_features(clean_show, tol=0)
+
+
+@pytest.mark.parametrize("tol", [True, "0.001", None, -1., np.inf, np.nan])
+def test_invalid_feature_tolerance_raises(clean_show, tol):
+    with pytest.raises(ValueError, match="tol must be a finite nonnegative number"):
+        build_features(clean_show, tol=tol)

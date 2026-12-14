@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 import pandas as pd
 
-from build_dataset import DERIVED_COLUMNS, MISMATCH_COLUMNS, STANDARD_BOARD, build_dataset
-from features import build_features
+from src.build_dataset import DERIVED_COLUMNS, MISMATCH_COLUMNS, STANDARD_BOARD, build_dataset
+from src.features import build_features
 
 
 def test_reconstruct_raw_rounds(RAW_ROUND_FIXTURE):
@@ -94,9 +94,10 @@ def test_snapshots_are_independent(RAW_ROUND_FIXTURE):
 @pytest.mark.parametrize("bad_prize", [False, True])
 def test_stale_csvs_overwritten(tmp_path, RAW_ROUND_FIXTURE, bad_prize):
     from pathlib import Path
+    import os
     import subprocess
     import sys
-    from load_zbw import ZBW_COLUMNS
+    from src.load_zbw import ZBW_COLUMNS
 
     source = tmp_path / "data/raw/zbw/deal-data.txt"
     source.parent.mkdir(parents=True)
@@ -113,9 +114,11 @@ def test_stale_csvs_overwritten(tmp_path, RAW_ROUND_FIXTURE, bad_prize):
     mismatches_path = output_dir / "zbw_board_mismatches.csv"
     reconstructed_path.write_text("show_id,remaining_board\n999,[]\n")
     mismatches_path.write_text("show_id,series_id,error\n999,2.0,stale\n")
-    script = Path(__file__).resolve().parents[2] / "src/build_dataset.py"
+    root = Path(__file__).resolve().parents[2]
     result = subprocess.run(
-        [sys.executable, str(script)], cwd=tmp_path, capture_output=True, text=True,
+        [sys.executable, "-m", "src.build_dataset"],
+        cwd=tmp_path, capture_output=True, text=True,
+        env={**os.environ, "PYTHONPATH": str(root)},
     )
     assert result.returncode == 0, result.stderr
     reconstructed = pd.read_csv(reconstructed_path)

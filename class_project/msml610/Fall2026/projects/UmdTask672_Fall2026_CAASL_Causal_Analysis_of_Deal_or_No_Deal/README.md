@@ -102,7 +102,7 @@ The separately supplied `dond_game_data.csv` contains **825 rows across 107 game
 Reconstruct the raw data:
 
 ```bash
-python src/build_dataset.py
+python -m src.build_dataset
 ```
 
 Outputs: `data/processed/zbw_reconstructed.csv` and `data/processed/zbw_board_mismatches.csv`.
