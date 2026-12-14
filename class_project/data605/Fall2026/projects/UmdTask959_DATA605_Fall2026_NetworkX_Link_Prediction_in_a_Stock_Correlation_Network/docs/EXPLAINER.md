@@ -206,7 +206,7 @@ prediction task: the 2025 graph has a cutoff of 0.51, so at the 2024 cutoff of
 the rise in correlation across the whole sample rather than a change in which
 pairs move together. The cost is that the cutoff itself moves from one year to
 the next. The share of 10% follows the project description, and how the results
-depend on it is a stretch item.
+depend on it was not tested.
 
 Every ticker is a node, including those with no edge, and each node carries its
 GICS sector as the `sector` attribute. Keeping isolated tickers matters later:
