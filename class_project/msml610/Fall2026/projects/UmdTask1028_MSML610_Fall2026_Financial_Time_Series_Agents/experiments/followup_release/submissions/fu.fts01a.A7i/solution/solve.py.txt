@@ -1,0 +1,10 @@
+import pandas as pd
+
+# Read the input file
+prices = pd.read_csv('/app/input/prices.csv', parse_dates=True)
+
+# Calculate simple returns
+prices['simple_return'] = prices['price'].pct_change()
+
+# Write the output file
+prices.to_csv('/app/output/returns.csv', index=False)

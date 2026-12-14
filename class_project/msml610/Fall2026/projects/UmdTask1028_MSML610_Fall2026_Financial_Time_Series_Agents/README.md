@@ -6,13 +6,23 @@
   time-series data science tasks
   - MSML610 Fall 2026 research project, issue
     [gpsaggese/gpsaggese.github.io#1028](https://github.com/gpsaggese/gpsaggese.github.io/issues/1028)
-  - Status: initialized from the course template; the benchmark is not implemented
-    yet
+  - Status: the 6-task follow-up study is complete and released (`D75`); see
+    "Follow-up Results and Reproduction" below
 - **Input**: financial time-series datasets and the task of each benchmark case
 - **Output**:
   - The grade of each agent configuration on each benchmark case
   - Notebooks that analyze the results
 - **Users**: researchers who compare data science agents, and the course reviewers
+
+## Follow-up Results and Reproduction
+
+- `experiments/followup_trials/README.md`: the 12 formal trials, Goose and
+  OpenCode on 6 tasks
+- `experiments/followup_regrade/README.md`: the regrade of the 12 saved
+  submissions and the visible-output diagnostic
+- `experiments/followup_release/README.md`: the commands to rebuild the 6 tasks
+  from the released seed and to regrade the saved submissions
+- `docs/03-decisions.md`: the decisions `D69` to `D75` of the follow-up
 
 ## Structure of the Dir
 

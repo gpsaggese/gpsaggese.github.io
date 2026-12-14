@@ -1700,3 +1700,26 @@
   `experiments/cohort/local_model.json`; no setting changed
 - **Status**: decided by the user on 2026-12-13; the commit of the protocol is
   recorded in `experiments/followup_trials/slots.json` before trial 1
+
+### `D75` (The follow-up is released with its reproduction materials; `D35` is clarified)
+
+- **Decision**: push the local history of the follow-up to the public course
+  branch of the fork, and publish what the professor and the TA need to rebuild
+  the 6 tasks and their grades
+  - This clarifies `D35` for this release, as `D68` did for the pilot: the end
+    of the 12 formal follow-up trials of `D74` and of their regrade replaces its
+    condition
+  - Published in `experiments/followup_release/`: the benchmark-only master seed
+    of `D70`, the frozen task hashes, the 12 saved submissions with their
+    hashes, `regrade.sh`, and the commands of the rebuild and of the regrade
+- **The follow-up is complete**: 12 formal trials, Goose `A5i` 0 / 6 and
+  OpenCode `A7i` 0 / 6, all scored at the first attempt; a regrade of the 12
+  saved submissions reproduced every reward, group result, and failed test; a
+  rebuild from the seed reproduced the 6 task hashes and `tree_sha256`
+- **Not run**: a second attempt per framework and task, and any repetition
+- **Kept private on the project's Mac**: the agent traces, the model request
+  logs, the container captures, the Harbor job dirs, and the server logs; they
+  hold host paths, and no grade depends on them
+- **Consequence**: the follow-up seed, data, references, and grading material
+  are public; the 6 tasks no longer count as hidden from agents
+- **Status**: decided by the user on 2026-12-14
