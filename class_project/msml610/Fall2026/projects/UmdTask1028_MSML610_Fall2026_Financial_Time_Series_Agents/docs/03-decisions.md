@@ -1694,5 +1694,9 @@
 - **Why**: `R21` names the scored-trial rate as primary; with 6 tasks per
   framework, a fixed denominator of scheduled tasks keeps an unscored trial from
   raising the rate, and the `R21` rate stays visible as the secondary result
+- **Amended before trial 1**: the model check of the protocol named the manifest
+  sha256 as the digest that the server lists; the server lists the config digest
+  `500a1f06...`, so the check now names the 3 identifiers of
+  `experiments/cohort/local_model.json`; no setting changed
 - **Status**: decided by the user on 2026-12-13; the commit of the protocol is
   recorded in `experiments/followup_trials/slots.json` before trial 1

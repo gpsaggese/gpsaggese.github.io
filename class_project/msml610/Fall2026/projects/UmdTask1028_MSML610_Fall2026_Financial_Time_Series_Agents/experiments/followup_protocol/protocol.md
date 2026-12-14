@@ -113,9 +113,13 @@
 - The bundle task hash equals the table above
 - The environment files equal `net_check`, and the agent and relay image IDs
   equal the table above
-- The model server is Ollama 0.40.16, and it lists `qwen3:8b` with the
-  manifest digest `b3d9ba7c899cfd112df2574c6a91458a70b724c5e4e50dfffd75574b2d1648e7`,
-  whose weights layer is the digest above (`experiments/cohort/local_model.json`)
+- The model server is Ollama 0.40.16, and the 3 identifiers of
+  `experiments/cohort/local_model.json` match
+  - The server lists `qwen3:8b` with the digest
+    `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41`
+  - Its manifest file has the sha256
+    `b3d9ba7c899cfd112df2574c6a91458a70b724c5e4e50dfffd75574b2d1648e7`
+  - The weights layer of the manifest is the model digest above
 - The proxy port is free, so the runner's proxy is the only one
 - The capped launcher's disk checks pass
 - A failed check stops the session before the trial; it is not a trial result
