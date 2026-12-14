@@ -1,0 +1,173 @@
+% ##############################################################################
+\section{Method}
+\label{sec:method}
+
+% ==============================================================================
+\subsection{Shifts}
+\label{sec:shifts}
+
+Each shift starts at a known date $t_0$ and has a severity
+$s \in \{0.25, 0.5, 1\}$. Four types of shift are injected:
+
+\begin{itemize}
+  \item \textbf{Covariate}: the series is multiplied by $1 + s$ after $t_0$. This
+    changes the scale of both the history and the target, so it is a change of
+    scale, not a change of $P(x)$ with $P(y \mid x)$ fixed. The project
+    description uses the same example.
+  \item \textbf{Concept}: the lag-1 dependence of the deseasonalized, detrended
+    residual goes from $c$ to $c(1 - 2s)$, and the innovations are rescaled as for
+    an AR(1) process. On synthetic data this keeps the variance. Real residuals
+    are not AR(1), so their variance and their new lag-1 coefficient differ from
+    the targets; e.g., at severity 1 the variance ratio is 0.56 on energy, 1.17 on
+    finance, and 0.80 on weather (medians over the 12 series).
+  \item \textbf{Temporal}: the seasonality (weekly, or yearly for weather) is
+    multiplied by $1 - 2s$.
+  \item \textbf{Label}: clean windows are weighted by $\exp(s z)$, where $z$ is
+    the normal score of the rank of the mean target.
+\end{itemize}
+
+Fig.~\ref{fig:shifts} shows the first three shifts on one energy series. History
+and target come from the same series, so the windows that straddle $t_0$ mix two
+regimes. Two phases are reported: the \textbf{transition}, i.e., the first 28
+steps after $t_0$, and the \textbf{settled} phase, i.e., the steps whose whole
+history is after $t_0$.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{shifts_energy.png}
+  \caption{Covariate, concept, and temporal shift at severity 1 on the energy
+    demand of PJM (blue), with the series without shift (gray).}
+  \label{fig:shifts}
+\end{figure}
+
+% ==============================================================================
+\subsection{Models}
+\label{sec:models}
+
+Seven forecasters are compared:
+
+\begin{itemize}
+  \item \textbf{Baseline}: Seasonal Naive.
+  \item \textbf{Classical models}: AutoARIMA, Prophet, and an echo state network
+    (ESN). They are fit once, on data that ends 400 steps before $t_0$.
+  \item \textbf{Foundation models}: Chronos-Bolt small, TimesFM 2.5, and Moirai
+    1.1 small, used zero-shot with pinned weights.
+\end{itemize}
+
+All the models see a context of 128 values. The main shift date (2025-10-15) is
+after the release of the foundation models, so they have not seen the data after
+the shift. Two control dates (2023-10-15 and 2025-03-15) are also evaluated.
+
+% ==============================================================================
+\subsection{Measures}
+\label{sec:measures}
+
+The degradation compares the mean absolute error (MAE) on the shifted series with
+the MAE on its unshifted twin, as in the project description:
+\begin{equation}
+  \label{eq:degradation}
+  \degr = \frac{\mathrm{MAE}_{\mathrm{shifted}}}{\mathrm{MAE}_{\mathrm{twin}}} - 1.
+\end{equation}
+Some shifts make the problem harder for any model: multiplying a series by $1 + s$
+also multiplies the error of a perfect model by $1 + s$. The adjusted degradation
+divides the ratio of Eq.~\eqref{eq:degradation} by the ratio $r$ of the errors of
+an oracle,
+\begin{equation}
+  \label{eq:adjusted}
+  \degadj = \frac{\mathrm{MAE}_{\mathrm{shifted}}}{r \,
+    \mathrm{MAE}_{\mathrm{twin}}} - 1,
+\end{equation}
+with $r = 1 + s$ for the covariate shift and the ratio of the oracle errors for the
+concept shift on synthetic data. For real concept drift $r$ is not known, and the
+label shift is not adjusted ($r = 1$). An adjusted degradation of 0 means no harm
+beyond the harder problem.
+
+The errors are also reported as RMSE and MAPE (when no value is close to 0), and
+the MAE is scaled by the error of a seasonal naive forecast (MASE). The main
+horizon is 7 steps ahead; horizons of 1, 14, and 30 steps are reported where they
+change a verdict. Intervals are 95\% bootstrap intervals over series. Differences
+between the families are foundation minus classical adjusted degradation, with
+each domain weighted equally, written as fractions: $-2.06$ means 206 percentage
+points less degradation for the foundation models.
+
+% ==============================================================================
+\subsection{Hypotheses}
+\label{sec:hypotheses}
+
+Table~\ref{tab:hypotheses} lists the hypotheses. The project log states question 2
+as one hypothesis with a joint rule: it is supported if the difference excludes 0
+under covariate shift and is within $\pm 10$ points under concept drift, and
+inconclusive otherwise. Its verdict is reported first. The split into H2a and H2b
+was written on Dec 3, after the results, so it is post-hoc. A test that fails is
+not evidence that the opposite is true: the verdict is ``not supported'', not
+``rejected'', unless the interval is on the other side of the threshold.
+
+The main setting (severity 1, 7 steps ahead, MAE) was chosen after the design: the
+log does not fix it. For this reason Sec.~\ref{sec:severity} reports the other
+severities and horizons before the questions.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \caption{Hypotheses, null hypotheses, and criteria of support.}
+  \label{tab:hypotheses}
+  \small
+  \begin{tabularx}{\linewidth}{lXXX}
+    \toprule
+    & Hypothesis & Null & Support \\
+    \midrule
+    H1 & Robustness rankings agree across domains & Rankings are independent &
+      Kendall's $W \ge 0.7$, interval above 0.5 \\
+    Q2 & Foundation models degrade less under covariate shift, and not less under
+      concept drift (pre-set) & & Covariate interval excludes 0 and concept
+      interval within $\pm 10$ points \\
+    H2a & Foundation models degrade less under covariate shift (post-hoc) &
+      Difference $\ge 0$ & Interval below 0 \\
+    H2b & Families are equivalent under concept drift (post-hoc) & Difference of
+      10 points or more & Interval within $\pm 10$ points \\
+    H3 & Alarms come before the visible rise & Median lead $\le 0$ & Median lead
+      $> 0$, misses $\le 20\%$, false alarms $\le 5\%$ \\
+    H4a & Choosing by robustness beats choosing by accuracy & Error change $\ge 0$ &
+      Interval below 0 \\
+    H4b & Retraining on alarm is nearly as good as a schedule & Error loss
+      $\ge 5\%$ & Interval below $+5\%$, at least 30\% fewer retrains \\
+    H5 & Normalization, not pretraining, explains the recovery from a change of
+      scale & & Exploratory, post-hoc \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Detectors}
+\label{sec:detectors}
+
+Four detectors are compared: KS, Wasserstein, ADWIN~\cite{bifet2007adwin}, and DDM.
+Their scores are computed on one-step errors, standardized by the 90 errors before
+$t_0$, for 60 steps. Each threshold is the conservative quantile, at 5\%, of the
+maxima of clean streams of other series. The reference is the visible rise of the
+error, i.e., the 7-step rolling error with the same calibration.
+
+The DDM and ADWIN detectors of this work are simplified versions, written as scores
+on a fixed reference: DDM uses a binary error (above the 95th percentile of the
+reference), and ADWIN checks all the splits without cutting its window. On 60
+simulated streams with their published thresholds, this DDM agrees with the one of
+the \code{river} library on alarm or no alarm in 56 streams, and this ADWIN in 51.
+
+% ==============================================================================
+\subsection{Decisions}
+\label{sec:decisions}
+
+Two decisions are evaluated:
+
+\begin{itemize}
+  \item \textbf{Model choice (H4a)}: in each domain, the model is chosen by its
+    clean accuracy, by its robustness (lowest degradation on the other datasets),
+    or by both (\code{combined}: lowest clean error times one plus the degradation
+    on the other datasets). The type and the severity of the shift are assumed
+    known.
+  \item \textbf{Retraining (H4b)}: ARIMA, Prophet, and ESN retrain on the last 180
+    values, either every 30 steps (\code{schedule}) or 14 steps after a
+    Wasserstein alarm on the one-step errors (\code{alarm}). The window of 180 and
+    the delay of 14 were not tuned.
+\end{itemize}

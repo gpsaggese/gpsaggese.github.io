@@ -1,0 +1,23 @@
+% ##############################################################################
+\section{Conclusion}
+\label{sec:conclusion}
+
+At the strongest shift, the way a model handles the scale of its input explains the
+largest differences in robustness on these datasets. Foundation models degrade less
+under concept drift only at severity 1, and mostly on energy; at milder shifts the
+two families are equivalent. Rankings of robustness do not transfer reliably across
+domains at any severity, monitoring a rolling error is as good as the drift
+detectors, and choosing a model by its robustness helps only for strong shifts.
+The differences between the families are not significant with the domain as the
+unit, so these results may not hold for other domains.
+
+These results suggest a few practical steps:
+
+\begin{itemize}
+  \item \textbf{Scale}: check how a model handles the scale of its input before
+    deploying it; normalizing the input window is inexpensive.
+  \item \textbf{Monitoring}: monitor a rolling error, and compare drift detectors
+    only at the same false-alarm rate.
+  \item \textbf{Rankings}: do not transfer a robustness ranking from another
+    domain without checking it.
+\end{itemize}

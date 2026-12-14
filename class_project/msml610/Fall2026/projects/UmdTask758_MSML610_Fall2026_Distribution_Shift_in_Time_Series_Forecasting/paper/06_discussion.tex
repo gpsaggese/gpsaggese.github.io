@@ -1,0 +1,60 @@
+% ##############################################################################
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+% ==============================================================================
+\subsection{An Error Found and Fixed}
+\label{sec:leak}
+
+The first version of the real concept shift removed a centered 29-day mean. A
+centered mean uses the next 14 days, so part of the future of the original series
+entered the past of the shifted one. A placebo test found the problem: on series
+whose future noise is unpredictable, a regression of that noise on the past of the
+shifted series must have $R^2 = 0$, and it had $R^2 = 0.11$. With a mean of past
+values only, $R^2$ was 0. All the real concept forecasts were recomputed, and the
+answer to H2b changed.
+
+% ==============================================================================
+\subsection{Limitations}
+\label{sec:limitations}
+
+The main limitations are:
+
+\begin{itemize}
+  \item \textbf{Three real domains} give little power to test agreement, and no
+    significance at the domain level. The 12 series of a domain share dates, so
+    the intervals over series are too narrow.
+  \item \textbf{Injected shifts are idealized}: a covariate shift of $+100\%$ is
+    large, and it has no natural meaning for a temperature.
+  \item \textbf{Real concept drift has no oracle}, so a harder problem cannot be
+    separated from a worse model; models can only be compared on the same data.
+  \item \textbf{The classical models are fit once} and do not scale the window,
+    by design. Prophet cannot be scaled this way, since it ignores the recent
+    values.
+  \item \textbf{Contamination}: the test period is after the release of the
+    weights, but the clean period (400 steps) and four of the five real events are
+    before it. This matters for the clean accuracy, the label shift, and the choice
+    by accuracy.
+  \item \textbf{Label shift measures mostly the difficulty of the targets}: in the
+    clean windows the error grows with the level of the target on energy and
+    finance, and falls with it on weather. The label degradation has the same sign
+    for all the models, so it says little about the robustness of a model.
+  \item \textbf{Post-hoc choices}: the label weights changed after partial
+    results. The scaled ablation models, the units, the other dates, the domain
+    cells, the harmful alarms, the $t$-tests of the flips, and more bootstrap
+    draws were added after the first results.
+  \item \textbf{Model settings}: the ESN uses one seed (with seeds 0 to 5 its
+    settled covariate damage at severity 1 is 422\% to 670\% on energy, and 0\% for
+    \code{esn\_scaled} with every seed); small versions of Chronos-Bolt and Moirai
+    are used, without fine-tuning.
+  \item \textbf{Decisions}: the choice of question 4 is not resampled, so its
+    intervals ignore that the choice could change with other data. The alarm
+    policy waits 14 steps after an alarm before it retrains, while the schedule
+    does not wait, and neither the delay nor the window was tuned.
+  \item \textbf{Many comparisons}: only the flips of question 1 have a correction,
+    within each shift and phase.
+  \item \textbf{Scope}: robust training against shift, early warning with an
+    autoencoder, and a causal analysis of the shifts, which the project
+    description mentions, were not done. The UCR archive~\cite{dau2018ucr} was not
+    used since it is for classification.
+\end{itemize}

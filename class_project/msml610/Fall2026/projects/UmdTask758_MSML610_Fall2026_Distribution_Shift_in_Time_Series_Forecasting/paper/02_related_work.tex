@@ -1,0 +1,30 @@
+% ##############################################################################
+\section{Related Work}
+\label{sec:related_work}
+
+\textbf{Foundation models.} Chronos~\cite{ansari2024chronos},
+TimesFM~\cite{das2023timesfm}, and Moirai~\cite{woo2024moirai} are zero-shot
+forecasters. The original Chronos scales each context by the mean of its absolute
+values. Chronos-Bolt, which is used here, subtracts the mean of each context and
+divides by its standard deviation (instance normalization). The ablation models
+\code{arima\_scaled} and \code{esn\_scaled} of this work apply the first and the
+second scaling, respectively.
+
+\textbf{Evaluation under change.} LiveHouse-TS~\cite{wen2026livehouse} ranks
+foundation models on live data and finds that stability over time reorders the
+static rankings. Simeone~\cite{simeone2026energy} tests foundation models on
+energy load under real shifts: the errors fell during the COVID lockdowns and rose
+by 128\% to 172\% during Winter Storm Uri.
+
+\textbf{Concept drift and detection.} Gama et al.~\cite{gama2014survey} define
+concept drift as a change of the joint distribution, and recommend counting false
+alarms only where there is no drift. Bifet and Gavald\`a~\cite{bifet2007adwin}
+introduce ADWIN, for values in $[0, 1]$. Grundy et al.~\cite{grundy2025online}
+monitor forecast errors, and note that a model that fully adapts leaves no lasting
+change to detect.
+
+\textbf{Retraining.} Poenaru-Olaru et al.~\cite{poenaru2025prepared} find that
+retraining on drift is about as accurate as periodic retraining, except when the
+data changes rapidly.
+
+The literature search for this work was brief, so no claim of priority is made.

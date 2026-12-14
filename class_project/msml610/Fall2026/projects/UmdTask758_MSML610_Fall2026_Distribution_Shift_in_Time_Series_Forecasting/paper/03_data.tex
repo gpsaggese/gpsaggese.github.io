@@ -1,0 +1,45 @@
+% ##############################################################################
+\section{Data}
+\label{sec:data}
+
+Table~\ref{tab:datasets} lists the four datasets. The real datasets have 12 daily
+series each; the synthetic dataset has a known oracle error.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \caption{Datasets.}
+  \label{tab:datasets}
+  \small
+  \begin{tabularx}{\linewidth}{lXXX}
+    \toprule
+    Dataset & Series & Source & Property \\
+    \midrule
+    Energy & 12 balancing authorities, daily demand & EIA-930, 2019--2026 & Strong seasonality \\
+    Finance & 12 assets, daily Parkinson volatility & Yahoo Finance, 2015--2026 & Noise and jumps \\
+    Weather & 12 stations, daily maximum temperature & NOAA GHCN, 2015--2026 & Yearly cycle \\
+    Synthetic & 20, plus 40 used only for false alarms & AR(1) with weekly season & Known oracle error \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\end{samepage}
+
+The data are cleaned as follows:
+
+\begin{itemize}
+  \item \textbf{Reporting errors}: the energy data have errors in single hours,
+    e.g., up to 9971~GW for TVA, whose median is 18~GW. A causal rule masks the
+    days that they distort: 8 days in energy and 1 in weather.
+  \item \textbf{Gaps}: gaps, including the masked days, are filled with the last
+    value: 65 days in energy (31 of them for FPL, at most 13 in a row), 2 in
+    weather, and none in finance.
+  \item \textbf{Repeated values}: in SWPP, 24 days after the shift date repeat the
+    value of the previous day, against at most 3 in the other energy series. The
+    cleaning filled only 2 SWPP days, so the repeats come from the source. Without
+    SWPP the comparison of the families gives the same answers.
+  \item \textbf{Revisions}: EIA revises its data. A new download on Dec 4 changed 2
+    of 34704 daily energy values, both after the last date that the study uses
+    (2026-06-29).
+  \item \textbf{Volatility}: the volatility of an asset is computed from the high
+    and the low of a single day, which avoids overlapping windows.
+\end{itemize}

@@ -1,0 +1,45 @@
+% ##############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+A forecasting model keeps producing values after the data that it forecasts
+changes, and nothing in its output signals the change. When electricity demand or
+market volatility moves to a new regime, the forecasts can be wrong for weeks before
+the error becomes visible. Pretrained foundation models for time series are
+expected to generalize beyond their training data, but it is not clear whether
+this makes them more robust to such changes than classical models.
+
+This work studies four questions:
+
+\begin{itemize}
+  \item \textbf{Predictability (Q1)}: whether the ranking of models by robustness
+    in one domain predicts the ranking in another domain.
+  \item \textbf{Families (Q2)}: whether foundation models degrade less than
+    classical models under a change of scale, and not less under a change of the
+    dynamics.
+  \item \textbf{Early warning (Q3)}: whether drift detectors applied to the
+    forecast errors alarm before a rolling error visibly rises.
+  \item \textbf{Decisions (Q4)}: whether choosing a model by robustness beats
+    choosing it by accuracy, and whether retraining on alarms is nearly as good
+    as retraining on a schedule.
+\end{itemize}
+
+The contribution is to measure damage, recovery, and detectability together, under
+controlled shifts, with an adjustment for problems that become harder for any
+model. Each shifted series is compared with an unshifted twin on the same dates,
+which separates the effect of the shift from the effect of the season.
+
+The hypotheses and their thresholds were written in the project log
+(\code{progress.md}) on Dec 2, before the final runs. The log was placed under
+version control only after the results, so this order of events cannot be verified
+from the version history. Several analyses were added after the first results;
+Sec.~\ref{sec:method} and Sec.~\ref{sec:discussion} label them as post-hoc or
+exploratory.
+
+The rest of the paper is organized as follows. Sec.~\ref{sec:related_work} reviews
+related work, Sec.~\ref{sec:data} describes the data, Sec.~\ref{sec:method} the
+shifts, models, measures, and hypotheses, Sec.~\ref{sec:results} the results,
+Sec.~\ref{sec:discussion} the limitations, and Sec.~\ref{sec:conclusion}
+concludes. The code, the stored results, and a longer report are in the
+\href{https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting}{project
+directory}.
