@@ -120,7 +120,7 @@ The single `Dockerfile` ships three base-image sections; exactly one is active.
 Keep the template's exclusions and add project-specific ones. Critically, **do not ship data into the image**: exclude `data/`, `*.csv`, `*.pkl`, `*.parquet`, alongside the usual `__pycache__/`, `.venv/`, `.ipynb_checkpoints/`, `.git/`, `*.log`. Cached price data lives in a mounted `data/` directory, not in the image.
 
 ### 4.6 — Build, run, and work in the container
-- **Build:** `./docker_build.sh` (add `--no-cache` for a clean rebuild). Smoke-test with `./docker_bash.sh ls`.
+- **Build:** `./docker_build.sh`, or `./docker_build.sh -- --no-cache` for a clean rebuild (without the `--`, the script only prints its help). Smoke-test with `./docker_bash.sh ls`.
 - **Interactive shell:** `./docker_bash.sh` — mounts the current directory as `/data` inside the container.
 - **Run a script / command:** `./docker_cmd.sh python <script>.py ...`; for the unit tests, use the command in §4.4, which installs the extra packages and `pytest` first.
 - **JupyterLab:** `./docker_jupyter.sh`, then open `http://localhost:8888`. Use `-p <port>` for a custom port and `-u` for vim keybindings.
@@ -188,12 +188,15 @@ Your analogues: `nevergrad.API.ipynb`, `nevergrad.example.ipynb`, `nevergrad_uti
 
 ### 5.6 — Pull Request workflow
 - Open a **PR** (from your fork's branch → upstream `master`, per §5.0) named the same as your branch; reference the issue number.
-- **Auto-close the issue on merge:** put `Fixes gpsaggese/gpsaggese.github.io#598` at the **start of a line** in the PR description (`how_to_contribute.md`) — the `Fixes` keyword only triggers from line start, and the `owner/repo#` prefix is required because the PR lives in a fork, not in the issue's repo.
+- **Auto-close the issue on merge:** put `Fixes gpsaggese/gpsaggese.github.io#598` at the **start of a line** in the PR description (`how_to_contribute.md`) — the `Fixes` keyword only triggers from line start, and the `owner/repo#` prefix is required because the PR lives in a fork, not in the issue's repo. **Only the final PR uses `Fixes`.** A checkpoint PR says `Part of gpsaggese/gpsaggese.github.io#598` instead, so merging it leaves the issue open.
 - Add your **TAs and `@gpsaggese`** as reviewers — in the PR's **Reviewers** field, not Assignees (`how_to_contribute.md`); assign the PR to yourself.
 - **Link each commit to the upstream issue:** end the commit subject with `(gpsaggese/gpsaggese.github.io#598)` so fork commits cross-link to issue #598. (The guideline writes this prefix as `gpsaggese/umd_classes#…`; the real repo slug is `gpsaggese.github.io`.)
 - **Commit regularly** (not one dump at the end); expect intermediate review feedback.
 - **Don't let reviewer latency stall you.** The Agile checkpoint model assumes `@gpsaggese` and the TAs review on a useful cadence, which you don't control. Open the draft PR **early**, ping reviewers proactively, and if Checkpoint PR #1 (~Nov 2) sits unreviewed, **keep working on the next incremental branch anyway** — never treat "waiting for review" as idle time.
 - After a checkpoint PR is merged, continue on an **incremental branch** (`..._1`, `..._2`, …).
+  - **Deviation (Dec 13):** `UmdTask598_MSML610_Fall2026_Nevergrad_1` started before Checkpoint PR #1 (#600) was reviewed, because only 5 days remained. This keeps #600 unchanged while it is under review.
+  - **If #600 is merged:** merge upstream `master` into `..._1`, keeping the versions of `..._1` on conflicts (upstream squash-merges, so Git sees the same files as new), then open the final PR from `..._1`.
+  - **If #600 is still open on Dec 18:** push `..._1` onto the original branch, so #600 becomes the final PR, and change its first line to `Fixes`.
 - Keep PRs clean: meaningful commit messages, scoped changes, no stray debug/temp files.
 
 ---
