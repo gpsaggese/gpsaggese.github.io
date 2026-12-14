@@ -11,7 +11,7 @@ PROCESSED_DIR = DATA_DIR / "processed"
 
 # SEC API identification
 # Replace with your actual name and email before making SEC requests.
-USER_AGENT = "EarningsPipeline/1.0 Your Name your_email@example.com"
+USER_AGENT = "EarningsPipeline/1.0 Mason Lam masonlam154@gmail.com"
 
 # Historical price range
 START_DATE = "2020-01-01"

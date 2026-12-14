@@ -135,7 +135,7 @@ def create_random_forest_model(
                 min_samples_leaf=min_samples_leaf,
                 max_features=max_features,
                 random_state=random_state,
-                n_jobs=-1
+                n_jobs=2
             ))
         ]
     )
@@ -176,7 +176,7 @@ def tune_random_forest(X_train, y_train, train_dates, train):
             ]
 
             model = create_random_forest_model(
-                n_estimators=300,
+                n_estimators=100,
                 max_depth=params["max_depth"],
                 min_samples_leaf=params["min_samples_leaf"],
                 max_features=params["max_features"]
@@ -214,6 +214,8 @@ def tune_random_forest(X_train, y_train, train_dates, train):
 
     if pd.isna(best_params["max_depth"]):
         best_params["max_depth"] = None
+    else:
+        best_params["max_depth"] = int(best_params["max_depth"])
 
     best_params["min_samples_leaf"] = int(
         best_params["min_samples_leaf"]
@@ -512,7 +514,7 @@ def main():
         scoring="neg_mean_absolute_error",
         n_repeats=30,
         random_state=42,
-        n_jobs=-1
+        n_jobs=2
     )
 
     importance_df = pd.DataFrame({

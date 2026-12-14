@@ -4,13 +4,10 @@ import numpy as np
 
 from pathlib import Path
 
-PREDICTIONS_PATH = Path(
-    "/app/data/processed/test_predictions.csv"
-)
+from src.config import PROCESSED_DIR
 
-FEATURES_PATH = Path(
-    "/app/data/processed/earnings_features.csv"
-)
+PREDICTIONS_PATH = PROCESSED_DIR / "test_predictions.csv"
+FEATURES_PATH = PROCESSED_DIR / "earnings_features.csv"
 
 
 def main():
