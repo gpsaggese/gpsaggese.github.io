@@ -19,7 +19,7 @@ import pprint
 import shutil
 import unittest.mock as umock
 import zipfile
-from typing import Any, Optional, Union
+from typing import Any, Optional, Tuple, Union
 
 import nevergrad as ng
 import numpy as np
@@ -2250,6 +2250,158 @@ class Test_make_parametrization(hunitest.TestCase):
             )
             # Check outputs.
             self.assertEqual(child.satisfies_constraints(), expected)
+
+
+# #############################################################################
+# Test_run_optimizer
+# #############################################################################
+
+
+def _get_random_returns() -> pd.DataFrame:
+    """
+    Build 60 business days of random returns for `nvutils.TICKERS`.
+    """
+    rng = np.random.default_rng(0)
+    values = rng.normal(0.0004, 0.01, size=(60, len(nvutils.TICKERS)))
+    index = pd.bdate_range("2020-01-01", periods=60)
+    return pd.DataFrame(values, index=index, columns=nvutils.TICKERS)
+
+
+def _is_dominated(row: pd.Series, table: pd.DataFrame) -> bool:
+    """
+    Check whether some portfolio of `table` dominates `row`.
+    """
+    no_worse = (table["volatility"] <= row["volatility"]) & (
+        table["net_return"] >= row["net_return"]
+    )
+    better = (table["volatility"] < row["volatility"]) | (
+        table["net_return"] > row["net_return"]
+    )
+    return bool((no_worse & better).any())
+
+
+class Test_run_optimizer(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.run_optimizer()`.
+    """
+
+    def helper(
+        self, name: str, *, seed: int = 0
+    ) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        # Prepare inputs.
+        returns = _get_random_returns()
+        # Run test.
+        return nvutils.run_optimizer(name, returns, 100, 50, seed)
+
+    def test1(self) -> None:
+        """
+        Test that each row's losses belong to its weights and frequency.
+        """
+        returns = _get_random_returns()
+        for name in ["NGOpt", "RandomSearch"]:
+            history, front = self.helper(name)
+            self.assertEqual(len(history), 100)
+            for _, row in pd.concat([history, front]).iterrows():
+                weights = row[nvutils.TICKERS].to_numpy(dtype=float)
+                # Check outputs.
+                nvutils.check_weights(weights, len(nvutils.TICKERS))
+                self.assertLessEqual(weights.max(), 0.40)
+                actual = nvutils.portfolio_losses(
+                    weights, row["rebal"], returns, 50
+                )
+                np.testing.assert_allclose(
+                    actual, [row["volatility"], -row["net_return"]]
+                )
+
+    def test2(self) -> None:
+        """
+        Test that the front holds exactly the non-dominated candidates.
+        """
+        for name in ["NGOpt", "RandomSearch"]:
+            history, front = self.helper(name)
+            # Prepare outputs.
+            is_best = ~history.apply(_is_dominated, axis=1, table=history)
+            expected = history[is_best].drop_duplicates(
+                ["volatility", "net_return"]
+            )
+            expected = expected.sort_values("volatility", ignore_index=True)
+            # Check outputs.
+            np.testing.assert_allclose(
+                front[["volatility", "net_return"]],
+                expected[["volatility", "net_return"]],
+            )
+
+    def test3(self) -> None:
+        """
+        Test that the seed alone decides the run.
+        """
+        history1, front1 = self.helper("NGOpt")
+        np.random.random()
+        history2, front2 = self.helper("NGOpt")
+        history3, _ = self.helper("NGOpt", seed=1)
+        # Check outputs.
+        pd.testing.assert_frame_equal(history1, history2)
+        pd.testing.assert_frame_equal(front1, front2)
+        self.assertFalse(history1.equals(history3))
+
+
+# #############################################################################
+# Test_hypervolume_2d
+# #############################################################################
+
+
+# Points as (volatility, net return). C dominates A; B, C, and E are used to
+# build small fronts whose areas are easy to compute strip by strip.
+_A = (0.1536, 0.0906)
+_B = (0.0970, 0.0725)
+_C = (0.1311, 0.1189)
+_E = (0.1000, 0.1200)
+
+
+class Test_hypervolume_2d(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.hypervolume_2d()`.
+    """
+
+    def helper(
+        self, points: list, expected: float, *, reference: Optional[list] = None
+    ) -> None:
+        # Prepare inputs.
+        front = pd.DataFrame(points, columns=["volatility", "net_return"])
+        before = front.copy()
+        reference = reference or nvutils.REFERENCE_LOSSES
+        # Run test.
+        actual = nvutils.hypervolume_2d(front, reference)
+        # Check outputs.
+        self.assertAlmostEqual(actual, expected)
+        pd.testing.assert_frame_equal(front, before)
+
+    def test1(self) -> None:
+        """
+        Test two strips: B up to C, then C up to the worst volatility.
+        """
+        # 0.0341 * 0.1725 + 0.2689 * 0.2189.
+        self.helper([_B, _C], 0.06474446)
+
+    def test2(self) -> None:
+        """
+        Test a narrow first strip.
+        """
+        # 0.0030 * 0.1725 + 0.3000 * 0.2200.
+        self.helper([_B, _E], 0.0665175)
+
+    def test3(self) -> None:
+        """
+        Test that row order doesn't matter and a dominated point adds nothing.
+        """
+        self.helper([_C, _A, _B], 0.06474446)
+
+    def test4(self) -> None:
+        """
+        Test that both values of the reference are used.
+        """
+        # 0.0341 * 0.2725 + 0.3689 * 0.3189.
+        self.helper([_B, _C], 0.12693446, reference=[0.50, 0.20])
 
 
 # #############################################################################

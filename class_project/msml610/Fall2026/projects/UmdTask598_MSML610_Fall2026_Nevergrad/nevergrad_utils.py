@@ -42,6 +42,9 @@ START_DATE = "2006-01-01"
 END_DATE = "2026-01-01"
 MAX_WEIGHT = 0.40
 
+# The worst corner of the two losses: Nevergrad's reference point.
+REFERENCE_LOSSES = [0.40, 0.10]
+
 PRICES_PATH = "data/etf_prices.csv"
 PROVENANCE_PATH = "data_provenance.json"
 
@@ -682,6 +685,59 @@ def make_parametrization(num_assets: int, seed: int) -> ng.p.Dict:
     param.random_state.seed(seed)
     return param
 
+def _to_row(value: dict, losses: List[float], tickers: List[str]) -> dict:
+    """
+    Turn candidate into a table row, flipping the return's sign back.
+    """
+    row = {
+        "volatility": float(losses[0]),
+        "net_return": -float(losses[1]),
+        "rebal": value["rebal"]
+    }
+    weights = to_weights(value["weights"])
+    row.update(zip(tickers, weights.tolist()))
+    return row
+
+def run_optimizer(
+    name: str,
+    train_returns: pd.DataFrame,
+    budget: int,
+    cost_bps: float,
+    seed: int
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Return every evaluated candidate and the Pareto front.
+    
+    Both have one portfolio per row, with columns `volatility`, `net_return`,
+    `rebal`, and one weight per asset.
+    """
+    tickers = list(train_returns.columns)
+    param = make_parametrization(len(tickers), seed)
+    opt = ng.optimizers.registry[name](parametrization = param, budget = budget)
+    opt.tell(ng.p.MultiobjectiveReference(), REFERENCE_LOSSES)
+    history = []
+    for _ in range(budget):
+        cand = opt.ask()
+        weights = to_weights(cand.value["weights"])
+        losses = portfolio_losses(
+            weights, cand.value["rebal"], train_returns, cost_bps
+        )
+        opt.tell(cand, losses)
+        history.append(_to_row(cand.value, losses, tickers))
+    front = [_to_row(c.value, c.losses, tickers) for c in opt.pareto_front()]
+    front = pd.DataFrame(front).sort_values("volatility", ignore_index = True)
+    return pd.DataFrame(history), front
+
+def hypervolume_2d(front: pd.DataFrame, reference: List[float]) -> float:
+    """
+    Compute the area between a front and the worst corner.
+    """
+    front = front.sort_values("volatility")
+    widths = np.diff(front["volatility"].to_numpy(), append=reference[0])
+    best_returns = np.maximum.accumulate(front["net_return"].to_numpy())
+    heights = best_returns + reference[1]
+    return float(np.sum(widths * heights))
+    
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
 # #############################################################################
