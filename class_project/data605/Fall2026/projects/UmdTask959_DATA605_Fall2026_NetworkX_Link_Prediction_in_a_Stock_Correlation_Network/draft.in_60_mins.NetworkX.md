@@ -19,12 +19,13 @@ whether its structure predicts which stocks become linked a year later.
 ## Tutorial in 30 Seconds
 
 NetworkX is a pure Python library to build graphs and run graph algorithms on
-them.
+them (its [wheel on PyPI](https://pypi.org/project/networkx/#files) is tagged
+`py3-none-any`).
 
 Key capabilities:
 
 - **Plain data model**:
-  - Any hashable Python object can be a node
+  - Any hashable Python object except `None` can be a node
   - Nodes and edges carry attributes in dictionaries
 - **Algorithms**: shortest paths, centrality, community detection, and link
   prediction as module functions

@@ -204,8 +204,7 @@ print("small_components=", [sorted(c) for c in components[1:] if len(c) > 1])
 #   - The edge count and the mean degree are fixed the same way
 # - The degree distribution is the informative statistic
 #   - The median degree is below the mean
-#     - So a few tickers hold many of the edges, while many tickers have one or
-#       none
+#   - 22 tickers have 20 or more edges, and 25 have at most one
 #   - Isolated tickers have no pair in the top 10%
 #     - So link prediction scores based on shared neighbors are zero for every
 #       pair that involves them
@@ -240,7 +239,7 @@ utils.plot_degree_histogram(graph_2024)
 #     distribution
 # - Read the tickers named in the title
 #   - Observe that the three highest-degree tickers are two industrial companies
-#     and one materials company
+#     and one materials company (`GICS Sector` in `data/constituents.csv`)
 
 # %% [markdown]
 # **Implementation** `plot_degree_histogram(graph, figsize=None)`
@@ -421,7 +420,7 @@ display(scores_2024.head().round(3))
 # - ROC-AUC: probability that a new link scores higher than a pair that stays
 #   unlinked
 #   - 0.5 is chance
-# - Average precision: how many of the top-ranked pairs are really new links
+# - Average precision: precision averaged over the ranks of the new links
 #   - Chance is the share of positives, about 0.06 here
 # - Both are reported because the positives are rare
 #   - ROC-AUC can be high while most of the top-ranked pairs are still wrong
@@ -497,7 +496,8 @@ new_pairs = scores_2024[scores_2024["new_link"] == 1]
 
 print("no_shared_neighbor=", (new_pairs["adamic_adar"] == 0).sum())
 # Outcome: 64 of the 259 new links. `adamic_adar` and `jaccard` give them 0, so
-# these two scores cannot rank them.
+# these two scores cannot tell them apart from the other pairs without a shared
+# neighbor.
 
 # %% [markdown]
 # ## Cell 4.4: Check How Often Same-Sector Pairs Were Already Linked

@@ -81,7 +81,7 @@ except ImportError:
 #
 # | Object | Description | Comments |
 # |--------|-------------|----------|
-# | `nx.Graph()` | Undirected graph | Nodes are any hashable object |
+# | `nx.Graph()` | Undirected graph | Nodes are any hashable object except `None` |
 # | `G.add_edge(u, v, weight=w)` | Add an edge and its attributes | Adds missing nodes |
 # | `G.nodes[n]`, `G.edges[u, v]` | Attribute dictionaries | Plain `dict`, read and write |
 # | `G.adj`, `G.degree` | Views of the graph | Live: they follow later changes |
@@ -315,8 +315,8 @@ centrality = pd.DataFrame(
 
 display(centrality.round(3))
 # Outcome: `C` ranks first on degree, betweenness, and closeness, since it
-# connects the two ends; on PageRank `B` edges ahead, because `nx.pagerank()`
-# uses the `weight` attribute by default and `B` has the two strongest links.
+# connects the two ends; on PageRank `B` edges ahead. `nx.pagerank()` uses the
+# `weight` attribute by default, and `B` has the two strongest links.
 
 # %% [markdown]
 # ## Cell 3.3: Communities
@@ -436,7 +436,8 @@ hintros.print_obj_info(utils.plot_graph)
 # - Algorithms:
 #   - Live in the `nx` module
 #   - Take the graph as first argument
-# - The same call works on any graph class
+# - The same call can work on more than one graph class, e.g., `nx.has_path()` on
+#   `Graph` and `DiGraph`
 
 # %%
 # Run the same function on the undirected and the directed graph.
@@ -448,7 +449,7 @@ print("nx.has_path(D, 'E', 'A')=", nx.has_path(D, "E", "A"))
 # ## Cell 4.2: Results Are Dictionaries or Iterators
 #
 # - Node-level results are a `dict` keyed by node
-# - Pair-level results are lazy iterators over the requested pairs
+# - Link prediction scores are lazy iterators over the requested pairs
 
 # %%
 # Show the result types of a node-level and a pair-level function.
@@ -497,15 +498,19 @@ print("path=", nx.shortest_path(G, "A", "E", weight=weight))
 #
 # - igraph and NetworKit:
 #   - Run compiled code
+#     - [igraph](https://python.igraph.org/en/stable/) in C
+#     - [NetworKit](https://networkit.github.io/) in C++
 #   - Number the nodes from 0, so a NetworkX graph is converted first
 # - The scores are compared without normalization
 #   - NetworkX: `normalized=False`, since it normalizes by default
-#   - igraph: the method never normalizes
+#   - igraph: [the method](https://python.igraph.org/en/stable/api/igraph.GraphBase.html#betweenness)
+#     has no normalization option
 #   - NetworKit: `normalized=False`
 #     - The scores are divided by 2, since it counts every path of an undirected
 #       graph in both directions
 # - SNAP is left out, since:
-#   - `snap-stanford` 6.0.0 supports Python only up to 3.9
+#   - `snap-stanford` 6.0.0 supports Python only up to 3.9 ([files on
+#     PyPI](https://pypi.org/project/snap-stanford/6.0.0/#files))
 #   - This image uses Python 3.12
 
 # %%
@@ -556,7 +561,7 @@ print("same scores=", (scores.nunique(axis=1) == 1).all())
 # - NetworKit is measured:
 #   - With one thread
 #   - With one thread per logical core
-# - The other two run this algorithm on one core
+# - The other two are called without a thread setting
 # - The function stops if the scores of the libraries differ, on the scale of
 #   Cell 6.1
 
@@ -602,8 +607,8 @@ speedup = times.rdiv(times["NetworkX"], axis=0)
 
 display(speedup.round(1))
 # Outcome: at 5,000 nodes igraph is 32 times faster than NetworkX. NetworKit is
-# 9 times faster with 1 thread and 97 times faster with 20, so it beats igraph
-# only by using many cores.
+# 9 times faster with 1 thread and 97 times faster with 20, so it is slower than
+# igraph with 1 thread and faster with 20.
 
 # %% [markdown]
 # ## Cell 6.4: Plot Time and Memory Against the Graph Size
@@ -619,8 +624,9 @@ display(speedup.round(1))
 utils.plot_benchmark(benchmark)
 # Outcome: the ratios between the libraries change little from 1,000 to 5,000
 # nodes. The memory is mostly the baseline: at 5,000 nodes the algorithm adds 1 to
-# 16 MB, while the baseline of NetworKit, which also loads pandas, SciPy, and
-# scikit-learn, is over 200 MB.
+# 16 MB. For NetworKit with 1 thread the baseline is 214.6 MB on the 100-node
+# stock graph and 214.5 MB at 5,000 nodes, so it comes from the library and not
+# from the graph.
 
 # %% [markdown]
 # **Practical takeaway**
@@ -639,10 +645,12 @@ utils.plot_benchmark(benchmark)
 #   - Neighbors map to edge attributes
 # - Attributes are plain dictionaries on nodes, edges, and the graph
 # - Views such as `G.degree` always show the current state
-# - Algorithms are module functions that take the graph and return a `dict` per
-#   node or a lazy iterator per pair
+# - Algorithms are module functions that take the graph
+#   - Node-level results are a `dict`
+#   - Link prediction scores are a lazy iterator
 # - `weight` is read as a distance by path algorithms
 #   - So a similarity such as a correlation has to be converted first
-# - NetworkX is fast enough for graphs of hundreds of nodes
-# - For slow algorithms on thousands of nodes, igraph and NetworKit return the
-#   same scores much faster
+# - On betweenness centrality, NetworkX needs less than 0.01 s for the 100-node
+#   stock graph and 43 s for 5,000 nodes
+#   - At 5,000 nodes igraph returns the same scores 32 times faster, and NetworKit
+#     with 20 threads 97 times faster

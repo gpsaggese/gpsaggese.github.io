@@ -79,8 +79,8 @@ of the library comparison.
   | `incomplete 2024` | 5     | GEV, Q, RDDT, SNDK, SOLV      |
   | `incomplete 2025` | 0     |                               |
 
-- `no prices` marks tickers listed after 2025, e.g., spin-offs, and
-  `incomplete 2024` marks tickers listed during 2024 or 2025
+- `no prices` marks tickers with no price in either year, and `incomplete 2024`
+  marks tickers without a price on every trading day of 2024
   - A ticker incomplete in both years is reported as `incomplete 2024`
 
 ## Sample
@@ -91,8 +91,6 @@ of the library comparison.
   step
 - The eligible tickers are sorted before the draw, so the sample depends only on
   the set of eligible tickers and the seed
-- Drawing again from `constituents.csv` with the same seed returns the same 100
-  tickers
 
 ## Limitations
 
@@ -101,8 +99,8 @@ of the library comparison.
     sample has survivorship bias: it holds only companies that were still in the
     index in 2026
   - The study asks how the correlation structure among these companies changes
-    from one year to the next, so the bias narrows the population it speaks for
-    rather than invalidating the comparison
+    from one year to the next, so the results describe these companies, not the
+    index as it was in 2024
 - `yfinance` is an unofficial interface to Yahoo Finance; prices can be revised and
   tickers can change. The cached files fix the inputs of the analysis
 

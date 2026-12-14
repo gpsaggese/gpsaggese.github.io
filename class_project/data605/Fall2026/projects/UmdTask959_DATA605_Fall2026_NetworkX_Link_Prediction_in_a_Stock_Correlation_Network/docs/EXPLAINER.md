@@ -61,8 +61,8 @@ into graphs, scores, and plots, and the notebooks show the results.
 
 Each notebook is paired with a percent-format `.py` file through Jupytext, so a
 change to a notebook can be reviewed as a change to code. The Docker files follow
-the class template, and each notebook installs its pinned packages in its first
-code cell.
+the class template, apart from one line added to the `Dockerfile` (section 12).
+Each notebook installs its pinned packages in its first code cell.
 
 `download_data.py` is the only code that downloads market data. No other code
 imports it, and the notebooks read `data/`, so every run uses the same prices.
@@ -155,14 +155,13 @@ the video. `data/README.md` records the details needed to regenerate the files.
 The sample of 100 tickers is drawn only from tickers with complete history. The
 script downloads prices for all 503 constituents, builds a trading calendar from
 the days on which at least 95% of them have a price (252 days in 2024 and 250 in
-2025), and keeps a ticker only if it has a price on every one of those days. Eight
-tickers fail: three have no prices at all because they were listed after 2025
-(FDXF, HONA, VYLR), and five were listed during 2024 or 2025 (GEV, Q, RDDT, SNDK,
-SOLV). The 100 are then drawn without replacement from the remaining 495, with the
-seed fixed at 42. Excluding before drawing means the sample can never come up
-short, and sorting the pool before the draw makes the sample depend only on the
-set of eligible tickers and the seed. Drawing twice from the cached file gives the
-same 100 tickers.
+2025), and keeps a ticker only if it has a price on every one of those days.
+Eight tickers fail: three have no prices in either year (FDXF, HONA, VYLR), and
+five have an incomplete 2024 (GEV, Q, RDDT, SNDK, SOLV). The 100 are then drawn
+without replacement from the remaining 495, with the seed fixed at 42. Excluding
+before drawing means the sample can never come up short, and sorting the pool
+before the draw makes the sample depend only on the set of eligible tickers and
+the seed.
 
 The constituents list writes share classes with a dot (`BRK.B`) and Yahoo Finance
 with a dash (`BRK-B`). The script converts the symbol only for the download and
@@ -174,9 +173,10 @@ The constituents list is the index as of the download date, not as of 2024. A
 company that left the S&P 500 during 2024 or 2025 cannot be drawn, so the sample
 has survivorship bias: it contains only companies that were still in the index in
 late 2026. The study compares the correlation structure of the same companies in
-two consecutive years, so the bias narrows the population the results describe
-rather than invalidating the comparison. A point-in-time constituents list would
-remove it and is outside the scope of this project.
+two consecutive years, so the results describe these companies, not the index as
+it was in 2024. A point-in-time constituents list would reduce the bias but not
+remove it, since the sample also needs complete prices in both years. It is
+outside the scope of this project.
 
 ## 5. Graph construction
 
@@ -184,8 +184,7 @@ The graph for a year starts from the daily log returns
 $r_t = \log(P_t / P_{t-1})$ of the 100 tickers. Returns are computed within the
 year only: the first trading day has no return, so 2024 gives 251 returns and no
 information from one year enters the graph of the other. Log returns are used
-because they add up over time and are closer to symmetric than simple returns,
-which suits a correlation measure.
+because they add up over time.
 
 The Pearson correlation of every pair of tickers gives a 100 by 100 matrix and
 4,950 distinct pairs. In 2024 the average pairwise correlation is 0.19 and the
@@ -196,14 +195,13 @@ correlations are weak in this sample, the most negative being -0.28, so no pair
 that a ranking by absolute value would add is lost. Ties in the ranking are broken
 by ticker name, so the graph is identical on every run.
 
-Ranking pairs and keeping a fixed share, instead of cutting at a fixed correlation
-value, gives both years a graph with the same number of edges even if the overall
-level of correlation changes between them. That matters for the prediction task:
-with a fixed cutoff, a year with higher market-wide correlation would gain edges
-everywhere, and the labels would reflect the market level rather than the
-structure. The cost is that the correlation cutoff itself moves; in 2024 it is
-0.37. The share of 10% follows the project description, and how the results
-depend on it is a stretch item.
+Ranking pairs and keeping a fixed share, instead of cutting at a fixed
+correlation value, gives both years a graph with the same number of edges even if
+the overall level of correlation changes between them. That matters for the
+prediction task: the 2025 graph has a cutoff of 0.51, so at the 2024 cutoff of
+0.37 it would have more than 495 edges. The cost is that the cutoff itself moves
+from one year to the next. The share of 10% follows the project description, and
+how the results depend on it is a stretch item.
 
 Every ticker is a node, including those with no edge, and each node carries its
 GICS sector as the `sector` attribute. Keeping isolated tickers matters later:
@@ -226,19 +224,19 @@ The statistics of the 2024 graph:
 The density is 0.10 by construction: 495 of 4,950 possible pairs are linked
 because the method links exactly that share. It says nothing about the data, and
 neither do the edge count or the mean degree of 9.9, which follow from the same
-choice. The degree distribution is the informative statistic. It is strongly right
-skewed: the median degree of 6 is well below the mean, 25 tickers have at most one
-edge and 11 have none, while 22 tickers have 20 or more and the highest, IEX, has
-35. A few highly connected tickers, mostly industrials, materials, and financials,
-account for a large share of the edges. Apart from the 11 isolated tickers and one
-separate pair (COR and MCK, two drug distributors), every ticker belongs to a
-single component of 87. Sector explains part of the structure but not most of it:
-30% of the edges join two tickers of the same sector.
+choice. The degree distribution is the informative statistic. It is strongly
+right skewed: the median degree of 6 is well below the mean, 25 tickers have at
+most one edge and 11 have none, while 22 tickers have 20 or more. The three
+highest are IEX (35) and CAT (33), both industrials, and MLM (33), a materials
+company. Apart from the 11 isolated tickers and one separate pair (COR and MCK,
+two health care distributors), every ticker belongs to a single component of 87.
+Sector explains part of the structure but not most of it: 30% of the edges join
+two tickers of the same sector.
 
 This shape has a direct consequence for the scores in the next sections. The
 Jaccard coefficient and the Adamic-Adar index count shared neighbors, so they are
-zero for every pair that involves an isolated or nearly isolated ticker, while
-preferential attachment, the product of the two degrees, favors pairs of hubs.
+zero for every pair that involves an isolated ticker, while preferential
+attachment, the product of the two degrees, favors pairs of hubs.
 
 ## 6. The prediction problem
 
@@ -277,8 +275,8 @@ from how strongly the linked pairs move together.
   correlated with the same other stocks will become correlated with each other,
   and it scales that overlap by how many links the two have in total.
 - The Adamic-Adar index also counts shared neighbors, but weights each one by
-  $1 / \log(\text{degree})$. A shared neighbor with few links is stronger
-  evidence than a hub that is linked to everything.
+  $1 / \log(\text{degree})$. It treats a shared neighbor with few links as
+  stronger evidence than a hub that is linked to everything.
 - Preferential attachment is the product of the two degrees. It assumes that
   well-connected stocks gain new links, whether or not they share neighbors.
 
@@ -332,7 +330,7 @@ past correlation is better at ranking all pairs:
 
 - At the top of the list, Adamic-Adar and Jaccard have a higher average precision
   than the 2024 correlation, 0.242 and 0.225 against 0.197. In the top 50, all
-  three neighbor-based scores beat it, with 24, 18, and 17 correct against 15.
+  three link prediction scores beat it, with 24, 18, and 17 correct against 15.
 - Over all pairs, the 2024 correlation has the highest ROC-AUC, 0.814, against
   0.775 for the best network score.
 
@@ -345,9 +343,10 @@ top the 259 new links land. The four link scores are compared with three
 baselines:
 
 - A random score, which shows what no information looks like.
-- The same-sector flag. Companies in one sector tend to move together, and the
-  flag needs no price data, so a network score that cannot beat it adds nothing to
-  what the sector label already says.
+- The same-sector flag. Companies in one sector tend to move together: 26% of the
+  same-sector pairs are linked in 2024, against 8% of the others (Cell 4.4 of the
+  example notebook). The flag needs no price data, so a network score that cannot
+  beat it adds nothing to what the sector label already says.
 - The 2024 correlation of the pair. This is the strongest simple competitor: a
   pair just under the cutoff needs only a small change to cross it. The network
   scores are worth computing only if the shape of the network says something that
@@ -360,14 +359,15 @@ the rank of each new link, so it is dominated by the top of the ranking, and
 chance is the share of positives, 0.058. With positives this rare, a score can
 have a high ROC-AUC while most of its top-ranked pairs are wrong.
 
-One reason the correlation ranks the whole list better is that Adamic-Adar and
-Jaccard give 0 to every pair without a shared neighbor. 64 of the 259 new links
-are such pairs, which these two scores cannot rank at all. A likely explanation
+A likely reason the correlation ranks the whole list better, which I have not
+tested, is that Adamic-Adar and Jaccard give 0 to every pair without a shared
+neighbor. 64 of the 259 new links are such pairs, which these two scores cannot
+tell apart from the other pairs without a shared neighbor. A likely explanation
 for their advantage at the top, which I have not tested, is that one pair's
-correlation over one year is a noisy measurement, while shared neighbors summarize
-many correlations at once. Preferential attachment ranks pairs of hubs first
-whether or not they have anything in common, and the same-community flag only
-splits the candidates into two groups, so it cannot order the pairs within a
+correlation over one year is a noisy measurement, while shared neighbors
+summarize many correlations at once. Preferential attachment ranks pairs of hubs
+first whether or not they have anything in common, and the same-community flag
+only splits the candidates into two groups, so it cannot order the pairs within a
 group.
 
 As a test for look-ahead, I replaced every 2025 price with a random number and ran
@@ -403,9 +403,9 @@ are named, since 100 labels would be unreadable.
 
 The figure shows something that the metrics do not: where the predictions fall.
 All the correct ones lie in the dense center of the network, mostly among
-financial, industrial, and materials companies with many links, which is where two
-stocks can share enough neighbors to score high. The stocks on the outside of the
-network, including the isolated ones, get no prediction.
+financial, industrial, and materials companies with many links, which is where
+two stocks can share enough neighbors to score high. None of the correct
+predictions involves a stock on the outside of the network or an isolated one.
 
 Of the top 50 predictions, 5 paired two stocks of the same sector, and none of
 those 5 came true, so no black line joins two stocks of one sector. Two
@@ -420,25 +420,30 @@ stocks that share a sector but have some reason not to move together.
 
 Part 6 of `networkx.API.ipynb` runs one centrality algorithm in NetworkX, igraph,
 and NetworKit on the same graphs and compares time and memory. SNAP is not
-included, because `snap-stanford` 6.0.0 supports Python only up to 3.9 and the
-class image uses 3.12.
+included, because `snap-stanford` 6.0.0 supports Python only up to 3.9 ([files on
+PyPI](https://pypi.org/project/snap-stanford/6.0.0/#files)) and the class image
+uses 3.12.
 
 The algorithm is exact, unweighted betweenness centrality. It has one correct
 answer, so the results can be checked against each other, which would be harder
-with an iterative method such as PageRank, where each library has its own stopping
-rule. It is also slow enough to separate the libraries: the work grows with the
-number of nodes times the number of edges. The edge weights are ignored because
-betweenness reads a weight as a distance, and a correlation is the opposite of one.
+with an iterative method such as PageRank, whose result depends on when it stops.
+It is also slow enough to separate the libraries: in Brandes' algorithm, which
+[NetworkX
+uses](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.centrality.betweenness_centrality.html),
+the work grows with the number of nodes times the number of edges. The edge
+weights are ignored because betweenness reads a weight as a distance, and a
+correlation is the opposite of one.
 
 The scores are compared without normalization. NetworkX normalizes by default, so
-it is called with `normalized=False`. The igraph method never normalizes. NetworKit
-is called with `normalized=False` too, and its scores are then divided by 2,
-because it counts every path of an undirected graph in both directions. On this
-scale, the score of a node is the sum, over the unordered pairs of other nodes, of
-the share of their shortest paths that pass through the node.
-`compare_libraries()` checks that the three libraries return the same score for
-every node and stops if they do not, so a time is recorded only for a correct
-result.
+it is called with `normalized=False`. The [igraph
+method](https://python.igraph.org/en/stable/api/igraph.GraphBase.html#betweenness)
+has no normalization option. NetworKit is called with `normalized=False` too, and
+its scores are then divided by 2, because it counts every path of an undirected
+graph in both directions. On this scale, the score of a node is the sum, over the
+unordered pairs of other nodes, of the share of their shortest paths that pass
+through the node. `compare_libraries()` checks that the three libraries return
+the same score for every node and stops if they do not, so a time is recorded
+only for a correct result.
 
 There are four graphs: the 2024 stock graph, and three synthetic Barabasi-Albert
 graphs with 1,000, 2,000, and 5,000 nodes. In the synthetic graphs every new node
@@ -457,15 +462,19 @@ has two columns:
   includes the baseline, so the algorithm itself adds `peak_mb - baseline_mb`
 
 Both come from the counters Linux keeps for each process, `VmRSS` and `VmHWM` in
-`/proc/self/status`, and the peak is reset just before the first run. `tracemalloc`
-is not used because it sees only memory allocated through Python, and igraph and
-NetworKit do their work in compiled code. `ru_maxrss`, the usual alternative,
-cannot be reset, so it would also count any peak reached during the import.
+`/proc/self/status`, and the peak is reset just before the first run.
+`tracemalloc` is not used because it sees only memory allocated through Python,
+and igraph and NetworKit do their work in compiled code:
+[igraph](https://python.igraph.org/en/stable/) is a C library, and the algorithms
+of [NetworKit](https://networkit.github.io/) are written in C++. `ru_maxrss`, the
+usual alternative, cannot be reset, so it would also count any peak reached
+during the import.
 
 The results below are cached in `data/benchmarks/centrality.csv`. The run took
-about 3 minutes on an Intel Core i5-13600K with 20 logical cores, inside the class
-container. NetworKit is measured twice, with 1 thread and with 20, because it is the
-only one of the three that runs this algorithm on several cores.
+about 3 minutes on an Intel Core i5-13600K with 20 logical cores, inside the
+class container. NetworKit is measured twice, with 1 thread and with 20, because
+its number of threads can be set. NetworkX and igraph are called without such a
+setting.
 
 | Library | Stock graph, 100 nodes | 1,000 nodes | 2,000 nodes | 5,000 nodes | Baseline at 5,000 nodes | Peak at 5,000 nodes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -475,18 +484,19 @@ only one of the three that runs this algorithm on several cores.
 | NetworKit, 20 threads | 0.0002 s | 0.016 s | 0.071 s | 0.45 s | 214.6 MB | 230.3 MB |
 
 On time, NetworkX is the slowest at every size. At 5,000 nodes igraph is 32 times
-faster. NetworKit is 9 times faster with 1 thread and 97 times faster with 20, so on
-one core igraph is the faster of the two, and NetworKit overtakes it only by using
-many cores. From 1,000 to 5,000 nodes, the nodes and the edges both grow 5 times, so
-the work grows about 25 times. The measured times grow 28 to 31 times, and the
+faster. NetworKit is 9 times faster with 1 thread and 97 times faster with 20, so
+it is slower than igraph with 1 thread and faster with 20. Nothing in between was
+measured. From 1,000 to 5,000 nodes, the nodes and the edges both grow 5 times,
+so the work grows about 25 times. The measured times grow 28 to 31 times, and the
 ratios between the libraries change little.
 
-On memory the order is reversed, and the reason is the libraries and not the
-algorithm. At 5,000 nodes the algorithm adds 1 to 3 MB, or 16 MB in NetworKit with
-20 threads. The rest is the baseline. NetworkX loads little besides itself, while
-importing NetworKit also loads pandas, SciPy, and scikit-learn. On graphs large
-enough for the graph itself to dominate, the order could change; these sizes do not
-show it, because NetworkX would take too long.
+On memory NetworkX is the lightest, and the differences come from the libraries
+and not the algorithm. At 5,000 nodes the algorithm adds 1 to 3 MB, or 16 MB in
+NetworKit with 20 threads. The rest is the baseline. For NetworKit with 1 thread
+the baseline is 214.6 MB on the 100-node stock graph and 214.5 MB at 5,000 nodes,
+so it comes from loading the library and not from the graph. On graphs large
+enough for the graph itself to dominate, the order could change; larger graphs
+were not measured.
 
 In practice, the speed of NetworkX does not matter for this project: on the
 100-node stock graph all three libraries finish in under 10 ms, and NetworkX has
@@ -511,7 +521,7 @@ rejected by hand.
 | 2026-12-14 | `coding.fix_empty_lines` | `networkx_utils.py` | A check for empty lines inside functions. There are none, so no code changed. | Nothing. |
 | 2026-12-14 | `coding.fix_comments` | `networkx_utils.py` | Comments on blocks of three or more lines that had none, two input and output examples in docstrings, the missing columns in the `:return:` of `compare_libraries()`, and single quotes around one file path. The code is identical apart from comments and docstrings. | Reviewed and kept. |
 | 2026-12-14 | `coding.fix_type_hints` | `networkx_utils.py` | A check of the type hints against `coding.rules.md` and a `pyright` run. The hints already use the `typing` style, so no hint changed. `pyright` reports the same 8 errors before and after the cleanup, all from the types of pandas operations. | Nothing. |
-| 2026-12-14 | `notebook.fix_logging` | `networkx.API.ipynb`, `networkx.example.ipynb`, `networkx_utils.py` | A comparison of the setup cells of both notebooks and of `init_loggers()` with `.claude/templates/notebook.template.py`. They already match, so nothing changed. | Nothing. |
+| 2026-12-14 | `notebook.fix_logging` | `networkx.API.ipynb`, `networkx.example.ipynb`, `networkx_utils.py` | A comparison of the setup cells of both notebooks and of `init_loggers()` with the class notebook template. They already match, so nothing changed. | Nothing. |
 | 2026-12-14 | `notebook.split_cells` | `networkx.API.ipynb`, `networkx.example.ipynb` | Six cells that did two tasks were split into two each: shortest path distance, communities and modularity, and the conversion to igraph and NetworKit in the API notebook; trading days and excluded tickers, degree counts and small components, and top-50 counts and flag sizes in the example notebook. Two of the new cells print values that were not printed before. | Reviewed and kept. |
 | 2026-12-14 | `notebook.split_header_cells` | `networkx.API.ipynb`, `networkx.example.ipynb` | A check that each markdown cell has at most one header and no empty lines at its edges. All 65 pass, so nothing changed. | Nothing. |
 | 2026-12-14 | `notebook.format_md_cells` | `networkx.API.ipynb`, `networkx.example.ipynb` | Bullets that joined several clauses or items with commas, `;`, or "and" became a parent bullet with nested bullets: 30 in the API notebook and 19 in the example notebook. Words changed only where the nesting needed it, a causal "so" was kept, and no code cell changed. | Reviewed and kept. |
@@ -525,9 +535,9 @@ line.
 
 ## 12. Design decisions and trade-offs
 
-- **Top 10% by rank, not a fixed cutoff**: both years get 495 edges. With a fixed
-  correlation cutoff, the market-wide rise in 2025 (average correlation 0.19 to
-  0.29) would have added edges everywhere. The cost is that the correlation an edge
+- **Top 10% by rank, not a fixed cutoff**: both years get 495 edges. The average
+  correlation rose from 0.19 to 0.29, and at the 2024 cutoff of 0.37 the 2025
+  graph would have more than 495 edges. The cost is that the correlation an edge
   requires changes between years, from 0.37 to 0.51.
 - **Density is set by the method**: it is 0.10 because 10% of the pairs are linked,
   and the edge count and mean degree are fixed the same way. The degree
@@ -572,5 +582,6 @@ line.
   larger graphs, or fewer cores could change the ratios, and the result for
   NetworKit depends directly on the number of cores.
 - **Survivorship bias**: the stocks were drawn from the S&P 500 as listed in late
-  2026, so companies that had left the index are missing. A constituents list as of
-  2024 would remove the bias.
+  2026, so companies that had left the index are missing. A constituents list as
+  of 2024 would reduce the bias but not remove it, since the sample also needs
+  complete prices in both years.
