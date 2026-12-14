@@ -46,7 +46,11 @@
   - Copy the number at the top, e.g., "508 subscribers"
 - **Last 30 Days** and **Views**
   - Dashboard → Analytics → Stats → Traffic
-  - Copy the "30d views" number and the date range shown in the date picker
+  - Copy the "30d views" number, and write the last 30 days up to yesterday as
+    the range
+  - The date picker on that page starts on an older date: it only drives the
+    "Traffic by source" table, not the 30d number. Set it to the same 30 days
+    before copying the sources
   - Views include email opens, so a week with an emailed post jumps
 - **Articles**
   - Dashboard → Publish → Posts → Published: count the posts
@@ -142,5 +146,3 @@ Weekly report, <Report Date> (numbers in the Blog_stats sheet). Highlights:
   notes with a word
 - Keep the same window rule every week, otherwise the rows can't be compared
   - The LinkedIn post numbers are the exception: they are lifetime totals
-- Substack's "30d views" date picker may start before the 30 days; copy the
-  range it shows
