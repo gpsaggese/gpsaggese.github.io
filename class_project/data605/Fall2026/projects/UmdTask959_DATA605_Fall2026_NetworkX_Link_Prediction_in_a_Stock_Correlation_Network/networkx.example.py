@@ -14,11 +14,13 @@
 # ---
 
 # %% [markdown]
-# # Link Prediction in a Stock Correlation Network
+# # NetworkX: Link Prediction in a Stock Correlation Network
 #
-# - This notebook builds a network of 100 S&P 500 stocks from the correlation of
-#   their daily log returns, and asks whether the structure of the 2024 network
-#   predicts which pairs become linked in 2025
+# - This notebook:
+#   - Builds a network of 100 S&P 500 stocks from the correlation of their daily
+#     log returns
+#   - Asks whether the structure of the 2024 network predicts which pairs become
+#     linked in 2025
 # - The pedagogical arc:
 #   - Build the 2024 graph and describe it
 #   - Score every unlinked pair and detect communities on the 2024 graph
@@ -66,8 +68,9 @@ except ImportError:
 # %% [markdown]
 # ## Cell 1.1: Load the Cached Data
 #
-# - `data/` holds the S&P 500 constituents and the adjusted close prices of 100
-#   of them, written once by `download_data.py`
+# - `data/` holds files written once by `download_data.py`:
+#   - The S&P 500 constituents
+#   - The adjusted close prices of 100 of them
 # - The 100 were drawn from the companies in the index in late 2026
 #   - Companies that had left the index are missing (survivorship bias)
 # - See `data/README.md` for the sources, the seed, and the sampling rule
@@ -83,16 +86,21 @@ print("prices.shape=", prices.shape)
 # 100 tickers.
 
 # %%
-# Show the trading days per year and the tickers left out of the sampling pool.
+# Count the trading days of each year in the cached prices.
 days_per_year = prices.index.year.value_counts().sort_index()
-excluded = constituents[~constituents["eligible"]]
 
 print("days_per_year=", days_per_year.to_dict())
+# Outcome: 252 trading days in 2024 and 250 in 2025.
+
+# %%
+# Show the tickers left out of the sampling pool.
+excluded = constituents[~constituents["eligible"]]
+
 print("eligible=", constituents["eligible"].sum())
 print("excluded=", len(excluded))
 display(excluded[["Symbol", "days_2024", "days_2025", "reason"]])
-# Outcome: 252 and 250 trading days. 8 tickers lack a complete history (3 have no
-# prices at all, 5 an incomplete 2024), so the 100 were drawn from the other 495.
+# Outcome: 8 tickers lack a complete history (3 have no prices at all, 5 an
+# incomplete 2024), so the 100 were drawn from the other 495.
 
 # %%
 # Check whether the share classes, written with a dot, were sampled.
@@ -111,8 +119,8 @@ display(
 # ## Cell 1.2: Compute the 2024 Daily Log Returns
 #
 # - The log return of day $t$ is $r_t = \log(P_t / P_{t-1})$
-# - Returns are computed within 2024 only, so the first trading day of the year
-#   has no return
+# - Returns are computed within 2024 only
+#   - So the first trading day of the year has no return
 
 # %%
 # Compute the daily log returns of the first year.
@@ -145,7 +153,8 @@ display(pair_corr_2024.describe().to_frame().T.round(2))
 #
 # - 100 tickers give $100 \cdot 99 / 2 = 4950$ pairs
 # - The 495 pairs with the highest correlation become edges
-#   - Ties are broken by ticker name, so the graph is the same on every run
+#   - Ties are broken by ticker name
+#     - So the graph is the same on every run
 # - A share of the pairs is linked, not every pair above a fixed correlation
 #   - Both years then get the same number of edges, even if all correlations rise
 # - Every ticker is a node with its GICS sector as the `sector` attribute, even if
@@ -174,26 +183,32 @@ display(stats_2024)
 # and one large component.
 
 # %%
-# Count the tickers at both ends of the degree distribution, and list the small
-# components with more than one ticker.
+# Count the tickers at both ends of the degree distribution.
 degrees_2024 = pd.Series(dict(graph_2024.degree()))
-components = sorted(nx.connected_components(graph_2024), key=len, reverse=True)
 
 print("at_most_1_edge=", (degrees_2024 <= 1).sum())
 print("at_least_20_edges=", (degrees_2024 >= 20).sum())
+# Outcome: 25 tickers have at most one edge and 22 have 20 or more.
+
+# %%
+# List the small components with more than one ticker.
+components = sorted(nx.connected_components(graph_2024), key=len, reverse=True)
+
 print("small_components=", [sorted(c) for c in components[1:] if len(c) > 1])
-# Outcome: 25 tickers have at most one edge and 22 have 20 or more. Apart from
-# the large component, the only linked tickers are `COR` and `MCK`.
+# Outcome: apart from the large component, the only linked tickers are `COR` and
+# `MCK`.
 
 # %% [markdown]
 # - The density is 0.10 by construction, not a finding
 #   - Linking the top 10% of pairs fixes 495 edges out of 4950 possible pairs
 #   - The edge count and the mean degree are fixed the same way
 # - The degree distribution is the informative statistic
-#   - The median degree is below the mean, so a few tickers hold many of the
-#     edges while many tickers have one or none
-#   - Isolated tickers have no pair in the top 10%, so link prediction scores
-#     based on shared neighbors are zero for every pair that involves them
+#   - The median degree is below the mean
+#     - So a few tickers hold many of the edges, while many tickers have one or
+#       none
+#   - Isolated tickers have no pair in the top 10%
+#     - So link prediction scores based on shared neighbors are zero for every
+#       pair that involves them
 
 # %% [markdown]
 # ## Cell 1.6: Plot the Degree Distribution
@@ -207,9 +222,9 @@ print("small_components=", [sorted(c) for c in components[1:] if len(c) > 1])
 #   - `graph_2024`: the 2024 correlation graph from Cell 1.4
 #
 # - Panels
-#   - `Degree distribution`: number of tickers for each degree, with the mean and
-#     median degree as vertical lines and the three highest-degree tickers in
-#     the title
+#   - `Degree distribution`: number of tickers for each degree
+#     - The mean and median degree as vertical lines
+#     - The three highest-degree tickers in the title
 
 # %%
 # Plot the number of tickers for each degree.
@@ -218,8 +233,8 @@ utils.plot_degree_histogram(graph_2024)
 # %% [markdown]
 # **Guided usage**
 # - Compare the bars at degree 0 and 1 with the long tail to the right
-#   - Observe about a quarter of the tickers with at most one edge, while about
-#     a fifth have 20 or more
+#   - Observe about a quarter of the tickers with at most one edge
+#   - Observe about a fifth of them with 20 or more
 # - Compare the `median` line with the `mean` line
 #   - Observe the median sit well left of the mean, the sign of a right-skewed
 #     distribution
@@ -231,8 +246,8 @@ utils.plot_degree_histogram(graph_2024)
 # **Implementation** `plot_degree_histogram(graph, figsize=None)`
 # - Reads the degree of every node with `graph.degree()`
 # - Draws one bar per degree value with `seaborn.histplot(discrete=True)`
-# - Adds the mean and median degree as vertical lines, and names the three
-#   highest-degree tickers in the title
+# - Adds the mean and median degree as vertical lines
+# - Names the three highest-degree tickers in the title
 
 # %%
 hintros.print_obj_info(utils.plot_degree_histogram)
@@ -244,7 +259,8 @@ hintros.print_obj_info(utils.plot_degree_histogram)
 # ## Cell 2.1: List the Candidate Pairs
 #
 # - A candidate is a pair of tickers not linked in 2024
-# - All scores below use the 2024 graph only; 2025 will only supply the labels
+# - All scores below use the 2024 graph only
+# - 2025 will only supply the labels
 
 # %%
 # List every unlinked pair of the 2024 graph.
@@ -352,7 +368,9 @@ print(
 # - The 2025 graph is used only for these labels
 #   - Every score is computed from 2024 data
 #   - A unit test, `Test_no_look_ahead`, replaces all 2025 prices with random
-#     numbers: every score and baseline stays the same and only the labels change
+#     numbers
+#     - Every score and baseline stays the same
+#     - Only the labels change
 
 # %%
 # Label each candidate with whether it gained a link in 2025.
@@ -366,7 +384,8 @@ print("positive_share=", round(scores_2024["new_link"].mean(), 3))
 # %% [markdown]
 # ## Cell 3.3: Count the Links That Persist
 #
-# - Both graphs have 495 edges, so each new link replaces a 2024 link that is gone
+# - Both graphs have 495 edges
+#   - So each new link replaces a 2024 link that is gone
 
 # %%
 # Count the 2024 edges that are still edges in 2025.
@@ -428,22 +447,26 @@ display(results.round(3))
 #     against 0.20 for `correlation`
 #   - `correlation` is best over the whole ranking: ROC-AUC 0.81, against 0.77 for
 #     `adamic_adar`
-# - So shared neighbors help to pick the most likely new links, but they do not
-#   order all the pairs better than the past correlation does
+# - So shared neighbors:
+#   - Help to pick the most likely new links
+#   - Do not order all the pairs better than the past correlation does
 # - `same_sector` is barely better than `random`
-#   - A likely explanation, not tested: same-sector pairs were already linked in
-#     2024 far more often (26% against 8%, Cell 4.4), so those left as candidates
-#     are the exceptions
+#   - A likely explanation, not tested:
+#     - Same-sector pairs were already linked in 2024 far more often (26%
+#       against 8%, Cell 4.4)
+#     - So those left as candidates are the exceptions
 # - All of this rests on one sample of 100 stocks, one seed, and one pair of
-#   years, so small differences between scores may not hold
+#   years
+#   - So small differences between scores may not hold
 
 # %% [markdown]
 # ## Cell 4.3: Count the Correct Predictions in the Top 50
 #
 # - For each score, count the new links among the 50 candidates it ranks highest
 # - Picking at random would get about 3 right: 50 times the share of positives
-# - The two yes/no flags tie hundreds of pairs, so ticker names decide their top
-#   50 and the count says little about the flag
+# - The two yes/no flags tie hundreds of pairs
+#   - So ticker names decide their top 50
+#   - The count says little about the flag
 
 # %%
 # Count the new links among the 50 highest-ranked pairs of every score.
@@ -457,12 +480,16 @@ top_50_correct = pd.Series(
 
 display(top_50_correct.sort_values(ascending=False).to_frame())
 print("expected_by_chance=", round(50 * scores_2024["new_link"].mean(), 1))
+# Outcome: `adamic_adar` gets 24 right, `jaccard` 18, `preferential_attachment`
+# 17, `correlation` 15, and `random` 4.
+
+# %%
+# Count the pairs that each of the two 0/1 flags marks.
 print(
     "pairs_flagged=",
     scores_2024[["same_community", "same_sector"]].sum().to_dict(),
 )
-# Outcome: `adamic_adar` gets 24 right, `jaccard` 18, `preferential_attachment`
-# 17, `correlation` 15, and `random` 4. The two flags mark 618 and 422 pairs.
+# Outcome: the two flags mark 618 and 422 pairs.
 
 # %%
 # Count the new links whose tickers had no shared neighbor in 2024.
@@ -541,8 +568,10 @@ print("same_sector correct=", correct["same_sector"].sum())
 #   - `correct_pairs`: the correct predictions from Cell 5.1
 #
 # - Panels
-#   - `Network`: tickers colored by sector and sized by 2024 degree, 2024 edges in
-#     gray, correctly predicted new links in black
+#   - `Network`:
+#     - Tickers colored by sector and sized by 2024 degree
+#     - 2024 edges in gray
+#     - Correctly predicted new links in black
 
 # %%
 # Draw the 2024 graph with the correct predictions highlighted.
@@ -564,9 +593,10 @@ utils.plot_predicted_links(graph_2024, correct_pairs, figsize=(16, 11))
 # %% [markdown]
 # **Implementation** `plot_predicted_links(graph, links, figsize=None)`
 # - Places the nodes with `nx.spring_layout()` and a fixed seed
-# - Draws the edges of the graph in gray with `nx.draw_networkx_edges()`, then the
-#   pairs in `links` in black
-# - Colors each node by sector and sizes it by degree
+# - Draws the edges of the graph in gray with `nx.draw_networkx_edges()`
+# - Draws the pairs in `links` in black
+# - Colors each node by sector
+# - Sizes each node by its degree
 # - Names only the tickers of the highlighted pairs
 
 # %%

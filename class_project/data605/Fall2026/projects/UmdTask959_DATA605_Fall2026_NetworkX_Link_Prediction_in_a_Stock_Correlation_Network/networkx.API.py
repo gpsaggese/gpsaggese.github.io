@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # NetworkX API
+# # NetworkX API Overview
 #
 # - This notebook explores the NetworkX library on a toy graph of five stocks in
 #   three sectors, linked by the correlation of their returns
@@ -71,12 +71,12 @@ except ImportError:
 # %% [markdown]
 # ## Library Overview
 #
-# - **What problem it solves**: storing a network of objects and their
-#   relationships in plain Python, and running graph algorithms on it without
-#   writing them by hand
+# - **What problem it solves**:
+#   - Storing a network of objects and their relationships in plain Python
+#   - Running graph algorithms on it without writing them by hand
 # - **Key abstraction**: a graph is a dictionary of dictionaries
-#   - Each node maps to its neighbors, and each neighbor to the attributes of
-#     the edge between them
+#   - Each node maps to its neighbors
+#   - Each neighbor maps to the attributes of the edge between them
 # - **Mental model**:
 #
 # | Object | Description | Comments |
@@ -109,7 +109,8 @@ except ImportError:
 # %% [markdown]
 # ## Cell 2.1: `Graph`
 #
-# - A `Graph` starts empty; `add_edge()` creates any node it does not know yet
+# - A `Graph` starts empty
+# - `add_edge()` creates any node it does not know yet
 # - The toy graph has five stocks `A` to `E`
 
 # %%
@@ -161,8 +162,9 @@ for line in listing.splitlines():
 # ## Cell 2.2: Node and Edge Attributes
 #
 # - Attributes are plain dictionaries attached to nodes, edges, and the graph
-# - Here: the GICS `sector` of each stock and the return `weight` of each link,
-#   i.e., the correlation of the two stocks
+# - Here:
+#   - The GICS `sector` of each stock
+#   - The return `weight` of each link, i.e., the correlation of the two stocks
 
 # %%
 # Attach a sector to each node.
@@ -224,7 +226,8 @@ G.remove_edge("B", "E")
 # %% [markdown]
 # ## Cell 2.4: `DiGraph`
 #
-# - A `DiGraph` stores directed edges: `u -> v` and `v -> u` are two edges
+# - A `DiGraph` stores directed edges
+#   - `u -> v` and `v -> u` are two edges
 # - Degree splits into `in_degree` and `out_degree`
 
 # %%
@@ -258,9 +261,10 @@ print("D.to_undirected()=", D.to_undirected())
 # - Without weights, the shortest path has the fewest edges
 # - With weights, it has the smallest sum of the `weight` attribute, read as a
 #   distance
-# - A correlation is a similarity, so it is turned into the distance
-#   $d = \sqrt{2 (1 - \rho)}$ first: $\rho = 1$ gives 0, $\rho = 0$ gives
-#   $\sqrt{2}$
+# - A correlation is a similarity, so it is first turned into the distance
+#   $d = \sqrt{2 (1 - \rho)}$
+#   - $\rho = 1$ gives 0
+#   - $\rho = 0$ gives $\sqrt{2}$
 
 # %%
 # Find the path with the fewest edges from `A` to `C`.
@@ -272,6 +276,12 @@ print("nx.shortest_path(G, 'A', 'C')=", nx.shortest_path(G, "A", "C"))
 for u, v, rho in G.edges(data="weight"):
     G.edges[u, v]["distance"] = (2 * (1 - rho)) ** 0.5
 
+print("G.edges['A', 'C']=", G.edges["A", "C"])
+# Outcome: each edge now has a `distance` next to its `weight`; the weaker the
+# correlation, the longer the distance.
+
+# %%
+# Find the closest path from `A` to `C` by that distance.
 print(
     "nx.shortest_path(G, 'A', 'C', weight='distance')=",
     nx.shortest_path(G, "A", "C", weight="distance"),
@@ -289,8 +299,8 @@ print(
 # - Degree: share of the other nodes a node is linked to
 # - Betweenness: share of the shortest paths that pass through a node
 # - Closeness: inverse of the average distance to the other nodes
-# - PageRank: probability of landing on a node in a random walk; it needs
-#   `scipy`
+# - PageRank: probability of landing on a node in a random walk
+#   - It needs `scipy`
 
 # %%
 # Compute four centralities; each returns a `dict` from node to value.
@@ -313,7 +323,8 @@ display(centrality.round(3))
 #
 # - `nx.community.louvain_communities()` groups nodes that are more linked to
 #   each other than to the rest
-# - The method is randomized; `seed` makes it reproducible
+# - The method is randomized
+#   - `seed` makes it reproducible
 # - Modularity measures how much the split beats a random graph of the same
 #   degrees
 
@@ -321,12 +332,18 @@ display(centrality.round(3))
 # Split the graph into communities, ignoring the weights.
 communities = nx.community.louvain_communities(G, weight=None, seed=42)
 
-print("communities=", communities)
+# A set prints in a different order on every run, so each one is sorted.
+print("communities=", sorted(sorted(c) for c in communities))
+# Outcome: two communities, `A`, `B`, `C` and `D`, `E`.
+
+# %%
+# Measure how good the split is with its modularity.
 print(
     "modularity=",
     round(nx.community.modularity(G, communities, weight=None), 3),
 )
-# Outcome: a list of sets of nodes and its modularity.
+# Outcome: above 0, so more edges fall inside the communities than a random
+# graph of the same degrees would give.
 
 # %% [markdown]
 # ## Cell 3.4: Link Prediction
@@ -336,7 +353,9 @@ print(
 #   - `adamic_adar_index`: shared neighbors, each weighted by
 #     $1 / \log(\text{degree})$
 #   - `preferential_attachment`: product of the two degrees
-# - Each takes an `ebunch`, the pairs to score, and returns a lazy iterator
+# - Each of them:
+#   - Takes an `ebunch`, the pairs to score
+#   - Returns a lazy iterator
 
 # %%
 # List the pairs that are not linked.
@@ -381,8 +400,9 @@ display(link_scores.round(3))
 #   - `G`: the toy graph, with `sector` on nodes and `weight` on edges
 #
 # - Panels
-#   - `Graph`: nodes colored by sector and sized by degree, edges drawn wider
-#     as the correlation grows
+#   - `Graph`:
+#     - Nodes colored by sector and sized by degree
+#     - Edges drawn wider as the correlation grows
 
 # %%
 # Draw the toy graph.
@@ -398,9 +418,11 @@ utils.plot_graph(G)
 # %% [markdown]
 # **Implementation** `plot_graph(graph, figsize=None)`
 # - Places the nodes with `nx.spring_layout(graph, seed=0)`
-# - Colors each node by its `sector`, sizes it by its degree, and widens each
-#   edge by its `weight`
-# - Draws everything with `nx.draw_networkx()` and adds a legend per sector
+# - Colors each node by its `sector`
+# - Sizes each node by its degree
+# - Widens each edge by its `weight`
+# - Draws everything with `nx.draw_networkx()`
+# - Adds a legend per sector
 
 # %%
 hintros.print_obj_info(utils.plot_graph)
@@ -411,7 +433,9 @@ hintros.print_obj_info(utils.plot_graph)
 # %% [markdown]
 # ## Cell 4.1: Algorithms Are Functions, Not Methods
 #
-# - Algorithms live in the `nx` module and take the graph as first argument
+# - Algorithms:
+#   - Live in the `nx` module
+#   - Take the graph as first argument
 # - The same call works on any graph class
 
 # %%
@@ -451,10 +475,8 @@ print(hintros.get_function_info_as_str(nx.jaccard_coefficient))
 # %%
 # Run Louvain with another seed.
 seed = 7
-print(
-    "communities=",
-    nx.community.louvain_communities(G, weight=None, seed=seed),
-)
+communities = nx.community.louvain_communities(G, weight=None, seed=seed)
+print("communities=", sorted(sorted(c) for c in communities))
 
 # %% [markdown]
 # ## Cell 5.2: What Does the Weight Change?
@@ -473,20 +495,33 @@ print("path=", nx.shortest_path(G, "A", "E", weight=weight))
 # %% [markdown]
 # ## Cell 6.1: The Same Algorithm in Three Libraries
 #
-# - igraph and NetworKit run compiled code and number the nodes from 0, so a
-#   NetworkX graph is converted first
+# - igraph and NetworKit:
+#   - Run compiled code
+#   - Number the nodes from 0, so a NetworkX graph is converted first
 # - The scores are compared without normalization
 #   - NetworkX: `normalized=False`, since it normalizes by default
 #   - igraph: the method never normalizes
-#   - NetworKit: `normalized=False`, and the scores are divided by 2, since it
-#     counts every path of an undirected graph in both directions
-# - SNAP is left out, since `snap-stanford` 6.0.0 supports Python only up to 3.9
-#   and this image uses Python 3.12
+#   - NetworKit: `normalized=False`
+#     - The scores are divided by 2, since it counts every path of an undirected
+#       graph in both directions
+# - SNAP is left out, since:
+#   - `snap-stanford` 6.0.0 supports Python only up to 3.9
+#   - This image uses Python 3.12
+
+# %%
+# Convert the toy graph to the graph type of igraph and of NetworKit.
+G_ig = ig.Graph.from_networkx(G)
+G_nk = nk.nxadapter.nx2nk(G)
+
+print("igraph nodes and edges=", (G_ig.vcount(), G_ig.ecount()))
+print(
+    "networkit nodes and edges=",
+    (G_nk.numberOfNodes(), G_nk.numberOfEdges()),
+)
+# Outcome: both have the 5 nodes and 5 edges of the toy graph.
 
 # %%
 # Compute the raw betweenness of the toy graph in each library.
-G_ig = ig.Graph.from_networkx(G)
-G_nk = nk.nxadapter.nx2nk(G)
 raw_scores = pd.DataFrame(
     {"networkx": nx.betweenness_centrality(G, normalized=False)}
 )
@@ -508,16 +543,20 @@ print("same scores=", (scores.nunique(axis=1) == 1).all())
 # %% [markdown]
 # ## Cell 6.2: Measure Time and Memory
 #
-# - `utils.compare_libraries()` starts a new process for each library, which
-#   imports only that library, so the memory of one is not counted in another
+# - `utils.compare_libraries()` starts a new process for each library
+#   - The process imports only that library, so the memory of one is not counted
+#     in another
 # - `time_s`: median of three runs of the algorithm, in seconds
 #   - The import of the library and the construction of the graph are not timed
 # - `baseline_mb`: memory of the process after the library is imported and the
 #   graph is built, just before the first run
 # - `peak_mb`: highest memory of the process while the algorithm runs
-#   - It includes the baseline, so the algorithm adds `peak_mb - baseline_mb`
-# - NetworKit is measured with one thread and with one thread per logical core;
-#   the other two run this algorithm on one core
+#   - It includes the baseline
+#     - So the algorithm adds `peak_mb - baseline_mb`
+# - NetworKit is measured:
+#   - With one thread
+#   - With one thread per logical core
+# - The other two run this algorithm on one core
 # - The function stops if the scores of the libraries differ, on the scale of
 #   Cell 6.1
 
@@ -532,15 +571,16 @@ display(utils.compare_libraries(small_graph, "Synthetic, 300 nodes"))
 # %% [markdown]
 # ## Cell 6.3: Compare the Libraries on Larger Graphs
 #
-# - The full comparison takes about 3 minutes, so its results are cached in
-#   `data/benchmarks/centrality.csv`
+# - The full comparison takes about 3 minutes
+#   - So its results are cached in `data/benchmarks/centrality.csv`
 #   - Set `RERUN_BENCHMARK = True` to measure again and replace the file
 # - The graphs, all with a mean degree of about 10:
 #   - The 2024 stock graph of `networkx.example.ipynb`
-#   - Three synthetic Barabasi-Albert graphs, which have hubs but no sectors and
-#     no isolated nodes: they show how the time grows, not a larger stock market
-# - The cached run used an Intel Core i5-13600K with 20 logical cores, so
-#   NetworKit ran with 1 and with 20 threads
+#   - Three synthetic Barabasi-Albert graphs:
+#     - They have hubs but no sectors and no isolated nodes
+#     - They show how the time grows, not a larger stock market
+# - The cached run used an Intel Core i5-13600K with 20 logical cores
+#   - So NetworKit ran with 1 and with 20 threads
 
 # %%
 # Load the cached results.
@@ -568,9 +608,11 @@ display(speedup.round(1))
 # %% [markdown]
 # ## Cell 6.4: Plot Time and Memory Against the Graph Size
 #
-# - Left: run time, on log scales, so parallel lines mean a constant ratio
+# - Left: run time, on log scales
+#   - So parallel lines mean a constant ratio
 # - Right: peak memory, with a band from the baseline to the peak
-# - The points at 100 nodes are the stock graph, the others are synthetic
+# - The points at 100 nodes are the stock graph
+# - The others are synthetic
 
 # %%
 # Plot the cached results.
@@ -582,22 +624,25 @@ utils.plot_benchmark(benchmark)
 
 # %% [markdown]
 # **Practical takeaway**
-# - On the 100-node stock graph all three libraries finish in under 10 ms, so the
-#   speed of NetworkX does not matter for this project
-# - The differences matter at thousands of nodes: at 5,000 nodes NetworkX needs
-#   43 s, while igraph and NetworKit with 20 threads need less than 1.5 s
+# - On the 100-node stock graph all three libraries finish in under 10 ms
+#   - So the speed of NetworkX does not matter for this project
+# - The differences matter at thousands of nodes
+#   - At 5,000 nodes NetworkX needs 43 s, while igraph and NetworKit with 20
+#     threads need less than 1.5 s
 #   - At that size it is worth switching to igraph or multi-threaded NetworKit
 
 # %% [markdown]
 # ## Summary: The Mental Model
 #
-# - A NetworkX graph is a dictionary of dictionaries: nodes map to neighbors,
-#   and neighbors map to edge attributes
-# - Attributes are plain dictionaries on nodes, edges, and the graph, and views
-#   such as `G.degree` always show the current state
+# - A NetworkX graph is a dictionary of dictionaries
+#   - Nodes map to neighbors
+#   - Neighbors map to edge attributes
+# - Attributes are plain dictionaries on nodes, edges, and the graph
+# - Views such as `G.degree` always show the current state
 # - Algorithms are module functions that take the graph and return a `dict` per
 #   node or a lazy iterator per pair
-# - `weight` is read as a distance by path algorithms, so a similarity such as a
-#   correlation has to be converted first
-# - NetworkX is fast enough for graphs of hundreds of nodes; for slow algorithms
-#   on thousands of nodes, igraph and NetworKit return the same scores much faster
+# - `weight` is read as a distance by path algorithms
+#   - So a similarity such as a correlation has to be converted first
+# - NetworkX is fast enough for graphs of hundreds of nodes
+# - For slow algorithms on thousands of nodes, igraph and NetworKit return the
+#   same scores much faster
