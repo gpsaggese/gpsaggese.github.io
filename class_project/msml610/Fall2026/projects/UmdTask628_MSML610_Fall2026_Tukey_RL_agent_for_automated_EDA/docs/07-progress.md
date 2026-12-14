@@ -49,9 +49,10 @@
   code with its tests, the two notebooks, the stored results and their
   re-check, the plan, the decisions, the report, the PRs, and the paper's
   abstract and Sections 2, 3, 4, 8 and 9
-- Ronak: the fresh-machine check on an Apple M4 laptop, the Quick Start and
-  its fallbacks, `checks/check_m4_curriculum.py`, the curriculum stages in the
-  report, the plain-language overview with its glossary, blog entry part 1
+- Ronak: the fresh-machine check on an Apple M4 laptop, the Quick Start's
+  fallbacks and timings, `checks/check_m4_curriculum.py`, the curriculum
+  stages in the report, the plain-language overview with its glossary, the
+  paper's Sections 1 and 5, and the blog post
 - Sai: the fresh-machine check on Windows with WSL2, `checks/check_m3.py`,
   `checks/check_sachs.py` and the trace table of the real-data section, the
   real-data sentences of the report, the spec's questions answered, related

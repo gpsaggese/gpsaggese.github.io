@@ -4,8 +4,7 @@
   the overview is in the [README](../README.md), and a plain-language one in
   [`01-overview.md`](01-overview.md)
 - All docs sit at the top level; the slot number gives the reading order
-- Blog entry: [`09-blog-part1.md`](09-blog-part1.md) and
-  [`10-blog-part2.md`](10-blog-part2.md); scripts that recompute stored
+- Blog post: [`09-blog.md`](09-blog.md); scripts that recompute stored
   numbers: [`checks/`](../checks/)
 - Paper: [`../paper/paper.tex`](../paper/paper.tex), in LaTeX; how to build
   the PDF is in the [README](../README.md#paper)
@@ -20,5 +19,4 @@
 | `06-related-work.md` | Related work: what each does, how Tukey differs     | Research   |
 | `07-progress.md`     | Status, findings with numbers, next steps, history  | Plans      |
 | `08-how_we_work.md`  | How the team works                                  | Onboarding |
-| `09-blog-part1.md`   | Blog entry, part 1: how Tukey works                 | Blog       |
-| `10-blog-part2.md`   | Blog entry, part 2: what Tukey learned              | Blog       |
+| `09-blog.md`         | Blog post: a short summary of the paper's results   | Blog       |
