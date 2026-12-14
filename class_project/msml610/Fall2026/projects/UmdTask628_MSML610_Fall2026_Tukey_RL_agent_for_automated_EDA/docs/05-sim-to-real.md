@@ -143,9 +143,9 @@
 ### Sachs
 
 - Data: Sachs et al. (2005), the anti-CD3/CD28 condition (853 cells, 11
-  proteins), log after a floor at 1 (0.4% of the values are at the floor);
-  each agent's graph on split 0 is compared with two published
-  reconstructions
+  proteins and phospholipids), log after a floor at 1 (0.4% of the values
+  are at the floor); each agent's graph on split 0 is compared with two
+  published reconstructions
 - The two references disagree: bnlearn's 17 arcs and the Zenodo record's 20
   directed edges (19 pairs, one of them a 2-cycle) share 15 adjacencies; 2 are
   only in bnlearn, 4 only in Zenodo, and one shared pair has opposite

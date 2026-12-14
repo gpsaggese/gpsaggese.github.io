@@ -530,9 +530,10 @@ display(
 # - Run the agents on data whose ground truth is unknown or disputed
 #
 # **Description**
-# - Sachs et al. (2005), anti-CD3/CD28 condition (853 cells, 11 proteins), log
-#   after a floor at the detector limit; agreement with two published
-#   reconstructions that disagree with each other (neither is a ground truth)
+# - Sachs et al. (2005), anti-CD3/CD28 condition (853 cells, 11 proteins and
+#   phospholipids), log after a floor at the detector limit; agreement with
+#   two published reconstructions that disagree with each other (neither is a
+#   ground truth)
 # - Diabetes (Efron et al. 2004): no reference graph; held-out likelihood gain
 #   over 20 splits and, on split 0, the edges domain knowledge rules out:
 #   definite for a directed edge, possible for an undirected PDAG edge
