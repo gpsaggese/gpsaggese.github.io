@@ -76,8 +76,7 @@ def get_thresholds(dataset: str, model: str, uid: str, fpr: float):
     Calibrate the thresholds on the clean streams of the other series.
 
     For speed it uses at most 30 other series: all 11 for a real dataset, but 30
-    of
-    the 59 for the synthetic one, while the analysis uses all of them. So the
+    of the 59 for the synthetic one, while the analysis uses all of them. So the
     alarms can differ a little from the ones of question 3.
     """
     ref, mon = tconfig.REFERENCE, tconfig.MONITOR
@@ -118,9 +117,14 @@ def main() -> None:
     default = datasets.index("energy") if "energy" in datasets else 0
     dataset = cols[0].selectbox("Dataset", datasets, index=default)
     models = [m for m in tconfig.MODELS if _path(dataset, m).exists()]
-    model = cols[1].selectbox("Model", models, format_func=tplots.LABELS.get)
+    model = cols[1].selectbox(
+        "Model", models, format_func=lambda m: tplots.LABELS.get(m, m)
+    )
     uids = [u for u, t in get_tasks(dataset).items() if not t.only_clean]
     uid = cols[2].selectbox("Series", uids)
+    if model is None or uid is None:
+        st.error("No model or series to show for this dataset.")
+        return
     shift = cols[3].selectbox(
         "Shift", ("none",) + tconfig.SERIES_SHIFTS, index=1
     )

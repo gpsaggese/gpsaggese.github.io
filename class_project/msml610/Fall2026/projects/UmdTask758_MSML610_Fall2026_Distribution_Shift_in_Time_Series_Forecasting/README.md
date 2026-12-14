@@ -116,7 +116,11 @@ design; `report/report.md` gives all the severities.
   course helpers
 - `report/report.md`: method, results, and limitations
 - `progress.md`: log of the decisions; the hypotheses were written in it on Dec 2,
-  before the final runs (the log is not version-controlled)
+  before the final runs (the log was put under version control only after the
+  results, so this order can't be checked in the history)
+- `paper/paper.tex`: the paper, in LaTeX (one file for each section)
+- `blog/draft.Distribution_Shift_in_Time_Series_Forecasting.md`: the blog, a short
+  summary of the results for a general reader
 
 ## API
 
