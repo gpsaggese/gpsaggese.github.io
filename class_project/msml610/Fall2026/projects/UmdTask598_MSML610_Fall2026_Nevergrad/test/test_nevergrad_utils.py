@@ -2405,6 +2405,106 @@ class Test_hypervolume_2d(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_load_or_run_fronts
+# #############################################################################
+
+
+class Test_load_or_run_fronts(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.load_or_run_fronts()`.
+    """
+
+    def helper(
+        self, returns: pd.DataFrame, *, budget: int = 20, seed: int = 0
+    ) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        # Run test.
+        return nvutils.load_or_run_fronts(
+            "NGOpt",
+            returns,
+            budget,
+            10,
+            seed,
+            cache_dir=self.get_scratch_space(),
+        )
+
+    def test1(self) -> None:
+        """
+        Test that a second call loads the same tables without running again.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        expected = nvutils.run_optimizer("NGOpt", returns, 20, 10, 0)
+        first = self.helper(returns)
+        # Run test.
+        with umock.patch.object(
+            nvutils, "run_optimizer", side_effect=RuntimeError("ran again")
+        ):
+            second = self.helper(returns)
+        # Check outputs.
+        for table1, table2, table in zip(first, second, expected):
+            pd.testing.assert_frame_equal(table1, table2)
+            pd.testing.assert_frame_equal(table1, table, check_dtype=False)
+
+    def test2(self) -> None:
+        """
+        Test that other returns, budgets, or seeds are not served from cache.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        self.helper(returns)
+        # Run test.
+        self.helper(returns * 1.01)
+        self.helper(returns, budget=21)
+        self.helper(returns, seed=1)
+        # Check outputs.
+        # Each of the four runs writes a history and a front.
+        self.assertEqual(len(os.listdir(self.get_scratch_space())), 8)
+
+
+# #############################################################################
+# Test_run_all_folds
+# #############################################################################
+
+
+class Test_run_all_folds(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.run_all_folds()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one row per test year and (optimizer, budget) pair.
+        """
+        # Prepare inputs.
+        # Seven calendar years give the test years 2015 and 2016.
+        index = pd.bdate_range("2010-01-01", "2016-12-31")
+        rng = np.random.default_rng(0)
+        values = rng.normal(0.0004, 0.01, size=(len(index), 9))
+        returns = pd.DataFrame(values, index=index, columns=nvutils.TICKERS)
+        cache_dir = self.get_scratch_space()
+        run_plan = [("NGOpt", 10), ("RandomSearch", 10)]
+        # Run test.
+        actual = nvutils.run_all_folds(
+            returns, run_plan=run_plan, cache_dir=cache_dir
+        )
+        # Check outputs.
+        self.assertEqual(actual["test_year"].tolist(), [2015, 2015, 2016, 2016])
+        self.assertEqual(
+            actual["optimizer"].tolist(), ["NGOpt", "RandomSearch"] * 2
+        )
+        self.assertLessEqual(actual["max_weight"].max(), 0.40)
+        train, _ = nvutils.split_fold(returns, 2016)
+        _, front = nvutils.load_or_run_fronts(
+            "RandomSearch", train, 10, 10, 0, cache_dir=cache_dir
+        )
+        self.assertEqual(actual["front_size"].iloc[-1], len(front))
+        self.assertAlmostEqual(
+            actual["hypervolume"].iloc[-1],
+            nvutils.hypervolume_2d(front, nvutils.REFERENCE_LOSSES),
+        )
+
+
+# #############################################################################
 # Test_cell2_2_get_min_variance_table
 # #############################################################################
 

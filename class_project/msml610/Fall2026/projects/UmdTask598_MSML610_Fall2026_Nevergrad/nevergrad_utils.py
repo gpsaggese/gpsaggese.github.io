@@ -45,6 +45,17 @@ MAX_WEIGHT = 0.40
 # The worst corner of the two losses: Nevergrad's reference point.
 REFERENCE_LOSSES = [0.40, 0.10]
 
+# Optimizer runs take seconds each, so their tables are cached here (git-ignored).
+FRONTS_DIR = "data/fronts"
+# The (optimizer, budget) pairs run on every fold: `NGOpt` at three budgets for
+# the convergence check, and `RandomSearch` at the largest one for comparison.
+RUN_PLAN = [
+    ("NGOpt", 300),
+    ("NGOpt", 1000),
+    ("NGOpt", 3000),
+    ("RandomSearch", 3000),
+]
+
 PRICES_PATH = "data/etf_prices.csv"
 PROVENANCE_PATH = "data_provenance.json"
 
@@ -738,6 +749,81 @@ def hypervolume_2d(front: pd.DataFrame, reference: List[float]) -> float:
     heights = best_returns + reference[1]
     return float(np.sum(widths * heights))
     
+# #############################################################################
+# Cached optimizer runs
+# #############################################################################
+
+def load_or_run_fronts(
+    name: str,
+    train_returns: pd.DataFrame,
+    budget: int,
+    cost_bps: float,
+    seed: int,
+    *,
+    cache_dir: str = FRONTS_DIR
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Load the cached tables of `run_optimizer()`, computing them if missing.
+
+    The file names hold every input, including a hash of the returns, so other
+    data is never served from this cache. Delete `cache_dir` after changing the
+    optimizer's code.
+    """
+    fingerprint = (
+        pd.util.hash_pandas_object(train_returns).to_numpy().tobytes()
+        + str((list(train_returns.columns), MAX_WEIGHT, REFERENCE_LOSSES)).encode()
+    )
+    data_hash = hashlib.sha256(fingerprint).hexdigest()[:12]
+    prefix = f"{name}_budget{budget}_cost{cost_bps:g}_seed{seed}_{data_hash}"
+    paths = [
+        os.path.join(cache_dir, f"{prefix}_{part}.csv")
+        for part in ("history", "front")
+    ]
+    if not all(os.path.exists(path) for path in paths):
+        _LOG.info("No cached run '%s': running it", prefix)
+        tables = run_optimizer(name, train_returns, budget, cost_bps, seed)
+        hio.create_dir(cache_dir, incremental = True)
+        for table, path in zip(tables, paths):
+            # Rename once written, so an interrupted run leaves no partial file.
+            table.to_csv(path + ".tmp", index = False)
+            os.replace(path + ".tmp", path)
+    history, front = [
+        pd.read_csv(path, float_precision = "round_trip") for path in paths
+    ]
+    return history, front
+
+def run_all_folds(
+    returns: pd.DataFrame,
+    *,
+    run_plan: List[Tuple[str, int]] = RUN_PLAN,
+    cost_bps: float = 10.0,
+    seed: int = 0,
+    cache_dir: str = FRONTS_DIR
+) -> pd.DataFrame:
+    """
+    Run, or load, every (optimizer, budget) pair on every training window.
+
+    :return: one row per test year and pair, with the front's size and
+        hypervolume, and the largest weight of any candidate tried
+    """
+    rows = []
+    for test_year in get_test_years(returns.index):
+        train, _ = split_fold(returns, test_year)
+        for name, budget in run_plan:
+            history, front = load_or_run_fronts(
+                name, train, budget, cost_bps, seed, cache_dir = cache_dir
+            )
+            rows.append({
+                "test_year": test_year,
+                "optimizer": name,
+                "budget": budget,
+                "front_size": len(front),
+                "hypervolume": hypervolume_2d(front, REFERENCE_LOSSES),
+                "max_weight": history[list(train.columns)].to_numpy().max()
+            })
+    return pd.DataFrame(rows)
+
+
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
 # #############################################################################
