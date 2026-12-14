@@ -361,14 +361,6 @@ def template_function(arg1: int) -> None:
 
 
 # %% [markdown]
-# ## The flow should be highlighted using headings in markdown
-# ```
-# # Level 1
-# ## Level 2
-# ### Level 3
-# ```
-
-# %% [markdown]
 # # References
 #
 # - AutoKeras version 1.1.0 Github Repository: https://github.com/keras-team/autokeras/tree/1.1.0
