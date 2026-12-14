@@ -867,7 +867,7 @@ container_registry_info:
 
 * Why Skills Drift
 // From: .claude/skills/skill.rules.md:383 '### Header References'
-// From: research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md:44 '## Research Topics'
+// From: research/ideas/Measuring_Quality_of_Skills_and_Prompts.md:44 '## Research Topics'
 
 ::: columns
 :::: {.column width=70%}
@@ -1046,7 +1046,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
 # Testing Skills
 
 * Why Test a Skill
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:7 '## Core Idea'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:7 '## Core Idea'
 
 - @Problem@: a skill is a program that a stochastic interpreter runs
   - The same input can give different outputs on two runs
@@ -1087,8 +1087,8 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
 - @Cons@: manual, one run, one model, so it misses rare failures
 
 * Fixtures and Golden Outputs
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:52 '## Research Topics'
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:52 '## Research Topics'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
 
 // TODO(gp): Check the fixture format: it follows the research idea, and no
 // tool in the repo implements it yet
@@ -1114,7 +1114,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
   and to its tests is one diff
 
 * Assertions for Stochastic Output
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
 
 ```{=typst}
 #styled-table(
@@ -1138,7 +1138,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
     _(Zheng et al., 2023)_
 
 * Detecting Regressions After Rule Changes
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
 // From: helpers_root/docs/documentation_meta/all.where_to_add_material.explanation.md:101 '### Fix an Existing Duplicate'
 
 ::: columns
@@ -1204,8 +1204,8 @@ caption=A rule edit reruns the checks (teal) before the merge (blue)
 :::
 
 * Measuring Skill Quality
-// From: research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md:8 '## Core Idea'
-// From: research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md:44 '## Research Topics'
+// From: research/ideas/Measuring_Quality_of_Skills_and_Prompts.md:8 '## Core Idea'
+// From: research/ideas/Measuring_Quality_of_Skills_and_Prompts.md:44 '## Research Topics'
 
 - @Problem@: pass or fail hides how close a skill is to failing
 

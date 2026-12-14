@@ -889,8 +889,8 @@ caption=The README flow: skills (blue) turn the executables (orange) into README
 :::
 
 * Finding Stale Docs Incrementally
-// From: research/ideas/draft.Use_agents_to_update_repo_doc.md:7 '## Core Idea'
-// From: research/ideas/draft.Use_agents_to_update_repo_doc.md:51 '## Implementation plan'
+// From: research/ideas/Use_agents_to_update_repo_doc.md:7 '## Core Idea'
+// From: research/ideas/Use_agents_to_update_repo_doc.md:51 '## Implementation plan'
 
 ::: columns
 :::: {.column width=56%}
@@ -955,7 +955,7 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.tools_reference.md:1811 '### Vale'
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.tools_reference.md:1892 '### lychee'
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.tools_reference.md:1877 '### markdown-link-check'
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:96 '## Key Examples'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:96 '## Key Examples'
 
 - @Problem@: a reviewer reads the diff, not the docs that the diff makes wrong
 
@@ -986,8 +986,8 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
   checks in CI are still rare
 
 * AI Documentation Tools: Capability Levels
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:66 '### Documentation Agent Capabilities'
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:55 '### Comparison of Documentation Agents'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:66 '### Documentation Agent Capabilities'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:55 '### Comparison of Documentation Agents'
 
 ```{=typst}
 #styled-table(
@@ -1016,8 +1016,8 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
   to measure
 
 * Evaluating Generated Docs
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:76 '### Documentation Evaluation Rubric'
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:96 '## Key Examples'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:76 '### Documentation Evaluation Rubric'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:96 '## Key Examples'
 
 - @Problem@: generated docs read well, and fluent text can still be wrong
   - E.g., a docstring says that a function raises `ValueError`, and it never
