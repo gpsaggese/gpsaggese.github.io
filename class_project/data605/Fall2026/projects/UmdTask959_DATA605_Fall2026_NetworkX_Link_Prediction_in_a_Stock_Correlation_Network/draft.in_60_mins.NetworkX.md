@@ -18,9 +18,8 @@ whether its structure predicts which stocks become linked a year later.
 
 ## Tutorial in 30 Seconds
 
-NetworkX is a pure Python library to build graphs and run graph algorithms on
-them (its [wheel on PyPI](https://pypi.org/project/networkx/#files) is tagged
-`py3-none-any`).
+NetworkX is a [pure Python](https://pypi.org/project/networkx/#files) library to
+build graphs and run graph algorithms on them.
 
 Key capabilities:
 

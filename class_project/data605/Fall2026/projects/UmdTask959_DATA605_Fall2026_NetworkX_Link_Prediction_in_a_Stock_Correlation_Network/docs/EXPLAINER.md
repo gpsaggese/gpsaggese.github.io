@@ -199,9 +199,11 @@ Ranking pairs and keeping a fixed share, instead of cutting at a fixed
 correlation value, gives both years a graph with the same number of edges even if
 the overall level of correlation changes between them. That matters for the
 prediction task: the 2025 graph has a cutoff of 0.51, so at the 2024 cutoff of
-0.37 it would have more than 495 edges. The cost is that the cutoff itself moves
-from one year to the next. The share of 10% follows the project description, and
-how the results depend on it is a stretch item.
+0.37 it would have more than 495 edges, and its new links would partly reflect
+the rise in correlation across the whole sample rather than a change in which
+pairs move together. The cost is that the cutoff itself moves from one year to
+the next. The share of 10% follows the project description, and how the results
+depend on it is a stretch item.
 
 Every ticker is a node, including those with no edge, and each node carries its
 GICS sector as the `sector` attribute. Keeping isolated tickers matters later:
@@ -227,8 +229,8 @@ neither do the edge count or the mean degree of 9.9, which follow from the same
 choice. The degree distribution is the informative statistic. It is strongly
 right skewed: the median degree of 6 is well below the mean, 25 tickers have at
 most one edge and 11 have none, while 22 tickers have 20 or more. The three
-highest are IEX (35) and CAT (33), both industrials, and MLM (33), a materials
-company. Apart from the 11 isolated tickers and one separate pair (COR and MCK,
+highest are two industrials, IEX (35) and CAT (33), and one materials company,
+MLM (33). Apart from the 11 isolated tickers and one separate pair (COR and MCK,
 two health care distributors), every ticker belongs to a single component of 87.
 Sector explains part of the structure but not most of it: 30% of the edges join
 two tickers of the same sector.
@@ -329,8 +331,9 @@ The finding is that the network scores are better at the top of the list, and th
 past correlation is better at ranking all pairs:
 
 - At the top of the list, Adamic-Adar and Jaccard have a higher average precision
-  than the 2024 correlation, 0.242 and 0.225 against 0.197. In the top 50, all
-  three link prediction scores beat it, with 24, 18, and 17 correct against 15.
+  than the 2024 correlation, 0.242 and 0.225 against 0.197. In the top 50,
+  Adamic-Adar, Jaccard, and preferential attachment all beat it, with 24, 18, and
+  17 correct against 15.
 - Over all pairs, the 2024 correlation has the highest ROC-AUC, 0.814, against
   0.775 for the best network score.
 
@@ -359,16 +362,15 @@ the rank of each new link, so it is dominated by the top of the ranking, and
 chance is the share of positives, 0.058. With positives this rare, a score can
 have a high ROC-AUC while most of its top-ranked pairs are wrong.
 
-A likely reason the correlation ranks the whole list better, which I have not
-tested, is that Adamic-Adar and Jaccard give 0 to every pair without a shared
-neighbor. 64 of the 259 new links are such pairs, which these two scores cannot
-tell apart from the other pairs without a shared neighbor. A likely explanation
-for their advantage at the top, which I have not tested, is that one pair's
-correlation over one year is a noisy measurement, while shared neighbors
-summarize many correlations at once. Preferential attachment ranks pairs of hubs
-first whether or not they have anything in common, and the same-community flag
-only splits the candidates into two groups, so it cannot order the pairs within a
-group.
+I have two likely explanations, neither tested, for why the correlation ranks the
+whole list better and Adamic-Adar and Jaccard do better at the top. First, these
+two scores give 0 to every pair without a shared neighbor. 64 of the 259 new
+links are such pairs, which they cannot tell apart from the other pairs without a
+shared neighbor. Second, one pair's correlation over one year is a noisy
+measurement, while shared neighbors summarize many correlations at once.
+Preferential attachment ranks pairs of hubs first whether or not they have
+anything in common, and the same-community flag only splits the candidates into
+two groups, so it cannot order the pairs within a group.
 
 As a test for look-ahead, I replaced every 2025 price with a random number and ran
 the pipeline again. The candidate pairs, the four link scores, and the three
@@ -537,8 +539,10 @@ line.
 
 - **Top 10% by rank, not a fixed cutoff**: both years get 495 edges. The average
   correlation rose from 0.19 to 0.29, and at the 2024 cutoff of 0.37 the 2025
-  graph would have more than 495 edges. The cost is that the correlation an edge
-  requires changes between years, from 0.37 to 0.51.
+  graph would have more than 495 edges, and its new links would partly reflect
+  the rise in correlation across the whole sample rather than a change in which
+  pairs move together. The cost is that the correlation an edge requires changes
+  between years, from 0.37 to 0.51.
 - **Density is set by the method**: it is 0.10 because 10% of the pairs are linked,
   and the edge count and mean degree are fixed the same way. The degree
   distribution is the statistic that describes the data.
