@@ -17,13 +17,16 @@ import nevergrad_utils as nvutils
 
 import datetime
 import hashlib
+import inspect
 import logging
 import os
 import io
 import zipfile
+import textwrap
 import urllib.request
-from typing import Iterator, List, Tuple, Union, Optional
+from typing import Any, Dict, Iterator, List, Tuple, Union, Optional
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 import nevergrad as ng
@@ -47,13 +50,16 @@ REFERENCE_LOSSES = [0.40, 0.10]
 
 # Optimizer runs take seconds each, so their tables are cached here (git-ignored).
 FRONTS_DIR = "data/fronts"
-# The (optimizer, budget) pairs run on every fold: `NGOpt` at three budgets for
-# the convergence check, and `RandomSearch` at the largest one for comparison.
+# The budget of the main runs. At 3,000 the fronts still grew about 1% per
+# tripling of the budget, and a larger budget helps `RandomSearch` more, so
+# 10,000 is the tougher test of `NGOpt`.
+MAIN_BUDGET = 10000
+# The (optimizer, budget) pairs run on every fold: both optimizers at three
+# budgets, for the convergence check.
 RUN_PLAN = [
-    ("NGOpt", 300),
-    ("NGOpt", 1000),
-    ("NGOpt", 3000),
-    ("RandomSearch", 3000),
+    (name, budget)
+    for name in ("NGOpt", "RandomSearch")
+    for budget in (1000, 3000, MAIN_BUDGET)
 ]
 
 PRICES_PATH = "data/etf_prices.csv"
@@ -873,3 +879,117 @@ def cell2_2_get_min_variance_table(
             "top_weight": solver[top]
         })
     return pd.DataFrame(rows).set_index("test_year")
+
+
+# #############################################################################
+# nevergrad.API.ipynb
+# #############################################################################
+
+NEVERGRAD_REPO_URL = "https://github.com/facebookresearch/nevergrad/blob"
+
+def get_nevergrad_link(obj: Any) -> str:
+    """
+    Return the GitHub link to the source of a Nevergrad object.
+
+    The link points to the installed version, e.g.,
+    `https://github.com/facebookresearch/nevergrad/blob/1.0.12/nevergrad/
+    parametrization/data.py#L429`.
+    """
+    if not (inspect.isclass(obj) or inspect.isroutine(obj)):
+        obj = type(obj)
+    path = inspect.getsourcefile(obj)
+    # The path inside the package, e.g., `nevergrad/parametrization/data.py`.
+    root = os.path.dirname(os.path.dirname(ng.__file__))
+    rel_path = os.path.relpath(path, root).replace(os.sep, "/")
+    line = inspect.getsourcelines(obj)[1]
+    return f"{NEVERGRAD_REPO_URL}/{ng.__version__}/{rel_path}#L{line}"
+
+def print_nevergrad_info(obj: Any) -> None:
+    """
+    Print the public interface of a Nevergrad object and a link to its source.
+
+    `hintros.print_obj_info()` doesn't work here: it links only to files of
+    this repo, and listing a `Parameter` reads properties that raise before
+    the parameter has a loss.
+    """
+    if inspect.isroutine(obj):
+        summary = (inspect.getdoc(obj) or "").split("\n")[0]
+        print(f"{obj.__qualname__}{inspect.signature(obj)}")
+        print(f"    {summary}")
+    else:
+        cls = obj if inspect.isclass(obj) else type(obj)
+        summary = (inspect.getdoc(cls) or "").split("\n")[0]
+        names = [name for name in dir(cls) if not name.startswith("_")]
+        # Read each attribute without evaluating it, since some properties raise.
+        attrs = {name: inspect.getattr_static(cls, name, None) for name in names}
+        methods = [
+            name for name, attr in attrs.items()
+            if inspect.isfunction(attr)
+            or isinstance(attr, (staticmethod, classmethod))
+        ]
+        others = [name for name in names if name not in methods]
+        print(f"{cls.__name__}: {summary}")
+        for label, items in (("methods", methods), ("attributes", others)):
+            print(textwrap.fill(
+                f"{label}: {', '.join(items)}", width = 80, subsequent_indent = "    "
+            ))
+    print(get_nevergrad_link(obj))
+
+def api_cell3_8_plot_best_loss(
+    best_losses: Dict[str, List[float]],
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the best loss found so far against the number of evaluations.
+
+    :param best_losses: optimizer name -> best loss after each evaluation
+    """
+    _, ax = plt.subplots(figsize = figsize or (8, 4))
+    for name, best in best_losses.items():
+        evaluations = np.arange(1, len(best) + 1)
+        # A loss of exactly 0 can't be drawn on a log scale.
+        ax.plot(evaluations, np.maximum(best, 1e-12), label = name)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("evaluations")
+    ax.set_ylabel("best loss so far")
+    ax.set_title("Same budget, same toy loss")
+    ax.legend()
+    plt.show()
+
+def api_cell5_6_plot_fronts(
+    fronts: Dict[str, pd.DataFrame],
+    point_a: np.ndarray,
+    point_b: np.ndarray,
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot Pareto fronts of the two-point problem against its true front.
+
+    Minimizing the squared distances to `point_a` and to `point_b` has the
+    segment from A to B as its best inputs.
+
+    :param fronts: optimizer name -> front, with columns `x0`, `x1`, `f1`, `f2`
+    """
+    _, (ax_x, ax_f) = plt.subplots(1, 2, figsize = figsize or (11, 4.5))
+    # The point A + t (B - A) is t |AB| from A and (1 - t) |AB| from B.
+    t = np.linspace(0, 1, 101)
+    squared = float(np.sum((point_b - point_a) ** 2))
+    segment = point_a + np.outer(t, point_b - point_a)
+    ax_x.plot(segment[:, 0], segment[:, 1], "k--", label = "best inputs (A to B)")
+    ax_f.plot(t ** 2 * squared, (1 - t) ** 2 * squared, "k--", label = "true front")
+    for name, front in fronts.items():
+        label = f"{name} ({len(front)} points)"
+        ax_x.scatter(front["x0"], front["x1"], s = 12, label = label)
+        ax_f.scatter(front["f1"], front["f2"], s = 12, label = label)
+    ax_x.set_title("Inputs: x")
+    ax_x.set_xlabel("x0")
+    ax_x.set_ylabel("x1")
+    ax_f.set_title("Losses: both minimized")
+    ax_f.set_xlabel("f1: squared distance to A")
+    ax_f.set_ylabel("f2: squared distance to B")
+    for ax in (ax_x, ax_f):
+        ax.legend()
+    plt.show()

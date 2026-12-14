@@ -21,6 +21,7 @@ import unittest.mock as umock
 import zipfile
 from typing import Any, Optional, Tuple, Union
 
+import matplotlib.pyplot as plt
 import nevergrad as ng
 import numpy as np
 import pandas as pd
@@ -2545,3 +2546,127 @@ class Test_cell2_2_get_min_variance_table(hunitest.TestCase):
             dedent=True,
             fuzzy_match=True,
         )
+
+
+# #############################################################################
+# Test_get_nevergrad_link
+# #############################################################################
+
+
+class Test_get_nevergrad_link(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_nevergrad_link()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a class, an instance, and a method link to the right file.
+        """
+        # Prepare inputs.
+        prefix = (
+            "https://github.com/facebookresearch/nevergrad/blob/"
+            f"{ng.__version__}/nevergrad/"
+        )
+        cases = [
+            (ng.p.Array, "parametrization/data.py#L"),
+            (ng.p.Array(shape=(2,)), "parametrization/data.py#L"),
+            (ng.p.Parameter.register_cheap_constraint, "parametrization/core.py#L"),
+            (ng.optimizers.NGOpt, "optimization/optimizerlib.py#L"),
+        ]
+        for obj, expected in cases:
+            # Run test.
+            actual = nvutils.get_nevergrad_link(obj)
+            # Check outputs.
+            self.assertTrue(actual.startswith(prefix + expected), actual)
+            self.assertTrue(actual.split("#L")[1].isdigit(), actual)
+
+
+# #############################################################################
+# Test_print_nevergrad_info
+# #############################################################################
+
+
+class Test_print_nevergrad_info(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.print_nevergrad_info()`.
+    """
+
+    def helper(self, obj: Any) -> str:
+        # Run test.
+        with umock.patch("builtins.print") as mock_print:
+            nvutils.print_nevergrad_info(obj)
+        return "\n".join(str(c.args[0]) for c in mock_print.call_args_list)
+
+    def test1(self) -> None:
+        """
+        Test a parameter that has no loss yet, whose `loss` property raises.
+        """
+        actual = self.helper(ng.p.Array(shape=(2,)))
+        # Check outputs.
+        self.assertTrue(actual.startswith("Array: "), actual)
+        self.assertIn("spawn_child", actual)
+        self.assertIn("value", actual)
+
+    def test2(self) -> None:
+        """
+        Test a method: its signature and the first line of its docstring.
+        """
+        actual = self.helper(ng.p.Parameter.register_cheap_constraint)
+        # Check outputs.
+        self.assertTrue(
+            actual.startswith("Parameter.register_cheap_constraint(self, func"),
+            actual,
+        )
+        self.assertIn("/parametrization/core.py#L", actual)
+
+
+# #############################################################################
+# Test_api_plots
+# #############################################################################
+
+
+class Test_api_plots(hunitest.TestCase):
+    """
+    Test that the plots of `nevergrad.API.ipynb` draw what they claim.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test one line per optimizer on log axes.
+        """
+        # Prepare inputs.
+        best_losses = {"NGOpt": [1.0, 0.5, 0.0], "RandomSearch": [2.0, 2.0, 1.0]}
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.api_cell3_8_plot_best_loss(best_losses)
+        # Check outputs.
+        ax = plt.gcf().axes[0]
+        self.assertEqual(len(ax.get_lines()), 2)
+        self.assertEqual(ax.get_yscale(), "log")
+        # The exact 0 is drawn at the floor.
+        self.assertEqual(ax.get_lines()[0].get_ydata()[-1], 1e-12)
+
+    def test2(self) -> None:
+        """
+        Test that the true front goes from (0, |AB|^2) to (|AB|^2, 0).
+        """
+        # Prepare inputs.
+        front = pd.DataFrame(
+            {"x0": [0.5], "x1": [0.5], "f1": [0.5], "f2": [0.5]}
+        )
+        point_a, point_b = np.array([0.0, 0.0]), np.array([1.0, 1.0])
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.api_cell5_6_plot_fronts({"NGOpt": front}, point_a, point_b)
+        # Check outputs.
+        ax_x, ax_f = plt.gcf().axes
+        true_front = ax_f.get_lines()[0].get_xydata()
+        np.testing.assert_allclose(true_front[[0, -1]], [[0.0, 2.0], [2.0, 0.0]])
+        np.testing.assert_allclose(
+            ax_x.get_lines()[0].get_xydata()[[0, -1]], [[0.0, 0.0], [1.0, 1.0]]
+        )
+

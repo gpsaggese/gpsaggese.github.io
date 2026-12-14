@@ -375,14 +375,15 @@ cost_bps)` (new)
 
 **Widgets**
 - `test_year`: dropdown that picks the training window
-- `budget`: dropdown with 300, 1000, and 3000 evaluations (cached runs)
+- `budget`: dropdown with 1000, 3000, and 10000 evaluations (cached runs)
 
 **Guided usage**
-- Raise `budget` from 300 to 3000
+- Raise `budget` from 1000 to 10000
   - Observe whether the front moves toward lower volatility and higher return,
     and fills in
-- Compare 1000 with 3000
-  - Check whether the front still moves: if it does, the budget is too small
+- Compare 3000 with 10000
+  - Check whether the front still moves: it does, by about 1% of hypervolume
+    per tripling, far less than the gap between the two optimizers
 
 **Implementation** `utils.run_optimizer(name, train_returns, budget, cost_bps,
 seed)` (new)
