@@ -150,6 +150,44 @@ class Test_build_correlation_graph(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_compute_graph_stats
+# #############################################################################
+
+
+class Test_compute_graph_stats(hunitest.TestCase):
+    """
+    Test `networkx_utils.compute_graph_stats()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a graph with 3 components: a triangle `A`, `B`, `C` with `D` linked
+        to `A`, the edge `E-F`, and the isolated node `G`.
+
+        The degrees are 3, 2, 2, 1, 1, 1, and 0, so the median is 1 and the mean
+        is 10 / 7. The 5 edges are 10 / 42 of the possible ones.
+        """
+        # Prepare inputs.
+        graph = nx.Graph(
+            [("A", "B"), ("A", "C"), ("A", "D"), ("B", "C"), ("E", "F")]
+        )
+        graph.add_node("G")
+        graph.graph["threshold"] = 0.123456
+        # Prepare outputs.
+        expected = (
+            "{'nodes': 7, 'edges': 5, 'density': 0.2381, "
+            "'correlation threshold': 0.1235, 'min degree': 0, "
+            "'median degree': 1.0, 'mean degree': 1.43, 'max degree': 3, "
+            "'isolated nodes': 1, 'connected components': 3, "
+            "'largest component': 4}"
+        )
+        # Run test.
+        actual = nxutils.compute_graph_stats(graph)
+        # Check outputs.
+        self.assert_equal(str(actual["value"].to_dict()), expected)
+
+
+# #############################################################################
 # Test_compute_linked_share_by_sector
 # #############################################################################
 

@@ -76,6 +76,7 @@ def load_prices(data_dir: str) -> pd.DataFrame:
     file_name = os.path.join(data_dir, "prices.csv")
     hdbg.dassert_file_exists(file_name)
     prices = pd.read_csv(file_name, index_col="Date", parse_dates=True)
+    # A gap or a price of zero or less would break the log returns.
     hdbg.dassert(prices.notna().all().all(), "Cached prices have gaps")
     hdbg.dassert_lt(0, prices.min().min(), "Prices must be positive")
     return prices
@@ -98,6 +99,7 @@ def compute_log_returns(prices: pd.DataFrame, year: int) -> pd.DataFrame:
     :return: log returns $\\log(P_t / P_{t-1})$, one row per trading day after
         the first one of the year
     """
+    # Select the year before differencing, so that no return spans two years.
     year_prices = prices.loc[prices.index.year == year]
     hdbg.dassert_lt(1, len(year_prices), "No prices for year '%s'", year)
     returns = np.log(year_prices).diff().iloc[1:]
@@ -123,6 +125,8 @@ def get_pair_correlations(corr: pd.DataFrame) -> pd.Series:
 
     :param corr: square correlation matrix indexed and labeled by ticker
     :return: one value per unordered pair, without the diagonal
+        - E.g., for the tickers `A`, `B`, `C`: the pairs (`A`, `B`),
+          (`A`, `C`), (`B`, `C`), in this order
     """
     rows, cols = np.triu_indices(len(corr), k=1)
     values = pd.Series(corr.to_numpy()[rows, cols], name="correlation")
@@ -174,6 +178,7 @@ def build_correlation_graph(
         ascending=[False, True, True],
         kind="mergesort",
     )
+    # Cutting by rank, not by a fixed correlation, sets the number of edges.
     num_edges = round(top_fraction * len(pairs))
     edges = pairs.iloc[:num_edges]
     # Build the graph.
@@ -201,6 +206,7 @@ def compute_graph_stats(graph: nx.Graph) -> pd.DataFrame:
     """
     degrees = pd.Series(dict(graph.degree()))
     components = list(nx.connected_components(graph))
+    # The keys become the rows of the table, in this order.
     stats = {
         "nodes": graph.number_of_nodes(),
         "edges": graph.number_of_edges(),
@@ -228,6 +234,7 @@ def compute_linked_share_by_sector(graph: nx.Graph) -> pd.DataFrame:
         the number `linked`, and the `linked_share`
     """
     sectors = nx.get_node_attributes(graph, "sector")
+    # All pairs are listed, not only the edges, to get the share that is linked.
     pairs = pd.DataFrame(
         [
             (sectors[u] == sectors[v], graph.has_edge(u, v))
@@ -235,6 +242,7 @@ def compute_linked_share_by_sector(graph: nx.Graph) -> pd.DataFrame:
         ],
         columns=["same_sector", "linked"],
     )
+    # The mean of a boolean column is the share of linked pairs.
     shares = pairs.groupby("same_sector")["linked"].agg(["size", "sum", "mean"])
     shares.columns = ["pairs", "linked", "linked_share"]
     return shares
@@ -318,6 +326,7 @@ def _get_community_labels(communities: List[Set[str]]) -> Dict[str, int]:
 
     :param communities: partition of the nodes
     :return: community index of each node
+        - E.g., `[{"A", "B"}, {"C"}]` gives `{"A": 0, "B": 0, "C": 1}`
     """
     labels = {
         node: idx
@@ -340,6 +349,7 @@ def compute_nmi(communities: List[Set[str]], sectors: pd.Series) -> float:
     :return: normalized mutual information between the two labelings
     """
     labels = _get_community_labels(communities)
+    # NMI compares two label lists position by position, so both use one order.
     nodes = sorted(labels)
     hdbg.dassert_is_subset(nodes, sectors.index)
     nmi = sklearn.metrics.normalized_mutual_info_score(
@@ -449,6 +459,7 @@ def evaluate_scores(
     hdbg.dassert_is_subset(["new_link"] + score_names, scores.columns)
     labels = scores["new_link"]
     hdbg.dassert_eq(labels.nunique(), 2, "Both labels are needed to evaluate")
+    # Both metrics use only the order of the scores, so scales do not matter.
     metrics = {
         name: {
             "roc_auc": sklearn.metrics.roc_auc_score(labels, scores[name]),
@@ -515,8 +526,10 @@ def measure_betweenness(
     script = hgit.find_file_in_git_tree("benchmark_worker.py")
     # igraph and NetworKit number the nodes from 0.
     graph = nx.convert_node_labels_to_integers(graph)
+    # The node count comes first, since the edges alone miss isolated nodes.
     lines = [str(graph.number_of_nodes())]
     lines += [f"{node_1} {node_2}" for node_1, node_2 in graph.edges]
+    # The graph goes to the worker, and the result comes back, through files.
     with tempfile.TemporaryDirectory() as tmp_dir:
         in_file = os.path.join(tmp_dir, "tmp.benchmark_worker.graph.txt")
         out_file = os.path.join(tmp_dir, "tmp.benchmark_worker.result.json")
@@ -549,11 +562,15 @@ def compare_libraries(
     :param graph_name: name of the graph in the table
     :param num_runs: number of times the algorithm runs in each process
     :return: one row per library and number of threads
+        - `graph`, `nodes`, `edges`: the graph that was measured
+        - `library`, `version`, `num_threads`: what measured it
         - `num_cores`: logical cores of the machine
         - `time_s`: median seconds of the runs
         - `baseline_mb` and `peak_mb`: see `measure_betweenness()`
     """
     num_cores = os.cpu_count()
+    # NetworKit runs twice: one thread is the like-for-like comparison, and all
+    # cores is what it is built for.
     settings = [
         ("networkx", 1, "NetworkX"),
         ("igraph", 1, "igraph"),
@@ -594,13 +611,14 @@ def run_benchmark(data_dir: str) -> None:
 
     The larger graphs are Barabasi-Albert graphs in which every new node links
     to 5 others, so their mean degree is about 10, as in the stock graph. The
-    results are written to `benchmarks/centrality.csv` in `data_dir`.
+    results are written to 'benchmarks/centrality.csv' in `data_dir`.
 
     :param data_dir: directory written by `download_data.py`
     """
     sectors = load_constituents(data_dir).set_index("Symbol")["GICS Sector"]
     corr = compute_correlation(compute_log_returns(load_prices(data_dir), 2024))
     graphs = {"Stock graph, 2024": build_correlation_graph(corr, sectors, 0.1)}
+    # Larger graphs show how the run time grows with the size.
     for num_nodes in [1000, 2000, 5000]:
         graphs[f"Synthetic, {num_nodes:,} nodes"] = nx.barabasi_albert_graph(
             num_nodes, 5, seed=42
@@ -652,6 +670,7 @@ def plot_degree_histogram(
     degrees = pd.Series(dict(graph.degree()), name="degree")
     _, ax = plt.subplots(figsize=figsize)
     sns.histplot(x=degrees, discrete=True, ax=ax)
+    # A gap between the mean and the median shows that hubs skew the degrees.
     ax.axvline(
         degrees.mean(),
         color="black",
@@ -703,6 +722,7 @@ def plot_graph(
     node_colors = [palette[sectors[node]] for node in graph.nodes]
     # Size nodes by degree, with a minimum so that isolated nodes stay visible.
     node_sizes = [300 + 300 * degree for _, degree in graph.degree()]
+    # Stronger correlations are drawn as thicker edges.
     edge_widths = [
         1 + 4 * weight
         for _, _, weight in graph.edges(data="weight", default=0)
@@ -755,6 +775,7 @@ def plot_predicted_links(
     # There are 11 GICS sectors and the default palette has only 10 colors.
     colors = sns.color_palette("tab20", n_colors=len(sector_names))
     palette = dict(zip(sector_names, colors))
+    # Draw the edges first, so that the nodes cover their ends.
     nx.draw_networkx_edges(graph, pos, ax=ax, edge_color="lightgray")
     nx.draw_networkx_edges(
         graph, pos, ax=ax, edgelist=links, edge_color="black", width=1.5
@@ -804,6 +825,7 @@ def plot_benchmark(
     palette = dict(zip(names, sns.color_palette("colorblind")))
     for label, rows in results.groupby("library", sort=False):
         name = label.split(" (")[0]
+        # Both NetworKit lines share a color; the dashed one is one thread.
         style = {
             "color": palette[name],
             "linestyle": "--" if label == "NetworKit (1 thread)" else "-",
@@ -829,6 +851,7 @@ def plot_benchmark(
     ax_memory.set_ylim(bottom=0)
     ax_memory.set_ylabel("Memory of the process (MB)")
     ax_memory.set_title("Peak memory; band: added to the baseline by the run")
+    # Label each measured graph size instead of the powers of 10.
     for ax in (ax_time, ax_memory):
         ax.set_xscale("log")
         ax.set_xticks(sorted(results["nodes"].unique()))
