@@ -5,20 +5,98 @@ built the way it is, and what the results mean. The README covers how to build
 and run it. The code carries only the comments a reader cannot do without; the
 reasoning is here.
 
-Each section is written in the same session as the code it describes.
-
 ## 1. Overview
 
-What the project does and what it finds, in a few paragraphs, for a reader who has
-not seen the code or the notebooks.
+This project asks whether the structure of a stock correlation network predicts
+which pairs of stocks become linked a year later. The answer is split. The two
+best network scores, Adamic-Adar and Jaccard, do better than the past
+correlation of a pair at the top of the ranked list, and worse over the list as
+a whole.
+
+The network has one node for each of 100 S&P 500 stocks, drawn at random from
+those with complete prices, and an edge between two stocks whose daily returns in
+2024 were among the most correlated 10% of all pairs: 495 edges out of 4,950
+pairs. I score each of the 4,455 pairs without an edge using 2024 data only. A
+pair counts as a new link if it has an edge in the 2025 network, built the same
+way, and 259 pairs do, or 5.8%. The network scores read only who is linked to
+whom: Adamic-Adar and Jaccard count shared neighbors, and preferential attachment
+multiplies the numbers of neighbors. The baseline they have to beat is the 2024
+correlation of the pair itself.
+
+At the top of the list, 24 of the 50 pairs that Adamic-Adar ranks highest became
+links, 18 for Jaccard and 17 for preferential attachment, against 15 for the past
+correlation and about 3 for a random pick. Average precision, which is dominated
+by the top of a ranking, is 0.242 for Adamic-Adar and 0.225 for Jaccard against
+0.197 for the correlation; preferential attachment is lower, at 0.173. Over all
+pairs the order reverses: ROC-AUC is 0.814 for the correlation and 0.775 for the
+best network score. The shape of the network therefore helps to pick a short list
+of likely new links, but does not order all pairs better than one number does.
+These results come from one sample of stocks and one pair of years; section 13
+lists what they do not show.
+
+The project is also a tutorial on NetworkX, and it compares the library with
+igraph and NetworKit on betweenness centrality. For this project the speed of
+NetworkX does not matter: on the 100-stock graph all three finish in under
+10 ms. On a synthetic graph of 5,000 nodes NetworkX takes 43.5 s, igraph 1.36 s,
+and NetworKit 0.45 s on 20 threads (5.11 s on one), so at that size switching is
+worth it. The price is a larger process: at 5,000 nodes, before the algorithm
+starts, it holds 40.7 MB with NetworkX, 73.7 MB with igraph, and 214.5 MB with
+NetworKit.
 
 ## 2. Architecture
 
-How the files fit together: `download_data.py` writes the cache in `data/`;
-`networkx_utils.py` holds every function; `networkx.API.ipynb` teaches the library
-on small synthetic graphs; `networkx.example.ipynb` runs Project 1 on the cached
-data; `test/` checks the utils and the Docker build. Why logic lives in the utils
-and the notebooks only orchestrate.
+The data flows one way: a script downloads it once, `networkx_utils.py` turns it
+into graphs, scores, and plots, and the notebooks show the results.
+
+| File | Role |
+| :--- | :--- |
+| `download_data.py` | Downloads the company list and the prices once and writes `data/` |
+| `data/` | `constituents.csv`, `prices.csv`, the cached library comparison in `benchmarks/centrality.csv`, and a README on the sources |
+| `networkx_utils.py` | The computations and plots that the notebooks and the tests call |
+| `benchmark_worker.py` | Measures one graph library on one graph, in a process of its own |
+| `networkx.API.ipynb` | Teaches NetworkX on a toy graph of five stocks and compares it with igraph and NetworKit |
+| `networkx.example.ipynb` | Runs the link prediction study on the cached data |
+| `test/test_networkx_utils.py` | Unit tests of the utils |
+| `test/test_docker_all.py` | Checks the Docker setup and runs both notebooks in the container |
+
+Each notebook is paired with a percent-format `.py` file through Jupytext, so a
+change to a notebook can be reviewed as a change to code. The Docker files follow
+the class template, and each notebook installs its pinned packages in its first
+code cell.
+
+`download_data.py` is the only code that downloads market data. No other code
+imports it, and the notebooks read `data/`, so every run uses the same prices.
+The example notebook calls the utils in the order of the study: load the prices,
+compute returns and correlations, build and describe the 2024 graph, score the
+unlinked pairs and detect communities, build the 2025 graph and label the pairs,
+evaluate the scores, and draw the predicted links. The API notebook calls
+NetworkX, igraph, and NetworKit directly, because those calls are what it
+teaches, and uses the utils for the drawing and the library comparison. Its
+comparison table is read from `data/benchmarks/centrality.csv`; setting
+`RERUN_BENCHMARK = True` measures again.
+
+The logic lives in `networkx_utils.py` and the notebooks call it, for three
+reasons:
+
+- Both years are built by the same function. `build_correlation_graph()` makes
+  the 2024 and the 2025 graph, so they differ only in their data. The labels
+  compare the two graphs, so this matters.
+- The tests can call the functions. A function can be checked on a small graph
+  with a known answer, and `Test_no_look_ahead` can run the pipeline again with
+  the 2025 prices replaced.
+- The notebooks stay readable. A cell is one step, and its markdown is about the
+  choice and the result rather than the code.
+
+The benchmark worker is a separate script because of what it measures. The memory
+of a process includes every library it has imported, and `networkx_utils.py`
+imports NetworkX, Matplotlib, scikit-learn, and more, so a measurement taken in a
+process that imports the utils would count all of them for every library.
+`measure_betweenness()` therefore writes the graph to a temporary file and starts
+`benchmark_worker.py` once per library and graph. The script imports the standard
+library and the one graph library it measures, and writes back the run times, the
+memory, and the scores; `compare_libraries()` then checks that the libraries
+return the same scores. The price is that the script reads `/proc`, so it runs
+only on Linux, which the class container is.
 
 ## 3. API reference
 
