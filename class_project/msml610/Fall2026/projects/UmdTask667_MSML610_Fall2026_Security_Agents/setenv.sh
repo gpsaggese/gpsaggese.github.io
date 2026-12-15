@@ -9,8 +9,8 @@
 #
 
 REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)
-# The course repo is expected next to this repo.
-HELPERS_ROOT=${HELPERS_ROOT:-$REPO_DIR/../umd_classes/helpers_root}
+# This dir is 5 levels below the root of the course repo.
+HELPERS_ROOT=${HELPERS_ROOT:-$REPO_DIR/../../../../../helpers_root}
 
 if [ ! -d "$HELPERS_ROOT/helpers" ]; then
     echo "ERROR: course helpers not found at '$HELPERS_ROOT'" >&2

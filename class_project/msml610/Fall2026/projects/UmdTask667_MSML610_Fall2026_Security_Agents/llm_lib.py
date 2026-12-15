@@ -165,17 +165,32 @@ def parse_findings(
 # #############################################################################
 
 
-def get_prompt_sha(model: str, messages: List[Dict[str, str]], temperature: float) -> str:
+def get_prompt_sha(
+    model: str,
+    messages: List[Dict[str, str]],
+    temperature: float,
+    *,
+    max_tokens: Optional[int] = None,
+    json_mode: bool = True,
+) -> str:
     """
     Return a hash of everything that determines a model answer.
 
     Stored in each cached response, so that editing a snippet or the prompt
     never reuses a stale answer.
     """
-    txt = json.dumps(
-        {"model": model, "messages": messages, "temperature": temperature},
-        sort_keys=True,
-    )
+    request: Dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "temperature": temperature,
+    }
+    # Hash the options only when they are not the defaults, so that the cached
+    # answers written before they existed stay valid.
+    if max_tokens is not None:
+        request["max_tokens"] = max_tokens
+    if not json_mode:
+        request["json_mode"] = False
+    txt = json.dumps(request, sort_keys=True)
     sha = hashlib.sha1(txt.encode("utf-8")).hexdigest()
     return sha
 
@@ -186,6 +201,8 @@ def is_cached(
     model: str,
     messages: List[Dict[str, str]],
     temperature: float = 0.0,
+    max_tokens: Optional[int] = None,
+    json_mode: bool = True,
 ) -> bool:
     """
     Return whether `cache_file` holds an answer to exactly this request.
@@ -198,7 +215,13 @@ def is_cached(
     stored_sha = cached.get("prompt_sha")
     if stored_sha is None:
         return True
-    is_same = stored_sha == get_prompt_sha(model, messages, temperature)
+    is_same = stored_sha == get_prompt_sha(
+        model,
+        messages,
+        temperature,
+        max_tokens=max_tokens,
+        json_mode=json_mode,
+    )
     if not is_same:
         _LOG.warning("Ignoring stale cache '%s': the request changed", cache_file)
     return is_same
@@ -224,6 +247,8 @@ def call_with_cache(
     messages: List[Dict[str, str]],
     cache_file: str,
     temperature: float = 0.0,
+    max_tokens: Optional[int] = None,
+    json_mode: bool = True,
     max_retries: int = 8,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> Dict[str, Any]:
@@ -239,21 +264,34 @@ def call_with_cache(
 
     :param client: `openai.OpenAI` client, or any object with the same API
     :param cache_file: JSON file storing the response
+    :param max_tokens: cap on the answer length, or `None` for the server default
+    :param json_mode: ask the API for a JSON object; turn off for models that
+        answer in prose
     :param sleep_fn: function used to wait, replaced in tests
     :return: dict with `text`, `tokens_in`, `tokens_out`, `seconds`, `cached`,
         and `rate_limits` (headers of the last response, empty if cached)
     """
-    if is_cached(cache_file, model=model, messages=messages, temperature=temperature):
+    if is_cached(
+        cache_file,
+        model=model,
+        messages=messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        json_mode=json_mode,
+    ):
         response = hio.from_json(cache_file)
         response["cached"] = True
         response["rate_limits"] = {}
         return response
-    params = {
+    params: Dict[str, Any] = {
         "model": model,
         "messages": messages,
         "temperature": temperature,
-        "response_format": {"type": "json_object"},
     }
+    if json_mode:
+        params["response_format"] = {"type": "json_object"}
+    if max_tokens is not None:
+        params["max_tokens"] = max_tokens
     start = time.time()
     for attempt in range(max_retries + 1):
         try:
@@ -287,7 +325,13 @@ def call_with_cache(
         "tokens_out": int(getattr(usage, "completion_tokens", 0) or 0),
         "seconds": round(time.time() - start, 2),
         "model": model,
-        "prompt_sha": get_prompt_sha(model, messages, temperature),
+        "prompt_sha": get_prompt_sha(
+            model,
+            messages,
+            temperature,
+            max_tokens=max_tokens,
+            json_mode=json_mode,
+        ),
     }
     hio.create_dir(os.path.dirname(cache_file), incremental=True)
     hio.to_json(cache_file, response)
