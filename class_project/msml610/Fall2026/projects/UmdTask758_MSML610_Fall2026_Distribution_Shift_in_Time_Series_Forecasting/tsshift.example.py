@@ -32,7 +32,7 @@
 #
 # References:
 # - Project:
-#   `research/ideas/draft.Distribution_Shift_in_Time_Series_Forecasting.md`
+#   `research/ideas/Distribution_Shift_in_Time_Series_Forecasting.md`
 # - Report with the method and the limitations: `report/report.md`
 # - Ansari et al., Chronos: Learning the Language of Time Series (2024)
 # - Gama et al., A Survey on Concept Drift Adaptation (2014)
