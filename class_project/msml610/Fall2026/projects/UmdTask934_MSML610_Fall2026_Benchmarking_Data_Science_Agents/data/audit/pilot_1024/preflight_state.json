@@ -1,0 +1,31 @@
+{
+  "daily_tokens": {
+    "2026-12-02": 9539
+  },
+  "pending": null,
+  "reconciled_unknown_requests": [
+    {
+      "accounting": "full reservation retained; usage is an upper estimate, not provider-confirmed",
+      "day": "2026-12-02",
+      "reason": "first request failed before usage was returned; console data delayed",
+      "reconciled_at": "2026-12-02T20:21:35.135528+00:00",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 3620
+    },
+    {
+      "accounting": "full reservation retained; usage is estimated, not provider-confirmed",
+      "day": "2026-12-02",
+      "reason": "HTTP 400 tool_use_failed during plain-text CodeAgent preflight",
+      "reconciled_at": "2026-12-02T20:28:17.628997+00:00",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 3695
+    }
+  ],
+  "status": "preflight abandoned before any scored answer; main audit uses structured CodeAgent output",
+  "task_usage": {
+    "0383a3ee-47a7-41a4-b493-519bdefe0488": {
+      "steps": 3,
+      "tokens": 9539
+    }
+  }
+}

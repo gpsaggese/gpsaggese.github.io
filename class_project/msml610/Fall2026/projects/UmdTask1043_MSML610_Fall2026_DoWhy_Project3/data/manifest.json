@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/dkaenzig/oilsupplynews",
+  "file": "oilSupplyNewsShocks_2025M12.xlsx",
+  "download_url": "https://raw.githubusercontent.com/dkaenzig/oilsupplynews/master/oilSupplyNewsShocks_2025M12.xlsx",
+  "retrieved_at": "2026-12-03",
+  "vintage": "2025M12",
+  "sha256": "8aa80042f84071ea310b3c2f604b177aed57ee7575e6a18aed5b8ad52ec353de",
+  "sheet": "Monthly",
+  "columns": [
+    "Date",
+    "Oil supply surprise series",
+    "Oil supply news shock"
+  ],
+  "observations": 612,
+  "coverage": {
+    "start": "1975M01",
+    "end": "2025M12"
+  },
+  "duplicate_months": 0,
+  "missing_cells": 0,
+  "treatment_column": "Oil supply news shock",
+  "units_and_sign": "Publisher values retained as-is; verify interpretation in the cited paper before analysis.",
+  "license": "CC BY 4.0",
+  "attribution": "Känzig, Diego R. (2021). The Macroeconomic Effects of Oil Supply News: Evidence from OPEC Announcements. American Economic Review, 111(4), 1092-1125. https://doi.org/10.1257/aer.20190964",
+  "storage": "Raw workbook and derived data are not committed; see data/README.md for retrieval steps.",
+  "auxiliary_sources": [
+    {
+      "name": "WTI daily spot price",
+      "source": "FRED series DCOILWTICO",
+      "source_url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+      "download_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2008-01-01&coed=2025-12-31",
+      "file": "data/raw/market/DCOILWTICO_daily.csv",
+      "retrieved_at": "2026-12-04",
+      "sha256": "7ba5dd0717c9e81aee47a006db96b3b90f16f1bed21ad404480da5a29a19eec0",
+      "frequency": "daily",
+      "units": "dollars per barrel",
+      "coverage": {
+        "start": "2008-01-02",
+        "end": "2025-12-31"
+      },
+      "observed_rows": 4462,
+      "missing_daily_rows": 234,
+      "attribution": "U.S. Energy Information Administration, Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma [DCOILWTICO], retrieved from FRED, Federal Reserve Bank of St. Louis.",
+      "reuse_note": "FRED marks the series Public Domain: Citation Requested; cite the source attribution above.",
+      "aggregation": "Arithmetic mean of available daily observations by calendar month; missing daily observations are not interpolated. The 2020-04-20 daily value of -36.98 dollars per barrel is retained; no log WTI transform is used."
+    }
+  ]
+}

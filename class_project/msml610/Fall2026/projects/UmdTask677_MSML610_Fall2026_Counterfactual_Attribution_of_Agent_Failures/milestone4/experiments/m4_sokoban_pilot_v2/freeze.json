@@ -1,0 +1,10 @@
+{
+  "design_sha256": "376e5f66e2a8f71b52c9714a62107f5e1e666952d2e3b8cf1e43e4fbd1552879",
+  "frozen_at_utc": "2026-12-04T20:38:02+00:00",
+  "unfrozen_fields": [
+    "status",
+    "authorization",
+    "mid_run_amendments"
+  ],
+  "replaces_design_sha256": null
+}

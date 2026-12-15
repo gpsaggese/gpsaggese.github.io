@@ -1,0 +1,2366 @@
+{
+  "medium-train-000-376:d01:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:42:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:43:56+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:42:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:45:12+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:42:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:44:02+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:42:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:44:59+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:43:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:46:06+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:44:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:48:36+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:44:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:47:30+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:45:12+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:47:37+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:46:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:49:50+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:47:30+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:49:53+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:47:37+00:00",
+      "ended": "interrupted",
+      "ended_utc": "2026-12-05T16:50:11+00:00"
+    },
+    {
+      "started_utc": "2026-12-05T17:08:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:13:03+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:48:36+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:49:56+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:49:50+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:50:11+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:49:53+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:50:11+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T16:49:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T16:50:08+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:08:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:11:56+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:08:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:13:19+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:08:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:11:56+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:11:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:15:31+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:11:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:16:47+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:13:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:15:54+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:13:19+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:15:55+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:15:31+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:17:07+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:15:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:23:20+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:15:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:21:52+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:16:47+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:18:22+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:17:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:23:11+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:18:22+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:32:01+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:21:52+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:24:39+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:23:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:25:49+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:23:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:26:51+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:24:39+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:28:10+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:25:49+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:30:41+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:26:51+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:35:56+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:28:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:30:55+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:30:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:35:58+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:30:55+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:32:02+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:32:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:33:13+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:32:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:33:31+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep00": [
+    {
+      "started_utc": "2026-12-05T17:33:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:34:27+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:33:31+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:41:44+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:34:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:38:23+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:35:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:38:26+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:35:58+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:38:09+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:38:09+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:40:24+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:38:23+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:41:29+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:38:26+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:40:44+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:40:24+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:43:03+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:40:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:43:00+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:41:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:43:06+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:41:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:46:43+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:43:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:45:19+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:43:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:46:15+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:43:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:46:20+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:45:19+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:50:20+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:46:15+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:50:05+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:46:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:48:05+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:46:43+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:49:06+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:48:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:50:28+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:49:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:53:54+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:50:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:55:00+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:50:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:53:40+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:50:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:57:35+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:53:40+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:04:01+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:53:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:56:09+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:55:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:57:38+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:56:09+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T17:59:57+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:57:34+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:07:15+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:57:38+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:02:49+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T17:59:57+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:07:17+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:02:49+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:06:11+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:04:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:17:05+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:06:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:08:28+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:07:15+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:09:47+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:07:17+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:08:33+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:08:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:12:22+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:08:33+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:10:00+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:09:47+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:10:53+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:10:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:11:11+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep01": [
+    {
+      "started_utc": "2026-12-05T18:10:53+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:12:13+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:11:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:19:14+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:12:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:15:53+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:12:22+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:13:25+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:13:25+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:14:45+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:14:45+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:17:06+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:15:53+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:18:24+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:17:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:21:47+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:17:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:19:22+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:18:24+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:20:40+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:19:14+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:20:46+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:19:22+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:22:51+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:20:40+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:25:04+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:20:46+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:25:04+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:21:47+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:26:32+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:22:51+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:25:08+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:25:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:28:37+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:25:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:28:29+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:25:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:30:01+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:26:32+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:27:50+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:27:50+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:33:36+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:28:29+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:30:05+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:28:37+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:32:27+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:30:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:32:27+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:30:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:45:39+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:32:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:38:31+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:32:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:38:28+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:33:36+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:37:17+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:37:17+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:43:11+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:38:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:40:04+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:38:31+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:42:14+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:40:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:46:39+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:42:14+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:43:20+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:43:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:45:43+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:43:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:46:04+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:45:39+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:51:22+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:45:43+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:49:20+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:46:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:47:54+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:46:39+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:47:57+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:47:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:49:05+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep02": [
+    {
+      "started_utc": "2026-12-05T18:47:57+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:49:07+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:49:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:50:38+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:49:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:49:18+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:49:18+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:51:39+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:49:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:51:41+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:50:38+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:55:11+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:51:22+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:51:44+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:51:39+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:54:00+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:51:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:53:48+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:51:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:55:50+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:53:48+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:57:24+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:54:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:58:38+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:55:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:58:41+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:55:50+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:00:30+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:57:24+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:59:36+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:58:38+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:03:05+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:58:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T18:59:30+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:59:30+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:03:10+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T18:59:36+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:03:55+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:00:30+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:04:08+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:03:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:07:37+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:03:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:08:03+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:03:55+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:07:57+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:04:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:06:29+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:06:29+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:20:05+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:07:37+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:09:55+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:07:57+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:12:25+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:08:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:11:09+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:09:55+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:17:29+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:11:09+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:13:39+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:12:25+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:14:57+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:13:39+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:16:10+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:14:57+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:16:25+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:16:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:18:48+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:16:25+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:18:44+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:17:29+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:20:07+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:18:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:21:07+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:18:48+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:20:08+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:20:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:21:15+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:20:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:22:08+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep03": [
+    {
+      "started_utc": "2026-12-05T19:20:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:22:04+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:21:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:23:13+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:21:15+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:22:03+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:22:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:22:23+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:22:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:24:28+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:22:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:24:20+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:22:23+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:25:43+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:23:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:24:34+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:24:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:29:43+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:24:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:29:42+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:24:33+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:27:04+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:25:43+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:29:56+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:27:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:32:43+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:29:42+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:32:10+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:29:43+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:33:04+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:29:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:32:54+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:32:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:39:10+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:32:43+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:34:51+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:32:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:39:03+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:33:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:37:06+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:34:51+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:38:19+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:37:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:39:21+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:38:19+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:43:41+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:39:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:41:18+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:39:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:53:02+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:39:21+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:46:12+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:41:18+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:48:16+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:43:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:48:05+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:46:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:52:58+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:48:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:53:14+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:48:16+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:51:42+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:51:42+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:54:25+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:52:58+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:00:17+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:53:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:55:32+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:53:14+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:58:07+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:54:25+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:57:07+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:55:32+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:57:00+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:57:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:58:07+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:57:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:59:03+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:58:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:59:01+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep04": [
+    {
+      "started_utc": "2026-12-05T19:58:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T19:59:07+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T19:59:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:03:46+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T19:59:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:01:27+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T19:59:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:00:23+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:00:17+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:01:43+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:00:23+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:01:38+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:01:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:03:47+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:01:37+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:06:15+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:01:43+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:04:08+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:03:46+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:08:15+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:03:47+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:08:17+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:04:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:08:27+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:06:14+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:09:23+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:08:15+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:12:53+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:08:16+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:09:44+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:08:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:12:57+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:09:22+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:11:47+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:09:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:15:09+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:11:47+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:14:03+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:12:53+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:17:33+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:12:57+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:15:31+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:14:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:16:42+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:15:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:17:31+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:15:31+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:17:39+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:16:42+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:19:59+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:17:31+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:24:56+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:17:33+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:21:14+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:17:39+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:22:34+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:19:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:26:02+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:21:14+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:24:58+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:22:34+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:29:32+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:24:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:28:37+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:24:58+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:28:37+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:26:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:35:52+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:28:36+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:32:24+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:28:37+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:31:11+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:29:32+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:36:08+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:31:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:32:30+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:32:24+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:34:52+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:32:30+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:34:40+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep05": [
+    {
+      "started_utc": "2026-12-05T20:34:40+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:36:08+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:34:52+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:36:02+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:35:52+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:39:07+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:36:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:38:09+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:36:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:36:51+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:36:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:38:55+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:36:51+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:37:09+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:37:09+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:39:19+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:38:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:42:40+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:38:55+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:41:06+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:39:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:43:28+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:39:19+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:42:15+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:41:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:43:26+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:42:15+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:43:23+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:42:40+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:44:49+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:43:23+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:48:13+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:43:26+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:46:58+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:43:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:46:49+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:44:49+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:49:33+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:46:49+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:49:28+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:46:58+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:50:52+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:48:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:50:42+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:49:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:54:33+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:49:33+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:54:40+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:50:42+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:05:13+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:50:52+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:54:42+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:54:33+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T20:57:21+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:54:40+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:01:54+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:54:42+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:05:06+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T20:57:21+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:02:03+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:01:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:05:00+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:02:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:05:23+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:05:00+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:06:44+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:05:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:09:02+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:05:13+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:07:57+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:05:23+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:09:02+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:06:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:15:08+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:07:57+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:09:04+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:09:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:11:21+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:09:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:10:12+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep06": [
+    {
+      "started_utc": "2026-12-05T21:09:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:10:07+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:10:06+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:12:45+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:10:12+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:11:40+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:11:21+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:12:59+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:11:40+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:14:04+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:12:45+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:15:03+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:12:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:15:17+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:14:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:17:27+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:15:03+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:19:02+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:15:08+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:18:35+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:15:17+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:18:56+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:17:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:23:23+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:18:35+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:19:51+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:18:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:22:16+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:19:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:21:07+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:19:51+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:23:20+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:21:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:24:46+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:22:16+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:24:36+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:23:20+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:24:39+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:23:23+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:24:36+00:00"
+    }
+  ],
+  "medium-train-000-19:d06:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:34:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:38:25+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:34:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:39:19+00:00"
+    }
+  ],
+  "medium-train-000-19:d07:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:34:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:38:26+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:34:01+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:36:02+00:00"
+    }
+  ],
+  "medium-train-000-779:d01:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:36:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:39:02+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:38:25+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:40:09+00:00"
+    }
+  ],
+  "medium-train-000-779:d02:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:38:26+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:08:15+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:39:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:41:28+00:00"
+    }
+  ],
+  "medium-train-000-846:d02:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:39:19+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:45:46+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:40:09+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:43:36+00:00"
+    }
+  ],
+  "medium-train-000-846:d03:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:41:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:47:50+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:43:36+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:45:00+00:00"
+    }
+  ],
+  "medium-train-000-846:d04:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:44:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:48:41+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:45:46+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:49:51+00:00"
+    }
+  ],
+  "medium-train-000-846:d05:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:47:50+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:50:33+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:48:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:55:11+00:00"
+    }
+  ],
+  "medium-train-000-846:d06:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:49:51+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:52:07+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:50:33+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:51:50+00:00"
+    }
+  ],
+  "medium-train-000-338:d01:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:51:50+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:53:54+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:keep_original_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:52:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:52:55+00:00"
+    }
+  ],
+  "medium-train-000-338:d02:redecide_reply:rep07": [
+    {
+      "started_utc": "2026-12-05T21:52:55+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:54:50+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:53:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:54:55+00:00"
+    }
+  ],
+  "medium-train-000-376:d01:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:54:21+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:56:02+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:54:55+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:57:04+00:00"
+    }
+  ],
+  "medium-train-000-376:d02:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:55:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:02:02+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:56:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T21:57:28+00:00"
+    }
+  ],
+  "medium-train-000-376:d03:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:57:04+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:03:44+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T21:57:28+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:02:05+00:00"
+    }
+  ],
+  "medium-train-000-254:d01:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:51:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:53:49+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:51:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:53:02+00:00"
+    }
+  ],
+  "medium-train-000-254:d02:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:51:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:54:07+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:51:10+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:54:59+00:00"
+    }
+  ],
+  "medium-train-000-254:d03:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:53:02+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:55:05+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:53:49+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:57:34+00:00"
+    }
+  ],
+  "medium-train-000-19:d03:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:54:07+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:56:27+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:54:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:57:34+00:00"
+    }
+  ],
+  "medium-train-000-19:d04:redecide_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:55:05+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:57:33+00:00"
+    }
+  ],
+  "medium-train-000-19:d05:keep_original_reply:rep08": [
+    {
+      "started_utc": "2026-12-05T22:56:27+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-05T22:57:34+00:00"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Author: @ypeng12. MSML610 Fall2026, individual research project.
 [Project issue #861](https://github.com/gpsaggese/gpsaggese.github.io/issues/861).
-[Assigned specification](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Train_Financial_Sentinment_Analysis_Using_Prices.md).
+[Assigned specification](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Train_Financial_Sentinment_Analysis_Using_Prices.md).
 
 This is a working **checkpoint**, not a claim of complete research or profitable
 trading. Price-supervised text learning, chronological evaluation and explicit

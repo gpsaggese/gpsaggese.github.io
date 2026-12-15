@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+*.log
+
+# Generated SEC filings and price histories
+data/raw/
+
+# Generated datasets and model outputs
+data/processed/
+outputs/
+
+# Environment files
+.env
+.venv/
+venv/
