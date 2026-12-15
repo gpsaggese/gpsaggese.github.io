@@ -207,7 +207,7 @@
 |            | notebooks ran, the three check scripts report 0 differences |
 |            | (`helpers` at `21ffc415`). The paper builds to 16 pages     |
 |            | with no undefined reference                                 |
-| 2026-12-14 | Ronak's blog post merged, one post in place of the two     |
+| 2026-12-15 | Ronak's blog post merged, one post in place of the two     |
 |            | parts; the Sachs notes say 11 proteins and phospholipids:  |
 |            | 403 tests passed, both notebooks ran, the three check      |
 |            | scripts report 0 differences. The paper builds to 16 pages |
