@@ -137,10 +137,21 @@ fig.tight_layout()
 display(fig)
 
 # %% [markdown]
+# ## What the scores show
+#
+# The most-held list beats ALS on precision@10 and NDCG@10 in every
+# quarter, including both held-out quarters. The best grid cell is rank
+# 8, `regParam` 0.1, and `alpha` 1; `alpha` 40 drops precision@10 to
+# about 0.05.
+
+# %% [markdown]
 # ## Neighbors and clusters
 #
 # - Cosine similarity of the latest quarter's item factors
 # - `KMeans` with 8 clusters. `examples` is the five most-held names
+# - Cosine neighbors are saturated: the nearest names sit at 0.999 to
+#   1.000, and ALPHABET INC is listed twice because two CUSIPs share that
+#   issuer name
 
 # %%
 display(utils.item_neighbors(model, items, utils.KNOWN_STOCKS))
