@@ -43,8 +43,9 @@
   %
   On 600 sealed synthetic graphs and five training seeds the policy scores
   $-0.275$ against $-0.413$ for the scripted rule, a difference of $+0.138$
-  with a 95\% interval of $[0.125, 0.151]$. It remains behind GES ($-0.211$)
-  and DirectLiNGAM ($-0.184$).
+  with a 95\% interval of $[0.125, 0.151]$. It remains behind greedy
+  equivalence search (GES, $-0.211$) and DirectLiNGAM ($-0.184$), a direct
+  method for learning a linear non-Gaussian structural equation model.
   %
   A control that trains only the graph decoder recovers almost all of the
   gain on validation graphs, so a benefit of learned test selection is not
