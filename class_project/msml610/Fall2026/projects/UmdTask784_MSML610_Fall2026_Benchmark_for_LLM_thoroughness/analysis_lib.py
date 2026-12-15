@@ -29,14 +29,24 @@ def load_results(*paths: str) -> pd.DataFrame:
     Return the answered rows of one or more results JSONL files.
 
     Adds a `task` column: the mode, plus the answer format in the fix modes,
-    e.g. "list", "fix (edits)", "fix (rewrite)". Rows asked the same request
+    e.g. "list", "fix (edits)", "fix (rewrite)", prefixed by the rule when it
+    is not bare_except ("docstring_params: list"). Rows asked the same request
     in several files (same cache key) are kept once.
     """
-    df = pd.concat([pd.read_json(p, lines=True) for p in paths], ignore_index=True)
+    df = pd.concat(
+        [pd.read_json(p, lines=True) for p in paths], ignore_index=True
+    )
     df = df[df["status"] == "ok"].drop_duplicates("key").reset_index(drop=True)
     fmt = df["fmt"] if "fmt" in df else pd.Series([None] * len(df))
     df["task"] = [
-        m if f is None or f != f else f"{m} ({f})" for m, f in zip(df["mode"], fmt)
+        m if pd.isna(f) else f"{m} ({f})" for m, f in zip(df["mode"], fmt)
+    ]
+    # Rows from before the rule column are bare_except.
+    rule = df["rule"].fillna("bare_except") if "rule" in df else "bare_except"
+    df["rule"] = rule
+    df["task"] = [
+        t if r == "bare_except" else f"{r}: {t}"
+        for t, r in zip(df["task"], df["rule"])
     ]
     return df
 
@@ -79,8 +89,16 @@ def plot_recall_vs_n(df: pd.DataFrame, out_png: str, title: str) -> None:
 
     Each document's recall is drawn as a small dot behind the mean.
     """
-    order = ["list", "fix (edits)", "fix (rewrite)", "oracle_fix (edits)", "oracle_fix (rewrite)"]
-    modes: List[str] = [t for t in order if t in set(df["task"])]
+    order = [
+        "list",
+        "fix (edits)",
+        "fix (rewrite)",
+        "oracle_fix (edits)",
+        "oracle_fix (rewrite)",
+    ]
+    present = set(df["task"])
+    modes: List[str] = [t for t in order if t in present]
+    modes += sorted(present - set(order))
     ls = sorted(df["L"].unique())
     ns = sorted(df["n"].unique())
     x_of = {n: i for i, n in enumerate(ns)}
@@ -88,7 +106,11 @@ def plot_recall_vs_n(df: pd.DataFrame, out_png: str, title: str) -> None:
     step = (len(_L_COLORS) - 1) / max(len(ls) - 1, 1)
     colors = [_L_COLORS[round(i * step)] for i in range(len(ls))]
     fig, axes = plt.subplots(
-        1, len(modes), figsize=(4.2 * len(modes), 3.6), sharey=True, squeeze=False
+        1,
+        len(modes),
+        figsize=(4.2 * len(modes), 3.6),
+        sharey=True,
+        squeeze=False,
     )
     for ax, mode in zip(axes[0], modes):
         sub = df[df["task"] == mode]
@@ -97,7 +119,9 @@ def plot_recall_vs_n(df: pd.DataFrame, out_png: str, title: str) -> None:
             dx = (k - (len(ls) - 1) / 2) * 0.08
             cell = sub[sub["L"] == n_lines]
             xs = [x_of[n] + dx for n in cell["n"]]
-            ax.scatter(xs, cell["recall"], s=10, color=color, alpha=0.35, linewidths=0)
+            ax.scatter(
+                xs, cell["recall"], s=10, color=color, alpha=0.35, linewidths=0
+            )
             mean = cell.groupby("n")["recall"].mean()
             ax.plot(
                 [x_of[n] + dx for n in mean.index],
@@ -110,7 +134,9 @@ def plot_recall_vs_n(df: pd.DataFrame, out_png: str, title: str) -> None:
                 markeredgewidth=1.5,
                 label=f"L = {n_lines:,}",
             )
-        ax.set_title(mode.replace("_", "-"), color=_TEXT, fontsize=11, loc="left")
+        ax.set_title(
+            mode.replace("_", "-"), color=_TEXT, fontsize=11, loc="left"
+        )
         ax.set_xticks(range(len(ns)))
         ax.set_xlim(-0.5, len(ns) - 0.5)
         ax.set_xticklabels([str(n) for n in ns])
@@ -129,12 +155,19 @@ def plot_recall_vs_n(df: pd.DataFrame, out_png: str, title: str) -> None:
     for ax in axes[0]:
         for h, lab in zip(*ax.get_legend_handles_labels()):
             by_label.setdefault(lab, h)
-    labels = [f"L = {n_lines:,}" for n_lines in ls if f"L = {n_lines:,}" in by_label]
+    labels = [
+        f"L = {n_lines:,}" for n_lines in ls if f"L = {n_lines:,}" in by_label
+    ]
     handles = [by_label[lab] for lab in labels]
     fig.suptitle(title, color="#0b0b0b", fontsize=12, x=0.01, ha="left")
     fig.legend(
-        handles, labels, frameon=False, ncol=len(ls), loc="upper left",
-        bbox_to_anchor=(0.0, 0.94), labelcolor=_TEXT,
+        handles,
+        labels,
+        frameon=False,
+        ncol=len(ls),
+        loc="upper left",
+        bbox_to_anchor=(0.0, 0.94),
+        labelcolor=_TEXT,
     )
     fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.savefig(out_png, dpi=200, facecolor="white")
@@ -145,7 +178,9 @@ def _main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(description="Summarize and plot a run.")
-    parser.add_argument("results", nargs="+", help="JSONL files written by run_lib.py")
+    parser.add_argument(
+        "results", nargs="+", help="JSONL files written by run_lib.py"
+    )
     parser.add_argument("--png", required=True)
     parser.add_argument("--title", required=True)
     args = parser.parse_args()
