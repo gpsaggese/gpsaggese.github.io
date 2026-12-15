@@ -115,6 +115,9 @@ design; `report/report.md` gives all the severities.
   course template (`test/test_docker_template.py`), which needs Docker and the
   course helpers
 - `report/report.md`: method, results, and limitations
+- `paper/paper.pdf`: the paper, built from the LaTeX files in `paper/`
+- `blog/draft.Distribution_Shift_in_Time_Series_Forecasting.md`: the blog, a short
+  summary of the results for a general reader
 - `progress.md`: log of the decisions; the hypotheses were written in it on Dec 2,
   before the final runs (the log was put under version control only after the
   results, so this order can't be checked in the history)
