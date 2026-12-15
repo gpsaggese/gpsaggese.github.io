@@ -302,6 +302,10 @@
   - [outreach](https://github.com/tyrn-dev/outreach)
 - **Whitepaper**:
 
+# Bot
+
+gspread@ivory-sentry-453115-b0.iam.gserviceaccount.com
+
 # Contributors
 
 | Name                     | Personal email                  | School email                 | GitHub                 | Project                                    |
