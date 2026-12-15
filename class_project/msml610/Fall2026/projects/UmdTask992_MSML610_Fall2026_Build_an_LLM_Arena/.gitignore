@@ -4,3 +4,9 @@ results/
 __pycache__/
 llm_arena_run.py.log
 runs/*/answers.csv
+runs/*/judge_votes.csv
+runs/*/night.log
+tmp.pytest.log
+tmp.pytest_repro.sh
+runs/*/summary.txt
+llm_arena*.html

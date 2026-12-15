@@ -6,6 +6,24 @@ MSML610 Fall 2026 research project, issue
 Team: Amey Hengle ([@AmeyHengle](https://github.com/AmeyHengle)) and Priyanka
 Sadam ([@Priyanka06081218](https://github.com/Priyanka06081218)).
 
+## Main result
+
+![Ratings of Llama 3.2 3B by temperature and truncation rule, turns 1 and 2](figures/phase_b_ratings.png)
+
+Llama 3.2 3B answered the 80 MT-Bench questions at 16 decoding settings, and
+Qwen2.5 7B judged pairs of answers, both on a laptop. The plot shows each
+setting's Bradley–Terry rating with its 95% interval; the gray band is greedy
+decoding.
+
+- **No truncation:** the model collapses from temperature 1.4.
+- **Top-p 0.9:** loses about 95 rating points per +1.0 of temperature on turn 1
+  (66 on turn 2).
+- **Min-p 0.1:** stays at greedy's level up to temperature 2.2.
+
+The difference between the top-p and min-p slopes is significant on both turns
+(Holm-corrected p < 0.01). Details are under [Results](#results) and in
+`llm_arena.phase_b_results.ipynb`, where this plot is Figure 4.
+
 ## What this project does
 
 We build a small, self-hosted version of Chatbot Arena: voters see two
@@ -21,14 +39,14 @@ to study three questions:
 
 The project has two phases:
 
-- **Phase A** (deadline Dec 7): the contestants are the six models in MT-Bench,
-  whose public data already contains expert votes and GPT-4 votes on the same
-  answer pairs.
-- **Phase B** (deadline Dec 14): the contestants are one open-weight model run at
-  several decoding settings (greedy, a recommended preset, min-p, high
-  temperature). This is the main new contribution: decoding changes fluency and
-  length, which LLM judges are known to reward, while the model's knowledge
-  stays fixed.
+- **Phase A:** the contestants are the six models in MT-Bench, whose public
+  data already contains expert votes and GPT-4 votes on the same answer pairs.
+- **Phase B:** the contestants are one open-weight model, Llama 3.2 3B, run at
+  16 decoding settings: greedy decoding, and five temperatures from 0.6 to 2.2
+  under no truncation, top-p 0.9 and min-p 0.1. A second local model, Qwen2.5
+  7B, judges pairs of answers. This is the main new contribution: decoding
+  changes fluency and length, which LLM judges are known to reward, while the
+  model's knowledge stays fixed.
 
 Both phases share the same code. Every source of votes writes to one vote log,
 and every analysis reads only that log.
@@ -45,11 +63,11 @@ and every analysis reads only that log.
 | Vote budget (Q1), judge audit (Q2), category flips (Q3) | done |
 | End-to-end study in `llm_arena.example.ipynb` | done |
 | Results notebook `llm_arena.results.ipynb` | done |
-| Unit tests (40) and Docker notebook tests | done |
-| Collecting our own votes | in progress |
-| Gradio voting app | later iteration |
-| Phase B: answer generation and LLM judge (`llm_arena_run.py`) | done, runs pending |
-| Phase B: analysis | by Dec 14 |
+| Unit tests (59) and Docker notebook tests | done |
+| Phase B: answer generation and LLM judge (`llm_arena_run.py`) | done: 2,720 answers, 4,160 judge calls, 600 calibration calls |
+| Phase B: reproducibility and results notebooks | done |
+| Phase B: Claude as a second, reference judge on a sample | done: 400 judgments on 200 items |
+| Future work: our own human votes on Phase B answers, a tournament mode (bracket, final voted by people), a Gradio voting app | not started |
 
 ## Files
 
@@ -59,14 +77,16 @@ and every analysis reads only that log.
 | `llm_arena_run.py` | command-line runner for Phase B: probe, generate, export, judge, summary, calibrate |
 | `configs/phase_b.json` | Phase B contestants (1 model x 16 decoding settings), judge and judge schedule |
 | `responses/responses.parquet` | the response store: every Phase B answer, committed |
-| `runs/phase_b/` | working files of Phase B runs: judgments, judge votes, run log (the answers CSV is ignored by git; the store holds it) |
+| `runs/phase_b/` | Phase B judge outputs, committed: `judgments.csv` (every judge call with its full reasoning), `calibration_judgments.csv`, `reference_judgments.csv` (Claude Opus 5.5 as a second judge on 200 sampled items) and `run_log.jsonl` (every command, config and server version). The answers CSV, the judge vote log and the console output (`night.log`, `summary.txt`) are ignored by git: the store holds the answers, the votes are rebuilt from the judgments, and the results notebook recomputes the summary |
 | `llm_arena.API.ipynb` | tour of the functions in `llm_arena_utils.py` |
 | `llm_arena.example.ipynb` | end-to-end study: voting session, then every analysis step by step |
-| `llm_arena.results.ipynb` | results only: one figure per finding and a plain-text summary |
+| `llm_arena.results.ipynb` | Phase A results: one figure per finding and a plain-text summary |
+| `llm_arena.phase_b_reproduce.ipynb` | Phase B: what we ran, how to run it again, and checks that the committed files are complete and consistent |
+| `llm_arena.phase_b_results.ipynb` | Phase B results: what each decoding setting does to the text, whether the judge can be trusted, ratings and significance tests by setting, turn 2, question categories, length, vote budget, robustness |
 | `*.py` next to each notebook | Jupytext copy of the notebook, easier to review in a diff |
 | `test/test_llm_arena_utils.py` | unit tests |
-| `test/test_docker_llm_arena.py` | runs the three notebooks and the unit tests inside Docker |
-| `figures/` | diagrams used in the notebooks |
+| `test/test_docker_llm_arena.py` | runs the five notebooks and the unit tests inside Docker |
+| `figures/` | diagrams used in the notebooks, and a copy of the Phase B ratings plot (Figure 4 of `llm_arena.phase_b_results.ipynb`) for this README |
 | `votes/arena_votes.csv` | votes we collected with the voting panel, committed |
 | `data/` | downloaded data, created on first run, ignored by git |
 | `results/` | figures, tables and `summary.txt` written by the results notebook, ignored by git |
@@ -102,14 +122,20 @@ Run the unit tests inside the container:
 > ./docker_cmd.sh "pip install --quiet --root-user-action=ignore pytest==9.2.0 && cd /git_root && python -m pytest class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena/test/test_llm_arena_utils.py"
 ```
 
-Run the notebooks in Docker the way the grading test does:
+Run every notebook, and the unit tests, in Docker the way the grading test
+does. This command runs on the host, not in the container: each test starts
+its own container through `docker_cmd.sh`, and leaves an HTML copy of its
+notebook in this directory (ignored by git).
 
 ```bash
-> ./docker_cmd.sh "pip install --quiet --root-user-action=ignore pytest==9.2.0 && cd /git_root && python -m pytest -m slow class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena/test/test_docker_llm_arena.py"
+> export PYTHONPATH=$(git rev-parse --show-toplevel):$(git rev-parse --show-toplevel)/helpers_root
+> python -m pytest -m slow test/test_docker_llm_arena.py
 ```
 
-For the findings, run `llm_arena.results.ipynb` (about 30 seconds on a laptop).
-It saves every figure to `results/` and prints the summary at the end.
+For the findings, run `llm_arena.results.ipynb` (Phase A, about 30 seconds on a
+laptop) and `llm_arena.phase_b_results.ipynb` (Phase B, a few minutes). Both
+save their figures to `results/`. The Phase B notebooks read only committed
+files, so they need no model server.
 
 To vote, open `llm_arena.example.ipynb`, set `VOTER` to your id in the voting
 cell, run the notebook and use the panel. Each vote is appended to
@@ -120,8 +146,8 @@ resume later without repeating pairs.
 
 Phase B runs offline, in bulk, apart from the UI. `llm_arena_run.py`
 generates every response once, `export` writes them to the response store
-`responses/responses.parquet`, and the voting panel, tournaments and judges
-only read the store. Each step appends to a CSV file in `runs/phase_b/`, so it
+`responses/responses.parquet`, and the voting panel and the judge only read
+the store. Each step appends to a CSV file in `runs/phase_b/`, so it
 can be stopped and restarted without repeating work, and with `workers` set it
 sends several requests at once.
 What to run is set in `configs/phase_b.json`: the contestant models, their
@@ -198,6 +224,8 @@ has changed, pick the closest one on ollama.com and update
 > ./llm_arena_run.py export                      # coverage check, then the response store
 > ./llm_arena_run.py judge                       # turn 1, 8 questions per pair: 2,080 calls
 > ./llm_arena_run.py calibrate --items 300       # downloads MT-Bench from Hugging Face
+> ./llm_arena_run.py judge --turns 2             # turn 2: another 2,080 calls
+> ./llm_arena_run.py summary
 ```
 
 From inside Docker, the script can reach Ollama on the Mac with
@@ -265,7 +293,63 @@ and agreement rates of Table 5 of the MT-Bench paper.
 
 ## Results
 
-To be filled in from `results/summary.txt` after the run on the real data.
+**Phase A** (`llm_arena.results.ipynb`, MT-Bench data):
+
+- Our pipeline reproduces the MT-Bench paper's agreement table (Table 5) in 8
+  of 8 cells.
+- The experts rank gpt-4 > gpt-3.5-turbo > claude-v1 > vicuna-13b >
+  alpaca-13b > llama-13b. The GPT-4 judge swaps gpt-3.5-turbo and claude-v1
+  (Spearman 0.94).
+- **Vote budget (Q1):** 100 votes order 95% of the pairs that the full data
+  settles, and choosing the most uncertain pair first needs 60 votes where
+  random pairs need 90.
+- **Judge vs. human (Q2):** GPT-4 agrees with the experts 66% of the time (85%
+  without ties), slightly more than the experts agree with each other (63%,
+  81%). When it disagrees, it picks the longer answer 72% of the time.
+- **Category flips (Q3):** gpt-4 leads in 6 of 8 categories; coding and
+  writing are not settled.
+
+**Phase B** (`llm_arena.phase_b_results.ipynb`): Llama 3.2 3B at 16 decoding
+settings, judged by Qwen2.5 7B, both on a laptop. Intervals are 95% bootstrap
+intervals that resample questions; tests across settings are Holm-corrected.
+
+- **The truncation rule matters more than the temperature.** Per +1.0 of
+  temperature, the rating falls by 255 points without truncation and by 95
+  with top-p 0.9 (60-135), and does not change measurably with min-p 0.1 (+10,
+  -18 to +36). The difference between the top-p and min-p slopes, 105 points
+  (61-151), is significant on both turns (Holm p < 0.01) and holds on
+  open-ended and closed-ended questions alike.
+  - **No truncation:** the model collapses into token soup from temperature
+    1.4. 88-100% of answers hit the 1,024-token cap, and these settings rate
+    307-357 points below greedy decoding (Holm p = 0.015; they would win
+    11-15% of their matches).
+  - **Top-p 0.9:** 76 and 128 points below greedy at 1.8 and 2.2 on turn 1,
+    both significant after correction.
+  - **Min-p 0.1:** no answer is cut at 1.4 or above, and at 2.2 the data rule
+    out a deficit to greedy larger than 11 points (one-sided 95% bound).
+- **No setting is significantly better than greedy decoding,** and the 9 best
+  settings cannot be told apart with 8 questions per pair. Resolving 25-point
+  gaps would take about 31 questions per pair, nearly 4 times our judging
+  budget.
+- **A 7B judge is usable with both orders merged.**
+  - It never failed to give a verdict.
+  - The answer shown first wins 59% of its decisive verdicts (p < 0.001).
+  - It is 91% consistent across the two orders on easy pairs and 48-57% on
+    close ones. Merging the orders turns its order-dependent verdicts into
+    ties.
+  - On 300 MT-Bench items it agrees with the experts 83% of the time when it
+    picks a winner, against 85% for GPT-4 (paired difference -2.4 points,
+    p = 0.11).
+- **Noise is where it should be.** Two seeds of the same setting differ by 0
+  points (-39 to +39) over 80 questions.
+- **A stronger reference judge agrees on direction.** Claude Opus 5.5 judged
+  200 sampled items. When both judges pick a winner they agree 87% of the time
+  (77% on close calls), but Claude calls far fewer close calls a tie (31%
+  against 66%, p < 0.001). It also found four MT-Bench reference answers that
+  are wrong; dropping those questions changes no conclusion.
+- **Turn 2 gives the same ranking** (Spearman 0.90, 0.67-0.96).
+- **The results are not a length effect.** Between complete answers the longer
+  one wins only 53-55% of decisive verdicts, which is not significant.
 
 ## Data
 
@@ -283,6 +367,12 @@ questions.
 - The MT-Bench models (2023) differ much more from each other than decoding
   settings of one model will, so Phase A results set a baseline, not the answer
   for Phase B.
+- Phase B uses one small contestant and one small judge, both quantized, 8
+  questions per pair and one seed per setting. A rerun does not regenerate the
+  answers exactly (sampling, and batching of parallel requests), so the
+  committed store is the record. MT-Bench's
+  judgments are public, so the judge's calibration on them is an upper bound.
+  We did not verify in which order Ollama applies temperature and truncation.
 
 ## References
 
@@ -292,3 +382,8 @@ questions.
   of Statistics 32(1), 2004.
 - W.-L. Chiang et al., *Chatbot Arena: An Open Platform for Evaluating LLMs by
   Human Preference*, ICML 2024.
+- S. Holm, *A Simple Sequentially Rejective Multiple Test Procedure*,
+  Scandinavian Journal of Statistics 6(2), 1979.
+- A. Holtzman et al., *The Curious Case of Neural Text Degeneration*, ICLR 2020.
+- M. Nguyen et al., *Min P Sampling: Balancing Creativity and Coherence at High
+  Temperature*, arXiv:2407.01082, 2024.
