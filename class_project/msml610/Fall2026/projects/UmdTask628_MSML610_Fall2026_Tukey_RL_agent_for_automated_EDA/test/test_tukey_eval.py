@@ -534,7 +534,7 @@ class Test_evaluate_policy(hunitest.TestCase):
         torch.manual_seed(23)
         policy = tpolic.TukeyPolicy(hidden=8)
         items = tsets.load_set("V_main", "configs/sets")[:3]
-        b_match = teval._load_b_match("configs/b_match.json")
+        b_match = teval.load_b_match("configs/b_match.json")
         budget_frac = 0.5
         # Prepare outputs.
         # B_match is 73 for 7 variables and 50 for 6; round(36.5) is 36.
@@ -1310,7 +1310,7 @@ class Test_confirmatory_validation_twins(hunitest.TestCase):
         out = os.path.join(self.get_scratch_space(), "dry.json")
         # Run test.
         with umock.patch.object(
-            teval, "_load_policy", lambda path: (policy, {})
+            teval, "load_policy", lambda path: (policy, {})
         ):
             teval._confirmatory(
                 "m3",
