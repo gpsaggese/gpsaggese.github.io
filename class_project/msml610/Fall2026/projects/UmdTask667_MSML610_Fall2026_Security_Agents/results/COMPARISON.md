@@ -1,6 +1,6 @@
 # Security analysis results comparison
 
-Updated: October 31, 2026 (America/New_York).
+Updated: December 9, 2026 (America/New_York).
 
 The fresh Bandit and Semgrep runs reproduce the original benchmark scores.
 Cisco quick mode has now completed on all 62 snippets; see
@@ -229,3 +229,28 @@ reports. Re-exporting the existing deep-scan findings restored their reported
 CWE IDs without changing locations, snippet verdicts, or snippet-level metrics.
 All 49 library unit tests passed after the changes. The quick scan and its
 matched Semgrep control passed full coverage and native report validation; its setup and outputs are documented in QUICK_SCAN.md.
+
+## VulnLLM-R-7B (local)
+
+VulnLLM-R-7B, a 7B reasoning model fine-tuned for vulnerability detection, ran
+locally as a Q8_0 GGUF in `llama-server`; the setup, versions, and checksum are
+in [VULNLLM_R.md](VULNLLM_R.md). The model runs alone, with the authors' prompt,
+no CWE policy, and no repo-level agent scaffold.
+
+| Run       | Prompt                       | TP | FP | FN | TN | Precision | Recall | FPR  | MCC  |
+| :-------- | :--------------------------- | :- | :- | :- | :- | :-------- | :----- | :--- | :--- |
+| `r1`      | The authors' prompt          | 11 | 3  | 21 | 27 | 0.79      | 0.34   | 0.10 | 0.29 |
+| `line_r1` | Numbered lines, asks a line  | 14 | 2  | 18 | 28 | 0.88      | 0.44   | 0.07 | 0.42 |
+
+- Both runs have 62 of 62 valid verdicts and no answer cut at 8192 tokens
+- No finding has a line, so only snippet-level metrics apply: `line_r1` asked for
+  a line and the model never gave one, so it is a second prompt, not a
+  localization result
+- Per category (hits/total): `r1` catches 9/20 seeded bugs and 2/12 CVEs and
+  flags 3/18 secure look-alikes and 0/12 fixed CVEs; `line_r1` catches 11/20 and
+  3/12 and flags 1/18 and 1/12
+- About 10 of the 62 `r1` answers open as if the user had listed CWEs to check,
+  though the prompt has none: the model was trained with a CWE policy
+- Interpretation limits: one run per prompt; Q8_0 is not the bf16 weights of the
+  authors, and the Qwen prompting runs used Q4_K_M; the model may have seen the
+  public CVE code in training
