@@ -1,0 +1,97 @@
+\input{papers/template/style.tex}
+\begin{document}
+\title{Financial News Sentiment Classification Using NLTK and Machine Learning}
+\author{Dharshan Senthilkumar}
+\date{December 2026}
+\begin{abstract}
+Financial news headlines often contain short, context-dependent statements whose sentiment is difficult to classify using general-purpose word lists. This study compares six approaches to three-class financial headline sentiment classification using the Financial PhraseBank dataset: a majority-class baseline, VADER, an NLTK Naive Bayes classifier, term frequency--inverse document frequency (TF-IDF) with logistic regression, TF-IDF with a linear support vector machine (SVM), and a tuned linear SVM. The cleaned dataset contains 4,836 headlines and is divided into 3,868 training and 968 testing examples using a stratified split. On the held-out test set, the tuned linear SVM obtains 78.82\% accuracy and a macro F1-score of 0.7427, the highest values among the evaluated approaches. An additional similarity audit identifies nine potentially near-duplicate test headlines; excluding them gives 78.73\% accuracy and 0.7424 macro F1. These findings suggest that supervised sparse-text classifiers are useful baselines for this dataset, while evaluation on other sources and time periods remains necessary.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Financial headlines summarize company performance, market developments, and economic events in a small amount of text. Their sentiment is not always conveyed through ordinary positive or negative words: a reported increase, decrease, or forecast may have different implications depending on the financial context. Automatically identifying positive, negative, and neutral headlines is therefore a useful natural language processing (NLP) task, although classification accuracy should not be confused with the ability to predict prices or returns.
+
+This project investigates how a lexicon-based sentiment method compares with conventional supervised machine learning on labeled financial headlines. Rather than assuming that a more complex model is necessarily better, it evaluates simple baselines and several reproducible text-classification pipelines under the same held-out split. The contributions are (1) a comparison of six sentiment classification approaches, (2) a documented preprocessing and model-selection procedure, and (3) a train--test similarity audit to assess whether closely related headlines materially change the reported test scores.
+
+\section{Related Work}
+The Financial PhraseBank dataset was introduced to study sentiment annotation in financial news, including differences in how annotators interpret finance-specific statements \cite{malo2014}. It provides a relevant benchmark for evaluating three-class headline sentiment classifiers. VADER is a rule-based sentiment analysis method developed for social-media text; it combines a sentiment lexicon with rules for linguistic cues \cite{hutto2014}. Its inclusion here tests the transfer of a general-purpose sentiment tool to a financial domain rather than treating it as a financial-specific model.
+
+Supervised text classifiers provide a different approach by learning associations from labeled examples. Naive Bayes has a long history as a practical baseline for document classification \cite{mccallum1998}. Linear support vector machines have also been studied extensively for high-dimensional text classification \cite{joachims1998}. TF-IDF is a common way to represent terms according to their importance within a collection of documents \cite{salton1988}. The present study compares these approaches within one experimental setting; it does not claim to establish a new state of the art or reproduce results from different datasets.
+
+\section{Dataset and Methods}
+\subsection{Data and split}
+The experiments use the \texttt{all-data.csv} file obtained through the Kaggle-hosted Financial PhraseBank dataset \cite{malo2014,kaggledataset}. Each record contains a headline and one of three labels: negative, neutral, or positive. The notebook checks for missing values, repeated headlines, and headlines assigned conflicting labels. It removes all records for headlines with conflicting labels, keeps one copy of each remaining headline, and resets the row index. The resulting dataset contains 4,836 headlines. A stratified split with \texttt{test\_size=0.20} and \texttt{random\_state=42} assigns 3,868 examples to training and 968 to testing. All supervised model fitting and hyperparameter selection use training data; final metrics are reported on the held-out test set.
+
+\subsection{Classification approaches}
+The \emph{majority-class baseline} predicts the most frequent training label for every test headline. The \emph{VADER baseline} uses the compound sentiment score from NLTK's \texttt{SentimentIntensityAnalyzer}: scores of at least 0.05 are positive, at most $-0.05$ are negative, and scores between these thresholds are neutral \cite{hutto2014}.
+
+For \emph{NLTK Naive Bayes}, the notebook lowercases and tokenizes each headline, removes nonalphabetic tokens and English stopwords except \texttt{no}, \texttt{not}, and \texttt{nor}, and applies WordNet lemmatization. The resulting tokens become binary word-presence features. An NLTK Naive Bayes classifier is trained on the labeled training examples.
+
+The \emph{logistic regression} and \emph{linear SVM} pipelines use scikit-learn's \texttt{TfidfVectorizer}, with lowercasing, unigram and bigram features, and \texttt{min\_df=2} \cite{pedregosa2011}. Logistic regression uses balanced class weights, a maximum of 1,000 iterations, and random seed 42. The initial linear SVM uses \texttt{LinearSVC} with balanced class weights, 5,000 maximum iterations, and random seed 42. Both are evaluated using five-fold stratified cross-validation on the training split, with shuffling and random seed 42.
+
+The \emph{tuned linear SVM} is selected through \texttt{GridSearchCV}, optimizing macro F1 over 18 combinations: unigram or unigram-plus-bigram features, minimum document frequency of 1, 2, or 3, and regularization parameter $C$ of 0.1, 1, or 10. Five-fold stratified cross-validation is used within the training data. The best estimator is refitted on training data before evaluation on the held-out test set. The best configuration uses $C=1.0$, \texttt{min\_df=1}, and unigram and bigram features. Its mean cross-validation macro F1 is 0.7302.
+
+\subsection{Evaluation measures}
+Accuracy is the fraction of test headlines classified correctly. Macro F1 is the unweighted average of the F1-scores of the three classes, where each class's F1 is the harmonic mean of precision and recall. Reporting both measures is important because the class distribution is not balanced: a majority-class predictor can obtain relatively high accuracy without recognizing minority classes. The notebook also generates classification reports and confusion matrices for several models.
+
+\section{Experiments and Results}
+\subsection{Held-out comparison}
+Table~\ref{tab:results} summarizes the test-set results recorded in the project README and experiment comparison. The tuned linear SVM ranks first on both reported metrics. Its accuracy is 1.24 percentage points higher than the initial linear SVM and 1.75 points higher than logistic regression. The differences are descriptive results from this particular split, not estimates of statistical significance.
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out test performance on 968 financial headlines.}
+\label{tab:results}
+\begin{tabular}{lcc}
+\hline
+Method & Accuracy (\%) & Macro F1 \\
+\hline
+Majority-class baseline & 59.40 & 0.2484 \\
+VADER & 54.44 & 0.4947 \\
+NLTK Naive Bayes & 65.08 & 0.6146 \\
+TF-IDF + logistic regression & 77.07 & 0.7275 \\
+TF-IDF + linear SVM & 77.58 & 0.7307 \\
+Tuned TF-IDF + linear SVM & \textbf{78.82} & \textbf{0.7427} \\
+\hline
+\end{tabular}
+\end{table}
+
+The majority-class baseline achieves 59.40\% accuracy but only 0.2484 macro F1, illustrating the importance of evaluating all three labels. VADER obtains lower accuracy than the majority baseline but a higher macro F1, indicating a different distribution of class-wise predictions. The supervised Naive Bayes model improves on VADER in both measures. The TF-IDF linear classifiers perform better than Naive Bayes on this test set, with the tuned SVM providing a further, modest improvement.
+
+\subsection{Train--test similarity audit}
+The notebook first normalizes headlines by lowercasing and collapsing whitespace, then checks for exact matches across the training and test partitions. It reports no exact normalized overlap. To look for similar but nonidentical text, the audit fits a separate unigram-and-bigram TF-IDF representation to the combined headline collection and computes cosine similarity between each test headline and the training headlines. A test headline is flagged when its maximum similarity is at least 0.90. Nine test headlines meet this threshold.
+
+Table~\ref{tab:audit} compares the tuned model's original score with the score after removing those nine test cases. The remaining 959 examples give 78.73\% accuracy and 0.7424 macro F1. The small change suggests that these flagged cases do not account for the model's measured performance on this split. This audit is a sensitivity analysis, not proof that all possible forms of leakage have been excluded.
+
+\begin{table}[htbp]
+\centering
+\caption{Sensitivity of tuned linear SVM performance to flagged near-duplicate test headlines.}
+\label{tab:audit}
+\begin{tabular}{lccc}
+\hline
+Test subset & Headlines & Accuracy (\%) & Macro F1 \\
+\hline
+Full test set & 968 & 78.82 & 0.7427 \\
+Excluding flagged cases & 959 & 78.73 & 0.7424 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+The comparison suggests that training on labeled financial language is advantageous relative to applying an untuned general-purpose sentiment lexicon to this dataset. TF-IDF with linear classification is also a practical choice for a relatively small headline corpus, because the representation and model are straightforward to inspect and reproduce. However, the improvement from the initial to tuned SVM is limited in size, and the study does not include confidence intervals or repeated independent train--test splits. The observed ranking could change under another sampling procedure.
+
+Several limitations affect interpretation. First, the dataset contains short headlines rather than complete articles, so models cannot use broader article context. Second, the reported results come from one dataset and one held-out split; they do not establish performance on future financial news, other publishers, or different market conditions. Third, although exact duplicates are removed before splitting and a similarity audit is performed afterward, the audit uses a chosen cosine threshold and cannot detect every form of semantic duplication. Fourth, sentiment labels describe the tone of a headline and should not be interpreted as forecasts of asset returns. Finally, the results are based on one labeled dataset, and additional evaluation on independent financial news sources would help assess generalization.
+
+\section{Conclusion}
+This project evaluated six approaches to positive, neutral, and negative financial headline sentiment classification. On the Financial PhraseBank test split, a tuned TF-IDF linear SVM achieved the highest reported accuracy (78.82\%) and macro F1 (0.7427). Removing nine potentially near-duplicate test headlines produced similar scores. These results support the use of supervised sparse-text classifiers as useful baselines for this task, while broader validation and more detailed error analysis remain important next steps. Future experiments could test alternative datasets, time-based splits, and finance-specific language representations.
+
+\begin{thebibliography}{99}
+\bibitem{malo2014} P. Malo, A. Sinha, P. Korhonen, J. Wallenius, and P. Takala. Good debt or bad debt: Detecting semantic orientations in economic texts. \emph{Journal of the Association for Information Science and Technology}, 65(4):782--796, 2014.
+\bibitem{hutto2014} C. J. Hutto and E. Gilbert. VADER: A parsimonious rule-based model for sentiment analysis of social media text. In \emph{Proceedings of the Eighth International AAAI Conference on Weblogs and Social Media}, 2014.
+\bibitem{mccallum1998} A. McCallum and K. Nigam. A comparison of event models for Naive Bayes text classification. In \emph{AAAI-98 Workshop on Learning for Text Categorization}, 1998.
+\bibitem{joachims1998} T. Joachims. Text categorization with support vector machines: Learning with many relevant features. In \emph{Proceedings of ECML}, 1998.
+\bibitem{salton1988} G. Salton and C. Buckley. Term-weighting approaches in automatic text retrieval. \emph{Information Processing \& Management}, 24(5):513--523, 1988.
+\bibitem{pedregosa2011} F. Pedregosa et al. Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\bibitem{kaggledataset} Ankurzing. Sentiment analysis for financial news. Kaggle dataset, \url{https://www.kaggle.com/datasets/ankurzing/sentiment-analysis-for-financial-news}. Accessed December 2026.
+\end{thebibliography}
+\end{document}
