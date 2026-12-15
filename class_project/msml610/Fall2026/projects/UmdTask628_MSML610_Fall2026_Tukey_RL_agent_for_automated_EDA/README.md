@@ -30,8 +30,9 @@
   Milestone 4 and the paper for the final submission, rechecked on Dec 3 on
   that Milestone 3 (403 tests, both notebooks, a curriculum smoke training),
   on Dec 5 with the final docs (403 tests, both notebooks), on Dec 7 after
-  the merge of `master` and on Dec 12 after the next merge (403 tests, both
-  notebooks; `helpers` at the commit that `master` pins, `21ffc415`)
+  the merge of `master`, on Dec 12 after the next merge and on Dec 14 with
+  the blog post (403 tests, both notebooks; `helpers` at the commit that
+  `master` pins, `21ffc415`)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
@@ -338,7 +339,7 @@
   `Docker engine is not running`. Without `RUN_LATEX_ACTIONS` the script also
   tries to open the PDF in a viewer, and `make` ends with an error where that
   fails, although the PDF is written
-- Built on Dec 7, 2026, on a Mac: 10 pages, no undefined reference. That Mac
+- Built on Dec 14, 2026, on a Mac: 16 pages, no undefined reference. That Mac
   runs macOS 27, which the `helpers` submodule does not know yet: the command
   above stops there with `ValueError: Invalid host_os_version='27.2.0'`
   (`helpers/hserver.py`). The PDF was built with the reported Darwin release
