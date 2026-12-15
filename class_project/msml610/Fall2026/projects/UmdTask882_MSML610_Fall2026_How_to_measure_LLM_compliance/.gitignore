@@ -1,0 +1,9 @@
+runs/
+prompts/
+tasks.json
+applicability_aggregate.csv
+__pycache__/
+.ipynb_checkpoints/
+*.docx
+docker_build.version.log
+.Trash-0/
