@@ -9,6 +9,9 @@ tqdm
 mini-swe-agent==2.4.6
 litellm==1.104.2
 pyyaml==6.0.3
+# HTTP transport used by the M3 effort policy and its tests
+# (`milestone3/tests/test_m3_effort_policy.py`).
+httpx==0.28.1
 # Chess task: board rules and Syzygy tablebase probing.
 chess==1.11.2
 pytest

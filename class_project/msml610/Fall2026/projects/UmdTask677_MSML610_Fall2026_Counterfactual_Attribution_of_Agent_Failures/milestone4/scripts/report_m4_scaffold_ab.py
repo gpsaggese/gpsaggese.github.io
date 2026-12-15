@@ -25,6 +25,7 @@ No model calls, no network.
 
 import argparse
 import importlib.util
+import gzip
 import json
 import logging
 import math
@@ -159,7 +160,12 @@ def _uses(stage_dir: pathlib.Path, games: List[Dict]) -> List[Dict]:
     :param games: per-game rows of games that used `play replies`
     :return: one row per command
     """
-    results = json.loads((stage_dir / "results_live.json").read_text())
+    # Large stages ship their results gzipped, so read either form.
+    _rp = stage_dir / "results_live.json"
+    _gz = _rp.with_name(_rp.name + ".gz")
+    results = json.loads(
+        _rp.read_text() if _rp.exists() else gzip.open(_gz, "rt").read()
+    )
     branch = {r["job_id"]: r["branch_id"] for r in results}
     commands = _pilot_report()._commands
     out = [
