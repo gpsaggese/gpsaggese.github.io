@@ -1,0 +1,995 @@
+"""
+nevergrad_utils.py
+
+Utility functions shared by the Nevergrad tutorial notebooks
+(nevergrad.API.ipynb and nevergrad.example.ipynb).
+
+- Notebooks should call these functions instead of writing raw logic inline,
+  to keep the notebooks clean, modular, and easier to debug.
+- Reusable logic (data loading, walk-forward splitting, portfolio statistics,
+  cost-aware losses, Nevergrad optimization, out-of-sample evaluation, and
+  plotting) will be implemented here as the project progresses.
+
+Import as:
+
+import nevergrad_utils as nvutils
+"""
+
+import datetime
+import hashlib
+import inspect
+import logging
+import os
+import io
+import zipfile
+import textwrap
+import urllib.request
+from typing import Any, Dict, Iterator, List, Tuple, Union, Optional
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import numpy as np
+import nevergrad as ng
+import yfinance as yf
+import scipy.optimize as spo
+
+import helpers.hdbg as hdbg
+import helpers.hio as hio
+import helpers.hnotebook as hnotebo
+
+_LOG = logging.getLogger(__name__)
+
+
+TICKERS = ['SPY', 'EFA', 'EEM', 'TLT', 'IEF', 'LQD', 'GLD', 'VNQ', 'DBC']
+START_DATE = "2006-01-01"
+END_DATE = "2026-01-01"
+MAX_WEIGHT = 0.40
+
+# The worst corner of the two losses: Nevergrad's reference point.
+REFERENCE_LOSSES = [0.40, 0.10]
+
+# Optimizer runs take seconds each, so their tables are cached here (git-ignored).
+FRONTS_DIR = "data/fronts"
+# The budget of the main runs. At 3,000 the fronts still grew about 1% per
+# tripling of the budget, and a larger budget helps `RandomSearch` more, so
+# 10,000 is the tougher test of `NGOpt`.
+MAIN_BUDGET = 10000
+# The (optimizer, budget) pairs run on every fold: both optimizers at three
+# budgets, for the convergence check.
+RUN_PLAN = [
+    (name, budget)
+    for name in ("NGOpt", "RandomSearch")
+    for budget in (1000, 3000, MAIN_BUDGET)
+]
+
+PRICES_PATH = "data/etf_prices.csv"
+PROVENANCE_PATH = "data_provenance.json"
+
+FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_daily_CSV.zip"
+FRENCH_ZIP_PATH = "data/10_Industry_Portfolios_daily_CSV.zip"
+FRENCH_PROVENANCE_PATH = "data_provenance_french.json"
+
+# The monthly Fama-French factors file, whose `RF` column is the risk-free rate.
+RF_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip"
+RF_ZIP_PATH = "data/F-F_Research_Data_Factors_CSV.zip"
+RF_PROVENANCE_PATH = "data_provenance_rf.json"
+
+# Each walk-forward fold trains on this many calendar years and tests on the
+# following year.
+NUM_TRAIN_YEARS = 5
+
+# Valid weights can miss 0 or 1 by this much from floating-point error, e.g.,
+# after many days of drift or from a numerical solver.
+WEIGHT_TOLERANCE = 1e-6
+MONTHS_PER_YEAR = 12
+TRADING_DAYS_PER_YEAR = 252
+
+
+def init_loggers(notebook_log: logging.Logger) -> None:
+    """
+    Wire the notebook logger into the utils logger.
+
+    :param notebook_log: logger owned by the notebook
+    """
+    hnotebo.init_loggers(notebook_log, utils_log = _LOG)
+
+
+# #############################################################################
+# Data acquisition
+# #############################################################################
+
+
+def download_data() -> pd.DataFrame:
+    """
+    Download adjusted daily close prices for `TICKERS` from Yahoo Finance.
+    """
+    df = yf.download(
+        tickers = TICKERS,
+        start = START_DATE,
+        end = END_DATE,
+        auto_adjust = True,
+        progress = False
+    )
+    
+    prices = df["Close"][TICKERS]
+    return prices
+
+def download_french_data(
+    *,
+    url: str = FRENCH_URL,
+    french_path: str = FRENCH_ZIP_PATH,
+    provenance_path: str = FRENCH_PROVENANCE_PATH
+) -> None:
+    """
+    Download a zip file from the Ken French Data Library and record its provenance.
+
+    By default, download the 10-industry daily returns (backup if Yahoo rejects).
+    """
+    hio.create_dir(os.path.dirname(french_path), incremental = True)
+    urllib.request.urlretrieve(url, french_path)
+    provenance = {
+        "source": "Ken French",
+        "url": url,
+        "fetch_date": datetime.date.today().isoformat(),
+        "file": french_path,
+        "sha256": _compute_sha256(french_path)
+    }
+    hio.to_json(provenance_path, provenance)
+
+def align_and_clean_data(prices: pd.DataFrame) -> pd.DataFrame:
+    """
+    Keep only the dates on which every ticker has a price.
+    """
+    clean = prices.dropna()
+    hdbg.dassert_lt(0, len(clean), "No date has a price for every ticker")
+    _LOG.info(
+        "Dropped '%s' of '%s' rows; data starts on '%s'",
+        len(prices) - len(clean),
+        len(prices),
+        clean.index[0].date()
+    )
+    return clean
+
+def compute_returns(prices: pd.DataFrame) -> pd.DataFrame:
+    """
+    Computes daily simple returns from prices. 
+    
+    Simple (not log) returns are used because a portfolio's daily return
+    is then exactly the weighted sum `w * r` of its assets' returns.
+    """
+    hdbg.dassert(not prices.isna().any().any(), "Prices must have no NaNs")
+    returns = prices.pct_change(fill_method = None).iloc[1:]
+    return returns
+
+def parse_french_returns(
+    zip_path: str, *, date_format: str = "%Y%m%d"
+) -> pd.DataFrame:
+    """
+    Parse the first table of returns from a Ken French zip.
+
+    For the 10-industry zip, the first table holds the value-weighted daily
+    returns; for the monthly factors zip, it holds the monthly factors.
+
+    :param zip_path: path to the zip downloaded from the Ken French library
+    :param date_format: format of the integer dates in the first column
+        - `"%Y%m%d"` for daily files (e.g., `20060103`)
+        - `"%Y%m"` for monthly files (e.g., `200601`, parsed as 2006-01-01)
+    :return: returns as decimals, indexed by date
+    """
+    with zipfile.ZipFile(zip_path) as zf:
+        text = zf.read(zf.namelist()[0]).decode()
+    lines = text.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(","))
+    # The first table ends at the first blank line, or at the end of the file.
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].strip() == ""),
+        len(lines)
+    )
+    section = "\n".join(lines[start:end])
+    returns = pd.read_csv(io.StringIO(section), index_col = 0)
+    returns.index = pd.to_datetime(returns.index.astype(str), format = date_format)
+    returns.index.name = "Date"
+    returns = returns.mask(returns.isin([-99.99, -999]))
+    returns = returns / 100
+    return returns
+    
+def check_returns(returns: pd.DataFrame, *, max_abs_return: float = 0.25) -> None:
+    """
+    Check that the returns are complete and have plausible magnitudes.
+    """
+    hdbg.dassert(not returns.isna().any().any(), "Returns must have no NaNs")
+    hdbg.dassert_no_duplicates(returns.index, "Each date must appear once")
+    hdbg.dassert(
+        returns.index.is_monotonic_increasing, "Dates must be in order"
+    )
+    largest = float(returns.abs().max().max())
+    hdbg.dassert_lte(
+        largest,
+        max_abs_return,
+        "A daily return is too large to be plausible; inspect the data"
+    )
+
+def _compute_sha256(path: str) -> str:
+    """
+    Compute the SHA-256 checksum of the files bytes.
+    """
+    with open(path, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    return digest
+
+def save_data(
+    prices: pd.DataFrame,
+    *,
+    prices_path: str = PRICES_PATH,
+    provenance_path: str = PROVENANCE_PATH
+) -> None:
+    """
+    Save prices to CSV and record where they came from.
+    """
+    hio.create_dir(os.path.dirname(prices_path), incremental = True)
+    prices.to_csv(prices_path)
+    _LOG.info("Saved prices to '%s'", prices_path)
+    provenance = {
+        "source": "yfinance",
+        "fetch_date": datetime.date.today().isoformat(),
+        "tickers": TICKERS,
+        "start_date": START_DATE,
+        "end_date": END_DATE,
+        "first_date": str(prices.index[0].date()),
+        "last_date": str(prices.index[-1].date()),
+        "num_rows": len(prices),
+        "file": prices_path,
+        "sha256": _compute_sha256(prices_path)
+    }
+    hio.to_json(provenance_path, provenance)
+    _LOG.info("Saved provenance to %s", provenance_path)
+
+def load_data(
+    *,
+    prices_path: str = PRICES_PATH,
+    provenance_path: str = PROVENANCE_PATH
+) -> pd.DataFrame:
+    """
+    Load the cached prices, downloading them only if no cache exists.
+    """
+    if not os.path.exists(prices_path):
+        _LOG.info("No cache at %s: downloading from Yahoo", prices_path)
+        prices = align_and_clean_data(download_data())
+        save_data(
+            prices, prices_path = prices_path, provenance_path = provenance_path
+        )
+    provenance = hio.from_json(provenance_path)
+    hdbg.dassert_eq(
+        _compute_sha256(prices_path),
+        provenance["sha256"],
+        "Cache '%s' does not match its provenance record; delete it to re-download",
+        prices_path
+    )
+    prices = pd.read_csv(prices_path, index_col = 0, parse_dates = True)
+    _LOG.info(
+        "Loaded '%s' rows from '%s' (fetched on '%s')",
+        len(prices),
+        prices_path,
+        provenance["fetch_date"]
+    )
+    return prices
+
+def load_french_returns(
+    *,
+    url: str = FRENCH_URL,
+    french_path: str = FRENCH_ZIP_PATH,
+    provenance_path: str = FRENCH_PROVENANCE_PATH,
+    date_format: str = "%Y%m%d"
+) -> pd.DataFrame:
+    """
+    Load the cached backup Ken French returns, downloading them only if no cache exists.
+
+    By default, load the 10-industry daily returns; pass `url`, the paths, and
+    `date_format` to load another Ken French file (see `load_risk_free_rate()`).
+    """
+    if not os.path.exists(french_path):
+        _LOG.info("No cache at %s; downloading from Web", french_path)
+        download_french_data(
+            url = url, french_path = french_path, provenance_path = provenance_path
+        )
+    provenance = hio.from_json(provenance_path)
+    hdbg.dassert_eq(
+        _compute_sha256(french_path),
+        provenance["sha256"],
+        "Cache '%s' does not match its provenance record; delete it to re-download",
+        french_path
+    )
+    returns = parse_french_returns(french_path, date_format = date_format)
+    returns = returns[(returns.index >= START_DATE) & (returns.index < END_DATE)]
+    _LOG.info(
+        "Loaded '%s' rows from '%s' (fetched on '%s')",
+        len(returns),
+        french_path,
+        provenance["fetch_date"]
+    )
+    return returns
+
+def load_returns(data_source: str) -> pd.DataFrame:
+    hdbg.dassert_in(
+        data_source, 
+        ["etf", "french"], 
+        "Source '%s' does not match recognized data source",
+        data_source)
+    if data_source == "etf":
+        df = compute_returns(load_data())
+    elif data_source == "french":
+        df = load_french_returns()
+    check_returns(df)
+    return df
+
+def load_risk_free_rate(
+    *,
+    rf_path: str = RF_ZIP_PATH,
+    provenance_path: str = RF_PROVENANCE_PATH
+) -> pd.Series:
+    """
+    Load the monthly 1-month T-bill return used as the risk-free rate.
+    """
+    factors = load_french_returns(
+        url = RF_URL,
+        french_path = rf_path,
+        provenance_path = provenance_path,
+        date_format = "%Y%m"
+    )
+    rf = factors["RF"]
+    # A 1-month T-bill return above 1% per month (about 12% per year) has not
+    # occurred since the early 1980s, so it signals a parsing error.
+    check_returns(rf.to_frame(), max_abs_return = 0.01)
+    return rf
+
+
+# #############################################################################
+# Walk-forward folds
+# #############################################################################
+
+
+def get_test_years(
+    index: pd.DatetimeIndex, *, num_train_years: int = NUM_TRAIN_YEARS
+) -> List[int]:
+    """
+    Compute the test year of each walk-forward fold.
+    """
+    hdbg.dassert_isinstance(index, pd.DatetimeIndex)
+    years = sorted(set(index.year))
+    hdbg.dassert_lt(
+        num_train_years,
+        len(years),
+        "Need more than '%s' calendar years of data to have a test year",
+        num_train_years
+    )
+    hdbg.dassert_eq(
+        years,
+        list(range(years[0], years[-1] + 1)),
+        "Every calendar year between the first and last date must have data"
+    )
+    test_years = years[num_train_years:]
+    return test_years
+
+def split_fold(
+    df: Union[pd.DataFrame, pd.Series],
+    test_year: int,
+    *,
+    num_train_years: int = NUM_TRAIN_YEARS
+) -> Tuple[Union[pd.DataFrame, pd.Series], Union[pd.DataFrame, pd.Series]]:
+    """
+    Split date-indexed data into the training and test slices of one fold.
+    """
+    hdbg.dassert_isinstance(df.index, pd.DatetimeIndex)
+    years = df.index.year
+    is_train = (years >= test_year - num_train_years) & (years < test_year)
+    train = df.loc[is_train]
+    test = df.loc[years == test_year]
+    hdbg.dassert_lt(0, len(train), "Fold '%s' has no training data", test_year)
+    hdbg.dassert_lt(0, len(test), "Fold '%s' has no test data", test_year)
+    hdbg.dassert_lt(
+        train.index.max(),
+        test.index.min(),
+        "Training data must strictly precede test data"
+    )
+    return train, test
+
+def generate_folds(
+    returns: pd.DataFrame, *, num_train_years: int = NUM_TRAIN_YEARS
+) -> Iterator[Tuple[pd.DataFrame, pd.DataFrame]]:
+    """
+    Yield the `(train_returns, test_returns)` pair of each walk-forward fold.
+    """
+    test_years = get_test_years(returns.index, num_train_years = num_train_years)
+    for test_year in test_years:
+        yield split_fold(returns, test_year, num_train_years = num_train_years)
+
+def get_fold_table(
+    returns: pd.DataFrame, *, num_train_years: int = NUM_TRAIN_YEARS
+) -> pd.DataFrame:
+    """
+    Summarize the date boundaries of each walk-forward fold.
+    """
+    rows = []
+    for train, test in generate_folds(returns, num_train_years = num_train_years):
+        rows.append(
+            {
+                "test_year": test.index.min().year,
+                "train_start": train.index.min().date(),
+                "train_end": train.index.max().date(),
+                "train_days": len(train),
+                "test_start": test.index.min().date(),
+                "test_end": test.index.max().date(),
+                "test_days": len(test),
+            }
+        )
+    table = pd.DataFrame(rows).set_index("test_year")
+    return table
+
+# #############################################################################
+# Portfolio simulation
+# #############################################################################
+
+def check_weights(weights: np.ndarray, num_assets: int) -> None:
+    """
+    Check that weights are long-only and fully invested, with one per asset.
+    """
+    hdbg.dassert_eq(
+        len(weights),
+        num_assets,
+        "Expected '%s' weights, one per asset, but got '%s'",
+        num_assets,
+        len(weights)
+    )
+    hdbg.dassert_lte(
+        -WEIGHT_TOLERANCE,
+        float(weights.min()),
+        "Weights must be non-negative (long-only)"
+    )
+    hdbg.dassert_lte(
+        abs(float(weights.sum()) - 1),
+        WEIGHT_TOLERANCE,
+        "Weights must sum to 1 (fully invested)"
+    )
+
+def compute_turnover(
+    target_weights: np.ndarray,
+    current_weights: np.ndarray
+) -> float:
+    hdbg.dassert_eq(
+        len(target_weights),
+        len(current_weights),
+        "Length '%s' of target_weights and length '%s' of current_weights are not equal",
+        len(target_weights), 
+        len(current_weights)
+    )
+    return float(np.abs(target_weights - current_weights).sum())
+
+def get_rebalance_days(
+    rebal_freq: str,
+    index: pd.DatetimeIndex
+) -> np.ndarray:
+    hdbg.dassert_isinstance(
+        index,
+        pd.DatetimeIndex,
+        "Index must be of type pd.DatetimeIndex"
+    )
+    freq_map = {"monthly": "M", "quarterly": "Q", "annual": "Y"}
+    hdbg.dassert_in(
+        rebal_freq,
+        freq_map.keys(),
+        "Rebalance frequency '%s' is not a possible frequency (only monthly, quarterly, or annual)",
+        rebal_freq
+    )
+    periods = index.to_period(freq_map[rebal_freq])
+    return np.r_[True, periods[1:] != periods[:-1]]
+
+def simulate_portfolio(
+    returns: pd.DataFrame,
+    target_weights: np.ndarray,
+    *,
+    rebal_freq: str = "monthly",
+    cost_bps: float = 10.0,
+    initial_weights: Optional[np.ndarray] = None
+) -> Tuple[pd.Series, pd.Series, np.ndarray]:
+    """
+    Simulate daily portfolio changes.
+    """
+    target_weights = np.asarray(target_weights)
+    if initial_weights is None:
+        initial_weights = target_weights.copy()
+    else:
+        initial_weights = np.asarray(initial_weights)
+    
+    check_weights(target_weights, returns.shape[1])
+    check_weights(initial_weights, returns.shape[1])
+
+    rebalance_days = get_rebalance_days(rebal_freq, returns.index)
+    
+    r = returns.to_numpy()
+    w = initial_weights.copy()
+    
+    net = []
+    turnover = []
+    
+    for t in range(len(r)):
+        if rebalance_days[t]:
+            turnover.append(compute_turnover(target_weights, w))
+            w = target_weights.copy()
+        else:
+            turnover.append(0)
+        gross = w @ r[t]
+        net.append(gross - cost_bps / 10000 * turnover[-1])
+        w = w * (1 + r[t]) / (1 + gross)
+    
+    net = pd.Series(net, index = returns.index)
+    turnover = pd.Series(turnover, index = returns.index)
+    return net, turnover, w
+    
+def annualized_return(returns: pd.Series) -> float:
+    return returns.mean() * TRADING_DAYS_PER_YEAR
+
+def annualized_volatility(returns: pd.Series) -> float:
+    return returns.std() * np.sqrt(TRADING_DAYS_PER_YEAR)
+
+def equal_weights(num_assets: int) -> np.ndarray:
+    return np.asarray([1/num_assets for _ in range(num_assets)])
+
+def min_variance_weights(
+    train_returns: pd.DataFrame,
+    *,
+    max_weight: float = 1.0
+) -> np.ndarray:
+    n = train_returns.shape[1]
+    cov = train_returns.cov().to_numpy() * TRADING_DAYS_PER_YEAR
+    hdbg.dassert_lte(
+        1,
+        max_weight * n,
+        "No valid portfolio of '%s' assets of maximum weight '%s' exists; weights must sum to 1",
+        n,
+        max_weight
+    )
+    result = spo.minimize(
+        fun = lambda w: w @ cov @ w,
+        jac = lambda w: 2 * cov @ w,
+        x0 = equal_weights(n),
+        method = "SLSQP",
+        bounds = [(0, max_weight)] * n,
+        constraints = [{"type": "eq", 
+                        "fun": lambda w: w.sum() - 1,
+                        "jac": lambda w: np.ones(n)}],
+        options = {"ftol": 1e-12}
+    )
+    hdbg.dassert(
+        result.success,
+        "Optimizer failed: '%s'",
+        result.message
+    )
+    
+    check_weights(result.x, n)
+
+    return result.x
+
+def closed_form_min_variance_weights(train_returns: pd.DataFrame) -> np.ndarray:
+    """
+    Compute the unconstrained minimum-variance weights, proportional to Sigma^-1 1.
+
+    The weights sum to 1 but can be negative, i.e., short positions.
+    """
+    cov = train_returns.cov().to_numpy() * TRADING_DAYS_PER_YEAR
+    inv_ones = np.linalg.solve(cov, np.ones(train_returns.shape[1]))
+    return inv_ones / inv_ones.sum()
+
+def clip_and_renormalize(weights: np.ndarray) -> np.ndarray:
+    """
+    Set negative weights to 0 and rescale the others to sum to 1.
+
+    This is the naive way to make weights long-only; it is not the long-only
+    minimum-variance portfolio of `min_variance_weights()`.
+    """
+    clipped = np.clip(weights, 0, None)
+    hdbg.dassert_lt(0, clipped.sum(), "At least one weight must be positive")
+    return clipped / clipped.sum()
+
+def annualized_risk_free_rate(rf_monthly: pd.Series) -> float:
+    hdbg.dassert_lt(
+        0,
+        len(rf_monthly),
+        "Zero risk-free monthly rates provided"
+    )
+    return rf_monthly.mean() * MONTHS_PER_YEAR
+
+def sharpe_ratio(
+    returns: pd.Series,
+    rf_annual: float
+) -> float:
+    m = annualized_return(returns)
+    v = annualized_volatility(returns)
+    
+    hdbg.dassert_lt(
+        0,
+        v,
+        "Volatility computed as '%s'; must be greater than 0",
+        v
+    )
+    return (m - rf_annual) / v
+
+def get_baseline_table(
+    returns: pd.DataFrame,
+    rf_monthly: pd.Series,
+    *,
+    rebal_freq: str = "monthly",
+    cost_bps: float = 10.0,
+    num_train_years: int = NUM_TRAIN_YEARS
+) -> pd.DataFrame:
+    baselines = {"ew": lambda train: equal_weights(train.shape[1]),
+                 "mv": min_variance_weights}
+    end_weights = {name: None for name in baselines}
+    rows = []
+    
+    for test_year in get_test_years(returns.index, num_train_years = num_train_years):
+        train, test = split_fold(returns, test_year, num_train_years = num_train_years)
+        _, rf_test = split_fold(rf_monthly, test_year, num_train_years = num_train_years)
+        rf = annualized_risk_free_rate(rf_test)
+        row = {"test_year": test_year, "rf": rf}
+        for name, get_weights in baselines.items():
+            weights = get_weights(train)
+            net, turnover, end_weights[name] = simulate_portfolio(test, 
+                                                                  weights,
+                                                                  rebal_freq = rebal_freq,
+                                                                  cost_bps = cost_bps,
+                                                                  initial_weights = end_weights[name])
+            row[f"{name}_sharpe"] = sharpe_ratio(net, rf)
+            row[f"{name}_turnover"] = turnover.sum()
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("test_year")
+
+# #############################################################################
+# Search space and objectives
+# #############################################################################
+
+def to_weights(x: np.ndarray) -> np.ndarray:
+    """
+    Map any real vector to long-only weights that sum to 1 (softmax).
+    """
+    x = x.astype(np.float64)
+    hdbg.dassert(
+        np.isfinite(x).all(),
+        "elements '%s' are non-finite; all elements must be finite",
+        np.where(~np.isfinite(x))[0]
+    )
+    x = x - x.max()
+    x = np.exp(x)
+    return x / x.sum()
+
+def portfolio_losses(
+    weights: np.ndarray,
+    rebal_freq: str,
+    train_returns: pd.DataFrame,
+    cost_bps: float
+) -> List[float]:
+    """
+    Compute the two losses of a portfolio: [volatility, -net_return].
+    """
+    sigma = train_returns.cov() * 252
+    var = weights.T @ sigma @ weights
+    vol = np.sqrt(var)
+    
+    net, turnover, w = simulate_portfolio(train_returns,
+                                          weights,
+                                          rebal_freq = rebal_freq,
+                                          cost_bps = cost_bps)
+    
+    net_annual = annualized_return(net)
+    
+    return [float(vol), -float(net_annual)]
+
+def cap_constraint(value: dict) -> float:
+    """
+    Return the room left under the weight cap; >= 0 means allowed.
+    """
+    w = to_weights(value['weights'])
+    return MAX_WEIGHT - w.max()
+
+def make_parametrization(num_assets: int, seed: int) -> ng.p.Dict:
+    """
+    Build the seeded search space over weights and rebalancing, with the cap.
+    """
+    param = ng.p.Dict(
+        weights = ng.p.Array(shape = (num_assets,)),
+        rebal = ng.p.Choice(["monthly", "quarterly", "annual"])
+    )
+    param.register_cheap_constraint(cap_constraint)
+    param.random_state.seed(seed)
+    return param
+
+def _to_row(value: dict, losses: List[float], tickers: List[str]) -> dict:
+    """
+    Turn candidate into a table row, flipping the return's sign back.
+    """
+    row = {
+        "volatility": float(losses[0]),
+        "net_return": -float(losses[1]),
+        "rebal": value["rebal"]
+    }
+    weights = to_weights(value["weights"])
+    row.update(zip(tickers, weights.tolist()))
+    return row
+
+def run_optimizer(
+    name: str,
+    train_returns: pd.DataFrame,
+    budget: int,
+    cost_bps: float,
+    seed: int
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Return every evaluated candidate and the Pareto front.
+    
+    Both have one portfolio per row, with columns `volatility`, `net_return`,
+    `rebal`, and one weight per asset.
+    """
+    tickers = list(train_returns.columns)
+    param = make_parametrization(len(tickers), seed)
+    opt = ng.optimizers.registry[name](parametrization = param, budget = budget)
+    opt.tell(ng.p.MultiobjectiveReference(), REFERENCE_LOSSES)
+    history = []
+    for _ in range(budget):
+        cand = opt.ask()
+        weights = to_weights(cand.value["weights"])
+        losses = portfolio_losses(
+            weights, cand.value["rebal"], train_returns, cost_bps
+        )
+        opt.tell(cand, losses)
+        history.append(_to_row(cand.value, losses, tickers))
+    front = [_to_row(c.value, c.losses, tickers) for c in opt.pareto_front()]
+    front = pd.DataFrame(front).sort_values("volatility", ignore_index = True)
+    return pd.DataFrame(history), front
+
+def hypervolume_2d(front: pd.DataFrame, reference: List[float]) -> float:
+    """
+    Compute the area between a front and the worst corner.
+    """
+    front = front.sort_values("volatility")
+    widths = np.diff(front["volatility"].to_numpy(), append=reference[0])
+    best_returns = np.maximum.accumulate(front["net_return"].to_numpy())
+    heights = best_returns + reference[1]
+    return float(np.sum(widths * heights))
+    
+# #############################################################################
+# Cached optimizer runs
+# #############################################################################
+
+def load_or_run_fronts(
+    name: str,
+    train_returns: pd.DataFrame,
+    budget: int,
+    cost_bps: float,
+    seed: int,
+    *,
+    cache_dir: str = FRONTS_DIR
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Load the cached tables of `run_optimizer()`, computing them if missing.
+
+    The file names hold every input, including a hash of the returns, so other
+    data is never served from this cache. Delete `cache_dir` after changing the
+    optimizer's code.
+    """
+    fingerprint = (
+        pd.util.hash_pandas_object(train_returns).to_numpy().tobytes()
+        + str((list(train_returns.columns), MAX_WEIGHT, REFERENCE_LOSSES)).encode()
+    )
+    data_hash = hashlib.sha256(fingerprint).hexdigest()[:12]
+    prefix = f"{name}_budget{budget}_cost{cost_bps:g}_seed{seed}_{data_hash}"
+    paths = [
+        os.path.join(cache_dir, f"{prefix}_{part}.csv")
+        for part in ("history", "front")
+    ]
+    if not all(os.path.exists(path) for path in paths):
+        _LOG.info("No cached run '%s': running it", prefix)
+        tables = run_optimizer(name, train_returns, budget, cost_bps, seed)
+        hio.create_dir(cache_dir, incremental = True)
+        for table, path in zip(tables, paths):
+            # Rename once written, so an interrupted run leaves no partial file.
+            table.to_csv(path + ".tmp", index = False)
+            os.replace(path + ".tmp", path)
+    history, front = [
+        pd.read_csv(path, float_precision = "round_trip") for path in paths
+    ]
+    return history, front
+
+def run_all_folds(
+    returns: pd.DataFrame,
+    *,
+    run_plan: List[Tuple[str, int]] = RUN_PLAN,
+    cost_bps: float = 10.0,
+    seed: int = 0,
+    cache_dir: str = FRONTS_DIR
+) -> pd.DataFrame:
+    """
+    Run, or load, every (optimizer, budget) pair on every training window.
+
+    :return: one row per test year and pair, with the front's size and
+        hypervolume, and the largest weight of any candidate tried
+    """
+    rows = []
+    for test_year in get_test_years(returns.index):
+        train, _ = split_fold(returns, test_year)
+        for name, budget in run_plan:
+            history, front = load_or_run_fronts(
+                name, train, budget, cost_bps, seed, cache_dir = cache_dir
+            )
+            rows.append({
+                "test_year": test_year,
+                "optimizer": name,
+                "budget": budget,
+                "front_size": len(front),
+                "hypervolume": hypervolume_2d(front, REFERENCE_LOSSES),
+                "max_weight": history[list(train.columns)].to_numpy().max()
+            })
+    return pd.DataFrame(rows)
+
+
+# #############################################################################
+# Cell 2.2: Why Minimum Variance Needs a Solver
+# #############################################################################
+
+def cell2_2_get_min_variance_table(
+    returns: pd.DataFrame,
+    *,
+    num_train_years: int = NUM_TRAIN_YEARS
+) -> pd.DataFrame:
+    """
+    Compare the closed form, clipping, and the solver on each training slice.
+
+    :param returns: daily returns, one column per asset
+    :param num_train_years: number of calendar years in each training window
+    :return: one row per test year, with columns:
+        - `num_shorts`: number of negative closed-form weights
+        - `min_closed_weight`: most negative closed-form weight
+        - `clip_vol`: training volatility after clipping and renormalizing
+        - `solver_vol`: training volatility of `min_variance_weights()`
+        - `top_asset`, `top_weight`: largest weight of the solver
+    """
+    rows = []
+    for test_year in get_test_years(returns.index, num_train_years = num_train_years):
+        train, _ = split_fold(returns, test_year, num_train_years = num_train_years)
+        closed = closed_form_min_variance_weights(train)
+        clipped = clip_and_renormalize(closed)
+        solver = min_variance_weights(train)
+        clip_vol = annualized_volatility(train @ clipped)
+        solver_vol = annualized_volatility(train @ solver)
+        # The solver searches every long-only portfolio, the clipped one included,
+        # so it can only lose to clipping if it stopped early.
+        hdbg.dassert_lte(
+            solver_vol,
+            clip_vol + WEIGHT_TOLERANCE,
+            "Solver volatility '%s' exceeds clipping's in fold '%s'",
+            solver_vol,
+            test_year
+        )
+        top = int(np.argmax(solver))
+        rows.append({
+            "test_year": test_year,
+            "num_shorts": int((closed < 0).sum()),
+            "min_closed_weight": closed.min(),
+            "clip_vol": clip_vol,
+            "solver_vol": solver_vol,
+            "top_asset": returns.columns[top],
+            "top_weight": solver[top]
+        })
+    return pd.DataFrame(rows).set_index("test_year")
+
+
+# #############################################################################
+# nevergrad.API.ipynb
+# #############################################################################
+
+NEVERGRAD_REPO_URL = "https://github.com/facebookresearch/nevergrad/blob"
+
+def get_nevergrad_link(obj: Any) -> str:
+    """
+    Return the GitHub link to the source of a Nevergrad object.
+
+    The link points to the installed version, e.g.,
+    `https://github.com/facebookresearch/nevergrad/blob/1.0.12/nevergrad/
+    parametrization/data.py#L429`.
+    """
+    if not (inspect.isclass(obj) or inspect.isroutine(obj)):
+        obj = type(obj)
+    path = inspect.getsourcefile(obj)
+    # The path inside the package, e.g., `nevergrad/parametrization/data.py`.
+    root = os.path.dirname(os.path.dirname(ng.__file__))
+    rel_path = os.path.relpath(path, root).replace(os.sep, "/")
+    line = inspect.getsourcelines(obj)[1]
+    return f"{NEVERGRAD_REPO_URL}/{ng.__version__}/{rel_path}#L{line}"
+
+def print_nevergrad_info(obj: Any) -> None:
+    """
+    Print the public interface of a Nevergrad object and a link to its source.
+
+    `hintros.print_obj_info()` doesn't work here: it links only to files of
+    this repo, and listing a `Parameter` reads properties that raise before
+    the parameter has a loss.
+    """
+    if inspect.isroutine(obj):
+        summary = (inspect.getdoc(obj) or "").split("\n")[0]
+        print(f"{obj.__qualname__}{inspect.signature(obj)}")
+        print(f"    {summary}")
+    else:
+        cls = obj if inspect.isclass(obj) else type(obj)
+        summary = (inspect.getdoc(cls) or "").split("\n")[0]
+        names = [name for name in dir(cls) if not name.startswith("_")]
+        # Read each attribute without evaluating it, since some properties raise.
+        attrs = {name: inspect.getattr_static(cls, name, None) for name in names}
+        methods = [
+            name for name, attr in attrs.items()
+            if inspect.isfunction(attr)
+            or isinstance(attr, (staticmethod, classmethod))
+        ]
+        others = [name for name in names if name not in methods]
+        print(f"{cls.__name__}: {summary}")
+        for label, items in (("methods", methods), ("attributes", others)):
+            print(textwrap.fill(
+                f"{label}: {', '.join(items)}", width = 80, subsequent_indent = "    "
+            ))
+    print(get_nevergrad_link(obj))
+
+def api_cell3_8_plot_best_loss(
+    best_losses: Dict[str, List[float]],
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the best loss found so far against the number of evaluations.
+
+    :param best_losses: optimizer name -> best loss after each evaluation
+    """
+    _, ax = plt.subplots(figsize = figsize or (8, 4))
+    for name, best in best_losses.items():
+        evaluations = np.arange(1, len(best) + 1)
+        # A loss of exactly 0 can't be drawn on a log scale.
+        ax.plot(evaluations, np.maximum(best, 1e-12), label = name)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("evaluations")
+    ax.set_ylabel("best loss so far")
+    ax.set_title("Same budget, same toy loss")
+    ax.legend()
+    plt.show()
+
+def api_cell5_6_plot_fronts(
+    fronts: Dict[str, pd.DataFrame],
+    point_a: np.ndarray,
+    point_b: np.ndarray,
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot Pareto fronts of the two-point problem against its true front.
+
+    Minimizing the squared distances to `point_a` and to `point_b` has the
+    segment from A to B as its best inputs.
+
+    :param fronts: optimizer name -> front, with columns `x0`, `x1`, `f1`, `f2`
+    """
+    _, (ax_x, ax_f) = plt.subplots(1, 2, figsize = figsize or (11, 4.5))
+    # The point A + t (B - A) is t |AB| from A and (1 - t) |AB| from B.
+    t = np.linspace(0, 1, 101)
+    squared = float(np.sum((point_b - point_a) ** 2))
+    segment = point_a + np.outer(t, point_b - point_a)
+    ax_x.plot(segment[:, 0], segment[:, 1], "k--", label = "best inputs (A to B)")
+    ax_f.plot(t ** 2 * squared, (1 - t) ** 2 * squared, "k--", label = "true front")
+    for name, front in fronts.items():
+        label = f"{name} ({len(front)} points)"
+        ax_x.scatter(front["x0"], front["x1"], s = 12, label = label)
+        ax_f.scatter(front["f1"], front["f2"], s = 12, label = label)
+    ax_x.set_title("Inputs: x")
+    ax_x.set_xlabel("x0")
+    ax_x.set_ylabel("x1")
+    ax_f.set_title("Losses: both minimized")
+    ax_f.set_xlabel("f1: squared distance to A")
+    ax_f.set_ylabel("f2: squared distance to B")
+    for ax in (ax_x, ax_f):
+        ax.legend()
+    plt.show()
