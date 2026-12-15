@@ -1,0 +1,537 @@
+{
+    "tool_version": "qwen_agent v1 (langgraph analyze->verify->emit)",
+    "model": "qwen3.5:9b-q4_K_M",
+    "base_url": "http://localhost:11434/v1",
+    "configs": [
+        "plain prompted JSON, no function calling",
+        "Ollama tag qwen3.5:9b-q4_K_M, Q4_K_M quant (see model field; 4B id d8b0f5e9760c, 9B id 56671c2ab938)",
+        "non-thinking: main temperature 0.0, reasoning_effort=none",
+        "parse failure or API error (e.g. Ollama repeat-limit 500): retry once at temperature 0.3, then parse_error",
+        "max_tokens=1024 per call",
+        "standalone condition: not comparable to 120b agents"
+    ],
+    "started_at": "2026-12-11T11:12:15+00:00",
+    "seconds": 3796.84,
+    "cost_usd": 0.0,
+    "condition": "exp4_a1a2 plain (qwen3.5:9b-q4_K_M), temp 0",
+    "graph_flags": {
+        "sweep": true,
+        "localize": true,
+        "soft_verify": false,
+        "cot": false,
+        "fewshot": false,
+        "max_tokens": 1024,
+        "temperature": 0.0
+    },
+    "n_parse_errors": 1,
+    "tokens_in": 251829,
+    "tokens_out": 29895,
+    "n_requests": 397,
+    "n_retries": 7,
+    "statuses": [
+        {
+            "case_file": "case_f90c5e6a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 62.9
+        },
+        {
+            "case_file": "case_ce8c330a.py",
+            "status": "ok",
+            "n_candidates": 3,
+            "n_findings": 2,
+            "seconds": 69.6
+        },
+        {
+            "case_file": "case_65d3c1dc.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 60.5
+        },
+        {
+            "case_file": "case_bd19dc53.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 50.6
+        },
+        {
+            "case_file": "case_7635cf79.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 1,
+            "seconds": 59.1
+        },
+        {
+            "case_file": "case_f6485c15.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 42.8
+        },
+        {
+            "case_file": "case_be088087.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 49.9
+        },
+        {
+            "case_file": "case_ba8cf691.py",
+            "status": "ok",
+            "n_candidates": 0,
+            "n_findings": 0,
+            "seconds": 19.7
+        },
+        {
+            "case_file": "case_900f74b2.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 50.0
+        },
+        {
+            "case_file": "case_2c6fca8b.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 1,
+            "seconds": 58.1
+        },
+        {
+            "case_file": "case_73f80408.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 39.8
+        },
+        {
+            "case_file": "case_f6dcb9fb.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 60.2
+        },
+        {
+            "case_file": "case_01dff0d8.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 2,
+            "seconds": 52.0
+        },
+        {
+            "case_file": "case_fd1f7c54.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 62.0
+        },
+        {
+            "case_file": "case_b41da156.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 107.0
+        },
+        {
+            "case_file": "case_979d8359.py",
+            "status": "ok",
+            "n_candidates": 3,
+            "n_findings": 2,
+            "seconds": 88.9
+        },
+        {
+            "case_file": "case_b65586da.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 41.0
+        },
+        {
+            "case_file": "case_d86abaac.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 48.7
+        },
+        {
+            "case_file": "case_dc753c28.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 1,
+            "seconds": 73.8
+        },
+        {
+            "case_file": "case_cb3a4723.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 1,
+            "seconds": 50.6
+        },
+        {
+            "case_file": "case_1bc0a996.py",
+            "status": "ok",
+            "n_candidates": 0,
+            "n_findings": 0,
+            "seconds": 17.1
+        },
+        {
+            "case_file": "case_07a81681.py",
+            "status": "ok",
+            "n_candidates": 0,
+            "n_findings": 0,
+            "seconds": 14.6
+        },
+        {
+            "case_file": "case_330d8fb4.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 1,
+            "seconds": 63.1
+        },
+        {
+            "case_file": "case_0ff6001f.py",
+            "status": "parse_error",
+            "n_candidates": 0,
+            "n_findings": 0,
+            "seconds": 137.8
+        },
+        {
+            "case_file": "case_8b5dff81.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 64.4
+        },
+        {
+            "case_file": "case_e8520bc9.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 2,
+            "seconds": 48.1
+        },
+        {
+            "case_file": "case_d2ade99a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 31.7
+        },
+        {
+            "case_file": "case_f8919e9c.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 51.3
+        },
+        {
+            "case_file": "case_4ee670db.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 1,
+            "seconds": 89.4
+        },
+        {
+            "case_file": "case_b76a6d26.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 58.1
+        },
+        {
+            "case_file": "case_05b1cf78.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 43.7
+        },
+        {
+            "case_file": "case_1704f00a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 44.7
+        },
+        {
+            "case_file": "case_1ae9747d.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 29.8
+        },
+        {
+            "case_file": "case_53c046a0.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 46.8
+        },
+        {
+            "case_file": "case_854bb0d5.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 50.1
+        },
+        {
+            "case_file": "case_74b68619.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 227.7
+        },
+        {
+            "case_file": "case_746d4981.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 71.6
+        },
+        {
+            "case_file": "case_fa1de0ee.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 48.7
+        },
+        {
+            "case_file": "case_df6f68e6.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 46.3
+        },
+        {
+            "case_file": "case_4505ac96.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 33.8
+        },
+        {
+            "case_file": "case_fa1380d9.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 59.3
+        },
+        {
+            "case_file": "case_881e9ec7.py",
+            "status": "ok",
+            "n_candidates": 0,
+            "n_findings": 0,
+            "seconds": 33.4
+        },
+        {
+            "case_file": "case_c81c54f0.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 105.7
+        },
+        {
+            "case_file": "case_91f606ce.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 53.1
+        },
+        {
+            "case_file": "case_e789e657.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 57.9
+        },
+        {
+            "case_file": "case_de9a9494.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 70.4
+        },
+        {
+            "case_file": "case_55d9310b.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 131.7
+        },
+        {
+            "case_file": "case_e1248f2f.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 49.1
+        },
+        {
+            "case_file": "case_8f34d9f7.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 70.1
+        },
+        {
+            "case_file": "case_86e8f98c.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 66.6
+        },
+        {
+            "case_file": "case_7db53d0e.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 79.1
+        },
+        {
+            "case_file": "case_b97579ec.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 58.7
+        },
+        {
+            "case_file": "case_b952f937.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 69.0
+        },
+        {
+            "case_file": "case_3473cbd8.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 40.4
+        },
+        {
+            "case_file": "case_d523f159.py",
+            "status": "ok",
+            "n_candidates": 4,
+            "n_findings": 0,
+            "seconds": 118.1
+        },
+        {
+            "case_file": "case_a280e667.py",
+            "status": "ok",
+            "n_candidates": 3,
+            "n_findings": 0,
+            "seconds": 67.1
+        },
+        {
+            "case_file": "case_11034be2.py",
+            "status": "ok",
+            "n_candidates": 2,
+            "n_findings": 0,
+            "seconds": 52.1
+        },
+        {
+            "case_file": "case_97974218.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 38.6
+        },
+        {
+            "case_file": "case_b6b454a2.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 65.8
+        },
+        {
+            "case_file": "case_e271342c.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 54.5
+        },
+        {
+            "case_file": "case_dad27bb5.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 44.6
+        },
+        {
+            "case_file": "case_b42e7015.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 45.7
+        }
+    ],
+    "unscored_case_files": [
+        "case_0ff6001f.py"
+    ],
+    "n_snippets": 61,
+    "snippet_ids": [
+        "CVE-2018-18074_fixed",
+        "CVE-2018-18074_vuln",
+        "CVE-2019-19844_fixed",
+        "CVE-2019-19844_vuln",
+        "CVE-2020-26137_fixed",
+        "CVE-2020-26137_vuln",
+        "CVE-2020-7471_fixed",
+        "CVE-2020-7471_vuln",
+        "CVE-2021-33203_fixed",
+        "CVE-2021-33203_vuln",
+        "CVE-2021-44420_fixed",
+        "CVE-2021-44420_vuln",
+        "CVE-2022-28346_fixed",
+        "CVE-2022-28346_vuln",
+        "CVE-2022-29217_fixed",
+        "CVE-2022-29217_vuln",
+        "CVE-2022-34265_fixed",
+        "CVE-2022-34265_vuln",
+        "CVE-2023-32681_fixed",
+        "CVE-2023-32681_vuln",
+        "CVE-2024-22195_fixed",
+        "CVE-2024-22195_vuln",
+        "CVE-2024-49766_fixed",
+        "CVE-2024-49766_vuln",
+        "SAFE-001",
+        "SAFE-002",
+        "SAFE-003",
+        "SAFE-005",
+        "SAFE-006",
+        "SAFE-007",
+        "SAFE-008",
+        "SAFE-009",
+        "SAFE-010",
+        "SAFE-011",
+        "SAFE-012",
+        "SAFE-013",
+        "SAFE-014",
+        "SAFE-015",
+        "SAFE-016",
+        "SAFE-017",
+        "SAFE-018",
+        "SEED-001",
+        "SEED-002",
+        "SEED-003",
+        "SEED-004",
+        "SEED-005",
+        "SEED-006",
+        "SEED-007",
+        "SEED-008",
+        "SEED-009",
+        "SEED-010",
+        "SEED-011",
+        "SEED-012",
+        "SEED-013",
+        "SEED-014",
+        "SEED-015",
+        "SEED-016",
+        "SEED-017",
+        "SEED-018",
+        "SEED-019",
+        "SEED-020"
+    ],
+    "agent": "qwen_agent",
+    "run_id": "e4_m9b_plain",
+    "n_findings": 27
+}

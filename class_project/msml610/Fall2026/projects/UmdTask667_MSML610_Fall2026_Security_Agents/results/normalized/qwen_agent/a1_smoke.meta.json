@@ -1,0 +1,52 @@
+{
+    "tool_version": "qwen_agent v1 (langgraph analyze->verify->emit)",
+    "model": "qwen3.5:4b-q4_K_M",
+    "base_url": "http://localhost:11434/v1",
+    "configs": [
+        "plain prompted JSON, no function calling",
+        "Qwen3.5-4B, Q4_K_M quant (Ollama tag qwen3.5:4b-q4_K_M, id d8b0f5e9760c), 4.2B params",
+        "non-thinking: temperature 0, reasoning_effort=none",
+        "parse failure or API error (e.g. Ollama repeat-limit 500): retry once at temperature 0.3, then parse_error",
+        "max_tokens=1024 per call",
+        "standalone condition: not comparable to 120b agents"
+    ],
+    "started_at": "2026-12-06T05:10:16+00:00",
+    "seconds": 32.51,
+    "cost_usd": 0.0,
+    "condition": "A1 sweep smoke",
+    "graph_flags": {
+        "sweep": true,
+        "localize": false,
+        "soft_verify": false
+    },
+    "n_parse_errors": 0,
+    "tokens_in": 5797,
+    "tokens_out": 471,
+    "n_requests": 12,
+    "n_retries": 0,
+    "statuses": [
+        {
+            "case_file": "case_f90c5e6a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 1,
+            "seconds": 19.1
+        },
+        {
+            "case_file": "case_ce8c330a.py",
+            "status": "ok",
+            "n_candidates": 1,
+            "n_findings": 0,
+            "seconds": 13.4
+        }
+    ],
+    "unscored_case_files": [],
+    "n_snippets": 2,
+    "snippet_ids": [
+        "SEED-001",
+        "SEED-002"
+    ],
+    "agent": "qwen_agent",
+    "run_id": "a1_smoke",
+    "n_findings": 1
+}
