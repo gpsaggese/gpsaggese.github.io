@@ -683,8 +683,8 @@ digraph Containers {
 
 * Splitting Work: Child PRs and Branch Splitting
 
-// From helpers_root/.claude/skills/github.split_branch_in_PRs
-// From helpers_root/.claude/skills/github.create_child_pr
+// From helpers_root/.claude/skills/github_pr.split_branch
+// From helpers_root/.claude/skills/github_pr.create_child
 
 - @Problem@: A long-lived branch mixes refactoring with behavior change, and the
   reviewer cannot separate _what moved_ from _what changed_
@@ -698,8 +698,10 @@ digraph Containers {
 //   3. Prefer whole files per pull request over splitting one file across several
 //   4. Keep a source file and its test file in the same pull request
 //   5. Order the pull requests so low-risk, wide-touch changes merge first
-//   6. Emit `pr<NUM>.files.txt` and an executable `pr<NUM>.pytest.sh` per unit
-//   7. Record the plan in `github_PR_plan.md` and re-lint it
+//   6. Emit per unit `<PREFIX>.pr<NUM>.files.txt` and an executable
+//      `<PREFIX>.pr<NUM>.pytest.sh`
+//   7. Record the plan in `<PREFIX>.md` and re-lint it, where `<PREFIX>` is
+//      `github_pr.split_branch.<BRANCH>`
 // - @Example@: Carrying a subset of files into a fresh child branch
 //   ```bash
 //   > i git_branch_get_next_name

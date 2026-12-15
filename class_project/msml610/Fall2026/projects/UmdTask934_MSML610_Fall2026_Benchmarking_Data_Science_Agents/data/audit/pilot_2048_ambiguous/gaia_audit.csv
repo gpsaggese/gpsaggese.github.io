@@ -1,0 +1,4 @@
+task_id,correct,model_id,framework,steps,tokens,run_date
+0383a3ee-47a7-41a4-b493-519bdefe0488,False,openai/gpt-oss-120b,smolagents==1.26.0,7,26360,2026-12-03
+11af4e1a-5f45-467d-9aeb-46f4bb0bf034,True,openai/gpt-oss-120b,smolagents==1.26.0,1,2173,2026-12-03
+23dd907f-1261-4488-b21c-e9185af91d5e,False,openai/gpt-oss-120b,smolagents==1.26.0,7,30860,2026-12-03

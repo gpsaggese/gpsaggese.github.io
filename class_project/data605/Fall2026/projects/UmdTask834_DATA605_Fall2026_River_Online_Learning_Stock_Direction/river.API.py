@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.6
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -80,7 +80,7 @@ print(y)
 
 # %%
 model = linear_model.LogisticRegression()
-# Before learning anything the model returns an uninformative prediction.
+# before learning anything the model returns an uninformative prediction.
 print("Before:", model.predict_proba_one(x))
 model.learn_one(x, y)
 print("After one update:", model.predict_proba_one(x))
@@ -98,7 +98,7 @@ model = preprocessing.StandardScaler() | linear_model.LogisticRegression()
 model
 
 # %%
-# The scaler's running statistics after a few samples.
+# the scaler's running statistics after a few samples.
 for x, y in itertools.islice(datasets.Phishing(), 50):
     model.learn_one(x, y)
 scaler = model["StandardScaler"]

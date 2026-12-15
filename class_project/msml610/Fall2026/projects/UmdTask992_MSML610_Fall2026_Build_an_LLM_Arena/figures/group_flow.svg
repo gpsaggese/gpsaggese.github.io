@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>Ratings per question category</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="200" fill="#FFFFFF"/>
+
+  <rect x="30" y="40" width="190" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="125" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Votes, turn 1</text>
+  <text x="125" y="87" text-anchor="middle" font-size="12" fill="#115E59">experts or GPT-4 judge</text>
+  <line x1="220" y1="72" x2="246" y2="72" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="40" width="190" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="345" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">Split by category</text>
+  <text x="345" y="87" text-anchor="middle" font-size="12" fill="#1A3FA0">8 categories × 10 questions</text>
+  <line x1="440" y1="72" x2="466" y2="72" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="470" y="40" width="190" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="565" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">Fit per category</text>
+  <text x="565" y="87" text-anchor="middle" font-size="12" fill="#1A3FA0">Bradley–Terry + bootstrap</text>
+  <line x1="660" y1="72" x2="686" y2="72" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="690" y="40" width="190" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="785" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Leader per category</text>
+  <text x="785" y="87" text-anchor="middle" font-size="12" fill="#115E59">top-1 share, rank correlation</text>
+
+  <text x="450" y="150" text-anchor="middle" font-size="12" fill="#4B5563">A category flips only if its leader differs from the overall one and holds first place in most bootstrap replicates;</text>
+  <text x="450" y="168" text-anchor="middle" font-size="12" fill="#4B5563">with about 170 expert votes per category, many first places will not be settled.</text>
+</svg>

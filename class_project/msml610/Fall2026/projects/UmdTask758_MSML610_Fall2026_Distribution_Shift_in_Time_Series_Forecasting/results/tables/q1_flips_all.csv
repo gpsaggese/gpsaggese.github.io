@@ -1,0 +1,16 @@
+shift,phase,model_a,model_b,dataset_1,diff_1,dataset_2,diff_2,t_test
+covariate,transition,snaive,chronos_bolt,energy,0.51394,finance,-0.2128,True
+covariate,transition,snaive,timesfm,synthetic,-0.46362,weather,0.26532,False
+covariate,transition,snaive,timesfm,finance,-0.23357,weather,0.26532,False
+covariate,transition,arima,moirai,synthetic,2.0444,finance,-0.098524,False
+covariate,transition,esn,moirai,synthetic,3.9257,finance,-0.14863,True
+covariate,transition,esn,moirai,energy,4.4308,finance,-0.14863,True
+covariate,transition,esn,moirai,finance,-0.14863,weather,2.3259,True
+concept,settled,prophet,chronos_bolt,energy,0.1965,finance,-0.12778,False
+concept,settled,prophet,timesfm,energy,0.28703,finance,-0.11615,True
+temporal,transition,arima,prophet,synthetic,0.52191,weather,-0.59903,False
+temporal,transition,chronos_bolt,timesfm,synthetic,0.29522,energy,-0.22463,False
+label,label,arima,chronos_bolt,synthetic,0.051324,finance,-0.093656,True
+label,label,arima,chronos_bolt,finance,-0.093656,weather,0.02307,False
+label,label,arima,moirai,finance,-0.13012,weather,0.029677,False
+label,label,esn,moirai,finance,-0.10613,weather,0.04554,False

@@ -1198,6 +1198,7 @@ Every task: branch → PR → tests green in CI → one reviewer (another teamma
 | T1.3 | ✅ 10/4 `gateway_routing.py` (+ `/admin/dev-contract` until the auction exists) — Contract binding (`X-Noesis-Contract`), contract → seller → provider routing, 409 on inactive/foreign contract. Derive buyer/seller identity from the API key, not the request body. Put auth on `/rounds/clear` + `/logs` (operator only). Unknown contract → 404 without leaking the store. Return the request's own log entry, not `get_log()[-1]` | Tests for each rejection path + a concurrency test | PR_S4 (schema), PR_P1 fixes |
 | T1.4 | ✅ logging + attribution check done 10/4 (`gateway_request_log.py`); token clamp in T1.2. **Spend cap deferred** (10/4): OpenRouter key credit limit covers the MVP; add our own cap at Tier 2 / first paying buyer — `requests` table logging for **every** outcome (ok / timeout / upstream_error / buyer_error / gateway_error), attribution check, token clamp | Failure paths produce log rows. Cap test with fake cost | PR_S1 fix |
 | T1.5 | ✅ 10/4 `gateway_faults.py` + `/admin/faults`; live-verified (8B swap on Groq, +1.5 s slowdown). Note: 8B answered an easy probe correctly, so calibration must keep only questions 8B fails — Fault injection hooks: per-seller `extra_latency_ms`, `model_override`. Admin endpoint + CLI. Every affected row marked `fault_injected=true` | Tests | new |
+| T1.6 | ✅ 11/17 Prompt cap (#720): the experiment measured the prompt tokens the seed sellers bill per character (`scripts/experiment_prompt_tokens.py`, `notebooks/prompt_tokens.ipynb`); the gateway rejects prompts estimated above `NOESIS_MAX_PROMPT_TOKENS` (default 1,000) before any provider call (D36) | Over the cap: 400 `context_length_exceeded` and no provider call. At the cap: 200 | new |
 
 ### M2 — Checker (L owns T2.1–T2.3, J owns T2.4–T2.6; T2.1 starts 10/12)
 
@@ -1253,7 +1254,7 @@ might force a change of plan: model, provider count, canary design. Do them earl
 | Top-tier supply is thin | OpenAI, Anthropic, and Google won't bid, so the frontier tier is empty or collusion-prone | MVP uses one open-weight model with many hosts. The frontier tier waits for real supply |
 | Gateway intermediary hides who served a request | Reputation assigned to the wrong seller | OpenRouter pinning now. Own the gateway (LiteLLM or direct APIs) before any real customers |
 | Competitors add metering | Wedge commoditized | Moat is the longitudinal, request-level verified-quality dataset. Study OpenRouter, Martian, Not Diamond, Artificial Analysis, Concentrate AI |
-| High reliability hard to verify | 99.9% needs about thousands of requests | Demo at 0.90. The minimum-detectable-shortfall table (GP draft `research/ideas/draft.Noesis_Reputation_Detection_Bound.md`) is a paper result |
+| High reliability hard to verify | 99.9% needs about thousands of requests | Demo at 0.90. The minimum-detectable-shortfall table (GP draft `research/ideas/Noesis_Reputation_Detection_Bound.md`) is a paper result |
 | Provider ToS on resale and logging | Legal exposure | Read each provider's and OpenRouter's terms before any public claim. MVP has no resale (we're the only buyer) |
 | Part-time bandwidth | Slips | The daily-progress rule and Friday demo in the Cadence bullet above |
 

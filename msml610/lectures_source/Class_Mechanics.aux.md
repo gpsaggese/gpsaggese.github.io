@@ -152,8 +152,8 @@
 
 - @Links@
   - [Project instructions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md)
-  - [Project descriptions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md)
-    - [Summary](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md)
+  - [Project descriptions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md)
+    - [Summary](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md)
     - [DATA605](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions/DATA605),
       [MSML610](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions/MSML610)
   - [Project template](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_template)

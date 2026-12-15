@@ -4,7 +4,7 @@
 
 - Train an agent that chooses statistical tests on a data table and emits its
   causal graph, rewarded by a verifiable score on synthetic data
-- Background: [spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_auto_EDA.md),
+- Background: [spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md),
   [prototype](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/agentic_data_science/RL_for_auto_EDA_prototype.py),
   [paper draft](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/RL_for_Automated_EDA/paper.md)
 
@@ -20,9 +20,9 @@
 - A first version of M1-M4 exists locally. Each PR brings one part into the
   repo, revalidated, and opens after the review of the previous one
 - `v0.1`: plan and docs
-  - [ ] `PR_P1`
+  - [x] `PR_P1` (#865)
 - `v0.2`: environment, tools, scripted baseline, scoring (M1-M2)
-  - [ ] `PR_B1`
+  - [x] `PR_B1` (#962)
 - `v0.3`: RLVR training (M3)
   - [ ] `PR_R1`
 - `v0.4`: generalization and sim-to-real (M4)
@@ -64,7 +64,7 @@
 
 ## v0.1: Plan and Docs
 
-### `PR_P1`: [ ] Plan and docs
+### `PR_P1`: [x] Plan and docs (merged as #865)
 
 - README, plan, decisions, progress log, how we work; docs only
 - Acceptance: reviewers comment on `D1`, `D2` and the scope of `PR_B1`
@@ -72,7 +72,7 @@
 
 ## v0.2: Environment, Tools, Baseline and Scoring
 
-### `PR_B1`: [ ] Environment, tools, scripted baseline and scoring (M1-M2)
+### `PR_B1`: [x] Environment, tools, scripted baseline, scoring (M1-M2, #962)
 
 - One runnable path: generate data, run the tools and the scripted rule, score
 - Generators, environment, tools, scripted rule, scoring, PC/GES/DirectLiNGAM
@@ -82,7 +82,7 @@
 - Acceptance: full tests and the Docker build pass on a clean checkout; each
   number names its input file and command. Split it if too large to review
 - Owners (proposed): Rayhan, integration; Ronak, environment checks and Docker;
-  Sai, tools and baselines checks. Target Nov 8
+  Sai, tools and baselines checks. Target Nov 8 (moved; see the progress log)
 
 ## v0.3: RLVR Training
 
@@ -117,6 +117,7 @@
 
 - Train without the tool-RL phase, on validation data, to separate test
   selection from decoder training
+- Result arrives with `PR_R1`: `results/m3/dev_bd.json`, `dev_bd50.json`
 
 ### `PR_X2`: [ ] Messy-data evaluation
 

@@ -1,9 +1,9 @@
 ---
 title: "Render Diagrams in Markdown and LaTeX with render_images.py"
-draft: true
+draft: false
 authors:
     - gpsaggese
-date: 2026-10-19
+date: 2026-12-04
 description:
     "Use render_images.py to turn version-controlled diagram blocks into images
     while keeping their editable source in the document."

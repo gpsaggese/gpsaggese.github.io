@@ -1,0 +1,201 @@
+calibration,shift,model,dataset,alarm_vs_schedule,low,high,never_vs_schedule,retrain_saving,supported
+matched,all shifts,all,all,0.12581,0.10331,0.14903,0.25767,0.90007,False
+matched,all shifts,all,energy,0.04807,-0.0021071,0.10473,0.23476,0.91005,False
+matched,all shifts,all,finance,0.23971,0.18892,0.29283,0.23488,0.97619,False
+matched,all shifts,all,synthetic,0.11518,0.083657,0.15159,0.39366,0.8754,False
+matched,all shifts,all,weather,0.10866,0.069326,0.15426,0.17733,0.83862,False
+matched,all shifts,arima,all,0.001045,-0.0073012,0.0096193,0.044448,0.9006,True
+matched,all shifts,arima,energy,0.02935,0.0079159,0.049669,0.12603,0.9127,True
+matched,all shifts,arima,finance,-0.018047,-0.034594,0.0011803,-0.034981,0.97619,True
+matched,all shifts,arima,synthetic,-0.02425,-0.041686,-0.0037434,0.079118,0.85238,True
+matched,all shifts,arima,weather,0.018175,0.011024,0.025395,0.014831,0.86111,True
+matched,all shifts,prophet,all,0.38796,0.32527,0.45644,0.55414,0.89028,False
+matched,all shifts,prophet,energy,0.057294,-0.050289,0.18107,0.16385,0.90476,False
+matched,all shifts,prophet,finance,0.99932,0.77223,1.241,1.0235,0.96032,False
+matched,all shifts,prophet,synthetic,0.39827,0.31476,0.49608,0.70249,0.89048,False
+matched,all shifts,prophet,weather,0.25557,0.16907,0.35454,0.45508,0.80556,False
+matched,all shifts,esn,all,0.026973,-0.0043468,0.058651,0.22552,0.90933,False
+matched,all shifts,esn,energy,0.057822,-0.0031613,0.12673,0.43648,0.9127,False
+matched,all shifts,esn,finance,-0.029521,-0.059018,-0.00022631,-0.035633,0.99206,True
+matched,all shifts,esn,synthetic,0.0165,-0.026468,0.066842,0.47339,0.88333,False
+matched,all shifts,esn,weather,0.065934,-0.028902,0.17795,0.10513,0.84921,False
+matched,none,all,all,0.022068,-0.008596,0.053847,-0.028458,0.97103,False
+matched,none,all,energy,-0.16999,-0.21508,-0.11319,-0.16999,1,True
+matched,none,all,finance,0.26195,0.18804,0.33659,0.24224,0.99206,False
+matched,none,all,synthetic,0.030075,-0.012468,0.084043,0.0061838,0.98333,False
+matched,none,all,weather,0.011407,-0.061407,0.089395,-0.14122,0.90873,False
+matched,none,arima,all,-0.02115,-0.035413,-0.0027046,-0.033919,0.97321,True
+matched,none,arima,energy,-0.017504,-0.039174,0.0035694,-0.017504,1,True
+matched,none,arima,finance,-0.0098844,-0.038698,0.029595,-0.034399,0.9881,True
+matched,none,arima,synthetic,-0.032221,-0.045147,-0.022319,-0.032221,1,True
+matched,none,arima,weather,-0.024851,-0.065807,0.03616,-0.051256,0.90476,True
+matched,none,prophet,all,0.18626,0.076428,0.30709,0.051847,0.9625,False
+matched,none,prophet,energy,-0.34675,-0.45189,-0.21029,-0.34675,1,True
+matched,none,prophet,finance,1.1216,0.77292,1.5089,1.0751,0.9881,False
+matched,none,prophet,synthetic,0.23179,0.075384,0.44433,0.14749,0.95714,False
+matched,none,prophet,weather,0.15996,-0.088299,0.48286,-0.21307,0.90476,False
+matched,none,esn,all,-0.08052,-0.10253,-0.058275,-0.097559,0.97738,True
+matched,none,esn,energy,-0.10907,-0.1649,-0.048763,-0.10907,1,True
+matched,none,esn,finance,-0.04332,-0.079461,-0.0031695,-0.04332,1,True
+matched,none,esn,synthetic,-0.08316,-0.10614,-0.05997,-0.082707,0.99286,True
+matched,none,esn,weather,-0.085327,-0.1368,-0.033388,-0.15169,0.91667,True
+matched,covariate,all,all,0.21973,0.17919,0.25866,0.62487,0.83889,False
+matched,covariate,all,energy,0.34463,0.24692,0.45646,0.95499,0.81746,False
+matched,covariate,all,finance,0.20319,0.14918,0.2612,0.19937,0.93254,False
+matched,covariate,all,synthetic,0.11731,0.057325,0.18944,1.037,0.8,False
+matched,covariate,all,weather,0.22447,0.12765,0.32886,0.45942,0.80556,False
+matched,covariate,arima,all,-0.017051,-0.032855,-5.6181e-05,0.0033469,0.88393,True
+matched,covariate,arima,energy,0.019049,-0.01258,0.050752,0.033494,0.88095,False
+matched,covariate,arima,finance,-0.043224,-0.074918,-0.0033559,-0.068337,0.94048,True
+matched,covariate,arima,synthetic,-0.059745,-0.097215,-0.014033,0.094857,0.85714,True
+matched,covariate,arima,weather,0.018293,-0.0032259,0.039937,-0.038653,0.85714,True
+matched,covariate,prophet,all,0.65174,0.56749,0.73945,1.2388,0.75536,False
+matched,covariate,prophet,energy,0.92172,0.74708,1.1278,1.5633,0.71429,False
+matched,covariate,prophet,finance,0.88445,0.73374,1.043,0.95352,0.88095,False
+matched,covariate,prophet,synthetic,0.33038,0.22772,0.43275,1.5551,0.7,False
+matched,covariate,prophet,weather,0.54494,0.33311,0.77049,0.96347,0.72619,False
+matched,covariate,esn,all,0.11769,0.027813,0.21174,0.9098,0.87738,False
+matched,covariate,esn,energy,0.24142,0.025681,0.50518,1.8205,0.85714,False
+matched,covariate,esn,finance,-0.033919,-0.087712,0.026897,-0.052057,0.97619,True
+matched,covariate,esn,synthetic,0.11505,-0.027502,0.29362,2.0214,0.84286,False
+matched,covariate,esn,weather,0.16696,-0.062416,0.51705,0.64679,0.83333,False
+matched,concept,all,all,0.09438,0.065795,0.12596,0.12558,0.91349,False
+matched,concept,all,energy,-0.017823,-0.067778,0.032559,0.10464,0.9127,True
+matched,concept,all,finance,0.27864,0.19818,0.35918,0.27864,1,False
+matched,concept,all,synthetic,0.088837,0.051006,0.13273,0.17512,0.8881,False
+matched,concept,all,weather,0.048988,-0.0015043,0.10947,-0.03295,0.85317,False
+matched,concept,arima,all,0.020957,0.0068719,0.034691,0.14311,0.88512,True
+matched,concept,arima,energy,0.075481,0.037988,0.10856,0.38819,0.85714,False
+matched,concept,arima,finance,0.0036125,-0.023703,0.026055,0.0036125,1,True
+matched,concept,arima,synthetic,-0.01912,-0.041348,0.0060773,0.097219,0.85,True
+matched,concept,arima,weather,0.026229,0.00091136,0.052199,0.11697,0.83333,False
+matched,concept,prophet,all,0.21272,0.12494,0.31309,0.15362,0.97917,False
+matched,concept,prophet,energy,-0.17675,-0.28634,-0.046321,-0.17675,1,True
+matched,concept,prophet,finance,1.045,0.71782,1.4017,1.045,1,False
+matched,concept,prophet,synthetic,0.26816,0.16193,0.41093,0.26816,1,False
+matched,concept,prophet,weather,0.013044,-0.14421,0.23501,-0.17044,0.91667,False
+matched,concept,esn,all,0.058614,0.030578,0.090496,0.081374,0.87619,False
+matched,concept,esn,energy,0.07013,0.0076532,0.15614,0.17947,0.88095,False
+matched,concept,esn,finance,0.01854,-0.023215,0.056995,0.01854,1,False
+matched,concept,esn,synthetic,0.037763,-0.00017444,0.07867,0.16622,0.81429,False
+matched,concept,esn,weather,0.1103,0.041887,0.19102,-0.023983,0.80952,False
+matched,temporal,all,all,0.068952,0.039446,0.099847,0.087684,0.94782,False
+matched,temporal,all,energy,-0.12828,-0.17524,-0.063754,-0.12828,1,True
+matched,temporal,all,finance,0.23844,0.14364,0.32557,0.22792,0.99603,False
+matched,temporal,all,synthetic,0.13999,0.10362,0.18274,0.13083,0.9381,False
+matched,temporal,all,weather,0.060907,0.010727,0.11951,0.15628,0.85714,False
+matched,temporal,arima,all,-0.00040879,-0.015314,0.01555,-0.0066044,0.93274,True
+matched,temporal,arima,energy,-0.0048452,-0.040716,0.030145,-0.0048452,1,True
+matched,temporal,arima,finance,-0.013959,-0.041232,0.026439,-0.038869,0.9881,True
+matched,temporal,arima,synthetic,0.0072899,-0.0033754,0.018054,0.04606,0.85,True
+matched,temporal,arima,weather,0.010066,-0.02231,0.047889,-0.026673,0.89286,True
+matched,temporal,prophet,all,0.33485,0.2411,0.43829,0.45343,0.93631,False
+matched,temporal,prophet,energy,-0.25292,-0.36524,-0.11197,-0.25292,1,True
+matched,temporal,prophet,finance,1.0738,0.7031,1.4823,1.0738,1,False
+matched,temporal,prophet,synthetic,0.62039,0.48473,0.80145,0.52288,0.97143,False
+matched,temporal,prophet,weather,0.26469,0.14081,0.44989,0.89141,0.77381,False
+matched,temporal,esn,all,-0.084584,-0.10911,-0.058504,-0.10877,0.9744,True
+matched,temporal,esn,energy,-0.10899,-0.15456,-0.06294,-0.10899,1,True
+matched,temporal,esn,finance,-0.071105,-0.13203,-0.010743,-0.071105,1,True
+matched,temporal,esn,synthetic,-0.092326,-0.12059,-0.066192,-0.092238,0.99286,True
+matched,temporal,esn,weather,-0.065248,-0.12346,-0.00045176,-0.16026,0.90476,True
+original,all shifts,all,all,0.07674,0.058041,0.09664,0.25767,0.85,False
+original,all shifts,all,energy,-0.013118,-0.05908,0.039322,0.23476,0.88095,True
+original,all shifts,all,finance,0.19951,0.16836,0.23166,0.23488,0.89021,False
+original,all shifts,all,synthetic,0.086611,0.06063,0.11749,0.39366,0.85635,False
+original,all shifts,all,weather,0.044958,0.011395,0.091978,0.17733,0.77249,False
+original,all shifts,arima,all,0.006529,-0.0047874,0.018082,0.044448,0.86012,True
+original,all shifts,arima,energy,0.039918,0.006174,0.071316,0.12603,0.88492,False
+original,all shifts,arima,finance,-0.004445,-0.024982,0.020034,-0.034981,0.89286,True
+original,all shifts,arima,synthetic,-0.028362,-0.044023,-0.010443,0.079118,0.83333,True
+original,all shifts,arima,weather,0.02032,0.0070391,0.036489,0.014831,0.82937,True
+original,all shifts,prophet,all,0.22141,0.17296,0.27256,0.55414,0.82282,False
+original,all shifts,prophet,energy,-0.067791,-0.1584,0.031802,0.16385,0.87698,True
+original,all shifts,prophet,finance,0.69128,0.52765,0.85886,1.0235,0.84921,False
+original,all shifts,prophet,synthetic,0.30761,0.25024,0.37296,0.70249,0.86667,False
+original,all shifts,prophet,weather,0.079542,0.014773,0.15621,0.45508,0.69841,False
+original,all shifts,esn,all,0.015419,-0.015683,0.049716,0.22552,0.86706,True
+original,all shifts,esn,energy,-0.0085211,-0.064133,0.052114,0.43648,0.88095,False
+original,all shifts,esn,finance,0.025028,-0.035011,0.11674,-0.035633,0.92857,False
+original,all shifts,esn,synthetic,0.0098123,-0.037134,0.060079,0.47339,0.86905,False
+original,all shifts,esn,weather,0.035908,-0.032916,0.12471,0.10513,0.78968,False
+original,none,all,all,0.0054466,-0.01922,0.033059,-0.028458,0.94048,True
+original,none,all,energy,-0.16573,-0.2106,-0.11071,-0.16999,0.98016,True
+original,none,all,finance,0.22427,0.16458,0.2986,0.24224,0.92857,False
+original,none,all,synthetic,0.025663,-0.01314,0.074607,0.0061838,0.97619,False
+original,none,all,weather,-0.024454,-0.073853,0.026706,-0.14122,0.87698,True
+original,none,arima,all,-0.018203,-0.032061,-0.00098332,-0.033919,0.95,True
+original,none,arima,energy,-0.012819,-0.034756,0.0075144,-0.017504,0.96429,True
+original,none,arima,finance,-0.01412,-0.040686,0.020752,-0.034399,0.95238,True
+original,none,arima,synthetic,-0.031991,-0.04497,-0.021659,-0.032221,0.97857,True
+original,none,arima,weather,-0.013751,-0.052391,0.046566,-0.051256,0.90476,True
+original,none,prophet,all,0.10205,0.020615,0.19106,0.051847,0.90893,False
+original,none,prophet,energy,-0.34675,-0.45189,-0.21029,-0.34675,1,True
+original,none,prophet,finance,0.77976,0.57314,1.0089,1.0751,0.85714,False
+original,none,prophet,synthetic,0.2155,0.070798,0.41209,0.14749,0.95714,False
+original,none,prophet,weather,0.043804,-0.12207,0.23378,-0.21307,0.82143,False
+original,none,esn,all,-0.060596,-0.09538,-0.015464,-0.097559,0.9625,True
+original,none,esn,energy,-0.099591,-0.15464,-0.040556,-0.10907,0.97619,True
+original,none,esn,finance,0.045805,-0.060028,0.24387,-0.04332,0.97619,False
+original,none,esn,synthetic,-0.082977,-0.10592,-0.059697,-0.082707,0.99286,True
+original,none,esn,weather,-0.098141,-0.1432,-0.052826,-0.15169,0.90476,True
+original,covariate,all,all,0.081756,0.048703,0.11653,0.62487,0.76984,False
+original,covariate,all,energy,0.10173,0.032667,0.17145,0.95499,0.78968,False
+original,covariate,all,finance,0.12008,0.078977,0.16261,0.19937,0.80952,False
+original,covariate,all,synthetic,0.049394,-0.0093206,0.11744,1.037,0.77381,False
+original,covariate,all,weather,0.057434,-0.02076,0.16424,0.45942,0.70635,False
+original,covariate,arima,all,-0.0072579,-0.024981,0.011137,0.0033469,0.83333,True
+original,covariate,arima,energy,0.022107,-0.0073757,0.049065,0.033494,0.88095,True
+original,covariate,arima,finance,-0.00011847,-0.042004,0.048299,-0.068337,0.79762,True
+original,covariate,arima,synthetic,-0.06128,-0.098512,-0.015658,0.094857,0.85714,True
+original,covariate,arima,weather,0.012429,-0.0074464,0.032737,-0.038653,0.79762,True
+original,covariate,prophet,all,0.21042,0.15421,0.26987,1.2388,0.65179,False
+original,covariate,prophet,energy,0.29152,0.15486,0.43945,1.5633,0.65476,False
+original,covariate,prophet,finance,0.4209,0.28698,0.55501,0.95352,0.75,False
+original,covariate,prophet,synthetic,0.12891,0.052305,0.20785,1.5551,0.64286,False
+original,covariate,prophet,weather,0.036155,-0.059644,0.14974,0.96347,0.55952,False
+original,covariate,esn,all,0.05345,-0.021057,0.13638,0.9098,0.8244,False
+original,covariate,esn,energy,0.013061,-0.12463,0.1806,1.8205,0.83333,False
+original,covariate,esn,finance,-0.010919,-0.070844,0.060196,-0.052057,0.88095,False
+original,covariate,esn,synthetic,0.090481,-0.049284,0.2701,2.0214,0.82143,False
+original,covariate,esn,weather,0.12712,-0.057982,0.44301,0.64679,0.7619,False
+original,concept,all,all,0.099747,0.07296,0.12903,0.12558,0.86746,False
+original,concept,all,energy,-0.005618,-0.061671,0.053789,0.10464,0.87698,False
+original,concept,all,finance,0.23979,0.18083,0.30739,0.27864,0.92857,False
+original,concept,all,synthetic,0.087299,0.049915,0.13001,0.17512,0.87857,False
+original,concept,all,weather,0.091241,0.034722,0.1475,-0.03295,0.78571,False
+original,concept,arima,all,0.028829,0.0096016,0.048106,0.14311,0.84226,True
+original,concept,arima,energy,0.092635,0.03717,0.14536,0.38819,0.82143,False
+original,concept,arima,finance,0.0047855,-0.010264,0.020502,0.0036125,0.92857,True
+original,concept,arima,synthetic,-0.022299,-0.046543,0.0051827,0.097219,0.82143,True
+original,concept,arima,weather,0.043801,0.0038233,0.095978,0.11697,0.79762,False
+original,concept,prophet,all,0.21591,0.13321,0.30817,0.15362,0.93452,False
+original,concept,prophet,energy,-0.1604,-0.27899,-0.017914,-0.17675,0.97619,True
+original,concept,prophet,finance,0.80701,0.53902,1.1367,1.045,0.92857,False
+original,concept,prophet,synthetic,0.26816,0.16193,0.41093,0.26816,1,False
+original,concept,prophet,weather,0.13605,-0.028438,0.32869,-0.17044,0.83333,False
+original,concept,esn,all,0.063247,0.035082,0.094496,0.081374,0.8256,False
+original,concept,esn,energy,0.071793,0.014423,0.14104,0.17947,0.83333,False
+original,concept,esn,finance,0.049572,0.00033026,0.11622,0.01854,0.92857,False
+original,concept,esn,synthetic,0.036733,0.0011835,0.077357,0.16622,0.81429,False
+original,concept,esn,weather,0.095838,0.036028,0.17587,-0.023983,0.72619,False
+original,temporal,all,all,0.049326,0.025068,0.077021,0.087684,0.9127,False
+original,temporal,all,energy,-0.12267,-0.17021,-0.057599,-0.12828,0.97619,True
+original,temporal,all,finance,0.24285,0.17259,0.32517,0.22792,0.93254,False
+original,temporal,all,synthetic,0.12443,0.098386,0.15548,0.13083,0.91667,False
+original,temporal,all,weather,-0.011167,-0.037821,0.018143,0.15628,0.8254,True
+original,temporal,arima,all,-0.001612,-0.016444,0.015041,-0.0066044,0.90476,True
+original,temporal,arima,energy,0.0069907,-0.033892,0.048145,-0.0048452,0.95238,True
+original,temporal,arima,finance,-0.017859,-0.04237,0.015247,-0.038869,0.95238,True
+original,temporal,arima,synthetic,-0.00052704,-0.012265,0.012979,0.04606,0.82143,True
+original,temporal,arima,weather,0.0051408,-0.024953,0.041517,-0.026673,0.89286,True
+original,temporal,prophet,all,0.23807,0.16748,0.31696,0.45343,0.88214,False
+original,temporal,prophet,energy,-0.25292,-0.36524,-0.11197,-0.25292,1,True
+original,temporal,prophet,finance,0.88417,0.64706,1.1521,1.0738,0.86905,False
+original,temporal,prophet,synthetic,0.56169,0.47041,0.67556,0.52288,0.95714,False
+original,temporal,prophet,weather,0.068798,-0.010578,0.16274,0.89141,0.70238,False
+original,temporal,esn,all,-0.065267,-0.096549,-0.021775,-0.10877,0.95119,True
+original,temporal,esn,energy,-0.10236,-0.15023,-0.054586,-0.10899,0.97619,True
+original,temporal,esn,finance,0.03744,-0.069482,0.22785,-0.071105,0.97619,False
+original,temporal,esn,synthetic,-0.089171,-0.1163,-0.064893,-0.092238,0.97143,True
+original,temporal,esn,weather,-0.099991,-0.13573,-0.059504,-0.16026,0.88095,True

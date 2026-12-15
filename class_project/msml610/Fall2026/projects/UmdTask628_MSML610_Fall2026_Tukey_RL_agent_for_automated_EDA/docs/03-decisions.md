@@ -8,7 +8,7 @@
 
 - **Decision**: score against the equivalence class (CPDAG) for linear-Gaussian
   data, and against the DAG where the model identifies it (non-Gaussian noise,
-  nonlinear additive noise)
+  equal noise variances on the raw scale, nonlinear additive noise)
 - **Why**: linear-Gaussian data cannot reveal every edge direction, so Key
   Example 1 is read as "directions where identifiable"
 - **Alternatives**: the true DAG everywhere (reported as a diagnostic)
@@ -26,8 +26,10 @@
 
 - **Decision**: score = -`lam` x (target SHD / true edges) - (1 - `lam`) x
   (prediction shortfall on the test rows)
-- **Why**: prediction alone rewards dense graphs (`lam = 0` collapses to them);
-  structure alone (`lam = 1`) ended within 0.003 (not tested)
+- **Why**: prediction alone barely penalizes extra parents (`lam = 0` reaches an
+  SHD of 16.8 against the rule's 5.9);
+  structure alone (`lam = 1`) scored -0.278 against -0.274 on development
+  graphs, with no significance test (results arrive with `PR_R1`)
 - **Alternatives**: structure only
 - **Status**: proposed
 
@@ -51,6 +53,11 @@
 - **Why**: the spec's M3 asks to beat the scripted baseline; the rule is not PC,
   so PC is reported too
 - **Alternatives**: a hand-tuned rule (a secondary comparison)
+- **Limits**: the tuned variants search small grids (`GRIDS` in
+  `tukey_benchmark.py`) on the validation sets, and the chosen value is often
+  the smallest of its grid (`scripted_plus` in 9 of the 10 settings,
+  `scripted_tuned` in 5), so the Milestone 2 table reports these grids, not
+  the best each method can do
 - **Status**: accepted
 
 ### `D6` (The policy runs under a call budget)
@@ -80,6 +87,11 @@
   entropy bonus)
 - **Why**: the spec allows REINFORCE or PPO; cloning avoids a random start
 - **Alternatives**: PPO from scratch
+- **Limits**: the tool head's shaped return (value baseline, terminal score
+  averaged over decoder samples) showed no benefit in development: learning
+  was not faster and the gradient variance was higher (example notebook,
+  Cell 3.5). It stays in the main recipe because the confirmatory run was
+  frozen with it
 - **Status**: accepted
 
 ## Process

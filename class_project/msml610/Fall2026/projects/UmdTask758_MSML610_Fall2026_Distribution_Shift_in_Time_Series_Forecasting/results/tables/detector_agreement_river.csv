@@ -1,0 +1,3 @@
+detector,n_streams,alarms_ours,alarms_river,same_alarm_or_not,same_step,median_step_gap
+ddm,60,42,42,56,29,0.0
+adwin,60,33,24,51,0,6.0
