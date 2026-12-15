@@ -1,0 +1,17 @@
+dataset,context,recovery_steps,mase
+energy,32,35,0.88353
+energy,64,63,0.84828
+energy,128,42,0.86585
+energy,256,224,0.83509
+finance,32,14,0.84286
+finance,64,42,0.8403
+finance,128,56,0.82759
+finance,256,63,0.81848
+synthetic,32,28,0.9263
+synthetic,64,56,0.76192
+synthetic,128,105,0.75381
+synthetic,256,161,0.73802
+weather,32,28,0.94818
+weather,64,28,0.92459
+weather,128,98,0.92166
+weather,256,224,0.86289
