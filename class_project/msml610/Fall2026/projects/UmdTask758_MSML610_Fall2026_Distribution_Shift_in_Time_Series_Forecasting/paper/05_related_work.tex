@@ -1,0 +1,58 @@
+% ##############################################################################
+\section{Related Work}
+\label{sec:related_work}
+
+% ==============================================================================
+\subsection{Time-Series Foundation Models}
+\label{sec:related_foundation}
+
+Chronos \cite{ansari2024chronos}, TimesFM \cite{das2024timesfm}, and Moirai
+\cite{woo2024moirai} are forecasters pretrained on large collections of series
+and used zero-shot. The original Chronos scales each context by the mean of its
+absolute values, and Chronos-Bolt, the version used here, standardizes each
+context by its mean and standard deviation. The normalized ablations of this
+study reproduce these two scalings in classical models, which separates the role
+of the normalization from that of the pretraining.
+
+% ==============================================================================
+\subsection{Evaluation Under Change}
+\label{sec:related_evaluation}
+
+Two recent works evaluate foundation models on changing data:
+
+\begin{itemize}
+  \item \textbf{LiveHouse-TS} \cite{wen2026livehouse} ranks foundation models on
+    live data and finds that stability over time reorders the static rankings,
+    which is consistent with the disagreement of the rankings across domains
+    found here.
+  \item \textbf{Simeone} \cite{simeone2026energy} tests foundation models on
+    energy load under real shifts: the errors fell during the COVID lockdowns and
+    rose by 128\% to 172\% during Winter Storm Uri. The present study observes the
+    same direction for both events, with injected shifts as a controlled
+    complement.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Drift Detection and Retraining}
+\label{sec:related_drift}
+
+The study builds on the following work on drift:
+
+\begin{itemize}
+  \item \textbf{Concept drift}: Gama et al.\ \cite{gama2014survey} define concept
+    drift as a change of the joint distribution and recommend counting false
+    alarms only where there is no drift, which is how the false alarms are
+    measured here.
+  \item \textbf{ADWIN}: Bifet and Gavald\`a \cite{bifet2007adwin} introduce the
+    adaptive windowing detector, for values in $[0, 1]$.
+  \item \textbf{Monitoring forecast errors}: Grundy et al.\
+    \cite{grundy2025online} detect forecast model inadequacies from the forecast
+    errors, and note that a model that fully adapts leaves no lasting change to
+    detect.
+  \item \textbf{Retraining}: Poenaru-Olaru et al.\ \cite{poenaru2025prepared}
+    find that retraining on detected drift is about as accurate as periodic
+    retraining, except when the data changes rapidly.
+\end{itemize}
+
+The search of the literature was brief, so the study does not claim to be the
+first to combine these measures.
