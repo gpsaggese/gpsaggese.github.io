@@ -1,0 +1,126 @@
+{
+  "description": "CPU smoke run: the full pipeline (corpus -> pretrain -> SFT -> sample -> RFT -> GRPO -> evaluate) on a 2-layer Qwen2-style model and a small synthetic corpus. Checks that every stage runs end to end in a few minutes without a GPU, real data or downloads; the model is far too small to solve problems, so accuracy is not checked.",
+  "mixture": {
+    "m1": {
+      "module": "logic_slm_math_m1",
+      "share": 1.0,
+      "train": {
+        "n_ops_range": [
+          1,
+          2
+        ]
+      },
+      "eval": {
+        "test_id": {
+          "n_ops_range": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "l1": {
+      "module": "logic_slm_logic",
+      "share": 1.0,
+      "train": {
+        "level": "L1",
+        "depth_range": [
+          1,
+          2
+        ]
+      },
+      "eval": {
+        "test_id": {
+          "level": "L1",
+          "depth_range": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  },
+  "stages": {
+    "corpus": {
+      "--n-eval": 20,
+      "--n-val": 20,
+      "--vocab-size": 400,
+      "--tok-sample": 1000,
+      "--workers": 1
+    },
+    "pretrain": {
+      "--size": "qtiny",
+      "--tokens": 16384,
+      "--batch-tokens": 4096,
+      "--micro-batch": 8,
+      "--seq-len": 128,
+      "--log-every": 2,
+      "--val-every": 4,
+      "--val-blocks": 4,
+      "--data-workers": 0
+    },
+    "sft": {
+      "--n-examples": 128,
+      "--epochs": 1,
+      "--batch-size": 32,
+      "--micro-batch": 16,
+      "--val-per-gen": 4,
+      "--n-samples": 2,
+      "--ks": [
+        1,
+        2
+      ],
+      "--select-k": 2,
+      "--eval-limit": 4,
+      "--max-new-tokens": 24,
+      "--log-every": 2,
+      "--real-scale": 0
+    },
+    "sample": {
+      "--per-real": 0,
+      "--proofwriter": 0,
+      "--synth-unit": 8,
+      "--synth-override": "",
+      "--n-samples": 2,
+      "--max-new-tokens": 24,
+      "--backend": "hf",
+      "--batch-size": 8
+    },
+    "rft": {
+      "--n-examples": 64,
+      "--epochs": 1,
+      "--batch-size": 16,
+      "--micro-batch": 8,
+      "--val-per-gen": 2,
+      "--n-samples": 2,
+      "--ks": [
+        1,
+        2
+      ],
+      "--select-k": 2,
+      "--eval-limit": 2,
+      "--max-new-tokens": 24,
+      "--real-scale": 0
+    },
+    "grpo": {
+      "--steps": 2,
+      "--num-generations": 2,
+      "--prompts-per-step": 2,
+      "--micro-batch": 4,
+      "--max-completion-length": 16,
+      "--per-real": 0,
+      "--proofwriter": 0,
+      "--synth-unit": 4,
+      "--synth-override": "",
+      "--save-every": 100,
+      "--cpu": true
+    },
+    "evaluate": {
+      "--limit": 10,
+      "--n-samples": 2,
+      "--sample-limit": 4,
+      "--max-new-tokens": 24,
+      "--batch-size": 8
+    }
+  }
+}
