@@ -171,7 +171,7 @@ Chronos-Bolt and Moirai. The report lists the remaining limitations.
     -   Method, all the results, and limitations:
         [`report/report.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/report/report.md)
     -   The paper, with the method, the results, and their scope:
-        [`papers/Distribution_Shift_in_Time_Series_Forecasting/`](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/papers/Distribution_Shift_in_Time_Series_Forecasting)
+        [`paper/`](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper)
 -   References:
     -   Ansari et al.,
         [Chronos: Learning the Language of Time Series](https://arxiv.org/abs/2403.07815)
