@@ -2722,6 +2722,191 @@ class Test_get_frontier_gap(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_get_train_sharpes
+# #############################################################################
+
+
+def _get_sharpe_returns() -> pd.DataFrame:
+    """
+    Build three assets whose one-asset portfolios have hand-computable Sharpes.
+
+    Over two days, an asset with returns `[m + d, m - d]` has a daily mean of
+    `m` and a daily sample volatility of `d * sqrt(2)`. With a daily T-bill rate
+    `rf_d`, its Sharpe is `(m - rf_d) * 252 / (d * sqrt(2) * sqrt(252))`, i.e.,
+    `(m - rf_d) / d * sqrt(126)`:
+    - A: m = 0.005, d = 0.004
+    - B: m = 0.009, d = 0.008
+    - C: m = 0.012, d = 0.012
+    A portfolio fully in one asset never drifts or trades, so its net returns
+    are that asset's returns.
+    """
+    returns = pd.DataFrame(
+        {"A": [0.009, 0.001], "B": [0.017, 0.001], "C": [0.024, 0.0]},
+        index=pd.DatetimeIndex(["2011-01-03", "2011-01-04"], name="Date"),
+    )
+    return returns
+
+
+def _get_one_asset_front() -> pd.DataFrame:
+    """
+    Build a front of the portfolios fully in A, B, or C.
+
+    The weight columns are out of order and the index does not start at 0. The
+    `volatility` and `net_return` columns are decoys that favor C, so a Sharpe
+    computed from them picks the wrong point.
+    """
+    front = pd.DataFrame(
+        {
+            "volatility": [0.5, 0.5, 0.01],
+            "net_return": [-1.0, -1.0, 1.0],
+            "rebal": ["monthly", "quarterly", "annual"],
+            "C": [0.0, 0.0, 1.0],
+            "B": [0.0, 1.0, 0.0],
+            "A": [1.0, 0.0, 0.0],
+        },
+        index=[5, 6, 7],
+    )
+    return front
+
+
+def _format_sharpes(sharpes: pd.Series) -> str:
+    """
+    Print one `<index> <Sharpe>` line per point, with 6 decimals.
+    """
+    txt = "\n".join(f"{label} {value:.6f}" for label, value in sharpes.items())
+    return txt
+
+
+class Test_get_train_sharpes(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_train_sharpes()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one-asset portfolios scored with a T-bill rate.
+        """
+        # Prepare inputs.
+        returns = _get_sharpe_returns()
+        front = _get_one_asset_front()
+        # A daily T-bill rate of 0.002 is 0.002 * 252 = 0.504 a year.
+        rf_train = 0.504
+        # Prepare outputs.
+        # With sqrt(126) = 11.224972:
+        # - A: (0.005 - 0.002) / 0.004 * 11.224972 = 8.418729
+        # - B: (0.009 - 0.002) / 0.008 * 11.224972 = 9.821851
+        # - C: (0.012 - 0.002) / 0.012 * 11.224972 = 9.354143
+        expected = """
+        5 8.418729
+        6 9.821851
+        7 9.354143
+        """
+        # Run test.
+        actual = nvutils.get_train_sharpes(front, returns, rf_train)
+        # Check outputs.
+        self.assertEqual(actual.name, "train_sharpe")
+        self.assert_equal(_format_sharpes(actual), expected, dedent=True)
+
+    def test2(self) -> None:
+        """
+        Test that each point runs at its own rebalancing frequency and cost.
+        """
+        # Prepare inputs.
+        # A doubles on 2011-01-03, so a 50/50 portfolio returns 0.5 and drifts
+        # to 2/3 A and 1/3 B. Nothing moves on 2011-02-01, the first day of a
+        # new month.
+        returns = pd.DataFrame(
+            {"A": [1.0, 0.0], "B": [0.0, 0.0]},
+            index=pd.DatetimeIndex(["2011-01-03", "2011-02-01"], name="Date"),
+        )
+        front = pd.DataFrame(
+            {"rebal": ["monthly", "annual"], "A": [0.5, 0.5], "B": [0.5, 0.5]}
+        )
+        # Prepare outputs.
+        # - Monthly trades 1/6 + 1/6 = 1/3 back to 50/50 on 2011-02-01, paying
+        #   300 bps * 1/3 = 0.01. The net returns [0.5, -0.01] have a mean of
+        #   0.245 and a volatility of 0.51 / sqrt(2), so the Sharpe is
+        #   0.245 / (0.51 / sqrt(2)) * sqrt(252) = 10.784777
+        # - Annual does not trade. The net returns [0.5, 0.0] give
+        #   0.25 / (0.5 / sqrt(2)) * sqrt(252) = sqrt(126) = 11.224972
+        expected = """
+        0 10.784777
+        1 11.224972
+        """
+        # Run test.
+        actual = nvutils.get_train_sharpes(front, returns, 0.0, cost_bps=300.0)
+        # Check outputs.
+        self.assert_equal(_format_sharpes(actual), expected, dedent=True)
+
+
+# #############################################################################
+# Test_select_max_sharpe
+# #############################################################################
+
+
+class Test_select_max_sharpe(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.select_max_sharpe()`.
+    """
+
+    def helper(self, rf_train: float, expected: str) -> None:
+        """
+        Select from `_get_one_asset_front()` and print the label and Sharpe.
+        """
+        # Prepare inputs.
+        returns = _get_sharpe_returns()
+        front = _get_one_asset_front()
+        # Run test.
+        best = nvutils.select_max_sharpe(front, returns, rf_train)
+        # Check outputs.
+        actual = f"{best.name} {best['rebal']} {best['train_sharpe']:.6f}"
+        self.assert_equal(actual, expected)
+        # The row keeps every column of the front, then adds the Sharpe.
+        self.assertEqual(
+            list(best.index), list(front.columns) + ["train_sharpe"]
+        )
+
+    def test1(self) -> None:
+        """
+        Test the pick with the T-bill rate of `Test_get_train_sharpes.test1`.
+        """
+        # B has the highest Sharpe: 7 / 8 * sqrt(126) = 9.821851.
+        self.helper(0.504, "6 quarterly 9.821851")
+
+    def test2(self) -> None:
+        """
+        Test that a zero T-bill rate moves the pick to the safer A.
+        """
+        # A: 5 / 4 * sqrt(126) = 14.031215 beats B: 9 / 8 * sqrt(126) and
+        # C: 12 / 12 * sqrt(126).
+        self.helper(0.0, "5 monthly 14.031215")
+
+    def test3(self) -> None:
+        """
+        Test that the front passed in is left unchanged.
+        """
+        # Prepare inputs.
+        returns = _get_sharpe_returns()
+        front = _get_one_asset_front()
+        # Run test.
+        nvutils.select_max_sharpe(front, returns, 0.0)
+        # Check outputs.
+        self.assert_equal(str(front), str(_get_one_asset_front()))
+
+    def test4(self) -> None:
+        """
+        Test that a tie goes to the first point.
+        """
+        # Prepare inputs.
+        returns = _get_sharpe_returns()
+        front = _get_one_asset_front().loc[[6, 6]].set_axis([3, 4])
+        # Run test.
+        best = nvutils.select_max_sharpe(front, returns, 0.504)
+        # Check outputs.
+        self.assertEqual(best.name, 3)
+
+
+# #############################################################################
 # Test_cell2_2_get_min_variance_table
 # #############################################################################
 

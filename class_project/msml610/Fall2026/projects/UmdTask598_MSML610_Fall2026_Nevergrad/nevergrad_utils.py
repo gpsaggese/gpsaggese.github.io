@@ -915,6 +915,57 @@ def get_frontier_gap(
     return best_returns - gross_returns
 
 # #############################################################################
+# Out-of-sample evaluation
+# #############################################################################
+
+def get_train_sharpes(
+    front: pd.DataFrame,
+    train_returns: pd.DataFrame,
+    rf_train: float,
+    *,
+    cost_bps: float = 10.0
+) -> pd.Series:
+    """
+    Training Sharpe of each front point, indexed like `front`.
+    """
+    tickers = list(train_returns.columns)
+    sharpes = []
+    for _, row in front.iterrows():
+        weights = row[tickers].to_numpy(dtype = float)
+        net, _, _ = simulate_portfolio(
+            train_returns, weights, rebal_freq = row["rebal"],
+            cost_bps = cost_bps
+        )
+        sharpes.append(sharpe_ratio(net, rf_train))
+    return pd.Series(sharpes, index = front.index, name = "train_sharpe")
+
+def select_max_sharpe(
+    front: pd.DataFrame,
+    train_returns: pd.DataFrame,
+    rf_train: float,
+    *,
+    cost_bps: float = 10.0
+) -> pd.Series:
+    """
+    Select the front point to hold in the test year: the M5 selection rule.
+    
+    Each point is scored by its training Sharpe: `sharpe_ratio()` of the net
+    returns that `simulate_portfolio()` gives on the training window, at the
+    point's own rebalancing frequency and cost, with the training window's
+    average T-bill rate. The highest score wins; a tie goes to the first point.
+    """
+    sharpes = get_train_sharpes(front, 
+                                train_returns, 
+                                rf_train, 
+                                cost_bps = cost_bps)
+    best_point = sharpes.idxmax()
+    best = front.loc[best_point].copy()
+    best["train_sharpe"] = sharpes.loc[best_point]
+    return best
+        
+        
+
+# #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
 # #############################################################################
 
