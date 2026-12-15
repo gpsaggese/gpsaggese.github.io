@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 import os
@@ -224,3 +225,59 @@ class Test_call_with_cache(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(client.n_calls, 2)
         self.assertFalse(second["cached"])
+
+    def test5(self) -> None:
+        """
+        Test that the default options keep the hash of older cached answers.
+        """
+        # Prepare inputs.
+        messages = llmlib.build_messages("x = 1\n")
+        txt = json.dumps(
+            {"model": "m", "messages": messages, "temperature": 0.0},
+            sort_keys=True,
+        )
+        # Run test.
+        actual = llmlib.get_prompt_sha("m", messages, 0.0)
+        # Check outputs.
+        self.assertEqual(actual, hashlib.sha1(txt.encode("utf-8")).hexdigest())
+        # Other options must not reuse the answer.
+        self.assertNotEqual(
+            actual, llmlib.get_prompt_sha("m", messages, 0.0, max_tokens=10)
+        )
+        self.assertNotEqual(
+            actual, llmlib.get_prompt_sha("m", messages, 0.0, json_mode=False)
+        )
+
+    def test6(self) -> None:
+        """
+        Test that `json_mode` and `max_tokens` change the request sent.
+        """
+        # Prepare inputs.
+        sent = []
+        client = _FakeClient("answer")
+        create = client._create
+        client.chat.completions.create = lambda **kwargs: (
+            sent.append(kwargs) or create(**kwargs)
+        )
+        scratch = self.get_scratch_space()
+        messages = llmlib.build_messages("x = 1\n")
+        # Run test.
+        llmlib.call_with_cache(
+            client,
+            model="m",
+            messages=messages,
+            cache_file=os.path.join(scratch, "a.json"),
+        )
+        llmlib.call_with_cache(
+            client,
+            model="m",
+            messages=messages,
+            cache_file=os.path.join(scratch, "b.json"),
+            max_tokens=64,
+            json_mode=False,
+        )
+        # Check outputs.
+        self.assertEqual(sent[0]["response_format"], {"type": "json_object"})
+        self.assertNotIn("max_tokens", sent[0])
+        self.assertNotIn("response_format", sent[1])
+        self.assertEqual(sent[1]["max_tokens"], 64)
