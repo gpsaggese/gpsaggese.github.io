@@ -5,10 +5,10 @@ A sortability compares a per-variable score along the true graph: 1 means
 sorting by the score gives a causal order, 1/2 a random guess, 0 the reverse.
 All functions come from CausalDisco 0.2.4 (BSD); this module fixes which
 definition each number uses and always passes the binary adjacency:
-- `paths`: every directed path counted with multiplicity (Reisach et al. 2021,
-  2023), the definition of var- and R2-sortability in those papers
-- `edges`: every edge counted once, ties 1/2 (Reisach et al. 2026, Eq. 4), the
-  definition of relatives-sortability
+- `paths`: every ordered pair joined by a directed path, once per path length
+  (Reisach et al. 2021, 2023), the var- and R2-sortability of those papers
+- `edges`: every edge counted once, ties 1/2 (Reisach et al. 2026: Eq. 4 in
+  v1, Eq. 3 in v2), the definition of relatives-sortability
 - scores: marginal variance; R2 of each variable on all the others; the number
   of relatives `|desc(anc(v))|`, from the true graph (oracle) or from
   significant sample correlations at level 0.05 (Reisach et al. 2026,
