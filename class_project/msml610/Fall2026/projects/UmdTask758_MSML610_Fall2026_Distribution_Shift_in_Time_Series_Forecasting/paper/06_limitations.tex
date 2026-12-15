@@ -1,0 +1,42 @@
+% ##############################################################################
+\section{Scope and Future Work}
+\label{sec:limitations}
+
+% ==============================================================================
+\subsection{Scope of the Results}
+\label{sec:limitations_list}
+
+The results should be read within the following scope:
+
+\begin{itemize}
+  \item \textbf{Domains}: the study covers three real domains, so a comparison
+    with the domain as the unit has little statistical power, and the
+    conclusions may not extend to other domains.
+  \item \textbf{Controlled shifts}: the injected shifts are idealized and change
+    one property of a series at a time; for real concept drift no oracle error
+    is available, so the models are only compared with each other.
+  \item \textbf{Settings}: the main setting and some of the analyses were chosen
+    after the first results, and are labelled as such in
+    Sec.~\ref{sec:results}.
+  \item \textbf{Contamination}: the test period is after the release of the
+    foundation models, but the 400 clean steps and four of the five real events
+    are before it, so the models may have seen them. This matters for the
+    accuracy without shift, the label shift, and the choice by accuracy.
+  \item \textbf{Models}: the foundation models are used zero-shot, in their
+    small versions, and the classical models are fit once.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Future Work}
+\label{sec:open_questions}
+
+Several directions of the project description remain open:
+
+\begin{itemize}
+  \item \textbf{Robust training}: training the models against shift.
+  \item \textbf{Representation-based warning}: early warning with an autoencoder
+    on the inputs.
+  \item \textbf{Fine-tuning}: adapting the foundation models to each domain.
+  \item \textbf{More domains}: a larger set of domains, to test the agreement of
+    the rankings with more power.
+\end{itemize}
