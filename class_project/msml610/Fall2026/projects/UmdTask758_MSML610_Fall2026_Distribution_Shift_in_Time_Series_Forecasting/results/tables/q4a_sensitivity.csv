@@ -1,0 +1,13 @@
+phase,rule,error_change_vs_accuracy,low,high,supported,case
+settled,combined,-0.078349,-0.091415,-0.066469,True,no covariate
+settled,robustness,-0.014274,-0.031789,0.0046264,False,no covariate
+transition,combined,-0.012727,-0.032257,0.0055621,False,no covariate
+transition,robustness,0.023828,-0.0093124,0.060347,False,no covariate
+settled,combined,-0.47572,-0.5341,-0.40795,True,only covariate
+settled,robustness,-0.42804,-0.49102,-0.356,True,only covariate
+transition,combined,-0.50833,-0.55046,-0.46328,True,only covariate
+transition,robustness,-0.47363,-0.51405,-0.43113,True,only covariate
+settled,combined,-0.019893,-0.023286,-0.016668,True,no frozen models
+settled,robustness,0.016075,0.0086166,0.023066,False,no frozen models
+transition,combined,-0.081812,-0.091273,-0.072951,True,no frozen models
+transition,robustness,-0.057712,-0.078609,-0.036882,True,no frozen models
