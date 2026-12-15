@@ -9,7 +9,7 @@
 | M3: RLVR training           | Merged (#1017)                             | `PR_R1`              |
 | M4: curriculum, sim-to-real | Ported onto `PR_R1`; results re-checked    | `PR_G1` (in `PR_F1`) |
 | Open research questions     | `PR_X1` result in `PR_R1`; `PR_X2` removed | `PR_X1`, `PR_X2`     |
-| Final submission (Dec 18)   | Docs and paper in; blog, video in progress | `PR_F1`              |
+| Final submission (Dec 18)   | Docs, paper and blog in; video in progress | `PR_F1`              |
 
 - Research doc (results, raw log, questions for the reviewers):
   [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
@@ -40,9 +40,9 @@
 ## Contributions
 
 - Each author wrote their own commits and pushed them to a team branch of the
-  fork (`team/ronak`, `team/ronak-2`, `team/sai`, `team/sai-2`). Rayhan moved
-  them onto the PR branch with their author kept; the commit list of the PR
-  shows them (`git shortlog -sn` on the branch)
+  fork (`team/ronak`, `team/ronak-2`, `team/ronak-3`, `team/sai`, `team/sai-2`,
+  `team/sai-3`). Rayhan moved them onto the PR branch with their author kept;
+  the commit list of the PR shows them (`git shortlog -sn` on the branch)
 - The lines below say what each did; the roles in [`04-plan.md`](04-plan.md)
   were the proposal of Nov 9, made before the work
 - Rayhan: the environment, tools, scoring, policy, training and evaluation
@@ -56,8 +56,9 @@
 - Sai: the fresh-machine check on Windows with WSL2, `checks/check_m3.py`,
   `checks/check_sachs.py` and the trace table of the real-data section, the
   real-data sentences of the report, the spec's questions answered, related
-  work, blog entry part 2, and the reading of the sortability papers that
-  corrected the notes in `tukey_sortability.py` and Cell 1.3
+  work, the paper's Sections 6 and 7, blog part 2 (merged into the one post)
+  and the check of its real-data part, and the reading of the sortability
+  papers that corrected the notes in `tukey_sortability.py` and Cell 1.3
 
 ## Findings
 
@@ -109,8 +110,8 @@
 
 ## Next
 
-1. `PR_F1`: the blog post (Ronak) and the video, recorded and uploaded to the
-   class folder; then the review
+1. `PR_F1`: the video, recorded and uploaded to the class folder; then the
+   review
 2. Reviewers' answer on `D1` and `D2`
 
 ## History
