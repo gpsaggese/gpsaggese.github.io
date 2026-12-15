@@ -469,20 +469,29 @@ max_weight)`
   selected point starred
 - `Selected weights`: bars per ETF with the 40% cap as a dashed line, and the
   chosen frequency in the title
-- `Comments`: training Sharpe, training T-bill rate, and chosen frequency
+- `Pick table`: one row per test year, with the frequency, training Sharpe, and
+  weights of the pick
+- `Comments`: training Sharpe, training T-bill rate, and chosen frequency, and
+  the turnover of the year-start trade
 
-**Widgets**
-- `test_year`: dropdown over the 15 folds
+**Inputs**
+- `test_year`: one of the 15 test years, set as a variable like the cells of
+  Parts 1-2
 
 **Guided usage**
 - Step through consecutive years
   - Observe how much the selected weights change from one year to the next:
     each change is a year-start trade in Cell 5.2
 
-**Implementation** `utils.select_max_sharpe(front, train_returns, rf_train)`
-(new)
-- Scores each front point with `sharpe_ratio()` on its simulated training
-  returns, and returns the best weights and frequency
+**Implementation** `utils.select_max_sharpe(front, train_returns, rf_train,
+cost_bps)`
+- Scores each front point with `get_train_sharpes()`: `sharpe_ratio()` on its
+  simulated training returns, at its own frequency and cost
+- Returns the front row with the highest score, plus `train_sharpe`
+- `make_front_selector()` applies it to the cached front of each fold, and
+  `get_walk_forward_returns()` holds each pick through its test year, chained
+  from the previous holdings; Cells 5.2 and 5.3 reuse its `daily` returns
+- Draws the panels with `cell5_1_plot_selection()`
 
 ## Cell 5.2: Test-Year Metrics Versus the Baselines
 

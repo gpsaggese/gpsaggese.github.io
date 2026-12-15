@@ -470,3 +470,101 @@ print(f"Min variance beats equal weight in {mv_wins} of {len(baseline_table)} ye
 
 # %%
 hintros.print_obj_info(utils.get_baseline_table)
+
+# %% [markdown]
+# # Part 5: Out-of-Sample Evaluation
+
+# %% [markdown]
+# ## Cell 5.1: Pick the Highest Training-Sharpe Portfolio
+#
+# **Goal**
+# - Apply the fixed selection rule to the `NGOpt` front of every fold: the point
+#   with the highest training Sharpe, using the T-bill rate of the training
+#   window
+# - Hold each pick through its test year, starting from the holdings the
+#   previous pick ended with
+# - Fix the rule before looking at any test year, so the choice is not
+#   cherry-picked
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year`: the fold whose front and pick are drawn, 2011-2025
+#
+# - Panels
+#   - `Training front`: the front of `test_year` (10,000 evaluations, seed 0, 10
+#     basis points), colored by training Sharpe, with the pick starred and a
+#     dashed line from the T-bill rate to the pick
+#   - `Weights of the pick`: one bar per ETF, with the 40% cap dashed, and the
+#     chosen rebalancing frequency in the title
+#   - `Pick table`: one row per test year, with the frequency, the training
+#     Sharpe, and the weights of the pick
+#   - `Comments`: training Sharpe, T-bill rate, and frequency of the pick of
+#     `test_year`, and the turnover of its year-start trade
+
+# %%
+# Pick the highest training-Sharpe point of each NGOpt front, and hold it through
+# its test year.
+
+test_year = 2023
+
+cost_bps = 10.0
+tickers = list(returns.columns)
+select = utils.make_front_selector("NGOpt", utils.MAIN_BUDGET, cost_bps, seed = 0)
+daily, folds = utils.get_walk_forward_returns(returns,
+                                              rf_monthly,
+                                              select,
+                                              cost_bps = cost_bps)
+
+train, _ = utils.split_fold(returns, test_year)
+rf_train_monthly, _ = utils.split_fold(rf_monthly, test_year)
+rf_train = utils.annualized_risk_free_rate(rf_train_monthly)
+_, front = utils.load_or_run_fronts("NGOpt",
+                                    train,
+                                    utils.MAIN_BUDGET,
+                                    cost_bps,
+                                    seed = 0)
+train_sharpes = utils.get_train_sharpes(front, train, rf_train, cost_bps = cost_bps)
+pick = folds.loc[test_year]
+
+utils.cell5_1_plot_selection(front, train_sharpes, pick, rf_train, tickers)
+display(folds[["rebal", "train_sharpe", *tickers]].round(3))
+start_trade = daily.loc[str(test_year), "turnover"].iloc[0]
+print(f"{test_year}: training Sharpe {pick['train_sharpe']:.2f} at a T-bill rate "
+      f"of {rf_train:.2%}, rebalanced {pick['rebal']}.")
+print(f"Year-start trade from the previous holdings: turnover {start_trade:.2f}.")
+
+# %% [markdown]
+# **Guided usage**
+# - Set `test_year` to `2023`
+#   - Observe the star at 12.6% volatility and 9.3% net return, a training
+#     Sharpe of 0.65: 40% GLD, 34% DBC, and 24% SPY, with almost no bonds, since
+#     the 2018-2022 window ends with the 2022 bond fall
+#   - Observe the colors near the star: the 17 points between 11.5% and 13.2%
+#     volatility are all within 0.007 of the best Sharpe, so the top of the
+#     front is flat and a small change in the data can move the pick
+# - Set `test_year` to `2022`
+#   - Observe a bond-heavy pick (40% IEF, 35% SPY, 16% TLT): switching from it
+#     to the 2023 pick trades a turnover of 1.29, the largest year-start trade
+#     of the 15 years
+# - Scan the `train_sharpe` column
+#   - Observe values from 0.65 (2023) to 1.91 (2015), 1.22 on average: Cell 5.2
+#     compares them with what each pick earned in its test year
+# - Scan the `rebal` column
+#   - Observe all three frequencies chosen: quarterly 6 times, monthly 5, annual
+#     4
+
+# %% [markdown]
+# **Implementation** `utils.select_max_sharpe(front, train_returns, rf_train,
+# cost_bps)`
+# - Scores each front point with `get_train_sharpes()`: `sharpe_ratio()` of the
+#   net returns that `simulate_portfolio()` gives on the training window, at the
+#   point's own frequency, with the training T-bill rate
+# - Keeps the highest; a tie goes to the first point
+# - `make_front_selector()` applies it to the cached front of each fold, and
+#   `get_walk_forward_returns()` holds each pick through its test year, starting
+#   from the holdings the previous pick ended with
+# - Draws the panels with `cell5_1_plot_selection()`
+
+# %%
+hintros.print_obj_info(utils.select_max_sharpe)

@@ -2757,8 +2757,8 @@ def _get_one_asset_front() -> pd.DataFrame:
     """
     front = pd.DataFrame(
         {
-            "volatility": [0.5, 0.5, 0.01],
-            "net_return": [-1.0, -1.0, 1.0],
+            "volatility": [0.5, 0.4, 0.01],
+            "net_return": [-1.0, -0.5, 1.0],
             "rebal": ["monthly", "quarterly", "annual"],
             "C": [0.0, 0.0, 1.0],
             "B": [0.0, 1.0, 0.0],
@@ -2907,6 +2907,161 @@ class Test_select_max_sharpe(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_make_front_selector
+# #############################################################################
+
+
+class Test_make_front_selector(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.make_front_selector()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the selector picks from the cached front at its own cost.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        cache_dir = self.get_scratch_space()
+        # Run test.
+        select = nvutils.make_front_selector(
+            "NGOpt", 20, 25.0, 3, cache_dir=cache_dir
+        )
+        actual = select(returns, 0.01)
+        # Check outputs.
+        # The run was cached under its own name, budget, cost, and seed.
+        file_names = sorted(os.listdir(cache_dir))
+        self.assertEqual(len(file_names), 2)
+        for file_name in file_names:
+            self.assertTrue(file_name.startswith("NGOpt_budget20_cost25_seed3_"))
+        # The pick is the selection rule applied to that front, at 25 bps.
+        _, front = nvutils.load_or_run_fronts(
+            "NGOpt", returns, 20, 25.0, 3, cache_dir=cache_dir
+        )
+        expected = nvutils.select_max_sharpe(front, returns, 0.01, cost_bps=25.0)
+        self.assert_equal(actual.to_string(), expected.to_string())
+
+
+# #############################################################################
+# Test_get_walk_forward_returns
+# #############################################################################
+
+
+def _get_walk_forward_inputs() -> Tuple[pd.DataFrame, pd.Series]:
+    """
+    Build two assets over 2010-2012 and a monthly T-bill rate.
+
+    With 1 training year, the test years are 2011 and 2012:
+    - 2011: A doubles on 2011-01-03; nothing moves on 2011-02-01
+    - 2012: B gains 2% on 2012-01-03 and loses 1% on 2012-01-04
+    The T-bill rate is 0.1% a month in 2010 and 0.2% a month in 2011.
+    """
+    dates = pd.DatetimeIndex(
+        [
+            "2010-01-04",
+            "2010-01-05",
+            "2011-01-03",
+            "2011-02-01",
+            "2012-01-03",
+            "2012-01-04",
+        ],
+        name="Date",
+    )
+    returns = pd.DataFrame(
+        {
+            "A": [0.01, -0.01, 1.0, 0.0, 0.0, 0.0],
+            "B": [0.0, 0.0, 0.0, 0.0, 0.02, -0.01],
+        },
+        index=dates,
+    )
+    months = pd.date_range("2010-01-01", "2012-12-01", freq="MS", name="Date")
+    rf_monthly = pd.Series(
+        [0.001] * 12 + [0.002] * 12 + [0.003] * 12, index=months, name="RF"
+    )
+    return returns, rf_monthly
+
+
+class Test_get_walk_forward_returns(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_walk_forward_returns()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the chained test-year returns and what `select` receives.
+        """
+        # Prepare inputs.
+        returns, rf_monthly = _get_walk_forward_inputs()
+        calls = []
+
+        def select(train: pd.DataFrame, rf_train: float) -> pd.Series:
+            # Record the training years and rate this fold selects on.
+            calls.append((sorted(set(train.index.year)), round(rf_train, 6)))
+            if train.index.year.max() == 2010:
+                pick = pd.Series({"rebal": "annual", "B": 0.5, "A": 0.5})
+            else:
+                pick = pd.Series({"rebal": "monthly", "B": 1.0, "A": 0.0})
+            return pick
+
+        # Prepare outputs.
+        # - 2011 starts at its 50/50 target: no trade. A doubles, so the
+        #   portfolio returns 0.5 and drifts to 2/3 A and 1/3 B. Annual
+        #   rebalancing does not trade on 2011-02-01
+        # - 2012 starts from the drifted 2/3 A and 1/3 B and trades
+        #   |0 - 2/3| + |1 - 1/3| = 4/3 into 100% B, paying
+        #   30 bps * 4/3 = 0.004: a net return of 0.02 - 0.004 = 0.016
+        # - 2012-01-04 is in the same month: no trade
+        expected = """
+                       net  turnover
+        Date
+        2011-01-03  0.5000000 0.0000000
+        2011-02-01  0.0000000 0.0000000
+        2012-01-03  0.0160000 1.3333333
+        2012-01-04 -0.0100000 0.0000000
+        """
+        # Run test.
+        daily, _ = nvutils.get_walk_forward_returns(
+            returns, rf_monthly, select, cost_bps=30.0, num_train_years=1
+        )
+        # Check outputs.
+        actual = daily.to_string(float_format="{:.7f}".format)
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+        # Each fold selects on its training year only, at that year's rate:
+        # 0.001 * 12 = 0.012 for 2010 and 0.002 * 12 = 0.024 for 2011.
+        self.assertEqual(calls, [([2010], 0.012), ([2011], 0.024)])
+
+    def test2(self) -> None:
+        """
+        Test that the folds table holds each pick, indexed by test year.
+        """
+        # Prepare inputs.
+        returns, rf_monthly = _get_walk_forward_inputs()
+
+        def select(train: pd.DataFrame, rf_train: float) -> pd.Series:
+            _ = rf_train
+            last_year = train.index.year.max()
+            pick = pd.Series(
+                {"A": 0.5, "B": 0.5, "rebal": "annual", "tag": last_year}
+            )
+            return pick
+
+        expected = """
+                     A    B   rebal  tag
+        test_year
+        2011       0.5  0.5  annual  2010
+        2012       0.5  0.5  annual  2011
+        """
+        # Run test.
+        _, folds = nvutils.get_walk_forward_returns(
+            returns, rf_monthly, select, num_train_years=1
+        )
+        # Check outputs.
+        self.assert_equal(
+            folds.to_string(), expected, dedent=True, fuzzy_match=True
+        )
+
+
+# #############################################################################
 # Test_cell2_2_get_min_variance_table
 # #############################################################################
 
@@ -2996,6 +3151,56 @@ class Test_cell4_4_plot_frontier_gap(hunitest.TestCase):
         self.assertEqual(
             points.get_label(), "NGOpt (gap: mean 2.00, max 4.00 points)"
         )
+
+
+# #############################################################################
+# Test_cell5_1_plot_selection
+# #############################################################################
+
+
+class Test_cell5_1_plot_selection(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell5_1_plot_selection()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the Sharpe colors, the T-bill, the pick's star, and the bars.
+        """
+        # Prepare inputs.
+        returns = _get_sharpe_returns()
+        front = _get_one_asset_front()
+        rf_train = 0.504
+        pick = nvutils.select_max_sharpe(front, returns, rf_train)
+        # Reversed, so the colors must be matched to the points by label.
+        sharpes = nvutils.get_train_sharpes(front, returns, rf_train).iloc[::-1]
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell5_1_plot_selection(
+                front, sharpes, pick, rf_train, ["B", "C", "A"]
+            )
+        # Check outputs.
+        ax_front, ax_weights = plt.gcf().axes[:2]
+        points, tbill, star = ax_front.collections
+        # The Sharpes of `Test_get_train_sharpes.test1`, in the front's order.
+        np.testing.assert_allclose(
+            points.get_array(), [8.418729, 9.821851, 9.354143], atol=1e-6
+        )
+        np.testing.assert_allclose(tbill.get_offsets(), [[0.0, 0.504]])
+        # B is picked; its star sits at its (decoy) volatility and net return.
+        np.testing.assert_allclose(star.get_offsets(), [[0.4, -0.5]])
+        # The bars follow the order of `tickers`: B, C, A.
+        heights = [bar.get_height() for bar in ax_weights.patches]
+        self.assertEqual(heights, [1.0, 0.0, 0.0])
+        self.assertEqual(
+            ax_weights.get_title(), "Weights of the pick (quarterly rebalancing)"
+        )
+        cap_line = ax_weights.lines[0]
+        self.assertEqual(list(cap_line.get_ydata()), [0.4, 0.4])
 
 
 # #############################################################################

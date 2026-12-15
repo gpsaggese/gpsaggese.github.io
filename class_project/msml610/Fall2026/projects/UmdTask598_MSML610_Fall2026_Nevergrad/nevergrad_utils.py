@@ -24,7 +24,7 @@ import io
 import zipfile
 import textwrap
 import urllib.request
-from typing import Any, Dict, Iterator, List, Tuple, Union, Optional
+from typing import Any, Callable, Dict, Iterator, List, Tuple, Union, Optional
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
@@ -962,8 +962,75 @@ def select_max_sharpe(
     best = front.loc[best_point].copy()
     best["train_sharpe"] = sharpes.loc[best_point]
     return best
-        
-        
+
+def make_front_selector(
+    name: str,
+    budget: int,
+    cost_bps: float,
+    seed: int,
+    *,
+    cache_dir: str = FRONTS_DIR
+) -> Callable[[pd.DataFrame, float], pd.Series]:
+    """
+    Build a `select` for `get_walk_forward_returns()` from cached fronts.
+    
+    On each training window it loads, or runs, the optimizer's front and
+    applies `select_max_sharpe()` at the same cost.
+    """
+    def select(train_returns: pd.DataFrame, rf_train: float) -> pd.Series:
+        _, front = load_or_run_fronts(
+            name, train_returns, budget, cost_bps, seed, cache_dir = cache_dir
+        )
+        return select_max_sharpe(
+            front, train_returns, rf_train, cost_bps = cost_bps
+        )
+    return select
+
+def get_walk_forward_returns(
+    returns: pd.DataFrame,
+    rf_monthly: pd.Series,
+    select: Callable[[pd.DataFrame, float], pd.Series],
+    *,
+    cost_bps: float = 10.0,
+    num_train_years: int = NUM_TRAIN_YEARS
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Hold each fold's pick through its test year, chained across the folds.
+
+    Each test year starts from the previous test year's drifted holdings, so
+    the trade into the new pick is charged; the first test year starts at its
+    target. `select` sees only the training slice and the training T-bill rate.
+    """
+    tickers = list(returns.columns)
+    end_weights = None
+    daily_parts = []
+    picks = []
+    for test_year in get_test_years(
+        returns.index, num_train_years = num_train_years
+    ):
+        train, test = split_fold(
+            returns, test_year, num_train_years = num_train_years
+        )
+        rf_train_monthly, _ = split_fold(
+            rf_monthly, test_year, num_train_years = num_train_years
+        )
+        rf_train = annualized_risk_free_rate(rf_train_monthly)
+        pick = select(train, rf_train)
+        weights = pick[tickers].to_numpy(dtype = float)
+        # Start from last year's test holdings, not from the new target.
+        net, turnover, end_weights = simulate_portfolio(
+            test,
+            weights,
+            rebal_freq = pick["rebal"],
+            cost_bps = cost_bps,
+            initial_weights = end_weights
+        )
+        daily_parts.append(pd.DataFrame({"net": net, "turnover": turnover}))
+        picks.append(pick.rename(test_year))
+    daily = pd.concat(daily_parts)
+    folds = pd.DataFrame(picks)
+    folds.index.name = "test_year"
+    return daily, folds
 
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
@@ -1075,6 +1142,89 @@ def cell4_4_plot_frontier_gap(
         axis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
     ax.grid(alpha = 0.3)
     ax.legend(loc = "lower right")
+    plt.show()
+
+# #############################################################################
+# Cell 5.1: Pick the Highest Training-Sharpe Portfolio
+# #############################################################################
+
+def cell5_1_plot_selection(
+    front: pd.DataFrame,
+    train_sharpes: pd.Series,
+    pick: pd.Series,
+    rf_train: float,
+    tickers: List[str],
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot a training front colored by Sharpe, and the weights of its pick.
+
+    The dashed line runs from the T-bill to the pick. Its slope is close to the
+    pick's Sharpe, which uses the simulated volatility instead of the
+    `volatility` column on the x-axis.
+
+    :param front: the training front, e.g., from `load_or_run_fronts()`
+    :param train_sharpes: the Sharpe of each front point, from
+        `get_train_sharpes()`
+    :param pick: the selected row, e.g., from `select_max_sharpe()`
+    :param rf_train: the training window's T-bill rate, per year
+    :param tickers: the weight columns, in plotting order
+    """
+    fig, (ax_front, ax_weights) = plt.subplots(
+        1,
+        2,
+        figsize = figsize or (13, 5),
+        gridspec_kw = {"width_ratios": [3, 2]}
+    )
+    points = ax_front.scatter(
+        front["volatility"],
+        front["net_return"],
+        c = train_sharpes.loc[front.index],
+        cmap = "viridis",
+        s = 24
+    )
+    fig.colorbar(points, ax = ax_front, label = "training Sharpe")
+    ax_front.plot(
+        [0.0, pick["volatility"]],
+        [rf_train, pick["net_return"]],
+        color = "gray",
+        linestyle = "--",
+        linewidth = 1
+    )
+    ax_front.scatter(
+        [0.0], [rf_train], color = "black", s = 30, label = f"T-bill ({rf_train:.2%})"
+    )
+    ax_front.scatter(
+        [pick["volatility"]],
+        [pick["net_return"]],
+        marker = "*",
+        s = 320,
+        color = "red",
+        edgecolor = "black",
+        label = f"pick (training Sharpe {pick['train_sharpe']:.2f})"
+    )
+    ax_front.set_title("Training front, colored by training Sharpe")
+    ax_front.set_xlabel("volatility, per year")
+    ax_front.set_ylabel("net return, per year")
+    for axis in (ax_front.xaxis, ax_front.yaxis):
+        axis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax_front.grid(alpha = 0.3)
+    ax_front.legend(loc = "lower right")
+    weights = pick[tickers].astype(float)
+    ax_weights.bar(tickers, weights, color = "tab:blue")
+    ax_weights.axhline(
+        MAX_WEIGHT,
+        color = "red",
+        linestyle = "--",
+        label = f"{MAX_WEIGHT:.0%} cap"
+    )
+    ax_weights.set_title(f"Weights of the pick ({pick['rebal']} rebalancing)")
+    ax_weights.set_ylim(0, 0.5)
+    ax_weights.yaxis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax_weights.grid(alpha = 0.3, axis = "y")
+    ax_weights.legend(loc = "upper right")
+    fig.tight_layout()
     plt.show()
 
 # #############################################################################
