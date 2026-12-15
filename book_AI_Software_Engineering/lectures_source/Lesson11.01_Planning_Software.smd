@@ -1015,7 +1015,7 @@ caption=The criticize step (blue) sends a clear plan (teal) to execution (coral)
   merges a PR: landing a change is always the human's call
 
 - @Remark@: the permission policy is covered in Lesson 02.01, and stacked PRs
-  in Lesson 14.01
+  in Lesson 15.01
 
 * The Flow as Commands
 // From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:326 '## Define'

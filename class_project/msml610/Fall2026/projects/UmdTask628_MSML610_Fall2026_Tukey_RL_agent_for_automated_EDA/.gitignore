@@ -20,3 +20,11 @@ runs/
 # The notebooks' demo checkpoint, downloaded by
 # `tukey_policy.fetch_checkpoint()` (the project commits no binary files).
 checkpoints/*.pt
+
+# LaTeX build artifacts of the paper (`make -C paper`); the PDF is not
+# committed (the project commits no binary files).
+paper/*.aux
+paper/*.out
+paper/*.toc
+paper/paper.pdf
+paper/open_file_cmd.sh

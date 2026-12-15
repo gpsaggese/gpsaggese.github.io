@@ -21,6 +21,9 @@ Code behind the LLM Arena notebooks.
   any Ollama or OpenAI-compatible server, written in the answer-bank format.
 - Section 9 asks an LLM judge for pairwise verdicts in both orders and turns
   them into vote log rows.
+- Section 10 analyses Phase B: what each decoding setting does to the answers
+  (length, cut-offs, signs of degeneration), ratings per setting with
+  question-level intervals, the placebo pair and the judge's calibration.
 
 A contestant is just a string. In Phase A it is an MT-Bench model name; in
 Phase B it is a "<model>|<decoding setting>" id, and the same functions apply
@@ -41,6 +44,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+import zlib
 from typing import Callable, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import ipywidgets as widgets
@@ -509,15 +513,27 @@ def predict_win_prob(rating_a: float, rating_b: float) -> float:
 
 
 def _bootstrap_samples(
-    votes: pd.DataFrame, contestants: List[str], n_boot: int, seed: int, prior: float
+    votes: pd.DataFrame,
+    contestants: List[str],
+    n_boot: int,
+    seed: int,
+    prior: float,
+    cluster: Optional[str] = None,
 ) -> np.ndarray:
     n = len(contestants)
     first, second, score = _encode_votes(votes, contestants)
     rng = np.random.default_rng(seed)
     samples = np.empty((n_boot, n))
     strength = None
+    if cluster is not None:
+        codes, uniques = pd.factorize(votes[cluster])
+        rows_by_cluster = [np.flatnonzero(codes == k) for k in range(len(uniques))]
     for k in range(n_boot):
-        idx = rng.integers(0, len(votes), len(votes))
+        if cluster is None:
+            idx = rng.integers(0, len(votes), len(votes))
+        else:
+            drawn = rng.integers(0, len(rows_by_cluster), len(rows_by_cluster))
+            idx = np.concatenate([rows_by_cluster[c] for c in drawn])
         wins = _win_matrix(first[idx], second[idx], score[idx], n, prior)
         strength = _mm_strengths(wins, tol=1e-8, start=strength)
         samples[k] = 1000 + 400 * np.log10(strength)
@@ -531,24 +547,30 @@ def bootstrap_ratings(
     seed: int = 0,
     ci: float = 0.95,
     prior: float = 1.0,
+    cluster: Optional[str] = None,
 ) -> pd.DataFrame:
     """
     Fit ratings and bootstrap confidence intervals for ratings and ranks.
 
     Each replicate resamples the votes with replacement and refits the model.
-    `top1_share` is the fraction of replicates in which a contestant ranks
-    first, a direct measure of how settled the top of the leaderboard is.
+    With `cluster`, a replicate resamples whole groups of votes instead (e.g.
+    all votes on one question), which keeps the intervals honest when votes in
+    a group are not independent. `top1_share` is the fraction of replicates in
+    which a contestant ranks first, a direct measure of how settled the top of
+    the leaderboard is.
 
     :param votes: vote log
     :param n_boot: number of bootstrap replicates
     :param seed: random seed
     :param ci: confidence level of the intervals
     :param prior: virtual tied games per pair, as in `fit_bradley_terry()`
+    :param cluster: column whose groups are resampled whole, e.g.
+        "question_id"; None resamples single votes
     :return: one row per contestant with rating, ci_low, ci_high, rank,
         rank_best, rank_worst and top1_share, sorted by rating
     """
     contestants = get_contestants(votes)
-    samples = _bootstrap_samples(votes, contestants, n_boot, seed, prior)
+    samples = _bootstrap_samples(votes, contestants, n_boot, seed, prior, cluster)
     ranks = (-samples).argsort(axis=1).argsort(axis=1) + 1
     alpha = (1 - ci) / 2
     full = fit_bradley_terry(votes, contestants=contestants, prior=prior)
@@ -3506,3 +3528,892 @@ def summarize_judgments(judgments: pd.DataFrame) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows).round(3)
+
+
+# #############################################################################
+# Section 10: Phase B analysis
+# #############################################################################
+
+
+# One color and marker per truncation rule, the same in every Phase B figure.
+TRUNCATION_STYLES = {
+    "none": ("#257de0", "o"),
+    "top-p": ("#f47230", "s"),
+    "min-p": ("#00b894", "^"),
+    "top-k": ("#6a4ce2", "D"),
+}
+GREEDY_COLOR = "#6B7280"
+INK_COLOR = "#374151"
+# One color and marker per judge in Phase B figures.
+JUDGE_STYLES = {
+    "Qwen2.5 7B": ("#6a4ce2", "o"),
+    "Claude Opus 5.5": ("#f2a600", "D"),
+}
+# Matplotlib settings shared by every Phase B figure.
+PHASE_B_STYLE = {
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "axes.edgecolor": "#9CA3AF",
+    "axes.linewidth": 0.8,
+    "axes.grid": True,
+    "axes.grid.axis": "y",
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.titlesize": 11,
+    "axes.titleweight": "semibold",
+    "axes.titlelocation": "left",
+    "axes.titlepad": 10,
+    "axes.labelsize": 10,
+    "axes.labelcolor": INK_COLOR,
+    "grid.color": "#E5E7EB",
+    "grid.linewidth": 0.8,
+    "xtick.color": "#4B5563",
+    "ytick.color": "#4B5563",
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+    "legend.frameon": False,
+    "legend.fontsize": 9,
+    "figure.titlesize": 13,
+    "figure.titleweight": "semibold",
+    "lines.linewidth": 2,
+    "savefig.dpi": 150,
+    "savefig.bbox": "tight",
+}
+
+
+def get_truncation(df: pd.DataFrame) -> pd.Series:
+    """
+    Name the truncation rule of each row from its sampler columns.
+
+    Temperature 0 is "greedy". Otherwise the first active rule among top-k,
+    top-p and min-p is named with its value (e.g. "min-p 0.1"), and "none"
+    means sampling from the full distribution.
+
+    :param df: rows with temperature, top_k, top_p and min_p
+    :return: label per row
+    """
+    labels = np.select(
+        [df["temperature"] == 0, df["top_k"] > 0, df["top_p"] < 1, df["min_p"] > 0],
+        [
+            np.full(len(df), "greedy", dtype=object),
+            ("top-k " + df["top_k"].astype(int).astype(str)).to_numpy(dtype=object),
+            ("top-p " + df["top_p"].map("{:g}".format)).to_numpy(dtype=object),
+            ("min-p " + df["min_p"].map("{:g}".format)).to_numpy(dtype=object),
+        ],
+        "none",
+    )
+    return pd.Series(labels, index=df.index, name="truncation", dtype=object)
+
+
+def describe_settings(store: pd.DataFrame) -> pd.DataFrame:
+    """
+    List the decoding settings in a response store, one row per model and setting.
+
+    :param store: response store from `load_responses()`
+    :return: model, setting, contestant, truncation, the sampler values, seed
+        and backend model, sorted by model, truncation, temperature and seed
+    """
+    columns = ["model", "setting", "contestant", *SAMPLER_KEYS, "seed", "backend_model"]
+    table = store[columns].drop_duplicates().copy()
+    if table.duplicated(["model", "setting"]).any():
+        raise ValueError("A setting has more than one sampler configuration in the store")
+    table.insert(3, "truncation", get_truncation(table))
+    return table.sort_values(["model", "truncation", "temperature", "seed"]).reset_index(drop=True)
+
+
+def measure_text(answers: pd.Series) -> pd.DataFrame:
+    """
+    Measure the length of each answer and three signs of degeneration.
+
+    - `words`: whitespace-separated words
+    - `compression`: zlib-compressed size over UTF-8 size. Fluent English
+      compresses well (about 0.45 in our store); a soup of random tokens
+      compresses much less.
+    - `distinct_2`: distinct word bigrams over all bigrams. Repetition loops
+      lower it; random text pushes it to 1.
+    - `non_ascii`: share of non-ASCII characters, which rises when sampling
+      drifts into other scripts.
+
+    :param answers: answer texts
+    :return: one row per answer, with the same index
+    """
+    rows = []
+    for text in answers.fillna(""):
+        raw = text.encode("utf-8")
+        words = text.split()
+        bigrams = list(itertools.pairwise(words))
+        rows.append(
+            {
+                "words": len(words),
+                "compression": len(zlib.compress(raw)) / max(len(raw), 1),
+                "distinct_2": len(set(bigrams)) / max(len(bigrams), 1),
+                "non_ascii": sum(ord(c) > 127 for c in text) / max(len(text), 1),
+            }
+        )
+    return pd.DataFrame(rows, index=answers.index)
+
+
+def generation_table(store: pd.DataFrame, *, max_seconds: float = 3600.0) -> pd.DataFrame:
+    """
+    Summarize the answers of every model, setting and turn.
+
+    Requests slower than `max_seconds` are left out of the timing column only:
+    they are stalls (e.g. the laptop slept mid-request), not generation time.
+
+    :param store: response store from `load_responses()`
+    :param max_seconds: slowest request still counted as generation time
+    :return: one row per (model, setting, turn) with temperature, truncation,
+        seed, answers, cut_share (stopped by the token cap), mean words, median
+        compression and distinct_2, mean non_ascii, median completion tokens and
+        median seconds
+    """
+    df = store.join(measure_text(store["answer"]))
+    df["truncation"] = get_truncation(df)
+    df["cut"] = df["finish_reason"].eq("length")
+    df["timed"] = df["seconds"].where(df["seconds"] <= max_seconds)
+    table = df.groupby(["model", "setting", "turn"], sort=False).agg(
+        temperature=("temperature", "first"),
+        truncation=("truncation", "first"),
+        seed=("seed", "first"),
+        answers=("answer", "size"),
+        cut_share=("cut", "mean"),
+        words=("words", "mean"),
+        compression=("compression", "median"),
+        distinct_2=("distinct_2", "median"),
+        non_ascii=("non_ascii", "mean"),
+        tokens=("completion_tokens", "median"),
+        seconds=("timed", "median"),
+    )
+    return table.reset_index().sort_values(["model", "turn", "truncation", "temperature", "seed"]).reset_index(drop=True)
+
+
+def _truncation_style(label: str) -> Tuple[str, str]:
+    return TRUNCATION_STYLES.get(label.split(" ")[0], (GREEDY_COLOR, "o"))
+
+
+def _truncation_order(label: str) -> int:
+    families = list(TRUNCATION_STYLES)
+    family = label.split(" ")[0]
+    return families.index(family) if family in families else len(families)
+
+
+def plot_by_temperature(
+    table: pd.DataFrame,
+    column: str,
+    *,
+    low: Optional[str] = None,
+    high: Optional[str] = None,
+    ylabel: str = "",
+    title: str = "",
+    ax: Optional[plt.Axes] = None,
+) -> plt.Axes:
+    """
+    Plot one column against temperature, one line per truncation rule.
+
+    Greedy decoding has no temperature, so it is drawn as a dashed gray
+    reference line, with a gray band for its interval when `low` and `high`
+    are given; the other rules get error bars from the same columns, shifted
+    slightly sideways so that intervals at the same temperature do not hide
+    each other.
+
+    :param table: rows with temperature, truncation and `column`, e.g. one
+        turn of `generation_table()` or the output of `rate_settings()`
+    :param column: column to plot
+    :param low: column with the lower end of an interval
+    :param high: column with the upper end of an interval
+    :param ylabel: y-axis label
+    :param title: plot title
+    :param ax: axes to draw on; a new figure if None
+    :return: the axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(6.5, 4))
+    for _, row in table[table["truncation"] == "greedy"].iterrows():
+        if low and high:
+            ax.axhspan(row[low], row[high], color=GREEDY_COLOR, alpha=0.12, linewidth=0)
+        ax.axhline(row[column], color=GREEDY_COLOR, linestyle="--", linewidth=1.5, label="greedy")
+    sampled = table[table["truncation"] != "greedy"]
+    labels = sorted(sampled["truncation"].unique(), key=_truncation_order)
+    for k, label in enumerate(labels):
+        rows = sampled[sampled["truncation"] == label].sort_values("temperature")
+        color, marker = _truncation_style(label)
+        yerr = None
+        shift = 0.0
+        if low and high:
+            yerr = np.vstack([rows[column] - rows[low], rows[high] - rows[column]])
+            shift = 0.04 * (k - (len(labels) - 1) / 2)
+        ax.errorbar(
+            rows["temperature"] + shift,
+            rows[column],
+            yerr=yerr,
+            color=color,
+            marker=marker,
+            markersize=7,
+            linewidth=2,
+            capsize=3,
+            label="no truncation" if label == "none" else label,
+        )
+    ax.set_xticks(sorted(sampled["temperature"].unique()))
+    ax.set_xlabel("temperature")
+    ax.set_ylabel(ylabel or column)
+    ax.set_title(title)
+    ax.grid(axis="y", color="#E5E7EB", linewidth=0.8)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.legend(frameon=False, fontsize=9)
+    return ax
+
+
+def rate_settings(
+    votes: pd.DataFrame,
+    settings: pd.DataFrame,
+    *,
+    n_boot: int = 1000,
+    seed: int = 0,
+    cluster: Optional[str] = "question_id",
+) -> pd.DataFrame:
+    """
+    Fit ratings with bootstrap intervals and attach each contestant's decoding setting.
+
+    The intervals resample whole questions by default: the votes on one
+    question reuse the same answers in many pairs, so they are not independent.
+
+    :param votes: judge votes, e.g. `combine_orders()` of one turn
+    :param settings: output of `describe_settings()`
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param cluster: column resampled whole, None for single votes
+    :return: `bootstrap_ratings()` table indexed by contestant, with model,
+        setting, temperature and truncation added
+    """
+    table = bootstrap_ratings(votes, n_boot=n_boot, seed=seed, cluster=cluster)
+    info = settings.set_index("contestant")[["model", "setting", "temperature", "truncation"]]
+    return table.join(info)
+
+
+def _rating_gap(total: np.ndarray, n: int) -> np.ndarray:
+    share = (total + 0.5) / (n + 1)
+    return 400 * np.log10(share / (1 - share))
+
+
+def compare_pair(
+    votes: pd.DataFrame,
+    first: str,
+    second: str,
+    *,
+    n_boot: int = 2000,
+    seed: int = 0,
+    ci: float = 0.95,
+) -> pd.Series:
+    """
+    Summarize the votes between two contestants as a rating gap with a bootstrap interval.
+
+    The gap is the Bradley-Terry gap of the two contestants alone, with ties
+    as half a win and one virtual tie, so a pair with no decisive vote has a
+    gap of 0. On a placebo pair (one setting under two seeds) every gap is
+    noise, so its interval shows how large a gap noise alone can produce.
+
+    :param votes: vote log
+    :param first: contestant whose gap is reported
+    :param second: the other contestant
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param ci: confidence level
+    :return: votes, wins of each side, ties, score of `first` and the gap with
+        its interval
+    """
+    pair = votes[
+        ((votes["contestant_a"] == first) & (votes["contestant_b"] == second))
+        | ((votes["contestant_a"] == second) & (votes["contestant_b"] == first))
+    ]
+    won = np.where(pair["contestant_a"] == first, "a", "b")
+    lost = np.where(pair["contestant_a"] == first, "b", "a")
+    score = np.select([pair["winner"] == won, pair["winner"] == lost], [1.0, 0.0], 0.5)
+    rng = np.random.default_rng(seed)
+    draws = score[rng.integers(0, len(score), (n_boot, len(score)))]
+    gaps = _rating_gap(draws.sum(axis=1), len(score))
+    alpha = (1 - ci) / 2
+    return pd.Series(
+        {
+            "votes": len(score),
+            "first_wins": int((score == 1.0).sum()),
+            "second_wins": int((score == 0.0).sum()),
+            "ties": int((score == 0.5).sum()),
+            "first_score": score.mean() if len(score) else np.nan,
+            "gap": float(_rating_gap(score.sum(), len(score))),
+            "gap_low": float(np.quantile(gaps, alpha)),
+            "gap_high": float(np.quantile(gaps, 1 - alpha)),
+        }
+    )
+
+
+def calibration_pairs(judgments: pd.DataFrame, raw: Dict[str, pd.DataFrame]) -> Dict[str, pd.DataFrame]:
+    """
+    Pair a judge's verdicts on MT-Bench items with the experts' and GPT-4's votes on the same items.
+
+    The judge's two orders of each item are merged the way FastChat merged
+    GPT-4's (`combine_orders()`). Four comparisons are returned, all on
+    exactly the same items: the judge against the experts, GPT-4 against the
+    experts, the experts against each other, and the judge against GPT-4.
+
+    :param judgments: judgments of MT-Bench items, e.g. from `run_calibrate`
+    :param raw: MT-Bench tables from `load_mt_bench()`
+    :return: comparison label -> output of `match_votes()`
+    """
+    bank = build_answer_bank(raw)
+    votes = build_vote_log(raw)
+    experts = select_group(votes, "expert")
+    judge_votes = combine_orders(judgments_to_votes(judgments, bank))
+    items = judge_votes[ITEM_COLUMNS].drop_duplicates()
+    gpt4 = select_group(votes, "gpt4_pair").merge(items, on=ITEM_COLUMNS)
+    experts_here = experts.merge(items, on=ITEM_COLUMNS)
+    judge_id = judgments["judge_id"].iloc[0]
+    return {
+        f"{judge_id} vs. experts": match_votes(experts, judge_votes),
+        "GPT-4 judge vs. experts": match_votes(experts, gpt4),
+        "Experts vs. experts": match_votes(experts_here),
+        f"{judge_id} vs. GPT-4 judge": match_votes(gpt4, judge_votes),
+    }
+
+
+def calibration_agreement(judgments: pd.DataFrame, raw: Dict[str, pd.DataFrame], *, seed: int = 0) -> pd.DataFrame:
+    """
+    Score a judge's verdicts on MT-Bench items against the experts, next to GPT-4 on the same items.
+
+    :param judgments: judgments of MT-Bench items, e.g. from `run_calibrate`
+    :param raw: MT-Bench tables from `load_mt_bench()`
+    :param seed: random seed of the bootstrap intervals
+    :return: `agreement_table()` of the comparisons in `calibration_pairs()`
+    """
+    return agreement_table(calibration_pairs(judgments, raw), seed=seed)
+
+
+def gaps_to_reference(
+    votes: pd.DataFrame,
+    reference: str,
+    *,
+    n_boot: int = 1000,
+    seed: int = 0,
+    ci: float = 0.95,
+    cluster: Optional[str] = "question_id",
+) -> pd.DataFrame:
+    """
+    Return each contestant's rating gap to a reference contestant, with paired bootstrap intervals.
+
+    Both ratings come from the same bootstrap replicate, so the interval of the
+    gap is much tighter than what two separate rating intervals suggest. A gap
+    whose interval excludes 0 is a difference the votes support.
+
+    :param votes: vote log
+    :param reference: contestant every gap is measured against
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param ci: confidence level
+    :param cluster: column resampled whole, None for single votes
+    :return: one row per contestant other than the reference, with gap,
+        ci_low, ci_high and share_above (replicates where the contestant
+        rates above the reference), sorted by gap
+    """
+    contestants = get_contestants(votes)
+    if reference not in contestants:
+        raise ValueError(f"'{reference}' has no votes")
+    samples = _bootstrap_samples(votes, contestants, n_boot, seed, 1.0, cluster)
+    full = fit_bradley_terry(votes, contestants=contestants).reindex(contestants).to_numpy()
+    ref = contestants.index(reference)
+    alpha = (1 - ci) / 2
+    diffs = samples - samples[:, [ref]]
+    table = pd.DataFrame(
+        {
+            "gap": full - full[ref],
+            "ci_low": np.quantile(diffs, alpha, axis=0),
+            "ci_high": np.quantile(diffs, 1 - alpha, axis=0),
+            "share_above": (diffs > 0).mean(axis=0),
+        },
+        index=contestants,
+    ).drop(index=reference)
+    return table.sort_values("gap", ascending=False).round({"gap": 1, "ci_low": 1, "ci_high": 1, "share_above": 3})
+
+
+def get_pair_kind(judgments: pd.DataFrame, store: pd.DataFrame) -> pd.Series:
+    """
+    Label each judgment by how many of its two answers were cut at the token cap.
+
+    An answer cut at the cap is almost always degenerate in our grid, so "one
+    cut" pairs are easy for a judge and "both complete" pairs are the close
+    calls.
+
+    :param judgments: output of `load_judgments()`
+    :param store: response store with `finish_reason`
+    :return: "both complete", "one cut" or "both cut" per judgment
+    """
+    cut = store.assign(cut=store["finish_reason"].eq("length")).set_index(["question_id", "turn", "contestant"])["cut"]
+    first = cut.reindex(pd.MultiIndex.from_arrays([judgments["question_id"], judgments["turn"], judgments["first"]])).to_numpy()
+    second = cut.reindex(pd.MultiIndex.from_arrays([judgments["question_id"], judgments["turn"], judgments["second"]])).to_numpy()
+    n_cut = first.astype(int) + second.astype(int)
+    labels = np.array(["both complete", "one cut", "both cut"], dtype=object)[n_cut]
+    return pd.Series(labels, index=judgments.index, name="pair_kind")
+
+
+def split_half_agreement(
+    votes: pd.DataFrame, *, n_splits: int = 200, seed: int = 0, by: str = "question_id"
+) -> pd.DataFrame:
+    """
+    Fit ratings on two random halves of the questions and compare the two rankings.
+
+    A high rank correlation between halves means the ranking does not hinge on
+    which questions we happened to ask.
+
+    :param votes: vote log
+    :param n_splits: number of random splits
+    :param seed: random seed
+    :param by: column defining the units split in half
+    :return: one row per split with the Spearman correlation of the two
+        rankings and the mean absolute rating difference
+    """
+    rng = np.random.default_rng(seed)
+    units = np.array(sorted(votes[by].unique()))
+    contestants = get_contestants(votes)
+    rows = []
+    for k in range(n_splits):
+        half = set(rng.permutation(units)[: len(units) // 2])
+        mask = votes[by].isin(half)
+        a = fit_bradley_terry(votes[mask], contestants=contestants)
+        b = fit_bradley_terry(votes[~mask], contestants=contestants)
+        rows.append({"split": k, "spearman": rank_correlation(a, b), "mean_abs_diff": float((a - b).abs().mean())})
+    return pd.DataFrame(rows)
+
+
+def _bootstrap_p_value(draws: np.ndarray, null: float = 0.0) -> np.ndarray:
+    below = (np.sum(draws <= null, axis=0) + 1) / (len(draws) + 1)
+    above = (np.sum(draws >= null, axis=0) + 1) / (len(draws) + 1)
+    return np.minimum(1.0, 2 * np.minimum(below, above))
+
+
+def cluster_mean_test(
+    values: pd.Series,
+    clusters: pd.Series,
+    *,
+    null: float = 0.5,
+    n_boot: int = 2000,
+    seed: int = 0,
+    ci: float = 0.95,
+) -> pd.Series:
+    """
+    Test whether the mean of a series differs from a null value, resampling whole clusters.
+
+    The p-value is two-sided and comes from the bootstrap distribution of the
+    mean: twice the smaller share of replicates on either side of `null`.
+
+    :param values: numbers to average, e.g. 1 when the answer shown first won
+    :param clusters: cluster of each value, e.g. its question
+    :param null: value of the mean under the null hypothesis
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param ci: confidence level of the interval
+    :return: n, mean, ci_low, ci_high and p_value
+    """
+    codes, uniques = pd.factorize(clusters)
+    sums = np.bincount(codes, weights=values.to_numpy(dtype=float), minlength=len(uniques))
+    counts = np.bincount(codes, minlength=len(uniques))
+    rng = np.random.default_rng(seed)
+    drawn = rng.integers(0, len(uniques), (n_boot, len(uniques)))
+    means = sums[drawn].sum(axis=1) / counts[drawn].sum(axis=1)
+    alpha = (1 - ci) / 2
+    return pd.Series(
+        {
+            "n": len(values),
+            "mean": float(values.mean()),
+            "ci_low": float(np.quantile(means, alpha)),
+            "ci_high": float(np.quantile(means, 1 - alpha)),
+            "p_value": float(_bootstrap_p_value(means, null)),
+        }
+    )
+
+
+def holm_adjust(p_values: pd.Series) -> pd.Series:
+    """
+    Adjust p-values for testing several hypotheses at once (Holm-Bonferroni).
+
+    The adjusted p-values keep the chance of any false positive in the family
+    below the chosen level, and are never smaller than the raw ones.
+
+    :param p_values: raw p-values
+    :return: adjusted p-values, same index
+    """
+    order = np.argsort(p_values.to_numpy())
+    m = len(p_values)
+    scaled = (m - np.arange(m)) * p_values.to_numpy()[order]
+    adjusted = np.minimum(1.0, np.maximum.accumulate(scaled))
+    result = np.empty(m)
+    result[order] = adjusted
+    return pd.Series(result, index=p_values.index, name="p_holm")
+
+
+def bootstrap_contrasts(
+    votes: pd.DataFrame,
+    contrasts: Dict[str, Dict[str, float]],
+    *,
+    n_boot: int = 2000,
+    seed: int = 0,
+    ci: float = 0.95,
+    cluster: Optional[str] = "question_id",
+    prior: float = 1.0,
+) -> pd.DataFrame:
+    """
+    Estimate weighted sums of ratings, with bootstrap intervals and p-values.
+
+    A contrast is a dict of contestant -> weight: {"x": 1, "y": -1} is the gap
+    between x and y, and weights proportional to centred temperatures give the
+    slope of rating against temperature. All contrasts come from the same
+    bootstrap replicates, so they can be compared with each other.
+
+    :param votes: vote log
+    :param contrasts: contrast name -> {contestant: weight}
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param ci: confidence level of the two-sided interval
+    :param cluster: column resampled whole, None for single votes
+    :param prior: virtual tied games per pair
+    :return: one row per contrast with estimate, ci_low, ci_high, bound (the
+        one-sided lower bound at level `ci`) and p_value (two-sided, against 0)
+    """
+    contestants = get_contestants(votes)
+    unknown = {name for weights in contrasts.values() for name in weights} - set(contestants)
+    if unknown:
+        raise ValueError(f"Contestants without votes: {sorted(unknown)}")
+    weights = np.array([[c.get(name, 0.0) for name in contestants] for c in contrasts.values()])
+    full = fit_bradley_terry(votes, contestants=contestants, prior=prior).reindex(contestants).to_numpy()
+    draws = _bootstrap_samples(votes, contestants, n_boot, seed, prior, cluster) @ weights.T
+    alpha = (1 - ci) / 2
+    return pd.DataFrame(
+        {
+            "estimate": weights @ full,
+            "ci_low": np.quantile(draws, alpha, axis=0),
+            "ci_high": np.quantile(draws, 1 - alpha, axis=0),
+            "bound": np.quantile(draws, 1 - ci, axis=0),
+            "p_value": _bootstrap_p_value(draws),
+        },
+        index=pd.Index(list(contrasts), name="contrast"),
+    )
+
+
+def decoding_contrasts(settings: pd.DataFrame, reference: str) -> pd.DataFrame:
+    """
+    Build the contrasts of the decoding study from a table of settings.
+
+    - "gap": each setting minus the reference (e.g. greedy decoding)
+    - "slope": the least-squares slope of rating against temperature within
+      one truncation rule, in rating points per +1.0 of temperature
+    - "slope difference": the slope of one rule minus the slope of another,
+      i.e. whether temperature hurts one rule more than the other
+
+    :param settings: rows of `describe_settings()` to include, one per contestant
+    :param reference: contestant the gaps are measured against
+    :return: one row per contrast, indexed by name, with kind, truncation,
+        temperature and weights ({contestant: weight})
+    """
+    reference_setting = settings.set_index("contestant").loc[reference, "setting"]
+    rows = []
+    for row in settings.itertuples(index=False):
+        if row.contestant != reference:
+            rows.append(
+                {
+                    "name": f"{row.setting} vs {reference_setting}",
+                    "kind": "gap",
+                    "truncation": row.truncation,
+                    "temperature": row.temperature,
+                    "weights": {row.contestant: 1.0, reference: -1.0},
+                }
+            )
+    slopes = {}
+    sampled = settings[settings["truncation"] != "greedy"]
+    for truncation in sorted(sampled["truncation"].unique(), key=_truncation_order):
+        group = sampled[sampled["truncation"] == truncation]
+        if group["temperature"].nunique() < 2:
+            continue
+        centred = group["temperature"] - group["temperature"].mean()
+        slopes[truncation] = dict(zip(group["contestant"], centred / (centred**2).sum()))
+        rows.append({"name": f"slope: {truncation}", "kind": "slope", "truncation": truncation, "temperature": np.nan, "weights": slopes[truncation]})
+    for first, second in itertools.combinations(slopes, 2):
+        weights = {name: slopes[first].get(name, 0.0) - slopes[second].get(name, 0.0) for name in {**slopes[first], **slopes[second]}}
+        rows.append({"name": f"slope: {first} minus {second}", "kind": "slope difference", "truncation": f"{first} - {second}", "temperature": np.nan, "weights": weights})
+    return pd.DataFrame(rows).set_index("name")
+
+
+def paired_agreement_difference(
+    pairs_x: pd.DataFrame,
+    pairs_y: pd.DataFrame,
+    *,
+    ties: bool = True,
+    n_boot: int = 2000,
+    seed: int = 0,
+    ci: float = 0.95,
+) -> pd.Series:
+    """
+    Test whether two agreement rates on the same questions differ.
+
+    Both rates are recomputed on the same bootstrap draw of questions, so the
+    interval of the difference accounts for the questions they share.
+
+    :param pairs_x: output of `match_votes()` for the first comparison
+    :param pairs_y: output of `match_votes()` for the second comparison
+    :param ties: keep pairs that contain a tie; if False, only pairs where both
+        voters picked a winner count
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param ci: confidence level
+    :return: agreement_x, agreement_y, difference (x minus y), ci_low, ci_high
+        and p_value
+    """
+    tables = []
+    for pairs in (pairs_x, pairs_y):
+        if not ties:
+            pairs = pairs[(pairs["winner_x"] != "tie") & (pairs["winner_y"] != "tie")]
+        agree = (pairs["winner_x"] == pairs["winner_y"]).astype(float)
+        tables.append(agree.groupby(pairs["question_id"]).agg(["sum", "count"]))
+    questions = tables[0].index.union(tables[1].index)
+    sums = np.vstack([t["sum"].reindex(questions, fill_value=0).to_numpy() for t in tables])
+    counts = np.vstack([t["count"].reindex(questions, fill_value=0).to_numpy() for t in tables])
+    rng = np.random.default_rng(seed)
+    drawn = rng.integers(0, len(questions), (n_boot, len(questions)))
+    rates = sums[:, drawn].sum(axis=2) / counts[:, drawn].sum(axis=2)
+    diffs = rates[0] - rates[1]
+    alpha = (1 - ci) / 2
+    rate_x, rate_y = sums.sum(axis=1) / counts.sum(axis=1)
+    return pd.Series(
+        {
+            "agreement_x": rate_x,
+            "agreement_y": rate_y,
+            "difference": rate_x - rate_y,
+            "ci_low": float(np.quantile(diffs, alpha)),
+            "ci_high": float(np.quantile(diffs, 1 - alpha)),
+            "p_value": float(_bootstrap_p_value(diffs)),
+        }
+    )
+
+
+def rank_correlation_ci(
+    votes_x: pd.DataFrame,
+    votes_y: pd.DataFrame,
+    *,
+    n_boot: int = 500,
+    seed: int = 0,
+    ci: float = 0.95,
+    cluster: str = "question_id",
+) -> pd.Series:
+    """
+    Return the Spearman correlation between two rankings, with a bootstrap interval.
+
+    Each replicate draws the same clusters (e.g. questions) for both vote logs
+    and refits both rankings, so the interval reflects which questions were
+    asked.
+
+    :param votes_x: first vote log, e.g. turn 1
+    :param votes_y: second vote log, e.g. turn 2
+    :param n_boot: number of bootstrap replicates
+    :param seed: random seed
+    :param ci: confidence level
+    :param cluster: column resampled whole
+    :return: spearman, ci_low and ci_high
+    """
+    clusters = np.union1d(votes_x[cluster].unique(), votes_y[cluster].unique())
+    rows_x = {c: np.flatnonzero(votes_x[cluster].to_numpy() == c) for c in clusters}
+    rows_y = {c: np.flatnonzero(votes_y[cluster].to_numpy() == c) for c in clusters}
+    rng = np.random.default_rng(seed)
+    values = []
+    for _ in range(n_boot):
+        drawn = clusters[rng.integers(0, len(clusters), len(clusters))]
+        x = votes_x.iloc[np.concatenate([rows_x[c] for c in drawn])]
+        y = votes_y.iloc[np.concatenate([rows_y[c] for c in drawn])]
+        values.append(rank_correlation(fit_bradley_terry(x), fit_bradley_terry(y)))
+    alpha = (1 - ci) / 2
+    return pd.Series(
+        {
+            "spearman": rank_correlation(fit_bradley_terry(votes_x), fit_bradley_terry(votes_y)),
+            "ci_low": float(np.quantile(values, alpha)),
+            "ci_high": float(np.quantile(values, 1 - alpha)),
+        }
+    )
+
+
+def budget_precision(
+    votes: pd.DataFrame,
+    reference: str,
+    budgets: Sequence[int],
+    *,
+    n_rep: int = 5,
+    n_boot: int = 300,
+    seed: int = 0,
+) -> pd.DataFrame:
+    """
+    Measure how precise the gaps to a reference are with fewer questions per pair.
+
+    For each budget, every pair keeps that many of its questions, drawn at
+    random, and the gaps to `reference` are bootstrapped resampling questions.
+    The half-width of a 95% interval shrinks roughly with the square root of
+    the budget, which lets us project the budget a target precision needs.
+
+    :param votes: vote log with several questions per pair
+    :param reference: contestant the gaps are measured against
+    :param budgets: questions per pair to try
+    :param n_rep: random subsets per budget
+    :param n_boot: bootstrap replicates per subset
+    :param seed: random seed
+    :return: one row per (budget, rep) with votes and mean_half_width (mean
+        half-width of the 95% intervals of all gaps, in rating points)
+    """
+    rng = np.random.default_rng(seed)
+    keys = pd.Series(["\t".join(sorted(pair)) for pair in zip(votes["contestant_a"], votes["contestant_b"])], index=votes.index)
+    by_pair = keys.groupby(keys).groups
+    rows = []
+    for budget in budgets:
+        for rep in range(n_rep):
+            keep = []
+            for index in by_pair.values():
+                questions = votes.loc[index, "question_id"].unique()
+                picked = rng.choice(questions, size=min(budget, len(questions)), replace=False)
+                keep.extend(index[votes.loc[index, "question_id"].isin(picked)])
+            subset = votes.loc[keep]
+            gaps = gaps_to_reference(subset, reference, n_boot=n_boot, seed=int(rng.integers(1 << 31)))
+            rows.append(
+                {
+                    "budget": budget,
+                    "rep": rep,
+                    "votes": len(subset),
+                    "mean_half_width": float(((gaps["ci_high"] - gaps["ci_low"]) / 2).mean()),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def use_phase_b_style() -> None:
+    """
+    Apply the shared Phase B figure style (white background, light horizontal grid, no top or right frame).
+    """
+    plt.rcParams.update(PHASE_B_STYLE)
+
+
+def plot_intervals(
+    table: pd.DataFrame,
+    *,
+    value: str = "estimate",
+    low: str = "ci_low",
+    high: str = "ci_high",
+    label: str = "label",
+    color: Optional[str] = None,
+    filled: Optional[str] = None,
+    series: Optional[str] = None,
+    marker: Optional[str] = None,
+    reference: Optional[float] = 0.0,
+    xlabel: str = "",
+    title: str = "",
+    ax: Optional[plt.Axes] = None,
+) -> plt.Axes:
+    """
+    Draw one horizontal interval per row, top to bottom in table order (a forest plot).
+
+    Rows with the same `label` share a line; when `series` is given, each
+    series is shifted slightly within the line and gets a legend entry.
+
+    :param table: one row per interval
+    :param value: column with the point estimate
+    :param low: column with the lower end of the interval
+    :param high: column with the upper end of the interval
+    :param label: column with the row label
+    :param color: column with each row's color; dark gray if None
+    :param filled: boolean column; False draws a hollow marker (e.g. not
+        significant)
+    :param series: column that groups rows into legend entries
+    :param marker: column with each row's marker; circles if None
+    :param reference: x position of a dashed reference line, None for none
+    :param xlabel: x-axis label
+    :param title: plot title
+    :param ax: axes to draw on; a new figure if None
+    :return: the axes
+    """
+    labels = list(dict.fromkeys(table[label]))
+    if ax is None:
+        _, ax = plt.subplots(figsize=(7.5, 0.42 * len(labels) + 1.2))
+    names = list(dict.fromkeys(table[series])) if series else [None]
+    step = 0.22 if len(names) > 1 else 0.0
+    handles = {}
+    for _, row in table.iterrows():
+        k = names.index(row[series]) if series else 0
+        y = len(labels) - 1 - labels.index(row[label]) + step * ((len(names) - 1) / 2 - k)
+        tone = row[color] if color else INK_COLOR
+        shape = row[marker] if marker else "o"
+        solid = bool(row[filled]) if filled else True
+        ax.plot([row[low], row[high]], [y, y], color=tone, linewidth=1.8, solid_capstyle="round")
+        dot = ax.plot(
+            row[value], y, marker=shape, markersize=7, color=tone, markerfacecolor=tone if solid else "white", markeredgewidth=1.5, linestyle="none"
+        )[0]
+        if series and row[series] not in handles:
+            handles[row[series]] = dot
+    if reference is not None:
+        ax.axvline(reference, color=GREEDY_COLOR, linestyle="--", linewidth=1)
+    ax.set_yticks(range(len(labels)), labels[::-1])
+    ax.set_ylim(-0.7, len(labels) - 0.3)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", visible=True)
+    ax.set_xlabel(xlabel)
+    ax.set_title(title)
+    if handles:
+        ax.legend(handles.values(), handles.keys(), loc="best")
+    return ax
+
+
+def plot_budget(
+    table: pd.DataFrame,
+    *,
+    targets: Sequence[float] = (25.0, 50.0),
+    current: int = 8,
+    max_budget: int = 40,
+    ax: Optional[plt.Axes] = None,
+) -> plt.Axes:
+    """
+    Plot the precision of the gaps against the number of questions per pair, with a 1/sqrt(n) projection.
+
+    Dots are the measured mean half-widths (with the range over random
+    subsets). The line is c / sqrt(n), anchored at the largest budget
+    measured: with few questions the rating prior narrows the intervals, so
+    the smaller budgets would understate how many questions a target needs.
+    Dashed lines mark target precisions, labelled where the projection
+    crosses them with the budget each needs.
+
+    :param table: output of `budget_precision()`
+    :param targets: half-widths to mark, in rating points
+    :param current: budget actually used, marked on the curve
+    :param max_budget: right end of the projection
+    :param ax: axes to draw on; a new figure if None
+    :return: the axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(7.5, 4.2))
+    summary = table.groupby("budget")["mean_half_width"].agg(["mean", "min", "max"])
+    budgets = summary.index.to_numpy(dtype=float)
+    scale = float(summary["mean"].iloc[-1] * np.sqrt(budgets[-1]))
+    grid = np.linspace(1, max_budget, 200)
+    ax.plot(grid, scale / np.sqrt(grid), color=TRUNCATION_STYLES["none"][0], linewidth=2, label="projection, c / sqrt(questions per pair)")
+    ax.errorbar(
+        budgets,
+        summary["mean"],
+        yerr=np.vstack([summary["mean"] - summary["min"], summary["max"] - summary["mean"]]),
+        fmt="o",
+        color=INK_COLOR,
+        markersize=6,
+        capsize=3,
+        label="measured (range over subsets)",
+    )
+    for target in targets:
+        needed = (scale / target) ** 2
+        ax.axhline(target, color=GREEDY_COLOR, linestyle="--", linewidth=1)
+        ax.plot(needed, target, marker="o", markersize=5, color=GREEDY_COLOR)
+        ax.annotate(f"±{target:.0f} points: about {np.ceil(needed):.0f} questions per pair", (needed, target), xytext=(6, 4), textcoords="offset points", ha="left", va="bottom", fontsize=9, color=INK_COLOR)
+    ax.axvline(current, color=GREEDY_COLOR, linewidth=1, linestyle=":")
+    ax.annotate(f"our run: {current}", (current, ax.get_ylim()[1]), xytext=(4, -12), textcoords="offset points", fontsize=9, color=INK_COLOR)
+    ax.set_xlim(0, max_budget)
+    ax.set_xlabel("questions per pair of settings")
+    ax.set_ylabel("half-width of the 95% interval (rating points)")
+    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.85))
+    return ax

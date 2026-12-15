@@ -1,0 +1,298 @@
+{
+ "kind": "diabetes_violations",
+ "created_utc": "2026-10-14T21:16:07+00:00",
+ "code": {
+  "file": "tukey_post_audit.py",
+  "sha256": "c228d8af53dba4fb8ff1e6e8b9fa43fd3ff7f7d8bd4b8ed60701735c1f679274",
+  "run_id": "postaudit_r5_saved",
+  "commit": "95a57caaec4d1a1e06d10b80a03b4add41013f58"
+ },
+ "sources": [
+  {
+   "path": "results/m4/real_final.json",
+   "sha256": "34e67641d1e0ac11057b09139552bab6b27437562f4f30930bf13ced7fd266db"
+  }
+ ],
+ "evidence_status": "recount from saved outputs (graphs of split 0, the counts the report published)",
+ "definitions": {
+  "two_way_pairs": "saved M4 and real-data records list an undirected edge and a bidirected conflict alike (both orders); they are counted together as not directed, never split into the two marks; with the settings used, PC (causal-learn 0.1.4.8, default `uc_priority=2`, which only orients edges not already oriented the other way) and GES emit no bidirected mark, so these pairs are undirected edges",
+  "definite": "directed edges that break a rule, plus a two-way pair between age and sex, which points into a demographic in either direction and counts once under 'into age or sex'",
+  "possible": "every other two-way pair (undirected or bidirected), counted once per rule one of its directions would break: e.g., a y - age pair counts under both 'into age or sex' and 'out of y'",
+  "totals": "definite and possible totals count once per broken rule, so they need not equal the number of distinct edges or pairs"
+ },
+ "agents": {
+  "proto_scripted": {
+   "stored_total": 4,
+   "legacy_reproduced": true,
+   "definite_total": 4,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 1,
+    "out_of_y": 2,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "scripted_plus": {
+   "stored_total": 5,
+   "legacy_reproduced": true,
+   "definite_total": 5,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 1,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "pc": {
+   "stored_total": 3,
+   "legacy_reproduced": true,
+   "definite_total": 0,
+   "possible_total": 3,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 1,
+    "out_of_y": 2,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "ges": {
+   "stored_total": 5,
+   "legacy_reproduced": true,
+   "definite_total": 4,
+   "possible_total": 1,
+   "definite": {
+    "into_age_or_sex": 2,
+    "out_of_y": 2,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 1,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "direct_lingam": {
+   "stored_total": 11,
+   "legacy_reproduced": true,
+   "definite_total": 11,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 2,
+    "out_of_y": 7,
+    "s4_into_s1_or_s3": 2
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "rel_sort_regress": {
+   "stored_total": 6,
+   "legacy_reproduced": true,
+   "definite_total": 6,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 2,
+    "out_of_y": 4,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "m3_s0": {
+   "stored_total": 4,
+   "legacy_reproduced": true,
+   "definite_total": 4,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "m3_s1": {
+   "stored_total": 2,
+   "legacy_reproduced": true,
+   "definite_total": 2,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 1,
+    "out_of_y": 1,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "m3_s2": {
+   "stored_total": 3,
+   "legacy_reproduced": true,
+   "definite_total": 3,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "m3_s3": {
+   "stored_total": 4,
+   "legacy_reproduced": true,
+   "definite_total": 4,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 1,
+    "out_of_y": 2,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "m3_s4": {
+   "stored_total": 3,
+   "legacy_reproduced": true,
+   "definite_total": 3,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 2,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "curriculum_s0": {
+   "stored_total": 4,
+   "legacy_reproduced": true,
+   "definite_total": 4,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "curriculum_s1": {
+   "stored_total": 3,
+   "legacy_reproduced": true,
+   "definite_total": 3,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "curriculum_s2": {
+   "stored_total": 3,
+   "legacy_reproduced": true,
+   "definite_total": 3,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "no_curriculum_s0": {
+   "stored_total": 4,
+   "legacy_reproduced": true,
+   "definite_total": 4,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 4,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "no_curriculum_s1": {
+   "stored_total": 3,
+   "legacy_reproduced": true,
+   "definite_total": 3,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 0,
+    "out_of_y": 3,
+    "s4_into_s1_or_s3": 0
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  },
+  "no_curriculum_s2": {
+   "stored_total": 6,
+   "legacy_reproduced": true,
+   "definite_total": 6,
+   "possible_total": 0,
+   "definite": {
+    "into_age_or_sex": 1,
+    "out_of_y": 4,
+    "s4_into_s1_or_s3": 1
+   },
+   "possible": {
+    "into_age_or_sex": 0,
+    "out_of_y": 0,
+    "s4_into_s1_or_s3": 0
+   }
+  }
+ },
+ "conclusions_changed": "PC's 3 and part of GES's 5 published violations come from undirected edges; see `agents` for the definite counts"
+}
