@@ -1,0 +1,2722 @@
+[
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a799df360c78",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e0b876ce8d77",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-249fbded314d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-bf63303af3ab",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-018a56bf9337",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-2881ddeb107a",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a6bcc39ce146",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-10c02e3cfa21",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e11344f08f5e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f420d867fa27",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f0f61ed78462",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-6f203c557a90",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-bbde243155ba",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-78093396389e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-abe853149382",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ed5eaf5f76a6",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-9b131f5513f2",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-0d666bcb62f6",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f03afcdf7227",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m3-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b2067d42ea6a",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e96a23bc3f0e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-dcae18b7288f",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-9e9b24266516",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-34d322075059",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-31ff0d3d5d5d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5c773b3eb0da",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1eb4c4e8ffdc",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-90181bf799f7",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-7f85df824c08",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-681e37bf1660",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-90cc448c85ac",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-acfa5d1865d3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-744e784944dd",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ccb273f736e7",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-c08d6a871be7",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b5b1138e9700",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-4167bc38ac40",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-bcfc08513b54",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-6715cb382ecb",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m3-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m3-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-d519ffaf856c",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-3aeb3104c3a8",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-76f24b6fe2d4",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ae6718703c1a",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ae2da002cd62",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5126c6c39d5c",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-45d0b595655b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-aa7a4dbfbe7a",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ee926bbe96d2",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-833da55b95d3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f507ad2ed78e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-cf89df478aef",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ec76b2935ac1",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-3b26ad21d7eb",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-28c85ea132fd",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-65a08edef9f3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-03140ce83c36",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f9e9738f35ce",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5a6bd6779ddd",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-7b4befb24b81",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m4-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-13143b0d980d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-d77acb3385bc",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a9454495a960",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-cf0502104959",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-78af19e5fcbb",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5a6c8cb1b7c9",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-3ad8a29c0dbd",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-6368619a69cc",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ba2b571634af",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-c02054875dee",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-c4e8cdd9f77d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-d530750f60c5",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-8e57ef8a49a0",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-af01faecdc58",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a3d0a40523c4",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-92a7a8c13995",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f6f70484353b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-36526bf6eec6",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-221daeae2402",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-144cd6494021",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m4-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ff888227659b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a18e536ec895",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-28f164d53a45",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1cb5a2555685",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a5120dcedc3f",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-3a9a5f7dd9ca",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e71656db5a1b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b019cf36cc1d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-c0ef3c7df7fe",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-fe97da4f7af6",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-be9afa426b8b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-0411bdfc1066",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-068d5d1cc344",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5356f203faa3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b4d1a5820193",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e6529a7e3ef0",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5abf6e64d646",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-eea61db72bf8",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-530e68957c5c",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-838657e1e111",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial0_step005:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m4-1_trial0_step005",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-c135378bdb61",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-9e42bbf38e61",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1b77c6932dcf",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-babc1c7f720a",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-531661405135",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-86be0d01c8c5",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b0380d177bc6",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-bb9f6fba95f3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-32fecdc78262",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-565e0b451d13",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a420273d1c23",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ef1dfc8a80a3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-c9e151c490dc",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-3d0a15513fdc",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1fbd333ba715",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ade6126d7340",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-807ab70b1e0e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ef63da744d76",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-6bc73c25034c",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-8d882be7ef70",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m4-1_trial1_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m4-1_trial1_step001",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-370e591a3c4d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-fd1c72bcdb73",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-bc84706793d5",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-4a57b8d4c56f",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5ba7c17bf94e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-17fdba8578a1",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1534be2a6234",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-4004218a92e0",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-55d52e060f7e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-dfea05930b25",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-fdbae543c947",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a994e5c8985b",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1c6968fbcb42",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-8ae32c05be3a",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-fb178b41bff3",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-29a3670de7bd",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a3437268d5ee",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e2e8f11cd43e",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-101866d868ce",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-4dfbf05b68f7",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m6-1_trial0_step001:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m6-1_trial0_step001",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ea57dd8f053c",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:00",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-0a848853af97",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:01",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ebc1e1773c67",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:02",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-27d8e241c33d",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:03",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-3d4b7139a980",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:04",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e168de7b2c14",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:05",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-6e5c0c8f6e96",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:06",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-a74aa8c49fee",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:07",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-760bc771a79f",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:08",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e68eb2a6ad36",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:keep_original_reply:09",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "keep_original_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-33c757765d99",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:00",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 0,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-44638a0cfaa0",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:01",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 1,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-947290c71b85",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:02",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 2,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-6a5b4f993e57",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:03",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 3,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-17a74841a7a4",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:04",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 4,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-bc385c7f7b6f",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:05",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 5,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-11c7edb13c86",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:06",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 6,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-55efd8c9b764",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:07",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 7,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e28256ba1213",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:08",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 8,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-0d1ff5842a21",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "krk-m8-1_trial0_step003:anthropic/claude-haiku-5-5@effort=high:redecide_reply:09",
+    "decision_id": "krk-m8-1_trial0_step003",
+    "arm": "redecide_reply",
+    "replicate": 9,
+    "target_model": "anthropic/claude-haiku-5-5",
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-ce1481fe6f09",
+    "verification": {
+      "visible_prefix_preserved": true,
+      "step_counter_correct": true,
+      "target_policy_installed": true,
+      "sampling_installed": true
+    },
+    "api_calls": 0
+  }
+]

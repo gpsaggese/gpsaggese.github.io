@@ -14,6 +14,7 @@ import html
 import logging
 import math
 import os
+import random
 import re
 import textwrap
 from collections import Counter
@@ -34,7 +35,9 @@ from sklearn.model_selection import train_test_split
 from tqdm.auto import tqdm
 from transformers import CLIPModel, CLIPProcessor
 
+import helpers.hdbg as hdbg
 import helpers.hnotebook as hnotebo
+import helpers.hprint as hprint
 
 _LOG = logging.getLogger(__name__)
 
@@ -427,9 +430,7 @@ def count_truncated_texts(texts: List[str], processor: CLIPProcessor) -> int:
     """
     Count how many texts exceed the 77-token limit of the CLIP text encoder.
     """
-    lengths = [
-        len(ids) for ids in processor.tokenizer(list(texts))["input_ids"]
-    ]
+    lengths = [len(ids) for ids in processor.tokenizer(list(texts))["input_ids"]]
     return int(sum(n > MAX_TEXT_TOKENS for n in lengths))
 
 
@@ -709,7 +710,9 @@ def extract_token_features(
             overwrite,
         )
         texts = df["text"].tolist()
-    _LOG.info("%s tokens: %d / %d chunks already done", kind, done.sum(), n_chunks)
+    _LOG.info(
+        "%s tokens: %d / %d chunks already done", kind, done.sum(), n_chunks
+    )
     for k in tqdm(range(n_chunks), desc=f"{kind} tokens"):
         if done[k]:
             continue
@@ -734,6 +737,7 @@ def load_token_features(out_dir: str) -> Dict[str, np.ndarray]:
     :return: dict with `ids`, `image` (N, 65, 1024), `text` (N, 77, 768),
         `mask` (N, 77)
     """
+
     def _load(name: str) -> np.ndarray:
         return np.load(os.path.join(out_dir, name), mmap_mode="r")
 
@@ -825,8 +829,13 @@ def plot_similarity(
         for j in range(sim.shape[1]):
             color = "white" if sim[i, j] > sim.mean() + sim.std() else "black"
             ax.text(
-                j, i, f"{sim[i, j]:.2f}", ha="center", va="center",
-                fontsize=9, color=color,
+                j,
+                i,
+                f"{sim[i, j]:.2f}",
+                ha="center",
+                va="center",
+                fontsize=9,
+                color=color,
             )
     ax.set_xticks(range(len(col_labels)))
     ax.set_xticklabels(col_labels, rotation=30, ha="right")
@@ -856,7 +865,9 @@ def zero_shot_probs(
     :param class_prompts: one sentence per class, in the order of `LABELS`
     :return: class probabilities, shape (N, len(class_prompts))
     """
-    prompt_emb = embed_texts(class_prompts, model, processor, show_progress=False)
+    prompt_emb = embed_texts(
+        class_prompts, model, processor, show_progress=False
+    )
     scale = model.logit_scale.exp().item()
     logits = scale * emb @ prompt_emb.T
     logits = logits - logits.max(axis=1, keepdims=True)
@@ -995,8 +1006,13 @@ def plot_confusion_matrices(
             for j in labels:
                 color = "white" if cm[i, j] > 0.6 else "black"
                 ax.text(
-                    j, i, f"{cm[i, j]:.2f}", ha="center", va="center",
-                    fontsize=9, color=color,
+                    j,
+                    i,
+                    f"{cm[i, j]:.2f}",
+                    ha="center",
+                    va="center",
+                    fontsize=9,
+                    color=color,
                 )
         ax.set_xticks(labels)
         ax.set_xticklabels(LABELS)
@@ -1124,7 +1140,9 @@ class StackHead(torch.nn.Module):
             ("txt_mean", txt_mean),
             ("txt_std", txt_std),
         ]:
-            self.register_buffer(name, torch.as_tensor(value, dtype=torch.float32))
+            self.register_buffer(
+                name, torch.as_tensor(value, dtype=torch.float32)
+            )
         self.fc = torch.nn.Linear(len(img_mean), n_classes)
 
     def forward(self, txt: torch.Tensor, img: torch.Tensor) -> torch.Tensor:
@@ -1133,7 +1151,9 @@ class StackHead(torch.nn.Module):
         return self.fc(0.5 * img + 0.5 * txt)
 
 
-def make_stack_head(emb: Dict[str, np.ndarray], train_idx: np.ndarray) -> StackHead:
+def make_stack_head(
+    emb: Dict[str, np.ndarray], train_idx: np.ndarray
+) -> StackHead:
     """
     Build H1 with standardization statistics from the training rows.
     """
@@ -1481,11 +1501,17 @@ def train_head(
         probs, _ = predict_head(model, make_batch, val_idx)
         f1 = evaluate(y_val, probs.argmax(axis=1))["macro_f1"]
         rows.append(
-            {"epoch": epoch, "train_loss": total / len(order), "val_macro_f1": f1}
+            {
+                "epoch": epoch,
+                "train_loss": total / len(order),
+                "val_macro_f1": f1,
+            }
         )
         _LOG.info(
             "epoch %d  train loss %.4f  val macro F1 %.4f",
-            epoch, rows[-1]["train_loss"], f1,
+            epoch,
+            rows[-1]["train_loss"],
+            f1,
         )
         if f1 > best_f1:
             best_f1, bad = f1, 0
@@ -1522,4 +1548,584 @@ def gate_table(gates: np.ndarray, y: np.ndarray) -> pd.DataFrame:
     Summarize the H2 gate value g per true class.
     """
     df = pd.DataFrame({"label": [LABELS[k] for k in y], "g": gates})
-    return df.groupby("label")["g"].describe()[["mean", "std", "min", "max"]].round(3)
+    return (
+        df.groupby("label")["g"]
+        .describe()[["mean", "std", "min", "max"]]
+        .round(3)
+    )
+
+
+# #############################################################################
+# Analysis
+# #############################################################################
+
+
+def modality_ablation_table(
+    results: Dict[str, Dict[str, float]],
+) -> pd.DataFrame:
+    """
+    Compare image-only, text-only, and image+text models by macro F1.
+
+    The gain is in macro F1 points over the text-only linear probe, i.e., how
+    much adding the image helps.
+
+    :param results: `{model_name: metrics}`, as built in `clip.example`
+    :return: one row per model with columns `input`, `model`, `macro_f1`,
+        `gain_vs_text`
+    """
+    _LOG.debug(hprint.to_str("list(results)"))
+    hdbg.dassert_in(
+        "LogReg (text)", results, "The text-only probe is the reference"
+    )
+    text_f1 = results["LogReg (text)"]["macro_f1"]
+    rows = []
+    # Rows of the modality ablation: the input of each model and its name in
+    # the results of `clip.example`.
+    ABLATION_ROWS = [
+        ("image", "LogReg (image)"),
+        ("text", "LogReg (text)"),
+        ("image+text", "LogReg (concat)"),
+        ("image+text", "H1 Stack"),
+        ("image+text", "H2 Gated"),
+        ("image+text", "H3 Cross-attn"),
+    ]
+    for modality, name in ABLATION_ROWS:
+        # Skip the models that were not trained in this run.
+        if name not in results:
+            continue
+        macro_f1 = results[name]["macro_f1"]
+        gain = 100 * (macro_f1 - text_f1)
+        rows.append((modality, name, round(macro_f1, 3), round(gain, 1)))
+    columns = ["input", "model", "macro_f1", "gain_vs_text"]
+    table = pd.DataFrame(rows, columns=columns)
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+def label_disagreement_table(
+    df_test: pd.DataFrame,
+    preds: Dict[str, Tuple[np.ndarray, np.ndarray]],
+) -> pd.DataFrame:
+    """
+    Check which modality each model follows when text and image labels differ.
+
+    By the label rule, such a post is kept only if one side is neutral, and its
+    label is the other side. So the posts are split by which side is neutral,
+    and the numbers in each row mean one thing:
+    - `neutral_side="text"`: the label is the image label, so `follows_image`
+      is the share of correct predictions and `follows_text` the share of
+      "neutral" predictions
+    - `neutral_side="image"`: the label is the text label, so `follows_text`
+      is the share of correct predictions and `follows_image` the share of
+      "neutral" predictions
+    - `follows_neither` is the share of predictions with the opposite polarity
+
+    :param df_test: test posts aligned with the predictions, with columns
+        `text_label` and `image_label`
+    :param preds: `{model_name: (y_true, y_pred)}`, as `test_preds` in
+        `clip.example`
+    :return: one row per model and neutral side (a side without posts is
+        skipped) with columns `model`, `neutral_side`, `n_posts`,
+        `follows_text`, `follows_image`, `follows_neither`
+    """
+    _LOG.debug(hprint.to_str("len(df_test) list(preds)"))
+    text_ids = df_test["text_label"].map(LABELS.index).to_numpy()
+    image_ids = df_test["image_label"].map(LABELS.index).to_numpy()
+    # Keep the posts where the text and the image disagree, and split them by
+    # the side that is neutral.
+    neutral_id = LABELS.index("neutral")
+    disagree = text_ids != image_ids
+    masks = {
+        "text": disagree & (text_ids == neutral_id),
+        "image": disagree & (image_ids == neutral_id),
+    }
+    n_disagree = int(disagree.sum())
+    hdbg.dassert_lt(0, n_disagree, "No test post has disagreeing labels")
+    hdbg.dassert_eq(
+        sum(int(mask.sum()) for mask in masks.values()),
+        n_disagree,
+        "A post with disagreeing labels must have one neutral side",
+    )
+    rows = []
+    for name, (_, y_pred) in preds.items():
+        hdbg.dassert_eq(
+            len(y_pred), len(df_test), "Predictions must match `df_test`"
+        )
+        for side, mask in masks.items():
+            # Skip a side without posts: there is nothing to average.
+            n_posts = int(mask.sum())
+            if n_posts == 0:
+                continue
+            pred = y_pred[mask]
+            n_text = int((pred == text_ids[mask]).sum())
+            n_image = int((pred == image_ids[mask]).sum())
+            # The two labels differ, so a prediction follows at most one of
+            # them. Count in integers: `1.0 - a - b` in floats can be a tiny
+            # negative number, which prints as `-0.000`.
+            n_neither = n_posts - n_text - n_image
+            rows.append(
+                (
+                    name,
+                    side,
+                    n_posts,
+                    round(n_text / n_posts, 3),
+                    round(n_image / n_posts, 3),
+                    round(n_neither / n_posts, 3),
+                )
+            )
+    columns = [
+        "model",
+        "neutral_side",
+        "n_posts",
+        "follows_text",
+        "follows_image",
+        "follows_neither",
+    ]
+    table = pd.DataFrame(rows, columns=columns)
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+def image_text_similarity(
+    image_emb: np.ndarray, text_emb: np.ndarray
+) -> np.ndarray:
+    """
+    Compute the cosine similarity between the image and the text of each post.
+
+    :param image_emb: image embeddings, shape (N, D)
+    :param text_emb: text embeddings, shape (N, D)
+    :return: one similarity per post, shape (N,)
+    """
+    _LOG.debug(hprint.to_str("image_emb.shape text_emb.shape"))
+    hdbg.dassert_eq(
+        image_emb.shape, text_emb.shape, "Each post needs both embeddings"
+    )
+    # Divide by the norms, so that this is a cosine similarity even when the
+    # embeddings are not L2-normalized.
+    dot = (image_emb * text_emb).sum(axis=1)
+    norms = np.linalg.norm(image_emb, axis=1) * np.linalg.norm(text_emb, axis=1)
+    sim = dot / norms
+    _LOG.debug("return=%s", sim.shape)
+    return sim
+
+
+def similarity_bins(sim: np.ndarray, *, n_bins: int = 4) -> np.ndarray:
+    """
+    Split posts into quantile bins of image-text similarity.
+
+    :param sim: image-text similarity of each post
+    :param n_bins: number of bins with (about) the same number of posts
+    :return: the bin name of each post, from the least to the most similar,
+        e.g., `Q1 [0.11, 0.18]`
+    """
+    _LOG.debug(hprint.to_str("sim.shape n_bins"))
+    bin_ids = pd.qcut(sim, n_bins, labels=False, duplicates="drop")
+    # Name each bin by its rank and its range of similarity.
+    names = {}
+    for bin_id in np.unique(bin_ids):
+        values = sim[bin_ids == bin_id]
+        names[bin_id] = f"Q{bin_id + 1} [{values.min():.2f}, {values.max():.2f}]"
+    bins = np.array([names[bin_id] for bin_id in bin_ids])
+    _LOG.debug("return=%s", bins[:1])
+    return bins
+
+
+def metrics_by_group(
+    groups: np.ndarray,
+    preds: Dict[str, Tuple[np.ndarray, np.ndarray]],
+    *,
+    metric: str = "macro_f1",
+) -> pd.DataFrame:
+    """
+    Compute one metric for each model within each group of posts.
+
+    The rows are sorted by group name as strings, so use names that sort in the
+    order you want (e.g., `Q1` to `Q9`, since `Q10` sorts before `Q2`).
+
+    :param groups: group name of each post, e.g., its similarity bin or its
+        image type
+    :param preds: `{model_name: (y_true, y_pred)}`, aligned with `groups`
+    :param metric: a key of the dict returned by `evaluate()`
+    :return: one row per group with the number of posts and one column per
+        model
+    """
+    _LOG.debug(hprint.to_str("len(groups) list(preds) metric"))
+    # Check the predictions once, instead of once for every group.
+    for _, y_pred in preds.values():
+        hdbg.dassert_eq(
+            len(y_pred), len(groups), "Predictions must match `groups`"
+        )
+    rows = {}
+    # Score every model on the posts of each group, so that the models are
+    # compared on the same posts.
+    for group in sorted(np.unique(groups)):
+        mask = groups == group
+        row = {"n_posts": int(mask.sum())}
+        for name, (y_true, y_pred) in preds.items():
+            metrics = evaluate(y_true[mask], y_pred[mask])
+            hdbg.dassert_in(metric, metrics, "Unknown metric")
+            row[name] = round(float(metrics[metric]), 3)
+        rows[group] = row
+    # One row per group: the number of posts, then one column per model.
+    table = pd.DataFrame.from_dict(rows, orient="index")
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+def gate_by_group(groups: np.ndarray, gates: np.ndarray) -> pd.Series:
+    """
+    Compute the mean H2 gate value in each group of posts.
+
+    :param groups: group name of each post, e.g., its similarity bin
+    :param gates: H2 gate value of each post
+    :return: the mean gate per group
+    """
+    _LOG.debug(hprint.to_str("len(groups) len(gates)"))
+    # H2 stores one gate per post as a column of shape (N, 1): flatten it.
+    gates = np.asarray(gates).ravel()
+    hdbg.dassert_eq(len(gates), len(groups), "Each post needs a gate value")
+    mean_gate = pd.Series(gates, name="mean_gate").groupby(groups).mean()
+    mean_gate = mean_gate.round(3)
+    _LOG.debug("return=%s", mean_gate.shape)
+    return mean_gate
+
+
+def select_misclassified(
+    df_test: pd.DataFrame,
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    *,
+    n: int = 9,
+    seed: int = 42,
+) -> pd.DataFrame:
+    """
+    Pick a random sample of wrongly classified test posts.
+
+    :param df_test: test posts aligned with the predictions
+    :param y_true: true class ids
+    :param y_pred: predicted class ids
+    :param n: maximum number of posts to return
+    :param seed: seed of the random sample
+    :return: up to `n` posts, in their original order, with the extra columns
+        `true` and `predicted`
+    """
+    _LOG.debug(hprint.to_str("len(df_test) n seed"))
+    hdbg.dassert_eq(
+        len(y_pred), len(df_test), "Predictions must match `df_test`"
+    )
+    # Sample at most `n` wrong posts, with a fixed seed to be reproducible.
+    wrong = np.flatnonzero(y_true != y_pred)
+    n_show = min(n, len(wrong))
+    rng = np.random.default_rng(seed)
+    # Sort the positions, so that the posts keep their original order.
+    chosen = np.sort(rng.choice(wrong, size=n_show, replace=False))
+    # Add the label names, which are easier to read than the class ids.
+    posts = df_test.iloc[chosen].copy()
+    posts["true"] = [LABELS[k] for k in y_true[chosen]]
+    posts["predicted"] = [LABELS[k] for k in y_pred[chosen]]
+    _LOG.debug("return=%s", posts.shape)
+    return posts
+
+
+def plot_misclassified_grid(
+    df_test: pd.DataFrame,
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    *,
+    n: int = 9,
+    seed: int = 42,
+) -> None:
+    """
+    Show a grid of wrongly classified test posts with their image and text.
+
+    :param df_test: test posts aligned with the predictions
+    :param y_true: true class ids
+    :param y_pred: predicted class ids
+    :param n: maximum number of posts to show
+    :param seed: seed of the random sample
+    """
+    _LOG.debug(hprint.to_str("len(df_test) n seed"))
+    posts = select_misclassified(df_test, y_true, y_pred, n=n, seed=seed)
+    # `show_posts()` puts the `label` column in each title, so show both
+    # labels there.
+    posts["label"] = "true: " + posts["true"] + ", pred: " + posts["predicted"]
+    show_posts(posts)
+
+
+def tag_image_types(
+    image_emb: np.ndarray,
+    model: CLIPModel,
+    processor: CLIPProcessor,
+) -> np.ndarray:
+    """
+    Tag the type of each image (meme, photo, screenshot) with zero-shot CLIP.
+
+    :param image_emb: L2-normalized image embeddings, shape (N, 768)
+    :param model: CLIP model that encodes the image-type prompts
+    :param processor: CLIP processor that tokenizes the image-type prompts
+    :return: the image type of each post: `meme`, `photo`, or `screenshot`
+    """
+    _LOG.debug(hprint.to_str("image_emb.shape"))
+    # Zero-shot prompts for the type of image in a post.
+    IMAGE_TYPE_PROMPTS = {
+        "meme": "a meme with text written on an image",
+        "photo": "a photo",
+        "screenshot": "a screenshot of text",
+    }
+    types = list(IMAGE_TYPE_PROMPTS.keys())
+    prompts = list(IMAGE_TYPE_PROMPTS.values())
+    # Give each image the type of the prompt it is most similar to.
+    probs = zero_shot_probs(image_emb, prompts, model, processor)
+    image_types = np.array([types[k] for k in probs.argmax(axis=1)])
+    _LOG.debug("return=%s", image_types[:1])
+    return image_types
+
+
+# #############################################################################
+# Robustness: multiple seeds
+# #############################################################################
+
+
+def set_seed(seed: int) -> None:
+    """
+    Seed Python, NumPy, and PyTorch so that a run can be repeated.
+
+    Call it before building a model: the initial weights are drawn when the
+    model is created, before `train_head()` sets its own seed.
+
+    :param seed: the seed for all random number generators
+    """
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def run_seeds(
+    make_model,
+    make_batch,
+    y: np.ndarray,
+    train_idx: np.ndarray,
+    val_idx: np.ndarray,
+    test_idx: np.ndarray,
+    seeds: List[int],
+    **train_kwargs: Any,
+) -> pd.DataFrame:
+    """
+    Train and test one model once per seed.
+
+    For each seed, the seed is set before the model is built (initial
+    weights) and passed to `train_head()` (batch order), so each run differs
+    only by its seed.
+
+    :param make_model: function `() -> model` that builds a new, untrained
+        model
+    :param make_batch: function `idx -> tuple of input tensors`
+    :param y: integer labels for all rows of `df`
+    :param seeds: one run per seed
+    :param train_kwargs: passed to `train_head()`, e.g., `epochs`, `lr`
+    :return: one row per seed with the test metrics of `evaluate()` and the
+        best validation epoch
+    """
+    _LOG.debug(hprint.to_str("seeds"))
+    hdbg.dassert_lt(0, len(seeds), "Give at least one seed")
+    hdbg.dassert_not_in("seed", train_kwargs, "Pass the seeds with `seeds`")
+    y_test = y[np.sort(test_idx)]
+    rows = []
+    # Silence the per-epoch log of `train_head()`, which would print
+    # `epochs * len(seeds)` lines.
+    old_level = _LOG.level
+    _LOG.setLevel(logging.WARNING)
+    try:
+        for seed in seeds:
+            set_seed(seed)
+            model = make_model()
+            model, history = train_head(
+                model,
+                make_batch,
+                y,
+                train_idx,
+                val_idx,
+                seed=seed,
+                **train_kwargs,
+            )
+            probs, _ = predict_head(model, make_batch, test_idx)
+            metrics = evaluate(y_test, probs.argmax(axis=1))
+            best_epoch = int(history["val_macro_f1"].idxmax()) + 1
+            rows.append({"seed": seed, "best_epoch": best_epoch, **metrics})
+            print(
+                f"seed {seed}: test macro F1 {metrics['macro_f1']:.3f}, "
+                f"best epoch {best_epoch}"
+            )
+    finally:
+        _LOG.setLevel(old_level)
+    table = pd.DataFrame(rows)
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+def seed_summary(
+    per_seed: Dict[str, pd.DataFrame],
+    *,
+    metrics: Tuple[str, ...] = ("macro_f1", "accuracy"),
+) -> pd.DataFrame:
+    """
+    Summarize the runs of each model as mean, std, min, and max over seeds.
+
+    :param per_seed: `{model_name: table}`, each table from `run_seeds()`
+    :param metrics: the metrics to summarize
+    :return: one row per model, sorted by mean macro F1, with columns such as
+        `macro_f1_mean` and `macro_f1_std`
+    """
+    _LOG.debug(hprint.to_str("list(per_seed) metrics"))
+    rows = {}
+    for name, table in per_seed.items():
+        row = {"n_seeds": len(table)}
+        for metric in metrics:
+            hdbg.dassert_in(metric, table.columns, "Unknown metric")
+            values = table[metric]
+            row[f"{metric}_mean"] = round(float(values.mean()), 3)
+            # With 1 seed the sample std is undefined: report 0.
+            std = float(values.std(ddof=1)) if len(values) > 1 else 0.0
+            row[f"{metric}_std"] = round(std, 3)
+            row[f"{metric}_min"] = round(float(values.min()), 3)
+            row[f"{metric}_max"] = round(float(values.max()), 3)
+        rows[name] = row
+    table = pd.DataFrame.from_dict(rows, orient="index")
+    table = table.sort_values(f"{metrics[0]}_mean", ascending=False)
+    _LOG.debug("return=%s", table.shape)
+    return table
+
+
+# #############################################################################
+# Robustness: leakage between splits
+# #############################################################################
+
+
+def normalize_for_dedup(text: str) -> str:
+    """
+    Reduce a tweet to its words, to find copies of the same tweet.
+
+    Retweets and reposts differ only in case, mentions, URLs, punctuation,
+    or the `RT` prefix, so all of these are removed.
+
+    :param text: tweet text (raw or cleaned)
+    :return: lowercase words separated by one space
+    """
+    text = clean_tweet(text).lower()
+    text = text.replace("@user", " ")
+    text = re.sub(r"^rt\b", " ", text)
+    # Keep letters and digits only.
+    text = re.sub(r"[^\w]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _max_similarity_to_train(
+    emb: np.ndarray, query_idx: np.ndarray, train_idx: np.ndarray
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Find the most similar training post for each query post.
+
+    :param emb: L2-normalized embeddings of all posts, shape (N, D)
+    :return: `(max_sim, argmax)`; `argmax` is a row position in `emb`
+    """
+    train = emb[train_idx].astype(np.float32)
+    max_sim = np.empty(len(query_idx), dtype=np.float32)
+    best = np.empty(len(query_idx), dtype=np.int64)
+    # Work in chunks to keep the similarity matrix small.
+    chunk = 512
+    for start in range(0, len(query_idx), chunk):
+        query = emb[query_idx[start : start + chunk]].astype(np.float32)
+        sim = query @ train.T
+        max_sim[start : start + chunk] = sim.max(axis=1)
+        best[start : start + chunk] = train_idx[sim.argmax(axis=1)]
+    return max_sim, best
+
+
+def find_split_overlap(
+    df: pd.DataFrame,
+    emb: Dict[str, np.ndarray],
+    *,
+    image_threshold: float = 0.95,
+    text_threshold: float = 0.98,
+) -> pd.DataFrame:
+    """
+    Find validation and test posts that also appear in the training split.
+
+    A val/test post overlaps with training if one of these holds:
+    - `same_id`: its id is also a training id
+    - `same_text`: its normalized text equals a training text (retweets)
+    - `near_image`: its image embedding has cosine >= `image_threshold`
+      with a training image (the same picture, maybe resized)
+    - `near_text`: its text embedding has cosine >= `text_threshold`
+      with a training text
+
+    :param df: post table with columns `id`, `text`, `label`, and `split`
+    :param emb: L2-normalized embeddings aligned with `df`
+    :param image_threshold: cosine above which two images count as the same
+    :param text_threshold: cosine above which two texts count as the same
+    :return: one row per val/test post, in the order of `df`, with the
+        columns `id`, `split`, `label`, the 4 flags above, `overlap` (any
+        flag), `image_sim`, `text_sim`, and `nn_image_label` (the label of
+        the most similar training image)
+    """
+    _LOG.debug(hprint.to_str("len(df) image_threshold text_threshold"))
+    hdbg.dassert_eq(len(df), len(emb["image"]), "`emb` must match `df`")
+    train_idx = split_indices(df, "train")
+    eval_idx = np.where(df["split"].isin(["val", "test"]).to_numpy())[0]
+    hdbg.dassert_lt(0, len(train_idx), "No training posts")
+    # Exact copies: same id or same normalized text.
+    train_ids = set(df["id"].iloc[train_idx])
+    norm = df["text"].fillna("").map(normalize_for_dedup)
+    train_texts = set(norm.iloc[train_idx]) - {""}
+    out = df.iloc[eval_idx][["id", "split", "label"]].copy()
+    out["same_id"] = out["id"].isin(train_ids).to_numpy()
+    eval_norm = norm.iloc[eval_idx]
+    out["same_text"] = (
+        eval_norm.isin(train_texts) & (eval_norm != "")
+    ).to_numpy()
+    # Near copies: the most similar training image and text.
+    image_sim, image_nn = _max_similarity_to_train(
+        emb["image"], eval_idx, train_idx
+    )
+    text_sim, _ = _max_similarity_to_train(emb["text"], eval_idx, train_idx)
+    out["near_image"] = image_sim >= image_threshold
+    out["near_text"] = text_sim >= text_threshold
+    out["overlap"] = out[
+        ["same_id", "same_text", "near_image", "near_text"]
+    ].any(axis=1)
+    out["image_sim"] = image_sim.round(3)
+    out["text_sim"] = text_sim.round(3)
+    out["nn_image_label"] = df["label"].iloc[image_nn].to_numpy()
+    _LOG.debug("return=%s", out.shape)
+    return out
+
+
+def overlap_summary(overlap: pd.DataFrame) -> pd.DataFrame:
+    """
+    Count the val/test posts that overlap with training, by split.
+
+    :param overlap: the table from `find_split_overlap()`
+    :return: one row per split with the number of posts, the count of each
+        flag, the share of overlapping posts, and, among the posts with a
+        near-copy image, the share whose training copy has the same label
+    """
+    _LOG.debug(hprint.to_str("len(overlap)"))
+    flags = ["same_id", "same_text", "near_image", "near_text", "overlap"]
+    rows = {}
+    for split, group in overlap.groupby("split", sort=False):
+        row = {"n_posts": len(group)}
+        for flag in flags:
+            row[flag] = int(group[flag].sum())
+        row["overlap_share"] = round(float(group["overlap"].mean()), 3)
+        near = group[group["near_image"]]
+        # A copied image with the same label is what would inflate the score.
+        same = (
+            (near["label"] == near["nn_image_label"]).mean()
+            if len(near)
+            else np.nan
+        )
+        row["near_image_same_label"] = round(float(same), 3)
+        rows[split] = row
+    table = pd.DataFrame.from_dict(rows, orient="index")
+    _LOG.debug("return=%s", table.shape)
+    return table

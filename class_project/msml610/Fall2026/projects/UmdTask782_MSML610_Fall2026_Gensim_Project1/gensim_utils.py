@@ -11,6 +11,8 @@ The notebook `gensim.example.ipynb` calls these functions, one per cell, to:
 - Score the models and plot their confusion matrices
 - Project the Word2Vec vectors of the frequent words to 2D with PCA
 - Tokenize again, keeping the direction and negation stop words
+- Download the pretrained GloVe vectors and compare them with Word2Vec
+- Sweep the `vector_size` and `window` of Word2Vec on a validation split
 
 The notebook `gensim.API.ipynb` reuses the loading and tokenizing functions
 above, and calls the functions in the `gensim.API.ipynb` sections below to
@@ -26,11 +28,13 @@ import class_project.msml610.Fall2026.projects.UmdTask782_MSML610_Fall2026_Gensi
 import collections
 import logging
 import os
+import time
 import urllib.request
 import zipfile
 from typing import Any, Dict, List, Optional, Tuple
 
 import gensim.corpora
+import gensim.downloader
 import gensim.matutils
 import gensim.models
 import gensim.parsing.preprocessing
@@ -48,6 +52,8 @@ import sklearn.decomposition
 import sklearn.linear_model
 import sklearn.metrics
 import sklearn.model_selection
+import sklearn.pipeline
+import sklearn.preprocessing
 
 _LOG = logging.getLogger(__name__)
 
@@ -564,6 +570,7 @@ def cell5_3_plot_confusion_matrices(
     :param y_true: true labels
     :param preds: predicted labels of each model, keyed by the model name
     :param figsize: size of the whole figure
+    :return: None
     """
     _LOG.debug(hprint.to_str("len(y_true) list(preds)"))
     if figsize is None:
@@ -690,6 +697,7 @@ def cell6_2_plot_word_map(
     :param explained_ratio: share of the variance explained by each axis,
         from `cell6_1_project_top_words()`
     :param figsize: size of the figure
+    :return: None
     """
     _LOG.debug(hprint.to_str("words_df.shape terms"))
     if figsize is None:
@@ -776,6 +784,286 @@ def cell7_1_tokenize_keeping_words(
     )
     _LOG.debug("return=%s", df_out.shape)
     return df_out
+
+
+# #############################################################################
+# Cell 8.1: Download and load the GloVe vectors
+# #############################################################################
+
+
+def cell8_1_load_pretrained_vectors(
+    name: str, data_dir: str
+) -> Tuple[gensim.models.KeyedVectors, pd.DataFrame]:
+    """
+    Download pretrained word vectors with `gensim.downloader` and load them.
+
+    The files are cached in `<data_dir>/gensim-data` instead of the default
+    `~/gensim-data`: the home directory of the container is lost when the
+    container stops, while `data_dir` is in the mounted repo, so the file is
+    downloaded only on the first run. `data/` is not committed.
+
+    :param name: model of the `gensim-data` catalog, e.g.,
+        "glove-wiki-gigaword-100"
+    :param data_dir: directory that holds the cache
+    :return:
+        - the word vectors
+        - a one-row table with the size of the compressed download, whether
+          it was already cached, and the seconds to download it (about 0
+          when cached) and to load it
+        ```
+        name                     file_size_mb  was_cached  n_words  ...
+        glove-wiki-gigaword-100  128.1         False       400000   ...
+        ```
+    """
+    _LOG.debug(hprint.to_str("name data_dir"))
+    # Point the downloader at the cache in `data_dir`: the variable
+    # `GENSIM_DATA_DIR` would not work here, since `gensim.downloader` reads
+    # it only once, when it is imported.
+    cache_dir = os.path.abspath(os.path.join(data_dir, "gensim-data"))
+    hio.create_dir(cache_dir, incremental=True)
+    gensim.downloader.BASE_DIR = cache_dir
+    # The catalog gives the size of the compressed file to download.
+    file_size = gensim.downloader.info(name)["file_size"]
+    was_cached = os.path.isdir(os.path.join(cache_dir, name))
+    # Download the file on the first run, and get its path.
+    start = time.time()
+    path = gensim.downloader.load(name, return_path=True)
+    download_seconds = time.time() - start
+    # Load the file as the loader of the catalog does. Calling it directly
+    # would run the `__init__.py` downloaded with the file, which reads the
+    # default `~/gensim-data` and not the cache in `data_dir`.
+    start = time.time()
+    kv = gensim.models.KeyedVectors.load_word2vec_format(path)
+    load_seconds = time.time() - start
+    hdbg.dassert_isinstance(
+        kv,
+        gensim.models.KeyedVectors,
+        "Model '%s' must load as word vectors",
+        name,
+    )
+    info_df = pd.DataFrame(
+        [
+            {
+                "name": name,
+                "file_size_mb": round(file_size / 2**20, 1),
+                "was_cached": was_cached,
+                "n_words": len(kv),
+                "vector_size": kv.vector_size,
+                "download_seconds": round(download_seconds, 1),
+                "load_seconds": round(load_seconds, 1),
+            }
+        ]
+    ).set_index("name")
+    _LOG.debug("return=%s", info_df.shape)
+    return kv, info_df
+
+
+# #############################################################################
+# Cell 8.2: Train tokens covered by each model
+# #############################################################################
+
+
+def cell8_2_vocab_coverage(
+    kvs: Dict[str, gensim.models.KeyedVectors], texts: List[List[str]]
+) -> pd.DataFrame:
+    """
+    Count the tokens of `texts` that have a vector in each model.
+
+    A token without a vector is skipped by `cell9_2_build_mean_vectors()`,
+    so the coverage tells how much of each sentence a model can see. The
+    coverage is reported both over the distinct tokens and over all the token
+    occurrences, since the frequent tokens matter more.
+
+    :param kvs: word vectors of each model, keyed by the model name
+    :param texts: tokenized sentences, e.g., the train tokens
+    :return: one row per model
+        ```
+        model     n_words  distinct_tokens  covered  covered_pct  ...
+        word2vec  3772     7778             3772     48.5         ...
+        ```
+    """
+    _LOG.debug(hprint.to_str("list(kvs) len(texts)"))
+    # Count each distinct token once, with its number of occurrences.
+    counts = collections.Counter(token for tokens in texts for token in tokens)
+    hdbg.dassert_lt(0, len(counts), "The sentences must have tokens")
+    n_occurrences = sum(counts.values())
+    rows = []
+    for name, kv in kvs.items():
+        covered = [token for token in counts if token in kv]
+        n_covered_occurrences = sum(counts[token] for token in covered)
+        rows.append(
+            {
+                "model": name,
+                "n_words": len(kv),
+                "distinct_tokens": len(counts),
+                "covered": len(covered),
+                "covered_pct": round(100 * len(covered) / len(counts), 1),
+                "occurrences_covered_pct": round(
+                    100 * n_covered_occurrences / n_occurrences, 1
+                ),
+            }
+        )
+    coverage_df = pd.DataFrame(rows).set_index("model")
+    _LOG.debug("return=%s", coverage_df.shape)
+    return coverage_df
+
+
+# #############################################################################
+# Cell 8.3: Nearest neighbors with GloVe and with Word2Vec
+# #############################################################################
+
+
+def cell8_3_compare_neighbors(
+    kvs: Dict[str, gensim.models.KeyedVectors],
+    terms: List[str],
+    *,
+    topn: int = 5,
+) -> pd.DataFrame:
+    """
+    Show the nearest neighbors of each term in several models, side by side.
+
+    Only the words are shown, without their cosine similarity, so that one
+    row per term fits on the screen.
+
+    :param kvs: word vectors of each model, keyed by the model name
+    :param terms: words to query; each must be in the vocabulary of every
+        model
+    :param topn: number of neighbors per term and model
+    :return: one row per term, with one column per model holding the
+        neighbors, closest first
+        ```
+        term    word2vec                         glove
+        profit  net, loss, operating, ...        profits, revenue, ...
+        ```
+    """
+    _LOG.debug(hprint.to_str("list(kvs) terms topn"))
+    rows = []
+    for term in terms:
+        row = {"term": term}
+        for name, kv in kvs.items():
+            hdbg.dassert_in(
+                term, kv, "Term '%s' has no vector in '%s'", term, name
+            )
+            neighbors = kv.most_similar(term, topn=topn)
+            row[name] = ", ".join(word for word, _ in neighbors)
+        rows.append(row)
+    neighbors_df = pd.DataFrame(rows).set_index("term")
+    _LOG.debug("return=%s", neighbors_df.shape)
+    return neighbors_df
+
+
+# #############################################################################
+# Cell 9.2: Sweep the vector_size and the window of Word2Vec
+# #############################################################################
+
+
+def cell9_2_train_word2vec(
+    texts: List[List[str]], vector_size: int, window: int
+) -> gensim.models.Word2Vec:
+    """
+    Train `Word2Vec` with the settings of Cell 3.1, except 2 of them.
+
+    Only `vector_size` and `window` change. The other settings are the ones
+    of Cell 3.1: skip-gram, `min_count=2`, 30 epochs, and 1 worker with
+    `seed=42`, so that every run is reproducible.
+
+    :param texts: tokenized sentences to train on
+    :param vector_size: number of dimensions of each word vector
+    :param window: largest distance between a word and its context words
+    :return: trained model
+    """
+    _LOG.debug(hprint.to_str("len(texts) vector_size window"))
+    w2v = gensim.models.Word2Vec(
+        sentences=texts,
+        vector_size=vector_size,
+        window=window,
+        min_count=2,
+        sg=1,
+        epochs=30,
+        workers=1,
+        seed=42,
+    )
+    _LOG.debug("return=%s", w2v)
+    return w2v
+
+
+def _fit_mean_vector_logreg(
+    kv: gensim.models.KeyedVectors, texts: List[List[str]], labels: pd.Series
+) -> sklearn.pipeline.Pipeline:
+    """
+    Fit the pipeline of Cell 4.2 on the mean vectors of `texts`.
+
+    :param kv: word vectors
+    :param texts: tokenized sentences
+    :param labels: label of each sentence of `texts`
+    :return: fitted `StandardScaler` plus logistic regression
+    """
+    _LOG.debug(hprint.to_str("len(texts)"))
+    hdbg.dassert_eq(len(texts), len(labels), "One label per sentence")
+    features, _ = _build_mean_vectors(kv, texts)
+    # Same scaler and default logistic regression as Cell 4.2.
+    clf = sklearn.pipeline.make_pipeline(
+        sklearn.preprocessing.StandardScaler(),
+        sklearn.linear_model.LogisticRegression(max_iter=1000),
+    )
+    clf.fit(features, labels)
+    return clf
+
+
+def cell9_2_sweep_word2vec(
+    fit_texts: List[List[str]],
+    y_fit: pd.Series,
+    val_texts: List[List[str]],
+    y_val: pd.Series,
+    vector_sizes: List[int],
+    windows: List[int],
+) -> pd.DataFrame:
+    """
+    Score every setting of `vector_size` and `window` on a validation split.
+
+    For each setting, `Word2Vec` and the logistic regression are fit on the
+    fit part only, so that the validation sentences stay unseen, as the test
+    sentences are. The test set is never used here.
+
+    :param fit_texts: tokenized sentences used to fit the models
+    :param y_fit: labels of `fit_texts`
+    :param val_texts: tokenized sentences used to score the models
+    :param y_val: labels of `val_texts`
+    :param vector_sizes: values of `vector_size` to try
+    :param windows: values of `window` to try
+    :return: one row per setting, in the order of the grid
+        ```
+        vector_size  window  val_accuracy  val_macro_f1
+        50           3       0.650         0.512
+        ```
+    """
+    _LOG.debug(
+        hprint.to_str("len(fit_texts) len(val_texts) vector_sizes windows")
+    )
+    rows = []
+    for vector_size in vector_sizes:
+        for window in windows:
+            _LOG.info(
+                "Setting vector_size='%s' window='%s'", vector_size, window
+            )
+            w2v = cell9_2_train_word2vec(fit_texts, vector_size, window)
+            clf = _fit_mean_vector_logreg(w2v.wv, fit_texts, y_fit)
+            # Score the setting on the validation part.
+            X_val, _ = _build_mean_vectors(w2v.wv, val_texts)
+            scores_df = cell5_2_build_results_table(
+                y_val, {"val": clf.predict(X_val)}
+            )
+            rows.append(
+                {
+                    "vector_size": vector_size,
+                    "window": window,
+                    "val_accuracy": scores_df.loc["val", "accuracy"],
+                    "val_macro_f1": scores_df.loc["val", "macro_f1"],
+                }
+            )
+    sweep_df = pd.DataFrame(rows).set_index(["vector_size", "window"])
+    _LOG.debug("return=%s", sweep_df.shape)
+    return sweep_df
 
 
 # #############################################################################
@@ -1010,6 +1298,33 @@ def cell6_3_most_similar_to_df(
 # #############################################################################
 
 
+def _build_mean_vectors(
+    kv: gensim.models.KeyedVectors, texts: List[List[str]]
+) -> Tuple[np.ndarray, int]:
+    """
+    Compute the mean word vector of each sentence, without logging the count.
+
+    The words that are not in the vocabulary of `kv` are skipped. A sentence
+    with no word in the vocabulary gets the zero vector.
+
+    :param kv: word vectors
+    :param texts: tokenized sentences
+    :return: array with one row per sentence and `kv.vector_size` columns,
+        and the number of sentences that got the zero vector
+    """
+    _LOG.debug("len(texts)='%s'", len(texts))
+    n_dims = kv.vector_size
+    vectors: np.ndarray = np.zeros((len(texts), n_dims), dtype=np.float32)
+    n_zero = 0
+    for i, tokens in enumerate(texts):
+        known = [token for token in tokens if token in kv]
+        if known:
+            vectors[i] = kv.get_mean_vector(known)
+        else:
+            n_zero += 1
+    return vectors, n_zero
+
+
 def cell9_2_build_mean_vectors(
     kv: gensim.models.KeyedVectors, texts: List[List[str]]
 ) -> np.ndarray:
@@ -1025,15 +1340,7 @@ def cell9_2_build_mean_vectors(
     :return: array with one row per sentence and `kv.vector_size` columns
     """
     _LOG.debug(hprint.to_str("len(texts)"))
-    n_dims = kv.vector_size
-    vectors: np.ndarray = np.zeros((len(texts), n_dims), dtype=np.float32)
-    n_zero = 0
-    for i, tokens in enumerate(texts):
-        known = [token for token in tokens if token in kv]
-        if known:
-            vectors[i] = kv.get_mean_vector(known)
-        else:
-            n_zero += 1
+    vectors, n_zero = _build_mean_vectors(kv, texts)
     _LOG.info("Sentences with no known word: '%s'", n_zero)
     _LOG.debug("return=%s", vectors.shape)
     return vectors

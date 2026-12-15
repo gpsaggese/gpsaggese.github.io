@@ -103,7 +103,7 @@ The research notebook `financial_sentiment.research.ipynb` and paired `.py` reru
 
 ## Course requirement check and remaining delivery gaps
 
-The [class guide](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md) requires local Python/Jupyter work, Docker execution, prescribed issue/branch/PR organization and a 10–20 minute walkthrough video. The listed grading categories total 40 points: completeness 10 and six 5-point categories covering Docker, documentation, complexity, code, PRs and understanding. The [research idea](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Train_Financial_Sentinment_Analysis_Using_Prices.md) asks for later-period price-label comparisons including FinBERT, momentum and Loughran–McDonald, multiple horizons and move attribution with an unexplained option and independently checked false attribution.
+The [class guide](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md) requires local Python/Jupyter work, Docker execution, prescribed issue/branch/PR organization and a 10–20 minute walkthrough video. The listed grading categories total 40 points: completeness 10 and six 5-point categories covering Docker, documentation, complexity, code, PRs and understanding. The [research idea](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Train_Financial_Sentinment_Analysis_Using_Prices.md) asks for later-period price-label comparisons including FinBERT, momentum and Loughran–McDonald, multiple horizons and move attribution with an unexplained option and independently checked false attribution.
 
 | Requirement | Current evidence | Remaining work |
 | --- | --- | --- |

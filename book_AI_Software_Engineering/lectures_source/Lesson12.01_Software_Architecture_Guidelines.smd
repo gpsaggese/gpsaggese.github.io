@@ -729,7 +729,7 @@ caption=Allowed imports point down the package hierarchy (blue), and an upward e
 * Checking the Hierarchy in CI
 // From: .claude/skills/architecture.rules.md:92 '## `ARCH1.3`: Enforce Dependency Direction'
 // From: helpers_root/docs/tools/codebase/all.import_check.reference.md:19 '# show_imports'
-// From: research/ideas/draft.Code_Visualization.md:35 '## Research Topics'
+// From: research/ideas/Code_Visualization.md:35 '## Research Topics'
 // From: book_AI_Software_Engineering/lectures_source/Lesson11.01_Planning_Software.smd:605 '* Architecture Rules During Planning'
 
 - @Problem@: a rule that no check enforces holds only until the next agent run
@@ -1114,7 +1114,7 @@ caption=Intended and actual imports agree (gray), except one import found only i
 
 * Which Choices Deserve a Record
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:293 '* Architecture Decision Records'
-// From: .claude/skills/project.rules.md:375 '## Record Every Non-Obvious Choice'
+// From: .claude/skills/sw_project.rules.md:375 '## Record Every Non-Obvious Choice'
 
 - @Remark@: the format of a decision record is covered in detail in Lesson
   08.01
@@ -1194,9 +1194,9 @@ caption=Intended and actual imports agree (gray), except one import found only i
   boundary is the cheapest place to cut a service later
 
 * What AI Adds to an Architecture Decision
-// From: research/ideas/draft.AI_Architecture_Decision_Support.md:8 '## Core Idea'
-// From: research/ideas/draft.AI_Architecture_Decision_Support.md:49 '## Research Topics'
-// From: research/ideas/draft.AI_Technical_Debt_Management.md:8 '## Core Idea'
+// From: research/ideas/AI_Architecture_Decision_Support.md:8 '## Core Idea'
+// From: research/ideas/AI_Architecture_Decision_Support.md:49 '## Research Topics'
+// From: research/ideas/AI_Technical_Debt_Management.md:8 '## Core Idea'
 
 - @Techniques@: what an agent does well today
   - Extract the structure of a codebase: modules, coupling, and cycles
@@ -1250,7 +1250,7 @@ caption=Intended and actual imports agree (gray), except one import found only i
 
 * Encoding the Architecture as Rules
 // From: .claude/skills/architecture.rules.md:3 '# ARCH1: Layers and Dependencies'
-// From: .claude/skills/architecture.write_design/SKILL.md:32 '## Split Into Components'
+// From: .claude/skills/sw_project.write_design/SKILL.md:32 '## Split Into Components'
 // From: .claude/skills/skill.add_architecture/SKILL.md:6 '# Goal'
 
 ::: columns
@@ -1260,7 +1260,7 @@ caption=Intended and actual imports agree (gray), except one import found only i
   - `ARCH1` layers, `ARCH2` data flow, `ARCH3` pipelines, `ARCH4` validation
 
 - @Techniques@: the same tags flow through every step
-  - `architecture.write_design` uses them to split a PRD into components
+  - `sw_project.write_design` uses them to split a PRD into components
   - The agent loads them before it organizes code
   - A reviewer cites one, e.g., _"split this module: `ARCH1.4`"_
   - `skill.add_architecture` adds a new rule

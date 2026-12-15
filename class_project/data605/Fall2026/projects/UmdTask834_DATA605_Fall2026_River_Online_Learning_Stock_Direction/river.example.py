@@ -634,3 +634,5 @@ pd.DataFrame(skill).T.round(3)
 # transparent, I chose these 8 stocks in 2026, and they include NVDA, MSFT, and
 # AAPL, which inflates every strategy's absolute return; overall, the comparisons
 # between strategies on the same stocks remain fair.
+
+# %%

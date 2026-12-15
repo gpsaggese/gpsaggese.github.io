@@ -36,6 +36,7 @@ pytest research/agentic_data_science/bakeoff/test
 | `benchmark_sample.json` | Fixed task sample used by every run |
 | `task_agents.py` | Agents that answer benchmark tasks |
 | `run_benchmarks.py` | Run agents on the benchmarks and summarize |
+| `da_agent_port.py` | DA-Agent's prompt, actions and loop, run without Docker |
 | `data/` | local cache for real datasets (not committed) |
 | `results/` | run outputs (not committed) |
 
@@ -111,10 +112,13 @@ Limits to keep in mind when reading results:
 | :------------ | :-------------------------------------- | :--------------------------------------- |
 | `claude_code` | Claude Code, headless (Agent SDK)       | Claude Code login or `ANTHROPIC_API_KEY` |
 | `smolagents`  | Hugging Face smolagents `CodeAgent`     | `BAKEOFF_MODEL` (LiteLLM id) and its key |
+| `da_agent`    | DA-Agent from DA-Code, run locally      | `BAKEOFF_MODEL` (LiteLLM id) and its key |
+| `open_ds_star`| OpenDsStar, IBM's open DS-STAR          | `BAKEOFF_MODEL`, `pip install OpenDsStar`|
 | `oracle`      | Returns the gold answer (pipeline test) | nothing                                  |
 
 ```bash
-pip install claude-agent-sdk smolagents litellm
+pip install claude-agent-sdk smolagents litellm OpenDsStar
+export BAKEOFF_MODEL=anthropic/claude-sonnet-5   # same model for every agent
 python research/agentic_data_science/bakeoff/run_benchmarks.py --agents oracle --limit 3
 python research/agentic_data_science/bakeoff/run_benchmarks.py --agents claude_code --limit 2
 python research/agentic_data_science/bakeoff/run_benchmarks.py --summary
@@ -125,6 +129,10 @@ tokens, cost, time, error); runs already there are skipped, so an interrupted
 run resumes. `--summary` prints accuracy per agent and benchmark with a 95%
 bootstrap confidence interval. Agents work in `results/work/`, on copies of the
 data files.
+
+DA-Agent normally runs its actions in a Docker container. `da_agent_port.py`
+keeps its prompt, actions and loop (copied from DA-Code, MIT license) and runs
+the actions in the task's working directory instead, so no Docker is needed.
 
 ## Adding an agent
 

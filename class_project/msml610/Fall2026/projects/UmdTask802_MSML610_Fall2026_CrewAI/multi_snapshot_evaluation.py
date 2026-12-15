@@ -5,14 +5,13 @@ Run a reproducible multi-snapshot FRED briefing evaluation.
 import argparse
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 import evaluation
 import fred_tools as ft
-
 
 DEFAULT_CUTOFFS = (
     "2019-06-30",
@@ -32,8 +31,7 @@ def prepare_snapshot(
 
     snapshot_dir = data_dir / cutoff
     expected_paths = [
-        snapshot_dir / f"{series_id}.csv"
-        for series_id in ft.FRED_SERIES
+        snapshot_dir / f"{series_id}.csv" for series_id in ft.FRED_SERIES
     ]
 
     if not force and all(path.exists() for path in expected_paths):
@@ -63,9 +61,7 @@ def summarize_snapshot(
             for series_id, profile in profiles.items()
         },
         "inflation_yoy_pct": statistics["inflation_yoy_pct"],
-        "unemployment_rate_pct": statistics[
-            "unemployment_rate_pct"
-        ],
+        "unemployment_rate_pct": statistics["unemployment_rate_pct"],
         "fed_funds_rate_pct": statistics["fed_funds_rate_pct"],
         "yield_spread_pp": statistics["yield_spread_pp"],
         "yield_curve_sign": statistics["yield_curve_sign"],
@@ -95,11 +91,9 @@ def evaluate_snapshot_outputs(
         baseline_text,
         expected_claims,
     )
-    baseline["all_numeric_claims"] = (
-        evaluation.evaluate_numeric_claims(
-            baseline_text,
-            expected_values,
-        )
+    baseline["all_numeric_claims"] = evaluation.evaluate_numeric_claims(
+        baseline_text,
+        expected_values,
     )
 
     return {
@@ -118,18 +112,13 @@ def aggregate_reports(
         results = [report[method] for report in reports.values()]
         snapshot_count = len(results)
 
-        total_correct = sum(
-            result["correct_claims"] for result in results
-        )
-        total_required = sum(
-            result["required_claims"] for result in results
-        )
+        total_correct = sum(result["correct_claims"] for result in results)
+        total_required = sum(result["required_claims"] for result in results)
 
         methods[method] = {
             "snapshot_count": snapshot_count,
             "mean_accuracy": round(
-                sum(result["accuracy"] for result in results)
-                / snapshot_count,
+                sum(result["accuracy"] for result in results) / snapshot_count,
                 4,
             ),
             "mean_completeness": round(
@@ -167,7 +156,7 @@ def run_crew_for_snapshot(
 
     command = [
         sys.executable,
-        "crewai.example.py",
+        "fred_briefing_crew.py",
         "--data-dir",
         str(data_dir),
         "--download-date",
@@ -184,11 +173,7 @@ def run_crew_for_snapshot(
         env=os.environ.copy(),
     )
 
-    generated_path = (
-        project_dir
-        / "outputs"
-        / f"fred_macro_briefing_{cutoff}.md"
-    )
+    generated_path = project_dir / "outputs" / f"fred_macro_briefing_{cutoff}.md"
     return generated_path.read_text(encoding="utf-8")
 
 
@@ -201,8 +186,10 @@ def render_markdown_summary(
     lines = [
         "# Multi-Snapshot Evaluation",
         "",
-        "| Cutoff | Crew score | Crew completeness | "
-        "Baseline score | Baseline completeness |",
+        (
+            "| Cutoff | Crew score | Crew completeness | "
+            "Baseline score | Baseline completeness |"
+        ),
         "|---|---:|---:|---:|---:|",
     ]
 
@@ -221,8 +208,10 @@ def render_markdown_summary(
             "",
             "## Aggregate Results",
             "",
-            "| Method | Correct | Required | Mean accuracy | "
-            "Mean completeness | Pooled score |",
+            (
+                "| Method | Correct | Required | Mean accuracy | "
+                "Mean completeness | Pooled score |"
+            ),
             "|---|---:|---:|---:|---:|---:|",
         ]
     )
@@ -244,8 +233,10 @@ def render_markdown_summary(
     lines.extend(
         [
             "",
-            "The snapshots use current FRED series truncated at historical "
-            "observation dates. They are not revision-aware ALFRED vintages.",
+            (
+                "The snapshots use current FRED series truncated at historical "
+                "observation dates. They are not revision-aware ALFRED vintages."
+            ),
             "",
         ]
     )
@@ -332,9 +323,7 @@ def main() -> None:
             continue
 
         crew_path = cutoff_output_dir / "crew_briefing.md"
-        baseline_path = (
-            cutoff_output_dir / "single_llm_baseline.md"
-        )
+        baseline_path = cutoff_output_dir / "single_llm_baseline.md"
 
         if args.force or not crew_path.exists():
             crew_text = run_crew_for_snapshot(
@@ -360,9 +349,7 @@ def main() -> None:
                 encoding="utf-8",
             )
         else:
-            baseline_text = baseline_path.read_text(
-                encoding="utf-8"
-            )
+            baseline_text = baseline_path.read_text(encoding="utf-8")
 
         report = evaluate_snapshot_outputs(
             snapshot_dir,

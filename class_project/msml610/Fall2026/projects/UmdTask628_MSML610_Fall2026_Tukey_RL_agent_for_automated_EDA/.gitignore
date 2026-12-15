@@ -16,3 +16,7 @@ test/outcomes/
 # Run directories: source snapshots, provenance and raw outputs of every job.
 # Small final artifacts are copied into `results/` with their run id.
 runs/
+
+# The notebooks' demo checkpoint, downloaded by
+# `tukey_policy.fetch_checkpoint()` (the project commits no binary files).
+checkpoints/*.pt

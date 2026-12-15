@@ -1,0 +1,55 @@
+{
+  "source": "phase_b",
+  "data_dir": "data",
+  "out_dir": "runs/phase_b",
+  "store": "responses/responses.parquet",
+  "turns": [1, 2],
+  "workers": 4,
+  "seed": 0,
+  "max_tokens": 1024,
+  "contestants": [
+    {
+      "model": "llama3.2-3b",
+      "client": {
+        "kind": "ollama",
+        "model": "llama3.2:3b-instruct-q8_0",
+        "base_url": "http://localhost:11434",
+        "num_ctx": 4096
+      },
+      "settings": {
+        "greedy": {"temperature": 0.0, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t0.6": {"temperature": 0.6, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t0.6-topp0.9": {"temperature": 0.6, "top_p": 0.9, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t0.6-minp0.1": {"temperature": 0.6, "top_p": 1.0, "top_k": 0, "min_p": 0.1, "repeat_penalty": 1.0},
+        "t1.0": {"temperature": 1.0, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t1.0-topp0.9": {"temperature": 1.0, "top_p": 0.9, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t1.0-minp0.1": {"temperature": 1.0, "top_p": 1.0, "top_k": 0, "min_p": 0.1, "repeat_penalty": 1.0},
+        "t1.4": {"temperature": 1.4, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t1.4-topp0.9": {"temperature": 1.4, "top_p": 0.9, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t1.4-minp0.1": {"temperature": 1.4, "top_p": 1.0, "top_k": 0, "min_p": 0.1, "repeat_penalty": 1.0},
+        "t1.8": {"temperature": 1.8, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t1.8-topp0.9": {"temperature": 1.8, "top_p": 0.9, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t1.8-minp0.1": {"temperature": 1.8, "top_p": 1.0, "top_k": 0, "min_p": 0.1, "repeat_penalty": 1.0},
+        "t2.2": {"temperature": 2.2, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t2.2-topp0.9": {"temperature": 2.2, "top_p": 0.9, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0},
+        "t2.2-minp0.1": {"temperature": 2.2, "top_p": 1.0, "top_k": 0, "min_p": 0.1, "repeat_penalty": 1.0}
+      },
+      "extra_settings": {
+        "t0.6-topp0.9-seed1": {"temperature": 0.6, "top_p": 0.9, "top_k": 0, "min_p": 0.0, "repeat_penalty": 1.0, "seed": 1}
+      }
+    }
+  ],
+  "extra_pairs": [["llama3.2-3b|t0.6-topp0.9", "llama3.2-3b|t0.6-topp0.9-seed1"]],
+  "judge": {
+    "id": "qwen2.5-7b",
+    "client": {
+      "kind": "ollama",
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "base_url": "http://localhost:11434",
+      "num_ctx": 12288
+    },
+    "max_tokens": 1024,
+    "turns": [1],
+    "questions_per_pair": 8
+  }
+}

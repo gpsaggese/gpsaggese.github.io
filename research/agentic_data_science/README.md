@@ -30,7 +30,7 @@
 
 - [ ] research/agentic_data_science/sota_eda.md
 
-- https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.Comparison_of_Data_Science_Agents.md
+- https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Comparison_of_Data_Science_Agents.md
   - Solution https://github.com/gpsaggese/gpsaggese.github.io/issues/403
   - ./class_project/data605/Spring2026/projects/UmdTask403_DATA605_Spring2026_Comparison_of_Data_Science_Agents/README.md
 

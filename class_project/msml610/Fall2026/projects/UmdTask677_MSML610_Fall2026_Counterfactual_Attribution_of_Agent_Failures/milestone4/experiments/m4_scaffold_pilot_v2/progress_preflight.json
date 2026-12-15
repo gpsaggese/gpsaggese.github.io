@@ -1,0 +1,18 @@
+{
+  "stage": "m4_scaffold_pilot_v2",
+  "mode": "preflight",
+  "design_sha256": "eb774c45ee8177c57b0fb2dcf0954a3bfb5ce42cc0fb2bc32ed81aa71cdffa01",
+  "jobs_total": 10,
+  "jobs_recorded": 10,
+  "preflight_ok": 10,
+  "completed": 0,
+  "won": 0,
+  "errors": 0,
+  "interrupted_pending": 0,
+  "model_calls": 0,
+  "cost_usd": 0,
+  "elapsed_seconds": 1,
+  "budget": {
+    "api_calls": 0
+  }
+}

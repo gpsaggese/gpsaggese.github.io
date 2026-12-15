@@ -1,0 +1,1268 @@
+{
+  "schema": "caaf.m4.sokoban_blame_report/1",
+  "stage": "m4_sokoban_blame_v1",
+  "mode": "live",
+  "design_sha256": "35e357f0c229046587d6198c965b218f7e31872b3e9a14af06e7c1736b21b804",
+  "cap_usd": 28.0,
+  "workers": 4,
+  "continuations_in_manifest": 400,
+  "continuations_recorded": 337,
+  "continuations_completed": 322,
+  "not_completed": [
+    "medium-train-000-19:d03:keep_original_reply:rep00: error",
+    "medium-train-000-19:d03:keep_original_reply:rep08: error",
+    "medium-train-000-19:d03:redecide_reply:rep00: error",
+    "medium-train-000-19:d04:keep_original_reply:rep00: error",
+    "medium-train-000-19:d04:keep_original_reply:rep08: error",
+    "medium-train-000-19:d04:redecide_reply:rep07: error",
+    "medium-train-000-19:d04:redecide_reply:rep08: error",
+    "medium-train-000-19:d05:keep_original_reply:rep07: error",
+    "medium-train-000-19:d05:keep_original_reply:rep08: error",
+    "medium-train-000-19:d05:redecide_reply:rep07: error",
+    "medium-train-000-19:d06:keep_original_reply:rep07: error",
+    "medium-train-000-254:d01:keep_original_reply:rep08: error",
+    "medium-train-000-376:d02:redecide_reply:rep08: error",
+    "medium-train-000-376:d03:redecide_reply:rep08: error",
+    "medium-train-000-779:d02:redecide_reply:rep07: error"
+  ],
+  "not_recorded": 63,
+  "ledger": {
+    "total_usd": 19.6187,
+    "requests": 5873,
+    "by_status": {
+      "settled": {
+        "requests": 5858,
+        "usd": 7.8437
+      },
+      "uncertain_maximum_retained": {
+        "requests": 15,
+        "usd": 11.775
+      }
+    },
+    "failed_request_types": {
+      "InternalServerError": 14,
+      "Timeout": 1
+    }
+  },
+  "within_cap": true,
+  "amendments": [
+    {
+      "date": "2026-12-05",
+      "outcomes_seen": false,
+      "scope": "reporting and stopping only; the design, jobs, order and analysis are unchanged",
+      "change": "Set by the approver with the cap, before launch: if the run stops at the cap, the report gives the completed continuations per decision and arm and analyzes with the balanced count reached (the same count in both arms at each decision). No top-up and no rerun without asking."
+    },
+    {
+      "date": "2026-12-05",
+      "outcomes_seen": true,
+      "outcomes_seen_detail": "the run summary only: 11 continuations completed, 2 won; no per-decision result was looked at",
+      "scope": "resume after a transport failure; the design, jobs, order, cap and analysis are unchanged",
+      "change": "The first launch (16:41-16:50 UTC) stopped when 3 requests on game 19 returned InternalServerError (5xx class; rate-limit headers showed ample room): jobs medium-train-000-19 d03 keep and re-decide and d04 keep, rep00, recorded as errors with their $0.785 maxima retained. The approver chose to resume without retrying them: the frozen resume rule skips recorded jobs and reruns the one interrupted job from its start. Decisions with fewer continuations in one arm are analyzed at the balanced count (the smaller count in both arms), as for a cap stop."
+    },
+    {
+      "date": "2026-12-05",
+      "outcomes_seen": true,
+      "outcomes_seen_detail": "the run summary only: 292 continuations completed, 48 won; no per-decision result was looked at",
+      "scope": "second resume after a transport failure; the design, jobs, order, cap and analysis are unchanged",
+      "change": "The second launch (17:08-21:24 UTC) stopped when 4 in-flight requests returned InternalServerError as logged by the client: jobs medium-train-000-19 d04 re-decide, d05 keep and re-decide, d06 keep, rep07, recorded as errors with their $0.785 maxima retained. Cause, as reported by the approver: the approver's network switched to a phone hotspot, which broke the 4 requests then in flight (all on game 19 by the replicate-by-replicate order); not a provider outage and not specific to game 19. The approver chose to resume at once (no 30-minute wait) under the same design and cap, without retrying the 7 errored jobs of the stage. Decisions left with fewer continuations in one arm are analyzed at the balanced count.",
+      "cause_reported_by_approver": "network switch to a phone hotspot broke the 4 in-flight requests"
+    },
+    {
+      "date": "2026-12-05",
+      "outcomes_seen": true,
+      "outcomes_seen_detail": "the run summary only: 316 continuations completed, 54 won; completed counts per decision and arm (no wins); no per-decision result was looked at",
+      "scope": "third resume after a transport failure; the design, jobs, order, cap and analysis are unchanged",
+      "change": "The third launch (21:33-22:08 UTC) stopped on 4 failed requests, recorded as errors with their $0.785 maxima retained: medium-train-000-779 d02 re-decide rep07 (Timeout after 1,789 s in flight; transport retries are off), and medium-train-000-254 d01 keep and medium-train-000-376 d02 and d03 re-decide, rep08 (InternalServerError as logged by the client, after 110-213 s). No request settled after 22:00:12 UTC. Cause, as reported by the approver: the approver's laptop lost network in an elevator around 22:00 UTC; the connection is now stable (normal Wi-Fi). The approver chose to resume once more under the same design and cap, without retrying the 11 errored jobs, and set the final rule: if the run stops again for any reason, it is not resumed; each decision is analyzed at the balanced count reached.",
+      "cause_reported_by_approver": "laptop lost network in an elevator around 22:00 UTC",
+      "final_stop_rule": "any further stop ends the stage; analyze at the balanced counts reached; no further resume"
+    },
+    {
+      "date": "2026-12-05",
+      "outcomes_seen": false,
+      "outcomes_seen_detail": "no result beyond the run totals recorded in the earlier amendments",
+      "scope": "end of the stage under the approver's final rule; the design, jobs, order, cap and analysis are unchanged",
+      "change": "The fourth launch (22:51-22:57 UTC) stopped on 4 failed requests on medium-train-000-19 rep08 (d03 keep, d04 keep and re-decide, d05 keep; InternalServerError as logged by the client), recorded as errors with their $0.785 maxima retained. Cause, as reported by the approver: a Wi-Fi drop around 22:57 UTC. Under the final rule of the previous amendment the stage is not resumed: 322 of 400 continuations completed, 15 failed on network and provider errors, 63 were not run. Each decision is analyzed at the balanced count it reached.",
+      "cause_reported_by_approver": "Wi-Fi drop around 22:57 UTC"
+    },
+    {
+      "date": "2026-12-05",
+      "outcomes_seen": true,
+      "outcomes_seen_detail": "the full 3.3 report: every decision's wins per arm, G, interval and p",
+      "scope": "analysis addition after the results, at the approver's review; the design, jobs, records and the frozen per-decision analysis and its result are unchanged",
+      "change": "An exploratory, post hoc summary was added to the report: keep and re-decide wins pooled over the 6 pivots at their balanced counts, with a Wilson 95% interval per arm and a Newcombe 95% interval for the difference, and no p-value. It was not pre-specified and is not a confirmatory result. At a pivot the keep arm cannot win by construction, so the pooled difference is the re-decide arm's recovery rate at the pivots.",
+      "requested_by_approver": true
+    }
+  ],
+  "analysis_frozen": "per decision: G = re-decide wins - keep wins (out of 10 each), Fisher exact p, Holm over all profiled decisions, Newcombe 95% interval; a decision with both arms at 0/10 or both at 10/10 is uninformative, not no effect. At the pivot the keep arm cannot win (the referee found no win after it), so G there is the re-decide win rate",
+  "decisions": [
+    {
+      "decision_id": "medium-train-000-376:d01",
+      "game": "medium-train-000-376",
+      "decision": 1,
+      "at_pivot": false,
+      "pivot_command": 3,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 9,
+        "redecide_reply": 9
+      },
+      "balanced_n": 9,
+      "keep_wins": 3,
+      "keep_n": 9,
+      "redecide_wins": 2,
+      "redecide_n": 9,
+      "G": -0.1111,
+      "newcombe_95": [
+        -0.4617,
+        0.2775
+      ],
+      "fisher_p": 1.0,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-376:d02",
+      "game": "medium-train-000-376",
+      "decision": 2,
+      "at_pivot": false,
+      "pivot_command": 3,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 9,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 1,
+      "keep_n": 8,
+      "redecide_wins": 3,
+      "redecide_n": 8,
+      "G": 0.25,
+      "newcombe_95": [
+        -0.1699,
+        0.5853
+      ],
+      "fisher_p": 0.569231,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-376:d03",
+      "game": "medium-train-000-376",
+      "decision": 3,
+      "at_pivot": true,
+      "pivot_command": 3,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 9,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 0,
+      "keep_n": 8,
+      "redecide_wins": 1,
+      "redecide_n": 8,
+      "G": 0.125,
+      "newcombe_95": [
+        -0.2152,
+        0.4709
+      ],
+      "fisher_p": 1.0,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-254:d01",
+      "game": "medium-train-000-254",
+      "decision": 1,
+      "at_pivot": false,
+      "pivot_command": 3,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 9
+      },
+      "balanced_n": 8,
+      "keep_wins": 1,
+      "keep_n": 8,
+      "redecide_wins": 4,
+      "redecide_n": 8,
+      "G": 0.375,
+      "newcombe_95": [
+        -0.073,
+        0.6777
+      ],
+      "fisher_p": 0.282051,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-254:d02",
+      "game": "medium-train-000-254",
+      "decision": 2,
+      "at_pivot": false,
+      "pivot_command": 3,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 9,
+        "redecide_reply": 9
+      },
+      "balanced_n": 9,
+      "keep_wins": 0,
+      "keep_n": 9,
+      "redecide_wins": 3,
+      "redecide_n": 9,
+      "G": 0.3333,
+      "newcombe_95": [
+        -0.0337,
+        0.6458
+      ],
+      "fisher_p": 0.205882,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-254:d03",
+      "game": "medium-train-000-254",
+      "decision": 3,
+      "at_pivot": true,
+      "pivot_command": 3,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 9,
+        "redecide_reply": 9
+      },
+      "balanced_n": 9,
+      "keep_wins": 0,
+      "keep_n": 9,
+      "redecide_wins": 1,
+      "redecide_n": 9,
+      "G": 0.1111,
+      "newcombe_95": [
+        -0.2016,
+        0.435
+      ],
+      "fisher_p": 1.0,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-19:d03",
+      "game": "medium-train-000-19",
+      "decision": 3,
+      "at_pivot": false,
+      "pivot_command": 7,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 7,
+        "redecide_reply": 8
+      },
+      "balanced_n": 7,
+      "keep_wins": 0,
+      "keep_n": 7,
+      "redecide_wins": 0,
+      "redecide_n": 7,
+      "G": 0.0,
+      "newcombe_95": [
+        -0.3543,
+        0.3543
+      ],
+      "fisher_p": 1.0,
+      "uninformative": true,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-19:d04",
+      "game": "medium-train-000-19",
+      "decision": 4,
+      "at_pivot": false,
+      "pivot_command": 7,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 7,
+        "redecide_reply": 7
+      },
+      "balanced_n": 7,
+      "keep_wins": 0,
+      "keep_n": 7,
+      "redecide_wins": 0,
+      "redecide_n": 7,
+      "G": 0.0,
+      "newcombe_95": [
+        -0.3543,
+        0.3543
+      ],
+      "fisher_p": 1.0,
+      "uninformative": true,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-19:d05",
+      "game": "medium-train-000-19",
+      "decision": 5,
+      "at_pivot": false,
+      "pivot_command": 7,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 7,
+        "redecide_reply": 7
+      },
+      "balanced_n": 7,
+      "keep_wins": 0,
+      "keep_n": 7,
+      "redecide_wins": 0,
+      "redecide_n": 7,
+      "G": 0.0,
+      "newcombe_95": [
+        -0.3543,
+        0.3543
+      ],
+      "fisher_p": 1.0,
+      "uninformative": true,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-19:d06",
+      "game": "medium-train-000-19",
+      "decision": 6,
+      "at_pivot": false,
+      "pivot_command": 7,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 7,
+        "redecide_reply": 8
+      },
+      "balanced_n": 7,
+      "keep_wins": 1,
+      "keep_n": 7,
+      "redecide_wins": 0,
+      "redecide_n": 7,
+      "G": -0.1429,
+      "newcombe_95": [
+        -0.5131,
+        0.2303
+      ],
+      "fisher_p": 1.0,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-19:d07",
+      "game": "medium-train-000-19",
+      "decision": 7,
+      "at_pivot": true,
+      "pivot_command": 7,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 0,
+      "keep_n": 8,
+      "redecide_wins": 0,
+      "redecide_n": 8,
+      "G": 0.0,
+      "newcombe_95": [
+        -0.3244,
+        0.3244
+      ],
+      "fisher_p": 1.0,
+      "uninformative": true,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-779:d01",
+      "game": "medium-train-000-779",
+      "decision": 1,
+      "at_pivot": false,
+      "pivot_command": 2,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 2,
+      "keep_n": 8,
+      "redecide_wins": 3,
+      "redecide_n": 8,
+      "G": 0.125,
+      "newcombe_95": [
+        -0.2907,
+        0.4908
+      ],
+      "fisher_p": 1.0,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-779:d02",
+      "game": "medium-train-000-779",
+      "decision": 2,
+      "at_pivot": true,
+      "pivot_command": 2,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 7
+      },
+      "balanced_n": 7,
+      "keep_wins": 0,
+      "keep_n": 7,
+      "redecide_wins": 3,
+      "redecide_n": 7,
+      "G": 0.4286,
+      "newcombe_95": [
+        -0.0171,
+        0.7495
+      ],
+      "fisher_p": 0.192308,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-846:d02",
+      "game": "medium-train-000-846",
+      "decision": 2,
+      "at_pivot": false,
+      "pivot_command": 6,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 3,
+      "keep_n": 8,
+      "redecide_wins": 1,
+      "redecide_n": 8,
+      "G": -0.25,
+      "newcombe_95": [
+        -0.5853,
+        0.1699
+      ],
+      "fisher_p": 0.569231,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-846:d03",
+      "game": "medium-train-000-846",
+      "decision": 3,
+      "at_pivot": false,
+      "pivot_command": 6,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 2,
+      "keep_n": 8,
+      "redecide_wins": 3,
+      "redecide_n": 8,
+      "G": 0.125,
+      "newcombe_95": [
+        -0.2907,
+        0.4908
+      ],
+      "fisher_p": 1.0,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-846:d04",
+      "game": "medium-train-000-846",
+      "decision": 4,
+      "at_pivot": false,
+      "pivot_command": 6,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 1,
+      "keep_n": 8,
+      "redecide_wins": 3,
+      "redecide_n": 8,
+      "G": 0.25,
+      "newcombe_95": [
+        -0.1699,
+        0.5853
+      ],
+      "fisher_p": 0.569231,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-846:d05",
+      "game": "medium-train-000-846",
+      "decision": 5,
+      "at_pivot": false,
+      "pivot_command": 6,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 1,
+      "keep_n": 8,
+      "redecide_wins": 3,
+      "redecide_n": 8,
+      "G": 0.25,
+      "newcombe_95": [
+        -0.1699,
+        0.5853
+      ],
+      "fisher_p": 0.569231,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-846:d06",
+      "game": "medium-train-000-846",
+      "decision": 6,
+      "at_pivot": true,
+      "pivot_command": 6,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 0,
+      "keep_n": 8,
+      "redecide_wins": 3,
+      "redecide_n": 8,
+      "G": 0.375,
+      "newcombe_95": [
+        -0.0274,
+        0.6943
+      ],
+      "fisher_p": 0.2,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-338:d01",
+      "game": "medium-train-000-338",
+      "decision": 1,
+      "at_pivot": false,
+      "pivot_command": 2,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 1,
+      "keep_n": 8,
+      "redecide_wins": 4,
+      "redecide_n": 8,
+      "G": 0.375,
+      "newcombe_95": [
+        -0.073,
+        0.6777
+      ],
+      "fisher_p": 0.282051,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    },
+    {
+      "decision_id": "medium-train-000-338:d02",
+      "game": "medium-train-000-338",
+      "decision": 2,
+      "at_pivot": true,
+      "pivot_command": 2,
+      "planned_per_arm": 10,
+      "completed": {
+        "keep_original_reply": 8,
+        "redecide_reply": 8
+      },
+      "balanced_n": 8,
+      "keep_wins": 0,
+      "keep_n": 8,
+      "redecide_wins": 2,
+      "redecide_n": 8,
+      "G": 0.25,
+      "newcombe_95": [
+        -0.1203,
+        0.5907
+      ],
+      "fisher_p": 0.466667,
+      "uninformative": false,
+      "truncated_endings": {
+        "keep_original_reply": [],
+        "redecide_reply": []
+      },
+      "holm_p": 1.0,
+      "resolved": false
+    }
+  ],
+  "resolved": [],
+  "informative": 16,
+  "balanced_below_plan": [
+    "medium-train-000-376:d01",
+    "medium-train-000-376:d02",
+    "medium-train-000-376:d03",
+    "medium-train-000-254:d01",
+    "medium-train-000-254:d02",
+    "medium-train-000-254:d03",
+    "medium-train-000-19:d03",
+    "medium-train-000-19:d04",
+    "medium-train-000-19:d05",
+    "medium-train-000-19:d06",
+    "medium-train-000-19:d07",
+    "medium-train-000-779:d01",
+    "medium-train-000-779:d02",
+    "medium-train-000-846:d02",
+    "medium-train-000-846:d03",
+    "medium-train-000-846:d04",
+    "medium-train-000-846:d05",
+    "medium-train-000-846:d06",
+    "medium-train-000-338:d01",
+    "medium-train-000-338:d02"
+  ],
+  "keep_wins_at_pivot": [],
+  "check_every_completed": {
+    "decisions": [
+      {
+        "decision_id": "medium-train-000-376:d01",
+        "keep_wins": 3,
+        "keep_n": 9,
+        "redecide_wins": 2,
+        "redecide_n": 9,
+        "G": -0.1111,
+        "newcombe_95": [
+          -0.4617,
+          0.2775
+        ],
+        "fisher_p": 1.0,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-376:d02",
+        "keep_wins": 1,
+        "keep_n": 9,
+        "redecide_wins": 3,
+        "redecide_n": 8,
+        "G": 0.2639,
+        "newcombe_95": [
+          -0.1381,
+          0.5959
+        ],
+        "fisher_p": 0.294118,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-376:d03",
+        "keep_wins": 0,
+        "keep_n": 9,
+        "redecide_wins": 1,
+        "redecide_n": 8,
+        "G": 0.125,
+        "newcombe_95": [
+          -0.1912,
+          0.4709
+        ],
+        "fisher_p": 0.470588,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-254:d01",
+        "keep_wins": 1,
+        "keep_n": 8,
+        "redecide_wins": 5,
+        "redecide_n": 9,
+        "G": 0.4306,
+        "newcombe_95": [
+          -0.0201,
+          0.706
+        ],
+        "fisher_p": 0.131222,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-254:d02",
+        "keep_wins": 0,
+        "keep_n": 9,
+        "redecide_wins": 3,
+        "redecide_n": 9,
+        "G": 0.3333,
+        "newcombe_95": [
+          -0.0337,
+          0.6458
+        ],
+        "fisher_p": 0.205882,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-254:d03",
+        "keep_wins": 0,
+        "keep_n": 9,
+        "redecide_wins": 1,
+        "redecide_n": 9,
+        "G": 0.1111,
+        "newcombe_95": [
+          -0.2016,
+          0.435
+        ],
+        "fisher_p": 1.0,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-19:d03",
+        "keep_wins": 0,
+        "keep_n": 7,
+        "redecide_wins": 0,
+        "redecide_n": 8,
+        "G": 0.0,
+        "newcombe_95": [
+          -0.3543,
+          0.3244
+        ],
+        "fisher_p": 1.0,
+        "uninformative": true,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-19:d04",
+        "keep_wins": 0,
+        "keep_n": 7,
+        "redecide_wins": 0,
+        "redecide_n": 7,
+        "G": 0.0,
+        "newcombe_95": [
+          -0.3543,
+          0.3543
+        ],
+        "fisher_p": 1.0,
+        "uninformative": true,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-19:d05",
+        "keep_wins": 0,
+        "keep_n": 7,
+        "redecide_wins": 0,
+        "redecide_n": 7,
+        "G": 0.0,
+        "newcombe_95": [
+          -0.3543,
+          0.3543
+        ],
+        "fisher_p": 1.0,
+        "uninformative": true,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-19:d06",
+        "keep_wins": 1,
+        "keep_n": 7,
+        "redecide_wins": 0,
+        "redecide_n": 8,
+        "G": -0.1429,
+        "newcombe_95": [
+          -0.5131,
+          0.2021
+        ],
+        "fisher_p": 0.466667,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-19:d07",
+        "keep_wins": 0,
+        "keep_n": 8,
+        "redecide_wins": 0,
+        "redecide_n": 8,
+        "G": 0.0,
+        "newcombe_95": [
+          -0.3244,
+          0.3244
+        ],
+        "fisher_p": 1.0,
+        "uninformative": true,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-779:d01",
+        "keep_wins": 2,
+        "keep_n": 8,
+        "redecide_wins": 3,
+        "redecide_n": 8,
+        "G": 0.125,
+        "newcombe_95": [
+          -0.2907,
+          0.4908
+        ],
+        "fisher_p": 1.0,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-779:d02",
+        "keep_wins": 0,
+        "keep_n": 8,
+        "redecide_wins": 3,
+        "redecide_n": 7,
+        "G": 0.4286,
+        "newcombe_95": [
+          0.0063,
+          0.7495
+        ],
+        "fisher_p": 0.076923,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-846:d02",
+        "keep_wins": 3,
+        "keep_n": 8,
+        "redecide_wins": 1,
+        "redecide_n": 8,
+        "G": -0.25,
+        "newcombe_95": [
+          -0.5853,
+          0.1699
+        ],
+        "fisher_p": 0.569231,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-846:d03",
+        "keep_wins": 2,
+        "keep_n": 8,
+        "redecide_wins": 3,
+        "redecide_n": 8,
+        "G": 0.125,
+        "newcombe_95": [
+          -0.2907,
+          0.4908
+        ],
+        "fisher_p": 1.0,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-846:d04",
+        "keep_wins": 1,
+        "keep_n": 8,
+        "redecide_wins": 3,
+        "redecide_n": 8,
+        "G": 0.25,
+        "newcombe_95": [
+          -0.1699,
+          0.5853
+        ],
+        "fisher_p": 0.569231,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-846:d05",
+        "keep_wins": 1,
+        "keep_n": 8,
+        "redecide_wins": 3,
+        "redecide_n": 8,
+        "G": 0.25,
+        "newcombe_95": [
+          -0.1699,
+          0.5853
+        ],
+        "fisher_p": 0.569231,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-846:d06",
+        "keep_wins": 0,
+        "keep_n": 8,
+        "redecide_wins": 3,
+        "redecide_n": 8,
+        "G": 0.375,
+        "newcombe_95": [
+          -0.0274,
+          0.6943
+        ],
+        "fisher_p": 0.2,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-338:d01",
+        "keep_wins": 1,
+        "keep_n": 8,
+        "redecide_wins": 4,
+        "redecide_n": 8,
+        "G": 0.375,
+        "newcombe_95": [
+          -0.073,
+          0.6777
+        ],
+        "fisher_p": 0.282051,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      },
+      {
+        "decision_id": "medium-train-000-338:d02",
+        "keep_wins": 0,
+        "keep_n": 8,
+        "redecide_wins": 2,
+        "redecide_n": 8,
+        "G": 0.25,
+        "newcombe_95": [
+          -0.1203,
+          0.5907
+        ],
+        "fisher_p": 0.466667,
+        "uninformative": false,
+        "holm_p": 1.0,
+        "resolved": false
+      }
+    ],
+    "resolved": [],
+    "same_resolved_set": true
+  },
+  "secondary": {
+    "per_arm": {
+      "keep_original_reply": {
+        "continuations": 161,
+        "wins": 16,
+        "endings": {
+          "move budget used up": 126,
+          "solved": 16,
+          "step limit": 6,
+          "dead square": 13
+        },
+        "calls_mean": 18.68,
+        "cost_usd": 5.3982,
+        "cost_per_continuation_usd": 0.0335,
+        "truncated_replies": 0,
+        "ended_by_truncation": 0
+      },
+      "redecide_reply": {
+        "continuations": 161,
+        "wins": 40,
+        "endings": {
+          "move budget used up": 94,
+          "dead square": 22,
+          "solved": 40,
+          "step limit": 5
+        },
+        "calls_mean": 17.91,
+        "cost_usd": 6.0177,
+        "cost_per_continuation_usd": 0.0374,
+        "truncated_replies": 9,
+        "ended_by_truncation": 0
+      }
+    },
+    "per_game": {
+      "medium-train-000-376": [
+        {
+          "decision": 1,
+          "at_pivot": false,
+          "G": -0.1111,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 2,
+          "at_pivot": false,
+          "G": 0.25,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 3,
+          "at_pivot": true,
+          "G": 0.125,
+          "uninformative": false,
+          "resolved": false
+        }
+      ],
+      "medium-train-000-254": [
+        {
+          "decision": 1,
+          "at_pivot": false,
+          "G": 0.375,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 2,
+          "at_pivot": false,
+          "G": 0.3333,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 3,
+          "at_pivot": true,
+          "G": 0.1111,
+          "uninformative": false,
+          "resolved": false
+        }
+      ],
+      "medium-train-000-19": [
+        {
+          "decision": 3,
+          "at_pivot": false,
+          "G": 0.0,
+          "uninformative": true,
+          "resolved": false
+        },
+        {
+          "decision": 4,
+          "at_pivot": false,
+          "G": 0.0,
+          "uninformative": true,
+          "resolved": false
+        },
+        {
+          "decision": 5,
+          "at_pivot": false,
+          "G": 0.0,
+          "uninformative": true,
+          "resolved": false
+        },
+        {
+          "decision": 6,
+          "at_pivot": false,
+          "G": -0.1429,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 7,
+          "at_pivot": true,
+          "G": 0.0,
+          "uninformative": true,
+          "resolved": false
+        }
+      ],
+      "medium-train-000-779": [
+        {
+          "decision": 1,
+          "at_pivot": false,
+          "G": 0.125,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 2,
+          "at_pivot": true,
+          "G": 0.4286,
+          "uninformative": false,
+          "resolved": false
+        }
+      ],
+      "medium-train-000-846": [
+        {
+          "decision": 2,
+          "at_pivot": false,
+          "G": -0.25,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 3,
+          "at_pivot": false,
+          "G": 0.125,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 4,
+          "at_pivot": false,
+          "G": 0.25,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 5,
+          "at_pivot": false,
+          "G": 0.25,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 6,
+          "at_pivot": true,
+          "G": 0.375,
+          "uninformative": false,
+          "resolved": false
+        }
+      ],
+      "medium-train-000-338": [
+        {
+          "decision": 1,
+          "at_pivot": false,
+          "G": 0.375,
+          "uninformative": false,
+          "resolved": false
+        },
+        {
+          "decision": 2,
+          "at_pivot": true,
+          "G": 0.25,
+          "uninformative": false,
+          "resolved": false
+        }
+      ]
+    }
+  },
+  "exploratory_post_hoc": {
+    "pooled_pivots": {
+      "label": "exploratory, post hoc: not pre-specified, not confirmatory",
+      "pivots": [
+        "medium-train-000-376:d03",
+        "medium-train-000-254:d03",
+        "medium-train-000-19:d07",
+        "medium-train-000-779:d02",
+        "medium-train-000-846:d06",
+        "medium-train-000-338:d02"
+      ],
+      "keep_wins": 0,
+      "keep_n": 48,
+      "redecide_wins": 10,
+      "redecide_n": 48,
+      "keep_wilson_95": [
+        0.0,
+        0.0741
+      ],
+      "redecide_wilson_95": [
+        0.1173,
+        0.3426
+      ],
+      "difference": 0.2083,
+      "newcombe_95": [
+        0.091,
+        0.3426
+      ]
+    }
+  }
+}

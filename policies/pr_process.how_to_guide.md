@@ -64,7 +64,7 @@
   - If it fails with `not our ref`, see
     [`sync_helpers_submodule.how_to_guide.md`](sync_helpers_submodule.how_to_guide.md)
 - If you are not a collaborator on the repo, use the fork steps in
-  [`how_to_contribute.md`](../class_project/how_to_contribute.md) instead
+  [`fork_and_pr.how_to_guide.md`](fork_and_pr.how_to_guide.md) instead
 
 ## 5. Work in Small Steps
 
@@ -85,7 +85,7 @@
   - **Notebooks**: `notebook.rules.md`, templates `notebook.template.ipynb` and
     `notebook_utils_template.py`
   - **Markdown**: `markdown.rules.md` and `text.rules.md`
-  - **Master plan**: `auto_task.rules.md`, template `auto_task.template.md`
+  - **Master plan**: `task.rules.md`, template `task.template.md`
   - Rules are in `.claude/skills/`, templates in `.claude/templates/`
 - Put all the code in a `_utils.py` file, with a notebook that shows it (one of
   GP's musts)
