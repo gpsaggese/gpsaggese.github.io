@@ -118,9 +118,10 @@ The checkpoint stores and ledgers are too large for the repository, so the
 published record is the frozen manifest, the results and the report, and every
 report rebuilds from those with no API calls.
 
-- The M1 store archive is on
-  [Google Drive](https://drive.google.com/drive/folders/1LUvrqmsK3RAW-YqEDqNxw_61YBbmCBMZ),
-  with its sha256 in that folder's `README.txt`
+- The M1 store archive is in the project's
+  [Google Drive folder](https://drive.google.com/drive/folders/1LUvrqmsK3RAW-YqEDqNxw_61YBbmCBMZ),
+  under `m1_think/`, with its sha256 in that folder's `README.txt` and in a
+  `.sha256` file beside the archive
 - The 8 M4 stage store and ledger archives (1.6 GB; the 3.3 blame profiles are
   the largest at about 1 GB) are in the
   [M4 store folder](https://drive.google.com/drive/folders/1GuxHvTi1YtvrFW7CQj5cy7eziexwoDyA)

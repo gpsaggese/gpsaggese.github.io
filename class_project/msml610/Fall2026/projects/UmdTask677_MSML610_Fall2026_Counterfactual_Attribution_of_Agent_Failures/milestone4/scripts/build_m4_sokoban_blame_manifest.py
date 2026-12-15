@@ -27,6 +27,7 @@ the approver sets it.
 
 import argparse
 import datetime
+import gzip
 import json
 import logging
 import math
@@ -85,7 +86,12 @@ def select(source_dir: pathlib.Path) -> Dict[str, Any]:
     pinned = manifest["files"]["blame_selection_3_3"]
     if m4stag.file_sha256(ROOT / pinned["path"]) != pinned["sha256"]:
         raise ValueError("The selection code differs from the one 3.2 pinned")
-    results = json.loads((source_dir / "results_live.json").read_text())
+    # Large stages ship their results gzipped, so read either form.
+    _rp = source_dir / "results_live.json"
+    _gz = _rp.with_name(_rp.name + ".gz")
+    results = json.loads(
+        _rp.read_text() if _rp.exists() else gzip.open(_gz, "rt").read()
+    )
     report = json.loads((source_dir / "report.json").read_text())
     truncated = {g["job_id"]: g["truncated_replies"] for g in report["games"]}
     order = [j["job_id"] for j in manifest["jobs"]]

@@ -65,8 +65,10 @@ ok()   { echo "  ${GREEN}$1${N}"; }
 warn() { echo "  ${YELLOW}$1${N}"; }
 bad()  { echo "  ${RED}$1${N}"; }
 
-# The M1 archive, as published with the project's Google Drive folder. The
-# sha256 is the one in that folder's README.txt.
+# The M1 archive, as published in the project's Google Drive folder, under
+# `m1_think/`. The sha256 is the one in that folder's README.txt. Drive keeps a
+# file's id across moves and renames, so this id stays correct even though the
+# file has since been renamed and moved.
 M1_SHA256="d63ef2d94a695280cffa1896bbe201e0f2d3f79def9b90751801c6f09e3a7172"
 M1_DRIVE_ID="1TZZneyZp02Sxwi2Vef-QcVunpkcWPkqI"
 M1_FOLDER_URL="https://drive.google.com/drive/folders/1LUvrqmsK3RAW-YqEDqNxw_61YBbmCBMZ"
