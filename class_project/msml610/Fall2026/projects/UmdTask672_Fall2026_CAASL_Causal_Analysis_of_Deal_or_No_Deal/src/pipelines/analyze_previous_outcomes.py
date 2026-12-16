@@ -26,15 +26,30 @@ MODELS = {
 }
 
 
-def make_data(frame):
+def make_data(frame: pd.DataFrame) -> pd.DataFrame:
     required = {'show_id', 'round', 'decision', 'offer_ev_ratio', 'normalized_luck'}
     if missing := required - set(frame.columns):
         raise ValueError(f'Missing baseline columns: {sorted(missing)}')
     df = frame.copy().sort_values(['show_id', 'round']).reset_index(drop=True)
     if df.duplicated(['show_id', 'round']).any():
         raise ValueError('Duplicate show/round observations: inspect the baseline sample')
-    if not df['decision'].dropna().isin([0, 1]).all():
-        raise ValueError('Decision must be binary (0=No Deal, 1=Deal)')
+    if df['show_id'].isna().any():
+        raise ValueError(f"show_id: {df['show_id'].isna().sum()} rows are missing")
+    for column in ['round', 'decision', 'offer_ev_ratio', 'normalized_luck']:
+        values = df[column]
+        if not pd.api.types.is_numeric_dtype(values):
+            raise ValueError(f'{column}: {len(df)} rows require numeric values')
+        invalid = ~np.isfinite(values)
+        if column == 'normalized_luck':
+            invalid &= values.notna()
+        elif column == 'decision':
+            invalid |= ~values.isin([0, 1])
+        elif column == 'round':
+            invalid |= values <= 0
+        else:
+            invalid |= values < 0
+        if invalid.any():
+            raise ValueError(f'{column}: {invalid.sum()} rows have invalid values')
     df['prior_negative_streak'] = 0
     df['prior_negative_share'] = np.nan
     # The current normalized_luck is the change between the preceding offer round
@@ -52,7 +67,6 @@ def make_data(frame):
                     streak = 0
             df.at[i, 'prior_negative_streak'] = streak
             df.at[i, 'prior_negative_share'] = n_negative / n_valid if n_valid else np.nan
-    df = df[df['decision'].notna() & df['offer_ev_ratio'].notna()].copy()
     df['decision'] = df['decision'].astype(int)
     return df
 

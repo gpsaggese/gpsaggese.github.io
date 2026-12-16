@@ -1,6 +1,6 @@
 """Descriptive show-level and game-stage analysis of risk-grid predictions.
 
-Requires outputs/risk_gamma_grid/risk_decisions.csv from evaluate_risk.py.
+Requires outputs/risk_baseline/risk_decisions.csv from evaluate_risk.py.
 No changes to the existing baseline or risk strategy are needed.
 """
 import argparse
@@ -82,7 +82,7 @@ def analyze(input_csv: Path, output_dir: Path, min_decisions: int = 5):
     best_rows = []
     for show_id, group in show_df.groupby("show_id", sort=True):
         best_score = group["agreement_rate"].max()
-        tied = group[np.isclose(group["agreement_rate"], best_score, atol=1e-12)]
+        tied = group[np.isclose(group["agreement_rate"], best_score, atol=1e-12, rtol=0)]
         n = int(group["n_decisions"].iloc[0])
         n_deals = int(group["n_actual_deals"].iloc[0])
         best_rows.append({"show_id": show_id, "n_decisions": n, "n_actual_deals": n_deals,
@@ -103,13 +103,13 @@ def analyze(input_csv: Path, output_dir: Path, min_decisions: int = 5):
           .to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     print(f"\nShows with tied best gamma: {(best_df['n_tied_gammas'] > 1).sum()} / {len(best_df)}")
     print(f"Shows with both Deal and No Deal: {best_df['has_both_choice_types'].sum()} / {len(best_df)}")
-    print(f"\nSaved four CSV files to {output_dir}")
+    print(f"\nSaved three CSV files to {output_dir}")
     return stage_df, show_df, best_df
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("outputs/risk_gamma_grid/risk_decisions.csv"))
+    parser.add_argument("--input", type=Path, default=Path("outputs/risk_baseline/risk_decisions.csv"))
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/risk_patterns"))
     parser.add_argument("--min-decisions", type=int, default=5)
     args = parser.parse_args()

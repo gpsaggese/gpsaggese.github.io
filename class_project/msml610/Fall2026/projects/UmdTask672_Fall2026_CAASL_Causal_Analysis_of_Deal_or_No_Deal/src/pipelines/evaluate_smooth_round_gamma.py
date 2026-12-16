@@ -30,9 +30,6 @@ def prepare(df):
         raise ValueError("Incomplete gamma grid for some decisions")
     if not per_decision.actual_deal.nunique().eq(1).all():
         raise ValueError("Actual decision varies across gamma")
-    # Normalize the actual round number globally, not by a contestant's final round.
-    min_round, max_round = df["round"].min(), df["round"].max()
-    df["round_scaled"] = (df["round"] - min_round) / (max_round - min_round) if max_round > min_round else 0.
     return df, gammas
 
 def score(y, pred):
@@ -76,7 +73,7 @@ def fit(train, gammas, metric, slopes):
     best = valid.sort_values([metric, "slope", "intercept"],
                              ascending=[False, True, True])
     max_score = best[metric].max()
-    tied = best[np.isclose(best[metric], max_score, atol=1e-12)].copy()
+    tied = best[np.isclose(best[metric], max_score, atol=1e-12, rtol=0)].copy()
     tied["abs_slope"] = tied.slope.abs()
     tied["abs_intercept"] = tied.intercept.abs()
     winner = tied.sort_values(["abs_slope", "abs_intercept", "intercept", "slope"]).iloc[0]
@@ -92,6 +89,10 @@ def evaluate(df, gammas, metric, seed, test_fraction, slopes):
     test_ids = set(shows[:n_test])
     train = df.loc[~df.show_id.isin(test_ids)]
     test = df.loc[df.show_id.isin(test_ids)]
+    min_round, max_round = train["round"].min(), train["round"].max()
+    span = max_round - min_round
+    train = train.assign(round_scaled=(train["round"] - min_round) / span if span > 0 else 0.)
+    test = test.assign(round_scaled=(test["round"] - min_round) / span if span > 0 else 0.)
     winner, grid = fit(train, gammas, metric, slopes)
     fixed, _ = fit(train, gammas, metric, np.array([0.]))
     rules = [

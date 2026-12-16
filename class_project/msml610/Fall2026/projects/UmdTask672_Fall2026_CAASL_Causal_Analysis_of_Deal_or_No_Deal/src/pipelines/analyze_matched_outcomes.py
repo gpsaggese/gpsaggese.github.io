@@ -26,7 +26,7 @@ def board_cv(raw):
         return np.nan
 
 
-def prepare(path):
+def prepare(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     df = pd.read_csv(path)
     required = ['show_id', 'round', 'decision', 'normalized_luck', 'offer_ev_ratio',
                 'board_ev', 'board_list']
@@ -34,17 +34,40 @@ def prepare(path):
     if missing:
         raise ValueError(f'Missing columns: {missing}')
     df = df.copy()
+    if df['show_id'].isna().any():
+        raise ValueError(f"show_id: {df['show_id'].isna().sum()} rows are missing")
+    for column in ['round', 'decision', 'offer_ev_ratio', 'board_ev', 'normalized_luck']:
+        values = df[column]
+        if not pd.api.types.is_numeric_dtype(values):
+            raise ValueError(f'{column}: {len(df)} rows require numeric values')
+        invalid = ~np.isfinite(values)
+        if column == 'normalized_luck':
+            invalid &= values.notna()
+        elif column == 'decision':
+            invalid |= ~values.isin([0, 1])
+        elif column in ['round', 'board_ev']:
+            invalid |= values <= 0
+        else:
+            invalid |= values < 0
+        if invalid.any():
+            raise ValueError(f'{column}: {invalid.sum()} rows have invalid values')
     df['board_cv'] = df.board_list.map(board_cv)
-    df['log_ev'] = np.log1p(df.board_ev.clip(lower=0))
-    df['log_offer_ratio'] = np.log1p(df.offer_ev_ratio.clip(lower=0))
-    df = df.replace([np.inf, -np.inf], np.nan).dropna(
-        subset=required[:-1] + ['board_cv', 'log_ev', 'log_offer_ratio']).copy()
-    df = df[df.decision.isin([0, 1]) & (df.board_ev > 0)].copy()
+    reasons = pd.Series('', index=df.index)
+    missing_history = df.normalized_luck.isna()
+    reasons.loc[missing_history & df['round'].eq(1)] = 'missing_first_round_history'
+    reasons.loc[missing_history & ~df['round'].eq(1)] = 'missing_history'
+    invalid_board = ~np.isfinite(df.board_cv)
+    reasons.loc[invalid_board] += ';undefined_board_cv'
+    reasons = reasons.str.strip(';')
+    excluded = df.loc[reasons.ne('')].assign(exclusion_reason=reasons[reasons.ne('')])
+    df = df.loc[reasons.eq('')].copy()
+    df['log_ev'] = np.log1p(df.board_ev)
+    df['log_offer_ratio'] = np.log1p(df.offer_ev_ratio)
     df['loss'] = (df.normalized_luck < 0).astype(int)
-    return df
+    return df, excluded
 
 
-def match(df, caliper, seed):
+def match(df: pd.DataFrame, caliper: float, seed: int) -> pd.DataFrame:
     # Match on same actual round. Standardized distance uses only game conditions,
     # never outcome (Deal) or previous loss magnitude.
     columns = ['log_offer_ratio', 'log_ev', 'board_cv']
@@ -63,7 +86,8 @@ def match(df, caliper, seed):
         candidates = []
         for i in rng.permutation(len(a)):
             d = np.linalg.norm(b - a[i], axis=1)
-            for j in np.where(d <= caliper)[0]:
+            different_show = nonloss.show_id.to_numpy() != losses.iloc[i].show_id
+            for j in np.where((d <= caliper) & different_show)[0]:
                 candidates.append((float(d[j]), int(i), int(j)))
         candidates.sort(key=lambda x: x[0])
         used_a, used_b = set(), set()
@@ -72,10 +96,6 @@ def match(df, caliper, seed):
                 continue
             used_a.add(i); used_b.add(j)
             x, y = losses.iloc[i], nonloss.iloc[j]
-            # Exclude within-show matches: not independent contestant comparisons.
-            if x.show_id == y.show_id:
-                used_a.remove(i); used_b.remove(j)
-                continue
             pairs.append({
                 'round': rnd, 'loss_show_id': x.show_id, 'nonloss_show_id': y.show_id,
                 'loss_deal': int(x.decision), 'nonloss_deal': int(y.decision),
@@ -99,9 +119,10 @@ def main():
     args = parser.parse_args()
     if args.caliper <= 0 or args.bootstrap_reps < 0:
         parser.error('caliper must be positive and bootstrap-reps nonnegative')
-    df = prepare(args.input)
+    df, excluded = prepare(args.input)
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
+    excluded.to_csv(out / 'exclusions.csv', index=False)
     pairs = match(df, args.caliper, args.seed)
     if pairs.empty:
         raise ValueError('No matches found. Try --caliper 1.0; do not interpret an empty comparison.')
@@ -140,7 +161,7 @@ def main():
         balance.append({'variable': key, 'loss_mean': x.mean(), 'nonloss_mean': y.mean(),
                         'standardized_mean_difference': (x.mean()-y.mean())/sd if sd > 0 else np.nan})
     pd.DataFrame(balance).to_csv(out / 'matching_balance.csv', index=False)
-    print(f'Eligible decisions: {len(df)}; matched pairs: {len(pairs)}')
+    print(f'Eligible decisions: {len(df)}; excluded: {len(excluded)}; matched pairs: {len(pairs)}')
     print(f'Loss Deal rate: {results["matched_loss_deal_rate"]:.1%}')
     print(f'Non-loss Deal rate: {results["matched_nonloss_deal_rate"]:.1%}')
     print(f'Difference (loss - nonloss): {results["difference_loss_minus_nonloss"]:+.1%}')
