@@ -472,6 +472,101 @@ print(f"Min variance beats equal weight in {mv_wins} of {len(baseline_table)} ye
 hintros.print_obj_info(utils.get_baseline_table)
 
 # %% [markdown]
+# # Part 4: Pareto Fronts With Nevergrad
+
+# %% [markdown]
+# ## Cell 4.3: NGOpt Versus RandomSearch at Equal Budget
+#
+# **Goal**
+# - Compare the training fronts of `NGOpt` and `RandomSearch` at the same
+#   budget: 10,000 evaluations each, seed 0, 10 basis points
+#   - Each optimizer scores candidate portfolios by volatility and net return
+#   - Its front keeps the candidates that no other candidate beats on both
+# - Measure "better front" with the hypervolume: the area a front dominates, up
+#   to a worst corner of 40% volatility and -10% net return
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year`: the fold whose two fronts are drawn, 2011-2025
+#   - `cost_bps`: 10 basis points, the cost of the cached runs
+#
+# - Panels
+#   - `Training fronts`: both fronts of `test_year`, each with the area it
+#     dominates shaded
+#   - `Hypervolume gap`: one bar per fold, the hypervolume of `NGOpt` above that
+#     of `RandomSearch`, in % of the latter, with `test_year` highlighted
+#   - `Comments`: both hypervolumes and front sizes in `test_year`, and the
+#     number of folds `NGOpt` wins
+
+# %%
+# Compare the NGOpt and RandomSearch fronts at the same budget.
+
+test_year = 2023
+
+cost_bps = 10.0
+names = ["NGOpt", "RandomSearch"]
+hypervolumes = utils.cell4_3_get_hypervolume_table(returns,
+                                                   names,
+                                                   cost_bps = cost_bps)
+
+train, _ = utils.split_fold(returns, test_year)
+fronts = {}
+for name in names:
+    _, fronts[name] = utils.load_or_run_fronts(name,
+                                               train,
+                                               utils.MAIN_BUDGET,
+                                               cost_bps,
+                                               seed = 0)
+
+utils.cell4_3_plot_fronts(fronts, hypervolumes, test_year)
+row = hypervolumes.loc[test_year]
+wins = (hypervolumes["NGOpt"] > hypervolumes["RandomSearch"]).sum()
+print(f"{test_year}: hypervolume {row['NGOpt']:.4f} for NGOpt ({len(fronts['NGOpt'])} "
+      f"points), {row['RandomSearch']:.4f} for RandomSearch "
+      f"({len(fronts['RandomSearch'])} points).")
+print(f"NGOpt has the larger hypervolume in {wins} of {len(hypervolumes)} folds.")
+
+# %% [markdown]
+# **Guided usage**
+# - Set `test_year` to `2023`
+#   - Observe the 86 `NGOpt` points above the 25 `RandomSearch` points at every
+#     volatility both reach, by 0.7 to 1.9 points of yearly net return: a
+#     hypervolume of 0.0636 against 0.0589, 8.1% more
+# - Read the bars
+#   - Observe `NGOpt` ahead in all 15 folds, by 2.4% (2020) to 9.7% (2025), 5.5%
+#     on average: a clear edge, but a modest one, since both fronts share most
+#     of the area
+# - Set `test_year` to `2014`
+#   - Observe one `RandomSearch` point above the `NGOpt` front, at 20.2%
+#     volatility, by 0.31 points: with one in 2012, the only such points in the
+#     15 folds, and `NGOpt` still covers 4.9% more area
+# - Compare the point counts
+#   - Observe 86 against 25 here, and a median of 122 against 22 over the folds:
+#     the count keeps growing with the budget while the area settles, so the
+#     area decides which front is better
+# - Keep the scope in mind
+#   - These runs use one seed on the cached prices; re-downloading them moves
+#     daily returns by at most 0.0003%, yet at 1,000 evaluations the 2025 fold
+#     flips to `RandomSearch` (not at 10,000), so Part 6 repeats the comparison
+#     over 5 seeds
+
+# %% [markdown]
+# **Implementation** `utils.hypervolume_2d(front, reference)`
+# - Sorts the front by volatility, then sums one rectangle per point: from its
+#   volatility to the next point's, and from the best net return so far down to
+#   the reference's -10%
+# - `cell4_3_get_hypervolume_table()` applies it to each fold's front from
+#   `load_or_run_fronts()`, which runs `run_optimizer()` only when the cached
+#   file is missing
+# - `NGOpt` runs DE (differential evolution) in every fold: it switches to DE as
+#   soon as it sees two losses
+# - Draws both panels with `cell4_3_plot_fronts()`
+
+# %%
+hintros.print_obj_info(utils.hypervolume_2d)
+
+# %% [markdown]
 # # Part 5: Out-of-Sample Evaluation
 
 # %% [markdown]

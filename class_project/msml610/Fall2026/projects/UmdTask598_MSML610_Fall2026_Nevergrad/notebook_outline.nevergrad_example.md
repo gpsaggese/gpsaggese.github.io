@@ -401,24 +401,32 @@ seed)` (new)
   to a reference point
 
 **Plots and their descriptions**
-- `Two fronts`: the fronts of both optimizers on the same axes
-- `Hypervolume by fold`: bars of both hypervolumes for each of the 15 folds
-- `Comments`: both hypervolumes in the selected fold, and the number of folds
-  `NGOpt` wins
+- `Two fronts`: the fronts of both optimizers on the same axes, each with the
+  area it dominates shaded
+- `Hypervolume gap`: one bar per fold, the hypervolume of `NGOpt` above that of
+  `RandomSearch`, in % of the latter, with the selected fold highlighted
+  - The gaps are 2-10% of the area, too small to read from two bars that start
+    at 0
+- `Comments`: both hypervolumes and front sizes in the selected fold, and the
+  number of folds `NGOpt` wins
 
-**Widgets**
-- `test_year`: dropdown over the 15 folds
+**Inputs**
+- `test_year`: one of the 15 test years, set as a variable like the cells of
+  Parts 1-2
 
 **Guided usage**
 - Step through the folds
-  - Observe where the `NGOpt` front dominates the `RandomSearch` front
+  - Observe where the `NGOpt` front dominates the `RandomSearch` front: every
+    `RandomSearch` point is dominated in 13 of 15 folds
 - Find any fold where `RandomSearch` wins
-  - Check whether a larger budget changes the result, and report it rather than
-    hide it
+  - Observe none on the cached data with seed 0 at 10,000 evaluations; at 1,000
+    the 2025 fold flips on re-downloaded prices, which Part 6 follows up
 
-**Implementation** `utils.hypervolume_2d(front, reference)` (new)
+**Implementation** `utils.hypervolume_2d(front, reference)`
 - Sorts the front by volatility and sums the rectangles it dominates
-- Draws both fronts with `cell4_3_plot_fronts(...)` (new)
+- `cell4_3_get_hypervolume_table()` scores the cached front of each optimizer
+  on every fold
+- Draws both panels with `cell4_3_plot_fronts()`
 
 ## Cell 4.4: How Close to the Best Possible Front
 

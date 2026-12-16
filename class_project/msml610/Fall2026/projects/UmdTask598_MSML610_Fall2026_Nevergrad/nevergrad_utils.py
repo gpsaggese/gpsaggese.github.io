@@ -1238,6 +1238,147 @@ def cell2_2_get_min_variance_table(
 
 
 # #############################################################################
+# Cell 4.3: NGOpt Versus RandomSearch at Equal Budget
+# #############################################################################
+
+def cell4_3_get_hypervolume_table(
+    returns: pd.DataFrame,
+    names: List[str],
+    *,
+    budget: int = MAIN_BUDGET,
+    cost_bps: float = 10.0,
+    seed: int = 0,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    cache_dir: str = FRONTS_DIR
+) -> pd.DataFrame:
+    """
+    Compute the hypervolume of each optimizer's training front on every fold.
+
+    :param returns: daily returns, one column per asset
+    :param names: optimizer names, e.g., `["NGOpt", "RandomSearch"]`
+    :return: one row per test year and one column per optimizer, with the
+        `hypervolume_2d()` of its front from `load_or_run_fronts()`, measured
+        from `REFERENCE_LOSSES`
+    """
+    rows = []
+    for test_year in get_test_years(
+        returns.index, num_train_years = num_train_years
+    ):
+        train, _ = split_fold(
+            returns, test_year, num_train_years = num_train_years
+        )
+        row = {"test_year": test_year}
+        for name in names:
+            _, front = load_or_run_fronts(
+                name, train, budget, cost_bps, seed, cache_dir = cache_dir
+            )
+            row[name] = hypervolume_2d(front, REFERENCE_LOSSES)
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("test_year")
+
+def cell4_3_plot_fronts(
+    fronts: Dict[str, pd.DataFrame],
+    hypervolumes: pd.DataFrame,
+    test_year: int,
+    *,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot two training fronts of one fold, and the hypervolume gap of each fold.
+
+    The shading under each front is the area that `hypervolume_2d()` measures:
+    every point the front dominates, up to `REFERENCE_LOSSES`, past the axes.
+
+    :param fronts: optimizer name -> its front on the training window of
+        `test_year`, e.g., from `load_or_run_fronts()`; the gap is the first's
+        hypervolume over the second's
+    :param hypervolumes: the table of `cell4_3_get_hypervolume_table()`, with
+        the same two optimizers
+    :param test_year: the fold of `fronts`, highlighted among the bars
+    """
+    hdbg.dassert_eq(len(fronts), 2, "Expected two fronts")
+    first, second = fronts
+    fig, (ax_front, ax_gap) = plt.subplots(
+        1,
+        2,
+        figsize = figsize or (13, 5),
+        gridspec_kw = {"width_ratios": [3, 2]}
+    )
+    for (name, front), marker in zip(fronts.items(), "oD"):
+        points = ax_front.scatter(
+            front["volatility"],
+            front["net_return"],
+            s = 24,
+            marker = marker,
+            label = f"{name}: {len(front)} points, hypervolume "
+                    f"{hypervolume_2d(front, REFERENCE_LOSSES):.4f}"
+        )
+        # The best net return reached at or below each volatility, held up to
+        # the worst volatility of the reference.
+        front = front.sort_values("volatility")
+        volatility = np.append(front["volatility"], REFERENCE_LOSSES[0])
+        best_return = np.maximum.accumulate(front["net_return"].to_numpy())
+        best_return = np.append(best_return, best_return[-1])
+        color = points.get_facecolor()[0]
+        ax_front.step(
+            volatility, best_return, where = "post", color = color, linewidth = 1
+        )
+        ax_front.fill_between(
+            volatility,
+            best_return,
+            -REFERENCE_LOSSES[1],
+            step = "post",
+            color = color,
+            alpha = 0.15
+        )
+    # Zoom on the points: the shading runs on to the reference corner.
+    all_points = pd.concat(fronts.values())
+    limits = []
+    for column in ("volatility", "net_return"):
+        low, high = all_points[column].min(), all_points[column].max()
+        pad = max(0.08 * (high - low), 0.005)
+        limits.append((low - pad, high + pad))
+    ax_front.set_xlim(limits[0])
+    ax_front.set_ylim(limits[1])
+    ax_front.set_title(
+        f"Training window {test_year - num_train_years}-{test_year - 1}: "
+        f"{first} vs {second}\n(shading: the area each front dominates)"
+    )
+    ax_front.set_xlabel("volatility, per year")
+    ax_front.set_ylabel("net return, per year")
+    for axis in (ax_front.xaxis, ax_front.yaxis):
+        axis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax_front.grid(alpha = 0.3)
+    ax_front.legend(loc = "lower right")
+    gaps = hypervolumes[first] / hypervolumes[second] - 1
+    colors = [
+        "tab:blue" if year == test_year else "lightsteelblue" for year in gaps.index
+    ]
+    ax_gap.bar([str(year) for year in gaps.index], gaps, color = colors)
+    ax_gap.axhline(0, color = "black", linewidth = 0.8)
+    ax_gap.axhline(
+        gaps.mean(),
+        color = "black",
+        linestyle = "--",
+        linewidth = 1,
+        label = f"mean {gaps.mean():.1%}"
+    )
+    ax_gap.set_title(
+        f"{first}'s hypervolume above {second}'s\n"
+        f"({first} larger in {(gaps > 0).sum()} of {len(gaps)} folds)"
+    )
+    ax_gap.set_xlabel("test year")
+    ax_gap.set_ylabel(f"gap, in % of {second}'s hypervolume")
+    ax_gap.yaxis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax_gap.tick_params(axis = "x", rotation = 90)
+    ax_gap.grid(alpha = 0.3, axis = "y")
+    ax_gap.legend(loc = "upper left")
+    fig.tight_layout()
+    plt.show()
+
+
+# #############################################################################
 # Cell 4.4: How Close to the Best Possible Front
 # #############################################################################
 

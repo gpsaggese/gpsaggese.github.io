@@ -21,6 +21,7 @@ import unittest.mock as umock
 import zipfile
 from typing import Any, Optional, Tuple, Union
 
+import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import nevergrad as ng
 import numpy as np
@@ -3372,6 +3373,185 @@ class Test_cell2_2_get_min_variance_table(hunitest.TestCase):
             expected,
             dedent=True,
             fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell4_3_get_hypervolume_table
+# #############################################################################
+
+
+class Test_cell4_3_get_hypervolume_table(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell4_3_get_hypervolume_table()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one hypervolume per fold and optimizer, from the cached fronts.
+        """
+        # Prepare inputs.
+        # With 1 training year, the test years are 2011 and 2012.
+        returns, _ = _get_walk_forward_inputs()
+        # (optimizer, last training year) -> front points.
+        points = {
+            ("NGOpt", 2010): [_B, _E],
+            ("RandomSearch", 2010): [_C],
+            ("NGOpt", 2011): [_B],
+            ("RandomSearch", 2011): [_B, _C],
+        }
+        calls = []
+
+        def load_fronts(
+            name: str,
+            train: pd.DataFrame,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            *,
+            cache_dir: str,
+        ) -> Tuple[None, pd.DataFrame]:
+            # Record the run each fold asks for.
+            years = sorted(set(train.index.year))
+            calls.append((name, years, budget, cost_bps, seed, cache_dir))
+            front = pd.DataFrame(
+                points[(name, years[-1])], columns=["volatility", "net_return"]
+            )
+            return None, front
+
+        # Prepare outputs.
+        # Strip by strip, up to `REFERENCE_LOSSES` = [0.40, 0.10]:
+        # - [B, E]: 0.0030 * 0.1725 + 0.3000 * 0.2200 = 0.0665175
+        # - [C]: 0.2689 * 0.2189 = 0.05886221
+        # - [B]: 0.3030 * 0.1725 = 0.0522675
+        # - [B, C]: 0.0341 * 0.1725 + 0.2689 * 0.2189 = 0.06474446
+        expected = """
+                        NGOpt  RandomSearch
+        test_year
+        2011       0.06651750    0.05886221
+        2012       0.05226750    0.06474446
+        """
+        # Run test.
+        with umock.patch.object(
+            nvutils, "load_or_run_fronts", side_effect=load_fronts
+        ):
+            actual = nvutils.cell4_3_get_hypervolume_table(
+                returns,
+                ["NGOpt", "RandomSearch"],
+                budget=7,
+                cost_bps=25.0,
+                seed=3,
+                num_train_years=1,
+                cache_dir="cache",
+            )
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.8f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        # Each fold loads its own training year, with every run setting.
+        self.assertEqual(
+            calls,
+            [
+                ("NGOpt", [2010], 7, 25.0, 3, "cache"),
+                ("RandomSearch", [2010], 7, 25.0, 3, "cache"),
+                ("NGOpt", [2011], 7, 25.0, 3, "cache"),
+                ("RandomSearch", [2011], 7, 25.0, 3, "cache"),
+            ],
+        )
+
+
+# #############################################################################
+# Test_cell4_3_plot_fronts
+# #############################################################################
+
+
+def _get_polygon_area(area: Any) -> float:
+    """
+    Compute the area that `fill_between()` shaded, by the shoelace formula.
+    """
+    x, y = area.get_paths()[0].vertices.T
+    return 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+
+class Test_cell4_3_plot_fronts(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell4_3_plot_fronts()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the points, the shaded areas, the zoom, and the gap bars.
+        """
+        # Prepare inputs.
+        # NGOpt's rows are out of volatility order, and C dominates A.
+        columns = ["volatility", "net_return"]
+        fronts = {
+            "NGOpt": pd.DataFrame([_C, _B, _A], columns=columns),
+            "RandomSearch": pd.DataFrame([_E, _B], columns=columns),
+        }
+        # Gaps of +25%, -20%, and +10%: a mean of 5%, unlike the median.
+        hypervolumes = pd.DataFrame(
+            {
+                "NGOpt": [0.080, 0.060, 0.066],
+                "RandomSearch": [0.064, 0.075, 0.060],
+            },
+            index=pd.Index([2011, 2012, 2013], name="test_year"),
+        )
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell4_3_plot_fronts(
+                fronts, hypervolumes, 2012, num_train_years=2
+            )
+        # Check outputs.
+        ax_front, ax_gap = plt.gcf().axes
+        ng_points, ng_area, rs_points, rs_area = ax_front.collections
+        np.testing.assert_allclose(ng_points.get_offsets(), [_C, _B, _A])
+        np.testing.assert_allclose(rs_points.get_offsets(), [_E, _B])
+        # Each shaded area is the front's hypervolume, as in
+        # `Test_hypervolume_2d`: [B, C] and [B, E].
+        self.assertAlmostEqual(_get_polygon_area(ng_area), 0.06474446)
+        self.assertAlmostEqual(_get_polygon_area(rs_area), 0.0665175)
+        labels = [text.get_text() for text in ax_front.get_legend().get_texts()]
+        self.assertEqual(
+            labels,
+            [
+                "NGOpt: 3 points, hypervolume 0.0647",
+                "RandomSearch: 2 points, hypervolume 0.0665",
+            ],
+        )
+        # The axes zoom on the points, from volatility 0.0970 to 0.1536 and
+        # net return 0.0725 to 0.1200, with a margin of 0.005.
+        np.testing.assert_allclose(ax_front.get_xlim(), [0.092, 0.1586])
+        np.testing.assert_allclose(ax_front.get_ylim(), [0.0675, 0.125])
+        self.assertTrue(
+            ax_front.get_title().startswith(
+                "Training window 2010-2011: NGOpt vs RandomSearch"
+            )
+        )
+        # One bar per fold, with `test_year` highlighted.
+        heights = [bar.get_height() for bar in ax_gap.patches]
+        np.testing.assert_allclose(heights, [0.25, -0.20, 0.10])
+        colors = [mcolors.to_hex(bar.get_facecolor()) for bar in ax_gap.patches]
+        self.assertEqual(
+            colors,
+            [
+                mcolors.to_hex("lightsteelblue"),
+                mcolors.to_hex("tab:blue"),
+                mcolors.to_hex("lightsteelblue"),
+            ],
+        )
+        mean_line = ax_gap.lines[1]
+        np.testing.assert_allclose(mean_line.get_ydata(), [0.05, 0.05])
+        self.assertEqual(mean_line.get_label(), "mean 5.0%")
+        self.assertTrue(
+            ax_gap.get_title().endswith("(NGOpt larger in 2 of 3 folds)")
         )
 
 
