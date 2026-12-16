@@ -619,23 +619,41 @@ selectors, cost_bps, num_train_years)`
 ## Cell 6.1: Seeds Versus Cost Levels
 
 **Goal**
-- Repeat the whole pipeline for 5 seeds and costs of 0, 10, and 25 basis points
-- Separate optimizer noise (the spread across seeds) from cost sensitivity (the
-  slope across costs)
+- Repeat the whole pipeline for 5 seeds and costs of 0, 10, and 25 basis
+  points, for `NGOpt` and `RandomSearch`
+- Separate optimizer noise (the spread across seeds, which all see the same
+  test years) from cost sensitivity (the slope across costs)
+- Average twice: over the 15 test years of each run, then over the seeds
 
 **Plots and their descriptions**
-- `Robustness table`: mean and standard deviation of the out-of-sample Sharpe
-  across seeds, per cost level
-- `Sharpe versus cost`: Nevergrad as mean +- standard deviation error bars, with
-  both baselines as lines, re-run at each cost
-- `Comments`: the spread across seeds at each cost, and the gap to the best
-  baseline
+- `Robustness table`: mean ± standard deviation across seeds of the mean
+  out-of-sample Sharpe, per cost; the baselines have no seed
+- `Sharpe versus cost`: each optimizer as mean ± standard deviation error bars
+  with a dot per seed, and both baselines as dashed lines, re-run at each cost
+- `Turnover`: the mean turnover a year, per cost
+- `Front comparison`: per cost and seed, the folds where the `NGOpt` front has
+  the larger hypervolume, as in Cell 4.3
+- `Comments`: per cost, the lead over the best baseline in seed standard
+  deviations, and the same lead year by year with its standard error over the
+  test years
 
 **Guided usage**
 - Compare the size of the error bars with the gap to the baselines
-  - Check whether the edge, if any, is larger than the seed noise
+  - Observe the lead over min variance, 0.22 at each cost, at 9 to 16 seed
+    standard deviations, with every seed above both baselines: not a lucky
+    seed
+  - Observe the 0.969 of Cell 5.2 as the lowest of the five seeds at 10 basis
+    points
+- Compare `RandomSearch`
+  - Observe it below `NGOpt` with the same seed for every seed and cost, with
+    about twice the spread, and its fronts smaller in 223 of 225 comparisons
 - Compare the slopes from 0 to 25 basis points
-  - Check whether Nevergrad loses more to costs than the baselines
+  - Observe each strategy lose about 0.01: the drop of `NGOpt` is below the
+    noise of comparing two 5-seed means (0.014), and its turnover stays
+    between 0.54 and 0.59 a year
+- Compare the lead with the noise of the test years
+  - Observe a standard error of 0.21 across the 15 test years, with `NGOpt`
+    ahead in only 9: the sweep rules out a lucky seed, not lucky years
 
 **Implementation** `utils.run_robustness_sweep(returns, rf_monthly, seeds,
 costs)`
@@ -647,6 +665,11 @@ costs)`
 - Changes only the seed and the cost; returns one row per cost, seed,
   strategy, and test year, with the metrics of Part 5 (the baselines have no
   seed)
+- `cell6_1_get_robustness_table()` averages each run over its test years, then
+  across seeds; `cell6_1_get_paired_lead()` compares two strategies year by
+  year after averaging the seeds; `cell6_1_get_hypervolume_wins()` repeats
+  Cell 4.3 for each cost and seed; `cell6_1_plot_sharpe_vs_cost()` draws the
+  error bars
 
 # Part 7: Bonus Objectives and Comparison
 

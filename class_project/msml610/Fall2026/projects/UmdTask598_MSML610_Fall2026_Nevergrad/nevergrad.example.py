@@ -945,3 +945,130 @@ print(f"NGOpt has the highest Sharpe of the three in {best} of {len(compared_sha
 
 # %%
 hintros.print_obj_info(utils.get_passive_selectors)
+
+# %% [markdown]
+# # Part 6: Robustness Across Seeds and Costs
+
+# %% [markdown]
+# ## Cell 6.1: Seeds Versus Cost Levels
+#
+# **Goal**
+# - Repeat Parts 4 and 5 for 5 seeds and for costs of 0, 10, and 25 basis
+#   points, with the data, folds, budget, and selection rule unchanged
+# - Separate the two questions the single run of Cell 5.2 cannot answer:
+#   - Optimizer noise: does another seed give the same lead? A seed changes
+#     only the random draws of the search (its starting points, the candidates
+#     it mixes, and its coin flips), and every seed sees the same test years,
+#     so the spread across seeds measures the optimizer alone
+#   - Cost sensitivity: does the lead depend on what trading costs? The cost
+#     enters the search (the net-return loss), the selection, and the test
+#     years
+# - Each cell of the table averages twice: over the 15 test years of each run,
+#   then over the 5 seeds, shown as mean ± standard deviation across seeds
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `seeds` and `costs` of the sweep, for `NGOpt` and `RandomSearch` at
+#     10,000 evaluations; the baselines of Cell 2.3 run once per cost, since
+#     they have no seed
+#   - On a fresh clone, the first run computes 450 optimizations in parallel
+#     processes, about an hour; then the cache brings it to about 3 minutes
+#
+# - Panels
+#   - `Robustness table`: the mean Sharpe over the 15 test years, as mean ±
+#     standard deviation across seeds, per cost
+#   - `Sharpe versus cost`: each optimizer as mean ± standard deviation error
+#     bars with a dot per seed, and the baselines as dashed lines
+#   - `Turnover`: the mean turnover a year over the test years, per cost
+#   - `Front comparison`: per cost and seed, the folds where the `NGOpt` front
+#     has the larger hypervolume, as in Cell 4.3, and the smallest gap
+#   - `Comments`: per cost, the lead of `NGOpt` over the best baseline in seed
+#     standard deviations, and the same lead year by year, with its standard
+#     error over the 15 test years
+
+# %%
+# Repeat Parts 4 and 5 for 5 seeds and 3 cost levels.
+
+seeds = [0, 1, 2, 3, 4]
+costs = [0.0, 10.0, 25.0]
+names = ["NGOpt", "RandomSearch"]
+
+# Run the missing optimizations in parallel first, then only load them.
+num_missing = utils.fill_fronts_cache(returns, names, seeds, costs)
+sweep = utils.run_robustness_sweep(returns, rf_monthly, seeds, costs, names = names)
+robustness = utils.cell6_1_get_robustness_table(sweep)
+hypervolume_wins = utils.cell6_1_get_hypervolume_wins(returns, seeds, costs, names = names)
+
+print(f"Ran {num_missing} missing optimizations.")
+# Show the optimizers as mean ± std across seeds; the baselines have no seed.
+robustness_table = robustness.apply(
+    lambda row: f"{row['mean']:.3f} ± {row['std']:.3f}" if row["num_seeds"] > 1 else f"{row['mean']:.3f}",
+    axis = 1).unstack("strategy")
+strategies = [*names, "equal_weight", "min_variance"]
+display(robustness_table[strategies])
+utils.cell6_1_plot_sharpe_vs_cost(sweep)
+print("Mean turnover a year over the test years:")
+turnover = utils.cell6_1_get_robustness_table(sweep, metric = "turnover")
+display(turnover["mean"].unstack("strategy")[strategies].round(3))
+display(hypervolume_wins.round(3))
+print(f"The NGOpt front is larger in {hypervolume_wins['num_wins'].sum()} of "
+      f"{hypervolume_wins['num_folds'].sum()} (cost, seed, fold) comparisons.")
+for cost_bps, rows in robustness.groupby(level = "cost_bps"):
+    rows = rows.droplevel("cost_bps")
+    best = rows.loc[["equal_weight", "min_variance"], "mean"].idxmax()
+    paired = utils.cell6_1_get_paired_lead(sweep, "NGOpt", best).loc[cost_bps]
+    print(f"{cost_bps:g} bps: NGOpt leads {best} by {paired['lead']:.3f}, "
+          f"{paired['lead'] / rows.loc['NGOpt', 'std']:.0f} seed stds, but "
+          f"{paired['lead'] / paired['se']:.1f} standard errors of the test years "
+          f"({paired['se']:.3f}; ahead in {paired['years_ahead']:.0f} of "
+          f"{paired['num_years']:.0f}).")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the `NGOpt` column
+#   - Observe 0.998 ± 0.019 at 0 basis points, 0.985 ± 0.013 at 10, and 0.987
+#     ± 0.024 at 25: the 0.969 of Cell 5.2 (seed 0 at 10 basis points) was the
+#     lowest of the five seeds
+#   - Observe every seed above both baselines at every cost: the lead over min
+#     variance, 0.22 at each cost, is 9 to 16 seed standard deviations, so it
+#     is not a lucky seed
+# - Compare `RandomSearch`
+#   - Observe it below `NGOpt` with the same seed, for every seed and cost,
+#     with about twice the spread across seeds (0.037 to 0.042)
+#   - Observe the `NGOpt` front larger in 223 of 225 comparisons: the two
+#     exceptions are seed 0 in 2022, at 0 and at 25 basis points, so the 15 of
+#     15 of Cell 4.3 holds for 13 of the 15 (cost, seed) runs
+# - Compare the slopes from 0 to 25 basis points
+#   - Observe each strategy lose about 0.01: the drops of the baselines are
+#     exact, since they have no seed
+#   - Observe the drop of `NGOpt`, 0.010, below the noise of comparing two
+#     5-seed means, $\sqrt{0.019^2 / 5 + 0.024^2 / 5} = 0.014$: too small to
+#     measure with 5 seeds
+#   - Observe the turnover of `NGOpt` stay between 0.54 and 0.59 a year at
+#     every cost: at 25 basis points, trading 0.6 of the portfolio a year
+#     costs 0.15% a year, too little to change what the search picks
+# - Read the comments
+#   - Observe the lead over min variance, 0.22, at about 1 standard error of
+#     the test years (0.21), with `NGOpt` ahead in only 9 of 15: the sweep
+#     rules out a lucky seed, not lucky years, which only more test years
+#     could
+
+# %% [markdown]
+# **Implementation** `utils.run_robustness_sweep(returns, rf_monthly, seeds,
+# costs)`
+# - `fill_fronts_cache()` first runs every missing optimization in parallel
+#   processes; each run is seeded on its own and writes its own files, so the
+#   cache is the same as from serial runs
+# - For each cost, runs the baselines once, then each optimizer and seed
+#   through `make_front_selector()` and `evaluate_out_of_sample()`: the same
+#   cost in the search, the selection, and the test years
+# - `cell6_1_get_robustness_table()` averages each run over its test years,
+#   then takes the mean and standard deviation across seeds
+# - `cell6_1_get_paired_lead()` averages each year over the seeds, then
+#   compares two strategies year by year, for the noise of the test years
+# - `cell6_1_get_hypervolume_wins()` repeats the comparison of Cell 4.3 for
+#   each cost and seed
+
+# %%
+hintros.print_obj_info(utils.run_robustness_sweep)

@@ -21,6 +21,7 @@ import unittest.mock as umock
 import zipfile
 from typing import Any, Dict, List, Optional, Tuple, Union
 
+import matplotlib.collections as mcollections
 import matplotlib.colors as mcolors
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -4391,6 +4392,356 @@ class Test_cell5_3_plot_cumulative_returns(hunitest.TestCase):
             trough_b.get_offsets(),
             [[mdates.date2num(pd.Timestamp("2012-01-02")), -0.244]],
         )
+
+
+# #############################################################################
+# Test_cell6_1_get_robustness_table
+# #############################################################################
+
+
+def _get_robustness_sweep() -> pd.DataFrame:
+    """
+    Build a sweep of 2 costs and 2 test years, as `run_robustness_sweep()`.
+
+    The baseline `equal_weight` has no seed and comes first, though it sorts
+    after the optimizers; `NGOpt` and `RandomSearch` have seeds 0 and 1.
+    """
+    # (cost, seed, strategy, Sharpe in 2011 and 2012, turnover in 2011 and
+    # 2012).
+    runs = [
+        (0.0, None, "equal_weight", [0.3, 0.7], [0.2, 0.4]),
+        (0.0, 0, "NGOpt", [1.0, 2.0], [0.5, 0.7]),
+        (0.0, 0, "RandomSearch", [0.4, 0.8], [0.1, 0.1]),
+        (0.0, 1, "NGOpt", [0.5, 1.5], [0.1, 0.3]),
+        (0.0, 1, "RandomSearch", [0.7, 0.2], [0.1, 0.1]),
+        (20.0, None, "equal_weight", [0.2, 0.6], [0.2, 0.4]),
+        (20.0, 0, "NGOpt", [0.9, 1.9], [0.4, 0.6]),
+        (20.0, 0, "RandomSearch", [0.3, 0.7], [0.1, 0.1]),
+        (20.0, 1, "NGOpt", [0.6, 1.0], [0.0, 0.4]),
+        (20.0, 1, "RandomSearch", [0.2, 0.1], [0.1, 0.1]),
+    ]
+    rows = []
+    for cost_bps, seed, strategy, sharpes, turnovers in runs:
+        for test_year, sharpe, turnover in zip([2011, 2012], sharpes, turnovers):
+            rows.append(
+                {
+                    "cost_bps": cost_bps,
+                    "seed": seed,
+                    "strategy": strategy,
+                    "test_year": test_year,
+                    "sharpe": sharpe,
+                    "turnover": turnover,
+                }
+            )
+    sweep = pd.DataFrame(rows)
+    sweep["seed"] = sweep["seed"].astype("Int64")
+    return sweep
+
+
+class Test_cell6_1_get_robustness_table(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell6_1_get_robustness_table()`.
+    """
+
+    def helper(self, metric: str, expected: str) -> None:
+        # Prepare inputs.
+        sweep = _get_robustness_sweep()
+        # Run test.
+        actual = nvutils.cell6_1_get_robustness_table(sweep, metric=metric)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+    def test1(self) -> None:
+        """
+        Test the mean over the years of each seed, then across the seeds.
+        """
+        # NGOpt at 0 bps: seed 0 averages (1.0 + 2.0) / 2 = 1.5 and seed 1
+        # (0.5 + 1.5) / 2 = 1.0, so the mean is 1.25 and the std (n - 1)
+        # |1.5 - 1.0| / sqrt(2) = 0.353553, not the 0.645497 of the 4 yearly
+        # values. At 20 bps: 1.4 and 0.8 give 1.1 and 0.6 / sqrt(2) =
+        # 0.424264. RandomSearch: 0.6 and 0.45, then 0.5 and 0.15. The
+        # baseline has 1 run, so no std.
+        expected = """
+                                   mean      std  num_seeds
+        cost_bps strategy
+        0.0      equal_weight  0.500000      NaN          1
+                 NGOpt         1.250000 0.353553          2
+                 RandomSearch  0.525000 0.106066          2
+        20.0     equal_weight  0.400000      NaN          1
+                 NGOpt         1.100000 0.424264          2
+                 RandomSearch  0.325000 0.247487          2
+        """
+        self.helper("sharpe", expected)
+
+    def test2(self) -> None:
+        """
+        Test another metric: turnover.
+        """
+        # NGOpt at 20 bps: 0.5 and 0.2 give 0.35 and 0.3 / sqrt(2) = 0.212132.
+        expected = """
+                                   mean      std  num_seeds
+        cost_bps strategy
+        0.0      equal_weight  0.300000      NaN          1
+                 NGOpt         0.400000 0.282843          2
+                 RandomSearch  0.100000 0.000000          2
+        20.0     equal_weight  0.300000      NaN          1
+                 NGOpt         0.350000 0.212132          2
+                 RandomSearch  0.100000 0.000000          2
+        """
+        self.helper("turnover", expected)
+
+    def test3(self) -> None:
+        """
+        Test that a metric outside `OOS_METRICS` raises an error.
+        """
+        # Prepare inputs.
+        sweep = _get_robustness_sweep()
+        sweep["volatility"] = 0.1
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.cell6_1_get_robustness_table(sweep, metric="volatility")
+
+
+# #############################################################################
+# Test_cell6_1_plot_sharpe_vs_cost
+# #############################################################################
+
+
+class Test_cell6_1_plot_sharpe_vs_cost(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell6_1_plot_sharpe_vs_cost()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the error bars, seed dots, and baseline line of each strategy.
+        """
+        # Prepare inputs.
+        sweep = _get_robustness_sweep()
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell6_1_plot_sharpe_vs_cost(sweep)
+        # Check outputs.
+        ax = plt.gcf().axes[0]
+        # The seeded strategies come first, 0.8 bps apart around each cost,
+        # at the means of `Test_cell6_1_get_robustness_table`.
+        ngopt, random_search = ax.containers
+        np.testing.assert_allclose(
+            ngopt.lines[0].get_xydata(), [[-0.4, 1.25], [19.6, 1.1]]
+        )
+        np.testing.assert_allclose(
+            random_search.lines[0].get_xydata(), [[0.4, 0.525], [20.4, 0.325]]
+        )
+        # Each bar spans the mean +- 1 std across seeds.
+        np.testing.assert_allclose(
+            ngopt.lines[2][0].get_segments(),
+            [
+                [[-0.4, 1.25 - 0.353553], [-0.4, 1.25 + 0.353553]],
+                [[19.6, 1.1 - 0.424264], [19.6, 1.1 + 0.424264]],
+            ],
+            atol=1e-6,
+        )
+        # One dot per seed and cost, in its strategy's color.
+        dots = [
+            collection
+            for collection in ax.collections
+            if isinstance(collection, mcollections.PathCollection)
+        ]
+        np.testing.assert_allclose(
+            dots[0].get_offsets(),
+            [[-0.4, 1.5], [-0.4, 1.0], [19.6, 1.4], [19.6, 0.8]],
+        )
+        np.testing.assert_allclose(
+            dots[0].get_facecolor()[0][:3],
+            mcolors.to_rgb(ngopt.lines[0].get_color()),
+        )
+        # The baseline is a line through its means.
+        (baseline,) = [
+            line
+            for line in ax.get_lines()
+            if line.get_label() == "equal_weight (no seed)"
+        ]
+        np.testing.assert_allclose(
+            baseline.get_xydata(), [[0.0, 0.5], [20.0, 0.4]]
+        )
+        labels = [text.get_text() for text in ax.get_legend().get_texts()]
+        self.assertEqual(
+            labels,
+            [
+                "NGOpt: mean ± std over 2 seeds",
+                "RandomSearch: mean ± std over 2 seeds",
+                "equal_weight (no seed)",
+            ],
+        )
+        self.assertEqual(list(ax.get_xticks()), [0.0, 20.0])
+        self.assertIn("over the 2 test years", ax.get_title())
+
+
+# #############################################################################
+# Test_cell6_1_get_paired_lead
+# #############################################################################
+
+
+class Test_cell6_1_get_paired_lead(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell6_1_get_paired_lead()`.
+    """
+
+    def helper(self, strategy: str, expected: str) -> None:
+        # Prepare inputs.
+        sweep = _get_robustness_sweep()
+        # Run test.
+        actual = nvutils.cell6_1_get_paired_lead(sweep, strategy, "equal_weight")
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+    def test1(self) -> None:
+        """
+        Test a strategy ahead in both years, averaged over its seeds.
+        """
+        # NGOpt at 0 bps averages its seeds to (1.0 + 0.5) / 2 = 0.75 in 2011
+        # and (2.0 + 1.5) / 2 = 1.75 in 2012; minus equal weight's [0.3, 0.7],
+        # the lead is [0.45, 1.05]: mean 0.75, std 0.6 / sqrt(2) = 0.424264,
+        # and standard error 0.424264 / sqrt(2) = 0.3. At 20 bps: [0.75, 1.45]
+        # minus [0.2, 0.6] is [0.55, 0.85].
+        expected = """
+                      lead      std       se  years_ahead  num_years
+        cost_bps
+        0.0       0.750000 0.424264 0.300000            2          2
+        20.0      0.700000 0.212132 0.150000            2          2
+        """
+        self.helper("NGOpt", expected)
+
+    def test2(self) -> None:
+        """
+        Test a strategy ahead in one year and behind in the other.
+        """
+        # RandomSearch at 0 bps: [0.55, 0.5] minus [0.3, 0.7] is [0.25, -0.2];
+        # at 20 bps: [0.25, 0.4] minus [0.2, 0.6] is [0.05, -0.2].
+        expected = """
+                       lead      std       se  years_ahead  num_years
+        cost_bps
+        0.0        0.025000 0.318198 0.225000            1          2
+        20.0      -0.075000 0.176777 0.125000            1          2
+        """
+        self.helper("RandomSearch", expected)
+
+
+# #############################################################################
+# Test_cell6_1_get_hypervolume_wins
+# #############################################################################
+
+
+class Test_cell6_1_get_hypervolume_wins(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell6_1_get_hypervolume_wins()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the wins and gaps of the first optimizer, per cost and seed.
+        """
+        # Prepare inputs.
+        returns, _ = _get_walk_forward_inputs()
+        # (cost, seed) -> hypervolumes in 2011 and 2012.
+        hypervolumes = {
+            (0.0, 0): {"NGOpt": [0.06, 0.05], "RandomSearch": [0.05, 0.05]},
+            (0.0, 3): {"NGOpt": [0.045, 0.05], "RandomSearch": [0.05, 0.04]},
+            (25.0, 0): {"NGOpt": [0.06, 0.066], "RandomSearch": [0.04, 0.06]},
+            (25.0, 3): {"NGOpt": [0.04, 0.03], "RandomSearch": [0.05, 0.06]},
+        }
+        calls = []
+
+        def get_table(
+            data: pd.DataFrame,
+            names: List[str],
+            *,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            num_train_years: int,
+            cache_dir: str,
+        ) -> pd.DataFrame:
+            # Record the runs each (cost, seed) asks for.
+            _ = data
+            calls.append(
+                (names, budget, cost_bps, seed, num_train_years, cache_dir)
+            )
+            table = pd.DataFrame(
+                hypervolumes[(cost_bps, seed)],
+                index=pd.Index([2011, 2012], name="test_year"),
+            )
+            return table[names]
+
+        # Prepare outputs.
+        # NGOpt over RandomSearch, minus 1:
+        # - 0 bps, seed 0: [0.2, 0.0]; a tie is not a win
+        # - 0 bps, seed 3: [-0.1, 0.25]
+        # - 25 bps, seed 0: [0.5, 0.1]
+        # - 25 bps, seed 3: [-0.2, -0.5]
+        expected = """
+           cost_bps  seed  num_folds  num_wins  min_gap  min_gap_year  mean_gap
+        0       0.0     0          2         1   0.0000          2012    0.1000
+        1       0.0     3          2         1  -0.1000          2011    0.0750
+        2      25.0     0          2         2   0.1000          2012    0.3000
+        3      25.0     3          2         0  -0.5000          2012   -0.3500
+        """
+        # Run test.
+        with umock.patch.object(
+            nvutils, "cell4_3_get_hypervolume_table", side_effect=get_table
+        ):
+            actual = nvutils.cell6_1_get_hypervolume_wins(
+                returns,
+                [0, 3],
+                [0.0, 25.0],
+                budget=7,
+                num_train_years=1,
+                cache_dir="cache",
+            )
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(
+                float_format="{:.4f}".format,
+                formatters={"cost_bps": "{:.1f}".format},
+            ),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        self.assertEqual(
+            calls,
+            [
+                (["NGOpt", "RandomSearch"], 7, cost_bps, seed, 1, "cache")
+                for cost_bps in [0.0, 25.0]
+                for seed in [0, 3]
+            ],
+        )
+
+    def test2(self) -> None:
+        """
+        Test that other than two optimizers raises an error.
+        """
+        # Prepare inputs.
+        returns, _ = _get_walk_forward_inputs()
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.cell6_1_get_hypervolume_wins(
+                returns, [0], [10.0], names=("NGOpt",)
+            )
 
 
 # #############################################################################

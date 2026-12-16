@@ -917,7 +917,8 @@ def fill_fronts_cache(
                         jobs.append(
                             (name, train, budget, cost_bps, seed, cache_dir)
                         )
-    _LOG.info("Running %s missing runs on %s workers", len(jobs), num_workers)
+    if jobs:
+        _LOG.info("Running %s missing runs on %s workers", len(jobs), num_workers)
     if num_workers == 1:
         for job in jobs:
             _run_fronts_job(job)
@@ -1859,6 +1860,207 @@ def cell5_3_plot_cumulative_returns(
     ax_drawdown.grid(alpha = 0.3)
     fig.tight_layout()
     plt.show()
+
+# #############################################################################
+# Cell 6.1: Seeds Versus Cost Levels
+# #############################################################################
+
+def _get_run_means(sweep: pd.DataFrame, metric: str) -> pd.Series:
+    """
+    Average a metric over the test years of each run of a sweep.
+
+    :param sweep: the table of `run_robustness_sweep()`
+    :return: one value per cost, strategy, and seed, in the order of `sweep`;
+        the baselines keep their <NA> seed
+    """
+    hdbg.dassert_in(metric, OOS_METRICS)
+    run_means = sweep.groupby(
+        ["cost_bps", "strategy", "seed"], dropna = False, sort = False
+    )[metric].mean()
+    return run_means
+
+def cell6_1_get_robustness_table(
+    sweep: pd.DataFrame,
+    *,
+    metric: str = "sharpe"
+) -> pd.DataFrame:
+    """
+    Average a metric over each run's test years, then across the seeds.
+
+    The std across seeds measures optimizer noise only: every seed sees the
+    same test years.
+
+    :param sweep: the table of `run_robustness_sweep()`
+    :param metric: one of `OOS_METRICS`
+    :return: one row per cost and strategy, in the order of `sweep`, with the
+        `mean` and `std` (n - 1) across seeds of each run's mean `metric`,
+        and `num_seeds`; a strategy without seeds has 1 run and a NaN std
+    """
+    run_means = _get_run_means(sweep, metric)
+    table = run_means.groupby(
+        level = ["cost_bps", "strategy"], sort = False
+    ).agg(["mean", "std", "count"])
+    table = table.rename(columns = {"count": "num_seeds"})
+    return table
+
+def cell6_1_plot_sharpe_vs_cost(
+    sweep: pd.DataFrame,
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the mean out-of-sample Sharpe of each strategy against the cost.
+
+    A strategy with seeds is drawn as its mean +- 1 std across seeds, with
+    each seed's mean as a dot; a strategy without seeds as a dashed line.
+
+    :param sweep: the table of `run_robustness_sweep()`
+    """
+    table = cell6_1_get_robustness_table(sweep)
+    run_means = _get_run_means(sweep, "sharpe")
+    strategies = list(table.index.get_level_values("strategy").unique())
+    seeded = [
+        strategy for strategy in strategies
+        if (table.xs(strategy, level = "strategy")["num_seeds"] > 1).any()
+    ]
+    # Shift the seeded strategies 0.8 bps apart, centered on each cost, so
+    # their error bars don't overlap.
+    offsets = {
+        strategy: 0.8 * (i - (len(seeded) - 1) / 2)
+        for i, strategy in enumerate(seeded)
+    }
+    fig, ax = plt.subplots(figsize = figsize or (11, 5))
+    # Draw the seeded strategies first, and keep that order in the legend.
+    unseeded = [strategy for strategy in strategies if strategy not in seeded]
+    handles = []
+    for strategy in seeded + unseeded:
+        rows = table.xs(strategy, level = "strategy")
+        costs = rows.index.to_numpy(dtype = float)
+        if strategy in seeded:
+            x = costs + offsets[strategy]
+            handle = ax.errorbar(
+                x,
+                rows["mean"],
+                yerr = rows["std"],
+                fmt = "o-",
+                capsize = 4,
+                label = f"{strategy}: mean ± std over "
+                        f"{int(rows['num_seeds'].max())} seeds"
+            )
+            seeds = run_means.xs(strategy, level = "strategy")
+            ax.scatter(
+                seeds.index.get_level_values("cost_bps").to_numpy(dtype = float)
+                + offsets[strategy],
+                seeds,
+                s = 12,
+                color = handle.lines[0].get_color(),
+                alpha = 0.5
+            )
+        else:
+            (handle,) = ax.plot(
+                costs,
+                rows["mean"],
+                marker = "s",
+                linestyle = "--",
+                label = f"{strategy} (no seed)"
+            )
+        handles.append(handle)
+    num_years = sweep["test_year"].nunique()
+    ax.set_title(
+        f"Mean out-of-sample Sharpe over the {num_years} test years, by cost\n"
+        "(dots: one seed each)"
+    )
+    ax.set_xlabel("trading cost, basis points")
+    ax.set_ylabel("mean Sharpe ratio")
+    ax.set_xticks(sorted(set(table.index.get_level_values("cost_bps"))))
+    ax.grid(alpha = 0.3)
+    # Outside the axes: inside, it would cover a line.
+    ax.legend(handles = handles, loc = "upper left", bbox_to_anchor = (1.01, 1.0))
+    fig.tight_layout()
+    plt.show()
+
+def cell6_1_get_paired_lead(
+    sweep: pd.DataFrame,
+    strategy: str,
+    baseline: str,
+    *,
+    metric: str = "sharpe"
+) -> pd.DataFrame:
+    """
+    Compare two strategies year by year, at each cost.
+
+    Each year's value is averaged over the seeds first, so the standard error
+    measures the noise of the test years, not of the optimizer. Pairing the
+    years removes what both strategies share, e.g., a year bad for all.
+
+    :param sweep: the table of `run_robustness_sweep()`
+    :return: one row per cost, with the mean `lead` of `strategy` over
+        `baseline`, its `std` (n - 1) over the test years, the standard error
+        `se` of the mean, `years_ahead`, and `num_years`
+    """
+    hdbg.dassert_in(metric, OOS_METRICS)
+    rows = []
+    for cost_bps, part in sweep.groupby("cost_bps", sort = False):
+        yearly = (
+            part.groupby(["test_year", "strategy"])[metric]
+            .mean()
+            .unstack("strategy")
+        )
+        lead = yearly[strategy] - yearly[baseline]
+        rows.append({
+            "cost_bps": cost_bps,
+            "lead": lead.mean(),
+            "std": lead.std(),
+            "se": lead.std() / np.sqrt(len(lead)),
+            "years_ahead": int((lead > 0).sum()),
+            "num_years": len(lead),
+        })
+    return pd.DataFrame(rows).set_index("cost_bps")
+
+def cell6_1_get_hypervolume_wins(
+    returns: pd.DataFrame,
+    seeds: List[int],
+    costs: List[float],
+    *,
+    names: Tuple[str, str] = ("NGOpt", "RandomSearch"),
+    budget: int = MAIN_BUDGET,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    cache_dir: str = FRONTS_DIR
+) -> pd.DataFrame:
+    """
+    Compare the training fronts of two optimizers for every seed and cost.
+
+    :param names: the two optimizers; the gap is the first's hypervolume over
+        the second's
+    :return: one row per cost and seed, with the number of folds, the folds
+        where the first front is larger, and the smallest gap, its test year,
+        and the mean gap, in % of the second's hypervolume
+    """
+    hdbg.dassert_eq(len(names), 2, "Expected two optimizers")
+    first, second = names
+    rows = []
+    for cost_bps in costs:
+        for seed in seeds:
+            hypervolumes = cell4_3_get_hypervolume_table(
+                returns,
+                [first, second],
+                budget = budget,
+                cost_bps = cost_bps,
+                seed = seed,
+                num_train_years = num_train_years,
+                cache_dir = cache_dir
+            )
+            gaps = hypervolumes[first] / hypervolumes[second] - 1
+            rows.append({
+                "cost_bps": cost_bps,
+                "seed": seed,
+                "num_folds": len(gaps),
+                "num_wins": int((gaps > 0).sum()),
+                "min_gap": gaps.min(),
+                "min_gap_year": gaps.idxmin(),
+                "mean_gap": gaps.mean(),
+            })
+    return pd.DataFrame(rows)
 
 # #############################################################################
 # nevergrad.API.ipynb
