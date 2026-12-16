@@ -158,7 +158,7 @@ Chandrashekar), tracked in
 | `data/coding_runs/`          | Scores of the coding-benchmark solutions, from `score_coding_runs.py`, kept on Google Drive |
 | `data/coding_runs_phase2/`   | Scores of the phase-2 runs (Studies B, C, and D), kept on Google Drive                      |
 | `data/coding_runs_pilot/`    | Scores of the 20-task pilot, kept on Google Drive                                           |
-| `data/coding_runs_variants/` | Scores of the 20 prompt variants of Milestone 4, not committed                              |
+| `data/coding_runs_variants/` | Scores of the 20 prompt variants of Milestone 4, kept on Google Drive                       |
 | `data/raw/`                  | Downloads and raw model answers, rebuilt by the scripts and not committed                   |
 | `docs/`                      | Progress log (`progress.md`) and decisions (`decisions.md`)                                 |
 | `paper/`                     | The paper, in LaTeX, and its PDF                                                            |
@@ -274,12 +274,13 @@ Chandrashekar), tracked in
 
 ### What It Does
 
-- Downloads the scores of the coding runs as 2 archives from the
+- Downloads the scores of the coding runs as 3 archives from the
   [Google Drive folder of the project](https://drive.google.com/drive/folders/1rgI_x5rfX9HXiP0kZUHfyq2Zg8WWuV4y),
   since they are not kept in the repo
   - Phase 1: the 88 `.csv.gz` files of `data/coding_runs/` and
     `data/coding_runs_pilot/`
   - Phase 2: the 18 `.csv.gz` files of `data/coding_runs_phase2/`
+  - Prompt variants: the 40 `.csv.gz` files of `data/coding_runs_variants/`
 - Checks the SHA-256 of each archive, so the notebooks read the same scores
   they were run on
 - Keeps the archives in `data/raw/`, and downloads one again only if it is
@@ -446,7 +447,7 @@ Chandrashekar), tracked in
 - Then `skill_vs_luck.transfer.ipynb` (Milestone 3 on HumanEval+ and MBPP+,
   Study E), and last `skill_vs_luck.selection.ipynb` (Milestone 4, Studies F to
   H, about 6 minutes), which also reads the scores of the prompt variants in
-  `data/coding_runs_variants/`, made by `run_prompt_variants.sh`
+  `data/coding_runs_variants/`
 
 ## Report a Leaderboard with the Protocol
 

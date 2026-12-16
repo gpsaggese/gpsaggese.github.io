@@ -23,7 +23,7 @@
 | M4: Winner's curse, simulated and held-out (SWE-bench) | Nov 15 | Done | #855 |
 | M4: Measured drop on real runs and prompt variants, shrinkage rule | Nov 15 | Done | #1014 |
 | Phase 2: Studies A to D, pre-registered | Nov 3 | Done | #1013 |
-| Paper and blog | Dec 18 | Done | The PR of branch `_5` |
+| Paper and blog | Dec 18 | Done | #1134 |
 | Video | Dec 18 | To do | |
 
 ## Built
@@ -212,9 +212,7 @@
 
 ## Next
 
-1. Upload the scores of the prompt variants to the Drive folder and download
-   them in `fetch_coding_scores.py`
-2. Record the video and add its link to the `README.md`
+1. Record the video and add its link to the `README.md`
 
 ## History
 
@@ -246,10 +244,9 @@
 | 2026-12-04 | Split the research Gdoc into the tabs of the research guide, in the `Research_Class_Projects` Drive folder |
 | 2026-12-06 | PR #1013 merged |
 | 2026-12-15 | PR #1014 merged |
-| 2026-12-16 | Moved the paper to LaTeX in `paper/` and added the closest related work (Liu et al., Kotawala); wrote the blog; see D-9 for the figures |
+| 2026-12-16 | Moved the paper to LaTeX in `paper/` and added the closest related work (Liu et al., Kotawala); wrote the blog; see D-9 for the figures; opened #1134 |
+| 2026-12-16 | Moved the 40 score files of the prompt variants to the Google Drive folder, downloaded by `fetch_coding_scores.py`, so `skill_vs_luck.selection.ipynb` runs on a fresh clone |
 
 ## Open Work
 
-- #716: the video, and the scores of the prompt variants on Google Drive
-  - Until they are there, `skill_vs_luck.selection.ipynb` needs the scores that
-    `run_prompt_variants.sh` makes, and its tests are skipped on a fresh clone
+- #716: the video

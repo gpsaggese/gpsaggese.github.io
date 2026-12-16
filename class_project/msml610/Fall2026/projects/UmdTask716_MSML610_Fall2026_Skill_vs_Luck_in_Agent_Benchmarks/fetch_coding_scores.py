@@ -3,10 +3,11 @@
 Download the scores of the coding runs from Google Drive.
 
 The scored answers of our runs and of the public EvalPlus samples are kept on
-Google Drive instead of the repo, as 2 archives:
+Google Drive instead of the repo, as 3 archives:
 - Phase 1: `data/coding_runs/` and `data/coding_runs_pilot/`, 88 `.csv.gz`
   files
 - Phase 2: `data/coding_runs_phase2/`, 18 `.csv.gz` files
+- Prompt variants: `data/coding_runs_variants/`, 40 `.csv.gz` files
 
 This script downloads each archive, checks its SHA-256, and extracts it into
 the project dir, where the notebooks look for the scores.
@@ -51,6 +52,11 @@ ARCHIVES: Dict[str, Tuple[str, str, Tuple[str, ...]]] = {
         "1Pz5HgG_cqPnM3e5uTPiVZ7dPBb--_U-u",
         "2ff21a839f8db867e4410fc8ab1599fce3bb93ef2046ddc502dd73314e9771d7",
         ("data/coding_runs_phase2/",),
+    ),
+    "coding_runs_variants_scores.tar.gz": (
+        "1UKngALjJ1p9IiGzgY9nmmaXz-H9AZHaG",
+        "77cfe103e1cb768bcbd42cb3d02b7db3cac5b7d49e3b1e85141f078e4471ac53",
+        ("data/coding_runs_variants/",),
     ),
 }
 

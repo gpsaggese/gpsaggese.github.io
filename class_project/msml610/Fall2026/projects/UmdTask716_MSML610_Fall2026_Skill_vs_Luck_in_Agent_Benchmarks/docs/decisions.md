@@ -41,7 +41,7 @@
 
 ### D-4. Keep the scores of the coding runs on Google Drive
 
-- **Decision**: the 106 `.csv.gz` score files stay out of git, in 2 archives
+- **Decision**: the 146 `.csv.gz` score files stay out of git, in 3 archives
   in the Drive folder of the project; `fetch_coding_scores.py` downloads them,
   checks their SHA-256, and extracts them
 - **Why**: GP asked on #808 not to keep data files in the repo; the checksum
