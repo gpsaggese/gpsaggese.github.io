@@ -1352,6 +1352,13 @@ class Test_get_rebalance_days(hunitest.TestCase):
         with self.assertRaises(AssertionError):
             nvutils.get_rebalance_days("daily", index)
 
+    def test5(self) -> None:
+        """
+        Test that never rebalancing flags no day, not even the first.
+        """
+        expected = "[False, False, False, False, False]"
+        self.helper("never", expected)
+
 
 # #############################################################################
 # Test_simulate_portfolio
@@ -1488,6 +1495,23 @@ class Test_simulate_portfolio(hunitest.TestCase):
             nvutils.simulate_portfolio(
                 returns, target_weights, initial_weights=initial_weights
             )
+
+    def test7(self) -> None:
+        """
+        Test that never rebalancing holds the initial weights and lets them drift.
+        """
+        # Unlike `test2()`, nothing trades: $50 + $50 grows to $50.50 + $49.75
+        # = $100.25, then to $51.005 + $49.50125 = $100.50625, a 0.25561%
+        # return. The 60/40 target is never reached, even on 2011-02-01.
+        expected = """
+                         net  turnover
+        Date
+        2011-01-03 0.0025000 0.0000000
+        2011-01-04 0.0025561 0.0000000
+        2011-02-01 0.0000000 0.0000000
+        end_weights 0.5074809 0.4925191
+        """
+        self.helper("never", 10.0, np.array([0.5, 0.5]), expected)
 
 
 # #############################################################################
@@ -3299,6 +3323,134 @@ class Test_get_baseline_selectors(hunitest.TestCase):
             lines.append(f"{name} {weights} {pick['rebal']}")
         # Check outputs.
         self.assert_equal("\n".join(lines), expected, dedent=True)
+
+
+# #############################################################################
+# Test_get_passive_selectors
+# #############################################################################
+
+
+def _get_passive_inputs() -> Tuple[pd.DataFrame, pd.Series]:
+    """
+    Build IEF, SPY, and GLD over 2010-2012 and a monthly T-bill rate.
+
+    The columns are not in the order the benchmarks name them. With 1 training
+    year, the test years are 2011 and 2012:
+    - 2011: SPY gains 100% on 2011-01-03; IEF gains 50% on 2011-02-01
+    - 2012: SPY loses 50% on 2012-01-03; GLD gains 10% on 2012-01-04
+    """
+    dates = pd.DatetimeIndex(
+        [
+            "2010-01-04",
+            "2010-01-05",
+            "2011-01-03",
+            "2011-02-01",
+            "2012-01-03",
+            "2012-01-04",
+        ],
+        name="Date",
+    )
+    returns = pd.DataFrame(
+        {
+            "IEF": [0.0, 0.0, 0.0, 0.5, 0.0, 0.0],
+            "SPY": [0.01, -0.01, 1.0, 0.0, -0.5, 0.0],
+            "GLD": [0.0, 0.0, 0.0, 0.0, 0.0, 0.1],
+        },
+        index=dates,
+    )
+    months = pd.date_range("2010-01-01", "2012-12-01", freq="MS", name="Date")
+    rf_monthly = pd.Series(0.001, index=months, name="RF")
+    return returns, rf_monthly
+
+
+class Test_get_passive_selectors(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_passive_selectors()`.
+    """
+
+    def helper(self, name: str, expected: str) -> None:
+        """
+        Chain one benchmark through both test years and compare its returns.
+        """
+        # Prepare inputs.
+        returns, rf_monthly = _get_passive_inputs()
+        select = nvutils.get_passive_selectors()[name]
+        # Run test.
+        daily, _ = nvutils.get_walk_forward_returns(
+            returns, rf_monthly, select, num_train_years=1
+        )
+        # Check outputs.
+        actual = daily.to_string(float_format="{:.7f}".format)
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+
+    def test1(self) -> None:
+        """
+        Test that 60/40 is bought once and only drifts, even across a year.
+        """
+        # $0.60 SPY + $0.40 IEF: SPY doubles to $1.20 ($1.60, +60%); IEF grows
+        # to $0.60 ($1.80, +12.5%); on 2012-01-03 nothing trades back to 60/40
+        # from 2/3 SPY, and SPY halves to $0.60 ($1.20, -1/3). The total, 1.2,
+        # is 0.6 * 2 * 0.5 + 0.4 * 1.5, the sum of the two separate holdings.
+        expected = """
+                         net  turnover
+        Date
+        2011-01-03  0.6000000 0.0000000
+        2011-02-01  0.1250000 0.0000000
+        2012-01-03 -0.3333333 0.0000000
+        2012-01-04  0.0000000 0.0000000
+        """
+        self.helper("60_40_buy_hold", expected)
+
+    def test2(self) -> None:
+        """
+        Test that 100% SPY earns SPY's returns, with no trade.
+        """
+        expected = """
+                         net  turnover
+        Date
+        2011-01-03  1.0000000 0.0000000
+        2011-02-01  0.0000000 0.0000000
+        2012-01-03 -0.5000000 0.0000000
+        2012-01-04  0.0000000 0.0000000
+        """
+        self.helper("spy_buy_hold", expected)
+
+    def test3(self) -> None:
+        """
+        Test that the picks set weights by ticker and ignore the T-bill rate.
+        """
+        # Prepare inputs.
+        returns, _ = _get_passive_inputs()
+        expected = """
+        spy_buy_hold IEF 0.0 SPY 1.0 GLD 0.0 never
+        60_40_buy_hold IEF 0.4 SPY 0.6 GLD 0.0 never
+        """
+        # Run test.
+        lines = []
+        for name, select in nvutils.get_passive_selectors().items():
+            pick = select(returns, 0.05)
+            self.assert_equal(pick.to_string(), select(returns, 0.0).to_string())
+            weights = " ".join(
+                f"{ticker} {pick[ticker]}" for ticker in returns.columns
+            )
+            lines.append(f"{name} {weights} {pick['rebal']}")
+        # Check outputs.
+        self.assert_equal("\n".join(lines), expected, dedent=True)
+
+    def test4(self) -> None:
+        """
+        Test that returns without SPY or IEF raise an error.
+        """
+        # Prepare inputs.
+        returns, _ = _get_passive_inputs()
+        # Run test and check outputs.
+        for select in nvutils.get_passive_selectors().values():
+            with self.assertRaises(AssertionError):
+                select(returns.drop(columns="SPY"), 0.0)
+        with self.assertRaises(AssertionError):
+            nvutils.get_passive_selectors()["60_40_buy_hold"](
+                returns.drop(columns="IEF"), 0.0
+            )
 
 
 # #############################################################################

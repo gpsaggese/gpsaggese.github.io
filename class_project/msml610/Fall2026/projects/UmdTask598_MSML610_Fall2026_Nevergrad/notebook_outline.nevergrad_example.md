@@ -580,6 +580,40 @@ selectors, cost_bps, num_train_years)`
 - `cell5_3_get_path_table()` finds the worst trough, the peak before it, and
   the first day back at that peak
 
+## Cell 5.4: Passive Benchmarks That Never Trade
+
+**Goal**
+- Compare `NGOpt` with 100% SPY and 60/40 SPY/IEF, both bought on the first
+  test day and never traded again (M5-4, stretch: nothing later depends on it)
+- Answer whether the optimizer beats doing nothing, which equal weight and min
+  variance cannot, since they trade every month
+
+**Plots and their descriptions**
+- `Growth of $1` and `Drawdown`: as in Cell 5.3, for `NGOpt` and both
+  benchmarks
+- `Path table`: as in Cell 5.3
+- `Yearly means`: mean cumulative return, Sharpe, maximum drawdown, and
+  turnover over the 15 test years
+- `Comments`: the number of years `NGOpt` has the highest Sharpe of the three
+
+**Inputs**
+- `oos_daily`, `metrics`, and `test_metrics` of Cell 5.2
+
+**Guided usage**
+- Compare the final values, the Sharpe ratios, and the drawdowns
+- State the caveats:
+  - Hindsight: SPY led 2011-2025 but ranked 8th of 9 on the first training
+    window
+  - The 40% cap rules out both benchmarks
+  - Both are conventional defaults, fixed before any result
+- Mention the 60/40 reset each January 1, which beats `NGOpt` on all three
+  path metrics
+
+**Implementation** `utils.get_passive_selectors()`
+- Picks with the `"never"` frequency of `get_rebalance_days()`, so the chained
+  test years form one buy-and-hold
+- Reuses `evaluate_out_of_sample()` and the Cell 5.3 helpers
+
 # Part 6: Robustness Across Seeds and Costs
 
 ## Cell 6.1: Seeds Versus Cost Levels

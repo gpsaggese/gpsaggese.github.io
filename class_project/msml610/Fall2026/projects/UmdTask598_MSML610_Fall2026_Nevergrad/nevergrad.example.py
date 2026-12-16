@@ -846,3 +846,102 @@ for name, row in path_table.iterrows():
 
 # %%
 hintros.print_obj_info(utils.compound_annual_growth_rate)
+
+# %% [markdown]
+# ## Cell 5.4: Passive Benchmarks That Never Trade
+#
+# **Goal**
+# - Compare `NGOpt` with two portfolios an investor can hold without an
+#   optimizer or a single trade after the first day:
+#   - 100% SPY: one fund of the 500 largest US companies
+#   - 60/40 SPY/IEF: the classic mix of 60% stocks and 40% US government bonds
+# - Both buy their weights on 2011-01-03 and never trade again, so their weights
+#   drift toward what went up: by 2025 the 60/40 holds 88% SPY
+# - A passive reference answers the first question an investor asks: does the
+#   optimizer beat doing nothing? Equal weight and min variance cannot answer
+#   it, since they trade every month
+# - An extra comparison: nothing later in the notebook depends on it
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `oos_daily`, `metrics`, and `test_metrics` of Cell 5.2, for `NGOpt`
+#   - `cost_bps` of Cell 5.1, charged on trades that never happen here
+#
+# - Panels
+#   - `Growth of $1` and `Drawdown`: as in Cell 5.3, for `NGOpt` and both
+#     benchmarks
+#   - `Path table`: as in Cell 5.3
+#   - `Yearly means`: mean cumulative return, Sharpe, maximum drawdown, and
+#     turnover of each strategy over the 15 test years
+#   - `Comments`: the number of years `NGOpt` has the highest Sharpe of the
+#     three
+
+# %%
+# Compare NGOpt with two benchmarks that buy once and never trade.
+
+passive_metrics, passive_daily = utils.evaluate_out_of_sample(returns,
+                                                              rf_monthly,
+                                                              utils.get_passive_selectors(),
+                                                              cost_bps = cost_bps)
+compared_daily = {"NGOpt": oos_daily["NGOpt"], **passive_daily}
+compared_metrics = pd.concat([metrics.xs("NGOpt", axis = 1, level = "strategy", drop_level = False),
+                              passive_metrics],
+                             axis = 1)
+
+utils.cell5_3_plot_cumulative_returns(compared_daily)
+compared_table = utils.cell5_3_get_path_table(compared_daily)
+display(compared_table.round({column: 4 for column in compared_table.select_dtypes("number")}))
+print("Means over the 15 test years:")
+display(compared_metrics.mean().unstack("strategy").loc[test_metrics].round(3))
+compared_sharpes = compared_metrics["sharpe"]
+best = (compared_sharpes["NGOpt"] > compared_sharpes.drop(columns = "NGOpt").max(axis = 1)).sum()
+print(f"NGOpt has the highest Sharpe of the three in {best} of {len(compared_sharpes)} test years.")
+
+# %% [markdown]
+# **Guided usage**
+# - Compare the final values
+#   - Observe 100% SPY at \$7.09 (14.0% a year) and 60/40 at \$4.82 (11.1%),
+#     against \$2.85 (7.3%) for `NGOpt`, with a turnover of 0 against 0.58 a
+#     year
+#   - Observe both mean Sharpe ratios above that of `NGOpt`: 1.09 and 1.19
+#     against 0.97
+# - Compare the drawdowns
+#   - Observe the worst falls of the benchmarks in March 2020, -33.7% and -24.5%
+#     to 2020-03-23, against -21.9% for `NGOpt` in 2022; within single years,
+#     `NGOpt` falls less than SPY in 13 of 15 years and less than 60/40 in 10
+#   - Observe how fast the benchmarks recovered: back at their peaks by
+#     2020-08-10 and 2020-07-22, within 5 months, while `NGOpt` took 18 months
+#     after 2022
+# - Count the years
+#   - Observe `NGOpt` with the highest Sharpe of the three in 5 of 15 years
+#     (2011, 2014, 2019, 2020, 2025)
+# - Keep the hindsight in mind
+#   - SPY grew 14.0% a year over 2011-2025, the best of the nine ETFs, but only
+#     2.0% a year over 2006-2010, the training window of 2011, 8th of nine:
+#     knowing that SPY would lead takes the test years
+#   - The 40% cap of Part 3 rules out both benchmarks, at 100% and 60% SPY, so
+#     part of the gap is the price of diversification in years when US stocks
+#     led
+#   - Both are still fair references: they are the conventional defaults, fixed
+#     before looking at any result
+# - Compare with a 60/40 reset to its weights each January 1
+#   - With annual rebalancing instead of never, the same selector ends at
+#     \$3.90, with a mean Sharpe of 1.18 and a worst drawdown of -21.4%: it
+#     beats `NGOpt` on all three
+
+# %% [markdown]
+# **Implementation** `utils.get_passive_selectors()`
+# - Returns a `select` per benchmark that sets its weights by ticker, with the
+#   `"never"` frequency of `get_rebalance_days()`: no day is a rebalance day,
+#   not even the first
+# - Chained by `get_walk_forward_returns()`, the first test year starts at the
+#   target and each later year from the drifted holdings of the year before,
+#   so the 15 years are a single buy-and-hold
+# - The path equals the sum of the separate holdings,
+#   $\sum_i w_{0,i} \prod_t (1 + r_{i,t})$, to within $10^{-15}$
+# - Reuses `evaluate_out_of_sample()`, `cell5_3_get_path_table()`, and
+#   `cell5_3_plot_cumulative_returns()`
+
+# %%
+hintros.print_obj_info(utils.get_passive_selectors)

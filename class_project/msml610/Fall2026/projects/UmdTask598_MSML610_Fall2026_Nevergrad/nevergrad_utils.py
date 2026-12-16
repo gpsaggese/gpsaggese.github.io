@@ -477,10 +477,12 @@ def get_rebalance_days(
     freq_map = {"monthly": "M", "quarterly": "Q", "annual": "Y"}
     hdbg.dassert_in(
         rebal_freq,
-        freq_map.keys(),
-        "Rebalance frequency '%s' is not a possible frequency (only monthly, quarterly, or annual)",
+        [*freq_map, "never"],
+        "Rebalance frequency '%s' is not a possible frequency (only monthly, quarterly, annual, or never)",
         rebal_freq
     )
+    if rebal_freq == "never":
+        return np.zeros(len(index), dtype = bool)
     periods = index.to_period(freq_map[rebal_freq])
     return np.r_[True, periods[1:] != periods[:-1]]
 
@@ -517,7 +519,7 @@ def simulate_portfolio(
             turnover.append(compute_turnover(target_weights, w))
             w = target_weights.copy()
         else:
-            turnover.append(0)
+            turnover.append(0.0)
         gross = w @ r[t]
         net.append(gross - cost_bps / 10000 * turnover[-1])
         w = w * (1 + r[t]) / (1 + gross)
@@ -1049,7 +1051,7 @@ def cumulative_return(net: pd.Series) -> float:
 
 def drawdown(net: pd.Series) -> pd.Series:
     """
-    Compute cumulative largest fall of compounded wealth below its running peak, <= 0.
+    Compute the fall of compounded wealth below its running peak on each day, <= 0.
     """
     hdbg.dassert_lt(
             0,
@@ -1110,6 +1112,38 @@ def get_baseline_selectors(
             lambda train: equal_weights(train.shape[1])
         ),
         "min_variance": make_select(min_variance_weights),
+    }
+    return selectors
+
+def get_passive_selectors() -> Dict[
+    str, Callable[[pd.DataFrame, float], pd.Series]
+]:
+    """
+    Build the `select` of each passive benchmark for `get_walk_forward_returns()`.
+
+    Each buys its weights on the first test day and never trades again: with
+    "never" rebalancing, every chained test year starts from the drifted
+    holdings of the year before. Neither looks at the training slice.
+    - `spy_buy_hold`: 100% SPY
+    - `60_40_buy_hold`: 60% SPY and 40% IEF, the classic stock and bond mix
+    """
+    def make_select(
+        weights: Dict[str, float]
+    ) -> Callable[[pd.DataFrame, float], pd.Series]:
+        def select(train_returns: pd.DataFrame, rf_train: float) -> pd.Series:
+            _ = rf_train
+            hdbg.dassert_is_subset(
+                weights, train_returns.columns, "Benchmark tickers missing"
+            )
+            pick = pd.Series(0.0, index = train_returns.columns).astype(object)
+            for ticker, weight in weights.items():
+                pick[ticker] = weight
+            pick["rebal"] = "never"
+            return pick
+        return select
+    selectors = {
+        "spy_buy_hold": make_select({"SPY": 1.0}),
+        "60_40_buy_hold": make_select({"SPY": 0.6, "IEF": 0.4}),
     }
     return selectors
 
