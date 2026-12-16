@@ -20,6 +20,7 @@ import skill_vs_luck_utils as utils
 
 import concurrent.futures
 import datetime
+import itertools
 import json
 import logging
 import os
@@ -29,6 +30,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
+import matplotlib.transforms as mtransforms
 import numpy as np
 import numpyro
 import numpyro.distributions as dist
@@ -3288,6 +3290,51 @@ def plot_task_information(
     plt.show()
 
 
+def _annotate_points(
+    ax: plt.Axes,
+    points: Sequence[Tuple[float, float, str]],
+    *,
+    fontsize: int = 8,
+) -> None:
+    """
+    Write the name of each point next to it, keeping the names apart.
+
+    Each name goes to the place around its point that covers the fewest points
+    and names: above or below it, to the right or to the left, at 3 distances.
+    The nearest place wins a tie.
+
+    :param ax: axes, with their final limits and size
+    :param points: x, y, and name of each point
+    :param fontsize: size of the names
+    """
+    renderer = ax.figure.canvas.get_renderer()
+    centers = ax.transData.transform([(x, y) for x, y, _ in points])
+    # Keep the names off the points too.
+    taken = [
+        mtransforms.Bbox.from_bounds(x - 4, y - 4, 8, 8) for x, y in centers
+    ]
+    places = list(itertools.product((4, 14, 24), (True, False), (True, False)))
+    for x, y, name in points:
+        texts = [
+            ax.annotate(
+                name,
+                (x, y),
+                textcoords="offset points",
+                xytext=(4 if right else -4, distance if up else -distance),
+                horizontalalignment="left" if right else "right",
+                verticalalignment="bottom" if up else "top",
+                fontsize=fontsize,
+            )
+            for distance, up, right in places
+        ]
+        boxes = [text.get_window_extent(renderer) for text in texts]
+        best = int(np.argmin([box.count_overlaps(taken) for box in boxes]))
+        taken.append(boxes[best])
+        for i, text in enumerate(texts):
+            if i != best:
+                text.remove()
+
+
 def plot_benchmark_scores(
     residuals: pd.DataFrame,
     *,
@@ -3323,14 +3370,6 @@ def plot_benchmark_scores(
             label=label,
             zorder=3,
         )
-    for agent, row in residuals.iterrows():
-        ax.annotate(
-            str(agent),
-            (100 * row["score_b"], 100 * row["score_a"]),
-            textcoords="offset points",
-            xytext=(4, 4),
-            fontsize=8,
-        )
     # Score of a typical agent: the median logit gap between the benchmarks.
     clipped_a = residuals["score_a"].clip(0.005, 0.995)
     clipped_b = residuals["score_b"].clip(0.005, 0.995)
@@ -3348,8 +3387,24 @@ def plot_benchmark_scores(
     ax.set_xlabel(f"{name_b} score (%)")
     ax.set_ylabel(f"{name_a} score (%)")
     ax.set_title(f"Do {name_a} and {name_b} rank the agents the same way?")
+    # Zoom on the agents, so that their names fit.
+    ax.set_xlim(
+        100 * residuals["score_b"].min() - 5,
+        100 * residuals["score_b"].max() + 8,
+    )
+    ax.set_ylim(
+        100 * residuals["score_a"].min() - 8,
+        100 * residuals["score_a"].max() + 8,
+    )
     ax.legend(loc="lower right")
     fig.tight_layout()
+    _annotate_points(
+        ax,
+        [
+            (100 * row["score_b"], 100 * row["score_a"], str(agent))
+            for agent, row in residuals.iterrows()
+        ],
+    )
     plt.show()
 
 

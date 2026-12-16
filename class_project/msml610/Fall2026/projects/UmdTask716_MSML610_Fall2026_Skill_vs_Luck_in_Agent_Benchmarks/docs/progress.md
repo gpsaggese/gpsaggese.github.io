@@ -22,8 +22,9 @@
 | M3: Cross-benchmark rank correlation and effective size (HumanEval+, MBPP+) | Nov 15 | Done | #1014 |
 | M4: Winner's curse, simulated and held-out (SWE-bench) | Nov 15 | Done | #855 |
 | M4: Measured drop on real runs and prompt variants, shrinkage rule | Nov 15 | Done | #1014 |
-| Phase 2: Studies A to D, pre-registered | Nov 3 | In review | #1013 |
-| Write-up and paper draft | Dec 7 | Draft done, not built yet | #1014 |
+| Phase 2: Studies A to D, pre-registered | Nov 3 | Done | #1013 |
+| Paper and blog | Dec 18 | Done | The PR of branch `_5` |
+| Video | Dec 18 | To do | |
 
 ## Built
 
@@ -67,8 +68,13 @@
   - `test/test_notebooks.py`: a smoke test per notebook on a smaller
     `config`, and superslow tests that freeze the results of Milestones 3
     and 4
-  - The paper draft, `papers/Skill_vs_Luck_in_Agent_Benchmarks/paper.md`,
-    with its figures copied from the notebooks by `figures/make_figures.py`
+  - The first draft of the paper, in Markdown, now replaced by `paper/`
+- For the final submission (the PR of branch `_5`):
+  - `paper/`: the paper in LaTeX, with its figures copied from the notebooks by
+    `paper/figures/make_figures.py`
+  - `skill_vs_luck.blog.md`: the blog
+  - `plot_benchmark_scores()` places the names of the models so that they do not
+    overlap
 
 ## Findings
 
@@ -78,6 +84,8 @@
 2. No pair of leaderboard neighbors differs after Holm (0 of 172, 2 before
    it), and 18 agents, down to rank 19, are tied with the leader
    - `skill_vs_luck.example.ipynb` Cells 3.1 and 3.2
+   - Liu et al. (arXiv 2609.17394, September 2026) also separate none of the 29
+     pairs of neighbors in the top 30
 3. 500 tasks resolve gaps of about 5.4 points at 80% power, while the median
    gap between neighbors is 0.2 points; a 1-point gap needs about 14,700 tasks
    - `skill_vs_luck.example.ipynb` Cells 4.1 and 4.2
@@ -206,10 +214,7 @@
 
 1. Upload the scores of the prompt variants to the Drive folder and download
    them in `fetch_coding_scores.py`
-2. Build the PDF of the paper with `make`, which needs `pandoc` and `typst`
-3. Split the research Gdoc into the tabs of the research guide, and move it to
-   the `Research_Class_Projects` folder
-4. Get #1013 and #1014 reviewed, then the video and the demo with GP
+2. Record the video and add its link to the `README.md`
 
 ## History
 
@@ -238,9 +243,13 @@
 | 2026-11-27 | Added the hybrid estimate as an extra look, before any analysis of the prompt variants; see D-7 |
 | 2026-11-27 | Studies F to H (Milestone 4): 6 of 9 predictions held, and rule H recommends the paired correction; `report_agent_scores()` uses it by default; opened #1014 |
 | 2026-11-27 | Extra looks: the correction of the spec on the prompt variants, and the corrections on held-out halves of SWE-bench (D-8); a `config` in every experiment notebook, smoke tests of the notebooks, and the paper draft |
+| 2026-12-04 | Split the research Gdoc into the tabs of the research guide, in the `Research_Class_Projects` Drive folder |
+| 2026-12-06 | PR #1013 merged |
+| 2026-12-15 | PR #1014 merged |
+| 2026-12-16 | Moved the paper to LaTeX in `paper/` and added the closest related work (Liu et al., Kotawala); wrote the blog; see D-9 for the figures |
 
 ## Open Work
 
-- Phase 2 (#1013) is in review
-- Move the research Gdoc to the `Research_Class_Projects` Drive folder, as GP
-  asked on #716
+- #716: the video, and the scores of the prompt variants on Google Drive
+  - Until they are there, `skill_vs_luck.selection.ipynb` needs the scores that
+    `run_prompt_variants.sh` makes, and its tests are skipped on a fresh clone

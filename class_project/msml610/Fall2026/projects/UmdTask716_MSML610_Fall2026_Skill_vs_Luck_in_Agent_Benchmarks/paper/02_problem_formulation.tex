@@ -1,0 +1,101 @@
+% ##############################################################################
+\section{Problem Formulation}
+\label{sec:problem_formulation}
+
+% ==============================================================================
+\subsection{Notation and Assumptions}
+\label{sec:notation}
+
+Let $s_{a,i,r} \in \{0, 1\}$ be the outcome of agent $a$ on task $i$ in run $r$,
+for $N$ tasks and $R$ runs, where 1 means that the answer passes the tests of the
+task. The score of the agent is the mean of its outcomes,
+\begin{equation}
+  \hat{\theta}_a = \frac{1}{N R} \sum_{i=1}^{N} \sum_{r=1}^{R} s_{a,i,r} .
+  \label{eq:score}
+\end{equation}
+Scores are given in percent, and differences between scores in percentage points
+(points in the rest of the paper). The probability that agent $a$ solves task $i$
+in one run is $p_{a,i}$.
+
+\begin{assumption}[Tasks are a sample]
+  \label{ass:tasks}
+  The tasks of a benchmark are a random sample from a larger population of similar
+  tasks, so a score estimates an expected success rate.
+\end{assumption}
+
+\begin{assumption}[Runs are independent]
+  \label{ass:runs}
+  Given the agent and the task, two runs differ only through sampling, and their
+  outcomes are independent.
+\end{assumption}
+
+\begin{assumption}[Tasks are shared]
+  \label{ass:shared}
+  The agents or variants that are compared are scored on the same tasks, so their
+  scores are correlated and paired methods apply.
+\end{assumption}
+
+% ==============================================================================
+\subsection{Task Luck and Run Luck}
+\label{sec:variance_parts}
+
+Under Assumptions~\ref{ass:tasks} and~\ref{ass:runs}, the variance of a score has
+a task part and a run part,
+\begin{equation}
+  \mathrm{Var}(\hat{\theta}_a) = \frac{\sigmatask}{N} + \frac{\sigmarun}{N R} ,
+  \label{eq:variance}
+\end{equation}
+where $\sigmatask$ is the variance of $p_{a,i}$ across tasks, and $\sigmarun$ is
+the mean of $p_{a,i} (1 - p_{a,i})$ across tasks. More runs reduce only the second
+term, while more tasks reduce both.
+
+\begin{definition}[Run share]
+  \label{def:run_share}
+  The run share of an agent is $\sigmarun / (\sigmatask + \sigmarun)$, the part of
+  the variance of the outcome of one run on one task that is run luck.
+\end{definition}
+
+The run share is one minus the intraclass correlation coefficient that has been
+proposed to report the consistency of agents \cite{mustahsan2025stochasticity}.
+
+% ==============================================================================
+\subsection{Resolution of a Gap}
+\label{sec:resolution}
+
+Let $\sigmapair$ be the standard deviation, across tasks, of the difference
+between the outcomes of two agents on the same task. Resolving a gap $\Delta$
+between their scores with a two-sided test of level $\alpha$ and power $1 - \beta$
+requires about
+\begin{equation}
+  N \geq \frac{(z_{1 - \alpha / 2} + z_{1 - \beta})^2 \, \sigmapair^2}{\Delta^2}
+  \label{eq:min_tasks}
+\end{equation}
+tasks, where $z_q$ is the quantile $q$ of the standard normal distribution. The
+question is how many gaps of a leaderboard clear this bar.
+
+% ==============================================================================
+\subsection{Persistence and Transfer of a Ranking}
+\label{sec:persistence}
+
+If a leaderboard measures skill, the ranking on one half of the tasks should agree
+with the ranking on the other half, and the ranking on one benchmark should agree
+with the ranking on a related one, once task luck is taken into account. The
+question is how much of each ranking survives.
+
+% ==============================================================================
+\subsection{Inflation of the Best of \texorpdfstring{$K$}{K}}
+\label{sec:inflation}
+
+When the reported agent is the best of $K$ candidates, its score is biased upward.
+For $K$ equal candidates whose scores have independent normal noise with standard
+deviation $\sigma$, the expected inflation is $\sigma \emax$, with
+\begin{equation}
+  \emax = \mathbb{E} \left[ \max(Z_1, \dots, Z_K) \right]
+  \leq \sqrt{2 \ln K} ,
+  \label{eq:emax}
+\end{equation}
+where $Z_1, \dots, Z_K$ are independent standard normal variables. The bound is
+close to $\emax$ only for large $K$: for $K = 20$, $\emax = 1.87$ and
+$\sqrt{2 \ln K} = 2.45$. The question is how large the inflation is on real runs and
+variants, whose noise is correlated (Assumption~\ref{ass:shared}) and whose skill
+can differ, and which correction removes it.
