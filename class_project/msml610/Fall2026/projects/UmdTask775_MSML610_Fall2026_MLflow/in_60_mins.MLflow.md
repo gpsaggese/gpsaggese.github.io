@@ -81,6 +81,31 @@ This tutorial includes the code, notebooks, and Docker configuration in
   Shared utility functions for the data, the models, the walk-forward
   validation, and MLflow logging.
 
+## How MLflow Fits a Forecasting Project
+
+Comparing forecasting models is a good test for an experiment tracker, because
+a fair comparison produces many related numbers. Each model is evaluated on
+several time periods, with several losses, and the best model has to be saved
+in a form that someone else can use. This is how each MLflow feature maps to
+that work:
+
+- **One parent run per model, one nested run per fold.** Walk-forward
+  validation trains each fold on the past and tests it on the next period. In
+  the MLflow UI, each model is a single row that expands into its 5 folds, so
+  you can see whether a model is good on average or only in one period.
+- **Metrics with `step`.** Logging the error of each fold with `step=fold`
+  turns the fold errors into a curve, which shows at a glance which periods are
+  hard for every model.
+- **Custom `pyfunc` models.** GARCH models from the `arch` package have no
+  MLflow flavor. Wrapping the fitted parameters in a `PythonModel` gives them
+  the same `predict()` interface as the scikit-learn models, so the registry
+  can hold either kind.
+- **An alias instead of a version number.** The forecasting code loads
+  `models:/sp500_vol_forecaster@champion`. Promoting a better model later only
+  moves the alias, and the code that uses it does not change.
+- **An `MLproject` file.** The pipeline declares its entry point and
+  parameters, so the whole comparison can be rerun with one command.
+
 ## Application Results
 
 The application forecasts the realized volatility of the S&P 500 over the next
@@ -106,6 +131,21 @@ training.
 
 Rerunning the HAR pipeline from the `MLproject` file reproduces the metrics of
 the notebook exactly.
+
+## Lessons Learned
+
+- **Choose the loss before looking at the results.** RMSE and QLIKE picked
+  different winners. Deciding up front that QLIKE ranks the models, and why,
+  avoids picking the loss that makes a favorite model look best.
+- **A simple model is a strong baseline.** The HAR model is a linear
+  regression on 4 features, yet it ranked first by QLIKE, ahead of gradient
+  boosting.
+- **Look at the errors by regime, not only on average.** The averages hide that
+  every model is much worse when markets are stressed, which is exactly when a
+  risk model matters most.
+- **Track everything from the first run.** Logging the folds, plots, and models
+  from the start made it easy to answer new questions later, such as how the
+  models behave in calm and crisis periods, without rerunning anything.
 
 ## Data Sources
 
