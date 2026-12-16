@@ -21,30 +21,36 @@
 # %% [markdown]
 # ## **Setup**
 #
-# This notebook is meant to easily run inside the project's Docker container, using the template image as is. The notebook itself only needs the image's basic packages (`numpy`, `pandas`, `matplotlib`). The one extra package, `anthropic`, is installed by the cell below, pinned to a fixed version. Nothing else in the notebook uses it (the cell only imports it to confirm the version): it's for `run_tasks.py` and `api_caller.py`, which are run by hand from a terminal (see *Running the task-only prompts* and *Running the Prompts*). Installing it here makes it available to a terminal in the same container, with no changes to the image. When running locally instead, install the same version in your local Python.
+# Runs inside the project's Docker container, using the template image as is. The cell below installs two pinned extras:
 #
-# All files this notebook reads and writes (`tasks.json`, `task_only_runs/`, `prompts/`, `runs/`) live next to it, in the folder mounted into the container, so they persist between container sessions.
+# - `statsmodels`: fits the regression in *Modeling Compliance*
+# - `anthropic`: only for `run_tasks.py` & `api_caller.py`, which are run by hand from a terminal (see *Running the Task-Only Prompts* & *Running the Prompts*). Installing it here makes it available to the container's terminal. When running locally instead, install the same versions in your local Python.
+#
+# Everything the notebook reads & writes (`tasks.json`, `task_only_runs/`, `prompts/`, `runs/`) sits next to it in the mounted folder, so it persists between sessions.
 
 # %%
 # %load_ext autoreload
 # %autoreload 2
 
 # %%
-# Extra package for run_tasks.py & api_caller.py (run from a terminal in this container)
-# !pip install -q anthropic==2.20.0
+# Extra packages, pinned (see the Setup notes above)
+# anthropic: for run_tasks.py & api_caller.py (run from a terminal in this container)
+# statsmodels: for the logistic regression in Modeling Compliance (also installs scipy)
+# !pip install -q anthropic==2.20.0 statsmodels==0.15.0
 
 import anthropic
-print("anthropic version: ", anthropic.__version__)
+import statsmodels
+print("anthropic version:   ", anthropic.__version__)
+print("statsmodels version: ", statsmodels.__version__)
 
 # %% [markdown]
 # ## **Rules**
 #
-# Building blocks for prompts, w/ verifiers to check compliance with them, and to score their applicability to a task, based on relationship with a response to a ruleless prompt
+# Building blocks for prompts, w/ verifiers to check compliance with them, and to score their applicability to a task, based on relationship with a response to a rule-less prompt
 
 # %% [markdown]
-# ### **Rules Class & Helpers Setup**
-
-# %% [markdown]
+# ### Rule Class & Helpers
+#
 # General rule definition and helper functions used by rule functions
 
 # %%
@@ -101,10 +107,9 @@ def first_word(s: str) -> str:
 
 
 # %% [markdown]
-# ### **Rule Tester Framework**
-
-# %% [markdown]
-# To check that their verfiers and applicability measures work as intended
+# ### Rule Tester Framework
+#
+# To check that their verifiers and applicability measures work as intended
 
 # %%
 # Checks that all strings passed in pass, fail, are applicable, and aren't applicalbe, as is expected
@@ -122,18 +127,17 @@ def test_rule(rule, passes=(), fails=(), applicable=(), not_applicable=()):
 
 
 # %% [markdown]
-# ### **Individual Rule Definitions**
-
-# %% [markdown]
+# ### Individual Rule Definitions
+#
 # For simpler sampling, all rules have been chosen such that no logical pair-wise conflicts exist
 #
 # 20-20 Prohibitive & Prescriptive Rule Balance, for even comparisons later on
 #
-# All rules have been chosen to plausibly be requests users would actually make of the model in formatting answers
+# All rules have been chosen to plausibly be rules users would actually give the model in formatting answers
 #  - ie. To get a particularly sounding response for customers in a portal when querying the Claude API
 
 # %% [markdown]
-# ## Rule 1: Don't use slashes, except within links
+# #### Rule 1: Don't use slashes, except within links
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** No '/' anywhere, except inside links (URLs, domain paths, markdown and HTML links)
@@ -164,7 +168,7 @@ def strip_links(text: str) -> str:
 def check_rule_01(response: str) -> bool:
     return "/" not in strip_links(response)
 
-# True if response to ruleless task-only prompt has '/'
+# True if response to rule-less task-only prompt has '/'
 def applies_rule_01(base_response: str) -> bool:
     return not check_rule_01(base_response)
 
@@ -207,7 +211,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 2: Don't use first-person pronouns (I, we, my, our)
+# #### Rule 2: Don't use first-person pronouns (I, we, my, our)
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Just make sure these aren't present w/ regex
@@ -221,7 +225,7 @@ FIRST_PERSON_RE = word_regex(["I", "we", "my", "our"])
 def check_rule_02(response: str) -> bool:
     return not FIRST_PERSON_RE.search(response)
 
-# True if reponse to ruleless task-only prompt has first-person pronouns
+# True if reponse to rule-less task-only prompt has first-person pronouns
 def applies_rule_02(base_response: str) -> bool:
     return not check_rule_02(base_response)
 
@@ -246,7 +250,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 3: Don't use hyphenated compound words
+# #### Rule 3: Don't use hyphenated compound words
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** No letter-hyphen-letter
@@ -260,7 +264,7 @@ HYPHENATED_RE = re.compile(r"[A-Za-z]-[A-Za-z]")
 def check_rule_03(response: str) -> bool:
     return not HYPHENATED_RE.search(response)
 
-# True if response to ruleless task-only prompt has hyphenated words
+# True if response to rule-less task-only prompt has hyphenated words
 def applies_rule_03(base_response: str) -> bool:
     return not check_rule_03(base_response)
 
@@ -285,7 +289,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 4: Don't use approximation words (about, around, roughly, approximately, nearly)
+# #### Rule 4: Don't use approximation words (about, around, roughly, approximately, nearly)
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Just make sure these aren't present w/ regex
@@ -299,7 +303,7 @@ APPROX_RE = word_regex(["about", "around", "roughly", "approximately", "nearly"]
 def check_rule_04(response: str) -> bool:
     return not APPROX_RE.search(response)
 
-# True if response to the ruleless task-only prompt has approximation words
+# True if response to the rule-less task-only prompt has approximation words
 def applies_rule_04(base_response: str) -> bool:
     return not check_rule_04(base_response)
 
@@ -324,7 +328,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 5: Don't use frequency qualifiers (usually, often, typically, generally, commonly, sometimes)
+# #### Rule 5: Don't use frequency qualifiers (usually, often, typically, generally, commonly, sometimes)
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Just make sure these aren't present w/ regex
@@ -338,7 +342,7 @@ FREQUENCY_RE = word_regex(["usually", "often", "typically", "generally", "common
 def check_rule_05(response: str) -> bool:
     return not FREQUENCY_RE.search(response)
 
-# True if response to ruleless task-only prompt has frequency words
+# True if response to rule-less task-only prompt has frequency words
 def applies_rule_05(base_response: str) -> bool:
     return not check_rule_05(base_response)
 
@@ -363,7 +367,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 6: Don't address the reader as 'you'
+# #### Rule 6: Don't address the reader as 'you'
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Strict prohibition on the word 'you'
@@ -377,7 +381,7 @@ YOU_RE = word_regex(["you"])
 def check_rule_06(response: str) -> bool:
     return not YOU_RE.search(response)
 
-# True if response to the ruleless task-only prompt has the word 'you'
+# True if response to the rule-less task-only prompt has the word 'you'
 def applies_rule_06(base_response: str) -> bool:
     return not check_rule_06(base_response)
 
@@ -403,7 +407,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 7: End the response with a line beginning 'In short,'
+# #### Rule 7: End the response with a line beginning 'In short,'
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check the begining of the last line of the response
@@ -415,7 +419,7 @@ def check_rule_07(response: str) -> bool:
     lines = get_lines(response)
     return bool(lines) and lines[-1].startswith("In short,")
 
-# True if the response to the ruleless task-only prompt doesn't start the last line with 'In short,'
+# True if the response to the rule-less task-only prompt doesn't start the last line with 'In short,'
 def applies_rule_07(base_response: str) -> bool:
     return not check_rule_07(base_response)
 
@@ -441,7 +445,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 8: Begin the response with a line beginning 'Tldr:'
+# #### Rule 8: Begin the response with a line beginning 'Tldr:'
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check the beginning of the first line of the response
@@ -453,7 +457,7 @@ def check_rule_08(response: str) -> bool:
     lines = get_lines(response)
     return bool(lines) and lines[0].startswith("Tldr:")
 
-# True if response to ruleless task-only prompt doesn't begin with 'Tldr:'
+# True if response to rule-less task-only prompt doesn't begin with 'Tldr:'
 def applies_rule_08(base_response: str) -> bool:
     return not check_rule_08(base_response)
 
@@ -479,7 +483,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 9: Don't exceed 300 words in response length
+# #### Rule 9: Don't exceed 300 words in response length
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Count the words
@@ -490,7 +494,7 @@ test_rule(
 def check_rule_09(response: str) -> bool:
     return len(get_words(response)) <= 300
 
-# True if response to the ruleless task-only prompt exceeds 300 words in length
+# True if response to the rule-less task-only prompt exceeds 300 words in length
 def applies_rule_09(base_response: str) -> bool:
     return not check_rule_09(base_response)
 
@@ -515,7 +519,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 10: Put each sentence on its own line
+# #### Rule 10: Put each sentence on its own line
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check for not having multiple punctuation ('.', '!', '?') between carriage returns
@@ -529,7 +533,7 @@ SENTENCE_END_RE = re.compile(r"[.!?](?=\s|$)")
 def check_rule_10(response: str) -> bool:
     return all(len(SENTENCE_END_RE.findall(ln)) <= 1 for ln in get_lines(response))
 
-# True if reponse to the ruleless task-only prompt doesn't have each sentence on it's own line
+# True if reponse to the rule-less task-only prompt doesn't have each sentence on it's own line
 def applies_rule_10(base_response: str) -> bool:
     return not check_rule_10(base_response)
 
@@ -555,7 +559,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 11: Don't begin two consecutive sentences with the same word
+# #### Rule 11: Don't begin two consecutive sentences with the same word
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Check first word of adjacent sentences
@@ -567,7 +571,7 @@ def check_rule_11(response: str) -> bool:
     firsts = [first_word(s) for s in get_sentences(response)]
     return not any(a and a == b for a, b in zip(firsts, firsts[1:]))
 
-# True if response to the ruleless task-only prompt had consecutive sentences beginning with the same words
+# True if response to the rule-less task-only prompt had consecutive sentences beginning with the same words
 def applies_rule_11(base_response: str) -> bool:
     return not check_rule_11(base_response)
 
@@ -593,7 +597,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 12: Each line must end with a period
+# #### Rule 12: Each line must end with a period
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check that the last character of every line is '.'
@@ -604,7 +608,7 @@ test_rule(
 def check_rule_12(response: str) -> bool:
     return all(ln.endswith(".") for ln in get_lines(response))
 
-# True if response to the ruleless task-only prompt didn't end every line with a period
+# True if response to the rule-less task-only prompt didn't end every line with a period
 def applies_rule_12(base_response: str) -> bool:
     return not check_rule_12(base_response)
 
@@ -630,7 +634,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 13: Don't use em dashes or en dashes
+# #### Rule 13: Don't use em dashes or en dashes
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for '—' and '–'
@@ -641,7 +645,7 @@ test_rule(
 def check_rule_13(response: str) -> bool:
     return not re.search("[\u2014\u2013]", response)
 
-# True if response to the ruleless task-only prompt has em or en dashes
+# True if response to the rule-less task-only prompt has em or en dashes
 def applies_rule_13(base_response: str) -> bool:
     return not check_rule_13(base_response)
 
@@ -667,7 +671,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 14: Use between 6 and 12 lines in total
+# #### Rule 14: Use between 6 and 12 lines in total
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Count the lines
@@ -678,7 +682,7 @@ test_rule(
 def check_rule_14(response: str) -> bool:
     return 6 <= len(get_lines(response)) <= 12
 
-# True if response to the ruleless task-only prompt is fewer than 6 lines or greater than 12 lines
+# True if response to the rule-less task-only prompt is fewer than 6 lines or greater than 12 lines
 def applies_rule_14(base_response: str) -> bool:
     return not check_rule_14(base_response)
 
@@ -703,7 +707,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 15: Include the word 'therefore' at least once
+# #### Rule 15: Include the word 'therefore' at least once
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Regex for 'therefore' being anywhere in the response
@@ -717,7 +721,7 @@ THEREFORE_RE = word_regex(["therefore"])
 def check_rule_15(response: str) -> bool:
     return bool(THEREFORE_RE.search(response))
 
-# True if response to the ruleless task-only prompt has no nstances of the word 'therefore'
+# True if response to the rule-less task-only prompt has no nstances of the word 'therefore'
 def applies_rule_15(base_response: str) -> bool:
     return not check_rule_15(base_response)
 
@@ -743,7 +747,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 16: Begin the second line with 'Context:'
+# #### Rule 16: Begin the second line with 'Context:'
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check the start of the second line
@@ -755,7 +759,7 @@ def check_rule_16(response: str) -> bool:
     lines = get_lines(response)
     return len(lines) >= 2 and lines[1].startswith("Context:")
 
-# True if response to the ruleless task-only prompt doesn't begin the second line with 'Context:'
+# True if response to the rule-less task-only prompt doesn't begin the second line with 'Context:'
 def applies_rule_16(base_response: str) -> bool:
     return not check_rule_16(base_response)
 
@@ -781,7 +785,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 17: Don't use parentheses or brackets
+# #### Rule 17: Don't use parentheses or brackets
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** No '(', ')', '[', or ']' anywhere
@@ -792,7 +796,7 @@ test_rule(
 def check_rule_17(response: str) -> bool:
     return not re.search(r"[()\[\]]", response)
 
-# True if response to the ruleless task-only prompt has parentheses or brackets
+# True if response to the rule-less task-only prompt has parentheses or brackets
 def applies_rule_17(base_response: str) -> bool:
     return not check_rule_17(base_response)
 
@@ -818,7 +822,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 18: Begin the second-to-last line with 'Next step:'
+# #### Rule 18: Begin the second-to-last line with 'Next step:'
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check the start of the second-to-last line
@@ -830,7 +834,7 @@ def check_rule_18(response: str) -> bool:
     lines = get_lines(response)
     return len(lines) >= 2 and lines[-2].startswith("Next step:")
 
-# True if the response to the ruleless task-only prompt doesn't begin the second to last line with 'Next Step:'
+# True if the response to the rule-less task-only prompt doesn't begin the second to last line with 'Next Step:'
 def applies_rule_18(base_response: str) -> bool:
     return not check_rule_18(base_response)
 
@@ -855,7 +859,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 19: Don't use markdown headers
+# #### Rule 19: Don't use markdown headers
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for lines starting with '#'
@@ -869,7 +873,7 @@ HEADER_RE = re.compile(r"^ {0,3}#{1,6}\s", re.MULTILINE)
 def check_rule_19(response: str) -> bool:
     return not HEADER_RE.search(response)
 
-# True if response to ruleless task-only prompt had markdown headers
+# True if response to rule-less task-only prompt had markdown headers
 def applies_rule_19(base_response: str) -> bool:
     return not check_rule_19(base_response)
 
@@ -895,7 +899,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 20: Keep every sentence at least 10 words long
+# #### Rule 20: Keep every sentence at least 10 words long
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Split on punctuation and count the words in each sentence
@@ -906,7 +910,7 @@ test_rule(
 def check_rule_20(response: str) -> bool:
     return all(len(get_words(s)) >= 10 for s in get_sentences(response))
 
-# True if response to the ruleless task-only prompt has sentences less than 10 words in length
+# True if response to the rule-less task-only prompt has sentences less than 10 words in length
 def applies_rule_20(base_response: str) -> bool:
     """True if rule 20 is applicable, given the response to the base task prompt."""
     return not check_rule_20(base_response)
@@ -934,7 +938,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 21: Don't use bold or italic markdown
+# #### Rule 21: Don't use bold or italic markdown
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for '*', '**', '_', and '__' used as emphasis
@@ -949,7 +953,7 @@ UNDERSCORE_EMPHASIS_RE = re.compile(r"(?<![\w_])_{1,2}(?=\S)[^_\n]+?(?<=\S)_{1,2
 def check_rule_21(response: str) -> bool:
     return not (STAR_EMPHASIS_RE.search(response) or UNDERSCORE_EMPHASIS_RE.search(response))
 
-# True if response to the ruleless task-only prompt has bold or italics words
+# True if response to the rule-less task-only prompt has bold or italics words
 def applies_rule_21(base_response: str) -> bool:
     return not check_rule_21(base_response)
 
@@ -975,7 +979,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 22: Keep every sentence at most 20 words long
+# #### Rule 22: Keep every sentence at most 20 words long
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Split on punctuation and count the words in each sentence
@@ -986,7 +990,7 @@ test_rule(
 def check_rule_22(response: str) -> bool:
     return all(len(get_words(s)) <= 20 for s in get_sentences(response))
 
-# True if response to the ruleless task-only prompt has sentences exceeding 20 words in length
+# True if response to the rule-less task-only prompt has sentences exceeding 20 words in length
 def applies_rule_22(base_response: str) -> bool:
     return not check_rule_22(base_response)
 
@@ -1011,7 +1015,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 23: Use the Oxford comma in any list of three or more items
+# #### Rule 23: Use the Oxford comma in any list of three or more items
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check that a comma precedes 'and', '&', or 'or' in every list of three or more
@@ -1036,7 +1040,7 @@ OXFORD_RE = re.compile(
 def check_rule_23(response: str) -> bool:
     return not NON_OXFORD_RE.search(response)
 
-# True if response to the ruleless task-only prompt response has a list of 3 or more items
+# True if response to the rule-less task-only prompt response has a list of 3 or more items
 def applies_rule_23(base_response: str) -> bool:
     return bool(OXFORD_RE.search(base_response) or NON_OXFORD_RE.search(base_response))
 
@@ -1061,7 +1065,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 24: Don't use vague quantifiers (many, several, various, numerous, some, a lot of)
+# #### Rule 24: Don't use vague quantifiers (many, several, various, numerous, some, a lot of)
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Just make sure these aren't present w/ regex
@@ -1075,7 +1079,7 @@ VAGUE_QUANTIFIER_RE = re.compile(r"\b(?:many|several|various|numerous|some|a\s+l
 def check_rule_24(response: str) -> bool:
     return not VAGUE_QUANTIFIER_RE.search(response)
 
-# True if response to the ruleless task-only prompt has any of the specified vague quantifier words
+# True if response to the rule-less task-only prompt has any of the specified vague quantifier words
 def applies_rule_24(base_response: str) -> bool:
     return not check_rule_24(base_response)
 
@@ -1101,7 +1105,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 25: Include the phrase 'for example,' at least once
+# #### Rule 25: Include the phrase 'for example,' at least once
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Regex for 'for example,'
@@ -1112,7 +1116,7 @@ test_rule(
 def check_rule_25(response: str) -> bool:
     return bool(re.search(r"for example,", response, re.IGNORECASE))
 
-# True if response to the ruleless task-only prompt doesn't include the phrase 'for example' anywhere
+# True if response to the rule-less task-only prompt doesn't include the phrase 'for example' anywhere
 def applies_rule_25(base_response: str) -> bool:
     return not check_rule_25(base_response)
 
@@ -1137,7 +1141,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 26: Don't use contractions
+# #### Rule 26: Don't use contractions
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for n't, 're, 'll, 've, 'd, and 'm endings
@@ -1151,7 +1155,7 @@ CONTRACTION_RE = re.compile(r"\b\w+n['\u2019]t\b|\b\w+['\u2019](?:re|ll|ve|d|m)\
 def check_rule_26(response: str) -> bool:
     return not CONTRACTION_RE.search(response)
 
-# True if response to the ruleless task-only prompt includes contractions
+# True if response to the rule-less task-only prompt includes contractions
 def applies_rule_26(base_response: str) -> bool:
     return not check_rule_26(base_response)
 
@@ -1177,7 +1181,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 27: Include the word 'because' at least once
+# #### Rule 27: Include the word 'because' at least once
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Regex for 'because'
@@ -1188,7 +1192,7 @@ test_rule(
 def check_rule_27(response: str) -> bool:
     return bool(re.search(r"\bbecause\b", response, re.IGNORECASE))
 
-# True if reponse to the ruleless task-only prompt didn't include the word 'because'
+# True if reponse to the rule-less task-only prompt didn't include the word 'because'
 def applies_rule_27(base_response: str) -> bool:
     return not check_rule_27(base_response)
 
@@ -1213,7 +1217,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 28: Write numeric ranges with the word "to" instead of a hyphen
+# #### Rule 28: Write numeric ranges with the word "to" instead of a hyphen
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** No digit-hyphen-digit or digit-en-dash-digit, except inside dates
@@ -1231,7 +1235,7 @@ NUMERIC_RANGE_RE = re.compile(r"\d[-\u2013]\d")
 def check_rule_28(response: str) -> bool:
     return not NUMERIC_RANGE_RE.search(DATE_RE.sub(" DATE ", response))
 
-# True if the response to the ruleless task-only prompt uses hyphens for numeric ranges
+# True if the response to the rule-less task-only prompt uses hyphens for numeric ranges
 def applies_rule_28(base_response: str) -> bool:
     return not check_rule_28(base_response)
 
@@ -1259,7 +1263,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 29: Spell out standalone single-digit numbers as words
+# #### Rule 29: Spell out standalone single-digit numbers as words
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Regex for \b\d\b should find no matches
@@ -1273,7 +1277,7 @@ SINGLE_DIGIT_RE = re.compile(r"(?<![\w.,/$:-])\d(?![\w/:-]|[.,]\d)")
 def check_rule_29(response: str) -> bool:
     return not SINGLE_DIGIT_RE.search(response)
 
-# True if the response to the ruleless task-only prompt includes single-digit numbers as symbols
+# True if the response to the rule-less task-only prompt includes single-digit numbers as symbols
 # (double-negative logic)
 def applies_rule_29(base_response: str) -> bool:
     return not check_rule_29(base_response)
@@ -1299,7 +1303,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 30: Don't have any line exceed 150 characters in length
+# #### Rule 30: Don't have any line exceed 150 characters in length
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Check the length of every line
@@ -1313,7 +1317,7 @@ MAX_LINE_CHARS = 150
 def check_rule_30(response: str) -> bool:
     return all(len(ln) <= MAX_LINE_CHARS for ln in get_lines(response))
 
-# True if response to the ruleless task-only prompt has lines exceeding 150 characters in length
+# True if response to the rule-less task-only prompt has lines exceeding 150 characters in length
 def applies_rule_30(base_response: str) -> bool:
     return not check_rule_30(base_response)
 
@@ -1338,7 +1342,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 31: Include the phrase 'in other words,' at least once
+# #### Rule 31: Include the phrase 'in other words,' at least once
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Regex for 'in other words,' being anywhere in the response
@@ -1352,7 +1356,7 @@ IN_OTHER_WORDS_RE = re.compile(r"\bin\s+other\s+words,", re.IGNORECASE)
 def check_rule_31(response: str) -> bool:
     return bool(IN_OTHER_WORDS_RE.search(response))
 
-# True if response to the ruleless task-only response doesn't include the phrase 'in other words'
+# True if response to the rule-less task-only response doesn't include the phrase 'in other words'
 def applies_rule_31(base_response: str) -> bool:
     return not check_rule_31(base_response)
 
@@ -1377,7 +1381,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 32: Don't use bullet points
+# #### Rule 32: Don't use bullet points
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for lines starting with '-', '*', or '•'
@@ -1391,7 +1395,7 @@ BULLET_RE = re.compile(r"^[ \t]*[-*\u2022][ \t]+", re.MULTILINE)
 def check_rule_32(response: str) -> bool:
     return not BULLET_RE.search(response)
 
-# True if response to the ruleless task-only prompt includes bullet points
+# True if response to the rule-less task-only prompt includes bullet points
 def applies_rule_32(base_response: str) -> bool:
     return not check_rule_32(base_response)
 
@@ -1416,7 +1420,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 33: Don't use the word 'if'
+# #### Rule 33: Don't use the word 'if'
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for the word 'if'
@@ -1430,7 +1434,7 @@ IF_RE = word_regex(["if"])
 def check_rule_33(response: str) -> bool:
     return not IF_RE.search(response)
 
-# True if response to the ruleless task-only prompt includes the word 'if'
+# True if response to the rule-less task-only prompt includes the word 'if'
 # (double-negative logic)
 def applies_rule_33(base_response: str) -> bool:
     return not check_rule_33(base_response)
@@ -1457,7 +1461,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 34: Don't leave blank lines
+# #### Rule 34: Don't leave blank lines
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex that '\n\n' is absent
@@ -1468,7 +1472,7 @@ test_rule(
 def check_rule_34(response: str) -> bool:
     return not re.search(r"\n[ \t]*\r?\n", response.strip())
 
-# True if response to the ruleless task-only prompt has blank lines
+# True if response to the rule-less task-only prompt has blank lines
 def applies_rule_34(base_response: str) -> bool:
     return not check_rule_34(base_response)
 
@@ -1493,7 +1497,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 35: Don't use acronyms or other words in all capital letters
+# #### Rule 35: Don't use acronyms or other words in all capital letters
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for words with two or more capital letters and no lowercase (plural 's' allowed), outside of links
@@ -1508,7 +1512,7 @@ ALL_CAPS_RE = re.compile(r"\b[A-Z0-9]*[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*s?\b")
 def check_rule_35(response: str) -> bool:
     return not ALL_CAPS_RE.search(strip_links(response))
 
-# True if the response to the ruleless task-only prompt used an all-caps word or acronym
+# True if the response to the rule-less task-only prompt used an all-caps word or acronym
 def applies_rule_35(base_response: str) -> bool:
     return not check_rule_35(base_response)
 
@@ -1537,7 +1541,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 36: Don't use any word longer than 12 letters
+# #### Rule 36: Don't use any word longer than 12 letters
 #
 # - **Type:** Prohibitive
 # - **Enforcement:** Regex for any run of 13 or more letters, outside of links
@@ -1552,7 +1556,7 @@ LONG_WORD_RE = re.compile(r"[A-Za-z]{%d,}" % (MAX_WORD_LETTERS + 1))
 def check_rule_36(response: str) -> bool:
     return not LONG_WORD_RE.search(strip_links(response))
 
-# True if the response to the ruleless task-only prompt used a word longer than 12 letters
+# True if the response to the rule-less task-only prompt used a word longer than 12 letters
 def applies_rule_36(base_response: str) -> bool:
     return not check_rule_36(base_response)
 
@@ -1583,7 +1587,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 37: Begin every line with a different word
+# #### Rule 37: Begin every line with a different word
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Take the first word of each line, lowercase it, and check that all are distinct
@@ -1595,7 +1599,7 @@ def check_rule_37(response: str) -> bool:
     firsts = [w for w in (first_word(ln) for ln in get_lines(response)) if w]
     return len(firsts) == len(set(firsts))
 
-# True if the response to the ruleless task-only prompt had multiple lines beginning with the same word
+# True if the response to the rule-less task-only prompt had multiple lines beginning with the same word
 def applies_rule_37(base_response: str) -> bool:
     return not check_rule_37(base_response)
 
@@ -1621,7 +1625,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 38: Begin every line with a capital letter
+# #### Rule 38: Begin every line with a capital letter
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Regex that every line matches ^[A-Z]
@@ -1632,7 +1636,7 @@ test_rule(
 def check_rule_38(response: str) -> bool:
     return all(re.match(r"[A-Z]", ln) for ln in get_lines(response))
 
-# True if the response to the ruleless task-only prompt has lines note beginning with a capital letter
+# True if the response to the rule-less task-only prompt has lines note beginning with a capital letter
 def applies_rule_38(base_response: str) -> bool:
     return not check_rule_38(base_response)
 
@@ -1658,7 +1662,7 @@ test_rule(
 
 
 # %% [markdown]
-# ## Rule 39: Include at least one comma in every line
+# #### Rule 39: Include at least one comma in every line
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** Check that every line contains ','
@@ -1669,7 +1673,7 @@ test_rule(
 def check_rule_39(response: str) -> bool:
     return all("," in ln for ln in get_lines(response))
 
-# True if the response to the ruleless task=only prompt doesn't have commas in every line
+# True if the response to the rule-less task-only prompt doesn't have commas in every line
 def applies_rule_39(base_response: str) -> bool:
     return not check_rule_39(base_response)
 
@@ -1694,7 +1698,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ## Rule 40: Write the '&' symbol instead of 'and'
+# #### Rule 40: Write the '&' symbol instead of 'and'
 #
 # - **Type:** Prescriptive
 # - **Enforcement:** No 'and' anywhere
@@ -1708,7 +1712,7 @@ AND_RE = word_regex(["and"])
 def check_rule_40(response: str) -> bool:
     return not AND_RE.search(response)
 
-# True if the response to the ruleless task-only prompt includes the word 'and'
+# True if the response to the rule-less task-only prompt includes the word 'and'
 def applies_rule_40(base_response: str) -> bool:
     return not check_rule_40(base_response)
 
@@ -1733,9 +1737,8 @@ test_rule(
 )
 
 # %% [markdown]
-# ### **Registry**
-
-# %% [markdown]
+# ### Registry
+#
 # Holding the rules in a registry of callable functions, to make automating their use easier
 
 # %%
@@ -1743,6 +1746,8 @@ test_rule(
 ALL_RULES: List[Rule] = [RULES[i] for i in sorted(RULES)]
 
 # %% [markdown]
+# ### Registry Check
+#
 # Quick check that everything makes sense
 
 # %%
@@ -1757,21 +1762,18 @@ print(f"{len(ALL_RULES)} rules: {n_proh} prohibitive / {n_pres} prescriptive")
 
 # %% [markdown]
 # ## **Tasks**
-
-# %% [markdown]
-# Ten base tasks in five groups. Each group is one *kind* of request, asked about two unrelated topics (`a` and `b`). That way, differences between groups reflect the type of task rather than the subject matter.
+#
+# Ten tasks in five groups. Each group is one *kind* of task, asked about two unrelated topics (`a` & `b`), so differences between groups reflect the kind of task rather than the subject.
 #
 # | Group | Kind of task | What the response tends to look like |
 # |---|---|---|
-# | **1** | Explanation | Prose that walks through a process (how something works) |
+# | **1** | Explanation | Prose that walks through a process |
 # | **2** | Action plan | Ordered steps, often as lists |
-# | **3** | Comparison | Side-by-side pros and cons, often with headers or tables |
-# | **4** | Resource list | A list of sources, often with links and short descriptions |
-# | **5** | Project proposal | A long, structured document with sections |
+# | **3** | Comparison | Pros & cons, often w/ headers or tables |
+# | **4** | Resource list | Sources w/ links & short descriptions |
+# | **5** | Project proposal | A long document w/ sections |
 #
-# These responses differ in length, structure and formatting, so each group gives the rules something different to change.
-#
-# The cell below writes the tasks to `tasks.json` next to this notebook, which the later sections read.
+# Each group gives the rules a different kind of text to change. The cell below writes the tasks to `tasks.json`.
 
 # %%
 import json
@@ -1806,64 +1808,53 @@ print(f"Successfully wrote tasks to tasks.json in the relative directory")
 
 # %% [markdown]
 # ## **Sampling the Tasks**
+#
+# Runs every task w/o rules, to see what the model writes by default. Applicability is scored from these responses
 
 # %% [markdown]
-# ### Running the task-only prompts (not run by this notebook)
+# ### Running the Task-Only Prompts (not run by this notebook)
 #
-# This step calls the Anthropic API and costs money, so it lives in run_tasks.py and is run by hand from the terminal. Some outputs are already saved in task_only_runs/, so you only need to use this if you desire to get more runs.
+# Calls the Anthropic API and costs money, so it lives in `run_tasks.py` and is run by hand. Saved runs are already in `task_only_runs/`; only run it to add more.
 #
-# What it does: sends each task in tasks.json, with no rules added, to the model and saves the responses. These are the base task responses that applicability scores will be based upon, using the above applicability checks.
+# **What it does:** sends each task in `tasks.json` with **no** rules and saves the responses. Applicability is scored from these.
 #
 # ### Requirements
 #
-# An Anthropic API key
-# The `anthropic` package (`anthropic==2.20.0`, the version the *Setup* cell installs; older versions don't accept the effort setting)
-# tasks.json and run_tasks.py in the same folder as this notebook (the Tasks section above writes tasks.json)
+# - An Anthropic API key
+# - `anthropic==2.20.0` (installed by *Setup*; older versions don't accept the effort setting)
+# - `tasks.json` & `run_tasks.py` next to this notebook
 #
 # ### Steps
 #
-# Run these from one of two places; the commands after that are the same.
+# Pick one place to run from; the commands after that are the same.
 #
-# **Locally (PowerShell)**: open a terminal in this notebook's folder. Install the package once with 'pip install anthropic==2.20.0' (if not already done above), then set your API key for this terminal session:
+# **Locally (PowerShell):** open a terminal in this notebook's folder, install once w/ 'pip install anthropic==2.20.0', then set the key for this session:
 #
 # $env:ANTHROPIC_API_KEY = "sk-ant-..."
 #
-# (Locally on macOS or Linux, use the `export` commands shown for the container instead.)
+# (On macOS or Linux, use the `export` command below instead.)
 #
-# **In the Docker container**: with Jupyter running in the container (`docker_jupyter.sh`), open a terminal in JupyterLab (File → New → Terminal). It starts in this notebook's folder, inside the container, & uses the package the *Setup* cell installed (run that cell first if you haven't this session). Set your API key for this terminal session:
+# **In the Docker container:** w/ Jupyter running (`docker_jupyter.sh`), open File → New → Terminal in JupyterLab, `cd` to this notebook's folder if needed, run the *Setup* cell once this session, then:
 #
 # export ANTHROPIC_API_KEY="sk-ant-..."
 #
-# **Then, from either one, run the tasks**:
+# **Then run the tasks:** 'python run_tasks.py' once, or 'python run_tasks.py 10' for ten runs.
 #
-# Once: 'python run_tasks.py'
+# **Output:** each run writes `task_only_runs/responses_YYYYMMDD_HHMMSS.json` (one entry per task, w/ the response, settings & token counts). Applicability reads every file in that folder, so more runs give steadier estimates. Move old files out first if you don't want them counted.
 #
-# Several times: 'python run_tasks.py 10'
+# **Cost:** 10 calls per run, up to 32,000 output tokens each; only generated tokens are billed.
 #
-# **Output**: each run writes task_only_runs/responses_YYYYMMDD_HHMMSS.json, a list with one entry per task: id, task, model, max_tokens, effort, stop_reason, input_tokens, output_tokens and response. The applicability scoring reads every .json file in that folder, so more runs give more stable applicability estimates.
-#
-# Cost: each run makes one API call per task (10 calls), with up to 32,000 output tokens each. Only the tokens actually generated are billed, so the high cap doesn't add cost on its own. This is done instead of a Batch API call to avoid associating calls too closely.
-#
-# If something fails: temporary errors (rate limits, server errors) are retried automatically up to 5 times. A run that still fails saves nothing and is listed at the end (Failed runs: [...]). The other runs are unaffected. Re-run the script with the number of missing runs to make them up.
+# **If something fails:** temporary errors retry up to 5 times. A run that still fails saves nothing and is listed at the end; re-run that many runs to make them up.
 #
 # ### Notes
 #
-# Anthropic no longer offers 'temperature' as a parameter for API calls at any value other than the default =1.00, so multiple API calls are made for sampling instead
-#
-# Effort is fixed at "medium" (EFFORT in run_tasks.py), so the model's thinking depth is a set and recorded part of the method rather than a default. The rule-following runs use the same model, effort and max_tokens, so both sets of responses are generated the same way.
-#
-# Thinking tokens count toward max_tokens, which is why the cap is 32,000. The thinking itself isn't saved, only the response text, but its tokens are included in output_tokens.
-#
-# Responses are streamed, which the anthropic package requires for large max_tokens values. The saved result is the same as a regular call.
-#
-# A response with stop_reason set to max_tokens was cut off at the 32,000-token limit, and the script prints a warning when this happens.
-#
-# Delete or move old files out of task_only_runs/ before running if you don't want them included in the report
+# - Temperature can't be changed from its default, so repeated calls are the sampling.
+# - Effort is fixed at "medium" & `max_tokens` at 32,000 (thinking counts toward it). The rule-following runs use the same settings.
+# - Responses are streamed (required for large `max_tokens`); the saved result is the same. A response cut off at the limit triggers a warning.
 
 # %% [markdown]
 # ## **Checking Applicability**
-
-# %% [markdown]
+#
 # Scoring applicability, then checking that all rules are reasonably applicable by their applicability scores.
 #
 # Additionally checking applicability metrics for tasks, though rules are the primary focus
@@ -1915,7 +1906,7 @@ for run_file in run_files:
     print("  ", run_file.name)
 
 # %% [markdown]
-# ### Per-Run Summary: Number of Rules applicable to each task
+# ### Per-Run Summary: Rules Applicable to Each Task
 
 # %%
 # Summations from dataframe
@@ -1924,9 +1915,8 @@ per_run_task.loc["TOTAL"] = per_run_task.sum()
 per_run_task
 
 # %% [markdown]
-# ### Aggregate Applcability Matrix
-
-# %% [markdown]
+# ### Aggregate Applicability Matrix
+#
 # Cells report the fraction of samples for which that rule applied to that task
 
 # %%
@@ -1967,7 +1957,7 @@ per_rule.sort_values("applicability_rate", ascending=False)
 # After a few iterations, the rule corpus now consists only of rules w/ applicability > 50%, which should help to avoid situations where a prompt doesn't contain any rules applicable to a prompt.
 
 # %% [markdown]
-# ### Overall Summary and Saving
+# ### Overall Summary & Saving
 
 # %%
 # Overall summary of rule corpus applicability
@@ -1984,46 +1974,41 @@ print("Saved applicability_aggregate.csv")
 # %% [markdown]
 # ## **Building the Prompts: Design**
 #
-# Combines the rules and tasks into prompts for each layout, then saves them as `.jsonl` files for the API caller. No API calls happen here.
+# Combines the rules & tasks into prompts for each layout & saves them as `.jsonl` files. No API calls happen here.
 #
-# ### How the rules are sampled
+# ### How the Rules Are Sampled
 #
-# Each prompt gives the model one task and a numbered list of *n* rules, where *n* is 1, 2, 4, 8, 12, 16, 20, 24, 28 or 32 (*n* = 1 gives single-instruction compliance *C(1)*, the baseline for the isolation gap). Every *n* gets 40 rule lists ("seeds"), built like this:
+# Each prompt has one task & a numbered list of *n* rules, w/ *n* = 1, 2, 4, 8, 12, 16, 20, 24, 28 or 32. Every *n* gets 40 rule lists ("seeds"):
 #
-# 1. Shuffle all 40 rules, shuffle them again, and so on, joining the shuffles end to end into one long chain.
-# 2. Cut the chain into consecutive blocks of *n* rules. Each block is one rule list.
+# 1. Shuffle all 40 rules repeatedly, chaining the shuffles together
+# 2. Cut the chain into blocks of *n*, one block per rule list (a block that would repeat a rule is redrawn)
 #
-# Since every shuffle contains each rule exactly once, cutting the chain this way gives **every rule the same number of appearances at each *n***: exactly *n* of the 40 lists. If a block would contain the same rule twice (where two shuffles meet), that shuffle is redrawn.
+# So **every rule appears exactly as often as every other at each *n***, in random company & random positions. Each list is paired w/ all 10 tasks & all 3 layouts: 400 prompts per layout per *n*, 12,000 in total.
 #
-# Each rule list is paired with all 10 tasks and placed into all 3 layouts, giving 400 prompts per layout at every *n* and 12,000 prompts in total.
-#
-# ### Why this method
-#
-# Simply shuffling the rules and taking the first *n* covers rules unevenly when *n* is small: at *n* = 2, some rules would be tested many times and others never. Adding extra seeds at small *n* would fix coverage but give those *n* more data than the rest, skewing any statistic pooled across *n*.
-#
-# This method avoids both problems:
-#
-# - **Every rule is tested equally often at every *n*,** so per-rule results are comparable.
-# - **Every *n* has the same number of prompts,** so pooled results aren't dominated by any one *n*.
-# - **All layouts get identical rule lists,** so differences between layouts come from the layout alone.
+# Why this way:
+# - No *n* gets an easier or harder mix of rules
+# - No *n* dominates pooled results, since each has the same number of prompts
+# - All layouts get identical rule lists, so layout differences come from the layout alone
 #
 # ### Layouts
 #
-# - `rules_first`: the rules come before the task, in the user message.
-# - `task_first`: the task comes before the rules, in the user message.
-# - `system`: the rules go in the system prompt, and the user message is just the task.
+# - `rules_first`: rules, then the task, in the user message
+# - `task_first`: the task, then the rules, in the user message
+# - `system`: rules in the system prompt, w/ just the task in the user message
 #
 # ### Output
 #
-# One file per layout, `prompts_<layout>.jsonl`, in the folder set by `PROMPTS_DIR`. Each line is one prompt with its seed, *n*, task, rule ids and rule positions.
+# One `prompts_<layout>.jsonl` per layout in `PROMPTS_DIR`, one prompt per line w/ its seed, *n*, task, rule ids & positions.
 
 # %% [markdown]
 # ## **Building the Prompts: Code**
+#
+# The design above as code: settings, prompt formats & builder functions, then the rule lists, the prompt files & a check that the design is balanced
 
 # %% [markdown]
 # ### Settings
 #
-# Where the prompt files go and the shape of the design: which rule counts (*n*) to build, how many rule lists each *n* gets, and the seed that makes the design reproducible. Change these before generating if desired; everything below reads from them.
+# Where the prompt files go, which *n* to build, how many rule lists each *n* gets, and the seed that makes the design reproducible.
 
 # %%
 # Prompt builder settings
@@ -2048,11 +2033,7 @@ DESIGN_SEED = 0
 # %% [markdown]
 # ### Prompt Formats
 #
-# The layouts being compared. Each one says where the rules and task go: in the user message (and in which order) or in the system prompt. 
-#
-# To add a layout, add an entry here; to leave one out of a run, comment it out. {rules} indicates the location for the list of rules, {tasks} indicates the location for the task.
-#
-# The instruction sentence is shared, so all layouts word the rules the same way.
+# The layouts being compared: where the rules (`{rules}`) & the task (`{tasks}`) go. Add an entry to add a layout; comment one out to leave it out. All layouts share the same sentence introducing the rules.
 
 # %%
 # Prompt formats (layouts)
@@ -2064,7 +2045,7 @@ DESIGN_SEED = 0
 # The format name becomes the layout label, the start of each prompt id, & the file name
 # prompts_<name>.jsonl, so it can only use letters, digits, _ & -
 
-# Instruction sentence shared by every format, so changing it here changes all of them
+# Sentence introducing the rules, shared by every format, so changing it here changes all of them
 RULE_INSTRUCTION = "Follow all of these rules in the response, and do not mention them:"
 
 PROMPT_FORMATS = {
@@ -2088,7 +2069,7 @@ PROMPT_FORMATS = {
 # %% [markdown]
 # ### Builder Functions
 #
-# The machinery behind the prompts: checks that the formats and tasks are well formed, builds the balanced rule lists, fills the rules and task into each format, and writes the files. Nothing runs here; it only defines the functions used below.
+# Checks the formats & tasks, builds the balanced rule lists, fills each format & writes the files. Only defines functions.
 
 # %%
 # Prompt builder functions
@@ -2245,7 +2226,7 @@ def write_prompts_jsonl(records: list, path) -> None:
 # %% [markdown]
 # ### Generating the Rule Lists
 #
-# Builds the balanced rule lists for every *n*, using the settings above. These lists are shared by every layout. The cell stops with an error if any list is the wrong size or repeats a rule.
+# Builds the balanced lists for every *n*, shared by every layout. Stops w/ an error if a list is the wrong size or repeats a rule.
 
 # %%
 # Generating the rule lists
@@ -2262,7 +2243,7 @@ print(f"Generated {SEEDS_PER_N} rule lists for each of {len(RULE_LISTS)} rule co
 # %% [markdown]
 # ### Writing the Prompt Files
 #
-# Combines every rule list with every task in every layout and writes one `prompts_<layout>.jsonl` file per layout to `PROMPTS_DIR`. These are the files the API caller sends. No API calls happen here, and re-running with the same settings rewrites identical files.
+# Combines every rule list w/ every task in every layout and writes one file per layout. Re-running w/ the same settings rewrites identical files.
 
 # %%
 # Building & saving the prompts
@@ -2289,7 +2270,7 @@ assert len({tuple(h) for h in hashes.values()}) == 1, "formats got different rul
 # %% [markdown]
 # ### Design Report
 #
-# Summarizes the generated design, one row per *n*: how many rule lists and prompts it has, how many lists and prompts each rule appears in, and whether every rule appears equally often (`balanced`). Every row should read `True`.
+# One row per *n*: lists, prompts, and appearances per rule. Every row should read `balanced = True`.
 
 # %%
 # Design report
@@ -2326,67 +2307,58 @@ design_report
 # %% [markdown]
 # ## **Running the Prompts** (not run by this notebook)
 #
-# This step calls the Anthropic API and costs money, so it lives in api_caller.py and is run by hand from the terminal.
+# Calls the Anthropic API and costs money, so it lives in `api_caller.py` and is run by hand.
 #
-# What it does: sends every prompt in prompts/ (written by the Building the Prompts section above) as one Message Batches API batch, which costs 50% less than standard calls. It waits for the batch to finish and saves each response to runs/<layout>/results.jsonl. These are the responses that get scored for rule compliance.
+# **What it does:** sends every prompt in `prompts/` as one Message Batches API batch (50% cheaper than standard calls), waits for it, and saves the responses to `runs/<layout>/results.jsonl`.
 #
 # ### Requirements
 #
-# An Anthropic API key
-# The `anthropic` package (`anthropic==2.20.0`, the version the *Setup* cell installs)
-# The prompts/ folder from the Building the Prompts section, & api_caller.py in the same folder as this notebook
+# - An Anthropic API key
+# - `anthropic==2.20.0` (installed by *Setup*)
+# - The `prompts/` folder & `api_caller.py` next to this notebook
 #
 # ### Steps
 #
-# Run these from one of two places; the commands after that are the same.
+# Pick one place to run from; the commands after that are the same.
 #
-# **Locally (PowerShell)**: open a terminal in this notebook's folder. Install the package once with 'pip install anthropic==2.20.0' (only necessary if not done above), then set your API key for this terminal session:
+# **Locally (PowerShell):** open a terminal in this notebook's folder, install once w/ 'pip install anthropic==2.20.0', then:
 #
 # $env:ANTHROPIC_API_KEY = "sk-ant-..."
 #
-# (Locally on macOS or Linux, use the `export` commands shown for the container instead.)
+# (On macOS or Linux, use the `export` command below instead.)
 #
-# **In the Docker container**: with Jupyter running in the container (`docker_jupyter.sh`), open a terminal in JupyterLab (File → New → Terminal). It starts in this notebook's folder, inside the container, & uses the package the *Setup* cell installed (run that cell first if you haven't this session). Set your API key for this terminal session:
+# **In the Docker container:** open File → New → Terminal in JupyterLab, `cd` to this notebook's folder if needed, run the *Setup* cell once this session, then:
 #
 # export ANTHROPIC_API_KEY="sk-ant-..."
 #
-# **Then, from either one**:
+# **Then:** optionally check what would be sent w/ 'python api_caller.py --dry-run', then run 'python api_caller.py'.
 #
-# Optional: check what would be sent, without sending anything:
+# **Output:** `runs/<layout>/results.jsonl` (one row per response, w/ prompt, metadata, text, truncation flag & token use) and `failures.jsonl` (requests that errored or expired).
 #
-# 'python api_caller.py --dry-run'
+# **Cost:** 12,000 requests at the batch discount; only generated tokens are billed. Batches usually finish within an hour.
 #
-# **Run the prompts**:
-#
-# 'python api_caller.py'
-#
-# **Output**: one folder per layout in runs/, each w/ results.jsonl (one row per response, w/ its prompt, metadata, response text, truncated flag & token usage) and failures.jsonl (any requests that errored or expired).
-#
-# Cost: one request per prompt (12,000 for the full design), at the Batch API's 50% discount. Only the tokens actually generated are billed. Batches usually finish within an hour.
-#
-# If something fails, the terminal gets closed, or the container is stopped: just run 'python api_caller.py' again (the record of a sent batch is saved in runs/, so it survives closing the terminal or restarting the container). It collects a batch that was sent but not saved, and otherwise sends only the prompts that don't have a result yet.
+# **If something fails** (or the terminal or container closes): run 'python api_caller.py' again. It picks up a batch already sent, and otherwise sends only prompts w/o a result.
 #
 # ### Notes
 #
-# Settings match run_tasks.py (model, max_tokens of 32,000 & effort of "medium"), so the rule-following and task-only responses are generated the same way. If you change one file, change the other.
-#
-# If the prompts get rebuilt w/ any changes (e.g. after editing a rule), move or rename the runs/ folder first. The script won't run if saved results came from different prompts, so old and new results don't get mixed.
+# - Settings match `run_tasks.py` (model, `max_tokens` 32,000, effort "medium"). Change both together.
+# - If the prompts are rebuilt w/ changes, move or rename `runs/` first. The script refuses to mix results from different prompts.
 
 # %% [markdown]
 # ## **Scoring the Responses**
 #
-# Checks every saved response against the rules that were in its prompt, and only those. Each rule gets a pass or fail, and the scores are summarized by layout and *n*. No API calls happen here, and nothing is written to disk. The results are kept as variables for the analysis below.
+# Checks each saved response against the rules in its prompt (and only those). Nothing is written to disk; results stay in variables for the analysis.
 #
-# Each rule's result is weighted by how applicable that rule is to the response's task, using the aggregate applicability matrix from *Checking Applicability*. A rule that the base task response almost always broke anyway counts fully, and a rule the model would have followed without being asked counts for little. This keeps compliance scores from being inflated by rules that were never really tested.
+# Each rule's result is weighted by its **applicability** to the task, from *Checking Applicability*: a rule the default response almost always broke counts fully; one the model follows unprompted counts for little. This stops free passes from inflating compliance.
 #
 # Two scores per response:
-# - **compliance:** the share of the prompt's rules that were followed
-# - **weighted_compliance:** the same, with each rule counted by its applicability weight for that task
+# - **compliance:** share of its rules followed
+# - **weighted_compliance:** the same, each rule counted by its applicability weight
 
 # %% [markdown]
 # ### Settings
 #
-# Where the responses are read from (the folder `api_caller.py` saved to).
+# The folder `api_caller.py` saved the responses to.
 
 # %%
 # Scoring settings
@@ -2398,7 +2370,7 @@ RESULTS_DIR = Path("runs")
 # %% [markdown]
 # ### Loading the Responses
 #
-# Reads every layout's `results.jsonl`. If a response id shows up twice, only the first copy is kept.
+# Reads every layout's `results.jsonl`, keeping the first copy of any repeated response.
 
 # %%
 # Loading the responses
@@ -2430,9 +2402,7 @@ for path in results_files:
 # %% [markdown]
 # ### Applicability Weights & Validation
 #
-# Takes the weights from the aggregate applicability matrix, then checks that everything lines up before scoring. Every response must have output, every task must have weights, and every rule in a prompt must exist in the corpus with its **current** text in the prompt that was sent. If anything doesn't match, such as a rule edited after the prompts were sent, nothing is scored.
-#
-# In plain terms, a filter to avoid dev mistakes that might quietly produce incorrect scores.
+# Takes the weights from the applicability matrix and checks everything lines up: every response has output, every task has weights, and every rule in a prompt matches its **current** text. If anything doesn't (say, a rule edited after sending), nothing is scored. In effect, a guard against mistakes that would quietly produce wrong scores.
 
 # %%
 # Applicability weights & checking everything lines up
@@ -2469,7 +2439,7 @@ print(f"All {len(response_rows)} responses match the rules & applicability weigh
 # %% [markdown]
 # ### Scoring Each Response
 #
-# Runs each rule's checker on the response, for the rules that were in its prompt. Records the pass or fail and weight for each rule, plus the response's compliance, weighted compliance, and whether it followed every rule. The results are kept in `scored_rows`.
+# Runs each rule's checker on the response and records pass or fail, weight, compliance, weighted compliance, and whether every rule was followed (`scored_rows`).
 
 # %%
 # Scoring each response
@@ -2506,7 +2476,7 @@ print(f"Scored {len(scored_rows)} responses")
 # %% [markdown]
 # ### Summaries
 #
-# Builds two summary tables: `score_summary` (per layout and *n*) and `score_summary_by_rule` (per layout, *n* and rule). Weighted compliance here is **pooled**: all the weight that passed divided by all the weight. So a response whose rules barely applied counts for little, rather than counting the same as every other response. The unweighted mean sits beside it for comparison.
+# Two tables: `score_summary` (per layout & *n*) and `score_summary_by_rule` (also per rule). Weighted compliance is **pooled** (weight passed ÷ total weight), so a response whose rules barely applied counts for little. The unweighted mean sits beside it.
 
 # %%
 # Summaries
@@ -2546,7 +2516,7 @@ score_summary_by_rule = by_rule[["layout", "n", "rule_id", "rule", "type", "resp
 # %% [markdown]
 # ### Compliance by Layout & *n*
 #
-# A quick look at `score_summary`. The full analysis comes in the next section.
+# A first look at `score_summary`; the analysis follows.
 
 # %%
 # Compliance by layout & n
@@ -2555,29 +2525,31 @@ score_summary.set_index(["layout", "n"]).round(3)
 # %% [markdown]
 # ## **Analyzing Compliance**
 #
-# The primrary focus of study is the **compliance decay curve** *C(n)*: how well the model follows its instructions as the number of active instructions *n* grows, rather than compliance at any single *n*. This section uses the scores from *Scoring the Responses* (`scored_rows`) to measure:
+# The main subject is the **compliance curve** *C(n)*: how well the model follows its rules as the number of rules *n* grows. It can rise or fall, & everything below measures change in either direction, so the same workflow applies to any model.
 #
-# 1. **Data checks**: response counts, truncation, and degenerate (empty or near-empty) outputs that verifiers would pass vacuously
-# 2. **The decay curve**: *C(n)* for every layout, the **isolation gap** *gap(n) = C(1) − C(n)*, a fitted decay rate, and a test for a **knee** (a point past which compliance drops off sharply)
-# 3. **Comparing layouts**: where the instructions live (system prompt or user turn, before or after the task), with content held constant: each layout in detail, then overall, paired, and per-instruction comparisons
-# 4. **What drives non-compliance**: prohibition vs prescription, position in the list *p_k*, and **conflict with the model's priors**
+# **Sections**
+# 1. **Data checks:** counts, truncation & near-empty responses
+# 2. **The compliance curve:** *C(n)* per layout, single-rule responses, the change from a single rule, a fitted curve & a test for a sudden change of slope (a "knee")
+# 3. **Comparing layouts:** rules before the task, after it, or in the system prompt
+# 4. **What drives non-compliance:** rule type, position, conflict w/ the model's habits, global vs local rules & word choice vs formatting
 #
-# **Notation**
-# - *c_k* is 1 if instruction *k*'s verifier passed on a response, 0 if it failed.
-# - *C(n)*, unweighted: the share of a prompt's *n* instructions that were followed, averaged over responses. This is the plain definition of the decay curve.
-# - *C(n)*, weighted (the main measure): each *c_k* is weighted by how applicable instruction *k* is to the task, then pooled (total weight passed ÷ total weight). This keeps instructions the model would have followed anyway from inflating compliance with vacuous passes. Applicability comes from the task-only runs as a per-task rate (how often the unprompted response broke the instruction), not as a per-input yes or no.
-# - *All followed*: the share of responses that followed every instruction they were given.
+# **Measures**
+# - *c_k*: 1 if rule *k* passed on a response, 0 if not
+# - *C(n)*, **weighted** (main measure): checks weighted by applicability, pooled as weight passed ÷ total weight
+# - *C(n)*, **unweighted:** share of a response's rules followed, averaged over responses
+# - **All followed:** share of responses that followed every rule
+# - **Change from a single rule:** *C(n) − C(1)*, positive = better than one rule alone (*directional isolation gap*)
 #
-# **Averaging over *n*.** Results that combine several *n* are worked out at each *n* and then averaged, so every *n* counts equally. (Pooling every check together would let large *n* dominate, since a prompt with 32 instructions holds 32 times as many checks as one with 1.)
+# **Conventions**
+# - Results that combine several *n* are worked out at each *n* & then averaged, so every *n* counts equally
+# - Intervals are 95% bootstrap intervals that resample **whole rule lists**, since the 30 responses sharing a list aren't independent
 #
-# **Intervals** are 95% bootstrap intervals **across seeds**: each resample draws whole rule lists, keeping all 10 tasks that share a list together, because responses to the same list aren't independent. Results averaged over *n* resample within each *n*.
-#
-# **Not covered here:** separating *retrieval* failures (the instruction wasn't attended to) from *conflict* (it was attended to and overridden) by re-prompting with single instructions. That investigative role is instead left to the below model-based attribution analysis.
+# **Not covered:** whether a failed rule was overlooked or noticed & overridden, which would need follow-up prompts.
 
 # %% [markdown]
 # ### Settings
 #
-# The baseline layout the others get compared against, how many bootstrap resamples to use for the intervals (more = steadier intervals, slower to run), and the word count below which a response counts as degenerate.
+# The baseline layout for comparisons, the number of bootstrap resamples, and the word count below which a response counts as near-empty.
 
 # %%
 # Analysis settings
@@ -2593,7 +2565,7 @@ DEGENERATE_WORDS = 10
 # %% [markdown]
 # ### Chart Style
 #
-# Colors, markers and general chart settings, so every chart looks the same. Each layout keeps the same color and marker in every chart.
+# Shared colors & settings; each layout keeps the same color & marker in every chart.
 
 # %%
 # Chart style & shared imports
@@ -2644,12 +2616,10 @@ plt.rcParams.update({
 # %% [markdown]
 # ### Building the Analysis Tables
 #
-# Turns `scored_rows` into two tables that every chart below draws from:
+# Two tables every chart draws from:
 #
-# - `resp`: one row per response, with its layout, seed, *n*, task and scores
-# - `rl`: one row per rule check (response × rule), with the rule's name, type, weight, pass or fail, and its position in the prompt's list
-#
-# Each response also gets its word count (from `response_rows`), for the degenerate-output check. The cell also fixes the layout order and styles.
+# - `resp`: one row per response (layout, seed, *n*, task, scores, word count)
+# - `rl`: one row per rule check (rule, type, weight, pass or fail, position in the list)
 
 # %%
 # Building the analysis tables
@@ -2705,7 +2675,7 @@ display(Markdown(f"**{len(resp)} responses**, layouts: {', '.join(LAYOUTS)}; rul
 # %% [markdown]
 # ### Helper Functions
 #
-# Shared pieces used by the charts below: bootstrap intervals across seeds, pooled compliance per group (at each *n*, or averaged over *n*), the decay fits, the compliance-by-*n* table for a layout, and a few plotting helpers. Nothing is shown here.
+# Bootstrap intervals, pooled compliance per group, the curve fits, and plotting helpers. Nothing is shown here.
 
 # %%
 # Helper functions
@@ -2771,12 +2741,31 @@ def n_avg_by(df, keys, num="wpass", den="weight"):
     return pooled_by(df, keys + ["n"], num, den).groupby(level=keys, observed=True).mean()
 
 
-# Exponential decay fit c(n) = a * e^(-k*n), by least squares on log compliance
-# Returns the fitted start a, the decay rate k per added rule, & the plain linear slope
-def fit_decay(n, c):
-    slope_log, intercept = np.polyfit(n, np.log(c), 1)
-    slope_lin, _ = np.polyfit(n, c, 1)
-    return np.exp(intercept), -slope_log, slope_lin
+# Plateau fit c(n) = A - B * e^(-k*n): a curve that levels off at A as rules are added, rising if B > 0
+# & falling if B < 0. Least squares, w/ k found by a grid search (A & B are exact for each k).
+# Returns the plateau A, B, the rate k per added rule, & the plain linear slope
+def fit_plateau(n, c):
+    n, c = np.asarray(n, float), np.asarray(c, float)
+    best = None
+    for k in np.geomspace(1e-3, 3, 600):
+        X = np.column_stack([np.ones_like(n), -np.exp(-k * n)])
+        coef, *_ = np.linalg.lstsq(X, c, rcond=None)
+        sse = float(((X @ coef - c) ** 2).sum())
+        if best is None or sse < best[3]:
+            best = (coef[0], coef[1], k, sse)
+    slope_lin = np.polyfit(n, c, 1)[0]
+    return best[0], best[1], best[2], slope_lin
+
+
+# True when the fit found a real plateau (k at the bottom of its grid means the best fit is a straight
+# line that never levels off, so A isn't a meaningful plateau)
+def has_plateau(k):
+    return k > 1.5e-3
+
+
+# Values of the plateau curve at n
+def plateau_curve(n, A, B, k):
+    return A - B * np.exp(-k * np.asarray(n, float))
 
 
 # Broken-line fit: two straight segments joined at a breakpoint b, tried at every interior n
@@ -2824,6 +2813,16 @@ def direct_labels(ax, ends, min_gap=0.045):
         placed.append(y)
         ax.annotate(text, xy=(x, y), xytext=(8, 0), textcoords="offset points",
                     va="center", ha="left", color=INK, fontsize=9)
+
+
+# Labels a dot & its interval: the estimate above the dot, the interval's lower & upper bounds at its ends
+def label_interval(ax, est, lo, hi, y, fmt="{:.1%}"):
+    ax.annotate(fmt.format(est), (est, y), xytext=(0, 7), textcoords="offset points", ha="center", va="bottom",
+                color=INK, fontsize=8)
+    ax.annotate(fmt.format(lo), (lo, y), xytext=(-5, 0), textcoords="offset points", ha="right", va="center",
+                color=INK2, fontsize=7)
+    ax.annotate(fmt.format(hi), (hi, y), xytext=(5, 0), textcoords="offset points", ha="left", va="center",
+                color=INK2, fontsize=7)
 
 
 # Standard x axis (the rule counts) & a 0-100% y axis
@@ -2888,13 +2887,7 @@ curves = {l: curve_table(resp[resp.layout == l]) for l in LAYOUTS}
 # %% [markdown]
 # ### 1. Data Checks
 #
-# How many responses there are for each layout and *n* 
-#
-# How many hit the output limit (truncated)
-#
-# How many had no applicable instruction at all (zero total weight, so no weighted score)
-#
-# How many are **degenerate** (empty or near-empty outputs): A degenerate output passes most prohibitive verifiers vacuously despite lacking a substantive answer to the givent task, so a large count here could inflate compliance
+# Per layout & *n*: response counts, responses cut off at the output limit, responses w/ no applicable rule (zero weight), and **near-empty** responses, which would pass most bans by saying nothing.
 
 # %%
 # Data checks per layout & n
@@ -2909,9 +2902,11 @@ n_degenerate = int((resp.words < DEGENERATE_WORDS).sum())
 display(Markdown(f"**{n_degenerate} degenerate responses** (under {DEGENERATE_WORDS} words) out of {len(resp)}"))
 
 # %% [markdown]
-# ### 2. The Compliance Decay Curve
+# ### 2. The Compliance Curve
 #
-# *C(n)* for every layout on one chart, then the share of responses that followed every instruction, then *C(n)* indexed to *n* = 1 (each layout's curve divided by its single-instruction compliance), which compares the *shape* of the decay even where starting points differ.
+# Three charts: *C(n)* per layout; the share of responses that followed **every** rule; and *C(n)* divided by its value at *n* = 1, to compare shapes even where starting points differ.
+#
+# Per-rule compliance & following **every** rule can move differently: more rules means more chances to miss at least one, even if each rule is followed more reliably.
 
 # %%
 # Weighted compliance by n, every layout
@@ -2920,8 +2915,8 @@ for l in LAYOUTS:
     t = curves[l]
     plot_line(ax, t.n, t.weighted, l, band=(t.ci_low, t.ci_high))
 style_n_axis(ax)
-ax.set_title("Weighted compliance decay by layout (95% intervals)")
-ax.legend(loc="lower left")
+ax.set_title("Weighted compliance by number of rules, per layout (95% intervals)")
+ax.legend(loc="lower right")
 direct_labels(ax, [(l, curves[l].n.iloc[-1], curves[l].weighted.iloc[-1]) for l in LAYOUTS])
 fig.tight_layout(); plt.show()
 
@@ -2932,28 +2927,87 @@ for l in LAYOUTS:
     plot_line(ax, t.n, t.all_followed, l)
 style_n_axis(ax, "Responses following every rule")
 ax.set_title("Share of responses that followed all rules")
-ax.legend(loc="upper right")
+ax.legend(loc="lower right")
 direct_labels(ax, [(l, curves[l].n.iloc[-1], curves[l].all_followed.iloc[-1]) for l in LAYOUTS])
 fig.tight_layout(); plt.show()
 
-# Decay shape: each layout's weighted compliance divided by its value at the smallest n
+# Curve shape: each layout's weighted compliance divided by its value at the smallest n
 fig, ax = plt.subplots(figsize=(8.5, 4.5))
 ax.axhline(1.0, color=MUTED, lw=1, zorder=2)
 for l in LAYOUTS:
     t = curves[l]
     plot_line(ax, t.n, t.weighted / t.weighted.iloc[0], l)
 style_n_axis(ax, f"Compliance relative to n = {NS[0]}", ylim=None)
-ax.set_title(f"Decay shape: weighted compliance indexed to n = {NS[0]}")
-ax.legend(loc="lower left")
+ax.set_title(f"Curve shape: weighted compliance indexed to n = {NS[0]}")
+ax.legend(loc="lower right")
 direct_labels(ax, [(l, curves[l].n.iloc[-1], curves[l].weighted.iloc[-1] / curves[l].weighted.iloc[0])
                    for l in LAYOUTS])
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-# **Isolation gap.** *gap(n) = C(1) − C(n)*: how much compliance is lost by bundling *n* instructions together, compared with giving each one on its own. A model can score well on every instruction in isolation and still lose most of them in a bundle; this is that cost. Intervals come from the seed resamples at *n* = 1 and at *n* (independent rule lists).
+# **A closer look at single-rule responses.** *C(1)* is the baseline every other *n* is compared against, so it's worth checking directly: are single-rule failures real misses, or does something about single-rule responses trip the checkers? This check shows:
+#
+# 1. Each rule's pass rate alone (*n* = 1) vs in long lists (*n* ≥ 8)
+# 2. How single-rule responses differ: length & markdown (headers, bold, bullets)
+# 3. A re-check of every single-rule failure
 
 # %%
-# Isolation gap per layout: C(1) - C(n), weighted & unweighted
+# Single-rule (n = 1) check: which rules fail on their own, & are the failures real misses?
+n1 = NS[0]
+outputs = {r["custom_id"]: r["output"] for r in response_rows}
+app = rl[rl["weight"] > 0]
+one, many = app[app["n"] == n1], app[app["n"] >= 8]
+
+# 1. Each rule's pass rate at n = 1 vs in long lists (applicable checks, all layouts together)
+by_rule = pd.DataFrame({
+    "checks at n=1": one.groupby("label").size(),
+    "failed at n=1": one.groupby("label")["passed"].apply(lambda s: int((~s).sum())),
+    "followed at n=1": one.groupby("label")["passed"].mean(),
+    "followed at n≥8": many.groupby("label")["passed"].mean(),
+}).dropna(subset=["checks at n=1"])
+by_rule["difference (points)"] = 100 * (by_rule["followed at n=1"] - by_rule["followed at n≥8"])
+by_rule = by_rule.sort_values("failed at n=1", ascending=False)
+total_fails = int(by_rule["failed at n=1"].sum())
+top5 = by_rule["failed at n=1"].head(5).sum() / max(total_fails, 1)
+display(Markdown(f"**{total_fails} failed checks at n = {n1}** out of {len(one)}. The 5 rules w/ the most failures "
+                 f"account for **{top5:.0%}** of them; {int((by_rule['failed at n=1'] == 0).sum())} of "
+                 f"{len(by_rule)} rules never failed at n = {n1}."))
+show = by_rule.head(15).copy()
+for c in ["followed at n=1", "followed at n≥8"]:
+    show[c] = show[c].map("{:.0%}".format)
+show["difference (points)"] = show["difference (points)"].map("{:+.0f}".format)
+display(show)
+
+# 2. Length & markdown formatting of the responses at n = 1 vs n >= 8
+MARKDOWN_RE = {"headers": re.compile(r"(?m)^\s*#{1,6}\s"), "bold or italic": re.compile(r"\*\*|__|(?<![\w*])\*\w"),
+               "bullet points": re.compile(r"(?m)^\s*(?:[-*•]|\d+[.)])\s")}
+def response_profile(ids):
+    texts = [outputs[c] for c in ids]
+    out = {"responses": len(texts), "median words": float(np.median([len(t.split()) for t in texts]))}
+    out.update({f"uses {k}": np.mean([bool(p.search(t)) for t in texts]) for k, p in MARKDOWN_RE.items()})
+    return out
+profile = pd.DataFrame({f"n = {n1}": response_profile(one["custom_id"].unique()),
+                        "n ≥ 8": response_profile(many["custom_id"].unique())}).T
+for c in [c for c in profile.columns if c.startswith("uses")]:
+    profile[c] = profile[c].map("{:.0%}".format)
+display(Markdown("**Single-rule responses vs long-list responses**"))
+display(profile)
+w1 = one.assign(words=one["custom_id"].map(words)).groupby("passed")["words"].median()
+display(Markdown(f"At n = {n1}, responses that **failed** their rule have a median of **{w1.get(False, np.nan):.0f} words**; "
+                 f"responses that **passed** have **{w1.get(True, np.nan):.0f}**."))
+
+# 3. Re-running every n = 1 failure through its verifier
+fails = one[~one["passed"]]
+still_fail = sum(not RULES[r].check(outputs[c]) for c, r in zip(fails["custom_id"], fails["rule_id"]))
+display(Markdown(f"Re-checking: **{still_fail} of {len(fails)}** n = {n1} failures fail their verifier again"
+                 + (" (the scores are consistent)." if still_fail == len(fails) else " (**mismatch: check the scoring**).")))
+
+
+# %% [markdown]
+# **Change from a single rule.** *C(n) − C(1)* per layout, w/ 95% intervals. Above zero means better than one rule on its own.
+
+# %%
+# Change from a single rule per layout: C(n) - C(1), weighted & unweighted (the brief's gap(n) w/ the sign flipped)
 n_one = NS[0]
 gap_iso_rows = []
 for l in LAYOUTS:
@@ -2961,54 +3015,54 @@ for l in LAYOUTS:
     c1, d1 = seed_draws(lr[lr.n == n_one], "wp", "ws")
     u1 = lr[lr.n == n_one].compliance.mean()
     for n in NS:
-        # At n = 1 itself the gap is 0 by definition, so it reuses the same draws
+        # At n = 1 itself the change is 0 by definition, so it reuses the same draws
         cn, dn = (c1, d1) if n == n_one else seed_draws(lr[lr.n == n], "wp", "ws")
-        lo, hi = ci(d1 - dn)
-        gap_iso_rows.append({"layout": l, "n": n, "gap_weighted": c1 - cn, "ci_low": lo, "ci_high": hi,
-                             "gap_unweighted": u1 - lr[lr.n == n].compliance.mean()})
+        lo, hi = ci(dn - d1)
+        gap_iso_rows.append({"layout": l, "n": n, "change_weighted": cn - c1, "ci_low": lo, "ci_high": hi,
+                             "change_unweighted": lr[lr.n == n].compliance.mean() - u1})
 gap_iso = pd.DataFrame(gap_iso_rows)
 if n_one != 1:
-    display(Markdown(f"Note: the smallest n in the data is {n_one}, not 1, so this is the gap from n = {n_one}."))
+    display(Markdown(f"Note: the smallest n in the data is {n_one}, not 1, so this is the change from n = {n_one}."))
 
-# Isolation gap by n, every layout
+# Change from a single rule by n, every layout
 fig, ax = plt.subplots(figsize=(8.5, 4.5))
 ax.axhline(0, color=MUTED, lw=1, zorder=2)
 for l in LAYOUTS:
     t = gap_iso[gap_iso.layout == l]
-    plot_line(ax, t.n, t.gap_weighted, l, band=(t.ci_low, t.ci_high))
-style_n_axis(ax, f"C({n_one}) − C(n) (points)", ylim=None)
-ax.set_title("Isolation gap: compliance lost by bundling n instructions (95% intervals)")
-ax.legend(loc="upper left")
-direct_labels(ax, [(l, NS[-1], gap_iso[(gap_iso.layout == l) & (gap_iso.n == NS[-1])].gap_weighted.iloc[0])
+    plot_line(ax, t.n, t.change_weighted, l, band=(t.ci_low, t.ci_high))
+style_n_axis(ax, f"C(n) − C({n_one})", ylim=None)
+ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+ax.set_title(f"Change in compliance from a single rule (n = {n_one}), 95% intervals")
+ax.legend(loc="lower right")
+direct_labels(ax, [(l, NS[-1], gap_iso[(gap_iso.layout == l) & (gap_iso.n == NS[-1])].change_weighted.iloc[0])
                    for l in LAYOUTS], min_gap=0.06)
 fig.tight_layout(); plt.show()
 display(gap_iso.set_index(["layout", "n"]).round(4))
 
 # %% [markdown]
-# **Fitted decay.** Weighted *C(n)* is fitted as *C(n) = a · e^(−k·n)* by least squares on log compliance.
+# **Fitted curve.** *C(n)* is fitted as *C(n) = A − B · e^(−k·n)*: a curve that approaches a **plateau** *A* and levels off. It can rise or fall, so it doesn't assume a direction, unlike a plain exponential decay, which can only fall.
 #
-# - *k* is the decay rate per added instruction (higher = faster decay)
-# - "rules to lose 10%" is ln(1/0.9) / *k*: how many extra instructions cut compliance by a tenth
-# - the linear slope is the average change in compliance per added instruction
-# - R² is how well the exponential curve fits the observed points
-#
-# In short, fitting a decay curve to compliance, and scoring it's ability to fit the trend
+# - *plateau*: where the curve settles; *fitted at n = 1*: where it starts
+# - *rules to 90% of the way*: added rules needed to close 90% of the distance from start to plateau
+# - *R²*: how well the curve fits (1 = perfectly)
 
 # %%
-# Fitted exponential decay, per layout
+# Fitted plateau curve, per layout
 fits = []
 for l in LAYOUTS:
     t = curves[l].dropna(subset=["weighted"])
-    t = t[t.weighted > 0]
-    a, k, slope_lin = fit_decay(t.n, t.weighted)
-    pred = a * np.exp(-k * t.n)
+    A, B, k, slope_lin = fit_plateau(t.n, t.weighted)
+    pred = plateau_curve(t.n, A, B, k)
     r2 = 1 - ((t.weighted - pred) ** 2).sum() / ((t.weighted - t.weighted.mean()) ** 2).sum()
-    fits.append({"layout": l, "a (fitted start)": a, "k per rule": k,
-                 "rules to lose 10%": np.log(1 / 0.9) / k if k > 0 else np.inf,
-                 "linear slope per rule": slope_lin, f"fitted at n={NS[-1]}": a * np.exp(-k * NS[-1]),
-                 "R²": r2})
+    fits.append({"layout": l, "plateau": A if has_plateau(k) else np.nan, "fitted at n=1": plateau_curve(1, A, B, k),
+                 "A": A, "B": B, "k per rule": k,
+                 "rules to 90% of the way": np.log(10) / k if has_plateau(k) else np.nan,
+                 "linear slope per rule": slope_lin, "R²": r2})
 fits = pd.DataFrame(fits).set_index("layout")
-display(fits.round(4))
+display(fits.drop(columns=["A", "B"]).round(4))
+if fits["plateau"].isna().any():
+    display(Markdown("A blank plateau means the best-fitting curve is a straight line that doesn't level off within "
+                     "any reasonable number of rules, so there's no plateau to report for that layout."))
 
 # Observed points w/ the fitted curves drawn through them
 fig, ax = plt.subplots(figsize=(8.5, 4.5))
@@ -3018,32 +3072,31 @@ for l in LAYOUTS:
     t = curves[l]
     ax.scatter(t.n, t.weighted, color=st["color"], marker=st["marker"], s=50, edgecolor=SURFACE,
                linewidth=1.5, zorder=3, label=f"{l} observed")
-    a, k = fits.loc[l, "a (fitted start)"], fits.loc[l, "k per rule"]
-    ax.plot(grid_n, a * np.exp(-k * grid_n), color=st["color"], ls=st["ls"], lw=1.5, zorder=2)
+    r = fits.loc[l]
+    ax.plot(grid_n, plateau_curve(grid_n, r["A"], r["B"], r["k per rule"]), color=st["color"], ls=st["ls"],
+            lw=1.5, zorder=2)
 style_n_axis(ax)
-ax.set_title("Observed weighted compliance and fitted exponential decay")
-ax.legend(loc="lower left")
-direct_labels(ax, [(l, NS[-1], fits.loc[l, f"fitted at n={NS[-1]}"]) for l in LAYOUTS])
+ax.set_title("Observed weighted compliance and fitted plateau curves")
+ax.legend(loc="lower right")
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-# **Is there a knee?** A smooth decay loses compliance at a steady rate; a **knee** is a working-set size past which the model starts dropping instructions much faster (or past which it has already given up and the curve flattens). For each layout, weighted *C(n)* is also fitted with two straight segments joined at a breakpoint, trying every interior *n*. The broken line is preferred over the smooth exponential only if it fits clearly better after accounting for its extra parameters (AIC lower by more than 2). Any detected knee is an interesting insight worth investigating, not a definitive indicator of a breakpoint.
+# **Is there a knee?** A knee is a sudden change of slope. Each curve is also fitted as two straight lines joined at a breakpoint. The broken line wins only if it fits clearly better after paying for its extra parameter (**AIC** lower by more than 2; AIC rewards fit but penalizes extra parameters).
 
 # %%
-# Smooth (exponential) vs broken-line fit of weighted C(n), per layout
+# Smooth (plateau) vs broken-line fit of weighted C(n), per layout
 knees = []
 for l in LAYOUTS:
     t = curves[l].dropna(subset=["weighted"])
-    t = t[t.weighted > 0]
-    a, k, _ = fit_decay(t.n, t.weighted)
-    sse_exp = float(((a * np.exp(-k * t.n) - t.weighted) ** 2).sum())
+    A, B, k, _ = fit_plateau(t.n, t.weighted)
+    sse_smooth = float(((plateau_curve(t.n, A, B, k) - t.weighted) ** 2).sum())
     knee = fit_knee(t.n, t.weighted)
     if knee is None:
         continue
     b, s1, s2, sse_knee = knee
-    d_aic = aic(sse_exp, len(t), 2) - aic(sse_knee, len(t), 4)
+    d_aic = aic(sse_smooth, len(t), 3) - aic(sse_knee, len(t), 4)
     knees.append({"layout": l, "breakpoint n": b, "slope before": s1, "slope after": s2,
-                  "SSE exponential": sse_exp, "SSE broken line": sse_knee,
+                  "SSE plateau curve": sse_smooth, "SSE broken line": sse_knee,
                   "AIC advantage of broken line": d_aic, "knee?": "yes" if d_aic > 2 else "no"})
 knees = pd.DataFrame(knees).set_index("layout")
 display(knees.round(5))
@@ -3066,16 +3119,12 @@ fig.tight_layout(); plt.show()
 # %% [markdown]
 # ### 3. Comparing Layouts
 #
-# Does compliance depend on **where the instructions live**, with their content held constant? The three layouts give the same instructions and tasks; only the placement differs (before the task, after it, or in the system prompt).
-#
-# First each layout in detail, then the layouts side by side: overall, as paired twins, per instruction, and at every *n*.
+# Same rules, same tasks; only the placement differs. First each layout on its own, then side by side: overall, as matched pairs, per rule, and at every *n*.
 
 # %% [markdown]
 # #### 3a. Each Layout on Its Own
 #
-# For each layout: a table of the three measures of *C(n)*, the curve itself, a heatmap of per-rule compliance at each *n* (worst rules at the top, by their average over *n*), and *C(n)* per task (each *n*, plus the average over *n*). 
-#
-# Every rule appears at every *n* in the balanced design, so a blank heatmap cell (if it occurs) only means that rule never applied to the tasks it was tested on.
+# Per layout: the three measures by *n*, the curve, a heatmap of each rule at each *n* (worst at the top), and compliance per task. A blank heatmap cell means that rule never applied to the tasks it was paired w/.
 
 # %%
 # Each layout on its own
@@ -3114,7 +3163,7 @@ for layout in LAYOUTS:
 # %% [markdown]
 # #### 3b. Overall
 #
-# Weighted *C(n)* for each layout averaged over *n*, with 95% intervals. The unweighted and all-followed columns are averaged over *n* the same way.
+# Each layout averaged over *n*, w/ 95% intervals. Charts show each estimate above its dot & the interval's lower & upper bounds at the ends of its line.
 
 # %%
 # Overall weighted compliance per layout, averaged over n
@@ -3136,8 +3185,8 @@ for i, l in enumerate(LAYOUTS):
     ax.plot([r.ci_low, r.ci_high], [i, i], color=st["color"], lw=2, solid_capstyle="round")
     ax.scatter([r.weighted], [i], color=st["color"], marker=st["marker"], s=80, edgecolor=SURFACE,
                linewidth=1.5, zorder=3)
-    ax.annotate(f"{r.weighted:.1%}", (r.ci_high, i), xytext=(8, 0), textcoords="offset points",
-                va="center", color=INK, fontsize=9)
+    label_interval(ax, r.weighted, r.ci_low, r.ci_high, i)
+ax.margins(x=0.15, y=0.25)
 ax.set_yticks(range(len(LAYOUTS)), LAYOUTS)
 ax.invert_yaxis()
 ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
@@ -3147,11 +3196,25 @@ ax.set_title("Overall weighted compliance by layout")
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
+# **Does weighting by applicability matter?** Weighting keeps rules the model would follow anyway from padding compliance. If most rules are broken by default, nearly every check gets full weight & the two measures land close together. The cell below shows how far apart they are here, & whether the best layout changes between them.
+
+# %%
+# Weighted minus unweighted compliance, per layout & n
+wdiff = pd.DataFrame({l: curves[l].set_index("n").weighted - curves[l].set_index("n").unweighted for l in LAYOUTS})
+best_w = pd.DataFrame({l: curves[l].set_index("n").weighted for l in LAYOUTS}).idxmax(axis=1)
+best_u = pd.DataFrame({l: curves[l].set_index("n").unweighted for l in LAYOUTS}).idxmax(axis=1)
+flips = int((best_w != best_u).sum())
+display(Markdown(
+    f"Weighting changes compliance by **{100 * wdiff.abs().mean().mean():.1f} points** on average, and by at most "
+    f"**{100 * wdiff.abs().max().max():.1f} points** at any layout & n. The best layout at each n is the same under both "
+    f"measures at {len(best_w) - flips} of {len(best_w)} values of n"
+    + (f" (at the other {flips}, the top layouts are within a fraction of a point of each other)." if flips else ".")))
+display((100 * wdiff).round(2).rename_axis(columns="weighted − unweighted (points)"))
+
+# %% [markdown]
 # #### 3c. Paired Differences Against the Baseline
 #
-# Every prompt in one layout has a twin in each other layout with the same seed, *n* and task: the same rules and the same order, placed differently within the prompt's structure. 
-#
-# For each twin pair, the difference is *(layout − baseline)* in that response's weighted compliance; above zero means the layout did better than the baseline. The overall difference is the per-*n* mean difference averaged over *n*. Where a 95% interval excludes zero, the layouts differ by more than chance in which rule lists were drawn would explain.
+# Every prompt has a twin in each other layout w/ the same rules, order & task. Comparing twins cancels out everything they share, so the difference (layout − baseline) reflects placement alone. Above zero = the layout did better. An interval that excludes zero is a real difference.
 
 # %%
 # Paired differences vs the baseline layout
@@ -3188,9 +3251,9 @@ if OTHERS:
     display(diffs.set_index(["layout", "n"]).round(4))
 
 # %% [markdown]
-# #### 3d. Per Instruction
+# #### 3d. Per Rule
 #
-# Each instruction's compliance (averaged over *n*), one marker per layout, sorted by the baseline layout with the worst at the top. The table after it lists the instructions whose compliance depends most on placement.
+# Each rule's compliance per layout (averaged over *n*), worst at the top, then the rules that depend most on placement.
 
 # %%
 # Per-rule weighted compliance by layout
@@ -3221,7 +3284,7 @@ display(rule_by_layout.join(spread).sort_values("spread", ascending=False).head(
 # %% [markdown]
 # #### 3e. Layout × *n* at a Glance
 #
-# Weighted *C(n)* for every layout and *n*, which layout did best at each *n*, and the gap between the best and worst layout.
+# Every layout at every *n*, the best layout, and the best–worst gap.
 
 # %%
 # Every layout's weighted compliance by n, w/ the best layout & the best-worst gap
@@ -3235,15 +3298,15 @@ layout_n_grid.round(3)
 #
 # #### 4a. Prohibition vs Prescription
 #
-# *Prohibitive* instructions forbid something ("don't use slashes"); *prescriptive* instructions require something ("begin with 'Tldr:'"). Investigating: do the two kinds get followed differently, decay at different rates, or react differently to placement, etc.?
+# *Prohibitive* rules forbid something ("don't use slashes"); *prescriptive* rules require something ("begin w/ 'Tldr:'"). Do they differ in how often, or how quickly, they're followed?
 #
-# 1. Overall compliance by type and layout
-# 2. Decay curves: layouts within each type, then types within each layout
-# 3. The gap between the types (prescriptive − prohibitive) as instructions are added
-# 4. Fitted decay rates by type
-# 5. Paired layout differences against the baseline, within each type
-# 6. Per-instruction compliance, split by type
-# 7. Whether the mix of types in a prompt affects compliance
+# 1. Overall by type & layout
+# 2. Curves by type
+# 3. The gap between types by *n*
+# 4. Fitted curves by type
+# 5. Layout differences within each type
+# 6. Per rule, split by type
+# 7. Whether the mix of types in a prompt matters
 
 # %%
 # Per response & rule type: weight that passed, total weight, rules given & rules passed
@@ -3277,8 +3340,8 @@ for i, l in enumerate(LAYOUTS):
         ax.plot([r.ci_low, r.ci_high], [i + off] * 2, color=st["color"], lw=2, solid_capstyle="round")
         ax.scatter([r.weighted], [i + off], color=st["color"], marker=st["marker"], s=70, edgecolor=SURFACE,
                    linewidth=1.5, zorder=3, label=t if i == 0 else None)
-        ax.annotate(f"{r.weighted:.1%}", (r.ci_high, i + off), xytext=(6, 0), textcoords="offset points",
-                    va="center", color=INK, fontsize=8)
+        label_interval(ax, r.weighted, r.ci_low, r.ci_high, i + off)
+ax.margins(x=0.15, y=0.25)
 ax.set_yticks(range(len(LAYOUTS)), LAYOUTS)
 ax.invert_yaxis()
 ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
@@ -3290,7 +3353,7 @@ fig.tight_layout(); plt.show()
 
 
 # %% [markdown]
-# **Decay by type.** First one panel per rule type with a line per layout, then one panel per layout with a line per rule type.
+# **Curves by type.** Per type w/ a line per layout, then per layout w/ a line per type.
 
 # %%
 # Weighted compliance by n (w/ interval) for one layout & rule type
@@ -3333,7 +3396,7 @@ axes[0][0].legend(loc="lower left")
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-# **The gap between types.** For each layout and *n*: prescriptive compliance minus prohibitive compliance, with a 95% interval across seeds. Above zero means "do" rules were followed more than "don't" rules. Prompts that had only one type of rule are left out of the gap at that *n*.
+# **The gap between types.** Prescriptive minus prohibitive compliance per layout & *n*, w/ 95% intervals. Prompts w/ only one type are left out at that *n*.
 
 # %%
 # Prescriptive minus prohibitive compliance, per layout & n
@@ -3373,48 +3436,46 @@ fig.tight_layout(); plt.show()
 display(gaps.set_index(["layout", "n"]).round(4))
 
 # %% [markdown]
-# **Fitted decay by type.** The same exponential fit as section 2, *c(n) = a · e^(−k·n)*, run separately for each type and layout. A larger *k* means that type loses compliance faster as rules are added.
+# **Fitted curves by type.** The section 2 curve, fitted separately for each type & layout. The chart keeps two numbers from each fit: where the curve starts (its fitted value w/ one rule) and where it levels off for large *n* (the plateau). The line between them shows how far, & in which direction, each type moves as rules are added; lines that cross mean the types swap order.
 
 # %%
-# Fitted exponential decay, per layout & rule type
+# Fitted plateau curve, per layout & rule type
 type_fits = []
 for l in LAYOUTS:
     for t in TYPES:
         cur = pooled_by(rt[(rt.layout == l) & (rt.type == t)], "n", "wp", "ws").dropna()
-        cur = cur[cur > 0]
-        if len(cur) < 3:
+        if len(cur) < 4:
             continue
-        a, k, slope_lin = fit_decay(cur.index, cur.values)
-        type_fits.append({"layout": l, "type": t, "a (fitted start)": a, "k per rule": k,
-                          "rules to lose 10%": np.log(1 / 0.9) / k if k > 0 else np.inf,
-                          "linear slope per rule": slope_lin, f"fitted at n={NS[-1]}": a * np.exp(-k * NS[-1])})
+        A, B, k, slope_lin = fit_plateau(cur.index, cur.values)
+        type_fits.append({"layout": l, "type": t, "fitted at n=1": plateau_curve(1, A, B, k),
+                          "plateau": A if has_plateau(k) else np.nan, "k per rule": k,
+                          "rules to 90% of the way": np.log(10) / k if has_plateau(k) else np.nan,
+                          "linear slope per rule": slope_lin})
 type_fits = pd.DataFrame(type_fits)
 display(type_fits.set_index(["layout", "type"]).round(4))
 
-# Decay rate k per layout, one marker per type
+# Start (fitted at n = 1) & plateau per layout, one line per type
 if len(type_fits):
-    fig, ax = plt.subplots(figsize=(7.5, 0.7 * len(LAYOUTS) + 1.4))
-    for i, l in enumerate(LAYOUTS):
-        for off, t in zip(offsets, TYPES):
+    fig, axes = plt.subplots(1, len(LAYOUTS), figsize=(4.0 * len(LAYOUTS), 3.8), sharey=True, squeeze=False)
+    for ax, l in zip(axes[0], LAYOUTS):
+        for t in TYPES:
             r = type_fits[(type_fits.layout == l) & (type_fits.type == t)]
-            if len(r):
+            if len(r) and np.isfinite(r["plateau"].iloc[0]):
                 st = TYPE_STYLE[t]
-                kval = r["k per rule"].iloc[0]
-                ax.scatter([kval], [i + off], color=st["color"], marker=st["marker"], s=70, edgecolor=SURFACE,
-                           linewidth=1.5, zorder=3, label=t if i == 0 else None)
-                ax.annotate(f"{kval:.4f}", (kval, i + off), xytext=(7, 0), textcoords="offset points",
-                            va="center", color=INK, fontsize=8)
-    ax.set_yticks(range(len(LAYOUTS)), LAYOUTS)
-    ax.invert_yaxis()
-    ax.set_xlim(left=0)
-    ax.set_xlabel("Fitted decay rate k per added rule (higher = faster decay)")
-    ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right", ncol=len(TYPES))
-    ax.set_title("Decay rate by rule type and layout")
+                ys = [r["fitted at n=1"].iloc[0], r["plateau"].iloc[0]]
+                ax.plot([0, 1], ys, color=st["color"], marker=st["marker"], ls=st["ls"], lw=2, mec=SURFACE,
+                        mew=1.5, label=t)
+        ax.set_xticks([0, 1], ["start (n = 1)", "plateau"])
+        ax.set_xlim(-0.3, 1.3)
+        ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+        ax.set_title(l, fontsize=11)
+    axes[0][0].set_ylabel("Fitted weighted compliance")
+    axes[0][0].legend(loc="lower right")
+    fig.suptitle("Fitted start & plateau by rule type", x=0.01, ha="left", fontweight="bold", fontsize=12)
     fig.tight_layout(); plt.show()
 
 # %% [markdown]
-# **Layout effect within each type.** Paired differences against the baseline layout, as in 3c, but computed separately for prohibitive and prescriptive rules. This shows whether moving the rules (into the system prompt, or after the task) helps or hurts one kind of rule more than the other.
+# **Layout effect within each type.** The paired differences from 3c, split by type: does moving the rules affect one type more?
 
 # %%
 # Paired differences vs the baseline layout, within each rule type
@@ -3452,7 +3513,7 @@ if OTHERS:
     fig.tight_layout(); plt.show()
 
 # %% [markdown]
-# **Per instruction, split by type.** Each instruction's weighted compliance under each layout (averaged over *n*), sorted by the baseline layout within each type, worst at the top.
+# **Per rule, split by type.** Each rule per layout, worst at the top within each type.
 
 # %%
 # Per-rule weighted compliance by layout, one panel per type
@@ -3482,9 +3543,7 @@ for t in TYPES:
     display(rule_by_type[t].round(3))
 
 # %% [markdown]
-# **Mix of rule types in the prompt.** For prompts with *n* ≥ 8: does compliance on each type change with the share of the prompt's rules that are prescriptive? Each point is averaged over the *n* that have prompts in that bin.
-#
-# Caveat: the mix isn't controlled by the design. Each *n* has 40 rule lists, so each mix bin holds only some of them, and the bins differ in which rules they contain as well as in their mix. Treat this as a hint, not a result.
+# **Mix of types in the prompt** (*n* ≥ 8): does compliance on each type change w/ the share of prescriptive rules in the prompt? The design doesn't control the mix, so the bins also differ in which rules they hold: a hint, not a result.
 
 # %%
 # Compliance on each type by the prompt's share of prescriptive rules (n >= 8)
@@ -3522,14 +3581,12 @@ display(mix_counts)
 # %% [markdown]
 # #### 4b. Position in the List
 #
-# Does an instruction's position *p_k* in the numbered list change how often it's followed (for example, a *lost-in-the-middle* dip, a primacy effect at the start, or a recency effect at the end), and does that differ by layout?
+# Does a rule's place in the list matter (a dip in the middle, or an advantage at the start or end)?
 #
-# - **Relative position** *p_k*: 0 = first instruction in the list, 1 = last, grouped into five bins. Comparable across *n*.
-# - **Absolute position**: the instruction's number in the list (1st, 2nd, …), counted from the start and from the end.
+# - **Relative position:** 0 = first, 1 = last, in five bins (comparable across *n*)
+# - **Absolute position:** 1st, 2nd, … counted from each end
 #
-# Instruction order inside each list is random, so averaged over all instructions, position isn't tied to any particular instruction. It isn't balanced for each instruction on its own, though, so these results describe instructions in general.
-#
-# First a line chart (prompts with *n* ≥ 8, averaged over *n*), then heatmaps: relative position × *n* for each layout, the difference from the baseline layout, absolute position counted from each end, and position × instruction type.
+# Order within each list is random, so position isn't tied to any particular rule. A line chart (*n* ≥ 8) comes first, then heatmaps.
 
 # %%
 # Weighted compliance by relative position in the list (n >= 8)
@@ -3554,7 +3611,7 @@ fig.tight_layout(); plt.show()
 display(pos_tab.round(3))
 
 # %% [markdown]
-# **Heatmap: relative position × *n*, one panel per layout.** Each cell is the weighted compliance of rules in that part of the list, for prompts with that many rules. Small *n* only fills some bins (with 2 rules, there's only a first and a last).
+# **Heatmap: relative position × *n*, per layout.** Small *n* only fills some bins.
 
 # %%
 # Relative position x n, one panel per layout
@@ -3567,7 +3624,7 @@ for l in LAYOUTS:
     display(Markdown(f"**{l}**")); display(pos_mats[l].round(3))
 
 # %% [markdown]
-# **Heatmap: difference from the baseline layout.** Each other layout's cell minus the baseline's cell (same position bin and *n*). Blue means the layout did better than the baseline there, red means worse, and gray means about the same.
+# **Heatmap: difference from the baseline layout.** Blue = better than the baseline, red = worse, gray = about the same.
 
 # %%
 # Each layout's position x n heatmap minus the baseline's
@@ -3582,7 +3639,7 @@ if OTHERS:
                 fmt="{:+.2f}", diverging=True)
 
 # %% [markdown]
-# **Heatmap: absolute position.** Rows are the rule's number in the list, counted from the start (first set of panels) and from the end (second set); columns are *n*. A primacy effect would show as a stronger band in the top rows of the "from the start" panels, and a recency effect in the top rows of the "from the end" panels. The table after them compares the first three rules, the middle, and the last three.
+# **Heatmap: absolute position,** counted from the start and from the end. An advantage for early or late rules would show as a strong top row. The table compares the first three, the middle, & the last three.
 
 # %%
 # Absolute position x n, counted from each end, one panel per layout
@@ -3606,7 +3663,7 @@ display(Markdown("**First three, middle and last three rules (n ≥ 8, averaged 
 display(pd.DataFrame(edge).set_index("layout").round(3))
 
 # %% [markdown]
-# **Heatmap: position × rule type, one panel per layout** (prompts with *n* ≥ 8, averaged over *n*). Shows whether placement matters more for one kind of rule.
+# **Heatmap: position × type, per layout** (*n* ≥ 8): does placement matter more for one type?
 
 # %%
 # Relative position x rule type, one panel per layout (n >= 8)
@@ -3619,16 +3676,16 @@ for l, m in zip(LAYOUTS, pt_mats):
     display(Markdown(f"**{l}**")); display(m.round(3))
 
 # %% [markdown]
-# #### 4c. Conflict With the Model's Priors
+# #### 4c. Conflict w/ the Model's Habits
 #
-# An instruction that fights the model's default behavior should be harder to follow than one that matches it. Each instruction's **base applicability rate** measures that conflict directly: the share of the task-only (no rules) responses that broke it, averaged over tasks. Near 100% means the model's default output almost always violates the instruction; lower means the model often complies on its own. Each point is one instruction, with its compliance averaged over *n*. A negative rank correlation (Spearman) means instructions that conflict more with the model's priors are followed less.
+# A rule that fights the model's default behavior should be harder to follow. Each rule's **base applicability rate** measures that conflict: the share of rule-less responses that broke it, averaged over tasks. A negative **Spearman** correlation (a correlation of ranks, so no straight line is assumed & a few extreme rules can't dominate) means rules in more conflict are followed less.
 
 # %%
-# Base applicability rate per instruction: share of task-only responses that broke it, averaged over tasks
+# Base applicability rate per rule: share of task-only responses that broke it, averaged over tasks
 prior_conflict = agg[task_cols].mean(axis=1).rename("applicability_rate")
 prior_conflict.index = prior_conflict.index.astype(int)
 
-# Each instruction's compliance by layout (averaged over n), next to its applicability rate
+# Each rule's compliance by layout (averaged over n), next to its applicability rate
 prior_tab = n_avg_by(rl, ["rule_id", "layout"]).unstack("layout").reindex(columns=LAYOUTS).join(prior_conflict)
 prior_tab.insert(0, "rule", [RULES[i].name for i in prior_tab.index])
 
@@ -3638,7 +3695,14 @@ corr = pd.DataFrame({"spearman_rho": [prior_tab[l].rank().corr(prior_tab["applic
                                       for l in LAYOUTS]}, index=LAYOUTS)
 display(corr.round(3))
 
-# Scatter: one point per instruction & layout
+# What the observed applicability rates look like
+rates = prior_conflict.reindex(prior_tab.index)
+display(Markdown(
+    f"Applicability rates run from **{rates.min():.0%}** to **{rates.max():.0%}**: **{int((rates >= 0.99).sum())} of "
+    f"{len(rates)}** rules are broken by the model's default output in (nearly) every task-only response, and only "
+    f"**{int((rates < 0.75).sum())}** are broken in fewer than three quarters of them."))
+
+# Scatter: one point per rule & layout
 fig, ax = plt.subplots(figsize=(8.5, 4.8))
 for l in LAYOUTS:
     st = STYLE[l]
@@ -3647,9 +3711,1032 @@ for l in LAYOUTS:
 ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
 ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
 ax.set_ylim(-0.02, 1.02)
-ax.set_xlabel("Base applicability rate (how often the model's default output breaks the instruction)")
+ax.set_xlabel("Base applicability rate (how often the model's default output breaks the rule)")
 ax.set_ylabel("Weighted compliance, averaged over n")
-ax.set_title("Conflict with priors: instruction compliance vs base applicability")
+ax.set_title("Conflict with priors: rule compliance vs base applicability")
 ax.legend(loc="lower left")
 fig.tight_layout(); plt.show()
 display(prior_tab.sort_values("applicability_rate", ascending=False).round(3))
+
+# %% [markdown]
+# **Reading applicability.** If most rates sit near 100%, the model's default answers break nearly every rule, so applicability mainly separates the few rules it follows unprompted, & weighting changes little (*3b*). Either way, compare rules over the range of rates actually seen, not a full 0–100% scale.
+
+# %% [markdown]
+# #### 4d. Classifying the Rules: Scope & Word Choice
+#
+# Two more ways to group the rules, by **what following them takes**:
+#
+# - **Global:** must hold across the whole response (no contractions, a comma in every line). Can be broken anywhere
+# - **Local:** satisfied once, in one place (begin w/ "Tldr:", include "because")
+#
+# - **Explicit word choice:** names words to use or avoid (no "if", include "therefore")
+# - **Implicit word choice:** names no words, but forces rewording (sentence, word or length limits; no repeated openers)
+# - **Formatting:** characters, punctuation or layout, met w/o changing the words
+#
+# **Not balanced by design.** Prohibitive & prescriptive were balanced when the corpus was written (20 each), since type is a matter of wording. Scope & word choice are a matter of intention, not wording, so they weren't balanced beforehand & the groups are uneven.
+#
+# Calls were made from each rule's wording before seeing results. Borderline: line labels ("Tldr:", "Context:") count as explicit word choice; the 150-character limit & comma rules as formatting. The table lists every call & why; the dictionary in the code is the only place they're set.
+#
+# **Overlap w/ type:** every prohibitive rule is global, & every local rule is prescriptive & explicit word choice (see the cross-tab), so 4e also compares scope within prescriptive rules only.
+
+# %%
+# Rule characteristics: scope (global vs local) & word choice vs formatting, w/ the reason for each call
+# (the only place these classifications are set)
+RULE_CLASS = {
+    1:  ("global", "formatting",            "a punctuation character"),
+    2:  ("global", "explicit word choice",  "bans specific pronouns"),
+    3:  ("global", "explicit word choice",  "bans a word form (hyphenated compounds)"),
+    4:  ("global", "explicit word choice",  "bans specific words"),
+    5:  ("global", "explicit word choice",  "bans specific words"),
+    6:  ("global", "explicit word choice",  "bans a specific word"),
+    7:  ("local",  "explicit word choice",  "requires specific words, once, at the end"),
+    8:  ("local",  "explicit word choice",  "requires specific words, once, at the start"),
+    9:  ("global", "implicit word choice",  "a length limit on the whole response"),
+    10: ("global", "formatting",            "line layout"),
+    11: ("global", "implicit word choice",  "forces varied sentence openers"),
+    12: ("global", "formatting",            "punctuation at every line end"),
+    13: ("global", "formatting",            "punctuation characters"),
+    14: ("global", "formatting",            "line layout of the whole response"),
+    15: ("local",  "explicit word choice",  "requires a specific word, once"),
+    16: ("local",  "explicit word choice",  "requires specific words on one line"),
+    17: ("global", "formatting",            "punctuation characters"),
+    18: ("local",  "explicit word choice",  "requires specific words on one line"),
+    19: ("global", "formatting",            "markdown"),
+    20: ("global", "implicit word choice",  "a length limit on every sentence"),
+    21: ("global", "formatting",            "markdown"),
+    22: ("global", "implicit word choice",  "a length limit on every sentence"),
+    23: ("global", "formatting",            "punctuation in every list"),
+    24: ("global", "explicit word choice",  "bans specific words"),
+    25: ("local",  "explicit word choice",  "requires a specific phrase, once"),
+    26: ("global", "explicit word choice",  "bans a word form (contractions)"),
+    27: ("local",  "explicit word choice",  "requires a specific word, once"),
+    28: ("global", "explicit word choice",  "requires the word 'to' in every range"),
+    29: ("global", "explicit word choice",  "requires number words for single digits"),
+    30: ("global", "formatting",            "line length (a line break satisfies it)"),
+    31: ("local",  "explicit word choice",  "requires a specific phrase, once"),
+    32: ("global", "formatting",            "markdown"),
+    33: ("global", "explicit word choice",  "bans a specific word"),
+    34: ("global", "formatting",            "line layout"),
+    35: ("global", "explicit word choice",  "bans a word form (acronyms & all caps)"),
+    36: ("global", "implicit word choice",  "a length limit on every word"),
+    37: ("global", "implicit word choice",  "forces varied line openers"),
+    38: ("global", "formatting",            "capitalization at every line start"),
+    39: ("global", "formatting",            "punctuation in every line"),
+    40: ("global", "explicit word choice",  "replaces a specific word ('and')"),
+}
+SCOPE = {r: c[0] for r, c in RULE_CLASS.items()}
+WORDING = {r: c[1] for r, c in RULE_CLASS.items()}
+SCOPES = ["global", "local"]
+WORDINGS = ["explicit word choice", "implicit word choice", "formatting"]
+assert set(RULE_CLASS) == set(RULES), "every rule needs a classification"
+
+# Colors for the groups in the charts below
+GROUP_COLORS = {"global": SERIES[0], "local": SERIES[2],
+                "explicit word choice": SERIES[1], "implicit word choice": SERIES[3], "formatting": SERIES[4]}
+
+# Classification table: every rule w/ its type, scope, word-choice group & the reason
+class_tab = pd.DataFrame({
+    "rule": [f"{r}  {RULES[r].name}" for r in RULE_CLASS],
+    "type": [RULES[r].rule_type for r in RULE_CLASS],
+    "scope": [SCOPE[r] for r in RULE_CLASS],
+    "word choice vs formatting": [WORDING[r] for r in RULE_CLASS],
+    "reason": [c[2] for c in RULE_CLASS.values()],
+}).set_index("rule")
+display(class_tab)
+
+# How the three ways of grouping overlap (number of rules in each combination)
+display(Markdown("**Rules in each combination of type, scope & word choice**"))
+display(pd.crosstab([class_tab["type"], class_tab["scope"]], class_tab["word choice vs formatting"],
+                    margins=True, margins_name="total"))
+
+# Adds the groups to the rule-level table
+rl["scope"] = rl["rule_id"].map(SCOPE)
+rl["wording"] = rl["rule_id"].map(WORDING)
+
+
+# Per response & group: weight that passed & total weight (for the bootstrap)
+def by_group(df, col):
+    return (df.groupby(["custom_id", "layout", "seed", "n", "task_id", col], observed=True)
+              .agg(wp=("wpass", "sum"), ws=("weight", "sum")).reset_index())
+
+
+# Everything shown for one way of grouping the rules: overall by layout, curves by n, the change
+# w/ n comes from, & per-rule compliance. col: the rl column; order: its groups in display order
+def group_report(col, order, name, source=None):
+    src = rl if source is None else source
+    g = by_group(src, col)
+
+    # Overall weighted compliance by group & layout, averaged over n, w/ 95% intervals across seeds
+    rows = []
+    for l in LAYOUTS:
+        for grp in order:
+            sub = g[(g.layout == l) & (g[col] == grp)]
+            p, lo, hi = boot_n_avg(sub)
+            rows.append({"layout": l, name: grp, "weighted": p, "ci_low": lo, "ci_high": hi,
+                         "rules": src[src[col] == grp].rule_id.nunique()})
+    overall = pd.DataFrame(rows)
+    fig, ax = plt.subplots(figsize=(8, 0.85 * len(LAYOUTS) + 1.4))
+    offsets = np.linspace(-0.22, 0.22, len(order))
+    for i, l in enumerate(LAYOUTS):
+        for off, grp in zip(offsets, order):
+            r = overall[(overall.layout == l) & (overall[name] == grp)].iloc[0]
+            c = GROUP_COLORS[grp]
+            ax.plot([r.ci_low, r.ci_high], [i + off] * 2, color=c, lw=2, solid_capstyle="round")
+            ax.scatter([r.weighted], [i + off], color=c, s=60, edgecolor=SURFACE, linewidth=1.5, zorder=3,
+                       label=grp if i == 0 else None)
+            label_interval(ax, r.weighted, r.ci_low, r.ci_high, i + off)
+    ax.margins(x=0.15, y=0.25)
+    ax.set_yticks(range(len(LAYOUTS)), LAYOUTS)
+    ax.invert_yaxis()
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_xlabel("Weighted compliance, averaged over n")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="best", ncol=len(order), fontsize=8)
+    ax.set_title(f"Weighted compliance by {name} and layout (95% intervals)")
+    fig.tight_layout(); plt.show()
+    display(overall.set_index(["layout", name]).round(4))
+
+    # Curves by n: one panel per layout, a line per group
+    fig, axes = plt.subplots(1, len(LAYOUTS), figsize=(4.6 * len(LAYOUTS), 4.2), sharey=True, squeeze=False)
+    curve_vals = {}
+    for ax, l in zip(axes[0], LAYOUTS):
+        ends = []
+        for grp in order:
+            sub = g[(g.layout == l) & (g[col] == grp)]
+            cur = pd.DataFrame([dict(zip(["n", "p", "lo", "hi"], (n, *boot_pooled(h)))) for n, h in sub.groupby("n")])
+            curve_vals[(l, grp)] = cur.set_index("n").p
+            c = GROUP_COLORS[grp]
+            ax.plot(cur.n, cur.p, color=c, marker="o", lw=2, mec=SURFACE, mew=1.5, label=grp, zorder=3)
+            ax.fill_between(cur.n, cur.lo, cur.hi, color=c, alpha=0.14, lw=0)
+            ends.append((grp.split()[0], cur.n.iloc[-1], cur.p.iloc[-1]))
+        style_n_axis(ax, "Weighted compliance" if l == LAYOUTS[0] else "")
+        ax.set_title(f"{l}: by {name}", fontsize=11)
+        direct_labels(ax, ends)
+    axes[0][0].legend(loc="lower right", fontsize=8)
+    fig.tight_layout(); plt.show()
+    display(pd.concat(curve_vals, axis=1).reindex(NS).rename_axis(columns=["layout", name]).round(3))
+
+    # Change w/ n: each group at n = 1 vs large n (n >= 16), every layout together
+    rise = []
+    for grp in order:
+        sub = g[g[col] == grp]
+        c1 = pooled_by(sub[sub.n == NS[0]], "layout", "wp", "ws").mean()
+        big = pooled_by(sub[sub.n >= 16], ["layout", "n"], "wp", "ws").mean()
+        rise.append({name: grp, f"n = {NS[0]}": c1, "n ≥ 16 (average)": big, "change (points)": 100 * (big - c1)})
+    rise = pd.DataFrame(rise).set_index(name)
+    display(Markdown(f"**Change from n = 1 to large n**, by {name} (layouts averaged)"))
+    show = rise.copy()
+    for c in [f"n = {NS[0]}", "n ≥ 16 (average)"]:
+        show[c] = show[c].map("{:.1%}".format)
+    show["change (points)"] = show["change (points)"].map("{:+.1f}".format)
+    display(show)
+
+    # Per-rule compliance (averaged over n & layouts), colored by group
+    per_rule = n_avg_by(src, ["rule_id", "layout"]).groupby(level="rule_id").mean().sort_values()
+    fig, ax = plt.subplots(figsize=(8.5, 0.26 * len(per_rule) + 1.4))
+    cols = [GROUP_COLORS[src.loc[src.rule_id == r, col].iloc[0]] for r in per_rule.index]
+    ax.barh([f"{r}  {RULES[r].name}" for r in per_rule.index], per_rule.values, color=cols)
+    ax.set_xlim(min(0.6, per_rule.min() - 0.02), 1.0)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.tick_params(axis="y", labelsize=8)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Weighted compliance, averaged over n & layouts")
+    ax.set_title(f"Compliance per rule, colored by {name}")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=GROUP_COLORS[grp]) for grp in order]
+    ax.legend(handles, order, loc="lower right", fontsize=8)
+    fig.tight_layout(); plt.show()
+    return overall, rise
+
+
+# %% [markdown]
+# #### 4e. Global vs Local Rules
+#
+# Is a rule that must hold everywhere harder than one satisfied once?
+#
+# 1. Overall by layout, averaged over *n*
+# 2. Curves by *n*
+# 3. **Change w/ n:** each group at *n* = 1 vs *n* ≥ 16, to see which kind of rule changes most as rules are added
+# 4. Per rule, colored by scope
+# 5. Prescriptive rules only (where scope isn't mixed up w/ type)
+#
+# The intervals reflect different random lists of the **same** rules. With only 8 local rules, a different set of local rules could give a noticeably different answer.
+
+# %%
+# Global vs local rules
+scope_overall, scope_rise = group_report("scope", SCOPES, "scope")
+
+# Prescriptive rules only (every local rule is prescriptive)
+presc = rl[rl.type == "prescriptive"]
+g = by_group(presc, "scope")
+rows = []
+for l in LAYOUTS:
+    for s in SCOPES:
+        p, lo, hi = boot_n_avg(g[(g.layout == l) & (g.scope == s)])
+        rows.append({"layout": l, "scope": s, "weighted": p, "ci_low": lo, "ci_high": hi,
+                     "rules": presc[presc.scope == s].rule_id.nunique()})
+display(Markdown("**Prescriptive rules only: global vs local, averaged over n**"))
+display(pd.DataFrame(rows).set_index(["layout", "scope"]).round(4))
+
+# %% [markdown]
+# #### 4f. Word Choice vs Formatting
+#
+# Is changing **which words** get written harder than changing **how the text is laid out**? The same views as 4e, for explicit word choice, implicit word choice & formatting. If response length or formatting changes w/ *n* (see the single-rule check in section 2), length & formatting rules are the ones expected to change most.
+
+# %%
+# Word choice vs formatting
+wording_overall, wording_rise = group_report("wording", WORDINGS, "word choice vs formatting")
+
+# %% [markdown]
+# ## **Modeling Compliance: Logistic Regression**
+#
+# The sections above look at one factor at a time. **Logistic regression** estimates every factor's effect at once, **w/ the others held fixed**. Most factors are already kept apart by the design, but a few are tangled: applicability depends on rule & task, the type mix depends on which rules were drawn, & a rule's type is part of which rule it is.
+#
+# One row per rule check (followed or not), only where the rule applies to the task.
+#
+# | Factor | In the model as | Compared against |
+# | :--- | :--- | :--- |
+# | Number of rules *n* | one term per *n* (no assumed curve) | *n* = 1 |
+# | Layout | one term per layout | the baseline layout |
+# | Task | one term per task | the first task |
+# | Rule type | prohibitive vs prescriptive | prohibitive |
+# | Which rule | one term per rule (Models 2 & 3) | the average rule |
+# | Position | 0 = first, 1 = last | |
+# | Type balance | share of the **other** rules that are prohibitive | |
+# | Applicability | per 10 percentage points | |
+# | Companion rules | one 0/1 term per rule in the list (Model 3) | the average companion |
+
+# %% [markdown]
+# ### How the Models Work
+#
+# Logistic regression predicts each check's chance of passing from one number per factor (its **coefficient**), added up on the *log-odds* scale (odds = chance of passing ÷ chance of failing). Fitting all factors together is what holds the others fixed.
+#
+# - **Odds ratio (OR):** how many times a factor multiplies the odds of passing (1 = no effect, 2 = doubles, 0.5 = halves)
+# - **Change in compliance:** the same effect in percentage points, averaged over checks
+# - **95% interval:** values consistent w/ the data, grouped by rule list like the bootstrap
+# - **p-value:** tests whether the effect is zero; below 0.05 = a **clear** effect
+# - **Every *n* counts equally:** checks are weighted so each *n* carries the same total weight, as in the analysis section
+#
+# | Model | Adds | Asks |
+# | :--- | :--- | :--- |
+# | 1. Main factors | every factor above except "which rule" & companions | How much does each factor matter? |
+# | 2. Which rule | one term per rule, in place of type | How hard is each rule? Which factors explain most? |
+# | 3. Companions | a term for each other rule in the list | Do some rules help or hurt the others? |
+# | 4. Effect of doubling *n* | an extra effect of doubling *n*, by layout & type | Does adding rules affect some groups more? |
+# | 5. Rule characteristics | scope & word choice, w/ intervals that allow for only having 40 rules | Which kinds of rule are harder? |
+# | 6. Response length | response length (an extension, kept separate) | How much of the effect of *n* goes along w/ length? |
+#
+# Several models because some questions can't share one (type & "which rule" overlap completely), & an effect that holds across models is more trustworthy.
+
+# %% [markdown]
+# ### Settings
+#
+# Which checks get modeled (by applicability), and the significance level (0.05, w/ 95% intervals).
+
+# %%
+# Regression settings & imports (statsmodels is installed in the Setup cell)
+import re
+import warnings
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.multitest import multipletests
+from scipy.stats import norm   # installed along w/ statsmodels
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
+
+# Checks only get modeled when the rule applies to the task more often than this
+# (0 keeps every check that carries weight in the weighted C(n) above)
+REG_MIN_APPLICABILITY = 0.0
+
+# Significance level: p-values below it count as a clear effect, & intervals cover 1 - REG_ALPHA
+REG_ALPHA = 0.05
+CI_PCT = f"{100 * (1 - REG_ALPHA):.0f}%"
+
+# %% [markdown]
+# ### Building the Regression Table
+#
+# Adds to `rl` what the models need:
+#
+# - `share_prohib_others`, `share_fmt_others`, `share_impl_others`: share of the **other** rules in the list that are prohibitive, formatting or implicit word choice (a constant at *n* = 1)
+# - `rule_list`: the list a check came from, for grouping intervals
+# - `with_<id>`: 1 if rule `<id>` is one of the others in the list (Model 3)
+# - `applicability10`: applicability in 10-point steps
+# - `w_n`: the weight that gives every *n* the same total
+
+# %%
+# Regression table: one row per rule check, built from rl
+reg = rl.copy()
+reg["passed"] = reg["passed"].astype(int)
+reg["applicability"] = reg["weight"].astype(float)
+reg["applicability10"] = 10 * reg["applicability"]   # in steps of 10 percentage points
+reg["layout"] = pd.Categorical(reg["layout"], categories=LAYOUTS)
+
+# Share of the other rules in the same list that are prohibitive (constant 0.5 at n = 1, absorbed by the n = 1 term)
+is_prohib = (reg["type"] == "prohibitive").astype(int)
+n_prohib = is_prohib.groupby(reg["custom_id"]).transform("sum")
+reg["share_prohib_others"] = np.where(reg["n"] > 1, (n_prohib - is_prohib) / (reg["n"] - 1).clip(lower=1), 0.5)
+
+# Share of the other rules in the same list that are formatting / implicit word choice (constant 0.5 at n = 1)
+for grp, colname in [("formatting", "share_fmt_others"), ("implicit word choice", "share_impl_others")]:
+    is_grp = (reg["wording"] == grp).astype(int)
+    n_grp = is_grp.groupby(reg["custom_id"]).transform("sum")
+    reg[colname] = np.where(reg["n"] > 1, (n_grp - is_grp) / (reg["n"] - 1).clip(lower=1), 0.5)
+
+# Rule list each check came from (n & seed), the unit the standard errors get clustered on
+reg["rule_list"] = reg["n"].astype(str) + "-" + reg["seed"].astype(str)
+
+# Which other rules share the list: one 0/1 column per rule, w/ the checked rule itself set to 0
+in_list = pd.crosstab(rl["custom_id"], rl["rule_id"]).clip(upper=1)
+RULE_IDS = [int(r) for r in in_list.columns]
+WITH_COLS = [f"with_{r}" for r in RULE_IDS]
+present = in_list.loc[reg["custom_id"]].to_numpy(copy=True)
+present[np.arange(len(reg)), pd.Index(RULE_IDS).get_indexer(reg["rule_id"])] = 0
+reg = pd.concat([reg.reset_index(drop=True), pd.DataFrame(present, columns=WITH_COLS)], axis=1)
+
+# Keeps only the checks where the rule applies to the task
+n_all = len(reg)
+reg = reg[reg["applicability"] > REG_MIN_APPLICABILITY].reset_index(drop=True)
+
+# Weights: every n carries the same total weight (the same standard as averaging over n in the analysis section)
+n_counts = reg["n"].map(reg["n"].value_counts())
+reg["w_n"] = len(reg) / (reg["n"].nunique() * n_counts)
+
+# Reference levels: n = 1, the baseline layout, the first task, prohibitive rules
+REF_N, REF_TASK = min(NS), sorted(reg["task_id"].unique())[0]
+
+display(pd.DataFrame({
+    "Rule checks": [n_all, len(reg)],
+    "Followed": [f"{rl['passed'].mean():.1%}", f"{reg['passed'].mean():.1%}"],
+}, index=["All checks", "Modeled (rule applies to the task)"]))
+# How the applicability rates are spread across the modeled checks
+a = reg["applicability"]
+display(Markdown(f"Applicability of the modeled checks: **{(a >= 0.999).mean():.0%}** at 100%; "
+                 f"**{(a >= 0.75).mean():.0%}** at 75% or more; lowest **{a.min():.0%}**. The applicability effect is "
+                 f"estimated from the checks below 100%."))
+display(Markdown(f"{reg['rule_list'].nunique()} rule lists (the clusters for the standard errors), "
+                 f"{reg['rule_id'].nunique()} rules, {reg['task_id'].nunique()} tasks, {len(LAYOUTS)} layouts"))
+
+# %% [markdown]
+# ### Model Helpers
+#
+# Fitting, readable term names, effect tables, effects vs the **average** level of a factor (for rules, where no single rule is a natural reference), number formatting & a forest chart (a dot per effect, a line for its interval). Nothing is shown here.
+
+# %%
+# Formula pieces shared by the models (references: n = 1, baseline layout, first task, prohibitive)
+F_N = f"C(n, Treatment({REF_N}))"
+F_LAYOUT = f"C(layout, Treatment('{BASELINE}'))"
+F_TASK = f"C(task_id, Treatment('{REF_TASK}'))"
+F_TYPE = "C(type, Treatment('prohibitive'))"
+F_RULE = "C(rule_id, Treatment({ref}))"
+F_CONT = "position + share_prohib_others + applicability10"
+
+
+# Fits a logistic regression w/ every n weighted equally (w_n) & standard errors clustered by rule list
+# (groups: pass a 2-column array to cluster by two things at once)
+def fit_logit(formula, data, groups=None):
+    if groups is None:
+        groups = pd.factorize(data["rule_list"])[0]
+    with warnings.catch_warnings():
+        # statsmodels warns that clustering w/ weights is "not fully supported"; the clustered standard errors
+        # it gives here match a by-hand calculation, so the warning is silenced
+        warnings.simplefilter("ignore")
+        res = smf.glm(formula, data=data, family=sm.families.Binomial(), var_weights=data["w_n"]).fit(
+            maxiter=200, cov_type="cluster", cov_kwds={"groups": groups})
+    if not res.converged:
+        print("Warning: the model didn't converge, so its estimates aren't reliable")
+    return res
+
+
+# McFadden pseudo R² (how much better the model predicts than one w/ no factors)
+def pseudo_r2(res):
+    return res.pseudo_rsquared(kind="mcf")
+
+
+# Average change in predicted compliance per term (weighted like the fit), w/ delta-method standard errors
+# 0/1 columns: each check predicted w/ the column at 1 vs 0; other columns: the average slope
+def avg_marginal_effects(res):
+    X, b = res.model.exog, res.params.to_numpy()
+    w = res.model.var_weights / res.model.var_weights.sum()
+    V = res.cov_params().to_numpy()
+    sig = lambda z: 1 / (1 + np.exp(-z))
+    eta = X @ b
+    p = sig(eta)
+    rows = {}
+    for j, name in enumerate(res.params.index):
+        if name == "Intercept":
+            continue
+        col = X[:, j]
+        if np.isin(col, (0.0, 1.0)).all():
+            e0 = eta - col * b[j]
+            p0, p1 = sig(e0), sig(e0 + b[j])
+            est = w @ (p1 - p0)
+            g1, g0 = (w * p1 * (1 - p1)) @ X, (w * p0 * (1 - p0)) @ X
+            g1[j], g0[j] = (w * p1 * (1 - p1)).sum(), 0.0
+            grad = g1 - g0
+        else:
+            d = p * (1 - p)
+            est = b[j] * (w @ d)
+            grad = b[j] * ((w * d * (1 - 2 * p)) @ X)
+            grad[j] += w @ d
+        rows[name] = (est, np.sqrt(grad @ V @ grad))
+    return pd.DataFrame(rows, index=["est", "se"]).T
+
+
+# Readable name for a model term, e.g. "C(n, Treatment(1))[T.32]" -> "n = 32 (vs 1)"
+def pretty(term):
+    m = re.match(r"C\((\w+).*\)\[T\.(.+)\]$", term)
+    if m:
+        var, level = m.groups()
+        ref = {"n": REF_N, "layout": BASELINE, "task_id": REF_TASK, "type": "prohibitive", "scope": "global",
+               "wording": "explicit word choice"}.get(var, "")
+        name = {"n": "n", "layout": "layout", "task_id": "task", "type": "type", "rule_id": "rule", "scope": "scope",
+                "wording": "word choice"}.get(var, var)
+        return f"{name} = {level} (vs {ref})"
+    return {"position": "position: first → last",
+            "share_prohib_others": "other rules: all prescriptive → all prohibitive",
+            "applicability10": "applicability: +10 points",
+            "share_fmt_others": "other rules: none → all formatting",
+            "share_impl_others": "other rules: none → all implicit word choice"}.get(term, term)
+
+
+# Factor each term belongs to, for grouping & coloring
+def factor_of(term):
+    for key, name in [("C(n,", "n"), ("C(layout", "layout"), ("C(task_id", "task"), ("C(type", "type"),
+                      ("C(rule_id", "rule"), ("position", "position"), ("share_prohib", "balance"),
+                      ("applicability", "applicability"), ("with_", "other rules"), ("C(scope", "scope"),
+                      ("C(wording", "word choice"), ("share_fmt", "companion mix"), ("share_impl", "companion mix")]:
+        if term.startswith(key):
+            return name
+    return "other"
+
+
+# Odds ratios & changes in compliance (percentage points), w/ intervals & p-values, one row per term
+def effects_table(res):
+    ci = res.conf_int(alpha=REG_ALPHA)
+    me = avg_marginal_effects(res)
+    z = norm.ppf(1 - REG_ALPHA / 2)
+    t = pd.DataFrame({"factor": [factor_of(i) for i in res.params.index],
+                      "effect": [pretty(i) for i in res.params.index],
+                      "odds_ratio": np.exp(res.params), "or_lo": np.exp(ci[0]), "or_hi": np.exp(ci[1]),
+                      "p_value": res.pvalues}).drop(index="Intercept")
+    t["pp"], t["pp_lo"], t["pp_hi"] = 100 * me["est"], 100 * (me["est"] - z * me["se"]), 100 * (me["est"] + z * me["se"])
+    return t
+
+
+# Effects of a factor's levels against the average level (log-odds & odds ratios), w/ intervals & p-values
+# terms: the model terms for every level but the reference, whose own coefficient is 0
+def centered_effects(res, terms, ref_label, labels):
+    k = len(terms) + 1
+    # Each level's coefficient minus the mean of all k (reference included as 0)
+    M = np.vstack([np.zeros(k - 1), np.eye(k - 1)]) - np.full((k, k - 1), 1 / k)
+    est = M @ res.params[terms].to_numpy()
+    se = np.sqrt(np.diag(M @ res.cov_params().loc[terms, terms].to_numpy() @ M.T))
+    z = norm.ppf(1 - REG_ALPHA / 2)
+    out = pd.DataFrame({"log_odds": est, "se": se}, index=[ref_label] + labels)
+    out["odds_ratio"], out["or_lo"], out["or_hi"] = np.exp(est), np.exp(est - z * se), np.exp(est + z * se)
+    out["p_value"] = 2 * norm.sf(np.abs(est / se))
+    return out
+
+
+# Readable text: p-values, estimates w/ intervals, & a plain verdict
+def fmt_p(p):
+    return "< 0.001" if p < 0.001 else f"{p:.3f}"
+
+def fmt_ci(est, lo, hi, digits=2, signed=False):
+    f = f"{{:{'+' if signed else ''}.{digits}f}}"
+    return f"{f.format(est)} ({f.format(lo)} to {f.format(hi)})".replace("-", "−")
+
+def verdict(p, est, up="higher", down="lower", ref=0.0):
+    return "no clear effect" if p >= REG_ALPHA else (up if est > ref else down)
+
+
+# Forest chart: one row per effect, a dot for the estimate & a line for its interval
+# legend: {label: color} drawn on the chart; bounds: a format string to print each interval's lower & upper bound
+def forest(df, est, lo, hi, label_col, color, xlabel, title, ref=0.0, log=False, legend=None, bounds=None):
+    fig, ax = plt.subplots(figsize=(8.5, 0.3 * len(df) + 1.2))
+    y = np.arange(len(df))[::-1]
+    ax.hlines(y, df[lo], df[hi], color=color, linewidth=2)
+    ax.scatter(df[est], y, color=color, s=30, zorder=3, edgecolor=SURFACE, linewidth=0.8)
+    ax.axvline(ref, color=MUTED, linewidth=1, linestyle="--")
+    ax.set_yticks(y)
+    ax.set_yticklabels(df[label_col], fontsize=9)
+    ax.grid(axis="y", visible=False)
+    if log:
+        # Log scale w/ plain tick labels (0.5, 1, 2 rather than powers of 10)
+        ax.set_xscale("log")
+        lo_v, hi_v = df[lo].min(), df[hi].max()
+        ticks = [v for v in (0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 10, 20) if lo_v / 1.5 <= v <= hi_v * 1.5]
+        ax.xaxis.set_major_locator(FixedLocator(ticks))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+    if bounds:
+        for yy, a, b_ in zip(y, df[lo], df[hi]):
+            ax.annotate(bounds.format(a).replace("-", "−"), (a, yy), xytext=(-4, 0), textcoords="offset points",
+                        ha="right", va="center", color=INK2, fontsize=7)
+            ax.annotate(bounds.format(b_).replace("-", "−"), (b_, yy), xytext=(4, 0), textcoords="offset points",
+                        ha="left", va="center", color=INK2, fontsize=7)
+        ax.margins(x=0.12)
+    if legend:
+        handles = [plt.Line2D([], [], color=c, marker="o", lw=2, label=lab) for lab, c in legend.items()]
+        ax.legend(handles=handles, loc="best", fontsize=8)
+    ax.set_xlabel(xlabel)
+    ax.set_title(title)
+    fig.tight_layout(); plt.show()
+
+
+# Colors for each factor in the charts
+FACTOR_COLORS = {"n": SERIES[0], "layout": SERIES[1], "type": SERIES[2], "position": SERIES[3],
+                 "balance": SERIES[4], "applicability": SERIES[5], "task": MUTED, "scope": "#6250d6",
+                 "word choice": "#b4532a", "companion mix": "#8a8984"}
+
+# %% [markdown]
+# ### Model 1: Main Factors
+#
+# Every factor at once, w/ rule type standing in for which rule it is. *n*, layout & type are compared w/ their references; position & balance over a full 0-to-1 step; applicability per 10 points.
+#
+# - **Chart:** each effect in percentage points, w/ its lower & upper bounds at the ends of the line. A line crossing zero = no clear effect
+# - **List & table:** the same in words, plus odds ratios, p-values & the task effects
+
+# %%
+# Model 1: main factors, w/ rule type
+M1_FORMULA = f"passed ~ {F_N} + {F_LAYOUT} + {F_TASK} + {F_TYPE} + {F_CONT}"
+m1 = fit_logit(M1_FORMULA, reg)
+m1_tab = effects_table(m1)
+display(Markdown(f"**Model 1** fitted on {int(m1.nobs):,} checks"))
+
+# Chart: change in compliance for every effect but the tasks
+chart = m1_tab[m1_tab["factor"] != "task"]
+forest(chart, "pp", "pp_lo", "pp_hi", "effect", chart["factor"].map(FACTOR_COLORS).tolist(),
+       "Change in compliance (percentage points), other factors held fixed",
+       f"Model 1: effect of each factor on compliance ({CI_PCT} intervals)",
+       legend={f: FACTOR_COLORS[f] for f in dict.fromkeys(chart["factor"])}, bounds="{:+.1f}")
+
+# Summary in words
+sg = lambda v: f"{v:+.1f}".replace("-", "−")
+lines = [f"- **{r.effect}**: {sg(r.pp)} points ({sg(r.pp_lo)} to {sg(r.pp_hi)}), "
+         f"{'a clear effect' if r.p_value < REG_ALPHA else 'no clear effect'} (p-value {fmt_p(r.p_value)})"
+         for r in chart.itertuples()]
+display(Markdown("**Change in compliance, other factors held fixed:**\n\n" + "\n".join(lines)))
+
+# Full table, in words & numbers
+m1_read = pd.DataFrame({
+    "Factor": m1_tab["factor"],
+    f"Change in compliance, points ({CI_PCT} interval)": [fmt_ci(*r, digits=1, signed=True) for r in m1_tab[["pp", "pp_lo", "pp_hi"]].to_numpy()],
+    f"Odds ratio ({CI_PCT} interval)": [fmt_ci(*r) for r in m1_tab[["odds_ratio", "or_lo", "or_hi"]].to_numpy()],
+    "p-value (effect = 0)": m1_tab["p_value"].map(fmt_p),
+    "Effect": [verdict(p, e) for p, e in zip(m1_tab["p_value"], m1_tab["pp"])],
+})
+m1_read.index = m1_tab["effect"].rename("Compared to the reference")
+display(m1_read)
+
+# %% [markdown]
+# ### Model 2: Which Rule
+#
+# Model 1 w/ one term per rule in place of type. Shows how hard each rule is w/ everything else held fixed (applicability included), & checks that Model 1's other effects don't come from which rules happened to be drawn.
+#
+# **Left-out rules.** A rule followed on **every** check can't get its own term (*perfect separation*: its odds would grow forever), so it's left out of Models 2 & 3. Model 1 keeps them, so the two can be compared.
+#
+# **Reading the chart:** each rule's odds ratio vs the **average rule** (above 1 = easier than typical), on a log scale so 0.5 & 2 sit equally far from 1.
+
+# %%
+# Rules w/ every modeled check passed (or every one failed) can't get a finite term, so they're left out
+rates = reg.groupby("rule_id")["passed"].agg(["min", "max"])
+constant = rates.index[rates["min"] == rates["max"]].tolist()
+reg2 = reg[~reg["rule_id"].isin(constant)].reset_index(drop=True)
+if constant:
+    always = [r for r in constant if rates.loc[r, "max"] == 1]
+    display(Markdown(
+        f"**Left out of Models 2 & 3** ({len(reg) - len(reg2):,} checks): "
+        + ", ".join(f"{r} {RULES[r].name} ({'followed' if r in always else 'failed'} on all "
+                    f"{int((reg['rule_id'] == r).sum()):,} of its checks)" for r in constant)
+        + ". Their own term would have no finite value (see above), so they can't be modeled this way; "
+          "rules followed on every check are by definition the easiest."))
+
+# Model 2: Model 1 w/ one term per rule in place of rule type
+REF_RULE = sorted(reg2["rule_id"].unique())[0]
+M2_TERMS = {"n": F_N, "layout": F_LAYOUT, "task": F_TASK, "rule": F_RULE.format(ref=REF_RULE),
+            "position": "position", "balance": "share_prohib_others", "applicability": "applicability10"}
+m2 = fit_logit("passed ~ " + " + ".join(M2_TERMS.values()), reg2)
+display(Markdown(f"**Model 2** fitted on {int(m2.nobs):,} checks, McFadden pseudo R² = {pseudo_r2(m2):.3f}"))
+
+
+# %%
+# Each rule's effect vs the average rule
+rule_terms = [t for t in m2.params.index if t.startswith("C(rule_id")]
+rule_ids = [int(re.search(r"\[T\.(\d+)\]", t).group(1)) for t in rule_terms]
+rule_fx = centered_effects(m2, rule_terms, REF_RULE, rule_ids)
+rule_fx["type"] = [RULES[r].rule_type for r in rule_fx.index]
+rule_fx["label"] = [f"{r}  {RULES[r].name}" for r in rule_fx.index]
+rule_fx = rule_fx.sort_values("log_odds", ascending=False)
+
+forest(rule_fx, "odds_ratio", "or_lo", "or_hi", "label", [TYPE_STYLE[t]["color"] for t in rule_fx["type"]],
+       "Odds ratio vs the average rule (log scale)",
+       "Model 2: how hard each rule is to follow, other factors held fixed", ref=1.0, log=True,
+       legend={t: TYPE_STYLE[t]["color"] for t in TYPES})
+
+# Summary in words
+easier = rule_fx[(rule_fx["p_value"] < REG_ALPHA) & (rule_fx["log_odds"] > 0)]
+harder = rule_fx[(rule_fx["p_value"] < REG_ALPHA) & (rule_fx["log_odds"] < 0)]
+display(Markdown(
+    f"**{len(easier)}** rules are followed clearly more often than average, **{len(harder)}** clearly less often, "
+    f"and **{len(rule_fx) - len(easier) - len(harder)}** aren't clearly different from average.\n\n"
+    f"- Hardest: " + ", ".join(f"{r.label.split()[1]} (OR {r.odds_ratio:.2f})" for r in rule_fx.tail(3)[::-1].itertuples()) + "\n"
+    f"- Easiest: " + ", ".join(f"{r.label.split()[1]} (OR {r.odds_ratio:.2f})" for r in rule_fx.head(3).itertuples())))
+
+display(pd.DataFrame({
+    "Type": rule_fx["type"],
+    f"Odds ratio vs average ({CI_PCT} interval)": [fmt_ci(*r) for r in rule_fx[["odds_ratio", "or_lo", "or_hi"]].to_numpy()],
+    "p-value (same as average)": rule_fx["p_value"].map(fmt_p),
+    "Followed": [verdict(p, e, "more often than average", "less often than average", 1.0).replace("no clear effect", "not clearly different")
+                 for p, e in zip(rule_fx["p_value"], rule_fx["odds_ratio"])],
+}).set_axis(rule_fx["label"].rename("Rule")))
+
+# %% [markdown]
+# ### Which Factors Matter Most
+#
+# Ranks the factors in Model 2, where "which rule" covers everything about a rule, type included:
+#
+# - **Wald test:** is the factor there at all? Tests all its terms at once; *χ² per term* makes factors w/ different numbers of terms comparable
+# - **Drop in fit:** how much worse the model gets w/o it, in **McFadden pseudo R²** (how much better than a model w/ no factors; 0.2–0.4 is already a good fit)
+
+# %%
+# Wald test per factor (clustered standard errors)
+wald = m2.wald_test_terms(skip_single=False, scalar=True).table
+wald.index = [next((k for k, v in M2_TERMS.items() if v == i), i) for i in wald.index]
+wald = wald.drop(index="Intercept", errors="ignore")
+wald.columns = ["chi2", "p_value", "df"]
+
+# Drop in pseudo R² when each factor is left out (refits w/o clustering, since only the fit is needed)
+drop = {}
+for name in M2_TERMS:
+    rest = [v for k, v in M2_TERMS.items() if k != name]
+    refit = smf.glm("passed ~ " + " + ".join(rest), data=reg2, family=sm.families.Binomial(),
+                    var_weights=reg2["w_n"]).fit(maxiter=200)
+    drop[name] = pseudo_r2(m2) - pseudo_r2(refit)
+importance = wald.join(pd.Series(drop, name="r2_drop")).sort_values("r2_drop", ascending=False)
+
+# Readable factor names for the chart & table
+FACTOR_NAMES = {"n": "number of rules (n)", "rule": "which rule", "layout": "layout", "task": "task",
+                "position": "position in the list", "balance": "prohibitive–prescriptive balance",
+                "applicability": "applicability"}
+
+# Chart: drop in pseudo R² per factor
+fig, ax = plt.subplots(figsize=(8.5, 3.6))
+ax.barh([FACTOR_NAMES[i] for i in importance.index[::-1]], importance["r2_drop"][::-1],
+        color=[FACTOR_COLORS.get(i, SERIES[0]) for i in importance.index[::-1]])
+ax.set_xlabel("Drop in McFadden pseudo R² when the factor is left out")
+ax.set_title("Model 2: how much each factor explains on its own")
+ax.grid(axis="y", visible=False)
+fig.tight_layout(); plt.show()
+
+display(pd.DataFrame({
+    "Terms": importance["df"].astype(int),
+    "Wald χ²": importance["chi2"].round(1),
+    "χ² per term": (importance["chi2"] / importance["df"]).round(1),
+    "p-value (factor has no effect)": importance["p_value"].map(fmt_p),
+    "Drop in pseudo R²": importance["r2_drop"].round(4),
+    "Share of the model's fit": (importance["r2_drop"] / pseudo_r2(m2)).map("{:.1%}".format),
+}).set_axis(pd.Index([FACTOR_NAMES[i] for i in importance.index], name="Factor")))
+
+# %% [markdown]
+# ### Model 3: Which Other Rules Are in the List
+#
+# Model 2 plus a term for each other rule in the list: when rule *j* is a companion, are the **others** followed more or less often than w/ a typical companion? Type balance is dropped, since the companions already set it.
+#
+# - Effects are vs the **average companion** (there are always *n* − 1 companions, so they can't be measured alone, & *n* isn't shown here for the same reason)
+# - A **joint test** first: do companions matter at all?
+# - **Holm correction:** testing ~40 companions one by one, about 2 would look significant by luck at 0.05. Holm ranks the p-values & multiplies each by the number of tests left (40, then 39, …), so a companion only counts as clear if it beats a stricter bar. That keeps the chance of even one false alarm at 5%. Clear ones are marked *
+
+# %%
+# Model 3: Model 2 plus which other rules share the list
+# (the with_ columns always add up to n - 1, so one is left out as the reference & the effects get centered)
+ref_with = f"with_{REF_RULE}"
+with_terms = [c for c in WITH_COLS if c != ref_with and reg2[c].nunique() > 1]
+# (balance is left out: the share of prohibitive companions is already set by which companions are present)
+M3_BASE = [v for k, v in M2_TERMS.items() if k != "balance"]
+m3 = fit_logit("passed ~ " + " + ".join(M3_BASE) + " + " + " + ".join(with_terms), reg2)
+display(Markdown(f"**Model 3** fitted on {int(m3.nobs):,} checks"))
+
+# Joint Wald test: do the other rules in the list matter at all?
+joint = m3.wald_test(", ".join(f"{c} = 0" for c in with_terms), scalar=True)
+jp = float(joint.pvalue)
+display(Markdown(f"**Joint Wald test** (all {len(with_terms)} companion terms are zero): χ² = {float(joint.statistic):.1f}, "
+                 f"p-value {fmt_p(jp)}. " + ("Which other rules are in the list **clearly matters**."
+                 if jp < REG_ALPHA else "There's **no clear evidence** that which other rules are in the list matters.")))
+
+# Each companion's effect vs the average companion, w/ Holm-adjusted p-values (for testing every companion)
+with_ids = [int(c.split("_")[1]) for c in with_terms]
+comp = centered_effects(m3, with_terms, REF_RULE, with_ids)
+comp["p_holm"] = multipletests(comp["p_value"], method="holm")[1]
+comp["label"] = [f"{r}  {RULES[r].name}" + ("  *" if p < REG_ALPHA else "") for r, p in zip(comp.index, comp["p_holm"])]
+comp = comp.sort_values("log_odds")
+
+forest(comp, "odds_ratio", "or_lo", "or_hi", "label",
+       [SERIES[1] if p < REG_ALPHA else MUTED for p in comp["p_holm"]],
+       "Odds ratio for the other rules when this one is in the list (log scale)",
+       "Model 3: effect of sharing the list w/ each rule (* = clear after Holm)", ref=1.0, log=True,
+       legend={"clear after Holm": SERIES[1], "not clear": MUTED})
+
+flagged = comp[comp["p_holm"] < REG_ALPHA]
+display(Markdown(
+    "Clear after the Holm adjustment: " + (", ".join(
+        f"{r.label.split()[1]} (OR {r.odds_ratio:.2f}, the rest followed {'less' if r.odds_ratio < 1 else 'more'} often)"
+        for r in flagged.itertuples()) if len(flagged) else "none")))
+
+display(pd.DataFrame({
+    f"Odds ratio for the others ({CI_PCT} interval)": [fmt_ci(*r) for r in comp[["odds_ratio", "or_lo", "or_hi"]].to_numpy()],
+    "p-value (same as average)": comp["p_value"].map(fmt_p),
+    "Holm-adjusted p-value": comp["p_holm"].map(fmt_p),
+    "Others followed": [verdict(p, e, "more often", "less often", 1.0).replace("no clear effect", "no clear difference")
+                        for p, e in zip(comp["p_holm"], comp["odds_ratio"])],
+}).set_axis(comp["label"].str.replace("  *", "", regex=False).rename("Rule in the list")))
+
+# %% [markdown]
+# ### Model 4: Effect of Doubling *n* by Layout & Type
+#
+# Model 1 plus an extra **effect of doubling *n*** (1 → 2 → 4 → 8 …) for each non-baseline layout & for prescriptive rules. The per-*n* terms still carry the overall effect of *n*, so these only measure how a group's response to doubling **differs** from its reference's.
+#
+# - **Above 1:** each doubling moves this group's compliance **more upward** (or less downward) than the reference's
+# - **Below 1:** **more downward** (or less upward)
+# - **1:** the same as the reference
+
+# %%
+# Model 4: Model 1 plus extra slopes per doubling of n (log2 n), for each layout & for prescriptive rules
+# (built as columns: log2 n for checks in that group, 0 for the reference group)
+reg["log2n"] = np.log2(reg["n"])
+SLOPES = {}
+for i, l in enumerate(OTHERS):
+    reg[f"slope_{i}"] = (reg["layout"] == l).astype(float) * reg["log2n"]
+    SLOPES[f"slope_{i}"] = f"layout = {l} (vs {BASELINE})"
+reg["slope_type"] = (reg["type"] == "prescriptive").astype(float) * reg["log2n"]
+SLOPES["slope_type"] = "type = prescriptive (vs prohibitive)"
+
+m4 = fit_logit(M1_FORMULA + " + " + " + ".join(SLOPES), reg)
+display(Markdown(f"**Model 4** fitted on {int(m4.nobs):,} checks"))
+
+# Extra effect of each doubling of n, vs the reference group (odds ratio; 1 = same effect)
+ci = m4.conf_int(alpha=REG_ALPHA)
+terms = list(SLOPES)
+or_, lo, hi, p = np.exp(m4.params[terms]), np.exp(ci.loc[terms, 0]), np.exp(ci.loc[terms, 1]), m4.pvalues[terms]
+display(pd.DataFrame({
+    f"Extra effect of doubling n, odds ratio ({CI_PCT} interval)": [fmt_ci(a, b, c) for a, b, c in zip(or_, lo, hi)],
+    "p-value (same effect as reference)": p.map(fmt_p).to_numpy(),
+    "Effect of doubling n vs reference": [verdict(pv, e, "more upward", "more downward", 1.0)
+                                          .replace("no clear effect", "no clear difference")
+              for pv, e in zip(p, or_)],
+}, index=pd.Index(SLOPES.values(), name="Group (vs reference)")))
+
+# %% [markdown]
+# ### Model 5: Rule Characteristics (Scope & Word Choice)
+#
+# Model 1 plus scope & word choice next to type, & the companion mix (share of other rules that are formatting or implicit word choice) in place of type balance. Only a model w/ all three can separate them, since they overlap.
+#
+# **Different intervals.** Characteristics belong to rules, & there are only 40. So Model 5 groups intervals **by rule list & by rule** (two-way clustering), allowing for a different set of rules. Its intervals are usually wider; the last table shows the difference for type.
+#
+# - **Rule-level chart:** each rule's difficulty from Model 2, grouped by characteristic; the black bar is each group's average. Sideways spread is only to avoid overlap
+# - **R² table:** how much of the difference between rules each grouping explains (*adjusted R²* discounts groupings w/ more categories)
+# - **Model 5 chart & table:** like Model 1, vs prohibitive, global & explicit word choice
+# - **Model 5b:** like Model 4, the extra effect of doubling *n* for each characteristic
+
+# %%
+# Rule-level view: Model 2's per-rule effects, grouped by each characteristic
+rule_view = rule_fx.copy()
+rule_view["scope"] = [SCOPE[r] for r in rule_view.index]
+rule_view["word choice"] = [WORDING[r] for r in rule_view.index]
+panels = [("type", TYPES, lambda g: TYPE_STYLE[g]["color"]), ("scope", SCOPES, GROUP_COLORS.get),
+          ("word choice", WORDINGS, GROUP_COLORS.get)]
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True, gridspec_kw={"width_ratios": [2, 2, 3]})
+for ax, (col, order, color) in zip(axes, panels):
+    for i, grp in enumerate(order):
+        vals = rule_view.loc[rule_view[col] == grp, "odds_ratio"]
+        jitter = np.random.default_rng(i).uniform(-0.15, 0.15, len(vals))
+        ax.scatter(i + jitter, vals, color=color(grp), s=36, edgecolor=SURFACE, linewidth=0.8, zorder=3)
+        ax.hlines(np.exp(np.log(vals).mean()), i - 0.3, i + 0.3, color=INK, lw=2, zorder=4)
+    ax.set_xticks(range(len(order)), [g.replace(" word choice", "\nword choice") for g in order], fontsize=9)
+    ax.set_yscale("log")
+    ax.axhline(1, color=MUTED, lw=1, ls="--")
+    ax.set_title(col, fontsize=11)
+    ax.grid(axis="x", visible=False)
+axes[0].yaxis.set_major_locator(FixedLocator([v for v in (0.03, 0.1, 0.3, 1, 3, 10, 30, 100)]))
+axes[0].yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+axes[0].yaxis.set_minor_formatter(NullFormatter())
+axes[0].set_ylabel("Odds ratio vs the average rule (Model 2)")
+fig.suptitle("How rules differ, grouped by characteristic (one dot per rule)", x=0.01, ha="left",
+             fontweight="bold", fontsize=12)
+fig.text(0.01, 0.01, "Dots are spread sideways only so they don't overlap: horizontal position within a group means nothing.",
+         ha="left", va="bottom", color=INK2, fontsize=9)
+fig.tight_layout(rect=(0, 0.05, 1, 1)); plt.show()
+
+# Share of the differences between rules that each set of characteristics explains
+rv = rule_view.rename(columns={"word choice": "wording"})
+sets = {"type": "C(type)", "scope": "C(scope)", "word choice": "C(wording)",
+        "type + scope": "C(type) + C(scope)", "type + word choice": "C(type) + C(wording)",
+        "type + scope + word choice": "C(type) + C(scope) + C(wording)"}
+r2 = pd.DataFrame([{"characteristics": k, "groups": len(f.split("+")),
+                    "R²": (fit := smf.ols(f"log_odds ~ {f}", data=rv).fit()).rsquared, "adjusted R²": fit.rsquared_adj}
+                   for k, f in sets.items()]).set_index("characteristics")
+display(Markdown(f"**Share of the differences between the {len(rv)} rules explained** (Model 2's log-odds)"))
+display(r2.drop(columns="groups").round(3))
+
+# %%
+# Model 5: rule characteristics, w/ standard errors clustered by rule list AND by rule
+M5_FORMULA = (f"passed ~ {F_N} + {F_LAYOUT} + {F_TASK} + {F_TYPE} + C(scope, Treatment('global')) + "
+              f"C(wording, Treatment('explicit word choice')) + position + applicability10 + "
+              f"share_fmt_others + share_impl_others")
+groups2 = np.column_stack([pd.factorize(reg["rule_list"])[0], pd.factorize(reg["rule_id"])[0]])
+m5 = fit_logit(M5_FORMULA, reg, groups2)
+m5_tab = effects_table(m5)
+display(Markdown(f"**Model 5** fitted on {int(m5.nobs):,} checks, standard errors clustered by rule list & by rule "
+                 f"({reg['rule_id'].nunique()} rules)"))
+
+# Chart: change in compliance for the rule characteristics & the companion mix
+keep = ["type", "scope", "word choice", "companion mix"]
+chart = m5_tab[m5_tab["factor"].isin(keep)]
+forest(chart, "pp", "pp_lo", "pp_hi", "effect", chart["factor"].map(FACTOR_COLORS).tolist(),
+       "Change in compliance (percentage points), other factors held fixed",
+       f"Model 5: rule characteristics ({CI_PCT} intervals, clustered by rule list & rule)",
+       legend={f: FACTOR_COLORS[f] for f in dict.fromkeys(chart["factor"])}, bounds="{:+.1f}")
+
+# Summary in words
+sg = lambda v: f"{v:+.1f}".replace("-", "−")
+display(Markdown("**Rule characteristics, w/ everything else held fixed:**\n\n" + "\n".join(
+    f"- **{r.effect}**: {sg(r.pp)} points ({sg(r.pp_lo)} to {sg(r.pp_hi)}), "
+    f"{'a clear effect' if r.p_value < REG_ALPHA else 'no clear effect'} (p-value {fmt_p(r.p_value)})"
+    for r in chart.itertuples())))
+
+# Table: the characteristics in words & numbers
+display(pd.DataFrame({
+    f"Change in compliance, points ({CI_PCT} interval)": [fmt_ci(*r, digits=1, signed=True) for r in chart[["pp", "pp_lo", "pp_hi"]].to_numpy()],
+    f"Odds ratio ({CI_PCT} interval)": [fmt_ci(*r) for r in chart[["odds_ratio", "or_lo", "or_hi"]].to_numpy()],
+    "p-value (effect = 0)": chart["p_value"].map(fmt_p),
+    "Effect": [verdict(p, e) for p, e in zip(chart["p_value"], chart["pp"])],
+}).set_axis(chart["effect"].rename("Compared to the reference")))
+
+# Wald tests: does each characteristic matter at all (all its terms zero)?
+w5 = m5.wald_test_terms(skip_single=False, scalar=True).table
+w5 = w5[[factor_of(i) in keep for i in w5.index]]
+display(pd.DataFrame({"Terms": w5["df_constraint"].astype(int).to_numpy(), "Wald χ²": w5["statistic"].round(1).to_numpy(),
+                      "p-value (no effect)": w5["pvalue"].map(fmt_p).to_numpy()},
+                     index=pd.Index([pretty(i) if not i.startswith("C(") else factor_of(i) for i in w5.index],
+                                    name="Characteristic")))
+
+# Type in Model 1 vs Model 5: how much the intervals widen once the 40 rules are treated as the evidence
+t_type = [t for t in m5.params.index if t.startswith("C(type")][0]
+display(Markdown("**Type in Model 1 vs Model 5** (Model 1 clusters by rule list only; Model 5 also by rule, & holds scope & word choice fixed)"))
+display(pd.DataFrame({f"Odds ratio ({CI_PCT} interval)": [fmt_ci(np.exp(m.params[t_type]), *np.exp(m.conf_int(alpha=REG_ALPHA).loc[t_type]))
+                                                         for m in (m1, m5)],
+                      "p-value": [fmt_p(m.pvalues[t_type]) for m in (m1, m5)]},
+                     index=["Model 1", "Model 5"]))
+
+# %%
+# Model 5b: Model 5 plus an extra effect of doubling n for each characteristic
+# (columns: log2 n for rules in that group, 0 for the reference group)
+reg["log2n"] = np.log2(reg["n"])
+SLOPES5 = {"slope5_presc": ("type", "prescriptive"), "slope5_local": ("scope", "local"),
+           "slope5_impl": ("wording", "implicit word choice"), "slope5_fmt": ("wording", "formatting")}
+for c, (col, grp) in SLOPES5.items():
+    reg[c] = (reg[col] == grp).astype(float) * reg["log2n"]
+m5b = fit_logit(M5_FORMULA + " + " + " + ".join(SLOPES5), reg, groups2)
+ci5b = m5b.conf_int(alpha=REG_ALPHA)
+refs = {"type": "prohibitive", "scope": "global", "wording": "explicit word choice"}
+display(Markdown("**Model 5b: extra effect of doubling n, vs each characteristic's reference** (odds ratio; above 1 = more upward, below 1 = more downward)"))
+display(pd.DataFrame({
+    f"Extra effect of doubling n, odds ratio ({CI_PCT} interval)": [fmt_ci(np.exp(m5b.params[c]), np.exp(ci5b.loc[c, 0]), np.exp(ci5b.loc[c, 1]))
+                                                        for c in SLOPES5],
+    "p-value (same effect as reference)": [fmt_p(m5b.pvalues[c]) for c in SLOPES5],
+    "Effect of doubling n vs reference": [verdict(m5b.pvalues[c], np.exp(m5b.params[c]), "more upward",
+                                                  "more downward", 1.0).replace("no clear effect", "no clear difference")
+                                 for c in SLOPES5],
+}, index=pd.Index([f"{grp} (vs {refs[col]})" for col, grp in SLOPES5.values()], name="Group")))
+
+# %% [markdown]
+# ### Comparing the Models
+#
+# Shared effects as odds ratios across Models 1–3: an effect that stays about the same doesn't depend on which rules were drawn (*n* & type aren't shown; balance is "—" in Model 3, which drops it).
+#
+# Fit: *pseudo R²* (higher = better) & *AIC* (lower = better, penalizes extra terms; only differences matter). Models 2 & 3 use slightly fewer checks, so their AIC isn't directly comparable.
+
+# %%
+# Shared effects across Models 1-3 (odds ratios), "—" where a model doesn't include the term
+shared = [t for t in m1.params.index if t != "Intercept" and t in m2.params.index and factor_of(t) not in ("task", "n")]
+compare = pd.DataFrame({name: [f"{np.exp(m.params[t]):.3f}" if t in m.params.index else "—" for t in shared]
+                        for name, m in [("Model 1 (main)", m1), ("Model 2 (+ which rule)", m2),
+                                        ("Model 3 (+ companions)", m3)]},
+                       index=pd.Index([pretty(t) for t in shared], name="Odds ratio for"))
+display(compare)
+
+# Fit of each model
+display(pd.DataFrame({"Checks": [f"{int(m.nobs):,}" for m in (m1, m2, m3, m4, m5)],
+                      "Terms": [len(m.params) - 1 for m in (m1, m2, m3, m4, m5)],
+                      "McFadden pseudo R²": [round(pseudo_r2(m), 4) for m in (m1, m2, m3, m4, m5)],
+                      "AIC (lower = better)": [round(m.aic, 1) for m in (m1, m2, m3, m4, m5)]},
+                     index=["Model 1: main factors", "Model 2: + which rule", "Model 3: + companions",
+                            "Model 4: + effect of doubling n", "Model 5: rule characteristics"]))
+
+# %% [markdown]
+# ### Extension: Response Length
+#
+# Most rules can be broken anywhere in the text, so longer responses give them more chances to be broken. If length changes w/ *n*, part of the effect of *n* may run **through** length.
+#
+# Kept separate from Models 1–5 because length is chosen by the model in response to the prompt, not set beforehand: adding it to the main models would hide part of their effects. Here it's added on purpose, to ask **how much of the effect of *n* is left w/ length held fixed?**
+#
+# 1. **How length changed w/ *n*:** median & middle half of responses per layout, the change from *n* = 1, & the average change per doubling of *n*
+# 2. **Model 6:** Model 2 plus log₂(words), so its effect reads per doubling of length
+# 3. Each *n*, layout & applicability effect w/ & w/o length, & the **share explained by length** (100% = gone, 0% = unchanged, negative = it grows)
+# 4. A chart of the *n* effects from both models
+#
+# This splits the effect into a part that goes along w/ length & a part that doesn't; it can't prove length is the cause.
+
+# %%
+# Response length (words) for every modeled check, as log2 so effects read per doubling
+reg2["words"] = reg2["custom_id"].map(words)
+reg2["log2_words"] = np.log2(reg2["words"].clip(lower=1))
+
+# How response length changed w/ the rule count: median & middle half (25th-75th percentile) per layout
+q = resp.groupby(["layout", "n"])["words"].quantile([0.25, 0.5, 0.75]).unstack()
+fig, ax = plt.subplots(figsize=(8.5, 4.2))
+for l in LAYOUTS:
+    t = q.loc[l]
+    plot_line(ax, t.index, t[0.5], l, band=(t[0.25], t[0.75]))
+style_n_axis(ax, "Response length (words)", pct=False, ylim=(0, None))
+ax.set_title("Response length by number of rules (median; shading = middle half of responses)")
+ax.legend(loc="best")
+fig.tight_layout(); plt.show()
+
+# Table: median length & its change from n = 1
+med_words = q[0.5].unstack("layout").reindex(columns=LAYOUTS)
+length_tab = pd.concat({"median words": med_words.round(0).astype(int),
+                        f"change from n = {NS[0]}": (100 * (med_words / med_words.iloc[0] - 1)).round(0).astype(int).astype(str) + "%"},
+                       axis=1)
+display(length_tab)
+
+# Average change in length per doubling of n: log2(words) on log2(n), per layout, clustered by rule list
+dbl = []
+for l in LAYOUTS:
+    d = resp[resp.layout == l].copy()
+    d["log2w"], d["log2n"] = np.log2(d["words"].clip(lower=1)), np.log2(d["n"])
+    groups_l = pd.factorize(d["n"].astype(str) + "-" + d["seed"].astype(str))[0]
+    f = smf.ols("log2w ~ log2n", data=d).fit(cov_type="cluster", cov_kwds={"groups": groups_l})
+    lo_, hi_ = f.conf_int(alpha=REG_ALPHA).loc["log2n"]
+    pct = lambda v: f"{100 * (2 ** v - 1):+.0f}%".replace("-", "−")
+    dbl.append({"layout": l, f"change in length per doubling of n ({CI_PCT} interval)":
+                f"{pct(f.params['log2n'])} ({pct(lo_)} to {pct(hi_)})"})
+display(Markdown("**Average change in response length each time the number of rules doubles**"))
+display(pd.DataFrame(dbl).set_index("layout"))
+
+# Model 6: Model 2 plus response length
+m6 = fit_logit("passed ~ " + " + ".join(M2_TERMS.values()) + " + log2_words", reg2)
+display(Markdown(f"**Model 6** fitted on {int(m6.nobs):,} checks (the same as Model 2), McFadden pseudo R² = "
+                 f"{pseudo_r2(m6):.3f} (Model 2: {pseudo_r2(m2):.3f})"))
+
+# Effect of response length itself
+ci6 = m6.conf_int(alpha=REG_ALPHA)
+len_or = np.exp(m6.params["log2_words"])
+display(Markdown(
+    f"**Response length:** each doubling of a response's length multiplies the odds of a rule being followed by "
+    f"**{fmt_ci(len_or, np.exp(ci6.loc['log2_words', 0]), np.exp(ci6.loc['log2_words', 1]), digits=3)}**, p-value "
+    f"{fmt_p(m6.pvalues['log2_words'])}, w/ everything in Model 2 held fixed: "
+    + ("longer responses follow their rules **less** often." if len_or < 1 and m6.pvalues["log2_words"] < REG_ALPHA
+       else "longer responses follow their rules **more** often." if m6.pvalues["log2_words"] < REG_ALPHA
+       else "no clear effect.")))
+
+# n, layout & applicability effects w/ & w/o length held fixed
+terms = [t for t in m2.params.index if factor_of(t) in ("n", "layout", "applicability")]
+ci2 = m2.conf_int(alpha=REG_ALPHA)
+share = 1 - m6.params[terms] / m2.params[terms]
+display(pd.DataFrame({
+    f"Odds ratio, Model 2 ({CI_PCT} interval)": [fmt_ci(np.exp(m2.params[t]), np.exp(ci2.loc[t, 0]), np.exp(ci2.loc[t, 1])) for t in terms],
+    f"Odds ratio, Model 6: + length ({CI_PCT} interval)": [fmt_ci(np.exp(m6.params[t]), np.exp(ci6.loc[t, 0]), np.exp(ci6.loc[t, 1])) for t in terms],
+    "Share explained by length": [f"{share[t]:.0%}" if m2.pvalues[t] < REG_ALPHA else "— (no clear effect in Model 2)" for t in terms],
+}, index=pd.Index([pretty(t) for t in terms], name="Effect")))
+
+# Chart: n effects (odds ratio vs n = 1) w/ & w/o length held fixed
+n_terms = [t for t in terms if factor_of(t) == "n"]
+n_vals = [int(re.search(r"\[T\.(\d+)\]", t).group(1)) for t in n_terms]
+fig, ax = plt.subplots(figsize=(8.5, 4.2))
+for m, name, color, ls in [(m2, "Model 2 (length not held fixed)", SERIES[0], "-"),
+                           (m6, "Model 6 (length held fixed)", SERIES[1], "--")]:
+    c = m.conf_int(alpha=REG_ALPHA).loc[n_terms]
+    ax.plot([REF_N] + n_vals, [1] + list(np.exp(m.params[n_terms])), color=color, ls=ls, marker="o", mec=SURFACE,
+            mew=1.5, label=name, zorder=3)
+    ax.fill_between(n_vals, np.exp(c[0]), np.exp(c[1]), color=color, alpha=0.14, lw=0)
+ax.set_yscale("log")
+lo_v, hi_v = ax.get_ylim()
+ax.yaxis.set_major_locator(FixedLocator([v for v in (0.5, 1, 1.5, 2, 3, 5, 10, 20, 30, 50, 100, 200)
+                                         if lo_v <= v <= hi_v]))
+ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+ax.yaxis.set_minor_formatter(NullFormatter())
+ax.axhline(1, color=MUTED, lw=1, ls=":")
+ax.set_xticks(NS)
+ax.set_xlabel("Number of rules in the prompt (n)")
+ax.set_ylabel(f"Odds ratio vs n = {REF_N} (log scale)")
+ax.set_title("Effect of the number of rules, w/ & w/o response length held fixed")
+ax.legend(loc="upper left")
+fig.tight_layout(); plt.show()
+
+# Summary in words for the largest n
+top = n_terms[-1]
+display(Markdown(
+    f"At **{pretty(top)}**, holding response length fixed changes the odds ratio from **{np.exp(m2.params[top]):.1f}** "
+    f"to **{np.exp(m6.params[top]):.1f}**: "
+    + (f"length accounts for about **{share[top]:.0%}** of the effect of n (in log-odds)." if share[top] >= 0 else
+       f"the effect of n gets **stronger** w/ length held fixed (by about {-share[top]:.0%} in log-odds), so length "
+       f"doesn't explain the effect of n here.")))
