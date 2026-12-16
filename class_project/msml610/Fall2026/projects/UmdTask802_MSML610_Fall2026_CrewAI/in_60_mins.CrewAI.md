@@ -1,6 +1,6 @@
 ---
 title: "CrewAI in 60 Minutes"
-draft: true
+draft: false
 authors:
     - anoushkanand
     - upratham
