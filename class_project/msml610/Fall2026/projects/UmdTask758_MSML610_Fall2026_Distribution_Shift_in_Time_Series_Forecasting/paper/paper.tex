@@ -1,0 +1,73 @@
+\input{papers/template/style.tex}
+
+% ##############################################################################
+% Notation of this paper.
+% ##############################################################################
+
+% Figures are in the `figs` dir of the paper.
+\graphicspath{{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/figs/}{figs/}}
+
+% Degradation and adjusted degradation.
+\newcommand{\Deg}{\Delta}
+\newcommand{\DegAdj}{\Delta_{\mathrm{adj}}}
+% Mean absolute scaled error.
+\newcommand{\MASE}{\mathrm{MASE}}
+
+\begin{document}
+  \title{Robustness of Forecasting Models to Different Distribution Shifts:
+  Damage, Recovery, and Detectability}
+
+  \author{Salman Farcy}
+  \author{Aditi Katale}
+  \author{Atharva Honrao}
+
+  \date{\today}
+
+  \begin{abstract}
+  Forecasting models fail silently when the data changes: they keep producing
+  forecasts, and the error grows unnoticed. This study injects four types of
+  shift (covariate, concept, temporal, and label), with a known onset and
+  severity, into 36 real daily series (energy demand, financial volatility, and
+  temperature) and 20 synthetic ones. Seven forecasters are compared: Seasonal
+  Naive, three classical models (AutoARIMA, Prophet, and an echo state network),
+  and three zero-shot foundation models (Chronos-Bolt, TimesFM, and Moirai). Each
+  shifted series is compared with an unshifted twin on the same dates, and the
+  test period starts after the release of the foundation models. The main
+  setting (severity 1, 7 steps ahead) was chosen after the design, and several
+  verdicts change with the severity. Rankings of robustness do not agree across
+  domains. Under a change of scale, the foundation models degrade less than the
+  classical models as a group at every severity, but not significantly less than
+  AutoARIMA alone, and not on finance; normalizing each input window of an echo
+  state network removes its settled damage without any pretraining. Under concept
+  drift, the two families are equivalent at severities 0.25 and 0.5; at severity
+  1 the foundation models degrade less, and this difference comes from the energy
+  data. At the same false-alarm rate, none of four drift detectors
+  (Kolmogorov-Smirnov, Wasserstein, adaptive windowing, and the drift detection
+  method) alarms before a rolling error rises. Choosing a
+  model by its robustness on other domains lowers the error after a shift by 18\%
+  at severity 1, and raises it by 11--14\% at severity 0.25. Retraining on alarms
+  needs 85\% fewer retrains than a monthly schedule, but its error is 7.7\%
+  larger.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/01_introduction.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/02_problem_formulation.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/03_experimental_setup.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/04_results.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/05_related_work.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/06_limitations.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/07_conclusion.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/paper/reference.tex}
+\end{document}

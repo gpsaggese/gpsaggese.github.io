@@ -1,0 +1,438 @@
+{
+ "kind": "m4_conf_pdag_withdrawn",
+ "created_utc": "2026-10-14T21:16:07+00:00",
+ "code": {
+  "file": "tukey_post_audit.py",
+  "sha256": "c228d8af53dba4fb8ff1e6e8b9fa43fd3ff7f7d8bd4b8ed60701735c1f679274",
+  "run_id": "postaudit_r5_saved",
+  "commit": "95a57caaec4d1a1e06d10b80a03b4add41013f58"
+ },
+ "sources": [
+  {
+   "path": "results/m4/confirmatory_report.json",
+   "sha256": "ca69f768e5462571c21ef294684968ccecaa67f455bc6533493cdcbc7bc3b528"
+  },
+  {
+   "path": "../../m4conf_method_pc/src/m4conf.json",
+   "sha256": "6e03a15f3c28ce61e30616871c1f8c95907c2fa6220a123e066f496f8638b478"
+  },
+  {
+   "path": "../../m4conf_method_ges/src/m4conf.json",
+   "sha256": "bbf666e8ece20a321ecac7ab6c6315b94b6137a1f91ddafca672e287c5bcb85f"
+  }
+ ],
+ "evidence_status": "withdrawn where affected",
+ "definitions": {
+  "skeleton_f1_legacy": "runs made with code up to 10f4d19: skeleton F1 of one DAG extension of the emitted PDAG (`dag_extension()`); without an extension the remaining undirected edges were dropped",
+  "orientation_accuracy_legacy": "runs made with code up to 10f4d19: share of shared adjacencies whose two entries in that extension equal the true DAG's; an undirected edge got the extension's arbitrary direction"
+ },
+ "reason": "PC's and GES's diagnostics on the sealed T_m4 suites were computed from one arbitrary DAG extension; corrected values need each sealed graph's truth, which the records do not keep, and regenerating sealed graphs is not allowed. Orientation accuracy is withdrawn everywhere; skeleton F1 is withdrawn only where some output had no DAG extension (an extension keeps every adjacency, so elsewhere the stored skeleton F1 equals the corrected one)",
+ "substitute": "results/post_audit/m4_dev_pdag.json, the same methods on the validation twins: development evidence (validation suites); not a replacement for the confirmatory measurement",
+ "unaffected": "score, shd_dag, shd_cpdag and shd_target compare the emitted marks; the prediction term uses an extension, but every consistent extension of one PDAG has the same skeleton and v-structures, hence the same held-out likelihood; policies emit DAGs, so their values are unchanged",
+ "diagnostics": {
+  "chain_8": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.545
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9940000000000001
+    }
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.5435714285714286
+    },
+    "still_valid": {
+     "skeleton_f1": 0.989125
+    }
+   }
+  },
+  "conf_observed": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.685
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9443333333333334
+    }
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.6825
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9826666666666668
+    }
+   }
+  },
+  "eqvar_raw": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 13,
+    "withdrawn": {
+     "orientation_accuracy": 0.7361172438672439,
+     "skeleton_f1": 0.9211851808695934
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7736856060606061
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9452677117109488
+    }
+   }
+  },
+  "eqvar_rescaled": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 13,
+    "withdrawn": {
+     "orientation_accuracy": 0.7361172438672439,
+     "skeleton_f1": 0.9211851808695934
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7736856060606061
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9452677117109488
+    }
+   }
+  },
+  "eqvar_std": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 13,
+    "withdrawn": {
+     "orientation_accuracy": 0.7361172438672439,
+     "skeleton_f1": 0.9211851808695934
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7736856060606061
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9452677117109488
+    }
+   }
+  },
+  "gauss_std": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 6,
+    "withdrawn": {
+     "orientation_accuracy": 0.7710284992784991,
+     "skeleton_f1": 0.9163144433377306
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.8069893578643579
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9480335586882989
+    }
+   }
+  },
+  "iscm": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 19,
+    "withdrawn": {
+     "orientation_accuracy": 0.7301068836244715,
+     "skeleton_f1": 0.9094147482802417
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7520901875901876
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9402489855134222
+    }
+   }
+  },
+  "layered_8": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 11,
+    "withdrawn": {
+     "orientation_accuracy": 0.8184000721500722,
+     "skeleton_f1": 0.8947646447699114
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.8166273448773448
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9213891292923074
+    }
+   }
+  },
+  "main": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 5,
+    "withdrawn": {
+     "orientation_accuracy": 0.7308450577200577,
+     "skeleton_f1": 0.9289787435086265
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7813906926406926
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9475550477158534
+    }
+   }
+  },
+  "mixed_node": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 7,
+    "withdrawn": {
+     "orientation_accuracy": 0.7439015151515151,
+     "skeleton_f1": 0.914887955916072
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7668538961038961
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9324653077754994
+    }
+   }
+  },
+  "nonlinear": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 8,
+    "withdrawn": {
+     "orientation_accuracy": 0.6113789682539682,
+     "skeleton_f1": 0.6276984780151043
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.6142018398268398
+    },
+    "still_valid": {
+     "skeleton_f1": 0.6376190317895029
+    }
+   }
+  },
+  "pgmpy": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 8,
+    "withdrawn": {
+     "orientation_accuracy": 0.6919850288600289,
+     "skeleton_f1": 0.9096245606911747
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7338060966810965
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9417852406343152
+    }
+   }
+  },
+  "s4": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 23,
+    "withdrawn": {
+     "orientation_accuracy": 0.654729007104007,
+     "skeleton_f1": 0.7697987171984307
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.6819567017949372
+    },
+    "still_valid": {
+     "skeleton_f1": 0.817071526555083
+    }
+   }
+  },
+  "scale_free_8": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 21,
+    "withdrawn": {
+     "orientation_accuracy": 0.7333970057720057,
+     "skeleton_f1": 0.9086925251058747
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.7871971500721502
+    },
+    "still_valid": {
+     "skeleton_f1": 0.943426116000459
+    }
+   }
+  },
+  "size_10": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 13,
+    "withdrawn": {
+     "orientation_accuracy": 0.7753986846486847,
+     "skeleton_f1": 0.9072331150785192
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.8298202908202909
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9475804252022736
+    }
+   }
+  },
+  "size_12": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 15,
+    "withdrawn": {
+     "orientation_accuracy": 0.782181401931402,
+     "skeleton_f1": 0.9095331255059469
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.849167816252375
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9465977397888479
+    }
+   }
+  },
+  "size_15": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 21,
+    "withdrawn": {
+     "orientation_accuracy": 0.7832873273097732,
+     "skeleton_f1": 0.8943880230975484
+    },
+    "still_valid": {}
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.8469089043911027
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9275556469282574
+    }
+   }
+  },
+  "sklearn_reg": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.9579166666666665
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9098701298701299
+    }
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.99625
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9788888888888888
+    }
+   }
+  },
+  "star_8": {
+   "pc": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.8584523809523809
+    },
+    "still_valid": {
+     "skeleton_f1": 0.9433314659197012
+    }
+   },
+   "ges": {
+    "n_records": 200,
+    "n_not_extendable": 0,
+    "withdrawn": {
+     "orientation_accuracy": 0.8692857142857142
+    },
+    "still_valid": {
+     "skeleton_f1": 0.995
+    }
+   }
+  }
+ },
+ "conclusions_changed": "The sealed suites' PC and GES orientation accuracy is no longer reported (development values stand in); GES's sealed skeleton F1 stands everywhere and PC's on the suites where every output was extendable; no primary result used these diagnostics"
+}

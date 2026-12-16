@@ -1,0 +1,233 @@
+{
+ "n": 24,
+ "stats": {
+  "keyword": {
+   "accuracy": 0.75,
+   "intent_recall": 0.5,
+   "false_triggers": 0
+  },
+  "model": {
+   "accuracy": 1.0,
+   "intent_recall": 1.0,
+   "false_triggers": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "I1",
+   "intent": true,
+   "question": "Which decisions go out of their way to preserve backward compatibility for existing single-participant setups?",
+   "route": "adr",
+   "keyword": true,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I2",
+   "intent": true,
+   "question": "Which decisions drop functionality mainly to reduce maintenance effort?",
+   "route": "adr",
+   "keyword": true,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I3",
+   "intent": true,
+   "question": "What did the team prioritize when designing participant identifier resolution?",
+   "route": "adr",
+   "keyword": true,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I4",
+   "intent": true,
+   "question": "What were they trying to avoid by making identifiers unique per participant?",
+   "route": "adr",
+   "keyword": false,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I5",
+   "intent": true,
+   "question": "What trade-offs did the team accept in these decisions?",
+   "route": "adr",
+   "keyword": true,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I6",
+   "intent": true,
+   "question": "Which decisions favor simplicity over flexibility?",
+   "route": "adr",
+   "keyword": true,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I7",
+   "intent": true,
+   "question": "What goals drove the decision to remove the transaction extension?",
+   "route": "adr",
+   "keyword": false,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I8",
+   "intent": true,
+   "question": "What did they sacrifice to keep the migration path simple?",
+   "route": "adr",
+   "keyword": true,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I9",
+   "intent": true,
+   "question": "What was the team optimizing for with the per-participant configuration?",
+   "route": "adr",
+   "keyword": false,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I10",
+   "intent": true,
+   "question": "Which choices were made to keep operational cost low?",
+   "route": "adr",
+   "keyword": false,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I11",
+   "intent": true,
+   "question": "What outcome did the team want from supporting multiple profiles?",
+   "route": "adr",
+   "keyword": false,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I12",
+   "intent": true,
+   "question": "Which decisions were driven by security concerns rather than convenience?",
+   "route": "adr",
+   "keyword": false,
+   "model": true,
+   "model_flag": true
+  },
+  {
+   "id": "I13",
+   "intent": false,
+   "question": "What does the participant context record say about the store interface?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I14",
+   "intent": false,
+   "question": "Which records mention the HTTP proxy?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I15",
+   "intent": false,
+   "question": "Did the store and service interfaces for assets change to support participant contexts?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I16",
+   "intent": false,
+   "question": "What approach does the configuration record describe?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I17",
+   "intent": false,
+   "question": "When was the DAPS module deprecated?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I18",
+   "intent": false,
+   "question": "What is the decision about identifier uniqueness?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I19",
+   "intent": false,
+   "question": "Which records describe changes to the data plane?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I20",
+   "intent": false,
+   "question": "How did participant ID resolution evolve across the decision records?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I21",
+   "intent": false,
+   "question": "What does the Atomikos record say about the timing of the removal?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I22",
+   "intent": false,
+   "question": "What fields does the profile context describe?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I23",
+   "intent": false,
+   "question": "List the sections of the multi-profile record.",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  },
+  {
+   "id": "I24",
+   "intent": false,
+   "question": "What does the approach section say about migrations?",
+   "route": "adr",
+   "keyword": false,
+   "model": false,
+   "model_flag": false
+  }
+ ]
+}

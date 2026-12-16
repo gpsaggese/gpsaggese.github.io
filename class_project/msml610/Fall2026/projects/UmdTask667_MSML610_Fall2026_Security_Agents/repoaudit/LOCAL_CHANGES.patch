@@ -1,0 +1,78 @@
+diff -ru a/src/llmtool/LLM_utils.py b/src/llmtool/LLM_utils.py
+--- a/src/llmtool/LLM_utils.py	2026-12-08 10:20:49
++++ b/src/llmtool/LLM_utils.py	2026-12-08 18:35:12
+@@ -52,7 +52,11 @@
+     ) -> Tuple[str, int, int]:
+         self.logger.print_log(self.online_model_name, "is running")
+         output = ""
+-        if "gemini" in self.online_model_name:
++        # [local-llm patch] Checked first so that a local model whose name
++        # contains "gpt"/"deepseek"/... is not routed to a hosted provider.
++        if self.online_model_name.startswith("local:"):
++            output = self.infer_with_local_openai_compatible(message)
++        elif "gemini" in self.online_model_name:
+             output = self.infer_with_gemini(message)
+         elif "gpt" in self.online_model_name:
+             output = self.infer_with_openai_model(message)
+@@ -215,6 +219,61 @@
+                     return output
+             except Exception as e:
+                 self.logger.print_log(f"API error: {e}")
++            time.sleep(2)
++
++        return ""
++
++    def infer_with_local_openai_compatible(self, message):
++        """
++        [local-llm patch] Infer with a local OpenAI-compatible server (Ollama,
++        vLLM, LM Studio). The model is selected as `local:<server model name>`,
++        e.g. `--model-name local:qwen3.5:9b`.
++
++        Environment variables:
++        - LOCAL_LLM_BASE_URL: default http://localhost:11434/v1 (Ollama)
++        - LOCAL_LLM_API_KEY: default "ollama" (ignored by local servers)
++        - LOCAL_LLM_TIMEOUT: seconds per request, default 600
++        - LOCAL_LLM_REASONING_EFFORT: sent as `reasoning_effort` (e.g. "none"
++          to turn off the thinking mode of qwen3.x); default "none"; set to ""
++          to not send the parameter
++        """
++        base_url = os.environ.get("LOCAL_LLM_BASE_URL", "http://localhost:11434/v1")
++        api_key = os.environ.get("LOCAL_LLM_API_KEY", "ollama")
++        timeout = float(os.environ.get("LOCAL_LLM_TIMEOUT", "600"))
++        reasoning_effort = os.environ.get("LOCAL_LLM_REASONING_EFFORT", "none")
++        model_name = self.online_model_name[len("local:") :]
++        model_input = [
++            {"role": "system", "content": self.systemRole},
++            {"role": "user", "content": message},
++        ]
++        extra_args = {}
++        if reasoning_effort:
++            extra_args["reasoning_effort"] = reasoning_effort
++
++        def call_api():
++            client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
++            response = client.chat.completions.create(
++                model=model_name,
++                messages=model_input,
++                temperature=self.temperature,
++                max_tokens=self.max_output_length,
++                timeout=timeout,
++                **extra_args,
++            )
++            return response.choices[0].message.content
++
++        tryCnt = 0
++        while tryCnt < 5:
++            tryCnt += 1
++            try:
++                output = self.run_with_timeout(call_api, timeout=timeout + 10)
++                if output:
++                    return output
++                self.logger.print_log(
++                    f"Local LLM returned no output (attempt {tryCnt}/5)"
++                )
++            except Exception as e:
++                self.logger.print_log(f"Local LLM API error: {e}")
+             time.sleep(2)
+ 
+         return ""

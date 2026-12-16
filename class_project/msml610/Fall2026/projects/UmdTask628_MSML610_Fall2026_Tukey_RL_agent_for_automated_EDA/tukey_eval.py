@@ -100,7 +100,7 @@ import tukey_train as ttrain
 _LOG = logging.getLogger(__name__)
 
 # Budget large enough never to bind (all tool calls on 15 nodes).
-_UNLIMITED_BUDGET = 1_000_000
+UNLIMITED_BUDGET = 1_000_000
 
 
 # #############################################################################
@@ -128,7 +128,7 @@ def _measure_b_match(manifest_dir: str, out: str) -> Dict[str, Any]:
         shd = []
         for seed, cfg, sha256 in tsets.load_set(name, manifest_dir):
             tsets.sample_checked(seed, cfg, sha256)
-            env = tenv.TukeyEnv(cfg, budget=_UNLIMITED_BUDGET)
+            env = tenv.TukeyEnv(cfg, budget=UNLIMITED_BUDGET)
             scores, history = tscrip.run_episode(env, expert, seed=seed)
             calls.append(len(history))
             shd.append(scores["shd_target"])
@@ -213,7 +213,7 @@ def _method_on_set(
     return report
 
 
-def _load_policy(checkpoint: str) -> Tuple[tpolic.TukeyPolicy, Dict[str, Any]]:
+def load_policy(checkpoint: str) -> Tuple[tpolic.TukeyPolicy, Dict[str, Any]]:
     """
     Load a saved policy and check its feature schema.
 
@@ -224,7 +224,7 @@ def _load_policy(checkpoint: str) -> Tuple[tpolic.TukeyPolicy, Dict[str, Any]]:
     return policy, config
 
 
-def _load_b_match(b_match_path: str) -> Dict[int, float]:
+def load_b_match(b_match_path: str) -> Dict[int, float]:
     """
     Load the matched budget of each number of variables.
 
@@ -320,14 +320,14 @@ def _policy_on_set(
     :param out: output JSON path
     :return: per-graph results and tool-call counts by type
     """
-    policy, config = _load_policy(checkpoint)
+    policy, config = load_policy(checkpoint)
     items = tsets.load_set(set_name, manifest_dir)
     for seed, cfg, sha256 in items:
         tsets.sample_checked(seed, cfg, sha256)
     report: Dict[str, Any] = {"checkpoint": checkpoint, "set": set_name}
     report.update(
         _evaluate_policy(
-            policy, config, items, _load_b_match(b_match_path), budget_frac
+            policy, config, items, load_b_match(b_match_path), budget_frac
         )
     )
     with open(out, "w") as file:
@@ -629,7 +629,7 @@ def _grad_variance(
     hdbg.dassert_lte(2, n_reps, "Pass at least 2 repetitions")
     cfg = ttrain.TrainConfig()
     n_graphs = n_graphs or cfg.tool_graphs
-    b_match = _load_b_match(b_match_path)
+    b_match = load_b_match(b_match_path)
     # One fixed batch from the training distribution (training seeds).
     rng = np.random.default_rng(0)
     tasks = []
@@ -647,7 +647,7 @@ def _grad_variance(
         "checkpoints": {},
     }
     for checkpoint in checkpoints:
-        policy, _ = _load_policy(checkpoint)
+        policy, _ = load_policy(checkpoint)
         grads: Dict[bool, List[np.ndarray]] = {True: [], False: []}
         for rep in range(n_reps):
             episodes = troll.run_policy_episodes(
@@ -872,7 +872,7 @@ def _validation_twin(set_name: str) -> str:
     return twin
 
 
-def _check_freeze(
+def check_freeze(
     freeze_name: str, project_root: str
 ) -> Tuple[Dict[str, Any], str]:
     """
@@ -922,7 +922,7 @@ def _load_frozen_plan(
     :param b_match_path: matched budgets
     :return: plan, frozen commit and run id
     """
-    record, run_id = _check_freeze(freeze_name, project_root)
+    record, run_id = check_freeze(freeze_name, project_root)
     plan_path = os.path.join("configs", f"{freeze_name}_confirmatory.json")
     hdbg.dassert_in(
         plan_path, record["files"], "The freeze record must pin the plan"
@@ -960,7 +960,7 @@ def _confirmatory(
 
     Meant for a run prepared with `run_job.sh --confirmatory <freeze_name>`,
     whose host-side check matched the code and image to the freeze record;
-    what is checked here is in `_check_freeze()`. The frozen plan
+    what is checked here is in `check_freeze()`. The frozen plan
     `configs/<freeze_name>_confirmatory.json` names the sealed sets, the
     policy arms (checkpoints, budget fraction), the non-learned methods with
     their parameters, the primary comparison and the budget curve; every
@@ -1018,7 +1018,7 @@ def _confirmatory(
         plan["arms"], plan["methods"], "An agent is either an arm or a method"
     )
     # Load the sets and label each graph by its noise family.
-    b_match = _load_b_match(b_match_path)
+    b_match = load_b_match(b_match_path)
     items: Dict[str, List[Tuple[int, tenv.GraphConfig, str]]] = {}
     families: Dict[str, List[str]] = {}
     for name in plan["sets"]:
@@ -1040,7 +1040,7 @@ def _confirmatory(
     }
     for arm_name, arm in plan["arms"].items():
         for checkpoint in arm["checkpoints"]:
-            policy, config = _load_policy(os.path.join(project_root, checkpoint))
+            policy, config = load_policy(os.path.join(project_root, checkpoint))
             for name in plan["sets"]:
                 result = _evaluate_policy(
                     policy, config, items[name], b_match, arm["budget_frac"]
@@ -1127,7 +1127,7 @@ def _confirmatory(
     for budget_frac in curve["fractions"]:
         results = []
         for checkpoint in plan["arms"][curve["arm"]]["checkpoints"]:
-            policy, config = _load_policy(os.path.join(project_root, checkpoint))
+            policy, config = load_policy(os.path.join(project_root, checkpoint))
             results.append(
                 _evaluate_policy(
                     policy, config, items[curve["set"]], b_match, budget_frac
@@ -1212,10 +1212,10 @@ def _demo_checkpoint(
     items = tsets.load_set("V_main", manifest_dir)[:n_graphs]
     for seed, cfg, sha256 in items:
         tsets.sample_checked(seed, cfg, sha256)
-    b_match = _load_b_match(b_match_path)
+    b_match = load_b_match(b_match_path)
     results = {}
     for name, path in (("float32", checkpoint), ("float16", out)):
-        policy, config = _load_policy(path)
+        policy, config = load_policy(path)
         results[name] = _evaluate_policy(policy, config, items, b_match, 1.0)
     full, half = results["float32"], results["float16"]
     diff = np.abs(np.array(full["score"]) - np.array(half["score"]))
@@ -1253,8 +1253,8 @@ def _data_dependence(
     :param out: output JSON path
     :return: share of graphs that change and edge counts
     """
-    policy, _ = _load_policy(checkpoint)
-    b_match = _load_b_match(b_match_path)
+    policy, _ = load_policy(checkpoint)
+    b_match = load_b_match(b_match_path)
     items = tsets.load_set("V_main", manifest_dir)[:50]
     instances = [
         tsets.sample_checked(seed, cfg, sha) for seed, cfg, sha in items
@@ -1323,10 +1323,10 @@ def _bc_diagnostics(
     :param out: output JSON path
     :return: diagnostics
     """
-    policy, config = _load_policy(checkpoint)
+    policy, config = load_policy(checkpoint)
     # Configurations saved before the field existed used the index order.
     teacher = tscrip.ScriptedExpert(order=config.get("teacher_order", "index"))
-    b_match = _load_b_match(b_match_path)
+    b_match = load_b_match(b_match_path)
     rng = np.random.default_rng(12345)
     tasks = []
     for seed, cfg, sha256 in tsets.load_set("V_main", manifest_dir)[:100]:

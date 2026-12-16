@@ -1,0 +1,15 @@
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+*.log
+.venv/
+venv/
+data/raw/
+data/processed/
+outputs/
+
+# Environment files
+.env
