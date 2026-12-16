@@ -15,10 +15,12 @@ Import as:
 import nevergrad_utils as nvutils
 """
 
+import concurrent.futures
 import datetime
 import hashlib
 import inspect
 import logging
+import multiprocessing
 import os
 import io
 import zipfile
@@ -777,6 +779,32 @@ def hypervolume_2d(front: pd.DataFrame, reference: List[float]) -> float:
 # Cached optimizer runs
 # #############################################################################
 
+def _get_front_paths(
+    name: str,
+    train_returns: pd.DataFrame,
+    budget: int,
+    cost_bps: float,
+    seed: int,
+    cache_dir: str
+) -> List[str]:
+    """
+    Return the cache paths of a run's history and front tables.
+
+    The file names hold every input, including a hash of the returns, so other
+    data is never served from this cache.
+    """
+    fingerprint = (
+        pd.util.hash_pandas_object(train_returns).to_numpy().tobytes()
+        + str((list(train_returns.columns), MAX_WEIGHT, REFERENCE_LOSSES)).encode()
+    )
+    data_hash = hashlib.sha256(fingerprint).hexdigest()[:12]
+    prefix = f"{name}_budget{budget}_cost{cost_bps:g}_seed{seed}_{data_hash}"
+    paths = [
+        os.path.join(cache_dir, f"{prefix}_{part}.csv")
+        for part in ("history", "front")
+    ]
+    return paths
+
 def load_or_run_fronts(
     name: str,
     train_returns: pd.DataFrame,
@@ -793,18 +821,11 @@ def load_or_run_fronts(
     data is never served from this cache. Delete `cache_dir` after changing the
     optimizer's code.
     """
-    fingerprint = (
-        pd.util.hash_pandas_object(train_returns).to_numpy().tobytes()
-        + str((list(train_returns.columns), MAX_WEIGHT, REFERENCE_LOSSES)).encode()
+    paths = _get_front_paths(
+        name, train_returns, budget, cost_bps, seed, cache_dir
     )
-    data_hash = hashlib.sha256(fingerprint).hexdigest()[:12]
-    prefix = f"{name}_budget{budget}_cost{cost_bps:g}_seed{seed}_{data_hash}"
-    paths = [
-        os.path.join(cache_dir, f"{prefix}_{part}.csv")
-        for part in ("history", "front")
-    ]
     if not all(os.path.exists(path) for path in paths):
-        _LOG.info("No cached run '%s': running it", prefix)
+        _LOG.info("No cached run '%s': running it", paths[1])
         tables = run_optimizer(name, train_returns, budget, cost_bps, seed)
         hio.create_dir(cache_dir, incremental = True)
         for table, path in zip(tables, paths):
@@ -846,6 +867,72 @@ def run_all_folds(
                 "max_weight": history[list(train.columns)].to_numpy().max()
             })
     return pd.DataFrame(rows)
+
+def _run_fronts_job(job: Tuple[str, pd.DataFrame, int, float, int, str]) -> None:
+    """
+    Compute and cache one run of `fill_fronts_cache()`.
+    """
+    name, train_returns, budget, cost_bps, seed, cache_dir = job
+    load_or_run_fronts(
+        name, train_returns, budget, cost_bps, seed, cache_dir = cache_dir
+    )
+
+def fill_fronts_cache(
+    returns: pd.DataFrame,
+    names: List[str],
+    seeds: List[int],
+    costs: List[float],
+    *,
+    budget: int = MAIN_BUDGET,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    num_workers: int = 10,
+    cache_dir: str = FRONTS_DIR
+) -> int:
+    """
+    Run the missing runs of `load_or_run_fronts()` in parallel processes.
+
+    One run per optimizer, seed, cost, and training window. Each run is seeded
+    on its own and writes its own files, so the cache is the same as from
+    serial calls, which then load it.
+
+    :param num_workers: processes to run in; 1 runs in this process
+    :return: the number of runs that were missing, now computed
+    """
+    hdbg.dassert_lte(1, num_workers)
+    trains = [
+        split_fold(returns, test_year, num_train_years = num_train_years)[0]
+        for test_year in get_test_years(
+            returns.index, num_train_years = num_train_years
+        )
+    ]
+    jobs = []
+    for name in names:
+        for seed in seeds:
+            for cost_bps in costs:
+                for train in trains:
+                    paths = _get_front_paths(
+                        name, train, budget, cost_bps, seed, cache_dir
+                    )
+                    if not all(os.path.exists(path) for path in paths):
+                        jobs.append(
+                            (name, train, budget, cost_bps, seed, cache_dir)
+                        )
+    _LOG.info("Running %s missing runs on %s workers", len(jobs), num_workers)
+    if num_workers == 1:
+        for job in jobs:
+            _run_fronts_job(job)
+    elif jobs:
+        # Create the dir once here: workers racing to create it log errors.
+        hio.create_dir(cache_dir, incremental = True)
+        # Start fresh processes: forking a notebook kernel, which runs
+        # threads, can deadlock.
+        context = multiprocessing.get_context("spawn")
+        with concurrent.futures.ProcessPoolExecutor(
+            max_workers = num_workers, mp_context = context
+        ) as pool:
+            # Exhaust the results, so a failed run raises here.
+            list(pool.map(_run_fronts_job, jobs))
+    return len(jobs)
 
 # #############################################################################
 # Efficient frontier
@@ -1230,7 +1317,72 @@ def evaluate_out_of_sample(
         )
     )
     return metrics, daily_by_name
-    
+
+# #############################################################################
+# Robustness sweep
+# #############################################################################
+
+def run_robustness_sweep(
+    returns: pd.DataFrame,
+    rf_monthly: pd.Series,
+    seeds: List[int],
+    costs: List[float],
+    *,
+    names: Tuple[str, ...] = ("NGOpt", "RandomSearch"),
+    budget: int = MAIN_BUDGET,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    cache_dir: str = FRONTS_DIR
+) -> pd.DataFrame:
+    """
+    Repeat the out-of-sample evaluation for every seed and cost level.
+
+    Only the seed and the cost change; the data, folds, budget, and selection
+    rule stay the same. Each optimizer searches and selects at the cost that
+    its test years pay. The baselines have no seed, so they run once per cost.
+    Fill the cache with `fill_fronts_cache()` first, or each missing run is
+    computed here, one at a time.
+
+    :param names: optimizers, each picked with `make_front_selector()`
+    :return: one row per cost, seed, strategy, and test year, with the
+        columns `cost_bps`, `seed` (<NA> for the baselines), `strategy`,
+        `test_year`, and `OOS_METRICS`
+    """
+    parts = []
+    for cost_bps in costs:
+        runs = [(pd.NA, get_baseline_selectors())]
+        for seed in seeds:
+            selectors = {
+                name: make_front_selector(
+                    name, budget, cost_bps, seed, cache_dir = cache_dir
+                )
+                for name in names
+            }
+            runs.append((seed, selectors))
+        for seed, selectors in runs:
+            # The same cost as the selectors: the test years pay it too.
+            metrics, _ = evaluate_out_of_sample(
+                returns,
+                rf_monthly,
+                selectors,
+                cost_bps = cost_bps,
+                num_train_years = num_train_years
+            )
+            # One row per strategy and test year, in the order of `selectors`.
+            part = pd.concat(
+                {
+                    name: metrics.xs(name, axis = 1, level = "strategy")
+                    for name in selectors
+                },
+                names = ["strategy"]
+            ).reset_index()
+            part.insert(0, "seed", seed)
+            part.insert(0, "cost_bps", cost_bps)
+            parts.append(part)
+    sweep = pd.concat(parts, ignore_index = True)
+    sweep["seed"] = sweep["seed"].astype("Int64")
+    sweep.columns.name = None
+    return sweep
+
 
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver

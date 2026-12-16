@@ -19,7 +19,7 @@ import pprint
 import shutil
 import unittest.mock as umock
 import zipfile
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import matplotlib.colors as mcolors
 import matplotlib.dates as mdates
@@ -2582,6 +2582,159 @@ class Test_run_all_folds(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_fill_fronts_cache
+# #############################################################################
+
+
+def _get_sweep_returns() -> pd.DataFrame:
+    """
+    Build random returns for `nvutils.TICKERS` over 2010-2012.
+
+    With 1 training year, the test years are 2011 and 2012.
+    """
+    index = pd.bdate_range("2010-01-01", "2012-12-31")
+    rng = np.random.default_rng(1)
+    values = rng.normal(0.0004, 0.01, size=(len(index), len(nvutils.TICKERS)))
+    return pd.DataFrame(values, index=index, columns=nvutils.TICKERS)
+
+
+class Test_fill_fronts_cache(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.fill_fronts_cache()`.
+    """
+
+    def helper(
+        self, seeds: List[int], costs: List[float], *, num_workers: int = 2
+    ) -> int:
+        # Run test.
+        return nvutils.fill_fronts_cache(
+            _get_sweep_returns(),
+            ["NGOpt", "RandomSearch"],
+            seeds,
+            costs,
+            budget=10,
+            num_train_years=1,
+            num_workers=num_workers,
+            cache_dir=self.get_scratch_space(),
+        )
+
+    def check_cache(self, seeds: List[int], costs: List[float]) -> None:
+        """
+        Check that each cached run equals a serial run of the same settings.
+        """
+        returns = _get_sweep_returns()
+        for name in ["NGOpt", "RandomSearch"]:
+            for seed in seeds:
+                for cost_bps in costs:
+                    for test_year in [2011, 2012]:
+                        train, _ = nvutils.split_fold(
+                            returns, test_year, num_train_years=1
+                        )
+                        expected = nvutils.run_optimizer(
+                            name, train, 10, cost_bps, seed
+                        )
+                        # Loading must not run the optimizer again.
+                        with umock.patch.object(
+                            nvutils,
+                            "run_optimizer",
+                            side_effect=RuntimeError("not cached"),
+                        ):
+                            actual = nvutils.load_or_run_fronts(
+                                name,
+                                train,
+                                10,
+                                cost_bps,
+                                seed,
+                                cache_dir=self.get_scratch_space(),
+                            )
+                        for table1, table2 in zip(actual, expected):
+                            pd.testing.assert_frame_equal(
+                                table1, table2, check_dtype=False
+                            )
+
+    def test1(self) -> None:
+        """
+        Test that runs in worker processes equal serial runs.
+        """
+        # Run test.
+        actual = self.helper([0, 1], [0.0, 25.0])
+        # Check outputs.
+        # 2 optimizers x 2 seeds x 2 costs x 2 training windows.
+        self.assertEqual(actual, 16)
+        self.assertEqual(len(os.listdir(self.get_scratch_space())), 32)
+        self.check_cache([0, 1], [0.0, 25.0])
+
+    def test2(self) -> None:
+        """
+        Test that only the missing runs are run.
+        """
+        # Run test.
+        counts = [self.helper([0], [10.0]), self.helper([0, 1], [10.0])]
+        # A run missing one of its two tables is run again.
+        cache_dir = self.get_scratch_space()
+        history_files = sorted(
+            file_name
+            for file_name in os.listdir(cache_dir)
+            if file_name.endswith("_history.csv")
+        )
+        os.remove(os.path.join(cache_dir, history_files[0]))
+        counts.append(self.helper([0, 1], [10.0]))
+        # With nothing missing, no worker is started.
+        with umock.patch.object(
+            nvutils.concurrent.futures,
+            "ProcessPoolExecutor",
+            side_effect=RuntimeError("started workers"),
+        ):
+            counts.append(self.helper([0, 1], [10.0]))
+        # Check outputs.
+        # 2 optimizers x 2 training windows for seed 0, then the same for seed
+        # 1, then the run with the deleted table.
+        self.assertEqual(counts, [4, 4, 1, 0])
+        self.check_cache([0, 1], [10.0])
+
+    def test3(self) -> None:
+        """
+        Test that one worker runs in this process.
+        """
+        # Run test.
+        with umock.patch.object(
+            nvutils.concurrent.futures,
+            "ProcessPoolExecutor",
+            side_effect=RuntimeError("started workers"),
+        ):
+            actual = self.helper([2], [5.0], num_workers=1)
+        # Check outputs.
+        self.assertEqual(actual, 4)
+        self.check_cache([2], [5.0])
+
+    def test4(self) -> None:
+        """
+        Test that fewer than 1 worker raises an error.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            self.helper([0], [10.0], num_workers=0)
+
+    def test5(self) -> None:
+        """
+        Test that a run failing in a worker process raises an error here.
+        """
+        # Run test and check outputs.
+        # Nevergrad's registry has no optimizer of this name.
+        with self.assertRaises(KeyError):
+            nvutils.fill_fronts_cache(
+                _get_sweep_returns(),
+                ["NoSuchOptimizer"],
+                [0],
+                [10.0],
+                budget=10,
+                num_train_years=1,
+                num_workers=2,
+                cache_dir=self.get_scratch_space(),
+            )
+
+
+# #############################################################################
 # Test_max_return_weights
 # #############################################################################
 
@@ -3585,6 +3738,147 @@ class Test_evaluate_out_of_sample(hunitest.TestCase):
         train_turnover   1.8620690   0.6206897
         """
         self.helper("half", expected)
+
+
+# #############################################################################
+# Test_run_robustness_sweep
+# #############################################################################
+
+
+class Test_run_robustness_sweep(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.run_robustness_sweep()`.
+    """
+
+    def helper(self) -> Tuple[pd.DataFrame, list]:
+        """
+        Sweep 2 seeds and 2 costs with stand-in selectors, and record their
+        settings. The optimizers are not in alphabetical order.
+        """
+        # Prepare inputs.
+        returns = _get_evaluation_returns()
+        _, rf_monthly = _get_walk_forward_inputs()
+        calls = []
+
+        def make_selector(
+            name: str, budget: int, cost_bps: float, seed: int, *, cache_dir: str
+        ) -> Any:
+            # Record the run each optimizer asks for. Seed 0 picks 100% A and
+            # seed 1 a monthly 50/50, so the seed changes the pick.
+            calls.append((name, budget, cost_bps, seed, cache_dir))
+            return _select_all_a if seed == 0 else _select_half
+
+        # Run test.
+        with (
+            umock.patch.object(
+                nvutils, "make_front_selector", side_effect=make_selector
+            ),
+            umock.patch.object(
+                nvutils,
+                "get_baseline_selectors",
+                return_value={"equal_weight": _select_half},
+            ),
+        ):
+            sweep = nvutils.run_robustness_sweep(
+                returns,
+                rf_monthly,
+                [0, 1],
+                [0.0, 30.0],
+                names=("RandomSearch", "NGOpt"),
+                budget=7,
+                num_train_years=1,
+                cache_dir="cache",
+            )
+        return sweep, calls
+
+    def test1(self) -> None:
+        """
+        Test one row per cost, seed, strategy, and test year, at its cost.
+        """
+        # Prepare outputs.
+        # From `Test_evaluate_out_of_sample`:
+        # - 100% A never trades and earns 0.0098 in 2011 and -0.0102 in 2012 at
+        #   any cost
+        # - The monthly 50/50, here also the equal-weight baseline, trades
+        #   0.0049261 and 0.0398020 at any cost; at 30 bps it earns 0.0251350
+        #   and -0.0051191. At 0 bps it keeps its gross returns: 1.015 * 1.01
+        #   - 1 = 0.02515 in 2011 and 1.0 * 0.995 - 1 = -0.005 in 2012
+        expected = """
+           cost_bps  seed      strategy  test_year  cum_return  turnover
+        0       0.0  <NA>  equal_weight       2011   0.0251500 0.0049261
+        1       0.0  <NA>  equal_weight       2012  -0.0050000 0.0398020
+        2       0.0     0  RandomSearch       2011   0.0098000 0.0000000
+        3       0.0     0  RandomSearch       2012  -0.0102000 0.0000000
+        4       0.0     0         NGOpt       2011   0.0098000 0.0000000
+        5       0.0     0         NGOpt       2012  -0.0102000 0.0000000
+        6       0.0     1  RandomSearch       2011   0.0251500 0.0049261
+        7       0.0     1  RandomSearch       2012  -0.0050000 0.0398020
+        8       0.0     1         NGOpt       2011   0.0251500 0.0049261
+        9       0.0     1         NGOpt       2012  -0.0050000 0.0398020
+        10     30.0  <NA>  equal_weight       2011   0.0251350 0.0049261
+        11     30.0  <NA>  equal_weight       2012  -0.0051191 0.0398020
+        12     30.0     0  RandomSearch       2011   0.0098000 0.0000000
+        13     30.0     0  RandomSearch       2012  -0.0102000 0.0000000
+        14     30.0     0         NGOpt       2011   0.0098000 0.0000000
+        15     30.0     0         NGOpt       2012  -0.0102000 0.0000000
+        16     30.0     1  RandomSearch       2011   0.0251350 0.0049261
+        17     30.0     1  RandomSearch       2012  -0.0051191 0.0398020
+        18     30.0     1         NGOpt       2011   0.0251350 0.0049261
+        19     30.0     1         NGOpt       2012  -0.0051191 0.0398020
+        """
+        # Run test.
+        sweep, calls = self.helper()
+        # Check outputs.
+        columns = ["cost_bps", "seed", "strategy", "test_year"]
+        actual = sweep[columns + ["cum_return", "turnover"]].to_string(
+            float_format="{:.7f}".format,
+            formatters={"cost_bps": "{:.1f}".format},
+        )
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+        self.assertEqual(list(sweep.columns), columns + nvutils.OOS_METRICS)
+        self.assertEqual(str(sweep["seed"].dtype), "Int64")
+        # Each optimizer searches and selects at the cost its test years pay.
+        expected_calls = [
+            (name, 7, cost_bps, seed, "cache")
+            for cost_bps in [0.0, 30.0]
+            for seed in [0, 1]
+            for name in ["RandomSearch", "NGOpt"]
+        ]
+        self.assertEqual(calls, expected_calls)
+
+    def test2(self) -> None:
+        """
+        Test that every metric is the evaluation of its seed's picks at its
+        cost.
+        """
+        # Prepare inputs.
+        returns = _get_evaluation_returns()
+        _, rf_monthly = _get_walk_forward_inputs()
+        # Run test.
+        sweep, _ = self.helper()
+        # Check outputs.
+        for (cost_bps, seed), part in sweep.groupby(
+            ["cost_bps", "seed"], dropna=False, sort=False
+        ):
+            if pd.isna(seed):
+                selectors = {"equal_weight": _select_half}
+            else:
+                select = _select_all_a if seed == 0 else _select_half
+                selectors = {"RandomSearch": select, "NGOpt": select}
+            metrics, _ = nvutils.evaluate_out_of_sample(
+                returns,
+                rf_monthly,
+                selectors,
+                cost_bps=cost_bps,
+                num_train_years=1,
+            )
+            self.assertEqual(len(part), metrics.shape[0] * len(selectors))
+            for _, row in part.iterrows():
+                for metric in nvutils.OOS_METRICS:
+                    self.assertEqual(
+                        row[metric],
+                        metrics.loc[row["test_year"], (metric, row["strategy"])],
+                    )
 
 
 # #############################################################################

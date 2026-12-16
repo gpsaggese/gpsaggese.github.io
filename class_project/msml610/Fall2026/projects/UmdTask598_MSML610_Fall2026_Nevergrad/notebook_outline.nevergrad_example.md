@@ -638,9 +638,15 @@ selectors, cost_bps, num_train_years)`
   - Check whether Nevergrad loses more to costs than the baselines
 
 **Implementation** `utils.run_robustness_sweep(returns, rf_monthly, seeds,
-costs)` (new)
-- Reuses the Part 4 and Part 5 functions with only the seed and cost changed,
-  cached on disk
+costs)`
+- Fills the cache first with `utils.fill_fronts_cache()`: every missing run of
+  each optimizer, seed, cost, and fold, in parallel processes
+- For each cost, runs the baselines once, then `NGOpt` and `RandomSearch` for
+  each seed, through `make_front_selector()` and `evaluate_out_of_sample()`:
+  the same cost for the search, the selection, and the test years
+- Changes only the seed and the cost; returns one row per cost, seed,
+  strategy, and test year, with the metrics of Part 5 (the baselines have no
+  seed)
 
 # Part 7: Bonus Objectives and Comparison
 
