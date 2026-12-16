@@ -49,10 +49,12 @@ class Agent:
         """
         Initialize the agent.
 
+        
         :param sigma: standard deviation of the signal noise
         :param bias: systematic shift of the signal toward `+1`
         :param weight: voting weight used by a `weighted` committee
         """
+        x = 1
         if sigma <= 0:
             raise ValueError(f"Noise sigma='{sigma}' must be positive")
         self.sigma = sigma

@@ -14,7 +14,7 @@ import committee as cmte
 
 import logging
 import math
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import scipy.integrate as sintegrate
@@ -58,8 +58,8 @@ def _binomial_majority(
     :param q: accuracy of each member
     :return: probability that the majority vote is correct
     """
-    # `P(Binomial(n, q) >= k)` is the regularized incomplete beta `I_q(k, n-k+1)`,
-    # which stays finite at `q = 0` and `q = 1`.
+    # `P(Binomial(n, q) >= k)` is the regularized incomplete beta
+    # `I_q(k, n-k+1)`, which stays finite at `q = 0` and `q = 1`.
     def _at_least(k: int) -> Union[float, np.ndarray]:
         return sspecial.betainc(k, n - k + 1, q)
 
@@ -164,7 +164,10 @@ class Committee:
         eps = math.sqrt(self.rho) * z + math.sqrt(1.0 - self.rho) * eta
         # Collect the votes, one column per member.
         votes = np.column_stack(
-            [agent.vote(theta, eps[:, i]) for i, agent in enumerate(self.members)]
+            [
+                agent.vote(theta, eps[:, i])
+                for i, agent in enumerate(self.members)
+            ]
         )
         # Tally the votes.
         if self.aggregation == "majority":
@@ -261,12 +264,17 @@ def majority_accuracy(n: int, p: float, rho: float) -> float:
         val = float(_binomial_majority(n, q)) * density
         return val
 
-    # As `rho -> 1`, `q(z)` becomes a step at `z0 = -c / sqrt(rho)`: tell the
-    # integrator where it is.
+    # The integrand steps from 0 to 1 around `z0 = -c / sqrt(rho)`, where
+    # `q(z) = 1/2`. The step's width is about the binomial noise
+    # `1 / (2 sqrt(n))` divided by the slope `q'(z0)`, which is tiny for large
+    # `n` or `rho -> 1`: put breakpoints across it so the integrator resolves
+    # it.
     lo, hi = -12.0, 12.0
     z0 = -c / sqrt_rho
-    points = [z0] if lo < z0 < hi else None
-    acc, _ = sintegrate.quad(_integrand, lo, hi, points=points, limit=200)
+    width = sqrt_one_minus_rho / (2.0 * sqrt_rho * math.sqrt(n)) / inv_sqrt_2pi
+    offsets = np.array([-16, -8, -4, -2, -1, 0, 1, 2, 4, 8, 16])
+    points = [z for z in z0 + width * offsets if lo < z < hi] or None
+    acc, _ = sintegrate.quad(_integrand, lo, hi, points=points, limit=500)
     return float(acc)
 
 
@@ -344,3 +352,97 @@ def compare(
     }
     _LOG.debug("res='%s'", res)
     return res
+
+
+# #############################################################################
+# Coordination cost
+# #############################################################################
+
+
+def decision_time(
+    n: int, *, time_per_member: float, fixed_time: float = 1.0
+) -> float:
+    """
+    Compute the time a group of `n` deciders takes, linear in `n`.
+
+    `T(n) = fixed_time + time_per_member * n`: every decision costs
+    `fixed_time` (gathering information, acting), and each member adds
+    `time_per_member` of deliberation. A solo expert takes `T(1)`.
+
+    :param n: number of deciders
+    :param time_per_member: deliberation time each member adds
+    :param fixed_time: time any decision takes regardless of group size
+    :return: decision time
+    """
+    if n < 1:
+        raise ValueError(f"Committee size n='{n}' must be at least 1")
+    if time_per_member < 0 or fixed_time < 0:
+        raise ValueError(
+            f"Times must be non-negative: time_per_member='{time_per_member}' "
+            f"fixed_time='{fixed_time}'"
+        )
+    t = fixed_time + time_per_member * n
+    return t
+
+
+def quality_per_time(
+    n: int,
+    p: float,
+    rho: float,
+    *,
+    time_per_member: float,
+    fixed_time: float = 1.0,
+) -> float:
+    """
+    Compute a majority committee's accuracy per unit of decision time.
+
+    :param n: committee size
+    :param p: accuracy of each member
+    :param rho: pairwise correlation of the members' signal noise
+    :param time_per_member: deliberation time each member adds
+    :param fixed_time: time any decision takes regardless of group size
+    :return: `majority_accuracy(n, p, rho) / T(n)`
+    """
+    acc = majority_accuracy(n, p, rho)
+    t = decision_time(n, time_per_member=time_per_member, fixed_time=fixed_time)
+    qpt = acc / t
+    return qpt
+
+
+def optimal_committee_size(
+    p: float,
+    rho: float,
+    *,
+    time_per_member: float,
+    fixed_time: float = 1.0,
+    max_n: int = 100_001,
+) -> Tuple[int, float]:
+    """
+    Find the odd committee size with the highest quality per unit time.
+
+    The search stops once even a perfect committee (accuracy 1) could not
+    beat the best size so far, i.e., once `1 / T(n)` drops below it.
+
+    :param p: accuracy of each member
+    :param rho: pairwise correlation of the members' signal noise
+    :param time_per_member: deliberation time each member adds, positive
+    :param fixed_time: time any decision takes regardless of group size
+    :param max_n: largest size to consider
+    :return: best odd size and its quality per unit time
+    """
+    if time_per_member <= 0:
+        raise ValueError(
+            f"time_per_member='{time_per_member}' must be positive, or the "
+            "best committee is infinitely large"
+        )
+    kwargs = {"time_per_member": time_per_member, "fixed_time": fixed_time}
+    best_n = 1
+    best_qpt = quality_per_time(1, p, rho, **kwargs)
+    for n in range(3, max_n + 1, 2):
+        # No larger committee can beat `best_qpt` once `1 / T(n)` cannot.
+        if 1.0 / decision_time(n, **kwargs) <= best_qpt:
+            break
+        qpt = quality_per_time(n, p, rho, **kwargs)
+        if qpt > best_qpt:
+            best_n, best_qpt = n, qpt
+    return best_n, best_qpt
