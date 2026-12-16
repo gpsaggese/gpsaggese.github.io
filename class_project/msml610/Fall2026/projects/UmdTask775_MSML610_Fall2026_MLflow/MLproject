@@ -1,0 +1,9 @@
+name: mlflow_volatility
+
+entry_points:
+  main:
+    parameters:
+      model: {type: string, default: har}
+      data: {type: string, default: synthetic}
+      n_splits: {type: float, default: 5}
+    command: "python mlflow_walk_forward.py --model {model} --data {data} --n_splits {n_splits}"
