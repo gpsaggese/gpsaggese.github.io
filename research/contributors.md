@@ -290,6 +290,7 @@
   - [tymes-ai](https://github.com/tymes-ai/)
   - [New outreach workflow docs (TymesTask35 branch)](https://github.com/tymes-ai/tymes/tree/TymesTask35_new_outreach_v2/current_workflow/new_outreach/docs)
 - **Whitepaper**:
+- **Admins**: Samarth, Vedanshu
 
 ### Tyrn.dev
 
