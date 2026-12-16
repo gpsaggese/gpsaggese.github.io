@@ -1,0 +1,21 @@
+% ##############################################################################
+\section{Conclusion}
+\label{sec:conclusion}
+
+This study measured the damage, the recovery, and the detectability of
+distribution shift for seven forecasters, with injected shifts of known type and
+severity and an unshifted twin for every series. At the strongest shift, the way
+a model handles the scale of its input explains the largest differences in
+robustness on these datasets: normalizing each input window gives a classical
+model the same settled recovery as the foundation models. The foundation models
+degrade less under concept drift only at the strongest severity, and mostly on
+the energy data; at milder shifts the two families are equivalent. The rankings
+of robustness do not transfer reliably across domains, a rolling error warns as
+early as the drift detectors, and choosing a model by its robustness helps only
+for strong shifts.
+
+These results suggest that a practitioner should check how a model handles the
+scale of its input before relying on its robustness, and monitor a rolling error
+as a simple baseline for detection. With three domains, the differences between
+the families are not significant with the domain as the unit, so the results may
+not hold for other domains.

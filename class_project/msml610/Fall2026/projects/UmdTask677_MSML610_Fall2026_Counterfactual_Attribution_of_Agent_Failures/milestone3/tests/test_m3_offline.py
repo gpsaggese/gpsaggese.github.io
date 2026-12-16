@@ -167,9 +167,11 @@ def test_read_only_source_does_not_create_store(tmp_path):
     assert not (tmp_path/"absent").exists()
 
 
-def test_complete_taxonomy_and_all_transfer_paths():
+def test_complete_taxonomy_and_all_transfer_paths(tmp_path):
     summary=build()
-    report=preflight()
+    # Write the preflight reports to a temporary dir: the stage's own copies
+    # are dated evidence and a test run must not overwrite them.
+    report=preflight(report_dir=tmp_path)
     assert summary["decisions"] == 48 and summary["failed_dialogues"] == 7 and summary["distinct_tasks"] == 4
     assert summary["label_counts"] == {"clock_win_lost":5,"board_revisit":4,"false_attack_or_reply_claim":8,"actual_rook_loss":2}
     assert summary["resolved_harmful_reply_effects"] == 3 and summary["uncertain_interpretations"] == 8

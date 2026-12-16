@@ -38,7 +38,7 @@
   - `helpers_root/docs/work_organization/all.github_projects_process.reference.md`
   - `helpers_root/docs/work_organization/all.use_github.how_to_guide.md`
   - `helpers_root/docs/tools/dev_system/all.sync_gh_projects.how_to_guide.md`
-  - `helpers_root/docs/tools/ai/all.auto_task.how_to_guide.md`
+  - `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
   - `helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`
 - Releasing and Docker
   - `helpers_root/docs/work_organization/all.rollout.how_to_guide.md`

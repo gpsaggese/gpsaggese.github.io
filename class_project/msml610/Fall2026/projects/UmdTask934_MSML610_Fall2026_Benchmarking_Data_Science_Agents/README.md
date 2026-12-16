@@ -22,7 +22,8 @@
 
 - Course project: [issue #934][issue]
 - Specification: [Benchmarking Data Science Agents][spec]
-- The project collects published results; it does not run agent benchmarks
+- The project collects published results; it runs an agent only in the
+  adapted GAIA audit (see Reproducibility Audit)
 - The benchmarks' metrics measure different tasks
   - Compare scores within the same benchmark and split
   - `model` holds one canonical name per model, so a model can be found on
@@ -162,6 +163,7 @@
 | :-------- | :---------- |
 | `data/` | Compressed unified table, model alias map, benchmark taxonomy |
 | `data/raw/` | Saved snapshots and hash-stamped provenance |
+| `data/audit/` | Fixed GAIA IDs, audit results, configuration, and pilot archives |
 | `data/manual/` | Results typed in from papers (DSBench) and their source |
 | `test/` | Utility tests, notebook integration tests, and small fixtures |
 
@@ -171,19 +173,23 @@
 
 | File | Description | Cluster |
 | :--- | :---------- | :------ |
-| `README.md` | Setup, provenance, refresh, and review instructions | Documentation |
 | `benchmarking_agents.API.py` | Paired API notebook source | Notebooks |
 | `benchmarking_agents.example.py` | Paired example analysis source | Notebooks |
 | `benchmarking_agents_utils.py` | Schema, loaders, table builder, downloads, and plot helper | Shared Utilities |
 | `docker_scripts.README.md` | Shared Docker wrapper reference | Infrastructure |
 | `fetch_leaderboards.py` | Download snapshots or rebuild the table offline | Data Collection |
+| `gaia_scorer.py` | Unchanged official GAIA scorer; see provenance and license | Audit |
+| `README.md` | Setup, provenance, refresh, and review instructions | Documentation |
+| `run_gaia_audit.py` | Resumable, budget-limited GAIA validation audit | Audit |
 | `test/__init__.py` | Test package marker | Tests |
 | `test/test_benchmarking_agents_utils.py` | Offline utility tests | Tests |
 | `test/test_docker_template.py` | Docker notebook integration tests | Tests |
+| `test/test_run_gaia_audit.py` | Offline audit CLI and durable accounting tests | Tests |
 
 ## Description of Executables
 
 - `fetch_leaderboards.py` collects data or rebuilds the saved table
+- `run_gaia_audit.py` freezes or resumes the adapted GAIA validation audit
 - Shell scripts manage the project image and container sessions
 - Detailed wrapper flags are described in [docker_scripts.README.md](docker_scripts.README.md)
 
@@ -199,6 +205,7 @@
 | `./run_jupyter.sh` | Jupyter entry point used inside the container |
 | `./version.sh` | Report image package versions during the build |
 | `./fetch_leaderboards.py --help` | Show the data collection CLI |
+| `python run_gaia_audit.py --help` | Show the resumable audit CLI |
 
 ### Output Dir
 
@@ -347,14 +354,67 @@ data/
 - From the project directory with the helpers environment configured:
 
   ```bash
-  > python -m pytest test/test_benchmarking_agents_utils.py
-  > ./docker_cmd.sh "cd $P && python -m pytest test/test_benchmarking_agents_utils.py"
+  > python -m pytest test/test_benchmarking_agents_utils.py test/test_run_gaia_audit.py
+  > ./docker_cmd.sh "cd $P && python -m pytest test/test_benchmarking_agents_utils.py test/test_run_gaia_audit.py"
   ```
+
+## Reproducibility Audit
+
+- **Status**: All 20 frozen questions are complete: 2 correct, 18 incorrect,
+  **10.00% accuracy** (95% Wilson interval: **2.79%–30.10%**). The published
+  reference is 30.19%; the descriptive gap is -20.19 percentage points. Scored
+  dates are December 3–5, 2026 UTC. No audit runner is active.
+- **Operational findings**: Forty-eight generation rejections affected 13 selected
+  questions; one context-limit failure was recorded. All selected failures stayed
+  in the denominator. Recorded totals are 114 requests and 431,107 tokens,
+  including estimates and resumed partial attempts; prior pilot charges are separate.
+- **Target**: The saved 2024 Hugging Face Agents and Llama-3-70B result is 16/53
+  (30.19%) on GAIA level-1 validation. The chosen free-tier replacement uses
+  Groq `openai/gpt-oss-120b` and `smolagents==1.26.0` `CodeAgent`.
+  - This changes the model, framework, prompts, tools, and runtime limits.
+  - It is an **adapted audit**, not an exact replication.
+- **Sample**: Twenty IDs were fixed with seed 42 before model calls. All 11
+  attachment questions were excluded from the 53-question population; 42 were
+  eligible. The omitted attachments can bias comparison with the original score.
+- **Results**: `data/audit/gaia_audit.csv` stores IDs, correctness, setup, model
+  request counts, token counts, and UTC dates. Token counts include conservative
+  estimates for known rejected generations. Pilot scores are archived separately.
+- **Analysis**: Part 3 of `benchmarking_agents.example.ipynb` reads local results,
+  shows per-question outcomes and exclusions, and compares Wilson intervals for
+  the audit and original reference. Two related published smolagents scores are
+  included as points; their source does not report a denominator.
+  - `data/audit/published_references.json` records source URLs, revision, download
+    date, and snapshot hash. Its configuration name is not a verified run date.
+  - All notebook cells execute offline without credentials or model calls.
+- **Access**: Accept the gated GAIA dataset conditions with your Hugging Face
+  account, then configure `HF_TOKEN` and `GROQ_API_KEY` privately outside Git.
+  Never commit questions, answers, predictions, attachments, traces, or credentials.
+- **Run**: Inside the pinned project Docker image, from this directory:
+
+  ```bash
+  docker> python run_gaia_audit.py --dst_dir data/audit --dry_run
+  docker> python run_gaia_audit.py --dst_dir data/audit --prepare_only
+  docker> python run_gaia_audit.py --dst_dir data/audit
+  ```
+
+- The saved sample and configuration must match when resuming; completed IDs are
+  skipped. Review pending reservations before any restart after a hard crash.
+- **Cost and time**: The account was verified on Groq's Free plan; no paid upgrade
+  was selected. The local limit is 180,000 tokens per UTC day, below the verified
+  200,000-token allowance. Requests are separated by at least 60 seconds, with six
+  agent steps plus a possible final fallback. Twenty questions can take hours and
+  multiple daily quota windows. Provider failures and all exclusions are reported.
+- **Interpretation**: Small samples, tool limits, changed setup, and provider
+  rejections limit causal conclusions. Confidence interval overlap does not prove
+  replication. Protocol development used some selected IDs, so this is not an
+  independent held-out evaluation. The free-tier clarification with Dev remains open.
+- See [audit setup and accounting](data/audit/README.md) and the
+  [public GAIA dataset](https://huggingface.co/datasets/gaia-benchmark/GAIA).
 
 ## Files and Reading Time
 
 - Reading speeds, in lines per minute: skim 100; code 20; docs/data 30; tests 40
-- Total estimated reading time: 264 minutes, about 4 hours
+- Total estimated reading time: 442 minutes, about 7 hours
 - Rows are ordered by code, doc, test, and data
   - Code starts with shared support, followed by entry points in workflow order
   - Docs and fixtures are alphabetical; tests follow the pipeline
@@ -366,9 +426,9 @@ data/
 | :--- | :--- | :--- | ----: | ---: | :------ | :--- | :---- |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_name.sh` | code | 12 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/version.sh` | code | 28 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents_utils.py` | code | 1233 | 62 | yes | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_benchmarking_agents_utils.py` |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents_utils.py` | code | 1748 | 88 | yes | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_benchmarking_agents_utils.py` |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.API.py` | code | 271 | 14 | yes | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_docker_template.py` |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.example.py` | code | 242 | 13 | yes | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_docker_template.py` |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.example.py` | code | 377 | 19 | yes | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_docker_template.py` |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/fetch_leaderboards.py` | code | 149 | 8 | yes | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_build.sh` | code | 40 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_jupyter.sh` | code | 90 | 5 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
@@ -378,8 +438,14 @@ data/
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_exec.sh` | code | 25 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_clean.sh` | code | 26 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_push.sh` | code | 25 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | doc | 454 | 16 | yes | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/run_gaia_audit.py` | code | 513 | 26 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_run_gaia_audit.py` |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/gaia_scorer.py` | code | 104 | 6 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/gaia_scorer.provenance.json` | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_benchmarking_agents_utils.py` |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | doc | 555 | 19 | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/docker_scripts.README.md` | doc | 887 | 30 | no | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | doc | 174 | 6 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/README.md` | doc | 27 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_2048_ambiguous/README.md` | doc | 23 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/gaia_scorer.LICENSE` | doc | 202 | 7 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/__init__.py` | test | 0 | 1 | no | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test__from_json.test1/input/rows.json` | test | 1 | 1 | no | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test__from_json.test1/input/rows.json.gz` | test | compressed | - | no | - | - |
@@ -428,14 +494,48 @@ data/
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_load_taxonomy.test2/input/taxonomy.csv` | test | 9 | 1 | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_make_provenance_entry.test1/input/sample.txt` | test | 1 | 1 | no | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_plot_taxonomy_heatmap.test1/input/taxonomy.csv` | test | 3 | 1 | yes | - | - |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_benchmarking_agents_utils.py` | test | 1267 | 32 | yes | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_summarize_audit_results.test1/input/audit.csv` | test | 4 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_summarize_audit_results.test2/input/audit.csv` | test | 7 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_summarize_audit_results.test3/input/audit.csv` | test | 1 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_summarize_audit_results.test4/input/audit.csv` | test | 5 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_summarize_audit_results.test5/input/audit.csv` | test | 4 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/outcomes/Test_summarize_audit_results.test6/input/audit.csv` | test | 4 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_benchmarking_agents_utils.py` | test | 1741 | 44 | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_docker_template.py` | test | 48 | 2 | no | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/test/test_run_gaia_audit.py` | test | 634 | 16 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/.dockerignore` | data | 143 | 5 | no | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/.gitattributes` | data | 1 | 1 | no | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/Dockerfile` | data | 138 | 5 | no | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/bashrc` | data | 1 | 1 | no | - | - |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.API.ipynb` | data | 1624 | - | yes | - | - |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.example.ipynb` | data | 1667 | - | yes | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.API.ipynb` | data | 1677 | - | yes | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/benchmarking_agents.example.ipynb` | data | 2716 | - | yes | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/audit_state.json` | data | 441 | 15 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/gaia_audit.csv` | data | 21 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/audit_state.json` | data | 198 | 7 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/gaia_audit.csv` | data | 9 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/preflight_config.json` | data | 32 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/preflight_state.json` | data | 31 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/preflight_structured_config.json` | data | 34 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/preflight_structured_state.json` | data | 24 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/run_config.json` | data | 35 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/runtime_environment.json` | data | 14 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_1024/sample.csv` | data | 54 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_2048_ambiguous/audit_state.json` | data | 91 | 4 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_2048_ambiguous/gaia_audit.csv` | data | 4 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_2048_ambiguous/run_config.json` | data | 35 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_2048_ambiguous/runtime_environment.json` | data | 14 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/pilot_2048_ambiguous/sample.csv` | data | 54 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/protocol_check.json` | data | 38 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/protocol_check_4096.json` | data | 19 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/protocol_check_instructions.json` | data | 18 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/protocol_check_jsonobject.json` | data | 20 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/protocol_tool_roundtrip.json` | data | 51 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/provider_rate_limit.json` | data | 19 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/provider_usage_reconciliation.json` | data | 13 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/published_references.json` | data | 26 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/run_config.json` | data | 36 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/runtime_environment.json` | data | 14 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/sample.csv` | data | 54 | 2 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/audit/README.md` | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/manual/dsbench.csv` | data | 30 | 1 | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/manual/sources.json` | data | 7 | 1 | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/model_aliases.csv` | data | 46 | 2 | yes | - | - |
@@ -446,7 +546,8 @@ data/
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/scores.csv.gz` | data | compressed | - | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/data/taxonomy.csv` | data | 10 | 1 | yes | - | - |
 | [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/etc_sudoers` | data | 31 | 2 | no | - | - |
-| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/requirements.txt` | data | 7 | 1 | no | - | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/gaia_scorer.provenance.json` | data | 15 | 1 | no | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/README.md` | - |
+| [ ] | `class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/requirements.txt` | data | 14 | 1 | no | - | - |
 
 - **Skipped**: build logs, runtime `*.log` files, `tmp.*` diagnostics, caches,
   and symlinks; these are not source or data artifacts to review

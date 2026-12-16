@@ -1,0 +1,15 @@
+{"run_id": "m4b_plain", "outcome": "ok", "minutes": 7.6, "ts": "2026-12-06T01:07:13"}
+{"run_id": "m4b_cot", "outcome": "ok", "minutes": 16.5, "ts": "2026-12-06T01:23:46"}
+{"run_id": "m4b_fs", "outcome": "ok", "minutes": 6.4, "ts": "2026-12-06T01:30:12"}
+{"run_id": "m4b_cotfs", "outcome": "ok", "minutes": 13.0, "ts": "2026-12-06T01:43:15"}
+{"run_id": "m9b_plain", "outcome": "ok", "minutes": 32.3, "ts": "2026-12-06T02:15:31"}
+{"run_id": "m9b_cot", "outcome": "ok", "minutes": 41.9, "ts": "2026-12-06T02:57:23"}
+{"run_id": "m9b_fs", "outcome": "ok", "minutes": 16.8, "ts": "2026-12-06T03:14:10"}
+{"run_id": "m9b_cotfs", "outcome": "ok", "minutes": 27.2, "ts": "2026-12-06T03:41:22"}
+{"run_id": "m4b_cotfs_t03a", "outcome": "ok", "minutes": 9.9, "ts": "2026-12-06T10:18:58"}
+{"run_id": "m4b_cotfs_t03b", "outcome": "ok", "minutes": 11.3, "ts": "2026-12-06T10:30:18"}
+{"run_id": "m4b_cotfs_t07", "outcome": "ok", "minutes": 12.2, "ts": "2026-12-06T10:42:27"}
+{"run_id": "m4b_cotfs_a2", "outcome": "ok", "minutes": 14.0, "ts": "2026-12-06T10:56:29"}
+{"run_id": "m9b_cot_t03a", "outcome": "ok", "minutes": 36.9, "ts": "2026-12-08T12:04:01"}
+{"run_id": "m9b_cot_t03b", "outcome": "ok", "minutes": 76.9, "ts": "2026-12-08T13:20:56"}
+{"run_id": "m9b_cot_t07", "outcome": "ok", "minutes": 32.8, "ts": "2026-12-08T13:53:45"}

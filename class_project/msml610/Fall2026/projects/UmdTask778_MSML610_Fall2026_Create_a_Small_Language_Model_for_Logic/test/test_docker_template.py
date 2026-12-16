@@ -48,3 +48,22 @@ class Test_docker(hdoctest.DockerTestCase):
         self.run_notebook(
             notebook_name, use_docker_cmd=True, generate_html=False
         )
+
+    @pytest.mark.slow
+    def test3(self) -> None:
+        """
+        Test that the CPU smoke run and the fast unit tests pass inside Docker.
+
+        `test_smoke_cpu.py` runs every training stage (corpus, pretraining,
+        SFT, sampling, RFT, GRPO, evaluation) on a tiny model in the CPU image,
+        so the image is checked to contain a working training stack, not just
+        Jupyter.
+        """
+        # Prepare inputs.
+        test_file_names = [
+            "test_smoke_cpu.py",
+            "test_logic_slm_format.py",
+            "test_logic_slm_scorers.py",
+        ]
+        # Run test.
+        self.run_unit_tests(test_file_names)

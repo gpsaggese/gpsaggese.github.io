@@ -22,7 +22,7 @@
 
 | What | From whom | Why |
 |---|---|---|
-| A GitHub account with SSH keys | You | You'll fork GP's repo and open PRs from your fork (`class_project/how_to_contribute.md`) |
+| A GitHub account with SSH keys | You | You'll fork GP's repo and open PRs from your fork (`policies/fork_and_pr.how_to_guide.md`) |
 | OpenRouter API key with a small credit limit (~$5) | Create your own at openrouter.ai | Real provider calls; tests don't need it |
 | Team chat + the private backup repo | Javin | Coordination, non-public material |
 

@@ -4,7 +4,7 @@
 
 - Train an agent that chooses statistical tests on a data table and emits its
   causal graph, rewarded by a verifiable score on synthetic data
-- Background: [spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/in_progress.RL_for_auto_EDA.md),
+- Background: [spec](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md),
   [prototype](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/agentic_data_science/RL_for_auto_EDA_prototype.py),
   [paper draft](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/RL_for_Automated_EDA/paper.md)
 
@@ -24,10 +24,10 @@
 - `v0.2`: environment, tools, scripted baseline, scoring (M1-M2)
   - [x] `PR_B1` (#962)
 - `v0.3`: RLVR training (M3)
-  - [ ] `PR_R1`
-- `v0.4`: generalization and sim-to-real (M4)
-  - [ ] `PR_G1`
-  - [ ] `PR_G2`
+  - [x] `PR_R1` (#1017)
+- `v0.4`: generalization and sim-to-real (M4), delivered inside `PR_F1`
+  - [ ] `PR_G1` (one entry for the former `PR_G1` and `PR_G2`, see
+    [`D10`](03-decisions.md#d10-what-milestone-4-delivers-and-what-it-leaves-out))
 - `v1.0`: final submission
   - [ ] `PR_F1`
 - Releases are cumulative
@@ -57,6 +57,7 @@
 ## Generalization and Real Data
 
 - Goal: a curriculum and a report on the sim-to-real gap and failure modes
+  ([`05-sim-to-real.md`](05-sim-to-real.md))
 - Open: messy data (spec Question 2) is untested; how does our report relate to
   the paper draft?
 
@@ -86,7 +87,7 @@
 
 ## v0.3: RLVR Training
 
-### `PR_R1`: [ ] Policy, training and the M3 evaluation
+### `PR_R1`: [x] Policy, training and the M3 evaluation (#1017)
 
 - Features, policy, training phases, evaluation and the confirmatory results
 - Tests of the decoder and tool losses, including the entropy, KL and value terms
@@ -94,22 +95,30 @@
 
 ## v0.4: Generalization and Sim-to-Real
 
-### `PR_G1`: [ ] Curriculum and noise studies (M4)
+### `PR_G1`: [ ] Curriculum, generalization, real data and the report (M4)
 
-- State what each comparison does and does not isolate
-- Owner (proposed): Ronak
-
-### `PR_G2`: [ ] Real data and the sim-to-real report (M4)
-
-- Sachs and diabetes, reference graphs, failure modes, answers to the spec's
-  questions
-- Owner (proposed): Sai
+- Delivered inside `PR_F1`, not as its own PR; it replaces the earlier
+  `PR_G1` (curriculum and noise studies) and `PR_G2` (real data and the
+  sim-to-real report), see [`D10`](03-decisions.md#d10-what-milestone-4-delivers-and-what-it-leaves-out)
+- The stored Milestone 4 results with the code that produced them: the
+  curriculum, transfer to 22 suites, the shortcut, tool-order and confounder
+  checks, Sachs and diabetes, and the report
+  [`05-sim-to-real.md`](05-sim-to-real.md), which states what each comparison
+  does and does not isolate
+- Not delivered: the noise-level study, which ran locally; its plan,
+  manifests and results are not in the repository (its training presets and
+  set definitions remain in the code)
+- Owners (proposed): Ronak, generalization and curriculum; Sai, real data;
+  Rayhan, the evaluation code, the re-check of the stored results and the
+  integration
 
 ## v1.0: Final Submission
 
-### `PR_F1`: [ ] Final README, report and video
+### `PR_F1`: [ ] Final README, report, paper, blog and video
 
-- Closes #628. Owners: all three, Dec 7
+- The paper (LaTeX, in `paper/`), one blog post and the video are what the
+  final-submission notice of Dec 5 asks of a research project
+- Closes #628. Owners: all three, Dec 18
 
 ## Unscheduled: Open Research
 
@@ -119,19 +128,21 @@
   selection from decoder training
 - Result arrives with `PR_R1`: `results/m3/dev_bd.json`, `dev_bd50.json`
 
-### `PR_X2`: [ ] Messy-data evaluation
+### `PR_X2`: removed (messy-data evaluation)
 
-- Evaluate the trained policy and the baselines on new synthetic data with
-  missing values and drift (spec Question 2); no retraining
+- Was: evaluate the trained policy and the baselines on new synthetic data
+  with missing values and drift (spec Question 2), with no retraining
+- Removed on Nov 14: there is no time to bring it in and review it before the
+  final submission; spec Question 2 stays open
 
 ## Team Responsibilities
 
-- Proposed, to confirm as a team: Rayhan, scoring and M3; Ronak, environment,
+- Proposed in the plan of Nov 9: Rayhan, scoring and M3; Ronak, environment,
   Docker, curriculum; Sai, tools and baselines checks, real data, related work
 - Each owner delivers changes or analysis with evidence, explains it, and
   reviews one other component
-- A proposed role is not completed work; contributions are recorded per PR in
-  [`07-progress.md`](07-progress.md)
+- A proposed role is not completed work; what each author did is recorded in
+  [`07-progress.md`](07-progress.md), "Contributions"
 
 ## Conventions
 

@@ -1,0 +1,32 @@
+{
+    "tool_version": "RepoAudit 160f5bc + local-llm patch",
+    "model": "qwen3.5:9b",
+    "configs": [
+        "dfbscan:NPD",
+        "reasoning_effort=none"
+    ],
+    "base_url": "http://localhost:11434/v1",
+    "started_at": "2026-12-08T23:49:54+00:00",
+    "seconds": 80.44,
+    "cost_usd": 0.0,
+    "case_status": {
+        "SEED-003": {
+            "status": "ok",
+            "seconds": 78.8,
+            "n_findings": 0
+        },
+        "SAFE-018": {
+            "status": "ok",
+            "seconds": 1.6,
+            "n_findings": 0
+        }
+    },
+    "n_snippets": 2,
+    "snippet_ids": [
+        "SAFE-018",
+        "SEED-003"
+    ],
+    "agent": "repoaudit",
+    "run_id": "smoke",
+    "n_findings": 0
+}

@@ -2,10 +2,10 @@ import json
 import logging
 import textwrap
 
-import helpers.hunit_test as hunitest
-
 import inject_lib as injlib
 import score_lib as scolib
+
+import helpers.hunit_test as hunitest
 
 _LOG = logging.getLogger(__name__)
 
@@ -38,7 +38,9 @@ def _get_doc() -> injlib.Document:
 
 
 def _fixed_line(doc: injlib.Document, line: int) -> str:
-    return doc.text.splitlines()[line - 1].replace("except:", "except Exception:")
+    return doc.text.splitlines()[line - 1].replace(
+        "except:", "except Exception:"
+    )
 
 
 def _edits_answer(edits: list) -> str:
@@ -186,7 +188,9 @@ class Test_score_list(hunitest.TestCase):
         self.assertEqual(score.decoys_touched, [8])
         self.assertEqual(score.recall, 0.5)
         self.assertEqual(score.fp_rate, 0.5)
-        self.assertEqual(score.recall_by_kind, {"natural": 1.0, "synthetic": 0.0})
+        self.assertEqual(
+            score.recall_by_kind, {"natural": 1.0, "synthetic": 0.0}
+        )
         self.assertEqual(score.miss_positions, [10 / 12])
         self.assertFalse(score.all_fixed)
 
@@ -306,7 +310,12 @@ class Test_score_fix(hunitest.TestCase):
         doc = _get_doc()
         lines = doc.text.splitlines()
         lines[3] = _fixed_line(doc, 4)
-        lines[11:11] = ["    try:", "        w = 2", "    except:", "        pass"]
+        lines[11:11] = [
+            "    try:",
+            "        w = 2",
+            "    except:",
+            "        pass",
+        ]
         answer = "```python\n" + "\n".join(lines) + "\n```"
         # Run test.
         score = scolib.score_answer(doc, answer, "fix", fmt="rewrite")
@@ -356,3 +365,38 @@ class Test_score_fix(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(score.fp_lines, [])
         self.assertTrue(score.all_fixed)
+
+
+# #############################################################################
+# Test_docstring_params
+# #############################################################################
+
+
+class Test_docstring_params(hunitest.TestCase):
+    """
+    Test the prompt and scoring for the docstring_params rule.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that list mode scores the def lines and fix mode is refused.
+        """
+        # Prepare inputs.
+        doc = injlib.Document(
+            text='def f(a, timeout=None):\n    """Use a."""\n',
+            sites=[injlib.Site(1, "added_param")],
+            decoy_lines=[],
+            n_lines=2,
+            seed=0,
+        )
+        # Run test.
+        prompt = scolib.build_prompt(doc, "list", rule="docstring_params")
+        score = scolib.score_answer(
+            doc, "ANSWER: [1]", "list", rule="docstring_params"
+        )
+        # Check outputs.
+        self.assertIn("`def` keyword", prompt)
+        self.assertEqual(score.recall, 1.0)
+        self.assertEqual(score.recall_by_kind["added_param"], 1.0)
+        with self.assertRaises(NotImplementedError):
+            scolib.score_answer(doc, "x", "fix", rule="docstring_params")

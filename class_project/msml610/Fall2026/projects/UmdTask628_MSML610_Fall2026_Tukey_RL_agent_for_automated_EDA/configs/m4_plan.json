@@ -1,0 +1,344 @@
+{
+ "freeze_name": "m4",
+ "note": "Pre-registered before any M4 development result (plan 5.5). Every arm and method is evaluated on the sealed T_m4_* suites listed, at the matched budget; development uses the V_m4_* twins. Findings are reported in either direction; no criterion changes after the freeze.",
+ "suites": [
+  "main",
+  "s4",
+  "size_10",
+  "size_12",
+  "size_15",
+  "pgmpy",
+  "iscm",
+  "mixed_node",
+  "nonlinear",
+  "sklearn_reg",
+  "scale_free_8",
+  "chain_8",
+  "star_8",
+  "layered_8",
+  "eqvar_raw",
+  "eqvar_std",
+  "eqvar_rescaled",
+  "gauss_std",
+  "conf_observed",
+  "conf_hidden_a",
+  "conf_hidden_b",
+  "conf_hidden_c"
+ ],
+ "budget_frac": 1.0,
+ "arms": {
+  "m3": {
+   "checkpoints": [
+    "runs/m3_main_s0/src/out/policy_after_D.pt",
+    "runs/m3_main_s1/src/out/policy_after_D.pt",
+    "runs/m3_main_s2/src/out/policy_after_D.pt",
+    "runs/m3_main_s3/src/out/policy_after_D.pt",
+    "runs/m3_main_s4/src/out/policy_after_D.pt"
+   ],
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "curriculum": {
+   "checkpoints": [
+    "runs/m4_curriculum_s0/src/out/policy_after_D.pt",
+    "runs/m4_curriculum_s1/src/out/policy_after_D.pt",
+    "runs/m4_curriculum_s2/src/out/policy_after_D.pt"
+   ],
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "no_curriculum": {
+   "checkpoints": [
+    "runs/m4_no_curriculum_s0/src/out/policy_after_D.pt",
+    "runs/m4_no_curriculum_s1/src/out/policy_after_D.pt",
+    "runs/m4_no_curriculum_s2/src/out/policy_after_D.pt"
+   ],
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "eqvar_raw": {
+   "checkpoints": [
+    "runs/m4_eqvar_raw_s0/src/out/policy_after_D.pt",
+    "runs/m4_eqvar_raw_s1/src/out/policy_after_D.pt",
+    "runs/m4_eqvar_raw_s2/src/out/policy_after_D.pt"
+   ],
+   "suites": [
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled"
+   ]
+  },
+  "eqvar_raw_masked": {
+   "checkpoints": [
+    "runs/m4_eqvar_raw_s0/src/out/policy_after_D.pt",
+    "runs/m4_eqvar_raw_s1/src/out/policy_after_D.pt",
+    "runs/m4_eqvar_raw_s2/src/out/policy_after_D.pt"
+   ],
+   "suites": [
+    "eqvar_raw"
+   ],
+   "masked_kinds": [
+    "variance"
+   ]
+  }
+ },
+ "methods": {
+  "proto_scripted": {
+   "params": {},
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "scripted_plus": {
+   "params": {
+    "ad_threshold": 0.576
+   },
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "pc": {
+   "params": {
+    "alpha": 0.05
+   },
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "ges": {
+   "params": {},
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "direct_lingam": {
+   "params": {},
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "rel_sort_regress": {
+   "params": {
+    "alpha": 0.05
+   },
+   "suites": [
+    "main",
+    "s4",
+    "size_10",
+    "size_12",
+    "size_15",
+    "pgmpy",
+    "iscm",
+    "mixed_node",
+    "nonlinear",
+    "sklearn_reg",
+    "scale_free_8",
+    "chain_8",
+    "star_8",
+    "layered_8",
+    "eqvar_raw",
+    "eqvar_std",
+    "eqvar_rescaled",
+    "gauss_std",
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  },
+  "fci": {
+   "params": {
+    "alpha": 0.05
+   },
+   "suites": [
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c"
+   ]
+  }
+ },
+ "criteria": {
+  "curriculum_vs_none": "Per suite, mean of the per-graph difference of seed-averaged scores (curriculum minus no curriculum) with a 95% bootstrap interval over graphs; a suite counts for either arm only when the interval excludes 0",
+  "transfer": "Per arm and method, each suite's mean score minus its mean on the main suite, next to the prototype rule's and the baselines'",
+  "variance_shortcut": "Shortcut when the eqvar_raw arm calls variance in at least 50% of raw-scale episodes and its DAG-SHD rises from eqvar_raw to eqvar_rescaled (same graphs) by at least 0.5 more than the no_curriculum arm's, with the 95% interval of that difference above 0; the effect of masking variance is reported alongside",
+  "relatives_shortcut": "Shortcut when, on gauss_std edges left undirected in the true CPDAG and emitted by both, a policy's orientation agrees with sort-by-relatives with a 95% interval above 0.5",
+  "fixed_sequence": "Fixed tool order when a step-index-only predictor reaches 90% accuracy on the main suite; the main-to-shape score gaps (chain, star, layered, scale-free) are reported next to the prototype rule's",
+  "confounding": "conf_observed: T1-T2 adjacency rate, CPDAG-SHD and how often T1 and T2 are tested given U; hidden suites: PAG-compatible metrics (confounded pair kept adjacent, directed, contradictions, adjacency precision and recall), with FCI as the PAG reference; a DAG agent is never credited with a PAG it cannot express",
+  "right_answer_wrong_graph": "Share of main-suite graphs with pred_frac >= 0.95 and DAG-SHD >= 3"
+ },
+ "addenda": [
+  "2026-10-13, before any result on these graphs: the sim-to-real gap of plan 3.10. Both real-data runs also play 200 simulated graphs of the Sachs data's size (11 variables, 17 edges, 853 rows, the main task's noise mix; V_sachs_matched in calibration, the sealed T_sachs_matched in the final run) through the same pipeline (same methods, the prototype rule's calls as the budget) and set skeleton F1, orientation accuracy and SHD against the true DAG beside the same measures against each Sachs reference (difference, share of simulated graphs at or below the Sachs value). Descriptive: no criterion. The calibrated choice (results/m4/real_calibration.json) is fixed before the freeze; the M3 policy is the 'before' and the chosen arm the 'after'."
+ ]
+}

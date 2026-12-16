@@ -30,7 +30,7 @@
   - [x] Write idea.md
   - [x] Generate PRD and improve
     ```
-    claude> /project.write_prd <project>/idea.md
+    claude> /sw_project.write_prd <project>/idea.md
     claude> /text.criticize <project>/docs/01-prd.md
     ```
     - Generate `research/Estimate_academic_paper_quality/docs/01-prd.md`
@@ -45,10 +45,10 @@
 
 ## Plan
   ```text
-  claude> /project.create_plan research/Estimate_academic_paper_quality/docs/02-design.architecture.md
-  claude> /auto_task.criticize research/Estimate_academic_paper_quality/docs/04-plan.md
-  claude> /auto_task.create_plan_for_feature research/Estimate_academic_paper_quality/docs/04-plan.md PR_A1
-  claude> /auto_task.criticize research/Estimate_academic_paper_quality/docs/05-tasks.md
+  claude> /sw_project.create_plan research/Estimate_academic_paper_quality/docs/02-design.architecture.md
+  claude> /task.criticize research/Estimate_academic_paper_quality/docs/04-plan.md
+  claude> /task.create_plan_for_feature research/Estimate_academic_paper_quality/docs/04-plan.md PR_A1
+  claude> /task.criticize research/Estimate_academic_paper_quality/docs/05-tasks.md
   ```
 
 - [ ] Read open_md.py -i research/Estimate_academic_paper_quality/docs/02.*

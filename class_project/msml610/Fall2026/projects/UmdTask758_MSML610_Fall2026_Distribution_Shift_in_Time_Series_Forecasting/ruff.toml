@@ -1,0 +1,18 @@
+# Same settings as the course repository (`pyproject.toml` at its root), so that
+# the project is linted and formatted in the same way inside and outside of it.
+line-length = 81
+target-version = "py311"
+# The notebooks are generated from their `.py` versions (jupytext), and the test of
+# the template is kept as in the template.
+exclude = [".venv", "*.ipynb", "test/test_docker_template.py"]
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+# E731: Do not assign a `lambda` expression, use a `def`.
+ignore = ["E731"]
+
+[lint.per-file-ignores]
+# E402: the thread variables must be set before numpy is imported, and the
+# notebooks (jupytext) have cells before some imports.
+"experiments/run_*.py" = ["E402"]
+"tsshift.*.py" = ["E402"]

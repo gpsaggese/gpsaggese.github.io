@@ -1,0 +1,48 @@
+# GPU image: pretraining, SFT, RFT, GRPO and evaluation on NVIDIA GPUs.
+#
+# - Installs `requirements.txt` exactly as pinned, including the CUDA 13 build
+#   of PyTorch and its `nvidia-*` runtime wheels. No CUDA base image is needed:
+#   the wheels bring the CUDA libraries, and the host only needs an NVIDIA
+#   driver plus the NVIDIA Container Toolkit (`docker run --gpus all`).
+# - vLLM (fast sampling for RFT / GRPO / seed evaluation) is optional because
+#   each vLLM release pins its own torch version: pass
+#   `--build-arg VLLM_VERSION=<version built for torch 2.15>` to add it.
+#   Without it the scripts fall back to Hugging Face generation (slower).
+# - On a cluster without Docker (e.g., Zaratan), convert the image to an
+#   Apptainer image; see `docker_images.md`.
+#
+# Build and run with `docker_build_gpu.sh` and `docker_cmd_gpu.sh`.
+
+FROM python:3.12-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Let the NVIDIA Container Toolkit expose all GPUs and the compute libraries.
+ENV NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    ca-certificates \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Project packages at the pinned versions (CUDA build of torch).
+ARG VLLM_VERSION=""
+RUN mkdir -p /install
+COPY requirements.txt /install/requirements.txt
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r /install/requirements.txt && \
+    if [ -n "$VLLM_VERSION" ]; then \
+        pip install --no-cache-dir "vllm==${VLLM_VERSION}"; \
+    fi && \
+    python -c "import torch; assert torch.version.cuda, 'expected a CUDA build of torch'; print('torch', torch.__version__, 'CUDA', torch.version.cuda)"
+
+# Config.
+COPY etc_sudoers /install/
+COPY etc_sudoers /etc/sudoers
+COPY bashrc /root/.bashrc
+
+# Report package versions.
+COPY version.sh /install/
+RUN /install/version.sh 2>&1 | tee version.log
