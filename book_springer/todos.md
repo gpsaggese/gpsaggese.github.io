@@ -1,41 +1,43 @@
 # BACKLOG
 
-### [ ] Create workflow skill
+### [x] Create workflow skill
 
 /workflow.create
 
-### [ ] Create workflow for a book
+### [x] Create workflow for a book
 
 - Create "book_map → slides → chapter"
 
 book_scripts/all.create_book_chapters.how_to_guide.md
 
-### [ ] Refactor existing workflows using the rules
+###
 
-Propose how to refactor the workflows below according to
-./helpers_root/docs/tools/ai/all.workflows.explanation.md
+- Regenerate / read slides
+  ```
+  > gen_slides.py -i book_springer/02.1
+  ```
 
-Is there something that is not compatible with the workflow rules?
+- Generate all slides
+  ```
+  > gen_slides.py --files "$(echo book_springer/lectures_source/Lesson*.smd)" \
+    --action release \
+    --notes_to_pdf_args="--skip_action open_pdf" \
+    --no_abort_on_error
+  ```
 
-- Mostly skills
+- 
+  ```
+  for_loop_lessons.py --class book_springer \
+    --action generate_slides_pdf --action release_slides_pdf
+  ```
 
-│ tools/ai/all.ai_workflows.how_to_guide.md                │ Index of AI workflows by topic (start here)
-│ tools/ai/all.task.how_to_guide.md                        │ Task list to merged PR
-│ tools/ai/all.create_pr_with_claude_code.how_to_guide.md  │ Creating a PR
-│ planning/all.plan_work.how_to_guide.md                   │ Idea to merged PR
-│ work_organization/all.todo_files.how_to_guide.md         │ TODO queue lifecycle
-│ work_organization/all.asana_ai_workflows.how_to_guide.md │ Asana updates and linting
-│ coding/all.review_pr.how_to_guide.md                     │ Reviewing a PR
+- Browse all the slides
 
-- Mostly scripts
+### [ ] Use run_latex.py 
 
-│ class_scripts/how_to.Work_on_slides.md                                 │ Lecture slides                  │
-│ book_scripts/README.md                                                 │ Book and chapter creation       │
-│ tutorials/README.gp.md                                                 │ Creating a tutorial             │
-│ website/blog_publishing.how_to_guide.md                                │ Reviewing and publishing a blog │
-│ prompts/docs/all.lor_ai_workflows.md                                   │ Letters of recommendation       │
-│ helpers_root/docs/tools/git/all.git_manual_flow.how_to_guide.md        │ Git and GitHub                  │
-│ helpers_root/docs/tools/git/all.issue_to_tmux_workflow.how_to_guide.md │ Issue to tmux session           
+- Can we replace book_springer/book/run_latex.sh with using run_latex.py?
+- Do we need the Makefile approach?
+- Understand what is the modern way to perform this
 
 ### [ ] Add refs to course slides / tutorials
 

@@ -352,7 +352,7 @@
 - Write all files in `lor/` at the repo root, and read them from
   there
   - This is an exception to the current dir rule of
-    `.claude/skills/skill.rules.md` `## Generated File Naming`
+    `.claude/skills/skill_runtime.rules.md` `## Generated File Naming`
   - The run files keep the fixed prefix `lor.write.` below, for all
     three skills
     - The number of a skill is not part of the file names

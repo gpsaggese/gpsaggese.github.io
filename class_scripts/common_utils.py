@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 import dev_scripts_helpers.documentation.preprocess_notes as dshdprno
+
 import helpers.hcache_simple as hcacsimp
 import helpers.hdbg as hdbg
 import helpers.hgit as hgit
@@ -58,7 +59,7 @@ def extract_lesson_from_file(file_path_str: str) -> Tuple[str, str]:
     :return: tuple of (dir, lesson), e.g. ("msml610", "10.2")
     """
     filename = os.path.basename(file_path_str)
-    match = re.match(r"Lesson(\d+(?:\.\d+)?)", filename)
+    match = re.match(r"Lesson(\d+(?:\.[0-9A-Za-z]+)?)", filename)
     hdbg.dassert_is_not(
         match,
         None,
@@ -243,7 +244,7 @@ def process_targets(
             continue
         try:
             process_one(target)
-        except Exception as e:  # pylint: disable=broad-except
+        except Exception as e:  # pylint: disable=broad-except  # noqa: BLE001
             _LOG.error(
                 "%s",
                 hprint.color_highlight(f"FAILED: {target}: {e}", "red"),

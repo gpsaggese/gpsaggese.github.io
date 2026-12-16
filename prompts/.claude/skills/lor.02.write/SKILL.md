@@ -22,8 +22,8 @@ argument-hint: "<TRACKER_FILE> [--only_plan]"
 # Plan Only (`--only_plan`)
 
 - The skill always writes the plan file first
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only
-  a Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Stop after the plan file, without writing the letters
 - Do not open a portal, and do not write a letter
 - Do not read the grade files or the Drive folder: list them in the plan as steps

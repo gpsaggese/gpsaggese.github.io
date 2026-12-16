@@ -16,8 +16,8 @@ argument-hint: "<TRACKER_FILE> [<PROGRAM>...] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- With `--only_plan`, follow `.claude/skills/skill.rules.md` section "Create Only
-  a Plan with `--only_plan`"
+- With `--only_plan`, follow `.claude/skills/skill_runtime.rules.md` section
+  "Create Only a Plan with `--only_plan`"
 - Write the plan to `lor/lor.submit.<INPUT_REF>.md`,
   then stop
   without executing the skill
