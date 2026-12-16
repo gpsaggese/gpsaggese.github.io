@@ -1,3 +1,5 @@
+# BACKLOG
+
 ### [ ] fix nbconvert test stuck in umd_classes
 
 pytest msml610/tutorials/L05_statistical_learning/test/test_docker_all.py::Test_docker::test1 -s --dbg
@@ -148,3 +150,5 @@ Unclear which one is best
 - `msml610/book_map.md` is a progress tracker, with no Summary or Detailed TOC
   - [ ] Convert it per `book_map.rules.md`, or rename it (e.g., `progress.md`)
   - [ ] Reconcile its two deck lists
+
+# DONE

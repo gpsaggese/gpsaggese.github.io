@@ -1,6 +1,10 @@
+# BACKLOG
+
 ### [ ] Review slides
 
 - papers/Noesis/business/vc_pitch.slides.md
+
+# DONE
 
 ### [x] Update slides
 

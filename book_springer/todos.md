@@ -1,23 +1,45 @@
-### [x] Check if book_springer/book_map.md follows rules
+# BACKLOG
 
-- Check if book_springer/book_map.md follows the book_map rules
-- Does it have a roadmap (like other books) to check if the slides
-  exists, if the book was generated, etc
+### [ ] Create workflow skill
 
-- Find problems and propose updates
+/workflow.create
 
-- **Notes**:
-  - Wrote the problems, 12 proposed updates, and a new Roadmap table in
-    `book_springer/book_map.review.md`
-  - `book_map.md` is unchanged, since the user asked for a report only
-  - A Roadmap exists, but it is stale: no row for chapter 03, shifted titles, and
-    no columns for the slide, tutorial, and chapter files
-  - Not checked: coverage percentages, and whether the slides and `.tex` files
-    compile
+### [ ] Create workflow for a book
+
+- Create "book_map → slides → chapter"
+
+book_scripts/all.create_book_chapters.how_to_guide.md
+
+### [ ] Refactor existing workflows using the rules
+
+Propose how to refactor the workflows below according to
+./helpers_root/docs/tools/ai/all.workflows.explanation.md
+
+Is there something that is not compatible with the workflow rules?
+
+- Mostly skills
+
+│ tools/ai/all.ai_workflows.how_to_guide.md                │ Index of AI workflows by topic (start here)
+│ tools/ai/all.task.how_to_guide.md                        │ Task list to merged PR
+│ tools/ai/all.create_pr_with_claude_code.how_to_guide.md  │ Creating a PR
+│ planning/all.plan_work.how_to_guide.md                   │ Idea to merged PR
+│ work_organization/all.todo_files.how_to_guide.md         │ TODO queue lifecycle
+│ work_organization/all.asana_ai_workflows.how_to_guide.md │ Asana updates and linting
+│ coding/all.review_pr.how_to_guide.md                     │ Reviewing a PR
+
+- Mostly scripts
+
+│ class_scripts/how_to.Work_on_slides.md                                 │ Lecture slides                  │
+│ book_scripts/README.md                                                 │ Book and chapter creation       │
+│ tutorials/README.gp.md                                                 │ Creating a tutorial             │
+│ website/blog_publishing.how_to_guide.md                                │ Reviewing and publishing a blog │
+│ prompts/docs/all.lor_ai_workflows.md                                   │ Letters of recommendation       │
+│ helpers_root/docs/tools/git/all.git_manual_flow.how_to_guide.md        │ Git and GitHub                  │
+│ helpers_root/docs/tools/git/all.issue_to_tmux_workflow.how_to_guide.md │ Issue to tmux session           
 
 ### [ ] Add refs to course slides / tutorials
 
-- For each chapter add references to the slides of my class for more in-depth
+- For each chapter, add references to the slides of my class for more in-depth
   treatment and references to the tutorials
 - How to make it easy to point to that content?
   - Maybe use a simple URL shortner?
@@ -67,3 +89,22 @@ msml610/tutorials/L09_multi_armed_bandits/
 - [ ] Review `book_springer/lectures_source/Lesson15.01_Deployment_Monitoring_And_Adaptation.txt`
 
 - [?] Tutorial msml610/tutorials/L03_tutorial_specs.md
+
+# DONE
+
+### [x] Check if book_springer/book_map.md follows rules
+
+- Check if book_springer/book_map.md follows the book_map rules
+- Does it have a roadmap (like other books) to check if the slides
+  exists, if the book was generated, etc
+
+- Find problems and propose updates
+
+- **Notes**:
+  - Wrote the problems, 12 proposed updates, and a new Roadmap table in
+    `book_springer/book_map.review.md`
+  - `book_map.md` is unchanged, since the user asked for a report only
+  - A Roadmap exists, but it is stale: no row for chapter 03, shifted titles, and
+    no columns for the slide, tutorial, and chapter files
+  - Not checked: coverage percentages, and whether the slides and `.tex` files
+    compile
