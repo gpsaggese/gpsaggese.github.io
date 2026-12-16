@@ -1072,6 +1072,18 @@ def max_drawdown(net: pd.Series) -> float:
     d = drawdown(net)
     return float(d.min())
 
+def compound_annual_growth_rate(net: pd.Series) -> float:
+    """
+    Compute the steady yearly return that compounds to the same final wealth.
+
+    The series spans `len(net) / TRADING_DAYS_PER_YEAR` years, e.g., 3,772
+    days are 14.97 years. Swings pull it below the mean of the yearly returns,
+    since a loss needs a larger gain to recover.
+    """
+    total = cumulative_return(net)
+    num_years = len(net) / TRADING_DAYS_PER_YEAR
+    return float((1 + total) ** (1 / num_years) - 1)
+
 def get_baseline_selectors(
     *,
     rebal_freq: str = "monthly"
@@ -1551,6 +1563,115 @@ def cell5_2_plot_sharpe_by_year(
     # Leave room above the tallest bar for a one-row legend.
     ax.set_ylim(top = sharpes.max().max() + 1.0)
     ax.legend(loc = "upper left", ncol = len(labels))
+    plt.show()
+
+# #############################################################################
+# Cell 5.3: Cumulative Net Return Over 2011-2025
+# #############################################################################
+
+def cell5_3_get_path_table(oos_daily: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """
+    Summarize the chained path of each strategy over all its test years.
+
+    :param oos_daily: strategy name -> the `daily` of
+        `get_walk_forward_returns()`, e.g., from `evaluate_out_of_sample()`
+    :return: one row per strategy, with columns:
+        - `total_return`: `cumulative_return()` of the whole path
+        - `cagr`: `compound_annual_growth_rate()` of the whole path
+        - `mean_yearly_return`: mean of the calendar years' returns
+        - `max_drawdown`: `max_drawdown()` of the whole path
+        - `peak_date`, `trough_date`: where that worst fall starts and ends;
+          no peak date when the peak is the starting wealth of 1
+        - `recovery_date`: first day back at that peak, if any
+    """
+    rows = []
+    for name, daily in oos_daily.items():
+        net = daily["net"]
+        wealth = (1 + net).cumprod()
+        trough_date = drawdown(net).idxmin()
+        before = wealth.loc[:trough_date]
+        # As in `drawdown()`, the starting wealth of 1 counts as a peak.
+        peak_value = max(before.max(), 1.0)
+        after = wealth.loc[trough_date:]
+        recovered = after.index[after >= peak_value]
+        yearly = net.groupby(net.index.year).apply(cumulative_return)
+        rows.append({
+            "strategy": name,
+            "total_return": cumulative_return(net),
+            "cagr": compound_annual_growth_rate(net),
+            "mean_yearly_return": yearly.mean(),
+            "max_drawdown": max_drawdown(net),
+            "peak_date": before.idxmax() if before.max() >= 1.0 else pd.NaT,
+            "trough_date": trough_date,
+            "recovery_date": recovered[0] if len(recovered) > 0 else pd.NaT,
+        })
+    return pd.DataFrame(rows).set_index("strategy")
+
+def cell5_3_plot_cumulative_returns(
+    oos_daily: Dict[str, pd.DataFrame],
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the growth of $1 of each strategy, and its drawdown below.
+
+    The growth uses a log scale, so equal heights are equal percentage changes
+    wherever the curve stands.
+
+    :param oos_daily: strategy name -> the `daily` of
+        `get_walk_forward_returns()`, e.g., from `evaluate_out_of_sample()`
+    """
+    fig, (ax_wealth, ax_drawdown) = plt.subplots(
+        2,
+        1,
+        sharex = True,
+        figsize = figsize or (12, 7),
+        gridspec_kw = {"height_ratios": [2, 1]}
+    )
+    for name, daily in oos_daily.items():
+        net = daily["net"]
+        wealth = (1 + net).cumprod()
+        (line,) = ax_wealth.plot(
+            wealth.index,
+            wealth,
+            linewidth = 1.2,
+            label = f"{name}: ${wealth.iloc[-1]:.2f}, "
+                    f"{compound_annual_growth_rate(net):.1%} a year"
+        )
+        drawdowns = drawdown(net)
+        trough_date = drawdowns.idxmin()
+        ax_drawdown.plot(
+            drawdowns.index, drawdowns, color = line.get_color(), linewidth = 1
+        )
+        ax_drawdown.scatter(
+            [trough_date],
+            [drawdowns.loc[trough_date]],
+            color = line.get_color(),
+            s = 30,
+            zorder = 3
+        )
+    ax_wealth.axhline(1.0, color = "black", linewidth = 0.8)
+    ax_wealth.set_yscale("log")
+    ax_wealth.yaxis.set_major_locator(
+        mticker.LogLocator(subs = (1.0, 1.5, 2.0, 3.0, 5.0, 7.0))
+    )
+    ax_wealth.yaxis.set_major_formatter(
+        mticker.FuncFormatter(lambda value, _: f"${value:g}")
+    )
+    ax_wealth.yaxis.set_minor_formatter(mticker.NullFormatter())
+    dates = next(iter(oos_daily.values())).index
+    ax_wealth.set_title(
+        f"Growth of $1 over the test years {dates[0].year}-{dates[-1].year}, "
+        "net of costs (log scale)"
+    )
+    ax_wealth.set_ylabel("wealth")
+    ax_wealth.grid(alpha = 0.3)
+    ax_wealth.legend(loc = "upper left")
+    ax_drawdown.set_title("Drawdown: the fall below the previous peak (dot: worst)")
+    ax_drawdown.set_ylabel("drawdown")
+    ax_drawdown.yaxis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax_drawdown.grid(alpha = 0.3)
+    fig.tight_layout()
     plt.show()
 
 # #############################################################################

@@ -548,21 +548,37 @@ selectors, cost_bps, num_train_years)`
 **Goal**
 - Show the whole out-of-sample record of the three strategies as one curve each
 - See the drawdowns behind the averages of Cell 5.2
+- Teach the compound annual growth rate (CAGR): the steady yearly return that
+  gives the same final wealth, below the mean of the yearly returns by about
+  half their variance
 
 **Plots and their descriptions**
-- `Cumulative net return`: one line per strategy, on a log scale
-- `Drawdown`: the fall below the previous peak of each strategy over time
-- `Comments`: total return, worst drawdown, and its date for each strategy
+- `Cumulative net return`: one line per strategy, on a log scale, with the
+  final wealth and CAGR in the legend
+- `Drawdown`: the fall below the previous peak of each strategy over time, with
+  a dot at the worst
+- `Path table`: total return, CAGR, mean yearly return, and the depth, peak,
+  trough, and recovery dates of the worst drawdown, per strategy
+- `Comments`: total return, worst drawdown, and its dates for each strategy
+
+**Inputs**
+- `oos_daily` of Cell 5.2
 
 **Guided usage**
 - Look at 2022
-  - Compare the depth of the drawdown of the three strategies
+  - Compare the depth of the drawdown of the three strategies, and how long
+    each took to recover
 - Compare the final values
   - Check whether the strategy with the best mean Sharpe also ends highest
+- Compare the CAGR with the mean yearly return of each strategy
 
-**Implementation** `cell5_3_plot_cumulative_returns(...)` (new)
-- Compounds the chained daily net returns of each strategy
-- Draws the drawdown from the running maximum of each curve
+**Implementation** `utils.compound_annual_growth_rate(net)`
+- Takes the root of the compounded wealth for the number of years, `len(net)`
+  / 252
+- `cell5_3_plot_cumulative_returns()` compounds the chained daily net returns
+  of each strategy and draws `drawdown()` below
+- `cell5_3_get_path_table()` finds the worst trough, the peak before it, and
+  the first day back at that peak
 
 # Part 6: Robustness Across Seeds and Costs
 

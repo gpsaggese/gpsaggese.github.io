@@ -19,9 +19,10 @@ import pprint
 import shutil
 import unittest.mock as umock
 import zipfile
-from typing import Any, Optional, Tuple, Union
+from typing import Any, Dict, Optional, Tuple, Union
 
 import matplotlib.colors as mcolors
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import nevergrad as ng
 import numpy as np
@@ -3105,6 +3106,55 @@ class Test_cumulative_return(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_drawdown
+# #############################################################################
+
+
+class Test_drawdown(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.drawdown()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the fall below the running peak on each day, from a start of 1.
+        """
+        # Prepare inputs.
+        dates = pd.DatetimeIndex(
+            ["2011-01-03", "2011-01-04", "2011-01-05", "2011-01-06"],
+            name="Date",
+        )
+        net = pd.Series([-0.10, 0.20, -0.25, 0.50], index=dates)
+        # Prepare outputs.
+        # Wealth 0.90, 1.08, 0.81, 1.215 against the peaks 1 (the start),
+        # 1.08, 1.08, 1.215: 0.81 / 1.08 - 1 = -25%, not 0.81 - 1.08.
+        expected = """
+        Date
+        2011-01-03   -0.100000
+        2011-01-04    0.000000
+        2011-01-05   -0.250000
+        2011-01-06    0.000000
+        """
+        # Run test.
+        actual = nvutils.drawdown(net)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+    def test2(self) -> None:
+        """
+        Test that no returns raise an error.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.drawdown(pd.Series([], dtype=float))
+
+
+# #############################################################################
 # Test_max_drawdown
 # #############################################################################
 
@@ -3158,6 +3208,58 @@ class Test_max_drawdown(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             nvutils.max_drawdown(pd.Series([], dtype=float))
+
+
+# #############################################################################
+# Test_compound_annual_growth_rate
+# #############################################################################
+
+
+class Test_compound_annual_growth_rate(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.compound_annual_growth_rate()`.
+    """
+
+    def helper(self, returns: list, num_days: int, expected: str) -> None:
+        """
+        Pad the returns with flat days up to `num_days`, then check the rate.
+        """
+        # Prepare inputs.
+        net = pd.Series(returns + [0.0] * (num_days - len(returns)))
+        # Run test.
+        actual = nvutils.compound_annual_growth_rate(net)
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", expected)
+
+    def test1(self) -> None:
+        """
+        Test 2 years that grow 21%: 10% a year, not 21% / 2 = 10.5%.
+        """
+        # 504 days are 2 years: 1.21 ** (1 / 2) - 1 = 0.10.
+        self.helper([0.21], 504, "0.100000")
+
+    def test2(self) -> None:
+        """
+        Test that half a year compounds up to a whole year.
+        """
+        # 126 days are half a year: 1.10 ** 2 - 1 = 0.21.
+        self.helper([0.10], 126, "0.210000")
+
+    def test3(self) -> None:
+        """
+        Test a loss over 3 years, with daily returns that compound.
+        """
+        # Wealth 1.25 * 0.80 * 0.512 = 0.512 over 756 days, or 3 years:
+        # 0.512 ** (1 / 3) - 1 = 0.8 - 1 = -0.20.
+        self.helper([0.25, -0.20, -0.488], 756, "-0.200000")
+
+    def test4(self) -> None:
+        """
+        Test that no returns raise an error.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.compound_annual_growth_rate(pd.Series([], dtype=float))
 
 
 # #############################################################################
@@ -3695,6 +3797,153 @@ class Test_cell5_2_plot_sharpe_by_year(hunitest.TestCase):
         labels = [text.get_text() for text in ax.get_legend().get_texts()]
         self.assertEqual(
             labels, ["NGOpt (mean 1.00)", "equal_weight (mean 0.50)"]
+        )
+
+
+# #############################################################################
+# Test_cell5_3_get_path_table
+# #############################################################################
+
+
+def _get_path_daily() -> Dict[str, pd.DataFrame]:
+    """
+    Build the chained daily returns of two strategies over 504 business days.
+
+    The days run from 2011-07-01 into 2013, flat except for these moves:
+    - A: +10% on 2011-07-01, -20% on 2011-07-04, +30% on 2011-07-05, +20% on
+      2012-01-02, -30% on 2013-01-02, and +50% on 2013-03-01
+    - B: -10% on 2011-07-01, +5% on 2011-07-04, -20% on 2012-01-02, and +26%
+      on 2013-01-02
+    """
+    dates = pd.bdate_range("2011-07-01", periods=504, name="Date")
+    moves = {
+        "A": {
+            "2011-07-01": 0.10,
+            "2011-07-04": -0.20,
+            "2011-07-05": 0.30,
+            "2012-01-02": 0.20,
+            "2013-01-02": -0.30,
+            "2013-03-01": 0.50,
+        },
+        "B": {
+            "2011-07-01": -0.10,
+            "2011-07-04": 0.05,
+            "2012-01-02": -0.20,
+            "2013-01-02": 0.26,
+        },
+    }
+    oos_daily = {}
+    for name, returns in moves.items():
+        net = pd.Series(0.0, index=dates)
+        for date, value in returns.items():
+            net.loc[date] = value
+        oos_daily[name] = pd.DataFrame({"net": net, "turnover": 0.0})
+    return oos_daily
+
+
+class Test_cell5_3_get_path_table(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell5_3_get_path_table()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the growth and the worst drawdown of each whole path.
+        """
+        # Prepare inputs.
+        oos_daily = _get_path_daily()
+        # Prepare outputs.
+        # 504 days are 2 years. A's wealth is 1.10, 0.88, 1.144 in 2011,
+        # 1.3728 from 2012-01-02, 0.96096 on 2013-01-02, then 1.44144:
+        # - CAGR sqrt(1.44144) - 1 = 0.200600; yearly returns 0.144, 0.20,
+        #   0.7 * 1.5 - 1 = 0.05, with a mean of 0.131333
+        # - The worst fall is from 1.3728 to 0.96096, -30%, not the 2011 fall
+        #   of -20% to the lowest wealth, 0.88; 1.44144 is back above 1.3728
+        # B's wealth is 0.90, 0.945, then 0.756 from 2012-01-02, and 0.95256
+        # from 2013-01-02:
+        # - CAGR sqrt(0.95256) - 1 = -0.024008; yearly returns -0.055, -0.20,
+        #   0.26, with a mean of 0.001667
+        # - The worst fall is from the starting 1 to 0.756, -24.4%, so there
+        #   is no peak date; 0.95256 is above 0.945, but never back at 1
+        expected = """
+                  total_return      cagr  mean_yearly_return  max_drawdown  peak_date trough_date recovery_date
+        strategy
+        A             0.441440  0.200600            0.131333     -0.300000 2012-01-02  2013-01-02    2013-03-01
+        B            -0.047440 -0.024008            0.001667     -0.244000        NaT  2012-01-02           NaT
+        """
+        # Run test.
+        actual = nvutils.cell5_3_get_path_table(oos_daily)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell5_3_plot_cumulative_returns
+# #############################################################################
+
+
+class Test_cell5_3_plot_cumulative_returns(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell5_3_plot_cumulative_returns()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the wealth on a log scale, the drawdowns, and the worst troughs.
+        """
+        # Prepare inputs.
+        oos_daily = _get_path_daily()
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell5_3_plot_cumulative_returns(oos_daily)
+        # Check outputs.
+        ax_wealth, ax_drawdown = plt.gcf().axes
+        self.assertEqual(ax_wealth.get_yscale(), "log")
+        # The wealth of `Test_cell5_3_get_path_table`: on 2011-07-04 (the
+        # second day) and at the end.
+        wealth_a, wealth_b = ax_wealth.get_lines()[:2]
+        np.testing.assert_allclose(
+            wealth_a.get_ydata()[[1, -1]], [0.88, 1.44144]
+        )
+        np.testing.assert_allclose(
+            wealth_b.get_ydata()[[1, -1]], [0.945, 0.95256]
+        )
+        labels = [text.get_text() for text in ax_wealth.get_legend().get_texts()]
+        self.assertEqual(
+            labels, ["A: $1.44, 20.1% a year", "B: $0.95, -2.4% a year"]
+        )
+        self.assertEqual(ax_wealth.yaxis.get_major_formatter()(1.5, 0), "$1.5")
+        self.assertTrue(
+            ax_wealth.get_title().startswith(
+                "Growth of $1 over the test years 2011-2013"
+            )
+        )
+        # Each drawdown line has its strategy's color, and a dot at its worst.
+        drawdown_a, drawdown_b = ax_drawdown.get_lines()
+        self.assertAlmostEqual(min(drawdown_a.get_ydata()), -0.30)
+        self.assertAlmostEqual(min(drawdown_b.get_ydata()), -0.244)
+        for wealth_line, drawdown_line in [
+            (wealth_a, drawdown_a),
+            (wealth_b, drawdown_b),
+        ]:
+            self.assertEqual(wealth_line.get_color(), drawdown_line.get_color())
+        trough_a, trough_b = ax_drawdown.collections
+        np.testing.assert_allclose(
+            trough_a.get_offsets(),
+            [[mdates.date2num(pd.Timestamp("2013-01-02")), -0.30]],
+        )
+        np.testing.assert_allclose(
+            trough_b.get_offsets(),
+            [[mdates.date2num(pd.Timestamp("2012-01-02")), -0.244]],
         )
 
 

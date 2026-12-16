@@ -753,3 +753,96 @@ print(f"NGOpt has the highest Sharpe in {wins} of {len(sharpes)} test years.")
 
 # %%
 hintros.print_obj_info(utils.evaluate_out_of_sample)
+
+# %% [markdown]
+# ## Cell 5.3: Cumulative Net Return Over 2011-2025
+#
+# **Goal**
+# - Follow \$1 through all 15 test years of each strategy: the chained daily net
+#   returns of Cell 5.2, compounded into one path, since each year starts from
+#   the holdings the previous year ended with
+# - See the drawdowns behind the yearly averages of Cell 5.2
+# - Summarize the growth with the compound annual growth rate (CAGR)
+#   - It is the one steady yearly return that turns \$1 into the same final
+#     wealth: $\text{CAGR} = W_{\text{final}}^{1 / \text{years}} - 1$
+#   - E.g., `NGOpt` turns \$1 into \$2.85 in 3,772 trading days, or 14.97
+#     years of 252 days: $2.85^{1 / 14.97} - 1 = 7.25\%$ a year
+#   - It is lower than the 7.90% mean of the yearly returns of Cell 5.2,
+#     because a loss needs a larger gain to recover: -20% then +20% leaves
+#     \$0.96, not \$1
+#   - So the more the yearly returns swing, the further CAGR falls below their
+#     mean: by about half their variance
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `oos_daily` of Cell 5.2: the chained daily net returns of `NGOpt` and both
+#     baselines
+#
+# - Panels
+#   - `Growth of $1`: one line per strategy, with its final wealth and CAGR in
+#     the legend, on a log scale: equal heights are equal percentage changes
+#   - `Drawdown`: the fall of each strategy below its previous peak, with a dot
+#     at the worst
+#   - `Path table`: per strategy, the total return, CAGR, mean yearly return,
+#     and the depth and dates of the worst drawdown
+#   - `Comments`: total return, worst drawdown, and its dates for each strategy
+
+# %%
+# Compound each strategy's chained test-year returns into one path.
+
+path_table = utils.cell5_3_get_path_table(oos_daily)
+
+utils.cell5_3_plot_cumulative_returns(oos_daily)
+# Round the numbers only: the date columns can't be rounded.
+display(path_table.round({column: 4 for column in path_table.select_dtypes("number")}))
+for name, row in path_table.iterrows():
+    peak = "the start" if pd.isna(row["peak_date"]) else row["peak_date"].date()
+    recovery = "never" if pd.isna(row["recovery_date"]) else row["recovery_date"].date()
+    print(f"{name}: total return {row['total_return']:.1%}; worst drawdown "
+          f"{row['max_drawdown']:.1%}, from {peak} to {row['trough_date'].date()}, "
+          f"back at the peak {recovery}.")
+
+# %% [markdown]
+# **Guided usage**
+# - Look at 2022
+#   - Observe all three strategies bottom on the same day, 2022-10-20: `NGOpt`
+#     at -21.9%, equal weight at -20.6%, and min variance at -17.1%, as stocks
+#     and bonds fell together
+#   - Observe the recoveries: `NGOpt` back at its peak in 18 months
+#     (2024-04-11), equal weight in 21 (2024-07-12), and min variance in 36
+#     (2025-10-24): the shallowest fall took the longest, as the bond-heavy
+#     min variance fell again to -16.6% in October 2023
+#   - Observe `NGOpt` at -21.9% here, against -21.8% in the 2022 row of Cell
+#     5.2: here the fall counts from the 2021-12-27 peak, while each year of
+#     Cell 5.2 starts from its own January 1
+# - Look at March 2020
+#   - Observe equal weight fall 20.2%, almost as far as in 2022, against 16.1%
+#     for `NGOpt` and 7.5% for min variance
+# - Compare the final values
+#   - Observe `NGOpt` highest at \$2.85: the strategy with the best mean Sharpe
+#     (0.97) also ends highest
+#   - Observe min variance lowest at \$1.77, below equal weight's \$2.29,
+#     despite its higher mean Sharpe (0.77 against 0.69): Sharpe divides the
+#     excess return by the risk, so a calm portfolio can score well and still
+#     grow slowly
+# - Compare `cagr` with `mean_yearly_return`
+#   - Observe 7.25% against 7.90% for `NGOpt`, 5.70% against 6.10% for equal
+#     weight, and 3.89% against 4.09% for min variance
+#   - Observe the gap grow with the swings: the yearly returns have standard
+#     deviations of 12.2%, 9.5%, and 6.7%, and half their variances (0.75, 0.45,
+#     and 0.22 points) are close to the gaps (0.65, 0.40, and 0.20)
+
+# %% [markdown]
+# **Implementation** `utils.compound_annual_growth_rate(net)`
+# - Compounds the daily net returns with `cumulative_return()`, then takes the
+#   root for the number of years, `len(net)` / 252
+# - `cell5_3_plot_cumulative_returns()` compounds each strategy's chained daily
+#   net returns into wealth, `(1 + net).cumprod()`, and draws `drawdown()`
+#   below it: wealth over its running peak, minus 1, with the starting \$1 as
+#   the first peak
+# - `cell5_3_get_path_table()` finds the worst trough with `drawdown()`, the
+#   peak before it, and the first day back at that peak
+
+# %%
+hintros.print_obj_info(utils.compound_annual_growth_rate)
