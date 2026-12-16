@@ -3062,6 +3062,277 @@ class Test_get_walk_forward_returns(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_cumulative_return
+# #############################################################################
+
+
+class Test_cumulative_return(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cumulative_return()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that daily returns compound instead of adding up.
+        """
+        # Prepare inputs.
+        net = pd.Series([0.10, -0.20, 0.25])
+        # Prepare outputs.
+        # 1.10 * 0.80 * 1.25 - 1 = 0.10, while the sum is 0.15.
+        expected = "0.100000"
+        # Run test.
+        actual = nvutils.cumulative_return(net)
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", expected)
+
+    def test2(self) -> None:
+        """
+        Test that one day's cumulative return is that day's return.
+        """
+        # Run test.
+        actual = nvutils.cumulative_return(pd.Series([-0.03]))
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", "-0.030000")
+
+    def test3(self) -> None:
+        """
+        Test that no returns raise an error.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.cumulative_return(pd.Series([], dtype=float))
+
+
+# #############################################################################
+# Test_max_drawdown
+# #############################################################################
+
+
+class Test_max_drawdown(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.max_drawdown()`.
+    """
+
+    def helper(self, returns: list, expected: str) -> None:
+        """
+        Compute the drawdown of daily returns and print it with 6 decimals.
+        """
+        # Run test.
+        actual = nvutils.max_drawdown(pd.Series(returns))
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", expected)
+
+    def test1(self) -> None:
+        """
+        Test a fall from a peak above the start.
+        """
+        # Wealth 1.10, 0.88, 1.10: the fall from 1.10 to 0.88 is -20%.
+        self.helper([0.10, -0.20, 0.25], "-0.200000")
+
+    def test2(self) -> None:
+        """
+        Test that the starting wealth of 1 counts as a peak.
+        """
+        # Wealth 0.90, 0.945: below the starting 1 by 10%, then 5.5%.
+        self.helper([-0.10, 0.05], "-0.100000")
+
+    def test3(self) -> None:
+        """
+        Test that losses on consecutive days compound.
+        """
+        # Wealth 1.25, 1.00, 0.50, 1.00: the fall from 1.25 to 0.50 is
+        # 0.50 / 1.25 - 1 = -60%, not -20% - 50% = -70%.
+        self.helper([0.25, -0.20, -0.50, 1.0], "-0.600000")
+
+    def test4(self) -> None:
+        """
+        Test that a series without a losing day has no drawdown.
+        """
+        self.helper([0.01, 0.02], "0.000000")
+
+    def test5(self) -> None:
+        """
+        Test that no returns raise an error.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.max_drawdown(pd.Series([], dtype=float))
+
+
+# #############################################################################
+# Test_get_baseline_selectors
+# #############################################################################
+
+
+class Test_get_baseline_selectors(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_baseline_selectors()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the picks on the hedge returns, whose solution is known.
+        """
+        # Prepare inputs.
+        returns = _get_hedge_returns()
+        # Prepare outputs.
+        # The long-only minimum variance of `_get_hedge_returns()` is
+        # [0.8, 0, 0.2] (see `Test_cell2_2_get_min_variance_table`).
+        expected = """
+        equal_weight A 0.333333 B 0.333333 C 0.333333 quarterly
+        min_variance A 0.800000 B 0.000000 C 0.200000 quarterly
+        """
+        # Run test.
+        selectors = nvutils.get_baseline_selectors(rebal_freq="quarterly")
+        # The T-bill rate does not change the picks.
+        lines = []
+        for name, select in selectors.items():
+            pick = select(returns, 0.05)
+            self.assert_equal(pick.to_string(), select(returns, 0.0).to_string())
+            weights = " ".join(
+                f"{ticker} {round(float(pick[ticker]), 6) + 0.0:.6f}"
+                for ticker in returns.columns
+            )
+            lines.append(f"{name} {weights} {pick['rebal']}")
+        # Check outputs.
+        self.assert_equal("\n".join(lines), expected, dedent=True)
+
+
+# #############################################################################
+# Test_evaluate_out_of_sample
+# #############################################################################
+
+
+def _get_evaluation_returns() -> pd.DataFrame:
+    """
+    Build two assets with two trading days a year, 2010-2012.
+
+    Each year's second day starts a new month, so a monthly portfolio trades
+    back to its target on it.
+    """
+    dates = pd.DatetimeIndex(
+        [
+            "2010-01-04",
+            "2010-02-01",
+            "2011-01-03",
+            "2011-02-01",
+            "2012-01-03",
+            "2012-02-01",
+        ],
+        name="Date",
+    )
+    returns = pd.DataFrame(
+        {
+            "A": [0.03, -0.01, 0.02, -0.01, -0.02, 0.01],
+            "B": [0.0, 0.02, 0.01, 0.03, 0.02, -0.02],
+        },
+        index=dates,
+    )
+    return returns
+
+
+def _select_all_a(train: pd.DataFrame, rf_train: float) -> pd.Series:
+    """
+    Pick 100% A every year, rebalanced once a year.
+    """
+    _ = train, rf_train
+    return pd.Series({"A": 1.0, "B": 0.0, "rebal": "annual"})
+
+
+def _select_half(train: pd.DataFrame, rf_train: float) -> pd.Series:
+    """
+    Pick 50% A and 50% B every year, rebalanced monthly.
+    """
+    _ = train, rf_train
+    return pd.Series({"A": 0.5, "B": 0.5, "rebal": "monthly"})
+
+
+class Test_evaluate_out_of_sample(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.evaluate_out_of_sample()`.
+    """
+
+    def helper(self, strategy: str, expected: str) -> None:
+        """
+        Evaluate both strategies and print the metrics of one.
+        """
+        # Prepare inputs.
+        returns = _get_evaluation_returns()
+        # T-bills pay 0.012 a year in 2010, 0.024 in 2011, and 0.036 in 2012.
+        _, rf_monthly = _get_walk_forward_inputs()
+        selectors = {"all_a": _select_all_a, "half": _select_half}
+        # Run test.
+        metrics, daily = nvutils.evaluate_out_of_sample(
+            returns, rf_monthly, selectors, cost_bps=30.0, num_train_years=1
+        )
+        # Check outputs.
+        self.assertEqual(list(daily), ["all_a", "half"])
+        self.assertEqual(list(metrics.columns.names), ["metric", "strategy"])
+        self.assertEqual(
+            list(metrics.columns.get_level_values("metric").unique()),
+            nvutils.OOS_METRICS,
+        )
+        actual = metrics.xs(strategy, axis=1, level="strategy").T.to_string(
+            float_format="{:.7f}".format
+        )
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+
+    def test1(self) -> None:
+        """
+        Test a portfolio that never drifts or trades: 100% A.
+        """
+        # Its net returns are A's returns: two days [a, b] have a mean of
+        # (a + b) / 2 and a volatility of |a - b| / sqrt(2) a day.
+        # - 2011, [0.02, -0.01]: cumulative 1.02 * 0.99 - 1 = 0.0098; drawdown
+        #   -1%; Sharpe (0.005 * 252 - 0.024) / (0.03 / sqrt(2) * sqrt(252))
+        #   = 3.6703877
+        # - 2012, [-0.02, 0.01]: cumulative 0.98 * 1.01 - 1 = -0.0102;
+        #   drawdown -2% on the first day; Sharpe
+        #   (-0.005 * 252 - 0.036) / (0.03 / sqrt(2) * sqrt(252)) = -3.8485619
+        # - Training Sharpe: 2010, [0.03, -0.01], at 0.012 gives
+        #   (0.01 * 252 - 0.012) / (0.04 / sqrt(2) * sqrt(252)) = 5.5857600;
+        #   for 2012 it is 2011's 3.6703877, at 2011's rate
+        expected = """
+        test_year            2011       2012
+        metric
+        cum_return      0.0098000 -0.0102000
+        sharpe          3.6703877 -3.8485619
+        max_drawdown   -0.0100000 -0.0200000
+        turnover        0.0000000  0.0000000
+        train_sharpe    5.5857600  3.6703877
+        train_turnover  0.0000000  0.0000000
+        """
+        self.helper("all_a", expected)
+
+    def test2(self) -> None:
+        """
+        Test a monthly 50/50 portfolio that drifts, trades, and is chained.
+        """
+        # On each year's first day the portfolio earns (a + b) / 2 and drifts
+        # to wA = 0.5 * (1 + a) / (1 + (a + b) / 2); the next day, a new month,
+        # it trades 2 * |0.5 - wA| back, at 30 bps:
+        # - 2011: [0.015, 0.0099852]; trades 0 (it starts at target), then
+        #   2 * (0.5 - 0.5 * 1.02 / 1.015) = 0.0049261
+        # - 2012 starts from 2011's last drift, 0.5 * 0.99 / 1.01 = 0.4900990
+        #   in A, so it trades 0.0198020 on its first day, then 0.02:
+        #   [-0.0000594, -0.0050600]
+        # - Training turnover per year: 2010 drifts to 0.5 * 1.03 / 1.015 =
+        #   0.5073892 in A and trades 2 * 0.0073892 = 0.0147783 over 2 days, or
+        #   2 / 252 years: 1.8620690 a year; 2011's 0.0049261 gives 0.6206897
+        expected = """
+        test_year             2011        2012
+        metric
+        cum_return       0.0251350  -0.0051191
+        sharpe          55.5000261 -12.1330233
+        max_drawdown     0.0000000  -0.0051191
+        turnover         0.0049261   0.0398020
+        train_sharpe    22.1948730  55.5000261
+        train_turnover   1.8620690   0.6206897
+        """
+        self.helper("half", expected)
+
+
+# #############################################################################
 # Test_cell2_2_get_min_variance_table
 # #############################################################################
 
@@ -3201,6 +3472,50 @@ class Test_cell5_1_plot_selection(hunitest.TestCase):
         )
         cap_line = ax_weights.lines[0]
         self.assertEqual(list(cap_line.get_ydata()), [0.4, 0.4])
+
+
+# #############################################################################
+# Test_cell5_2_plot_sharpe_by_year
+# #############################################################################
+
+
+class Test_cell5_2_plot_sharpe_by_year(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell5_2_plot_sharpe_by_year()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test one bar per strategy and year, and the means in the legend.
+        """
+        # Prepare inputs.
+        columns = pd.MultiIndex.from_product(
+            [["sharpe", "turnover"], ["NGOpt", "equal_weight"]],
+            names=["metric", "strategy"],
+        )
+        # NGOpt's mean, 1.0, differs from its median, 0.0.
+        metrics = pd.DataFrame(
+            [[3.0, -0.5, 9.0, 9.0], [0.0, 1.5, 9.0, 9.0], [0.0, 0.5, 9.0, 9.0]],
+            index=pd.Index([2011, 2012, 2013], name="test_year"),
+            columns=columns,
+        )
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell5_2_plot_sharpe_by_year(metrics)
+        # Check outputs.
+        ax = plt.gcf().axes[0]
+        # Bars come strategy by strategy: NGOpt in 2011-2013, then equal
+        # weight; the turnover column is not drawn.
+        heights = [bar.get_height() for bar in ax.patches]
+        self.assertEqual(heights, [3.0, 0.0, 0.0, -0.5, 1.5, 0.5])
+        labels = [text.get_text() for text in ax.get_legend().get_texts()]
+        self.assertEqual(
+            labels, ["NGOpt (mean 1.00)", "equal_weight (mean 0.50)"]
+        )
 
 
 # #############################################################################

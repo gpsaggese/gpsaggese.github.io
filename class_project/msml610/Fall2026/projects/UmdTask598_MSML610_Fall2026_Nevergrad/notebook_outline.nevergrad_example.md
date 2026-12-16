@@ -520,11 +520,20 @@ cost_bps)`
 - Find the years Nevergrad wins and loses
   - Compare them with the rate and correlation regimes of Cells 1.2 and 2.3
 
-**Implementation** `utils.evaluate_out_of_sample(...)` (new)
-- Simulates each test year with `simulate_portfolio()`, chained through the end
-  weights
-- Computes the drawdown with `utils.max_drawdown(net)` (new): the largest
-  peak-to-trough fall of the cumulative net return
+- `Training against test`: mean Sharpe and turnover of each strategy on its
+  training windows and on its test years
+
+**Implementation** `utils.evaluate_out_of_sample(returns, rf_monthly,
+selectors, cost_bps, num_train_years)`
+- Runs each strategy through `get_walk_forward_returns()`, chained through the
+  end weights: `NGOpt` from `make_front_selector()`, the baselines from
+  `get_baseline_selectors()`
+- Scores each test year with `cumulative_return()`, `sharpe_ratio()`,
+  `max_drawdown()` (the largest fall of compounded wealth below its running
+  peak, starting from 1), and the summed turnover
+- Re-simulates each pick on its training slice for `train_sharpe` and
+  `train_turnover`
+- Draws the bars with `cell5_2_plot_sharpe_by_year(metrics)`
 
 ## Cell 5.3: Cumulative Net Return Over 2011-2025
 

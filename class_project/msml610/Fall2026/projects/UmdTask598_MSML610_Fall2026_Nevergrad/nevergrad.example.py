@@ -568,3 +568,93 @@ print(f"Year-start trade from the previous holdings: turnover {start_trade:.2f}.
 
 # %%
 hintros.print_obj_info(utils.select_max_sharpe)
+
+# %% [markdown]
+# ## Cell 5.2: Test-Year Metrics Versus the Baselines
+#
+# **Goal**
+# - Score the `NGOpt` picks of Cell 5.1 and both baselines of Cell 2.3 on every
+#   test year, all chained from their previous holdings:
+#   - Cumulative net return
+#   - Sharpe with the T-bill rate of the test year
+#   - Maximum drawdown: the largest fall below a previous high
+#   - Turnover
+# - Compare each pick's test year with its training estimate
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `cost_bps` and the `NGOpt` selector `select` of Cell 5.1
+#
+# - Panels
+#   - `Metrics table`: the four metrics of the three strategies per test year,
+#     with a `mean` row
+#   - `Sharpe by year`: grouped bars of the three strategies per test year, with
+#     each mean in the legend
+#   - `Training against test`: mean Sharpe and turnover of each strategy on its
+#     training windows and on its test years
+#   - `Comments`: the number of years `NGOpt` has the highest Sharpe
+
+# %%
+# Score the NGOpt picks and both baselines on every test year.
+
+selectors = {"NGOpt": select, **utils.get_baseline_selectors()}
+metrics, oos_daily = utils.evaluate_out_of_sample(returns,
+                                                  rf_monthly,
+                                                  selectors,
+                                                  cost_bps = cost_bps)
+
+test_metrics = ["cum_return", "sharpe", "max_drawdown", "turnover"]
+metrics_table = pd.concat([metrics[test_metrics],
+                           metrics[test_metrics].mean().to_frame("mean").T])
+display(metrics_table.round(3))
+utils.cell5_2_plot_sharpe_by_year(metrics)
+
+means = metrics.mean().unstack("strategy")
+print("Means over the 15 folds, training windows against test years:")
+display(means.loc[["train_sharpe", "sharpe", "train_turnover", "turnover"]].round(3))
+sharpes = metrics["sharpe"]
+wins = ((sharpes["NGOpt"] > sharpes["equal_weight"])
+        & (sharpes["NGOpt"] > sharpes["min_variance"])).sum()
+print(f"NGOpt has the highest Sharpe in {wins} of {len(sharpes)} test years.")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the `mean` row
+#   - Observe `NGOpt` at a Sharpe of 0.97, against 0.69 for equal weight and
+#     0.77 for min variance, and a cumulative return of 7.9% a year against
+#     6.1% and 4.1%
+#   - Observe its maximum drawdown, -7.2%, between min variance (-4.8%) and
+#     equal weight (-8.4%), and its turnover, 0.58 a year, about twice equal
+#     weight's 0.28
+# - Count the years
+#   - Observe `NGOpt` with the highest Sharpe in 7 of 15 years (2014, 2015,
+#     2017-2019, 2024, 2025) and the lowest in 4 (2012, 2013, 2016, 2022)
+# - Read the training-against-test table
+#   - Observe the `NGOpt` Sharpe fall from 1.22 on its training windows to 0.97
+#     on its test years, while equal weight rises from 0.51 to 0.69: equal
+#     weight selects nothing, so it has no selection optimism to lose
+#   - Observe the `NGOpt` turnover rise from 0.15 to 0.58 a year: the
+#     year-start switch to a new pick, which the training objective never sees;
+#     at 10 basis points the extra 0.43 costs about 0.04% a year
+# - Look at 2022
+#   - Observe all three strategies lose, with `NGOpt` worst on both Sharpe
+#     (-1.61) and drawdown (-21.8%)
+# - Keep the scale in mind
+#   - The test-year Sharpe of `NGOpt` ranges from -1.61 to 3.08, so a 0.2-0.3
+#     lead in the mean of 15 years, with one seed, is a weak signal: Part 6
+#     repeats the comparison over 5 seeds and 3 cost levels
+
+# %% [markdown]
+# **Implementation** `utils.evaluate_out_of_sample(returns, rf_monthly,
+# selectors, cost_bps, num_train_years)`
+# - Runs each strategy through `get_walk_forward_returns()`: `NGOpt` from
+#   `make_front_selector()`, the baselines from `get_baseline_selectors()`
+# - Scores each test year with `cumulative_return()`, `sharpe_ratio()` at the
+#   T-bill rate of the test year, `max_drawdown()`, and the summed turnover
+# - Re-simulates each pick on its training slice, from its target, as the
+#   optimizer scored it, for `train_sharpe` and `train_turnover` (per year)
+# - Draws the bars with `cell5_2_plot_sharpe_by_year()`
+
+# %%
+hintros.print_obj_info(utils.evaluate_out_of_sample)

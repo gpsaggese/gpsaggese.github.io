@@ -1033,6 +1033,160 @@ def get_walk_forward_returns(
     return daily, folds
 
 # #############################################################################
+# Out-of-sample metrics
+# #############################################################################
+
+def cumulative_return(net: pd.Series) -> float:
+    """
+    Compounded return of daily net returns over the whole series.
+    """
+    hdbg.dassert_lt(
+        0,
+        len(net),
+        "No returns provided"
+    )
+    return float((1 + net).prod() - 1)
+
+def drawdown(net: pd.Series) -> pd.Series:
+    """
+    Compute cumulative largest fall of compounded wealth below its running peak, <= 0.
+    """
+    hdbg.dassert_lt(
+            0,
+            len(net),
+            "No returns provided"
+        )
+    wealth = (1 + net).cumprod()
+    peak = wealth.cummax().clip(lower = 1.0)
+    return wealth / peak - 1
+
+def max_drawdown(net: pd.Series) -> float:
+    """
+    Return maximum drawdown for a given Series of returns.
+    """
+    hdbg.dassert_lt(
+        0,
+        len(net),
+        "No returns provided"
+    )
+    d = drawdown(net)
+    return float(d.min())
+
+def get_baseline_selectors(
+    *,
+    rebal_freq: str = "monthly"
+) -> Dict[str, Callable[[pd.DataFrame, float], pd.Series]]:
+    """
+    Build the `select` of each baseline for `get_walk_forward_returns()`.
+
+    Equal weight and long-only minimum variance are fitted on the training
+    slice only, as in `get_baseline_table()`; the T-bill rate is unused.
+    """
+    def make_select(
+        get_weights: Callable[[pd.DataFrame], np.ndarray]
+    ) -> Callable[[pd.DataFrame, float], pd.Series]:
+        def select(train_returns: pd.DataFrame, rf_train: float) -> pd.Series:
+            _ = rf_train
+            pick = pd.Series(
+                get_weights(train_returns), index = train_returns.columns
+            ).astype(object)
+            pick["rebal"] = rebal_freq
+            return pick
+        return select
+    selectors = {
+        "equal_weight": make_select(
+            lambda train: equal_weights(train.shape[1])
+        ),
+        "min_variance": make_select(min_variance_weights),
+    }
+    return selectors
+
+# The metrics of `evaluate_out_of_sample()`, in display order.
+OOS_METRICS = [
+    "cum_return",
+    "sharpe",
+    "max_drawdown",
+    "turnover",
+    "train_sharpe",
+    "train_turnover",
+]
+
+def evaluate_out_of_sample(
+    returns: pd.DataFrame,
+    rf_monthly: pd.Series,
+    selectors: Dict[str, Callable[[pd.DataFrame, float], pd.Series]],
+    *,
+    cost_bps: float = 10.0,
+    num_train_years: int = NUM_TRAIN_YEARS
+) -> Tuple[pd.DataFrame, Dict[str, pd.DataFrame]]:
+    """
+    Score each strategy on every test year, next to its training estimate.
+
+    :param selectors: strategy name -> `select` of `get_walk_forward_returns()`
+    :return:
+        - `metrics`: one row per test year, with the columns
+          `(metric, strategy)`:
+            - `cum_return`, `sharpe` (with the test year's T-bill rate),
+              `max_drawdown`, and `turnover`: the chained test year
+            - `train_sharpe` and `train_turnover` (per year): the same pick on
+              its training slice, starting at its target, as the optimizer
+              scored it
+        - `daily`: strategy name -> the `daily` of `get_walk_forward_returns()`
+    """
+    tickers = list(returns.columns)
+    rows = []
+    daily_by_name = {}
+    for name, select in selectors.items():
+        daily, folds = get_walk_forward_returns(
+            returns,
+            rf_monthly,
+            select,
+            cost_bps = cost_bps,
+            num_train_years = num_train_years
+        )
+        daily_by_name[name] = daily
+        for test_year, pick in folds.iterrows():
+            train, _ = split_fold(
+                returns, test_year, num_train_years = num_train_years
+            )
+            rf_train, rf_test = [
+                annualized_risk_free_rate(rf)
+                for rf in split_fold(
+                    rf_monthly, test_year, num_train_years = num_train_years
+                )
+            ]
+            test_days = daily.loc[daily.index.year == test_year]
+            train_net, train_turnover, _ = simulate_portfolio(
+                train,
+                pick[tickers].to_numpy(dtype = float),
+                rebal_freq = pick["rebal"],
+                cost_bps = cost_bps
+            )
+            rows.append({
+                "test_year": test_year,
+                "strategy": name,
+                "cum_return": cumulative_return(test_days["net"]),
+                "sharpe": sharpe_ratio(test_days["net"], rf_test),
+                "max_drawdown": max_drawdown(test_days["net"]),
+                "turnover": test_days["turnover"].sum(),
+                "train_sharpe": sharpe_ratio(train_net, rf_train),
+                "train_turnover": train_turnover.sum()
+                    / (len(train) / TRADING_DAYS_PER_YEAR),
+            })
+    metrics = (
+        pd.DataFrame(rows)
+        .set_index(["test_year", "strategy"])
+        .unstack("strategy")
+        .reindex(
+            columns = pd.MultiIndex.from_product(
+                [OOS_METRICS, list(selectors)], names = ["metric", "strategy"]
+            )
+        )
+    )
+    return metrics, daily_by_name
+    
+
+# #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
 # #############################################################################
 
@@ -1225,6 +1379,37 @@ def cell5_1_plot_selection(
     ax_weights.grid(alpha = 0.3, axis = "y")
     ax_weights.legend(loc = "upper right")
     fig.tight_layout()
+    plt.show()
+
+# #############################################################################
+# Cell 5.2: Test-Year Metrics Versus the Baselines
+# #############################################################################
+
+def cell5_2_plot_sharpe_by_year(
+    metrics: pd.DataFrame,
+    *,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the test-year Sharpe of each strategy, one group of bars per year.
+
+    :param metrics: the table of `evaluate_out_of_sample()`
+    """
+    sharpes = metrics["sharpe"]
+    labels = [
+        f"{name} (mean {sharpes[name].mean():.2f})" for name in sharpes.columns
+    ]
+    _, ax = plt.subplots(figsize = figsize or (12, 4.5))
+    sharpes.set_axis(labels, axis = 1).plot.bar(ax = ax, width = 0.8)
+    ax.axhline(0, color = "black", linewidth = 0.8)
+    ax.set_title("Sharpe ratio in each test year, with that year's T-bill rate")
+    ax.set_xlabel("test year")
+    ax.set_ylabel("Sharpe ratio")
+    ax.tick_params(axis = "x", rotation = 0)
+    ax.grid(alpha = 0.3, axis = "y")
+    # Leave room above the tallest bar for a one-row legend.
+    ax.set_ylim(top = sharpes.max().max() + 1.0)
+    ax.legend(loc = "upper left", ncol = len(labels))
     plt.show()
 
 # #############################################################################
