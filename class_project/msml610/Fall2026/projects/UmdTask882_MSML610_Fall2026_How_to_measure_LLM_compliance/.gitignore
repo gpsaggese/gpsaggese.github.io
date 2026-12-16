@@ -7,3 +7,4 @@ __pycache__/
 *.docx
 docker_build.version.log
 .Trash-0/
+task_only_runs/
