@@ -388,7 +388,8 @@ class Test_download_french_data(hunitest.TestCase):
         actual_provenance = hio.from_json(provenance_path)
         self.assert_equal(str(mock_urlretrieve.call_args), expected_call)
         self.assert_equal(
-            pprint.pformat(actual_provenance), pprint.pformat(expected_provenance)
+            pprint.pformat(actual_provenance),
+            pprint.pformat(expected_provenance),
         )
 
 
@@ -681,7 +682,8 @@ class Test_save_data(hunitest.TestCase):
             "sha256": _compute_sha256(prices_path),
         }
         self.assert_equal(
-            pprint.pformat(actual_provenance), pprint.pformat(expected_provenance)
+            pprint.pformat(actual_provenance),
+            pprint.pformat(expected_provenance),
         )
 
 
@@ -1068,8 +1070,7 @@ class Test_split_fold(hunitest.TestCase):
         num_train_years = 5
         # Prepare outputs.
         expected = (
-            "train 2006-01-01..2010-12-01 (60), "
-            "test 2011-01-01..2011-12-01 (12)"
+            "train 2006-01-01..2010-12-01 (60), test 2011-01-01..2011-12-01 (12)"
         )
         # Run test.
         self.helper(df, test_year, num_train_years, expected)
@@ -1313,7 +1314,13 @@ class Test_get_rebalance_days(hunitest.TestCase):
         """
         # Prepare inputs.
         index = pd.DatetimeIndex(
-            ["2011-01-03", "2011-01-04", "2011-02-01", "2011-02-02", "2011-04-01"]
+            [
+                "2011-01-03",
+                "2011-01-04",
+                "2011-02-01",
+                "2011-02-02",
+                "2011-04-01",
+            ]
         )
         # Run test.
         actual = nvutils.get_rebalance_days(rebal_freq, index)
@@ -1768,9 +1775,7 @@ class Test_closed_form_min_variance_weights(hunitest.TestCase):
         # Run test.
         actual = nvutils.closed_form_min_variance_weights(returns)
         # Check outputs.
-        self.assert_equal(
-            _format_weights(actual), "1.333333 -0.444444 0.111111"
-        )
+        self.assert_equal(_format_weights(actual), "1.333333 -0.444444 0.111111")
 
 
 # #############################################################################
@@ -2103,7 +2108,9 @@ class Test_get_baseline_table(hunitest.TestCase):
             },
             index=dates,
         )
-        months = pd.date_range("2010-01-01", "2012-12-01", freq="MS", name="Date")
+        months = pd.date_range(
+            "2010-01-01", "2012-12-01", freq="MS", name="Date"
+        )
         rf_monthly = pd.Series(
             months.year.map({2010: 0.001, 2011: 0.004, 2012: 0.002}),
             index=months,
@@ -3426,9 +3433,7 @@ class Test_get_frontier_gap(hunitest.TestCase):
         """
         # Prepare inputs.
         returns = _get_frontier_returns()
-        frontier = nvutils.get_efficient_frontier(
-            returns, max_weight=max_weight
-        )
+        frontier = nvutils.get_efficient_frontier(returns, max_weight=max_weight)
         # The columns are out of order, and `net_return` must not be used.
         front = pd.DataFrame(
             {
@@ -5001,7 +5006,9 @@ class Test_cell2_2_get_min_variance_table(hunitest.TestCase):
         2012                1          -0.444444  1.715367    1.639512         A    0.800000
         """
         # Run test.
-        actual = nvutils.cell2_2_get_min_variance_table(returns, num_train_years=1)
+        actual = nvutils.cell2_2_get_min_variance_table(
+            returns, num_train_years=1
+        )
         # Check outputs.
         self.assert_equal(
             actual.to_string(float_format="{:.6f}".format),
@@ -7304,7 +7311,10 @@ class Test_get_nevergrad_link(hunitest.TestCase):
         cases = [
             (ng.p.Array, "parametrization/data.py#L"),
             (ng.p.Array(shape=(2,)), "parametrization/data.py#L"),
-            (ng.p.Parameter.register_cheap_constraint, "parametrization/core.py#L"),
+            (
+                ng.p.Parameter.register_cheap_constraint,
+                "parametrization/core.py#L",
+            ),
             (ng.optimizers.NGOpt, "optimization/optimizerlib.py#L"),
         ]
         for obj, expected in cases:
@@ -7403,4 +7413,3 @@ class Test_api_plots(hunitest.TestCase):
         np.testing.assert_allclose(
             ax_x.get_lines()[0].get_xydata()[[0, -1]], [[0.0, 0.0], [1.0, 1.0]]
         )
-
