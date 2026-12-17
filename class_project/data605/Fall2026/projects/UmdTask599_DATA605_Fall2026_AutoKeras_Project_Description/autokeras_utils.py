@@ -1,5 +1,5 @@
 """
-template_utils.py
+autokeras_utils.py
 
 This file contains utility functions that support the tutorial notebooks.
 
@@ -10,7 +10,7 @@ This file contains utility functions that support the tutorial notebooks.
 
 Import as:
 
-import class_project.project_template.template_utils as utils
+import autokeras_utils as utils
 """
 
 import logging
@@ -18,7 +18,8 @@ import os
 import sys
 import time
 
-from typing import Any, Optional, Tuple
+from types import TracebackType
+from typing import Any, Optional, Tuple, TextIO, Type
 
 import ipywidgets
 import matplotlib.pyplot as plt
@@ -46,101 +47,124 @@ def init_loggers(notebook_log: logging.Logger) -> None:
 # Function: download SPY data, compute volatility estimators, save to CSV
 # #############################################################################
 
-def build_volatility_timeseries(csv_path="data/spy_volatility_timeseries_2005_2025.csv"):
-    """ Function performs the following tasks:
-        - Downloads 2005-2025 SPY Open, High, Low, Close data as Pandas dataframe using yfinance
-        - Computes Daily Log Return and adds corresponding column to dataframe
-        - Computes Garman-Klass Variance Volatility estimator and adds column to dataframe
-        - Creates "data" directory if it doesn't already exist
-        - Saves file to default csv_path indicated
-        Website References for this function (in order used):
-        - makedirs: https://docs.python.org/3/library/os.html
-        - yfinance download: 
-          https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html#yfinance.download
-        - Daily Log Return: https://365financialanalyst.com/knowledge-hub/corporate-finance/log-return/
-        - Pandas .shift(): https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.shift.html
-        - Garman-Klass variance equation: 
-          https://portfoliooptimizer.io/blog/range-based-volatility-estimators-overview-and-examples-of-usage/#garman-klass-volatility-estimator
-
-        
+def build_volatility_timeseries(
+    csv_path: str = "data/spy_volatility_timeseries_2005_2025.csv",
+) -> pd.DataFrame:
     """
-    # Create target directory if it doesn't already exist
+    Download 2005-2025 SPY OHLC data, compute volatility estimators, and save to CSV.
+
+    Performs the following tasks:
+    - Downloads 2005-2025 SPY Open, High, Low, Close data as a DataFrame via yfinance.
+    - Computes daily log return and adds a 'Log_return' column.
+    - Computes the Garman-Klass daily variance estimator and adds a 'GK_variance' column.
+    - Creates the target directory if needed and saves the DataFrame to csv_path.
+
+    Website references (in order used):
+    - makedirs: https://docs.python.org/3/library/os.html
+    - yfinance download: https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html
+    - Daily log return: https://365financialanalyst.com/knowledge-hub/corporate-finance/log-return/
+    - Pandas .shift(): https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.shift.html
+    - Garman-Klass variance: 
+      https://portfoliooptimizer.io/blog/range-based-volatility-estimators-overview-and-examples-of-usage/#garman-klass-volatility-estimator
+
+    :param csv_path: output CSV file path for the volatility time series
+    :return: DataFrame containing OHLC prices, daily log returns, and GK variance
+    """
+    # Create target directory if it does not already exist
     parent_dir = os.path.dirname(csv_path)
     if parent_dir:
         os.makedirs(parent_dir, exist_ok=True)
-
-    # Download 2005-2025 daily prices of SPY ETF; start set to 2004-12-31 so January has prior close date:
-    raw_df = yf.download("SPY", 
-                         start = "2004-12-31", 
-                         end = "2026-01-01", 
-                         auto_adjust=True, 
-                         multi_level_index=False)
-
+    # Download 2005-2025 daily prices of SPY ETF (start 2004-12-31 for prior close).
+    raw_df = yf.download(
+        "SPY",
+        start="2004-12-31",
+        end="2026-01-01",
+        auto_adjust=True,
+        multi_level_index=False,
+    )
     # Copy open, high, low, and close values required for analysis:
     spy_df = raw_df[['Open', 'High', 'Low', 'Close']].copy()
-
-    # Compute Daily Log Return and add as dataframe column
+    # Compute Daily Log Return and add as dataframe column.
     spy_df['Log_return'] = np.log(spy_df['Close'] / spy_df['Close'].shift(1))
-
-    # Compute Garman-Klass (GK) daily variance estimator and add as dataframe column
+    # Compute Garman-Klass (GK) daily variance estimator and add as dataframe column.
     ln_hl = np.log(spy_df['High'] / spy_df['Low'])
     ln_co = np.log(spy_df['Close'] / spy_df['Open'])
     spy_df['GK_variance'] = 0.5 * (ln_hl ** 2) - (2 * np.log(2) - 1) * (ln_co ** 2)
-
-    # Drop initial 2004-12-31 row, where Log_return is NaN due the shift(1).
+    # Drop initial 2004-12-31 row, where Log_return is NaN due to the shift(1).
     spy_df = spy_df.dropna()
-
-    # Save to CSV file in data_dir, and print summary statistics.
+    # Save to CSV file and print summary statistics.
     spy_df.to_csv(csv_path)
-
-    print(f"Saved {spy_df.shape[0]} rows and {spy_df.shape[1]} columns to: {csv_path}.\n") 
+    print(f"Saved {spy_df.shape[0]} rows and {spy_df.shape[1]} columns to: {csv_path}.") 
     print("\nSummary Statistics:")
     print(spy_df.describe())
-
     return spy_df
 
 # #############################################################################
 # Function: Load volatility timeseries data from CSV & print summary statistics.
 # #############################################################################
 
-def load_volatility_timeseries(csv_path="data/spy_volatility_timeseries_2005_2025.csv"):
-    """ Loads 2005-2025 SPY volatility timeseries data and prints summary statistics.
+def load_volatility_timeseries(
+    csv_path: str = "data/spy_volatility_timeseries_2005_2025.csv",
+) -> pd.DataFrame:
+    """
+    Load 2005-2025 SPY volatility time-series data and print summary statistics.
+
+    :param csv_path: path to the saved SPY volatility CSV file
+    :return: date-indexed DataFrame of SPY prices and volatility estimators
     """
     # Check to ensure file exists at path.
     if not os.path.exists(csv_path): 
         raise FileNotFoundError(f"File not found: {csv_path}.") 
-    
+    # Read CSV with Date column parsed as DatetimeIndex.  
     spy_df = pd.read_csv(csv_path, index_col="Date", parse_dates=True)
-    
+    # Print dataset shape and descriptive statistics.    
     print(f"Loaded {spy_df.shape[0]} rows and {spy_df.shape[1]} columns from: {csv_path}.") 
     print("\nSummary Statistics:")
     print(spy_df.describe())
-
     return spy_df
 
 # #############################################################################
 # Function: Read CSVLogger history; plot training/validation loss over epochs
 # #############################################################################
 
-def plot_train_val_loss(csv_path,num_epoch,test_mse=None,title="Loss over Epochs",save_plot=False,save_filename=None):
-    """Read CSV logger epoch history and plot training & validation loss over epochs."""
+def plot_train_val_loss(
+    csv_path: str,
+    num_epoch: int,
+    test_mse: Optional[float] = None,
+    title: str = "Loss over Epochs",
+    save_plot: bool = False,
+    save_filename: Optional[str] = None,
+) -> None:
+    """
+    Read CSVLogger epoch history and plot training and validation loss over epochs.
+
+    :param csv_path: path to the Keras CSVLogger output CSV file
+    :param num_epoch: number of epochs to slice from the end of the training log
+    :param test_mse: optional test set MSE to draw as a horizontal reference line
+    :param title: plot title string
+    :param save_plot: if True, save figure to save_filename
+    :param save_filename: output file path (e.g., 'plots/loss.png')
+    :return: None
+    """
+    # Slice the last num_epoch rows from CSVLogger history.
     hist_df = pd.read_csv(csv_path).tail(num_epoch).reset_index(drop=True)
-    epochs = hist_df["epoch"]+1 # List of epochs
-    
-    plt.figure(figsize=(8,5.5))
-    plt.plot(epochs,hist_df["loss"],marker='o',label="Training MSE",color='darkviolet')
-    plt.plot(epochs,hist_df["val_loss"],marker='s',label="Validation MSE",color='darkgreen')
+    # List of epochs:
+    epochs = hist_df["epoch"] + 1 
+    # Plot training and validation MSE curves across epochs.
+    plt.figure(figsize=(8, 5.5))
+    plt.plot(epochs, hist_df["loss"], marker='o', label="Training MSE", color='darkviolet')
+    plt.plot(epochs, hist_df["val_loss"], marker='s', label="Validation MSE", color='darkgreen')
     if test_mse is not None:
         plt.axhline(
             test_mse,
-            color = 'darkgoldenrod',
-            linestyle = '--',
-            linewidth = 3,
+            color='darkgoldenrod',
+            linestyle='--',
+            linewidth=3,
             label=f"Test MSE: {test_mse:.4f}",
         )
-    plt.xlabel("Epoch",fontweight='bold',fontsize=14)
-    plt.ylabel("Mean Squared Error \n[Target: Log(Garman-Klass variance)]",fontweight='bold',fontsize=14)
-    plt.title(title,fontweight='bold',fontsize=14)
+    plt.xlabel("Epoch", fontweight='bold', fontsize=14)
+    plt.ylabel("Mean Squared Error \n[Target: Log(Garman-Klass variance)]", fontweight='bold', fontsize=14)
+    plt.title(title, fontweight='bold', fontsize=14)
     plt.xticks(epochs)
     plt.legend()
     plt.grid(True)
@@ -149,7 +173,7 @@ def plot_train_val_loss(csv_path,num_epoch,test_mse=None,title="Loss over Epochs
         parent_dir = os.path.dirname(save_filename)
         if parent_dir:
             os.makedirs(parent_dir, exist_ok=True)
-        plt.savefig(save_filename,dpi=300)
+        plt.savefig(save_filename, dpi=300)
     plt.show()
 
 # #############################################################################
@@ -276,7 +300,7 @@ def evaluate_baseline_models(
     :param fold_datasets: dictionary of fold splits produced by build_fold_datasets
     :param y: full 1D log-variance target series indexed by date
     :param lookback: number of initial test days skipped to match sliding-window models
-    :return: tuple of (metrics summary DataFrame, dict of dat-indexed prediction 
+    :return: tuple of (metrics summary DataFrame, dict of date-indexed prediction 
              DataFrames per fold)
     """
     baseline_rows = []
@@ -382,7 +406,7 @@ def evaluate_autokeras_folds(
         X_test = fold_data["X_test"]
         y_test_raw = fold_data["y_test_raw"]
         y_mean, y_std = float(fold_data["y_mean"]), float(fold_data["y_std"])
-        # Align evalutaion dates and ground-truth log-variance after lookback window.
+        # Align evaluation dates and ground-truth log-variance after lookback window.
         eval_dates = y_test_raw.index[lookback:]
         y_true_eval = y_test_raw.loc[eval_dates].values
         # Pre-build 22-day sliding windows across X_test once per fold.
@@ -753,36 +777,51 @@ def plot_search_budget_tradeoff(
 
 # #############################################################################
 # Class to allow saving Jupyter notebook output to file while displaying in notebook
-# This code was created by Google AI 
+# This code was created by Google AI
 # #############################################################################
 
 class TeeOutput:
     """Write stdout to both the notebook display and a log file simultaneously."""
 
-    def __init__(self, filepath):
-        self.filepath = filepath
-        self.terminal = sys.stdout
-        self.log = None
+    def __init__(self, filepath: str) -> None:
+        """
+        Initialize the TeeOutput context manager.
 
-    def __enter__(self):
+        :param filepath: Path to the output log file.
+        """
+        self.filepath: str = filepath
+        self.terminal: TextIO = sys.stdout
+        self.log: Optional[TextIO] = None
+
+    def __enter__(self) -> "TeeOutput":
+        """Redirect sys.stdout to write to both terminal and log file."""
         self.terminal = sys.stdout
-        self.log = open(self.filepath, "w")
+        self.log = open(self.filepath, "w", encoding="utf-8")
         sys.stdout = self
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> None:
+        """Restore original sys.stdout and close the log file."""
         sys.stdout = self.terminal
         if self.log is not None:
             self.log.close()
 
-    def write(self, message):
+    def write(self, message: str) -> None:
+        """Write a message to both stdout and the log file."""
         self.terminal.write(message)
         if self.log is not None:
             self.log.write(message)
 
-    def flush(self):
+    def flush(self) -> None:
+        """Flush both stdout and the log file buffers."""
         self.terminal.flush()
         if self.log is not None:
             self.log.flush()
+
 
 

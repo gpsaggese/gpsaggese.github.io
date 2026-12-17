@@ -1,103 +1,38 @@
-# Fashion Product Image Classification – MSML610 Class Project
+# Volatility Forecasting with a Time-Series Search
 
-- Name: **Dana R. Louie ([Linked-In](https://www.linkedin.com/in/danalouie/))**  
-- Course: **DATA605 – Fall 2026, University of Maryland**  
-- Tool: [AutoKeras](https://autokeras.com/), an open-source AutoML library for deep learning, built on Keras and TensorFlow.
-  - [version 1.1](https://github.com/keras-team/autokeras/releases#release-1.1.0), last version with public API for `TimeseriesForecaster`.
-- Project Title: **Volatility Forecasting with a Time-Series Search**
-  - Project description: [`Autokeras_Project_Description.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/DATA605/AutoKeras_Project_Description.md)
+**Name:** Dana R. Louie ([LinkedIn](https://www.linkedin.com/in/danalouie/))  
+**Course:** DATA605 – Fall 2026, University of Maryland  
+**Tool:** [AutoKeras](https://autokeras.com/), an open-source AutoML library for deep learning, built on Keras and TensorFlow.
+- [version 1.1](https://github.com/keras-team/autokeras/releases#release-1.1.0), last version with public API for `TimeseriesForecaster`.
+
+**Project description:** [`AutoKeras_Project_Description.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/DATA605/AutoKeras_Project_Description.md)
 
 ---
 
-In this project I built models with AutoKeras version 1.1 `TimeSeriesForecaster` models to predict the next-day volatility of the S&P 500, and measured how well the models performed against standard volatility models.
+In this project, I built models with AutoKeras version 1.1 `TimeseriesForecaster` to forecast the next-day volatility of the S&P 500, evaluating whether neural architecture search beats standard volatility benchmarks and how stable the results are across random seeds.
 
-The goal of the project is to forecast the next-day volatility of the S&P 500 with `TimeseriesForecaster`, and measure if the search beats standard volatility models as well as stability across random seeds.
+I implemented and compared four forecasting approaches across three expanding walk-forward folds (`2020–2021`, `2022–2023`, and `2024–2025`):
 
-Data:
+1. **Persistence** (naive benchmark assuming tomorrow's log-variance equals today's)
+2. **22-Day Moving Average** (rolling 1-month smoothing benchmark)
+3. **HAR Regression** (Corsi's 2009 Heterogeneous Autoregressive benchmark using 1-day, 5-day, and 22-day predictors)
+4. **AutoKeras `TimeseriesForecaster`** (Neural Architecture Search over 22-day multivariate sliding windows of `Log_return` and `log_GK_variance`)
+   - **Experiment A:** Evaluates 5 random seeds (`[1, 6, 7, 9, 42]`) with `max_trials = 10` across all three walk-forward folds.
+   - **Experiment B:** Analyzes RMSE and QLIKE vs. search time trade-offs across `max_trials` in `[5, 10, 20]` on Fold 3 (`2024–2025`).
 
-- I downloaded daily prices of the SPY ETF from [yfinance](https://github.com/ranaroussi/yfinance), from 2005 to 2025, and saved to a CSV file available within the `data` folder of this project.
-- Volatility time series contains:
-  - Date; Open, High, Low, and Close prices; Log_return; GK_variance.
-  - Log_return: Daily logarithmic price return, measuring the day-over-day relative price change.
-  - GK_variance: Garman-Klass range-based variance estimator computed from daily Open, High, Low, and Close (OHLC) prices to capture intraday volatility.
-- Function `build_volatility_timeseries()` within `autokeras_utils.py` can be called to re-create the time series within this Docker container.
+### Key Findings (`autokeras.example.ipynb`)
 
-Standard Volatility Model Baselines:
+- **Benchmark comparison (Experiment A):** AutoKeras outperforms the Persistence baseline on Folds 2 (`2022–2023`) and 3 (`2024–2025`) and beats the 22-Day Moving Average on Fold 3, though Corsi's HAR Regression remains the strongest overall model across all folds.
+- **Regime sensitivity:** AutoKeras tracks day-to-day volatility trends well during normal market conditions, but underpredicts extreme volatility shocks (such as March 2020 and April 2025) and shows wider run-to-run variation across seeds during turbulent times, such as the COVID-19 pandemic.
+- **Search budget trade-offs (Experiment B):** Increasing `max_trials` from `5` to `20` roughly triples runtime (`~213 s` to `~752 s`) and narrows cross-seed RMSE standard deviation (`0.0385` to `0.0061`), but slightly worsens mean test RMSE (`0.9070` to `0.9328`) due to validation-window overfitting during architecture selection.
 
-- **Persistence**: Naive benchmark assuming tomorrow's volatility is the same as today's.
-- **22-day Moving Average**: Standard rolling-window smoothing estimator over the past 22 days (~1 month) that incorporates recent historical information into tomorrow's volatility estimate.
-- **HAR Regression (Heterogeneous Autoregressive model)**: Corsi's (2009) industry-standard benchmark for volatility, incorporating 1-day, 5-day (~1 week), and 22-day (~1 month) volatility values.
-
-I implemented and compared three modeling strategies:
-
-1. **Baseline CNN** trained from scratch  
-2. **Transfer Learning with MobileNetV2** (ImageNet-pretrained)  
-3. **AutoKeras Neural Architecture Search (NAS)**  
-   - A **small, CPU-friendly search inside Docker**  
-   - A **full GPU search on Colab** for stronger models
 
 Everything is wired so that anyone can:
 
-- run the **core experiments completely inside Docker on CPU**, and  
+- run both **notebooks end-to-end inside Docker on CPU**, and
+- optionally **reload saved Experiment A and B CSV outputs** in `autokeras.example.ipynb` without re-running the full AutoKeras searches.
 
 ---
-
-## 1. Project Structure
-
-Main layout of the project folder:
-
-```
-UmdTask599_DATA605_Fall2026_AutoKeras_Project_Description/
-│
-├── autokeras_utils.py                   # Shared utilities for volatility data, baselines, model evaluation, and plotting
-├── autokeras.API.ipynb                  # API demo notebook
-├── autokeras.API.py                     # Jupytext paired python script for autokeras.API.ipynb 
-├── autokeras.example.ipynb              # Volatility forecasting experiment notebook
-├── autokeras.example.py                 # Jupytext paired python script for autoKeras.example.py
-│
-├── bashrc
-├── docker_bash.sh
-├── docker_build.sh
-├── docker_build.version.log
-├── docker_clean.sh
-├── docker_cmd.sh
-├── docker_exec.sh
-├── docker_jupyter.sh
-├── docker_name.sh
-├── docker_scripts.README.md
-├── Dockerfile
-├── etc_sudoers
-│
-├── README.md                            # This file
-│
-├── requirements.txt
-├── run_jupyter.sh
-├── utils.sh
-├── version.sh
-│
-├── data/
-│   └── spy_volatility_timeseries_2005_2025.csv  # Volatility time series data file
-│
-├── plots/
-│   ├── api_*.png                        # PNG plots saved from code in autokeras.API.ipynb
-    └── ex_*.png                         # PNG plots saved from code in autokeras.example.ipynb 
-│
-├── test/
-│   └── test_docker_template.py          # 
-│
-├── time_series_forecaster_api/          # Directory structure created upon running autokeras.API.ipynb
-│   ├── seed_1                           # Seed 1 directory containing best model and checkpoints
-│   ├── seed_6                           # Seed 6 directory containing best model and checkpoints
-│   ├── seed_7                           # Seed 7 directory containing best model and checkpoints
-│   ├── seed_9                           # Seed 9 directory containing best model and checkpoints
-│   └── seed_42                          # Seed 42 directory containing best model and checkpoints
-│
-├── time_series_forecaster_ex/           # Directory structure created upon running autokeras.example.ipynb
-│   ├── Fold_*trials10*seed_*            # Directory with best model & checkpoints; 10 trials; folds in [1,2,3]; seeds in [1,6,7,9,42]
-│   └── Fold_3_2024-2025_trials*seed_*   # Directory with best model & checkpoints; trials in [5,20]; seeds in [1,6,7,9,42]
-│
-```
-Note: Large Colab .keras files are intentionally not tracked because of GitHub’s 100MB limit. They can always be regenerated from the full training notebook.
 
 ## 1. Project Structure
 
@@ -121,13 +56,13 @@ UmdTask599_DATA605_Fall2026_AutoKeras_Project_Description/
 ├── docker_exec.sh
 ├── docker_jupyter.sh
 ├── docker_name.sh
-├── docker_scripts.README.md
-├── Dockerfile                           # Container definition (Python 3.10 + TensorFlow 2.10.1 + AutoKeras 1.1.0)
+├── docker_scripts.README.md             # Documentation for Docker template scripts, Dockerfile, bashrc, and etc_sudoers
+├── Dockerfile                           # Container definition (Python 3.10 + AutoKeras 1.1.0)
 ├── etc_sudoers
 │
 ├── README.md                            # This file
 │
-├── requirements.txt                     # Pinned Python dependencies for ARM64 / TensorFlow 2.10 compatibility
+├── requirements.txt                     # Pinned Python dependencies for ARM64 / TensorFlow 2.10.1 compatibility
 ├── run_jupyter.sh
 ├── utils.sh
 ├── version.sh
@@ -153,20 +88,20 @@ UmdTask599_DATA605_Fall2026_AutoKeras_Project_Description/
     ├── Fold_*trials10*seed_*            # Best model & checkpoints; 10 trials; folds in [1, 2, 3]; seeds in [1, 6, 7, 9, 42]
     └── Fold_3_2024-2025_trials*seed_*   # Best model & checkpoints; trials in [5, 20]; seeds in [1, 6, 7, 9, 42]
 ```
-Note: Large Colab .keras files are intentionally not tracked because of GitHub’s 100MB limit. They can always be regenerated from the full training notebook.
+Note: Large AutoKeras files are intentionally not tracked because of GitHub’s 100MB limit. They can be regenerated from notebooks `autokeras.API.ipynb` and `autokeras.example.ipynb`.
 
 ---
 
 ## 2. Notebooks and Their Roles
 
-### 2.1 **AutoKeras.API.ipynb** – Tool API Demonstration
+### 2.1 `autokeras.API.ipynb` – Tool API Demonstration
 
-This notebook is a **tool-only demonstration of AutoKeras** for image classification.  
-It is intentionally **independent of this project’s dataset and pipeline**.
+This notebook is a **tool-only demonstration of AutoKeras** for time series forecasting. The notebook makes use of the same 2005-2025 SPY ETF S&P 500 data used in `autokeras.example.ipynb`.
 
 The goal is to explain:
 - what AutoKeras is,
-- how the `ak.ImageClassifier` API works,
+- how the `ak.TimeseriesForecaster` API works,
+- use of `lookback`, `max_trials`, a cap on epochs, and random seeds,
 - and how to train, evaluate, and export a model using AutoKeras.
 
 This notebook is meant to document the **AutoKeras tool itself**, not the project implementation.
@@ -175,347 +110,181 @@ This notebook is meant to document the **AutoKeras tool itself**, not the projec
 
 #### What this notebook covers
 
-- Verifies the TensorFlow and AutoKeras installation and device availability  
-  (CPU-only execution is expected in Docker).
-- Loads a **small built-in dataset (CIFAR-10)** for demonstration purposes.
-- Creates an `ak.ImageClassifier` with a very small search budget.
-- Runs a minimal training loop (`max_trials` and `epochs` kept small).
-- Evaluates the trained model on a small test set.
+- Verifies the TensorFlow and AutoKeras installation and device availability.
+- Loads the `spy_volatility_timeseries_2005_2025.csv` dataset for demonstration purposes.
+- Creates an `ak.TimeseriesForecaster` with a very small search budget (`max_trials` and `epochs` kept small).
+- Trains models across 5 random seeds (`1, 6, 7, 9, 42`) and computes mean squared error (MSE) loss on validation data for each seed.
+- Saves MSE and validation loss across epochs for each seed to CSV. 
+- Evaluates the trained model on a test set and records test MSE for each seed.
+- Plots training and validation loss across epochs for the best seed.
+- Builds a 22-day sliding window across `x_test` and uses the best overall Keras model's `predict()` method to generate next-day volatility forecasts.
+- Plots a comparison of the best model's next-day volatility forecasts against actual values.
 - Exports the best discovered architecture as a standard Keras model.
-- Saves the exported model to disk.
 
 ---
 
 #### Key AutoKeras functionality demonstrated
 
-- `ak.ImageClassifier`
+- `ak.TimeseriesForecaster`
     - Automatically performs neural architecture search (NAS).
-    - Tries multiple CNN architectures.
+    - Tries multiple GRU and LSTM-based recurrent neural network architectures and tunes hyperparameters.
     - Selects the best model based on validation performance.
 - `fit()` / `evaluate()`
     - Standard training and evaluation workflow.
 - `export_model()`
-    - Converts the best AutoKeras pipeline into a reusable `tf.keras.Model`.
-- `model.save()`
-    - Saves the trained model in `.keras` format for reuse or deployment.
+    - Converts the best AutoKeras architecture into a reusable `tf.keras.Model`.
 
 ---
 
 #### Design notes
 
-- Training uses **very small datasets and few epochs** so the notebook runs quickly on CPU.
+- Training uses **few `max_trials` and epochs** so the notebook runs quickly on CPU.
 - Accuracy is not the objective here — demonstrating **correct API usage** is.
-- No project-specific code, datasets, or TSV pipelines are used in this notebook.
 
 ---
 
+### 2.2 `autokeras.example.ipynb` – Main Docker Experiment
 
-### 2.2 **AutoKeras.example.ipynb** – Main Docker experiment
+This is the core experimental pipeline designed to run inside Docker.
 
-This is the core experimental pipeline that would should run in Docker.
+It performs the following steps in order:
 
-It performs:
-1. Dataset loading using `lists/train.tsv`, `val.tsv`, `test.tsv`
-2. `tf.data` augmentation, including flips, brightness/contrast tweaks, and random rotations
-3. Baseline CNN training
-    - Trains on a subset (e.g. 2,000 train / 500 val / 500 test) for 5 epochs
-4. MobileNetV2 transfer learning
-    - Uses ImageNet-pretrained MobileNetV2 (include_top=False)
-    - Freezes the backbone; adds a small classification head
-    - Achieves much stronger performance (≈ 0.97 validation accuracy)
-5. AutoKeras “mini search” (CPU-friendly)
-    - Only 1 trial, 1 epoch, small subset
-    - Its main purpose is to demonstrate that the AutoKeras pipeline works inside Docker
-6. Evaluation
-    - `classification_report` and confusion matrix for all models
-    - Saved metrics and confusion matrices into `outputs/`
-7. Misclassification plots
-     - Visualizes mistakes for each model to highlight differences in behavior
-This notebook is designed to be reproducible on CPU and to finish in a reasonable amount of time.
+1. Data loading: Loads daily SPY ETF prices (2005–2025) and range-based volatility from `data/spy_volatility_timeseries_2005_2025.csv`.
+2. Feature preparation and walk-forward splitting: Computes `log_GK_variance` and builds three chronological expanding folds testing on 2020–2021, 2022–2023, and 2024–2025 (holding out the last 20% of each pre-test window for validation and fitting scalers strictly on training data).
+3. Econometric baselines: Evaluates Persistence, 22-Day Moving Average, and HAR Regression across all three folds using test RMSE (log volatility) and QLIKE loss.
+4. Experiment A (Walk-forward forecast evaluation): Runs `ak.TimeseriesForecaster` (`max_trials = 10`, `epoch_cap = 20`, `lookback = 22`) across 5 random seeds (`1, 6, 7, 9, 42`), compares results against the three baselines, and plots actual vs. predicted volatility trajectories.
+5. Experiment B (Search budget trade-offs): Evaluates `max_trials` budgets of `5`, `10`, and `20` across 5 seeds on Fold 3 (2024–2025), plotting RMSE versus search time and comparing forecast trajectories across budgets.
+6. Conclusions and future work: Summarizes accuracy-vs.-runtime findings, validation-overfitting behavior at higher trial budgets, and next steps.
 
-### 2.3 **AutoKeras.example.full_training.ipynb** – full Colab GPU run + Gradio app
-
-This notebook is meant to run on Google Colab (ideally Pro/Pro+) with a GPU.
-
-Here I:
-- Increase dataset size, epochs, and `max_trials` for AutoKeras
-- Use stronger augmentation and more aggressive search settings
-- Train:
-    - A deeper baseline CNN
-    - A stronger MobileNetV2 variant
-    - A much larger AutoKeras NAS search than in Docker
-- Save final reports and confusion matrices into `colab_outputs/`
-
-On top of that, I also built a small Gradio demo app:
-- Load a trained MobileNetV2 (or AutoKeras) model
-- Expose a simple gr.Interface
-- Let a user upload a product image
-- Show the predicted category and class probabilities
-
-The Gradio block is meant to run inside Colab only (because of the environment and GPU models).
-I kept the code in this notebook so that the anyone can:
-- See exactly how I wired the model into a tiny “app”, and
-- Re-run it to get the same interactive behaviour.
+Running the full search across all experiments from scratch takes a few hours on CPU. To inspect tables and regenerate plots without re-running the searches, use the `autokeras_utils.py` loader helpers (`load_experimentA_results()` and `load_experimentB_results()`) to read the saved CSV outputs from `time_series_forecaster_ex/`.
 
 ---
 
 ## 3. Dataset and Data Setup
 
-### 3.1 Dataset Source (Kaggle)
-The project uses:
+### 3.1 Dataset Source
 
-Fashion Product Images (Small)
-Kaggle link: https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small
+- Data consists of SPY ETF daily prices from 2005 to 2025 downloaded using [yfinance](https://github.com/ranaroussi/yfinance) [0.1.28], and saved to a CSV found at `data/spy_volatility_timeseries_2005_2025.csv` within this project.
+- `Log_return` and `GK_variance` were computed and added to the data file using `Open`, `High`, `Low`, and `Close` prices:
+  - `Log_return`: Daily logarithmic price return, measuring the day-over-day relative price change.
+  - `GK_variance`: Garman-Klass range-based variance estimator computed from daily Open, High, Low, and Close (OHLC) prices to capture intraday volatility.
+- The volatility time series includes `Date` as the index along with 6 columns: `Open`, `High`, `Low`, `Close`, `Log_return`, and `GK_variance`.
+- The function `build_volatility_timeseries()` in `autokeras_utils.py` can be called to re-create the time series inside the Docker container.
 
-The dataset is not small enough for GitHub, so the images themselves are not committed.
-Only the TSV lists and code are provided; you must download the images locally.
+### 3.2 Quick Data Sanity Check in Python (Docker)
 
-### 3.2 Required Local Structure (Docker)
-After downloading and extracting from Kaggle, arrange things like this:
+Inside the container, you can load the dataset and inspect its summary statistics with:
+
+```python
+import autokeras_utils as utils
+
+spy_df = utils.load_volatility_timeseries()
 ```
-UmdTask123_Fall2025_Fashion_Product_Image_Classification_AutoKeras/
-│
-├── images/            # put ALL JPGs here (flat, no subfolders)
-│   ├── 000001.jpg
-│   ├── 000002.jpg
-│   └── ...
-│
-├── lists/
-│   ├── train.tsv
-│   ├── val.tsv
-│   └── test.tsv
-│
-└── (rest of the project)
-```
-
-Important details:
-- Do not create extra subdirectories inside `images/`.
-- Filenames must match exactly what appears in lists/*.tsv.
-- `lists/*.tsv` use relative paths like:
-    - `images/12345.jpg<TAB>2`
-
-The TSV layout:
-```
-images/12345.jpg    2
-images/99871.jpg    0
-images/45012.jpg    4
-```
-Where the labels 0–5 correspond to:
-- 0 – Accessories
-- 1 – Apparel
-- 2 – Footwear
-- 3 – Free Items
-- 4 – Personal Care
-- 5 – Sporting Goods
-
-### 3.3 Quick Data Sanity Check in Python (Docker)
-Once `images/` and `lists/*.tsv` are set up, inside the container you can run:
-```
-from src.utils_data_io import tsv_to_tfds
-
-NUM_CLASSES = 6
-ds_train = tsv_to_tfds("lists/train.tsv", num_classes=NUM_CLASSES)
-for img, label in ds_train.take(1):
-    print(img.shape, label.numpy())
-```
-If the dataset is correctly placed, this runs without errors and prints something like:
-
-```
-(224, 224, 3)  2
-```
-If you see `NOT_FOUND: images/xxxxx.jpg`, it means:
-- `images/` are in the wrong directory,
-- filenames don’t match, or
-- `lists/*.tsv` paths were modified.
-
-### 3.4 Colab Data Setup for Full Training
-For `AutoKeras.example.full_training.ipynb` on Colab, I assume:
-- You upload the dataset as `images.zip` to your Google Drive.
-
-The notebook:
-- Mounts Google Drive
-- Unzips `images.zi`p into `/content/images/`
-- Reuses the same `lists/train.tsv`, `val.tsv`, `test.tsv` layout
-
-The final in-notebook structure looks like:
-```
-/content/
-│
-├── images/
-│   └── *.jpg
-│
-├── lists/
-│   ├── train.tsv
-│   ├── val.tsv
-│   └── test.tsv
-│
-└── colab_outputs/
-``` 
-This keeps the repo light while still giving a reproducible path for the full GPU experiments.
-
 ---
 
 ## 4. How to Run Everything in Docker
 
 You only need Docker and the local dataset. No Conda, no manual pip juggling.
 
-Step 1 – Build the Docker image
+### Step 1 – Build the Docker image
 From the project root:
+```bash
+./docker_build.sh
 ``` 
-bash docker/docker_build.sh
-``` 
-This uses `docker/Dockerfile` and installs all required packages (TensorFlow, AutoKeras, etc.).
+This uses `Dockerfile` and installs required versions of all packages (Python 3.10, TensorFlow/Keras 2.10, AutoKeras 1.1.0, etc.).
 
-Step 2 – Start JupyterLab inside the container
+### Step 2 – Start JupyterLab inside the container
 From the same root:
-``` 
-bash docker/docker_jupyter.sh
+```bash
+./docker_jupyter.sh
 ``` 
 
 This:
-- Starts a container named `msml610_fashion`,
-- Mounts the project folder into `/workspace`,
+- Starts a container named `umd_project_umdtask599_data605_fall2026_autokeras_project_description.jupyter`,
 - Launches JupyterLab on port 8888, and
-- Prints a URL with an authentication token in the terminal
-Open the `http://127.0.0.1:8888/...` link in your browser.
+- Prints a URL with an authentication token in the terminal.
+Open the `http://127.0.0.1:8888/...` or `http://localhost:8888/...` link in your browser.
 
-Step 3 – Run the notebooks
-Inside the Jupyter interface (root is `/workspace`):
-1. Run `AutoKeras.API.ipynb`
-- Verifies imports
-- Shows data loading helpers and model factories
-- Runs a very small sample just to prove the pipeline works
-2. Run `AutoKeras.example.ipynb``
-- This is the main Docker pipeline
-- Trains:
-    - baseline CNN
-    - MobileNetV2
-    - small AutoKeras search
-- Saves all metrics and confusion matrices to `outputs/`
-- Saves the trained models into `models/`
-You can optionally open the `.md` versions (`AutoKeras.API.md`, `AutoKeras.example.md`) if you prefer to read the narrative without executing code.
+### Step 3 – Run the notebooks
+
+Inside the Jupyter interface:
+
+1. Run `autokeras.API.ipynb`
+- Verifies imports and loads `data/spy_volatility_timeseries_2005_2025.csv`
+- Runs `ak.TimeseriesForecaster` with a small search budget to demonstrate the API workflow
+- Saves trial checkpoints, training histories, and Keras model to `time_series_forecaster_api/`
+- Saves loss and forecast plots to `plots/`
+
+2. Run `autokeras.example.ipynb`
+- Evaluates the three volatility baselines (Persistence, 22-Day Moving Average, and HAR Regression)
+- Runs Experiment A (walk-forward forecasts across 3 folds and 5 seeds) and Experiment B (search budget trade-offs for `max_trials = 5, 10, 20`)
+- Saves all run metrics, predictions, checkpoints, and exported models to `time_series_forecaster_ex/`
+- Saves trade-off and forecast comparison figures to `plots/`
 
 ---
 
 ## 5. Outputs & Models
 
-### 5.1 Outputs from Docker (`AutoKeras.example.ipynb`)
+### 5.1 Outputs from `autokeras.API.ipynb`
 
-After running the main notebook in Docker, you should see:
-``` 
-outputs/
-├── report_baseline.txt
-├── report_mobilenet.txt
-├── report_autokeras.txt
-├── confmat_baseline.png
-├── confmat_mobilenet.png
-├── confmat_autokeras.png
-``` 
-These text files contain the `classification_report` for each model.
-The PNGs are confusion matrices.
+After running the demo notebook in Docker, you should see:
+```
+time_series_forecaster_api/
+├── seed_1/                            # checkpoints and best model for seed 1
+├── seed_6/                            # checkpoints and best model for seed 6
+├── seed_7/                            # checkpoints and best model for seed 7
+├── seed_9/                            # checkpoints and best model for seed 9
+├── seed_42/                           # checkpoints and best model for seed 42
+└── seed_*_history.csv                 # training/validation loss history over epochs for each seed
+```
+The directories for each seed contain the KerasTuner checkpoints and exported best model for that seed, alongside 5 `seed_*_history.csv` files (`*` in `[1, 6, 7, 9, 42]`).
 
-Trained models:
-``` 
-models/
-├── mobilenetv2_fashion.keras           # best Docker MobileNetV2 model
-├── autokeras_best_docker.keras         # best AutoKeras model from Docker search
-└── (optional extra models)
-``` 
+Plots:
+```
+plots/
+├── api_TestActualVPredVolatility_BestSeed_9.png
+└── api_TrainVal_LossOverEpochs_BestSeed_9.png
+```
 
-### 5.2 Outputs from Colab (`AutoKeras.example.full_training.ipynb`)
+### 5.2 Outputs from `autokeras.example.ipynb`
 
-The full GPU run saves only lightweight text metrics (no 300MB .keras files in GitHub) into `colab_outputs/`:
-``` 
-colab_outputs/
-├── report_baseline_cnn.txt
-├── report_mobilenetv2.txt
-├── report_autokeras_colab.txt
-├── confmat_baseline_cnn.txt
-├── confmat_mobilenetv2.txt
-├── confmat_autokeras_colab.txt
-``` 
-These files are the ones I use to discuss final metrics , since they’re from the strongest GPU runs.
+After running the main experiment notebook in Docker, you should see:
+```
+time_series_forecaster_ex/
+├── Fold_*_trials10_seed*/             # 15 sub-directories for Experiment A (max_trials = 10)
+├── Fold_3_2024-2025_trials5_seed*/    # 5 sub-directories for Experiment B (max_trials = 5)
+├── Fold_3_2024-2025_trials20_seed*/   # 5 sub-directories for Experiment B (max_trials = 20)
+├── Fold_*_history.csv                 # per-run training/validation loss histories
+├── expA_*.csv                         # Experiment A run metrics, fold summaries, and predictions
+└── expB_*.csv                         # Experiment B run metrics, trade-off summaries, and predictions
+```
+Each `Fold_*` sub-directory contains the KerasTuner checkpoints and exported best model for that fold, `max_trials` budget, and seed:
+- `Fold_*_trials10_seed*`: created for folds in `[1_2020-2021, 2_2022-2023, 3_2024-2025]` and seeds in `[1, 6, 7, 9, 42]`
+- `Fold_3_2024-2025_trials5_seed*`: created for fold `3_2024-2025` and seeds in `[1, 6, 7, 9, 42]`
+- `Fold_3_2024-2025_trials20_seed*`: created for fold `3_2024-2025` and seeds in `[1, 6, 7, 9, 42]`
 
-The actual Colab models can be re-saved as `.keras` files if needed during a Colab session, but those files are too large to track comfortably in this shared repository.
-
----
-## 6. Gradio Demo (Colab)
-Inside `AutoKeras.example.full_training.ipynb`, I added a small Gradio app section:
-- It loads a trained model (typically the GPU-trained MobileNetV2 or AutoKeras best model).
-- It defines a prediction function that:
-    - takes an uploaded image,
-    - resizes and preprocesses it the same way as training,
-    - runs model.predict,
-    - maps the logits back to one of the six product categories.
-- It wraps this function in:
-``` 
-import gradio as gr
-
-iface = gr.Interface(
-    fn=predict_image,
-    inputs=gr.Image(type="filepath"),
-    outputs="label",
-    examples=[...]
-)
-iface.launch()
-``` 
-This is mainly to demonstrate how the model can be deployed in a very simple interactive way.
-Because it depends on GPU-trained weights and Colab’s environment, I keep this in the Colab notebook only.
-
-## 7. Screenshots
-
-### 7.1 Gradio App
-
-Below are three screenshots from the Gradio demo app I built in Colab.  
-I will attach both images here once added to the repository.
-
-#### Screenshot 1 – Upload + Predict Interface  
-![Gradio Screenshot 1](screenshots/gradio_app_1.png)
-
-#### Screenshot 2 – Example Prediction Output  
-![Gradio Screenshot 2](screenshots/gradio_app_2.png)
-
-#### Screenshot 3 – Example Prediction Output  
-![Gradio Screenshot 3](screenshots/gradio_app_3.png)
+Plots (five additional figures are saved to `plots/`):
+```
+plots/
+├── api_TestActualVPredVolatility_BestSeed_9.png
+├── api_TrainVal_LossOverEpochs_BestSeed_9.png
+├── ex_ExperimentA_Forecast_Fold_1_2020-2021.png
+├── ex_ExperimentA_Forecast_Fold_2_2022-2023.png
+├── ex_ExperimentA_Forecast_Fold_3_2024-2025.png
+├── ex_ExperimentB_Forecast_MaxTrials5_10_20.png
+└── ex_ExperimentB_RMSEvsSearchTime_MaxTrials5_10_20.png
+```
 
 ---
 
+## 6. Key References
 
-## 8. Quick Checklists
+- **AutoKeras (v1.1.0):** Keras Team. *AutoKeras GitHub Repository (Release 1.1.0)*. https://github.com/keras-team/autokeras/tree/1.1.0
+- **AutoKeras Paper:** Jin, H., Chollet, F., Song, Q., & Hu, X. (2023). AutoKeras: An AutoML Library for Deep Learning. *Journal of Machine Learning Research*, 24(6), 1–6. https://www.jmlr.org/papers/volume24/20-1355/20-1355.pdf
+- **HAR Volatility Model:** Corsi, F. (2009). A Simple Approximate Long-Memory Model of Realized Volatility. *Journal of Financial Econometrics*, 7(2), 174–196. https://doi.org/10.1093/jjfinec/nbp001
+- **QLIKE Loss & Volatility Evaluation:** Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. *Journal of Econometrics*, 160(1), 246–256. https://public.econ.duke.edu/~ap172/Patton_vol_proxies_JoE_2011.pdf
+- **Range-Based Volatility Estimators (Garman-Klass):** Portfolio Optimizer. (2023, September 20). *Range-Based Volatility Estimators: Overview and Examples of Usage*. https://portfoliooptimizer.io/blog/range-based-volatility-estimators-overview-and-examples-of-usage/#garman-klass-volatility-estimator
 
-### 8.1 Docker checklist
+*For full implementation and documentation references, see `autokeras.example.ipynb`.*
 
-Before running:
-- `images/` folder present locally with all Kaggle JPGs
-- `lists/train.tsv`, `val.tsv`, `test.tsv` in place
-- `lists/*.tsv` paths match filenames in `images/`
-- Docker is installed and working
-
-Run:
-``` 
-bash docker/docker_build.sh
-bash docker/docker_jupyter.sh
-``` 
-Then open notebooks and run all cells.
-
-### 8.2 Colab checklist
-
-For `AutoKeras.example.full_training.ipynb`:
-- Upload `images.zip` to Google Drive
-- Open the notebook in Colab
-- Make sure runtime is GPU
-- Run all cells; the notebook will:
-    - unzip images
-    - run full CNN / MobileNetV2 / AutoKeras pipelines
-    - save text outputs into `/content/colab_outputs/` (mirrored to repo as `colab_outputs/`)
-
----
-
-## 9. Relationship Between Notebooks (Short Table)
-
-| Notebook                                | Environment | Purpose                                       |
-| --------------------------------------- | ----------- | --------------------------------------------- |
-| `AutoKeras.API.ipynb`                   | Docker/CPU  | Demonstrate data + model API in a small demo  |
-| `AutoKeras.example.ipynb`               | Docker/CPU  | Main experimental pipeline (baseline, TL, AK) |
-| `AutoKeras.example.full_training.ipynb` | Colab GPU   | Large AutoKeras search + Gradio demo          |
 
