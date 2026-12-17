@@ -1041,11 +1041,12 @@ for cost, rows in robustness.groupby(level = "cost_bps"):
 #     exceptions are seed 0 in 2022, at 0 and at 25 basis points, so the 15 of
 #     15 of Cell 4.3 holds for 13 of the 15 (cost, seed) runs
 # - Compare the slopes from 0 to 25 basis points
-#   - Observe each strategy lose about 0.01: the drops of the baselines are
-#     exact, since they have no seed
-#   - Observe the drop of `NGOpt`, 0.010, below the noise of comparing two
-#     5-seed means, $\sqrt{0.019^2 / 5 + 0.024^2 / 5} = 0.014$: too small to
-#     measure with 5 seeds
+#   - Observe the baselines and `NGOpt` lose about 0.01 and `RandomSearch`
+#     about 0.02: the drops of the baselines are exact, since they have no
+#     seed
+#   - Observe both drops of the optimizers below the noise of comparing two
+#     5-seed means: $\sqrt{0.019^2 / 5 + 0.024^2 / 5} = 0.014$ for `NGOpt`
+#     and 0.025 for `RandomSearch`, too small to measure with 5 seeds
 #   - Observe the turnover of `NGOpt` stay between 0.54 and 0.59 a year at
 #     every cost: at 25 basis points, trading 0.6 of the portfolio a year
 #     costs 0.15% a year, too little to change what the search picks

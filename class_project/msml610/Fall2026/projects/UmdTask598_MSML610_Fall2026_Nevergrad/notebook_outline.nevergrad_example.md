@@ -648,8 +648,9 @@ selectors, cost_bps, num_train_years)`
   - Observe it below `NGOpt` with the same seed for every seed and cost, with
     about twice the spread, and its fronts smaller in 223 of 225 comparisons
 - Compare the slopes from 0 to 25 basis points
-  - Observe each strategy lose about 0.01: the drop of `NGOpt` is below the
-    noise of comparing two 5-seed means (0.014), and its turnover stays
+  - Observe the baselines and `NGOpt` lose about 0.01 and `RandomSearch`
+    about 0.02: both drops of the optimizers are below the noise of comparing
+    two 5-seed means (0.014 and 0.025), and the turnover of `NGOpt` stays
     between 0.54 and 0.59 a year
 - Compare the lead with the noise of the test years
   - Observe a standard error of 0.21 across the 15 test years, with `NGOpt`
