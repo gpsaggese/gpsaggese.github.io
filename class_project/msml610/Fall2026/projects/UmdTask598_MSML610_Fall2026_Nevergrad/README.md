@@ -117,6 +117,23 @@
   - On an empty cache, Cells 4.2 and 4.3 run their optimizations one after the
     other, and Cells 6.1, 7.1, and 7.2 run theirs in 10 parallel processes; each
     prints how many runs were missing
+  - The first run computes 512 optimizations; the times below were measured on
+    Docker Desktop with 14 CPUs, while other jobs ran during Cells 6.1 and 7.2
+
+    | Cell           | Runs computed | Processes | Measured time |
+    | :------------- | ------------: | --------: | ------------: |
+    | 4.2            |             3 |         1 |       1.3 min |
+    | 4.3            |            29 |         1 |      26.8 min |
+    | 6.1            |           420 |        10 |      66.8 min |
+    | 7.1            |            30 |        10 |       5.6 min |
+    | 7.2            |            30 |        10 |      41.3 min |
+    | Whole notebook |           512 |           |       142 min |
+
+  - On an empty cache, Cells 4.3, 6.1, 7.1, and 7.2 also print Nevergrad
+    warnings to stderr: "BadLossWarning: Updating fitness with inf value" and
+    "LossTooLargeWarning: Clipping very high value inf"
+    - They are harmless: every loss of every run is finite, and the inf is a
+      score that Nevergrad's tracker of the Pareto front gives some candidates
   - With a full cache, the notebook runs in about 7 minutes
 - Delete `data/fronts/` after changing the optimizer code: the file names hold
   every input of a run, but not the code
@@ -350,6 +367,8 @@
   2006-02-07 to 2025-12-31, in 15 folds
 - Fixed seeds: seed 0 for the main runs and the bonuses, seeds 0-4 for the
   robustness sweep, all through `param.random_state`
+- Checked: a run of the example notebook on an empty cache rebuilt all 1,024
+  cached files byte for byte, and printed the same numbers
 
 # Course Claude Skills Used
 
@@ -511,7 +530,7 @@
   - Read code: 20
   - Read tests: 40
 - `Mins` is the time to read a whole file top to bottom at the speed of its kind
-  - Total to read every file once: 732 mins, about 12 hours
+  - Total to read every file once: 733 mins, about 12 hours
 - The kinds come in this order: code, doc, test, data. Inside each kind, the
   rows are in reading order:
   - **Code**: bottom up in the import graph, then the entry points in run order
@@ -538,7 +557,7 @@
 | [ ]  | [`docker_exec.sh`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/docker_exec.sh)                                                                                                           | code |   `25` |   `2` | no      | [`docker_scripts.README.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/docker_scripts.README.md)                           | -                                                                                                                                             |
 | [ ]  | [`docker_clean.sh`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/docker_clean.sh)                                                                                                         | code |   `26` |   `2` | no      | [`docker_scripts.README.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/docker_scripts.README.md)                           | -                                                                                                                                             |
 | [ ]  | [`docker_push.sh`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/docker_push.sh)                                                                                                           | code |   `25` |   `2` | no      | [`docker_scripts.README.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/docker_scripts.README.md)                           | -                                                                                                                                             |
-| [ ]  | [`README.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/README.md)                                                                                                                     | doc  |  `582` |  `20` | yes     | -                                                                                                                                                               | -                                                                                                                                             |
+| [ ]  | [`README.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/README.md)                                                                                                                     | doc  |  `601` |  `21` | yes     | -                                                                                                                                                               | -                                                                                                                                             |
 | [ ]  | [`in_60_mins.Nevergrad.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/in_60_mins.Nevergrad.md)                                                                                         | doc  |   `76` |   `3` | no      | -                                                                                                                                                               | -                                                                                                                                             |
 | [ ]  | [`Docs/PROJECT_PLAN.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/Docs/PROJECT_PLAN.md)                                                                                               | doc  |  `476` |  `16` | no      | -                                                                                                                                                               | -                                                                                                                                             |
 | [ ]  | [`Docs/M01_Repo_Issue_and_Template_Setup.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/Docs/M01_Repo_Issue_and_Template_Setup.md)                                                     | doc  |   `78` |   `3` | no      | -                                                                                                                                                               | -                                                                                                                                             |
@@ -566,7 +585,7 @@
 | [ ]  | [`data_provenance_rf.json`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/data_provenance_rf.json)                                                                                         | data |    `6` |   `1` | no      | [`data_quality.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/data_quality.md)                                             | -                                                                                                                                             |
 | [ ]  | [`data_provenance_french.json`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/data_provenance_french.json)                                                                                 | data |    `6` |   `1` | no      | [`data_quality.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/data_quality.md)                                             | -                                                                                                                                             |
 | [ ]  | [`nevergrad.API.ipynb`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/nevergrad.API.ipynb)                                                                                                 | data | `1654` |   `-` | no      | [`README.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/README.md)                                                         | -                                                                                                                                             |
-| [ ]  | [`nevergrad.example.ipynb`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/nevergrad.example.ipynb)                                                                                         | data | `7667` |   `-` | yes     | [`notebook_outline.nevergrad_example.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/notebook_outline.nevergrad_example.md) | -                                                                                                                                             |
+| [ ]  | [`nevergrad.example.ipynb`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/nevergrad.example.ipynb)                                                                                         | data | `7667` |   `-` | no      | [`notebook_outline.nevergrad_example.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/notebook_outline.nevergrad_example.md) | -                                                                                                                                             |
 
 - **Skipped**:
   - `docker_build.version.log`: a build log, see
