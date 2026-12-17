@@ -326,7 +326,14 @@
 | Sri Ramm Sekar Sasirekha | srirammsekarsasirekha@gmail.com | ssramm69@umd.edu             | SriRammSS              | Counterfactual attribution                 |
 | Heanh Sok                | heanhsok@gmail.com              | -                            | heanhsok               | Noesis, AI Sw Eng Book, Process            |
 | Harshit Gadge            | harshit.gadge.hg@gmail.com      | hgadge@umd.edu               | HarshitGadge           | Process, Blog tutorials                    |
-| Krishna Taduri           | -                               | -                            | tkpratardan            | Tyrn.dev                                   |
+| Krishna Taduri           | k.p.taduri@gmail.com            | -                            | tkpratardan            | Tyrn.dev                                   |
+
+- **Mailing lists** (Superhuman `To*` snippets of the `umd` account)
+  - `ToBlog`: Ameer Shaik, Ibrahim Ahmed, Linu Teresa
+  - `ToNoesis`: Giles Greene, Lucas Caicedo, Javin Ahuja
+  - `ToTAs`: Dev Trusharkumar Shah, Ameer Shaik
+  - `ToTymes`: Vedanshu Joshi, Samarth KaPatel
+  - `ToTyrn`: Krishna Taduri
 
 - [ ] @gilesgreene
 - [ ] @Delvitron1019
