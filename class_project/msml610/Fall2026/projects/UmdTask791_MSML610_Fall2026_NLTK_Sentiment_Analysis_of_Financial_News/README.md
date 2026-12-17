@@ -1,162 +1,143 @@
+# Sentiment Analysis of Financial News with NLTK
 
-# Financial News Sentiment Analysis Using NLTK and Machine Learning
+- Classify financial news headlines as negative, neutral, or positive
+- Compare a lexicon-based analyzer (VADER) with classifiers trained on labeled
+  headlines
+- Follow Project 2 of the
+  [NLTK project description](../../../../project_descriptions/MSML610/NLTK_Project_Description.md)
 
-## Project Overview
+## Quick Start
 
-This MSML610 project studies sentiment classification in financial news headlines. The goal is to classify headlines as positive, negative, or neutral and compare traditional machine learning methods with a lexicon-based sentiment approach.
+- Requirements: Git and a running Docker engine, e.g., Docker Desktop
+- Clone the repository with its submodule, and go to the project directory:
 
-The project uses the Financial PhraseBank dataset and evaluates models using accuracy and macro F1-score. The main focus is to understand how different text representations and classification methods perform on financial language.
+  ```bash
+  > git -c url."https://github.com/".insteadOf=git@github.com: clone --recursive https://github.com/gpsaggese/gpsaggese.github.io.git umd_classes1
+  > cd umd_classes1/class_project/msml610/Fall2026/projects/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News
+  ```
 
-## Dataset
+  - The `-c` option downloads the submodule through HTTPS, so no SSH key is needed
 
-The Financial PhraseBank dataset contains 4,836 labeled financial news headlines used in this project.
+- Build the Docker image:
 
-The data was divided using a stratified 80/20 split:
+  ```bash
+  > ./docker_build.sh
+  ```
 
-| Split | Headlines |
-| --- | ---: |
-| Training | 3,868 |
-| Testing | 968 |
-| Total | 4,836 |
+  - The script ends with `SUCCESS`, and saves the versions of the packages in
+    `docker_build.version.log`
 
-The three sentiment classes are positive, negative, and neutral.
+- Start Jupyter in the container:
 
-## Methods
+  ```bash
+  > ./docker_jupyter.sh
+  ```
 
-The project compares six approaches:
+- Open the address printed by the script, and run the notebooks in this order:
+  1. `*.API.ipynb`: the NLTK functions on a few headlines
+  2. `*.example.ipynb`: the full experiment on the dataset
 
-1. Majority-class baseline
-2. VADER sentiment analysis
-3. Multinomial Naive Bayes
-4. TF-IDF with Logistic Regression
-5. TF-IDF with Linear SVM
-6. Tuned Linear SVM
-
-The machine learning models use text features extracted from financial headlines. The tuned Linear SVM is evaluated using the same held-out test set as the other approaches.
-
-## Results
-
-| Model | Accuracy | Macro F1 |
-| --- | ---: | ---: |
-| Majority-class baseline | 59.40% | 0.2484 |
-| VADER | 54.44% | 0.4947 |
-| Naive Bayes | 65.08% | 0.6146 |
-| Logistic Regression | 77.07% | 0.7275 |
-| Linear SVM | 77.58% | 0.7307 |
-| Tuned Linear SVM | 78.82% | 0.7427 |
-
-The tuned Linear SVM achieved the highest accuracy and macro F1-score among the evaluated approaches.
-
-VADER performed less accurately than the trained machine learning models. This suggests that a general sentiment lexicon may have difficulty interpreting some financial headlines.
-
-## Data Leakage Check
-
-The project also examines possible overlap between training and testing headlines.
-
-No exact matches were found after normalizing the headlines. Nine possible near-duplicate cases were identified.
-
-After excluding these cases from the test set, the tuned model achieved:
-
-- Accuracy: 78.73%
-- Macro F1-score: 0.7424
-
-The small difference suggests that these possible near-duplicates did not substantially affect the reported performance.
+- The notebooks download the dataset and the NLTK data, so they need an Internet
+  connection
+  - No Kaggle account is needed
+- For the other Docker commands see `docker_scripts.README.md`
 
 ## Project Files
 
-The project directory contains:
+- The names of the notebooks and of the utils module start with the name of the
+  project directory
 
-- `*.API.ipynb`: Notebook for API exploration.
-- `*.example.ipynb`: Main sentiment analysis experiments and results.
-- `*_utils.py`: Reusable text processing and evaluation functions.
-- `test/`: Unit tests for the utility functions.
-- `Dockerfile`: Container configuration.
-- `requirements.txt`: Python dependencies.
-- `docker_build.sh`: Script for building the project container.
-- `docker_jupyter.sh`: Script for launching Jupyter.
-- `docker_scripts.README.md`: General Docker setup documentation.
+| File | Content |
+| :--- | :--- |
+| `*.API.ipynb` | Tokenization, lemmatization, `FreqDist`, VADER, and Naive Bayes |
+| `*.example.ipynb` | Experiment, plots, error analysis, and leakage checks |
+| `*.API.py`, `*.example.py` | Jupytext copies of the notebooks |
+| `*_utils.py` | Data, preprocessing, models, evaluation, and plots |
+| `test/test_financial_sentiment_utils.py` | Unit tests of the utils module |
+| `test/test_docker_nltk_sentiment.py` | Build the image and run both notebooks |
+| `requirements.txt` | Python packages with fixed versions |
+| `paper/` | Research paper |
 
-## Requirements
+## Dataset
 
-The project uses Python and the following packages:
+- The project uses the
+  [Financial PhraseBank dataset](https://www.kaggle.com/datasets/ankurzing/sentiment-analysis-for-financial-news)
+  with 4,846 labeled headlines
+- The cleaning leaves 4,836 headlines
+  - It removes the headlines that have two different labels
+  - It keeps one copy of the other repeated headlines
+- The split is stratified, with a fixed random seed
 
-- nltk
-- scikit-learn
-- kagglehub
-- ipywidgets
-- matplotlib
-- numpy
-- pandas
-- seaborn
-- tqdm
+| Split | Headlines |
+| :--- | ---: |
+| Training | 3,868 |
+| Test | 968 |
+| Total | 4,836 |
 
-The main experiments are provided in Jupyter notebooks.
+## Methods
 
-## Running the Project
+| Model | Input | Training |
+| :--- | :--- | :--- |
+| Majority-class baseline | None | Most frequent label |
+| VADER | Raw headline | None, it uses a lexicon |
+| NLTK `NaiveBayesClassifier` | Presence of the preprocessed words | Labeled headlines |
+| Logistic Regression | TF-IDF of single words and pairs | Labeled headlines |
+| Linear SVM | TF-IDF of single words and pairs | Labeled headlines |
+| Tuned Linear SVM | TF-IDF, with tuned parameters | Grid search with 5 folds |
 
-Clone the repository and navigate to the project directory.
+- The preprocessing for Naive Bayes uses NLTK
+  - Tokenize and lowercase
+  - Remove the numbers, the punctuation, and the stopwords, but keep the negations
+  - Lemmatize with WordNet
+- The grid search uses only the training data
+- The metrics are accuracy and macro F1
+  - Macro F1 gives the same weight to each class, so it is the main metric for this
+    imbalanced dataset
 
-From the repository root, set the project path:
+## Results
 
-```bash
-PROJECT_DIR="class_project/msml610/Fall2026/projects/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News"
-cd "$PROJECT_DIR"
-```
+- All the models are evaluated on the same 968 test headlines
 
-Install the Python dependencies:
+| Model | Accuracy | Macro F1 |
+| :--- | ---: | ---: |
+| Tuned Linear SVM | 78.82% | 0.7427 |
+| Linear SVM | 77.58% | 0.7307 |
+| Logistic Regression | 77.07% | 0.7275 |
+| Naive Bayes | 65.08% | 0.6146 |
+| VADER | 54.44% | 0.4947 |
+| Majority-class baseline | 59.40% | 0.2484 |
 
-```bash
-python -m pip install -r requirements.txt
-```
+- The tuned Linear SVM has the highest accuracy and macro F1
+- VADER has a lower accuracy than the baseline, but a higher macro F1
+  - A general lexicon can miss the meaning of financial statements
 
-Launch Jupyter Lab:
+### Leakage Check
 
-```bash
-jupyter lab
-```
+- No test headline is also in the training data, after normalizing case and
+  whitespace
+- Nine test headlines are near-duplicates of a training headline
+- Without them the tuned Linear SVM has 78.73% accuracy and 0.7424 macro F1, so
+  their effect on the results is small
 
-Open the notebook ending in `.example.ipynb` and execute its cells in order.
+## Tests
 
-The notebook retrieves the dataset through the configured data-loading workflow. Internet access may be required for the initial download.
+- Run the unit tests of the utils module inside the container, from the
+  project directory:
 
-### Docker
+  ```bash
+  > PROJECT_DIR=/git_root/$(git rev-parse --show-prefix)
+  > ./docker_cmd.sh "pytest ${PROJECT_DIR}test/test_financial_sentiment_utils.py"
+  ```
 
-The project includes Docker configuration and scripts inherited from the course template.
+- Run both notebooks from top to bottom inside the container:
 
-For the detailed container setup and available commands, refer to `docker_scripts.README.md`.
-
-On macOS, the course scripts may select Apple's container engine by default. To request Docker Desktop explicitly, set:
-
-```bash
-export DOCKER_ENGINE=docker
-```
-
-Container execution will be verified separately as part of the final reproducibility checks.
-
-## Testing
-
-The utility functions have unit tests covering headline cleaning, normalization, evaluation, and model comparison.
-
-From the project directory, run:
-
-```bash
-python -m unittest discover -s test -p "test_financial_sentiment_utils.py" -v
-```
-
-Seven unit tests passed during Phase 2 development.
+  ```bash
+  > ./docker_cmd.sh "cd $PROJECT_DIR && jupyter nbconvert --execute --to html --output-dir /tmp *.ipynb"
+  ```
 
 ## Limitations
 
-The dataset is relatively small and contains labeled financial headlines rather than full articles.
-
-The results reflect performance on the selected train and test split. They do not establish how well the models would perform on financial news collected in a different period or from another source.
-
-The project focuses on three-class sentiment classification. It does not attempt to predict stock prices or investment returns.
-
-## Conclusion
-
-The experiments show that traditional machine learning methods can provide useful results for financial headline sentiment classification.
-
-Among the tested approaches, the tuned Linear SVM performed best, achieving 78.82% accuracy and a macro F1-score of 0.7427.
-
-Future work could explore additional financial datasets, alternative text representations, and evaluation on news from different time periods.
+- The dataset has short headlines and not full articles, and few of them are negative
+- The results come from one split of one dataset, so they do not show how the models
+  work on other sources or time periods
+- The project classifies sentiment, and does not predict prices or returns

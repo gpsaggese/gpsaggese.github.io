@@ -1,0 +1,38 @@
+% ##############################################################################
+\section{Limitations}
+\label{sec:limitations}
+
+The results have the following limits:
+
+\begin{itemize}
+  \item \textbf{One outcome per task on SWE-bench Verified}: the public results have
+    one outcome per agent and task, so the intervals of this paper cover the noise of
+    one run over the sampled tasks, but they cannot say how much of it comes from the
+    runs. Repeated runs on this benchmark \cite{bjarnason2026randomness} show that the
+    part of the runs is not negligible.
+  \item \textbf{Small open models}: run luck was measured on models with 1.3 to 8
+    billion parameters that write short Python functions. Larger agents with long
+    sequences of tool calls can have a different run share.
+  \item \textbf{Related benchmarks}: transfer was measured between HumanEval+ and
+    MBPP+, two benchmarks of short Python functions. Transfer between SWE-bench
+    Verified and these benchmarks was not tested, since the same agents are not scored
+    on both.
+  \item \textbf{Prompt variants, not scaffolds}: the selection experiment uses 20
+    prompts of one small model. A search over scaffolds changes tools and control flow,
+    and can try hundreds of variants.
+  \item \textbf{Corrections depend on the setting}: the paired rule assumes near-equal
+    candidates. On a leaderboard of unequal agents it corrects too much, and no other
+    correction was within 1 point.
+  \item \textbf{Tasks as a sample}: the tasks of SWE-bench Verified come from 12
+    repositories, and tasks of the same repository can be correlated. The intervals
+    treat the tasks as independent, so they can be too narrow. Standard errors that
+    account for groups of related questions exist \cite{miller2024errorbars}, but
+    they were not used here.
+  \item \textbf{Standard bootstrap for ranks}: the rank intervals are approximate,
+    since the standard bootstrap can be inconsistent for ranks
+    \cite{hall2009ranking}. The simulations check how often the true order is
+    recovered, but not the coverage of the rank intervals.
+  \item \textbf{Submissions, not models}: a submission to SWE-bench Verified is a
+    model with a scaffold, so the tests compare systems. A ranking of systems can be
+    reliable when the ranking of their models is not \cite{hardy2026reliability}.
+\end{itemize}
