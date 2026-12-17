@@ -49,6 +49,7 @@ class Agent:
         """
         Initialize the agent.
 
+        
         :param sigma: standard deviation of the signal noise
         :param bias: systematic shift of the signal toward `+1`
         :param weight: voting weight used by a `weighted` committee
