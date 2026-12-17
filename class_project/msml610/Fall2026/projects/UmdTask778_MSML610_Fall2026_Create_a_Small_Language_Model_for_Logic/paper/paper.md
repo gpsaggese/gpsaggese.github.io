@@ -165,14 +165,16 @@ Every training example with a 13-gram overlap with any evaluation set was
 removed (2,056 FineMath documents among them), and exact evaluation prompts
 are excluded from the fine-tuning pools. The corpus has 6.92B training tokens;
 the shares keep every source at about four passes or fewer for the largest
-model, where repeated data still helps [@muennighoff2023dataconstrained].
+model, where repeated data is nearly as useful as new data
+[@muennighoff2023dataconstrained].
 The tokenizer is a byte-level BPE with 32,763 tokens, one token per digit, and
 reserved tokens for logic symbols.
 
 ## Evaluation
 
-The real benchmarks are GSM8K test (1,319 problems), SVAMP (300)
-[@patel2021svamp], MATH-500 (500) [@hendrycks2021math] with 1,024 new tokens,
+The real benchmarks are GSM8K test (1,319 problems), the 300-problem test split
+of SVAMP's 1,000 problems [@patel2021svamp], MATH-500, the 500-problem subset of
+MATH [@hendrycks2021math] chosen by @lightman2023verify, with 1,024 new tokens,
 and ProofWriter [@tafjord2021proofwriter] with 350 problems per proof depth from
 0 to 5. Our first ProofWriter set used the first 2,000 test rows, which are all
 depth 0; the stratified set replaced it. Thirteen synthetic test sets (500
@@ -374,11 +376,12 @@ literature: TinyStories reports coherent stories below 10M parameters, while
 reliable multi-step reasoning needed about 50M here. Tasks, data and metrics
 differ, so this suggests, but does not show, that reasoning needs more capacity
 than fluent narration. The project idea also names a Python variant, which we
-did not train. The closest published point is phi-1 [@gunasekar2023textbooks], a
-1.3B code model chosen for its scale, not found by a size sweep, so it bounds the
-size needed for code from above and gives no minimum. We therefore cannot say
-whether restricting the domain shrinks the model equally for language, math and
-code: we have a small-model point for the first two only.
+did not train. The closest published points are phi-1 [@gunasekar2023textbooks],
+a 1.3B code model, and phi-1-small, a 350M model trained with the same pipeline
+that reaches 45% on HumanEval against 50.6% for phi-1. Two sizes are not a
+sweep, so they bound the size needed for code from above and give no minimum.
+We therefore cannot say whether restricting the domain shrinks the model equally
+for language, math and code: we have a small-model point for the first two only.
 
 ## What Each Stage Adds
 
