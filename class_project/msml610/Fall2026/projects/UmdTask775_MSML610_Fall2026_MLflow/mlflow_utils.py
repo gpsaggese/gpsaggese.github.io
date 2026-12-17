@@ -24,7 +24,9 @@ from typing import Any, Dict, List, Optional, Tuple
 import arch
 import matplotlib.pyplot as plt
 import mlflow
+import mlflow.models
 import mlflow.pyfunc
+import mlflow.sklearn
 import numpy as np
 import pandas as pd
 import sklearn.ensemble
@@ -110,7 +112,11 @@ def compute_realized_vol(log_ret: pd.Series, window: int) -> pd.Series:
 
 
 def build_vol_dataset(
-    prices: pd.Series, vix: pd.Series, *, horizon: int = 5
+    prices: pd.Series,
+    vix: pd.Series,
+    *,
+    horizon: int = 5,
+    keep_last_days: bool = False,
 ) -> pd.DataFrame:
     """
     Build the table of features and target to forecast next-week volatility.
@@ -129,7 +135,10 @@ def build_vol_dataset(
     :param prices: daily close prices of the S&P 500
     :param vix: daily close of the VIX
     :param horizon: number of days in the target window
-    :return: table without missing values, indexed by date
+    :param keep_last_days: keep the last `horizon` days, which have the
+        features but not yet the target, e.g., to forecast the next week
+    :return: table indexed by date, without missing values (except the target
+        of the last days if `keep_last_days`)
     """
     df = pd.DataFrame({"price": prices})
     # Align the VIX on the S&P 500 trading days, carrying forward the last value
@@ -145,7 +154,10 @@ def build_vol_dataset(
     df["target"] = compute_realized_vol(df["log_ret"], window=horizon).shift(
         -horizon
     )
-    df = df.dropna()
+    if keep_last_days:
+        df = df.dropna(subset=["vix", "log_ret", "rv_d", "rv_w", "rv_m"])
+    else:
+        df = df.dropna()
     return df
 
 
@@ -217,6 +229,25 @@ def qlike(y_true: pd.Series, y_pred: pd.Series) -> float:
     """
     ratio = (y_true**2) / (y_pred**2)
     return float(np.mean(ratio - np.log(ratio) - 1))
+
+
+def mincer_zarnowitz(y_true: pd.Series, y_pred: pd.Series) -> Dict[str, float]:
+    """
+    Run the Mincer-Zarnowitz regression of the realized on the forecast vol.
+
+    The regression is `y_true = a + b * y_pred + error`:
+    - Unbiased forecasts have `a` close to 0 and `b` close to 1
+    - `R^2` measures how much of the variation of the realized volatility the
+      forecasts explain
+
+    :param y_true: realized volatility
+    :param y_pred: forecast volatility, aligned with `y_true`
+    :return: dict with the intercept `mz_a`, the slope `mz_b`, and `mz_r2`
+    """
+    b, a = np.polyfit(y_pred, y_true, deg=1)
+    resid = y_true - (a + b * y_pred)
+    r2 = 1 - np.sum(resid**2) / np.sum((y_true - y_true.mean()) ** 2)
+    return {"mz_a": float(a), "mz_b": float(b), "mz_r2": float(r2)}
 
 
 # #############################################################################
@@ -321,6 +352,10 @@ class GarchVolModel:
     """
     Forecast the volatility with a GARCH(1,1) model of the daily returns.
 
+    With `o=1` it is the GJR-GARCH(1,1,1) model, where negative returns
+    increase the variance more than positive returns of the same size (the
+    leverage effect).
+
     - `fit()` estimates the GARCH parameters on the returns of the train period
     - `predict()` keeps these parameters fixed and filters the returns up to
       each test day `t`, then forecasts the variance of days `t+1` to
@@ -328,15 +363,16 @@ class GarchVolModel:
       the target
     """
 
-    name = "garch"
-
-    def __init__(self, horizon: int = 5) -> None:
+    def __init__(self, horizon: int = 5, o: int = 0) -> None:
         """
         Build the model.
 
         :param horizon: number of days in the target window
+        :param o: order of the asymmetric term, 0 for GARCH and 1 for GJR-GARCH
         """
+        self.name = "garch" if o == 0 else "gjr_garch"
         self.horizon = horizon
+        self.o = o
         self.params_: Optional[pd.Series] = None
 
     def fit(self, train: pd.DataFrame) -> "GarchVolModel":
@@ -348,7 +384,12 @@ class GarchVolModel:
         """
         # `arch` works better with returns in percent than in fractions.
         model = arch.arch_model(
-            100 * train["log_ret"], mean="Constant", vol="GARCH", p=1, q=1
+            100 * train["log_ret"],
+            mean="Constant",
+            vol="GARCH",
+            p=1,
+            o=self.o,
+            q=1,
         )
         res = model.fit(disp="off")
         self.params_ = res.params
@@ -364,7 +405,9 @@ class GarchVolModel:
         """
         hdbg.dassert_is_not(self.params_, None, "Call fit() before predict()")
         rets = 100 * history.loc[: test_idx[-1], "log_ret"]
-        model = arch.arch_model(rets, mean="Constant", vol="GARCH", p=1, q=1)
+        model = arch.arch_model(
+            rets, mean="Constant", vol="GARCH", p=1, o=self.o, q=1
+        )
         res = model.fix(self.params_)
         # One forecast per day from the first test day, each for the next
         # `horizon` days.
@@ -381,7 +424,12 @@ class GarchVolModel:
 
         :return: dict of parameters
         """
-        params: Dict[str, Any] = {"p": 1, "q": 1, "horizon": self.horizon}
+        params: Dict[str, Any] = {
+            "p": 1,
+            "o": self.o,
+            "q": 1,
+            "horizon": self.horizon,
+        }
         if self.params_ is not None:
             # MLflow param names can't contain brackets (e.g., "alpha[1]").
             params.update(
@@ -397,7 +445,7 @@ def get_model(name: str) -> Any:
     """
     Build a volatility model from its name.
 
-    :param name: one of "persistence", "har", "gbr", "garch"
+    :param name: one of "persistence", "har", "gbr", "garch", "gjr_garch"
     :return: an unfitted model with `fit()`, `predict()`, and `get_params()`
     """
     if name == "persistence":
@@ -411,10 +459,15 @@ def get_model(name: str) -> Any:
             n_estimators=200, max_depth=2, learning_rate=0.05, random_state=0
         )
         model = SklearnVolModel("gbr", estimator, FEATURES)
+    elif name == "gjr_garch":
+        model = GarchVolModel(o=1)
     else:
         hdbg.dassert_eq(name, "garch", "Unknown model")
         model = GarchVolModel()
     return model
+
+
+MODEL_NAMES = ["persistence", "har", "gbr", "garch", "gjr_garch"]
 
 
 # #############################################################################
@@ -489,16 +542,20 @@ class GarchPyfunc(mlflow.pyfunc.PythonModel):
       days `t+1` to `t+horizon`
     """
 
-    def __init__(self, params: Dict[str, float], horizon: int = 5) -> None:
+    def __init__(
+        self, params: Dict[str, float], horizon: int = 5, o: int = 0
+    ) -> None:
         """
         Store the fitted parameters of the GARCH model.
 
         :param params: parameters from `GarchVolModel.params_`
         :param horizon: number of days in the forecast window
+        :param o: order of the asymmetric term, 0 for GARCH and 1 for GJR-GARCH
         """
         # Store plain floats, which are easy to save.
         self.params = {k: float(v) for k, v in params.items()}
         self.horizon = horizon
+        self.o = o
 
     def predict(
         self, context: Any, model_input: pd.DataFrame, params: Any = None
@@ -513,12 +570,79 @@ class GarchPyfunc(mlflow.pyfunc.PythonModel):
         :return: forecasts, one per input row, in annualized percent
         """
         rets = 100 * model_input["log_ret"].reset_index(drop=True)
-        model = arch.arch_model(rets, mean="Constant", vol="GARCH", p=1, q=1)
+        model = arch.arch_model(
+            rets, mean="Constant", vol="GARCH", p=1, o=self.o, q=1
+        )
         res = model.fix(pd.Series(self.params))
         fcst = res.forecast(start=0, horizon=self.horizon, reindex=False)
         var_sum = fcst.variance.sum(axis=1)
         vol = np.sqrt(_TRADING_DAYS / self.horizon * var_sum)
         return vol.to_numpy()
+
+
+class PersistencePyfunc(mlflow.pyfunc.PythonModel):
+    """
+    Package the persistence baseline as an MLflow `pyfunc` model.
+
+    - Input: a DataFrame with the column `rv_w`, the last-week volatility
+    - Output: the same values, as forecasts of the next-week volatility
+    """
+
+    def predict(
+        self, context: Any, model_input: pd.DataFrame, params: Any = None
+    ) -> np.ndarray:
+        """
+        Forecast the next-week volatility as the last-week one.
+
+        :param context: MLflow context, unused
+        :param model_input: DataFrame with the column `rv_w`
+        :param params: MLflow inference params, unused
+        :return: forecasts, one per input row
+        """
+        return model_input["rv_w"].to_numpy()
+
+
+def log_final_model(model: Any, df: pd.DataFrame) -> Any:
+    """
+    Fit a model on all the rows and log it as an MLflow model of the run.
+
+    - scikit-learn models use the sklearn flavor, with a signature
+    - GARCH models and the baseline have no flavor, so they are logged as
+      custom `pyfunc` models, with a copy of this module in `code_paths`
+
+    :param model: model from `get_model()`
+    :param df: table from `build_vol_dataset()`
+    :return: the `ModelInfo` of the logged model
+    """
+    model.fit(df)
+    if isinstance(model, SklearnVolModel):
+        X = df[model.features]
+        info = mlflow.sklearn.log_model(
+            model.estimator,
+            name="model",
+            signature=mlflow.models.infer_signature(X, model.estimator.predict(X)),
+            input_example=X.head(3),
+            # MLflow saves scikit-learn models with `skops`, which refuses to
+            # save tree models unless their node storage is trusted: we trust it
+            # since we fit the model ourselves.
+            skops_trusted_types=["sklearn.tree._tree.Tree"],
+        )
+    elif isinstance(model, GarchVolModel):
+        info = mlflow.pyfunc.log_model(
+            name="model",
+            python_model=GarchPyfunc(model.params_.to_dict(), o=model.o),
+            code_paths=[os.path.abspath(__file__)],
+            input_example=df[["log_ret"]].head(30),
+        )
+    else:
+        hdbg.dassert_isinstance(model, PersistenceModel)
+        info = mlflow.pyfunc.log_model(
+            name="model",
+            python_model=PersistencePyfunc(),
+            code_paths=[os.path.abspath(__file__)],
+            input_example=df[["rv_w"]].head(3),
+        )
+    return info
 
 
 def _is_port_open(port: int) -> bool:
@@ -584,27 +708,37 @@ def log_walk_forward(
     *,
     n_splits: int = 5,
     data_name: str = "synthetic",
-) -> str:
+    log_model: bool = True,
+) -> Tuple[str, pd.DataFrame]:
     """
     Run a walk-forward validation and log it to MLflow.
 
-    - One parent run for the model, with the mean metrics across folds
-    - One nested run per fold, with the fold metrics
-    - The fold metrics are also logged in the parent run with `step=fold`, so
-      the UI plots them as a curve across folds
+    - One parent run for the model, with:
+      - The mean metrics across folds, and the Mincer-Zarnowitz regression of
+        all the out-of-sample forecasts
+      - The fold metrics, logged with `step=fold`, so the UI plots them as a
+        curve across folds
+      - A plot of the forecasts against the realized volatility
+      - The model fit on all the rows, if `log_model`, with its URI in the
+        tag `model_uri`
+    - One nested run per fold, with the fold dates and metrics
 
     It is the same logic as `mlflow.API.ipynb`, wrapped in a function so that
     `mlflow.example.ipynb` and the `MLproject` entry point can reuse it.
 
-    :param model_name: one of the names of `get_model()`
+    :param model_name: one of `MODEL_NAMES`
     :param df: table from `build_vol_dataset()`
     :param n_splits: number of walk-forward folds
     :param data_name: name of the data, logged as a tag
-    :return: id of the parent run
+    :param log_model: log the model fit on all the rows
+    :return:
+        - id of the parent run
+        - out-of-sample forecasts, with the columns `y_pred` and `fold`
     """
     model = get_model(model_name)
     splitter = sklearn.model_selection.TimeSeriesSplit(n_splits=n_splits, gap=5)
     rows = []
+    preds = []
     with mlflow.start_run(run_name=model_name) as parent:
         mlflow.set_tags({"model": model_name, "data": data_name, "level": "parent"})
         mlflow.log_params({"model": model_name, "n_splits": n_splits})
@@ -612,7 +746,9 @@ def log_walk_forward(
             train = df.iloc[train_pos]
             test_idx = df.index[test_pos]
             with mlflow.start_run(run_name=f"{model_name}_fold{fold}", nested=True):
-                mlflow.set_tags({"model": model_name, "level": "fold"})
+                mlflow.set_tags(
+                    {"model": model_name, "data": data_name, "level": "fold"}
+                )
                 model.fit(train)
                 y_pred = model.predict(df, test_idx)
                 y_true = df.loc[test_idx, "target"]
@@ -633,12 +769,69 @@ def log_walk_forward(
             mlflow.log_metric("fold_rmse", metrics["rmse"], step=fold)
             mlflow.log_metric("fold_qlike", metrics["qlike"], step=fold)
             rows.append(metrics)
-        # The model params of the last fold, i.e., the model fit on the most
-        # data.
-        mlflow.log_params({f"model__{k}": v for k, v in model.get_params().items()})
+            preds.append(pd.DataFrame({"y_pred": y_pred, "fold": fold}))
+        pred_df = pd.concat(preds)
+        # Log the mean metrics and the forecast diagnostics of all the folds.
         mean = pd.DataFrame(rows).mean()
         mlflow.log_metrics({"mean_rmse": mean["rmse"], "mean_qlike": mean["qlike"]})
-    return parent.info.run_id
+        y_true_all = df.loc[pred_df.index, "target"]
+        mlflow.log_metrics(mincer_zarnowitz(y_true_all, pred_df["y_pred"]))
+        fig = plot_forecasts(
+            y_true_all,
+            pred_df["y_pred"],
+            label=f"{model_name} forecast",
+            title=f"Out-of-sample forecasts of {model_name} ({data_name})",
+        )
+        mlflow.log_figure(fig, f"{model_name}_forecast.png")
+        plt.close(fig)
+        if log_model:
+            info = log_final_model(model, df)
+            # Save the URI of the model, used to register it later.
+            mlflow.set_tag("model_uri", info.model_uri)
+            # Log the parameters of the model fit on all the rows.
+            mlflow.log_params(
+                {f"model__{k}": v for k, v in model.get_params().items()}
+            )
+    return parent.info.run_id, pred_df
+
+
+# #############################################################################
+# Calm and crisis periods
+# #############################################################################
+
+
+def compute_regime_errors(
+    df: pd.DataFrame, preds: Dict[str, pd.DataFrame], *, vix_threshold: float
+) -> pd.DataFrame:
+    """
+    Compute the forecast errors by model, fold, and market regime.
+
+    A day is in the "crisis" regime if the VIX closes at or above
+    `vix_threshold`, and in the "calm" regime otherwise. The VIX is known at
+    the forecast day, so the regime can be used to choose a model in real time.
+
+    :param df: table from `build_vol_dataset()`
+    :param preds: model name -> forecasts from `log_walk_forward()`
+    :param vix_threshold: VIX level that separates the 2 regimes
+    :return: one row per model, fold, and regime, with the number of days,
+        RMSE, and QLIKE
+    """
+    rows = []
+    for model_name, pred_df in preds.items():
+        data = pred_df.join(df[["target", "vix"]])
+        data["regime"] = np.where(data["vix"] >= vix_threshold, "crisis", "calm")
+        for (fold, regime), grp in data.groupby(["fold", "regime"]):
+            rows.append(
+                {
+                    "model": model_name,
+                    "fold": fold,
+                    "regime": regime,
+                    "n_days": len(grp),
+                    "rmse": rmse(grp["target"], grp["y_pred"]),
+                    "qlike": qlike(grp["target"], grp["y_pred"]),
+                }
+            )
+    return pd.DataFrame(rows)
 
 
 # #############################################################################
@@ -681,4 +874,26 @@ def plot_forecasts(
     ax.set_ylabel("Annualized vol (%)")
     ax.set_title(title)
     ax.legend()
+    return fig
+
+
+def plot_regime_errors(errors: pd.DataFrame, *, metric: str = "rmse") -> plt.Figure:
+    """
+    Plot the error of each model by fold, in the calm and crisis regimes.
+
+    :param errors: table from `compute_regime_errors()`
+    :param metric: "rmse" or "qlike"
+    :return: the figure, with one panel per regime
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(12, 3.5), sharey=False)
+    for ax, regime in zip(axes, ["calm", "crisis"]):
+        table = errors[errors["regime"] == regime].pivot(
+            index="fold", columns="model", values=metric
+        )
+        table.plot.bar(ax=ax, rot=0)
+        ax.set_title(f"{metric.upper()} by fold: {regime} days")
+        ax.set_xlabel("Fold")
+        ax.set_ylabel(metric.upper())
+        ax.legend(fontsize=8)
+    fig.tight_layout()
     return fig

@@ -1,0 +1,114 @@
+% ##############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+Coding agents are usually compared on leaderboards. SWE-bench Verified
+\cite{jimenez2024swebench,openai2024verified} ranks more than a hundred
+submissions by the share of 500 tasks that they resolve, and a new record can be
+a gain of only 0.2 points. Each score comes from one fixed sample of tasks, with
+one outcome per task, and the reported agent can be the best of several
+scaffolds, prompts, or checkpoints that its authors tried, a practice that has
+been documented on another leaderboard \cite{singh2025illusion}. A gap between
+two agents can therefore come from skill, or from three kinds of luck:
+
+\begin{itemize}
+  \item \textbf{Task luck}: the tasks that happen to be in the benchmark.
+  \item \textbf{Run luck}: the run that happens to be reported, since an agent
+    that samples its answers can solve a task in one run and fail it in the next.
+  \item \textbf{Selection luck}: the variant that happens to be picked, since the
+    best of several noisy scores tends to be above its expected value.
+\end{itemize}
+
+Previous work addresses each part of the problem
+(Sec.~\ref{sec:related_work}):
+
+\begin{itemize}
+  \item \textbf{Task luck}: error bars that treat the questions of an evaluation
+    as a sample from a larger population \cite{miller2024errorbars}, and paired
+    tests that separate none of the neighbors in the top 30 of SWE-bench Verified
+    \cite{liu2026converged}.
+  \item \textbf{Run luck}: the split of the noise of an evaluation between
+    questions and generated answers \cite{wang2025noises}, and the spread between
+    repeated runs of the same agent on SWE-bench Verified
+    \cite{bjarnason2026randomness}.
+  \item \textbf{Selection luck}: the effect of testing many private variants on
+    the scores of a chat leaderboard \cite{singh2025illusion}.
+\end{itemize}
+
+To the authors' knowledge, no previous study measures the three kinds of luck
+together for coding benchmarks and combines them into one report for each agent.
+
+% ==============================================================================
+\subsection{Research Questions}
+\label{sec:research_questions}
+
+The paper addresses five questions:
+
+\begin{itemize}
+  \item \textbf{Gaps}: which gaps between the agents of SWE-bench Verified are
+    larger than task luck, and how many tasks would resolve the others?
+  \item \textbf{Records}: how many records can be distinguished from the record
+    that they broke?
+  \item \textbf{Runs}: how much of the outcome of one run is luck, and how often
+    does a leaderboard with one run per agent have the right order?
+  \item \textbf{Transfer}: does a ranking hold on other tasks of the same
+    benchmark, and on a related benchmark?
+  \item \textbf{Selection}: how much does reporting the best of $K$ runs or
+    variants inflate a score, and which correction removes the inflation?
+\end{itemize}
+
+% ==============================================================================
+\subsection{Contributions}
+\label{sec:contributions}
+
+The paper makes the following contributions:
+
+\begin{itemize}
+  \item \textbf{Parts of luck}: the variance of a score is split into a task part
+    and a run part, with intervals, paired tests, and the number of tasks that
+    would resolve a gap, on 173 submissions to SWE-bench Verified and on 6 local
+    models.
+  \item \textbf{Audit of the records}: each of the 30 records of SWE-bench
+    Verified is tested against the record that it broke.
+  \item \textbf{Transfer and effective size}: the scores of 18 models on
+    HumanEval+ and MBPP+ are compared after removing task luck, and each
+    benchmark gets an effective number of tasks under a two-parameter logistic
+    (2PL) model of item response theory (IRT).
+  \item \textbf{Corrections of the score of a winner}: six corrections, among
+    them the conditional and hybrid estimates of Andrews, Kitagawa, and McCloskey
+    \cite{andrews2024winners}, are compared with held-out scores on prompt
+    variants and on the leaderboard.
+  \item \textbf{Reporting protocol}: one function combines these tools into one
+    table per leaderboard.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Summary of the Findings}
+\label{sec:summary}
+
+The answers to the five questions are:
+
+\begin{itemize}
+  \item \textbf{Gaps}: none of the 172 pairs of neighbors on the whole leaderboard
+    differs after a Holm correction, and 500 tasks resolve only gaps of about 5.4
+    points or more (Sec.~\ref{sec:results_precision}).
+  \item \textbf{Records}: 2 of the 30 records can be distinguished from the record
+    that they broke, although the progress from the first record to the last is
+    clear (Sec.~\ref{sec:results_records}).
+  \item \textbf{Runs}: run luck is 28\% to 53\% of the variance of the outcome of
+    one run at temperature 0.8 (Sec.~\ref{sec:results_runs}).
+  \item \textbf{Transfer}: HumanEval+ and MBPP+ order 18 models in almost the same
+    way, but not on the same scale (Sec.~\ref{sec:results_transfer}).
+  \item \textbf{Selection}: the best of 20 prompt variants scores 5.1 points less
+    on held-out tasks of HumanEval+, and a paired rule brings the error within 1
+    point (Sec.~\ref{sec:results_variants} and
+    Sec.~\ref{sec:results_corrections}). The same rule corrects too much on a
+    leaderboard of unequal agents (Sec.~\ref{sec:results_leaderboard}).
+\end{itemize}
+
+Sec.~\ref{sec:problem_formulation} states the problem,
+Sec.~\ref{sec:data_and_methods} describes the data and the methods,
+Sec.~\ref{sec:results} gives the results, Sec.~\ref{sec:protocol} describes the
+protocol, Sec.~\ref{sec:related_work} reviews related work,
+Sec.~\ref{sec:limitations} states the limitations, and
+Sec.~\ref{sec:conclusion} concludes.

@@ -47,5 +47,5 @@ results/eval/grpo_q*/
 # Local working files (drafts, notes, plans, PDFs): never committed.
 ignore/
 
-# The paper PDF is built from reports/paper/paper.md with `make`: only the source is versioned.
-reports/paper/paper.pdf
+# The paper PDF is built from paper/paper.md with `make`: only the source is versioned.
+paper/paper.pdf
