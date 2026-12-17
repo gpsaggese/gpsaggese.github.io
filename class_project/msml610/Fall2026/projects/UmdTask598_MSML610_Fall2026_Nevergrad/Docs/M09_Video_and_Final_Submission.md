@@ -23,7 +23,7 @@
 ### `M9-1` — Final verification & clean-up
 - **Assignee:** @jake
 - **Labels:** `verification`, `qa`
-- **Blocked by:** `M8-1`, `M8-2`, `M8-3`
+- **Blocked by:** `M8-1`, `M8-2`
 - **Blocks:** `M9-2`, `M9-3`
 
 **Due.** Thu Dec 17, 2026.

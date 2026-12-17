@@ -51,7 +51,7 @@ Four ideas up front make every task fall into place and make the tutorial defens
 - **No paid services.** Nothing in this project requires them.
 - Do the work yourself: AI/search are aids, but copy-pasted code you can't explain defeats the purpose (and the video/PR review will expose it).
 
-### Out of scope (state explicitly in the report)
+### Out of scope (state explicitly in the README)
 - Short-selling / leverage (assume **long-only, fully invested**).
 - Return *forecasting* — historical estimates are proxies, with limitations noted.
 - Taxes and market-impact/slippage beyond the simple per-unit-turnover cost model.
@@ -131,7 +131,7 @@ Keep the template's exclusions and add project-specific ones. Critically, **do n
 - **`version.log`** is auto-generated at build time (Dockerfile Stage 8 via `version.sh`), recording Python/pip/Jupyter and every installed package — review after each build and keep it with the submission.
 - **Fix random seeds** for Nevergrad and any Monte-Carlo sampling. Seed the parametrization's own generator with `param.random_state.seed(...)`. Seeding with `np.random.seed(...)` is fragile: the parametrization takes its state from numpy's global generator on first use, so any draw in between changes the run. The robustness sweep (§6.6) deliberately varies this seed across five values.
 - **Fix the data window** with explicit `start`/`end` dates so results don't drift as new prices arrive.
-- **Treat the cached CSV as the source of truth.** Fixed dates alone don't guarantee identical numbers on re-fetch: `yfinance` serves *adjusted* history that can be restated later (splits, dividend adjustments, backfills), so a fetch months from now can differ from today's. Commit a **data-provenance note** (fetch date + a checksum of the cached file) and have the notebooks load the cached CSV rather than re-fetching, or the video-day re-run may produce slightly different figures than the report.
+- **Treat the cached CSV as the source of truth.** Fixed dates alone don't guarantee identical numbers on re-fetch: `yfinance` serves *adjusted* history that can be restated later (splits, dividend adjustments, backfills), so a fetch months from now can differ from today's. Commit a **data-provenance note** (fetch date + a checksum of the cached file) and have the notebooks load the cached CSV rather than re-fetching, or the video-day re-run may produce slightly different figures than the README.
 
 ### 4.8 — Data choices to lock early
 - **Basket:** the nine ETFs from the spec — **SPY, EFA, EEM, TLT, IEF, LQD, GLD, VNQ, DBC** (US + developed + emerging equity, long + intermediate Treasuries, investment-grade credit, gold, REITs, commodities). A deliberately cross-asset basket so the covariance structure is interesting.
@@ -249,7 +249,7 @@ Each task lists its **objective**, **approach**, **key decisions**, **outputs**,
 - **Approach:** In each fold, from the training-data Pareto front select the **single point with the highest training Sharpe ratio**, then **apply its weights and rebalancing frequency to the next (test) year** through the shared simulator, chained from the previous fold's holdings exactly like the baselines (§6.2). Compute the realized **cumulative net return, out-of-sample Sharpe ratio, maximum drawdown, and turnover**, alongside the equal-weight and minimum-variance baselines from §6.2. Plot the training Pareto fronts and the **cumulative net-return curves of the selected portfolio vs. the baselines**.
 - **Key decisions:** The selection rule (highest training Sharpe) is fixed and stated so the choice is reproducible, not cherry-picked. Risk-free rate per §6.2: the training-window average for the training Sharpe that selects the point, the test-year average for the realized out-of-sample Sharpe. The training objective sees only within-window rebalancing, not the year-start switch between folds, so realized turnover can exceed the training estimate; report the gap. Maximum-drawdown definition (largest peak-to-trough decline of the cumulative net-return series). Whether to aggregate metrics across folds (mean per metric) in addition to per-year reporting.
 - **Outputs:** Per-fold out-of-sample metric table (Sharpe, max drawdown, turnover, cumulative net return) for the Nevergrad portfolio and both baselines; the front and cumulative-return figures.
-- **Acceptance criteria:** Metrics are computed on test-year data only; the comparison against baselines is explicit; the report states clearly whether and when the Nevergrad portfolio beats the baselines out of sample.
+- **Acceptance criteria:** Metrics are computed on test-year data only; the comparison against baselines is explicit; the notebook and README state clearly whether and when the Nevergrad portfolio beats the baselines out of sample.
 
 ### 6.6 — Analyze the Robustness
 - **Objective:** Show how stable the out-of-sample result is to randomness and to the cost assumption.
@@ -316,7 +316,7 @@ The spec defines three high-level milestones — **M1** (container + data + base
 | Mon Dec 14 | M5-1 selection; M5-2 metrics; M5-3 figures; M5-4 buy-and-hold benchmark *(stretch)* | Per-fold OOS table vs baselines and benchmark; both figures |
 | Tue Dec 15 | M6-1 sweep (runs in the background); M6-2 table/figure and interpretation; M6-3 weight sensitivity *(stretch)* | Robustness table/figure |
 | Wed Dec 16 | M7-1 CVaR bonus; M7-2 drawdown as a third objective; M7-3 example notebook end-to-end (**spec Milestone 3**); M7-4 README begun | Example notebook runs top-to-bottom; both bonuses interpreted |
-| Thu Dec 17 | M8-1 notebook polish; M8-2 README; M8-3 report; M8-4 blog; content frozen; M9-1 final verification, including the upstream template re-check | Content frozen; DoD checklist green |
+| Thu Dec 17 | M8-1 notebook polish; M8-2 README with the results narrative (M8-3 folded in on Dec 17); M8-4 blog; content frozen; M9-1 final verification, including the upstream template re-check | Content frozen; DoD checklist green |
 | Fri Dec 18 | M9-2 record the video (morning); M9-3 final PR out of draft and video upload (by mid-afternoon). The rest of the day, until 11:59 PM ET, is buffer | Final PR submitted + video in Google Drive |
 
 **Milestone checklist:**
@@ -391,7 +391,7 @@ Complete when:
 - Documentation covers setup, usage, API description, and design decisions, and includes the Optuna/Ax comparison; code is PEP 8 with docstrings and has test coverage.
 - The **PR is clean** (scoped commits, meaningful messages, linked issue, reviewers added).
 - The **video** is recorded and uploaded.
-- Assumptions and limitations are stated in the report.
+- Assumptions and limitations are stated in the README.
 
 ---
 
