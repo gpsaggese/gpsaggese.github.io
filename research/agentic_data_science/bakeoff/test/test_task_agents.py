@@ -259,3 +259,23 @@ class Test_error_kinds(hunitest.TestCase):
         retry = model.retryer.retry_predicate
         self.assertTrue(retry(RuntimeError("429 Rate limit exceeded: per-minute")))
         self.assertFalse(retry(RuntimeError("429 Rate limit exceeded: free-models-per-day")))
+
+
+# #############################################################################
+# Test_build_prompt
+# #############################################################################
+
+
+class Test_build_prompt(hunitest.TestCase):
+    def test_libraries(self) -> None:
+        """
+        The prompt lists the shared libraries unless an agent passes its own.
+        """
+        workdir = self.get_scratch_space()
+        task = radsbben.Task(
+            benchmark="qrdata", task_id="1", question="Q?", files=[], gold=None
+        )
+        self.assertIn(radsbtaag.LIBRARIES, radsbtaag.build_prompt(task, workdir))
+        prompt = radsbtaag.build_prompt(task, workdir, libraries="pandas only")
+        self.assertIn("(pandas only)", prompt)
+        self.assertNotIn("statsmodels", prompt)

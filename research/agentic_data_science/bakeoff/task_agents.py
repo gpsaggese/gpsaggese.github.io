@@ -77,9 +77,12 @@ Data files (in your working directory):
 Question:
 {question}
 
-You can write and run Python code (pandas, numpy, scipy, statsmodels, sklearn).
+You can write and run Python code ({libraries}).
 Work only inside your working directory. {finish}
 """
+
+# Libraries an agent's code can use; the prompt must not promise more.
+LIBRARIES = "pandas, numpy, scipy, statsmodels, sklearn"
 
 # How an agent hands back its answer.
 FINISH_MARKER = (
@@ -124,16 +127,23 @@ class TaskResult:
 
 
 def build_prompt(
-    task: radsbben.Task, workdir: str, finish: str = FINISH_MARKER
+    task: radsbben.Task,
+    workdir: str,
+    finish: str = FINISH_MARKER,
+    libraries: str = LIBRARIES,
 ) -> str:
     """
     Build the prompt every LLM agent receives.
 
-    :param finish: how to hand back the answer; only this part differs by agent
+    :param finish: how to hand back the answer
+    :param libraries: what the agent's code can use; differs only when an
+        agent's own sandbox offers less
     """
     files = [os.path.relpath(f, workdir) for f in workdir_files(workdir)]
     listing = "\n".join(f"- {f}" for f in files) or "- (none)"
-    return _PROMPT.format(files=listing, question=task.question, finish=finish)
+    return _PROMPT.format(
+        files=listing, question=task.question, finish=finish, libraries=libraries
+    )
 
 
 def workdir_files(workdir: str) -> List[str]:
@@ -524,6 +534,15 @@ class OpenDsStarTaskAgent(TaskAgent):
     60 seconds per code run, temperature 0.
     """
 
+    # OpenDsStar's sandbox forbids imports and preloads only pandas, numpy and
+    # scipy; telling it about statsmodels and sklearn made it write code that
+    # cannot run (`NameError: name 'sm' is not defined`).
+    LIBRARIES = (
+        "pandas as pd, numpy as np, and scipy, already loaded: use scipy.stats, "
+        "scipy.optimize and so on without importing; statsmodels and sklearn are "
+        "not available"
+    )
+
     name = "open_ds_star"
     needs_model = True
 
@@ -547,7 +566,9 @@ class OpenDsStarTaskAgent(TaskAgent):
         )
         # OpenDsStar logs every prompt at INFO; keep only its warnings.
         logging.getLogger("OpenDsStar").setLevel(logging.WARNING)
-        prompt = build_prompt(task, workdir, finish=FINISH_PLAIN)
+        prompt = build_prompt(
+            task, workdir, finish=FINISH_PLAIN, libraries=self.LIBRARIES
+        )
         # Generated code resolves relative paths against the process cwd.
         cwd = os.getcwd()
         os.chdir(workdir)
