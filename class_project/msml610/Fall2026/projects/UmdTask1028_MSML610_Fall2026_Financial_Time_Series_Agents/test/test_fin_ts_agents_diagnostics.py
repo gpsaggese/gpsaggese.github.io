@@ -405,6 +405,76 @@ class Test_compute_metrics:
         assert agent["without_timeouts"]["n"] == 3
         assert runtime["timeouts"] == 1
 
+    def test4(self) -> None:
+        """
+        Check the eligible sets and numerators of the other 7 rate metrics.
+        """
+        # Prepare inputs.
+        temporal = {"T6": "temporal"}
+        trials = [
+            # A pass, regraded the same.
+            _trial(
+                trial="a",
+                reward=1,
+                regrade_reward=1,
+                tests=_tests(
+                    {"T2": "passed", "T5": "passed", "T6": "passed"}, temporal
+                ),
+            ),
+            # A script with a missing output, a failed re-run, a timeout.
+            _trial(
+                trial="b",
+                outputs_present=[],
+                rerun="failed",
+                agent_timeout=True,
+                regrade_reward=0,
+                tests=_tests({"T5": "failed"}),
+            ),
+            # No script; the regrade disagrees.
+            _trial(
+                trial="c",
+                script_present=False,
+                outputs_present=[],
+                rerun=None,
+                regrade_reward=1,
+            ),
+            # A usable output with a temporal failure; no timeout record.
+            _trial(
+                trial="d",
+                rerun="reproduced",
+                agent_timeout=None,
+                regrade_reward=None,
+                tests=_tests(
+                    {"T2": "passed", "T5": "passed", "T6": "failed"}, temporal
+                ),
+            ),
+        ]
+        # Run test.
+        metrics = fitadiag.compute_metrics(trials)["configs"]["A"]
+        # Check outputs.
+        actual = {
+            name: (metrics[name]["numerator"], metrics[name]["eligible"])
+            for name in (
+                "code_generation_rate",
+                "execution_success_rate",
+                "artifact_completion_rate",
+                "hidden_test_success_rate",
+                "temporal_correctness",
+                "timeout_rate",
+                "reproducibility_agreement",
+            )
+        }
+        expected = {
+            "code_generation_rate": (3, 4),
+            "execution_success_rate": (2, 3),
+            "artifact_completion_rate": (2, 4),
+            "hidden_test_success_rate": (2, 3),
+            "temporal_correctness": (1, 2),
+            "timeout_rate": (1, 3),
+            "reproducibility_agreement": (2, 3),
+        }
+        assert actual == expected
+
 
 # #############################################################################
 # Test_compute_consistency
