@@ -195,6 +195,18 @@ class Test_extract_lesson_from_file(hunitest.TestCase):
         # Run test.
         self.helper1(file_path, expected_dir, expected_lesson)
 
+    def test7(self) -> None:
+        """
+        Test extraction of a lesson number with a letter suffix.
+        """
+        # Prepare inputs.
+        file_path = "msml610/lectures_source/Lesson08.X-Causal_inference.smd"
+        # Prepare outputs.
+        expected_dir = "msml610"
+        expected_lesson = "08.X"
+        # Run test.
+        self.helper1(file_path, expected_dir, expected_lesson)
+
 
 # #############################################################################
 # Test_parse_lesson_spec
@@ -561,10 +573,9 @@ class Test_call_llm(hunitest.TestCase):
           `hllm` attribute too closes that gap, regardless of import order.
         """
         mock_hllm = mock.MagicMock()
-        with mock.patch.dict(
-            sys.modules, {"helpers.hllm": mock_hllm}
-        ), mock.patch.object(
-            helpers, "hllm", mock_hllm, create=True
+        with (
+            mock.patch.dict(sys.modules, {"helpers.hllm": mock_hllm}),
+            mock.patch.object(helpers, "hllm", mock_hllm, create=True),
         ):
             yield mock_hllm
 

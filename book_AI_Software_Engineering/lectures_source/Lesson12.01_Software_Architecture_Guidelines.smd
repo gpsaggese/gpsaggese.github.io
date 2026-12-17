@@ -115,9 +115,9 @@ caption=The levels of the code tree (blue), with the runnable dir (teal) as the 
 :::
 
 * A Running Example: `shortlink`
-// From: book_AI_Software_Engineering/running_example.md:22 '## What It Is'
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
-// From: book_AI_Software_Engineering/running_example.md:72 '## Chapter Fit'
+// From: book_AI_Software_Engineering/running_example.md:24 '## What It Is'
+// From: book_AI_Software_Engineering/running_example.md:45 '## Seeded Flaws in `v0`'
+// From: book_AI_Software_Engineering/running_example.md:74 '## Chapter Fit'
 
 ::: columns
 :::: {.column width=62%}
@@ -253,7 +253,7 @@ caption=The three layers of shortlink v0 (blue) and its SQLite file (violet), wi
 
 * Invariants as Written Rules
 // From: helpers_root/docs/coding/all.code_design.how_to_guide.md:203 '## Invariants'
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
+// From: book_AI_Software_Engineering/running_example.md:45 '## Seeded Flaws in `v0`'
 
 - @Definition@: an **invariant** is a property that every part of the system
   keeps true, whoever changes the code
@@ -398,7 +398,7 @@ caption=The five layers of ARCH1.1: every arrow points down, and business logic 
 
 * Enforce the Dependency Direction
 // From: .claude/skills/architecture.rules.md:92 '## `ARCH1.3`: Enforce Dependency Direction'
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
+// From: book_AI_Software_Engineering/running_example.md:45 '## Seeded Flaws in `v0`'
 
 ::: columns
 :::: {.column width=60%}
@@ -485,7 +485,7 @@ caption=The shared dataclass moves to a leaf module (green), so the upward impor
 
 * Validate at the Boundary
 // From: .claude/skills/architecture.rules.md:726 '## `ARCH4.1`: Validate at the Boundary'
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
+// From: book_AI_Software_Engineering/running_example.md:45 '## Seeded Flaws in `v0`'
 
 - @Problem@: a check in every layer, or a check deep in the processing
   - Repeated checks drift apart
@@ -626,7 +626,7 @@ caption=One executable per stage (blue), linked only by numbered files on disk (
 // From: helpers_root/docs/tools/codebase/all.imports_and_packages.how_to_guide.md:162 '## Anatomy of a package'
 // From: helpers_root/docs/tools/codebase/all.imports_and_packages.how_to_guide.md:92 '### How to import code from unit tests'
 // From: helpers_root/docs/tools/codebase/all.imports_and_packages.how_to_guide.md:120 '#### Common unit test code'
-// From: .claude/skills/coding.make_function_private/SKILL.md:31 '# Private Functions'
+// From: .claude/skills/coding.make_function_private/SKILL.md:37 '# Private Functions'
 
 ::: columns
 :::: {.column width=60%}
@@ -729,7 +729,7 @@ caption=Allowed imports point down the package hierarchy (blue), and an upward e
 * Checking the Hierarchy in CI
 // From: .claude/skills/architecture.rules.md:92 '## `ARCH1.3`: Enforce Dependency Direction'
 // From: helpers_root/docs/tools/codebase/all.import_check.reference.md:19 '# show_imports'
-// From: research/ideas/Code_Visualization.md:35 '## Research Topics'
+// From: research/ideas/Code_Visualization.md:34 '## Research Topics'
 // From: book_AI_Software_Engineering/lectures_source/Lesson11.01_Planning_Software.smd:605 '* Architecture Rules During Planning'
 
 - @Problem@: a rule that no check enforces holds only until the next agent run
@@ -1007,7 +1007,7 @@ caption=The driver (teal) runs the tests of each runnable dir in its own contain
 
 * A C3 View of `shortlink`
 // From: .claude/skills/C4.rules.md:46 '## Start Every Diagram with the Same Header'
-// From: book_AI_Software_Engineering/running_example.md:22 '## What It Is'
+// From: book_AI_Software_Engineering/running_example.md:24 '## What It Is'
 
 // TODO(gp): Check the components of shortlink: the module names are
 // illustrative, since shortlink is not written yet
@@ -1114,7 +1114,7 @@ caption=Intended and actual imports agree (gray), except one import found only i
 
 * Which Choices Deserve a Record
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:293 '* Architecture Decision Records'
-// From: .claude/skills/sw_project.rules.md:375 '## Record Every Non-Obvious Choice'
+// From: .claude/skills/sw_project.rules.md:395 '## Record Every Non-Obvious Choice'
 
 - @Remark@: the format of a decision record is covered in detail in Lesson
   08.01
@@ -1138,7 +1138,7 @@ caption=Intended and actual imports agree (gray), except one import found only i
   this rule beat the others
 
 * A Decision Record: SQLite Versus Postgres
-// From: book_AI_Software_Engineering/running_example.md:72 '## Chapter Fit'
+// From: book_AI_Software_Engineering/running_example.md:74 '## Chapter Fit'
 // From: book_AI_Software_Engineering/lectures_source/Lesson11.01_Planning_Software.smd:732 '* Decisions Made While Planning'
 
 // TODO(gp): The decision record is illustrative: the shortlink decision log
@@ -1194,9 +1194,9 @@ caption=Intended and actual imports agree (gray), except one import found only i
   boundary is the cheapest place to cut a service later
 
 * What AI Adds to an Architecture Decision
-// From: research/ideas/AI_Architecture_Decision_Support.md:8 '## Core Idea'
-// From: research/ideas/AI_Architecture_Decision_Support.md:49 '## Research Topics'
-// From: research/ideas/AI_Technical_Debt_Management.md:8 '## Core Idea'
+// From: research/ideas/AI_Architecture_Decision_Support.md:7 '## Core Idea'
+// From: research/ideas/AI_Architecture_Decision_Support.md:48 '## Research Topics'
+// From: research/ideas/AI_Technical_Debt_Management.md:7 '## Core Idea'
 
 - @Techniques@: what an agent does well today
   - Extract the structure of a codebase: modules, coupling, and cycles
@@ -1227,8 +1227,8 @@ caption=Intended and actual imports agree (gray), except one import found only i
 
 * Factoring Common Code
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:452 '* Automating Code Modularization with AI'
-// From: .claude/skills/coding.factor_common_code/SKILL.md:27 '## Guidelines'
-// From: .claude/skills/coding.factor_common_code/SKILL.md:37 '## Output Format'
+// From: .claude/skills/coding.factor_common_code/SKILL.md:35 '## Guidelines'
+// From: .claude/skills/coding.factor_common_code/SKILL.md:45 '## Output Format'
 
 - @Problem@: generated code duplicates helper logic across files, since each
   generation starts from the local context only
@@ -1250,8 +1250,8 @@ caption=Intended and actual imports agree (gray), except one import found only i
 
 * Encoding the Architecture as Rules
 // From: .claude/skills/architecture.rules.md:3 '# ARCH1: Layers and Dependencies'
-// From: .claude/skills/sw_project.write_design/SKILL.md:32 '## Split Into Components'
-// From: .claude/skills/skill.add_architecture/SKILL.md:6 '# Goal'
+// From: .claude/skills/sw_project.write_design/SKILL.md:40 '## Split Into Components'
+// From: .claude/skills/skill.add_architecture/SKILL.md:7 '# Goal'
 
 ::: columns
 :::: {.column width=60%}

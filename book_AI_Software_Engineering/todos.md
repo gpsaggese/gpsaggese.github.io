@@ -1,3 +1,37 @@
+# IN PROGRESS
+
+### [.] Merge Into the TOC
+
+- Merge the topics from
+  helpers_root/papers/AIgentic_Development_System
+  into
+  book_AI_Software_Engineering/resources.md
+
+- Merge the resulting 
+  helpers_root/papers/AIgentic_Development_System
+  into
+  book_AI_Software_Engineering/book_map.md
+
+### [.] Review current content
+
+> gen_slides.py -i book_AI_Software_Engineering/00.01
+
+- [x] Lesson00.01_History_of_Software_Engineering.smd
+Lesson01.01_LLM_Assisted_Code_Generation.smd
+Lesson02.01_AI_Harness.smd
+Lesson03.01_AI_Pair_Programming_Workflows.smd
+Lesson04.01_Prompt_Engineering_for_Code.smd
+Lesson05.01_Skills_Organization_and_Management.smd
+Lesson06.01_Human_AI_Collaboration_Patterns.smd
+Lesson07.01_Code_Cosmetics.smd
+Lesson08.01_Documenting_Code.smd
+Lesson11.01_Planning_Software.smd
+Lesson12.01_Software_Architecture_Guidelines.smd
+Lesson13.01_Principles_of_Good_Software_Design.smd
+Lesson15.01_GitHub_Projects_and_Workflows.smd
+
+# BACKLOG
+
 ### [ ] Add info about workflows
 
 - Add workflows for PR review
@@ -129,21 +163,34 @@ run_typst.py --compress_pdf
 
 ### [ ] Rename book_AI_Software_Engineering -> book_AI_Sw_Eng
 
-### [.] Merge Into the TOC
-
-- Merge the topics from
-  helpers_root/papers/AIgentic_Development_System
-  into
-  book_AI_Software_Engineering/resources.md
-
-- Merge the resulting 
-  helpers_root/papers/AIgentic_Development_System
-  into
-  book_AI_Software_Engineering/book_map.md
-
 ### [ ] Download Books and Add Them to Kindle
 
 - Book_AI_Software_Engineering/book_info.md
+
+### [ ] Use example as unit test
+- This example should be also used as "unit tests", e.g., running
+  prompts to see what is generated
+
+### [ ] Changes to L11.01
+
+- Change "Capturing an Idea" to a slide about describing the idea as an informal
+  natural language description
+
+### [ ] Generate a Typst
+
+From book_scripts/README.md
+- book_scripts/prompt.book_chapter.create_typst_from_slides.md
+
+### [ ] Align book_map.md with book_map.rules.md
+
+- In `book_AI_Software_Engineering/book_map.md`
+  - [ ] Use `NN:` instead of `NN,` in the Short TOC
+  - [ ] Remove the `Part <N>:` prefix from the part rows of the Roadmap
+  - [ ] Add `## Tutorials` after the Roadmap table
+  - [ ] Chapters 14 and 19: keep only the `// TODO(gp)` line in
+        `### Lesson Materials`, without `[100%]`
+
+# DONE
 
 ### [x] Come up with example
 - Read book_AI_Software_Engineering/book_map.md and come up with 3 potential running
@@ -156,35 +203,3 @@ run_typst.py --compress_pdf
   example to book_AI_Software_Engineering/book_map.md
 - Update Lesson12.01_Planning_Software.smd with book_AI_Software_Engineering/running_example.md
   instead of the pipeline to download and process papers
-
-### [ ] Use example as unit test
-- This example should be also used as "unit tests", e.g., running
-  prompts to see what is generated
-
-### [ ] Changes to L11.01
-
-- Change "Capturing an Idea" to a slide about describing the idea as an informal
-  natural language description
-
-### [.] Review current content
-
-> gen_slides.py -i book_AI_Software_Engineering/00.01
-
-- [x] Lesson00.01_History_of_Software_Engineering.smd
-Lesson01.01_LLM_Assisted_Code_Generation.smd
-Lesson02.01_AI_Harness.smd
-Lesson03.01_AI_Pair_Programming_Workflows.smd
-Lesson04.01_Prompt_Engineering_for_Code.smd
-Lesson05.01_Skills_Organization_and_Management.smd
-Lesson06.01_Human_AI_Collaboration_Patterns.smd
-Lesson07.01_Code_Cosmetics.smd
-Lesson08.01_Documenting_Code.smd
-Lesson11.01_Planning_Software.smd
-Lesson12.01_Software_Architecture_Guidelines.smd
-Lesson13.01_Principles_of_Good_Software_Design.smd
-Lesson15.01_GitHub_Projects_and_Workflows.smd
-
-### [ ] Generate a Typst
-
-From book_scripts/README.md
-- book_scripts/prompt.book_chapter.create_typst_from_slides.md

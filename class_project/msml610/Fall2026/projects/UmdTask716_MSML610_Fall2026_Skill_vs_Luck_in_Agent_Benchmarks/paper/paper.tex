@@ -1,0 +1,84 @@
+\input{papers/template/style.tex}
+
+% ##############################################################################
+% Notation of this paper.
+% ##############################################################################
+
+% Figures are in the `figures` dir of the paper.
+\graphicspath{{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/figures/}{figures/}}
+
+% Task part and run part of the variance of an outcome.
+\newcommand{\sigmatask}{\sigma^2_{\mathrm{task}}}
+\newcommand{\sigmarun}{\sigma^2_{\mathrm{run}}}
+% Standard deviation of the paired difference of two agents on one task.
+\newcommand{\sigmapair}{\sigma_{\mathrm{pair}}}
+% Expected maximum of K standard normal variables.
+\newcommand{\emax}{e_K}
+
+\begin{document}
+  \title{Skill vs Luck in Agent Benchmarks: How Much of a Leaderboard Gap Is
+  Real?}
+
+  \author{Pratham Bharati}
+  \author{Shraddha Chandrashekar}
+  \author{Giacinto Paolo (GP) Saggese}
+  \thanks{University of Maryland, College Park, MD 20742, USA. MSML610 Advanced
+  Machine Learning, Fall 2026.}
+
+  \date{\today}
+
+  \begin{abstract}
+  Agent leaderboards report one score per agent, from one outcome per task on a
+  few hundred tasks, and gaps of a fraction of a point are read as differences
+  in capability. Three kinds of luck enter such a score: the tasks that are in
+  the benchmark, the run that is reported, and the variant that is published
+  among those that were tried.
+  %
+  This paper measures each kind of luck on public data and open models: the
+  per-task results of 173 submissions to SWE-bench Verified, up to 5 local runs
+  per task of 6 coding models on HumanEval+ and MBPP+, the public EvalPlus
+  samples, and 20 prompt variants of one model.
+  %
+  On SWE-bench Verified a score is known to about 4 points either way, no pair
+  of neighbors on the leaderboard differs after a Holm correction, 18 agents
+  cannot be told apart from the leader, and only 2 of 30 records differ from the
+  record that they broke. At temperature 0.8, run luck is 28\% to 53\% of the
+  variance of the outcome of one run. HumanEval+ and MBPP+ rank 18 models almost
+  the same way, but for 8 of them the score on one benchmark differs from what
+  the other predicts by more than task luck.
+  %
+  Reporting the best of $K$ runs or prompt variants inflates a score by up to 5
+  points. Among six corrections, only a paired rule stays within 1 point of the
+  held-out score of the best prompt variant, and no correction does so for the
+  leader of a leaderboard of unequal agents.
+  %
+  These tools are combined into a reporting protocol that gives each agent a
+  score interval, a rank interval, a paired test against the next agent, and the
+  number of tasks that would resolve that gap, with a corrected score for the
+  leader. Of 35 predictions committed before the analyses that test them, 22
+  held.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/01_introduction.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/02_problem_formulation.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/03_data_and_methods.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/04_results.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/05_reporting_protocol.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/06_related_work.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/07_limitations.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/08_conclusion.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper/reference.tex}
+\end{document}

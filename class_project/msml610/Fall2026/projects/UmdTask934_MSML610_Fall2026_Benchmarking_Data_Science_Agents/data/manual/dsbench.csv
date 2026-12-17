@@ -1,0 +1,30 @@
+split,framework,model_raw,score_pct,cost_usd,reference
+data_analysis,Model-only,LLaVA,11.59,,Table 4
+data_analysis,Model-only,Llama3-8b,16.95,,Table 4
+data_analysis,Model-only,Llama3-70b,23.39,,Table 4
+data_analysis,Model-only,GPT-3.5,20.39,1.95,Table 4
+data_analysis,Model-only,GPT-4,25.97,117.90,Table 4
+data_analysis,Model-only,GPT-4o,28.11,67.56,Table 4
+data_analysis,Model-only,GPT-4o mini,23.82,2.21,Table 4
+data_analysis,Model-only,Claude,6.01,64.98,Table 4
+data_analysis,Model-only,Gemini,31.55,18.26,Table 4
+data_analysis,AutoGen,Llama3-8b,10.73,,Table 4
+data_analysis,AutoGen,Llama3-70B,21.89,,Table 4
+data_analysis,AutoGen,GPT-3.5,20.82,5.60,Table 4
+data_analysis,AutoGen,GPT-4,30.69,105.89,Table 4
+data_analysis,AutoGen,GPT-4o,34.12,114.05,Table 4
+data_analysis,AutoGen,GPT-4o mini,28.11,2.95,Table 4
+data_analysis,Code Interpreter,GPT-3.5,11.16,21.39,Table 4
+data_analysis,Code Interpreter,GPT-4,26.39,128.85,Table 4
+data_analysis,Code Interpreter,GPT-4o,23.82,87.04,Table 4
+data_analysis,Code Interpreter,GPT-4o mini,17.81,16.54,Table 4
+data_modeling,AutoGen,Llama3-8b,1.55,,Table 6
+data_modeling,AutoGen,Llama3-70b,7.79,,Table 6
+data_modeling,AutoGen,GPT-3.5,6.02,0.41,Table 6
+data_modeling,AutoGen,GPT-4,45.52,19.34,Table 6
+data_modeling,AutoGen,GPT-4o,34.74,12.27,Table 6
+data_modeling,AutoGen,GPT-4o mini,11.24,0.10,Table 6
+data_modeling,Code Interpreter,GPT-3.5,6.52,2.74,Table 6
+data_modeling,Code Interpreter,GPT-4,26.14,38.81,Table 6
+data_modeling,Code Interpreter,GPT-4o,19.87,19.26,Table 6
+data_modeling,Code Interpreter,GPT-4o mini,16.90,2.70,Table 6

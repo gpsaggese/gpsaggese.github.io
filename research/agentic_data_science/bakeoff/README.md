@@ -121,14 +121,25 @@ pip install claude-agent-sdk smolagents litellm OpenDsStar
 export BAKEOFF_MODEL=anthropic/claude-sonnet-5   # same model for every agent
 python research/agentic_data_science/bakeoff/run_benchmarks.py --agents oracle --limit 3
 python research/agentic_data_science/bakeoff/run_benchmarks.py --agents claude_code --limit 2
-python research/agentic_data_science/bakeoff/run_benchmarks.py --summary
+python research/agentic_data_science/bakeoff/run_benchmarks.py --update-prices --summary
 ```
 
 Each run appends one line to `results/benchmark_runs.jsonl` (answer, score,
 tokens, cost, time, error); runs already there are skipped, so an interrupted
 run resumes. `--summary` prints accuracy per agent and benchmark with a 95%
-bootstrap confidence interval. Agents work in `results/work/`, on copies of the
+bootstrap confidence interval, tokens and dollars per task, and dollars per
+correct answer. Runs on a free OpenRouter model (`...:free`) are priced at the
+paid rate of the same model, so agents can be compared on cost; get the rates
+once with `run_benchmarks.py --update-prices`. Agents work in `results/work/`, on copies of the
 data files.
+
+A run records an `error` only when something on our side failed, such as the
+model API (a wrong key, an outage). An agent that gives up, runs out of steps,
+or writes code its sandbox refuses simply fails the task (score 0, reason in
+`extra.gave_up`), so `--retry-errors` reruns only the real errors. The runner
+stops before the first task if a setting is missing (e.g. `BAKEOFF_MODEL` for
+the LiteLLM agents, or a non-Claude model for `claude_code`), at once on a usage
+quota such as OpenRouter's free daily limit, and after 5 errors in a row.
 
 DA-Agent normally runs its actions in a Docker container. `da_agent_port.py`
 keeps its prompt, actions and loop (copied from DA-Code, MIT license) and runs

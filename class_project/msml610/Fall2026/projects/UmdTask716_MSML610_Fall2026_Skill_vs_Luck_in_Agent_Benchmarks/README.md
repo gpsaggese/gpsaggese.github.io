@@ -17,13 +17,12 @@ Chandrashekar), tracked in
     of 1 of them
   - The code that EvalPlus generated in 2023 with many models, including 200
     samples per task at 2 temperatures, scored again here
-- The paper draft is
-  [`papers/Skill_vs_Luck_in_Agent_Benchmarks/paper.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Skill_vs_Luck_in_Agent_Benchmarks/paper.md),
-  built with `make` in its dir, which needs `pandoc`, `typst`, and the TeX Gyre
-  Termes and Cursor fonts (e.g., `brew install pandoc typst` and
-  `brew install --cask font-tex-gyre-termes font-tex-gyre-cursor`)
+- The write-ups are:
+  - `paper/paper.pdf`: the paper, built from the LaTeX files in `paper/`
+  - `skill_vs_luck.blog.md`: the blog, a short summary of the results for a
+    general reader
 
-## Results So Far
+## Results
 
 - On the pinned snapshot of `SWE-bench/experiments` (commit `40f164d`, 173
   agents x 500 tasks):
@@ -32,6 +31,8 @@ Chandrashekar), tracked in
   - Neighbors on the leaderboard cannot be told apart
     - The median gap between neighbors is 0.2 points
     - None of the 172 neighbor pairs differ after a Holm correction
+    - [Liu et al.](https://arxiv.org/abs/2609.17394) also separate none of the
+      neighbors in the top 30
   - 18 agents cannot be told apart from the agent ranked first
   - The benchmark is too small for the gaps it shows
     - Resolving a 1-point gap would take about 14,700 tasks
@@ -61,8 +62,8 @@ Chandrashekar), tracked in
     the order of all 6 agents, mostly because a model with and without repair
     is almost the same agent; with the 3 models alone, 76% to 96% do
   - The close pair (CodeQwen 7B and OpenCoder 8B) cannot be told apart even with
-    5 runs per task; on HumanEval+ its gap in single runs goes from -2.4 to +6.1
-    points
+    5 runs per task; with one-shot on HumanEval+, its gap in single runs goes
+    from -2.4 to +6.1 points
   - In the public EvalPlus samples, going from temperature 0.2 to 0.8 multiplies
     the run variance by 1.8 to 3.0
   - 4 of the 7 pre-registered predictions held (P1, P2, P4, P6), and P3, P5, and
@@ -118,9 +119,9 @@ Chandrashekar), tracked in
     on HumanEval+ and 41.8% to 54.0% on MBPP+; the best of K variants, picked
     on half of the tasks, scores up to 5.1 points (HumanEval+) and 2.5 points
     (MBPP+) less on the other half
-  - Study H: of the 5 corrections of a winner's score, only the paired rule is
-    within 1 point of the held-out score in every setting, and it has the
-    lowest error, so it is the one we recommend
+  - Study H: of the 6 corrections of a winner's score that we tried, only the
+    paired rule is within 1 point of the held-out score in every setting, and
+    it has the lowest error, so it is the one we recommend
     - The binomial rule corrects too much (up to -4.9 points) and empirical
       Bayes too little (up to +2.0)
     - The conditional estimate of Andrews, Kitagawa, and McCloskey is right on
@@ -157,9 +158,12 @@ Chandrashekar), tracked in
 | `data/coding_runs/`          | Scores of the coding-benchmark solutions, from `score_coding_runs.py`, kept on Google Drive |
 | `data/coding_runs_phase2/`   | Scores of the phase-2 runs (Studies B, C, and D), kept on Google Drive                      |
 | `data/coding_runs_pilot/`    | Scores of the 20-task pilot, kept on Google Drive                                           |
-| `data/coding_runs_variants/` | Scores of the 20 prompt variants of Milestone 4, not committed                              |
+| `data/coding_runs_variants/` | Scores of the 20 prompt variants of Milestone 4, kept on Google Drive                       |
 | `data/raw/`                  | Downloads and raw model answers, rebuilt by the scripts and not committed                   |
 | `docs/`                      | Progress log (`progress.md`) and decisions (`decisions.md`)                                 |
+| `paper/`                     | The paper, in LaTeX, and its PDF                                                            |
+| `paper/figures/`             | Figures of the paper, copied from the notebooks by `make_figures.py`                        |
+| `skill_vs_luck.blog.figs/`   | Figures of the blog, copied from `paper/figures/`                                           |
 | `test/`                      | Unit tests                                                                                  |
 
 ## Description of Files
@@ -175,6 +179,10 @@ Chandrashekar), tracked in
 | `fetch_coding_scores.py`                | Download the scores of the coding runs from Google Drive into `data/`                                                              | Data      |
 | `fetch_evalplus_data.py`                | Download the EvalPlus datasets and the public EvalPlus samples                                                                     | Data      |
 | `fetch_swebench_verified.py`            | Download the public SWE-bench Verified results into `data/`                                                                        | Data      |
+| `paper/figures/make_figures.py`         | Copy the figures of the paper out of the executed notebooks                                                                        | Paper     |
+| `paper/Makefile`                        | Symlink to `papers/template/Makefile`, which builds the PDF of the paper                                                           | Paper     |
+| `paper/paper.pdf`                       | The paper                                                                                                                          | Paper     |
+| `paper/paper.tex`                       | Main file of the paper; the chapters are `01_introduction.tex` to `08_conclusion.tex`, and the references are in `reference.tex`   | Paper     |
 | `preregistration.md`                    | Design, analyses, and predictions of the local runs, written before them                                                           | Docs      |
 | `preregistration_2.md`                  | Design and predictions of the 4 phase-2 studies, written before them                                                               | Docs      |
 | `preregistration_3.md`                  | Design and predictions of Milestones 3 and 4, written before them                                                                  | Docs      |
@@ -187,6 +195,7 @@ Chandrashekar), tracked in
 | `score_coding_runs.py`                  | Score answers or public samples with the EvalPlus tests                                                                            | Runs      |
 | `skill_vs_luck.API.ipynb`               | Walkthrough of every function in `skill_vs_luck_utils.py`                                                                          | Notebooks |
 | `skill_vs_luck.API.py`                  | Jupytext pair of `skill_vs_luck.API.ipynb`                                                                                         | Notebooks |
+| `skill_vs_luck.blog.md`                 | The blog, a short summary of the results for a general reader                                                                      | Docs      |
 | `skill_vs_luck.example.ipynb`           | Milestones 1 to 4 on the SWE-bench Verified leaderboard                                                                            | Notebooks |
 | `skill_vs_luck.example.py`              | Jupytext pair of `skill_vs_luck.example.ipynb`                                                                                     | Notebooks |
 | `skill_vs_luck.more_models.ipynb`       | Study D: 3 more local models, greedy and at temperature 0.8                                                                        | Notebooks |
@@ -265,12 +274,13 @@ Chandrashekar), tracked in
 
 ### What It Does
 
-- Downloads the scores of the coding runs as 2 archives from the
+- Downloads the scores of the coding runs as 3 archives from the
   [Google Drive folder of the project](https://drive.google.com/drive/folders/1rgI_x5rfX9HXiP0kZUHfyq2Zg8WWuV4y),
   since they are not kept in the repo
   - Phase 1: the 88 `.csv.gz` files of `data/coding_runs/` and
     `data/coding_runs_pilot/`
   - Phase 2: the 18 `.csv.gz` files of `data/coding_runs_phase2/`
+  - Prompt variants: the 40 `.csv.gz` files of `data/coding_runs_variants/`
 - Checks the SHA-256 of each archive, so the notebooks read the same scores
   they were run on
 - Keeps the archives in `data/raw/`, and downloads one again only if it is
@@ -437,7 +447,7 @@ Chandrashekar), tracked in
 - Then `skill_vs_luck.transfer.ipynb` (Milestone 3 on HumanEval+ and MBPP+,
   Study E), and last `skill_vs_luck.selection.ipynb` (Milestone 4, Studies F to
   H, about 6 minutes), which also reads the scores of the prompt variants in
-  `data/coding_runs_variants/`, made by `run_prompt_variants.sh`
+  `data/coding_runs_variants/`
 
 ## Report a Leaderboard with the Protocol
 
@@ -467,6 +477,23 @@ Chandrashekar), tracked in
   report = utils.report_agent_scores(outcomes, correction="paired")
   report.head(15)
   ```
+
+## Build the Paper
+
+- Copy the figures out of the executed notebooks, inside the container:
+  ```bash
+  > ./docker_cmd.sh "cd /git_root/class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper && python figures/make_figures.py"
+  ```
+
+- Build `paper/paper.pdf` from the top of the repo, with Docker running (LaTeX
+  runs in its own container):
+  ```bash
+  > source dev_scripts_umd_classes/thin_client/setenv.sh
+  > export CSFY_DOCKER_ENGINE=docker
+  > make -B -C class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/paper RUN_LATEX_ACTIONS="--skip_action open_pdf"
+  ```
+  - Run the `make` line twice, since the first run leaves wrong page numbers in
+    the table of contents
 
 ## Run a Notebook as a Script
 

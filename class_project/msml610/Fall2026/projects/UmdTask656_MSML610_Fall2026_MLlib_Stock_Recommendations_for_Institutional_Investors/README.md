@@ -30,3 +30,17 @@
 - `notebook.rules.md`, used for both notebooks:
   - Notebooks stay thin and call `mllib_utils.py`
   - Each notebook is paired with a jupytext percent `.py` file
+
+## AI Usage
+
+- AI was used to:
+  - Review code for bugs, critical issues, efficiency, and missed components
+  - Run processes in the background
+  - Aggregate research
+  - Find and understand information and structure in this repo
+  - Run grammar and word-flow passes over paragraphs
+- Every AI suggestion we kept was vigorously checked against the code and
+  our results, compared with public implementations, or checked against our
+  own knowledge of the methods
+- No reported number or code change was accepted from an AI
+  response without that check

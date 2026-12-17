@@ -10,7 +10,7 @@
 // TODO(javin): Update since for core controbutors we will just work on the main
 // repo. We can still have the fork approach for external contributors.
 - Contributions use the **fork and PR** method described in
-  `policies/fork_and_pr.how_to_guide.md`
+  `research_policies/fork_and_pr.how_to_guide.md`
 
 ## The Loop
 

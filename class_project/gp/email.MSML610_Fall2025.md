@@ -287,7 +287,7 @@ GP
 
 Dear MSML610 voyagers,
 
-The instructions for the class projects have been published here: https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/FAQ.md
+The instructions for the class projects have been published here: https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research_policies/FAQ.md
 
 As always, when sending questions:
 
@@ -980,7 +980,7 @@ Today, my TA hours will be online via [Zoom](https://umd.zoom.us/j/94227813405?p
 **Date:** Thu, Dec 4, 2025, 12:20 PM ET · **Author:** Aayush Verma
 **Link:** https://umd.instructure.com/courses/1391619/discussion_topics/5880134
 
-Video submission guidelines have already been posted here: https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/FAQ.md
+Video submission guidelines have already been posted here: https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research_policies/FAQ.md
 
 **We recommend focusing on the code first and recording the video towards the end, giving you enough time to work on the project.**
 

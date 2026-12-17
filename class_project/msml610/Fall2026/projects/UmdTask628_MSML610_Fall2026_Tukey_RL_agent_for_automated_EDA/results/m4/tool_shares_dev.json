@@ -1,0 +1,81 @@
+{
+ "curriculum": {
+  "n_calls": 1166415,
+  "shares": {
+   "ci_test": 0.8147871898080872,
+   "lingam_dir": 6.601424021467487e-05,
+   "mutual_info": 0.00017146555899915554,
+   "regress": 0.184975330392699
+  }
+ },
+ "direct_lingam": {
+  "n_calls": 0,
+  "shares": {}
+ },
+ "eqvar_raw": {
+  "n_calls": 128106,
+  "shares": {
+   "ci_test": 0.7662404571214463,
+   "lingam_dir": 0.0004917802444850359,
+   "mutual_info": 0.00046836213760479605,
+   "regress": 0.23279940049646386
+  }
+ },
+ "eqvar_raw_masked": {
+  "n_calls": 42702,
+  "shares": {
+   "ci_test": 0.7662404571214463,
+   "lingam_dir": 0.0004917802444850359,
+   "mutual_info": 0.00046836213760479605,
+   "regress": 0.23279940049646386
+  }
+ },
+ "fci": {
+  "n_calls": 0,
+  "shares": {}
+ },
+ "ges": {
+  "n_calls": 0,
+  "shares": {}
+ },
+ "m3": {
+  "n_calls": 1870509,
+  "shares": {
+   "ci_test": 0.8245531029254604,
+   "lingam_dir": 5.3995997880790735e-05,
+   "regress": 0.1753929010766588
+  }
+ },
+ "no_curriculum": {
+  "n_calls": 953157,
+  "shares": {
+   "ci_test": 0.801644430036185,
+   "lingam_dir": 5.245725520559572e-06,
+   "mutual_info": 6.294870624671486e-06,
+   "regress": 0.19834402936766976
+  }
+ },
+ "pc": {
+  "n_calls": 0,
+  "shares": {}
+ },
+ "proto_scripted": {
+  "n_calls": 418835,
+  "shares": {
+   "ci_test": 0.8393209736531092,
+   "regress": 0.16067902634689077
+  }
+ },
+ "rel_sort_regress": {
+  "n_calls": 0,
+  "shares": {}
+ },
+ "scripted_plus": {
+  "n_calls": 1080462,
+  "shares": {
+   "ci_test": 0.9354442821681836,
+   "lingam_dir": 0.015386010799084096,
+   "regress": 0.049169707032732296
+  }
+ }
+}

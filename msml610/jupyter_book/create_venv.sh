@@ -1,6 +1,6 @@
 #!/bin/bash -xe
 
-DIR="~/src/venv/client_venv.jupyter_book2"
+DIR="$HOME/src/venv/client_venv.jupyter_book2"
 
 SCRIPT_PATH="$(realpath "$0")"
 SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
