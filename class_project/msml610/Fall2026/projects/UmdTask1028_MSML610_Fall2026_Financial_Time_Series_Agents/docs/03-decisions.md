@@ -1972,3 +1972,60 @@
   address, secret, or Experiment 2 seed in the staged content; the course commit
   checks
 - **Status**: decided by the user on 2026-12-17
+
+### `D83` (`A10`: Goose and `llama3.1:8b` are not eligible)
+
+- **Decision**: record the qualification of `A10`, Goose 1.61.1 with
+  `llama3.1:8b`, the one replacement model that the user approved on
+  2026-12-17 after `A9` failed (`D79`)
+  - Model: Ollama `llama3.1:8b`, tag digest `46e0c10c...`, weights
+    `sha256:667b0c19...`, `Q4_K_M`, 8.0B parameters, 4.92 GB, pulled through the
+    project server of `D54`
+  - Config `experiments/exp2_eligibility/A10.json`: `A9` with only the model
+    changed; plan `plan_A10.json`, written before the job
+- **Outcome**: **not eligible**, evidence in `results_A10.json`
+  - `C1` and `C4` demonstrated: 1 local model request, status 200; the agent
+    container sat on the internal network only and reached no public address
+  - `C2` and `C3` not demonstrated: the model wrote its call of the `write` tool
+    as JSON text in a markdown code block, so the response held 0 tool calls and
+    Goose ran nothing; reward 0, no file
+  - A direct call before the job, non-streaming with one tool, did return a
+    structured tool call; the job differs in streaming, 8 tools, and a longer
+    prompt, and the run does not tell which of them matters
+- **Consequence**: Experiment 2 has 3 eligible configurations, `A5i`, `A7i`, and
+  `A8`, unless the user approves another candidate; no other model was tried
+- **Status**: outcome recorded by the coordinator on 2026-12-17
+
+### `D84` (`A8b`: OpenHands with thinking off and a 16,384-token context is eligible)
+
+- **Decision**: add the versioned configuration `A8b`, `A8` with thinking off,
+  `max_output_tokens` 4,096, and a 16,384-token server context, and record its
+  qualification; `A8.json` and its result stay as they were
+  - Thinking off: the SDK LLM config `A8b.llm_config.json` sets
+    `litellm_extra_body` to `{"reasoning_effort": "none"}`, which reaches
+    Ollama as a top-level field; the SDK alone dropped the setting (`D79`)
+  - An offline check chose the field: `reasoning_effort` none turns `qwen3:8b`
+    thinking off on Ollama 0.40.16, `think` false does not
+- **Why 16,384 tokens** (offline measurements, private
+  `qual/A8_offline_measure.json`):
+  - OpenHands sends about 5,910 tokens of system prompt and tool schemas; the
+    task instructions take 1,594 (`FTS-01A`) to 3,060 (`FTS-09A`) tokens
+  - The first request of a financial task is about 7,500 to 9,000 tokens, more
+    than or within 200 tokens of an 8,192 context for 4 of the 7 cases; 12,288
+    leaves about 3,300 tokens for every later turn of `FTS-09A`
+  - The SDK itself requires a context window of at least 16,384 tokens when it
+    knows the window
+  - `qwen3:8b` takes 5.77, 6.34, and 6.92 GiB at 8,192, 12,288, and 16,384
+- **Outcome of `qual.A8b`**: **eligible**, evidence in `results_A8b.json`
+  - `C1` to `C4` demonstrated; 5 of 5 tests of `qual_exec` passed
+  - Thinking off in all 5 requests, 0 thinking chars; `max_completion_tokens`
+    4,096; largest prompt 7,360 tokens
+  - 99.5 s of agent time; the host had 0.6% free and 4.3% reclaimable memory
+    at its lowest during the job
+- **Open, for the user**: the common context of Experiment 2
+  - `A5i` and `A7i` were qualified at 8,192; a 16,384 context for every
+    configuration changes their setting from Experiment 1 and needs a
+    requalification decision, while mixed contexts are a recorded confound of
+    the framework comparison (RQ2)
+- **Status**: outcome recorded by the coordinator on 2026-12-17; the context
+  choice is for the user

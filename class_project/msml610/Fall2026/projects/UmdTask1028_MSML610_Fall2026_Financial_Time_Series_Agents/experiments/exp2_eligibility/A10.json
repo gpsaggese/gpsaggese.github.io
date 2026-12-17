@@ -1,0 +1,105 @@
+{
+ "schema_version": 1,
+ "config": "A10",
+ "recorded": "2026-12-17",
+ "framework": "Goose",
+ "harbor_version": "0.27.0",
+ "harbor_agent": "goose",
+ "agent_version": {
+  "requested": "v1.61.1",
+  "pinned": true,
+  "how": "installed at build time in the local image fin_ts_agents_agents:0.1.0 (experiments/followup_isolation/images/agents/Dockerfile) with the commands of the Harbor adapter; --ak skip_install=true, so the trial runs no install",
+  "source": "GitHub releases of aaif-goose/goose (the adapter URL github.com/block/goose redirects there), in the disposable agent container",
+  "installed": "read from each trial: Harbor's version command in the agent container"
+ },
+ "model_id": "llama3.1:8b",
+ "provider": "ollama",
+ "endpoint": {
+  "container_url": "http://host.docker.internal:11436",
+  "api": "OpenAI-compatible /v1/chat/completions of Ollama, through Goose's ollama provider",
+  "proxy": "harbor/fin_ts_agents_llm_proxy.py on 127.0.0.1:11436, record-only, forwards to the dedicated Ollama server",
+  "server": "Ollama 0.40.16 on 127.0.0.1:11435 (experiments/cohort/local_model.json)"
+ },
+ "auth_method": {
+  "method": "none",
+  "dummy_key": {
+   "env": "OPENAI_API_KEY",
+   "value": "ollama",
+   "reason": "the Harbor adapter refuses to run Goose without a key; Goose's ollama provider sends no key"
+  }
+ },
+ "model_settings": {
+  "context_length": 8192,
+  "context_source": "OLLAMA_CONTEXT_LENGTH of the server; Goose sends no num_ctx (GOOSE_INPUT_LIMIT unset), and GOOSE_CONTEXT_LIMIT=8192 tells Goose the window for its own compaction",
+  "sampling": {
+   "source": "Ollama server defaults: the model's Modelfile parameters hold only stop tokens (ollama show), and Goose sends no sampling setting",
+   "differs_from_A5i": "A5i uses the qwen3:8b Modelfile defaults temperature 0.6, top_p 0.95, top_k 20, repeat_penalty 1; A10 uses the server defaults"
+  },
+  "thinking": {
+   "setting": "off, as A5i: GOOSE_THINKING_EFFORT=off (--ak reasoning_effort=off)",
+   "note": "llama3.1 has no thinking mode; the setting is kept identical to A5i so that only the model changes"
+  },
+  "max_output_tokens": "not sent: the server default"
+ },
+ "tool_permissions": {
+  "mode": "GOOSE_MODE default 'auto': every tool call runs without approval",
+  "extensions": "developer (shell and file editing) and todo, from the recipe of the Harbor adapter",
+  "max_turns": "Goose default (1000), bounded by the agent timeout of the task"
+ },
+ "telemetry": {
+  "GOOSE_TELEMETRY_ENABLED": "false",
+  "GOOSE_TELEMETRY_OFF": "1"
+ },
+ "weights_digest": "sha256:667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4416b06a29",
+ "quantization": "Q4_K_M",
+ "harbor_args": {
+  "agent": "goose",
+  "model": "ollama/llama3.1:8b",
+  "base_url": "http://host.docker.internal:11436",
+  "agent_kwargs": {
+   "version": "v1.61.1",
+   "reasoning_effort": "off",
+   "context_limit": "8192",
+   "skip_install": "true"
+  },
+  "agent_env": {
+   "GOOSE_VERSION": "v1.61.1",
+   "GOOSE_PROVIDER": "ollama",
+   "OLLAMA_HOST": "http://host.docker.internal:11436",
+   "OPENAI_API_KEY": "ollama",
+   "GOOSE_TELEMETRY_ENABLED": "false",
+   "GOOSE_TELEMETRY_OFF": "1"
+  }
+ },
+ "notes": [
+  "With a base URL the adapter selects Goose's openai provider; --ae GOOSE_PROVIDER=ollama overrides it, since Harbor applies --ae after the env of the adapter",
+  "Goose's openai provider sends reasoning_effort only for OpenAI reasoning models, so only its ollama provider can turn the thinking of qwen3:8b off",
+  "The base URL also sets OPENAI_HOST to the local proxy, so that no hosted endpoint is in the agent env",
+  "Comparison with A5i (RQ3) changes the model and therefore its default sampling and chat template together"
+ ],
+ "isolation": {
+  "task_environment": "the follow-up task compose: the agent service only on the internal network agent_isolated; the sidecar model_relay answers there as host.docker.internal and relays port 11436 only to the host proxy",
+  "plan": "experiments/followup_isolation/plan.json"
+ },
+ "derived_from": {
+  "config": "experiments/exp2_eligibility/A9.json",
+  "change": "model_id, weights, and harbor model only; every Goose setting, version, endpoint, and the isolated environment are the ones of A9 and A5i"
+ },
+ "status": "Experiment 2 candidate (D76, D83): eligible only after C1 to C4 of D69 on the non-financial task qual_exec_iso",
+ "model": {
+  "ollama_tag_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "config_blob": "sha256:455f34728c9b5dd3376378bfb809ee166c145b0b4c1f1a6feca069055066ef9a",
+  "template_blob": "sha256:948af2743fc78a328dcb3b0f5a31b3d75f415840fdb699e8b1235978392ecf85",
+  "params_blob": "sha256:56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+  "parameters": "8.0B",
+  "architecture": "llama",
+  "context_length_trained": 131072,
+  "capabilities_listed_by_ollama": [
+   "completion",
+   "tools"
+  ],
+  "license": "Llama 3.1 Community License (model card in the Ollama manifest)",
+  "pulled": "2026-12-17 through the project Ollama 0.40.16 on 127.0.0.1:11435, 4,920,753,328 bytes",
+  "structured_tool_call_check": "2026-12-17: one direct OpenAI-compatible call with one shell tool returned a structured tool_calls entry with the requested command, 10.2 s (private qual/A10_toolcall_check.json); an infrastructure diagnostic, not a qualification"
+ }
+}
