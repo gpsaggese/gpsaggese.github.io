@@ -8,3 +8,36 @@ Risk-sensitive rules improve identification of acceptance decisions but do not y
 The previous-outcome results illustrate the distinction between statistical association and behavioral explanation. A contestant who experiences a decline in expected winnings may continue in an attempt to recover earlier expectations; alternatively, the decline may change the board and future offer opportunities in ways that encourage continuation. The regression evidence is consistent with the former explanation but cannot distinguish it from the latter. The matched comparison does not reproduce the negative loss association, and outcome history adds little reliable predictive value. Together these results argue against a strong claim of loss chasing based on this sample.
 
 A causal estimate would require a clearly defined intervention on prize outcomes and assumptions about random case selection, offer formation, and selection into observed rounds. Adjusting for the current board and offer may condition on mediators of previous outcomes. The matching analysis further restricts the population and its interval does not account for rematching uncertainty. Unmeasured contestant characteristics remain possible sources of bias. The robustness checks are exploratory, not independent replications. The flagged unusual offer and sample exclusions also limit generalization beyond the analyzed Australian shows.
+
+Figure~\ref{fig:causal_structure} illustrates possible pathways behind the observed associations. Previous prize outcomes change the current board, which can affect the offer and decision. The dashed arrow represents a possible direct behavioral response to earlier outcomes. A decision to reject allows survival to later rounds, so later decisions are observed only among continuing contestants. Conditioning on the current board and offer can block mediated pathways. This illustrative diagram does not identify causal effects or represent every possible source of confounding.
+
+% rendered_images:begin
+% ```graphviz
+% digraph causal_structure {
+%   graph [rankdir=LR];
+%   node [shape=box, style=rounded];
+%   previous [label="Previous prize outcome"];
+%   board [label="Current board"];
+%   offer [label="Bank offer"];
+%   decision [label="Deal decision"];
+%   survival [label="Survival to later rounds"];
+%   previous -> board;
+%   board -> offer;
+%   board -> decision;
+%   offer -> decision;
+%   previous -> decision [style=dashed];
+%   decision -> survival;
+% }
+% ```
+% caption=Illustrative pathways from previous prize outcomes to the current decision and survival to later rounds. The dashed arrow denotes a possible direct behavioral response.
+% label=fig:causal_structure
+% rendered_images:end
+% render_images:begin
+\begin{figure}[H]
+  \includegraphics[width=\linewidth]{06_discussion_and_limitations.tex.figs/06_discussion_and_limitations.1.png}
+  \caption{Illustrative pathways from previous prize outcomes to the current decision and survival to later rounds. The dashed arrow denotes a possible direct behavioral response.}
+  \label{fig:causal_structure}
+\end{figure}
+% render_images:end
+
+Notation and unresolved research questions are collected in Appendices~\ref{sec:notation} and~\ref{sec:open_questions}.

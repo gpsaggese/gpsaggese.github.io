@@ -1,0 +1,32 @@
+\section{Problem formulation and notation}
+\label{sec:notation}
+The problem is to compare observed acceptance decisions with immediate monetary and utility benchmarks, and to assess the association and predictive value of earlier outcomes conditional on current game conditions. Observations end when a contestant accepts or play concludes; subsequent decisions after acceptance are unobserved. The notation below distinguishes an observed decision, an immediate monetary benchmark, and an assumed utility comparison.
+
+\noindent\begin{tabularx}{\linewidth}{lX}
+\toprule
+Symbol & Meaning\\
+\midrule
+$i,t$ & Show and observed offer round.\\
+$B_{it}$ & Multiset of remaining prizes $x$, treated as equally likely; $|B_{it}|$ is its size.\\
+$O_{it}$ & Observed banker offer.\\
+$\mathrm{EV}_{it}$ & Mean remaining prize, representing the reject-all final-prize lottery.\\
+$Y_{it}$ & Indicator that the contestant accepts the observed offer.\\
+$T_i$ & Round of the first accepted offer in show $i$; undefined if no offer is accepted.\\
+$G_i$ & Current-board EV minus the first accepted offer in an accepting show.\\
+$C_{it}(\gamma)$ & Certainty equivalent of the remaining-prize lottery under the stated utility offset.\\
+$\gamma,\gamma_t,w$ & Fixed curvature, round-dependent curvature, and assumed wealth offset; none is an observed contestant characteristic.\\
+$a,b$ & Intercept and slope of the round-dependent curvature rule.\\
+$r_t$ & Actual round scaled as $(t-t_{\min})/(t_{\max}-t_{\min})$ using training-show extrema; set to zero if the training range is constant.\\
+$t_{\min},t_{\max}$ & Minimum and maximum actual rounds in the training shows.\\
+$\mathrm{CV}(B_{it})$ & Population standard deviation of the remaining prizes divided by $\mathrm{EV}_{it}$.\\
+$t^-$ & Preceding observed offer round in the same show.\\
+$X_{it}$ & Predictor vector for the specified association model.\\
+$A_{it}$ & Transformed offer attractiveness, $\log(1+O_{it}/\mathrm{EV}_{it})/0.1$.\\
+$\beta_0,\ldots,\beta_5$ & Intercept and association coefficients in the most inclusive logistic model.\\
+$L_{it}$ & Change in EV relative to the preceding observed offer's EV.\\
+$S_{it},H_{it}$ & Negative-change streak and negative-change share, including the most recent observed change.\\
+$p_{it}$ & Conditional probability of accepting the offer in an association model.\\
+\bottomrule
+\end{tabularx}
+
+The monetary gap is an expected-value comparison under a specified continuation commitment. It is distinct from realized winnings, sequential regret, and a causal effect. The association and prediction specifications use different transformations and missing-value treatments, as described in Section~\ref{sec:previous_outcomes_and_statistical_association}.

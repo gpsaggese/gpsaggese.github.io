@@ -52,7 +52,7 @@ Below-EV acceptance share (\%) & 70.12 & 64.08 & 75.79\\
 % ==============================================================================
 \subsection{Unusual-offer sensitivity}
 \label{sec:sensitivity_results}
-Removing the single flagged acceptance at show 4, round 9 leaves 290 shows, including 240 accepting shows, and changes the mean signed gap from 4,975.11 to 4,997.45. The median changes from 2,922 to 2,946, while the below-EV acceptance share changes from 70.12\% to 70.42\%. Table~\ref{tab:sensitivity} records the comparison.
+Excluding all observations of show 4, whose flagged acceptance occurs at round 9, leaves 290 shows, including 240 accepting shows, and changes the mean signed gap from 4,975.11 to 4,997.45. The median changes from 2,922 to 2,946, while the below-EV acceptance share changes from 70.12\% to 70.42\%. Table~\ref{tab:sensitivity} records the comparison.
 \begin{samepage}
 \begin{table}[H]
 \centering
@@ -91,7 +91,7 @@ Round-dependent &77.78&76.21&40.16\\\bottomrule
 \caption{Risk benchmark evaluation on 657 held-out decisions, including 66 Deals.}\label{tab:risk}
 \end{table}
 \end{samepage}
-Table~\ref{tab:risk} shows that the positive-curvature rule identifies more acceptances, at the expense of overall agreement. The round-dependent rule selects $a=0.25$ and $b=0.05$ but does not improve balanced accuracy or Deal F1 relative to fixed curvature. Both selected rules lie near the upper grid boundary, limiting interpretation of the estimated magnitude. Individual fits are also ambiguous: 257 of 291 shows have multiple equally best-fitting grid values under agreement. These results do not establish stable individual risk preferences or a systematic change in risk aversion over rounds. An exploratory division into thirds of each observed show is excluded from substantive interpretation because acceptance terminates observation and is mechanically assigned to the final third.
+Table~\ref{tab:risk} shows that the positive-curvature rule identifies more acceptances, at the expense of overall agreement. The round-dependent rule selects $a=0.25$ and $b=0.05$ but does not improve balanced accuracy or Deal F1 relative to fixed curvature. The fixed rule selects the upper grid edge ($\gamma=0.30$), and the round-dependent rule reaches it only at the final round ($0.25+0.05$), limiting interpretation of the estimated magnitude. Individual fits are also ambiguous: 257 of 291 shows have multiple equally best-fitting grid values under agreement. These results do not establish stable individual risk preferences or a systematic change in risk aversion over rounds. An exploratory division into thirds of each observed show is excluded from substantive interpretation because acceptance terminates observation and is mechanically assigned to the final third.
 
 Varying the assumed utility offset to 100, 1,000 and 10,000 while keeping the same training shows, 657 held-out decisions and parameter grids gives Table~\ref{tab:risk_offsets}. Selection uses training balanced accuracy. Fixed curvature selects $\gamma=0.30$, the upper grid edge, at every offset. The round-dependent rule has lower held-out balanced accuracy and Deal F1 at offsets 100 and 1,000, and reduces to the fixed rule at 10,000. Thus neither metric improves through round dependence at these offsets; this is a sensitivity result on the same split, not proof that round dependence is never useful. The boundary optimum still prevents interpreting the selected curvature as an identified risk preference, and the offset remains an assumption rather than observed wealth.
 \begin{samepage}
@@ -115,14 +115,14 @@ Offset & Rule & Selected $(a,b)$ & Balanced acc. (\%) & Deal F1 (\%)\\\midrule
 % ==============================================================================
 \subsection{Association with previous outcomes}
 \label{sec:association_with_previous_outcomes}
-Model B estimates an odds ratio of 1.091 (95\% CI 1.048--1.135) per ten-percentage-point improvement in preceding EV change. Model C estimates 1.095 (1.036--1.157, $p=0.0012$). Later rounds and more attractive offers also have positive associations. The negative streak coefficient is not distinguishable from zero at the 5\% level ($p=0.075$), whereas the negative share coefficient is negative ($p<0.001$). The history variables overlap and should not be interpreted as separate psychological mechanisms.
+Model B estimates an odds ratio of 1.091 (95\% CI 1.048 to 1.135) per ten-percentage-point improvement in preceding EV change. Model C estimates 1.095 (1.036 to 1.157, $p=0.0012$). Later rounds and more attractive offers also have positive associations. The negative streak coefficient is not distinguishable from zero at the 5\% level ($p=0.075$), whereas the negative share coefficient is negative ($p<0.001$). The history variables overlap and should not be interpreted as separate psychological mechanisms.
 
 For illustration, at round 5 and an offer ratio of 0.553, Model C predicts acceptance probabilities of 4.97\%, 5.90\% and 6.99\% for previous EV changes of $-20\%$, zero and $+20\%$, respectively, holding other features at their sample medians. The contrast is modest in absolute probability despite statistical significance.
 \begin{figure}[H]\centering
-\includegraphics[width=.95\linewidth]{figures/robustness.pdf}
+\includegraphics[width=.95\linewidth]{class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/figures/robustness.pdf}
 \caption{Continuous previous-EV-change associations across regression specifications. Intervals are 95\% show-clustered confidence intervals.}\label{fig:robust}
 \end{figure}
-Adjustment for board uncertainty increases the estimated odds ratio to 1.118 (1.071--1.167). The positive association persists when history is added, extreme changes are clipped, and later rounds are examined separately (Figure~\ref{fig:robust}). In the binary specification, a negative change is associated with lower odds of acceptance than a nonnegative change (OR 0.601, 95\% CI 0.424--0.851, $p=0.0041$). This direction is compatible with loss chasing, but does not establish that mechanism.
+Adjustment for board uncertainty increases the estimated odds ratio to 1.118 (1.071 to 1.167). The positive association persists when history is added, extreme changes are clipped, and later rounds are examined separately (Figure~\ref{fig:robust}). In the binary specification, which also includes the board-CV control, a negative change is associated with lower odds of acceptance than a nonnegative change (OR 0.601, 95\% CI 0.424 to 0.851, $p=0.0041$). This direction is compatible with loss chasing, but does not establish that mechanism.
 
 % ==============================================================================
 \subsection{Held-out predictive performance}
@@ -138,14 +138,14 @@ C: Outcome history &89.11&58.13&26.80&0.863\\\bottomrule
 \caption{Held-out prediction on 652 decisions from 88 shows, including 69 Deals.}\label{tab:prediction}
 \end{table}
 \end{samepage}
-As shown in Table~\ref{tab:prediction}, the differences between models are small. Always predicting No Deal yields 89.42\% agreement but 50\% balanced accuracy. Model C improves balanced accuracy over A by only 0.42 percentage points; the bootstrap interval for the difference spans $-2.86$ to $3.10$ percentage points. Its AUC improvement is also uncertain. Thus outcome history improves in-sample fit (AIC falls from 1106.61 to 1080.42), but the evidence for incremental held-out predictive value is weak. Threshold-dependent metrics do not imply that the probability rankings are uninformative.
+As shown in Table~\ref{tab:prediction}, the differences between models are small. Always predicting No Deal yields 89.42\% agreement but 50\% balanced accuracy. Model C improves balanced accuracy over A by only 0.43 percentage points; the bootstrap interval for the difference spans $-2.86$ to $3.10$ percentage points. Its AUC improvement is also uncertain. Thus outcome history improves in-sample fit (AIC falls from 1106.61 to 1080.42), but the evidence for incremental held-out predictive value is weak. Threshold-dependent metrics do not imply that the probability rankings are uninformative.
 
 % ==============================================================================
 \subsection{Comparison of similar game states}
 \label{sec:comparison_of_similar_game_states}
 The matching procedure retains 414 pairs from 1,845 eligible decisions, covering 64.6\% of loss observations and 34.4\% of nonloss observations. Absolute standardized mean differences after matching are 0.022 for offer attractiveness, 0.050 for board EV and 0.010 for board uncertainty. These values indicate close balance on the measured matching features, not on all possible confounders.
 \begin{figure}[H]\centering
-\includegraphics[width=.85\linewidth]{figures/matching.pdf}
+\includegraphics[width=.85\linewidth]{class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/figures/matching.pdf}
 \caption{Matched acceptance rates and the loss-minus-nonloss contrast. The contrast is reported with its exploratory 95\% interval.}\label{fig:match}
 \end{figure}
 Figure~\ref{fig:match} summarizes the matched contrast. The acceptance rates are 13.29\% after a loss and 12.56\% otherwise, a difference of 0.72 percentage points (95\% interval $-5.23$ to $6.80$). The negative association from the binary regression is not reproduced in this matched sample. The two analyses differ in their comparison population, effect scale and functional assumptions. The matched result neither proves absence of a behavioral effect nor establishes that current game conditions fully explain the regression association.

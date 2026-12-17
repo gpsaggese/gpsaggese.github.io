@@ -11,7 +11,15 @@ The implemented immediate risk-neutral benchmark recommends \emph{Deal} when $O_
 % ==============================================================================
 \subsection{Decision agreement}
 \label{sec:decision_agreement}
-Each eligible offer is assigned to one of four mutually exclusive cells: agreement on Deal, agreement on No Deal, acceptance below EV, or rejection at or above EV. Offer-weighted disagreement is the number of disagreements divided by all eligible decisions. A separate show-weighted summary first averages within each show, then averages across shows. The two estimands need not be equal because shows have different numbers of observed offers.
+Each eligible offer is assigned to one of four mutually exclusive cells:
+\begin{itemize}
+\item \textbf{Agreement on Deal}: the contestant accepts and the EV rule recommends Deal.
+\item \textbf{Agreement on No Deal}: the contestant rejects and the EV rule recommends No Deal.
+\item \textbf{Acceptance below EV}: the contestant accepts and the EV rule recommends No Deal.
+\item \textbf{Rejection at or above EV}: the contestant rejects and the EV rule recommends Deal.
+\end{itemize}
+
+Offer-weighted disagreement is the number of disagreements divided by all eligible decisions. A separate show-weighted summary first averages within each show, then averages across shows. The two estimands need not be equal because shows have different numbers of observed offers.
 
 % ==============================================================================
 \subsection{Accepted-offer differences}
@@ -21,7 +29,7 @@ For a show that accepts an offer at round $T_i$, define the signed gap
 G_i=\mathrm{EV}_{iT_i}-O_{iT_i}.
 \label{eq:gap}
 \end{equation}
-A positive gap indicates acceptance below current-board EV; a negative gap indicates acceptance above EV. We summarize $G_i$ only for accepting shows, and separately report the number of shows that never accept an offer. The gap is not realized loss, and it is not the value of an optimal continuation policy.
+A positive gap indicates acceptance below current-board EV; a negative gap indicates acceptance above EV. $G_i$ is summarized only for accepting shows, and the number of shows that never accept an offer is reported separately. The gap is not realized loss, and it is not the value of an optimal continuation policy.
 
 % ==============================================================================
 \subsection{Uncertainty and sensitivity}
@@ -31,11 +39,11 @@ The evaluation uses a show-level bootstrap with 2,000 replicates and seed 42. Re
 % ==============================================================================
 \subsection{Risk-sensitive benchmarks}
 \label{sec:risk_sensitive_benchmarks}
-For equally likely prizes $x\in B_{it}$, the constant relative risk aversion (CRRA) certainty equivalent is
+The expected-utility approach distinguishes risk aversion from monetary expected value through a certainty equivalent~\cite{pratt1964,gollier2001}. For equally likely prizes $x\in B_{it}$, the constant relative risk aversion (CRRA) certainty equivalent is
 \begin{equation}
  C_{it}(\gamma)=\left[\frac{1}{|B_{it}|}\sum_{x\in B_{it}}(x+w)^{1-\gamma}\right]^{1/(1-\gamma)}-w,
 \end{equation}
-where $w=1000$ is a fixed modeling offset, not observed wealth. Positive $\gamma$ represents concave utility, negative $\gamma$ convex utility, and zero recovers EV. The rule recommends acceptance when the offer is at least the certainty equivalent. The grid ranges from $-0.30$ to $0.30$ in increments of $0.05$. We compare fixed curvature with a round-dependent rule $\gamma_t=a+b r_t$, where $r_t$ is the actual round number normalized using the training-show minimum and maximum. Predictions use the nearest available grid value after clipping. Parameters are selected by balanced accuracy on 204 training shows and evaluated on 87 held-out shows.
+where $w=1000$ is a fixed modeling offset, not observed wealth. Positive $\gamma$ represents concave utility, negative $\gamma$ convex utility, and zero recovers EV. The rule recommends acceptance when the offer is at least the certainty equivalent. The grid ranges from $-0.30$ to $0.30$ in increments of $0.05$. Fixed curvature is compared with a round-dependent rule $\gamma_t=a+b r_t$, where $r_t$ is the actual round number normalized using the training-show minimum and maximum. Predictions use the nearest available grid value after clipping. Parameters are selected by balanced accuracy on 204 training shows and evaluated on 87 held-out shows.
 
 Balanced accuracy averages the recall of Deal and No Deal; Deal F1 is the harmonic mean of Deal precision and recall. These measures complement overall agreement because acceptance is relatively rare.
 
@@ -48,15 +56,31 @@ Let $Y_{it}=1$ denote acceptance and $Y_{it}=0$ rejection. The most inclusive as
 \begin{equation}
 \log\frac{p_{it}}{1-p_{it}}=\beta_0+\beta_1 t+\beta_2 A_{it}+\beta_3 L_{it}/0.1+\beta_4 S_{it}+\beta_5 H_{it},
 \end{equation}
-where $p_{it}=\Pr(Y_{it}=1\mid X_{it})$, $A_{it}$ denotes transformed offer attractiveness, and $S_{it}$ and $H_{it}$ denote the negative streak and negative share. Model A retains the round and offer terms; Model B adds the previous change; Model C includes all terms. For association estimation, offer attractiveness is $\log(1+O_{it}/\mathrm{EV}_{it})/0.1$ and the previous change is scaled as $L_{it}/0.1$. Thus its exponentiated coefficient is an odds ratio per ten-percentage-point improvement. All three association models use the same 1,845 complete decisions and show-clustered standard errors.
+where $p_{it}=\Pr(Y_{it}=1\mid X_{it})$, $X_{it}$ is the predictor vector selected by the model specification, $A_{it}$ denotes transformed offer attractiveness, and $S_{it}$ and $H_{it}$ denote the negative streak and negative share. The association specifications are:
+\begin{itemize}
+\item \textbf{Model A, current conditions}: retains the round and offer terms.
+\item \textbf{Model B, previous change}: adds the previous change in EV to Model A.
+\item \textbf{Model C, outcome history}: adds the negative streak and negative share to Model B.
+\end{itemize}
 
-A separate predictive experiment uses raw offer ratios and outcome features, median imputation with missingness indicators, standardization and regularized logistic regression. Shows are split into 203 training and 88 test shows. The classification threshold is 0.5. Show-bootstrap intervals compare held-out metrics. The predictive and association specifications therefore serve different purposes.
+For association estimation, offer attractiveness is $\log(1+O_{it}/\mathrm{EV}_{it})/0.1$ and the previous change is scaled as $L_{it}/0.1$. Thus its exponentiated coefficient is an odds ratio per ten-percentage-point improvement. All three association models use the same 1,845 complete decisions and show-clustered standard errors to allow dependence within shows~\cite{cameron_miller2015}.
 
-Robustness checks add $\log(1+\mathrm{CV}(B_{it}))$, where CV is the population standard deviation of prizes divided by their mean. Additional checks include outcome history, clipping changes to the first and 99th percentiles, replacing the continuous change with a negative-change indicator, and restricting to actual rounds at or above the sample median. Reported significance tests are exploratory and unadjusted for multiplicity.
+A separate predictive experiment retains all 2,136 eligible rows, including first offers, and uses raw offer ratios and outcome features, median imputation plus a missingness indicator for predictors with missing values, standardization and regularized logistic regression. Imputation and standardization are fitted on the training sample. Shows are split into 203 training and 88 test shows; this prediction split differs from the risk split of 204 training and 87 test shows. The classification threshold is 0.5. Show-bootstrap intervals compare held-out metrics using 500 replicates and seed 42. The predictive and association specifications therefore serve different purposes.
+
+The robustness checks use CV, the population standard deviation of prizes divided by their mean, and comprise:
+\begin{itemize}
+\item \textbf{Original previous-EV specification}: includes the round, transformed offer attractiveness, and continuous previous change in EV.
+\item \textbf{Board uncertainty}: adds $\log(1+\mathrm{CV}(B_{it}))$ to the original specification.
+\item \textbf{Outcome history}: adds the negative streak and negative share while retaining the board-CV control.
+\item \textbf{Extreme-change sensitivity}: clips changes to the first and 99th percentiles while retaining the board-CV control.
+\item \textbf{Binary-loss check}: replaces the continuous change with a negative-change indicator and includes the board-CV control.
+\item \textbf{Later rounds}: restricts the board-CV-adjusted continuous-change specification to actual rounds at or above the sample median.
+\end{itemize}
+Reported significance tests are exploratory and unadjusted for multiplicity.
 
 % ==============================================================================
 \subsection{Matched comparison and causal interpretation}
 \label{sec:matched_comparison_and_causal_interpretation}
-To assess sensitivity to comparison design, decisions with negative changes are matched to decisions with nonnegative changes in the same actual round. Matching uses standardized features for log-transformed offer attractiveness, log-transformed board EV and board CV, with a Euclidean distance caliper of 0.75. Candidate pairs are selected greedily by increasing distance, without replacement of decisions and excluding within-show pairs. The estimand reported is the difference in acceptance rates among matched decisions. An exploratory interval uses 1,000 show-resampling replicates with pair weights equal to the product of the two shows' resampling counts. It conditions on the constructed matches rather than repeating the matching procedure.
+Matching compares observations with similar measured covariates~\cite{stuart2010}. To assess sensitivity to comparison design, decisions with negative changes are matched to decisions with nonnegative changes in the same actual round. Matching uses log-transformed offer attractiveness, log-transformed board EV and board CV. These features are standardized within each round before applying the Euclidean distance caliper of 0.75. Candidate pairs are selected greedily by increasing distance, without replacement of decisions and excluding within-show pairs. The estimand reported is the difference in acceptance rates among matched decisions. An exploratory interval uses 1,000 show-resampling replicates with pair weights equal to the product of the two shows' resampling counts. It conditions on the constructed matches rather than repeating the matching procedure.
 
 Current board and offer are potentially consequences of earlier outcomes. Conditioning on them can block mediated effects or introduce selection bias. Moreover, unobserved preferences and survival to later rounds may affect comparisons. Accordingly, neither regression nor matching is interpreted as identifying the total causal effect of a previous loss.

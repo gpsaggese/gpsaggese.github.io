@@ -1,109 +1,403 @@
 {
-  "git_commit": "79b62d2769d92f71e9a9f0591801e5d4aada1a0a",
+  "code_commit": "d8586ffb765eaf3b81c8a5ed2c7be037d44f9ab0",
+  "paper_commit": "2b73265e02c498ca05a1f183e20dca4283e381e4",
+  "run_start_commit": "2b73265e02c498ca05a1f183e20dca4283e381e4",
+  "run_start_dirty": false,
   "dirty": true,
-  "raw_sha256": "d51d0343c3f32e3fc2244b62e9903f62a0cfea8a5a0222ca8e702855c7e9715d",
-  "config_sha256": "243dc5f39eab4fae6d913b996de4e53ae7da5a070ddca3bf7bd4089298fe2e61",
-  "status": "complete",
-  "stages": {
-    "prepare": "complete",
-    "evaluate": "complete"
-  },
-  "start_time": "2026-12-09T01:16:53.357258+00:00",
-  "end_time": "2026-12-09T01:16:54.141302+00:00",
-  "artifacts": {
-    "config": "outputs/runs/20261209T011653357258Z-243dc5f3/config.json",
-    "features": "outputs/runs/20261209T011653357258Z-243dc5f3/features.csv",
-    "exclusions": "outputs/runs/20261209T011653357258Z-243dc5f3/exclusions.csv",
-    "stage_counts": "outputs/runs/20261209T011653357258Z-243dc5f3/stage_counts.csv",
-    "sample_ids": "outputs/runs/20261209T011653357258Z-243dc5f3/sample_ids.csv",
-    "manifest": "outputs/runs/20261209T011653357258Z-243dc5f3/manifest.json",
-    "decision_comparison": "outputs/runs/20261209T011653357258Z-243dc5f3/decision_comparison.csv",
-    "accepted_offer_shortfalls": "outputs/runs/20261209T011653357258Z-243dc5f3/accepted_offer_shortfalls.csv",
-    "offer_ev_by_round": "outputs/runs/20261209T011653357258Z-243dc5f3/offer_ev_by_round.csv",
-    "summary": "outputs/runs/20261209T011653357258Z-243dc5f3/summary.csv"
-  },
-  "sample_policy": {
-    "name": "baseline_v1",
-    "reconstruction_failures": "exclude_entire_show",
-    "offer_selection": "observed_nonterminal_offers_through_first_deal"
-  },
-  "risk_offset_sensitivity": {
-    "date": "2026-12-16",
-    "selection_metric": "balanced_accuracy",
-    "gamma_grid": [
-      -0.3,
-      -0.25,
-      -0.2,
-      -0.15,
-      -0.1,
-      -0.05,
-      0.0,
-      0.05,
-      0.1,
-      0.15,
-      0.2,
-      0.25,
-      0.3
-    ],
-    "slope_grid": [
-      -0.6,
-      -0.55,
-      -0.5,
-      -0.45,
-      -0.4,
-      -0.35,
-      -0.3,
-      -0.25,
-      -0.2,
-      -0.15,
-      -0.1,
-      -0.05,
-      0.0,
-      0.05,
-      0.1,
-      0.15,
-      0.2,
-      0.25,
-      0.3,
-      0.35,
-      0.4,
-      0.45,
-      0.5,
-      0.55,
-      0.6
-    ],
-    "offsets": [
-      100,
-      1000,
-      10000
-    ],
-    "seed": 42,
-    "test_fraction": 0.3,
-    "round_normalization": "training min/max; clip target to gamma grid; nearest gamma",
-    "tie_break": "absolute score tolerance 1e-12, then smallest absolute slope/intercept",
-    "table_sha256": "38d0357cbf4b9eaa969ec762cc3426d1c82a2eb64077f9c15febd9113088a553",
-    "same_split_across_offsets": true,
-    "train_shows": 204,
-    "test_shows": 87,
-    "input_sha256": {
-      "/private/tmp/caasl-followup-20261216/fresh/runs/20261216T220849875238Z-a80bd9f7/features.csv": "4ecc4039ac741c26351c6921b0289d69119290609e5841a2c0226a7fa15c6ff3",
-      "/private/tmp/caasl-followup-20261216/fresh/runs/20261216T220849875238Z-a80bd9f7/config.json": "a80bd9f722bdd424273643b94da9fe3fa5f61b6cc2b91779297d3ebfd7efaf12",
-      "/private/tmp/caasl-followup-20261216/fresh/runs/20261216T220849875238Z-a80bd9f7/manifest.json": "a22be42c1bd5a69ec64a64dc2ac38e35994b42a29ce385cba4466ea40090d05a"
+  "tracked_status": "M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/03_data.tex\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/06_extensions_and_limitations.tex\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/evidence/association_example_probabilities.csv\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/evidence/association_model_fit.csv\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/evidence/association_odds_ratios.csv\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/evidence/manifest.json\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/evidence/robustness_checks.csv\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/figures/matching.pdf\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/figures/robustness.pdf\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/paper.pdf\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/paper.tex\n M class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper/reference.tex",
+  "created_at": "2026-12-17T15:21:24.684838+00:00",
+  "commands": [
+    {
+      "label": "baseline",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_humans",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/baseline.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "sample_policy": "baseline_v1",
+        "raw_path": "data/raw/zbw/deal-data.txt",
+        "seed": 42,
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/runs",
+        "stages": [
+          "prepare",
+          "evaluate"
+        ],
+        "tol": 1e-06,
+        "bootstrap_reps": 2000,
+        "min_group_n": 20
+      }
     },
-    "package_versions": {
-      "numpy": "2.5.4",
-      "pandas": "3.1.1",
-      "scipy": "1.18.1",
-      "scikit-learn": "1.9.1",
-      "statsmodels": "0.15.0"
+    {
+      "label": "risk_1000",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_risk",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/risk_1000.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "run_dir": "/tmp/caasl-evidence-reproduction-20261217/runs/20261217T071005608160Z-b08e45a2",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/risk_1000",
+        "wealth_offset": 1000,
+        "gammas": [
+          -0.3,
+          -0.25,
+          -0.2,
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3
+        ]
+      }
     },
-    "python_version": "3.15.1",
-    "git_commit": "e9d7a4333bbdcebdbee595b8ebeba52d13a0213d",
-    "dirty": true,
-    "run_directories": {
-      "100": "/tmp/caasl-offset-metadata-20261216/offsets/100",
-      "1000": "/tmp/caasl-offset-metadata-20261216/offsets/1000",
-      "10000": "/tmp/caasl-offset-metadata-20261216/offsets/10000"
+    {
+      "label": "smooth_1000",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_smooth_round_gamma",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/smooth_1000.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "input": "/tmp/caasl-evidence-reproduction-20261217/risk_1000/risk_decisions.csv",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/smooth_1000",
+        "seed": 42,
+        "test_fraction": 0.3,
+        "metric": "balanced_accuracy",
+        "slope_step": 0.05
+      }
+    },
+    {
+      "label": "risk_100",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_risk",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/risk_100.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "run_dir": "/tmp/caasl-evidence-reproduction-20261217/runs/20261217T071005608160Z-b08e45a2",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/risk_100",
+        "wealth_offset": 100,
+        "gammas": [
+          -0.3,
+          -0.25,
+          -0.2,
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3
+        ]
+      }
+    },
+    {
+      "label": "smooth_100",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_smooth_round_gamma",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/smooth_100.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "input": "/tmp/caasl-evidence-reproduction-20261217/risk_100/risk_decisions.csv",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/smooth_100",
+        "seed": 42,
+        "test_fraction": 0.3,
+        "metric": "balanced_accuracy",
+        "slope_step": 0.05
+      }
+    },
+    {
+      "label": "risk_10000",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_risk",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/risk_10000.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "run_dir": "/tmp/caasl-evidence-reproduction-20261217/runs/20261217T071005608160Z-b08e45a2",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/risk_10000",
+        "wealth_offset": 10000,
+        "gammas": [
+          -0.3,
+          -0.25,
+          -0.2,
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3
+        ]
+      }
+    },
+    {
+      "label": "smooth_10000",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.evaluate_smooth_round_gamma",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/smooth_10000.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "input": "/tmp/caasl-evidence-reproduction-20261217/risk_10000/risk_decisions.csv",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/smooth_10000",
+        "seed": 42,
+        "test_fraction": 0.3,
+        "metric": "balanced_accuracy",
+        "slope_step": 0.05
+      }
+    },
+    {
+      "label": "patterns",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.analyze_risk_patterns",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/patterns.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "input": "/tmp/caasl-evidence-reproduction-20261217/risk_1000/risk_decisions.csv",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/patterns",
+        "min_decisions": 5
+      }
+    },
+    {
+      "label": "history",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.analyze_previous_outcomes",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/history.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "input": "/tmp/caasl-evidence-reproduction-20261217/runs/20261217T071005608160Z-b08e45a2/features.csv",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/history",
+        "seed": 42,
+        "test_size": 0.3,
+        "bootstrap_reps": 500
+      }
+    },
+    {
+      "label": "matching",
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "src.pipelines.analyze_matched_outcomes",
+        "--config",
+        "/tmp/caasl-evidence-reproduction-20261217/matching.json"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "settings": {
+        "input": "/tmp/caasl-evidence-reproduction-20261217/runs/20261217T071005608160Z-b08e45a2/features.csv",
+        "output_dir": "/tmp/caasl-evidence-reproduction-20261217/matching",
+        "seed": 42,
+        "caliper": 0.75,
+        "bootstrap_reps": 1000
+      }
+    },
+    {
+      "command": [
+        "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin/python",
+        "-m",
+        "paper.make_evidence",
+        "--runs",
+        "/private/tmp/caasl-evidence-reproduction-20261217"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal"
+    },
+    {
+      "command": [
+        "make",
+        "-C",
+        "paper",
+        "figures"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "environment": {
+        "PATH_prefix": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin",
+        "MPLBACKEND": "Agg",
+        "MPLCONFIGDIR": "/tmp/caasl-evidence-reproduction-20261217/matplotlib"
+      },
+      "exit_code": 0
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "-q",
+        "--confcutdir=.",
+        "-W",
+        "error"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "make",
+        "-C",
+        "class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/paper",
+        "RUN_LATEX_ACTIONS=--skip_action open_pdf"
+      ],
+      "cwd": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io",
+      "environment": {
+        "PATH_prefix": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/.venv/bin",
+        "PYTHONPATH": "/Users/riyapuri/Documents/MSML610/gpsaggese.github.io:/Users/riyapuri/Documents/MSML610/gpsaggese.github.io/helpers_root",
+        "CSFY_DOCKER_ENGINE": "docker"
+      },
+      "exit_code": 0
     }
-  }
+  ],
+  "baseline_settings": {
+    "sample_policy": "baseline_v1",
+    "series": [
+      2.0,
+      3.0,
+      3.1
+    ],
+    "exclude_special_show_flags": [
+      1,
+      2,
+      3
+    ],
+    "raw_path": "data/raw/zbw/deal-data.txt",
+    "bootstrap_reps": 2000,
+    "min_group_n": 20,
+    "output_dir": "/tmp/caasl-evidence-reproduction-20261217/runs",
+    "seed": 42,
+    "stages": [
+      "prepare",
+      "evaluate"
+    ],
+    "tol": 1e-06
+  },
+  "python_version": "3.15.1",
+  "package_versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "statsmodels": "0.15.0",
+    "matplotlib": "3.11.2"
+  },
+  "input_sha256": {
+    "data/raw/zbw/deal-data.txt": "d51d0343c3f32e3fc2244b62e9903f62a0cfea8a5a0222ca8e702855c7e9715d",
+    "data/raw/zbw/readme.rs.txt": "5a307b5ff8800aa47187264d7e9d33104744cbeb2aa1b47bc3fe39c59438ab08",
+    "paper/01_introduction.tex": "ff8cbaad5ed5d9cbe4e06976d7b01e9cd46d68bb366745f263b1eee8a7b8e262",
+    "paper/02_related_work.tex": "be76ded5f62d75ba2fb0cddbc72aaaa5efce13e41637f014cea2991a7b6fe0fa",
+    "paper/03_data.tex": "09b4983518626a78ea05b20452aa5e32546724172ef0cc7f7b692dd6faa75c4b",
+    "paper/04_methodology.tex": "60b492e276aff5ed5a05ad62c0e7eeb709794528074f71290ed9bd43d6e7610c",
+    "paper/05_results.tex": "8fae9a44d74b5b5dd7d0ddae583811e2751406c6eb54bbf6090a33ec82b2b122",
+    "paper/06_extensions_and_limitations.tex": "0c9bfecdc6b783e01006ec1e5b9202e9333479763feaa42c1259f9e0732eeb56",
+    "paper/07_conclusion.tex": "5cb30d4eceaa9e2e4efa63591bc3096fd38efe6bfb54ceb102a35e23455ece21",
+    "paper/causal_diagram.tex": "52331bb39fdd82826de17e07f7b7a4cff6a881d1704685ee2ec873d4a173d3aa",
+    "paper/notation.tex": "ee71b1204260595889af1cfb4e2ae377cf17007ca4476980b58dd3119ba09ce8",
+    "paper/open_questions.tex": "cad9afb0e4cfd31c40badf5d34ccd2ddef3dd5bad1f172a865ff643bf13f8266",
+    "paper/paper.tex": "c818b4a87afaba6d988d5487db41dc1afce9dcf8fee1510700dc2d9dfaf0ab1e",
+    "paper/reference.tex": "d881f21fcc277d013651792ba204d8e3c2b43de86b8bc69d4eb94b46ff2c592c"
+  },
+  "output_sha256": {
+    "association_example_probabilities.csv": "8f7869316c8cbb7d3e3e16d200540c25ca4bd82cf55dc78994347192d933abee",
+    "association_model_fit.csv": "25054d62a0d37336db4e549b89790b59f71eb1c3757d45c5da4ac93aad255b4d",
+    "association_odds_ratios.csv": "cc2d4d1fcf7cf92d151c76a316b94702c67dde940ed3be0b6cfe86cd3da6ea44",
+    "bootstrap_differences_vs_A.csv": "b7009f0edd0ff495af9542eac1234d37f1cb677ba15055ba88e91577dc70913c",
+    "exclusions.csv": "f6fd7836e6792de292cf6f189fdfd8f03e9a56e6c233d5c598912547330883b0",
+    "history_test_comparison.csv": "18849b43df905cfc16fa23b0a24cf137f1ce96b3dd6222763132b484ade7c7ac",
+    "matched_summary.csv": "bcbf526d86fd8a33d782b3191c48493aa2461ff934cd167ad61c22c5562069fe",
+    "matching_balance.csv": "17006876e9c9cab2b6ae09c5a7b8aeb28d6b17f036f2bfba09d1d3909c0a7fb9",
+    "model_selection.csv": "72fb2c51dfad41dc69dabc3fba812b0470a9e3c6a2b48f71dbef97b0004a5c95",
+    "number_comparison.csv": "927aaf044b0ca7865f3cd89795621b44e7b22b3bd7624e0f7cb3115485254d0e",
+    "paper_statistics.csv": "3a2cadcfd5483194c961c5dd0d32ab29edad525fbfcc6ff5e77f173453c35fa3",
+    "prediction_split_ids.csv": "ef31d1521bf4ba9ce5a244f9d030b12bd2c313593608dccf0c113426e8a39831",
+    "reference_checks.csv": "8b9a415ee7f8205d14a657fc452bdac78c403f1ef9d767a1f19b11eb01169adf",
+    "risk_offset_sensitivity.csv": "38d0357cbf4b9eaa969ec762cc3426d1c82a2eb64077f9c15febd9113088a553",
+    "risk_split_ids.csv": "2c43901a85d799949f95bfff453acbaf604414b9014c20136461ec5f6ad2977f",
+    "risk_test_comparison.csv": "39e4070940bd2982acb60ba8b49032c0279b00906a9e1100cc9eaf6f648bf722",
+    "robustness_checks.csv": "8a37c7244102f219d711b39e728b6ba0fb2b5abeed269f56c9a2fff584032098",
+    "stage_counts.csv": "cc36ebc6f1a6e993c5e2e991fce8c23dbd394af717bf479e6af092f8034f8a21",
+    "summary.csv": "bb0f0005453f3b29c958099d846563595049dd408bcf81b8ba3d470237c533f3"
+  },
+  "sample_counts": {
+    "eligible_offers": 2136,
+    "eligible_shows": 291,
+    "first_offer_exclusions": 291,
+    "risk_split": {
+      "test": 87,
+      "train": 204
+    },
+    "prediction_split": {
+      "test": 88,
+      "train": 203
+    }
+  },
+  "number_comparisons": 235,
+  "number_mismatches": 0,
+  "previous_evidence_comparison_atol": 1e-09,
+  "validation": {
+    "paper_numbers_checked": 235,
+    "paper_number_mismatches": 0,
+    "pytest_passed": 745,
+    "pytest_seconds": 20.87,
+    "figure_target_exit_code": 0,
+    "official_build_exit_code": 0,
+    "latex_diagnostics": {
+      "latex_errors": 0,
+      "undefined_references": 0,
+      "undefined_citations": 0,
+      "undefined_lines": [],
+      "overfull_boxes": 0,
+      "duplicate_destinations": 0,
+      "labels_rerun_requested": false,
+      "date_configuration_warning": true
+    }
+  },
+  "figure_sha256": {
+    "paper/figures/matching.pdf": "c8af4b5d5f01154188594e9ed43d5e55d5856c4bc9d4f5236947825b19e5a7b3",
+    "paper/figures/robustness.pdf": "dc45b24a0a61efe9ecc3bec53b78830df5419dc94374a7e37e0e37a35abb22af"
+  },
+  "script_sha256": {
+    "paper/make_evidence.py": "fca7c81fb82ff7eab3fb1d76e722f108ea5f867a2693e0b963e715f6e4aa20ad",
+    "paper/figures/make_figures.py": "987dd57c1a107742c1c903317c5be6d0e8981d9ad11bfdac2cf2cc7afc069e4e"
+  },
+  "paper_pdf_sha256": "6151aecb4c340fdf4167f8c8f920766f4e4e5d1ad36fe8cc6456571693004042"
 }
