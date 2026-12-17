@@ -1922,6 +1922,97 @@ class Test_sharpe_ratio(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_cvar
+# #############################################################################
+
+
+class Test_cvar(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cvar()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the worst day alone is the tail of 20 days.
+        """
+        # Prepare inputs.
+        # The 5% quantile of 20 sorted days sits 0.05 * 19 = 0.95 of the way
+        # from the worst day, -0.02, to the next, -0.005: at -0.00575. Only the
+        # worst day is at or below it.
+        returns = pd.Series([0.01] * 10 + [-0.005] * 9 + [-0.02])
+        # Run test.
+        actual = nvutils.cvar(returns)
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", "0.020000")
+
+    def test2(self) -> None:
+        """
+        Test that a day exactly at the cutoff is part of the tail.
+        """
+        # Prepare inputs.
+        # With `alpha = 0.75`, the 25% quantile of 5 sorted days sits exactly
+        # on the second worst, 0.25 * 4 = 1, so the tail is -0.013 and -0.006.
+        returns = pd.Series([0.004, -0.013, 0.009, -0.006, 0.001])
+        # Prepare outputs.
+        # (0.013 + 0.006) / 2 = 0.0095.
+        expected = "0.009500"
+        # Run test.
+        actual = nvutils.cvar(returns, alpha=0.75)
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", expected)
+
+    def test3(self) -> None:
+        """
+        Test that no returns or an `alpha` outside (0, 1) raise an error.
+        """
+        # Prepare inputs.
+        returns = pd.Series([0.004, -0.013, 0.009])
+        # Run test and check outputs.
+        for alpha in [0.0, 1.0]:
+            with self.assertRaises(AssertionError):
+                nvutils.cvar(returns, alpha=alpha)
+        with self.assertRaises(AssertionError):
+            nvutils.cvar(pd.Series([], dtype=float))
+
+
+# #############################################################################
+# Test_cvar_ratio
+# #############################################################################
+
+
+class Test_cvar_ratio(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cvar_ratio()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the excess return over the CVaR on a hand-computed case.
+        """
+        # Prepare inputs.
+        # The days of `Test_cvar.test1`: the mean is 0.035 / 20 = 0.00175 a
+        # day, or 0.441 a year, and the CVaR is 0.02.
+        returns = pd.Series([0.01] * 10 + [-0.005] * 9 + [-0.02])
+        # Prepare outputs.
+        # (0.441 - 0.041) / 0.02 = 20.
+        expected = "20.000000"
+        # Run test.
+        actual = nvutils.cvar_ratio(returns, 0.041)
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", expected)
+
+    def test2(self) -> None:
+        """
+        Test that a CVaR <= 0, when even the worst days gain, raises an error.
+        """
+        # Prepare inputs.
+        returns = pd.Series([0.004, 0.002, 0.009, 0.001])
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.cvar_ratio(returns, 0.0)
+
+
+# #############################################################################
 # Test_get_baseline_table
 # #############################################################################
 
@@ -2132,17 +2223,21 @@ class Test_portfolio_losses(hunitest.TestCase):
         rebal_freq: str,
         cost_bps: float,
         expected: list,
+        *,
+        returns: Optional[pd.DataFrame] = None,
+        objective: str = "volatility",
     ) -> None:
         # Prepare inputs.
         # Two assets on two days that straddle a month boundary, so only
         # monthly rebalancing trades on the second day.
-        returns = pd.DataFrame(
-            {"A": [0.10, 0.03], "B": [-0.10, 0.01]},
-            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
-        )
+        if returns is None:
+            returns = pd.DataFrame(
+                {"A": [0.10, 0.03], "B": [-0.10, 0.01]},
+                index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+            )
         # Run test.
         actual = nvutils.portfolio_losses(
-            weights, rebal_freq, returns, cost_bps
+            weights, rebal_freq, returns, cost_bps, objective=objective
         )
         # Check outputs.
         np.testing.assert_allclose(actual, expected)
@@ -2204,9 +2299,81 @@ class Test_portfolio_losses(hunitest.TestCase):
         """
         # Prepare inputs.
         weights = np.array([0.6, 0.6])
+        returns = pd.DataFrame(
+            {"A": [0.10, 0.03], "B": [-0.10, 0.01]},
+            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+        )
+        # Run test and check outputs.
+        # Called directly: a failed comparison in `helper()` would also raise
+        # an `AssertionError`.
+        with self.assertRaises(AssertionError):
+            nvutils.portfolio_losses(weights, "monthly", returns, 100)
+
+    def test6(self) -> None:
+        """
+        Test that the CVaR objective puts the worst day first.
+        """
+        # Prepare inputs.
+        weights = np.array([0.0, 1.0])
+        # Prepare outputs.
+        # Asset B returns [-0.10, 0.01] and never trades. Of two days, the
+        # tail is the worse one, so the CVaR is 0.10; the mean is -0.045.
+        expected = [0.10, 0.045 * 252]
+        # Run test.
+        self.helper(weights, "monthly", 100, expected, objective="cvar")
+
+    def test7(self) -> None:
+        """
+        Test that the CVaR comes from the net returns, with drift and costs.
+        """
+        # Prepare inputs.
+        # A gains 50% on day 1, so a 50/50 portfolio returns 0.25 and drifts to
+        # 60/40. Day 2, the first of a month, loses on both assets.
+        returns = pd.DataFrame(
+            {"A": [0.50, -0.02], "B": [0.0, -0.01]},
+            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+        )
+        weights = np.array([0.5, 0.5])
+        # Prepare outputs.
+        # - Monthly trades 0.1 + 0.1 back to 50/50 on day 2, at 1%, so day 2
+        #   nets 0.5 * -0.02 + 0.5 * -0.01 - 0.002 = -0.017
+        # - Annual keeps 60/40: 0.6 * -0.02 + 0.4 * -0.01 = -0.016
+        # Fixed weights without costs would give -0.015 in both cases.
+        expected_monthly = [0.017, -(0.25 - 0.017) / 2 * 252]
+        expected_annual = [0.016, -(0.25 - 0.016) / 2 * 252]
+        # Run test.
+        self.helper(
+            weights,
+            "monthly",
+            100,
+            expected_monthly,
+            returns=returns,
+            objective="cvar",
+        )
+        self.helper(
+            weights,
+            "annual",
+            100,
+            expected_annual,
+            returns=returns,
+            objective="cvar",
+        )
+
+    def test8(self) -> None:
+        """
+        Test that an unknown objective raises an error.
+        """
+        # Prepare inputs.
+        weights = np.array([0.5, 0.5])
+        returns = pd.DataFrame(
+            {"A": [0.10, 0.03], "B": [-0.10, 0.01]},
+            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+        )
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
-            self.helper(weights, "monthly", 100, [])
+            nvutils.portfolio_losses(
+                weights, "monthly", returns, 100, objective="var"
+            )
 
 
 # #############################################################################
@@ -2345,14 +2512,16 @@ def _get_random_returns() -> pd.DataFrame:
     return pd.DataFrame(values, index=index, columns=nvutils.TICKERS)
 
 
-def _is_dominated(row: pd.Series, table: pd.DataFrame) -> bool:
+def _is_dominated(
+    row: pd.Series, table: pd.DataFrame, *, risk: str = "volatility"
+) -> bool:
     """
     Check whether some portfolio of `table` dominates `row`.
     """
-    no_worse = (table["volatility"] <= row["volatility"]) & (
+    no_worse = (table[risk] <= row[risk]) & (
         table["net_return"] >= row["net_return"]
     )
-    better = (table["volatility"] < row["volatility"]) | (
+    better = (table[risk] < row[risk]) | (
         table["net_return"] > row["net_return"]
     )
     return bool((no_worse & better).any())
@@ -2364,12 +2533,14 @@ class Test_run_optimizer(hunitest.TestCase):
     """
 
     def helper(
-        self, name: str, *, seed: int = 0
+        self, name: str, *, seed: int = 0, objective: str = "volatility"
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
         # Prepare inputs.
         returns = _get_random_returns()
         # Run test.
-        return nvutils.run_optimizer(name, returns, 100, 50, seed)
+        return nvutils.run_optimizer(
+            name, returns, 100, 50, seed, objective=objective
+        )
 
     def test1(self) -> None:
         """
@@ -2421,6 +2592,85 @@ class Test_run_optimizer(hunitest.TestCase):
         pd.testing.assert_frame_equal(history1, history2)
         pd.testing.assert_frame_equal(front1, front2)
         self.assertFalse(history1.equals(history3))
+
+    def test4(self) -> None:
+        """
+        Test the CVaR objective: its columns, losses, and non-dominated front.
+        """
+        returns = _get_random_returns()
+        for name in ["NGOpt", "RandomSearch"]:
+            history, front = self.helper(name, objective="cvar")
+            # Check outputs.
+            expected_columns = ["cvar", "net_return", "rebal", *nvutils.TICKERS]
+            self.assertEqual(list(history.columns), expected_columns)
+            self.assertEqual(list(front.columns), expected_columns)
+            for _, row in history.iloc[::10].iterrows():
+                weights = row[nvutils.TICKERS].to_numpy(dtype=float)
+                actual = nvutils.portfolio_losses(
+                    weights, row["rebal"], returns, 50, objective="cvar"
+                )
+                np.testing.assert_allclose(
+                    actual, [row["cvar"], -row["net_return"]]
+                )
+            is_best = ~history.apply(
+                _is_dominated, axis=1, table=history, risk="cvar"
+            )
+            expected = history[is_best].drop_duplicates(["cvar", "net_return"])
+            expected = expected.sort_values("cvar", ignore_index=True)
+            np.testing.assert_allclose(
+                front[["cvar", "net_return"]],
+                expected[["cvar", "net_return"]],
+            )
+
+    def test5(self) -> None:
+        """
+        Test that `RandomSearch` tries the same candidates under either loss.
+        """
+        # Prepare inputs.
+        columns = ["net_return", "rebal", *nvutils.TICKERS]
+        # Run test.
+        history_vol, _ = self.helper("RandomSearch")
+        history_cvar, _ = self.helper("RandomSearch", objective="cvar")
+        ngopt_vol, _ = self.helper("NGOpt")
+        ngopt_cvar, _ = self.helper("NGOpt", objective="cvar")
+        # Check outputs.
+        # Its samples ignore the losses; `NGOpt`'s search follows them.
+        pd.testing.assert_frame_equal(
+            history_vol[columns], history_cvar[columns]
+        )
+        self.assertFalse(ngopt_vol[columns].equals(ngopt_cvar[columns]))
+
+    def test6(self) -> None:
+        """
+        Test that the CVaR search runs from the CVaR reference point.
+        """
+        # Prepare inputs.
+        # The volatility corner in place of the CVaR one.
+        references = {
+            **nvutils.OBJECTIVE_REFERENCES,
+            "cvar": nvutils.REFERENCE_LOSSES,
+        }
+        # Run test.
+        history, _ = self.helper("NGOpt", objective="cvar")
+        with umock.patch.object(nvutils, "OBJECTIVE_REFERENCES", references):
+            history_other, _ = self.helper("NGOpt", objective="cvar")
+        # Check outputs.
+        # The reference shapes the scores that guide `NGOpt`, so another
+        # corner sends its search down another path.
+        self.assertFalse(history.equals(history_other))
+
+    def test7(self) -> None:
+        """
+        Test that losses that don't match the objective's columns raise.
+        """
+        # Prepare inputs.
+        value = {"weights": np.zeros(2), "rebal": "monthly"}
+        # Run test and check outputs.
+        # Three losses for the two columns of "cvar".
+        with self.assertRaises(AssertionError):
+            nvutils._to_row(
+                value, [0.01, -0.05, 0.2], ["A", "B"], objective="cvar"
+            )
 
 
 # #############################################################################
@@ -2481,6 +2731,28 @@ class Test_hypervolume_2d(hunitest.TestCase):
         # 0.0341 * 0.2725 + 0.3689 * 0.3189.
         self.helper([_B, _C], 0.12693446, reference=[0.50, 0.20])
 
+    def test5(self) -> None:
+        """
+        Test that `risk` picks the risk column, ignoring a `volatility` decoy.
+        """
+        # Prepare inputs.
+        # Daily CVaRs of 0.012 and 0.020; the decoy volatilities would reverse
+        # their order.
+        front = pd.DataFrame(
+            {
+                "volatility": [0.30, 0.10],
+                "cvar": [0.012, 0.020],
+                "net_return": [0.08, 0.11],
+            }
+        )
+        # Prepare outputs.
+        # Up to [0.06, 0.10]: 0.008 * 0.18 + 0.040 * 0.21 = 0.00984.
+        expected = 0.00984
+        # Run test.
+        actual = nvutils.hypervolume_2d(front, [0.06, 0.10], risk="cvar")
+        # Check outputs.
+        self.assertAlmostEqual(actual, expected)
+
 
 # #############################################################################
 # Test_load_or_run_fronts
@@ -2493,7 +2765,12 @@ class Test_load_or_run_fronts(hunitest.TestCase):
     """
 
     def helper(
-        self, returns: pd.DataFrame, *, budget: int = 20, seed: int = 0
+        self,
+        returns: pd.DataFrame,
+        *,
+        budget: int = 20,
+        seed: int = 0,
+        objective: str = "volatility",
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
         # Run test.
         return nvutils.load_or_run_fronts(
@@ -2502,6 +2779,7 @@ class Test_load_or_run_fronts(hunitest.TestCase):
             budget,
             10,
             seed,
+            objective=objective,
             cache_dir=self.get_scratch_space(),
         )
 
@@ -2537,6 +2815,50 @@ class Test_load_or_run_fronts(hunitest.TestCase):
         # Check outputs.
         # Each of the four runs writes a history and a front.
         self.assertEqual(len(os.listdir(self.get_scratch_space())), 8)
+
+    def test3(self) -> None:
+        """
+        Test that a CVaR run is cached apart, and the volatility names stay.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        vol_tables = self.helper(returns)
+        vol_names = sorted(os.listdir(self.get_scratch_space()))
+        expected = nvutils.run_optimizer(
+            "NGOpt", returns, 20, 10, 0, objective="cvar"
+        )
+        # Run test.
+        cvar_tables = self.helper(returns, objective="cvar")
+        # Check outputs.
+        names = sorted(os.listdir(self.get_scratch_space()))
+        cvar_names = [name for name in names if name not in vol_names]
+        self.assertEqual(len(cvar_names), 2)
+        for name in cvar_names:
+            self.assertTrue(name.startswith("NGOpt_cvar_budget20_cost10_seed0_"))
+        # The volatility run's names carry no objective.
+        for name in vol_names:
+            self.assertTrue(name.startswith("NGOpt_budget20_cost10_seed0_"))
+        for table, table_expected in zip(cvar_tables, expected):
+            pd.testing.assert_frame_equal(
+                table, table_expected, check_dtype=False
+            )
+        self.assertEqual(
+            list(vol_tables[1].columns[:2]), ["volatility", "net_return"]
+        )
+
+    def test4(self) -> None:
+        """
+        Test that a CVaR run with another reference point is not served.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        self.helper(returns, objective="cvar")
+        references = {**nvutils.OBJECTIVE_REFERENCES, "cvar": [0.05, 0.10]}
+        # Run test.
+        with umock.patch.object(nvutils, "OBJECTIVE_REFERENCES", references):
+            self.helper(returns, objective="cvar")
+        # Check outputs.
+        self.assertEqual(len(os.listdir(self.get_scratch_space())), 4)
 
 
 # #############################################################################
@@ -2605,7 +2927,12 @@ class Test_fill_fronts_cache(hunitest.TestCase):
     """
 
     def helper(
-        self, seeds: List[int], costs: List[float], *, num_workers: int = 2
+        self,
+        seeds: List[int],
+        costs: List[float],
+        *,
+        num_workers: int = 2,
+        objective: str = "volatility",
     ) -> int:
         # Run test.
         return nvutils.fill_fronts_cache(
@@ -2616,10 +2943,17 @@ class Test_fill_fronts_cache(hunitest.TestCase):
             budget=10,
             num_train_years=1,
             num_workers=num_workers,
+            objective=objective,
             cache_dir=self.get_scratch_space(),
         )
 
-    def check_cache(self, seeds: List[int], costs: List[float]) -> None:
+    def check_cache(
+        self,
+        seeds: List[int],
+        costs: List[float],
+        *,
+        objective: str = "volatility",
+    ) -> None:
         """
         Check that each cached run equals a serial run of the same settings.
         """
@@ -2632,7 +2966,7 @@ class Test_fill_fronts_cache(hunitest.TestCase):
                             returns, test_year, num_train_years=1
                         )
                         expected = nvutils.run_optimizer(
-                            name, train, 10, cost_bps, seed
+                            name, train, 10, cost_bps, seed, objective=objective
                         )
                         # Loading must not run the optimizer again.
                         with umock.patch.object(
@@ -2646,6 +2980,7 @@ class Test_fill_fronts_cache(hunitest.TestCase):
                                 10,
                                 cost_bps,
                                 seed,
+                                objective=objective,
                                 cache_dir=self.get_scratch_space(),
                             )
                         for table1, table2 in zip(actual, expected):
@@ -2733,6 +3068,23 @@ class Test_fill_fronts_cache(hunitest.TestCase):
                 num_workers=2,
                 cache_dir=self.get_scratch_space(),
             )
+
+    def test6(self) -> None:
+        """
+        Test that worker processes run the CVaR objective when asked.
+        """
+        # Run test.
+        actual = self.helper([0], [10.0], objective="cvar")
+        # A second call finds every CVaR run cached.
+        actual_again = self.helper([0], [10.0], objective="cvar")
+        # Check outputs.
+        # 2 optimizers x 2 training windows, each cached under the objective.
+        self.assertEqual([actual, actual_again], [4, 0])
+        file_names = os.listdir(self.get_scratch_space())
+        self.assertEqual(len(file_names), 8)
+        for file_name in file_names:
+            self.assertIn("_cvar_budget10_", file_name)
+        self.check_cache([0], [10.0], objective="cvar")
 
 
 # #############################################################################
@@ -2957,6 +3309,31 @@ def _format_sharpes(sharpes: pd.Series) -> str:
     return txt
 
 
+def _get_skew_inputs() -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Build two assets on which the Sharpe and the CVaR ratio disagree.
+
+    Over 4 days, with the 5% quantile below the second worst day, the CVaR is
+    the worst day's loss:
+    - X swings evenly, [0.015, -0.011, 0.015, -0.011]: a mean of 0.002, a
+      sample volatility of 0.015011, and a CVaR of 0.011
+    - Y gains steadily, then crashes, [0.005, 0.005, 0.005, -0.009]: a mean of
+      0.0015, a volatility of 0.007, and a CVaR of 0.009
+    The front holds the portfolios fully in X or Y, which never trade.
+    """
+    returns = pd.DataFrame(
+        {
+            "X": [0.015, -0.011, 0.015, -0.011],
+            "Y": [0.005, 0.005, 0.005, -0.009],
+        },
+        index=pd.bdate_range("2011-01-03", periods=4, name="Date"),
+    )
+    front = pd.DataFrame(
+        {"rebal": ["monthly", "monthly"], "X": [1.0, 0.0], "Y": [0.0, 1.0]}
+    )
+    return returns, front
+
+
 class Test_get_train_sharpes(hunitest.TestCase):
     """
     Test `nevergrad_utils.get_train_sharpes()`.
@@ -3016,6 +3393,28 @@ class Test_get_train_sharpes(hunitest.TestCase):
         # Run test.
         actual = nvutils.get_train_sharpes(front, returns, 0.0, cost_bps=300.0)
         # Check outputs.
+        self.assert_equal(_format_sharpes(actual), expected, dedent=True)
+
+    def test3(self) -> None:
+        """
+        Test scoring with `cvar_ratio()`, named after it.
+        """
+        # Prepare inputs.
+        returns, front = _get_skew_inputs()
+        # Prepare outputs.
+        # With no T-bill rate, the yearly mean over the CVaR:
+        # - X: 0.002 * 252 / 0.011 = 45.818182
+        # - Y: 0.0015 * 252 / 0.009 = 42.000000
+        expected = """
+        0 45.818182
+        1 42.000000
+        """
+        # Run test.
+        actual = nvutils.get_train_sharpes(
+            front, returns, 0.0, ratio=nvutils.cvar_ratio
+        )
+        # Check outputs.
+        self.assertEqual(actual.name, "train_cvar_ratio")
         self.assert_equal(_format_sharpes(actual), expected, dedent=True)
 
 
@@ -3085,6 +3484,33 @@ class Test_select_max_sharpe(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(best.name, 3)
 
+    def test5(self) -> None:
+        """
+        Test that the CVaR ratio picks X, where the Sharpe picks the steady Y.
+        """
+        # Prepare inputs.
+        returns, front = _get_skew_inputs()
+        # Run test.
+        by_sharpe = nvutils.select_max_sharpe(front, returns, 0.0)
+        by_cvar = nvutils.select_max_sharpe(
+            front, returns, 0.0, ratio=nvutils.cvar_ratio
+        )
+        # Check outputs.
+        # Sharpe: X 0.002 / 0.015011 * sqrt(252) = 2.115035, Y 0.0015 / 0.007 *
+        # sqrt(252) = 3.401680. CVaR ratio: X 45.818182, Y 42.
+        actual = (
+            f"{by_sharpe.name} {by_sharpe['train_sharpe']:.6f}\n"
+            f"{by_cvar.name} {by_cvar['train_cvar_ratio']:.6f}"
+        )
+        expected = """
+        1 3.401680
+        0 45.818182
+        """
+        self.assert_equal(actual, expected, dedent=True)
+        self.assertEqual(
+            list(by_cvar.index), list(front.columns) + ["train_cvar_ratio"]
+        )
+
 
 # #############################################################################
 # Test_make_front_selector
@@ -3120,6 +3546,40 @@ class Test_make_front_selector(hunitest.TestCase):
         )
         expected = nvutils.select_max_sharpe(front, returns, 0.01, cost_bps=25.0)
         self.assert_equal(actual.to_string(), expected.to_string())
+
+    def test2(self) -> None:
+        """
+        Test that the selector passes the objective and the ratio on.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        cache_dir = self.get_scratch_space()
+        # Run test.
+        select = nvutils.make_front_selector(
+            "NGOpt",
+            20,
+            25.0,
+            3,
+            objective="cvar",
+            ratio=nvutils.cvar_ratio,
+            cache_dir=cache_dir,
+        )
+        actual = select(returns, 0.01)
+        # Check outputs.
+        file_names = sorted(os.listdir(cache_dir))
+        self.assertEqual(len(file_names), 2)
+        for file_name in file_names:
+            self.assertTrue(
+                file_name.startswith("NGOpt_cvar_budget20_cost25_seed3_")
+            )
+        _, front = nvutils.load_or_run_fronts(
+            "NGOpt", returns, 20, 25.0, 3, objective="cvar", cache_dir=cache_dir
+        )
+        expected = nvutils.select_max_sharpe(
+            front, returns, 0.01, cost_bps=25.0, ratio=nvutils.cvar_ratio
+        )
+        self.assert_equal(actual.to_string(), expected.to_string())
+        self.assertIn("train_cvar_ratio", actual.index)
 
 
 # #############################################################################
@@ -4375,11 +4835,14 @@ class Test_cell4_3_get_hypervolume_table(hunitest.TestCase):
             cost_bps: float,
             seed: int,
             *,
+            objective: str,
             cache_dir: str,
         ) -> Tuple[None, pd.DataFrame]:
             # Record the run each fold asks for.
             years = sorted(set(train.index.year))
-            calls.append((name, years, budget, cost_bps, seed, cache_dir))
+            calls.append(
+                (name, years, budget, cost_bps, seed, objective, cache_dir)
+            )
             front = pd.DataFrame(
                 points[(name, years[-1])], columns=["volatility", "net_return"]
             )
@@ -4421,12 +4884,70 @@ class Test_cell4_3_get_hypervolume_table(hunitest.TestCase):
         self.assertEqual(
             calls,
             [
-                ("NGOpt", [2010], 7, 25.0, 3, "cache"),
-                ("RandomSearch", [2010], 7, 25.0, 3, "cache"),
-                ("NGOpt", [2011], 7, 25.0, 3, "cache"),
-                ("RandomSearch", [2011], 7, 25.0, 3, "cache"),
+                ("NGOpt", [2010], 7, 25.0, 3, "volatility", "cache"),
+                ("RandomSearch", [2010], 7, 25.0, 3, "volatility", "cache"),
+                ("NGOpt", [2011], 7, 25.0, 3, "volatility", "cache"),
+                ("RandomSearch", [2011], 7, 25.0, 3, "volatility", "cache"),
             ],
         )
+
+    def test2(self) -> None:
+        """
+        Test CVaR fronts, measured in their own units from their own corner.
+        """
+        # Prepare inputs.
+        returns, _ = _get_walk_forward_inputs()
+        # Optimizer name -> front points as (daily CVaR, net return), the same
+        # in both folds.
+        points = {
+            "NGOpt": [(0.012, 0.08), (0.020, 0.11)],
+            "RandomSearch": [(0.015, 0.09)],
+        }
+        objectives = []
+
+        def load_fronts(
+            name: str,
+            train: pd.DataFrame,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            *,
+            objective: str,
+            cache_dir: str,
+        ) -> Tuple[None, pd.DataFrame]:
+            _ = train, budget, cost_bps, seed, cache_dir
+            objectives.append(objective)
+            front = pd.DataFrame(points[name], columns=["cvar", "net_return"])
+            return None, front
+
+        # Prepare outputs.
+        # Strip by strip, up to [0.06, 0.10]:
+        # - NGOpt: 0.008 * 0.18 + 0.040 * 0.21 = 0.00984
+        # - RandomSearch: 0.045 * 0.19 = 0.00855
+        expected = """
+                        NGOpt  RandomSearch
+        test_year
+        2011       0.00984000    0.00855000
+        2012       0.00984000    0.00855000
+        """
+        # Run test.
+        with umock.patch.object(
+            nvutils, "load_or_run_fronts", side_effect=load_fronts
+        ):
+            actual = nvutils.cell4_3_get_hypervolume_table(
+                returns,
+                ["NGOpt", "RandomSearch"],
+                num_train_years=1,
+                objective="cvar",
+            )
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.8f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        self.assertEqual(objectives, ["cvar"] * 4)
 
 
 # #############################################################################
@@ -5353,6 +5874,530 @@ class Test_cell6_2_plot_monte_carlo(hunitest.TestCase):
             fig.get_suptitle().endswith("training 0.013, test 0.250"),
             fig.get_suptitle(),
         )
+
+
+# #############################################################################
+# Test_cell7_1_add_other_risk
+# #############################################################################
+
+
+def _get_drift_returns() -> pd.DataFrame:
+    """
+    Build the two days of `Test_portfolio_losses.test7`.
+
+    A gains 50% on day 1, so a 50/50 portfolio drifts to 60/40. Day 2, the
+    first of a month, loses on both assets.
+    """
+    returns = pd.DataFrame(
+        {"A": [0.50, -0.02], "B": [0.0, -0.01]},
+        index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+    )
+    return returns
+
+
+class Test_cell7_1_add_other_risk(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_add_other_risk()`.
+    """
+
+    def helper(self, risk: str) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        # Prepare inputs.
+        # The risk column of the search holds decoys.
+        front = pd.DataFrame(
+            {
+                risk: [9.0, 8.0],
+                "net_return": [0.1, 0.2],
+                "rebal": ["monthly", "monthly"],
+                "A": [1.0, 0.5],
+                "B": [0.0, 0.5],
+            }
+        )
+        before = front.copy()
+        # Run test.
+        actual = nvutils.cell7_1_add_other_risk(
+            front, _get_drift_returns(), cost_bps=100.0
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(front, before)
+        return before, actual
+
+    def test1(self) -> None:
+        """
+        Test that a volatility front gains the CVaR of its net returns.
+        """
+        before, actual = self.helper("volatility")
+        # Prepare outputs.
+        # 100% A has the worse day -0.02; 50/50 nets -0.017 on day 2, after
+        # trading 0.2 back to its target at 1%.
+        expected = [0.02, 0.017]
+        # Check outputs.
+        self.assertEqual(list(actual.columns), [*before.columns, "cvar"])
+        np.testing.assert_allclose(actual["cvar"], expected)
+        np.testing.assert_allclose(actual["volatility"], [9.0, 8.0])
+
+    def test2(self) -> None:
+        """
+        Test that a CVaR front gains the volatility of the loss formula.
+        """
+        before, actual = self.helper("cvar")
+        # Prepare outputs.
+        # At fixed weights, two days `[a, b]` have a sample volatility of
+        # `|a - b| / sqrt(2)`, i.e., `|a - b| * sqrt(126)` a year:
+        # - 100% A: 0.52 * 11.224972 = 5.836986
+        # - 50/50: [0.25, -0.015], so 0.265 * 11.224972 = 2.974618
+        expected = [5.836986, 2.974618]
+        # Check outputs.
+        self.assertEqual(list(actual.columns), [*before.columns, "volatility"])
+        np.testing.assert_allclose(actual["volatility"], expected, rtol=1e-6)
+
+
+# #############################################################################
+# Test_cell7_1_get_selectors
+# #############################################################################
+
+
+class Test_cell7_1_get_selectors(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_get_selectors()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one selector per rule, with its objective, ratio, and settings.
+        """
+        # Prepare inputs.
+        calls = []
+
+        def make_selector(*args: Any, **kwargs: Any) -> str:
+            calls.append((args, kwargs["objective"], kwargs["ratio"]))
+            self.assertEqual(kwargs["cache_dir"], "cache")
+            return f"select {len(calls)}"
+
+        # Run test.
+        with umock.patch.object(
+            nvutils, "make_front_selector", side_effect=make_selector
+        ):
+            actual = nvutils.cell7_1_get_selectors(
+                name="RandomSearch",
+                budget=7,
+                cost_bps=25.0,
+                seed=3,
+                cache_dir="cache",
+            )
+        # Check outputs.
+        self.assertEqual(
+            actual,
+            {
+                "volatility front, Sharpe": "select 1",
+                "CVaR front, Sharpe": "select 2",
+                "CVaR front, CVaR ratio": "select 3",
+            },
+        )
+        settings = ("RandomSearch", 7, 25.0, 3)
+        self.assertEqual(
+            calls,
+            [
+                (settings, "volatility", nvutils.sharpe_ratio),
+                (settings, "cvar", nvutils.sharpe_ratio),
+                (settings, "cvar", nvutils.cvar_ratio),
+            ],
+        )
+
+
+# #############################################################################
+# Test_cell7_1_get_fold_picks
+# #############################################################################
+
+
+class Test_cell7_1_get_fold_picks(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_get_fold_picks()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test both fronts in both risks, and each rule's pick, on X and Y.
+        """
+        # Prepare inputs.
+        returns, front = _get_skew_inputs()
+        objectives = []
+
+        def load_fronts(
+            name: str,
+            train: pd.DataFrame,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            *,
+            objective: str,
+            cache_dir: str,
+        ) -> Tuple[None, pd.DataFrame]:
+            self.assertEqual(
+                (name, budget, cost_bps, seed, cache_dir),
+                ("NGOpt", 7, 0.0, 3, "cache"),
+            )
+            objectives.append(objective)
+            # The search's own risk and return columns are decoys.
+            risk = nvutils.OBJECTIVE_COLUMNS[objective][0]
+            loaded = front.assign(**{risk: [0.5, 0.6], "net_return": [0.0, 0.0]})
+            return None, loaded
+
+        # Run test.
+        with umock.patch.object(
+            nvutils, "load_or_run_fronts", side_effect=load_fronts
+        ):
+            fronts, picks = nvutils.cell7_1_get_fold_picks(
+                returns,
+                0.0,
+                budget=7,
+                cost_bps=0.0,
+                seed=3,
+                cache_dir="cache",
+            )
+        # Check outputs.
+        self.assertEqual(objectives, ["volatility", "cvar"])
+        # X and Y have CVaRs of 0.011 and 0.009, and yearly volatilities of
+        # 0.013 * sqrt(4 / 3) * sqrt(252) = 0.013 * sqrt(336) = 0.238294 and
+        # 0.007 * sqrt(252) = 0.111122.
+        np.testing.assert_allclose(fronts["volatility"]["cvar"], [0.011, 0.009])
+        np.testing.assert_allclose(
+            fronts["cvar"]["volatility"], [0.238294, 0.111122], rtol=1e-5
+        )
+        # The Sharpe picks Y from either front; the CVaR ratio picks X.
+        actual = "\n".join(
+            f"{label}: {pick.name} {pick.index[-1]} {pick.iloc[-1]:.6f}"
+            for label, pick in picks.items()
+        )
+        expected = """
+        volatility front, Sharpe: 1 train_sharpe 3.401680
+        CVaR front, Sharpe: 1 train_sharpe 3.401680
+        CVaR front, CVaR ratio: 0 train_cvar_ratio 45.818182
+        """
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_cell7_1_compare_folds
+# #############################################################################
+
+
+class Test_cell7_1_compare_folds(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_compare_folds()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the hypervolumes of both fronts by both risks, and the picks.
+        """
+        # Prepare inputs.
+        # With 1 training year, the test years are 2011 and 2012.
+        returns, rf_monthly = _get_walk_forward_inputs()
+        # Points as (volatility, CVaR, net return).
+        fronts = {
+            "volatility": pd.DataFrame(
+                [(0.10, 0.015, 0.08), (0.20, 0.030, 0.12)],
+                columns=["volatility", "cvar", "net_return"],
+            ),
+            "cvar": pd.DataFrame(
+                [(0.12, 0.014, 0.09)],
+                columns=["volatility", "cvar", "net_return"],
+            ),
+        }
+        calls = []
+
+        def get_fold_picks(
+            train: pd.DataFrame, rf_train: float, **kwargs: Any
+        ) -> Tuple[Dict[str, pd.DataFrame], Dict[str, pd.Series]]:
+            calls.append((sorted(set(train.index.year)), rf_train, kwargs))
+            weight = 0.7 if len(calls) == 1 else 0.4
+            picks = {
+                label: pd.Series(
+                    {"rebal": "annual", "A": weight, "B": 1 - weight}
+                )
+                for label in nvutils.CELL7_1_RULES
+            }
+            return fronts, picks
+
+        # Prepare outputs.
+        # Up to [0.40, 0.10] by volatility, and [0.06, 0.10] by CVaR:
+        # - Volatility front: 0.10 * 0.18 + 0.20 * 0.22 = 0.062, and
+        #   0.015 * 0.18 + 0.030 * 0.22 = 0.0093
+        # - CVaR front: 0.28 * 0.19 = 0.0532, and 0.046 * 0.19 = 0.00874
+        expected = """
+                   volatility_front_by_volatility  volatility_front_by_cvar  cvar_front_by_volatility  cvar_front_by_cvar
+        test_year
+        2011                              0.06200                   0.00930                   0.05320             0.00874
+        2012                              0.06200                   0.00930                   0.05320             0.00874
+        """
+        # Run test.
+        with umock.patch.object(
+            nvutils, "cell7_1_get_fold_picks", side_effect=get_fold_picks
+        ):
+            hypervolumes, picks = nvutils.cell7_1_compare_folds(
+                returns, rf_monthly, num_train_years=1, cost_bps=25.0
+            )
+        # Check outputs.
+        self.assert_equal(
+            hypervolumes.to_string(float_format="{:.5f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        # Each fold sees its training year, the yearly T-bill rate of that
+        # year, 12 * 0.001 or 12 * 0.002, and the run settings.
+        self.assertEqual(
+            [(years, kwargs) for years, _, kwargs in calls],
+            [([2010], {"cost_bps": 25.0}), ([2011], {"cost_bps": 25.0})],
+        )
+        np.testing.assert_allclose([rf for _, rf, _ in calls], [0.012, 0.024])
+        self.assertEqual(picks.index.names, ["test_year", "rule"])
+        self.assertEqual(len(picks), 6)
+        self.assertEqual(
+            picks.loc[(2012, "CVaR front, CVaR ratio")].tolist(),
+            ["annual", 0.4, 0.6],
+        )
+
+
+# #############################################################################
+# Test_cell7_1_get_test_cvar
+# #############################################################################
+
+
+class Test_cell7_1_get_test_cvar(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_get_test_cvar()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one CVaR per strategy and test year.
+        """
+        # Prepare inputs.
+        index = pd.DatetimeIndex(
+            [
+                "2011-03-01",
+                "2011-03-02",
+                "2011-03-03",
+                "2012-05-01",
+                "2012-05-02",
+            ]
+        )
+        daily = {
+            "s1": pd.DataFrame(
+                {"net": [0.01, -0.02, 0.005, 0.003, -0.004]}, index=index
+            ),
+            "s2": pd.DataFrame(
+                {"net": [-0.001, 0.002, 0.004, -0.03, 0.01]}, index=index
+            ),
+        }
+        # Prepare outputs.
+        # In 3 or 2 days, the 5% quantile falls below the second worst day,
+        # so each CVaR is the worst day's loss.
+        expected = """
+                       s1     s2
+        test_year
+        2011       0.0200 0.0010
+        2012       0.0040 0.0300
+        """
+        # Run test.
+        actual = nvutils.cell7_1_get_test_cvar(daily)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.4f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell7_1_get_summary
+# #############################################################################
+
+
+class Test_cell7_1_get_summary(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_get_summary()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the means over the test years and the final wealth.
+        """
+        # Prepare inputs.
+        # Two test years of two days each; the Sharpe and drawdown columns
+        # are given, as `evaluate_out_of_sample()` would compute them.
+        index = pd.DatetimeIndex(
+            ["2011-03-01", "2011-03-02", "2012-05-01", "2012-05-02"]
+        )
+        daily = {
+            "s1": pd.DataFrame({"net": [0.10, -0.05, 0.02, -0.01]}, index=index),
+            "s2": pd.DataFrame({"net": [0.0, 0.0, -0.02, 0.01]}, index=index),
+        }
+        metrics = pd.DataFrame(
+            [[0.5, 1.5, -0.05, -0.01], [1.0, -0.5, -0.01, -0.02]],
+            index=pd.Index([2011, 2012], name="test_year"),
+            columns=pd.MultiIndex.from_product(
+                [["sharpe", "max_drawdown"], ["s1", "s2"]],
+                names=["metric", "strategy"],
+            ),
+        )
+        # Prepare outputs.
+        # - s1: Sharpe (0.5 + 1.0) / 2; CVaR (0.05 + 0.01) / 2; drawdown
+        #   (-0.05 - 0.01) / 2; wealth 1.10 * 0.95 * 1.02 * 0.99 = 1.055241
+        # - s2: Sharpe (1.5 - 0.5) / 2; CVaR (0.0 + 0.02) / 2; drawdown
+        #   (-0.01 - 0.02) / 2; wealth 0.98 * 1.01 = 0.9898
+        expected = """
+                  sharpe   cvar  max_drawdown  final_wealth
+        strategy
+        s1        0.7500 0.0300       -0.0300        1.0552
+        s2        0.5000 0.0100       -0.0150        0.9898
+        """
+        # Run test.
+        actual = nvutils.cell7_1_get_summary(metrics, daily)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.4f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell7_1_get_crash_days
+# #############################################################################
+
+
+class Test_cell7_1_get_crash_days(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_get_crash_days()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test what each asset does on the two worst days of S.
+        """
+        # Prepare inputs.
+        # With `alpha = 0.75`, the 25% quantile of 5 days sits exactly on S's
+        # second worst day, so the tail is days 1 and 3.
+        returns = pd.DataFrame(
+            {
+                "S": [0.004, -0.013, 0.009, -0.006, 0.001],
+                "A": [-0.01, 0.02, -0.01, -0.004, -0.01],
+                "B": [0.03, -0.01, 0.02, 0.006, -0.02],
+            }
+        )
+        # Prepare outputs.
+        # - S: (-0.013 - 0.006) / 2, down on both days
+        # - A: (0.02 - 0.004) / 2, down on one of the two
+        # - B: (-0.01 + 0.006) / 2, down on one of the two
+        expected = """
+           mean_return  share_down
+        S      -0.0095      1.0000
+        A       0.0080      0.5000
+        B      -0.0020      0.5000
+        """
+        # Run test.
+        actual = nvutils.cell7_1_get_crash_days(returns, ticker="S", alpha=0.75)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.4f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell7_1_plot_fronts
+# #############################################################################
+
+
+class Test_cell7_1_plot_fronts(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_1_plot_fronts()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test both fronts by each risk, the picks, and the weight bars.
+        """
+        # Prepare inputs.
+        columns = ["volatility", "cvar", "net_return"]
+        fronts = {
+            "vol front": pd.DataFrame(
+                [(0.10, 0.015, 0.08), (0.20, 0.030, 0.12)], columns=columns
+            ),
+            "CVaR front": pd.DataFrame([(0.12, 0.014, 0.09)], columns=columns),
+        }
+        picks = {
+            "pick 1": pd.Series(
+                {
+                    "volatility": 0.20,
+                    "cvar": 0.030,
+                    "net_return": 0.12,
+                    "rebal": "annual",
+                    "A": 0.4,
+                    "B": 0.6,
+                }
+            ),
+            "pick 2": pd.Series(
+                {
+                    "volatility": 0.12,
+                    "cvar": 0.014,
+                    "net_return": 0.09,
+                    "rebal": "monthly",
+                    "A": 0.35,
+                    "B": 0.65,
+                }
+            ),
+        }
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell7_1_plot_fronts(fronts, picks, ["A", "B"], 2023)
+        # Check outputs.
+        ax_vol, ax_cvar, ax_weights = plt.gcf().axes
+        for ax, risk in [(ax_vol, "volatility"), (ax_cvar, "cvar")]:
+            front1, front2, pick1, pick2 = ax.collections
+            np.testing.assert_allclose(
+                front1.get_offsets(), fronts["vol front"][[risk, "net_return"]]
+            )
+            np.testing.assert_allclose(
+                front2.get_offsets(), fronts["CVaR front"][[risk, "net_return"]]
+            )
+            np.testing.assert_allclose(
+                pick1.get_offsets(), [[picks["pick 1"][risk], 0.12]]
+            )
+            np.testing.assert_allclose(
+                pick2.get_offsets(), [[picks["pick 2"][risk], 0.09]]
+            )
+            self.assertTrue(
+                ax.get_title().endswith("(training window 2018-2022)")
+            )
+        self.assertEqual(
+            [text.get_text() for text in ax_vol.get_legend().get_texts()],
+            [
+                "vol front (2 points)",
+                "CVaR front (1 points)",
+                "pick 1",
+                "pick 2",
+            ],
+        )
+        # One bar per pick and asset, side by side, and the cap line.
+        heights = [bar.get_height() for bar in ax_weights.patches]
+        np.testing.assert_allclose(heights, [0.4, 0.6, 0.35, 0.65])
+        self.assertEqual(
+            [text.get_text() for text in ax_weights.get_legend().get_texts()],
+            ["40% cap", "pick 1 (annual)", "pick 2 (monthly)"],
+        )
+        np.testing.assert_allclose(ax_weights.lines[0].get_ydata(), [0.4, 0.4])
+        np.testing.assert_allclose(ax_weights.get_ylim(), [0.0, 0.55])
 
 
 # #############################################################################

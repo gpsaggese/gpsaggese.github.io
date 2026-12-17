@@ -730,25 +730,55 @@ rebal_freq)`
 
 **Goal**
 - Replace volatility with the 95% CVaR: the average loss on the worst 5% of
-  days
-- Check whether optimizing tail risk changes the selected portfolios
+  days, kept daily, with a reference point of 0.06 a day
+- Check whether optimizing tail risk changes the fronts, the picks, and the
+  test years (M7-1, bonus: nothing earlier depends on it)
+- Rerun `NGOpt` and `RandomSearch` with seed 0, 10 basis points, and 10,000
+  evaluations, and pick three ways per fold: the volatility front by Sharpe
+  (Part 5), the CVaR front by Sharpe, and the CVaR front by return per unit
+  of CVaR
 
 **Plots and their descriptions**
-- `Two fronts`: the volatility-based and the CVaR-based fronts, both drawn in
-  (volatility, net return) space
-- `Selected weights`: the weights selected under each risk measure, side by side
-- `Comments`: volatility and CVaR of both selected portfolios
+- `Fronts`: both fronts of the 2023 fold, each point scored by both risks, by
+  volatility and by CVaR
+- `Weights`: the three picks of 2023, side by side, and as a table
+- `Out-of-sample table`: the means over the 15 test years of the Sharpe, the
+  test-year CVaR, the yearly max drawdown, and the final wealth, against the
+  baselines
+- `Comments`: each front against the other by its own risk, the mean weights
+  of the picks, what each ETF does on SPY's worst days, the lead of the
+  CVaR-ratio pick, and `RandomSearch`'s picks
 
-**Widgets**
-- `test_year`: dropdown over the 15 folds
+**Inputs**
+- `test_year`, with `cost_bps` of Cell 5.1 and `names` of Cell 6.1
 
 **Guided usage**
-- Step through the folds
-  - Check whether the CVaR selection holds less of the ETFs with the largest
-    crashes (EEM, VNQ)
+- Read the fronts
+  - Observe them on top of each other by either risk: each front is larger by
+    its own risk in only 8 (volatility) and 7 (CVaR) of 15 folds
+- Read the weights and the comments
+  - Observe the CVaR picks move from corporate bonds (LQD, 15.1% to 11.4%) and
+    commodities (DBC, 5.0% to 3.5%) to government bonds (IEF, 25.6% to 28.5%),
+    with about as much in bonds overall
+  - Observe why: on SPY's worst 5% of days, TLT gained 0.89% and IEF 0.42%,
+    while LQD lost 0.15% and DBC 1.41%
+- Read the out-of-sample table
+  - Observe the test-year CVaR unchanged at 1.1% a day, and the CVaR-ratio
+    pick's Sharpe lead of +0.045 at 1.5 standard errors, about half of it from
+    2023: too small to tell from noise
+  - Observe `RandomSearch` pick the same portfolio from both fronts in 15 of
+    15 folds: its candidates ignore the losses
 
 **Implementation** `utils.cvar(returns, alpha=0.95)` (new)
-- Averages the returns below the 5% quantile, found with `numpy.quantile`
+- Averages the returns at or below the 5% quantile, found with
+  `numpy.quantile`, with the sign flipped
+- `portfolio_losses(..., objective="cvar")` computes it from the simulated net
+  daily returns; `OBJECTIVE_COLUMNS` and `OBJECTIVE_REFERENCES` name the
+  losses and hold the reference point of each objective, and the cache names
+  of the volatility runs stay unchanged
+- `select_max_sharpe(..., ratio=cvar_ratio)` picks by return per unit of CVaR
+- `cell7_1_compare_folds()`, `cell7_1_get_summary()`, and
+  `cell7_1_plot_fronts()` build the panels
 
 ## Cell 7.2: Maximum Drawdown as a Third Objective
 

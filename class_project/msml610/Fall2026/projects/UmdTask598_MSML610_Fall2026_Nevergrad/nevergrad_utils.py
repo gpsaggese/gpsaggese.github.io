@@ -51,6 +51,20 @@ MAX_WEIGHT = 0.40
 
 # The worst corner of the two losses: Nevergrad's reference point.
 REFERENCE_LOSSES = [0.40, 0.10]
+# The losses of each objective, in order, as columns of the front tables;
+# `net_return` holds the return, the negative of its loss.
+OBJECTIVE_COLUMNS = {
+    "volatility": ["volatility", "net_return"],
+    "cvar": ["cvar", "net_return"],
+}
+# The reference point of each objective. The CVaR is a daily loss: 40% of
+# yearly volatility is 0.40 / sqrt(252) a day, and the daily CVaR of the ETFs
+# in the training windows is 2.31 times their daily volatility on average,
+# which gives about 0.06.
+OBJECTIVE_REFERENCES = {
+    "volatility": REFERENCE_LOSSES,
+    "cvar": [0.06, 0.10],
+}
 
 # Optimizer runs take seconds each, so their tables are cached here (git-ignored).
 FRONTS_DIR = "data/fronts"
@@ -634,6 +648,36 @@ def sharpe_ratio(
     )
     return (m - rf_annual) / v
 
+def cvar(returns: pd.Series, *, alpha: float = 0.95) -> float:
+    """
+    Compute the average loss on the worst `1 - alpha` of the days.
+
+    E.g., with `alpha = 0.95`, the mean of the returns at or below their 5%
+    quantile, with the sign flipped: 0.02 means that the worst 5% of the days
+    lost 2% on average. It stays daily: unlike the volatility, it has no rule
+    that scales it to a year.
+
+    :return: the conditional value at risk (CVaR), > 0 when the worst days
+        lose money
+    """
+    hdbg.dassert_lt(0, len(returns), "No returns provided")
+    hdbg.dassert_lt(0.0, alpha)
+    hdbg.dassert_lt(alpha, 1.0)
+    cutoff = np.quantile(returns, 1 - alpha)
+    return float(-returns[returns <= cutoff].mean())
+
+def cvar_ratio(returns: pd.Series, rf_annual: float) -> float:
+    """
+    Compute the Sharpe ratio with the daily CVaR in place of the volatility.
+
+    The yearly return above the T-bill rate, per unit of `cvar()`. Scaling the
+    CVaR by a constant, e.g., to other units, would scale every score alike,
+    so it would not change which portfolio scores highest.
+    """
+    risk = cvar(returns)
+    hdbg.dassert_lt(0, risk, "CVaR computed as '%s'; must be greater than 0", risk)
+    return (annualized_return(returns) - rf_annual) / risk
+
 def get_baseline_table(
     returns: pd.DataFrame,
     rf_monthly: pd.Series,
@@ -686,23 +730,30 @@ def portfolio_losses(
     weights: np.ndarray,
     rebal_freq: str,
     train_returns: pd.DataFrame,
-    cost_bps: float
+    cost_bps: float,
+    *,
+    objective: str = "volatility"
 ) -> List[float]:
     """
-    Compute the two losses of a portfolio: [volatility, -net_return].
+    Compute the losses of a portfolio, e.g., [volatility, -net_return].
+
+    :param objective: a key of `OBJECTIVE_COLUMNS`, which names the losses in
+        order; "cvar" replaces the volatility with the `cvar()` of the net
+        daily returns, which include the drift and the costs
     """
-    sigma = train_returns.cov() * 252
-    var = weights.T @ sigma @ weights
-    vol = np.sqrt(var)
-    
+    hdbg.dassert_in(objective, OBJECTIVE_COLUMNS)
     net, turnover, w = simulate_portfolio(train_returns,
                                           weights,
                                           rebal_freq = rebal_freq,
                                           cost_bps = cost_bps)
-    
     net_annual = annualized_return(net)
-    
-    return [float(vol), -float(net_annual)]
+    if objective == "cvar":
+        risk = cvar(net)
+    else:
+        sigma = train_returns.cov() * 252
+        var = weights.T @ sigma @ weights
+        risk = np.sqrt(var)
+    return [float(risk), -float(net_annual)]
 
 def cap_constraint(value: dict) -> float:
     """
@@ -723,15 +774,25 @@ def make_parametrization(num_assets: int, seed: int) -> ng.p.Dict:
     param.random_state.seed(seed)
     return param
 
-def _to_row(value: dict, losses: List[float], tickers: List[str]) -> dict:
+def _to_row(
+    value: dict,
+    losses: List[float],
+    tickers: List[str],
+    *,
+    objective: str = "volatility"
+) -> dict:
     """
     Turn candidate into a table row, flipping the return's sign back.
+
+    :param objective: the key of `OBJECTIVE_COLUMNS` that names the losses
     """
+    columns = OBJECTIVE_COLUMNS[objective]
+    hdbg.dassert_eq(len(losses), len(columns))
     row = {
-        "volatility": float(losses[0]),
-        "net_return": -float(losses[1]),
-        "rebal": value["rebal"]
+        column: -float(loss) if column == "net_return" else float(loss)
+        for column, loss in zip(columns, losses)
     }
+    row["rebal"] = value["rebal"]
     weights = to_weights(value["weights"])
     row.update(zip(tickers, weights.tolist()))
     return row
@@ -741,37 +802,55 @@ def run_optimizer(
     train_returns: pd.DataFrame,
     budget: int,
     cost_bps: float,
-    seed: int
+    seed: int,
+    *,
+    objective: str = "volatility"
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """
     Return every evaluated candidate and the Pareto front.
-    
-    Both have one portfolio per row, with columns `volatility`, `net_return`,
-    `rebal`, and one weight per asset.
+
+    Both have one portfolio per row, with the loss columns of `objective` in
+    `OBJECTIVE_COLUMNS`, e.g., `volatility` and `net_return`, then `rebal`,
+    and one weight per asset.
+
+    :param objective: a key of `OBJECTIVE_COLUMNS`; it also picks the
+        reference point in `OBJECTIVE_REFERENCES`
     """
     tickers = list(train_returns.columns)
     param = make_parametrization(len(tickers), seed)
     opt = ng.optimizers.registry[name](parametrization = param, budget = budget)
-    opt.tell(ng.p.MultiobjectiveReference(), REFERENCE_LOSSES)
+    opt.tell(ng.p.MultiobjectiveReference(), OBJECTIVE_REFERENCES[objective])
     history = []
     for _ in range(budget):
         cand = opt.ask()
         weights = to_weights(cand.value["weights"])
         losses = portfolio_losses(
-            weights, cand.value["rebal"], train_returns, cost_bps
+            weights, cand.value["rebal"], train_returns, cost_bps,
+            objective = objective
         )
         opt.tell(cand, losses)
-        history.append(_to_row(cand.value, losses, tickers))
-    front = [_to_row(c.value, c.losses, tickers) for c in opt.pareto_front()]
-    front = pd.DataFrame(front).sort_values("volatility", ignore_index = True)
+        history.append(_to_row(cand.value, losses, tickers, objective = objective))
+    front = [
+        _to_row(c.value, c.losses, tickers, objective = objective)
+        for c in opt.pareto_front()
+    ]
+    risk = OBJECTIVE_COLUMNS[objective][0]
+    front = pd.DataFrame(front).sort_values(risk, ignore_index = True)
     return pd.DataFrame(history), front
 
-def hypervolume_2d(front: pd.DataFrame, reference: List[float]) -> float:
+def hypervolume_2d(
+    front: pd.DataFrame,
+    reference: List[float],
+    *,
+    risk: str = "volatility"
+) -> float:
     """
     Compute the area between a front and the worst corner.
+
+    :param risk: the column of the risk loss, e.g., "cvar"
     """
-    front = front.sort_values("volatility")
-    widths = np.diff(front["volatility"].to_numpy(), append=reference[0])
+    front = front.sort_values(risk)
+    widths = np.diff(front[risk].to_numpy(), append=reference[0])
     best_returns = np.maximum.accumulate(front["net_return"].to_numpy())
     heights = best_returns + reference[1]
     return float(np.sum(widths * heights))
@@ -786,20 +865,28 @@ def _get_front_paths(
     budget: int,
     cost_bps: float,
     seed: int,
-    cache_dir: str
+    cache_dir: str,
+    *,
+    objective: str = "volatility"
 ) -> List[str]:
     """
     Return the cache paths of a run's history and front tables.
 
     The file names hold every input, including a hash of the returns, so other
-    data is never served from this cache.
+    data is never served from this cache. Other objectives than "volatility"
+    add their name and reference point, which leaves the names of the
+    volatility runs, and so their cache, unchanged.
     """
     fingerprint = (
         pd.util.hash_pandas_object(train_returns).to_numpy().tobytes()
         + str((list(train_returns.columns), MAX_WEIGHT, REFERENCE_LOSSES)).encode()
     )
+    tag = ""
+    if objective != "volatility":
+        fingerprint += str((objective, OBJECTIVE_REFERENCES[objective])).encode()
+        tag = f"_{objective}"
     data_hash = hashlib.sha256(fingerprint).hexdigest()[:12]
-    prefix = f"{name}_budget{budget}_cost{cost_bps:g}_seed{seed}_{data_hash}"
+    prefix = f"{name}{tag}_budget{budget}_cost{cost_bps:g}_seed{seed}_{data_hash}"
     paths = [
         os.path.join(cache_dir, f"{prefix}_{part}.csv")
         for part in ("history", "front")
@@ -813,6 +900,7 @@ def load_or_run_fronts(
     cost_bps: float,
     seed: int,
     *,
+    objective: str = "volatility",
     cache_dir: str = FRONTS_DIR
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """
@@ -821,13 +909,18 @@ def load_or_run_fronts(
     The file names hold every input, including a hash of the returns, so other
     data is never served from this cache. Delete `cache_dir` after changing the
     optimizer's code.
+
+    :param objective: a key of `OBJECTIVE_COLUMNS`
     """
     paths = _get_front_paths(
-        name, train_returns, budget, cost_bps, seed, cache_dir
+        name, train_returns, budget, cost_bps, seed, cache_dir,
+        objective = objective
     )
     if not all(os.path.exists(path) for path in paths):
         _LOG.info("No cached run '%s': running it", paths[1])
-        tables = run_optimizer(name, train_returns, budget, cost_bps, seed)
+        tables = run_optimizer(
+            name, train_returns, budget, cost_bps, seed, objective = objective
+        )
         hio.create_dir(cache_dir, incremental = True)
         for table, path in zip(tables, paths):
             # Rename once written, so an interrupted run leaves no partial file.
@@ -869,13 +962,16 @@ def run_all_folds(
             })
     return pd.DataFrame(rows)
 
-def _run_fronts_job(job: Tuple[str, pd.DataFrame, int, float, int, str]) -> None:
+def _run_fronts_job(
+    job: Tuple[str, pd.DataFrame, int, float, int, str, str]
+) -> None:
     """
     Compute and cache one run of `fill_fronts_cache()`.
     """
-    name, train_returns, budget, cost_bps, seed, cache_dir = job
+    name, train_returns, budget, cost_bps, seed, objective, cache_dir = job
     load_or_run_fronts(
-        name, train_returns, budget, cost_bps, seed, cache_dir = cache_dir
+        name, train_returns, budget, cost_bps, seed,
+        objective = objective, cache_dir = cache_dir
     )
 
 def fill_fronts_cache(
@@ -887,6 +983,7 @@ def fill_fronts_cache(
     budget: int = MAIN_BUDGET,
     num_train_years: int = NUM_TRAIN_YEARS,
     num_workers: int = 10,
+    objective: str = "volatility",
     cache_dir: str = FRONTS_DIR
 ) -> int:
     """
@@ -897,6 +994,7 @@ def fill_fronts_cache(
     serial calls, which then load it.
 
     :param num_workers: processes to run in; 1 runs in this process
+    :param objective: a key of `OBJECTIVE_COLUMNS`, the same for every run
     :return: the number of runs that were missing, now computed
     """
     hdbg.dassert_lte(1, num_workers)
@@ -912,12 +1010,14 @@ def fill_fronts_cache(
             for cost_bps in costs:
                 for train in trains:
                     paths = _get_front_paths(
-                        name, train, budget, cost_bps, seed, cache_dir
+                        name, train, budget, cost_bps, seed, cache_dir,
+                        objective = objective
                     )
                     if not all(os.path.exists(path) for path in paths):
-                        jobs.append(
-                            (name, train, budget, cost_bps, seed, cache_dir)
-                        )
+                        jobs.append((
+                            name, train, budget, cost_bps, seed, objective,
+                            cache_dir
+                        ))
     if jobs:
         _LOG.info("Running %s missing runs on %s workers", len(jobs), num_workers)
     if num_workers == 1:
@@ -1014,10 +1114,16 @@ def get_train_sharpes(
     train_returns: pd.DataFrame,
     rf_train: float,
     *,
-    cost_bps: float = 10.0
+    cost_bps: float = 10.0,
+    ratio: Callable[[pd.Series, float], float] = sharpe_ratio
 ) -> pd.Series:
     """
     Training Sharpe of each front point, indexed like `front`.
+
+    :param ratio: the score of a point, from its net training returns and the
+        T-bill rate, e.g., `cvar_ratio()` for the CVaR bonus
+    :return: the scores, named `train_sharpe`, or after any other `ratio`,
+        e.g., `train_cvar_ratio`
     """
     tickers = list(train_returns.columns)
     sharpes = []
@@ -1027,31 +1133,37 @@ def get_train_sharpes(
             train_returns, weights, rebal_freq = row["rebal"],
             cost_bps = cost_bps
         )
-        sharpes.append(sharpe_ratio(net, rf_train))
-    return pd.Series(sharpes, index = front.index, name = "train_sharpe")
+        sharpes.append(ratio(net, rf_train))
+    name = "train_sharpe" if ratio is sharpe_ratio else f"train_{ratio.__name__}"
+    return pd.Series(sharpes, index = front.index, name = name)
 
 def select_max_sharpe(
     front: pd.DataFrame,
     train_returns: pd.DataFrame,
     rf_train: float,
     *,
-    cost_bps: float = 10.0
+    cost_bps: float = 10.0,
+    ratio: Callable[[pd.Series, float], float] = sharpe_ratio
 ) -> pd.Series:
     """
     Select the front point to hold in the test year: the M5 selection rule.
-    
+
     Each point is scored by its training Sharpe: `sharpe_ratio()` of the net
     returns that `simulate_portfolio()` gives on the training window, at the
     point's own rebalancing frequency and cost, with the training window's
     average T-bill rate. The highest score wins; a tie goes to the first point.
+
+    :param ratio: the score in place of `sharpe_ratio()`, as in
+        `get_train_sharpes()`, which also names the score's entry
     """
-    sharpes = get_train_sharpes(front, 
-                                train_returns, 
-                                rf_train, 
-                                cost_bps = cost_bps)
+    sharpes = get_train_sharpes(front,
+                                train_returns,
+                                rf_train,
+                                cost_bps = cost_bps,
+                                ratio = ratio)
     best_point = sharpes.idxmax()
     best = front.loc[best_point].copy()
-    best["train_sharpe"] = sharpes.loc[best_point]
+    best[sharpes.name] = sharpes.loc[best_point]
     return best
 
 def make_front_selector(
@@ -1060,20 +1172,26 @@ def make_front_selector(
     cost_bps: float,
     seed: int,
     *,
+    objective: str = "volatility",
+    ratio: Callable[[pd.Series, float], float] = sharpe_ratio,
     cache_dir: str = FRONTS_DIR
 ) -> Callable[[pd.DataFrame, float], pd.Series]:
     """
     Build a `select` for `get_walk_forward_returns()` from cached fronts.
-    
+
     On each training window it loads, or runs, the optimizer's front and
     applies `select_max_sharpe()` at the same cost.
+
+    :param objective: the front's objective, a key of `OBJECTIVE_COLUMNS`
+    :param ratio: the score of `select_max_sharpe()`
     """
     def select(train_returns: pd.DataFrame, rf_train: float) -> pd.Series:
         _, front = load_or_run_fronts(
-            name, train_returns, budget, cost_bps, seed, cache_dir = cache_dir
+            name, train_returns, budget, cost_bps, seed,
+            objective = objective, cache_dir = cache_dir
         )
         return select_max_sharpe(
-            front, train_returns, rf_train, cost_bps = cost_bps
+            front, train_returns, rf_train, cost_bps = cost_bps, ratio = ratio
         )
     return select
 
@@ -1638,6 +1756,7 @@ def cell4_3_get_hypervolume_table(
     cost_bps: float = 10.0,
     seed: int = 0,
     num_train_years: int = NUM_TRAIN_YEARS,
+    objective: str = "volatility",
     cache_dir: str = FRONTS_DIR
 ) -> pd.DataFrame:
     """
@@ -1645,10 +1764,13 @@ def cell4_3_get_hypervolume_table(
 
     :param returns: daily returns, one column per asset
     :param names: optimizer names, e.g., `["NGOpt", "RandomSearch"]`
+    :param objective: a two-loss key of `OBJECTIVE_COLUMNS`
     :return: one row per test year and one column per optimizer, with the
         `hypervolume_2d()` of its front from `load_or_run_fronts()`, measured
-        from `REFERENCE_LOSSES`
+        from the objective's point in `OBJECTIVE_REFERENCES`
     """
+    hdbg.dassert_eq(len(OBJECTIVE_COLUMNS[objective]), 2)
+    risk = OBJECTIVE_COLUMNS[objective][0]
     rows = []
     for test_year in get_test_years(
         returns.index, num_train_years = num_train_years
@@ -1659,9 +1781,12 @@ def cell4_3_get_hypervolume_table(
         row = {"test_year": test_year}
         for name in names:
             _, front = load_or_run_fronts(
-                name, train, budget, cost_bps, seed, cache_dir = cache_dir
+                name, train, budget, cost_bps, seed,
+                objective = objective, cache_dir = cache_dir
             )
-            row[name] = hypervolume_2d(front, REFERENCE_LOSSES)
+            row[name] = hypervolume_2d(
+                front, OBJECTIVE_REFERENCES[objective], risk = risk
+            )
         rows.append(row)
     return pd.DataFrame(rows).set_index("test_year")
 
@@ -2435,6 +2560,321 @@ def cell6_2_plot_monte_carlo(
         f"training {samples['train_sharpe'].std():.3f}, "
         f"test {samples['test_sharpe'].std():.3f}"
     )
+    fig.tight_layout()
+    plt.show()
+
+# #############################################################################
+# Cell 7.1: CVaR Instead of Volatility
+# #############################################################################
+
+def cell7_1_add_other_risk(
+    front: pd.DataFrame,
+    train_returns: pd.DataFrame,
+    *,
+    cost_bps: float = 10.0
+) -> pd.DataFrame:
+    """
+    Score a front with the risk measure it was not searched with.
+
+    A volatility front gains a `cvar` column, and a CVaR front a `volatility`
+    column, as `portfolio_losses()` computes them for each point's weights and
+    rebalancing frequency.
+
+    :param front: a front of `run_optimizer()`, with one of the two columns
+    :return: a copy of `front` with both columns
+    """
+    missing = "cvar" if "volatility" in front.columns else "volatility"
+    tickers = list(train_returns.columns)
+    front = front.copy()
+    front[missing] = [
+        portfolio_losses(
+            row[tickers].to_numpy(dtype = float),
+            row["rebal"],
+            train_returns,
+            cost_bps,
+            objective = missing
+        )[0]
+        for _, row in front.iterrows()
+    ]
+    return front
+
+# The three picks of Cell 7.1: label -> (objective of the front, score of
+# `select_max_sharpe()`).
+CELL7_1_RULES = {
+    "volatility front, Sharpe": ("volatility", sharpe_ratio),
+    "CVaR front, Sharpe": ("cvar", sharpe_ratio),
+    "CVaR front, CVaR ratio": ("cvar", cvar_ratio),
+}
+
+def cell7_1_get_selectors(
+    *,
+    name: str = "NGOpt",
+    budget: int = MAIN_BUDGET,
+    cost_bps: float = 10.0,
+    seed: int = 0,
+    cache_dir: str = FRONTS_DIR
+) -> Dict[str, Callable[[pd.DataFrame, float], pd.Series]]:
+    """
+    Build the `select` of each rule of `CELL7_1_RULES`, from cached fronts.
+
+    :return: rule label -> `make_front_selector()` of its objective and ratio
+    """
+    selectors = {
+        label: make_front_selector(
+            name,
+            budget,
+            cost_bps,
+            seed,
+            objective = objective,
+            ratio = ratio,
+            cache_dir = cache_dir
+        )
+        for label, (objective, ratio) in CELL7_1_RULES.items()
+    }
+    return selectors
+
+def cell7_1_get_fold_picks(
+    train_returns: pd.DataFrame,
+    rf_train: float,
+    *,
+    name: str = "NGOpt",
+    budget: int = MAIN_BUDGET,
+    cost_bps: float = 10.0,
+    seed: int = 0,
+    cache_dir: str = FRONTS_DIR
+) -> Tuple[Dict[str, pd.DataFrame], Dict[str, pd.Series]]:
+    """
+    Load both fronts of one training window, and apply each rule to them.
+
+    :return:
+        - `fronts`: "volatility" or "cvar" -> the front of that objective, from
+          `load_or_run_fronts()`, with both risk columns
+        - `picks`: rule label of `CELL7_1_RULES` -> its pick, with both risk
+          columns, as `make_front_selector()` would pick it
+    """
+    fronts = {}
+    for objective in ["volatility", "cvar"]:
+        _, front = load_or_run_fronts(
+            name,
+            train_returns,
+            budget,
+            cost_bps,
+            seed,
+            objective = objective,
+            cache_dir = cache_dir
+        )
+        fronts[objective] = cell7_1_add_other_risk(
+            front, train_returns, cost_bps = cost_bps
+        )
+    picks = {
+        label: select_max_sharpe(
+            fronts[objective],
+            train_returns,
+            rf_train,
+            cost_bps = cost_bps,
+            ratio = ratio
+        )
+        for label, (objective, ratio) in CELL7_1_RULES.items()
+    }
+    return fronts, picks
+
+def cell7_1_compare_folds(
+    returns: pd.DataFrame,
+    rf_monthly: pd.Series,
+    *,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    **kwargs: Any
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Compare the volatility and CVaR fronts, and their picks, on every fold.
+
+    :param kwargs: the run settings of `cell7_1_get_fold_picks()`
+    :return:
+        - `hypervolumes`: one row per test year, with the `hypervolume_2d()` of
+          each front measured by each risk, from that risk's point in
+          `OBJECTIVE_REFERENCES`, e.g., `cvar_front_by_volatility`
+        - `picks`: one row per test year and rule of `CELL7_1_RULES`, with the
+          frequency and the weights of the pick
+    """
+    tickers = list(returns.columns)
+    hypervolume_rows = []
+    pick_rows = []
+    for test_year in get_test_years(
+        returns.index, num_train_years = num_train_years
+    ):
+        train, _ = split_fold(
+            returns, test_year, num_train_years = num_train_years
+        )
+        rf_train_monthly, _ = split_fold(
+            rf_monthly, test_year, num_train_years = num_train_years
+        )
+        rf_train = annualized_risk_free_rate(rf_train_monthly)
+        fronts, picks = cell7_1_get_fold_picks(train, rf_train, **kwargs)
+        row = {"test_year": test_year}
+        for objective, front in fronts.items():
+            for risk in ["volatility", "cvar"]:
+                row[f"{objective}_front_by_{risk}"] = hypervolume_2d(
+                    front, OBJECTIVE_REFERENCES[risk], risk = risk
+                )
+        hypervolume_rows.append(row)
+        for label, pick in picks.items():
+            pick_rows.append({
+                "test_year": test_year,
+                "rule": label,
+                "rebal": pick["rebal"],
+                **pick[tickers].astype(float).to_dict(),
+            })
+    hypervolumes = pd.DataFrame(hypervolume_rows).set_index("test_year")
+    picks = pd.DataFrame(pick_rows).set_index(["test_year", "rule"])
+    return hypervolumes, picks
+
+def cell7_1_get_test_cvar(daily: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """
+    Compute the `cvar()` of each strategy's net daily returns per test year.
+
+    :param daily: strategy name -> the `daily` of `get_walk_forward_returns()`,
+        e.g., from `evaluate_out_of_sample()`
+    :return: one row per test year and one column per strategy
+    """
+    test_cvar = pd.DataFrame({
+        name: table["net"].groupby(table.index.year).apply(cvar)
+        for name, table in daily.items()
+    })
+    test_cvar.index.name = "test_year"
+    return test_cvar
+
+def cell7_1_get_summary(
+    metrics: pd.DataFrame,
+    daily: Dict[str, pd.DataFrame]
+) -> pd.DataFrame:
+    """
+    Summarize each strategy over the test years of `evaluate_out_of_sample()`.
+
+    :param metrics: the `metrics` of `evaluate_out_of_sample()`
+    :param daily: its `daily`
+    :return: one row per strategy, with the means over the test years of
+        `sharpe`, `cvar` (from `cell7_1_get_test_cvar()`), and `max_drawdown`,
+        then `final_wealth`: what $1 grows to over all the test years
+    """
+    summary = pd.DataFrame({
+        "sharpe": metrics["sharpe"].mean(),
+        "cvar": cell7_1_get_test_cvar(daily).mean(),
+        "max_drawdown": metrics["max_drawdown"].mean(),
+        "final_wealth": pd.Series({
+            name: float((1 + table["net"]).prod())
+            for name, table in daily.items()
+        }),
+    })
+    summary.index.name = "strategy"
+    return summary
+
+def cell7_1_get_crash_days(
+    returns: pd.DataFrame,
+    *,
+    ticker: str = "SPY",
+    alpha: float = 0.95
+) -> pd.DataFrame:
+    """
+    Show what each asset does on the worst days of one asset.
+
+    :return: one row per asset, with its mean return and the share of the days
+        it fell, over the days when `ticker` is at or below its `1 - alpha`
+        quantile, the days that make up its `cvar()`
+    """
+    cutoff = np.quantile(returns[ticker], 1 - alpha)
+    crash = returns[returns[ticker] <= cutoff]
+    table = pd.DataFrame({
+        "mean_return": crash.mean(),
+        "share_down": (crash < 0).mean(),
+    })
+    return table
+
+def cell7_1_plot_fronts(
+    fronts: Dict[str, pd.DataFrame],
+    picks: Dict[str, pd.Series],
+    tickers: List[str],
+    test_year: int,
+    *,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot two fronts in both risk measures, and the weights of their picks.
+
+    :param fronts: label -> a front with both risk columns, e.g., from
+        `cell7_1_add_other_risk()`; the first in blue, the second in orange
+    :param picks: label -> a pick with both risk columns, `net_return`, and
+        the weights of `tickers`; their colors and markers match the bars
+    :param test_year: the fold of the fronts, for the titles
+    """
+    hdbg.dassert_eq(len(fronts), 2, "Expected two fronts")
+    hdbg.dassert_lte(len(picks), 3, "Expected at most three picks")
+    fig, (ax_vol, ax_cvar, ax_weights) = plt.subplots(
+        1,
+        3,
+        figsize = figsize or (18, 5.5),
+        gridspec_kw = {"width_ratios": [2, 2, 3]}
+    )
+    front_colors = ["lightsteelblue", "navajowhite"]
+    pick_styles = [("tab:blue", "*"), ("darkorange", "X"), ("tab:red", "P")]
+    first_year = test_year - num_train_years
+    for ax, risk, label in [
+        (ax_vol, "volatility", "volatility, per year"),
+        (ax_cvar, "cvar", "95% CVaR, per day"),
+    ]:
+        for (name, front), color in zip(fronts.items(), front_colors):
+            ax.scatter(
+                front[risk],
+                front["net_return"],
+                s = 18,
+                color = color,
+                edgecolor = "gray",
+                linewidth = 0.3,
+                label = f"{name} ({len(front)} points)"
+            )
+        for (name, pick), (color, marker) in zip(picks.items(), pick_styles):
+            ax.scatter(
+                pick[risk],
+                pick["net_return"],
+                s = 200,
+                color = color,
+                marker = marker,
+                edgecolor = "black",
+                zorder = 3,
+                label = name
+            )
+        ax.set_xlabel(label)
+        ax.set_ylabel("net return, per year")
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+        ax.grid(alpha = 0.3)
+        ax.set_title(
+            f"Both fronts by {label.split(',')[0]}\n"
+            f"(training window {first_year}-{test_year - 1})"
+        )
+    ax_vol.legend(loc = "lower right", fontsize = "small")
+    positions = np.arange(len(tickers))
+    width = 0.8 / len(picks)
+    for i, ((name, pick), (color, _)) in enumerate(zip(picks.items(), pick_styles)):
+        ax_weights.bar(
+            positions + (i - (len(picks) - 1) / 2) * width,
+            pick[tickers].to_numpy(dtype = float),
+            width,
+            color = color,
+            label = f"{name} ({pick['rebal']})"
+        )
+    ax_weights.axhline(
+        MAX_WEIGHT, color = "black", linestyle = "--", linewidth = 1, label = "40% cap"
+    )
+    ax_weights.set_xticks(positions)
+    ax_weights.set_xticklabels(tickers)
+    ax_weights.yaxis.set_major_formatter(mticker.PercentFormatter(xmax = 1))
+    ax_weights.set_ylabel("weight")
+    ax_weights.set_title(f"Weights of the picks for {test_year}")
+    ax_weights.grid(alpha = 0.3, axis = "y")
+    # Room above the cap for the legend, which would cover bars below it.
+    ax_weights.set_ylim(0, MAX_WEIGHT + 0.15)
+    ax_weights.legend(loc = "upper left", fontsize = "small")
     fig.tight_layout()
     plt.show()
 

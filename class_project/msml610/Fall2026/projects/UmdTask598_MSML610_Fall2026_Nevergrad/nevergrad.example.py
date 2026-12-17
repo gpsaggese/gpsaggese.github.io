@@ -1208,3 +1208,154 @@ print(f"Of the {len(near)} variants within 0.003 of the pick's training Sharpe, 
 
 # %%
 hintros.print_obj_info(utils.get_weight_sensitivity)
+
+# %% [markdown]
+# # Part 7: Bonus Objectives and Comparison
+#
+# - Parts 4-6 are the required run: volatility as the risk loss, and the picks
+#   of Part 5
+# - Each bonus below changes only the losses: the data, folds, budget, seed,
+#   cost, and cap stay as they were, and nothing before this part uses the
+#   results
+
+# %% [markdown]
+# ## Cell 7.1: CVaR Instead of Volatility
+#
+# **Goal**
+# - Replace the volatility loss with the 95% CVaR (conditional value at risk):
+#   the average loss on the worst 5% of the days
+#   - The volatility counts every day, good or bad; the CVaR counts only the
+#     bad tail
+#   - If daily returns followed a bell curve, the CVaR would be 2.06 times the
+#     daily volatility, and both losses would rank portfolios alike; real
+#     returns have fatter tails
+# - Check whether optimizing the tail changes the fronts, the picks, and the
+#   test years
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year` of the figure, with `cost_bps` of Cell 5.1, seed 0, and 10,000
+#     evaluations, as in Parts 4-5
+#   - The CVaR stays daily: unlike the volatility, it has no rule that scales it
+#     to a year. Its reference point is 0.06 a day, about the 40% yearly
+#     volatility of the volatility reference
+#
+# - Three picks per fold
+#   - `volatility front, Sharpe`: the pick of Part 5
+#   - `CVaR front, Sharpe`: the same rule on the CVaR front, to see the effect
+#     of the front alone
+#   - `CVaR front, CVaR ratio`: the yearly return above the T-bill rate per
+#     unit of CVaR, the pick of an investor who cares about crashes
+#
+# - Panels
+#   - `Fronts`: both fronts of `test_year`, each point scored by both risks,
+#     by volatility (left) and by CVaR (middle)
+#   - `Weights`: the three picks of `test_year`, also as a table
+#   - `Out-of-sample table`: means over the 15 test years, chained as in Part
+#     5, with each test year's CVaR, against the baselines
+#   - `Comments`: each front against the other by its own risk; the mean
+#     weights of the picks; what each ETF does on SPY's worst days; the lead
+#     of the CVaR-ratio pick; and `RandomSearch`'s picks
+
+# %%
+# Rerun the search with the CVaR loss, then compare the fronts and the picks.
+
+test_year = 2023
+
+num_missing = utils.fill_fronts_cache(returns, names, [0], [cost_bps], objective = "cvar")
+train, _ = utils.split_fold(returns, test_year)
+rf_train = utils.annualized_risk_free_rate(utils.split_fold(rf_monthly, test_year)[0])
+cvar_fronts, cvar_picks = utils.cell7_1_get_fold_picks(train, rf_train, cost_bps = cost_bps)
+cvar_hypervolumes, cvar_fold_picks = utils.cell7_1_compare_folds(returns, rf_monthly, cost_bps = cost_bps)
+cvar_selectors = {**utils.cell7_1_get_selectors(cost_bps = cost_bps), **utils.get_baseline_selectors()}
+cvar_metrics, cvar_daily = utils.evaluate_out_of_sample(returns, rf_monthly, cvar_selectors, cost_bps = cost_bps)
+cvar_summary = utils.cell7_1_get_summary(cvar_metrics, cvar_daily)
+crash_days = utils.cell7_1_get_crash_days(returns)
+rs_picks = [utils.get_walk_forward_returns(returns, rf_monthly,
+                                           utils.make_front_selector("RandomSearch", utils.MAIN_BUDGET, cost_bps, 0,
+                                                                     objective = objective))[1]
+            for objective in ["volatility", "cvar"]]
+
+print(f"Ran {num_missing} missing CVaR optimizations.")
+utils.cell7_1_plot_fronts({"volatility front": cvar_fronts["volatility"], "CVaR front": cvar_fronts["cvar"]},
+                          cvar_picks, tickers, test_year)
+display(cvar_fold_picks.loc[test_year].round(3))
+display(cvar_summary.round(4))
+# Each front against the other, by each front's own risk.
+own_wins = {risk: (cvar_hypervolumes[f"{risk}_front_by_{risk}"] > cvar_hypervolumes[f"{other}_front_by_{risk}"]).sum()
+            for risk, other in [("volatility", "cvar"), ("cvar", "volatility")]}
+gaps = cvar_hypervolumes["cvar_front_by_cvar"] / cvar_hypervolumes["volatility_front_by_cvar"] - 1
+print(f"By its own risk, the volatility front has the larger hypervolume in {own_wins['volatility']} of "
+      f"{len(cvar_hypervolumes)} folds, and the CVaR front in {own_wins['cvar']}; measured by CVaR, the CVaR "
+      f"front's lead runs from {gaps.min():+.1%} to {gaps.max():+.1%}.")
+mean_weights = cvar_fold_picks[tickers].groupby(level = "rule").mean()
+print("Mean weights over the folds, volatility pick -> CVaR-ratio pick: "
+      + ", ".join(f"{ticker} {mean_weights.loc['volatility front, Sharpe', ticker]:.1%} -> "
+                  f"{mean_weights.loc['CVaR front, CVaR ratio', ticker]:.1%}" for ticker in tickers) + ".")
+print("On SPY's worst 5% of days, the mean return of each ETF: "
+      + ", ".join(f"{ticker} {value:+.2%}" for ticker, value in crash_days["mean_return"].items()) + ".")
+lead = cvar_metrics["sharpe"]["CVaR front, CVaR ratio"] - cvar_metrics["sharpe"]["volatility front, Sharpe"]
+print(f"Test-year Sharpe, CVaR-ratio pick minus volatility pick: {lead.mean():+.3f} on average, with a standard "
+      f"error of {lead.std() / np.sqrt(len(lead)):.3f}, ahead in {(lead > 0).sum()} of {len(lead)} years; "
+      f"without {lead.idxmax()} ({lead.max():+.3f}), {lead.drop(lead.idxmax()).mean():+.3f}.")
+num_same = (rs_picks[0][tickers].astype(float) - rs_picks[1][tickers].astype(float)).abs().sum(axis = 1).lt(1e-12).sum()
+print(f"RandomSearch picks the same portfolio by Sharpe from both of its fronts in {num_same} of "
+      f"{len(rs_picks[0])} folds.")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the two left panels
+#   - Observe the two fronts on top of each other, by either risk: the CVaR
+#     moves almost in step with the volatility, so both losses rank
+#     portfolios nearly alike
+#   - Observe, in the comments, each front larger by its own risk in only 8
+#     (volatility) and 7 (CVaR) of 15 folds; measured by CVaR, the CVaR
+#     front's lead runs from -5.4% to +3.4%: no consistent winner
+# - Read the weights panel and the table of 2023 picks
+#   - Observe the CVaR-ratio pick hold less DBC (21.1% against 34.0%), and
+#     more SPY (34.5% against 24.4%) and IEF (4.6% against 0.5%)
+# - Read the comments on the mean weights and on SPY's worst days
+#   - Observe the CVaR picks move from corporate bonds (LQD, 15.1% to 11.4%)
+#     and commodities (DBC, 5.0% to 3.5%) to government bonds (IEF, 25.6% to
+#     28.5%), with about as much in bonds overall
+#   - Observe why: on SPY's worst 5% of days, TLT gained 0.89% and IEF 0.42% on
+#     average, while LQD lost 0.15% and DBC 1.41%. The tail of a mix depends on
+#     what its parts do on the same bad days, which no single ETF's CVaR shows
+# - Read the out-of-sample table
+#   - Observe the test-year CVaR unchanged at 1.1% a day for all three picks:
+#     a smaller tail on the training window did not carry over; min variance,
+#     the lowest-risk baseline, has the smallest tail, 0.69% a day
+#   - Observe Sharpe ratios of 0.969, 0.997, and 1.014, and in the comments the
+#     lead of the CVaR-ratio pick: +0.045 with a standard error of 0.029 over
+#     the 15 years, about half of it from 2023 alone. Too small to tell from
+#     noise, and seed 0 was the lowest of the five seeds of Cell 6.1, while
+#     the CVaR runs have one seed
+#   - Observe `RandomSearch` pick the same portfolio from both of its fronts
+#     in 15 of 15 folds: it draws its candidates without looking at the
+#     losses, so only the filter of the front changes, and the
+#     highest-Sharpe candidate sits on both
+# - In short, with these ETFs, optimizing the 95% CVaR in place of the
+#   volatility barely changes the fronts, the picks, or the test years: the
+#   choice of volatility in Parts 4-6 costs nothing, so this bonus also checks
+#   the robustness of Part 5
+
+# %% [markdown]
+# **Implementation** `utils.cvar(returns, alpha=0.95)`
+# - Averages the returns at or below their 5% quantile, from
+#   `numpy.quantile()`, with the sign flipped, so a loss is positive
+# - `portfolio_losses(..., objective="cvar")` takes it from the simulated net
+#   daily returns, with the drift and the costs, in place of the volatility
+#   formula
+# - `run_optimizer()`, `load_or_run_fronts()`, and `fill_fronts_cache()` pass
+#   `objective` on: `OBJECTIVE_COLUMNS` names the losses,
+#   `OBJECTIVE_REFERENCES` holds the reference point, and the CVaR runs are
+#   cached under their own names, while the volatility runs keep theirs
+# - `select_max_sharpe(..., ratio=cvar_ratio)` scores each point with
+#   `cvar_ratio()` in place of `sharpe_ratio()`
+# - `cell7_1_compare_folds()` scores both fronts by both risks with
+#   `cell7_1_add_other_risk()`; `cell7_1_get_summary()` adds the test-year CVaR
+#   to the metrics of Part 5
+
+# %%
+hintros.print_obj_info(utils.cvar)
