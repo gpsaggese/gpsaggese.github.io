@@ -328,11 +328,10 @@
     "paper/03_data.tex": "09b4983518626a78ea05b20452aa5e32546724172ef0cc7f7b692dd6faa75c4b",
     "paper/04_methodology.tex": "60b492e276aff5ed5a05ad62c0e7eeb709794528074f71290ed9bd43d6e7610c",
     "paper/05_results.tex": "8fae9a44d74b5b5dd7d0ddae583811e2751406c6eb54bbf6090a33ec82b2b122",
-    "paper/06_extensions_and_limitations.tex": "0c9bfecdc6b783e01006ec1e5b9202e9333479763feaa42c1259f9e0732eeb56",
+    "paper/06_discussion_and_limitations.tex": "0521abc2a7b43afb345ff9c2ea2437b9b1421e46ba4b05987f14973c879ac342",
     "paper/07_conclusion.tex": "5cb30d4eceaa9e2e4efa63591bc3096fd38efe6bfb54ceb102a35e23455ece21",
-    "paper/causal_diagram.tex": "52331bb39fdd82826de17e07f7b7a4cff6a881d1704685ee2ec873d4a173d3aa",
-    "paper/notation.tex": "ee71b1204260595889af1cfb4e2ae377cf17007ca4476980b58dd3119ba09ce8",
-    "paper/open_questions.tex": "cad9afb0e4cfd31c40badf5d34ccd2ddef3dd5bad1f172a865ff643bf13f8266",
+    "paper/08_problem_formulation_and_notation.tex": "09f1e886c955ed0c524f60bf97569a0a63882ad6ad3a14672b7d2bf16af1bc0c",
+    "paper/09_open_questions.tex": "cad9afb0e4cfd31c40badf5d34ccd2ddef3dd5bad1f172a865ff643bf13f8266",
     "paper/paper.tex": "c818b4a87afaba6d988d5487db41dc1afce9dcf8fee1510700dc2d9dfaf0ab1e",
     "paper/reference.tex": "d881f21fcc277d013651792ba204d8e3c2b43de86b8bc69d4eb94b46ff2c592c"
   },
@@ -399,5 +398,5 @@
     "paper/make_evidence.py": "fca7c81fb82ff7eab3fb1d76e722f108ea5f867a2693e0b963e715f6e4aa20ad",
     "paper/figures/make_figures.py": "987dd57c1a107742c1c903317c5be6d0e8981d9ad11bfdac2cf2cc7afc069e4e"
   },
-  "paper_pdf_sha256": "6151aecb4c340fdf4167f8c8f920766f4e4e5d1ad36fe8cc6456571693004042"
+  "paper_pdf_sha256": "caa11136b252c00d93b5039a08af64c753ce824f2d11ded001d32a5a0ceab856"
 }

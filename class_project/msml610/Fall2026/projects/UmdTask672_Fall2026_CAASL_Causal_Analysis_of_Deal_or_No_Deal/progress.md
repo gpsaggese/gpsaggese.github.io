@@ -1,4 +1,6 @@
-Google Doc: TBD
+Google Doc: [CAASL research findings and visual evidence][research-google-doc]
+
+[research-google-doc]: https://docs.google.com/document/d/11ZPG65jeYcgCpXfRy1uXLUIVwdLe3EtJ-0dUF4YuGWE/edit?tab=t.0#heading=h.qxvr8ydiexxd
 
 ## 2026-12-04 — F1–F2 imports and audited preparation
 Date: 2026-12-04
@@ -32,7 +34,7 @@ Learned:
 - Of 4664 rows, 1512 offers are −999: 1161 post-Deal, 350 in never-Deal shows without decisions, one show 375/round 1 No Deal; show 375 is already special-show excluded. No other negative/infinite/zero offers or string cells.
 - Cleaned missing offers: 1109; reconstructed: 1106 plus 291 missing EVs on empty terminal boards. Final 2136 offers/291 shows have finite positive float64 money, no strings/missing values; recomputed EV difference is zero.
 - EV input validation rejects nonnumeric/bool/complex, missing, nonfinite and negative money with column/count errors; no coercion, filling or dropping. Standalone zero money remains valid. Tests 130→158 (+26 synthetic/+2 integration).
-- Supersession: user selected absolute `tol=0.000001`, `rtol=0`; near ties below EV now recommend Deal, replacing exact-only comparison. Feature EV/ratio checks use configured tolerance and canonical board means after validation.
+- Supersession: adopted absolute `tol=0.000001`, `rtol=0`; near ties below EV now recommend Deal, replacing exact-only comparison. Feature EV/ratio checks use configured tolerance and canonical board means after validation.
 - Board [1,3], stored EV 2.00001, offer 2.000005 reproduced the tolerance mismatch; all 2136 baseline recommendations were unchanged after correction. Tests 158→192 (+34).
 - Supersession: notebook now selects an audited run explicitly instead of legacy processed CSV; verifies complete preparation, config hash, IDs and counts. Missing/inconsistent runs raise; no newest-run fallback or guessed tolerance for old runs.
 - Tolerance run `outputs/runs/20261207T043323202515Z-0efb7300/`: same keys, EVs and recommendations; notebook reproduced 86.70% agreement, 169 below-EV acceptances and 115 EV-recommended rejections.
@@ -44,7 +46,7 @@ Learned:
 - Deferred: repeated board parsers; fallback removes nonfinite prizes whereas core parser rejects; duplicated grouped splits currently agree but can diverge after independent filtering.
 - Deferred: round-balanced state sampling plus unweighted averages is not population representative (`--max-decisions 0` avoids this); exploratory notebook is tracked but zero-byte/invalid.
 Next:
-- Retain banker/lookahead as optional professor-approved checks; preserve baseline membership. Paper, Google Doc and source/game-rule verification remain deferred.
+- Retain banker/lookahead as optional supporting checks; preserve baseline membership. Paper, Google Doc and source/game-rule verification remain deferred.
 
 ## 2026-12-07 — F3–F8 human evaluation and uncertainty
 Date: 2026-12-07
@@ -85,7 +87,7 @@ Learned:
 - bootstrap_reps became validated/saved: baseline/default 2000, smoke 100; seed nonnegative integer. Zero eligible population raises in make_indices; notebook skips it; all-never population retains undefined E2 results. Preparation-only outputs initially stayed unchanged.
 - Seed 42 generated (2000,291) draws with 218–261 acceptors; pooled E2 point estimates matched F7. Intervals remain conditional on exchangeable eligible shows and uniform prizes; no selection/reconstruction/causal uncertainty is resolved.
 - F8 tests cover identity/multiplicity, degenerate/all-dropped draws, variable denominators, chunk/readonly/paired indices, validation/overflow and 200 exact brute-force median comparisons; wrapper tests verify one validation and original estimates in both samples.
-- F8 committed as `fcecfd0b`; approved follow-up consolidated 200 median cases into one seed-reporting loop, removed RNG-stream snapshots/duplicate notebook assertions, retained every independent behavior/regression and added 14 missing boundary cases.
+- F8 committed as `fcecfd0b`; follow-up consolidated 200 median cases into one seed-reporting loop, removed RNG-stream snapshots/duplicate notebook assertions, retained every independent behavior/regression and added 14 missing boundary cases.
 - Test progression (fast): 206→306→338→386→415→458→474→491→758→573; integration 9→10. Full F8 768 collected, review 583 passed; uncertainty 260→75, other reviewed collection counts unchanged.
 - Review timing 36.46→37.64s does not demonstrate speedup; notebook 17.73→19.03s dominated, CLI 1.73→1.74s, optimized validation 1.48→1.49s. Loop consolidation retains all 200 computations; injected failure reported seed=0.
 - Real notebook runs/temporary renders verified F5 20.88s, E1 20.91s, E1 patch 20.82s and E2 10.92s, including cold font setup; temporary figures/runs were removed. Complete historical commands and observations remain in the pre-condensation Git record.
@@ -109,7 +111,7 @@ Learned:
 - Historical 130-row output had 98 reported/24 undersized/8 no-variation rows; 12 point estimates undefined. Round-3 E2 had 101/2000 undefined draws before suppression computation was removed; rounds 3/4 have only 3/14 acceptors.
 - Matplotlib profile: cold pyplot 17.915s (initial persistent build 17.147s), warm 0.424s; first draw/layout 0.046s versus warm 0.044s. Agg/persistent gitignored cache reduced first plotting cell to 0.366s with offers/0.020s without; no plot skipping, shared runs or tier change.
 - F9 tests fast 573→598→604; full 583→608→614. Initial notebook 4.815s matched its saved 130-row CSV. Final reviewed-result additions yielded 616 total (604 fast/11 ordinary slow/1 superslow).
-- Supersession: user-authorized reviewed tests replaced the earlier decision not to freeze numerical research results. Only the explicitly asserted counts/points, early-positive-currency share and permitted interval checks below are frozen in tests; other displayed results are descriptive.
+- Supersession: reviewed tests replaced the earlier decision not to freeze numerical research results. Only the explicitly asserted counts/points, early-positive-currency share and permitted interval checks below are frozen in tests; other displayed results are descriptive.
 - Integration checks assert counts/cells/ties, agreement/disagreement rates, main mean/median/below-EV share and sensitivity mean/below-EV share at rel=1e-9, abs=0; early-positive-currency share 0.5956743611371756 is money in rounds 3–6, not a show fraction.
 - Superslow asserts seed 42/reps 2000 and mean endpoints [4154.94,5833.90] at 3% relative tolerance; median bounds need only be finite and bracket the estimate. Sensitivity median and numerical median/subgroup endpoints are not frozen in tests.
 - Independent saved-feature audit recomputed 130 point/count rows at atol=1e-9, matching all values/NaNs; four-row hand calculation checked unequal-show weights, EV/zero-EV ties and accepted gaps. It does not recheck preparation, edition rules or shared definition validity.
@@ -221,7 +223,7 @@ Learned:
 - Logical limits: observed-show thirds use final observed show length, mechanically placing every acceptance late (paper appropriately excludes causal/stage interpretation); the gamma optimum reaches the tested boundary; history and matching lack direct unit tests; extension settings/split IDs/environment are not fully saved with each original run.
 - Reproduction settings: seed=42; baseline reps=2000/min_group_n=20/tol=1e-6; risk gammas -0.30:.05:.30/offset=1000; smooth test=.3/slope step=.05; history test=.3/reps=500; matching caliper=.75/reps=1000.
 - Scripts, settings, package versions, logic_probe_results.json, evidence_comparison.json, notebook logs and fresh output tables are saved under /var/folders/qk/144sdvsn0_x6g116r1gkqq4m0000gn/T/caasl-review-20261215-xklc6ycc. Scratch artifacts are temporary; substantive findings are recorded here. No commits or pushes.
-- Approved bug-fix follow-up: fixed #1 by fitting round normalization on training shows; #2 by offset-relative log1p/expm1 arithmetic, a scaled gamma-zero mean and explicit invalid-result errors; #4 by rtol=0 in both model/show tie comparisons. No history, matching, CLI or paper changes.
+- Bug-fix follow-up: fixed #1 by fitting round normalization on training shows; #2 by offset-relative log1p/expm1 arithmetic, a scaled gamma-zero mean and explicit invalid-result errors; #4 by rtol=0 in both model/show tie comparisons. No history, matching, CLI or paper changes.
 - Added four regression-test functions (12 cases): all 12 failed before fixes; all 25 focused risk/pattern/smooth tests now pass with -W error. Full suite: 644 passed in 9.34s; git diff --check passed.
 - Reran the unchanged baseline risk/smooth/pattern configurations: 27768 risk-grid rows, zero changed decisions; seven summary/grid/selection CSVs match exactly. Maximum CE rounding difference is 2.77e-10; paper evidence files remain untouched. Comparisons saved under the audit directory's fixes_1_2_4/comparison.json.
 - Follow-up verification: temporarily reverted normalization, CE and each rtol fix independently, restoring each file afterward. Their regression cases failed individually: 1 normalization, 9 CE (including offsets 1e20/prizes 1e308), 1 smooth tie and 1 show tie; both tie probes compare .5 with .500004. Mutation logs: /tmp/caasl-followup-20261216/mutation_results.json and adjacent logs. These supersede the earlier aggregate-only failure check.
@@ -242,13 +244,90 @@ Learned:
 - Validation command: original project .venv/bin/python -m pytest tests -q --confcutdir=. -W error from the UmdTask672 project worktree: 745 passed in 40.14s (729 before, 16 added), no marker exclusions. The --confcutdir option avoids unrelated parent-repository conftest requirements. git diff --check passed. screenshot: to add.
 
 - Offset sensitivity follow-up (item 2): ran offsets 100/1000/10000 across the unchanged 13-value gamma grid (-.30:.05:.30), with seed=42, train/test=.7/.3 and slopes=-.60:.05:.60. All offsets use exactly the same 204 training/87 held-out shows (657 test decisions/66 Deals). New paper/evidence/risk_offset_sensitivity.csv contains nine model/offset rows with selected intercept/slope, held-out balanced accuracy, Deal F1 and confusion counts; paper/evidence/manifest.json records common settings, input hashes, environment and output locations. Each underlying risk/smooth output directory also has config/manifest/sample IDs. Existing paper evidence tables remain unchanged.
-- Fixed gamma selected by training balanced accuracy is .30 at every offset (upper edge). Held-out balanced accuracy / Deal F1 percentages: EV 63.87/34.04 throughout; fixed 78.47/39.71, 76.80/40.49, 71.01/40.91; round-dependent 77.55/39.55, 76.21/40.16, 71.01/40.91 at offsets 100/1000/10000 respectively. Round rules select (a,b)=(.05,.45),(.25,.05),(.30,0). Thus the two requested claims hold for the stated balanced-accuracy selection; neither held-out metric improves through round dependence. This does not identify individual preferences or prove round dependence is never useful. The edge statement is metric-specific: full-sample agreement selects -.30 at all offsets, but full-sample Deal F1 selects .25 at offset 100.
-- Added the offset paragraph/table in the paper's existing risk-section formatting; corrected its methodology phrase to specify training-derived round normalization. make -C paper preview completed three LaTeX passes, producing ten pages with no final undefined references or overfull boxes. Preview and generated files were moved to /tmp/caasl-offset-metadata-20261216/paper-preview; the tracked PDF was restored byte-for-byte so only requested source/evidence changes remain. screenshot: to add. No research outcomes were frozen in tests.
-- Local Git staging was attempted to follow the one-commit-per-feature instruction, but the shared index lies outside the sandbox and the escalation request was rejected by the user. No files were staged, committed or pushed. Both completed features remain as reviewable working-tree changes on UmdTask672 in /private/tmp/caasl-umdtask-latest; the original feature checkout remains unchanged.
+- Fixed gamma selected by training balanced accuracy is .30 at every offset (upper edge). Held-out balanced accuracy / Deal F1 percentages: EV 63.87/34.04 throughout; fixed 78.47/39.71, 76.80/40.49, 71.01/40.91; round-dependent 77.55/39.55, 76.21/40.16, 71.01/40.91 at offsets 100/1000/10000 respectively. Round rules select (a,b)=(.05,.45),(.25,.05),(.30,0). Thus the two investigated claims hold for the stated balanced-accuracy selection; neither held-out metric improves through round dependence. This does not identify individual preferences or prove round dependence is never useful. The edge statement is metric-specific: full-sample agreement selects -.30 at all offsets, but full-sample Deal F1 selects .25 at offset 100.
+- Added the offset paragraph/table in the paper's existing risk-section formatting; corrected its methodology phrase to specify training-derived round normalization. make -C paper preview completed three LaTeX passes, producing ten pages with no final undefined references or overfull boxes. Preview and generated files were moved to /tmp/caasl-offset-metadata-20261216/paper-preview; the tracked PDF was restored byte-for-byte so only the scoped source/evidence changes remain. screenshot: to add. No research outcomes were frozen in tests.
+- Both completed features remain as uncommitted working-tree changes on UmdTask672 in /private/tmp/caasl-umdtask-latest; the original feature checkout remains unchanged.
 
-- Workspace-location correction requested by the user: switched the original /Users/riyapuri/Documents/MSML610/gpsaggese.github.io workspace to UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal and transferred all 13 chat-changed files from the temporary worktree, verifying every SHA256. The temporary worktree was detached to release the branch. The original six pre-chat test edits are preserved byte-for-byte in stash e885902952a0fce4d89f6873037cfb81bb52226b (Preserve pre-chat baseline test edits before UmdTask672 checkout), independently checked against the backup at /tmp/caasl-chat-transfer-20261216. Untracked project documents/notebook work and the helpers_root worktree were retained. This supersedes the earlier statement that the original checkout remains on the feature branch; current code/test/paper edits are now visible in the original project directory. No commit or push.
+- Workspace-location correction: switched the original /Users/riyapuri/Documents/MSML610/gpsaggese.github.io workspace to UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal and transferred all 13 modified files from the temporary worktree, verifying every SHA256. The temporary worktree was detached to release the branch. The original six pre-existing test edits are preserved byte-for-byte in stash e885902952a0fce4d89f6873037cfb81bb52226b, independently checked against the backup at /tmp/caasl-chat-transfer-20261216. Untracked project documents/notebook work and the helpers_root worktree were retained. This supersedes the earlier statement that the original checkout remains on the feature branch; current code/test/paper edits are now visible in the original project directory. No commit or push.
 - Original-workspace validation after transfer: .venv/bin/python -m pytest tests -q --confcutdir=. -W error completed with 745 passed in 49.47s; git diff --check passed.
 
 Next:
-- Review the separate code/test/progress changes before any commit; keep paper changes separate. No commit or push is authorized yet. Squash-rebase remains deferred.
-- Preserve the reproduced results and the paper's causal limitations; history naming/timing and other unrequested modeling changes remain deferred.
+- Review the separate code/test/progress changes before any commit; keep paper changes separate. Changes remain uncommitted. Squash-rebase remains deferred.
+- Preserve the reproduced results and the paper's causal limitations; history naming/timing and other modeling changes outside this scope remain deferred.
+
+## 2026-12-17 — Blog and research documentation
+Date: 2026-12-17
+Screenshots:
+- screenshot: to add
+  - Where: `draft.blog_deal_or_no_deal.md`.
+  - What it does: summarizes the paper's findings with an EV example and an
+    explained decision table.
+Learned:
+- Wrote "Deal or No Deal: What Shapes the Decision to Stop?" using the course
+  template. Numerical claims trace to the paper and `paper/evidence/`; the text
+  preserves monetary, risk-preference and causal limitations.
+- Credited Riya Puri, Stuti Patel and Giacinto Paolo Saggese directly in metadata
+  and a visible byline. The shared website author registry is unchanged.
+  Website publication would require mapping names to registered identifiers.
+- Formatted the Markdown with Prettier: prose-wrap always, print-width 80,
+  tab-width 4. Replaced the code-styled evidence label with plain text.
+  Verified unchanged rendered content and YAML across source formatting.
+- Created `/tmp/caasl-blog-preview-20261217/blog.html` for browser review and
+  video presentation; this temporary preview uses standalone styling.
+- Linked the research Google Doc at the top of this log and in the current
+  project documentation. Linking it does not imply that visual evidence has
+  been uploaded.
+- Condensed README.md, AGENTS.md, ARCHITECTURE.md, RESEARCH_APPROACH.md and
+  RESEARCH_PLAN.md to remove obsolete status narratives and duplicate details.
+  Retained setup, reproduction commands, methods, interpretation safeguards,
+  working standards and evidence links. Pre-trim copies are available at
+  `/tmp/caasl-doc-trim-20261217`.
+- Compared the condensed documents against those copies, the paper, and earlier
+  log entries. Restored the CARA design alternative, accepted-show and
+  positive/relative-gap cautions, bootstrap multiplicities and paired draws,
+  exploratory-sample safeguards, cohort weighting/overlap, and supporting-model
+  reproduction instructions. The implemented risk analysis remains CRRA.
+- Historical supporting results below retain the earlier README's evidence;
+  these comparisons were not independently rerun during this documentation
+  review. Settings: seed 42, banker split 174/58/59 train/validation/test shows,
+  423 held-out offers, validation-MAE model selection. Random Forest test MAE
+  1,547.04, RMSE 2,574.20 and R-squared 0.9299.
+
+| Earlier lookahead result | Random Forest offers | Round EV-ratio offers |
+| :--- | :--- | :--- |
+| Representative states / shows | 423 / 59 | 423 / 59 |
+| Deal recommendation rate | 8.0% | 8.7% |
+| Agreement with observed choices | 86.8% | 87.0% |
+| Agreement with EV rule | 98.3% | 99.1% |
+| Uncertain decisions | 4.5% | 6.9% |
+| Mean Monte Carlo standard error | 1,191.10 | 1,195.13 |
+| Mean continuation value | 17,741.65 | 17,717.40 |
+| Near-EV states / shows | 106 / 47 | 106 / 47 |
+| Near-EV Deal recommendation rate | 27.4% | 30.2% |
+| Near-EV agreement with EV rule | 94.3% | 95.3% |
+| Near-EV uncertain decisions | 17.9% | 20.8% |
+
+- The two offer models disagreed on 3 of 423 representative states. Lookahead
+  settings: depth 3, branches 3, simulations 12, all held-out states
+  (`--max-decisions 0`); near-EV diagnostics are separate and can overlap.
+  These are approximate-policy comparisons, not demonstrated realized gains.
+- Earlier dated entries retain experiment settings, exclusions, intermediate
+  validation, fixes and evidence paths. Editorial changes remove conversational
+  attribution without changing the recorded calculations or conclusions.
+- Documentation checks: local links and whitespace pass. The most recent full
+  suite completed with 745 passed in 44.42s; no calculation or test code changed.
+- Pre-push audit: 745 tests passed in 43.96s; saved evidence-table hashes match.
+  The paper manifest still records an earlier PDF hash and renamed manuscript
+  paths. README configuration/help guidance overgeneralizes the extension CLI
+  interfaces; paper build instructions need an explicit repository-root working
+  directory. These findings need correction before final submission.
+- Linked research documents and the blog remain untracked. Commit scope must
+  include referenced documents or adjust their links; unrelated coursework,
+  generated outputs, caches and submodule logs remain outside project delivery.
+Next:
+- Review the rendered blog, then commit the reviewed project files.
+- Include the paper, Markdown blog and research Google Doc links in the final
+  PR description; credit Stuti Patel, Riya Puri and Giacinto Paolo Saggese.
+- Verify GitHub links after pushing. Show the paper and blog in the final video.
+- Keep the blog in the project directory with `draft: true` while unpublished;
+  the HTML preview is not the submission artifact.
