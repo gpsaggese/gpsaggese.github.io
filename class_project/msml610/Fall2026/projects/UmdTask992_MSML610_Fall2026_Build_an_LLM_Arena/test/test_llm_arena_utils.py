@@ -910,3 +910,328 @@ class Test_llm_judge(hunitest.TestCase):
             )
             self.assertEqual(list(judgments["verdict"]), ["b"])
             self.assertEqual(len(sure.calls), 1)
+
+
+# #############################################################################
+# Test_phase_b_analysis
+# #############################################################################
+
+
+def _store() -> pd.DataFrame:
+    settings = {
+        "greedy": {"temperature": 0.0, "top_p": 1.0, "min_p": 0.0},
+        "t1.0": {"temperature": 1.0, "top_p": 1.0, "min_p": 0.0},
+        "t1.0-topp0.9": {"temperature": 1.0, "top_p": 0.9, "min_p": 0.0},
+        "t2.0-minp0.1": {"temperature": 2.0, "top_p": 1.0, "min_p": 0.1},
+    }
+    rows = []
+    for setting, sampler in settings.items():
+        for question_id in (81, 82):
+            hot = setting == "t1.0"
+            rows.append(
+                {
+                    "source": "phase_b",
+                    "question_id": question_id,
+                    "category": "writing",
+                    "turn": 1,
+                    "contestant": f"m|{setting}",
+                    "prompt": "q",
+                    "answer": "zx qv kl" if hot else "the cat sat on the mat",
+                    "model": "m",
+                    "setting": setting,
+                    "backend_model": "m:1b",
+                    "top_k": 0,
+                    "repeat_penalty": 1.0,
+                    **sampler,
+                    "seed": 0,
+                    "max_tokens": 64,
+                    "finish_reason": "length" if hot else "stop",
+                    "prompt_tokens": 5,
+                    "completion_tokens": 64 if hot else 6,
+                    "seconds": 90000.0 if (hot and question_id == 82) else 2.0,
+                }
+            )
+    return pd.DataFrame(rows, columns=lautils.GENERATION_COLUMNS)
+
+
+def _pair_votes(rows: list) -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {"question_id": q, "turn": 1, "contestant_a": a, "contestant_b": b, "winner": w}
+            for q, a, b, w in rows
+        ]
+    )
+
+
+class Test_phase_b_analysis(hunitest.TestCase):
+    def test_settings_and_truncation(self) -> None:
+        """
+        Check truncation labels and the settings table read from a store.
+        """
+        settings = lautils.describe_settings(_store())
+        self.assertEqual(
+            dict(zip(settings["setting"], settings["truncation"])),
+            {"greedy": "greedy", "t2.0-minp0.1": "min-p 0.1", "t1.0": "none", "t1.0-topp0.9": "top-p 0.9"},
+        )
+        self.assertEqual(list(settings["contestant"]), ["m|greedy", "m|t2.0-minp0.1", "m|t1.0", "m|t1.0-topp0.9"])
+        broken = _store()
+        broken.loc[0, "top_p"] = 0.5
+        with self.assertRaises(ValueError):
+            lautils.describe_settings(broken)
+
+    def test_measure_text(self) -> None:
+        """
+        Check word counts, repeated bigrams, non-ASCII share and that repetition compresses better than varied text.
+        """
+        texts = pd.Series(["a b a b a b", "café au lait", "", " ".join(f"w{i}" for i in range(200)), "loop " * 200])
+        measured = lautils.measure_text(texts)
+        self.assertEqual(list(measured["words"]), [6, 3, 0, 200, 200])
+        self.assertAlmostEqual(measured.loc[0, "distinct_2"], 2 / 5)
+        self.assertAlmostEqual(measured.loc[1, "non_ascii"], 1 / 12)
+        self.assertEqual(measured.loc[2, "compression"], len(lautils.zlib.compress(b"")))
+        self.assertLess(measured.loc[4, "compression"], measured.loc[3, "compression"])
+
+    def test_generation_table(self) -> None:
+        """
+        Check cut-off share, word counts and that a stalled request is left out of the timing only.
+        """
+        table = lautils.generation_table(_store()).set_index("setting")
+        self.assertEqual(table.loc["t1.0", "cut_share"], 1.0)
+        self.assertEqual(table.loc["greedy", "cut_share"], 0.0)
+        self.assertEqual(table.loc["t1.0", "answers"], 2)
+        self.assertEqual(table.loc["t1.0", "seconds"], 2.0)
+        self.assertEqual(table.loc["greedy", "words"], 6)
+        self.assertEqual(table.loc["t1.0-topp0.9", "truncation"], "top-p 0.9")
+
+    def test_plot_by_temperature(self) -> None:
+        """
+        Check that the plot draws greedy as one reference line and one line per sampled rule.
+        """
+        table = lautils.generation_table(_store())
+        ax = lautils.plot_by_temperature(table, "words", low="words", high="words")
+        self.assertEqual(len(ax.get_legend().get_texts()), 4)
+        self.assertEqual(ax.get_legend().get_texts()[0].get_text(), "greedy")
+        lautils.plt.close("all")
+
+    def test_cluster_bootstrap(self) -> None:
+        """
+        Check that resampling questions matches resampling votes with one vote per question, and is wider when votes repeat within a question.
+        """
+        votes = lautils.simulate_votes(pd.Series({"a": 1100.0, "b": 1000.0, "c": 950.0}), 300, seed=2, tie_prob=0.2)
+        votes["question_id"] = range(len(votes))
+        plain = lautils.bootstrap_ratings(votes, n_boot=100, seed=1)
+        clustered = lautils.bootstrap_ratings(votes, n_boot=100, seed=1, cluster="question_id")
+        self.assertTrue(plain.equals(clustered))
+        doubled = pd.concat([votes, votes], ignore_index=True)
+        width = lambda t: (t["ci_high"] - t["ci_low"]).mean()
+        self.assertGreater(
+            width(lautils.bootstrap_ratings(doubled, n_boot=200, seed=1, cluster="question_id")),
+            width(lautils.bootstrap_ratings(doubled, n_boot=200, seed=1)),
+        )
+
+    def test_rate_settings(self) -> None:
+        """
+        Check that ratings carry each contestant's setting and truncation.
+        """
+        votes = _pair_votes([(81, "m|greedy", "m|t1.0", "a"), (82, "m|t1.0", "m|greedy", "b"), (81, "m|greedy", "m|t1.0-topp0.9", "tie")])
+        table = lautils.rate_settings(votes, lautils.describe_settings(_store()), n_boot=50)
+        self.assertEqual(table.index[0], "m|greedy")
+        self.assertEqual(table.loc["m|t1.0", "truncation"], "none")
+        self.assertEqual(table.loc["m|t1.0-topp0.9", "temperature"], 1.0)
+
+    def test_compare_pair(self) -> None:
+        """
+        Check counts and gap sign in both orders, and a gap of 0 when every vote is a tie.
+        """
+        votes = _pair_votes([(81, "x", "y", "a"), (82, "y", "x", "b"), (83, "x", "y", "tie"), (84, "x", "z", "a")])
+        result = lautils.compare_pair(votes, "x", "y", n_boot=200)
+        self.assertEqual((result["votes"], result["first_wins"], result["second_wins"], result["ties"]), (3, 2, 0, 1))
+        self.assertGreater(result["gap"], 0)
+        self.assertLessEqual(result["gap_low"], result["gap"])
+        flipped = lautils.compare_pair(votes, "y", "x", n_boot=200)
+        self.assertAlmostEqual(flipped["gap"], -result["gap"])
+        ties = lautils.compare_pair(_pair_votes([(81, "x", "y", "tie")] * 4), "x", "y", n_boot=50)
+        self.assertEqual((ties["gap"], ties["gap_low"], ties["gap_high"]), (0.0, 0.0, 0.0))
+
+    def test_calibration_agreement(self) -> None:
+        """
+        Check a judge that always prefers one model: it agrees with the expert and not with GPT-4 on the same item.
+        """
+        raw = _raw_frames()
+        bank = lautils.build_answer_bank(raw)
+        experts = lautils.select_group(lautils.build_vote_log(raw), "expert")
+        matches = lautils.matches_from_votes(experts)
+        picks_zeta = lambda messages, sampling, seed: "[[A]]" if messages[-1]["content"].split("|")[1].startswith("zeta") else "[[B]]"
+        with tempfile.TemporaryDirectory() as tmp:
+            judgments = lautils.judge_matches(
+                bank,
+                matches,
+                _FakeClient(reply=picks_zeta),
+                os.path.join(tmp, "calibration.csv"),
+                judge_id="j",
+                prompts=_PROMPTS,
+                references=_REFERENCES,
+                source="mt_bench",
+                progress=False,
+            )
+        table = lautils.calibration_agreement(judgments, raw)
+        with_ties = table[table["ties"] == "with ties"].set_index("comparison")
+        self.assertEqual(with_ties.loc["j vs. experts", "agreement"], 1.0)
+        self.assertEqual(with_ties.loc["GPT-4 judge vs. experts", "agreement"], 0.0)
+        self.assertEqual(with_ties.loc["j vs. GPT-4 judge", "agreement"], 0.0)
+        self.assertNotIn("Experts vs. experts", set(table["comparison"]))
+
+    def test_gaps_to_reference(self) -> None:
+        """
+        Check paired gaps: signs follow the true ratings, the reference is left out, and a clear gap excludes 0.
+        """
+        true = pd.Series({"a": 1150.0, "b": 1000.0, "c": 990.0})
+        votes = lautils.simulate_votes(true, 3000, seed=4, tie_prob=0.1)
+        votes["question_id"] = [i % 80 for i in range(len(votes))]
+        gaps = lautils.gaps_to_reference(votes, "b", n_boot=200)
+        self.assertEqual(list(gaps.index), ["a", "c"])
+        self.assertGreater(gaps.loc["a", "ci_low"], 0)
+        self.assertLess(gaps.loc["c", "gap"], gaps.loc["a", "gap"])
+        self.assertTrue(((gaps["ci_low"] <= gaps["gap"]) & (gaps["gap"] <= gaps["ci_high"])).all())
+        with self.assertRaises(ValueError):
+            lautils.gaps_to_reference(votes, "z")
+
+    def test_pair_kind(self) -> None:
+        """
+        Check the labels for pairs with zero, one and two answers cut at the cap.
+        """
+        store = _store()
+        store.loc[(store["setting"] == "greedy") & (store["question_id"] == 82), "finish_reason"] = "length"
+        judgments = pd.DataFrame(
+            {
+                "question_id": [81, 81, 82],
+                "turn": [1, 1, 1],
+                "first": ["m|greedy", "m|t1.0", "m|greedy"],
+                "second": ["m|t1.0-topp0.9", "m|greedy", "m|t1.0"],
+            }
+        )
+        self.assertEqual(list(lautils.get_pair_kind(judgments, store)), ["both complete", "one cut", "both cut"])
+
+    def test_split_half_agreement(self) -> None:
+        """
+        Check that clearly separated ratings give the same ranking in both halves.
+        """
+        true = pd.Series({"a": 1300.0, "b": 1000.0, "c": 700.0})
+        votes = lautils.simulate_votes(true, 2000, seed=1)
+        votes["question_id"] = [i % 40 for i in range(len(votes))]
+        splits = lautils.split_half_agreement(votes, n_splits=5, seed=0)
+        self.assertEqual(len(splits), 5)
+        self.assertTrue((splits["spearman"] == 1.0).all())
+
+    def test_cluster_mean_test(self) -> None:
+        """
+        Check the mean, the interval, a clear p-value against a wrong null and a zero-width interval for identical clusters.
+        """
+        values = pd.Series([1.0, 0.0, 1.0, 1.0, 0.0, 1.0])
+        clusters = pd.Series([1, 1, 2, 2, 3, 3])
+        result = lautils.cluster_mean_test(values, clusters, null=0.5, n_boot=500)
+        self.assertAlmostEqual(result["mean"], 4 / 6)
+        self.assertTrue(result["ci_low"] <= result["mean"] <= result["ci_high"])
+        same = lautils.cluster_mean_test(pd.Series([1.0, 0.0] * 3), clusters, null=0.5, n_boot=100)
+        self.assertEqual((same["ci_low"], same["ci_high"], same["p_value"]), (0.5, 0.5, 1.0))
+        far = lautils.cluster_mean_test(pd.Series([1.0] * 40), pd.Series(range(40)), null=0.5, n_boot=200)
+        self.assertLess(far["p_value"], 0.01)
+
+    def test_holm_adjust(self) -> None:
+        """
+        Check Holm's adjusted p-values on a textbook example, in the original order.
+        """
+        raw = pd.Series([0.01, 0.04, 0.03, 0.20], index=list("abcd"))
+        adjusted = lautils.holm_adjust(raw)
+        self.assertEqual(list(adjusted.index), list("abcd"))
+        self.assertEqual(list(adjusted.round(4)), [0.04, 0.09, 0.09, 0.2])
+
+    def test_decoding_contrasts(self) -> None:
+        """
+        Check the gap, slope and slope-difference weights built from a settings table.
+        """
+        settings = pd.DataFrame(
+            {
+                "contestant": ["m|greedy", "m|t1", "m|t2", "m|p1", "m|p2"],
+                "setting": ["greedy", "t1", "t2", "p1", "p2"],
+                "truncation": ["greedy", "none", "none", "min-p 0.1", "min-p 0.1"],
+                "temperature": [0.0, 1.0, 2.0, 1.0, 2.0],
+            }
+        )
+        contrasts = lautils.decoding_contrasts(settings, "m|greedy")
+        self.assertEqual(contrasts.loc["t1 vs greedy", "weights"], {"m|t1": 1.0, "m|greedy": -1.0})
+        self.assertEqual(contrasts.loc["slope: none", "weights"], {"m|t1": -1.0, "m|t2": 1.0})
+        difference = contrasts.loc["slope: none minus min-p 0.1", "weights"]
+        self.assertEqual(difference, {"m|t1": -1.0, "m|t2": 1.0, "m|p1": 1.0, "m|p2": -1.0})
+        self.assertEqual(list(contrasts["kind"].value_counts().sort_index()), [4, 2, 1])
+
+    def test_bootstrap_contrasts(self) -> None:
+        """
+        Check that a gap contrast matches the fitted ratings, a clear gap is significant and a falling slope is negative.
+        """
+        true = pd.Series({"a": 1200.0, "b": 1100.0, "c": 1000.0})
+        votes = lautils.simulate_votes(true, 3000, seed=3, tie_prob=0.1)
+        votes["question_id"] = [i % 60 for i in range(len(votes))]
+        contrasts = {"a vs c": {"a": 1.0, "c": -1.0}, "slope": {"a": -0.5, "c": 0.5}}
+        table = lautils.bootstrap_contrasts(votes, contrasts, n_boot=200)
+        ratings = lautils.fit_bradley_terry(votes)
+        self.assertAlmostEqual(table.loc["a vs c", "estimate"], ratings["a"] - ratings["c"])
+        self.assertLess(table.loc["a vs c", "p_value"], 0.01)
+        self.assertLess(table.loc["slope", "estimate"], 0)
+        self.assertTrue((table["bound"] >= table["ci_low"]).all())
+        with self.assertRaises(ValueError):
+            lautils.bootstrap_contrasts(votes, {"x": {"z": 1.0}})
+
+    def test_paired_agreement_difference(self) -> None:
+        """
+        Check that identical comparisons differ by exactly 0 and that a perfect and a failing voter differ by 1.
+        """
+        pairs = pd.DataFrame({"question_id": [1, 1, 2, 3], "winner_x": ["a", "b", "tie", "a"], "winner_y": ["a", "b", "tie", "a"]})
+        same = lautils.paired_agreement_difference(pairs, pairs, n_boot=100)
+        self.assertEqual((same["difference"], same["ci_low"], same["ci_high"]), (0.0, 0.0, 0.0))
+        wrong = pairs.assign(winner_y=["b", "a", "a", "b"])
+        result = lautils.paired_agreement_difference(pairs, wrong, ties=False, n_boot=100)
+        self.assertEqual((result["agreement_x"], result["agreement_y"]), (1.0, 0.0))
+
+    def test_rank_correlation_ci(self) -> None:
+        """
+        Check that a vote log compared with itself has a correlation of 1 in every replicate.
+        """
+        votes = lautils.simulate_votes(pd.Series({"a": 1300.0, "b": 1000.0, "c": 700.0}), 600, seed=1)
+        votes["question_id"] = [i % 20 for i in range(len(votes))]
+        result = lautils.rank_correlation_ci(votes, votes, n_boot=50)
+        self.assertEqual((result["spearman"], result["ci_low"], result["ci_high"]), (1.0, 1.0, 1.0))
+
+    def test_budget_precision(self) -> None:
+        """
+        Check that intervals get narrower with more questions per pair.
+        """
+        true = pd.Series({"a": 1100.0, "b": 1000.0, "c": 950.0})
+        votes = lautils.simulate_votes(true, 1800, seed=2, tie_prob=0.2)
+        votes["question_id"] = [i % 30 for i in range(len(votes))]
+        table = lautils.budget_precision(votes, "b", [3, 30], n_rep=2, n_boot=100)
+        widths = table.groupby("budget")["mean_half_width"].mean()
+        self.assertGreater(widths[3], widths[30])
+        self.assertEqual(set(table.columns), {"budget", "rep", "votes", "mean_half_width"})
+
+    def test_plot_intervals_and_budget(self) -> None:
+        """
+        Check that the interval and budget plots draw one row per label and a legend per series.
+        """
+        table = pd.DataFrame(
+            {
+                "label": ["x", "x", "y"],
+                "estimate": [0.1, 0.2, -0.3],
+                "ci_low": [0.0, 0.1, -0.5],
+                "ci_high": [0.2, 0.3, -0.1],
+                "who": ["one", "two", "one"],
+                "significant": [True, False, True],
+            }
+        )
+        ax = lautils.plot_intervals(table, series="who", filled="significant")
+        self.assertEqual([t.get_text() for t in ax.get_yticklabels()], ["y", "x"])
+        self.assertEqual(len(ax.get_legend().get_texts()), 2)
+        budget = pd.DataFrame({"budget": [2, 4, 8], "rep": 0, "votes": [1, 2, 3], "mean_half_width": [80.0, 57.0, 40.0]})
+        ax = lautils.plot_budget(budget, targets=[25.0])
+        self.assertEqual(len(ax.texts), 2)
+        lautils.plt.close("all")

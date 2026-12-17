@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "model_id": "Qwen/Qwen3-32B",
+      "agent_action_type": "code",
+      "source": "GAIA",
+      "acc": 0.25,
+      "source_url": "https://huggingface.co/datasets/smolagents/results/resolve/eaa1af98474a89086f9ab24375df157112d3a4c5/2024-12-26/train-00000-of-00001.parquet",
+      "retrieved": "2026-12-03",
+      "dataset_revision": "eaa1af98474a89086f9ab24375df157112d3a4c5",
+      "config": "2024-12-26"
+    },
+    {
+      "model_id": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "agent_action_type": "code",
+      "source": "GAIA",
+      "acc": 0.25,
+      "source_url": "https://huggingface.co/datasets/smolagents/results/resolve/eaa1af98474a89086f9ab24375df157112d3a4c5/2024-12-26/train-00000-of-00001.parquet",
+      "retrieved": "2026-12-03",
+      "dataset_revision": "eaa1af98474a89086f9ab24375df157112d3a4c5",
+      "config": "2024-12-26"
+    }
+  ],
+  "source_file_sha256": "b19c6e6fb4fc464e2b1cf025ed3887f423311ddf014376d6970b70d3a4443d9b",
+  "note": "Related open code-agent models selected before final outcomes. Different question populations; denominator not provided in aggregate source. Config name is not a verified evaluation date."
+}

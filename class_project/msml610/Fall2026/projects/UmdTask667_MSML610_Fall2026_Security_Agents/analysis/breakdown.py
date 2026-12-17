@@ -65,9 +65,16 @@ def _breakdown(
             findings["run_id"] == run["run_id"]
         )
         run_findings = findings[mask]
+        # Score a run only on the snippets it reviewed, so that snippets with a
+        # `parse_error` are never counted as "not flagged" (same as
+        # `scoring_lib.score_runs()`).
+        run_labels = labels
+        snippet_ids = run.get("snippet_ids")
+        if isinstance(snippet_ids, list):
+            run_labels = labels[labels["snippet_id"].isin(snippet_ids)]
         scores = scolib.score_snippets(
-            labels, run_findings, line_window=line_window
-        ).merge(labels[["snippet_id", *_DIMS]], on="snippet_id")
+            run_labels, run_findings, line_window=line_window
+        ).merge(run_labels[["snippet_id", *_DIMS]], on="snippet_id")
         # Agents without line numbers can't be scored on localization.
         no_lines = (
             len(run_findings) > 0

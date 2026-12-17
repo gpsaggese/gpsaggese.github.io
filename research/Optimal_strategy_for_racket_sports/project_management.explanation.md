@@ -29,7 +29,7 @@
 - **Paper**:
   [`paper.md`](../../papers/Optimal_strategy_for_racket_sports/paper.md)
 - **Joining the research team**: Slack invite and weekly team sync in the
-  [join doc](../../policies/how_to_join_the_research_team.md)
+  [join doc](../../research_policies/how_to_join_the_research_team.md)
 
 ## Master Plan and Log
 
@@ -74,7 +74,7 @@
 - We use Claude Code with the repo's skills and rules (`.claude/rules.md`) to write
   code, tests, notebooks, and docs
 - The step-by-step process for producing a PR is in
-  [`pr_process.how_to_guide.md`](../../policies/pr_process.how_to_guide.md)
+  [`pr_process.how_to_guide.md`](../../research_policies/pr_process.how_to_guide.md)
 - Claude Code also drafts the research text: the Gdoc entries, the questions, and the
   log entries
   - The Drive connector reads the Gdoc and its comments, but cannot make an anchored

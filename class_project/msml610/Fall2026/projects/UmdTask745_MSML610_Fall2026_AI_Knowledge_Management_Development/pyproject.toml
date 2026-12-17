@@ -1,13 +1,21 @@
 [project]
 name = "adrqa"
 version = "0.1.0"
-description = "Offline half of decision-aware question answering over Architecture Decision Records: read, link, graph, score, rank"
+description = "Decision-aware question answering over Architecture Decision Records"
 requires-python = ">=3.11"
 dependencies = [
+    "chromadb==1.5.9",
     "lizard==1.25.0",
     "markdown-it-py==4.0.0",
     "networkx==3.5",
-    "python-dotenv==1.2.4",
+    "numpy",
+    "openai==2.31.0",
+    "python-dotenv",
+    "rank_bm25",
+    "tiktoken==0.12.0",
+    "torch==2.8.0",
+    "transformers==5.22.1",
+    "jsonschema==4.25.1",
 ]
 
 [project.optional-dependencies]
@@ -21,6 +29,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+adrqa = ["static/*", "glossary.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

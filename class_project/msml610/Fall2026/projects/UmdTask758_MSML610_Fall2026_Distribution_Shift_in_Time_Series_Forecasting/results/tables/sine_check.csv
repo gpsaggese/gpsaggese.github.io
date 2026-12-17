@@ -1,0 +1,8 @@
+model,mae
+snaive,8.7092e-13
+arima,8.7092e-13
+prophet,0.0022719
+esn,9.9415e-05
+chronos_bolt,0.18749
+timesfm,0.079033
+moirai,2.2225

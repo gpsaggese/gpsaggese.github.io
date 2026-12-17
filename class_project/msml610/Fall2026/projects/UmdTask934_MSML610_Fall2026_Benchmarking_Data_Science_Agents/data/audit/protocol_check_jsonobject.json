@@ -1,0 +1,20 @@
+{
+  "day": "2026-12-03",
+  "prior_accounted_tokens": 134060,
+  "purpose": "Unscored JSON-object protocol check; no reference answers supplied",
+  "requests": [
+    {
+      "accounted_tokens": 4454,
+      "error_code": "json_validate_failed",
+      "failed_generation_characters": 0,
+      "failed_generation_ends_with_object_close": false,
+      "failed_generation_json_valid": false,
+      "failed_generation_tokens": 0,
+      "http_status": 400,
+      "max_completion_tokens": 2048,
+      "response_mode": "json_object",
+      "status": "rejected"
+    }
+  ],
+  "task_id": "23dd907f-1261-4488-b21c-e9185af91d5e"
+}

@@ -73,8 +73,8 @@
   `shortlink`, and when it fails
 
 * Running Example: Collisions in `shortlink`
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
-// From: book_AI_Software_Engineering/running_example.md:72 '## Chapter Fit'
+// From: book_AI_Software_Engineering/running_example.md:45 '## Seeded Flaws in `v0`'
+// From: book_AI_Software_Engineering/running_example.md:74 '## Chapter Fit'
 
 // TODO(gp): The shortlink v0 code does not exist yet: this snippet and every
 // shortlink snippet of the lesson are illustrative. Sync them with the starter
@@ -285,7 +285,7 @@ caption=A deep module (left) has a narrow interface (coral) over a large impleme
 
 * Pull Complexity Downward
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1882 '#### Don'T Let Your Functions Catch the Default-Itis'
-// From: .claude/skills/coding.rules.md:497 '## Use Default Values Rarely and Force Keyword-Only Via `*`'
+// From: .claude/skills/coding.rules.md:517 '## Use Default Values Rarely and Force Keyword-Only Via `*`'
 
 - @Definition@: when complexity is unavoidable, the module author should
   carry it, not every caller _(Ousterhout, 2018)_
@@ -328,7 +328,7 @@ caption=A deep module (left) has a narrow interface (coral) over a large impleme
   inside does only what is needed
 
 * Worked Example: One Deep Module for Collisions
-// From: book_AI_Software_Engineering/running_example.md:72 '## Chapter Fit'
+// From: book_AI_Software_Engineering/running_example.md:74 '## Chapter Fit'
 // From: .claude/skills/architecture.rules.md:67 '## `ARCH1.2`: Keep Interfaces Between Layers Minimal'
 
 ::: columns
@@ -510,7 +510,7 @@ caption=The handler (rose) should talk to its friend the store (blue), not reach
 - @Key idea@: a copy of knowledge is a bug that waits for the next change
 
 * When a Copy Is Cheaper Than Coupling
-// From: .claude/skills/coding.factor_common_code/SKILL.md:27 '## Guidelines'
+// From: .claude/skills/coding.factor_common_code/SKILL.md:35 '## Guidelines'
 
 // TODO(gp): Check the quote and the year of Metz's "The Wrong Abstraction":
 // it is recalled from memory
@@ -558,7 +558,7 @@ caption=The handler (rose) should talk to its friend the store (blue), not reach
 
 * Explicit Is Better Than Implicit
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1914 '#### Don'T Hardwire Params in a Function Call'
-// From: .claude/skills/coding.rules.md:545 '## Call Functions with Position Arguments for Required, Keywords for Optional'
+// From: .claude/skills/coding.rules.md:565 '## Call Functions with Position Arguments for Required, Keywords for Optional'
 
 - @Definition@: a reader understands a call from the call itself, without
   opening other files _(Peters, 2004)_
@@ -630,7 +630,7 @@ caption=The handler (rose) should talk to its friend the store (blue), not reach
 # Make Errors Impossible, Then Loud
 
 * Make Illegal States Unrepresentable
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
+// From: book_AI_Software_Engineering/running_example.md:45 '## Seeded Flaws in `v0`'
 // From: .claude/skills/architecture.rules.md:248 '## `ARCH2.3`: Return and Pass Dataclasses, Not Tuples'
 
 // TODO(gp): Check the attribution of "make illegal states unrepresentable" to
@@ -664,7 +664,7 @@ caption=The handler (rose) should talk to its friend the store (blue), not reach
 // From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:703 '### PP_Tip 32: Crash early'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1011 '#### Encode the Assumptions Using Assertions'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1033 '#### Report as Much Information as Possible in an Assertion'
-// From: .claude/skills/coding.rules.md:755 '## Do Not Use `try-except`'
+// From: .claude/skills/coding.rules.md:775 '## Do Not Use `try-except`'
 
 - @Definition@: stop at the first sign of a broken assumption, with a message
   that says what was expected and what was found
@@ -682,7 +682,7 @@ caption=The handler (rose) should talk to its friend the store (blue), not reach
   - Let unexpected errors raise: do not catch what you cannot handle
 
 - @Remark@: the full set of defenses (timeouts, retries, observability) is
-  covered in detail in Lesson 18.01
+  covered in detail in Lesson 19.01
 
 * Define Errors Out of Existence
 // From:
@@ -982,8 +982,8 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
   less moved code as AI assistants spread _(GitClear, 2024)_
 
 * Turning Principles Into Agent Instructions
-// From: .claude/skills/coding.rules.md:497 '## Use Default Values Rarely and Force Keyword-Only Via `*`'
-// From: .claude/skills/coding.improve_code_for_humans/SKILL.md:6 '# Goal'
+// From: .claude/skills/coding.rules.md:517 '## Use Default Values Rarely and Force Keyword-Only Via `*`'
+// From: .claude/skills/coding.improve_code_for_humans/SKILL.md:7 '# Goal'
 
 // TODO(gp): Check the example prompt: it is an illustration written for this
 // lesson, and it was not run on shortlink
@@ -1026,7 +1026,7 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 
 * Red Flags: Who Catches Them
 // From: book_AI_Software_Engineering/lectures_source/Lesson07.01_Code_Cosmetics.smd:66 '* The Enforcement Ladder'
-// From: .claude/skills/coding.improve_code_for_humans/SKILL.md:6 '# Goal'
+// From: .claude/skills/coding.improve_code_for_humans/SKILL.md:7 '# Goal'
 
 - @Key idea@: a **red flag** is a pattern in a diff that signals a design
   problem _(Ousterhout, 2018)_: push each one to the cheapest check that

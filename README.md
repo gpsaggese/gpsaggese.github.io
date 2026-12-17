@@ -18,15 +18,15 @@ in the [class_project/](class_project/) directory. See:
 - [class_project/README.md](class_project/README.md): project overview
 - [class_project/tutorials_checklist.md](class_project/tutorials_checklist.md):
   required learning materials
-- [class_project/how_to_contribute.md](class_project/how_to_contribute.md):
-  contribution guidelines
+- [research_policies/fork_and_pr.how_to_guide.md](research_policies/fork_and_pr.how_to_guide.md):
+  fork and PR workflow
 
 ## Research Team Onboarding
 
 - New team members open an
   [onboarding issue](https://github.com/gpsaggese/gpsaggese.github.io/issues/new?template=research_onboarding.md)
   and check off each item
-- See [how to join the research team](policies/how_to_join_the_research_team.md)
+- See [how to join the research team](research_policies/how_to_join_the_research_team.md)
 
 ## Repository Structure
 | Directory                          | Description                                                               |

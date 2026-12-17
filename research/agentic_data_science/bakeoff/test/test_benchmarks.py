@@ -162,6 +162,34 @@ class Test_loaders(hunitest.TestCase):
         with self.assertRaises(ValueError):
             aebbench.score(test[0], "NL")
 
+    def test_qrdata_answer_format(self) -> None:
+        """
+        A QRData question that says how to answer gets no extra instruction; the
+        others are told to give a number or a letter.
+        """
+        root = self.get_scratch_space()
+        d = os.path.join(root, "QRData", "benchmark")
+        os.makedirs(d)
+
+        def row(question, answer, qtype):
+            meta = {"question_type": qtype}
+            return {"data_description": "Data.", "question": question,
+                    "data_files": ["a.csv"], "answer": answer, "meta_data": meta}
+
+        rows = [
+            row('Is x numerical? Answer with "yes" or "no".', "yes", "multiple_choice"),
+            row("Which?\nA. p\nB. q\nPlease answer with A or B.", "B", "multiple_choice"),
+            row("Which?\nA. p\nB. q", "A", "multiple_choice"),
+            row("What is the mean?", "2.5", "numerical"),
+        ]
+        with open(os.path.join(d, "QRData.json"), "w", encoding="utf-8") as f:
+            json.dump(rows, f)
+        tasks = aebbench.load_tasks("qrdata", root)
+        self.assertNotIn("letter", tasks[0].question)
+        self.assertNotIn("letter", tasks[1].question)
+        self.assertIn("letter of the correct option", tasks[2].question)
+        self.assertIn("single number", tasks[3].question)
+
     def test_sample_ids(self) -> None:
         """
         Sampling is fixed by the seed, and small benchmarks are taken whole.

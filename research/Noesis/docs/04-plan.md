@@ -1254,7 +1254,7 @@ might force a change of plan: model, provider count, canary design. Do them earl
 | Top-tier supply is thin | OpenAI, Anthropic, and Google won't bid, so the frontier tier is empty or collusion-prone | MVP uses one open-weight model with many hosts. The frontier tier waits for real supply |
 | Gateway intermediary hides who served a request | Reputation assigned to the wrong seller | OpenRouter pinning now. Own the gateway (LiteLLM or direct APIs) before any real customers |
 | Competitors add metering | Wedge commoditized | Moat is the longitudinal, request-level verified-quality dataset. Study OpenRouter, Martian, Not Diamond, Artificial Analysis, Concentrate AI |
-| High reliability hard to verify | 99.9% needs about thousands of requests | Demo at 0.90. The minimum-detectable-shortfall table (GP draft `research/ideas/draft.Noesis_Reputation_Detection_Bound.md`) is a paper result |
+| High reliability hard to verify | 99.9% needs about thousands of requests | Demo at 0.90. The minimum-detectable-shortfall table (GP draft `research/ideas/Noesis_Reputation_Detection_Bound.md`) is a paper result |
 | Provider ToS on resale and logging | Legal exposure | Read each provider's and OpenRouter's terms before any public claim. MVP has no resale (we're the only buyer) |
 | Part-time bandwidth | Slips | The daily-progress rule and Friday demo in the Cadence bullet above |
 

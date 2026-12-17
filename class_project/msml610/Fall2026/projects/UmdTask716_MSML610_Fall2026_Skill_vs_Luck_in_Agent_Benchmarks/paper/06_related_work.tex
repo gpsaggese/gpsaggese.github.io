@@ -1,0 +1,108 @@
+% ##############################################################################
+\section{Related Work}
+\label{sec:related_work}
+
+% ==============================================================================
+\subsection{Task Luck and Statistical Power}
+\label{sec:related_task_luck}
+
+Miller \cite{miller2024errorbars} treats the questions of an evaluation as a sample
+from a population, and gives standard errors and paired comparisons for language
+models. Card et al. \cite{card2020power} show that many experiments in natural
+language processing are underpowered for the gains that they report. Two recent
+studies test the neighbors of a leaderboard:
+
+\begin{itemize}
+  \item \textbf{Language models}: Kotawala \cite{kotawala2026resolution} inverts
+    paired tests to get the number of questions that each pair needs, and finds
+    that 4 of the 9 pairs of neighbors in the top 10 of MMLU-Pro are unresolved.
+  \item \textbf{Coding agents}: Liu et al. \cite{liu2026converged} test the public
+    results of SWE-bench, and separate none of the 29 pairs of neighbors in the top
+    30 of SWE-bench Verified.
+\end{itemize}
+
+The analysis in Sec.~\ref{sec:results_precision} agrees with Liu et al. and extends
+it to all the 172 pairs of neighbors, to rank intervals, and to the chance of each
+agent to come first. This paper also tests every record against the one that it
+broke. The Ladder of Blum and Hardt \cite{blum2015ladder} builds a related idea
+into the leaderboard of a competition, which counts a submission as better only
+when its score improves by a margin.
+
+% ==============================================================================
+\subsection{Run Luck}
+\label{sec:related_run_luck}
+
+Wang \cite{wang2025noises} splits the noise of language model evaluations into the
+noise of the questions and the noise of the generated answers, and finds that for
+pairs of models the second part is typically the larger one. The closest pair of
+local models in Sec.~\ref{sec:results_runs} agrees with this finding. Other studies
+measure the variation of repeated evaluations:
+
+\begin{itemize}
+  \item \textbf{Agents on SWE-bench Verified}: Bjarnason et al.
+    \cite{bjarnason2026randomness} run six agents ten times each. The score of a
+    single run varies by 2.2 to 6.0 points with the run that is chosen, and the
+    variation persists at temperature 0. Their runs measure run luck on the
+    benchmark for which this paper can only measure task luck.
+  \item \textbf{Agents on other benchmarks}: Mustahsan et al.
+    \cite{mustahsan2025stochasticity} report the consistency of agents as an
+    intraclass correlation coefficient, one minus the run share of
+    Definition~\ref{def:run_share}. On the GAIA benchmark it goes from 0.304 to 0.774,
+    i.e., a run share of 23\% to 70\%.
+  \item \textbf{Training}: Madaan et al. \cite{madaan2024variance} measure the
+    variance of benchmark scores across the seeds and the checkpoints of language
+    models, and Bouthillier et al. \cite{bouthillier2021variance} that of machine
+    learning benchmarks across data samples, initializations, and hyperparameters.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Uncertainty of Rankings}
+\label{sec:related_rankings}
+
+Hall and Miller \cite{hall2009ranking} show that the standard bootstrap can be
+inconsistent for ranks, and that it gets the order of magnitude of the length of a
+rank interval right, but not its exact value. Neuhof and Benjamini
+\cite{neuhof2026rank} build rank intervals with guarantees for leaderboards that
+aggregate several benchmarks. Hardy et al. \cite{hardy2026reliability} decompose the
+variance of 22 agent benchmarks, and find that they rank systems of a model and a
+scaffold more reliably than the models themselves. This paper uses the standard
+bootstrap and reports the chance of each agent to come first, together with the
+recovery of the true order on simulated benchmarks.
+
+% ==============================================================================
+\subsection{Item Response Theory}
+\label{sec:related_irt}
+
+IRT models \cite{embretson2000irt} have been used to weigh the examples of language
+benchmarks \cite{rodriguez2021informative}, and to estimate a full benchmark from
+about 100 examples \cite{polo2024tinybenchmarks}. On SWE-bench Verified, Bulut
+\cite{bulut2026scaffold} uses an IRT model to separate the contribution of the model
+from that of the scaffold, and recovers the ability of an agent from 25 tasks chosen
+for it. Here, a 2PL model answers a different question: how many equally informative
+tasks a benchmark is worth for the agents at its top.
+
+% ==============================================================================
+\subsection{Transfer to New Tasks}
+\label{sec:related_transfer}
+
+Recht et al. \cite{recht2019imagenet} build new test sets for two image benchmarks.
+The accuracy of the models drops, but the models that were better on the original
+test sets are also better on the new ones. The comparison of HumanEval+ and MBPP+
+gives a similar picture: the order of the models transfers, while their scale does
+not.
+
+% ==============================================================================
+\subsection{Selection Luck}
+\label{sec:related_selection}
+
+Singh et al. \cite{singh2025illusion} show that a few providers test many private
+variants on Chatbot Arena and publish the best score, which biases the leaderboard.
+Dodge et al. \cite{dodge2019show} report the expected performance of the best model
+as a function of the number of trials, so that papers with different budgets can be
+compared. In finance, Bailey et al. \cite{bailey2017backtest} measure how often the
+best of many backtested strategies underperforms out of sample, and Fama and French
+\cite{fama2010luck} separate skill from luck in mutual fund returns. Andrews,
+Kitagawa, and McCloskey \cite{andrews2024winners} give estimates and intervals for the
+mean of the option that scored best among many. This paper compares their estimates
+with simpler corrections on real runs, on prompt variants, and on a leaderboard,
+against held-out scores.

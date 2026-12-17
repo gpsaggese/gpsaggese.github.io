@@ -27,11 +27,12 @@ _MANIFEST_DIR = os.path.join(
     "configs/sets",
 )
 
-# The open sets whose manifests Milestones 1-2 commit: the main and prototype
-# validation sets and the 20 sets of the Milestone 2 benchmark. Later
-# milestones add the manifests of the sets they use.
+# The open sets whose manifests are committed: the main and prototype
+# validation sets and the 20 sets of the Milestone 2 benchmark (Milestones
+# 1-2), and the two sets the Milestone 4 evaluation samples in its tests (a
+# hidden-confounder suite and the simulated graphs of the Sachs data's size).
 _COMMITTED_SETS = sorted(
-    ["V_main", "V_proto"]
+    ["V_main", "V_proto", "V_m4_conf_hidden_a", "V_sachs_matched"]
     + [n for n in tsets.EVAL_SETS if n.startswith(("B_m2_", "V_m2_"))]
 )
 

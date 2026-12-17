@@ -1,0 +1,159 @@
+% ##############################################################################
+\section{Problem Formulation}
+\label{sec:problem_formulation}
+
+% ==============================================================================
+\subsection{Notation}
+\label{sec:notation}
+
+Let $y_1, \dots, y_T$ be a daily series and $t_0$ the position at which a shift
+starts. A forecast at origin $t$ uses the history $x_t = (y_{t-C}, \dots,
+y_{t-1})$ of $C = 128$ values and predicts the targets $y_t, \dots, y_{t+h-1}$
+for horizons $h \in \{1, 7, 14, 30\}$. The severity of a shift is $s \in \{0.25,
+0.5, 1\}$. The \emph{twin} of a shifted series is the original series on the same
+dates. The windows whose history straddles $t_0$ mix two regimes, so two phases
+are reported:
+
+\begin{itemize}
+  \item \textbf{Transition}: the first 28 origins after $t_0$.
+  \item \textbf{Settled}: the origins whose whole history is after $t_0$ (from
+    $t_0 + 128$ to $t_0 + 227$).
+\end{itemize}
+
+% ==============================================================================
+\subsection{Types of Shift}
+\label{sec:shifts}
+
+The four types of shift follow the taxonomy of the project description. For a
+real series, $z_t$ denotes the series itself, or its logarithm for the
+volatility data; $\sigma_t$ is its seasonal profile, estimated only from the data
+before $t_0$; and $r_t$ is the residual after removing $\sigma_t$ and a mean of
+the 28 previous values.
+
+\begin{itemize}
+  \item \textbf{Covariate shift}: the series is multiplied by $1 + s$ for $t \ge
+    t_0$. This changes the scale of both the history and the targets, so it is a
+    change of scale rather than a change of $P(x)$ with $P(y \mid x)$ fixed. The
+    project description uses the same example.
+  \item \textbf{Concept drift}: the lag-1 coefficient $c$ of the residual,
+    estimated before $t_0$, becomes $c' = c (1 - 2s)$. The innovations
+    $\varepsilon_t = r_t - c\, r_{t-1}$ are kept and rescaled, so the drifted
+    residual is
+    \begin{equation}
+      \tilde r_t = c' \tilde r_{t-1} + \sqrt{\frac{1 - c'^2}{1 - c^2}}\,
+      \varepsilon_t, \qquad t \ge t_0 .
+      \label{eq:concept}
+    \end{equation}
+    For an autoregressive process of order 1, AR(1), this keeps the variance; real residuals are not AR(1),
+    so their variance changes (Sec.~\ref{sec:concept_properties}). Severity 0.5
+    removes the dependence and severity 1 reverses it.
+  \item \textbf{Temporal shift}: the seasonal profile (weekly, or yearly for the
+    temperature data) is multiplied by $1 - 2s$, so it shrinks for $s < 0.5$ and
+    reverses for $s > 0.5$.
+  \item \textbf{Label shift}: the clean windows are reweighted by $\exp(s\,
+    q_i)$, where $q_i$ is the normal score of the rank of the mean target of
+    window $i$, so high-target windows are more frequent.
+\end{itemize}
+
+Synthetic series are a level, a weekly seasonality, and an AR(1) noise with
+coefficient 0.8, which gives a known oracle error under each shift.
+Fig.~\ref{fig:shifts} shows the three series shifts on one energy series.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{shifts_energy.png}
+  \caption{Covariate, concept, and temporal shifts at severity 1 on the energy
+  demand of the PJM balancing authority (blue), with the series without shift
+  (gray).}
+  \label{fig:shifts}
+\end{figure}
+
+% ==============================================================================
+\subsection{Measures}
+\label{sec:measures}
+
+The error of a forecast is scaled by the in-sample error of a seasonal naive
+forecast of the same series, which gives the mean absolute scaled error
+($\MASE$). The degradation of a model under a shift is, as in the project
+description,
+\begin{equation}
+  \Deg = \frac{\MASE_{\mathrm{shifted}}}{\MASE_{\mathrm{twin}}} - 1 .
+  \label{eq:degradation}
+\end{equation}
+where $\MASE_{\mathrm{shifted}}$ and $\MASE_{\mathrm{twin}}$ are the errors of the
+model on the shifted series and on its twin.
+
+Some shifts make the problem harder for every model. The \emph{adjusted
+degradation} divides the ratio by the part of the increase that no model can
+avoid:
+\begin{equation}
+  \DegAdj = \frac{\MASE_{\mathrm{shifted}}}{\rho\, \MASE_{\mathrm{twin}}} - 1 ,
+  \label{eq:adjusted_degradation}
+\end{equation}
+where $\rho = 1 + s$ for covariate shift, $\rho$ is the ratio of the oracle errors
+for the concept drift of the synthetic data, and $\rho = 1$ otherwise. For the
+concept drift of real data the oracle is not known, so the models can only be
+compared with each other on the same data.
+
+The difference between the families is the mean $\DegAdj$ of the foundation
+models minus the mean $\DegAdj$ of the classical models, with each domain
+weighted equally. Its 95\% interval comes from a bootstrap of the series inside
+each domain. The root mean squared error (RMSE) and the mean absolute percentage
+error (MAPE) are computed as well.
+
+% ==============================================================================
+\subsection{Hypotheses}
+\label{sec:hypotheses}
+
+The hypotheses and their thresholds were written in the project log before the
+final runs; the log was committed only after the results, so the order cannot be
+verified. The log states the second question as one joint rule. Its split into
+two hypotheses, and the null hypotheses of Table~\ref{tab:hypotheses}, were
+written after the results, so they are post-hoc. A test that fails is reported as
+``not supported'', and as ``rejected'' only when the interval is on the other
+side of the threshold.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |>{\centering\arraybackslash}m{7.4cm}
+        |>{\centering\arraybackslash}m{7.2cm}|}
+      \hline
+            \emph{ID} & \emph{Hypothesis} & \emph{Test and support} \\
+      \hline
+      H1    & Rankings of robustness agree across domains
+            & Kendall's $W \ge 0.7$, with a 95\% interval above 0.5 \\
+      \hline
+      Q2    & Foundation models degrade less under covariate shift, and not less
+              under concept drift (pre-set)
+            & Covariate interval excludes 0, and concept interval within $\pm 10$
+              points \\
+      \hline
+      H2a   & Foundation models degrade less under covariate shift (post-hoc)
+            & Interval of the difference below 0 \\
+      \hline
+      H2b   & The families are equivalent under concept drift (post-hoc)
+            & Interval within $\pm 10$ points \\
+      \hline
+      H3    & Alarms come before the visible rise of the error
+            & Median lead $> 0$, misses $\le 20\%$, false alarms $\le 5\%$ \\
+      \hline
+      H4a   & Choosing by robustness beats choosing by accuracy
+            & Interval of the change of the error below 0 \\
+      \hline
+      H4b   & Retraining on alarm is nearly as good as a schedule
+            & Interval below $+5\%$, with at least 30\% fewer retrains \\
+      \hline
+      H5    & Normalization, not pretraining, explains the recovery from a change
+              of scale
+            & Exploratory, post-hoc \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Hypotheses of the study and the rule that decides each one.}
+    \label{tab:hypotheses}
+  \end{table}
+\end{samepage}

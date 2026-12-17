@@ -1,0 +1,15 @@
+{
+  "upstream_repository": "https://huggingface.co/spaces/gaia-benchmark/leaderboard",
+  "source_url": "https://huggingface.co/spaces/gaia-benchmark/leaderboard/resolve/9f133d71362e77b3539f1514f31b9c101a545fec/scorer.py",
+  "revision": "9f133d71362e77b3539f1514f31b9c101a545fec",
+  "retrieved": "2026-12-02",
+  "sha256": "0d44c07f3046eec521697c22e3eaca8719cc81e422a8eaf32695c5f22bdac6e2",
+  "license": "Apache-2.0",
+  "license_declaration_url": "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/9f133d71362e77b3539f1514f31b9c101a545fec/README.md",
+  "license_declaration_sha256": "f7e7e280008ed1e772095790e5553981fd644ebdaf59a757328b7b51070fee4f",
+  "license_file": "gaia_scorer.LICENSE",
+  "attribution": "GAIA leaderboard contributors (gaia-benchmark/leaderboard)",
+  "modifications": "None. gaia_scorer.py is a byte-for-byte copy of upstream scorer.py.",
+  "integration": "Use benchmarking_agents_utils.score_gaia_answer(); the wrapper suppresses upstream stdout without changing scoring rules.",
+  "formatting": "Do not autoformat or apply lint fixes to the unmodified third-party source."
+}

@@ -1,0 +1,19 @@
+{
+  "dimensions": [
+    "TPD"
+  ],
+  "headers": {
+    "retry-after": "917",
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "975",
+    "x-ratelimit-remaining-tokens": "8000",
+    "x-ratelimit-reset-requests": "36m0s",
+    "x-ratelimit-reset-tokens": "1ms"
+  },
+  "limit": "200000",
+  "observed_at": "2026-12-03T02:56:43.027833+00:00",
+  "requested": "2376",
+  "status": 429,
+  "used": "199746"
+}

@@ -16,7 +16,8 @@
 # %% [markdown]
 # # Published benchmark results: a first look
 #
-# - Explore the committed SWE-bench and GAIA leaderboard results offline
+# - Explore the committed SWE-bench, GAIA, MLE-bench and DSBench results
+#   offline
 # - The walkthrough:
 #   - Check the table and its sources
 #   - Inspect submission counts and scores within each benchmark
@@ -24,12 +25,15 @@
 # - Scores are fractions between 0 and 1
 #   - SWE-bench measures resolved coding tasks
 #   - GAIA measures accuracy on reasoning questions
-#   - The two metrics describe different tasks and are not interchangeable
+#   - MLE-bench measures the share of Kaggle competitions with a medal
+#   - DSBench measures data analysis accuracy and data modeling quality
+#   - The metrics describe different tasks and are not interchangeable
 
 # %%
 # %load_ext autoreload
 # %autoreload 2
 
+import json
 import logging
 
 import matplotlib.pyplot as plt
@@ -171,8 +175,203 @@ plt.show()
 # - Sorts dates and plots their cumulative maximum
 
 # %% [markdown]
+# ## Cell 1.6: Inspect the top 10 MLE-bench submissions
+#
+# - Rank agents by the share of the 75 competitions where they won a medal
+# - The `low`, `medium` and `high` rows split the same runs by competition
+#   complexity; `all` is the headline score
+# - `unknown` marks ensembles or undisclosed models
+
+# %%
+# Select the overall MLE-bench rows before ranking.
+mle_bench = overall.loc[overall["benchmark"] == "mle_bench"]
+top_mle_bench = mle_bench.nlargest(10, "score")
+display(top_mle_bench[["agent", "model_raw", "model", "score", "date"]])
+
+# %% [markdown]
+# ## Cell 1.7: Find the models scored on two or more benchmarks
+#
+# - The `model` column holds one canonical name per model, from
+#   `data/model_aliases.csv`; `model_raw` keeps the published name
+# - A cross-benchmark comparison can only use models that appear on both
+#   benchmarks, so the counts below are its sample sizes
+# - Small counts mean wide uncertainty in any correlation
+
+# %%
+# Count, for each model, the benchmarks with an overall score.
+coverage = bagutil.get_model_coverage(scores)
+multi = coverage.loc[coverage["n_benchmarks"] >= 2]
+print("models_on_2_or_more_benchmarks=", len(multi))
+display(multi.head(15))
+
+# %%
+# Count the shared models of each pair of benchmarks.
+pairs = [
+    (a, b)
+    for i, a in enumerate(bagutil.BENCHMARKS)
+    for b in bagutil.BENCHMARKS[i + 1 :]
+]
+shared = pd.DataFrame(
+    [(a, b, int((coverage[a] & coverage[b]).sum())) for a, b in pairs],
+    columns=["benchmark_a", "benchmark_b", "shared_models"],
+)
+display(shared.sort_values("shared_models", ascending=False))
+
+# %% [markdown]
+# ## Cell 1.8: Compare the benchmarks by task and tools
+#
+# - `data/taxonomy.csv` classifies the 4 loaded benchmarks and 5 more from
+#   the repo's survey of data science benchmarks
+# - The heatmap shows which tools an agent needs for each benchmark
+# - Task style and tools are our classification, from each benchmark's paper
+
+# %%
+# Load the taxonomy and show its main columns.
+taxonomy = bagutil.load_taxonomy("data/taxonomy.csv")
+display(taxonomy[["benchmark", "task_style", "metric", "n_tasks", "in_table"]])
+
+# %%
+# Draw the benchmark x tool grid with the tested utility.
+ax = bagutil.plot_taxonomy_heatmap(taxonomy)
+plt.show()
+
+# %% [markdown]
 # ## Next steps
 #
-# - Keep comparisons within each benchmark until model aliases are curated
-# - Use the API notebook for the schema and loader walkthrough
-# - next: MLE-bench, DSBench, model aliases (PR 2)
+# - Compare rankings only within a benchmark and split: the metrics differ
+# - Use the API notebook for the schema, loader and alias walkthrough
+# - next: cross-benchmark correlation (PR 3)
+
+
+# %% [markdown]
+# # Part 3: Can a published result be reproduced?
+#
+# - This is an **adapted audit**, not an exact replication
+# - Groq `openai/gpt-oss-120b` and smolagents `CodeAgent` change the model,
+#   framework, prompts, tools, and execution limits relative to the 2024 target
+# - Read saved results only: this notebook makes no model calls or downloads
+# - Pilot results stay separate and are excluded from every calculation below
+
+# %%
+# Read permitted results, the frozen sample, and non-sensitive accounting.
+audit_results = pd.read_csv("data/audit/gaia_audit.csv", keep_default_na=False)
+audit_summary = bagutil.summarize_audit_results("data/audit/gaia_audit.csv")
+audit_sample = pd.read_csv("data/audit/sample.csv", keep_default_na=False)
+with open("data/audit/audit_state.json") as stream:
+    audit_state = json.load(stream)
+with open("data/audit/published_references.json") as stream:
+    published_references = pd.DataFrame(json.load(stream)["rows"])
+assert len(audit_summary) <= 1, "Expected one frozen audit setup"
+print("Completed selected questions:", len(audit_results), "/", 20)
+display(audit_summary)
+display(audit_results)
+
+# %% [markdown]
+# ## Cell 3.1: Audit the sampling and operational failures
+#
+# - All 53 validation level-1 IDs were considered before scoring
+# - All 11 attachment questions were excluded because attachment tools are absent
+# - Seed 42 selected 20 of the remaining 42; the other 22 are unselected
+# - Selected failures remain in the denominator; no question is replaced
+# - Token totals include full reservation estimates for known rejected requests
+#   and any partial attempts before a clean resume
+# - Dashboard-derived quota credits were invalidated and never release budget
+
+# %%
+# Show selection and execution failures without private question text.
+display(audit_sample.groupby(["selected", "exclusion_reason"]).size()
+        .rename("question_count").reset_index())
+display(audit_sample.loc[audit_sample["exclusion_reason"] != ""])
+print("Estimated generation rejections:",
+      len(audit_state.get("estimated_requests", [])))
+print("Retained unknown requests:",
+      len(audit_state.get("retained_unknown_requests", [])))
+print("Run status:", audit_state.get("run_status", {}).get("status", "unknown"))
+print("Questions with recorded generation rejections:",
+      len({row["task_id"] for row in audit_state.get("estimated_requests", [])}))
+failure_reasons = pd.Series(audit_state.get("failure_reasons", {}), dtype=str)
+display(failure_reasons.rename("failure_reason")
+        .rename_axis("task_id").to_frame())
+
+# %% [markdown]
+# ## Cell 3.2: Compare accuracy with uncertainty
+#
+# - The original reference is 16/53, or 30.19%, over all level-1 validation tasks
+# - Wilson intervals describe binomial sampling uncertainty for the stated counts
+#   - They do not correct selection bias or differences in tools and models
+# - Related smolagents open-model runs provide context
+#   - They are not matched baselines
+#   - Their aggregate source does not provide a denominator or exact task IDs
+#   - Display their published points without confidence intervals
+# - The source dataset configuration name is not a verified evaluation date
+
+# %%
+# Select the original published row from the committed leaderboard snapshot.
+original_reference = scores.loc[
+    (scores["benchmark"] == "gaia") & (scores["split"] == "validation")
+    & (scores["difficulty"] == "level1")
+    & (scores["agent"] == "HuggingFace Agents + Llama3-70B")
+]
+assert len(original_reference) == 1
+assert abs(original_reference["score"].item() - 16 / 53) < 1e-12
+display(original_reference[
+    ["agent", "score", "date", "source_url", "retrieved"]
+])
+display(published_references)
+
+# %%
+# Plot completed final results only; an unfinished run is labelled explicitly.
+if audit_summary.empty:
+    print("No scored final results yet; audit accuracy is unavailable.")
+else:
+    audit = audit_summary.iloc[0]
+    original_interval = bagutil.wilson_interval(16, 53)
+    comparison = pd.DataFrame({
+        "label": ["2024 Llama-3-70B reference (16/53)",
+                  f"Adapted gpt-oss-120b audit ({int(audit.n_correct)}/"
+                  f"{int(audit.n_questions)}; target 20)",
+                  "Related smolagents Qwen3-32B (n not reported)",
+                  "Related smolagents Llama-4-Scout (n not reported)"],
+        "accuracy": [16 / 53, audit.accuracy,
+                     published_references.loc[
+                         published_references.model_id == "Qwen/Qwen3-32B",
+                         "acc"].item(),
+                     published_references.loc[
+                         published_references.model_id.str.contains("Scout"),
+                         "acc"].item()],
+        "ci_low": [original_interval[0], audit.ci_low,
+                   float("nan"), float("nan")],
+        "ci_high": [original_interval[1], audit.ci_high,
+                    float("nan"), float("nan")],
+    })
+    display(comparison)
+    ax = bagutil.plot_audit_comparison(comparison)
+    plt.show()
+    print("Audit accuracy minus original published score (percentage points):",
+          round(100 * (audit.accuracy - 16 / 53), 2))
+    print("Published point inside audit Wilson interval:",
+          bool(audit.ci_low <= 16 / 53 <= audit.ci_high))
+    print("Final sample complete:", int(audit.n_questions) == 20)
+
+# %% [markdown]
+# ## Interpretation and limits
+#
+# - Final adapted-audit result: 2/20, or 10.00%, with 95% Wilson interval
+#   2.79% to 30.10%; the original published point is 30.19%
+#   - The descriptive gap is -20.19 percentage points
+#   - The published point lies only about 0.08 percentage points above our bound
+#   - The original reference interval, 19.52% to 43.54%, overlaps our interval
+#   - These different setups and populations do not support a matched test
+# - A gap measures end-to-end performance under this recorded adapted setup
+#   - It cannot establish reproducibility of the original submission
+#   - Model, framework, prompt, tools, and dataset revision differ simultaneously
+# - The 20-question sample omits attachments and is not the full 53-question set
+#   - Sampling uncertainty is large, and omitted attachments may bias accuracy
+#   - Interval overlap does not demonstrate equivalence or successful replication
+# - Context limits and provider rejections can reduce success
+#   - The state records these failures; their causal impact cannot be isolated
+#   - Both unsuccessful pilots remain documented rather than hidden or pooled
+# - Protocol development used some of the same selected IDs
+#   - This is not an independent held-out evaluation; adaptation bias is possible
+# - Consult `data/audit/README.md` for limits, dates, provenance, and rerun steps
+# - Free-tier feasibility remains subject to the course clarification with Dev
