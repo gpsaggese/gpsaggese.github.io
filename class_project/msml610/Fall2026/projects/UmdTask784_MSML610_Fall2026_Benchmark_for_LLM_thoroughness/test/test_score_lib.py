@@ -157,7 +157,7 @@ class Test_build_prompt(hunitest.TestCase):
         # Run test.
         prompt = scolib.build_prompt(doc, "list", self_report=True)
         # Check outputs.
-        self.assertEqual(prompt, plain + "\n\n" + scolib.SELF_REPORT_TEXT)
+        self.assertEqual(prompt, plain + "\n" + scolib.SELF_REPORT_TEXT)
         self.assertEqual(
             scolib.build_prompt(doc, "list", self_report=False), plain
         )

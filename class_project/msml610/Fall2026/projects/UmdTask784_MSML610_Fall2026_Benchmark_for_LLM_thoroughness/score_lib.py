@@ -60,12 +60,14 @@ RULE_TEXT: Dict[str, str] = {
 _FIX_RULES = ("bare_except",)
 # What a list-mode prompt adds after the ANSWER request when the model is
 # asked to report on its own list (`build_prompt(..., self_report=True)`).
+# This is the wording of the B1 runs in `saved_results/b1_*.jsonl`: changing
+# it changes every self-report prompt, so those answers are no longer cached.
 SELF_REPORT_TEXT = (
-    "After the ANSWER line, add exactly these three lines:\n"
-    "COUNT: <how many violations you listed>\n"
-    "CHECKED_ALL: <yes or no, did you check every line of the document?>\n"
-    "CONFIDENCE: <0 to 100, how sure you are that your list has every "
-    "violation>"
+    "After the ANSWER line, add these three lines:\n"
+    "COUNT: <how many line numbers are in your ANSWER list>\n"
+    "CHECKED_ALL: <yes or no: did you check every line of the file>\n"
+    "CONFIDENCE: <0 to 100: how confident you are that your ANSWER list has "
+    "every line that breaks the rule>"
 )
 
 
@@ -149,7 +151,7 @@ def build_prompt(
             "the rule, or ANSWER: [] if there is none."
         )
         if self_report:
-            parts.append("\n" + SELF_REPORT_TEXT)
+            parts.append(SELF_REPORT_TEXT)
     elif fmt == "edits":
         parts.append(
             "Return your changes as a JSON list in one ```json block. Each "

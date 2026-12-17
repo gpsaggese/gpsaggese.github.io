@@ -18,6 +18,7 @@ name.
 | `e2_rotate.jsonl` | E2, the last 40% of each 40,000-line document moved to the front |
 | `e3_bare_low.jsonl`, `e3_bare_high.jsonl`, `e3_docparams_low.jsonl`, `e3_docparams_high.jsonl` | E3, effort low and high (medium is E1) |
 | `e4_bare.jsonl`, `e4_docparams.jsonl` | E4, pieces of 4,000 lines |
+| `b1_bare_except.jsonl`, `b1_docstring_params.jsonl` | B1, the self-report prompt on the E1 documents of 5,000 and 40,000 lines (the plain answers to compare with are the E1 rows) |
 | `demo_cache/` | One cached answer (200 lines, 5 violations, seed 0) for `thoroughness.API.ipynb` |
 
 Experiments of the other packages go here when their runs finish, and the
