@@ -89,7 +89,8 @@ working with symlinked files, the actual content lives in `helpers_root/`.
 - **`helpers_root/pytest.ini`**: Test markers and configuration
 - **`helpers_root/pyproject.toml`**: Ruff linting rules (line length 81, Python
   3.11)
-- **`how_to_contribute.md`**: Contribution guidelines for this repository
+- **`policies/fork_and_pr.how_to_guide.md`**: Fork and PR workflow to
+  contribute to this repository
 - **`.gitignore`**: Standard Python/Docker ignore patterns
 
 # Important
@@ -97,3 +98,11 @@ working with symlinked files, the actual content lives in `helpers_root/`.
 - You MUST read and strictly follow `.claude/rules.md`
 
 - You MUST never commit changes without user permission
+
+- When you create a file that belongs in the repo (code, tests, docs), however
+  you create it, run `git add <file>` right away. Do not commit it. Never add
+  `tmp.*` or log files.
+
+- After writing code, you MUST run the commit gates
+  (`helpers_root/dev_scripts_helpers/git/git_hooks/pre-commit.py`) and fix all
+  errors before declaring the task done (see `helpers_root/CLAUDE.md`)

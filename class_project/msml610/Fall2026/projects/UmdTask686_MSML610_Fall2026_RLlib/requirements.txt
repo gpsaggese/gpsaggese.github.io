@@ -1,0 +1,23 @@
+# Project requirements instead of the template ones, since the dependencies are
+# hard to maintain from the notebook: Ray pins `gymnasium`, `torch` comes from
+# the CPU-only index, and installing both at every notebook run is slow.
+
+# CPU-only PyTorch wheels (no CUDA), used by RLlib's torch backend.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# RLlib (pulls in gymnasium==1.2.2, pinned by Ray).
+ray[rllib]==2.59.0
+torch==2.14.1
+
+# Data: Alpaca bars and the FRED VIX are downloaded with `requests`.
+pandas==2.3.3
+numpy==2.5.3
+
+# Plotting and notebook helpers (from the project template).
+matplotlib==3.11.2
+seaborn
+ipywidgets
+tqdm
+
+# Unit tests.
+pytest==9.1.1

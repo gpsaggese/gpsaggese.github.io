@@ -15,6 +15,7 @@ import committee as cmte
 import logging
 import math
 from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Union
 
 import numpy as np
 import scipy.integrate as sintegrate
@@ -60,6 +61,8 @@ def _binomial_majority(
     """
     # `P(Binomial(n, q) >= k)` is the regularized incomplete beta
     # `I_q(k, n-k+1)`, which stays finite at `q = 0` and `q = 1`.
+    # `P(Binomial(n, q) >= k)` is the regularized incomplete beta `I_q(k, n-k+1)`,
+    # which stays finite at `q = 0` and `q = 1`.
     def _at_least(k: int) -> Union[float, np.ndarray]:
         return sspecial.betainc(k, n - k + 1, q)
 
@@ -168,6 +171,7 @@ class Committee:
                 agent.vote(theta, eps[:, i])
                 for i, agent in enumerate(self.members)
             ]
+            [agent.vote(theta, eps[:, i]) for i, agent in enumerate(self.members)]
         )
         # Tally the votes.
         if self.aggregation == "majority":
@@ -275,6 +279,12 @@ def majority_accuracy(n: int, p: float, rho: float) -> float:
     offsets = np.array([-16, -8, -4, -2, -1, 0, 1, 2, 4, 8, 16])
     points = [z for z in z0 + width * offsets if lo < z < hi] or None
     acc, _ = sintegrate.quad(_integrand, lo, hi, points=points, limit=500)
+    # As `rho -> 1`, `q(z)` becomes a step at `z0 = -c / sqrt(rho)`: tell the
+    # integrator where it is.
+    lo, hi = -12.0, 12.0
+    z0 = -c / sqrt_rho
+    points = [z0] if lo < z0 < hi else None
+    acc, _ = sintegrate.quad(_integrand, lo, hi, points=points, limit=200)
     return float(acc)
 
 

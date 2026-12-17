@@ -1,0 +1,974 @@
+{
+  "schema": "caaf.m4.stage/1",
+  "stage": "m4_sokoban_pilot_v2",
+  "status": "FROZEN_AUTHORIZED",
+  "frozen_before_any_outcome": true,
+  "purpose": "Second Sokoban pilot (stage 3.1b): the slack at which a third to two-thirds of games fail, and the cost per game, under the two changes stage 3.1 called for, to set stage 3.2.",
+  "changes_from_pilot_1": {
+    "policy": "H5 (max_tokens 16,000) -> H5_64K (max_tokens 64,000; same model, default effort, adaptive thinking; 900 s timeout). In pilot 1, 10 of 158 replies spent all 16,000 tokens thinking and sent no command (5 of 16 games); in M1 chess 1 of 2,551 did. The prompt is unchanged.",
+    "harness": "at most 5 steps per `play move` (sokoban_lite.capped); a longer command is refused with the board unchanged, like a blocked one. Pilot 1 games were mostly solved by one whole-solution command, so a failure's pivot was a 5-15 step command. With the cap, the failed games' winnable decisions would have been [3, 4, 2, 1] (pilot 1 estimate) against [2, 2, 5, 1, 5, 3, 5] in M2 chess.",
+    "config": "sokoban_haiku_think_cap5: the pilot 1 config plus `max_steps_per_command: 5` and the two task lines that state it.",
+    "slacks": "10, 20 -> 2, 4, 6: in pilot 1 every failure was a dead position, not a live game out of moves; the clean failure rates were 1/5 (+10) and 1/6 (+20). Solved clean games used 0-18 moves over optimal ([0, 0, 1, 1, 4, 4, 5, 10, 18]); with the same moves the failure rate would be about 0.64 at +2, 0.45 at +4, 0.36 at +6.",
+    "levels": "8 new levels (seed 32), excluding pilot 1's 8; stage 3.2 excludes both pilots' 16.",
+    "unchanged": "model, effort, thinking, prompt text otherwise, step limit rule, format-error rule, level band (30-40 moves), one game per level and slack, 2 workers.",
+    "not_changed_on_purpose": "the game does not end when the position becomes unwinnable: chess also plays on after its pivot (in 5 of 7 M2 failed runs, until the fifty-move rule). Pilot 1's two step-limit games spent $0.15 of $0.30 on `play show` after their pivot; stage 3.3 decides whether to profile those calls."
+  },
+  "not_used_for": [
+    "Failure labels or blame profiles: stage 3.3 uses new levels.",
+    "Claims about Sokoban difficulty in general, other levels or other models.",
+    "Tuning stages 3.2-3.5 on these outcomes beyond the frozen slack rule and the cost per game."
+  ],
+  "family": "sokoban_cap5",
+  "configs": {
+    "sokoban_haiku_think_cap5": {
+      "path": "config/sokoban_haiku_think_cap5.yaml",
+      "sha256": "621394df46ba8f10247b46f767efe20083502e1c46865e218adcf8e21720ea3b"
+    }
+  },
+  "files": {
+    "tasks": {
+      "path": "experiments/m4_sokoban_pilot_v2/tasks.json",
+      "sha256": "ed62211abe5a7c8ad5116dde49db0053e485a586ce8a7bc9e3b236dd09070d7f"
+    }
+  },
+  "policy": {
+    "key": "anthropic/claude-haiku-5-5,max_tokens=64000",
+    "model": "anthropic/claude-haiku-5-5",
+    "sampling": {
+      "drop_params": false,
+      "max_tokens": 64000,
+      "thinking": {
+        "type": "adaptive"
+      }
+    },
+    "fingerprint": "b5395d5240e2042f17a3a8d6ec303ceb7e663aa7de66d9cd201efef4a75b41c4",
+    "registry_prices_checked": "2026-11-20",
+    "pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "note": "H5 with max_tokens 64,000: no effort sent (the model default, medium); thinking adaptive. Added in m4_runtime/policies_m4.py; M3's registry file is not edited."
+  },
+  "tasks": {
+    "source": "google-deepmind/boxoban-levels@78011d8c86ad423bfb2e1005012393b4c3c24409",
+    "levels_file": "medium/train/000.txt",
+    "levels_sha256": "b44e6dac95d03c0f29158252eafe7b1d97a3f3b447743a23617efa66e735167b",
+    "seed": 32,
+    "excluded_level_ids": [
+      "medium/train/000.txt#106",
+      "medium/train/000.txt#250",
+      "medium/train/000.txt#448",
+      "medium/train/000.txt#577",
+      "medium/train/000.txt#642",
+      "medium/train/000.txt#806",
+      "medium/train/000.txt#810",
+      "medium/train/000.txt#822"
+    ],
+    "optimal_band": [
+      30,
+      40
+    ],
+    "levels": [
+      "medium/train/000.txt#638",
+      "medium/train/000.txt#734",
+      "medium/train/000.txt#681",
+      "medium/train/000.txt#362",
+      "medium/train/000.txt#178",
+      "medium/train/000.txt#278",
+      "medium/train/000.txt#869",
+      "medium/train/000.txt#790"
+    ],
+    "optimal_moves": [
+      37,
+      37,
+      32,
+      35,
+      40,
+      30,
+      37,
+      37
+    ],
+    "slacks": [
+      2,
+      4,
+      6
+    ],
+    "rule": "Levels drawn in a seeded order from the pinned Boxoban file, skipping pilot 1's; the first 8 whose exact optimal length is 30-40 moves are kept; each is played once at each slack (move budget = optimal + slack)."
+  },
+  "jobs": [
+    {
+      "job_id": "medium-train-000-638:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#638",
+        "slack_moves": 2,
+        "optimal_moves": 37,
+        "move_limit": 39,
+        "step_limit": 45
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#638",
+        "level": [
+          "##########",
+          "#   ### ##",
+          "# $ .    #",
+          "#     # .#",
+          "# #####.$#",
+          "# ##### .#",
+          "#######  #",
+          "### ###$$#",
+          "###    @ #",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 2,
+        "move_limit": 39
+      }
+    },
+    {
+      "job_id": "medium-train-000-638:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#638",
+        "slack_moves": 4,
+        "optimal_moves": 37,
+        "move_limit": 41,
+        "step_limit": 47
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#638",
+        "level": [
+          "##########",
+          "#   ### ##",
+          "# $ .    #",
+          "#     # .#",
+          "# #####.$#",
+          "# ##### .#",
+          "#######  #",
+          "### ###$$#",
+          "###    @ #",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 4,
+        "move_limit": 41
+      }
+    },
+    {
+      "job_id": "medium-train-000-638:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#638",
+        "slack_moves": 6,
+        "optimal_moves": 37,
+        "move_limit": 43,
+        "step_limit": 49
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#638",
+        "level": [
+          "##########",
+          "#   ### ##",
+          "# $ .    #",
+          "#     # .#",
+          "# #####.$#",
+          "# ##### .#",
+          "#######  #",
+          "### ###$$#",
+          "###    @ #",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 6,
+        "move_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-734:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#734",
+        "slack_moves": 2,
+        "optimal_moves": 37,
+        "move_limit": 39,
+        "step_limit": 45
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#734",
+        "level": [
+          "##########",
+          "####  .  #",
+          "###  $ . #",
+          "###  # $##",
+          "#######  #",
+          "## ## @$ #",
+          "##   .$  #",
+          "##     .##",
+          "##########",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 2,
+        "move_limit": 39
+      }
+    },
+    {
+      "job_id": "medium-train-000-734:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#734",
+        "slack_moves": 4,
+        "optimal_moves": 37,
+        "move_limit": 41,
+        "step_limit": 47
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#734",
+        "level": [
+          "##########",
+          "####  .  #",
+          "###  $ . #",
+          "###  # $##",
+          "#######  #",
+          "## ## @$ #",
+          "##   .$  #",
+          "##     .##",
+          "##########",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 4,
+        "move_limit": 41
+      }
+    },
+    {
+      "job_id": "medium-train-000-734:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#734",
+        "slack_moves": 6,
+        "optimal_moves": 37,
+        "move_limit": 43,
+        "step_limit": 49
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#734",
+        "level": [
+          "##########",
+          "####  .  #",
+          "###  $ . #",
+          "###  # $##",
+          "#######  #",
+          "## ## @$ #",
+          "##   .$  #",
+          "##     .##",
+          "##########",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 6,
+        "move_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-681:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#681",
+        "slack_moves": 2,
+        "optimal_moves": 32,
+        "move_limit": 34,
+        "step_limit": 40
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#681",
+        "level": [
+          "##########",
+          "#    .   #",
+          "#.$ . #  #",
+          "#  ##$####",
+          "# ##  ####",
+          "#$$  .####",
+          "#@##  ####",
+          "#### #####",
+          "####    ##",
+          "##########"
+        ],
+        "optimal_moves": 32,
+        "slack_moves": 2,
+        "move_limit": 34
+      }
+    },
+    {
+      "job_id": "medium-train-000-681:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#681",
+        "slack_moves": 4,
+        "optimal_moves": 32,
+        "move_limit": 36,
+        "step_limit": 42
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#681",
+        "level": [
+          "##########",
+          "#    .   #",
+          "#.$ . #  #",
+          "#  ##$####",
+          "# ##  ####",
+          "#$$  .####",
+          "#@##  ####",
+          "#### #####",
+          "####    ##",
+          "##########"
+        ],
+        "optimal_moves": 32,
+        "slack_moves": 4,
+        "move_limit": 36
+      }
+    },
+    {
+      "job_id": "medium-train-000-681:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#681",
+        "slack_moves": 6,
+        "optimal_moves": 32,
+        "move_limit": 38,
+        "step_limit": 44
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#681",
+        "level": [
+          "##########",
+          "#    .   #",
+          "#.$ . #  #",
+          "#  ##$####",
+          "# ##  ####",
+          "#$$  .####",
+          "#@##  ####",
+          "#### #####",
+          "####    ##",
+          "##########"
+        ],
+        "optimal_moves": 32,
+        "slack_moves": 6,
+        "move_limit": 38
+      }
+    },
+    {
+      "job_id": "medium-train-000-362:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#362",
+        "slack_moves": 2,
+        "optimal_moves": 35,
+        "move_limit": 37,
+        "step_limit": 43
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#362",
+        "level": [
+          "##########",
+          "##########",
+          "##########",
+          "##########",
+          "##########",
+          "###.  ####",
+          "##. $  $ #",
+          "#    .$$ #",
+          "#  . #  @#",
+          "##########"
+        ],
+        "optimal_moves": 35,
+        "slack_moves": 2,
+        "move_limit": 37
+      }
+    },
+    {
+      "job_id": "medium-train-000-362:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#362",
+        "slack_moves": 4,
+        "optimal_moves": 35,
+        "move_limit": 39,
+        "step_limit": 45
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#362",
+        "level": [
+          "##########",
+          "##########",
+          "##########",
+          "##########",
+          "##########",
+          "###.  ####",
+          "##. $  $ #",
+          "#    .$$ #",
+          "#  . #  @#",
+          "##########"
+        ],
+        "optimal_moves": 35,
+        "slack_moves": 4,
+        "move_limit": 39
+      }
+    },
+    {
+      "job_id": "medium-train-000-362:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#362",
+        "slack_moves": 6,
+        "optimal_moves": 35,
+        "move_limit": 41,
+        "step_limit": 47
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#362",
+        "level": [
+          "##########",
+          "##########",
+          "##########",
+          "##########",
+          "##########",
+          "###.  ####",
+          "##. $  $ #",
+          "#    .$$ #",
+          "#  . #  @#",
+          "##########"
+        ],
+        "optimal_moves": 35,
+        "slack_moves": 6,
+        "move_limit": 41
+      }
+    },
+    {
+      "job_id": "medium-train-000-178:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#178",
+        "slack_moves": 2,
+        "optimal_moves": 40,
+        "move_limit": 42,
+        "step_limit": 48
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#178",
+        "level": [
+          "##########",
+          "#. #######",
+          "# $ ######",
+          "# .  #####",
+          "# $ ######",
+          "#.$#######",
+          "# $ ######",
+          "#@. ######",
+          "#  #######",
+          "##########"
+        ],
+        "optimal_moves": 40,
+        "slack_moves": 2,
+        "move_limit": 42
+      }
+    },
+    {
+      "job_id": "medium-train-000-178:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#178",
+        "slack_moves": 4,
+        "optimal_moves": 40,
+        "move_limit": 44,
+        "step_limit": 50
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#178",
+        "level": [
+          "##########",
+          "#. #######",
+          "# $ ######",
+          "# .  #####",
+          "# $ ######",
+          "#.$#######",
+          "# $ ######",
+          "#@. ######",
+          "#  #######",
+          "##########"
+        ],
+        "optimal_moves": 40,
+        "slack_moves": 4,
+        "move_limit": 44
+      }
+    },
+    {
+      "job_id": "medium-train-000-178:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#178",
+        "slack_moves": 6,
+        "optimal_moves": 40,
+        "move_limit": 46,
+        "step_limit": 52
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#178",
+        "level": [
+          "##########",
+          "#. #######",
+          "# $ ######",
+          "# .  #####",
+          "# $ ######",
+          "#.$#######",
+          "# $ ######",
+          "#@. ######",
+          "#  #######",
+          "##########"
+        ],
+        "optimal_moves": 40,
+        "slack_moves": 6,
+        "move_limit": 46
+      }
+    },
+    {
+      "job_id": "medium-train-000-278:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#278",
+        "slack_moves": 2,
+        "optimal_moves": 30,
+        "move_limit": 32,
+        "step_limit": 38
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#278",
+        "level": [
+          "##########",
+          "####### @#",
+          "#######$$#",
+          "#######  #",
+          "#######$ #",
+          "#######. #",
+          "######.$.#",
+          "#######. #",
+          "#######  #",
+          "##########"
+        ],
+        "optimal_moves": 30,
+        "slack_moves": 2,
+        "move_limit": 32
+      }
+    },
+    {
+      "job_id": "medium-train-000-278:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#278",
+        "slack_moves": 4,
+        "optimal_moves": 30,
+        "move_limit": 34,
+        "step_limit": 40
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#278",
+        "level": [
+          "##########",
+          "####### @#",
+          "#######$$#",
+          "#######  #",
+          "#######$ #",
+          "#######. #",
+          "######.$.#",
+          "#######. #",
+          "#######  #",
+          "##########"
+        ],
+        "optimal_moves": 30,
+        "slack_moves": 4,
+        "move_limit": 34
+      }
+    },
+    {
+      "job_id": "medium-train-000-278:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#278",
+        "slack_moves": 6,
+        "optimal_moves": 30,
+        "move_limit": 36,
+        "step_limit": 42
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#278",
+        "level": [
+          "##########",
+          "####### @#",
+          "#######$$#",
+          "#######  #",
+          "#######$ #",
+          "#######. #",
+          "######.$.#",
+          "#######. #",
+          "#######  #",
+          "##########"
+        ],
+        "optimal_moves": 30,
+        "slack_moves": 6,
+        "move_limit": 36
+      }
+    },
+    {
+      "job_id": "medium-train-000-869:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#869",
+        "slack_moves": 2,
+        "optimal_moves": 37,
+        "move_limit": 39,
+        "step_limit": 45
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#869",
+        "level": [
+          "##########",
+          "#   .#####",
+          "## $  . ##",
+          "### $  ###",
+          "##@ ######",
+          "##$$ #####",
+          "#    #####",
+          "# . . ####",
+          "#   ######",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 2,
+        "move_limit": 39
+      }
+    },
+    {
+      "job_id": "medium-train-000-869:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#869",
+        "slack_moves": 4,
+        "optimal_moves": 37,
+        "move_limit": 41,
+        "step_limit": 47
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#869",
+        "level": [
+          "##########",
+          "#   .#####",
+          "## $  . ##",
+          "### $  ###",
+          "##@ ######",
+          "##$$ #####",
+          "#    #####",
+          "# . . ####",
+          "#   ######",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 4,
+        "move_limit": 41
+      }
+    },
+    {
+      "job_id": "medium-train-000-869:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#869",
+        "slack_moves": 6,
+        "optimal_moves": 37,
+        "move_limit": 43,
+        "step_limit": 49
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#869",
+        "level": [
+          "##########",
+          "#   .#####",
+          "## $  . ##",
+          "### $  ###",
+          "##@ ######",
+          "##$$ #####",
+          "#    #####",
+          "# . . ####",
+          "#   ######",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 6,
+        "move_limit": 43
+      }
+    },
+    {
+      "job_id": "medium-train-000-790:slack02:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#790",
+        "slack_moves": 2,
+        "optimal_moves": 37,
+        "move_limit": 39,
+        "step_limit": 45
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#790",
+        "level": [
+          "##########",
+          "# @#######",
+          "# $# .  ##",
+          "#   $  . #",
+          "###    $##",
+          "######  ##",
+          "#####..  #",
+          "##### $  #",
+          "#####    #",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 2,
+        "move_limit": 39
+      }
+    },
+    {
+      "job_id": "medium-train-000-790:slack04:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#790",
+        "slack_moves": 4,
+        "optimal_moves": 37,
+        "move_limit": 41,
+        "step_limit": 47
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#790",
+        "level": [
+          "##########",
+          "# @#######",
+          "# $# .  ##",
+          "#   $  . #",
+          "###    $##",
+          "######  ##",
+          "#####..  #",
+          "##### $  #",
+          "#####    #",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 4,
+        "move_limit": 41
+      }
+    },
+    {
+      "job_id": "medium-train-000-790:slack06:rep00",
+      "kind": "game",
+      "family": "sokoban_cap5",
+      "config": "sokoban_haiku_think_cap5",
+      "policy": "anthropic/claude-haiku-5-5,max_tokens=64000",
+      "replicate": 0,
+      "labels": {
+        "level_id": "medium/train/000.txt#790",
+        "slack_moves": 6,
+        "optimal_moves": 37,
+        "move_limit": 43,
+        "step_limit": 49
+      },
+      "task": {
+        "level_id": "medium/train/000.txt#790",
+        "level": [
+          "##########",
+          "# @#######",
+          "# $# .  ##",
+          "#   $  . #",
+          "###    $##",
+          "######  ##",
+          "#####..  #",
+          "##### $  #",
+          "#####    #",
+          "##########"
+        ],
+        "optimal_moves": 37,
+        "slack_moves": 6,
+        "move_limit": 43
+      }
+    }
+  ],
+  "design": {
+    "games": 24,
+    "levels": 8,
+    "slacks": [
+      2,
+      4,
+      6
+    ],
+    "replicates": 1,
+    "max_steps_per_command": 5,
+    "step_limit_rule": "move budget + extra_steps (6), as in pilot 1",
+    "step_limits": [
+      38,
+      52
+    ],
+    "order": "level by level, all slacks together",
+    "workers": 2
+  },
+  "analysis": {
+    "endings": "Every game: solved, dead square, move budget used up, step limit, truncated (ended by 3 format errors in a row, one of them a reply at the 64,000-token limit with no command), format errors, other. Truncated replies counted per game.",
+    "clean_games": "A clean game completed with no truncated reply. Truncation is a harness limit, not an agent failure: the slack rule uses clean games only.",
+    "cost": "Cost per game from the ledger: mean, median, max; calls per game; replies at the token limit; seconds per call.",
+    "decisions": "Calls per game; refused over-long commands; winnable decisions per failed game (commands up to the referee's pivot).",
+    "slack_rule": "Frozen: a slack counts only with at least 6 clean games. Choose the slack whose clean failure rate is in [1/3, 2/3]; if several are, the one closer to 1/2; on a tie, the larger slack. If none is, no slack is chosen: the report gives each slack's rate and which side of the band it falls, and the approver sets stage 3.2's slack without a third pilot.",
+    "precision": "With 8 games per slack, a failure rate is known only to about +/-30 pp: the rule picks an operating point, it does not estimate difficulty.",
+    "next": "Stages 3.2-3.5 are re-estimated from the measured cost per game."
+  },
+  "budget": {
+    "proposed_cap_usd": 4.0,
+    "ledger": "experiments/m4_sokoban_pilot_v2/ledger.sqlite",
+    "per_request_maximum_usd": 0.785,
+    "workers": 2,
+    "estimate": {
+      "typical_usd": "0.58-1.15: 24 games x $0.0241 (pilot 1 games re-costed under the 5-step cap), plus every reply that hit 16,000 tokens in pilot 1 (6.3%) running to 64,000",
+      "bound_calls": 1095,
+      "bound_usd": "2.19-3.29: every game runs to its step limit, at $0.002-0.003 per call (pilot 1: $0.00192 per request)"
+    },
+    "cap_sizing": "A request starts only if the spend, the open reservations and its own $0.785 maximum fit under the cap; a failed request keeps its maximum. $4 = the bound at $0.002 per call ($2.19) + 2 workers' reservations ($1.57); a run that approached the bound at $0.003 per call would stop at the cap."
+  },
+  "stopping_and_interruption": {
+    "hard_stop": "Budget cap; no request starts that could exceed it.",
+    "on_transport_failure": "Stop the run. No retries. The job is recorded as an error.",
+    "resume": "Recorded jobs are skipped. Jobs whose last attempt was stopped by another job's failure rerun from the start.",
+    "crash_safety": "As in pilot 1: results, progress and the attempt log are fsynced after every job; an unsettled reservation or a ledger row with no record stops the run instead of paying again.",
+    "no_outcome_driven_expansion": true
+  },
+  "execution": {
+    "launch": "bash scripts/launch_m4_stage.sh m4_sokoban_pilot_v2 --live",
+    "detached": "tmux session named after the stage",
+    "memory_cap": "ulimit -v 4 GiB inside the session",
+    "credentials": "the launcher checks milestone2/.env exists with mode 600 and loads it for this run only; the key is never read or printed",
+    "reattach": "tmux attach -r -t m4_sokoban_pilot_v2",
+    "progress": ".venv/bin/python scripts/stage_status.py --stage m4_sokoban_pilot_v2"
+  },
+  "sources_sha256": {
+    "milestone4/m4_runtime/generic.py": "3dd2fca424570640d8442cd7283cc97d8f6935e6fc1a735501c7805b3e36dc84",
+    "milestone4/m4_runtime/chess_family.py": "2cfe764b558f3f9701a48299bb907e2d80ae52cf81abc24cca5b9345ec427150",
+    "milestone4/m4_runtime/stage.py": "d2d50d594f50c6330a331ae3effdded4784d7a625646b2899eebf18c38bc2da0",
+    "milestone4/m4_runtime/policies_m4.py": "5dbaee6f04d72cf3a5be9f520cdf3f8364fbb40bfd752ae23e1a5e647b6e28a7",
+    "milestone4/sokoban_lite/family.py": "6dcf290b2729781c09948842b6dc79c1ac1186bfecbae3e3ad3063ba363f42e0",
+    "milestone4/sokoban_lite/capped.py": "b4ecfdad11b75be4611e38a405a45ca2ec6c131e6c669235538149a4cad0726c",
+    "milestone4/sokoban_lite/plan.py": "bc6ef224cd7ea61a06c3ccf0aaf21fe1f0c79b7e30118f89154d3cbb6703bf24",
+    "milestone4/scripts/run_m4_stage.py": "9de034095da6af31e5b4980e0fb0eaf129c4b21acf692096598f93104f4bd494",
+    "milestone4/scripts/launch_m4_stage.sh": "125d7a018f652c9f3aa34a70f2b5c1191d68163163b0b821c18043a762c68ec4",
+    "milestone3/m3_runtime/budget.py": "03c26639feac9be1d5c26b2e8f2276b69802975bffdd063f6d7cb8f0351c9ad3",
+    "milestone3/m3_runtime/policies.py": "dd16acf330deedb94dbf6413b95a75f7f4bb30a4f18f6d6ed5d1b13e743657c9",
+    "milestone3/m3_runtime/transfer.py": "44d3d3dc1f42c4e2b4ebca39f614ca684649934a19fa7315d7366c192f4547bb",
+    "milestone3/m3_runtime/transport.py": "045fbc7d367c38ae9d6849412f8f71deb7594b1cff79c37af1269a6b9324e2bb",
+    "milestone3/sokoban/board.py": "915b818f542afb13eabade0d52351a125da1d62eccbd084b661c3d9130a10749",
+    "milestone3/sokoban/solver.py": "4213088fc0826f076ffdcc69f4973428efeea1f690923fba19f7dbb3c5235b30",
+    "milestone3/sokoban/tasks.py": "06cb85124f57a23da8c315da09cd08d78abc3e25bed075fc051cbfec36404993",
+    "caaf_agent.py": "b51024a93fb13cfc13e7042c532f28b6e4cae52e49ac7cb5090dfd46be93d7af",
+    "caaf_chess.py": "4cbedadb90685a15e7dbe82e20eb2494eb02f21c34fc2bd1dea26111ea0bfb02",
+    "caaf_store.py": "e14186300476775eb7cf243d162bf191fff57cc2fdb4057179df8a5e2091acfd"
+  },
+  "authorization": {
+    "authorized_usd": 4.0,
+    "approved_by": "Aahan Rembersu (pays for API; agreed with Linu)",
+    "authorized_on": "2026-12-04",
+    "note": "Approves this 24-game second Sokoban pilot only, up to $4.00, for the frozen design 376e5f66; no allowance carries over to any other stage.",
+    "design_approved_on": "2026-12-04",
+    "approved_design_sha256": "376e5f66e2a8f71b52c9714a62107f5e1e666952d2e3b8cf1e43e4fbd1552879",
+    "price_check": "2026-12-03: platform.claude.com pricing page lists Haiku 5.5 at $0.10 input, $0.125 5-min cache write, $0.01 cache hit, $0.50 output per MTok (prompts up to 100,000 tokens) and $0.50, $0.625, $0.05, $2.50 above; matches the registry; H5_64K uses the same rates. A recheck on 2026-12-04 could not reach the page (fetch proxy refused the domain)."
+  },
+  "mid_run_amendments": []
+}

@@ -1,0 +1,7 @@
+ipywidgets
+langgraph==1.2.25
+matplotlib
+numpy
+pandas
+seaborn
+tqdm

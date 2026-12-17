@@ -7,12 +7,16 @@
 
 % TODO(gp): Add the concept of max delay (e.g., to execute workload within N
 % hours for batch execution)
+
 % TODO(gp): People pay for token but they should pay for functionality.
 % (virtual tokens, intelligence token)
+% Introduce "virtual AI tokens" as tokens normalized by intelligence
+
 % The fragmentation of the markets is not positive for consumers.
 % TODO(gp): Users don't have a way to measure quality of service (e.g,
 % model nerfing, low availability)
-% TODO(gp): Add cache
+
+% TODO(gp): Add cache in the architecture if it's not there already
 
 \begin{abstract}
 Applications and autonomous agents increasingly consume large language model
@@ -27,14 +31,14 @@ We propose \Noesis, a protocol that treats machine
 intelligence as a fungible commodity and organizes its exchange around two
 cooperating components.
 % TODO(gp): Market -> Exchange?
-\NoesisMarket{} is a periodic call auction that
-matches buyers, who bid for a bundle of task volume, capability tier,
-latency, and reliability, against sellers, who ask a price for delivering
-that bundle, clearing at a single uniform price per capability tier.
+\NoesisMarket{} is a periodic call auction that matches buyers, who bid for a
+task volume at a service class (capability, latency, and throughput bands)
+with a minimum reliability, against sellers, who ask a price for delivering
+it, clearing at a single uniform price per service class.
 %
 \NoesisServer{} is the fulfillment and monitoring layer: an API gateway that
 executes the matched contracts against real model providers, meters whether
-the delivered capability, latency, and reliability met the contracted terms,
+the delivered service class and reliability met the contracted terms,
 and feeds the result back into the market as a reputation and pricing signal.
 As a byproduct, \NoesisServer{} logs every request and estimates how much
 capability each request actually needs, enabling difficulty-aware routing and
@@ -60,8 +64,8 @@ questions and a phased implementation plan for a prototype.
 \label{sec:introduction}
 
 \Noesis{} is a protocol for exchanging machine intelligence, understood as LLM
-inference capacity delivered at a stated capability, latency, and reliability
-level, between buyers who need it and sellers who supply it. It brings together
+inference capacity delivered at a stated service class and reliability,
+between buyers who need it and sellers who supply it. It brings together
 price discovery through an open auction, a contract that bundles quality
 attributes rather than a single price-per-token, and a fulfillment layer that
 measures and reports whether the contract was actually honored.
@@ -74,8 +78,8 @@ standard way to detect that a model has been quietly downgraded (``model
 nerfing'') or is intermittently unavailable, and each provider's
 token-pricing scheme is incompatible with every other's, fragmenting the
 market in a way that hurts, rather than helps, buyers trying to compare
-offers. \Noesis{} addresses this by pricing and metering a \emph{(capability,
-latency, reliability)} bundle instead of a raw token count, so that what is
+offers. \Noesis{} addresses this by pricing and metering a \emph{(service class,
+reliability)} bundle instead of a raw token count, so that what is
 bought and verified is delivered functionality, not consumed computation.
 
 % ==============================================================================
@@ -88,7 +92,7 @@ purposes, interchangeable with any unit supplied by any other seller, once
 quality attributes (voltage and frequency for electricity, calorific value for
 gas, latency and jitter for bandwidth) are specified and metered. LLM inference
 exhibits a version of the same property. A request answered at a stated
-capability tier, under a stated latency bound, with a stated reliability, is,
+service class, with a stated reliability, is,
 from the buyer's perspective, largely interchangeable across providers that can
 meet those terms, even though the underlying models, weights, and hardware
 differ completely.
@@ -99,17 +103,25 @@ is observable but is not what a buyer wants to purchase: two providers can
 spend the same compute on the same request and produce answers of very
 different quality, and a buyer typically does not know, or care, how much
 compute was spent to produce a given answer. The good that a buyer actually
-wants to buy is better described as a bundle: a capability level (how good
-the answer is expected to be), a latency bound (how long the answer takes),
-and a reliability level (how often the first two conditions are actually
-met). For latency-insensitive batch workloads, the latency bound can
-instead be expressed as a maximum completion delay for the whole batch,
-e.g., delivered within $N$ hours, rather than as a per-request bound.
+wants to buy is better described as a bundle of two parts:
+
+\begin{itemize}
+  \item \textbf{Service class}, made of:
+    \begin{itemize}
+      \item \textbf{Capability band}: how good the answer is expected to be.
+      \item \textbf{Latency band}: how long the answer takes.
+      \item \textbf{Throughput band}: how fast output arrives.
+    \end{itemize}
+  \item \textbf{Reliability level}: how often the class is actually met.
+\end{itemize}
+
+For latency-insensitive batch workloads, the latency band can be \emph{batch},
+e.g., each request answered within 24 hours.
 Section~\ref{sec:bundling} returns to this point, which drives most of the
 protocol's design.
 
 % ==============================================================================
-\subsection{The Noesis protocol}
+\subsection{The Noesis Components}
 \label{sec:protocol_overview}
 
 \Noesis{} is organized around two cooperating components.
@@ -117,9 +129,10 @@ protocol's design.
 \begin{itemize}
   \item \textbf{\NoesisMarket}: a periodic call auction that matches buyers
     and sellers into contracts. Every $T$ minutes, buyers submit bids and
-    sellers submit asks, bucketed by capability tier; within each tier, bids
-    and asks are matched at a single uniform clearing price, subject to
-    latency and reliability compatibility (Section~\ref{sec:noesis_market}).
+    sellers submit asks, bucketed by service class; within each bucket, bids
+    and asks are matched at a single uniform clearing price, subject to class
+    and reliability compatibility, and asks of a higher class can fill bids
+    for a lower one (Section~\ref{sec:noesis_market}).
 
   \item \textbf{\NoesisServer}: the fulfillment and monitoring layer. It is
     an LLM API gateway, modeled on multi-provider routers such as
@@ -127,36 +140,31 @@ protocol's design.
     requests matched by a \NoesisMarket{} contract against the underlying
     providers, caches responses to identical or near-duplicate requests to
     avoid paying a provider twice for the same answer, logs every
-    prompt/response pair, and measures whether the delivered capability,
-    latency, and reliability met the contract terms. Violations are
+    prompt/response pair, and measures whether the delivered service
+    class and reliability met the contract terms. Violations are
     reported back to \NoesisMarket{} as a reputation and pricing signal
     (Section~\ref{sec:noesis_server}).
 \end{itemize}
 
-Figure~\ref{fig:architecture} lays out the resulting architecture, with the
-five pluggable components of Section~\ref{sec:modularity} and
-Table~\ref{tab:components} shaded in teal:
+The two components close a loop that is missing from today's LLM API
+market: a contract is metered and not merely sold, and the metering
+result changes the terms under which the same seller can sell in the
+future. \NoesisServer{} additionally reuses the logged traffic for two
+purposes orthogonal to fulfillment:
 
 \begin{itemize}
-  \item The demand and supply sides submit bids and asks to
-    \NoesisMarket{}'s matching engine.
-  \item The matching engine clears compatible bids and asks into contracts,
-    dispatched to \NoesisServer{}'s API gateway.
-  \item The gateway proxies matched requests to the underlying providers
-    through per-provider APIs.
-  \item The gateway's metering logic checks the responses against the
-    contract terms, using external intelligence-measure providers, e.g.,
-    artificialanalysis.ai\footnote{\url{https://artificialanalysis.ai}}, as
-    a capability reference.
-  \item Metering reports fulfillment back to \NoesisMarket{}'s
-    reputation-and-feedback component, which gates the matching engine and
-    feeds its pricing-dissemination component.
-  \item The gateway can also fan a request out to several providers through
-    the answer-fusion component (Section~\ref{sec:fusion}) when reliability
-    outweighs cost.
+  \item \textbf{Difficulty-aware routing}: sends a request to the cheapest
+    provider expected to satisfy it.
+  \item \textbf{Answer fusion}: combines several providers' answers when
+    higher reliability is worth the extra cost.
 \end{itemize}
 
-% TODO(ai_gp): Switch the position of Supply and Demand
+% ==============================================================================
+\subsection{The Noesis architecture}
+\label{sec:modularity}
+
+Figure~\ref{fig:architecture} lays out the resulting architecture, with the
+five pluggable components of Table~\ref{tab:components} shaded in teal:
 
 % rendered_images:begin
 % ```graphviz
@@ -188,7 +196,10 @@ Table~\ref{tab:components} shaded in teal:
 %         fontcolor="#7B8794"];
 % 
 %   // ---------------------------------------------------------------
-%   rankdir=LR;
+%   // Bottom-to-top, so that the participants sit under the matching engine.
+%   // As a consequence, cluster titles use labelloc="b" to be drawn at the top,
+%   // and edges pointing leftward or downward are written reversed with dir=back.
+%   rankdir=BT;
 %   newrank=true;
 % 
 %   // actor : rose   |   process : blue   |   fulfillment monitoring : sage green   |   external : violet
@@ -205,15 +216,16 @@ Table~\ref{tab:components} shaded in teal:
 %     penwidth  = 1.0;
 %     margin    = 16;
 % 
-%     Supply [label=<<b>Supply</b><br/><font point-size="10" color="#946A2E">Model &amp; compute providers</font>>,
-%             fillcolor="#FBEBD4", color="#D9A85F", fontcolor="#6B4517"];
-%     Demand [label=<<b>Demand</b><br/><font point-size="10" color="#A34F6C">Applications / agents</font>>,
+%     Demand [label=<<b>1. Demand</b><br/><font point-size="10" color="#A34F6C">Applications / agents</font>>,
 %             fillcolor="#F6E1E8", color="#D98CA8", fontcolor="#6B2A44"];
+%     Supply [label=<<b>1. Supply</b><br/><font point-size="10" color="#946A2E">Model &amp; compute providers</font>>,
+%             fillcolor="#FBEBD4", color="#D9A85F", fontcolor="#6B4517"];
 %   }
 % 
 %   subgraph cluster_noesis_market {
 %     label     = "NoesisMarket";
-%     labelloc  = "t";
+%     labeljust = "l";
+%     labelloc  = "b";
 %     fontname  = "Helvetica-Bold";
 %     fontsize  = 12.5;
 %     fontcolor = "#3A4A5C";
@@ -223,11 +235,11 @@ Table~\ref{tab:components} shaded in teal:
 %     penwidth  = 1.0;
 %     margin    = 16;
 % 
-%     ReputationLoop [label=<<b>Reputation and feedback</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
+%     ReputationLoop [label=<<b>8. Reputation and feedback</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
 %                     fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
-%     MatchingEngine [label=<<b>Matching engine</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
+%     MatchingEngine [label=<<b>2. Matching engine</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
 %                     fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
-%     PricingFeed    [label=<<b>Pricing dissemination</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
+%     PricingFeed    [label=<<b>3. Pricing dissemination</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
 %                     fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
 %     ReputationLoop -> MatchingEngine [label="Gates eligibility", style=dashed];
 %     MatchingEngine -> PricingFeed [label="Cleared prices", style=dashed];
@@ -235,7 +247,7 @@ Table~\ref{tab:components} shaded in teal:
 % 
 %   subgraph cluster_noesis_server {
 %     label     = "NoesisServer";
-%     labelloc  = "t";
+%     labelloc  = "b";
 %     fontname  = "Helvetica-Bold";
 %     fontsize  = 12.5;
 %     fontcolor = "#3A4A5C";
@@ -245,65 +257,64 @@ Table~\ref{tab:components} shaded in teal:
 %     penwidth  = 1.0;
 %     margin    = 16;
 % 
-%     Gateway           [label=<<b>API gateway</b>>,
+%     CapabilityMeasure [label=<<b>6. Capability measurement</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
 %                         fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
-%     Metering          [label=<<b>Metering logic</b><br/><font point-size="10" color="#4F7A5A">Fulfillment monitoring</font>>,
+%     Gateway           [label=<<b>4. API gateway</b>>,
+%                         fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
+%     Metering          [label=<<b>7. Metering logic</b><br/><font point-size="10" color="#4F7A5A">Fulfillment monitoring</font>>,
 %                         fillcolor="#DFEDE0", color="#8FB79A", fontcolor="#2E5A3D"];
-%     CapabilityMeasure [label=<<b>Capability measurement</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
+%     Fusion            [label=<<b>5. Answer fusion</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
 %                         fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
-%     Fusion            [label=<<b>Answer fusion</b><br/><font point-size="10" color="#41719C">Pluggable</font>>,
-%                         fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
-%     Gateway -> Metering [label="Logged traffic"];
-%     Gateway -> Fusion [label="Multi-provider fan-out", style=dashed];
-%     CapabilityMeasure -> Metering [label="Delivered capability", style=dashed];
+%     Metering -> Gateway [label="Logged traffic", dir=back];
+%     Gateway -> Fusion [label="Multi-provider\nfan-out", style=dashed];
+%     CapabilityMeasure -> Metering [label="Delivered\ncapability", style=dashed];
 %   }
 % 
 %   ProviderAPIs        [label=<<b>Provider APIs</b><br/><font point-size="10" color="#6B52A8">Per-provider endpoints</font>>,
 %                         fillcolor="#E9E1F7", color="#A88FD9", fontcolor="#45296B"];
-%   IntelligenceMeasure [label=<<font point-size="10">Intelligence-measure providers<br/>e.g. artificialanalysis.ai</font>>,
+%   IntelligenceMeasure [label=<<font point-size="10">Intelligence-measure providers</font>>,
 %                         shape=note, fillcolor="#E9E1F7", color="#A88FD9", fontcolor="#45296B"];
 % 
-%   Supply -> ReputationLoop [style=invis];
-%   Demand -> CapabilityMeasure [style=invis];
 %   Demand -> MatchingEngine [label="Bids"];
 %   Supply -> MatchingEngine [label="Asks"];
-%   MatchingEngine -> Gateway [label="Contracts", penwidth=1.6, color="#8592A3", constraint=false];
+%   MatchingEngine -> Gateway [label="Contracts", penwidth=1.6, color="#8592A3"];
 %   Gateway -> ProviderAPIs [label="Requests /\nresponses", dir=both];
-%   Fusion -> ProviderAPIs [label="Fan-out", style=dashed, constraint=false];
-%   IntelligenceMeasure -> CapabilityMeasure [label="Capability reference", style=dashed, constraint=false];
-%   Metering -> ReputationLoop [
-%     label="Reputation & pricing feedback",
+%   Fusion -> ProviderAPIs [label="Fan-out", style=dashed];
+%   CapabilityMeasure -> IntelligenceMeasure [label="Capability reference", style=dashed, dir=back];
+%   ReputationLoop -> Metering [
+%     label="Reputation &\npricing feedback",
 %     style=dashed, penwidth=1.6,
 %     color="#C0455B", fontcolor="#C0455B",
-%     constraint=false
+%     dir=back
 %   ];
 % 
-%   // Column alignment between NoesisMarket and NoesisServer
-%   { rank=same; ReputationLoop; CapabilityMeasure; IntelligenceMeasure; }
-%   CapabilityMeasure -> IntelligenceMeasure [style=invis];
-%   { rank=same; MatchingEngine; Gateway; }
-%   { rank=same; PricingFeed; Metering; Fusion; }
+%   // Rows, from bottom to top
+%   { rank=same; Demand; Supply; }
+%   { rank=same; ReputationLoop; MatchingEngine; PricingFeed; }
+%   { rank=same; CapabilityMeasure; Metering; Gateway; Fusion; }
+%   { rank=same; IntelligenceMeasure; ProviderAPIs; }
 % 
-%   // Legend
-%   subgraph cluster_legend {
-%     label     = "Legend";
-%     labelloc  = "t";
-%     fontname  = "Helvetica-Bold";
-%     fontsize  = 12.5;
-%     fontcolor = "#3A4A5C";
-%     style     = "rounded,filled";
-%     fillcolor = "#FBFBFD";
-%     color     = "#C7D0DA";
-%     penwidth  = 1.0;
-%     margin    = 14;
-% 
-%     node [shape=box, style="rounded,filled", fontsize=10, height=0.32, margin="0.14,0.08"];
-%     LegendDemand   [label="Demand / Supply", fillcolor="#F6E1E8", color="#D98CA8", fontcolor="#6B2A44"];
-%     LegendNoesis   [label="Noesis component (pluggable)", fillcolor="#D3E3F3", color="#7CA6CE", fontcolor="#1F4E79"];
-%     LegendMonitor  [label="Fulfillment monitoring", fillcolor="#DFEDE0", color="#8FB79A", fontcolor="#2E5A3D"];
-%     LegendExternal [label="External reference", fillcolor="#E9E1F7", color="#A88FD9", fontcolor="#45296B"];
-%     { rank=same; LegendDemand; LegendNoesis; LegendMonitor; LegendExternal; }
-%   }
+%   // Legend: a graph label on top, so that all the entries stay in a single row.
+%   labelloc="t";
+%   labeljust="c";
+%   // The outer invisible table adds a spacer row below the legend. The gray,
+%   // square, dark-bordered box sets the legend apart from the diagram.
+%   label=<
+%     <table border="0" cellborder="0" cellspacing="0" cellpadding="0">
+%       <tr><td>
+%         <table border="2" color="#52606D" bgcolor="#E4E7EB" cellborder="0" cellspacing="8" cellpadding="5">
+%           <tr>
+%             <td><font face="Helvetica-Bold" point-size="12.5" color="#3A4A5C">Legend</font></td>
+%             <td border="2" style="rounded" bgcolor="#F6E1E8" color="#D98CA8"><font face="Helvetica" point-size="10" color="#6B2A44">Demand</font></td>
+%             <td border="2" style="rounded" bgcolor="#FBEBD4" color="#D9A85F"><font face="Helvetica" point-size="10" color="#6B4517">Supply</font></td>
+%             <td border="2" style="rounded" bgcolor="#D3E3F3" color="#7CA6CE"><font face="Helvetica" point-size="10" color="#1F4E79">Noesis component (pluggable)</font></td>
+%             <td border="2" style="rounded" bgcolor="#DFEDE0" color="#8FB79A"><font face="Helvetica" point-size="10" color="#2E5A3D">Fulfillment monitoring</font></td>
+%             <td border="2" style="rounded" bgcolor="#E9E1F7" color="#A88FD9"><font face="Helvetica" point-size="10" color="#45296B">External reference</font></td>
+%           </tr>
+%         </table>
+%       </td></tr>
+%       <tr><td height="36"></td></tr>
+%     </table>>;
 % }
 % ```
 % label=fig:architecture
@@ -317,70 +328,66 @@ Table~\ref{tab:components} shaded in teal:
 \end{figure}
 % render_images:end
 
-The two components close a loop that is missing from today's LLM API
-market: a contract is metered and not merely sold, and the metering
-result changes the terms under which the same seller can sell in the
-future. \NoesisServer{} additionally reuses the logged traffic for two
-purposes orthogonal to fulfillment: difficulty-aware routing, which sends a
-request to the cheapest provider expected to satisfy it, and answer fusion,
-which combines several providers' answers when higher reliability is worth
-the extra cost.
+\begin{enumerate}
+  \item \textbf{Demand and supply}: applications and agents submit bids, and
+    model and compute providers submit asks, to \NoesisMarket{}'s matching
+    engine.
 
-% ==============================================================================
-\subsection{A modular, pluggable architecture}
-\label{sec:modularity}
+  \item \textbf{Matching engine} (pluggable): clears compatible bids and asks
+    (Definition~\ref{def:compatibility}) into contracts, which are dispatched
+    to \NoesisServer{}'s API gateway. This matching is \NoesisMarket's only
+    structural commitment. The periodic uniform-price call auction of
+    Section~\ref{sec:noesis_market} is one instantiation of this component,
+    and a continuous double auction or a posted-price mechanism
+    (Section~\ref{sec:open_questions_market}) could be substituted without
+    touching \NoesisServer.
 
-The description above treats \NoesisMarket{} and \NoesisServer{} as if each
-were a single, fixed implementation. In fact, each is a thin coordination
-layer around a small set of narrower components, each responsible for one
-function and exposed behind an interface that a different implementation
-can satisfy without requiring changes anywhere else in the pipeline:
+  \item \textbf{Pricing dissemination} (pluggable): \NoesisMarket{} clears a
+    price $p^*(q, t)$ per class and round (Problem~\ref{prob:clearing}), and
+    that price is a useful signal beyond the bidders and sellers of the round
+    that produced it. A pricing-dissemination interface, e.g., a real-time
+    push feed or an on-chain event log
+    (Section~\ref{sec:decentralized_extension}), publishes cleared prices to
+    subscribers, buyers timing a future bid, other market makers, monitoring
+    dashboards, without requiring them to poll \NoesisMarket{} or participate
+    in a round.
 
-\begin{itemize}
-  \item \textbf{Matching engine}: \NoesisMarket's only structural
-    commitment is to match compatible bids and asks
-    (Definition~\ref{def:compatibility}) into contracts. The periodic
-    uniform-price call auction of Section~\ref{sec:noesis_market} is one
-    instantiation of this component, and a continuous double auction or a
-    posted-price mechanism (Section~\ref{sec:open_questions_market}) could be
-    substituted without touching \NoesisServer.
+  \item \textbf{API gateway}: proxies matched requests to the underlying
+    providers through per-provider APIs.
 
-  \item \textbf{Capability measurement}: how \NoesisServer{} estimates the
-    capability tier $\hat c(x)$ actually delivered by a response
-    (Section~\ref{sec:fulfillment_monitoring}) is itself pluggable. A
-    verifier model, a benchmark probe, agreement with a stronger reference
-    model (Definition~\ref{def:agreement_label}), or a hosted third-party
-    evaluation service such as artificialanalysis.ai
-    (Section~\ref{sec:protocol_overview}) are interchangeable
-    implementations of the same interface: a mapping from a prompt/response
-    pair to a tier in $\calC$.
+  \item \textbf{Answer fusion} (pluggable): the gateway can fan a request out
+    to several providers through this component when reliability outweighs
+    cost. The aggregator $g$ of Equation~\eqref{eq:fusion_aggregator} is
+    already defined as a pluggable function, majority vote, a verifier model,
+    or a learned combiner (Section~\ref{sec:fusion}); self-consistency
+    \cite{wang2022selfconsistency} and mixture-of-agents \cite{wang2024moa}
+    are two published instantiations of the same interface
+    (Section~\ref{sec:related_fusion}).
 
-  \item \textbf{Reputation and feedback loop}: the exponential-decay update
-    of Equation~\eqref{eq:reputation_update} is one instantiation of this
-    component; any function that maps a seller's compliance history to a
-    score used to gate future eligibility (Section~\ref{sec:reputation})
-    satisfies the same interface.
+  \item \textbf{Capability measurement} (pluggable): how \NoesisServer{}
+    estimates the capability tier $\hat c(x)$ actually delivered by a response
+    (Section~\ref{sec:fulfillment_monitoring}). A verifier model, a benchmark
+    probe, agreement with a stronger reference model
+    (Definition~\ref{def:agreement_label}), or an external third-party
+    evaluation service, e.g.,
+    \href{https://artificialanalysis.ai}{artificialanalysis.ai}\footnote{\url{https://artificialanalysis.ai}}, are
+    interchangeable implementations of the same interface: a mapping from a
+    prompt/response pair to a tier in $\calC$.
 
-  \item \textbf{Answer fusion}: the aggregator $g$ of
-    Equation~\eqref{eq:fusion_aggregator} is already defined as a pluggable
-    function, majority vote, a verifier model, or a learned combiner
-    (Section~\ref{sec:fusion}); self-consistency \cite{wang2022selfconsistency}
-    and mixture-of-agents \cite{wang2024moa} are two published
-    instantiations of the same interface (Section~\ref{sec:related_fusion}).
+  \item \textbf{Metering logic}: the part of the gateway that checks the
+    responses against the contract terms and reports fulfillment back to
+    \NoesisMarket{}.
 
-  \item \textbf{Pricing dissemination}: a component absent from the
-    description so far. \NoesisMarket{} clears a price $p^*(c, t)$ per tier
-    and round (Problem~\ref{prob:clearing}), and that price is a useful
-    signal beyond the bidders and sellers of the round that produced it. A
-    pricing-dissemination interface, e.g., a real-time push feed or an
-    on-chain event log (Section~\ref{sec:decentralized_extension}),
-    publishes cleared prices to subscribers, buyers timing a future bid,
-    other market makers, monitoring dashboards, without requiring them to
-    poll \NoesisMarket{} or participate in a round.
-\end{itemize}
+  \item \textbf{Reputation and feedback loop} (pluggable): turns the
+    fulfillment reports of the metering logic into a score that gates future
+    eligibility in the matching engine (Section~\ref{sec:reputation}). The
+    exponential-decay update of Equation~\eqref{eq:reputation_update} is one
+    instantiation of this component; any function that maps a seller's
+    compliance history to such a score satisfies the same interface.
+\end{enumerate}
 
-Table~\ref{tab:components} summarizes these five components, their
-responsibility, and the instantiation used elsewhere in this paper versus a
+Table~\ref{tab:components} summarizes the five pluggable components,
+their responsibility, and the instantiation used elsewhere in this paper versus a
 pluggable alternative. This independence is also what lets the matching
 engine and the gateway-plus-logging layer be built and demonstrated as
 separate, independently testable pieces of a prototype, precisely because
@@ -390,18 +397,18 @@ each is a separately pluggable component rather than part of one monolith.
   \begin{table}[H]
     \centering
     \scriptsize
-    \begin{tabular}{p{2.0cm}|p{3.3cm}|c|p{2.9cm}|p{2.9cm}|}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}|p{3.3cm}|c|p{2.9cm}|p{2.9cm}|}
       \textbf{Component} & \textbf{What it does} & \textbf{Sec.} & \textbf{This paper implementation} & \textbf{Alternative implementation} \\
       \hline
-      Matching engine & Matches compatible bids and asks into contracts within a tier (Problem~\ref{prob:clearing}) & \ref{sec:noesis_market} & Periodic uniform-price call auction & Continuous double auction \\
+      \textbf{2. Matching engine} & Matches compatible bids and asks into contracts within a class bucket (Problem~\ref{prob:clearing}) & \ref{sec:noesis_market} & Periodic uniform-price call auction & Continuous double auction \\
       \hline
-      Capability measurement & Estimates the capability tier $\hat c(x)$ actually delivered by a response & \ref{sec:fulfillment_monitoring} & A verifier model, benchmark probe, or reference-model agreement (Definition~\ref{def:agreement_label}) & A hosted evaluation provider, e.g., artificialanalysis.ai \\
+      \textbf{3. Pricing dissemination} & Publishes each round's cleared prices to subscribers outside the round that produced them & \ref{sec:modularity} & A real-time push feed & An on-chain event log (Section~\ref{sec:decentralized_extension}) \\
       \hline
-      Reputation and feedback loop & Aggregates a seller's fulfillment history into a score that gates future eligibility & \ref{sec:reputation} & Exponential-decay update (Equation~\eqref{eq:reputation_update}) & A Bayesian trust score \\
+      \textbf{5. Answer fusion} & Combines several providers' answers into one when reliability outweighs cost & \ref{sec:fusion} & Majority vote or a verifier model & A learned combiner, e.g., mixture-of-agents \cite{wang2024moa} \\
       \hline
-      Answer fusion & Combines several providers' answers into one when reliability outweighs cost & \ref{sec:fusion} & Majority vote or a verifier model & A learned combiner, e.g., mixture-of-agents \cite{wang2024moa} \\
+      \textbf{6. Capability measurement} & Estimates the capability tier $\hat c(x)$ actually delivered by a response & \ref{sec:fulfillment_monitoring} & A verifier model, benchmark probe, or reference-model agreement (Definition~\ref{def:agreement_label}) & A hosted evaluation provider, e.g., \href{https://artificialanalysis.ai}{artificialanalysis.ai} \\
       \hline
-      Pricing dissemination & Publishes each round's cleared prices to subscribers outside the round that produced them & \ref{sec:modularity} & A real-time push feed & An on-chain event log (Section~\ref{sec:decentralized_extension}) \\
+      \textbf{8. Reputation and feedback loop} & Aggregates a seller's fulfillment history into a score that gates future eligibility & \ref{sec:reputation} & Exponential-decay update (Equation~\eqref{eq:reputation_update}) & A Bayesian trust score \\
       \hline
     \end{tabular}
     \caption{The five pluggable components behind \NoesisMarket{} and
@@ -412,7 +419,7 @@ each is a separately pluggable component rather than part of one monolith.
 \end{samepage}
 
 % ==============================================================================
-\subsection{Contributions}
+\subsection{Contributions of This Paper}
 \label{sec:contributions}
 
 The innovative features of \Noesis{} are:
@@ -420,10 +427,16 @@ The innovative features of \Noesis{} are:
 \begin{enumerate}
   \item \textbf{Modular, pluggable components}: \NoesisMarket{} and
     \NoesisServer{} are thin coordination layers around five independently
-    replaceable components, matching engine, capability measurement,
-    reputation and feedback, answer fusion, and pricing dissemination,
-    each defined by a narrow interface rather than a fixed implementation
-    (Section~\ref{sec:modularity}, Table~\ref{tab:components}).
+    replaceable components, each defined by a narrow interface rather than a
+    fixed implementation (Section~\ref{sec:modularity},
+    Table~\ref{tab:components}):
+    \begin{itemize}
+      \item \textbf{Matching engine}
+      \item \textbf{Capability measurement}
+      \item \textbf{Reputation and feedback}
+      \item \textbf{Answer fusion}
+      \item \textbf{Pricing dissemination}
+    \end{itemize}
 
   \item \textbf{Price discovery through auction, not price lists}:
     \NoesisMarket{} clears buyers and sellers through a periodic call
@@ -431,13 +444,14 @@ The innovative features of \Noesis{} are:
     number of providers.
 
   \item \textbf{A bundled, verifiable good}: the traded unit is a
-    (capability, latency, reliability) bundle rather than a raw compute
+    (service class, reliability) bundle rather than a raw compute
     quantity, so the market quotes and clears on ``how good'', not only
     ``how much''.
 
   \item \textbf{Verified fulfillment}: \NoesisServer{} meters every
     request executed under a contract and computes a measured reliability
-    and latency, so a contract's terms are checked against evidence rather
+    from per-request capability, latency, and throughput checks, so a
+    contract's terms are checked against evidence rather
     than taken on faith.
 
   \item \textbf{Reputation and pricing feedback}: a seller whose measured
@@ -447,20 +461,24 @@ The innovative features of \Noesis{} are:
     markets.
 
   \item \textbf{Difficulty-aware routing and answer fusion}: two
-    complementary modes of the same request-shaping capability.
-    \NoesisServer{} estimates how much capability a request actually
-    needs and routes accordingly, spending intelligence only where it is
-    needed; conversely, for requests where reliability matters more than
-    cost, it can instead query several providers and combine their
-    answers, trading cost for accuracy in the direction opposite to
-    routing.
+    complementary modes of the same request-shaping capability:
+    \begin{itemize}
+      \item \textbf{Difficulty-aware routing}: \NoesisServer{} estimates how
+        much capability a request actually needs and routes accordingly,
+        spending intelligence only where it is needed.
+      \item \textbf{Answer fusion}: for requests where reliability matters
+        more than cost, \NoesisServer{} can instead query several providers
+        and combine their answers, trading cost for accuracy in the direction
+        opposite to routing.
+    \end{itemize}
 
   \item \textbf{Provider-agnostic liquidity pooling}: many sellers compete
     for the same demand behind a single interface, instead of buyers being
     locked into a single provider's price list.
 
-  \item \textbf{Tiered commodity pricing}: capability tiers clear
-    independently in each auction round, analogous to peak and off-peak
+  \item \textbf{Tiered commodity pricing}: each service class
+    clears at its own price in each auction round, and higher classes can
+    fill lower ones, analogous to peak and off-peak
     pricing in electricity markets.
 \end{enumerate}
 
@@ -469,10 +487,17 @@ The innovative features of \Noesis{} are:
 \label{sec:comparison_table}
 
 Table~\ref{tab:comparison} compares \Noesis{} against three alternative ways
-of obtaining LLM inference: calling a provider's API directly, using a
-pass-through multi-provider gateway (e.g., OpenRouter-style routers), and
-buying raw compute on a cloud spot market (e.g., spot GPU instances). The
-comparison is discussed in detail in Sections~\ref{sec:market_design}
+of obtaining LLM inference:
+
+\begin{itemize}
+  \item \textbf{Direct API}: calling a provider's API directly.
+  \item \textbf{Gateway}: using a pass-through multi-provider gateway (e.g.,
+    OpenRouter-style routers).
+  \item \textbf{Spot compute}: buying raw compute on a cloud spot market
+    (e.g., spot GPU instances).
+\end{itemize}
+
+The comparison is discussed in detail in Sections~\ref{sec:market_design}
 through \ref{sec:noesis_server}.
 
 \begin{samepage}
@@ -505,15 +530,15 @@ through \ref{sec:noesis_server}.
 \end{samepage}
 
 \begin{itemize}
-  \item Cloud spot markets already apply auction-based price discovery,
-    but to raw compute rather than to a capability/latency/reliability
+  \item \textbf{Cloud spot markets} already apply auction-based price
+    discovery, but to raw compute rather than to a service-class/reliability
     bundle, so they score poorly on the bundled-quality and
     difficulty-routing rows: a spot GPU market has no notion of ``how
     good'' the resulting answer is.
-  \item Gateways pool liquidity across providers and are easy to
+  \item \textbf{Gateways} pool liquidity across providers and are easy to
     integrate, but set prices unilaterally rather than clearing an
     auction, and typically do not meter fulfillment against a contract.
-  \item \Noesis{} is designed to combine the liquidity pooling and
+  \item \textbf{\Noesis{}} is designed to combine the liquidity pooling and
     ease-of-integration of a gateway with the price discovery of an
     auction market and the verifiability of a metered service contract.
 \end{itemize}

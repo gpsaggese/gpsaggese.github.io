@@ -1,0 +1,140 @@
+% ##############################################################################
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+
+% ==============================================================================
+\subsection{Data}
+\label{sec:data}
+
+Table~\ref{tab:data} lists the datasets. Each real dataset has 12 daily series.
+EIA is the U.S. Energy Information Administration, and GHCN-Daily is the daily
+Global Historical Climatology Network of the National Oceanic and Atmospheric
+Administration (NOAA).
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |>{\centering\arraybackslash}m{4.6cm}
+        |>{\centering\arraybackslash}m{3.2cm}
+        |>{\centering\arraybackslash}m{3.2cm}|}
+      \hline
+                \emph{Dataset} & \emph{Series} & \emph{Source} & \emph{Role} \\
+      \hline
+      Energy    & 12 balancing authorities, daily mean demand
+                & EIA-930, 2019--2026 & Strong weekly seasonality \\
+      \hline
+      Finance   & 12 assets, daily Parkinson volatility
+                & Yahoo Finance, 2015--2026 & Noise and jumps \\
+      \hline
+      Weather   & 12 stations, daily maximum temperature
+                & NOAA GHCN-Daily, 2015--2026 & Yearly cycle \\
+      \hline
+      Synthetic & 20 series, plus 40 used only for false alarms
+                & AR(1) with a weekly season & Known oracle error \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Datasets of the study.}
+    \label{tab:data}
+  \end{table}
+\end{samepage}
+
+The cleaning uses only past values:
+
+\begin{itemize}
+  \item \textbf{Reporting errors}: the raw energy data has single hours of up to
+    9971 GW for the TVA balancing authority, whose median demand is 18 GW. A
+    causal rule based on a rolling median masks the days that such hours distort:
+    8 days in energy and 1 in weather.
+  \item \textbf{Gaps}: missing and masked days are filled with the last known
+    value: 65 days in energy, 2 in weather, and none in finance.
+  \item \textbf{Volatility}: the Parkinson estimator uses the high and the low of
+    a single day, so consecutive values do not share data, unlike a rolling
+    standard deviation.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Models}
+\label{sec:models}
+
+Seven forecasters are compared. All of them receive the same 128 past values:
+
+\begin{itemize}
+  \item \textbf{Seasonal Naive}: repeats the last season.
+  \item \textbf{Classical models}: AutoARIMA, Prophet, and an echo state network
+    (ESN). They are fit once, on data that ends 400 steps before $t_0$, so that
+    these 400 steps are clean out-of-sample data for every model.
+  \item \textbf{Foundation models}: Chronos-Bolt (small) \cite{ansari2024chronos},
+    TimesFM 2.5 \cite{das2024timesfm}, and Moirai 1.1 (small)
+    \cite{woo2024moirai}, used zero-shot, with the weights pinned to a fixed
+    revision.
+\end{itemize}
+
+Two ablations isolate the role of normalization: an AutoARIMA that divides each
+window by its mean absolute value (the scaling of the original Chronos), and an
+ESN that standardizes each window by its own mean and standard deviation (the
+instance normalization of Chronos-Bolt).
+
+% ==============================================================================
+\subsection{Protocol}
+\label{sec:protocol}
+
+The shift date of the real data is 2025-10-15, after the release of the three
+foundation models, so their weights cannot contain the test period. Two control
+dates repeat the study: 2023-10-15, on data that the models may have seen, and
+2025-03-15, in another season and before the release of TimesFM 2.5. Every
+shifted series keeps its unshifted twin, and every model gets exactly the same
+windows.
+
+% ==============================================================================
+\subsection{Drift Detectors}
+\label{sec:detectors}
+
+The detectors watch the one-step forecast errors, standardized by the 90 errors
+before $t_0$, for 60 steps after the shift:
+
+\begin{itemize}
+  \item \textbf{Kolmogorov-Smirnov (KS) and Wasserstein}: distance between the distribution of the
+    reference errors and of the recent ones.
+  \item \textbf{Adaptive windowing (ADWIN)} \cite{bifet2007adwin}: largest difference of the means of
+    two sub-windows, relative to its threshold.
+  \item \textbf{Drift detection method (DDM)}: rise of the rate of large errors above its minimum.
+  \item \textbf{Rolling error}: the mean of the last 7 absolute errors, which
+    defines when the error rises visibly and serves as the reference.
+\end{itemize}
+
+All the detectors, and the rolling error, are calibrated in the same way: the
+threshold is a conservative quantile of the maxima of the scores on clean streams
+of the \emph{other} series, for a target of 5\% false alarms. The lead of a
+detector is the number of steps by which its first alarm precedes the visible
+rise. The ADWIN and DDM used here are simplified versions that score a fixed
+reference. On 60 simulated streams with their published thresholds, the DDM
+agrees with the one of the \texttt{river} library on alarm or no alarm in 56
+streams, and the ADWIN in 51 streams.
+
+% ==============================================================================
+\subsection{Decisions}
+\label{sec:decisions_setup}
+
+Three rules choose a model for a dataset before it shifts:
+
+\begin{itemize}
+  \item \textbf{Accuracy}: the lowest error without shift on the dataset itself.
+  \item \textbf{Robustness}: the lowest degradation on the other datasets.
+  \item \textbf{Combined}: the lowest product of the error without shift and of one
+    plus the degradation on the other datasets.
+\end{itemize}
+
+Three policies retrain the classical models, each time on the last 180 values:
+
+\begin{itemize}
+  \item \textbf{Never}: the first model is kept.
+  \item \textbf{Schedule}: the model is retrained every 30 steps.
+  \item \textbf{Alarm}: the model is retrained 14 steps after a Wasserstein alarm,
+    and new reference errors are collected before monitoring again.
+\end{itemize}
+
+The window of 180 values and the delay of 14 steps were not tuned.

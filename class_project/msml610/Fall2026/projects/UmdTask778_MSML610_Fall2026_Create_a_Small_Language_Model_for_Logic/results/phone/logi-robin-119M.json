@@ -1,0 +1,101 @@
+{
+  "files": {
+    "F16": "models/gguf/logi-robin-119M-f16.gguf",
+    "Q8_0": "models/gguf/logi-robin-119M-q8_0.gguf",
+    "Q4_K_M": "models/gguf/logi-robin-119M-q4_k_m.gguf"
+  },
+  "check": {
+    "tokenizer": {
+      "n": 907,
+      "identical": 907,
+      "mismatches": []
+    },
+    "template": {
+      "cases": [
+        {
+          "typed": "What is 12 * 24 - 150?",
+          "prompt": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "expected": "Problem: What is 12 * 24 - 150?\nSolution:\n",
+          "ok": true
+        },
+        {
+          "typed": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?",
+          "prompt": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "expected": "Premises: Anne is kind. Kind people are furry.\nQuestion: Anne is furry?\nSolution:\n",
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    "generation": {
+      "n": 40,
+      "identical": 40,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 20,
+          "identical": 20
+        },
+        "real_pw-depth5": {
+          "n": 20,
+          "identical": 20
+        }
+      },
+      "examples": []
+    }
+  },
+  "eval": [
+    {
+      "file": "logi-robin-119M-f16.gguf",
+      "bytes": 288791104,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.4,
+          "seconds": 165.6
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.6466666666666666,
+          "seconds": 178.2
+        }
+      },
+      "tokens_per_s": 77.62992460445294
+    },
+    {
+      "file": "logi-robin-119M-q8_0.gguf",
+      "bytes": 154056800,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.41,
+          "seconds": 89.4
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.6666666666666666,
+          "seconds": 49.4
+        }
+      },
+      "tokens_per_s": 215.47109811702026
+    },
+    {
+      "file": "logi-robin-119M-q4_k_m.gguf",
+      "bytes": 98542080,
+      "sets": {
+        "real_gsm8k-test": {
+          "n": 300,
+          "exact_match": 0.37,
+          "seconds": 62.6
+        },
+        "real_pw-depth5": {
+          "n": 300,
+          "exact_match": 0.6833333333333333,
+          "seconds": 71.3
+        }
+      },
+      "tokens_per_s": 145.13694489930302
+    }
+  ],
+  "model": "models/grpo2_q125m/final",
+  "pick": "logi-robin-119M-q8_0.gguf"
+}

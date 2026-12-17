@@ -1,0 +1,246 @@
+% ##############################################################################
+\section{Background, problem statement, and threat model}
+\label{sec:background}
+
+This section fixes the notation inherited from the white paper
+\cite{noesis_whitepaper}, states how the prototype differs, and formulates
+the probing problem.
+
+% ==============================================================================
+\subsection{Contracts and fulfillment monitoring in the white paper}
+\label{sec:background_whitepaper}
+
+The white paper defines an \emph{intelligence contract} as the tuple
+$$
+  \kappa = (\ntasksattr,\ \sclassattr,\ \rminattr,\ \priceattr),
+$$
+where $\sclassattr$ is a required \emph{service class}
+$q = (c, \ell, \eta)$: a capability tier $c$ in a totally ordered set $\calC$,
+a latency band $\ell$, and a throughput band $\eta$. Each latency band sets a
+per-request limit $L_{\max}(\ell)$, and each throughput band a floor
+$H_{\min}(\eta)$ on output tokens per second. $\rminattr \in [0,1]$ is the
+minimum fraction of requests that must meet the class in every dimension. For
+a request $x$ served under $\kappa$, the monitoring layer estimates the
+delivered tier $\hat c(x)$, measures the latency $\hat L(x)$ and the
+throughput $\hat H(x)$, and defines the success indicator
+\begin{equation}
+  \label{eq:wp_success}
+  s(x) = \mathbb{1}\!\left[\hat c(x) \succeq c
+    \;\wedge\; \hat L(x) \leq L_{\max}(\ell)
+    \;\wedge\; \hat H(x) \geq H_{\min}(\eta)\right].
+\end{equation}
+The measured reliability over the request set $W$ served during the
+fulfillment window is the sample mean $\hat r(\kappa, W) = |W|^{-1}\sum_{x\in W}
+s(x)$. To separate under-delivery from sampling noise, the white paper treats
+monitoring as a one-sided hypothesis test with the null hypothesis that the
+seller is compliant, and flags $\kappa$ when an upper confidence bound
+$\hat r_{\text{upper}}(\kappa, W)$ falls below $\rminattr(\kappa)$. When
+capability is observed only on a sample, such as probes, the white paper
+estimates reliability as a product,
+\begin{equation}
+  \label{eq:wp_product}
+  \hat r = \hat r_{\text{serve}} \cdot \hat r_{\text{cap}},
+  \qquad
+  \hat r_{\text{upper}} = U_{\text{serve}} \cdot U_{\text{cap}},
+\end{equation}
+where $\hat r_{\text{serve}}$ is the fraction of all requests, probes included,
+answered within the latency and throughput limits, $\hat r_{\text{cap}}$ is
+the fraction of answered probes that reach tier $c$, and $U_{\text{serve}}$ and
+$U_{\text{cap}}$ are the upper confidence bounds of the two. The estimator of
+$\hat c(x)$ is a pluggable component, and the white paper names a verifier
+model, a benchmark probe, and agreement with a stronger reference model as
+candidates.
+
+% ==============================================================================
+\subsection{Differences between the prototype and the white paper}
+\label{sec:background_refinements}
+
+The prototype keeps the architecture of the white paper, and both flag a
+violation only when a one-sided confidence \emph{upper} bound falls below the
+promise (Section~\ref{sec:verdict_rule}). The current service-class contract of
+the white paper is newer than the code, which differs in three details that
+matter for the canary subsystem.
+
+\begin{enumerate}
+  \item \textbf{Capability is measured by known-answer probes.} The estimator
+    $\hat c(x)$ is replaced by a binary grade on a canary question. The
+    prototype does not map the grade to a tier in $\calC$.
+  \item \textbf{There is no service class.} A contract carries one latency
+    limit $\lmaxattr$, a promised latency reliability $\rminattr$, and a
+    promised canary accuracy $\qminattr \in [0,1]$. It has no latency or
+    throughput band, and throughput is not checked.
+  \item \textbf{Two metrics are tested separately.} The indicator
+    \eqref{eq:wp_success} is split into a latency metric over buyer requests
+    and a quality metric over canary requests, each with its own threshold. Let
+    $B(\kappa,W)$ denote the buyer requests and $C(\kappa,W)$ the canary
+    requests of a window. The latency success of $x \in B$ is
+    $s_{\text{lat}}(x) = \mathbb{1}[\hat L(x) \leq \lmaxattr]$ for a request
+    that the seller answered, and $s_{\text{lat}}(x) = 0$ for a seller timeout
+    or upstream error. The quality success of $x \in C$ is
+    $s_{\text{qual}}(x) = \grade(\zeta_x, y_x)$, where $\zeta_x$ is the canary
+    and $y_x$ the response, and $s_{\text{qual}}(x) = 0$ for a seller timeout
+    or upstream error.
+\end{enumerate}
+
+The product rule \eqref{eq:wp_product} is \emph{not} implemented. It is not a
+change of formula only: the prototype counts a seller timeout on a canary as a
+quality failure, whereas \eqref{eq:wp_product} counts it only in
+$\hat r_{\text{serve}}$.
+
+Table~\ref{tab:wp_mapping} summarizes the correspondence.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}XX@{}}
+    \toprule
+    Concept & White paper & Prototype \\
+    \midrule
+    Capability estimate & pluggable $\hat c(x)$ (verifier, probe, reference
+      agreement) & binary exact-match grade on a canary, behind a
+      \texttt{CapabilityMeasurer} interface \\
+    Service class & capability, latency, and throughput bands
+      $(c, \ell, \eta)$ & none; one latency limit $\lmaxattr$ per contract \\
+    Reliability & one value: mean of $s(x)$, or the product
+      \eqref{eq:wp_product} & latency rate on buyer requests, accuracy on
+      canaries \\
+    Promise & $\sclassattr$ and $\rminattr$ & $\rminattr$ for latency,
+      $\qminattr$ for canary accuracy \\
+    Violation test & upper bound below $\rminattr$ & upper bound of each metric
+      below its promise \\
+    Evidence minimum & not specified & 20 buyer requests and 8 canaries \\
+    Attribution & request tagged with $\kappa$ & provider pinned per contract,
+      mismatches excluded \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Correspondence between the white paper's monitoring model and the
+  prototype's canary-based implementation.}
+  \label{tab:wp_mapping}
+\end{table}
+
+% ==============================================================================
+\subsection{Evidence classes}
+\label{sec:evidence_classes}
+
+An inference contract may name a model and a provider, and it may also require
+observable levels of capability, availability, latency, and cost. A monitor sees
+responses and metadata, but not weights or the serving stack. This paper
+therefore uses four classes that keep operational findings apart from claims
+about identity or intent:
+
+\begin{description}
+  \item[Contract under-delivery] The observed service fails one or more terms of
+    the contract during an evaluation window, such as capability, availability,
+    latency, route attribution, or cost. It is the broadest class and names no
+    cause.
+  \item[Capability regression] Accuracy on a frozen set of contract-relevant
+    tasks falls materially below a healthy baseline. The claim applies to the
+    tested task distribution only.
+  \item[Behavioral drift] The distribution of responses changes relative to a
+    reference collection, with or without an answer key. The change has no
+    direction: the model may be better, worse, or only different.
+  \item[Probable substitution] Capability and behavioral evidence are jointly
+    consistent with requests being served by a known alternative model or route
+    under controlled conditions. The term is ``probable'' because text alone
+    cannot establish the weights used, and quantization, fine-tuning, decoding
+    changes, or routing changes can produce the same pattern.
+\end{description}
+
+The classes are not collapsed into one score. A model can keep its canary
+accuracy while its responses change, or lose accuracy without resembling a given
+weaker model.
+
+% ==============================================================================
+\subsection{Problem statement}
+\label{sec:problem}
+
+\begin{problem}[Probing a seller's delivered quality]
+\label{prob:probing}
+Given an active contract $\kappa$ with seller $s$, a collection window of
+length $W$ seconds that opens at time $t_0$, a target number of probes $N$, a
+secret key $k$, and a bank of candidate canaries $\bank$, produce a sequence of
+probes $(\zeta_i, t_i)_{i=1}^{N}$ with $\zeta_i \in \bank$ and $t_i \in [t_0, t_0+W]$
+such that the properties below hold.
+\end{problem}
+
+\begin{description}
+  \item[P1 Validity.] The expected answer of every canary is known by
+    construction, and grading is a deterministic function of the response.
+  \item[P2 Discrimination.] A canary answered correctly by every healthy
+    provider is answered incorrectly with non-negligible probability by a
+    weaker model, so that correct answers carry information about the
+    contracted capability.
+  \item[P3 Indistinguishability at the provider boundary.] The request that the
+    seller receives contains no field that marks it as a probe.
+  \item[P4 Unpredictability.] Without $k$, neither the identity nor the timing
+    of a probe is predictable from earlier probes.
+  \item[P5 Faithful attribution.] A probe outcome counts against the seller
+    only if the seller caused it. Gateway, configuration, grader, and buyer
+    errors are not charged to the seller.
+  \item[P6 Auditability.] Every probe, response, and grade is persisted, and the
+    same inputs and key reproduce the same selection and schedule.
+\end{description}
+
+% ==============================================================================
+\subsection{Threat model}
+\label{sec:threat_model}
+
+The adversary is a seller that wishes to lower its serving cost while keeping
+the contract revenue. Table~\ref{tab:threats} lists the behaviors considered
+and indicates whether the canary subsystem is intended to address them.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}XX@{}}
+    \toprule
+    Seller behavior & Effect on evidence & Handled by canaries? \\
+    \midrule
+    Serves a weaker model under the contracted name & lower accuracy on
+      canaries & Yes, if the substitute scores low on the calibrated bank
+      (Section~\ref{sec:detection_power}) \\
+    Serves a quantized or otherwise slightly degraded variant & small accuracy
+      change & Weakly: power is low when the shortfall from the promise is small
+      \\
+    Produces output slowly & output tokens per second fall & No: the
+      prototype does not check throughput \\
+    Adds latency & buyer-request latency rises & No: canary latency is
+      excluded and latency is judged on buyer traffic \\
+    Recognizes probes and serves them with a stronger model & canaries
+      overstate quality & Not prevented; the prompt distribution is a known
+      weakness (Section~\ref{sec:limitations}) \\
+    Times out or returns upstream errors & recorded as seller failures & Yes,
+      counted as failed quality evidence \\
+    Serves a weaker model for part of the requests & accuracy falls with the
+      substituted fraction & Weakly for small fractions
+      (Section~\ref{sec:drift_experiments}) \\
+    Changes release, decoding, or serving stack at equal accuracy & response
+      distribution may change & No: this is a target of the fingerprint of the
+      drift monitor (Section~\ref{sec:mmd}) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Seller behaviors considered and whether the canary subsystem is
+  designed to detect them.}
+  \label{tab:threats}
+\end{table}
+
+The analysis rests on the following trust assumptions. The gateway, the
+database, and the checker are operated by the platform and are trusted. The
+key $k$ is held only by the platform. The bank content is \emph{not} assumed
+secret in the prototype, because the bank is checked into the research
+repository and a deterministic script in the same repository regenerates it; the
+secrecy that the design provides concerns which canaries are selected for a
+contract and when they are sent. Provider pinning
+is assumed to work: the gateway routes each contract to the provider slug of the
+seller and records the provider that actually answered. Collusion between
+sellers and between a seller and a buyer is out of scope.
+
+The drift monitor of Section~\ref{sec:drift_architecture} considers the same
+changes whether they are announced or undisclosed, and benign, economically
+motivated, or accidental. It must tolerate stochastic variation, transient
+failures, and incomplete responses without reading each as degradation. It does
+not assume a fully adaptive provider that recognizes and selectively answers
+audit prompts. It does not identify exact weights, infer intent, provide
+cryptographic proof of execution, or certify performance outside the selected
+probe families. An alert means that evidence crossed a frozen decision rule and
+calls for review, not that fraud occurred.

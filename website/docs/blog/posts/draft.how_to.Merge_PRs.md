@@ -14,13 +14,13 @@ TL;DR: How To Merge Prs.
 
 <!-- more -->
 
-./.claude/skills/github.split_branch_in_PRs/SKILL.md
+./.claude/skills/github_pr.split_branch/SKILL.md
 
 i git_files
 
 i git_branch_copy
 
-i git_branch_next_name
+i git_branch_get_next_name
 
 i git_branch_diff
 

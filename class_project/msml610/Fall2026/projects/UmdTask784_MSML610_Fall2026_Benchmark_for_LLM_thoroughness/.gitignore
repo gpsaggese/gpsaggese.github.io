@@ -1,0 +1,4 @@
+# Raw model outputs and usage logs (kept on Google Drive, not in the repo).
+cache/
+# Run outputs (result rows and plots), kept on Google Drive with the cache.
+results/

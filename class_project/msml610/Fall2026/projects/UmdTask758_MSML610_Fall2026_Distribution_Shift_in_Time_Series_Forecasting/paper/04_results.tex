@@ -1,0 +1,495 @@
+% ##############################################################################
+\section{Results}
+\label{sec:results}
+
+Unless stated otherwise, the results use the real data, severity 1, a horizon of
+7 steps, and the MASE. Intervals are 95\% bootstrap intervals over the series.
+Table~\ref{tab:verdicts} summarizes the verdicts, with the scope on which each
+one holds.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |>{\centering\arraybackslash}m{7.2cm}
+        |>{\centering\arraybackslash}m{5.0cm}|}
+      \hline
+            \emph{ID} & \emph{Verdict} & \emph{Main number} \\
+      \hline
+      H1    & Not supported at any severity: one case of seven passes at severity
+              0.5 and at 1, none at 0.25
+            & Kendall's $W$ from 0.29 to 0.76 at severity 1 \\
+      \hline
+      Q2    & Pre-set rule: supported at severities 0.25 and 0.5, inconclusive at
+              severity 1, in both phases
+            & Concept $-0.14$ $[-0.18, -0.12]$, settled, outside $\pm 10$ points \\
+      \hline
+      H2a   & Supported as a group at every severity and horizon; not on finance
+              alone; inconclusive against AutoARIMA alone
+            & $-2.06$ $[-2.74, -1.57]$, transition \\
+      \hline
+      H2b   & Supported at severities 0.25 and 0.5; at severity 1 rejected in the
+              settled phase and inconclusive in the transition; supported at
+              severity 1 without the energy data
+            & $-0.14$ $[-0.18, -0.12]$ settled, $-0.11$ $[-0.19, -0.05]$
+              transition \\
+      \hline
+      H3    & Not supported
+            & Median lead 0, misses from 60\% to 81\% \\
+      \hline
+      H4a   & Supported only at severity 1
+            & $-18\%$ in both phases; $+11\%$ and $+14\%$ at severity 0.25 \\
+      \hline
+      H4b   & Not supported; holds for AutoARIMA
+            & $+7.7\%$ $[5.8, 9.7]$, with 85\% fewer retrains \\
+      \hline
+      H5    & Exploratory: consistent
+            & Settled damage of the ESN on energy from 498\% to 0\% \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Verdicts of the hypotheses of Table~\ref{tab:hypotheses}.}
+    \label{tab:verdicts}
+  \end{table}
+\end{samepage}
+
+Without any shift, the models have a similar accuracy: the best MASE at 7 steps
+is 0.86 on energy (ESN), 0.74 on finance (TimesFM), 0.71 on synthetic data
+(AutoARIMA), and 0.75 on weather (ESN); on each dataset the best foundation and
+other models differ by at most 0.05.
+
+% ==============================================================================
+\subsection{Effect of the Severity and of the Horizon}
+\label{sec:results_severity}
+
+The main setting was chosen post-hoc, so Table~\ref{tab:severity} compares
+the families by severity, and Fig.~\ref{fig:curves} shows the adjusted
+degradation of each model.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c
+        |c|}
+      \hline
+                            \emph{Shift, phase} & \emph{Severity 0.25} & \emph{Severity 0.5}
+                            & \emph{Severity 1} \\
+      \hline
+      Covariate, transition & $-0.41$ $[-0.62, -0.27]$ & $-1.03$ $[-1.42, -0.72]$
+                            & $-2.06$ $[-2.74, -1.57]$ \\
+      \hline
+      Covariate, settled    & $-0.41$ $[-0.57, -0.28]$ & $-1.02$ $[-1.32, -0.76]$
+                            & $-1.97$ $[-2.45, -1.57]$ \\
+      \hline
+      Concept, transition   & $-0.02$ $[-0.05, 0.02]$  & $-0.03$ $[-0.08, 0.01]$
+                            & $-0.11$ $[-0.19, -0.05]$ \\
+      \hline
+      Concept, settled      & $-0.03$ $[-0.04, -0.02]$ & $-0.06$ $[-0.08, -0.04]$
+                            & $-0.14$ $[-0.18, -0.12]$ \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Adjusted degradation of the foundation models minus that of the
+    classical models, on the real data, 7 steps ahead.}
+    \label{tab:severity}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{curves_settled.png}
+  \caption{Adjusted degradation of each model by severity, in the settled phase,
+  7 steps ahead, for each shift and dataset.}
+  \label{fig:curves}
+\end{figure}
+
+The severity changes the verdicts:
+
+\begin{itemize}
+  \item \textbf{Covariate shift}: the foundation models degrade less at every
+    severity and horizon, and the difference grows with the severity.
+  \item \textbf{Concept drift}: the two families are within $\pm 10$ points at
+    severities 0.25 and 0.5, in both phases, and differ only at severity 1.
+  \item \textbf{Horizon}: at severity 1 the difference under concept drift shrinks
+    with the horizon, from $-0.34$ $[-0.56, -0.19]$ at 1 step to $-0.00$ $[-0.04,
+    0.04]$ at 30 steps in the transition, and from $-0.54$ $[-0.64, -0.46]$ to
+    $-0.07$ $[-0.09, -0.05]$ in the settled phase. A change of the lag-1
+    dependence matters most one step ahead: for AutoARIMA, averaged over the real
+    datasets, the adjusted degradation goes from 1.79 at 1 step to 0.05 at 30
+    steps in the transition.
+  \item \textbf{Metric}: RMSE gives the same verdicts at 7 steps for every
+    severity.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Predictability of the Damage}
+\label{sec:results_q1}
+
+Table~\ref{tab:q1} gives the agreement of the rankings of robustness across the
+three real domains, measured with Kendall's $W$ at severity 1.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c
+        |c|}
+      \hline
+                \emph{Shift} & \emph{Phase} & \emph{Kendall's $W$} & \emph{95\% interval} \\
+      \hline
+      Covariate & Transition & 0.29 & $[0.22, 0.44]$ \\
+      \hline
+      Covariate & Settled    & 0.34 & $[0.09, 0.66]$ \\
+      \hline
+      Concept   & Transition & 0.76 & $[0.28, 0.87]$ \\
+      \hline
+      Concept   & Settled    & 0.75 & $[0.63, 0.86]$ \\
+      \hline
+      Temporal  & Transition & 0.52 & $[0.34, 0.67]$ \\
+      \hline
+      Temporal  & Settled    & 0.52 & $[0.15, 0.63]$ \\
+      \hline
+      Label     & --         & 0.30 & $[0.18, 0.52]$ \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Agreement of the robustness rankings across the real domains, at
+    severity 1.}
+    \label{tab:q1}
+  \end{table}
+\end{samepage}
+
+The rankings mostly do not agree:
+
+\begin{itemize}
+  \item \textbf{Chance level}: with three domains, $W$ of independent rankings is
+    $1/3$ on average, so the values of 0.29 and 0.30 are at chance level.
+  \item \textbf{One case passes}: only settled concept drift passes at severity 1
+    ($W = 0.75$), where AutoARIMA is the least robust model and TimesFM the most
+    robust. It also passes with the spring control date (0.83), but not with the
+    2023 date (0.71 $[0.44, 0.87]$). At severity 0.5 only settled temporal shift
+    passes ($W = 0.75$ $[0.58, 0.90]$), and at severity 0.25 no case passes.
+  \item \textbf{Opposite orders}: 9 pairs of models have an opposite order in two
+    domains according to a bootstrap with a Bonferroni correction, but only 4
+    according to paired t-tests, which are safer for 12 series.
+  \item \textbf{Noise within a domain}: for covariate shift in the transition, the
+    rankings of two random halves of the same domain agree well (Spearman
+    correlation from 0.70 to 0.95), so the disagreement across domains is not
+    noise there. For concept drift in the transition they agree poorly (0.00 to
+    0.85), and no conclusion is possible.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Foundation Models Versus Classical Models}
+\label{sec:results_q2}
+
+The pre-set rule of the second question holds at severities 0.25 and 0.5 and is
+inconclusive at severity 1, in both phases: the covariate interval excludes 0 at
+every severity, and the concept interval is within $\pm 10$ points only at the
+two milder severities. Table~\ref{tab:families} compares the foundation models
+with all the classical models, with AutoARIMA alone, and with the two ablations
+that normalize each window; Fig.~\ref{fig:families} shows the first column.
+
+The comparison leads to four observations:
+
+\begin{itemize}
+  \item \textbf{Change of scale}: the advantage of the foundation models comes
+    from Prophet and the ESN, which keep their training scale. Against AutoARIMA
+    alone the interval includes 0.
+  \item \textbf{Normalization (H5, exploratory)}: normalizing each window of the
+    ESN reduces its settled damage under covariate shift from 498\% to 0\% on
+    energy, and from 232\% to 0\% on weather, while its error without shift rises
+    from 0.86 to 0.93 and from 0.75 to 0.79. A settled damage of 0\% follows
+    mathematically for any model whose forecast scales with its input, so it is
+    not evidence about pretraining. In the transition, the foundation models keep
+    an advantage over the normalized ablations.
+  \item \textbf{Datasets}: the advantage under covariate shift does not hold on
+    finance, where the foundation models degrade more in the transition ($+0.11$
+    $[0.06, 0.17]$). Under concept drift the advantage comes from energy ($-0.27$
+    and $-0.34$); without the energy data the two families are equivalent
+    ($-0.03$ $[-0.06, -0.00]$ in the transition and $-0.04$ $[-0.06, -0.02]$ in
+    the settled phase).
+  \item \textbf{Domains as the unit}: with only three domains, the interval over
+    domains includes 0 for every shift (e.g., $[-0.51, 0.24]$ for settled concept
+    drift), so the result may not hold for other domains.
+\end{itemize}
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c
+        |c|}
+      \hline
+                            \emph{Shift, phase} & \emph{All classical} & \emph{AutoARIMA only}
+                            & \emph{Normalized ablations} \\
+      \hline
+      Covariate, transition & $-2.06$ $[-2.74, -1.57]$ & $-0.07$ $[-0.22, 0.09]$
+                            & $-0.27$ $[-0.49, -0.09]$ \\
+      \hline
+      Covariate, settled    & $-1.97$ $[-2.45, -1.57]$ & $-0.07$ $[-0.21, 0.00]$
+                            & $-0.00$ $[-0.00, 0.00]$ \\
+      \hline
+      Concept, transition   & $-0.11$ $[-0.19, -0.05]$ & $-0.20$ $[-0.36, -0.11]$
+                            & $-0.10$ $[-0.21, -0.04]$ \\
+      \hline
+      Concept, settled      & $-0.14$ $[-0.18, -0.12]$ & $-0.21$ $[-0.27, -0.17]$
+                            & $-0.18$ $[-0.21, -0.16]$ \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Adjusted degradation of the foundation models minus that of
+    different groups of models, at severity 1, 7 steps ahead.}
+    \label{tab:families}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\linewidth]{families.png}
+  \caption{Adjusted degradation of the foundation models minus that of the
+  classical models, in percentage points, with 95\% intervals; the gray band is
+  the equivalence range of $\pm 10$ points.}
+  \label{fig:families}
+\end{figure}
+
+% ==============================================================================
+\subsubsection{What the Concept Shift Does to Real Series}
+\label{sec:concept_properties}
+
+Eq.~\eqref{eq:concept} keeps the variance only for an AR(1) process.
+Table~\ref{tab:concept_properties} shows its effect on the real residuals, over
+the 258 steps after $t_0$ that the targets cover (median and range over the 12
+series of each dataset; finance in logarithms).
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c
+        |c
+        |c|}
+      \hline
+              \emph{Dataset} & \emph{Lag-1 before} & \emph{Target at $s = 1$}
+              & \emph{Lag-1 after} & \emph{Variance ratio, $s = 1$} \\
+      \hline
+      Energy  & 0.85 & $-0.85$ & $-0.67$ $[-0.85, -0.54]$ & 0.56 $[0.24, 0.94]$ \\
+      \hline
+      Finance & 0.36 & $-0.36$ & $-0.45$ $[-0.66, -0.05]$ & 1.17 $[0.90, 1.58]$ \\
+      \hline
+      Weather & 0.68 & $-0.68$ & $-0.62$ $[-0.76, -0.50]$ & 0.80 $[0.62, 1.24]$ \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Lag-1 coefficient and variance ratio of the residual of the real
+    series under concept drift at severity 1.}
+    \label{tab:concept_properties}
+  \end{table}
+\end{samepage}
+
+At severity 1 the shift lowers the variance of the energy and weather residuals
+and raises that of finance. A sensitivity analysis rescales the drifted residual
+to the variance of the original one. The verdicts on concept drift do not change
+at 7 steps: the families are equivalent at severities 0.25 and 0.5 and differ at
+severity 1 ($-0.13$ $[-0.21, -0.07]$ in the transition and $-0.16$ $[-0.20,
+-0.14]$ in the settled phase). With the variance kept, energy alone still gives
+$-0.31$ $[-0.54, -0.14]$ and $-0.39$ $[-0.49, -0.31]$, so the change of variance
+does not explain the role of the energy data.
+
+% ==============================================================================
+\subsection{Early Warning}
+\label{sec:results_q3}
+
+Table~\ref{tab:q3} compares the detectors with the rolling error, over all the
+severities, at a target of 5\% false alarms. A miss is a stream with no alarm in
+the 60 monitored steps.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c
+        |c
+        |c|}
+      \hline
+                    \emph{Detector} & \emph{Misses} & \emph{Median lead} & \emph{Mean lead}
+                    & \emph{False alarms} \\
+      \hline
+      Rolling error & 61\% & reference & reference & 6\% \\
+      \hline
+      Wasserstein   & 63\% & 0 & $-2.9$  & 5\% \\
+      \hline
+      ADWIN         & 60\% & 0 & $-2.5$  & 5\% \\
+      \hline
+      DDM           & 70\% & 0 & $-8.3$  & 5\% \\
+      \hline
+      KS            & 81\% & 0 & $-12.6$ & 5\% \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Misses, lead over the rolling error (in steps), and false alarms of
+    the detectors.}
+    \label{tab:q3}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{alarms.png}
+  \caption{Mean lead of each detector over the rolling error against its measured
+  false-alarm rate, for targets of 2\%, 5\%, 10\%, and 20\%.}
+  \label{fig:alarms}
+\end{figure}
+
+No detector alarms earlier than the rolling error:
+
+\begin{itemize}
+  \item \textbf{Strongest shifts}: at severity 1 the misses are still between 48\%
+    and 74\%.
+  \item \textbf{Harmful shifts only}: when only the shifts that raise the error by
+    more than 50\% are counted, the misses are between 32\% and 66\%, and the
+    median lead is between $-14$ and $-1$ steps, i.e., later than the rolling
+    error.
+  \item \textbf{Other targets}: at targets from 2\% to 20\% false alarms
+    (Fig.~\ref{fig:alarms}), no detector has a positive median lead on any
+    dataset, and none has at most 20\% misses.
+  \item \textbf{False alarms by dataset}: they range from 0\% to 2\% on energy and
+    finance, and from 7\% to 18\% on weather, whose errors are seasonal. The
+    limit of 5\% holds overall, but not on weather.
+  \item \textbf{Published thresholds}: DDM with its published threshold appears
+    early, but alarms on 42\% of the unshifted streams, so detectors must be
+    compared at the same false-alarm rate.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Decisions}
+\label{sec:results_q4}
+
+Table~\ref{tab:q4a} gives the change of the error after a shift when a model is
+chosen by robustness or by the combined rule instead of by accuracy. The type and
+the severity of the shift are assumed known, so the gain is an upper bound.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c
+        |c|}
+      \hline
+                            \emph{Rule, phase} & \emph{Severity 0.25} & \emph{Severity 0.5}
+                            & \emph{Severity 1} \\
+      \hline
+      Robustness, transition & $+11.0\%$ $[7.1, 14.8]$ & $-3.0\%$ $[-6.9, 1.1]$
+                             & $-18.0\%$ $[-20.5, -15.5]$ \\
+      \hline
+      Robustness, settled    & $+13.8\%$ $[10.1, 17.5]$ & $+2.0\%$ $[-2.3, 6.5]$
+                             & $-17.8\%$ $[-21.2, -14.2]$ \\
+      \hline
+      Combined, transition   & $-2.8\%$ $[-4.8, -0.9]$ & $-8.0\%$ $[-10.5, -5.4]$
+                             & $-21.7\%$ $[-24.0, -19.3]$ \\
+      \hline
+      Combined, settled      & $-1.4\%$ $[-3.9, 0.7]$ & $-10.9\%$ $[-14.3, -7.7]$
+                             & $-23.6\%$ $[-26.9, -20.1]$ \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Change of the error after a shift versus the choice by accuracy.}
+    \label{tab:q4a}
+  \end{table}
+\end{samepage}
+
+Choosing by robustness helps only for strong shifts. At severity 1 most of the
+gain comes from the covariate shift and from avoiding the models that keep the
+old scale: without covariate shift, the change is $+2\%$ $[-1, 6]$ in the
+transition and $-1\%$ $[-3, 0]$ in the settled phase.
+
+For retraining, Table~\ref{tab:q4b} compares the alarm policy with the schedule.
+The threshold of the alarm was first calibrated on the streams of
+Sec.~\ref{sec:results_q3} (90 reference values and 60 steps). The retraining
+stream is longer (228 steps), and after a retrain its reference has only 30
+values, so a second calibration uses clean streams of the same shape.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c
+        |c
+        |c|}
+      \hline
+                                \emph{Comparison} & \emph{Original calibration}
+                                & \emph{Matched calibration} \\
+      \hline
+      All, datasets equal       & $+7.7\%$ $[5.8, 9.7]$   & $+12.6\%$ $[10.3, 14.9]$ \\
+      \hline
+      AutoARIMA                 & $+0.7\%$ $[-0.5, 1.8]$  & $+0.1\%$ $[-0.7, 1.0]$ \\
+      \hline
+      ESN                       & $+1.5\%$ $[-1.6, 5.0]$  & $+2.7\%$ $[-0.4, 5.9]$ \\
+      \hline
+      Prophet                   & $+22.1\%$ $[17.3, 27.3]$ & $+38.8\%$ $[32.5, 45.6]$ \\
+      \hline
+      Fewer retrains            & 85\%                    & 90\% \\
+      \hline
+      Unshifted streams retrained & 33\%                  & 19\% \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Error of retraining on alarm versus every 30 steps, and share of the
+    streams without shift that were retrained.}
+    \label{tab:q4b}
+  \end{table}
+\end{samepage}
+
+Retraining on alarms is not within 5\% of the schedule under either calibration.
+It keeps the accuracy for AutoARIMA, and for the ESN only under the original
+calibration. The original calibration retrains a third of the unshifted streams,
+for a target of 5\%; the matched calibration lowers this to 19\%, but not on
+weather (61\%). Without a shift, the schedule is even worse than never
+retraining for AutoARIMA (0.859 against 0.826) and the ESN (0.942 against 0.842).
+
+% ==============================================================================
+\subsection{Real Events and Control Dates}
+\label{sec:results_events}
+
+Five real events give a descriptive check, with the error in the 28 steps after
+the event compared with the 60 steps before it:
+
+\begin{itemize}
+  \item \textbf{COVID crash} (finance, February 2020): the error rises by 461\% to
+    818\% for all the models.
+  \item \textbf{Tariff shock} (finance, April 2025): the error rises by 118\% to
+    209\% for all the models.
+  \item \textbf{COVID lockdowns} (energy, March 2020): the error falls for 5 of the
+    7 models.
+  \item \textbf{Winter Storm Uri} (energy, two balancing authorities, February
+    2021): the error rises by 45\% to 123\%.
+  \item \textbf{Pacific Northwest heat dome} (weather, Seattle, June 2021): the
+    error changes by $-11\%$ to $+4\%$.
+\end{itemize}
+
+Four of the events are before the release of the three foundation models, which
+may have seen them. The two control dates, October 2023 and March 2025, give the
+same signs as the main date for covariate shift in both phases and for concept
+drift in the settled phase.
