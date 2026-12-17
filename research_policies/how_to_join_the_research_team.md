@@ -19,7 +19,7 @@
 
 ## Read the Policies
 
-- Read the [policies](/policies)
+- Read the [policies](/research_policies)
 - Follow [How to Create a PR With Claude Code](pr_process.how_to_guide.md) for
   every task
 - Make sure you can dedicate time to the projects
@@ -73,7 +73,7 @@
 - To do research for credit, follow the
   [DATA699 Independent Research Process](https://docs.google.com/document/d/1j9pQ334gR0movJkXFbv9i4_UuYtbjgbtiA7tbspJf1U)
 - See also the markdown version of the process in
-  [`policies/all.DATA699_Independent_Research.how_to_guide.md`](/policies/all.DATA699_Independent_Research.how_to_guide.md)
+  [`research_policies/all.DATA699_Independent_Research.how_to_guide.md`](/research_policies/all.DATA699_Independent_Research.how_to_guide.md)
 
 ## Complete the Form to be Added
 

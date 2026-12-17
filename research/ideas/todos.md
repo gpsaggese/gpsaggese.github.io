@@ -88,7 +88,7 @@ and update all the references
     (`README.md`, `gp/README.md`, `gp/email.*.md`, `todos.md`,
     `project_descriptions/prompt.*.md`),
     `msml610/lectures_source/Class_Mechanics.aux.md`, and
-    `policies/how_to_join_the_research_team.md`
+    `research_policies/how_to_join_the_research_team.md`
   - Fixed the stale link `class_project/all_projects.md` in
     `class_project/gp/email.project.md`
   - Updated 5 files in `helpers_root/.claude/` (`tutorial_specs.rules.md`,
@@ -143,13 +143,13 @@ Also check the GitHub issues to make sure they are all in sync
 
 - **Notes**:
   - Redundant in part: `class_project/README.md`,
-    `policies/pr_process.how_to_guide.md`, and `research/Noesis/docs/08-how_we_work.md`
+    `research_policies/pr_process.how_to_guide.md`, and `research/Noesis/docs/08-how_we_work.md`
     repeat its branch and PR steps; only the fork and `upstream` sync steps were
     unique to it
   - It applies to both: nothing in it is class specific, and both class docs and
     research docs (onboarding issue template, `pr_process.how_to_guide.md`, Noesis)
     link to it
-  - Moved it with `git mv` to `policies/fork_and_pr.how_to_guide.md`, next to
+  - Moved it with `git mv` to `research_policies/fork_and_pr.how_to_guide.md`, next to
     `pr_process.how_to_guide.md`, and added an intro on who uses it
   - Fixed the stale repo name `umd_classes` -> `gpsaggese.github.io` in the clone,
     `upstream`, and commit examples, and replaced `Fixes ...` with
@@ -158,7 +158,7 @@ Also check the GitHub issues to make sure they are all in sync
     to the guide for the fork steps instead of cloning upstream
   - Updated the references in `README.md`, `CLAUDE.md` (it named a root
     `how_to_contribute.md` that did not exist), `.github/ISSUE_TEMPLATE/research_onboarding.md`,
-    `policies/pr_process.how_to_guide.md`, `class_project/gp/README.md`,
+    `research_policies/pr_process.how_to_guide.md`, `class_project/gp/README.md`,
     `class_project/gp/email.MSML610_Fall2026.md`, and `research/Noesis/docs/`
   - Left as is: `research/Noesis/docs/08-how_we_work.md` still uses
     `Fixes gpsaggese/umd_classes#N` (it has its own `TODO(javin)`), and about 60

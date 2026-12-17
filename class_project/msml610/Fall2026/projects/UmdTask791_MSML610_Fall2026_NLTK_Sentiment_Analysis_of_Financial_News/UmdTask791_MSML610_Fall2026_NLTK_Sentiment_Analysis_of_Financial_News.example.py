@@ -37,14 +37,13 @@
 
 import logging
 
+import UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News_utils as utils
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV
 from sklearn.svm import LinearSVC
 
 # %%
 import helpers.hnotebook as hnotebook
-
-import UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News_utils as utils
 
 # Initialize notebook configuration and logging.
 hnotebook.config_notebook()
