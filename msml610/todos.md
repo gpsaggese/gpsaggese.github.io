@@ -1,4 +1,10 @@
-# IN PROGRESS
+# BACKLOG
+
+### [ ] Move the Syllabi to markdown in the repo
+
+Also check which of these files need to be moved / converted
+
+https://drive.google.com/drive/folders/1USdEuRVsy-NUCJgJZrU3rCv4DUTttECd
 
 ### [ ] fix nbconvert test stuck in umd_classes
 
@@ -12,8 +18,6 @@ Modify docker_jupyter.sh
 to open the directory that it's
 
 http://localhost:8888/lab/workspaces/auto-n/tree/git_root/msml610/tutorials/L05_statistical_learning
-
-# BACKLOG
 
 ### [ ] Finish MCTS slides and tutorials in msml610
 

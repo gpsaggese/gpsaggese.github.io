@@ -24,7 +24,7 @@
   - The paths `lor/`, `lor_signed/`, `student_paperwork/`, `classes/`, and
     `prompts/config.md` are relative to the notes repo, the working dir
 - **Process guide**: what a student sends and does
-  - `/Users/saggese/src/umd_classes1/policies/recommendation_letters.how_to_guide.md`
+  - `/Users/saggese/src/umd_classes1/research_policies/recommendation_letters.how_to_guide.md`
   - Read it at every run, because the process changes
   - If the guide and this file disagree, follow the guide and tell the user
 - **Data of GP**:
