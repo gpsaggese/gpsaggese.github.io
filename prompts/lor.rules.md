@@ -364,7 +364,7 @@
 ## Files
 
 - Write all the files in `lor/` at the repo root, and read them from there
-  - This is an exception to `.claude/skills/skill.rules.md`
+  - This is an exception to `.claude/skills/skill_runtime.rules.md`
     `## Generated File Naming`: all three skills use the prefix `lor.write.`
 - `<INPUT_REF>` is the name of the Drive folder of the student, `FirstName_LastName`
 - The files of a run:

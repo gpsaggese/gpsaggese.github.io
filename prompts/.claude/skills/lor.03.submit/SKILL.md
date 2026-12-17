@@ -16,7 +16,7 @@ argument-hint: "<INPUT_REF> [<PROGRAM>...] [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- Follow `.claude/skills/skill.rules.md` section "Create Only a Plan with
+- Follow `.claude/skills/skill_runtime.rules.md` section "Create Only a Plan with
   `--only_plan`"
 - Write the plan to `lor/lor.submit.<INPUT_REF>.md`, then stop
   - Add after the title the bullet
