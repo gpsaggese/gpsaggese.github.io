@@ -2013,6 +2013,44 @@ class Test_cvar_ratio(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_calmar_ratio
+# #############################################################################
+
+
+class Test_calmar_ratio(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.calmar_ratio()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the excess return over the drawdown depth on a hand case.
+        """
+        # Prepare inputs.
+        # Wealth 1.10, 1.045, 1.07635, 1.0978770: the deepest fall is from the
+        # 1.10 peak to 1.045, a depth of 0.05. The mean is 0.025 a day, or 6.3
+        # a year.
+        returns = pd.Series([0.10, -0.05, 0.03, 0.02])
+        # Prepare outputs.
+        # (6.3 - 0.3) / 0.05 = 120.
+        expected = "120.000000"
+        # Run test.
+        actual = nvutils.calmar_ratio(returns, 0.3)
+        # Check outputs.
+        self.assert_equal(f"{actual:.6f}", expected)
+
+    def test2(self) -> None:
+        """
+        Test that returns that never fall below a peak raise an error.
+        """
+        # Prepare inputs.
+        returns = pd.Series([0.004, 0.002, 0.009, 0.001])
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.calmar_ratio(returns, 0.0)
+
+
+# #############################################################################
 # Test_get_baseline_table
 # #############################################################################
 
@@ -2375,6 +2413,46 @@ class Test_portfolio_losses(hunitest.TestCase):
                 weights, "monthly", returns, 100, objective="var"
             )
 
+    def test9(self) -> None:
+        """
+        Test that the drawdown objective adds the drawdown depth third.
+        """
+        # Prepare inputs.
+        weights = np.array([0.0, 1.0])
+        # Prepare outputs.
+        # Asset B returns [-0.10, 0.01]: a volatility of 0.11 * sqrt(126), a
+        # mean of -0.045, and wealth 0.90 then 0.909 below the starting 1, a
+        # depth of 0.10.
+        expected = [0.11 * np.sqrt(126), 0.045 * 252, 0.10]
+        # Run test.
+        self.helper(weights, "monthly", 100, expected, objective="drawdown")
+
+    def test10(self) -> None:
+        """
+        Test that the drawdown comes from the net returns, with drift and costs.
+        """
+        # Prepare inputs.
+        # The two days of `test7`: wealth 1.25, then a fall of 0.017 (monthly)
+        # or 0.016 (annual) on day 2. At fixed weights the daily returns are
+        # [0.25, -0.015], a volatility of 0.265 * sqrt(126) either way.
+        returns = pd.DataFrame(
+            {"A": [0.50, -0.02], "B": [0.0, -0.01]},
+            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+        )
+        weights = np.array([0.5, 0.5])
+        volatility = 0.265 * np.sqrt(126)
+        # Run test.
+        for rebal_freq, fall in [("monthly", 0.017), ("annual", 0.016)]:
+            expected = [volatility, -(0.25 - fall) / 2 * 252, fall]
+            self.helper(
+                weights,
+                rebal_freq,
+                100,
+                expected,
+                returns=returns,
+                objective="drawdown",
+            )
+
 
 # #############################################################################
 # Test_cap_constraint
@@ -2672,6 +2750,46 @@ class Test_run_optimizer(hunitest.TestCase):
                 value, [0.01, -0.05, 0.2], ["A", "B"], objective="cvar"
             )
 
+    def test8(self) -> None:
+        """
+        Test the drawdown objective: signs, losses, and a 3-D front.
+        """
+        returns = _get_random_returns()
+        columns = ["volatility", "net_return", "max_drawdown"]
+        for name in ["NGOpt", "RandomSearch"]:
+            history, front = self.helper(name, objective="drawdown")
+            # Check outputs.
+            self.assertEqual(list(front.columns[:4]), [*columns, "rebal"])
+            # The return and the drawdown are stored with their own signs.
+            self.assertTrue((history["max_drawdown"] <= 0).all())
+            for _, row in history.iloc[::10].iterrows():
+                weights = row[nvutils.TICKERS].to_numpy(dtype=float)
+                actual = nvutils.portfolio_losses(
+                    weights, row["rebal"], returns, 50, objective="drawdown"
+                )
+                np.testing.assert_allclose(
+                    actual,
+                    [
+                        row["volatility"],
+                        -row["net_return"],
+                        -row["max_drawdown"],
+                    ],
+                )
+            # The front holds exactly the candidates that no other beats on
+            # all three losses.
+            losses = history[columns].to_numpy() * [1, -1, -1]
+            is_best = [
+                not (
+                    (losses <= loss).all(axis=1) & (losses < loss).any(axis=1)
+                ).any()
+                for loss in losses
+            ]
+            expected = history[is_best].drop_duplicates(columns)
+            np.testing.assert_allclose(
+                front[columns].sort_values(columns).to_numpy(),
+                expected[columns].sort_values(columns).to_numpy(),
+            )
+
 
 # #############################################################################
 # Test_hypervolume_2d
@@ -2752,6 +2870,76 @@ class Test_hypervolume_2d(hunitest.TestCase):
         actual = nvutils.hypervolume_2d(front, [0.06, 0.10], risk="cvar")
         # Check outputs.
         self.assertAlmostEqual(actual, expected)
+
+
+# #############################################################################
+# Test_hypervolume
+# #############################################################################
+
+
+def _get_drawdown_front(points: list) -> pd.DataFrame:
+    """
+    Build a three-loss front from (volatility, net return, max drawdown) points.
+    """
+    front = pd.DataFrame(
+        points, columns=["volatility", "net_return", "max_drawdown"]
+    )
+    return front
+
+
+class Test_hypervolume(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.hypervolume()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that two losses give the area of `hypervolume_2d()`.
+        """
+        # Prepare inputs.
+        front = pd.DataFrame([_B, _C], columns=["volatility", "net_return"])
+        # Run test.
+        actual = nvutils.hypervolume(front, "volatility")
+        # Check outputs.
+        # 0.0341 * 0.1725 + 0.2689 * 0.2189, as in `Test_hypervolume_2d`.
+        self.assertAlmostEqual(actual, 0.06474446)
+
+    def test2(self) -> None:
+        """
+        Test two boxes and their overlap with three losses.
+        """
+        # Prepare inputs.
+        # In loss form, up to [0.40, 0.10, 0.80]: P1 = (0.10, -0.05, 0.20)
+        # and P2 = (0.20, -0.08, 0.40).
+        front = _get_drawdown_front([(0.10, 0.05, -0.20), (0.20, 0.08, -0.40)])
+        # Prepare outputs.
+        # P1 dominates 0.30 * 0.15 * 0.60 = 0.027 and P2 0.20 * 0.18 * 0.40 =
+        # 0.0144. Both dominate the box from (0.20, -0.05, 0.40), of
+        # 0.20 * 0.15 * 0.40 = 0.012, so the union is 0.0294.
+        expected = 0.0294
+        # Run test.
+        actual = nvutils.hypervolume(front, "drawdown")
+        # Check outputs.
+        self.assertAlmostEqual(actual, expected)
+
+    def test3(self) -> None:
+        """
+        Test that points beyond the reference point add nothing.
+        """
+        # Prepare inputs.
+        # A drawdown of 90% is beyond the reference's 80%.
+        beyond = (0.05, 0.20, -0.90)
+        front = _get_drawdown_front(
+            [(0.10, 0.05, -0.20), (0.20, 0.08, -0.40), beyond]
+        )
+        # Run test.
+        actual = nvutils.hypervolume(front, "drawdown")
+        actual_beyond = nvutils.hypervolume(
+            _get_drawdown_front([beyond]), "drawdown"
+        )
+        # Check outputs.
+        self.assertAlmostEqual(actual, 0.0294)
+        self.assertEqual(actual_beyond, 0.0)
 
 
 # #############################################################################
@@ -2859,6 +3047,27 @@ class Test_load_or_run_fronts(hunitest.TestCase):
             self.helper(returns, objective="cvar")
         # Check outputs.
         self.assertEqual(len(os.listdir(self.get_scratch_space())), 4)
+
+    def test5(self) -> None:
+        """
+        Test that a three-loss run is cached under its own name.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        expected = nvutils.run_optimizer(
+            "NGOpt", returns, 20, 10, 0, objective="drawdown"
+        )
+        # Run test.
+        actual = self.helper(returns, objective="drawdown")
+        # Check outputs.
+        for name in os.listdir(self.get_scratch_space()):
+            self.assertTrue(
+                name.startswith("NGOpt_drawdown_budget20_cost10_seed0_")
+            )
+        for table, table_expected in zip(actual, expected):
+            pd.testing.assert_frame_equal(
+                table, table_expected, check_dtype=False
+            )
 
 
 # #############################################################################
@@ -4803,6 +5012,323 @@ class Test_cell2_2_get_min_variance_table(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_cell3_1_plot_softmax
+# #############################################################################
+
+
+class Test_cell3_1_plot_softmax(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell3_1_plot_softmax()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the raw bars, the weight bars at each scale, and the cap line.
+        """
+        # Prepare inputs.
+        # At scale 1, the exponentials are 1, 2, and 3, so the weights are 1/6,
+        # 1/3, and 1/2; at scale 0, all are 1/3.
+        x = np.log([1.0, 2.0, 3.0])
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell3_1_plot_softmax(x, [0.0, 1.0], ["A", "B", "C"])
+        # Check outputs.
+        ax_raw, ax_weights = plt.gcf().axes
+        np.testing.assert_allclose(
+            [bar.get_height() for bar in ax_raw.patches], x
+        )
+        np.testing.assert_allclose(
+            [bar.get_height() for bar in ax_weights.patches],
+            [1 / 3, 1 / 3, 1 / 3, 1 / 6, 1 / 3, 1 / 2],
+        )
+        self.assertEqual(
+            [text.get_text() for text in ax_weights.get_legend().get_texts()],
+            [
+                "40% cap",
+                "scale 0: largest 33.3%, smallest 33.33%",
+                "scale 1: largest 50.0%, smallest 16.67%",
+            ],
+        )
+        np.testing.assert_allclose(ax_weights.lines[0].get_ydata(), [0.4, 0.4])
+
+
+# #############################################################################
+# Test_cell3_2_get_loss_table
+# #############################################################################
+
+
+class Test_cell3_2_get_loss_table(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell3_2_get_loss_table()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the losses, gross return, and turnover at two costs.
+        """
+        # Prepare inputs.
+        # The two days of `Test_portfolio_losses`: a 50/50 portfolio drifts
+        # to 55/45 on day 1 and trades 0.1 back on day 2, the first of a
+        # month. Its gross returns are [0, 0.02].
+        returns = pd.DataFrame(
+            {"A": [0.10, 0.03], "B": [-0.10, 0.01]},
+            index=pd.DatetimeIndex(["2020-01-31", "2020-02-03"]),
+        )
+        portfolios = {"half": np.array([0.5, 0.5])}
+        # Prepare outputs.
+        # - Volatility: sqrt(0.0002 * 252) = 0.224499 at both costs
+        # - Return loss: -0.01 * 252 at 0 bps; -0.0095 * 252 at 100 bps
+        # - Gross return 0.01 * 252 = 2.52; turnover 0.1 in 2 / 252 years
+        expected = """
+                            volatility_loss  return_loss  gross_return  turnover_per_year
+        portfolio cost_bps
+        half      0.0              0.224499    -2.520000      2.520000          12.600000
+                  100.0            0.224499    -2.394000      2.520000          12.600000
+        """
+        # Run test.
+        actual = nvutils.cell3_2_get_loss_table(
+            returns, portfolios, [0.0, 100.0]
+        )
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell3_3_get_cap_table
+# #############################################################################
+
+
+class Test_cell3_3_get_cap_table(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell3_3_get_cap_table()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the room under the cap of vectors, portfolios, and folds.
+        """
+        # Prepare inputs.
+        raw_vectors = {
+            "flat": np.zeros(3),
+            "sharp": np.log([1.0, 2.0, 3.0]),
+        }
+        portfolios = {"60/40": np.array([0.6, 0.4])}
+        min_variance_table = pd.DataFrame(
+            {"top_asset": ["IEF", "TLT"], "top_weight": [0.7, 0.35]},
+            index=pd.Index([2011, 2012], name="test_year"),
+        )
+        # Prepare outputs.
+        # 0.40 minus the largest weight: 1/3, 1/2, 0.6, 0.7, and 0.35.
+        expected = """
+                                room_under_cap
+        flat                          0.066667
+        sharp                        -0.100000
+        60/40                        -0.200000
+        min variance 2011 (IEF)      -0.300000
+        min variance 2012 (TLT)       0.050000
+        """
+        # Run test.
+        actual = nvutils.cell3_3_get_cap_table(
+            raw_vectors, portfolios, min_variance_table
+        )
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell4_1_get_candidates
+# #############################################################################
+
+
+class Test_cell4_1_get_candidates(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell4_1_get_candidates()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the candidates are the seeded space's samples, decoded.
+        """
+        # Prepare inputs.
+        tickers = ["A", "B", "C"]
+        # Run test.
+        actual = nvutils.cell4_1_get_candidates(tickers, 3, num_candidates=4)
+        # Check outputs.
+        self.assertEqual(
+            list(actual.columns), ["rebal", "room_under_cap", *tickers]
+        )
+        self.assertEqual(len(actual), 4)
+        # The same draws from a fresh space with the same seed.
+        space = nvutils.make_parametrization(3, 3)
+        for _, row in actual.iterrows():
+            value = space.sample().value
+            weights = nvutils.to_weights(value["weights"])
+            self.assertEqual(row["rebal"], value["rebal"])
+            np.testing.assert_allclose(
+                row[tickers].to_numpy(dtype=float), weights
+            )
+            self.assertAlmostEqual(row["room_under_cap"], 0.40 - weights.max())
+        pd.testing.assert_frame_equal(
+            actual, nvutils.cell4_1_get_candidates(tickers, 3, num_candidates=4)
+        )
+        self.assertFalse(
+            actual.equals(
+                nvutils.cell4_1_get_candidates(tickers, 4, num_candidates=4)
+            )
+        )
+
+
+# #############################################################################
+# Test_cell4_2_get_budget_table
+# #############################################################################
+
+
+class Test_cell4_2_get_budget_table(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell4_2_get_budget_table()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test one row per budget, from the run of that budget.
+        """
+        # Prepare inputs.
+        returns = _get_random_returns()
+        # Budget -> front points, as in `Test_hypervolume_2d`.
+        points = {10: [_B, _C], 20: [_B, _E, _C]}
+        calls = []
+
+        def load_fronts(
+            name: str,
+            train: pd.DataFrame,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            *,
+            cache_dir: str,
+        ) -> Tuple[str, pd.DataFrame]:
+            calls.append((name, budget, cost_bps, seed, cache_dir))
+            _ = train
+            front = pd.DataFrame(
+                points[budget], columns=["volatility", "net_return"]
+            )
+            return f"history {budget}", front
+
+        # Prepare outputs.
+        # - [B, C]: 0.0341 * 0.1725 + 0.2689 * 0.2189 = 0.06474446
+        # - [B, E, C]: 0.0030 * 0.1725 + 0.0311 * 0.2200 + 0.2689 * 0.2200 =
+        #   0.0665175, since C's return is below E's
+        expected = """
+                front_size  hypervolume  min_volatility  max_volatility  max_net_return
+        budget
+        10               2     0.064744          0.0970          0.1311          0.1189
+        20               3     0.066518          0.0970          0.1311          0.1200
+        """
+        # Run test.
+        with umock.patch.object(
+            nvutils, "load_or_run_fronts", side_effect=load_fronts
+        ):
+            table, runs = nvutils.cell4_2_get_budget_table(
+                returns,
+                [10, 20],
+                name="RandomSearch",
+                cost_bps=25.0,
+                seed=3,
+                cache_dir="cache",
+            )
+        # Check outputs.
+        self.assert_equal(
+            table.to_string(
+                formatters={
+                    "hypervolume": "{:.6f}".format,
+                    "min_volatility": "{:.4f}".format,
+                    "max_volatility": "{:.4f}".format,
+                    "max_net_return": "{:.4f}".format,
+                }
+            ),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        self.assertEqual(
+            calls,
+            [
+                ("RandomSearch", 10, 25.0, 3, "cache"),
+                ("RandomSearch", 20, 25.0, 3, "cache"),
+            ],
+        )
+        self.assertEqual(runs[20][0], "history 20")
+
+
+# #############################################################################
+# Test_cell4_2_plot_candidates
+# #############################################################################
+
+
+class Test_cell4_2_plot_candidates(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell4_2_plot_candidates()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the gray candidates, the front by frequency, and the labels.
+        """
+        # Prepare inputs.
+        history = pd.DataFrame(
+            {"volatility": [0.10, 0.20, 0.15], "net_return": [0.05, 0.09, 0.04]}
+        )
+        front = pd.DataFrame(
+            {
+                "volatility": [0.10, 0.20],
+                "net_return": [0.05, 0.09],
+                "rebal": ["annual", "monthly"],
+            }
+        )
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell4_2_plot_candidates(history, front, 2023)
+        # Check outputs.
+        ax = plt.gca()
+        gray, monthly, quarterly, annual = ax.collections
+        np.testing.assert_allclose(gray.get_offsets(), history.to_numpy())
+        np.testing.assert_allclose(monthly.get_offsets(), [[0.20, 0.09]])
+        self.assertEqual(len(quarterly.get_offsets()), 0)
+        np.testing.assert_allclose(annual.get_offsets(), [[0.10, 0.05]])
+        self.assertEqual(
+            [text.get_text() for text in ax.get_legend().get_texts()],
+            [
+                "3 evaluated candidates",
+                "front, monthly (1 point)",
+                "front, quarterly (0 points)",
+                "front, annual (1 point)",
+            ],
+        )
+        self.assertEqual(
+            ax.get_title(),
+            "Training window 2018-2022: 2 of 3 candidates are on the front",
+        )
+
+
+# #############################################################################
 # Test_cell4_3_get_hypervolume_table
 # #############################################################################
 
@@ -6003,6 +6529,34 @@ class Test_cell7_1_get_selectors(hunitest.TestCase):
             ],
         )
 
+    def test2(self) -> None:
+        """
+        Test that `rules` replaces the rules of Cell 7.1.
+        """
+        # Prepare inputs.
+        calls = []
+
+        def make_selector(*args: Any, **kwargs: Any) -> str:
+            _ = args
+            calls.append((kwargs["objective"], kwargs["ratio"]))
+            return "select"
+
+        # Run test.
+        with umock.patch.object(
+            nvutils, "make_front_selector", side_effect=make_selector
+        ):
+            actual = nvutils.cell7_1_get_selectors(rules=nvutils.CELL7_2_RULES)
+        # Check outputs.
+        self.assertEqual(list(actual), list(nvutils.CELL7_2_RULES))
+        self.assertEqual(
+            calls,
+            [
+                ("volatility", nvutils.sharpe_ratio),
+                ("drawdown", nvutils.sharpe_ratio),
+                ("drawdown", nvutils.calmar_ratio),
+            ],
+        )
+
 
 # #############################################################################
 # Test_cell7_1_get_fold_picks
@@ -6398,6 +6952,282 @@ class Test_cell7_1_plot_fronts(hunitest.TestCase):
         )
         np.testing.assert_allclose(ax_weights.lines[0].get_ydata(), [0.4, 0.4])
         np.testing.assert_allclose(ax_weights.get_ylim(), [0.0, 0.55])
+
+
+# #############################################################################
+# Test_cell7_2_get_fold_picks
+# #############################################################################
+
+
+class Test_cell7_2_get_fold_picks(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_2_get_fold_picks()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the drawdown of the two-loss front, and each rule's pick.
+        """
+        # Prepare inputs.
+        returns, front = _get_skew_inputs()
+        objectives = []
+
+        def load_fronts(
+            name: str,
+            train: pd.DataFrame,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            *,
+            objective: str,
+            cache_dir: str,
+        ) -> Tuple[None, pd.DataFrame]:
+            _ = name, train, budget, cost_bps, seed, cache_dir
+            objectives.append(objective)
+            # The loss columns are decoys; the three-loss front lists Y first.
+            decoys = {
+                column: [0.5, 0.6]
+                for column in nvutils.OBJECTIVE_COLUMNS[objective]
+            }
+            loaded = front.assign(**decoys)
+            if objective == "drawdown":
+                loaded = loaded.iloc[::-1].reset_index(drop=True)
+            return None, loaded
+
+        # Run test.
+        with umock.patch.object(
+            nvutils, "load_or_run_fronts", side_effect=load_fronts
+        ):
+            fronts, picks = nvutils.cell7_2_get_fold_picks(
+                returns, 0.0, cost_bps=0.0
+            )
+        # Check outputs.
+        self.assertEqual(objectives, ["volatility", "drawdown"])
+        # Over 4 days, each asset's deepest fall is its worst day: 0.011 for
+        # X and 0.009 for Y.
+        np.testing.assert_allclose(
+            fronts["volatility"]["max_drawdown"], [-0.011, -0.009]
+        )
+        # The Sharpe picks Y, row 1 of the two-loss front and row 0 of the
+        # three-loss one; the Calmar ratio, 0.504 / 0.011 against
+        # 0.378 / 0.009, picks X, row 1 of the three-loss front.
+        actual = "\n".join(
+            f"{label}: {pick.name} {pick.index[-1]} {pick.iloc[-1]:.6f}"
+            for label, pick in picks.items()
+        )
+        expected = """
+        2 losses, Sharpe: 1 train_sharpe 3.401680
+        3 losses, Sharpe: 0 train_sharpe 3.401680
+        3 losses, Calmar: 1 train_calmar_ratio 45.818182
+        """
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_cell7_2_compare_folds
+# #############################################################################
+
+
+class Test_cell7_2_compare_folds(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_2_compare_folds()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test front sizes, three-loss volumes, and the first optimizer's picks.
+        """
+        # Prepare inputs.
+        # With 1 training year, the test years are 2011 and 2012.
+        returns, rf_monthly = _get_walk_forward_inputs()
+        # The points of `Test_hypervolume.test2`.
+        p1, p2 = (0.10, 0.05, -0.20), (0.20, 0.08, -0.40)
+        fronts = {
+            ("NGOpt", "volatility"): pd.DataFrame(
+                {"volatility": [0.1, 0.2, 0.3]}
+            ),
+            ("NGOpt", "drawdown"): _get_drawdown_front([p1, p2]),
+            ("RandomSearch", "volatility"): pd.DataFrame({"volatility": [0.1]}),
+            ("RandomSearch", "drawdown"): _get_drawdown_front([p2]),
+        }
+
+        def load_fronts(
+            name: str,
+            train: pd.DataFrame,
+            budget: int,
+            cost_bps: float,
+            seed: int,
+            *,
+            objective: str,
+            cache_dir: str,
+        ) -> Tuple[None, pd.DataFrame]:
+            self.assertEqual((budget, cost_bps, seed), (7, 25.0, 3))
+            _ = train, cache_dir
+            return None, fronts[(name, objective)]
+
+        pick_calls = []
+
+        def get_fold_picks(
+            train: pd.DataFrame, rf_train: float, **kwargs: Any
+        ) -> Tuple[None, Dict[str, pd.Series]]:
+            pick_calls.append((sorted(set(train.index.year)), kwargs["name"]))
+            pick = pd.Series(
+                {"rebal": "annual", "max_drawdown": -0.1, "A": 0.3, "B": 0.7}
+            )
+            return None, {label: pick for label in nvutils.CELL7_2_RULES}
+
+        # Prepare outputs.
+        # NGOpt's volume is P1 and P2's union, 0.0294; RandomSearch's is P2's
+        # box, 0.0144.
+        expected = """
+                   NGOpt_size_2  NGOpt_size_3  NGOpt_volume_3  RandomSearch_size_2  RandomSearch_size_3  RandomSearch_volume_3
+        test_year
+        2011                  3             2          0.0294                    1                    1                 0.0144
+        2012                  3             2          0.0294                    1                    1                 0.0144
+        """
+        # Run test.
+        with (
+            umock.patch.object(
+                nvutils, "load_or_run_fronts", side_effect=load_fronts
+            ),
+            umock.patch.object(
+                nvutils, "cell7_2_get_fold_picks", side_effect=get_fold_picks
+            ),
+        ):
+            table, picks = nvutils.cell7_2_compare_folds(
+                returns,
+                rf_monthly,
+                budget=7,
+                cost_bps=25.0,
+                seed=3,
+                num_train_years=1,
+            )
+        # Check outputs.
+        self.assert_equal(
+            table.to_string(float_format="{:.4f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        # Only the first optimizer is picked from, once per fold.
+        self.assertEqual(pick_calls, [([2010], "NGOpt"), ([2011], "NGOpt")])
+        self.assertEqual(len(picks), 6)
+        self.assertEqual(
+            picks.loc[(2011, "3 losses, Calmar")].tolist(),
+            ["annual", -0.1, 0.3, 0.7],
+        )
+
+
+# #############################################################################
+# Test_cell7_2_get_summary
+# #############################################################################
+
+
+class Test_cell7_2_get_summary(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_2_get_summary()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the means, the worst drawdown of the whole path, and the wealth.
+        """
+        # Prepare inputs.
+        index = pd.DatetimeIndex(
+            ["2011-03-01", "2011-03-02", "2012-05-01", "2012-05-02"]
+        )
+        daily = {
+            "s1": pd.DataFrame({"net": [0.10, -0.05, 0.02, -0.01]}, index=index),
+            "s2": pd.DataFrame({"net": [0.0, -0.02, -0.02, 0.01]}, index=index),
+        }
+        metrics = pd.DataFrame(
+            [[0.5, 1.5, -0.05, -0.01], [1.0, -0.5, -0.01, -0.02]],
+            index=pd.Index([2011, 2012], name="test_year"),
+            columns=pd.MultiIndex.from_product(
+                [["sharpe", "max_drawdown"], ["s1", "s2"]],
+                names=["metric", "strategy"],
+            ),
+        )
+        # Prepare outputs.
+        # - s1: wealth 1.10, 1.045, 1.0659, 1.055241: the deepest fall is
+        #   1.045 / 1.10 - 1 = -0.05
+        # - s2: wealth 1, 0.98, 0.9604, 0.970004: a fall of -0.0396 that spans
+        #   both test years, deeper than either year's
+        expected = """
+                  sharpe  max_drawdown  worst_drawdown  final_wealth
+        strategy
+        s1        0.7500       -0.0300         -0.0500        1.0552
+        s2        0.5000       -0.0150         -0.0396        0.9700
+        """
+        # Run test.
+        actual = nvutils.cell7_2_get_summary(metrics, daily)
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.4f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_cell7_2_plot_projections
+# #############################################################################
+
+
+class Test_cell7_2_plot_projections(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell7_2_plot_projections()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test three projections, each colored by the third loss, and the picks.
+        """
+        # Prepare inputs.
+        front = _get_drawdown_front([(0.10, 0.05, -0.20), (0.20, 0.08, -0.40)])
+        picks = {
+            "pick 1": pd.Series(
+                {"volatility": 0.10, "net_return": 0.05, "max_drawdown": -0.20}
+            ),
+            "pick 2": pd.Series(
+                {"volatility": 0.15, "net_return": 0.06, "max_drawdown": -0.10}
+            ),
+        }
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell7_2_plot_projections(front, picks, 2023)
+        # Check outputs.
+        fig = plt.gcf()
+        # Three panels, each with a colorbar.
+        self.assertEqual(len(fig.axes), 6)
+        vol, ret, depth = [0.10, 0.20], [0.05, 0.08], [0.20, 0.40]
+        # Panel -> (x, y, color) of the front, and (x, y) of pick 2.
+        expected = [
+            (vol, ret, depth, (0.15, 0.06)),
+            (depth, ret, vol, (0.10, 0.06)),
+            (vol, depth, ret, (0.15, 0.10)),
+        ]
+        # The panels come first, then their colorbars.
+        for ax, (x, y, color, pick) in zip(fig.axes[:3], expected):
+            points, _, pick2 = ax.collections
+            np.testing.assert_allclose(
+                points.get_offsets(), np.column_stack([x, y])
+            )
+            np.testing.assert_allclose(points.get_array(), color)
+            np.testing.assert_allclose(pick2.get_offsets(), [pick])
+        self.assertEqual(
+            [text.get_text() for text in fig.axes[0].get_legend().get_texts()],
+            ["pick 1", "pick 2"],
+        )
+        self.assertEqual(
+            fig.get_suptitle(),
+            "The three-loss front of 2018-2022 (2 points), seen from three sides",
+        )
 
 
 # #############################################################################

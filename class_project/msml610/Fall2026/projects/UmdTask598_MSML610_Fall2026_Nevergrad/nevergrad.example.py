@@ -472,7 +472,318 @@ print(f"Min variance beats equal weight in {mv_wins} of {len(baseline_table)} ye
 hintros.print_obj_info(utils.get_baseline_table)
 
 # %% [markdown]
+# # Part 3: Cost-Aware Objectives and the 40% Cap
+
+# %% [markdown]
+# ## Cell 3.1: Map Any Vector to Long-Only Weights
+#
+# **Goal**
+# - Show how the optimizer can search over unconstrained real numbers, while a
+#   portfolio needs weights that are >= 0 and sum to 1 (long-only, fully
+#   invested)
+# - The softmax maps any vector `x` to such weights: $w_i = e^{x_i} / \sum_j
+#   e^{x_j}$
+# - Note the caveat: the softmax can bring a weight close to 0, never to 0
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `raw_vector`: one random real number per ETF, with seed 0
+#   - `scales`: the factors that multiply it, from 0 (flat) to 3 (sharp)
+#
+# - Panels
+#   - `Raw vector`: bars of the 9 unconstrained values
+#   - `Weights`: the softmax weights at each scale, with the 40% cap as a
+#     dashed line
+#   - `Weights table`: the numbers behind the bars, and the sum of each column
+
+# %%
+# Map one random vector to weights at three scales.
+
+tickers = list(returns.columns)
+raw_vector = np.random.default_rng(0).normal(size = len(tickers))
+scales = [0.0, 1.0, 3.0]
+softmax_table = pd.DataFrame({f"scale {scale:g}": utils.to_weights(scale * raw_vector) for scale in scales},
+                             index = tickers)
+
+utils.cell3_1_plot_softmax(raw_vector, scales, tickers)
+display(softmax_table.round(4))
+print("Sums: " + ", ".join(f"{column} {total:.6f}" for column, total in softmax_table.sum().items()) + ".")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the `scale 0` column
+#   - Observe 11.11% for every ETF: with all values equal, the softmax gives
+#     equal weights, whatever the vector
+# - Read the `scale 3` column
+#   - Observe GLD, the largest raw value, take 61.9%, above the 40% cap, while
+#     DBC, the smallest, keeps 0.15%: small, never 0
+# - Read the sums
+#   - Observe 1.000000 at every scale: any vector the optimizer proposes is a
+#     valid long-only portfolio, so the search needs no other bounds
+#   - The cap is the one rule the softmax does not enforce: Cell 3.3 adds it
+
+# %% [markdown]
+# **Implementation** `utils.to_weights(x)`
+# - Subtracts the largest value before taking the exponential: the weights do
+#   not change, and large values do not overflow
+# - Divides by the sum, so the weights add up to 1
+
+# %%
+hintros.print_obj_info(utils.to_weights)
+
+# %% [markdown]
+# ## Cell 3.2: Two Losses: Volatility and Net Return
+#
+# **Goal**
+# - Compute the two losses of a portfolio on a training window, `[volatility,
+#   -net_return]`, both minimized: low risk and high return after costs pull
+#   against each other
+# - Builds on Cell 2.1: the cost comes from the turnover of the same
+#   simulator
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year`: its training window holds the 5 years before it
+#   - Three portfolios, rebalanced monthly: equal weight, min variance of Cell
+#     2.2, and 60% SPY / 40% IEF
+#   - Two costs: `cost_bps` of Cell 2.1, and 50 basis points
+#
+# - Panels
+#   - `Loss table`: per portfolio and cost, the two losses, the gross return
+#     before costs, and the turnover a year
+
+# %%
+# Score three portfolios with the two losses on one training window.
+
+test_year = 2023
+
+train, _ = utils.split_fold(returns, test_year)
+portfolios = {
+    "equal weight": utils.equal_weights(len(tickers)),
+    "min variance": utils.min_variance_weights(train),
+    "60/40 SPY/IEF": np.array([{"SPY": 0.6, "IEF": 0.4}.get(ticker, 0.0) for ticker in tickers]),
+}
+loss_table = utils.cell3_2_get_loss_table(train, portfolios, [cost_bps, 50.0])
+
+print(f"Training window {train.index[0].date()} to {train.index[-1].date()}, rebalanced monthly.")
+display(loss_table.round(4))
+
+# %% [markdown]
+# **Guided usage**
+# - Compare equal weight with min variance
+#   - Observe the volatility loss fall from 0.1106 to 0.0576, and the return
+#     loss rise from -0.0394 to -0.0134: lower risk for a lower return, the
+#     trade-off of Cell 1.2 as two numbers
+# - Compare 60/40 with equal weight
+#   - Observe more risk (0.1270) and more return (6.44% after costs): no
+#     portfolio here is best on both losses, so there is no single best
+#     portfolio, only a front
+# - Raise the cost from 10 to 50 basis points
+#   - Observe the volatility loss unchanged: costs never change the risk
+#   - Observe the return loss rise by 0.004 times the turnover, e.g., from
+#     -0.0394 to -0.0382 for equal weight, which trades 0.31 of the portfolio a
+#     year: the net return is the gross return minus the cost times the
+#     turnover, exactly
+
+# %% [markdown]
+# **Implementation** `utils.portfolio_losses(weights, rebal_freq,
+# train_returns, cost_bps)`
+# - Computes the volatility as $\sqrt{w^T \Sigma w} \cdot \sqrt{252}$, from the
+#   daily covariance $\Sigma$ of the training window
+# - Computes the net return as the yearly mean of the net daily returns of
+#   `simulate_portfolio()`, at the portfolio's own frequency and cost
+# - Returns `[volatility, -net_return]`: Nevergrad minimizes every loss, so the
+#   return enters with its sign flipped
+# - `cell3_2_get_loss_table()` scores each portfolio at each cost, and adds
+#   the gross return and turnover of the same path without costs
+
+# %%
+hintros.print_obj_info(utils.portfolio_losses)
+
+# %% [markdown]
+# ## Cell 3.3: The 40% Cap as a Cheap Constraint
+#
+# **Goal**
+# - Express the cap the way Nevergrad expects: a function of a candidate that
+#   returns a number `>= 0` when the constraint holds
+# - See which portfolios the cap rejects
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - The three softmax vectors of Cell 3.1, 60/40 SPY/IEF of Cell 3.2, and
+#     the min variance portfolio of each fold, from the table of Cell 2.2
+#
+# - Panels
+#   - `Cap table`: the room under the cap, `0.40 - max(weights)`, of each
+#     portfolio: negative means rejected
+
+# %%
+# Measure the room under the 40% cap: >= 0 means allowed.
+
+min_variance_table = utils.cell2_2_get_min_variance_table(returns)
+cap_table = utils.cell3_3_get_cap_table({f"softmax, scale {scale:g}": scale * raw_vector for scale in scales},
+                                        {"60/40 SPY/IEF": portfolios["60/40 SPY/IEF"]},
+                                        min_variance_table)
+
+display(cap_table.round(3))
+print(f"Rejected: {(cap_table['room_under_cap'] < 0).sum()} of {len(cap_table)}. Min variance puts "
+      f"{min_variance_table['top_weight'].min():.1%} to {min_variance_table['top_weight'].max():.1%} in one ETF.")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the softmax rows
+#   - Observe +0.289 at scale 0, where every weight is 1/9, and -0.219 at scale
+#     3, where GLD holds 61.9%: the cap rejects the sharp vector
+# - Read the min variance rows
+#   - Observe a negative room in every fold: IEF takes 61-82% of the
+#     lowest-risk portfolio, which is why the min variance baseline was left
+#     uncapped in Part 2; under the cap it would be a different portfolio
+#   - Observe 60/40 rejected too, by its 60% of SPY
+# - The cap is checked before a candidate is scored: Cell 4.2 shows that none
+#   of 10,000 evaluated candidates breaks it
+
+# %% [markdown]
+# **Implementation** `utils.cap_constraint(value)`
+# - Decodes the weights with `to_weights()` and returns `0.40 - max(weights)`
+# - Nevergrad's `register_cheap_constraint()` treats a float `>= 0` as
+#   satisfied, so the room under the cap is the natural value to return
+# - Is registered on the search space of Cell 4.1; "cheap" means it runs
+#   before the losses, so a rejected candidate costs no simulation
+
+# %%
+hintros.print_obj_info(utils.cap_constraint)
+
+# %% [markdown]
 # # Part 4: Pareto Fronts With Nevergrad
+
+# %% [markdown]
+# ## Cell 4.1: Search Space Over Weights and Rebalancing
+#
+# **Goal**
+# - Build the search space of the portfolio problem: an `ng.p.Dict` of
+#   `weights` (an `ng.p.Array` of 9 real numbers, mapped by the softmax of Cell
+#   3.1) and `rebal` (an `ng.p.Choice` of three frequencies), with the cap of
+#   Cell 3.3 registered on it
+# - Seed the space's own random generator before its first use, so the runs
+#   reproduce
+# - The same parts as Cells 2.1-2.6 and 4.2 of `nevergrad.API.ipynb`, on the
+#   real problem
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - A seed of 0, then of 1
+#
+# - Panels
+#   - `Candidates`: 5 candidates drawn from the space, decoded to their
+#     frequency, room under the cap, and weights
+#   - `Comments`: the dimension of the space, and whether the same seed gives
+#     the same candidates
+
+# %%
+# Build the seeded search space and draw five candidates from it.
+
+param = utils.make_parametrization(len(tickers), 0)
+candidate_table = utils.cell4_1_get_candidates(tickers, 0)
+
+print(f"The search space has {param.dimension} dimensions.")
+display(candidate_table.round(3))
+print(f"Same seed again, same candidates: {candidate_table.equals(utils.cell4_1_get_candidates(tickers, 0))}; "
+      f"seed 1, same candidates: {candidate_table.equals(utils.cell4_1_get_candidates(tickers, 1))}.")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the dimension
+#   - Observe 12: the 9 raw values of the weights, and 3 scores of the
+#     `Choice`, whose highest score picks the frequency
+# - Read the `room_under_cap` column
+#   - Observe 2 of the 5 candidates over the cap (SPY 40.7%, VNQ 42.4%):
+#     sampling ignores the constraint; the optimizer's `ask()` enforces it
+# - Read the comments
+#   - Observe the same candidates for the same seed, and others for seed 1:
+#     the seed sits on the space, so no other random draw can change a run
+
+# %% [markdown]
+# **Implementation** `utils.make_parametrization(num_assets, seed)`
+# - Composes `ng.p.Dict`, `ng.p.Array`, and `ng.p.Choice`
+# - Registers `cap_constraint()` with `register_cheap_constraint()`
+# - Seeds the space's own generator with `random_state.seed()`, not NumPy's
+#   global one, which anything else in the process could also draw from
+# - `cell4_1_get_candidates()` draws with `sample()` and decodes each candidate
+
+# %%
+hintros.print_obj_info(utils.make_parametrization)
+
+# %% [markdown]
+# ## Cell 4.2: One Fold With the ask/tell Loop
+#
+# **Goal**
+# - Run `NGOpt` on one training window with the `ask`/`tell` loop, telling it
+#   the list of two losses, then read its Pareto front: the candidates that no
+#   other candidate beats on both losses
+# - Check convergence: the front should stop moving as the budget grows
+# - The loop of Part 5 of `nevergrad.API.ipynb`, on the real problem
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year` of Cell 3.2, `cost_bps` of Cell 2.1, seed 0
+#   - Budgets of 1,000, 3,000, and 10,000 evaluations, from the cached runs
+#
+# - Panels
+#   - `Evaluated candidates`: every candidate of the 10,000-evaluation run in
+#     gray, and its front colored by rebalancing frequency
+#   - `Budget table`: per budget, the front size, its hypervolume (the area it
+#     dominates, Cell 4.3), and its range of volatility and return
+#   - `Comments`: how many candidates broke the cap, and the frequencies tried
+
+# %%
+# Load the cached runs of NGOpt on one fold at three budgets.
+
+budget_table, budget_runs = utils.cell4_2_get_budget_table(train, [1000, 3000, utils.MAIN_BUDGET],
+                                                           cost_bps = cost_bps)
+main_history, main_front = budget_runs[utils.MAIN_BUDGET]
+
+utils.cell4_2_plot_candidates(main_history, main_front, test_year)
+display(budget_table.round(4))
+growth = budget_table["hypervolume"].pct_change().dropna()
+print("Hypervolume growth per step: " + ", ".join(f"{value:+.1%}" for value in growth) + ".")
+print(f"Candidates over the cap: {(main_history[tickers].max(axis = 1) > utils.MAX_WEIGHT).sum()} of "
+      f"{len(main_history):,}; frequencies tried: {main_history['rebal'].value_counts().to_dict()}.")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the plot
+#   - Observe the front as the upper-left edge of the gray cloud: for each
+#     volatility, the highest net return any candidate reached
+#   - Observe 81 of its 86 points quarterly, though the candidates tried
+#     quarterly only 4,645 times in 10,000
+# - Read the budget table
+#   - Observe the front fill in, 30, 48, then 86 points, while its hypervolume
+#     grows by only +1.2% and +1.6% per step: far less than the about 8% by
+#     which `NGOpt` beats `RandomSearch` in this fold (Cell 4.3)
+# - Read the comments
+#   - Observe no candidate over the cap: the cheap constraint of Cell 3.3
+#     rejects them inside `ask()`, before any simulation
+
+# %% [markdown]
+# **Implementation** `utils.run_optimizer(name, train_returns, budget,
+# cost_bps, seed)`
+# - Tells the reference point `REFERENCE_LOSSES` first, with
+#   `ng.p.MultiobjectiveReference()`: the worst corner the hypervolume counts
+#   from
+# - Loops `ask()`, decodes the candidate with `to_weights()`, computes
+#   `portfolio_losses()`, and calls `tell()` with the list of two losses; with
+#   two losses, `NGOpt` runs differential evolution (DE)
+# - Returns every candidate and `pareto_front()`, both as tables
+# - `load_or_run_fronts()` caches both tables on disk, under a name that holds
+#   every input; `cell4_2_get_budget_table()` loads one run per budget
+
+# %%
+hintros.print_obj_info(utils.run_optimizer)
 
 # %% [markdown]
 # ## Cell 4.3: NGOpt Versus RandomSearch at Equal Budget
@@ -565,6 +876,67 @@ print(f"NGOpt has the larger hypervolume in {wins} of {len(hypervolumes)} folds.
 
 # %%
 hintros.print_obj_info(utils.hypervolume_2d)
+
+# %% [markdown]
+# ## Cell 4.4: How Close to the Best Possible Front
+#
+# **Goal**
+# - Measure how far the search stops from the best possible front, not only
+#   which optimizer wins
+# - Without trading costs and the rebalancing choice, the problem has a smooth
+#   solution that `scipy` finds directly: the efficient frontier, the lowest
+#   volatility for each target return
+# - Builds on Cell 2.2: the same solver, with a minimum return added
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year` of Cell 4.3, with the 10,000-evaluation fronts of both
+#     optimizers
+#
+# - Panels
+#   - `Frontier and fronts`: the analytic frontier as a black line, with the
+#     fronts of `NGOpt` and `RandomSearch`; every return is before costs
+#   - `Largest gaps`: a vertical line from each optimizer's worst portfolio up
+#     to the frontier
+#   - `Gap table`: the mean and largest gap of each optimizer, in points of
+#     yearly return
+
+# %%
+# Compare both fronts with the analytic frontier of the same window.
+
+train, _ = utils.split_fold(returns, test_year)
+frontier = utils.get_efficient_frontier(train, num_points = 101, max_weight = utils.MAX_WEIGHT)
+frontier_fronts = {name: fronts[name] for name in names}
+
+utils.cell4_4_plot_frontier_gap(frontier_fronts, frontier, train)
+gap_table = pd.DataFrame({name: utils.get_frontier_gap(front, frontier, train).agg(["mean", "max"])
+                          for name, front in frontier_fronts.items()}).T
+print("Gap to the frontier, in points of yearly return:")
+display((100 * gap_table).round(2))
+
+# %% [markdown]
+# **Guided usage**
+# - Read the gap table
+#   - Observe a mean gap of 0.19 points for `NGOpt` against 1.31 for
+#     `RandomSearch`, and largest gaps of 1.10 and 1.94
+# - Look at the low-volatility end of the plot
+#   - Observe the largest gaps there: the frontier is steep, so a small excess
+#     of volatility costs a lot of return
+# - What it checks: the search over weights, one training window at a time
+# - What it does not check: trading costs, the rebalancing choice, and the
+#   test years
+
+# %% [markdown]
+# **Implementation** `utils.get_efficient_frontier(train_returns, num_points,
+# max_weight)`
+# - Solves for the lowest volatility at 101 target returns, under the 40% cap,
+#   with `scipy.optimize.minimize()`
+# - `get_frontier_gap()` interpolates the frontier at each portfolio's
+#   volatility, and returns how far below it the portfolio's return falls
+
+# %%
+hintros.print_obj_info(utils.get_efficient_frontier)
 
 # %% [markdown]
 # # Part 5: Out-of-Sample Evaluation
@@ -1359,3 +1731,197 @@ print(f"RandomSearch picks the same portfolio by Sharpe from both of its fronts 
 
 # %%
 hintros.print_obj_info(utils.cvar)
+
+# %% [markdown]
+# ## Cell 7.2: Maximum Drawdown as a Third Objective
+#
+# **Goal**
+# - Add the maximum drawdown (the deepest fall below a running peak, Cell 5.2)
+#   as a third loss, so the front becomes a surface in three dimensions
+#   - The volatility ignores the order of the days; the drawdown follows the
+#     path, so a long string of losses counts more than the same losses
+#     scattered
+# - With three losses, a portfolio is dominated only if another is no worse on
+#   all three: more portfolios stay on the front
+# - See how picking one point changes with three objectives
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year` of the figure, with `cost_bps` of Cell 5.1, seed 0, and 10,000
+#     evaluations, for both optimizers; the drawdown's reference point is 0.80
+#   - These 30 runs take about 37 minutes in 15 processes: for each candidate,
+#     Nevergrad recomputes the volume of the front, which keeps growing
+#
+# - Three picks per fold
+#   - `2 losses, Sharpe`: the pick of Part 5
+#   - `3 losses, Sharpe`: the same rule on the three-loss front
+#   - `3 losses, Calmar`: the yearly return above the T-bill rate per unit of
+#     drawdown depth, a rule that uses the third loss; its denominator is a
+#     single event per window, the worst fall
+#
+# - Panels
+#   - `Projections`: the three-loss front of `test_year` seen from three sides,
+#     each colored by the third loss, with the three picks
+#   - `Picks table`: the three picks of `test_year`, with their training
+#     drawdown
+#   - `Out-of-sample table`: means over the 15 test years, chained as in Part
+#     5, with the worst drawdown of the whole 2011-2025 path
+#   - `Comments`: the two ends of the front; front sizes and volumes; the
+#     training drawdown of the picks; the lead of the Calmar pick
+
+# %%
+# Rerun the search with three losses, then compare the fronts and the picks.
+
+test_year = 2023
+
+num_missing = utils.fill_fronts_cache(returns, names, [0], [cost_bps], objective = "drawdown")
+train, _ = utils.split_fold(returns, test_year)
+rf_train = utils.annualized_risk_free_rate(utils.split_fold(rf_monthly, test_year)[0])
+drawdown_fronts, drawdown_picks = utils.cell7_2_get_fold_picks(train, rf_train, cost_bps = cost_bps)
+drawdown_table, drawdown_fold_picks = utils.cell7_2_compare_folds(returns, rf_monthly, cost_bps = cost_bps)
+drawdown_selectors = {**utils.cell7_1_get_selectors(rules = utils.CELL7_2_RULES, cost_bps = cost_bps),
+                      **utils.get_baseline_selectors()}
+drawdown_metrics, drawdown_daily = utils.evaluate_out_of_sample(returns, rf_monthly, drawdown_selectors,
+                                                                cost_bps = cost_bps)
+drawdown_summary = utils.cell7_2_get_summary(drawdown_metrics, drawdown_daily)
+
+print(f"Ran {num_missing} missing three-loss optimizations.")
+front_3 = drawdown_fronts["drawdown"]
+utils.cell7_2_plot_projections(front_3, drawdown_picks, test_year)
+display(drawdown_fold_picks.loc[test_year].round(3))
+display(drawdown_summary.round(4))
+# The two ends of the front: the lowest volatility and the shallowest drawdown.
+print("\n".join(f"{label}: volatility {point['volatility']:.1%}, max drawdown {point['max_drawdown']:.1%}, "
+                f"bonds (TLT, IEF, LQD) {point[['TLT', 'IEF', 'LQD']].sum():.0%}, SPY {point['SPY']:.0%}; deepest on "
+                + str(utils.drawdown(utils.simulate_portfolio(train, point[tickers].to_numpy(dtype = float),
+                                                              rebal_freq = point["rebal"],
+                                                              cost_bps = cost_bps)[0]).idxmin().date()) + "."
+                for label, point in [("Lowest volatility", front_3.loc[front_3["volatility"].idxmin()]),
+                                     ("Shallowest drawdown", front_3.loc[front_3["max_drawdown"].idxmax()])]))
+sizes = drawdown_table.filter(like = "_size_").median()
+print("Median front size over the folds, two -> three losses: "
+      + ", ".join(f"{name} {sizes[f'{name}_size_2']:.0f} -> {sizes[f'{name}_size_3']:.0f}" for name in names)
+      + f"; NGOpt's three-loss front is larger in "
+      f"{(drawdown_table['NGOpt_size_3'] > drawdown_table['NGOpt_size_2']).sum()} of {len(drawdown_table)} folds.")
+volume_gap = drawdown_table["NGOpt_volume_3"] / drawdown_table["RandomSearch_volume_3"] - 1
+print(f"NGOpt's three-loss front has the larger volume in {(volume_gap > 0).sum()} of {len(volume_gap)} folds, "
+      f"by {volume_gap.mean():+.1%} on average ({volume_gap.min():+.1%} to {volume_gap.max():+.1%}).")
+train_depth = -drawdown_fold_picks["max_drawdown"].groupby(level = "rule").mean()
+print("Mean training drawdown depth of the picks: "
+      + ", ".join(f"{rule} {depth:.1%}" for rule, depth in train_depth.items()) + ".")
+print("\n".join(
+    f"Test-year {metric}, Calmar pick minus two-loss pick: {lead.mean():+.3f} on average, standard error "
+    f"{lead.std() / np.sqrt(len(lead)):.3f}, higher in {(lead > 0).sum()} of {len(lead)} years; without "
+    f"{lead.abs().idxmax()} ({lead[lead.abs().idxmax()]:+.3f}), {lead.drop(lead.abs().idxmax()).mean():+.3f}."
+    for metric, lead in [(metric, drawdown_metrics[metric]["3 losses, Calmar"]
+                          - drawdown_metrics[metric]["2 losses, Sharpe"]) for metric in ["sharpe", "max_drawdown"]]))
+
+# %% [markdown]
+# **Guided usage**
+# - Read the left panel
+#   - Observe a thick band instead of a line: points below the two-loss edge
+#     stay on the front because no point beats them on all three losses
+# - Read the right panel and the first two comments
+#   - Observe the drawdown against the volatility as a U: the lowest-volatility
+#     portfolio (7.1%, 67% in bonds) fell 16.3%, deepest on 2022-10-20, after
+#     bonds had slid for months; the shallowest-drawdown one (9.1%, 41% in
+#     bonds, 27% SPY) fell 14.7%, deepest on 2020-03-18, the COVID crash. A
+#     mix of both suffered least from either fall
+# - Read the front comments
+#   - Observe the median `NGOpt` front grow from 122 to 204 points, larger in
+#     11 of 15 folds: each run is a new search, so 4 folds end with fewer
+#     points
+#   - Observe `NGOpt`'s volume larger in 15 of 15 folds, by +6.8% on average:
+#     the result of Cell 4.3 holds with three losses
+# - Read the picks
+#   - Observe the Calmar pick shallower on its training window: 9.8% on
+#     average against 11.2% for the two-loss pick, and in 2023 17.4% against
+#     19.8%, with more IEF (9.1%) and less SPY (19.4%)
+# - Read the out-of-sample table and the last comments
+#   - Observe the worst drawdown of the whole path at -19.1% for the Calmar
+#     pick against -21.9%: one number per strategy, from one event, so it has
+#     no error bar
+#   - Observe the yearly drawdowns barely move, +0.002 with a standard error of
+#     0.004, shallower in 9 of 15 years
+#   - Observe a mean Sharpe of 0.874 against 0.969, higher in 10 of 15 years
+#     but -1.644 in 2014: without 2014, +0.016, too small to tell from noise
+#   - Observe the three-loss front picked by Sharpe (0.984) close to the
+#     two-loss pick: the third loss mostly matters through the rule that uses
+#     it
+# - In short, a third loss gives more to choose from, and a pick with shallower
+#   training drawdowns; out of sample, its yearly drawdowns barely change, and
+#   picking by a single worst fall per window costs return in some years
+
+# %% [markdown]
+# **Implementation** `utils.calmar_ratio(returns, rf_annual)`
+# - The yearly return above the T-bill rate per unit of the depth of
+#   `max_drawdown()`
+# - `portfolio_losses(..., objective="drawdown")` appends that depth, from the
+#   simulated net daily returns, as a third loss; `OBJECTIVE_REFERENCES` gives
+#   it a reference of 0.80, above the deepest single-ETF fall in any training
+#   window (VNQ, 73%), and the tables store `max_drawdown` with its own sign
+# - `hypervolume()` measures a front of any number of losses with Nevergrad's
+#   `HypervolumeIndicator`; for two losses it equals `hypervolume_2d()`
+# - `cell7_2_compare_folds()`, `cell7_2_get_summary()`, and
+#   `cell7_2_plot_projections()` build the panels
+
+# %%
+hintros.print_obj_info(utils.calmar_ratio)
+
+# %% [markdown]
+# ## Cell 7.3: Nevergrad, Optuna, and Ax for Hyperparameter Search
+#
+# **Goal**
+# - Compare the three tools from a hyperparameter-search point of view: the
+#   portfolio here plays the role of a model's hyperparameters, and the
+#   training-window losses play the role of validation scores
+# - References: `tutorials/Ax_Multi_Objective_Optimization/` (Ax, Bayesian
+#   optimization) and the Fall 2025 class project
+#   `UmdTask60_Fall2025_Optuna_Customer_Segmentation_Using_Clustering` (Optuna,
+#   TPE); the Optuna rows are checked against Optuna 5.1
+
+# %% [markdown]
+# | | Nevergrad (this notebook) | Optuna | Ax |
+# | :-- | :-- | :-- | :-- |
+# | Search space | Declared up front by composing parameters: `ng.p.Dict` of an `ng.p.Array` and an `ng.p.Choice` (Cell 4.1) | Define-by-run: the objective calls `trial.suggest_float()`, `suggest_int()`, or `suggest_categorical()` as it runs, so the space can depend on earlier choices | Declared up front: `RangeParameterConfig` and choice configs, passed to `Client.configure_experiment()` |
+# | Constraints | `register_cheap_constraint()`: a rule on the candidate, checked inside `ask()` before any evaluation (Cells 3.3 and 4.2: none of 10,000 candidates broke the cap) | `constraints_func` on the TPE or NSGA-II sampler: computed from a finished trial, so an infeasible trial still costs an evaluation | `outcome_constraints` on measured outputs, e.g., `"budget_spent <= ..."` in the Ax tutorial |
+# | Several objectives | `tell()` a list of losses after a reference point, then `pareto_front()` (Cells 4.2 and 4.3); any number of losses (Cell 7.2) | `create_study(directions=[...])`, then `study.best_trials` | `configure_optimization(objective="-a, -b")`, then `get_pareto_frontier()` |
+# | Algorithms | Evolutionary and other black-box methods; `NGOpt` picks one, here differential evolution, because there are two or more losses | TPE (tree-structured Parzen estimators) by default, also NSGA-II and others; pruners stop weak trials early | Bayesian optimization with BoTorch models, after quasi-random Sobol trials |
+# | `ask`/`tell` | `optimizer.ask()` and `optimizer.tell(candidate, losses)` (`run_optimizer()`), or `minimize()` | `study.ask()` and `study.tell(trial, values)`, or `study.optimize(objective, n_trials)` | `client.get_next_trials()` and `client.complete_trial()` |
+# | Cost per suggestion | Small: 10,000 two-loss evaluations take about 50 s here, mostly the simulator; with three losses, the front's bookkeeping grows (Cell 7.2) | Small with TPE | A model is fitted before each batch: suited to tens or hundreds of costly evaluations, as in the tutorial's 100 trials |
+
+# %% [markdown]
+# **Guided usage**
+# - Match each row to its cell in this notebook
+#   - E.g., the `ng.p.Dict` of Cell 4.1 against Optuna's `trial.suggest_*()`
+#     calls and Ax's parameter configs
+# - Read the constraints row with Cell 4.2 in mind
+#   - A cap checked before evaluation costs nothing when a candidate breaks it;
+#     a constraint computed after a trial pays for every rejected candidate
+# - Read the cost row
+#   - This problem has cheap evaluations (a few milliseconds of simulation)
+#     and needs 10,000 per fold and 15 folds: Nevergrad and Optuna's TPE fit
+#     it; Ax fits problems where each evaluation is expensive, such as
+#     training a model, and a few hundred are all one can afford
+
+# %% [markdown]
+# # Summary: What the Results Show
+#
+# - `NGOpt` finds better fronts than `RandomSearch` at an equal budget: a
+#   larger hypervolume on every fold with seed 0 (Cell 4.3), in 223 of 225
+#   (cost, seed, fold) runs (Cell 6.1), and with three losses (Cell 7.2); with
+#   two or more losses, `NGOpt` runs differential evolution
+# - Its picks beat both baselines out of sample: a mean Sharpe of 0.97 against
+#   0.69 (equal weight) and 0.77 (min variance) with seed 0 (Cell 5.2), and
+#   0.985 ± 0.013 across five seeds at 10 basis points (Cell 6.1)
+# - The lead survives the seeds and costs from 0 to 25 basis points, but it is
+#   about one standard error of the 15 test years: a lucky seed is ruled out,
+#   lucky years are not (Cell 6.1)
+# - Simple portfolios that the 40% cap rules out ended 2011-2025 with more
+#   wealth (100% SPY, a 60/40 mix reset each January), but picking them took
+#   hindsight (Cell 5.4)
+# - The bonuses change little: CVaR in place of volatility gives nearly the
+#   same fronts and test-year tails (Cell 7.1); drawdown as a third loss gives
+#   more choice and shallower training drawdowns, but no measurable
+#   out-of-sample gain (Cell 7.2)

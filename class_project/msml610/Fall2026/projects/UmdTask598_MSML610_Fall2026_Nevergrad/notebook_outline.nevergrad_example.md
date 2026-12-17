@@ -260,20 +260,22 @@
 - `Weights`: bars of the softmax output, with the 40% cap as a dashed line
 - `Comments`: sum, smallest and largest weight, and whether the cap holds
 
-**Widgets**
-- `scale`: slider over 0-5 that multiplies a fixed random vector
-- `seed`: integer that picks the random vector
+**Inputs**
+- `raw_vector`: one random value per ETF, with seed 0
+- `scales`: 0, 1, and 3
 
 **Guided usage**
-- Set `scale` to 0
-  - Observe equal weights of 1/9, whatever the vector
-- Raise `scale` toward 5
-  - Observe the weights concentrate until the largest crosses the 40% cap, while
-    the smallest stays above 0
+- Read scale 0
+  - Observe equal weights of 11.11%, whatever the vector
+- Read scale 3
+  - Observe GLD at 61.9%, above the 40% cap, while DBC keeps 0.15%: small,
+    never 0
+- Read the sums
+  - Observe 1.000000 at every scale
 
 **Implementation** `utils.to_weights(x)` (new)
 - Subtracts the maximum before exponentiating, for numerical stability
-- Draws the bars with `cell3_1_plot_softmax(scale, seed)` (new)
+- Draws the bars with `cell3_1_plot_softmax(x, scales, tickers)` (new)
 
 ## Cell 3.2: Two Losses: Volatility and Net Return
 
@@ -283,27 +285,28 @@
 - Builds on Cell 2.1: the cost comes from the turnover of the same simulator
 
 **Plots and their descriptions**
-- `Losses`: bars of the two losses
-- `Comments`: volatility, gross return, annual turnover, and net return
+- `Loss table`: per portfolio and cost, the two losses, the gross return, and
+  the turnover a year
 
-**Widgets**
-- `portfolio`: dropdown with equal weight, min variance, and 60/40 SPY/IEF
-- `test_year`: dropdown that picks the training window
-- `rebal_freq`: dropdown with monthly, quarterly, and annual
-- `cost_bps`: slider over 0-50 basis points
+**Inputs**
+- `test_year`: 2023; equal weight, min variance, and 60/40 SPY/IEF, rebalanced
+  monthly; costs of 10 and 50 basis points
 
 **Guided usage**
-- Switch `portfolio` from equal weight to min variance
-  - Observe the volatility loss fall and the return loss rise: the trade-off of
-    Cell 1.2, now as two numbers
-- Raise `cost_bps`
-  - Observe only the return loss move: costs never change volatility
+- Compare equal weight with min variance
+  - Observe the volatility loss fall from 0.1106 to 0.0576 and the return loss
+    rise from -0.0394 to -0.0134: the trade-off of Cell 1.2, now as two
+    numbers
+- Raise the cost to 50 basis points
+  - Observe only the return loss move, by 0.004 times the turnover: costs never
+    change volatility
 
 **Implementation** `utils.portfolio_losses(weights, rebal_freq, train_returns,
 cost_bps)` (new)
 - Computes the volatility as $\sqrt{w^T \Sigma w} \cdot \sqrt{252}$
 - Computes the net return as the annualized mean of the net daily returns of
   `simulate_portfolio()`
+- `cell3_2_get_loss_table()` (new) scores each portfolio at each cost
 
 ## Cell 3.3: The 40% Cap as a Cheap Constraint
 
@@ -320,7 +323,7 @@ cost_bps)` (new)
 **Guided usage**
 - Read the bar of equal weight
   - Observe +0.29: every weight is 1/9, far below the cap
-- Read the bars of min variance
+- Read the rows of min variance
   - Observe negative values in every fold: IEF takes 61-82%, which is why the
     baseline was left uncapped
 
@@ -328,6 +331,7 @@ cost_bps)` (new)
 - Decodes the weights with `to_weights()` and returns `0.40 - max(weights)`
 - Is registered with `register_cheap_constraint()` on the parametrization of
   Cell 4.1
+- `cell3_3_get_cap_table()` (new) measures the room of each portfolio
 
 # Part 4: Pareto Fronts With Nevergrad
 
@@ -344,20 +348,23 @@ cost_bps)` (new)
   frequency, and cap constraint value
 - `Comments`: number of dimensions, frequency choices, and seed
 
-**Widgets**
-- `seed`: integer seed
+**Inputs**
+- Seeds 0 and 1
 
 **Guided usage**
-- Change `seed`
-  - Observe different candidates
-- Return to the first `seed`
-  - Observe the same candidates as before: the run is reproducible
+- Read the dimension
+  - Observe 12: 9 raw weights and 3 scores of the `Choice`
+- Read the candidates
+  - Observe 2 of 5 over the cap: sampling ignores it; `ask()` enforces it
+- Compare the seeds
+  - Observe the same candidates for the same seed: the run is reproducible
 
 **Implementation** `utils.make_parametrization(num_assets, seed)` (new)
 - Seeds the parametrization's own generator with
   `random_state.seed()`, so other random draws don't change the run
 - Composes `ng.p.Dict`, `ng.p.Array`, and `ng.p.Choice`, then registers
   `cap_constraint()`
+- `cell4_1_get_candidates()` (new) draws and decodes the candidates
 
 ## Cell 4.2: One Fold With the ask/tell Loop
 
@@ -373,17 +380,18 @@ cost_bps)` (new)
   frequency
 - `Comments`: budget, number of front points, and volatility range of the front
 
-**Widgets**
-- `test_year`: dropdown that picks the training window
-- `budget`: dropdown with 1000, 3000, and 10000 evaluations (cached runs)
+**Inputs**
+- `test_year` 2023, budgets of 1,000, 3,000, and 10,000 evaluations (cached
+  runs)
 
 **Guided usage**
-- Raise `budget` from 1000 to 10000
-  - Observe whether the front moves toward lower volatility and higher return,
-    and fills in
-- Compare 3000 with 10000
-  - Check whether the front still moves: it does, by about 1% of hypervolume
-    per tripling, far less than the gap between the two optimizers
+- Read the budget table
+  - Observe the front fill in, 30, 48, then 86 points, while its hypervolume
+    grows by +1.2% and +1.6% per step, far less than the gap between the two
+    optimizers
+- Read the comments
+  - Observe no candidate of 10,000 over the cap: the cheap constraint rejects
+    them inside `ask()`
 
 **Implementation** `utils.run_optimizer(name, train_returns, budget, cost_bps,
 seed)` (new)
@@ -392,6 +400,8 @@ seed)` (new)
 - Optionally sets an upper-bound reference first with
   `ng.p.MultiobjectiveReference`
 - Is cached on disk by `utils.load_or_run_fronts()` (new)
+- `cell4_2_get_budget_table()` and `cell4_2_plot_candidates()` (new) build the
+  panels
 
 ## Cell 4.3: NGOpt Versus RandomSearch at Equal Budget
 
@@ -444,11 +454,11 @@ seed)` (new)
   frontier
 - `Comments`: mean and largest gap of each optimizer, in points of yearly return
 
-**Widgets**
-- `test_year`: dropdown over the 15 folds
+**Inputs**
+- `test_year` of Cell 4.3
 
 **Guided usage**
-- Set `test_year` to `2023`
+- Read the gap table for 2023
   - Observe a mean gap of 0.19 points for `NGOpt` against 1.31 for
     `RandomSearch`, and largest gaps of 1.10 and 1.94
 - Look at the low-volatility end
@@ -784,20 +794,46 @@ rebal_freq)`
 
 **Goal**
 - Add the maximum drawdown as a third loss, so the front becomes a surface in
-  three dimensions
-- See how selecting one point changes with three objectives
+  three dimensions (M7-2, bonus: nothing earlier depends on it)
+- See how selecting one point changes with three objectives: the Sharpe rule
+  of Part 5, and the Calmar ratio, return above the T-bill rate per unit of
+  drawdown depth
+- Rerun `NGOpt` and `RandomSearch` with seed 0, 10 basis points, and 10,000
+  evaluations: 30 runs take about 37 minutes in 15 processes
 
 **Plots and their descriptions**
-- `Front projections`: three 2-D scatter plots of the front, one per pair of
-  objectives
-- `Comments`: number of front points with two and with three objectives
+- `Projections`: the 2023 three-loss front from three sides, each colored by
+  the third loss, with the three picks
+- `Picks table` and `Out-of-sample table`: the 2023 picks, and the means over
+  the 15 test years with the worst drawdown of the whole path
+- `Comments`: the two ends of the front, front sizes and volumes, the training
+  drawdown of the picks, and the Calmar pick's lead
+
+**Inputs**
+- `test_year`, with `cost_bps` of Cell 5.1 and `names` of Cell 6.1
 
 **Guided usage**
-- Compare the number of front points with Cell 4.2
-  - Observe whether more candidates become non-dominated as objectives are added
+- Read the projections
+  - Observe the drawdown against the volatility as a U: the lowest-volatility
+    portfolio (67% bonds) fell 16.3% by 2022-10-20, more than the
+    shallowest-drawdown one (14.7%, 2020-03-18)
+- Compare the number of front points with two and three losses
+  - Observe the median `NGOpt` front grow from 122 to 204 points, and its
+    volume beat `RandomSearch`'s in 15 of 15 folds
+- Read the out-of-sample table
+  - Observe the Calmar pick's shallower training drawdowns (9.8% against
+    11.2%), worst path drawdown (-19.1% against -21.9%), and barely different
+    yearly drawdowns, with a mean Sharpe of 0.874 against 0.969, mostly from
+    2014
 
-**Implementation** `utils.portfolio_losses(..., objectives=...)` (new option)
-- Appends `max_drawdown()` of the simulated training returns to the losses
+**Implementation** `utils.portfolio_losses(..., objective="drawdown")` (new
+option)
+- Appends the depth of `max_drawdown()` of the simulated training returns to
+  the losses, with a reference of 0.80
+- `hypervolume()` (new) measures fronts of any number of losses;
+  `calmar_ratio()` (new) scores the picks
+- `cell7_2_compare_folds()`, `cell7_2_get_summary()`, and
+  `cell7_2_plot_projections()` build the panels
 
 ## Cell 7.3: Nevergrad, Optuna, and Ax for Hyperparameter Search
 
@@ -812,21 +848,27 @@ rebal_freq)`
   - Multi-objective output
   - Algorithms
   - The `ask`/`tell` interface
+  - The cost per suggestion
 - No code cell: the table is the content
 
 **Guided usage**
 - Match each row of the table to the cell of this notebook where it appeared
-  - E.g., the `ng.p.Dict` of Cell 4.1 against a study in Optuna and a search
-    space in Ax
+  - E.g., the `ng.p.Dict` of Cell 4.1 against Optuna's `trial.suggest_*()`
+    calls and Ax's parameter configs
 
 **Implementation** References only
 - `tutorials/Ax_Multi_Objective_Optimization/README.md`
 - The Fall2025 Optuna project in `class_project/msml610/Fall2025/projects/`:
   - `UmdTask60_Fall2025_Optuna_Customer_Segmentation_Using_Clustering/README.md`
+- The Optuna rows are checked against Optuna 5.1
 
 # Summary: What the Results Show
 
-- Final markdown cell with 2-4 standalone takeaways, written once the results
-  of Parts 4-6 exist
-  - Whether Nevergrad beats the baselines out of sample, and by how much
-  - Whether the edge survives the seed noise and the cost levels
+- Final markdown cell with standalone takeaways:
+  - `NGOpt` finds better fronts than `RandomSearch` at an equal budget, with
+    two and three losses
+  - Its picks beat both baselines out of sample, across seeds and costs, but
+    by about one standard error of the test years
+  - Passive portfolios that the cap rules out ended with more wealth, with
+    hindsight
+  - The bonuses change little out of sample
