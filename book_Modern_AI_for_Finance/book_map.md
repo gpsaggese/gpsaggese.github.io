@@ -911,7 +911,7 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
 - `msml610/lectures_source/Lesson10.2-Causal_Inference_for_Time_Series.smd`
   - [5%]: Granger causality, time-varying confounders, feedback loops as tools for
     causal factors
-- `book_springer/lectures_source/Lesson02.2_Integrating_Causality_And_Probability_in_ML.smd`
+- `book_springer/lectures_source/Lesson03.1_Integrating_Causality_And_Probability_in_ML.smd`
   - [5%]: Posteriors vs. point estimates, calibration and conformal prediction
 - `msml610/lectures_source/Lesson02.5-ML_Techniques_Model_Evaluation.smd`
   - [5%]: MSE, RMSE, median-based metrics, train/validation/test splits, bagging and
@@ -1071,7 +1071,7 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
 - `book_springer/lectures_source/Lesson12.1_Complex_Decisions.smd`
   - [20%]: Policy-gradient and actor-critic methods, planning with learned models,
     hierarchical decisions, offline and batch RL
-- `book_springer/lectures_source/Lesson02.3_Integrating_Business_Objective_And_Real_World_Dynamics.smd`
+- `book_springer/lectures_source/Lesson03.2_Integrating_Business_Objective_And_Real_World_Dynamics.smd`
   - [15%]: Decision-focused learning, utility functions, risk preferences, cost
     asymmetries, multi-objective Pareto trade-offs
 - `//notes1/notes/finance.all.txt`
@@ -1362,7 +1362,7 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
     approaches
 - `msml610/lectures_source/Lesson11.2-Probabilistic_deep_learning.smd`
   - [5%]: Calibration of neural networks, conformal prediction for deep models
-- `book_springer/lectures_source/Lesson02.2_Integrating_Causality_And_Probability_in_ML.smd`
+- `book_springer/lectures_source/Lesson03.1_Integrating_Causality_And_Probability_in_ML.smd`
   - [5%]: Calibration and conformal prediction, decision readiness under uncertainty
 - `book_cs_refreshers/lectures_source/Lesson91.Refresher_probability.smd`
   - [5%]: Variance, covariance, and quantiles as the basis for VaR and ES
@@ -1444,7 +1444,7 @@ book_Modern_AI_for_Finance/tutorials/L10_auto_ds/L10_01_auto_ds.ipynb
     robustness with causal models
 - `//notes1/notes/IN_PROGRESS.finance.Advances_in_Financial_ML.de_Prado.2018.md`
   - [10%]: Feature importance for financial ML, substitution effects
-- `book_springer/lectures_source/Lesson02.2_Integrating_Causality_And_Probability_in_ML.smd`
+- `book_springer/lectures_source/Lesson03.1_Integrating_Causality_And_Probability_in_ML.smd`
   - [5%]: Calibration and conformal prediction, decision readiness under uncertainty
 - `//notes1/notes/IN_PROGRESS.finance.Machine_learning_for_asset_managers.de_Prado.2020.md`
   - [5%]: Feature importance analysis

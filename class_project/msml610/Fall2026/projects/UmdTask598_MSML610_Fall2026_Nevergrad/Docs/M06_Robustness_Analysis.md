@@ -44,7 +44,7 @@
 - **Assignee:** @jake
 - **Labels:** `robustness`, `visualization`, `reporting`, `core`
 - **Blocked by:** `M6-1`
-- **Blocks:** `M7-3`, `M8-3`
+- **Blocks:** `M7-3`, `M8-2`
 
 **Due.** Tue Dec 15, 2026.
 

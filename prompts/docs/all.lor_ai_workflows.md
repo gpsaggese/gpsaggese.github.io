@@ -8,7 +8,7 @@
 - The rules that the skills follow are in `<PROMPTS>/lor.rules.md`, with
   `<PROMPTS>` = `/Users/saggese/src/umd_classes1/prompts`
 - The process that a student follows is in
-  [`recommendation_letters.how_to_guide.md`](/policies/recommendation_letters.how_to_guide.md)
+  [`recommendation_letters.how_to_guide.md`](/research_policies/recommendation_letters.how_to_guide.md)
 - Claude writes the letters and fills in the portals
   - The user reviews each letter, one at a time, and submits it in the portal
 - If the guide and the rules disagree, the guide wins, and Claude tells the user
@@ -230,4 +230,4 @@
   `<PROMPTS>/.claude/templates/lor.notes.template.md`,
   `<PROMPTS>/.claude/templates/lor.template.typ`
 - Process for the students:
-  [`recommendation_letters.how_to_guide.md`](/policies/recommendation_letters.how_to_guide.md)
+  [`recommendation_letters.how_to_guide.md`](/research_policies/recommendation_letters.how_to_guide.md)

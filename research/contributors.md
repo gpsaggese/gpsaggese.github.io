@@ -1,6 +1,7 @@
 <!-- toc -->
 
 - [Resources](#resources)
+  * [Project Tags](#project-tags)
   * [Projects](#projects)
     + [Template](#template)
     + [Causal Analysis of Age and Startup Success (CAASS)](#causal-analysis-of-age-and-startup-success-caass)
@@ -43,6 +44,27 @@
 - **Research team**
   - [GP's Research Team](https://docs.google.com/document/d/1tFUVk744hdhFjQhit-hiTzAafCtVTFttr4BR4_H-T5o/edit?tab=t.lht3e226j3g0#heading=h.brba9x13ukfh)
   - [Research projects](https://drive.google.com/drive/folders/1NQB-LgY6Kn8Pw5Hbnp_1yCzN9HgoDIXe)
+
+## Project Tags
+
+- Each issue title starts with `<TAG>: `, and the issue belongs to the GitHub
+  project of its tag
+- [`github_project.lint`](/helpers_root/.claude/skills/github_project.lint/SKILL.md)
+  checks the issues against this table
+
+| Tag | Area | GitHub project |
+| :-- | :-- | :-- |
+| `ADS` | [Auto DS](#auto-ds) | [Agentic_DS](https://github.com/users/gpsaggese/projects/9) |
+| `AISE` | [AI Sw Eng Book](#ai-sw-eng-book) | [AI_Sw_Eng_Book](https://github.com/users/gpsaggese/projects/15) |
+| `Blog` | [Blog tutorials](#blog-tutorials) | [Blogs_Tutorials](https://github.com/users/gpsaggese/projects/12) |
+| `CAASL` | [CAASL](#caasl-causal-analysis-of-agent-skill-and-luck) | [Causal_Analysis_of_Agent_Skill_and_Luck](https://github.com/users/gpsaggese/projects/10) |
+| `CAASS` | [CAASS](#causal-analysis-of-age-and-startup-success-caass) | [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/users/gpsaggese/projects/3) |
+| `Cleanup` |  | [Cleanup](https://github.com/users/gpsaggese/projects/17) |
+| `Noesis` | [Noesis](#noesis) | [Noesis](https://github.com/users/gpsaggese/projects/2) |
+| `Process` | [Process](#process) | [Process](https://github.com/users/gpsaggese/projects/13) |
+| `RS` | [Racket sports](#racket-sports) | [Optimal_strategy_for_racket_sports](https://github.com/users/gpsaggese/projects/4) |
+| (none yet) | [Class projects](#class-projects) | [UMD_Class_Projects_Fall2026](https://github.com/users/gpsaggese/projects/8) |
+| (none yet) | [MCTS / AlphaZero](#mcts--alphazero) | [MCTS_and_Alpha_Zero](https://github.com/users/gpsaggese/projects/7) |
 
 ## Projects
 
@@ -301,6 +323,10 @@
   - [tyrn](https://github.com/tyrn-dev/tyrn)
   - [outreach](https://github.com/tyrn-dev/outreach)
 - **Whitepaper**:
+
+# Bot
+
+gspread@ivory-sentry-453115-b0.iam.gserviceaccount.com
 
 # Contributors
 

@@ -23,7 +23,7 @@
 ### `M9-1` — Final verification & clean-up
 - **Assignee:** @jake
 - **Labels:** `verification`, `qa`
-- **Blocked by:** `M8-1`, `M8-2`, `M8-3`
+- **Blocked by:** `M8-1`, `M8-2`
 - **Blocks:** `M9-2`, `M9-3`
 
 **Due.** Thu Dec 17, 2026.
@@ -31,7 +31,7 @@
 **Context.** Run the full Definition-of-Done gate before recording: everything builds and runs top-to-bottom in the container with fixed seeds, and the PR is clean (§12).
 
 **Deliverables**
-- A clean container rebuild (`--no-cache`); both notebooks run top-to-bottom with no manual steps and fixed seeds.
+- A clean container rebuild (`./docker_build.sh -- --no-cache`); both notebooks run top-to-bottom with no manual steps and fixed seeds.
 - A checklist pass against §12: non-leaking folds; both baselines + both optimizers per fold; fronts non-dominated and ≤ 40% per weight; out-of-sample metrics vs baselines; robustness sweep reported; all six tasks + chosen bonus produce labeled outputs; docs complete (incl. Optuna/Ax comparison).
 - The PR tidied: scoped commits, meaningful messages, `Fixes …#598` line, reviewers added, no stray debug/temp files.
 

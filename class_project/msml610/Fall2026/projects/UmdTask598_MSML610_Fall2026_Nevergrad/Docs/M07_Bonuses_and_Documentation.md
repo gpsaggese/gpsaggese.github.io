@@ -22,7 +22,7 @@
 - **Assignee:** @jake
 - **Labels:** `bonus`, `cvar`, `optimization`
 - **Blocked by:** `M5-3`
-- **Blocks:** `M8-3`
+- **Blocks:** `M8-2`
 
 **Due.** Wed Dec 16, 2026.
 
@@ -44,7 +44,7 @@
 - **Assignee:** @jake
 - **Labels:** `bonus`, `drawdown`, `optimization`
 - **Blocked by:** `M5-3`
-- **Blocks:** `M8-3`
+- **Blocks:** `M8-2`
 
 **Due.** Wed Dec 16, 2026.
 

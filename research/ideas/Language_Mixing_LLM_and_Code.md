@@ -146,3 +146,22 @@
 - Marvin: Python library for LLM-as-function with type annotations
 - Outlines: structured generation library treating the LLM as a typed
   function
+- Dantanarayana et al., _MTP: A Meaning-Typed Language Abstraction for
+  AI-Integrated Programming_. (2025) (https://arxiv.org/abs/2405.08965)
+  - A `by` operator builds the prompt from the names and types in the code
+- Dong et al., _APPL: A Prompt Programming Language for Harmonious Integration
+  of Programs and Large Language Model Prompts_. (2025)
+  (https://arxiv.org/abs/2406.13161)
+  - Embeds prompts into Python functions, with a parallel runtime and tracing
+- Okuda et al., _AskIt: Unified Programming Interface for Programming with
+  Large Language Models_. (2024) (https://arxiv.org/abs/2308.15645)
+  - One typed interface to call an LLM directly or to generate code that does
+    the task, which overlaps with the `compile` step
+- Guss, _ell: The Language Model Programming Library_. (2024)
+  (https://github.com/MadcowD/ell)
+  - `@ell.simple` turns a Python function into an LLM call
+- Mirascope, _Mirascope_. (2023) (https://github.com/Mirascope/mirascope)
+  - `@llm.call` decorator, with typed structured output
+- Collins, _magentic: Seamlessly Integrate LLMs as Python Functions_. (2023)
+  (https://github.com/jackmpcollins/magentic)
+  - `@prompt` decorator, with the return annotation as the output type

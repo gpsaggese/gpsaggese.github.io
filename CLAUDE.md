@@ -89,7 +89,7 @@ working with symlinked files, the actual content lives in `helpers_root/`.
 - **`helpers_root/pytest.ini`**: Test markers and configuration
 - **`helpers_root/pyproject.toml`**: Ruff linting rules (line length 81, Python
   3.11)
-- **`policies/fork_and_pr.how_to_guide.md`**: Fork and PR workflow to
+- **`research_policies/fork_and_pr.how_to_guide.md`**: Fork and PR workflow to
   contribute to this repository
 - **`.gitignore`**: Standard Python/Docker ignore patterns
 
