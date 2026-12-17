@@ -604,7 +604,8 @@ selectors, cost_bps, num_train_years)`
 - `Path table`: as in Cell 5.3
 - `Yearly means`: mean cumulative return, Sharpe, maximum drawdown, and
   turnover over the 15 test years
-- `Comments`: the number of years `NGOpt` has the highest Sharpe of the three
+- `Comments`: the number of years `NGOpt` has the highest Sharpe of the three,
+  and the scores of the 60/40 mix reset to its weights each January 1
 
 **Inputs**
 - `oos_daily`, `metrics`, and `test_metrics` of Cell 5.2
@@ -623,6 +624,8 @@ selectors, cost_bps, num_train_years)`
 - Picks with the `"never"` frequency of `get_rebalance_days()`, so the chained
   test years form one buy-and-hold
 - Reuses `evaluate_out_of_sample()` and the Cell 5.3 helpers
+- `cell5_4_get_annual_reset()` scores the 60/40 selector with `"annual"` in
+  place of `"never"`
 
 # Part 6: Robustness Across Seeds and Costs
 

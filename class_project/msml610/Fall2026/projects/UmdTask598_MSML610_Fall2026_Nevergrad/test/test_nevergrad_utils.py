@@ -5859,6 +5859,58 @@ class Test_cell5_3_plot_cumulative_returns(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_cell5_4_get_annual_reset
+# #############################################################################
+
+
+class Test_cell5_4_get_annual_reset(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell5_4_get_annual_reset()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that 60/40 trades back to its weights on the first day of 2012.
+        """
+        # Prepare inputs.
+        returns, rf_monthly = _get_passive_inputs()
+        # IEF loses 50% instead of gaining it, so the path's worst fall spans
+        # both test years.
+        returns.loc["2011-02-01", "IEF"] = -0.5
+        # Prepare outputs.
+        # 2011 starts at 60/40: +60% (SPY doubles), then -12.5% (IEF loses 50%
+        # on 1/4 of the money), 1.4 in all, with 6/7 in SPY. On 2012-01-03,
+        # trading back to 60/40 is a turnover of 2 * (6/7 - 0.6) = 18/35, which
+        # costs 25 bps * 18/35 = 0.001286, and SPY halves: -30.1286%.
+        # - Final wealth 1.4 * 0.698714 = 0.9782; mean yearly return
+        #   (0.4 - 0.301286) / 2
+        # - Sharpe at the T-bill rate 0.012: 7.352818 in 2011 and -11.228520
+        #   in 2012, from the mean and sample std of the two days
+        # - Yearly drawdowns -0.125 and -0.301286; the whole path falls from
+        #   1.6 to 0.9782, -0.388625, deeper than either year
+        # - Turnover 0 and 18/35
+        expected = """
+        final_wealth         0.978200
+        mean_return          0.049357
+        mean_sharpe         -1.937851
+        mean_max_drawdown   -0.213143
+        worst_drawdown      -0.388625
+        turnover             0.257143
+        """
+        # Run test.
+        actual = nvutils.cell5_4_get_annual_reset(
+            returns, rf_monthly, cost_bps=25.0, num_train_years=1
+        )
+        # Check outputs.
+        self.assert_equal(
+            actual.to_string(float_format="{:.6f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
 # Test_cell6_1_get_robustness_table
 # #############################################################################
 
