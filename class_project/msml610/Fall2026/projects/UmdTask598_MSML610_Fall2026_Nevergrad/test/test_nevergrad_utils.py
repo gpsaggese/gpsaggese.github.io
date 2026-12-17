@@ -3883,6 +3883,423 @@ class Test_run_robustness_sweep(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_perturb_weight
+# #############################################################################
+
+
+class Test_perturb_weight(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.perturb_weight()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a nudge up, with the other weights rescaled.
+        """
+        # Prepare inputs.
+        weights = np.array([0.5, 0.3, 0.2])
+        # Prepare outputs.
+        # [0.5, 0.4, 0.2] / 1.1.
+        expected = "0.454545 0.363636 0.181818"
+        # Run test.
+        actual = nvutils.perturb_weight(weights, 1, 0.1)
+        # Check outputs.
+        self.assert_equal(_format_weights(actual), expected)
+        # The caller's weights are unchanged.
+        self.assert_equal(_format_weights(weights), "0.500000 0.300000 0.200000")
+
+    def test2(self) -> None:
+        """
+        Test a nudge down past 0, floored at 0 before rescaling.
+        """
+        # Prepare inputs.
+        weights = np.array([0.5, 0.3, 0.2])
+        # Prepare outputs.
+        # [0.5, 0.3, 0] / 0.8, not [0.5, 0.3, -0.1] / 0.7.
+        expected = "0.625000 0.375000 0.000000"
+        # Run test.
+        actual = nvutils.perturb_weight(weights, 2, -0.3)
+        # Check outputs.
+        self.assert_equal(_format_weights(actual), expected)
+
+
+# #############################################################################
+# Test_get_weight_sensitivity
+# #############################################################################
+
+
+def _get_sensitivity_inputs() -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Split `_get_evaluation_returns()` into the 2010 and 2011 slices.
+
+    On 2010-01-04 and 2010-02-01, A = [0.03, -0.01] and B = [0.0, 0.02], so
+    the daily variances are 0.0008 and 0.0002 and the covariance is -0.0004.
+    """
+    returns = _get_evaluation_returns()
+    train, test = nvutils.split_fold(returns, 2011, num_train_years=1)
+    return train, test
+
+
+class Test_get_weight_sensitivity(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_weight_sensitivity()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the nudged weights and the changes in both losses.
+        """
+        # Prepare inputs.
+        train, _ = _get_sensitivity_inputs()
+        weights = np.array([0.5, 0.5])
+        # Prepare outputs.
+        # The volatility of [a, 1 - a] is sqrt((0.0008 a^2 + 0.0002 (1 - a)^2
+        # - 0.0008 a (1 - a)) * 252): 0.1122497 at a = 0.5, 0.1428632 at
+        # 6/11 (A up by 0.1, rescaled by 1.1), 0.0748331 at 4/9 (A down),
+        # 0.0816361 at 5/11 (B up), and 0.1496663 at 5/9 (B down).
+        expected = """
+           weight  weight_up  d_vol_up  weight_down  d_vol_down
+        A  0.5000000  0.5454545  0.0306136  0.4444444  -0.0374166
+        B  0.5000000  0.5454545 -0.0306136  0.4444444   0.0374166
+        """
+        # Run test.
+        actual = nvutils.get_weight_sensitivity(
+            train, weights, "monthly", delta=0.1, cost_bps=30.0
+        )
+        # Check outputs.
+        columns = [
+            "weight",
+            "weight_up",
+            "d_vol_up",
+            "weight_down",
+            "d_vol_down",
+        ]
+        self.assert_equal(
+            actual[columns].to_string(float_format="{:.7f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+        # The return changes are the simulated net returns, new minus base.
+        base_net, _, _ = nvutils.simulate_portfolio(
+            train, weights, rebal_freq="monthly", cost_bps=30.0
+        )
+        for asset, (up, down) in zip(
+            ["A", "B"],
+            [
+                ([6 / 11, 5 / 11], [4 / 9, 5 / 9]),
+                ([5 / 11, 6 / 11], [5 / 9, 4 / 9]),
+            ],
+        ):
+            for column, nudged in [("d_return_up", up), ("d_return_down", down)]:
+                net, _, _ = nvutils.simulate_portfolio(
+                    train, np.array(nudged), rebal_freq="monthly", cost_bps=30.0
+                )
+                expected_change = nvutils.annualized_return(
+                    net
+                ) - nvutils.annualized_return(base_net)
+                self.assertAlmostEqual(
+                    actual.loc[asset, column], expected_change, places=12
+                )
+
+    def test2(self) -> None:
+        """
+        Test a nudge down past 0: the weight stops at 0.
+        """
+        # Prepare inputs.
+        train, _ = _get_sensitivity_inputs()
+        weights = np.array([0.5, 0.5])
+        # Prepare outputs.
+        # A down by 0.6 leaves [0, 1]: the volatility of B alone,
+        # sqrt(0.0002 * 252) = 0.2244994, is 0.1122497 above 0.1122497.
+        # B down leaves A alone: sqrt(0.0008 * 252) = 0.4489989.
+        expected = """
+           weight_down  d_vol_down
+        A  0.0000000   0.1122497
+        B  0.0000000   0.3367492
+        """
+        # Run test.
+        actual = nvutils.get_weight_sensitivity(
+            train, weights, "monthly", delta=0.6, cost_bps=30.0
+        )
+        # Check outputs.
+        self.assert_equal(
+            actual[["weight_down", "d_vol_down"]].to_string(
+                float_format="{:.7f}".format
+            ),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+
+# #############################################################################
+# Test_get_weight_gradients
+# #############################################################################
+
+
+def _nudge(weights: np.ndarray, asset: int, delta: float) -> np.ndarray:
+    """
+    Nudge one weight and rescale, without a floor: (w + delta * e_i) / (1 + delta).
+    """
+    nudged = weights.copy()
+    nudged[asset] += delta
+    return nudged / nudged.sum()
+
+
+class Test_get_weight_gradients(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_weight_gradients()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the volatility slopes against the exact slopes, MCR - vol.
+        """
+        # Prepare inputs.
+        returns = _get_hedge_returns()
+        weights = np.array([0.5, 0.3, 0.2])
+        # Prepare outputs.
+        # With the yearly covariance S = 252 * (4 / 3) * [[0.01, 0.02, 0],
+        # [0.02, 0.05, 0], [0, 0, 0.04]], S w = 336 * [0.011, 0.025, 0.008],
+        # vol = sqrt(w' S w) = sqrt(336 * 0.0146) = 2.2148589, and the slope of
+        # the volatility along a nudge of asset i is (S w)_i / vol - vol.
+        expected = """
+           method      d_vol
+        A  central -0.5461296
+        B  central  1.5777077
+        C  central -1.0012376
+        """
+        # Run test.
+        actual = nvutils.get_weight_gradients(
+            returns, weights, "annual", 0.0, cost_bps=0.0
+        )
+        # Check outputs.
+        self.assert_equal(
+            actual[["method", "d_vol"]].to_string(float_format="{:.7f}".format),
+            expected,
+            dedent=True,
+            fuzzy_match=True,
+        )
+
+    def test2(self) -> None:
+        """
+        Test the return and Sharpe slopes against central differences.
+        """
+        # Prepare inputs.
+        returns = _get_hedge_returns()
+        weights = np.array([0.5, 0.3, 0.2])
+        h = 1e-5
+        # Run test.
+        actual = nvutils.get_weight_gradients(
+            returns, weights, "monthly", 0.02, h=h, cost_bps=25.0
+        )
+        # Check outputs.
+        for asset, ticker in enumerate(returns.columns):
+            values = []
+            for delta in [h, -h]:
+                net, _, _ = nvutils.simulate_portfolio(
+                    returns,
+                    _nudge(weights, asset, delta),
+                    rebal_freq="monthly",
+                    cost_bps=25.0,
+                )
+                values.append(
+                    [
+                        nvutils.annualized_return(net),
+                        nvutils.sharpe_ratio(net, 0.02),
+                    ]
+                )
+            expected = (np.array(values[0]) - np.array(values[1])) / (2 * h)
+            np.testing.assert_allclose(
+                actual.loc[ticker, ["d_return", "d_sharpe"]].to_numpy(
+                    dtype=float
+                ),
+                expected,
+                rtol=1e-9,
+            )
+
+    def test3(self) -> None:
+        """
+        Test a forward difference for a weight below the step.
+        """
+        # Prepare inputs.
+        returns = _get_hedge_returns()
+        weights = np.array([0.6, 0.4, 0.0])
+        # Prepare outputs.
+        # C is uncorrelated with A and B, so (S w)_C = 0 and its slope is -vol:
+        # vol = sqrt(336 * (0.6 * 0.014 + 0.4 * 0.032)) = 2.6689324. The
+        # forward difference is off by about h times the curvature: 5e-5 here.
+        expected_slope = -2.6689324
+        # Run test.
+        actual = nvutils.get_weight_gradients(
+            returns, weights, "annual", 0.0, cost_bps=0.0
+        )
+        # Check outputs.
+        self.assertEqual(
+            actual["method"].tolist(), ["central", "central", "forward"]
+        )
+        self.assertAlmostEqual(
+            actual.loc["C", "d_vol"], expected_slope, delta=1e-4
+        )
+
+    def test4(self) -> None:
+        """
+        Test that a step of 0 raises an error.
+        """
+        # Prepare inputs.
+        returns = _get_hedge_returns()
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            nvutils.get_weight_gradients(
+                returns, np.array([0.5, 0.3, 0.2]), "annual", 0.0, h=0.0
+            )
+
+
+# #############################################################################
+# Test_score_train_test
+# #############################################################################
+
+
+class Test_score_train_test(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.score_train_test()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the monthly 50/50 portfolio of `Test_evaluate_out_of_sample`.
+        """
+        # Prepare inputs.
+        train, test = _get_sensitivity_inputs()
+        # Prepare outputs.
+        # - train_vol: sqrt((0.0008 + 0.0002 - 0.0008) / 4 * 252) = 0.1122497
+        # - train_return: 2010 earns 0.015, drifts to 0.5 * 1.03 / 1.015 in A,
+        #   and trades 2 * 0.0073892 = 0.0147783 back to 50/50 at 30 bps
+        #   before earning 0.005: (0.015 + 0.005 - 0.003 * 0.0147783) / 2 *
+        #   252 = 2.5144138
+        # - train_sharpe and test_sharpe: 22.1948730 and 55.5000261, from
+        #   `Test_evaluate_out_of_sample.test2`
+        expected = """
+        train_vol 0.1122497
+        train_return 2.5144138
+        train_sharpe 22.1948730
+        test_sharpe 55.5000261
+        """
+        # Run test.
+        actual = nvutils.score_train_test(
+            train,
+            test,
+            np.array([0.5, 0.5]),
+            "monthly",
+            0.012,
+            0.024,
+            cost_bps=30.0,
+        )
+        # Check outputs.
+        actual = "\n".join(
+            f"{name} {value:.7f}" for name, value in actual.items()
+        )
+        self.assert_equal(actual, expected, dedent=True)
+
+
+# #############################################################################
+# Test_get_weight_monte_carlo
+# #############################################################################
+
+
+class Test_get_weight_monte_carlo(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.get_weight_monte_carlo()`.
+    """
+
+    def helper(self, weights: np.ndarray, **kwargs: Any) -> pd.DataFrame:
+        # Prepare inputs.
+        train, test = _get_sensitivity_inputs()
+        # Run test.
+        return nvutils.get_weight_monte_carlo(
+            train,
+            test,
+            weights,
+            "monthly",
+            0.012,
+            0.024,
+            cost_bps=30.0,
+            **kwargs,
+        )
+
+    def test1(self) -> None:
+        """
+        Test each variant against the same noise, applied by hand.
+        """
+        # Prepare inputs.
+        train, test = _get_sensitivity_inputs()
+        weights = np.array([0.6, 0.4])
+        # Prepare outputs.
+        # Each variant multiplies each weight by exp(noise) and rescales.
+        rng = np.random.default_rng(5)
+        rows = []
+        for _ in range(3):
+            variant = weights * np.exp(rng.normal(0.0, 0.3, size=2))
+            variant = variant / variant.sum()
+            row = {
+                "distance": np.abs(variant - weights).sum(),
+                "max_weight": variant.max(),
+            }
+            row.update(
+                nvutils.score_train_test(
+                    train, test, variant, "monthly", 0.012, 0.024, cost_bps=30.0
+                )
+            )
+            rows.append(row)
+        expected = pd.DataFrame(rows)
+        # Run test.
+        actual = self.helper(weights, noise=0.3, num_samples=3, seed=5)
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, expected, rtol=1e-12)
+
+    def test2(self) -> None:
+        """
+        Test that no noise reproduces the portfolio.
+        """
+        # Prepare inputs.
+        train, test = _get_sensitivity_inputs()
+        weights = np.array([0.6, 0.4])
+        # Run test.
+        actual = self.helper(weights, noise=0.0, num_samples=2)
+        # Check outputs.
+        expected = nvutils.score_train_test(
+            train, test, weights, "monthly", 0.012, 0.024, cost_bps=30.0
+        )
+        self.assertLess(actual["distance"].max(), 1e-12)
+        for name, value in expected.items():
+            np.testing.assert_allclose(actual[name], value, rtol=1e-12)
+
+    def test3(self) -> None:
+        """
+        Test that the seed alone decides the variants.
+        """
+        # Prepare inputs.
+        weights = np.array([0.6, 0.4])
+        # Run test.
+        first = self.helper(weights, num_samples=4, seed=1)
+        second = self.helper(weights, num_samples=4, seed=1)
+        other = self.helper(weights, num_samples=4, seed=2)
+        # Check outputs.
+        pd.testing.assert_frame_equal(first, second)
+        self.assertFalse(first.equals(other))
+        self.assertEqual(len(first), 4)
+
+    def test4(self) -> None:
+        """
+        Test that a zero weight raises an error: its log is -inf.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            self.helper(np.array([1.0, 0.0]), num_samples=1)
+
+
+# #############################################################################
 # Test_cell2_2_get_min_variance_table
 # #############################################################################
 
@@ -4742,6 +5159,200 @@ class Test_cell6_1_get_hypervolume_wins(hunitest.TestCase):
             nvutils.cell6_1_get_hypervolume_wins(
                 returns, [0], [10.0], names=("NGOpt",)
             )
+
+
+# #############################################################################
+# Test_cell6_2_plot_weight_sensitivity
+# #############################################################################
+
+
+def _get_toy_sensitivity(
+    weight_up_a: float,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Build the tables of `get_weight_sensitivity()` and `get_weight_gradients()`.
+
+    :param weight_up_a: A's weight after its nudge up
+    """
+    index = pd.Index(["A", "B", "C"])
+    sensitivity = pd.DataFrame(
+        {
+            "weight": [0.38, 0.30, 0.32],
+            "weight_up": [weight_up_a, 0.33, 0.35],
+            "d_vol_up": [0.001, -0.002, 0.003],
+            "d_return_up": [-0.0005, 0.0015, 0.0025],
+            "weight_down": [0.35, 0.27, 0.29],
+            "d_vol_down": [-0.0012, 0.0021, -0.0031],
+            "d_return_down": [0.0004, -0.0016, -0.0024],
+        },
+        index=index,
+    )
+    gradients = pd.DataFrame({"d_sharpe": [0.2, -0.1, -0.5]}, index=index)
+    return sensitivity, gradients
+
+
+class Test_cell6_2_plot_weight_sensitivity(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell6_2_plot_weight_sensitivity()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test the bars in points, the hatch above the cap, and the labels.
+        """
+        # Prepare inputs.
+        # A's nudge up reaches 41%, above the 40% cap.
+        sensitivity, gradients = _get_toy_sensitivity(0.41)
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell6_2_plot_weight_sensitivity(sensitivity, gradients)
+        # Check outputs.
+        fig = plt.gcf()
+        ax_vol, ax_return, ax_sharpe = fig.axes
+        # The up bars come first, then the down bars, in points.
+        np.testing.assert_allclose(
+            [bar.get_width() for bar in ax_vol.patches],
+            [0.1, -0.2, 0.3, -0.12, 0.21, -0.31],
+        )
+        np.testing.assert_allclose(
+            [bar.get_width() for bar in ax_return.patches],
+            [-0.05, 0.15, 0.25, 0.04, -0.16, -0.24],
+        )
+        self.assertEqual(
+            [bar.get_hatch() for bar in ax_vol.patches[:3]], ["//", None, None]
+        )
+        np.testing.assert_allclose(
+            [bar.get_width() for bar in ax_sharpe.patches], [0.2, -0.1, -0.5]
+        )
+        self.assertEqual(
+            [label.get_text() for label in ax_vol.get_yticklabels()],
+            ["A (38.00%)", "B (30.00%)", "C (32.00%)"],
+        )
+        self.assertEqual(
+            [text.get_text() for text in fig.legends[0].get_texts()],
+            [
+                "weight up by 5%",
+                "weight down by 5% (floored at 0)",
+                "weight up, above the 40% cap",
+            ],
+        )
+
+    def test2(self) -> None:
+        """
+        Test no hatch and no cap entry when no nudge goes above the cap.
+        """
+        # Prepare inputs.
+        sensitivity, gradients = _get_toy_sensitivity(0.40)
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell6_2_plot_weight_sensitivity(
+                sensitivity, gradients, delta=0.1
+            )
+        # Check outputs.
+        fig = plt.gcf()
+        self.assertEqual(
+            [bar.get_hatch() for bar in fig.axes[0].patches[:3]], [None] * 3
+        )
+        self.assertEqual(
+            [text.get_text() for text in fig.legends[0].get_texts()],
+            ["weight up by 10%", "weight down by 10% (floored at 0)"],
+        )
+
+
+# #############################################################################
+# Test_cell6_2_plot_monte_carlo
+# #############################################################################
+
+
+class Test_cell6_2_plot_monte_carlo(hunitest.TestCase):
+    """
+    Test `nevergrad_utils.cell6_2_plot_monte_carlo()`.
+    """
+
+    def tearDown(self) -> None:
+        plt.close("all")
+        super().tearDown()
+
+    def test1(self) -> None:
+        """
+        Test both panels: the variants by cap, the picks, and the spans.
+        """
+        # Prepare inputs.
+        # Variants 0 and 2 are within the 40% cap; 1 and 3 are over it.
+        samples = pd.DataFrame(
+            {
+                "max_weight": [0.30, 0.45, 0.39, 0.41],
+                "train_sharpe": [0.60, 0.61, 0.62, 0.59],
+                "test_sharpe": [0.5, 0.2, 0.8, 0.4],
+            }
+        )
+        seed_scores = pd.DataFrame(
+            {
+                "train_sharpe": [0.605, 0.615, 0.60],
+                "test_sharpe": [0.55, 0.7, 0.3],
+            },
+            index=pd.Index([3, 1, 2], name="seed"),
+        )
+        # Run test.
+        with umock.patch.object(plt, "show"):
+            nvutils.cell6_2_plot_monte_carlo(samples, seed_scores, 2023)
+        # Check outputs.
+        fig = plt.gcf()
+        ax_equal, ax_zoom = fig.axes
+        for ax in (ax_equal, ax_zoom):
+            within, over, others, pick = ax.collections
+            np.testing.assert_allclose(
+                within.get_offsets(), [[0.60, 0.5], [0.62, 0.8]]
+            )
+            np.testing.assert_allclose(
+                over.get_offsets(), [[0.61, 0.2], [0.59, 0.4]]
+            )
+            np.testing.assert_allclose(
+                others.get_offsets(), [[0.615, 0.7], [0.60, 0.3]]
+            )
+            np.testing.assert_allclose(pick.get_offsets(), [[0.605, 0.55]])
+            # The picks are drawn above the variants.
+            self.assertGreater(others.get_zorder(), within.get_zorder())
+            self.assertGreater(pick.get_zorder(), over.get_zorder())
+            self.assertEqual(
+                [text.get_text() for text in ax.texts],
+                ["seed 3", "seed 1", "seed 2"],
+            )
+            self.assertEqual(ax.get_xlabel(), "training Sharpe, 2018-2022")
+        self.assertEqual(
+            [text.get_text() for text in ax_equal.get_legend().get_texts()],
+            [
+                "2 variants within the 40% cap",
+                "2 variants over the 40% cap",
+                "picks of the other seeds",
+                "the pick varied (seed 3)",
+            ],
+        )
+        self.assertIsNone(ax_zoom.get_legend())
+        self.assertTrue(ax_equal.get_shared_y_axes().joined(ax_equal, ax_zoom))
+        # Left, both axes span 1.1 times the wider range, the test Sharpe's
+        # 0.6, centered on the points: 0.605 and 0.5. Right, the training axis
+        # spans [0.59, 0.62] with 5% of 0.03 on each side, and the shared test
+        # axis is unchanged.
+        np.testing.assert_allclose(ax_equal.get_xlim(), [0.275, 0.935])
+        np.testing.assert_allclose(ax_equal.get_ylim(), [0.17, 0.83])
+        np.testing.assert_allclose(ax_zoom.get_xlim(), [0.5885, 0.6215])
+        np.testing.assert_allclose(ax_zoom.get_ylim(), [0.17, 0.83])
+        # The zoom is 0.66 / 0.033 = 20; the correlation of the variants is
+        # 0.0045 / sqrt(0.0005 * 0.1875) = 0.46.
+        self.assertEqual(
+            ax_zoom.get_title(), "Training axis zoomed 20x (correlation +0.46)"
+        )
+        # The stds (n - 1) of [0.60, 0.61, 0.62, 0.59], sqrt(0.0005 / 3), and
+        # of [0.5, 0.2, 0.8, 0.4], sqrt(0.1875 / 3) = 0.25.
+        self.assertTrue(
+            fig.get_suptitle().endswith("training 0.013, test 0.250"),
+            fig.get_suptitle(),
+        )
 
 
 # #############################################################################

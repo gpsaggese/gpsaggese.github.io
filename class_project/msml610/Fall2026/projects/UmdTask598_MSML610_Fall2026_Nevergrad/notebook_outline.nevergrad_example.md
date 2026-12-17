@@ -671,6 +671,58 @@ costs)`
   Cell 4.3 for each cost and seed; `cell6_1_plot_sharpe_vs_cost()` draws the
   error bars
 
+## Cell 6.2: Weight Sensitivity of One Pick
+
+**Goal**
+- Look closely at the 2023 pick (seed 0, 10 basis points) in three ways (M6-3,
+  stretch: nothing later depends on it):
+  - Nudge one weight at a time by 5 points and rescale the others
+  - Measure the slopes of the losses and of the training Sharpe with finite
+    differences
+  - Score 500 random variants of all the weights on the training window and
+    the test year
+- Explain the spread across seeds of Cell 6.1
+
+**Plots and their descriptions**
+- `Nudges and slopes`: per ETF, the change in volatility and net return from a
+  5-point nudge up and down, and the slope of the training Sharpe
+- `Nudge table` and `Slope table`: the numbers behind the panels
+- `Random variants`: training against test Sharpe of 500 variants and the
+  picks of all seeds, on equal scales (left) and with the training axis zoomed
+  in (right)
+- `Comments`: the nudges that improve both losses, and the spreads of the
+  variants
+
+**Inputs**
+- `test_year`, with `cost_bps` of Cell 5.1 and `seeds` of Cell 6.1
+
+**Guided usage**
+- Read the nudges
+  - Observe SPY and DBC raise both the volatility and the net return, GLD and
+    the bonds lower both, and EFA, EEM, and VNQ add risk while losing return
+  - Observe the only nudges that improve both losses: removing the last crumbs
+    of EFA, EEM, and VNQ, by at most 0.0045 points, since the softmax never
+    reaches 0
+- Read the slopes
+  - Observe the held SPY (+0.029) and DBC (-0.053) differ: the pick is near,
+    not at, the best training Sharpe; GLD's slope is positive at the cap
+- Read the random variants
+  - Observe a vertical band: a training Sharpe std of 0.006 against a test
+    Sharpe std of 0.140, with the picks of the other seeds inside it
+  - Observe, zoomed in, the pick at the bottom of the near-ties: 74% of the
+    variants within 0.003 of its training Sharpe did better in 2023
+
+**Implementation** `utils.get_weight_sensitivity(train_returns, weights,
+rebal_freq)`
+- `perturb_weight()` nudges one weight, floors it at 0, and rescales; each
+  nudge is scored with `portfolio_losses()`
+- `get_weight_gradients()` takes central differences with a step of 1e-5, or
+  forward differences for weights below the step
+- `get_weight_monte_carlo()` adds normal noise to the softmax scores,
+  `log(weights)`; `score_train_test()` scores each variant from its target
+- Draws with `cell6_2_plot_weight_sensitivity()` and
+  `cell6_2_plot_monte_carlo()`
+
 # Part 7: Bonus Objectives and Comparison
 
 ## Cell 7.1: CVaR Instead of Volatility

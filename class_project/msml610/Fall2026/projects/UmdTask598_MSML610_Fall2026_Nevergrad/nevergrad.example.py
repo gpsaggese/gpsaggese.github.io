@@ -1014,11 +1014,12 @@ display(turnover["mean"].unstack("strategy")[strategies].round(3))
 display(hypervolume_wins.round(3))
 print(f"The NGOpt front is larger in {hypervolume_wins['num_wins'].sum()} of "
       f"{hypervolume_wins['num_folds'].sum()} (cost, seed, fold) comparisons.")
-for cost_bps, rows in robustness.groupby(level = "cost_bps"):
+# Loop over `cost`, not `cost_bps`: later cells use the `cost_bps` of Cell 5.1.
+for cost, rows in robustness.groupby(level = "cost_bps"):
     rows = rows.droplevel("cost_bps")
     best = rows.loc[["equal_weight", "min_variance"], "mean"].idxmax()
-    paired = utils.cell6_1_get_paired_lead(sweep, "NGOpt", best).loc[cost_bps]
-    print(f"{cost_bps:g} bps: NGOpt leads {best} by {paired['lead']:.3f}, "
+    paired = utils.cell6_1_get_paired_lead(sweep, "NGOpt", best).loc[cost]
+    print(f"{cost:g} bps: NGOpt leads {best} by {paired['lead']:.3f}, "
           f"{paired['lead'] / rows.loc['NGOpt', 'std']:.0f} seed stds, but "
           f"{paired['lead'] / paired['se']:.1f} standard errors of the test years "
           f"({paired['se']:.3f}; ahead in {paired['years_ahead']:.0f} of "
@@ -1072,3 +1073,137 @@ for cost_bps, rows in robustness.groupby(level = "cost_bps"):
 
 # %%
 hintros.print_obj_info(utils.run_robustness_sweep)
+
+# %% [markdown]
+# ## Cell 6.2: Weight Sensitivity of One Pick
+#
+# **Goal**
+# - Look closely at one pick, the 2023 pick of Cell 5.1 (seed 0, 10 basis
+#   points), in three ways:
+#   - Nudge one weight at a time by 5 points, rescale the others to sum to
+#     1, and record how the two losses move
+#   - Measure the slope of each loss and of the training Sharpe with finite
+#     differences: the change between two nearby weights, divided by the step
+#   - Score 500 random variants of all the weights at once, on the training
+#     window and on the test year
+# - Explain the spread across seeds of Cell 6.1: portfolios that tie on the
+#   training window can come apart in the test year
+# - An extra analysis: nothing later in the notebook depends on it
+
+# %% [markdown]
+# **Description**
+# - Inputs
+#   - `test_year`: the fold of the pick
+#   - `cost_bps` of Cell 5.1 and `seeds` of Cell 6.1
+#
+# - Panels
+#   - `Nudges and slopes`: per ETF, with its weight in the pick, the change in
+#     volatility and in net return when its weight goes up or down by 5
+#     points, and the slope of the training Sharpe
+#   - `Nudge table` and `Slope table`: the numbers behind the panels
+#   - `Random variants`: the training Sharpe against the test Sharpe of 500
+#     variants and of the picks of all seeds, on equal scales (left) and with
+#     the training axis zoomed in (right)
+#   - `Comments`: the nudges that improve both losses, and the spreads of the
+#     variants
+
+# %%
+# Nudge, differentiate, and randomize the weights of one pick.
+
+test_year = 2023
+
+train, test = utils.split_fold(returns, test_year)
+rf_train, rf_test = [utils.annualized_risk_free_rate(rf) for rf in utils.split_fold(rf_monthly, test_year)]
+picks = {seed: utils.make_front_selector("NGOpt", utils.MAIN_BUDGET, cost_bps, seed = seed)(train, rf_train)
+         for seed in seeds}
+pick = picks[seeds[0]]
+weights = pick[tickers].to_numpy(dtype = float)
+sensitivity = utils.get_weight_sensitivity(train, weights, pick["rebal"], cost_bps = cost_bps)
+gradients = utils.get_weight_gradients(train, weights, pick["rebal"], rf_train, cost_bps = cost_bps)
+samples = utils.get_weight_monte_carlo(train, test, weights, pick["rebal"], rf_train, rf_test, cost_bps = cost_bps)
+seed_scores = pd.DataFrame([utils.score_train_test(train, test, p[tickers].to_numpy(dtype = float), p["rebal"],
+                                                   rf_train, rf_test, cost_bps = cost_bps)
+                            for p in picks.values()],
+                           index = pd.Index(list(picks), name = "seed"))
+
+utils.cell6_2_plot_weight_sensitivity(sensitivity, gradients)
+display(sensitivity.round(4))
+display(gradients.round(4))
+utils.cell6_2_plot_monte_carlo(samples, seed_scores, test_year)
+display(seed_scores.round(4))
+for direction in ["up", "down"]:
+    better = sensitivity[(sensitivity[f"d_vol_{direction}"] < 0) & (sensitivity[f"d_return_{direction}"] > 0)]
+    gain = f", by at most {100 * better[f'd_return_{direction}'].max():.4f} points of return" if len(better) else ""
+    print(f"Nudges {direction} that lower the volatility and raise the net return: "
+          f"{list(better.index) or 'none'}{gain}.")
+within_cap = samples["max_weight"] <= utils.MAX_WEIGHT
+print(f"Variants: training Sharpe std {samples['train_sharpe'].std():.4f}, test Sharpe std "
+      f"{samples['test_sharpe'].std():.3f}; {within_cap.sum()} of {len(samples)} within the cap, "
+      f"with a mean test Sharpe of {samples.loc[within_cap, 'test_sharpe'].mean():.3f}, against "
+      f"{samples.loc[~within_cap, 'test_sharpe'].mean():.3f} over it.")
+pick_scores = seed_scores.iloc[0]
+near = samples[samples["train_sharpe"] >= pick_scores["train_sharpe"] - 0.003]
+print(f"Of the {len(near)} variants within 0.003 of the pick's training Sharpe, "
+      f"{(near['test_sharpe'] > pick_scores['test_sharpe']).mean():.0%} have a higher test Sharpe "
+      f"({near['test_sharpe'].min():.2f} to {near['test_sharpe'].max():.2f}).")
+
+# %% [markdown]
+# **Guided usage**
+# - Read the two left panels: each nudge trades risk against return
+#   - Observe SPY and DBC raise both the volatility and the net return, and
+#     GLD and the bonds lower both: adding an ETF raises the return when its
+#     own return beats the portfolio's 9.3%, and raises the volatility when
+#     its marginal contribution to risk beats the portfolio's 12.6%
+#   - Observe TLT, more volatile alone (16.2%) than the portfolio, lower the
+#     volatility by 0.62 points: its slope in the table, -0.136, is its
+#     marginal contribution to risk minus the portfolio's 12.6%, so that
+#     contribution is -1.0%: TLT barely moves with the portfolio
+#   - Observe EFA, EEM, and VNQ add risk and lose return: a bad direction,
+#     which is why the pick holds almost none of them
+#   - Observe the hatched GLD bar: 5 more points of GLD give 42.7%, above the
+#     40% cap
+# - Read the comments
+#   - Observe the only nudges that improve both losses: removing the last
+#     0.07% of EFA, 0.01% of EEM, and 0.02% of VNQ, by at most 0.0045 points
+#     of return: the softmax of `to_weights()` can bring a weight close to 0,
+#     never to 0
+# - Read the right panel
+#   - Observe the slopes of the held SPY (+0.029) and DBC (-0.053) differ: at
+#     the exact best training Sharpe they would be equal, so moving 1 point
+#     from DBC to SPY would gain about 0.01 x 0.082 = 0.0008, a flat top
+#   - Observe GLD's positive slope at the cap and the negative slopes of the
+#     ETFs held near 0, EEM steepest at -0.82: both limits are binding
+# - Read the left panel of the random variants
+#   - Observe a vertical band: the training Sharpe varies by a standard
+#     deviation of 0.006, the test Sharpe by 0.140, over 20 times more
+#   - Observe the picks of the other seeds inside the band: training Sharpes
+#     from 0.648 to 0.651, test Sharpes from 0.51 to 0.77, the kind of spread
+#     behind the error bars of Cell 6.1
+# - Read the right panel, with the training axis zoomed 26 times
+#   - Observe the cloud rise to the right (correlation +0.66): in this fold,
+#     variants that did better on the training window also tended to do
+#     better in 2023
+#   - Observe the pick at the bottom of the right edge: of the 246 variants
+#     within 0.003 of its training Sharpe, 74% did better in 2023 (0.41 to
+#     0.86), and so did all four other seeds: the pick was an unlucky near-tie
+#   - Observe the 298 variants over the 40% cap: a mean test Sharpe of 0.478,
+#     against 0.534 for the 202 within it
+
+# %% [markdown]
+# **Implementation** `utils.get_weight_sensitivity(train_returns, weights,
+# rebal_freq)`
+# - `perturb_weight()` adds the nudge to one weight, floors it at 0, and
+#   rescales all weights to sum to 1
+# - Scores each nudge with `portfolio_losses()`, the losses of the optimizer
+# - `get_weight_gradients()` takes central differences with a step of
+#   $10^{-5}$, or forward differences for weights below the step, where the
+#   floor at 0 would shorten the step down
+# - `get_weight_monte_carlo()` adds normal noise with a standard deviation of
+#   0.2 to the softmax scores, $\log w$, so each weight is multiplied by a
+#   random factor; `score_train_test()` scores each variant from its target,
+#   on the training window and the test year
+# - Draws the panels with `cell6_2_plot_weight_sensitivity()` and
+#   `cell6_2_plot_monte_carlo()`
+
+# %%
+hintros.print_obj_info(utils.get_weight_sensitivity)

@@ -28,6 +28,7 @@ import textwrap
 import urllib.request
 from typing import Any, Callable, Dict, Iterator, List, Tuple, Union, Optional
 
+import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import pandas as pd
@@ -1384,6 +1385,195 @@ def run_robustness_sweep(
     sweep.columns.name = None
     return sweep
 
+# #############################################################################
+# Weight sensitivity
+# #############################################################################
+
+def perturb_weight(weights: np.ndarray, asset: int, delta: float) -> np.ndarray:
+    """
+    Add `delta` to one weight, floor it at 0, and rescale all weights to sum to 1.
+    """
+    weights = weights.copy()
+    weights[asset] = max(weights[asset] + delta, 0.0)
+    weights = weights / weights.sum()
+    check_weights(weights, len(weights))
+    return weights
+
+def get_weight_sensitivity(
+    train_returns: pd.DataFrame,
+    weights: np.ndarray,
+    rebal_freq: str,
+    *,
+    delta: float = 0.05,
+    cost_bps: float = 10.0
+) -> pd.DataFrame:
+    """
+    Nudge each weight up and down by `delta`, and record how the losses move.
+    """
+    base_vol, base_ret = portfolio_losses(weights, rebal_freq, train_returns, cost_bps)
+    rows = []
+    for asset in range(train_returns.shape[1]):
+        weights_up = perturb_weight(weights, asset, delta)
+        weights_down = perturb_weight(weights, asset, -delta)
+        vol_up, ret_up = portfolio_losses(weights_up, rebal_freq, train_returns, cost_bps)
+        vol_down, ret_down = portfolio_losses(weights_down, rebal_freq, train_returns, cost_bps)
+        rows.append({
+            "weight": weights[asset],
+            "weight_up": weights_up[asset],
+            "d_vol_up": vol_up - base_vol,
+            "d_return_up": base_ret - ret_up,
+            "weight_down": weights_down[asset],
+            "d_vol_down": vol_down - base_vol,
+            "d_return_down": base_ret - ret_down
+        })
+    return pd.DataFrame(rows, index = train_returns.columns)
+
+def _score_weights(
+    train_returns: pd.DataFrame,
+    weights: np.ndarray,
+    rebal_freq: str,
+    rf_train: float,
+    cost_bps: float
+) -> np.ndarray:
+    """
+    Score one portfolio: [volatility, net return, training Sharpe].
+    
+    The volatility and net return are the two losses of `portfolio_losses()`,
+    with the return's sign flipped back; the Sharpe is the selection rule's,
+    from the simulated net returns and the training T-bill rate.
+    """
+    vol, neg_net_return = portfolio_losses(
+        weights, rebal_freq, train_returns, cost_bps
+    )
+    net, _, _ = simulate_portfolio(
+        train_returns, weights, rebal_freq = rebal_freq, cost_bps = cost_bps
+    )
+    return np.array([vol, -neg_net_return, sharpe_ratio(net, rf_train)])
+
+def get_weight_gradients(
+    train_returns: pd.DataFrame,
+    weights: np.ndarray,
+    rebal_freq: str,
+    rf_train: float,
+    *,
+    h: float = 1e-5,
+    cost_bps: float = 10.0
+) -> pd.DataFrame:
+    """
+    Estimate by finite differences how each asset's nudge moves the losses
+    and the training Sharpe.
+    """
+    hdbg.dassert_lt(0, h)
+    base = _score_weights(
+        train_returns, weights, rebal_freq, rf_train, cost_bps
+    )
+    rows = []
+    for asset in range(len(weights)):
+        up = _score_weights(
+            train_returns,
+            perturb_weight(weights, asset, h),
+            rebal_freq,
+            rf_train,
+            cost_bps
+        )
+        if weights[asset] >= h:
+            method = "central"
+            down = _score_weights(
+                train_returns,
+                perturb_weight(weights, asset, -h),
+                rebal_freq,
+                rf_train,
+                cost_bps
+            )
+            slopes = (up - down) / (2 * h)
+        else:
+            method = "forward"
+            slopes = (up - base) / h
+        rows.append({
+            "weight": weights[asset],
+            "method": method,
+            "d_vol": slopes[0],
+            "d_return": slopes[1],
+            "d_sharpe": slopes[2]
+        })
+    return pd.DataFrame(rows, index = train_returns.columns)
+
+def score_train_test(
+    train_returns: pd.DataFrame,
+    test_returns: pd.DataFrame,
+    weights: np.ndarray,
+    rebal_freq: str,
+    rf_train: float,
+    rf_test: float,
+    *,
+    cost_bps: float = 10.0
+) -> Dict[str, float]:
+    """
+    Score one portfolio on its training window and on its test year.
+
+    The test year starts at the target weights, not chained from the year
+    before, so portfolios are compared on the same footing.
+    """
+    train_vol, train_return, train_sharpe = _score_weights(
+        train_returns, weights, rebal_freq, rf_train, cost_bps
+    )
+    test_net, _, _ = simulate_portfolio(
+        test_returns, weights, rebal_freq = rebal_freq, cost_bps = cost_bps
+    )
+    scores = {
+        "train_vol": train_vol,
+        "train_return": train_return,
+        "train_sharpe": train_sharpe,
+        "test_sharpe": sharpe_ratio(test_net, rf_test)
+    }
+    return scores
+
+def get_weight_monte_carlo(
+    train_returns: pd.DataFrame,
+    test_returns: pd.DataFrame,
+    weights: np.ndarray,
+    rebal_freq: str,
+    rf_train: float,
+    rf_test: float,
+    *,
+    noise: float = 0.2,
+    num_samples: int = 500,
+    seed: int = 0,
+    cost_bps: float = 10.0
+) -> pd.DataFrame:
+    """
+    Score random variants of a portfolio on its training window and test year.
+    
+    Each variant adds normal noise with standard deviation `noise` to the
+    softmax scores of the weights, `log(weights)`, and maps them back with
+    `to_weights()`. So each weight is multiplied by a random factor: the
+    weights stay positive and sum to 1, and a tiny weight stays tiny.
+
+    :return: one row per variant, with `distance` (the sum of the absolute
+        weight changes: the turnover of trading to it), `max_weight`, and the
+        scores of `score_train_test()`
+    """
+    hdbg.dassert_lt(0, weights.min(), "Weights must be positive to take logs")
+    rng = np.random.default_rng(seed)
+    scores = np.log(weights)
+    rows = []
+    for _ in range(num_samples):
+        sample = to_weights(scores + rng.normal(0.0, noise, size = len(weights)))
+        row = {
+            "distance": np.abs(sample - weights).sum(),
+            "max_weight": sample.max()
+        }
+        row.update(score_train_test(
+            train_returns,
+            test_returns,
+            sample,
+            rebal_freq,
+            rf_train,
+            rf_test,
+            cost_bps = cost_bps
+        ))
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 # #############################################################################
 # Cell 2.2: Why Minimum Variance Needs a Solver
@@ -2061,6 +2251,192 @@ def cell6_1_get_hypervolume_wins(
                 "mean_gap": gaps.mean(),
             })
     return pd.DataFrame(rows)
+
+# #############################################################################
+# Cell 6.2: Weight Sensitivity of One Pick
+# #############################################################################
+
+def cell6_2_plot_weight_sensitivity(
+    sensitivity: pd.DataFrame,
+    gradients: pd.DataFrame,
+    *,
+    delta: float = 0.05,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot how nudging each weight moves the two losses and the training Sharpe.
+
+    :param sensitivity: the table of `get_weight_sensitivity()`, computed
+        with `delta`
+    :param gradients: the table of `get_weight_gradients()` for the same pick
+    :param delta: the nudge of `sensitivity`, for the labels
+    """
+    fig, axes = plt.subplots(1, 3, figsize = figsize or (15, 5), sharey = True)
+    labels = [
+        f"{ticker} ({weight:.2%})"
+        for ticker, weight in sensitivity["weight"].items()
+    ]
+    positions = np.arange(len(labels))
+    height = 0.4
+    over_cap = sensitivity["weight_up"] > MAX_WEIGHT
+    handles = []
+    for ax, column, title in [
+        (axes[0], "vol", "Volatility change"),
+        (axes[1], "return", "Net return change"),
+    ]:
+        # Changes in points of yearly volatility or return.
+        up = ax.barh(
+            positions - height / 2,
+            100 * sensitivity[f"d_{column}_up"],
+            height,
+            color = "tab:green",
+            label = f"weight up by {delta:.0%}"
+        )
+        for bar, is_over in zip(up, over_cap):
+            if is_over:
+                bar.set_hatch("//")
+        down = ax.barh(
+            positions + height / 2,
+            100 * sensitivity[f"d_{column}_down"],
+            height,
+            color = "tab:red",
+            label = f"weight down by {delta:.0%} (floored at 0)"
+        )
+        handles = [up, down]
+        ax.axvline(0, color = "black", linewidth = 0.8)
+        ax.set_title(f"{title}, in points a year")
+        ax.set_xlabel("points")
+        ax.grid(alpha = 0.3, axis = "x")
+    if over_cap.any():
+        handles.append(mpatches.Patch(
+            facecolor = "tab:green",
+            hatch = "//",
+            label = "weight up, above the 40% cap"
+        ))
+    # One neutral color: green and red mean up and down in the other panels.
+    axes[2].barh(positions, gradients["d_sharpe"], color = "tab:blue")
+    axes[2].axvline(0, color = "black", linewidth = 0.8)
+    axes[2].set_title("Training Sharpe slope, per unit of weight")
+    axes[2].set_xlabel("Sharpe per unit of weight (1.0 = 100 points)")
+    axes[2].grid(alpha = 0.3, axis = "x")
+    axes[0].set_yticks(positions)
+    axes[0].set_yticklabels(labels)
+    axes[0].invert_yaxis()
+    fig.suptitle("Nudging one weight of the pick at a time, then rescaling")
+    # Below the panels: inside, it would cover bars.
+    fig.legend(
+        handles = handles,
+        loc = "lower center",
+        ncol = len(handles),
+        bbox_to_anchor = (0.5, 0.0)
+    )
+    fig.tight_layout(rect = (0, 0.06, 1, 1))
+    plt.show()
+
+def cell6_2_plot_monte_carlo(
+    samples: pd.DataFrame,
+    seed_scores: pd.DataFrame,
+    test_year: int,
+    *,
+    num_train_years: int = NUM_TRAIN_YEARS,
+    figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the training Sharpe against the test Sharpe of random variants.
+
+    Left, both axes span the same range of Sharpe, so the shape of the cloud
+    shows in which period the small weight changes matter. Right, the training
+    axis is zoomed to the points, so they separate.
+
+    :param samples: the table of `get_weight_monte_carlo()`
+    :param seed_scores: one row per seed's pick, indexed by seed, with
+        `train_sharpe` and `test_sharpe` from `score_train_test()`; the first
+        row is the pick that the samples vary
+    :param test_year: the fold of the pick, for the labels
+    """
+    fig, (ax_equal, ax_zoom) = plt.subplots(
+        1, 2, figsize = figsize or (14, 6.5), sharey = True
+    )
+    within_cap = samples["max_weight"] <= MAX_WEIGHT
+    pick = seed_scores.iloc[0]
+    for ax in (ax_equal, ax_zoom):
+        for mask, color, label in [
+            (within_cap, "tab:blue", "within the 40% cap"),
+            (~within_cap, "tab:gray", "over the 40% cap"),
+        ]:
+            ax.scatter(
+                samples.loc[mask, "train_sharpe"],
+                samples.loc[mask, "test_sharpe"],
+                s = 10,
+                color = color,
+                alpha = 0.4,
+                label = f"{mask.sum()} variants {label}"
+            )
+        # Draw the picks above the variants.
+        ax.scatter(
+            seed_scores["train_sharpe"].iloc[1:],
+            seed_scores["test_sharpe"].iloc[1:],
+            s = 80,
+            marker = "D",
+            color = "tab:orange",
+            edgecolor = "black",
+            zorder = 3,
+            label = "picks of the other seeds"
+        )
+        ax.scatter(
+            [pick["train_sharpe"]],
+            [pick["test_sharpe"]],
+            s = 250,
+            marker = "*",
+            color = "tab:red",
+            edgecolor = "black",
+            zorder = 3,
+            label = f"the pick varied (seed {seed_scores.index[0]})"
+        )
+        for seed, row in seed_scores.iterrows():
+            ax.annotate(
+                f"seed {seed}",
+                (row["train_sharpe"], row["test_sharpe"]),
+                xytext = (8, 0),
+                textcoords = "offset points",
+                va = "center",
+                fontsize = 8
+            )
+        ax.set_xlabel(
+            f"training Sharpe, {test_year - num_train_years}-{test_year - 1}"
+        )
+        ax.grid(alpha = 0.3)
+    # Left: give both axes the same span of Sharpe, centered on the points.
+    points = pd.concat([samples, seed_scores])
+    centers = [
+        (points[column].min() + points[column].max()) / 2
+        for column in ("train_sharpe", "test_sharpe")
+    ]
+    half_span = 0.55 * max(
+        points[column].max() - points[column].min()
+        for column in ("train_sharpe", "test_sharpe")
+    )
+    ax_equal.set_xlim(centers[0] - half_span, centers[0] + half_span)
+    ax_equal.set_ylim(centers[1] - half_span, centers[1] + half_span)
+    # Right: zoom the training axis on the points, with a 5% margin.
+    low, high = points["train_sharpe"].min(), points["train_sharpe"].max()
+    margin = 0.05 * (high - low)
+    ax_zoom.set_xlim(low - margin, high + margin)
+    zoom = 2 * half_span / (high - low + 2 * margin)
+    correlation = samples["train_sharpe"].corr(samples["test_sharpe"])
+    ax_equal.set_title("Equal scales on both axes")
+    ax_zoom.set_title(
+        f"Training axis zoomed {zoom:.0f}x (correlation {correlation:+.2f})"
+    )
+    ax_equal.set_ylabel(f"test Sharpe, {test_year}")
+    ax_equal.legend(loc = "upper left")
+    fig.suptitle(
+        f"Random variants of the {test_year} pick: std across variants, "
+        f"training {samples['train_sharpe'].std():.3f}, "
+        f"test {samples['test_sharpe'].std():.3f}"
+    )
+    fig.tight_layout()
+    plt.show()
 
 # #############################################################################
 # nevergrad.API.ipynb
