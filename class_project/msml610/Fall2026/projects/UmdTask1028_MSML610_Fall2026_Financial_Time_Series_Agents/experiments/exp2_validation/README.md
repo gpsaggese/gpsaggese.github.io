@@ -58,3 +58,15 @@
 - **Commands**: as above, with `--data_dir <PRIVATE>/synthetic/data` and all 7
   `--case_id` values; one negative per case with `--solution`
 
+## FTS-07A on Development Data
+
+- **What**: the Oracle and the negative `keep_last_duplicate` of `FTS-07A`, on
+  synthetic development data from the public `MASTER_SEED`; the formal instance
+  is a SPY window with injected issues (`D82`) and waits for the SPY file
+- **Plan first**: `fts07a_plan.json`, written before the build
+- **Results**: `fts07a_results.json`
+  - Oracle: reward 1, 12 of 12 tests passed
+  - `keep_last_duplicate`: reward 0; failed `T3`, `T5` (`hidden_2`; `hidden_1`
+    has no duplicate), and the `data_quality` test of `T6`, as planned
+  - No exception, no launcher label
+

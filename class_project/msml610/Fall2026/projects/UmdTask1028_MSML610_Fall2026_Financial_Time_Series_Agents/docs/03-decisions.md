@@ -1973,6 +1973,36 @@
   checks
 - **Status**: decided by the user on 2026-12-17
 
+### `D82` (`FTS-07A` conventions and injected data-quality issues, recorded before coding)
+
+- **Decision**: build `FTS-07A` with the conventions in
+  `docs/02.1-design.benchmark_cases.md`, section "FTS-07A: Exploratory Data
+  Analysis of Daily Prices", written before any code of the case:
+  - Duplicates: a later row of a date already seen, in file order; the first row
+    is kept, even with an empty `close`
+  - Missing closes stay in the deduplicated series and are never filled; a return
+    next to one is undefined (`D36`)
+  - Sample standard deviation, divisor `n - 1`; adjusted Fisher-Pearson skewness
+    `G1`; adjusted sample excess kurtosis `G2`; each formula is in the instruction
+  - Extremes: the `K` lowest and `K` highest defined returns, ties by the earlier
+    date
+- **Injected issues**: SPY daily closes have no duplicate or missing session, so
+  the case plants them
+  - The case data module defines `inject_issues(frame, variant_name, params)`, a
+    deterministic rule, used for the synthetic inputs and for the historical
+    windows alike
+  - `fin_ts_agents_historical.py` calls it after it cuts and checks the clean
+    window, and the manifest lists the planted issues as `edge_cases`, apart from
+    the natural state of the window
+  - The frozen SPY file is never changed
+- **Why**: each convention changes a value by more than the tolerance, so the
+  text must fix it, as `R3` requires; planting the issues keeps the data-quality
+  checks of the case without claiming that the source has them
+- **Owner**: one `fin-ts-case-developer` subagent owns only `cases/fts_07a/`; the
+  coordinator owns the adapter hook and the docs
+- **Status**: decided by the coordinator under `D76` on 2026-12-17; to confirm by
+  the user
+
 ### `D83` (`A10`: Goose and `llama3.1:8b` are not eligible)
 
 - **Decision**: record the qualification of `A10`, Goose 1.61.1 with
@@ -2071,3 +2101,23 @@
   need the frozen file; the user saves the Stooq download by hand
 - **Status**: recorded by the coordinator on 2026-12-17; no historical price
   was fabricated or replaced by synthetic data
+
+### `D87` (`FTS-07A` amendments found in the build)
+
+- **Decision**: amend `D82` and the `FTS-07A` section of `02.1` before any
+  agent sees the case
+  - `extreme_returns.csv` lists the `highest` rows before the `lowest` rows;
+    the rank, tie, and `K` rules of `D82` are unchanged
+  - The 2 extra negatives of the build stay: a multi-session return across a
+    missing close, and a missing close filled by linear interpolation
+  - `T2` requires exactly `K` rows per side
+- **Why**: the shared format checker compares text sort keys in text order, in
+  which `highest` comes before `lowest`
+  - The case builder found that the reference output of `D82`'s order failed
+    the shared checker, so `fin_ts_agents_make_expected.py` and the format
+    check of the agent would both reject a correct file
+  - Changing the shared checker instead would change the bundles of the 6
+    existing cases, which `D76` keeps byte-identical
+- **Status**: decided by the coordinator on 2026-12-17 during the overnight
+  build; a defect of the spec found before any agent trial, not a change of
+  grading after a failure

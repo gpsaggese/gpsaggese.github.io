@@ -353,6 +353,27 @@ def _load_spec(cases_dir: str, case_id: str) -> fitatype.CaseSpec:
     return spec
 
 
+def _load_injector(cases_dir: str, case_id: str) -> Any:
+    """
+    Return the `inject_issues` function of the data module of a case, or `None`.
+
+    A case that plants data-quality issues in its historical inputs defines, in
+    `<case>_data.py`:
+    `inject_issues(frame, variant_name, params) -> (frame, injected)`, a
+    deterministic function of its arguments, where `injected` lists each planted
+    issue as text.
+    """
+    case_name = fitatype.get_case_name(case_id)
+    case_dir = os.path.join(cases_dir, case_name)
+    injector = None
+    if os.path.isfile(os.path.join(case_dir, f"{case_name}_data.py")):
+        if case_dir not in sys.path:
+            sys.path.insert(0, case_dir)
+        module = importlib.import_module(f"{case_name}_data")
+        injector = getattr(module, "inject_issues", None)
+    return injector
+
+
 def _check_windows(
     spec: fitatype.CaseSpec, windows: Dict[str, List[str]]
 ) -> List[Tuple[str, str, str]]:
@@ -387,12 +408,16 @@ def write_case_inputs(
     spec: fitatype.CaseSpec,
     case_config: Dict[str, Any],
     data_dir: str,
+    *,
+    injector: Any = None,
 ) -> Dict[str, Any]:
     """
     Write the inputs of every variant of one case from the frozen frame.
 
     :param frozen: the frame of `read_frozen()`
     :param case_config: the entry of the case in the windows file
+    :param injector: the `inject_issues` function of the case, or `None` to
+        write the clean window
     :return: the manifest entry of the case
     """
     input_file = case_config["input_file"]
@@ -422,6 +447,10 @@ def write_case_inputs(
                 for out, src in columns.items()
             }
         )
+        injected: List[str] = []
+        if injector is not None:
+            # Plant the issues of the variant on the clean window (`D82`).
+            frame, injected = injector(frame, name, variant.params)
         data = _frame_to_csv_bytes(frame)
         params_text = json.dumps(variant.params, indent=2, sort_keys=True) + "\n"
         variant_dir = fitatype.get_variant_dir(data_dir, spec.case_id, name)
@@ -439,8 +468,12 @@ def write_case_inputs(
         variants[name] = {
             "window": [start, end],
             "params": variant.params,
-            "edge_cases": [],
-            "structural_change": "natural: a historical window, nothing injected",
+            "edge_cases": list(injected),
+            "structural_change": (
+                "natural: a historical window, nothing injected"
+                if not injected
+                else "a historical window with injected issues, see edge_cases"
+            ),
             "files": {
                 input_file: {
                     "sha256": hashlib.sha256(data).hexdigest(),
@@ -504,7 +537,11 @@ def write_inputs(
     for case_id in case_ids:
         spec = _load_spec(cases_dir, case_id)
         cases[case_id] = write_case_inputs(
-            frozen, spec, windows[case_id], data_dir
+            frozen,
+            spec,
+            windows[case_id],
+            data_dir,
+            injector=_load_injector(cases_dir, case_id),
         )
     manifest = {
         "schema_version": fitatype.SCHEMA_VERSION,

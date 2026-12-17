@@ -335,3 +335,52 @@ class Test_write_inputs:
                 ["FTS-03A"],
             )
         assert not os.path.exists(os.path.join(_PROJECT_DIR, "data_hist_test"))
+
+
+# #############################################################################
+# Test_write_case_inputs
+# #############################################################################
+
+
+class Test_write_case_inputs:
+    """
+    Check the injector hook of `write_case_inputs()` (`D82`).
+    """
+
+    def test1(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that the injected issues reach the file and the manifest.
+        """
+
+        # Prepare inputs.
+        def _injector(frame: pd.DataFrame, name: str, params: Dict) -> tuple:
+            # Blank the second close of every variant.
+            frame = frame.copy()
+            frame.loc[frame.index[1], "close"] = float("nan")
+            return frame, [f"{name}: close of row 1 blanked"]
+
+        dates = fitahist.get_expected_sessions("2019-01-02", "2019-04-30")
+        frozen = _make_frozen(dates)
+        spec = fitahist._load_spec(_CASES_DIR, "FTS-03A")
+        config = Test_write_inputs()._windows()["FTS-03A"]
+        data_dir = str(tmp_path / "data")
+        # Run test.
+        entry = fitahist.write_case_inputs(
+            frozen, spec, config, data_dir, injector=_injector
+        )
+        # Check outputs.
+        visible = os.path.join(data_dir, "fts_03a", "visible", "prices.csv")
+        prices = pd.read_csv(visible)
+        assert prices["close"].isna().tolist()[:3] == [False, True, False]
+        variant = entry["variants"]["visible"]
+        assert variant["edge_cases"] == ["visible: close of row 1 blanked"]
+        assert variant["structural_change"].startswith("a historical window")
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that a case without `inject_issues` keeps the clean window.
+        """
+        # Prepare inputs.
+        injector = fitahist._load_injector(_CASES_DIR, "FTS-03A")
+        # Check outputs.
+        assert injector is None
