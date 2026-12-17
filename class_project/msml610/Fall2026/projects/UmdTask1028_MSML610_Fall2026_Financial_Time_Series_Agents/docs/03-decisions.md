@@ -2029,3 +2029,22 @@
     the framework comparison (RQ2)
 - **Status**: outcome recorded by the coordinator on 2026-12-17; the context
   choice is for the user
+
+### `D86` (Status of the historical SPY data on 2026-12-17)
+
+- **Decision**: keep the manual Stooq download of `D80` as the only source;
+  reject yfinance; validate the calendar against the State Street NAV history
+  - The Yahoo Terms of Service, updated 2026-12-11, forbid automated collection
+    without Yahoo's express prior permission, and the licence of yfinance gives
+    no right to the data: yfinance was neither installed nor run
+  - No other zero-cost source offers programmatic access without an account
+  - The State Street SPY NAV history lists the same 1,510 sessions from
+    2019-01-02 to 2024-12-31 as `get_expected_sessions()`
+- **Ready before the data**: the freeze script `fin_ts_agents_freeze_stooq.py`
+  and its tests; the private synthetic instances from the seed of `D76`; the
+  historical windows of `FTS-01A` and `FTS-03A`, fixed by a rule before any
+  price was read (`experiments/exp2_dataset/README.md`)
+- **Blocked**: the historical instances, their Harbor validation, and `FTS-10A`
+  need the frozen file; the user saves the Stooq download by hand
+- **Status**: recorded by the coordinator on 2026-12-17; no historical price
+  was fabricated or replaced by synthetic data
