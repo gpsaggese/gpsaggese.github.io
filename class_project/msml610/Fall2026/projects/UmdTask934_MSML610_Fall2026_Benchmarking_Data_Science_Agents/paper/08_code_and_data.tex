@@ -1,0 +1,29 @@
+% ##############################################################################
+\section{Code and Data Availability}
+\label{sec:code}
+
+All files are in the project directory
+\path{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/}
+of \url{https://github.com/gpsaggese/gpsaggese.github.io}. The four-benchmark
+table, the alias map, the taxonomy and the audit are on \texttt{master} as of
+commit \texttt{1d8f39a} (pull requests 1034, 1074 and 1047). The correlation
+analysis and the plots of Figures~\ref{fig:corr} and~\ref{fig:scatter} are in
+pull request 1075, which is still under review:
+
+\begin{itemize}
+  \item \textbf{\texttt{benchmarking\_agents\_utils.py}}: loaders, table build,
+    model aliases, taxonomy, correlation, audit statistics and plots.
+  \item \textbf{\texttt{fetch\_leaderboards.py}}: downloads the pinned
+    snapshots and rebuilds the table, offline with \texttt{--no\_download}.
+  \item \textbf{\texttt{run\_gaia\_audit.py} and \texttt{gaia\_scorer.py}}: the
+    resumable audit and the official scorer.
+  \item \textbf{\texttt{data/}}: snapshots, provenance, alias map, taxonomy and
+    audit results.
+  \item \textbf{\texttt{benchmarking\_agents.API.ipynb} and
+    \texttt{benchmarking\_agents.example.ipynb}}: the API walkthrough and the
+    analysis behind every table and figure.
+  \item \textbf{\texttt{paper/figures/make\_figures.py}}: regenerates the
+    figures of this paper.
+  \item \textbf{\texttt{test/}}: offline unit tests, run in the project Docker
+    image.
+\end{itemize}
