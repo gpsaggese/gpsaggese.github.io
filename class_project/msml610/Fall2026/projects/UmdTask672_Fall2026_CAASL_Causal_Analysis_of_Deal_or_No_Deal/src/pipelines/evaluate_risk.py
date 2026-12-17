@@ -5,6 +5,7 @@ Run from the project root:
 """
 import argparse
 from pathlib import Path
+from src.pipelines.evaluate_humans import parse_pipeline_args, write_pipeline_metadata
 import pandas as pd
 import numpy as np
 
@@ -68,6 +69,12 @@ def evaluate(run_dir: Path, out_dir: Path, wealth_offset: float, gammas=GAMMAS):
     summary = pd.DataFrame(summaries)
     detail.to_csv(out_dir / "risk_decisions.csv", index=False)
     summary.to_csv(out_dir / "risk_summary.csv", index=False)
+    write_pipeline_metadata(out_dir, {
+        "pipeline": "evaluate_risk", "run_dir": run_dir, "output_dir": out_dir,
+        "wealth_offset": wealth_offset, "gammas": list(gammas),
+        "resolved": {"tol": config["tol"], "seed": config["seed"]},
+    }, [run_dir / name for name in ("features.csv", "config.json", "manifest.json")],
+        features[["show_id", "round"]].assign(split="full_sample"))
     print(summary[["gamma", "agreement_rate", "balanced_accuracy", "deal_f1",
                    "predicted_deal_rate", "actual_deal_rate"]].to_string(
                        index=False, float_format=lambda x: f"{x:.4f}"))
@@ -85,8 +92,9 @@ def main():
     parser.add_argument("--output-dir", default="outputs/risk_baseline", type=Path)
     parser.add_argument("--wealth-offset", default=1000.0, type=float,
                         help="Assumed utility offset; not observed wealth")
-    args = parser.parse_args()
-    evaluate(args.run_dir, args.output_dir, args.wealth_offset)
+    parser.add_argument("--gammas", type=float, nargs="+", default=list(GAMMAS))
+    args = parse_pipeline_args(parser)
+    evaluate(args.run_dir, args.output_dir, args.wealth_offset, args.gammas)
 
 if __name__ == "__main__":
     main()

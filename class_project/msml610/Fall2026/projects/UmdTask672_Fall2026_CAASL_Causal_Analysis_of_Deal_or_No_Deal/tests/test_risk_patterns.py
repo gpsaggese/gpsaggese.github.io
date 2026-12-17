@@ -91,5 +91,5 @@ def test_cli_defaults_connect_and_report_written_file_count(tmp_path):
     assert (tmp_path / "outputs/risk_baseline/risk_decisions.csv").exists()
     reported = re.search(r"Saved (\w+) CSV files", result.stdout)
     assert reported is not None
-    reported_count = {"three": 3}[reported.group(1)]
-    assert reported_count == len(list((tmp_path / "outputs/risk_patterns").glob("*.csv"))) == 3
+    reported_count = {"four": 4}[reported.group(1)]
+    assert reported_count == len(list((tmp_path / "outputs/risk_patterns").glob("*.csv"))) == 4

@@ -5,6 +5,7 @@ No changes to the existing baseline or risk strategy are needed.
 """
 import argparse
 from pathlib import Path
+from src.pipelines.evaluate_humans import parse_pipeline_args, write_pipeline_metadata
 
 import numpy as np
 import pandas as pd
@@ -96,6 +97,12 @@ def analyze(input_csv: Path, output_dir: Path, min_decisions: int = 5):
     best_df = pd.DataFrame(best_rows)
     best_df.to_csv(output_dir / "risk_best_gamma_by_show.csv", index=False)
 
+    write_pipeline_metadata(output_dir, {
+        "pipeline": "analyze_risk_patterns", "input": input_csv,
+        "output_dir": output_dir, "min_decisions": min_decisions,
+        "resolved": {"gammas": gammas.tolist(), "stage_bins": [0, 1 / 3, 2 / 3, 1],
+        "tie_atol": 1e-12, "tie_rtol": 0, "seed": None},
+    }, [input_csv], unique_rounds[["show_id", "round"]].assign(split="full_sample"))
     print(f"Analyzed {df[['show_id', 'round']].drop_duplicates().shape[0]} decisions "
           f"across {df['show_id'].nunique()} shows and {len(gammas)} gamma values")
     print("\nStage-level results (balanced accuracy undefined when a stage has only one choice class):")
@@ -103,7 +110,7 @@ def analyze(input_csv: Path, output_dir: Path, min_decisions: int = 5):
           .to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     print(f"\nShows with tied best gamma: {(best_df['n_tied_gammas'] > 1).sum()} / {len(best_df)}")
     print(f"Shows with both Deal and No Deal: {best_df['has_both_choice_types'].sum()} / {len(best_df)}")
-    print(f"\nSaved three CSV files to {output_dir}")
+    print(f"\nSaved four CSV files (three result tables and sample IDs) to {output_dir}")
     return stage_df, show_df, best_df
 
 
@@ -112,7 +119,7 @@ def main():
     parser.add_argument("--input", type=Path, default=Path("outputs/risk_baseline/risk_decisions.csv"))
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/risk_patterns"))
     parser.add_argument("--min-decisions", type=int, default=5)
-    args = parser.parse_args()
+    args = parse_pipeline_args(parser)
     analyze(args.input, args.output_dir, args.min_decisions)
 
 

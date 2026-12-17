@@ -93,6 +93,25 @@ Round-dependent &77.78&76.21&40.16\\\bottomrule
 \end{samepage}
 Table~\ref{tab:risk} shows that the positive-curvature rule identifies more acceptances, at the expense of overall agreement. The round-dependent rule selects $a=0.25$ and $b=0.05$ but does not improve balanced accuracy or Deal F1 relative to fixed curvature. Both selected rules lie near the upper grid boundary, limiting interpretation of the estimated magnitude. Individual fits are also ambiguous: 257 of 291 shows have multiple equally best-fitting grid values under agreement. These results do not establish stable individual risk preferences or a systematic change in risk aversion over rounds. An exploratory division into thirds of each observed show is excluded from substantive interpretation because acceptance terminates observation and is mechanically assigned to the final third.
 
+Varying the assumed utility offset to 100, 1,000 and 10,000 while keeping the same training shows, 657 held-out decisions and parameter grids gives Table~\ref{tab:risk_offsets}. Selection uses training balanced accuracy. Fixed curvature selects $\gamma=0.30$, the upper grid edge, at every offset. The round-dependent rule has lower held-out balanced accuracy and Deal F1 at offsets 100 and 1,000, and reduces to the fixed rule at 10,000. Thus neither metric improves through round dependence at these offsets; this is a sensitivity result on the same split, not proof that round dependence is never useful. The boundary optimum still prevents interpreting the selected curvature as an identified risk preference, and the offset remains an assumption rather than observed wealth.
+\begin{samepage}
+\begin{table}[H]\centering
+\begin{tabular}{rlrrr}\toprule
+Offset & Rule & Selected $(a,b)$ & Balanced acc. (\%) & Deal F1 (\%)\\\midrule
+100 & EV & $(0,0)$ &63.87&34.04\\
+100 & Fixed & $(0.30,0)$ &78.47&39.71\\
+100 & Round-dependent & $(0.05,0.45)$ &77.55&39.55\\
+1,000 & EV & $(0,0)$ &63.87&34.04\\
+1,000 & Fixed & $(0.30,0)$ &76.80&40.49\\
+1,000 & Round-dependent & $(0.25,0.05)$ &76.21&40.16\\
+10,000 & EV & $(0,0)$ &63.87&34.04\\
+10,000 & Fixed & $(0.30,0)$ &71.01&40.91\\
+10,000 & Round-dependent & $(0.30,0)$ &71.01&40.91\\\bottomrule
+\end{tabular}
+\caption{Offset sensitivity on identical held-out shows. The selected rule uses $\gamma(r)=a+br$ with training-scaled round $r$, clipped and mapped to the nearest value on the original $[-0.30,0.30]$ grid. Fixed rules have $b=0$. Evidence: \texttt{risk\_offset\_sensitivity.csv}.}\label{tab:risk_offsets}
+\end{table}
+\end{samepage}
+
 % ==============================================================================
 \subsection{Association with previous outcomes}
 \label{sec:association_with_previous_outcomes}

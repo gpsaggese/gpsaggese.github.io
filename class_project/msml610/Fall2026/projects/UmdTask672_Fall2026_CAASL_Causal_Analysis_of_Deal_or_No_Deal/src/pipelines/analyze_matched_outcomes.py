@@ -10,6 +10,7 @@ python -m src.pipelines.analyze_matched_outcomes \
 import argparse
 import ast
 from pathlib import Path
+from src.pipelines.evaluate_humans import parse_pipeline_args, write_pipeline_metadata
 import numpy as np
 import pandas as pd
 from sklearn.neighbors import NearestNeighbors
@@ -116,7 +117,7 @@ def main():
                         help='Maximum standardized Euclidean distance (default 0.75)')
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--bootstrap-reps', type=int, default=1000)
-    args = parser.parse_args()
+    args = parse_pipeline_args(parser)
     if args.caliper <= 0 or args.bootstrap_reps < 0:
         parser.error('caliper must be positive and bootstrap-reps nonnegative')
     df, excluded = prepare(args.input)
@@ -161,6 +162,14 @@ def main():
         balance.append({'variable': key, 'loss_mean': x.mean(), 'nonloss_mean': y.mean(),
                         'standardized_mean_difference': (x.mean()-y.mean())/sd if sd > 0 else np.nan})
     pd.DataFrame(balance).to_csv(out / 'matching_balance.csv', index=False)
+    write_pipeline_metadata(out, {
+        **vars(args), "pipeline": "analyze_matched_outcomes",
+        "resolved": {"matching_columns": ['log_offer_ratio', 'log_ev', 'board_cv'],
+        "bootstrap_quantiles": [.025, .975], "matching": "same_round_cross_show_without_replacement"},
+    }, [args.input], pd.concat([
+        df[["show_id", "round"]].assign(split="eligible"),
+        excluded[["show_id", "round"]].assign(split="excluded"),
+    ], ignore_index=True))
     print(f'Eligible decisions: {len(df)}; excluded: {len(excluded)}; matched pairs: {len(pairs)}')
     print(f'Loss Deal rate: {results["matched_loss_deal_rate"]:.1%}')
     print(f'Non-loss Deal rate: {results["matched_nonloss_deal_rate"]:.1%}')

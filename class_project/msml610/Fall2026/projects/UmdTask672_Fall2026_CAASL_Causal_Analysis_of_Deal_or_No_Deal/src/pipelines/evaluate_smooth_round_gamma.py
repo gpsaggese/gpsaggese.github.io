@@ -6,6 +6,7 @@ Predictions use the closest available gamma. No causal interpretation.
 """
 import argparse
 from pathlib import Path
+from src.pipelines.evaluate_humans import parse_pipeline_args, write_pipeline_metadata
 import numpy as np
 import pandas as pd
 
@@ -79,7 +80,8 @@ def fit(train, gammas, metric, slopes):
     winner = tied.sort_values(["abs_slope", "abs_intercept", "intercept", "slope"]).iloc[0]
     return winner, grid
 
-def evaluate(df, gammas, metric, seed, test_fraction, slopes):
+def split_shows(df: pd.DataFrame, seed: int, test_fraction: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return the existing seeded show split for evaluation and its audit record."""
     shows = np.array(sorted(df.show_id.unique()))
     if len(shows) < 5:
         raise ValueError("Need at least five shows")
@@ -89,6 +91,10 @@ def evaluate(df, gammas, metric, seed, test_fraction, slopes):
     test_ids = set(shows[:n_test])
     train = df.loc[~df.show_id.isin(test_ids)]
     test = df.loc[df.show_id.isin(test_ids)]
+    return train, test
+
+def evaluate(df, gammas, metric, seed, test_fraction, slopes):
+    train, test = split_shows(df, seed, test_fraction)
     min_round, max_round = train["round"].min(), train["round"].max()
     span = max_round - min_round
     train = train.assign(round_scaled=(train["round"] - min_round) / span if span > 0 else 0.)
@@ -120,7 +126,7 @@ def main():
     parser.add_argument("--test-fraction", type=float, default=.3)
     parser.add_argument("--metric", choices=["balanced_accuracy", "deal_f1", "agreement_rate"], default="balanced_accuracy")
     parser.add_argument("--slope-step", type=float, default=.05)
-    args = parser.parse_args()
+    args = parse_pipeline_args(parser)
     if not 0 < args.test_fraction < 1 or not 0 < args.slope_step <= .3:
         parser.error("Require 0 < test-fraction < 1 and 0 < slope-step <= .3")
     df, gammas = prepare(pd.read_csv(args.input))
@@ -131,10 +137,20 @@ def main():
     comparison.to_csv(args.output_dir/"test_model_comparison.csv", index=False)
     grid.to_csv(args.output_dir/"train_parameter_grid.csv", index=False)
     pd.DataFrame([selected]).to_csv(args.output_dir/"model_selection.csv", index=False)
+    train, test = split_shows(df, args.seed, args.test_fraction)
+    write_pipeline_metadata(args.output_dir, {
+        **vars(args), "pipeline": "evaluate_smooth_round_gamma",
+        "resolved": {"gammas": gammas.tolist(), "slopes": slopes.tolist(),
+        "round_min": float(train["round"].min()), "round_max": float(train["round"].max()),
+        "tie_atol": 1e-12, "tie_rtol": 0},
+    }, [args.input], pd.concat([
+        train[["show_id", "round"]].drop_duplicates().assign(split="train"),
+        test[["show_id", "round"]].drop_duplicates().assign(split="test"),
+    ], ignore_index=True))
     print("Training selection:", selected)
     print("\nHELD-OUT RESULTS")
     print(comparison.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
-    print("\nSaved three CSV files to", args.output_dir)
+    print("\nSaved four CSV files (three result tables and sample IDs) to", args.output_dir)
 
 if __name__ == "__main__":
     main()

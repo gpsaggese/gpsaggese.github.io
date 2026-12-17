@@ -26,5 +26,84 @@
     "name": "baseline_v1",
     "reconstruction_failures": "exclude_entire_show",
     "offer_selection": "observed_nonterminal_offers_through_first_deal"
+  },
+  "risk_offset_sensitivity": {
+    "date": "2026-12-16",
+    "selection_metric": "balanced_accuracy",
+    "gamma_grid": [
+      -0.3,
+      -0.25,
+      -0.2,
+      -0.15,
+      -0.1,
+      -0.05,
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3
+    ],
+    "slope_grid": [
+      -0.6,
+      -0.55,
+      -0.5,
+      -0.45,
+      -0.4,
+      -0.35,
+      -0.3,
+      -0.25,
+      -0.2,
+      -0.15,
+      -0.1,
+      -0.05,
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6
+    ],
+    "offsets": [
+      100,
+      1000,
+      10000
+    ],
+    "seed": 42,
+    "test_fraction": 0.3,
+    "round_normalization": "training min/max; clip target to gamma grid; nearest gamma",
+    "tie_break": "absolute score tolerance 1e-12, then smallest absolute slope/intercept",
+    "table_sha256": "38d0357cbf4b9eaa969ec762cc3426d1c82a2eb64077f9c15febd9113088a553",
+    "same_split_across_offsets": true,
+    "train_shows": 204,
+    "test_shows": 87,
+    "input_sha256": {
+      "/private/tmp/caasl-followup-20261216/fresh/runs/20261216T220849875238Z-a80bd9f7/features.csv": "4ecc4039ac741c26351c6921b0289d69119290609e5841a2c0226a7fa15c6ff3",
+      "/private/tmp/caasl-followup-20261216/fresh/runs/20261216T220849875238Z-a80bd9f7/config.json": "a80bd9f722bdd424273643b94da9fe3fa5f61b6cc2b91779297d3ebfd7efaf12",
+      "/private/tmp/caasl-followup-20261216/fresh/runs/20261216T220849875238Z-a80bd9f7/manifest.json": "a22be42c1bd5a69ec64a64dc2ac38e35994b42a29ce385cba4466ea40090d05a"
+    },
+    "package_versions": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "statsmodels": "0.15.0"
+    },
+    "python_version": "3.15.1",
+    "git_commit": "e9d7a4333bbdcebdbee595b8ebeba52d13a0213d",
+    "dirty": true,
+    "run_directories": {
+      "100": "/tmp/caasl-offset-metadata-20261216/offsets/100",
+      "1000": "/tmp/caasl-offset-metadata-20261216/offsets/1000",
+      "10000": "/tmp/caasl-offset-metadata-20261216/offsets/10000"
+    }
   }
 }

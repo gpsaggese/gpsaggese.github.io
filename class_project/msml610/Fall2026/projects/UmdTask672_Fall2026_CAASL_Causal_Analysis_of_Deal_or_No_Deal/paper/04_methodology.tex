@@ -35,7 +35,7 @@ For equally likely prizes $x\in B_{it}$, the constant relative risk aversion (CR
 \begin{equation}
  C_{it}(\gamma)=\left[\frac{1}{|B_{it}|}\sum_{x\in B_{it}}(x+w)^{1-\gamma}\right]^{1/(1-\gamma)}-w,
 \end{equation}
-where $w=1000$ is a fixed modeling offset, not observed wealth. Positive $\gamma$ represents concave utility, negative $\gamma$ convex utility, and zero recovers EV. The rule recommends acceptance when the offer is at least the certainty equivalent. The grid ranges from $-0.30$ to $0.30$ in increments of $0.05$. We compare fixed curvature with a round-dependent rule $\gamma_t=a+b r_t$, where $r_t$ is the globally normalized actual round number. Predictions use the nearest available grid value after clipping. Parameters are selected by balanced accuracy on 204 training shows and evaluated on 87 held-out shows.
+where $w=1000$ is a fixed modeling offset, not observed wealth. Positive $\gamma$ represents concave utility, negative $\gamma$ convex utility, and zero recovers EV. The rule recommends acceptance when the offer is at least the certainty equivalent. The grid ranges from $-0.30$ to $0.30$ in increments of $0.05$. We compare fixed curvature with a round-dependent rule $\gamma_t=a+b r_t$, where $r_t$ is the actual round number normalized using the training-show minimum and maximum. Predictions use the nearest available grid value after clipping. Parameters are selected by balanced accuracy on 204 training shows and evaluated on 87 held-out shows.
 
 Balanced accuracy averages the recall of Deal and No Deal; Deal F1 is the harmonic mean of Deal precision and recall. These measures complement overall agreement because acceptance is relatively rare.
 

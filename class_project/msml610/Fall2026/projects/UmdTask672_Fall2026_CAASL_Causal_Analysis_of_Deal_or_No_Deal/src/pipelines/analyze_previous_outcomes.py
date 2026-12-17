@@ -7,6 +7,7 @@ Observational prediction only: improvements do not establish causal effects.
 import argparse
 import ast
 from pathlib import Path
+from src.pipelines.evaluate_humans import parse_pipeline_args, write_pipeline_metadata
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -246,7 +247,7 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--test-size', type=float, default=0.3)
     parser.add_argument('--bootstrap-reps', type=int, default=500)
-    args = parser.parse_args()
+    args = parse_pipeline_args(parser)
     if not 0 < args.test_size < 1 or args.bootstrap_reps < 0:
         parser.error('test-size must be between 0 and 1; bootstrap-reps must be >= 0')
     df = make_data(pd.read_csv(args.input))
@@ -303,6 +304,17 @@ def main():
     print(comparison.to_string(index=False, float_format=lambda x: f'{x:.4f}'))
     association_analysis(df, out)
     robustness_analysis(df, out)
+    write_pipeline_metadata(out, {
+        **vars(args), "pipeline": "analyze_previous_outcomes", "resolved": {"models": MODELS,
+        "prediction_threshold": 0.5, "logistic_max_iter": 2000,
+        "association_max_iter": 200, "bootstrap_quantiles": [.025, .975],
+        "robustness_winsor_quantiles": [.01, .99], "ev_change_scale": .1,
+        "robustness_min_shows": 20, "robustness_min_deals": 10,
+        "association_sample": "complete_cases", "robustness_late_round": "sample_median"},
+    }, [args.input], pd.concat([
+        train[["show_id", "round"]].assign(split="train"),
+        test[["show_id", "round"]].assign(split="test"),
+    ], ignore_index=True))
     print(f'\nSaved results to {out}')
     print('NOTE: EV change is measured between OBSERVED offer rounds, not individual case draws.')
 

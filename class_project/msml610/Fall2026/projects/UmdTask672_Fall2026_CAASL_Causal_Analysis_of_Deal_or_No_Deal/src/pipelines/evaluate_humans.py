@@ -3,10 +3,13 @@
 import argparse
 from datetime import datetime, timezone
 import hashlib
+from importlib.metadata import version
 import json
 import math
 from pathlib import Path
+import platform
 import subprocess
+import sys
 
 import numpy as np
 import pandas as pd
@@ -186,6 +189,68 @@ def _git_state() -> tuple[str, bool | str]:
         return commit, bool(dirty)
     except (OSError, subprocess.CalledProcessError):
         return "unknown", "unknown"
+
+
+def parse_pipeline_args(parser: argparse.ArgumentParser) -> argparse.Namespace:
+    """Load optional JSON defaults while preserving existing CLI overrides."""
+    parser.add_argument("--config", type=Path)
+    probe = argparse.ArgumentParser(add_help=False)
+    probe.add_argument("--config", type=Path)
+    config_path = probe.parse_known_args()[0].config
+    if config_path is not None:
+        config = json.loads(config_path.read_text())
+        actions = {action.dest: action for action in parser._actions if action.dest not in {"help", "config"}}
+        if not isinstance(config, dict) or config.keys() - actions.keys():
+            raise ValueError("config: unknown keys or non-object settings")
+        for name, value in config.items():
+            action = actions[name]
+            values = value if action.nargs == "+" else [value]
+            if action.nargs == "+" and (not isinstance(values, list) or not values):
+                raise ValueError(f"{name}: config requires a nonempty list")
+            converted = []
+            for item in values:
+                if ((action.type in (int, float) and (
+                        isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item)))
+                        or (action.type is int and not isinstance(item, int))
+                        or (action.type is Path and not isinstance(item, str))):
+                    raise ValueError(f"{name}: invalid config value")
+                try:
+                    item = action.type(item) if action.type else item
+                except (TypeError, ValueError) as error:
+                    raise ValueError(f"{name}: invalid config value") from error
+                if action.choices is not None and item not in action.choices:
+                    raise ValueError(f"{name}: invalid config choice")
+                converted.append(item)
+            action.default = converted if action.nargs == "+" else converted[0]
+            action.required = False
+    return parser.parse_args()
+
+
+def write_pipeline_metadata(
+    output_dir: Path, settings: dict, inputs: list[Path], sample_ids: pd.DataFrame,
+) -> None:
+    """Save resolved settings, sample/split IDs, input hashes and software beside outputs."""
+    config = {key: str(value) if isinstance(value, Path) else value
+              for key, value in settings.items() if key not in {"config", "pipeline", "resolved"}}
+    config_bytes = (json.dumps(config, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+    commit, dirty = _git_state()
+    manifest = {
+        "status": "complete", "git_commit": commit, "dirty": dirty,
+        "pipeline": settings["pipeline"], "resolved_settings": settings.get("resolved", {}),
+        "end_time": datetime.now(timezone.utc).isoformat(),
+        "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
+        "input_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs},
+        "python_version": platform.python_version(), "python_executable": sys.executable,
+        "package_versions": {name: version(name) for name in (
+            "numpy", "pandas", "scipy", "scikit-learn", "statsmodels",
+        )},
+        "artifacts": {path.stem: str(path) for path in sorted(output_dir.glob("*.csv"))},
+    }
+    (output_dir / "config.json").write_bytes(config_bytes)
+    sample_ids.to_csv(output_dir / "sample_ids.csv", index=False)
+    manifest["artifacts"].update(config=str(output_dir / "config.json"),
+                                 sample_ids=str(output_dir / "sample_ids.csv"))
+    (output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 def run_prepare(config: dict, raw_path: str | Path) -> Path:
