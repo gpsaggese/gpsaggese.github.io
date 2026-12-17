@@ -6,9 +6,10 @@ Utility functions shared by the Nevergrad tutorial notebooks
 
 - Notebooks should call these functions instead of writing raw logic inline,
   to keep the notebooks clean, modular, and easier to debug.
-- Reusable logic (data loading, walk-forward splitting, portfolio statistics,
-  cost-aware losses, Nevergrad optimization, out-of-sample evaluation, and
-  plotting) will be implemented here as the project progresses.
+- It holds the reusable logic: data loading, walk-forward folds, portfolio
+  simulation and statistics, cost-aware losses, Nevergrad optimization and its
+  cache, out-of-sample evaluation, robustness, and the plots of the notebook
+  cells.
 
 Import as:
 
@@ -334,6 +335,17 @@ def load_french_returns(
     return returns
 
 def load_returns(data_source: str) -> pd.DataFrame:
+    """
+    Load the daily returns of a dataset from its checksummed cache.
+
+    Downloads the data only when no cache exists (`load_data()`,
+    `load_french_returns()`), then checks the returns with `check_returns()`.
+
+    :param data_source:
+        - "etf": the nine-ETF basket
+        - "french": the Ken French 10 industry portfolios, the fallback
+    :return: daily returns, one column per asset, indexed by date
+    """
     hdbg.dassert_in(
         data_source, 
         ["etf", "french"], 
@@ -479,6 +491,17 @@ def compute_turnover(
     target_weights: np.ndarray,
     current_weights: np.ndarray
 ) -> float:
+    """
+    Compute the turnover of trading from the current weights to the target.
+
+    The sum of the absolute weight changes: buying 10% of one asset and selling
+    10% of another is a turnover of 0.2.
+
+    :param target_weights: the weights after the trade
+    :param current_weights: the weights before it, e.g., after drift
+    :return: the turnover, from 0 (no trade) to 2 (selling every holding to buy
+        other assets)
+    """
     hdbg.dassert_eq(
         len(target_weights),
         len(current_weights),
@@ -492,6 +515,16 @@ def get_rebalance_days(
     rebal_freq: str,
     index: pd.DatetimeIndex
 ) -> np.ndarray:
+    """
+    Mark the days on which a portfolio trades back to its target weights.
+
+    The first day of `index` is a rebalance day, then the first day of each new
+    month, quarter, or year; with "never", no day is.
+
+    :param rebal_freq: "monthly", "quarterly", "annual", or "never"
+    :param index: the trading days
+    :return: one boolean per day, True on a rebalance day
+    """
     hdbg.dassert_isinstance(
         index,
         pd.DatetimeIndex,
@@ -518,7 +551,18 @@ def simulate_portfolio(
     initial_weights: Optional[np.ndarray] = None
 ) -> Tuple[pd.Series, pd.Series, np.ndarray]:
     """
-    Simulate daily portfolio changes.
+    Simulate a portfolio day by day, with drift, rebalancing, and costs.
+
+    On each rebalance day of `get_rebalance_days()`, the holdings trade back to
+    `target_weights` and pay `cost_bps` per unit of turnover; every day, they
+    earn the day's returns and drift.
+
+    :param initial_weights: the holdings on the first day, e.g., the end
+        weights of the previous test year; by default, `target_weights`
+    :return:
+        - `net`: the daily net returns, after costs
+        - `turnover`: the turnover of each day, 0 outside rebalance days
+        - `w`: the drifted weights after the last day
     """
     target_weights = np.asarray(target_weights)
     if initial_weights is None:
@@ -552,12 +596,31 @@ def simulate_portfolio(
     return net, turnover, w
     
 def annualized_return(returns: pd.Series) -> float:
+    """
+    Annualize the mean daily return: the mean times 252 trading days.
+
+    :param returns: daily returns, as a Series, or a DataFrame with one column
+        per asset
+    :return: the yearly return, one per column for a DataFrame
+    """
     return returns.mean() * TRADING_DAYS_PER_YEAR
 
 def annualized_volatility(returns: pd.Series) -> float:
+    """
+    Annualize the standard deviation of daily returns: times sqrt(252).
+
+    :param returns: daily returns
+    :return: the yearly volatility, from the sample standard deviation
+    """
     return returns.std() * np.sqrt(TRADING_DAYS_PER_YEAR)
 
 def equal_weights(num_assets: int) -> np.ndarray:
+    """
+    Give every asset the same weight.
+
+    :param num_assets: the number of assets
+    :return: `num_assets` weights of 1 / `num_assets` each
+    """
     return np.asarray([1/num_assets for _ in range(num_assets)])
 
 def min_variance_weights(
@@ -566,6 +629,21 @@ def min_variance_weights(
     max_weight: float = 1.0,
     min_return: Optional[float] = None
 ) -> np.ndarray:
+    """
+    Find the long-only weights with the lowest volatility on a training window.
+
+    Minimizes `w' Sigma w` with the SLSQP solver of `scipy`, starting from
+    equal weights, where `Sigma` is the yearly covariance of `train_returns`.
+    The weights sum to 1, and each lies between 0 and `max_weight`. The
+    default leaves the weights uncapped, as for the minimum-variance baseline.
+
+    :param train_returns: daily returns of the training window
+    :param max_weight: the largest weight allowed, e.g., 0.40 for a capped
+        variant
+    :param min_return: if given, the lowest yearly return allowed, to trace the
+        efficient frontier with `get_efficient_frontier()`
+    :return: one weight per asset
+    """
     n = train_returns.shape[1]
     cov = train_returns.cov().to_numpy() * TRADING_DAYS_PER_YEAR
     hdbg.dassert_lte(
@@ -632,6 +710,13 @@ def clip_and_renormalize(weights: np.ndarray) -> np.ndarray:
     return clipped / clipped.sum()
 
 def annualized_risk_free_rate(rf_monthly: pd.Series) -> float:
+    """
+    Annualize monthly T-bill returns: their mean times 12.
+
+    :param rf_monthly: monthly 1-month T-bill returns, e.g., of a training
+        window or a test year
+    :return: the yearly risk-free rate
+    """
     hdbg.dassert_lt(
         0,
         len(rf_monthly),
@@ -643,6 +728,15 @@ def sharpe_ratio(
     returns: pd.Series,
     rf_annual: float
 ) -> float:
+    """
+    Compute the yearly return above the T-bill rate per unit of volatility.
+
+    :param returns: daily returns, e.g., the net returns of
+        `simulate_portfolio()`
+    :param rf_annual: the yearly risk-free rate of the same period, from
+        `annualized_risk_free_rate()`
+    :return: the Sharpe ratio
+    """
     m = annualized_return(returns)
     v = annualized_volatility(returns)
     
@@ -704,6 +798,19 @@ def get_baseline_table(
     cost_bps: float = 10.0,
     num_train_years: int = NUM_TRAIN_YEARS
 ) -> pd.DataFrame:
+    """
+    Score the equal-weight and minimum-variance baselines on every test year.
+
+    In each fold, both take their weights from the training window, then trade
+    through the test year at `rebal_freq` and `cost_bps`. Each test year starts
+    from the holdings of the year before; the first, from the target weights.
+
+    :param returns: daily returns of all the years
+    :param rf_monthly: monthly T-bill returns, for the rate of each test year
+    :return: one row per test year: the yearly T-bill rate `rf`, and the Sharpe
+        ratio and summed turnover of each baseline, `ew_sharpe`,
+        `ew_turnover`, `mv_sharpe`, and `mv_turnover`
+    """
     baselines = {"ew": lambda train: equal_weights(train.shape[1]),
                  "mv": min_variance_weights}
     end_weights = {name: None for name in baselines}
@@ -1252,6 +1359,10 @@ def get_walk_forward_returns(
     Each test year starts from the previous test year's drifted holdings, so
     the trade into the new pick is charged; the first test year starts at its
     target. `select` sees only the training slice and the training T-bill rate.
+
+    :return:
+        - `daily`: the daily `net` return and `turnover` of all the test years
+        - `folds`: one row per test year, the pick of `select`
     """
     tickers = list(returns.columns)
     end_weights = None
@@ -1623,6 +1734,11 @@ def get_weight_gradients(
     """
     Estimate by finite differences how each asset's nudge moves the losses
     and the training Sharpe.
+
+    :return: one row per asset, with its `weight`, the `method` ("central", or
+        "forward" for a weight below `h`), and the slopes per unit of weight of
+        the volatility (`d_vol`), the net return (`d_return`), and the training
+        Sharpe (`d_sharpe`)
     """
     hdbg.dassert_lt(0, h)
     base = _score_weights(
@@ -1674,6 +1790,9 @@ def score_train_test(
 
     The test year starts at the target weights, not chained from the year
     before, so portfolios are compared on the same footing.
+
+    :return: `train_vol`, `train_return`, and `train_sharpe` on the training
+        window, and `test_sharpe` on the test year
     """
     train_vol, train_return, train_sharpe = _score_weights(
         train_returns, weights, rebal_freq, rf_train, cost_bps
@@ -2463,6 +2582,57 @@ def cell5_3_plot_cumulative_returns(
     ax_drawdown.grid(alpha = 0.3)
     fig.tight_layout()
     plt.show()
+
+# #############################################################################
+# Cell 5.4: Passive Benchmarks That Never Trade
+# #############################################################################
+
+def cell5_4_get_annual_reset(
+    returns: pd.DataFrame,
+    rf_monthly: pd.Series,
+    *,
+    cost_bps: float = 10.0,
+    num_train_years: int = NUM_TRAIN_YEARS
+) -> pd.Series:
+    """
+    Score the 60/40 SPY/IEF mix when it trades back to 60/40 each January 1.
+
+    The `60_40_buy_hold` selector of `get_passive_selectors()`, with "annual"
+    in place of "never" rebalancing: chained through the test years, each
+    year starts with a trade back to its weights.
+
+    :return: the scores over the test years:
+        - `final_wealth`: the value of $1 at the end of the last test year
+        - `mean_return`, `mean_sharpe`, `mean_max_drawdown`, `turnover`: the
+          means of the yearly metrics of `evaluate_out_of_sample()`
+        - `worst_drawdown`: `max_drawdown()` of the whole path
+    """
+    buy_hold = get_passive_selectors()["60_40_buy_hold"]
+    def select(train_returns: pd.DataFrame, rf_train: float) -> pd.Series:
+        """
+        Pick 60/40 as `buy_hold` does, rebalanced each year.
+        """
+        pick = buy_hold(train_returns, rf_train)
+        pick["rebal"] = "annual"
+        return pick
+    metrics, oos_daily = evaluate_out_of_sample(
+        returns,
+        rf_monthly,
+        {"60_40_annual": select},
+        cost_bps = cost_bps,
+        num_train_years = num_train_years
+    )
+    yearly = metrics.xs("60_40_annual", axis = 1, level = "strategy")
+    net = oos_daily["60_40_annual"]["net"]
+    scores = pd.Series({
+        "final_wealth": 1 + cumulative_return(net),
+        "mean_return": yearly["cum_return"].mean(),
+        "mean_sharpe": yearly["sharpe"].mean(),
+        "mean_max_drawdown": yearly["max_drawdown"].mean(),
+        "worst_drawdown": max_drawdown(net),
+        "turnover": yearly["turnover"].mean(),
+    })
+    return scores
 
 # #############################################################################
 # Cell 6.1: Seeds Versus Cost Levels
