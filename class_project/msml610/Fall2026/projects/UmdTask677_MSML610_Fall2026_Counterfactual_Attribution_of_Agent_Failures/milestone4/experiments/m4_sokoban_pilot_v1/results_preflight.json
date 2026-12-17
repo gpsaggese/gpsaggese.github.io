@@ -1,0 +1,418 @@
+[
+  {
+    "job_id": "medium-train-000-106:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#106",
+      "slack_moves": 10,
+      "optimal_moves": 31,
+      "move_limit": 41,
+      "step_limit": 47
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-cf5ec0ab24bf",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-106:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#106",
+      "slack_moves": 20,
+      "optimal_moves": 31,
+      "move_limit": 51,
+      "step_limit": 57
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-1b63fba71ebd",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-250:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#250",
+      "slack_moves": 10,
+      "optimal_moves": 33,
+      "move_limit": 43,
+      "step_limit": 49
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-d09715308e6b",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-250:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#250",
+      "slack_moves": 20,
+      "optimal_moves": 33,
+      "move_limit": 53,
+      "step_limit": 59
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-e36f47368ec9",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-448:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#448",
+      "slack_moves": 10,
+      "optimal_moves": 32,
+      "move_limit": 42,
+      "step_limit": 48
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-fd457465d798",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-448:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#448",
+      "slack_moves": 20,
+      "optimal_moves": 32,
+      "move_limit": 52,
+      "step_limit": 58
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f57e5608010a",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-577:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#577",
+      "slack_moves": 10,
+      "optimal_moves": 37,
+      "move_limit": 47,
+      "step_limit": 53
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-8640d92bb88c",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-577:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#577",
+      "slack_moves": 20,
+      "optimal_moves": 37,
+      "move_limit": 57,
+      "step_limit": 63
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-565d4e7567d9",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-642:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#642",
+      "slack_moves": 10,
+      "optimal_moves": 34,
+      "move_limit": 44,
+      "step_limit": 50
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5d29b3798d38",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-642:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#642",
+      "slack_moves": 20,
+      "optimal_moves": 34,
+      "move_limit": 54,
+      "step_limit": 60
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-7cc4ea7fca58",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-806:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#806",
+      "slack_moves": 10,
+      "optimal_moves": 40,
+      "move_limit": 50,
+      "step_limit": 56
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-4be64efab062",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-806:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#806",
+      "slack_moves": 20,
+      "optimal_moves": 40,
+      "move_limit": 60,
+      "step_limit": 66
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-232dc79034c2",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-810:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#810",
+      "slack_moves": 10,
+      "optimal_moves": 36,
+      "move_limit": 46,
+      "step_limit": 52
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b73e5d7e88af",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-810:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#810",
+      "slack_moves": 20,
+      "optimal_moves": 36,
+      "move_limit": 56,
+      "step_limit": 62
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-5619f79244ca",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-822:slack10:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#822",
+      "slack_moves": 10,
+      "optimal_moves": 30,
+      "move_limit": 40,
+      "step_limit": 46
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-2fabbee82d3e",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "medium-train-000-822:slack20:rep00",
+    "kind": "game",
+    "family": "sokoban",
+    "config": "sokoban_haiku_think",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "level_id": "medium/train/000.txt#822",
+      "slack_moves": 20,
+      "optimal_moves": 30,
+      "move_limit": 50,
+      "step_limit": 56
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-dea872a57fb1",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  }
+]

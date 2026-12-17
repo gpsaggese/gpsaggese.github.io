@@ -1,0 +1,8 @@
+{
+ "checkpoint": "../../m4_no_curriculum_s0/src/out/policy_after_D.pt",
+ "n_graphs": 50,
+ "frac_changed_foreign_evidence": 1.0,
+ "frac_changed_shuffled_columns": 1.0,
+ "mean_edges_original": 8.36,
+ "mean_edges_shuffled_columns": 0.0
+}

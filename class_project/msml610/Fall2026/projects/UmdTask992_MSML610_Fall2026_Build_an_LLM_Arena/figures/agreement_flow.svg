@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>How the judge audit pairs votes and measures agreement</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="400" fill="#FFFFFF"/>
+
+  <rect x="90" y="24" width="300" height="60" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="240" y="49" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">Expert votes</text>
+  <text x="240" y="69" text-anchor="middle" font-size="12" fill="#115E59">some items voted by several experts</text>
+
+  <rect x="510" y="24" width="300" height="60" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="660" y="49" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">GPT-4 judge votes</text>
+  <text x="660" y="69" text-anchor="middle" font-size="12" fill="#115E59">one vote on every item</text>
+
+  <path d="M240 84 L240 110 L400 110 L400 128" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M660 84 L660 110 L500 110 L500 128" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="132" width="400" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="450" y="159" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">match_votes()</text>
+  <text x="450" y="179" text-anchor="middle" font-size="12" fill="#1A3FA0">every expert vote paired with GPT-4's vote on the same item</text>
+
+  <path d="M450 196 L450 222 L150 222 L150 248" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="450" y1="196" x2="450" y2="248" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M450 222 L750 222 L750 248" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="30" y="252" width="240" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="150" y="279" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">Agreement</text>
+  <text x="150" y="299" text-anchor="middle" font-size="12" fill="#1A3FA0">with and without ties, kappa</text>
+
+  <rect x="330" y="252" width="240" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="450" y="279" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">Ties and length</text>
+  <text x="450" y="299" text-anchor="middle" font-size="12" fill="#1A3FA0">who calls ties, who picks longer</text>
+
+  <rect x="630" y="252" width="240" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="750" y="279" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">Win-rate shift</text>
+  <text x="750" y="299" text-anchor="middle" font-size="12" fill="#1A3FA0">same items, each model, two judges</text>
+
+  <text x="450" y="350" text-anchor="middle" font-size="12" fill="#4B5563">Experts vs. experts: every two expert votes on the same item. Intervals resample whole questions,</text>
+  <text x="450" y="368" text-anchor="middle" font-size="12" fill="#4B5563">because votes on the same question are not independent. Counts are checked against Table 5 of the MT-Bench paper.</text>
+</svg>

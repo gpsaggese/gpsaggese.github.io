@@ -1,0 +1,24 @@
+{
+  "daily_tokens": {
+    "2026-12-02": 15441
+  },
+  "estimated_requests": [
+    {
+      "day": "2026-12-02",
+      "error_code": "json_validate_failed",
+      "task_id": "0383a3ee-47a7-41a4-b493-519bdefe0488",
+      "tokens": 3765
+    }
+  ],
+  "pending": null,
+  "preflight_tokens": {
+    "2026-12-02": 9539
+  },
+  "status": "structured preflight stopped before any scored answer; bounded handling added for known generation rejections",
+  "task_usage": {
+    "0383a3ee-47a7-41a4-b493-519bdefe0488": {
+      "steps": 2,
+      "tokens": 5902
+    }
+  }
+}

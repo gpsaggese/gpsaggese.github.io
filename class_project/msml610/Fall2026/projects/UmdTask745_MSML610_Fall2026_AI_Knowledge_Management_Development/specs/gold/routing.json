@@ -1,0 +1,60 @@
+{
+  "status": "DRAFT, single annotator, needs teammate review",
+  "guideline": "Which tool should answer each question: graph (exact lookup over the decision graph), adr (search the decision text), code (search the source). For graph items, `lookup` is the lookup and `path` or `record` the entity it needs. Questions are worded in varied ways on purpose, including graph questions with no 'govern' verb. Written by one person, before the model router was tuned; the model router was not changed after seeing them.",
+  "items": [
+    {"id": "G1", "type": "governing_records", "route": "graph", "lookup": "governing_records", "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/protocol/spi/DataspaceProfileContextRegistry.java", "question": "Which decisions govern spi/control-plane-spi/src/main/java/org/eclipse/edc/protocol/spi/DataspaceProfileContextRegistry.java?"},
+    {"id": "G2", "type": "governing_records", "route": "graph", "lookup": "governing_records", "path": "spi/core-spi/src/main/java/org/eclipse/edc/spi/iam/ClaimToken.java", "question": "What decisions were made about spi/core-spi/src/main/java/org/eclipse/edc/spi/iam/ClaimToken.java?"},
+    {"id": "G3", "type": "governing_records", "route": "graph", "lookup": "governing_records", "path": "data-protocols/dsp/dsp-virtual/dsp-2025-virtual", "question": "Is there a decision record behind data-protocols/dsp/dsp-virtual/dsp-2025-virtual?"},
+    {"id": "G4", "type": "governing_records", "route": "graph", "lookup": "governing_records", "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/asset/spi/index/AssetIndex.java", "question": "Show me the ADRs for spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/asset/spi/index/AssetIndex.java"},
+    {"id": "G5", "type": "governing_records", "route": "graph", "lookup": "governing_records", "path": "spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/contract/spi/types/offer/ContractDefinition.java", "question": "Who decided how spi/control-plane-spi/src/main/java/org/eclipse/edc/connector/controlplane/contract/spi/types/offer/ContractDefinition.java should work?"},
+    {"id": "G6", "type": "governing_records", "route": "graph", "lookup": "governing_records", "path": "data-protocols/dsp/dsp-virtual/dsp-2025-virtual", "question": "Is data-protocols/dsp/dsp-virtual/dsp-2025-virtual covered by any decision record?"},
+
+    {"id": "F1", "type": "governed_files", "route": "graph", "lookup": "governed_files", "record": "2025-10-15-participant-context-config", "question": "Which code does the Participant Context Configuration decision cover?"},
+    {"id": "F2", "type": "governed_files", "route": "graph", "lookup": "governed_files", "record": "2026-05-11-multi-profile-virtual-connector", "question": "What files does 2026-05-11-multi-profile-virtual-connector govern?"},
+    {"id": "F3", "type": "governed_files", "route": "graph", "lookup": "governed_files", "record": "2026-09-24-remove-atomikos", "question": "List the code files linked to the Remove the Atomikos transaction extension record."},
+
+    {"id": "S1", "type": "superseded_by", "route": "graph", "lookup": "superseded_by", "record": "2025-08-26-participant-context", "question": "Has the Participant Context (EDC Virtual) decision been replaced by anything?"},
+    {"id": "S2", "type": "superseded_by", "route": "graph", "lookup": "superseded_by", "record": "2025-08-26-participant-context", "question": "Is 2025-08-26-participant-context still the current decision?"},
+    {"id": "S3", "type": "superseded_by", "route": "graph", "lookup": "superseded_by", "record": "2025-08-26-participant-context", "question": "Which newer record overrides part of Participant Context (EDC Virtual)?"},
+
+    {"id": "P1", "type": "supersedes", "route": "graph", "lookup": "supersedes", "record": "2026-09-22-per-participant-resource-ids", "question": "What did the Per-participant resource identifiers decision replace?"},
+    {"id": "P2", "type": "supersedes", "route": "graph", "lookup": "supersedes", "record": "2026-09-22-per-participant-resource-ids", "question": "Which older record does 2026-09-22-per-participant-resource-ids supersede?"},
+
+    {"id": "R1", "type": "references", "route": "graph", "lookup": "references", "record": "2025-10-29-participant-identifiers", "question": "Which other records does Participants Identifiers resolution link to?"},
+    {"id": "R2", "type": "referenced_by", "route": "graph", "lookup": "referenced_by", "record": "2025-05-28-dataspace-profile-context", "question": "Which records refer back to Dataspace Profile Context?"},
+
+    {"id": "L1", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Are there any conflicting decision records?"},
+    {"id": "L2", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "List all decisions that have been replaced."},
+    {"id": "L3", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Which decisions are outdated because a newer one took their place?"},
+    {"id": "L4", "type": "list_superseded", "route": "graph", "lookup": "list_superseded", "question": "Give me every replacement relation between the records."},
+
+    {"id": "D1", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "What are the most recent decision records?"},
+    {"id": "D2", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "Which was the first decision recorded?"},
+    {"id": "D3", "type": "list_by_date", "route": "graph", "lookup": "list_by_date", "question": "Show the latest decisions."},
+
+    {"id": "T1", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "Which decisions may be out of date because the code changed a lot since?"},
+    {"id": "T2", "type": "list_stale", "route": "graph", "lookup": "list_stale", "question": "Which decision is the most stale?"},
+
+    {"id": "U1", "type": "list_unlinked", "route": "graph", "lookup": "list_unlinked", "question": "Which decisions have no code linked to them?"},
+    {"id": "U2", "type": "list_unlinked", "route": "graph", "lookup": "list_unlinked", "question": "For which decision records could no matching code be found?"},
+
+    {"id": "A1", "type": "reasons", "route": "adr", "question": "Why was the Atomikos transaction extension removed?"},
+    {"id": "A2", "type": "reasons", "route": "adr", "question": "What trade-offs were considered for participant identifier resolution?"},
+    {"id": "A3", "type": "reasons", "route": "adr", "question": "What was the motivation for deprecating the HTTP proxy in the data plane?"},
+    {"id": "A4", "type": "reasons", "route": "adr", "question": "How did participant ID resolution evolve across the decision records?"},
+    {"id": "A5", "type": "reasons", "route": "adr", "question": "Which decisions go out of their way to preserve backward compatibility for existing single-participant setups?"},
+    {"id": "A6", "type": "reasons", "route": "adr", "question": "What are the consequences of making identifiers unique only within a participant context?"},
+    {"id": "A7", "type": "reasons", "route": "adr", "question": "Why did the project choose Jersey as its REST framework?"},
+    {"id": "A8", "type": "reasons", "route": "adr", "question": "Explain the reasoning behind the DAPS deprecation."},
+    {"id": "A9", "type": "reasons", "route": "adr", "question": "Did the store and service interfaces for assets change to support participant contexts?"},
+    {"id": "A10", "type": "reasons", "route": "adr", "question": "What problem does the Participant Context Configuration record set out to solve?"},
+    {"id": "A11", "type": "reasons", "route": "adr", "question": "How did the decision to remove Atomikos come about?"},
+
+    {"id": "K1", "type": "implementation", "route": "code", "question": "How does the connector get the participant ID for a given protocol?"},
+    {"id": "K2", "type": "implementation", "route": "code", "question": "Which SPI resolves the dataspace profiles a participant is associated with?"},
+    {"id": "K3", "type": "implementation", "route": "code", "question": "Where in the code are contract definitions stored?"},
+    {"id": "K4", "type": "implementation", "route": "code", "question": "How does the HTTP data plane build the proxy URL?"},
+    {"id": "K5", "type": "implementation", "route": "code", "question": "Which class implements the asset index?"},
+    {"id": "K6", "type": "implementation", "route": "code", "question": "What does DataspaceProfileContextRegistry do?"}
+  ]
+}

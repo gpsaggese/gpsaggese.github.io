@@ -16,7 +16,7 @@
 # %% [markdown]
 # # Monte Carlo Tree Search for tic-tac-toe
 #
-# Milestone 1 of the [MCTS and AlphaZero project](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md): pure MCTS on tic-tac-toe, no neural network involved yet.
+# Milestone 1 of the [MCTS and AlphaZero project](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md): pure MCTS on tic-tac-toe, no neural network involved yet.
 #
 # - The game-agnostic MCTS engine lives in `mcts_utils.py`
 # - Concrete games (`TicTacToe`, `ConnectFour`) live in `game_examples.py`
@@ -45,9 +45,8 @@ hnotebook.config_notebook()
 # !/bin/bash -c "(source /venv/bin/activate; pip install --quiet tqdm)"
 
 # %%
-import research.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.mcts_utils as rimtsaazmu
 import research.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.game_examples as rimtsaazge
-
+import research.Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.mcts_utils as rimtsaazmu
 
 # %% [markdown]
 # # Part 2: The game
