@@ -1,0 +1,296 @@
+{
+ "kind": "m4_budget_deviation",
+ "created_utc": "2026-10-14T21:16:07+00:00",
+ "code": {
+  "file": "tukey_post_audit.py",
+  "sha256": "c228d8af53dba4fb8ff1e6e8b9fa43fd3ff7f7d8bd4b8ed60701735c1f679274",
+  "run_id": "postaudit_r5_saved",
+  "commit": "95a57caaec4d1a1e06d10b80a03b4add41013f58"
+ },
+ "sources": [
+  {
+   "path": "configs/m4_plan.json",
+   "sha256": "d278cf3db45ede66cfe12c4de46fe84f1e57dde2fa9f8cfad99ced5b211e0e58"
+  },
+  {
+   "path": "results/m4/confirmatory_report.json",
+   "sha256": "ca69f768e5462571c21ef294684968ccecaa67f455bc6533493cdcbc7bc3b528"
+  },
+  {
+   "path": "results/m3/confirmatory.json",
+   "sha256": "c5e51b22a17a4c2ec440169414a3e10248dc8ef42ab3d69eff0e8765422bb9e4"
+  }
+ ],
+ "evidence_status": "protocol deviation, documented from the frozen plan and saved outputs; the frozen plan is unchanged",
+ "definitions": {},
+ "frozen_text": "Pre-registered before any M4 development result (plan 5.5). Every arm and method is evaluated on the sealed T_m4_* suites listed, at the matched budget; development uses the V_m4_* twins. Findings are reported in either direction; no criterion changes after the freeze.",
+ "as_run": {
+  "policies": "capped at budget_frac x B_match(d) tool calls",
+  "proto_scripted, scripted_plus": "no cap (`_UNLIMITED_BUDGET`): the rule stops by itself",
+  "pc, ges, fci, direct_lingam, rel_sort_regress": "no tool budget: they run their own procedures; PC's count is of CI tests, not tool calls"
+ },
+ "m4_confirmatory_mean_calls": {
+  "chain_8": {
+   "curriculum": 83.31333333333332,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 82.97099999999999,
+   "no_curriculum": 79.07833333333333,
+   "pc": 201.495,
+   "proto_scripted": 101.09,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 210.415
+  },
+  "conf_hidden_a": {
+   "curriculum": 9.525,
+   "direct_lingam": 0.0,
+   "fci": 0.0,
+   "ges": 0.0,
+   "m3": 13.725,
+   "no_curriculum": 6.0,
+   "pc": 18.685,
+   "proto_scripted": 6.0,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 12.255
+  },
+  "conf_hidden_b": {
+   "curriculum": 22.71,
+   "direct_lingam": 0.0,
+   "fci": 0.0,
+   "ges": 0.0,
+   "m3": 25.656,
+   "no_curriculum": 17.47,
+   "pc": 24.23,
+   "proto_scripted": 17.88,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 36.605
+  },
+  "conf_hidden_c": {
+   "curriculum": 9.606666666666666,
+   "direct_lingam": 0.0,
+   "fci": 0.0,
+   "ges": 0.0,
+   "m3": 13.87,
+   "no_curriculum": 6.0,
+   "pc": 19.155,
+   "proto_scripted": 6.0,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 13.0
+  },
+  "conf_observed": {
+   "curriculum": 22.71833333333333,
+   "direct_lingam": 0.0,
+   "fci": 0.0,
+   "ges": 0.0,
+   "m3": 20.968999999999998,
+   "no_curriculum": 13.0,
+   "pc": 22.71,
+   "proto_scripted": 14.58,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 27.135
+  },
+  "eqvar_raw": {
+   "curriculum": 71.06333333333333,
+   "direct_lingam": 0.0,
+   "eqvar_raw": 68.61666666666666,
+   "eqvar_raw_masked": 68.61666666666666,
+   "ges": 0.0,
+   "m3": 67.795,
+   "no_curriculum": 60.12333333333334,
+   "pc": 153.365,
+   "proto_scripted": 74.135,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 147.675
+  },
+  "eqvar_rescaled": {
+   "curriculum": 71.06333333333333,
+   "direct_lingam": 0.0,
+   "eqvar_raw": 68.61666666666666,
+   "ges": 0.0,
+   "m3": 67.795,
+   "no_curriculum": 60.12333333333334,
+   "pc": 153.365,
+   "proto_scripted": 74.135,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 147.675
+  },
+  "eqvar_std": {
+   "curriculum": 71.06333333333333,
+   "direct_lingam": 0.0,
+   "eqvar_raw": 68.61666666666666,
+   "ges": 0.0,
+   "m3": 67.795,
+   "no_curriculum": 60.12333333333334,
+   "pc": 153.365,
+   "proto_scripted": 74.135,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 147.675
+  },
+  "gauss_std": {
+   "curriculum": 71.65,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 68.251,
+   "no_curriculum": 60.10833333333333,
+   "pc": 151.745,
+   "proto_scripted": 73.44,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 146.705
+  },
+  "iscm": {
+   "curriculum": 69.88,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 67.05,
+   "no_curriculum": 59.39666666666666,
+   "pc": 153.42,
+   "proto_scripted": 72.775,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 150.085
+  },
+  "layered_8": {
+   "curriculum": 98.15166666666669,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 94.36099999999999,
+   "no_curriculum": 85.385,
+   "pc": 260.645,
+   "proto_scripted": 107.595,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 229.245
+  },
+  "main": {
+   "curriculum": 69.71333333333334,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 66.722,
+   "no_curriculum": 59.46166666666666,
+   "pc": 149.99,
+   "proto_scripted": 72.54,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 145.9
+  },
+  "mixed_node": {
+   "curriculum": 72.49166666666666,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 69.38600000000001,
+   "no_curriculum": 61.98333333333334,
+   "pc": 159.02,
+   "proto_scripted": 76.405,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 154.65
+  },
+  "nonlinear": {
+   "curriculum": 64.575,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 61.23000000000001,
+   "no_curriculum": 51.745,
+   "pc": 174.87,
+   "proto_scripted": 60.98,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 135.35
+  },
+  "pgmpy": {
+   "curriculum": 63.53,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 58.2,
+   "no_curriculum": 45.06,
+   "pc": 127.17,
+   "proto_scripted": 55.165,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 114.515
+  },
+  "s4": {
+   "curriculum": 97.67333333333332,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 94.303,
+   "no_curriculum": 85.82333333333332,
+   "pc": 323.775,
+   "proto_scripted": 111.24,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 257.095
+  },
+  "scale_free_8": {
+   "curriculum": 95.93833333333332,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 91.008,
+   "no_curriculum": 80.28166666666667,
+   "pc": 229.52,
+   "proto_scripted": 100.555,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 221.8
+  },
+  "size_10": {
+   "curriculum": 152.985,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 146.11700000000002,
+   "no_curriculum": 126.79166666666669,
+   "pc": 388.0,
+   "proto_scripted": 165.81,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 441.06
+  },
+  "size_12": {
+   "curriculum": 227.1183333333333,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 213.639,
+   "no_curriculum": 175.455,
+   "pc": 560.855,
+   "proto_scripted": 242.34,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 769.34
+  },
+  "size_15": {
+   "curriculum": 366.92333333333335,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 344.655,
+   "no_curriculum": 279.64166666666665,
+   "pc": 1005.765,
+   "proto_scripted": 409.395,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 1533.38
+  },
+  "sklearn_reg": {
+   "curriculum": 38.9,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 43.18600000000001,
+   "no_curriculum": 27.558333333333334,
+   "pc": 63.295,
+   "proto_scripted": 27.47,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 79.625
+  },
+  "star_8": {
+   "curriculum": 76.70833333333333,
+   "direct_lingam": 0.0,
+   "ges": 0.0,
+   "m3": 75.539,
+   "no_curriculum": 72.99,
+   "pc": 597.36,
+   "proto_scripted": 118.735,
+   "rel_sort_regress": 0.0,
+   "scripted_plus": 225.575
+  }
+ },
+ "m3_primary_calls": {
+  "policy": 68.674,
+  "reference": 74.775,
+  "reference_method": "proto_scripted"
+ },
+ "implications": [
+  "Policy vs scripted rule: the rule was not capped, so those comparisons are at the policy's matched budget, not at equal budgets for both",
+  "Policy vs PC, GES, DirectLiNGAM, relatives sort: no common budget exists; those comparisons are of methods, not of equal cost",
+  "No pre-registered M4 criterion depended on the rule's or a method's budget: the curriculum decision compares two capped policy arms, and the shortcut and tool-order tests measure the policies"
+ ],
+ "m3_verdict": "The M3 pre-registration (`configs/m3_confirmatory.json`) compares the policy at the matched budget with the rule, which ran uncapped in the development criterion and in the confirmatory run, as in M4; the rule used more calls (74.8 against 68.7 on T_main), so the arrangement favours the rule, not the policy",
+ "conclusions_changed": "Wording only: only the learned policies were held to the matched budget; no result changes"
+}

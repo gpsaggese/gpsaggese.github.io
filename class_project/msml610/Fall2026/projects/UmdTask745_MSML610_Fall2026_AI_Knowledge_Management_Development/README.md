@@ -6,7 +6,7 @@ designed this way?" with citations, abstaining when no rationale is recorded.
 
 - Master issue: gpsaggese/gpsaggese.github.io#745
 - Team: Gowtham S, Surendra Kumar, Saurabh Gujar
-- Spec: `research/ideas/draft.AI_Knowledge_Management_Development.md`
+- Spec: `research/ideas/AI_Knowledge_Management_Development.md`
 
 ## Status
 

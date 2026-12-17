@@ -1,0 +1,8 @@
+shift,phase,w_across_datasets,w_across_datasets_max,w_across_dates,w_across_dates_min,w_all_cells
+covariate,transition,0.48942,0.70635,0.75926,0.57937,0.41446
+covariate,settled,0.5463,0.6627,0.63492,0.28175,0.48942
+concept,transition,0.38095,0.7619,0.54233,0.087302,0.22575
+concept,settled,0.7619,0.8254,0.89153,0.78571,0.75309
+temporal,transition,0.56085,0.68254,0.69577,0.47619,0.45855
+temporal,settled,0.45238,0.52381,0.55026,0.46032,0.38713
+label,label,0.3254,0.38095,0.71693,0.65079,0.2522

@@ -189,7 +189,7 @@ here, adapting meant reacting to noise.
 - [x] Feature ablation (returns only vs. technical indicators vs. market
       context)
 - [x] Economic evaluation: long/flat strategy with transaction costs
-- [ ] Final write-up and video
+- [x] Final write-up and video
 
 ## Changelog
 - 2026-11-01: Project scaffold, data pipeline, evaluation framework

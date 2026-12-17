@@ -25,7 +25,7 @@
 - Examples are in:
   - `class_project/project_descriptions/DATA605`
   - `class_project/project_descriptions/MSML610`
-  - `class_project/project_descriptions/all_projects.md`
+  - `tutorials/all_projects.md`
 - Each tutorial is similar in spirit to the tutorials for various technologies we
   have looked at and studied in classes
   - E.g., `Git`, `Docker`, `SQL`, `Mongo`, `Airflow`, `Dask`
@@ -139,14 +139,15 @@
 
 ### Create a Local Branch to Work in
 
+- Fork the repo, clone your fork into `$HOME/src/umd_classes1`, and sync it with
+  upstream, following
+  [`research_policies/fork_and_pr.how_to_guide.md`](../research_policies/fork_and_pr.how_to_guide.md)
 - Create a new branch in your fork, named `UmdTask{issue_number}_{project_tag}`
   - Example: If your issue number is `#645`, your branch name should be:
     `UmdTask645_DATA605_Spring2026_Redis_cache_to_fetch_user_profiles`
 - Steps to create the branch:
 
   ```bash
-  > cd $HOME/src
-  > git clone --recursive git@github.com:gpsaggese/gpsaggese.github.io.git umd_classes1
   > cd $HOME/src/umd_classes1
   > git checkout master
   > git checkout -b UmdTask645_DATA605_Spring2026_Redis_cache_to_fetch_user_profiles
@@ -202,7 +203,7 @@
     - MSML610:
       [MSML610 class project folder](https://drive.google.com/drive/folders/1TCgFt1qETfd0eDW4PITIXaHfMYvNwHG6)
 - For other questions, check the
-  [FAQs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/FAQ.md)
+  [FAQs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research_policies/FAQ.md)
 - Required video structure, for both research projects and tutorials:
   - Step 1: Introduction
     - Name, UID, project title, and project type (research project or tutorial)
@@ -382,5 +383,5 @@
   `gsaggese@umd.edu` to receive the instructions for DATA699
 - If you did a good job, you can apply to join the research team
   - Read
-    [how to join](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/how_to_join_the_research_team.md)
+    [how to join](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research_policies/how_to_join_the_research_team.md)
   - Send an email to the instructor

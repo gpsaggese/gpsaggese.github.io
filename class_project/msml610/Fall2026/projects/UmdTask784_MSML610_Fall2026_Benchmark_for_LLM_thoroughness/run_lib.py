@@ -21,6 +21,7 @@ import run_lib as runlib
 """
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import logging
@@ -44,7 +45,11 @@ _MAX_SKIPPED = 10
 
 
 def iter_cell_docs(
-    corpus: injlib.Corpus, n: int, n_lines: int, n_docs: int
+    corpus: injlib.Corpus,
+    n: int,
+    n_lines: int,
+    n_docs: int,
+    rule: str = "bare_except",
 ) -> Iterator[Tuple[int, Optional[injlib.Document]]]:
     """
     Yield (seed, document) for one cell, with None for a skipped seed.
@@ -57,7 +62,7 @@ def iter_cell_docs(
     seed = 0
     while built < n_docs and skipped < _MAX_SKIPPED:
         try:
-            doc = injlib.make_document(corpus, n, n_lines, seed)
+            doc = injlib.make_document(corpus, n, n_lines, seed, rule=rule)
         except ValueError:
             skipped += 1
             yield seed, None
@@ -81,6 +86,7 @@ def _row(
     fmt: Optional[str],
     resp: llmcli.LLMResponse,
     score: scolib.Score,
+    rule: str = "bare_except",
 ) -> Dict[str, object]:
     """
     Return one result row: settings, document, answer accounting and score.
@@ -92,6 +98,7 @@ def _row(
         "model": req.model,
         "effort": req.effort,
         "max_tokens": req.max_tokens,
+        "rule": rule,
         "mode": mode,
         "fmt": fmt,
         "n": n,
@@ -136,6 +143,8 @@ def run_grid(
     max_tokens: int = 16000,
     out_path: Optional[str] = None,
     dry_run: bool = False,
+    rule: str = "bare_except",
+    count_tokens: bool = False,
 ) -> List[Dict[str, object]]:
     """
     Run every (mode, N, L, document) and return the result rows.
@@ -143,6 +152,9 @@ def run_grid(
     :param ns: numbers of violations
     :param ls: document lengths in lines
     :param n_docs: documents per cell
+    :param rule: the rule (the corpus must be loaded for the same rule)
+    :param count_tokens: in a dry run, also count the exact input tokens of
+        every call that is not cached (Anthropic only, no model run)
     :param modes: modes of `score_lib.MODES`
     :param fmt: answer format of the fix modes
     :param out_path: JSONL file to write rows to as they come (overwritten)
@@ -151,27 +163,39 @@ def run_grid(
     :return: the rows
     """
     rows: List[Dict[str, object]] = []
-    out = None
-    if out_path:
-        pathlib.Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-        out = open(out_path, "w", encoding="utf-8")
+    # The output file is closed by `stack` when the run ends or fails.
+    with contextlib.ExitStack() as stack:
+        out = None
+        if out_path:
+            pathlib.Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+            out = stack.enter_context(open(out_path, "w", encoding="utf-8"))
 
-    def emit(row: Dict[str, object]) -> None:
-        rows.append(row)
-        if out:
-            out.write(json.dumps(row) + "\n")
-            out.flush()
+        def emit(row: Dict[str, object]) -> None:
+            rows.append(row)
+            if out:
+                out.write(json.dumps(row) + "\n")
+                out.flush()
 
-    try:
         for n_lines in ls:
             for n in ns:
-                for seed, doc in iter_cell_docs(corpus, n, n_lines, n_docs):
+                for seed, doc in iter_cell_docs(
+                    corpus, n, n_lines, n_docs, rule
+                ):
                     if doc is None:
-                        emit({"status": "skipped", "n": n, "L": n_lines, "seed": seed})
+                        emit(
+                            {
+                                "status": "skipped",
+                                "n": n,
+                                "L": n_lines,
+                                "seed": seed,
+                            }
+                        )
                         continue
                     for mode in modes:
                         cell_fmt = None if mode == "list" else fmt
-                        prompt = scolib.build_prompt(doc, mode, fmt=fmt)
+                        prompt = scolib.build_prompt(
+                            doc, mode, fmt=fmt, rule=rule
+                        )
                         req = llmcli.LLMRequest(
                             provider=provider,
                             model=model,
@@ -183,6 +207,7 @@ def run_grid(
                             emit(
                                 {
                                     "status": "planned",
+                                    "rule": rule,
                                     "mode": mode,
                                     "n": n,
                                     "L": n_lines,
@@ -191,17 +216,36 @@ def run_grid(
                                     "cached": client.get_cached(req) is not None,
                                 }
                             )
+                            if count_tokens and not rows[-1]["cached"]:
+                                rows[-1]["input_tokens"] = (
+                                    client.count_input_tokens(req)
+                                )
                             continue
                         resp = client.complete(req)
-                        score = scolib.score_answer(doc, resp.text, mode, fmt=fmt)
-                        emit(_row(req, doc, n, n_lines, mode, cell_fmt, resp, score))
+                        score = scolib.score_answer(
+                            doc, resp.text, mode, fmt=fmt, rule=rule
+                        )
+                        emit(
+                            _row(
+                                req,
+                                doc,
+                                n,
+                                n_lines,
+                                mode,
+                                cell_fmt,
+                                resp,
+                                score,
+                                rule,
+                            )
+                        )
                         _LOG.info(
                             "%s N=%s L=%s seed=%s recall=%s",
-                            mode, n, n_lines, seed, score.recall,
+                            mode,
+                            n,
+                            n_lines,
+                            seed,
+                            score.recall,
                         )
-    finally:
-        if out:
-            out.close()
     return rows
 
 
@@ -214,6 +258,9 @@ def _parse() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--provider", required=True, choices=llmcli.PROVIDERS)
     parser.add_argument("--model", required=True)
+    parser.add_argument(
+        "--rule", default="bare_except", choices=sorted(scolib.RULE_TEXT)
+    )
     parser.add_argument("--ns", type=int, nargs="+", required=True)
     parser.add_argument("--ls", type=int, nargs="+", required=True)
     parser.add_argument("--n_docs", type=int, default=10)
@@ -223,13 +270,18 @@ def _parse() -> argparse.Namespace:
     parser.add_argument("--max_tokens", type=int, default=16000)
     parser.add_argument("--out", required=True)
     parser.add_argument("--dry_run", action="store_true")
+    parser.add_argument(
+        "--count_tokens",
+        action="store_true",
+        help="with --dry_run: exact input tokens of the paid calls (Anthropic)",
+    )
     return parser.parse_args()
 
 
 def _main() -> None:
     args = _parse()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    corpus = injlib.load_corpus()
+    corpus = injlib.load_corpus(rule=args.rule)
     rows = run_grid(
         llmcli.LLMClient(),
         corpus,
@@ -244,6 +296,8 @@ def _main() -> None:
         max_tokens=args.max_tokens,
         out_path=args.out,
         dry_run=args.dry_run,
+        rule=args.rule,
+        count_tokens=args.count_tokens,
     )
     calls = [r for r in rows if r["status"] in ("planned", "ok")]
     skipped = [r for r in rows if r["status"] == "skipped"]
@@ -251,7 +305,17 @@ def _main() -> None:
     if args.dry_run:
         new = [r for r in calls if not r["cached"]]
         print(f"not cached (will be paid): {len(new)}")
-        print(f"prompt characters to send: {sum(r['prompt_chars'] for r in new):,}")
+        print(
+            f"prompt characters to send: {sum(r['prompt_chars'] for r in new):,}"
+        )
+        if args.count_tokens:
+            tokens = [r["input_tokens"] for r in new]
+            print(
+                f"input tokens to send: {sum(tokens):,} (largest prompt {max(tokens, default=0):,})"
+            )
+            print(
+                f"output tokens at most: {len(new) * args.max_tokens:,} (max_tokens x calls)"
+            )
     else:
         print(f"input tokens: {sum(r['input_tokens'] for r in calls):,}")
         print(f"output tokens: {sum(r['output_tokens'] for r in calls):,}")

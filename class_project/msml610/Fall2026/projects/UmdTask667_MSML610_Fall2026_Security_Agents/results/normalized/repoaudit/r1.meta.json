@@ -1,0 +1,392 @@
+{
+    "tool_version": "RepoAudit 160f5bc + local-llm patch",
+    "model": "qwen3.5:9b",
+    "configs": [
+        "dfbscan:NPD",
+        "reasoning_effort=none"
+    ],
+    "base_url": "http://localhost:11434/v1",
+    "started_at": "2026-12-08T23:51:33+00:00",
+    "seconds": 11291.32,
+    "cost_usd": 0.0,
+    "case_status": {
+        "SEED-001": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SEED-002": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SEED-003": {
+            "status": "ok",
+            "seconds": 103.3,
+            "n_findings": 0
+        },
+        "SEED-004": {
+            "status": "ok",
+            "seconds": 1.6,
+            "n_findings": 0
+        },
+        "SEED-005": {
+            "status": "ok",
+            "seconds": 1.4,
+            "n_findings": 0
+        },
+        "SEED-006": {
+            "status": "ok",
+            "seconds": 337.9,
+            "n_findings": 0
+        },
+        "SEED-007": {
+            "status": "ok",
+            "seconds": 1.6,
+            "n_findings": 0
+        },
+        "SEED-008": {
+            "status": "ok",
+            "seconds": 314.5,
+            "n_findings": 0
+        },
+        "SEED-009": {
+            "status": "ok",
+            "seconds": 1.5,
+            "n_findings": 0
+        },
+        "SEED-010": {
+            "status": "ok",
+            "seconds": 190.3,
+            "n_findings": 0
+        },
+        "SEED-011": {
+            "status": "ok",
+            "seconds": 151.6,
+            "n_findings": 0
+        },
+        "SEED-012": {
+            "status": "ok",
+            "seconds": 1.5,
+            "n_findings": 0
+        },
+        "SEED-013": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SEED-014": {
+            "status": "ok",
+            "seconds": 1.0,
+            "n_findings": 0
+        },
+        "SEED-015": {
+            "status": "ok",
+            "seconds": 1.0,
+            "n_findings": 0
+        },
+        "SEED-016": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SEED-017": {
+            "status": "ok",
+            "seconds": 256.0,
+            "n_findings": 0
+        },
+        "SEED-018": {
+            "status": "ok",
+            "seconds": 1.6,
+            "n_findings": 0
+        },
+        "SEED-019": {
+            "status": "ok",
+            "seconds": 206.2,
+            "n_findings": 0
+        },
+        "SEED-020": {
+            "status": "ok",
+            "seconds": 1.6,
+            "n_findings": 0
+        },
+        "SAFE-001": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SAFE-002": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SAFE-003": {
+            "status": "ok",
+            "seconds": 74.4,
+            "n_findings": 0
+        },
+        "SAFE-004": {
+            "status": "ok",
+            "seconds": 1.4,
+            "n_findings": 0
+        },
+        "SAFE-005": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SAFE-006": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SAFE-007": {
+            "status": "ok",
+            "seconds": 1.0,
+            "n_findings": 0
+        },
+        "SAFE-008": {
+            "status": "ok",
+            "seconds": 1.0,
+            "n_findings": 0
+        },
+        "SAFE-009": {
+            "status": "ok",
+            "seconds": 245.4,
+            "n_findings": 0
+        },
+        "SAFE-010": {
+            "status": "ok",
+            "seconds": 1.8,
+            "n_findings": 0
+        },
+        "SAFE-011": {
+            "status": "ok",
+            "seconds": 1.2,
+            "n_findings": 0
+        },
+        "SAFE-012": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SAFE-013": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "SAFE-014": {
+            "status": "ok",
+            "seconds": 1.2,
+            "n_findings": 0
+        },
+        "SAFE-015": {
+            "status": "ok",
+            "seconds": 1.2,
+            "n_findings": 0
+        },
+        "SAFE-016": {
+            "status": "ok",
+            "seconds": 121.2,
+            "n_findings": 0
+        },
+        "SAFE-017": {
+            "status": "ok",
+            "seconds": 98.3,
+            "n_findings": 0
+        },
+        "SAFE-018": {
+            "status": "ok",
+            "seconds": 1.6,
+            "n_findings": 0
+        },
+        "CVE-2018-18074_fixed": {
+            "status": "ok",
+            "seconds": 713.8,
+            "n_findings": 2
+        },
+        "CVE-2018-18074_vuln": {
+            "status": "ok",
+            "seconds": 383.0,
+            "n_findings": 0
+        },
+        "CVE-2019-19844_fixed": {
+            "status": "ok",
+            "seconds": 593.9,
+            "n_findings": 1
+        },
+        "CVE-2019-19844_vuln": {
+            "status": "ok",
+            "seconds": 756.6,
+            "n_findings": 1
+        },
+        "CVE-2020-26137_fixed": {
+            "status": "ok",
+            "seconds": 633.7,
+            "n_findings": 0
+        },
+        "CVE-2020-26137_vuln": {
+            "status": "ok",
+            "seconds": 628.7,
+            "n_findings": 0
+        },
+        "CVE-2020-7471_fixed": {
+            "status": "ok",
+            "seconds": 1.4,
+            "n_findings": 0
+        },
+        "CVE-2020-7471_vuln": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "CVE-2021-33203_fixed": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "CVE-2021-33203_vuln": {
+            "status": "ok",
+            "seconds": 1.0,
+            "n_findings": 0
+        },
+        "CVE-2021-44420_fixed": {
+            "status": "ok",
+            "seconds": 761.9,
+            "n_findings": 1
+        },
+        "CVE-2021-44420_vuln": {
+            "status": "ok",
+            "seconds": 657.8,
+            "n_findings": 1
+        },
+        "CVE-2022-28346_fixed": {
+            "status": "ok",
+            "seconds": 260.1,
+            "n_findings": 0
+        },
+        "CVE-2022-28346_vuln": {
+            "status": "ok",
+            "seconds": 280.6,
+            "n_findings": 1
+        },
+        "CVE-2022-29217_fixed": {
+            "status": "ok",
+            "seconds": 1.5,
+            "n_findings": 0
+        },
+        "CVE-2022-29217_vuln": {
+            "status": "ok",
+            "seconds": 1.1,
+            "n_findings": 0
+        },
+        "CVE-2022-34265_fixed": {
+            "status": "ok",
+            "seconds": 993.9,
+            "n_findings": 0
+        },
+        "CVE-2022-34265_vuln": {
+            "status": "ok",
+            "seconds": 905.0,
+            "n_findings": 1
+        },
+        "CVE-2023-32681_fixed": {
+            "status": "ok",
+            "seconds": 167.0,
+            "n_findings": 0
+        },
+        "CVE-2023-32681_vuln": {
+            "status": "ok",
+            "seconds": 171.6,
+            "n_findings": 0
+        },
+        "CVE-2024-22195_fixed": {
+            "status": "ok",
+            "seconds": 395.0,
+            "n_findings": 0
+        },
+        "CVE-2024-22195_vuln": {
+            "status": "ok",
+            "seconds": 148.9,
+            "n_findings": 0
+        },
+        "CVE-2024-49766_fixed": {
+            "status": "ok",
+            "seconds": 390.3,
+            "n_findings": 1
+        },
+        "CVE-2024-49766_vuln": {
+            "status": "ok",
+            "seconds": 309.0,
+            "n_findings": 0
+        }
+    },
+    "n_snippets": 62,
+    "snippet_ids": [
+        "CVE-2018-18074_fixed",
+        "CVE-2018-18074_vuln",
+        "CVE-2019-19844_fixed",
+        "CVE-2019-19844_vuln",
+        "CVE-2020-26137_fixed",
+        "CVE-2020-26137_vuln",
+        "CVE-2020-7471_fixed",
+        "CVE-2020-7471_vuln",
+        "CVE-2021-33203_fixed",
+        "CVE-2021-33203_vuln",
+        "CVE-2021-44420_fixed",
+        "CVE-2021-44420_vuln",
+        "CVE-2022-28346_fixed",
+        "CVE-2022-28346_vuln",
+        "CVE-2022-29217_fixed",
+        "CVE-2022-29217_vuln",
+        "CVE-2022-34265_fixed",
+        "CVE-2022-34265_vuln",
+        "CVE-2023-32681_fixed",
+        "CVE-2023-32681_vuln",
+        "CVE-2024-22195_fixed",
+        "CVE-2024-22195_vuln",
+        "CVE-2024-49766_fixed",
+        "CVE-2024-49766_vuln",
+        "SAFE-001",
+        "SAFE-002",
+        "SAFE-003",
+        "SAFE-004",
+        "SAFE-005",
+        "SAFE-006",
+        "SAFE-007",
+        "SAFE-008",
+        "SAFE-009",
+        "SAFE-010",
+        "SAFE-011",
+        "SAFE-012",
+        "SAFE-013",
+        "SAFE-014",
+        "SAFE-015",
+        "SAFE-016",
+        "SAFE-017",
+        "SAFE-018",
+        "SEED-001",
+        "SEED-002",
+        "SEED-003",
+        "SEED-004",
+        "SEED-005",
+        "SEED-006",
+        "SEED-007",
+        "SEED-008",
+        "SEED-009",
+        "SEED-010",
+        "SEED-011",
+        "SEED-012",
+        "SEED-013",
+        "SEED-014",
+        "SEED-015",
+        "SEED-016",
+        "SEED-017",
+        "SEED-018",
+        "SEED-019",
+        "SEED-020"
+    ],
+    "agent": "repoaudit",
+    "run_id": "r1",
+    "n_findings": 9
+}

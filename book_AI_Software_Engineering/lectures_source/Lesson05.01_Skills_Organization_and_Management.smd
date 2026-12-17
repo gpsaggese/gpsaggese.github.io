@@ -240,9 +240,9 @@ caption=A topic groups skills (teal), a rule file (blue), and a template (orange
 :::
 
 * Rules: Why and When
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:101 '### Rules'
-// From: .claude/skills/skill.rules.md:437 '## Rules vs Templates'
-// From: .claude/skills/skill.rules.md:453 '## Keep Rules Organized in the Rule File'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:105 '### Rules'
+// From: .claude/skills/skill.rules.md:494 '## Rules vs Templates'
+// From: .claude/skills/skill.rules.md:510 '## Keep Rules Organized in the Rule File'
 
 - @Definition@: a **rule file** `<TOPIC>.rules.md` holds the conventions of one
   topic: principles, decision criteria, and short good and bad examples
@@ -264,7 +264,7 @@ caption=A topic groups skills (teal), a rule file (blue), and a template (orange
   applies only that rule section to a file
 
 * Templates: What to Copy
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:123 '### Templates'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:127 '### Templates'
 // From: helpers_root/docs/tools/ai/all.ai_review.how_to_guide.md:40 '# Use templates'
 
 - @Definition@: a **template** `<TOPIC>.template.<EXT>` is a starting-point file
@@ -289,7 +289,7 @@ caption=A topic groups skills (teal), a rule file (blue), and a template (orange
   decision criteria go in the rule file
 
 * Skills: How, Step by Step
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:78 '### Skills'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:82 '### Skills'
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:199 '* Skill Files: Packaging Repeatable Workflows as Rules'
 
 - @Definition@: a **skill** is a named, versioned procedure for one task,
@@ -314,7 +314,7 @@ caption=A topic groups skills (teal), a rule file (blue), and a template (orange
 
 * Rules, Templates, and Skills Compared
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:199 '* Skill Files: Packaging Repeatable Workflows as Rules'
-// From: .claude/skills/skill.rules.md:399 '## Rules vs Skills'
+// From: .claude/skills/skill.rules.md:456 '## Rules vs Skills'
 
 ```{=typst}
 #styled-table(
@@ -457,9 +457,9 @@ caption=A topic groups skills (teal), a rule file (blue), and a template (orange
   - Past a certain size, an agent needs an index, not a longer document
 
 * Pointers From CLAUDE.md to Rules and Templates
-// From: CLAUDE.md:95 '# Important'
+// From: CLAUDE.md:96 '# Important'
 // From: .claude/rules.md:1 'This file contains a mapping between "file type" and files containing rule /'
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:101 '### Rules'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:105 '### Rules'
 
 ::: columns
 :::: {.column width=50%}
@@ -523,7 +523,7 @@ caption=Manifest and index (violet) lead to rule file (blue) and template (orang
 
 * Enforcing Rules With Hooks
 // From: website/docs/blog/posts/draft.how_to.Enforce_rules_in_Claude_Code.md:1 'The problem is how to enforce that Claude Code loads the rules to edit a certain'
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:101 '### Rules'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:105 '### Rules'
 // From: .claude/hooks/check_file_rules.sh:2 '# PreToolUse hook: remind Claude to follow the right `.claude/rules.md` rules'
 
 ::: columns
@@ -627,7 +627,7 @@ container_registry_info:
 # Writing a Skill
 
 * From a Repeated Workflow to a Skill
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:286 '### Create or Browse a Skill'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:291 '### Create or Browse a Skill'
 // From: website/docs/blog/posts/draft.how_to.Claude_skills.md:114 '## Getting Started'
 
 // TODO(gp): Check these signs: they are not in the material read
@@ -650,7 +650,7 @@ container_registry_info:
   - The `skill-creator` skill asks about the workflow and writes the folder
 
 * Anatomy of a SKILL.md
-// From: .claude/skills/skill.rules.md:179 '## Content Structure'
+// From: .claude/skills/skill.rules.md:151 '## Content Structure'
 // From: .claude/skills/skill.auto_add/SKILL.md:19 '# Inputs'
 
 ::: columns
@@ -725,7 +725,7 @@ container_registry_info:
 
 * Frontmatter: Description and Model
 // From: .claude/skills/skill.rules.md:16 '## Frontmatter'
-// From: .claude/skills/skill.rules.md:46 '## Naming Conventions'
+// From: .claude/skills/skill.rules.md:78 '## Naming Conventions'
 
 - @Definition@: the **frontmatter** is the YAML block at the top of `SKILL.md`,
   the only part of a skill loaded in every session
@@ -751,8 +751,8 @@ container_registry_info:
   - `opus`: judgment over many rules (e.g., `skill.check_against_rules`)
 
 * Inputs and Workflow Steps
-// From: .claude/skills/skill.rules.md:193 '## Workflow Steps'
-// From: .claude/skills/skill.rules.md:304 '## Variable Notation'
+// From: .claude/skills/skill.rules.md:165 '## Workflow Steps'
+// From: .claude/skills/skill.rules.md:329 '## Variable Notation'
 // From: .claude/skills/skill.auto_add/SKILL.md:19 '# Inputs'
 
 - @Inputs@:
@@ -775,8 +775,8 @@ container_registry_info:
     $\to$ `## Infer the Rules` $\to$ `## Improve the Prompt`
 
 * Verification and Provenance
-// From: .claude/skills/skill.rules.md:221 '## Verification Steps'
-// From: .claude/skills/skill.rules.md:100 '## Generated File Provenance'
+// From: .claude/skills/skill.rules.md:193 '## Verification Steps'
+// From: .claude/skills/skill_runtime.rules.md:188 '## Generated File Provenance'
 
 - @Problem@: an agent can report a task as done when it is not
 
@@ -838,9 +838,9 @@ container_registry_info:
 :::
 
 * Running a Skill
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:151 '## Run a Skill'
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:196 '### Pick the Right Way'
-// From: .claude/skills/skill.rules.md:410 '## Skills vs Slash Commands'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:156 '## Run a Skill'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:201 '### Pick the Right Way'
+// From: .claude/skills/skill.rules.md:467 '## Skills vs Slash Commands'
 
 - @Techniques@: three ways to run `<TOPIC>.<ACTION>`
   - _Slash command_ in a session: one skill, one file, reviewed as it runs
@@ -866,8 +866,8 @@ container_registry_info:
 # Maintaining Skills
 
 * Why Skills Drift
-// From: .claude/skills/skill.rules.md:383 '### Header References'
-// From: research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md:44 '## Research Topics'
+// From: .claude/skills/skill.rules.md:408 '### Header References'
+// From: research/ideas/Measuring_Quality_of_Skills_and_Prompts.md:43 '## Research Topics'
 
 ::: columns
 :::: {.column width=70%}
@@ -994,8 +994,8 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
   so each fix improves every later run
 
 * Checking References: `skill.check_refs`
-// From: .claude/skills/skill.check_refs/SKILL.md:6 '# Goal'
-// From: .claude/skills/skill.rules.md:372 '## File Validation'
+// From: .claude/skills/skill.check_refs/SKILL.md:7 '# Goal'
+// From: .claude/skills/skill.rules.md:397 '## File Validation'
 // From: helpers_root/docs/documentation_meta/all.where_to_add_material.explanation.md:101 '### Fix an Existing Duplicate'
 
 - @Goal@: find every reference in a skill or rule file that points to nothing
@@ -1022,10 +1022,10 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
 - @Remark@: run it after every change that touches skill or rule files
 
 * Keeping the Skill Set Small
-// From: .claude/skills/skill.consolidate_skills/SKILL.md:6 '# Goal'
-// From: .claude/skills/skill.reorganize_rules/SKILL.md:6 '# Goal'
-// From: .claude/skills/rules.add/SKILL.md:6 '# Goal'
-// From: .claude/skills/skill.check_against_rules/SKILL.md:6 '# Goal'
+// From: .claude/skills/skill.consolidate_skills/SKILL.md:7 '# Goal'
+// From: .claude/skills/skill.reorganize_rules/SKILL.md:7 '# Goal'
+// From: .claude/skills/rules.add/SKILL.md:7 '# Goal'
+// From: .claude/skills/skill.check_against_rules/SKILL.md:7 '# Goal'
 
 - @Problem@: skills and rules accumulate
   - Two skills do almost the same thing under different names
@@ -1046,7 +1046,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
 # Testing Skills
 
 * Why Test a Skill
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:7 '## Core Idea'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:6 '## Core Idea'
 
 - @Problem@: a skill is a program that a stochastic interpreter runs
   - The same input can give different outputs on two runs
@@ -1067,7 +1067,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
 
 * Smoke Test: Run on a Sample File, Review the Diff
 // From: helpers_root/docs/tools/ai/all.ai_review.how_to_guide.md:20 '# Operations'
-// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:314 '## Coding Workflows'
+// From: helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md:319 '## Coding Workflows'
 
 - @Algorithm@: the cheapest test
   1. Pick a small sample file that has the problem the skill fixes
@@ -1087,8 +1087,8 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
 - @Cons@: manual, one run, one model, so it misses rare failures
 
 * Fixtures and Golden Outputs
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:52 '## Research Topics'
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:51 '## Research Topics'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:72 '## Implementation plan'
 
 // TODO(gp): Check the fixture format: it follows the research idea, and no
 // tool in the repo implements it yet
@@ -1114,7 +1114,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
   and to its tests is one diff
 
 * Assertions for Stochastic Output
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:72 '## Implementation plan'
 
 ```{=typst}
 #styled-table(
@@ -1138,7 +1138,7 @@ caption=Each manual fix (orange) becomes a prompt rule (blue)
     _(Zheng et al., 2023)_
 
 * Detecting Regressions After Rule Changes
-// From: research/ideas/draft.Unit_Testing_LLM_Skills.md:73 '## Implementation plan'
+// From: research/ideas/Unit_Testing_LLM_Skills.md:72 '## Implementation plan'
 // From: helpers_root/docs/documentation_meta/all.where_to_add_material.explanation.md:101 '### Fix an Existing Duplicate'
 
 ::: columns
@@ -1204,8 +1204,8 @@ caption=A rule edit reruns the checks (teal) before the merge (blue)
 :::
 
 * Measuring Skill Quality
-// From: research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md:8 '## Core Idea'
-// From: research/ideas/draft.Measuring_Quality_of_Skills_and_Prompts.md:44 '## Research Topics'
+// From: research/ideas/Measuring_Quality_of_Skills_and_Prompts.md:7 '## Core Idea'
+// From: research/ideas/Measuring_Quality_of_Skills_and_Prompts.md:43 '## Research Topics'
 
 - @Problem@: pass or fail hides how close a skill is to failing
 

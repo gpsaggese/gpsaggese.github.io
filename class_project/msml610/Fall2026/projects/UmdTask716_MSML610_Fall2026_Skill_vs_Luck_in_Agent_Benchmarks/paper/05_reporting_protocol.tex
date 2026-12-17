@@ -1,0 +1,87 @@
+% ##############################################################################
+\section{Reporting Protocol}
+\label{sec:protocol}
+
+The tools of Sec.~\ref{sec:data_and_methods} are combined into one function of the
+project, \texttt{report\_agent\_scores()}, which takes the matrix of the outcomes of
+the agents on the tasks and returns one row per agent, best first.
+
+% ==============================================================================
+\subsection{Content of a Report}
+\label{sec:protocol_content}
+
+For each agent, the report gives:
+
+\begin{itemize}
+  \item \textbf{Score}: the share of tasks solved, with its 95\% bootstrap interval.
+  \item \textbf{Rank}: the 95\% bootstrap interval of the rank, and the chance of
+    coming first.
+  \item \textbf{Gap to the next agent}: the difference between the two scores, with
+    the $p$-value of the paired test after the Holm correction.
+  \item \textbf{Tasks to resolve the gap}: the number of tasks that would resolve this
+    gap at 80\% power, from Eq.~(\ref{eq:min_tasks}).
+  \item \textbf{Corrected score}: for the leader only, the score corrected for having
+    been picked first.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Example on SWE-bench Verified}
+\label{sec:protocol_example}
+
+Table~\ref{tab:protocol} gives the first rows of the report for SWE-bench Verified.
+The two leaders solve 396 of the 500 tasks each, and no gap in the table can be
+distinguished from 0: the Holm-corrected $p$-values are all 1. The smallest
+number of tasks that would resolve one of these gaps is about 7,400.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|>{\centering\arraybackslash}m{4.6cm}|c|c|c|c|c|}
+      \hline
+      \emph{Agent} & \emph{Score} & \emph{Rank} & \emph{First}
+        & \emph{Gap} & \emph{Tasks} \\
+      \hline
+      Sonar Foundation Agent + Claude 4.5 Opus
+        & 79.2 [75.6, 82.6] & 1 to 6 & 32\% & 0.0 & none \\
+      \hline
+      live-SWE-agent + Claude 4.5 Opus medium
+        & 79.2 [75.6, 82.6] & 1 to 6 & 34\% & 0.4 & 64,900 \\
+      \hline
+      TRAE + Doubao-Seed-Code
+        & 78.8 [75.2, 82.2] & 1 to 8.5 & 29\% & 1.2 & 7,400 \\
+      \hline
+      OpenHands + Claude Opus 4.5
+        & 77.6 [73.8, 81.2] & 2 to 14 & 1\% & 0.2 & 200,500 \\
+      \hline
+      live-SWE-agent + Gemini 3 Pro Preview
+        & 77.4 [73.8, 81.0] & 2 to 14.5 & 2\% & 0.6 & 25,800 \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Report for the top 5 agents of SWE-bench Verified: score in percent with
+    its interval, rank interval, chance of coming first, gap to the next agent in
+    points, and number of tasks that would resolve it, rounded to hundreds. Two tied
+    agents have no gap to resolve.}
+    \label{tab:protocol}
+  \end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Choice of the Correction}
+\label{sec:protocol_correction}
+
+The correction to report depends on what was selected:
+
+\begin{itemize}
+  \item \textbf{Best of several runs or variants of one agent}: the paired rule, the
+    only one within 1 point of the held-out score in Sec.~\ref{sec:results_corrections}.
+    The number $K$ of candidates has to be reported next to the score.
+  \item \textbf{Leader of a leaderboard}: no correction was within 1 point in
+    Sec.~\ref{sec:results_leaderboard}. The corrected scores of the leader of
+    SWE-bench Verified go from 72.7\% (conditional) to 79.0\% (empirical Bayes), with
+    75.1\% for the paired rule, so the choice of the rule matters more than the
+    inflation itself. The drop of the leader on held-out halves of the tasks (1.88
+    points) is a more direct guide to its inflation.
+\end{itemize}

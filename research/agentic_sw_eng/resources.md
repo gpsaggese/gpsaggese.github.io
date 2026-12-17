@@ -75,7 +75,7 @@
 - Where to Add Material:
   `helpers_root/docs/documentation_meta/all.where_to_add_material.explanation.md`
 - How to Create a PR With Claude Code (policy of this repo):
-  `policies/pr_process.how_to_guide.md`
+  `research_policies/pr_process.how_to_guide.md`
 - AI Tools:
   `helpers_root/dev_scripts_helpers/ai/README.md`
 - LLM Tools:

@@ -1,0 +1,87 @@
+% ##############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+A forecasting model in production keeps producing forecasts after the data
+changes. No error is raised: a change of the level of electricity demand, of the
+regime of a market, or of a seasonal pattern only shows up later, as a larger
+error. Most benchmarks evaluate forecasters on a held-out split of the same
+distribution, so they do not measure how a model behaves when the distribution
+changes. This question has become more pressing with time-series foundation
+models, which are pretrained on large collections of series and are used
+zero-shot on new data
+\cite{ansari2024chronos,das2024timesfm,woo2024moirai}.
+
+% ==============================================================================
+\subsection{Research Questions}
+\label{sec:research_questions}
+
+The study addresses four questions:
+
+\begin{itemize}
+  \item \textbf{Predictability}: does each type of shift degrade the models in a
+    way that transfers across domains, i.e., do the rankings of robustness agree?
+  \item \textbf{Model families}: do foundation models degrade less than classical
+    models under a change of scale (covariate shift), but not under a change of
+    dependence (concept drift)?
+  \item \textbf{Early warning}: can a test on the forecast errors raise an alarm
+    before the error visibly increases, at an acceptable false-alarm rate?
+  \item \textbf{Decisions}: is it better to choose a model by its robustness on
+    other domains than by its accuracy, and to retrain it on an alarm than on a
+    fixed schedule?
+\end{itemize}
+
+% ==============================================================================
+\subsection{Contributions}
+\label{sec:contributions}
+
+The study makes the following contributions:
+
+\begin{itemize}
+  \item \textbf{Controlled shifts with a twin}: four types of shift are injected
+    into real and synthetic series at a known date and severity, and each
+    shifted series is compared with its unshifted twin, to separate the shift
+    from the season and from real changes of the data.
+  \item \textbf{Adjusted degradation}: the increase of the error is divided by the
+    part that any model must suffer (e.g., doubling a series doubles every
+    error), so that a harder problem is not mistaken for a less robust model.
+  \item \textbf{Damage, recovery, and detection together}: the same forecasts give
+    the degradation right after the shift and once the history of the model is
+    entirely after it, the alarms of four detectors, and the error of three
+    retraining policies.
+  \item \textbf{Scope of every verdict}: each verdict states the severity,
+    horizon, phase, and datasets on which it holds, and the analyses added
+    after the first results are labelled post-hoc.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Summary of the Findings}
+\label{sec:summary}
+
+The main setting of the study (severity 1, 7 steps ahead) was chosen after the
+design, so the findings are stated with their scope:
+
+\begin{itemize}
+  \item \textbf{Predictability}: the rankings of robustness do not agree across
+    domains. At most one of seven cases passes the threshold at any severity
+    (Sec.~\ref{sec:results_q1}).
+  \item \textbf{Change of scale}: the foundation models degrade less than the
+    classical models as a group at every severity, but not significantly less
+    than AutoARIMA alone, and not on the finance data. Normalizing each input
+    window of an echo state network removes its settled damage without any
+    pretraining (Sec.~\ref{sec:results_q2}).
+  \item \textbf{Concept drift}: the two families are equivalent at severities 0.25
+    and 0.5. At severity 1 the foundation models degrade less, and the difference
+    comes from the energy data.
+  \item \textbf{Early warning}: at equal false-alarm rates, no detector precedes
+    a rolling error (Sec.~\ref{sec:results_q3}).
+  \item \textbf{Decisions}: choosing a model by its robustness helps only for
+    strong shifts, and retraining on alarms has a larger error than a monthly
+    schedule (Sec.~\ref{sec:results_q4}).
+\end{itemize}
+
+Sec.~\ref{sec:problem_formulation} defines the shifts and the measures,
+Sec.~\ref{sec:experimental_setup} describes the data, the models, and the
+protocol, Sec.~\ref{sec:results} reports the results,
+Sec.~\ref{sec:related_work} discusses related work, and
+Sec.~\ref{sec:limitations} states the scope of the results.
