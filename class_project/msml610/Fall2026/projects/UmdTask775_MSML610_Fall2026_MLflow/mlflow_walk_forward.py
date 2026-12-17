@@ -25,7 +25,7 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         default="har",
-        choices=["persistence", "har", "gbr", "garch"],
+        choices=mlfutil.MODEL_NAMES,
         help="Volatility model to evaluate",
     )
     parser.add_argument(
@@ -50,7 +50,7 @@ def _main(args: argparse.Namespace) -> None:
     df = mlfutil.build_vol_dataset(prices, vix)
     # `mlflow run` creates the run and passes its id in the environment, so
     # `log_walk_forward()` logs into that run.
-    run_id = mlfutil.log_walk_forward(
+    run_id, _ = mlfutil.log_walk_forward(
         args.model, df, n_splits=int(args.n_splits), data_name=args.data
     )
     _LOG.info("Logged the walk-forward of '%s' in run '%s'", args.model, run_id)
