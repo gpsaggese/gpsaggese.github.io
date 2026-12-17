@@ -5,7 +5,7 @@
 > **Timeframe:** Thu Dec 17 *(revised Dec 11; originally Week 9, Nov 23 – Nov 29)*
 > **Depends on:** `M7`
 > **Description:**
-> Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, and finish the README, including the results narrative of §14: no paper is a deliverable, so the old narrative report (M8-3) was folded into the README (M8-2) on Dec 17 (§8, §14). It is where the notebooks, README, and blog post are frozen (Thu Dec 17) so the video can be recorded cleanly on Fri Dec 18. Exit criterion: README complete, with its results and limitations, and the notebooks read end-to-end as a 60-minute tutorial.
+> Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, and finish the README, including the results narrative of §14: no paper is a deliverable, so the narrative report, first planned as its own ticket, was folded into the README (M8-2) on Dec 17 (§8, §14). It is where the notebooks, README, and blog post are frozen (Thu Dec 17) so the video can be recorded cleanly on Fri Dec 18. Exit criterion: README complete, with its results and limitations, and the notebooks read end-to-end as a 60-minute tutorial.
 
 ## Notes
 - **The tutorial IS a graded deliverable.** A reader who knows Python/ML but not Nevergrad should follow both notebooks end-to-end in ~60 minutes (§8).
@@ -48,7 +48,7 @@
 
 **Due.** Thu Dec 17, 2026.
 
-**Context.** Complete the README from the M7 draft so setup, usage, API description, design decisions, and the results narrative are all present, clear enough for a new reader to run the project and see what it found from the README alone (§8, §14). The narrative report of `M8-3` was folded in here on Dec 17: no paper is a deliverable, and §14 already places the narrative in the README.
+**Context.** Complete the README from the M7 draft so setup, usage, API description, design decisions, and the results narrative are all present, clear enough for a new reader to run the project and see what it found from the README alone (§8, §14). The narrative report, first planned as its own ticket, was folded in here on Dec 17: no paper is a deliverable, and §14 already places the narrative in the README.
 
 **Deliverables**
 - A finished README: Docker setup/build (base image chosen and why, any Dockerfile modifications), run steps, the Nevergrad API description, the §7 design decisions, and the Optuna/Ax comparison.
@@ -66,16 +66,7 @@
 
 ---
 
-### `M8-3` — Write the narrative report (folded into `M8-2`)
-- **Assignee:** @jake
-- **Labels:** `report`, `writing`
-- **Status:** folded into `M8-2` on Thu Dec 17, 2026
-
-**Context.** No paper is a deliverable, and §14 places the results narrative in the README. On Dec 17 this ticket was folded into `M8-2`: the README carries the results, the limitations, and the Optuna/Ax comparison, and the example notebook's Summary cell carries the takeaways. The notebook figures stay in the notebook rather than being embedded in a separate report.
-
----
-
-### `M8-4` — Write the blog post
+### `M8-3` — Write the blog post
 - **Assignee:** @jake
 - **Labels:** `documentation`, `blog`
 - **Blocked by:** `M8-2`

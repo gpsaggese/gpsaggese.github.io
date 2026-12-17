@@ -28,8 +28,8 @@ Key capabilities:
   mix real numbers and discrete choices in one parametrization
 - **The ask-and-tell loop**: the optimizer proposes candidates and learns only
   from the losses you report, so the loss function stays in your code
-- **Cheap constraints**: `register_cheap_constraint()` rejects a candidate
-  before it costs an evaluation
+- **Cheap constraints**: `register_cheap_constraint()` rejects an invalid
+  candidate before it costs an evaluation
 - **Several objectives**: `tell()` takes a list of losses, and `pareto_front()`
   returns the candidates that no other one beats on every loss
 - **Many algorithms behind one interface**: `NGOpt` picks an algorithm for the
