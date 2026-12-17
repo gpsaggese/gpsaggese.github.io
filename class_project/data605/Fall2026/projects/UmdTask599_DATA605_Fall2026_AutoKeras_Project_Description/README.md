@@ -9,7 +9,7 @@
 
 ---
 
-In this project, I built models with AutoKeras version 1.1 `TimeseriesForecaster` to forecast the next-day volatility of the S&P 500, evaluating whether neural architecture search beats standard volatility benchmarks and how stable the results are across random seeds.
+In this project, I built models with AutoKeras version 1.1 `TimeseriesForecaster` to predict the next-day volatility of the S&P 500, evaluating whether neural architecture search beats standard volatility benchmarks and how stable the results are across random seeds.
 
 I implemented and compared four forecasting approaches across three expanding walk-forward folds (`2020–2021`, `2022–2023`, and `2024–2025`):
 
@@ -29,8 +29,8 @@ I implemented and compared four forecasting approaches across three expanding wa
 
 Everything is wired so that anyone can:
 
-- run both **notebooks end-to-end inside Docker on CPU**, and
-- optionally **reload saved Experiment A and B CSV outputs** in `autokeras.example.ipynb` without re-running the full AutoKeras searches.
+- Run both **notebooks end-to-end inside Docker on CPU**, and
+- Optionally **reload saved Experiment A and B CSV outputs** in `autokeras.example.ipynb` without re-running the full AutoKeras searches.
 
 ---
 
@@ -99,10 +99,10 @@ Note: Large AutoKeras files are intentionally not tracked because of GitHub’s 
 This notebook is a **tool-only demonstration of AutoKeras** for time series forecasting. The notebook makes use of the same 2005-2025 SPY ETF S&P 500 data used in `autokeras.example.ipynb`.
 
 The goal is to explain:
-- what AutoKeras is,
-- how the `ak.TimeseriesForecaster` API works,
-- use of `lookback`, `max_trials`, a cap on epochs, and random seeds,
-- and how to train, evaluate, and export a model using AutoKeras.
+- What AutoKeras is,
+- How the `ak.TimeseriesForecaster` API works,
+- Use of `lookback`, `max_trials`, a cap on epochs, and random seeds, and
+- How to train, evaluate, and export a model using AutoKeras.
 
 This notebook is meant to document the **AutoKeras tool itself**, not the project implementation.
 
@@ -164,10 +164,10 @@ Running the full search across all experiments from scratch takes a few hours on
 
 ### 3.1 Dataset Source
 
-- Data consists of SPY ETF daily prices from 2005 to 2025 downloaded using [yfinance](https://github.com/ranaroussi/yfinance) [0.1.28], and saved to a CSV found at `data/spy_volatility_timeseries_2005_2025.csv` within this project.
+- Data consists of SPY ETF daily prices from 2005 to 2025 downloaded using [yfinance](https://github.com/ranaroussi/yfinance), and saved to a CSV found at `data/spy_volatility_timeseries_2005_2025.csv` within this project.
 - `Log_return` and `GK_variance` were computed and added to the data file using `Open`, `High`, `Low`, and `Close` prices:
   - `Log_return`: Daily logarithmic price return, measuring the day-over-day relative price change.
-  - `GK_variance`: Garman-Klass range-based variance estimator computed from daily Open, High, Low, and Close (OHLC) prices to capture intraday volatility.
+  - `GK_variance`: Garman-Klass range-based variance estimator computed from daily `Open`, `High`, `Low`, and `Close` (OHLC) prices to capture intraday volatility.
 - The volatility time series includes `Date` as the index along with 6 columns: `Open`, `High`, `Low`, `Close`, `Log_return`, and `GK_variance`.
 - The function `build_volatility_timeseries()` in `autokeras_utils.py` can be called to re-create the time series inside the Docker container.
 
