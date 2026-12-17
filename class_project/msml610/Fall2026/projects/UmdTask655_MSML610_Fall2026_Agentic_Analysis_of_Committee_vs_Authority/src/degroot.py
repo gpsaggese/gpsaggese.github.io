@@ -21,9 +21,10 @@ import logging
 import math
 from typing import List
 
-import agent as agnt
 import numpy as np
 import scipy.stats as sstats
+
+import agent as agnt
 
 _LOG = logging.getLogger(__name__)
 

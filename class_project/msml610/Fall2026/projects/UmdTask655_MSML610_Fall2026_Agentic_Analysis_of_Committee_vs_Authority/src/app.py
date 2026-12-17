@@ -9,10 +9,11 @@ Usage:
 from typing import Tuple
 
 import altair as alt
-import committee as cmte
 import numpy as np
 import pandas as pd
 import streamlit as st
+
+import committee as cmte
 
 st.set_page_config(page_title="Committee vs. Authority", layout="wide")
 st.title("Committee vs. Single Authority")
@@ -51,11 +52,13 @@ with st.sidebar:
 def _compare(
     expert_p: float, member_p: float, rho: float, n: int, trials: int, seed: int
 ) -> dict:
-    return cmte.compare(expert_p, member_p, rho, n, num_trials=trials, seed=seed)
+    return cmte.compare(
+        expert_p, member_p, rho, n, num_trials=trials, seed=seed
+    )
 
 
 @st.cache_data
-def _curve_over_n_log(
+def _curve_over_n(
     member_p: float, rho: float, max_n: int, *, num_points: int = 60
 ) -> pd.DataFrame:
     # Space the sizes evenly on a log axis from 1 to `max_n`, then round each to
@@ -64,14 +67,7 @@ def _curve_over_n_log(
     sizes = 2 * np.round((raw - 1) / 2).astype(int) + 1
     largest_odd = max_n if max_n % 2 else max_n - 1
     sizes = np.unique(np.minimum(sizes, largest_odd))
-    acc = [cmte.majority_accuracy(int(k), member_p, rho) for k in sizes]
-    return pd.DataFrame({"n": sizes, "committee": acc})
-
-
-@st.cache_data
-def _curve_over_n_linear(
-    member_p: float, rho: float, max_n: int
-) -> pd.DataFrame:
+def _curve_over_n(member_p: float, rho: float, max_n: int) -> pd.DataFrame:
     sizes = np.arange(1, max_n + 1, 2)
     acc = [cmte.majority_accuracy(int(k), member_p, rho) for k in sizes]
     return pd.DataFrame({"n": sizes, "committee": acc})
@@ -148,7 +144,7 @@ left, right = st.columns(2)
 
 with left:
     st.subheader("Accuracy vs. committee size")
-    by_n = _curve_over_n_log(member_p, rho, 10_000)
+    by_n = _curve_over_n(member_p, rho, 10_000)
     by_n["solo expert"] = expert_p
     # `st.line_chart` has no log scale, so draw the chart with Altair.
     by_n_long = by_n.melt("n", var_name="decision-maker", value_name="accuracy")
@@ -171,8 +167,10 @@ with left:
         )
     )
     st.altair_chart(chart, use_container_width=True)
-    st.caption(f"Odd sizes n = 1 to 9,999 (log scale), at rho = {rho:.2f}.")
-    by_n = _curve_over_n_linear(member_p, rho, max(51, n))
+    st.caption(
+        f"Odd sizes n = 1 to 9,999 (log scale), at rho = {rho:.2f}."
+    )
+    by_n = _curve_over_n(member_p, rho, max(51, n))
     by_n["solo expert"] = expert_p
     st.line_chart(by_n, x="n", y=["committee", "solo expert"])
     st.caption(f"Odd n only, at rho = {rho:.2f}.")

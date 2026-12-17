@@ -15,13 +15,15 @@ import committee as cmte
 import logging
 import math
 from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Union
 
-import agent as agnt
 import numpy as np
 import scipy.integrate as sintegrate
 import scipy.optimize as soptimize
 import scipy.special as sspecial
 import scipy.stats as sstats
+
+import agent as agnt
 
 _LOG = logging.getLogger(__name__)
 
@@ -57,7 +59,6 @@ def _binomial_majority(
     :param q: accuracy of each member
     :return: probability that the majority vote is correct
     """
-
     # `P(Binomial(n, q) >= k)` is the regularized incomplete beta
     # `I_q(k, n-k+1)`, which stays finite at `q = 0` and `q = 1`.
     # `P(Binomial(n, q) >= k)` is the regularized incomplete beta `I_q(k, n-k+1)`,
@@ -146,7 +147,9 @@ class Committee:
         """
         return len(self.members)
 
-    def decide(self, theta: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    def decide(
+        self, theta: np.ndarray, rng: np.random.Generator
+    ) -> np.ndarray:
         """
         Decide on each trial by aggregating the members' votes.
 
@@ -163,12 +166,7 @@ class Committee:
         eta = rng.standard_normal((num_trials, self.n))
         eps = math.sqrt(self.rho) * z + math.sqrt(1.0 - self.rho) * eta
         # Collect the votes, one column per member.
-        votes = np.column_stack(
-            [
-                agent.vote(theta, eps[:, i])
-                for i, agent in enumerate(self.members)
-            ]
-        )
+        votes = np.column_stack([agent.vote(theta, eps[:, i]) for i, agent in enumerate(self.members)])
         # Tally the votes.
         if self.aggregation == "majority":
             weights = np.ones(self.n)
