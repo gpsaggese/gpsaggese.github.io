@@ -16,6 +16,7 @@ import tinydb_utils.py as utils
 import logging
 
 from sys import path
+from pathlib import Path
 import time
 from typing import Any, Optional, Tuple
 from datetime import datetime
@@ -35,7 +36,18 @@ import scipy.stats
 from IPython.display import clear_output, display
 
 #import helpers.hnotebook as hnotebo
-#import helpers.htutorial as htutori
+#import helpers.htutorial as htuto#     """
+#     Create interactive widget to explore Beta and Normal distributions.
+# 
+#     Demonstrates:
+#     - Slider widgets for continuous parameters via build_widget_control()
+#     - Dropdown for selecting distribution type
+#     - Real-time plot updates using observe() callbacks
+#     - Multiple synchronized plots (1x3 layout)
+# 
+#     :param figsize: Optional figure size (width, height). Defaults to
+#         plt.rcParams["figure.figsize"]
+#     """ri
 
 
 _LOG = logging.getLogger(__name__)
@@ -200,6 +212,20 @@ FILLNA_INSIDERTRADES = {
 def create_insider_trades_df(
         filepaths: Tuple[str] = None,
 ) -> pd.DataFrame:
+    """
+    Creates a Pandas DataFrame of the SEC Insider Trades Dataset.
+ 
+    Process:
+    - Joins the Submission, Reporting Owner, and Non Deriv Transaction forms by their ACCESSION NUMBER.
+    - Maintain missingness but replaces ensures correct missing value types for data integrity.
+    - Cleans and corrects data values.
+    - Creates a the new column TRANS_TOTALVALUE representing the total value from a transaction.
+ 
+    :param filepaths: A tuple of filepaths with the order (Submission path, Reporting Owner path, Non Deriv Transaction path).
+        Defaults to None.
+
+    :return: A Pandas DataFrame containing all data from each dataset joined by ACCESSION_NUMBER.
+    """
     # #####################################################################################
     # Loading the data into Pandas Dataframes.
     #  - We load the data using pd.read_csv with the seperater '\t'
@@ -208,7 +234,15 @@ def create_insider_trades_df(
     #    as well as how null values should be interpreted for each column.
     # #####################################################################################
 
-    path_sub, path_rptown, path_ndt = filepaths
+    path_sub, path_rptown, path_ndt = (Path(fp) for fp in filepaths)
+
+    # Checking if paths are valid.
+    if not path_sub.exists():
+        raise FileNotFoundError("Invalid Filepath for: Submission Form!")
+    elif not path_rptown.exists():
+        raise FileNotFoundError("Invalid Filepath for: Reporting Owner Form!")
+    elif not path_ndt.exists():
+        raise FileNotFoundError("Invalid Filepath for: Non Deriv Transaction Form!")
 
     df_submission = pd.read_csv(path_sub, sep="\t", dtype=DTYPES_SUBMISSION).fillna(FILLNA_SUBMISSION)
     df_reportingowner = pd.read_csv(path_rptown, sep="\t", dtype=DTYPES_REPORTINGOWNER).fillna(FILLNA_REPORTINGOWNER)
@@ -266,8 +300,69 @@ def create_insider_trades_df(
 # #############################################################################
 def insider_trades_to_documents(
     df: pd.DataFrame = None,
-    debug: Optional[tuple] = (False, 0)    
+    debug: Optional[int] = None  
 ) -> list[dict]:
+    """
+    Extracts the data from the Insider Trades DataFrame and processes it into a Nested Document Structure.
+    
+    Final results have the following structure:
+
+    {
+        ACCESSION_NUMBER: str,
+        FILING_DATE: str,
+        ISSUER{
+            CIK: str,
+            NAME: str,
+            TICKER: str
+        }
+        OWNERS: list[OWNER]
+            OWNER{
+                CIK: str,
+                NAME: str,
+                RELATIONSHIPS: list[str]
+        }
+        TRADES: list[TRADE]
+            TRADE{
+                SK: str,
+                DATE: str,
+                CODE: str,
+                SHARES: float,
+                PRICE_PER_SHARE: float,
+                TOTAL_VALUE: float
+            }
+    }
+
+    Process:
+    - Extracts column values from:
+        - ACCESSION_NUMBER
+        - FILING_DATE
+        - ISSUERCIK
+        - ISSUERNAME
+        - ISSUERTRADINGSYMBOL
+        - RPTOWNERCIK
+        - RPTOWNERNAME
+        - RPTOWNER_RELATIONSHIP
+        - NONDERIV_TRANS_SK
+        - TRANS_DATE, TRANS_CODE
+        - TRANS_SHARES
+        - TRANS_PRICEPERSHARE
+        - TRANS_TOTALVALUE
+
+    - Groups values by ACCESSION_NUMBER and builts documents using the structure described above.    
+ 
+    :param df: A Pandas DataFrame with representing the Insider Trades Dataset created by the function "create_insider_trades_df".
+        Defaults to None.
+
+    :param debug: An optional int value that allows you to convert only the first N documents of the insider trandes dataframe.
+        Defaults to None.
+
+    :return: A list[dict] of the data extracted from the Insider Trades dataframe.
+    """
+    # Checking if parameters are valid.
+    if type(df) is not pd.DataFrame:
+        raise ValueError("Please input a valid Pandas DataFrame instance!")
+
+
     # Setting up before data extraction
     cols_issuer = ["ISSUERCIK", "ISSUERNAME", "ISSUERTRADINGSYMBOL"]
     cols_owner = ["RPTOWNERCIK", "RPTOWNERNAME", "RPTOWNER_RELATIONSHIP"]
@@ -275,7 +370,6 @@ def insider_trades_to_documents(
     m_df = df[["ACCESSION_NUMBER", "FILING_DATE", *cols_issuer, *cols_owner, *cols_trade]].groupby("ACCESSION_NUMBER")
     
     # DEBUG initialization.
-    debug_flag, debug_max_count = debug
     debug_count = 0
     
     # Extracting data from the dataframe.
@@ -329,8 +423,8 @@ def insider_trades_to_documents(
         })
         
         # DEBUG Limit document count.
-        if debug_flag:
-            if debug_count > debug_max_count:
+        if debug is not None:
+            if debug_count > debug:
                 break
             debug_count += 1
             
@@ -342,16 +436,35 @@ def insider_trades_to_documents(
 # #############################################################################
 def insider_trades_to_tinydb(
     df: pd.DataFrame = None,
-    output_file: str = None,
+    output_file: Optional[str] = None,
     storage: Optional[Storage] = JSONStorage,
-    debug: Optional[tuple] = (False, 0)
+    debug: Optional[int] = None
 ) -> TinyDB:
+    """
+    Creates a TinyDB instance of the SEC Insider Trades Dataset using a Pandas DataFrame representation.
+ 
+    Process:
+    - Converts the dataframe into documents.
+    - Creates and inserts documents into a TinyDB instance.
+ 
+    :param df: A Pandas DataFrame representing the SEC Insider Trades.
+        Defaults to None.
+    :param output_file: An optional String path to save the TinyDB documents.
+        Defaults to None.
+    :param storage: An optional storage type to use to hold the documents in the TinyDB instance.
+        Defaults to JSONStorage
+    :param debug: An optional int value that allows you to convert only the first N documents of the insider trandes dataframe.
+        Defaults to None.
+
+    :return: A TinyDB instance containing all data converted to documents from the Insider Trades .
+    """
     
     # Converting the dataframe into a list of documents
     data = insider_trades_to_documents(df=df, debug=debug)
     
     # Initializing the TinyDB instance.
-    result = TinyDB(output_file, storage=storage)
+
+    result = TinyDB(output_file, storage = storage)
     result.truncate()
     
     # Inserting data into the TinyDB instance.
@@ -367,6 +480,22 @@ def insider_trades_to_tinydb(
 def insider_trades_weekly_sum(
     db: TinyDB = None
 ) -> dict:
+    """
+    Performns a weekly aggregate summation of transaction types P and S, grouped by each issuers ticker/trading symbol.
+ 
+    Process:
+    - Groups transactions by their issuer ticker and the week the transaction occurs.
+ 
+    :param db: A TinyDB instance representing our Insider Trades dataset.
+        Defaults to None.
+
+    :return: A list[dict] containing the weekly summation of transactions for each issuer represented by their ticker/trading symbol.
+    """
+
+    # Checking if parameters are valid.
+    if type(db) is not TinyDB:
+        raise ValueError("Please input a valid TinyDB instance!")
+
     # Fetch forms where the issuer has a valid ticker.
     forms = db.search(Query().ISSUER.TICKER != None)
     
@@ -402,12 +531,44 @@ def insider_trades_weekly_sum(
 # #############################################################################
 
 def query_test_tinydb(
-        documents: list = None,
-        num_trials: int = None, 
-        num_documents: list = None,
-        output_file: str = None,
-        storage: Storage = CachingMiddleware(JSONStorage)
+        documents: list[dict] = None,
+        num_trials: int = 10, 
+        db_sizes: list = None,
+        output_file: Optional[str] = "query_test.json",
+        storage: Optional[Storage] = JSONStorage
 ) -> dict:
+    """
+    Performns a trial test for the querying speed on TinyDB.
+ 
+    Process:
+    - Performs T trials on a TinyDB instance with N documents.
+ 
+    :param documents: The data we want to perform the query test on.
+        Defaults to None.
+    :param num_trials: The number of trials we want to perform.
+        Defaults to 10.
+    :param num_documents: The number of documents we want to limit the test to.
+        Defaults to None.
+    :param output_file: An optional file path to store the data testing with a TinyDB instance with a JSON storage type.
+        Defaults to "query_test.json".
+    :param storage: An optional storage type to use when testing the TinyDB instance.
+        Defaults to JSONStorage.
+
+    :return: A list[dict] of the results of the test with the following structure:
+        {
+            DATABASE TYPE: str,
+            DATABASE SIZE: int,
+            TRIAL: int,
+            QUERY TIME (ms): float
+        }
+    """
+
+    # Ensuring parameters are valid.
+    if documents is None or len(documents) < 1:
+        raise ValueError("Input documents with size greator than 0 to perform query test!")
+    elif db_sizes is None or len(db_sizes) < 1:
+        raise ValueError("Input a list filled with the number of database sizes you want to test!")
+
     # We'll be basing this test off our previous query:
     # - Forms with a trade transaction code of 'P'.
     # - Forms with a trade total value over 100,000 USD.
@@ -427,7 +588,7 @@ def query_test_tinydb(
     # Fetching the query times.
     results = list()
     
-    for num_doc in num_documents:
+    for size in db_sizes:
         # Loading the data based on the storage type specified.
         temp = None
         if storage == MemoryStorage or storage == CachingMiddleware(MemoryStorage):
@@ -436,7 +597,7 @@ def query_test_tinydb(
             temp = TinyDB(output_file, storage = storage)
 
         temp.truncate()
-        temp.insert_multiple(documents[:num_doc])
+        temp.insert_multiple(documents[:size])
     
         # Running tests
         for i in range(num_trials):
@@ -448,7 +609,7 @@ def query_test_tinydb(
             # Saving the query time in milliseconds.
             results.append({
                 "DATABASE TYPE" : db_type,
-                "DATABASE SIZE" : num_doc,
+                "DATABASE SIZE" : size,
                 "TRIAL" : i,
                 "QUERY TIME (ms)" : (time_end - time_start) * 1000
             })
@@ -462,13 +623,39 @@ def query_test_tinydb(
 def query_test_sqlite(
         filepath: str = None,
         num_trials: int = None, 
-        num_documents: list = None,
+        db_sizes: list = None,
 ) -> dict:
+    """
+    Performns a trial test for the querying speed on SQLite.
+ 
+    Process:
+    - Performs T trials on a TinyDB instance with N documents.
+ 
+    :param filepath: The filepath to the SQLite database.
+        Defaults to None.
+    :param num_trials: The number of trials we want to perform.
+        Defaults to None.
+    :param num_documents: The number of documents we want to limit the test to.
+        Defaults to None.
+
+    :return: A list[dict] of the results of the test with the following structure:
+        {
+            DATABASE TYPE: str,
+            DATABASE SIZE: int,
+            TRIAL: int,
+            QUERY TIME (ms): float
+        }
+    """
+
+    # Ensuring parameters are valid.
+    if db_sizes is None or len(db_sizes) < 1:
+        raise ValueError("Input a list filled with the number of database sizes you want to test!")
+
     with sqlite3.connect(filepath) as connection:
         # Fetching the query times.
         cursor = connection.cursor()
         results = list()
-        for num_doc in num_documents:
+        for size in db_sizes:
             # Running tests
             for i in range(num_trials):
                 # Timing the query.
@@ -491,14 +678,14 @@ def query_test_sqlite(
                     TRANS_SHARES * TRANS_PRICEPERSHARE > 100000 AND
                     TRANS_CODE = 'P' AND
                     (RPTOWNER_RELATIONSHIP LIKE '%OFFICER%' OR RPTOWNER_RELATIONSHIP LIKE '%DIRECTOR%')
-                """, (num_doc,))
+                """, (size,))
                 cursor.fetchall()
                 time_end = time.time()
         
                 # Saving the query time in milliseconds.
                 results.append({
                     "DATABASE TYPE" : "SQLITE",
-                    "DATABASE SIZE" : num_doc,
+                    "DATABASE SIZE" : size,
                     "TRIAL" : i,
                     "QUERY TIME (ms)" : (time_end - time_start) * 1000
                 })
@@ -510,9 +697,25 @@ def query_test_sqlite(
 # #############################################################################
 def query_test_bar_plot(
         test_results: pd.DataFrame = None,
-        num_documents = None,
 ) -> go.Bar:
-    subplot_titles = [f"DB Size: {num_doc}" for num_doc in num_documents]
+    """
+    Creates an interactive graph of bar plots.
+
+    Demonstrates:
+    - Compares the average querying time between the TinyDB (JSON), TinyDB(MEMORY), and SQLite.
+ 
+    :param test_results: A Pandas DataFrame representation of the test results from the query test.
+        Defaults to None.
+
+    :return: A Plotly Figure with bar subplots for each database size comparing querying speed between each database.
+    """
+
+    # Ensuring parameters are valid.
+    if type(test_results) is not pd.DataFrame:
+        raise ValueError("Please input a valid Pandas DataFrame instance!")
+
+    db_sizes = test_results["DATABASE SIZE"].sort_values(ascending=True).unique()
+    subplot_titles = [f"DB Size: {size}" for size in db_sizes]
     colors = {
             "TINYDB (JSON)": "blue",
             "TINYDB (MEMORY)": "red",
@@ -521,12 +724,12 @@ def query_test_bar_plot(
     # Creating bar graphs for the average query time between each database.
     bars = make_subplots(
         rows = 1,
-        cols = len(num_documents),
+        cols = len(db_sizes),
         subplot_titles = subplot_titles
     )
 
-    for i, num_doc in enumerate(num_documents):
-        df = test_results[test_results["DATABASE SIZE"] == num_doc]
+    for i, size in enumerate(db_sizes):
+        df = test_results[test_results["DATABASE SIZE"] == size]
         for db, group in df.groupby("DATABASE TYPE"):
             avg_time = group["QUERY TIME (ms)"].mean()
             trace = go.Bar(
@@ -560,23 +763,39 @@ def query_test_bar_plot(
 # #############################################################################
 def query_test_scatter_plot(
         test_results: pd.DataFrame = None,
-        num_documents = None,
 ) -> go.Scatter:
-    subplot_titles = [f"DB Size: {num_doc}" for num_doc in num_documents]
+    """
+    Creates an interactive graph of scatter plots.
+
+    Demonstrates:
+    - Compares the querying time throughout trials between the TinyDB (JSON), TinyDB(MEMORY), and SQLite.
+ 
+    :param test_results: A Pandas DataFrame representation of the test results from the query test.
+        Defaults to None.
+
+    :return: A Plotly Figure with scatter plot subplots for each database size comparing querying speed between each database.
+    """
+    
+    # Ensuring parameters are valid.
+    if type(test_results) is not pd.DataFrame:
+        raise ValueError("Please input a valid Pandas DataFrame instance!")
+
+    db_sizes = test_results["DATABASE SIZE"].sort_values(ascending=True).unique()
+    subplot_titles = [f"DB Size: {size}" for size in db_sizes]
     colors = {
-        "TINYDB (JSON)": "blue",
-        "TINYDB (MEMORY)": "red",
-        "SQLITE": "green"
+                "TINYDB (JSON)": "blue",
+                "TINYDB (MEMORY)": "red",
+                "SQLITE": "green"
     }
     # Creating scatter graphs for the average query time between each database.
     scatter = make_subplots(
         rows = 1,
-        cols = len(num_documents),
+        cols = len(db_sizes),
         subplot_titles = subplot_titles
     )
 
-    for i, num_doc in enumerate(num_documents):
-        df = test_results[test_results["DATABASE SIZE"] == num_doc]
+    for i, size in enumerate(db_sizes):
+        df = test_results[test_results["DATABASE SIZE"] == size]
         for db, group in df.groupby("DATABASE TYPE"):
             trace = go.Scatter(
                 x = group["TRIAL"],
