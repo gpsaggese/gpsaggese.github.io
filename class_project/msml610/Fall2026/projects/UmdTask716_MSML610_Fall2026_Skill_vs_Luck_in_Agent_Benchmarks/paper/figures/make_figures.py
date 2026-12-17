@@ -1,26 +1,24 @@
 """
-Copy the figures referenced from `paper.md` out of the executed notebooks of
-the project, so the paper shows the same plots as the notebooks.
+Copy the figures of the paper out of the executed notebooks of the project, so
+the paper shows the same plots as the notebooks.
 
-Run from the paper dir, after running the notebooks (see the `README.md` of
-the project):
-> python3 figures/make_figures.py
+Each figure is saved with 64 colors. It looks the same, and the PDF of the
+paper stays below the 512 KB that the commit hook of the repo allows.
+
+Run from the paper dir, inside the container, after running the notebooks (see
+the `README.md` of the project):
+> python figures/make_figures.py
 """
 
 import base64
+import io
 import json
 import os
 
+import PIL.Image
+
 # The project dir, relative to the paper dir.
-_PROJECT_DIR = os.path.join(
-    "..",
-    "..",
-    "class_project",
-    "msml610",
-    "Fall2026",
-    "projects",
-    "UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks",
-)
+_PROJECT_DIR = ".."
 # For each figure: the notebook, the first line of the code cell that plots
 # it, and which image of that cell.
 _FIGURES = {
@@ -90,13 +88,29 @@ def _get_images(notebook: str, first_line: str) -> list:
     return images
 
 
+def _save_figure(image: bytes, path: str) -> None:
+    """
+    Save a PNG image with at most 64 colors.
+    """
+    figure = PIL.Image.open(io.BytesIO(image)).convert("RGB")
+    # Maximum coverage keeps the colors that are used by only a few points,
+    # e.g., the two green points of the records figure, and k-means keeps the
+    # colors of the large areas, e.g., the background.
+    figure = figure.quantize(
+        colors=64,
+        method=PIL.Image.Quantize.MAXCOVERAGE,
+        kmeans=1,
+        dither=PIL.Image.Dither.NONE,
+    )
+    figure.save(path, optimize=True)
+
+
 def main() -> None:
     out_dir = os.path.dirname(os.path.abspath(__file__))
     for name, (notebook, first_line, index) in _FIGURES.items():
         images = _get_images(notebook, first_line)
         path = os.path.join(out_dir, f"{name}.png")
-        with open(path, "wb") as file:
-            file.write(base64.b64decode(images[index]))
+        _save_figure(base64.b64decode(images[index]), path)
         print(f"Saved '{path}'")
 
 

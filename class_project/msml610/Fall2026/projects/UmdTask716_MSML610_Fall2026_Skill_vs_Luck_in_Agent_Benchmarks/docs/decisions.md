@@ -41,7 +41,7 @@
 
 ### D-4. Keep the scores of the coding runs on Google Drive
 
-- **Decision**: the 106 `.csv.gz` score files stay out of git, in 2 archives
+- **Decision**: the 146 `.csv.gz` score files stay out of git, in 3 archives
   in the Drive folder of the project; `fetch_coding_scores.py` downloads them,
   checks their SHA-256, and extracts them
 - **Why**: GP asked on #808 not to keep data files in the repo; the checksum
@@ -118,4 +118,20 @@
   variants), empirical Bayes (lowest error on the leaderboard but it leaves
   most of the drop, and it fails rule H on the variants), picking the
   correction from these results (a rule chosen after seeing the data)
+- **Status**: accepted
+
+### D-9. Save the figures of the paper with 64 colors
+
+- **Decision**: `paper/figures/make_figures.py` saves each figure with 64
+  colors, chosen with the maximum coverage method of Pillow and one round of
+  k-means
+- **Why**: the commit hook rejects files above 512 KB, and with the figures as
+  the notebooks save them the PDF of the paper takes 790 KB. With 64 colors it
+  takes about 500 KB. The large areas (background, bars, bands) change by at
+  most 4 of the 255 levels of a color, and no pixel by more than 19
+- **Alternatives**: 256 colors with the default method (550 KB, still too
+  large), 64 colors with the default method (the green points of the records
+  figure turn grayish), maximum coverage without k-means (the background gets a
+  different tint in each figure), a lower resolution (blurs the names of the
+  agents), not committing the PDF (readers would have to build it)
 - **Status**: accepted
