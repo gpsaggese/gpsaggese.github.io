@@ -1,5 +1,11 @@
 # BACKLOG
 
+### [ ] Move the Syllabi to markdown in the repo
+
+Also check which of these files need to be moved / converted
+
+https://drive.google.com/drive/folders/1USdEuRVsy-NUCJgJZrU3rCv4DUTttECd
+
 ### [ ] fix nbconvert test stuck in umd_classes
 
 pytest msml610/tutorials/L05_statistical_learning/test/test_docker_all.py::Test_docker::test1 -s --dbg

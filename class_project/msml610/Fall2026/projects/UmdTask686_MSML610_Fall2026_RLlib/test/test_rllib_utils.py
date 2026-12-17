@@ -11,8 +11,9 @@ import gymnasium.utils.env_checker as genvche
 import pandas as pd
 import torch
 
-import class_project.msml610.Fall2026.projects.UmdTask686_MSML610_Fall2026_RLlib.rllib_utils as rlutils
 import helpers.hunit_test as hunitest
+
+import class_project.msml610.Fall2026.projects.UmdTask686_MSML610_Fall2026_RLlib.rllib_utils as rlutils
 
 _LOG = logging.getLogger(__name__)
 
@@ -265,9 +266,7 @@ class Test_run_baseline(hunitest.TestCase):
         expected = "True"
         # Run test.
         twap = rlutils.run_baseline(twap_schedule, n_episodes=n_episodes)
-        sell_all = rlutils.run_baseline(
-            sell_all_schedule, n_episodes=n_episodes
-        )
+        sell_all = rlutils.run_baseline(sell_all_schedule, n_episodes=n_episodes)
         # Check outputs.
         actual = str(twap.mean() < sell_all.mean())
         self.assert_equal(actual, expected)

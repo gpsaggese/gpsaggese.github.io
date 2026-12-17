@@ -196,7 +196,7 @@ def normalize_headline(text: str) -> str:
     return clean_headline(text).lower()
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _get_stop_words() -> FrozenSet[str]:
     """
     Return the English stopwords without the negations.
@@ -208,7 +208,7 @@ def _get_stop_words() -> FrozenSet[str]:
     return frozenset(stopwords.words("english")) - {"no", "not", "nor"}
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _get_lemmatizer() -> WordNetLemmatizer:
     """
     Return a lemmatizer shared by all the calls.

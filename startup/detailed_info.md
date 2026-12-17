@@ -21,7 +21,7 @@ https://coach-carter.beehiiv.com/archive
 # Definitions
 
 - The rules for the CSV columns and for the fields `Difficulty`,
-  `AmountSize`, `GeoFocus`, and `Stage` are in `startup_resources/README.md`
+  `AmountSize`, `GeoFocus`, and `Stage` are in `startup/README.md`
 - They apply to the sections below
 
 # Detail

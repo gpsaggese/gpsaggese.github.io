@@ -301,9 +301,7 @@ for pct_adv in (1.0, 5.0, 10.0):
         "total_shares": shares,
         "reward": "expected_cost",
     }
-    configs = {
-        k: {**v, "total_shares": shares} for k, v in test_configs.items()
-    }
+    configs = {k: {**v, "total_shares": shares} for k, v in test_configs.items()}
     summary_base, _ = evaluate(baselines, configs, regime_episodes)
     summary_agent, _, _ = train_and_evaluate(
         "DQN (expected_cost)", env_config, configs
