@@ -1723,3 +1723,252 @@
 - **Consequence**: the follow-up seed, data, references, and grading material
   are public; the 6 tasks no longer count as hidden from agents
 - **Status**: decided by the user on 2026-12-14
+
+### `D76` (Experiment 2: scope, methods, and records)
+
+- **Decision**: run Experiment 2 as a new, separately versioned study after the
+  released follow-up of `D75`; Experiment 1 stays an immutable record
+- **Committed target: 60 formal trials**
+  - The 6 existing cases on fresh synthetic instances from a new private 128-bit
+    seed
+  - `FTS-07A`, exploratory data analysis, on historical SPY data
+  - `FTS-09A`, financial risk, on historical SPY data
+  - Matched historical instances of `FTS-01A` and `FTS-03A`
+  - 3 qualified agent configurations, 2 independent attempts per configuration
+    and task instance
+- **Stretch targets**, up to 104 trials if time allows:
+  - `FTS-10A` forecasting
+  - A fourth qualified configuration
+  - A matched SPY instance of `FTS-04A`
+  - `FTS-08A`, synthetic anomaly detection
+  - The final matrix needs a separate user approval before the protocol freeze
+- **Case ids**: new families `FTS-07` Exploratory Data Analysis, `FTS-08` Anomaly
+  Detection, `FTS-09` Financial Risk and Drawdowns, `FTS-10` Financial
+  Forecasting
+  - Each family has one case, variant `A`, with case numbers 13 to 16 in
+    `fin_ts_agents_types.CASE_NUMBERS`
+  - Build order: `09A`, `07A`, `10A`, `08A`
+  - The unbuilt `B` cases and `FTS-06` stay reserved
+- **Data**:
+  - SPY is the only historical instrument, daily, 2019-01-01 to 2024-12-31
+  - The data are frozen with SHA-256 values before any evaluation
+  - Raw and frozen files stay private unless redistribution rights are
+    established
+- **Unchanged from Experiment 1**:
+  - The instructions, graders, tolerances, and contracts of the 6 existing cases
+    stay byte-identical
+  - The 600-second agent timeout, the infrastructure retry rule of `D12`, and the
+    runtime isolation of `D72`
+  - The publication rule of `D35`: nothing of Experiment 2 is pushed until its
+    runs end
+- **Metrics**: the 13 metrics of the Step 1 assessment, refined as follows
+  - The diagnostic evaluator and the metric definitions are specified,
+    implemented, and tested before the first formal trial
+  - The strict binary reward stays the formal outcome, and no diagnostic score
+    changes it
+  - Conditional metrics report their eligible denominator and coverage, and
+    operational success over the scheduled trials where it applies
+  - Numerical accuracy:
+    - Rows align by documented keys, with the original task tolerances
+    - Missing values and duplicate keys follow a defined rule
+    - Accuracy and coverage are reported separately
+    - An unassessable value never counts as an error
+  - Consistency: both-pass, both-fail, mixed, binary agreement, failure-category
+    agreement, and numerical consistency where it applies
+  - Failure labels:
+    - One first-failure label plus every other label that applies
+    - Observed failures stay apart from inferred explanations
+    - Unusable output is never labeled a financial or temporal failure without
+      evidence
+  - Agent comparison:
+    - Every difference in sampling, output tokens, context, model, and framework
+      is documented
+    - No difference is attributed to the framework alone while other
+      configuration differences exist
+- **Configurations**:
+  - `A5i` Goose and `A7i` OpenCode, both on `qwen3:8b`, are reused unchanged
+  - `A8` OpenHands on `qwen3:8b` and `A9` Goose on `qwen2.5-coder:7b` enter only
+    after they meet `C1` to `C4` of `D69` on a non-financial qualification task
+  - No fallback model or framework is downloaded or built without user approval
+- **Records**:
+  - In Git: `experiments/exp2_*/`
+  - Private: `~/.local/share/fin_ts_agents/exp2_private/`, which holds the seed,
+    the SPY files, the bundles, and the raw logs
+- **Status**: decided by the user on 2026-12-16
+
+### `D77` (`FTS-09A` conventions, recorded before coding)
+
+- **Decision**: build `FTS-09A` with the conventions in
+  `docs/02.1-design.benchmark_cases.md`, section "FTS-09A: Historical Risk and
+  Drawdown Metrics", written before any code of the case:
+  - Simple returns, and a geometric annualized return over `N` returns
+  - 252 sessions per year, and the sample standard deviation with divisor `N - 1`
+  - An annual risk-free rate as a decimal fraction, `rf = rate / 252` per session
+  - Historical `VaR`: the order statistic `-r_(k)`, `k = ceil(N * var_alpha)`,
+    with no interpolation; a loss is positive
+  - Expected shortfall: the mean loss of the same `k` smallest returns
+  - The wealth index starts at 1, and the drawdown is measured from the running
+    peak
+  - Trough: the earliest minimum. Peak: the latest running high before the
+    trough. Recovery: the first close back at the peak, or `null`
+  - Duration: the sessions elapsed from peak to recovery, `t_recovery - t_peak`
+    in row positions, or `N - t_peak` if there is no recovery
+    - Clarified after the build: "rows from peak to recovery" could also count
+      both end rows; the subagent flagged it and the coordinator chose the
+      difference, before any agent saw the case
+- **Why**: each convention changes a value by more than the tolerance, so the text
+  must fix it, as `R3` requires
+- **Owner**: one `fin-ts-case-developer` subagent, who owns only `cases/fts_09a/`
+- **Additions made in the build, beyond the conventions above**:
+  - Variant sizes 504, 503, and 500 rows: with 502 rows, `(N - 1) * 0.01` is an
+    integer, and the interpolated-VaR negative would match the reference
+    - In every variant, neither `N * var_alpha` nor `(N - 1) * var_alpha` is an
+      integer
+  - 2 `temporal` prefix tests on `hidden_1`, one more than planned:
+    - One cut at the middle row
+    - One cut just before the first highest close, which catches a peak taken
+      from the whole sample
+  - The `financial` rate test reruns `hidden_1` with `risk_free_rate` + 0.05
+    and compares `sharpe_ratio` with the formula computed from the input
+    - It does not compare against the agent's own first output: a relation of 2
+      rounded outputs keeps a margin below 100 (`D63`)
+    - So the population-std negative also fails this test
+  - "Output unusable" in `T6`: no finite `sharpe_ratio`, or a `trough_date` that
+    is not a date of the input
+  - The synthetic builder draws a Brownian bridge through fixed anchors, so the
+    recovered and unrecovered shapes hold for any seed; it raises if one fails
+  - Conditions on any input window, including the SPY windows of Experiment 2:
+    - `N * var_alpha` and `(N - 1) * var_alpha` not integers
+    - At least one decline
+    - `hidden_1` unrecovered at its end, with its first highest close after
+      about row 41
+    - No exact tie for the minimum drawdown under different peaks
+- **Status**: decided by the coordinator under `D76` on 2026-12-16; the duration
+  reading is for the user to confirm
+
+### `D78` (`A8` runs OpenHands through Harbor's SDK adapter)
+
+- **Decision**: `A8` uses Harbor 0.27.0's `openhands-sdk` adapter
+  (`openhands_sdk.py`) with `openhands-sdk` and `openhands-tools` 1.69.0, baked
+  into the new image `fin_ts_agents_agents:0.2.0`, not the legacy `openhands`
+  adapter
+- **Why**:
+  - The legacy adapter runs `python -m openhands.core.main`
+  - The current release `openhands-ai` 1.11.0 no longer has that module: the
+    first build failed on it (private build log, attempt 1)
+  - The SDK adapter is Harbor's adapter for the current OpenHands
+  - This changes the route to the same framework; it is not a fallback framework
+- **Pin**:
+  - The latest SDK release at least 3 days old at build time; 1.72.0 came out on
+    the day of the build
+  - The image is `0.1.0` plus `git`, `tmux`, `uv`, Python 3.12, and the SDK venv
+    in `/opt/openhands-sdk-venv`, with its `freeze.txt` of 182 packages
+  - The tag `0.1.0` and its image id `64eb45c8...` stay as they were, for `A5i`
+    and `A7i`
+- **Model route**:
+  - LiteLLM `openai/qwen3:8b` to `http://host.docker.internal:11436/v1`, the
+    endpoint of `A5i` and `A7i`
+  - `reasoning_effort` none, so thinking is off as in `A5i`
+  - `LITELLM_LOCAL_MODEL_COST_MAP=True`, so that LiteLLM skips a GitHub fetch
+    that the isolation blocks anyway
+- **Runner**: `harbor/fin_ts_agents_run_cohort.py` gains the process pattern and
+  the version command of `openhands-sdk`; the entries of the other agents are
+  unchanged
+- **Status**: decided by the coordinator under `D76` on 2026-12-16; to confirm by
+  the user
+
+### `D79` (Experiment 2 qualification of `A8` and `A9`)
+
+- **Decision**: record the qualification outcomes of `A8` and `A9` against `C1`
+  to `C4` of `D69`
+  - Criteria in `experiments/exp2_eligibility/plan.json`, recorded before any job
+  - One genuine job per configuration, on the non-financial task `qual_exec` in
+    the isolated environment
+  - Evidence in `experiments/exp2_eligibility/results.json`
+- **`A9`** (Goose 1.61.1 and `qwen2.5-coder:7b`): **not eligible**
+  - `C1` and `C4` demonstrated
+  - `C2` and `C3` not demonstrated:
+    - The model wrote its tool use as Python text in a plain answer, e.g.,
+      `shell('python3 /app/solution/compute.py')`
+    - It returned 0 structured tool calls, so Goose ran nothing and stopped after
+      1 request
+  - A direct capability call showed the same: the tool call came back as JSON
+    text, not as `tool_calls`
+  - Ollama lists the `tools` capability for this model anyway
+- **`A8`** (OpenHands SDK 1.69.0 and `qwen3:8b`, `D78`): **eligible**
+  - `C1` to `C4` demonstrated
+  - The agent wrote `compute.py` with its file editor and ran it with its
+    terminal tool, and the 5 tests of `qual_exec` passed
+  - Configuration findings, now in `A8.json`:
+    - Thinking was on: the SDK dropped the requested `reasoning_effort` none
+    - The SDK sends `max_completion_tokens` 16384
+    - The first prompt held 6,145 of the 8,192 tokens of the context
+- **Open, for the user**:
+  - `A8` thinking: keep it on as a recorded difference from `A5i` and `A7i`, or
+    pass the setting through `LITELLM_EXTRA_BODY` and requalify with one more job
+  - `A9`: approve a replacement model, e.g., `qwen2.5:7b-instruct` or
+    `llama3.1:8b`, or run Experiment 2 with 3 configurations
+- **Status**: outcomes recorded by the coordinator on 2026-12-16
+
+### `D80` (Experiment 2 historical data source and price convention)
+
+- **Decision**: take SPY daily OHLCV for 2019 to 2024 from Stooq (`spy.us`)
+  - The dividend-adjusted close is the `close` of every historical task input
+  - The dividend events, with their divisors, come from the Stooq operations page
+- **Terms** (`stooq.com/terms.html`, read 2026-12-16):
+  - Section 5.3 forbids redistribution without the consent of Stooq
+  - So the raw and frozen files stay private
+  - A public release would ship only the fetch steps, the SHA-256 values, and the
+    derivation
+- **Method**: the source's multiplicative backward adjustment, documented by its
+  divisors
+  - No adjustment of our own is applied on top of it
+  - No split in the source's event list
+- **Acquisition**:
+  - The source's CSV endpoint returns a browser-verification page to automated
+    clients
+  - The coordinator does not get around such checks, so the user downloads the
+    one file by hand
+  - See `experiments/exp2_dataset/README.md`
+- **Status**: source and convention chosen by the coordinator on 2026-12-16; the
+  file is not yet acquired
+
+### `D81` (The Experiment 2 Step 2 development is released; `D35` and `D76` are clarified)
+
+- **Decision**: push the Step 2 development of Experiment 2 to the public course
+  branch of the fork, so that the professor and the TA can see the work and its
+  history
+  - This clarifies the publication rule of `D35` and `D76` for this one release:
+    the user's approval of 2026-12-17 replaces the end of the Experiment 2 runs
+  - Released: `D76` to `D81`, the historical data adapter and its tests, the
+    `FTS-09A` case dir with its reference, independent check, verifier, negatives,
+    and development tests, the OpenHands SDK integration of `D78`, the
+    qualification records of `D79`, and the shared type changes
+  - Later Experiment 2 work stays in local commits until the user approves another
+    push
+- **Kept private**, in `~/.local/share/fin_ts_agents/exp2_private/`:
+  - The Experiment 2 master seed of `D76`; no committed file holds it or a value
+    derived from it
+  - The evaluation instances and expected outputs that the seed generates
+  - The SPY files of `D80`, whose terms forbid redistribution
+  - The raw model, Harbor, and server logs, which hold host paths
+  - The released request logs `qual.A8.requests.jsonl` and
+    `qual.A9.requests.jsonl` hold only request metadata: keys, sizes, counts,
+    and timings, no message text
+- **Why the release does not expose the grading of Experiment 2**:
+  - The released code generates instances only from a seed; the formal instances
+    come from the private seed, so their inputs and answers are not public
+  - The agents run without the network (`D72`), so they cannot read the public
+    branch during a trial
+  - The `FTS-09A` reference, conventions, and tests are public: the case does not
+    count as hidden, as for the released cases of `D68` and `D75`
+- **Duration reading of `D77` confirmed** by the user on 2026-12-17:
+  `t_recovery - t_peak` if recovered, else `t_last - t_peak`
+  - Rows have positions `0` to `N`, so `t_last = N` and the rule of `D77`,
+    `N - t_peak`, is the same value
+- **Checks before the push**: 115 focused tests passed in the image
+  `fin_ts_agents_bench:0.1.0` (`test_fin_ts_agents_types.py`,
+  `test_fin_ts_agents_historical.py`, `cases/fts_09a/`); no personal path, e-mail
+  address, secret, or Experiment 2 seed in the staged content; the course commit
+  checks
+- **Status**: decided by the user on 2026-12-17

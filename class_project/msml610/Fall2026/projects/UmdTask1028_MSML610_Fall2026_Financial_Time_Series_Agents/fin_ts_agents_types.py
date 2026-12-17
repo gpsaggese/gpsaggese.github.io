@@ -40,6 +40,11 @@ CASE_NUMBERS: Dict[str, int] = {
     "FTS-05B": 10,
     "FTS-06A": 11,
     "FTS-06B": 12,
+    # Cases of Experiment 2, new families (`D76`).
+    "FTS-07A": 13,
+    "FTS-08A": 14,
+    "FTS-09A": 15,
+    "FTS-10A": 16,
 }
 
 # Cases of the published pilot release, which the default runs of the data
@@ -56,6 +61,10 @@ FAMILY_NAMES: Dict[str, str] = {
     "FTS-04": "Temporal Feature Engineering",
     "FTS-05": "Time-Series Model Evaluation",
     "FTS-06": "Financial Strategy Backtesting",
+    "FTS-07": "Exploratory Data Analysis",
+    "FTS-08": "Anomaly Detection",
+    "FTS-09": "Financial Risk and Drawdowns",
+    "FTS-10": "Financial Forecasting",
 }
 
 # Types of an output column or JSON key.
@@ -111,7 +120,7 @@ def _check(condition: bool, message: str) -> None:
 
 def check_case_id(case_id: str) -> None:
     """
-    Check that `case_id` is one of the 12 case ids, e.g., `FTS-01A`.
+    Check that `case_id` is a registered case id, e.g., `FTS-01A`.
     """
     _check(case_id in CASE_NUMBERS, f"Invalid case_id='{case_id}'")
 

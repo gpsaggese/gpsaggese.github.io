@@ -156,7 +156,7 @@ class TestCaseSpec:
         """
         Check that an unknown case id is rejected.
         """
-        self.helper({"case_id": "FTS-07A"}, "Invalid case_id='FTS-07A'")
+        self.helper({"case_id": "FTS-99A"}, "Invalid case_id='FTS-99A'")
 
     def test3(self) -> None:
         """
@@ -429,10 +429,10 @@ class Test_path_getters:
 
     def test2(self) -> None:
         """
-        Check that the 12 case ids map to 12 distinct case numbers, 1 to 12.
+        Check that the 16 case ids map to 16 distinct case numbers, 1 to 16.
         """
         # Prepare outputs.
-        expected = list(range(1, 13))
+        expected = list(range(1, 17))
         # Run test.
         actual = sorted(fitatype.CASE_NUMBERS.values())
         # Check outputs.

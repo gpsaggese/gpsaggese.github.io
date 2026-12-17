@@ -364,6 +364,8 @@ _RUN_PATTERNS = {
     # The install also runs a process named `opencode`, e.g., `npm i -g
     # opencode-ai`: match only the launch of the agent.
     "opencode": r"opencode --model=\S+ run\b",
+    # The OpenHands SDK adapter runs its runner script with the venv Python.
+    "openhands-sdk": r"/installed-agent/run_agent\.py\b",
 }
 
 
@@ -417,6 +419,9 @@ _VERSION_COMMANDS = {
     " /home/*/.nvm/versions/node/*/bin/opencode; do"
     ' [ -x "$b" ] && echo "opencode $("$b" --version)"'
     ' && echo "node $("$(dirname "$b")/node" --version)" && break; done',
+    # The version command of the OpenHands SDK adapter, with the venv Python.
+    "openhands-sdk": "/opt/openhands-sdk-venv/bin/python -c 'import openhands.sdk;"
+    ' print("openhands-sdk", openhands.sdk.__version__)\'',
 }
 
 

@@ -688,6 +688,7 @@
 | Agent A     | `cases/fts_01a/`, `cases/fts_01b/`, `cases/fts_02a/`, `cases/fts_02b/`  |
 | Agent B     | `cases/fts_03a/`, `cases/fts_03b/`, `cases/fts_04a/`, `cases/fts_04b/`  |
 | Agent C     | `cases/fts_05a/`, `cases/fts_05b/`, `cases/fts_06a/`, `cases/fts_06b/`  |
+| Agent E     | `cases/fts_07a/` to `cases/fts_10a/`, Experiment 2 (`D76`), one at a time |
 | Agent D     | `harbor/`                                                               |
 | Reviewer    | Nothing: reads only                                                     |
 | Generated   | `tasks/` and `experiments/*/jobs/`, never edited by hand, not in Git    |

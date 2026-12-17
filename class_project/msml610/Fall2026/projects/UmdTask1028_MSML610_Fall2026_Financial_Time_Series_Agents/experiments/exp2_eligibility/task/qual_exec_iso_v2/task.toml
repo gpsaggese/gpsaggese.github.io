@@ -1,0 +1,27 @@
+artifacts = ["/app/solution", "/app/output"]
+
+[metadata]
+purpose = "Experiment 2 qualification (C1 to C4): qual_exec in the isolated follow-up environment, agent image fin_ts_agents_agents:0.2.0; not a benchmark case"
+
+[agent]
+# Harbor's default is no timeout: always set it.
+timeout_sec = 600.0
+
+[verifier]
+# Explicit, instead of inferred from [verifier.environment].
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+# The CPU and memory limits of the agent; without them the verifier has none.
+cpus = 2
+memory_mb = 2048
+# D51: tests/docker-compose.yaml removes the network of the
+# verifier container, since Harbor's no-network needs nftables.
+network_mode = "public"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+network_mode = "public"
