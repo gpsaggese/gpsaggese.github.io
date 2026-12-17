@@ -1,0 +1,41 @@
+id,truth,kind,origin,line
+E8253,added,natural,document N=100 L=5000 seed=0,4098
+E9541,real,real,_pyrepl/simple_interact.py,173
+E5267,added,natural,document N=100 L=5000 seed=6,4721
+E2020,real,real,unittest/case.py,66
+E9989,real,real,wave.py,463
+E1230,added,synthetic,document N=100 L=5000 seed=7,495
+E2528,real,real,_pyrepl/historical_reader.py,321
+E7534,real,real,unittest/loader.py,436
+E1018,added,synthetic,document N=100 L=5000 seed=0,3418
+E9086,real,real,threading.py,1181
+E6458,added,synthetic,document N=100 L=5000 seed=3,2295
+E4996,added,synthetic,document N=100 L=5000 seed=2,4823
+E6328,added,natural,document N=100 L=5000 seed=5,3106
+E2031,added,synthetic,document N=100 L=5000 seed=6,2359
+E4130,added,natural,document N=100 L=5000 seed=7,4196
+E4632,real,real,zipfile/__init__.py,1538
+E4909,real,real,asyncio/windows_utils.py,163
+E3334,real,real,multiprocessing/managers.py,371
+E9896,real,real,multiprocessing/connection.py,338
+E8339,added,synthetic,document N=100 L=5000 seed=8,1310
+E2494,added,natural,document N=100 L=5000 seed=4,4518
+E2318,real,real,code.py,94
+E6243,added,synthetic,document N=100 L=5000 seed=1,2039
+E9322,real,real,pdb.py,1601
+E9016,added,synthetic,document N=100 L=5000 seed=4,1773
+E2786,added,natural,document N=100 L=5000 seed=2,4653
+E5938,real,real,_pyrepl/windows_console.py,60
+E5769,added,natural,document N=100 L=5000 seed=3,2943
+E3044,real,real,uuid.py,717
+E9969,added,natural,document N=100 L=5000 seed=9,1241
+E6451,added,synthetic,document N=100 L=5000 seed=5,3055
+E9852,real,real,importlib/_bootstrap.py,916
+E4329,added,synthetic,document N=100 L=5000 seed=9,4233
+E9965,real,real,asyncio/queues.py,140
+E5712,real,real,asyncio/base_events.py,1244
+E8290,real,real,pydoc.py,1222
+E2501,added,natural,document N=100 L=5000 seed=8,2611
+E7306,added,natural,document N=100 L=5000 seed=1,472
+E6194,real,real,tarfile.py,2132
+E4966,real,real,ftplib.py,370

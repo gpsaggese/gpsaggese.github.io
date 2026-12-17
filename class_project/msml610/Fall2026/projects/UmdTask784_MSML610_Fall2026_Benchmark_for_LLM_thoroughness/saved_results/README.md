@@ -29,6 +29,14 @@ example notebook picks them up by name:
 - B2 (validity): `b2/key_<rule>.csv` and one `b2/labels_<rule>_<rater>.csv` per
   rater, written by `validity_lib.py`. Add the key files only after every
   rater has finished labeling.
+  - The B2 sheets now in `b2/` (`sheet_<rule>.md`, 40 items each, raters
+    `yash`, `mohan` and `claude-haiku-5-5`) were built before
+    `validity_lib.py build` was on this branch, so their pieces are cut a little
+    differently: a bare `except:` piece is the `try` up to the marked handler
+    plus up to 3 lines before and 2 after, at most 30 lines. Their keys add
+    `origin` and `line` to the columns `read_key` expects, and
+    `validity_lib.py score` gives `scores_<rule>.csv` and
+    `agreement_<rule>.csv`.
 
 Before you commit a new `.jsonl` file here, shorten its keys the same way, or
 the commit hook stops the commit:
