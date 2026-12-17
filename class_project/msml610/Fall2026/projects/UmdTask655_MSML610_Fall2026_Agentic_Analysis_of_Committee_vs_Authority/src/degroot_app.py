@@ -3,7 +3,7 @@ Interactive demo of DeGroot opinion dynamics in a deciding group.
 
 Usage:
     > pip install -r requirements.txt
-    > streamlit run degroot_app.py
+    > streamlit run src/degroot_app.py
 """
 
 from typing import Dict, Tuple

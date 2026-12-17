@@ -3,7 +3,7 @@ Interactive simulator comparing a solo expert with a majority-vote committee.
 
 Usage:
     > pip install -r requirements.txt
-    > streamlit run app.py
+    > streamlit run src/app.py
 """
 
 from typing import Tuple

@@ -166,13 +166,7 @@ class Committee:
         eta = rng.standard_normal((num_trials, self.n))
         eps = math.sqrt(self.rho) * z + math.sqrt(1.0 - self.rho) * eta
         # Collect the votes, one column per member.
-        votes = np.column_stack(
-            [
-                agent.vote(theta, eps[:, i])
-                for i, agent in enumerate(self.members)
-            ]
-            [agent.vote(theta, eps[:, i]) for i, agent in enumerate(self.members)]
-        )
+        votes = np.column_stack([agent.vote(theta, eps[:, i]) for i, agent in enumerate(self.members)])
         # Tally the votes.
         if self.aggregation == "majority":
             weights = np.ones(self.n)
