@@ -17,33 +17,31 @@ from bad.
 
 ## Tutorial in 30 Seconds
 
-[NLTK](https://www.nltk.org/) (Natural Language Toolkit) is a Python library for
-working with text. Most steps return a plain string, list, or dictionary, so
-you can print the result and see what happened to your sentence.
+"Operating profit rose" and "Operating profit fell" differ by only one word, but to an
+investor they mean opposite things. Can a computer tell them apart? This tutorial
+answers that question with [NLTK](https://www.nltk.org/) (Natural Language Toolkit), a
+Python library for working with text.
 
-The tutorial uses four parts of the library:
+I use four parts of NLTK:
 
 - **Text processing**: Split a sentence into words, drop the common ones, and reduce
   the rest to their dictionary form
-- **Word statistics**: Count which words show up the most
+- **Word statistics**: Count which words appear most often
 - **VADER**: Score the sentiment of a sentence with a ready-made word list
-- **Naive Bayes**: Train a classifier on examples that people have labeled
+- **Naive Bayes**: Train a classifier on headlines that people have already labeled
 
-Financial headlines are a good test for these tools. "Operating profit rose" and
-"Operating profit fell" differ by one word, but they mean opposite things to an
-investor.
+In 60 minutes, you will learn:
 
-In 60 minutes you will learn:
+- How the basic NLTK functions work, using headlines short enough to check by hand
+- How to apply them to a dataset of more than 4,800 real headlines
+- How a ready-made word list compares with models that learn from labeled examples
 
-- How the basic NLTK functions work, on headlines short enough to check by hand
-- How to use them on a dataset of more than 4,800 real headlines
-- How a word list compares with models that learn from labeled examples
+The comparison was not close. On 968 test headlines, VADER reached a macro F1 (the
+average score over the three sentiment classes) of 0.49. My best model, a tuned linear
+SVM from scikit-learn, reached 0.74. VADER's word list was built for general text, so it
+gives the same score to a profit that rose and a profit that fell.
 
-On 968 test headlines, the best model was a tuned linear SVM from scikit-learn, with
-a macro F1 of 0.74. VADER reached 0.49. Its word list is made for general text, so it
-often misses what counts as good or bad news in finance.
-
-You need basic Python and Docker. You don't need a finance background.
+You need basic Python and Docker, but no finance background.
 
 ## Official References
 
@@ -62,9 +60,10 @@ The code, the notebooks, and the Docker setup are in the
 - [`NLTK.API.ipynb`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News.API.ipynb):
   The NLTK functions, one at a time
 - [`NLTK.example.ipynb`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News.example.ipynb):
-  The full project, from the raw headlines to the comparison of the models
+  The full project, from the raw headlines to the final model comparison
 - [`NLTK_utils.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News/UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News_utils.py):
   The functions shared by the two notebooks
 
-I shortened the names of the notebooks and the utils file here. In the repository they
-start with the full project name. Run the API notebook first, then the example.
+Start with the API notebook, then move on to the example. I shortened the names of the
+notebooks and the utils file here. In the repository, they start with the full project
+name.
