@@ -202,7 +202,7 @@ From the same root:
 This:
 - Starts a container named `umd_project_umdtask599_data605_fall2026_autokeras_project_description.jupyter`,
 - Launches JupyterLab on port 8888, and
-- Prints a URL with an authentication token in the terminal.
+- Prints the local JupyterLab URL in the terminal.
 Open the `http://127.0.0.1:8888/...` or `http://localhost:8888/...` link in your browser.
 
 ### Step 3 – Run the notebooks
