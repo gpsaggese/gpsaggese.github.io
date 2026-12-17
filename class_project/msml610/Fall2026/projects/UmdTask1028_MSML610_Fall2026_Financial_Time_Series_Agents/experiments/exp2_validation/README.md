@@ -1,4 +1,6 @@
-# FTS-09A, Harbor Validation on Development Data
+# Experiment 2, Harbor Validation of the Task Bundles
+
+## FTS-09A on Development Data
 
 - **What**: the Oracle reference and 1 planted negative of `FTS-09A` through
   Harbor, before any agent sees the case
@@ -36,3 +38,23 @@
     dirs are in `fts09a_results.json`
 - **Pending**: the same 2 jobs on the historical SPY instance, once the frozen
   file exists (`D86`)
+
+## The Fresh Synthetic Instances
+
+- **What**: the Oracle and 1 planted negative per case on the private
+  synthetic instances of Experiment 2 (seed of `D76`, `data_version`
+  `200f15bb2d82`): the 6 existing cases and `FTS-09A`, 14 jobs
+  - The bundles stay private; `synthetic_results.json` gives a fingerprint per
+    bundle
+- **Plan first**: `synthetic_plan.json`, written before the bundles were built,
+  names each negative and its expected failure set, from `_NEGATIVES` of the
+  case grader test
+- **Results**: 14 of 14 as planned
+  - Oracle: reward 1 on all 7, every test passed
+  - Negatives (`first_row_zero`, `cumsum`, `forward_filled`, `population_std`,
+    `ma_includes_current`, `random_split`, `lookahead_peak`): reward 0 on all
+    7, each with exactly its expected failure set
+  - No exception, no launcher label
+- **Commands**: as above, with `--data_dir <PRIVATE>/synthetic/data` and all 7
+  `--case_id` values; one negative per case with `--solution`
+

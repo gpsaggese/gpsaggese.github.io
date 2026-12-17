@@ -1,0 +1,74 @@
+{
+ "purpose": "Experiment 2 Phase 8: Harbor validation of the fresh private synthetic instances (seed of D76) before any agent trial; not a formal trial",
+ "recorded_at_utc": "2026-12-17T08:33:23Z",
+ "code_head": "237c36e; cases unchanged since e012b9f",
+ "data": "private: exp2_private/synthetic/data, data_version 200f15bb2d82 (D86)",
+ "environment": "--environment followup: isolated agent compose (D70), networkless verifier (D51)",
+ "cases": {
+  "FTS-01A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_01a/negatives/fts_01a_neg_first_row_zero.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"financial\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-01B": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_01b/negatives/fts_01b_neg_cumsum.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"financial\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-02A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_02a/negatives/fts_02a_neg_forward_filled.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"financial\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-03A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_03a/negatives/fts_03a_neg_population_std.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-04A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_04a/negatives/fts_04a_neg_ma_includes_current.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"temporal\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-05A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_05a/negatives/fts_05a_neg_random_split.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"temporal\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-09A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_09a/negatives/fts_09a_neg_lookahead_peak.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"temporal\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  }
+ },
+ "note": "FTS-09A is assigned to historical SPY data in D76; its synthetic instance here is a fallback that needs the user's approval",
+ "rule": "a failure is reported as found; no case or grader is changed tonight to make a job pass"
+}
