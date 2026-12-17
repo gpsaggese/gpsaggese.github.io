@@ -2030,6 +2030,29 @@
 - **Status**: outcome recorded by the coordinator on 2026-12-17; the context
   choice is for the user
 
+### `D85` (The diagnostic evaluator of Experiment 2)
+
+- **Decision**: compute the 13 diagnostic metrics of `D76` with
+  `fin_ts_agents_diagnostics.py`, defined in
+  `docs/02.9-design.diagnostic_metrics.md`
+  - It reads saved evidence only and never runs a submitted script (`D39`)
+  - Rows align by the documented keys; a duplicate key is ambiguous and not
+    comparable; accuracy is always shown with its coverage
+  - A schema failure is a `contract_violation`, never by itself a numerical
+    error; an unusable output never gets a financial or temporal label
+  - Each metric reports its eligible and scheduled denominators; no composite
+    score
+- **Validation on Experiment 1, post hoc** (`experiments/exp2_diagnostics/`):
+  it reproduces every known count, e.g., 4 of 6 Goose scripts, 2 of them
+  re-run on the visible input, and 6 of 6 OpenCode timeouts, and the findings
+  of the follow-up regrade: 259 of 259 Goose `FTS-01A` returns, 0 of 248 and 0
+  of 250 for `FTS-01B`
+- **Needs for Experiment 2**: the runner must record per-tool-call exit
+  statuses for error recovery and tool-use failure; 2 attempts per
+  configuration and task instance for consistency
+- **Status**: built by the coordinator under `D76` on 2026-12-17; the formal
+  rewards of Experiment 1 are unchanged
+
 ### `D86` (Status of the historical SPY data on 2026-12-17)
 
 - **Decision**: keep the manual Stooq download of `D80` as the only source;

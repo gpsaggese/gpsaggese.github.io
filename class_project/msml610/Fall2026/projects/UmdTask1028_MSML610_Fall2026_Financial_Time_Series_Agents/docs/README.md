@@ -28,6 +28,7 @@
 | `02.6-design.agent_cohort.md`         | Agent integration and free-access feasibility           | Specs      |
 | `02.7-design.experiment_runner.md`    | Protocol, run order, retries, labels, run records       | Specs      |
 | `02.8-design.results_analysis.md`     | Results layout, regrade, metrics, figures, reproduction | Specs      |
+| `02.9-design.diagnostic_metrics.md`   | Experiment 2 diagnostic metrics and failure labels      | Specs      |
 | `03-decisions.md`                     | Why the project is set up and built this way            | Specs      |
 | `04-plan.md`                          | What we build, in which order, by whom, and by when     | Plans      |
 | `07-progress.md`                      | What is done, what we learned, and what is next         | Plans      |

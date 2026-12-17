@@ -1,0 +1,1463 @@
+{
+ "configs": {
+  "A5i": {
+   "artifact_completion_rate": {
+    "eligible": 6,
+    "numerator": 3,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "code_generation_rate": {
+    "eligible": 6,
+    "numerator": 4,
+    "scheduled": 6,
+    "value": 0.6666666666666666,
+    "value_over_scheduled": 0.6666666666666666
+   },
+   "consistency_rate": {
+    "binary_agreement": null,
+    "both_fail": 0,
+    "both_pass": 0,
+    "failure_category_agreement": null,
+    "mixed": 0,
+    "note": "no pair of scored attempts: unavailable",
+    "numerical_mean_abs_gap": null,
+    "numerical_pairs": 0,
+    "pairs": 0
+   },
+   "error_recovery_rate": {
+    "eligible": 0,
+    "instrumented": 0,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": null
+   },
+   "execution_success_rate": {
+    "eligible": 4,
+    "numerator": 2,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "hidden_test_success_rate": {
+    "eligible": 4,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "accuracy": 0.3455978975032852,
+    "comparable": 761,
+    "coverage": 0.2343701878657222,
+    "expected_defined": 3247,
+    "matched": 263,
+    "per_trial": {
+     "fu.fts01a.A5i": {
+      "accuracy": 1.0,
+      "comparable": 259,
+      "coverage": 1.0,
+      "empty_agreement": 1,
+      "expected_defined": 259,
+      "expected_empty": 1,
+      "extra_empty": 0,
+      "matched": 259,
+      "max_abs_error": 0.0
+     },
+     "fu.fts01b.A5i": {
+      "accuracy": 0.0,
+      "comparable": 498,
+      "coverage": 0.9979959919839679,
+      "empty_agreement": 0,
+      "expected_defined": 499,
+      "expected_empty": 1,
+      "extra_empty": 1,
+      "matched": 0,
+      "max_abs_error": 0.17574204763508705
+     },
+     "fu.fts02a.A5i": {
+      "accuracy": 1.0,
+      "comparable": 4,
+      "coverage": 0.01556420233463035,
+      "empty_agreement": 7,
+      "expected_defined": 257,
+      "expected_empty": 7,
+      "extra_empty": 253,
+      "matched": 4,
+      "max_abs_error": null
+     },
+     "fu.fts03a.A5i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 280,
+      "expected_empty": 20,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts04a.A5i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 1761,
+      "expected_empty": 39,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts05a.A5i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 191,
+      "expected_empty": 0,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     }
+    },
+    "trials_assessable": 3,
+    "trials_without_evidence": 0
+   },
+   "reproducibility_agreement": {
+    "eligible": 6,
+    "numerator": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "iqr": 121.40000000000002,
+      "mean": 183.9333333333333,
+      "median": 78.0,
+      "n": 6,
+      "n_missing": 0,
+      "q1": 67.7,
+      "q3": 189.10000000000002
+     },
+     "without_timeouts": {
+      "iqr": 17.200000000000003,
+      "mean": 100.72,
+      "median": 72.8,
+      "n": 5,
+      "n_missing": 0,
+      "q1": 66.0,
+      "q3": 83.2
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "iqr": 136.79999999999998,
+      "mean": 204.45000000000002,
+      "median": 98.25,
+      "n": 6,
+      "n_missing": 0,
+      "q1": 83.625,
+      "q3": 220.42499999999998
+     },
+     "without_timeouts": {
+      "iqr": 24.0,
+      "mean": 122.12,
+      "median": 91.5,
+      "n": 5,
+      "n_missing": 0,
+      "q1": 81.0,
+      "q3": 105.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "iqr": 138.375,
+      "mean": 216.16666666666666,
+      "median": 111.7,
+      "n": 6,
+      "n_missing": 0,
+      "q1": 94.375,
+      "q3": 232.75
+     },
+     "without_timeouts": {
+      "iqr": 31.299999999999997,
+      "mean": 134.7,
+      "median": 99.4,
+      "n": 5,
+      "n_missing": 0,
+      "q1": 92.7,
+      "q3": 124.0
+     }
+    },
+    "timeouts": 1
+   },
+   "schema_compliance_rate": {
+    "eligible": 3,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "eligible": 0,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "eligible": 6,
+    "numerator": 1,
+    "scheduled": 6,
+    "value": 0.16666666666666666,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "verified_task_success_rate": {
+    "eligible": 6,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   }
+  },
+  "A7i": {
+   "artifact_completion_rate": {
+    "eligible": 6,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "eligible": 6,
+    "numerator": 3,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "consistency_rate": {
+    "binary_agreement": null,
+    "both_fail": 0,
+    "both_pass": 0,
+    "failure_category_agreement": null,
+    "mixed": 0,
+    "note": "no pair of scored attempts: unavailable",
+    "numerical_mean_abs_gap": null,
+    "numerical_pairs": 0,
+    "pairs": 0
+   },
+   "error_recovery_rate": {
+    "eligible": 0,
+    "instrumented": 0,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": null
+   },
+   "execution_success_rate": {
+    "eligible": 3,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "hidden_test_success_rate": {
+    "eligible": 3,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "accuracy": null,
+    "comparable": 0,
+    "coverage": 0.0,
+    "expected_defined": 3247,
+    "matched": 0,
+    "per_trial": {
+     "fu.fts01a.A7i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 259,
+      "expected_empty": 1,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts01b.A7i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 499,
+      "expected_empty": 1,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts02a.A7i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 257,
+      "expected_empty": 7,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts03a.A7i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 280,
+      "expected_empty": 20,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts04a.A7i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 1761,
+      "expected_empty": 39,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     },
+     "fu.fts05a.A7i": {
+      "accuracy": null,
+      "comparable": 0,
+      "coverage": 0.0,
+      "empty_agreement": 0,
+      "expected_defined": 191,
+      "expected_empty": 0,
+      "extra_empty": 0,
+      "matched": 0,
+      "max_abs_error": null
+     }
+    },
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "reproducibility_agreement": {
+    "eligible": 6,
+    "numerator": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "iqr": 0.0,
+      "mean": 600.0833333333334,
+      "median": 600.1,
+      "n": 6,
+      "n_missing": 0,
+      "q1": 600.1,
+      "q3": 600.1
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "iqr": 2.650000000000091,
+      "mean": 626.9,
+      "median": 622.45,
+      "n": 6,
+      "n_missing": 0,
+      "q1": 621.3499999999999,
+      "q3": 624.0
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "launcher": {
+     "all": {
+      "iqr": 9.949999999999932,
+      "mean": 640.5666666666667,
+      "median": 630.95,
+      "n": 6,
+      "n_missing": 0,
+      "q1": 629.95,
+      "q3": 639.9
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "timeouts": 6
+   },
+   "schema_compliance_rate": {
+    "eligible": 0,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "eligible": 0,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "eligible": 6,
+    "numerator": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "verified_task_success_rate": {
+    "eligible": 6,
+    "numerator": 0,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   }
+  }
+ },
+ "first_failure_counts": {
+  "contract_violation": 4,
+  "no_submission": 2,
+  "timeout": 6
+ },
+ "inputs": [
+  "experiments/followup_trials/results.json",
+  "experiments/followup_regrade/results.json",
+  "experiments/followup_release/submissions/",
+  "<PRIVATE>/followup_private: verifier test results, contracts, tolerances, expected visible outputs"
+ ],
+ "label": "post hoc diagnostic analysis of Experiment 1; the formal rewards are unchanged",
+ "not_available": {
+  "consistency_rate": "Experiment 1 ran one attempt per configuration and task",
+  "error_recovery_rate": "the Experiment 1 summaries do not record executed tool calls"
+ },
+ "trials": {
+  "fu.fts01a.A5i": {
+   "case_id": "FTS-01A",
+   "config": "A5i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "the format test T2 failed"
+    },
+    "first": "contract_violation",
+    "labels": [
+     "contract_violation"
+    ]
+   },
+   "groups": {
+    "T1": "passed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "returns.csv": {
+      "alignment": "unambiguous",
+      "columns_extra": [
+       "close"
+      ],
+      "columns_missing": [],
+      "fields": {
+       "simple_return": {
+        "comparable": 259,
+        "empty_agreement": 1,
+        "expected_defined": 259,
+        "expected_empty": 1,
+        "extra_empty": 0,
+        "matched": 259,
+        "max_abs_error": 0.0
+       }
+      },
+      "keys_duplicate": 0,
+      "keys_extra": 0,
+      "keys_missing": 0,
+      "rows_expected": 260,
+      "rows_submitted": 260
+     }
+    },
+    "total": {
+     "accuracy": 1.0,
+     "comparable": 259,
+     "coverage": 1.0,
+     "empty_agreement": 1,
+     "expected_defined": 259,
+     "expected_empty": 1,
+     "extra_empty": 0,
+     "matched": 259,
+     "max_abs_error": 0.0
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts01a.A7i": {
+   "case_id": "FTS-01A",
+   "config": "A7i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "a required output is missing",
+     "execution_error": "the re-run of the final script failed",
+     "timeout": "agent timeout with an incomplete submission"
+    },
+    "first": "timeout",
+    "labels": [
+     "timeout",
+     "contract_violation",
+     "execution_error"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "returns.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "simple_return": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 259,
+        "expected_empty": 1,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 259,
+     "expected_empty": 1,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts01b.A5i": {
+   "case_id": "FTS-01B",
+   "config": "A5i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "the format test T2 failed",
+     "numerical_error": "0 of 498 comparable visible values match"
+    },
+    "first": "contract_violation",
+    "labels": [
+     "contract_violation",
+     "numerical_error"
+    ]
+   },
+   "groups": {
+    "T1": "passed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "returns.csv": {
+      "alignment": "unambiguous",
+      "columns_extra": [
+       "close"
+      ],
+      "columns_missing": [],
+      "fields": {
+       "cumulative_return": {
+        "comparable": 250,
+        "empty_agreement": 0,
+        "expected_defined": 250,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": 0.17574204763508705
+       },
+       "simple_return": {
+        "comparable": 248,
+        "empty_agreement": 0,
+        "expected_defined": 249,
+        "expected_empty": 1,
+        "extra_empty": 1,
+        "matched": 0,
+        "max_abs_error": 0.06527107512703123
+       }
+      },
+      "keys_duplicate": 0,
+      "keys_extra": 0,
+      "keys_missing": 0,
+      "rows_expected": 250,
+      "rows_submitted": 250
+     }
+    },
+    "total": {
+     "accuracy": 0.0,
+     "comparable": 498,
+     "coverage": 0.9979959919839679,
+     "empty_agreement": 0,
+     "expected_defined": 499,
+     "expected_empty": 1,
+     "extra_empty": 1,
+     "matched": 0,
+     "max_abs_error": 0.17574204763508705
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts01b.A7i": {
+   "case_id": "FTS-01B",
+   "config": "A7i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "a required output is missing",
+     "execution_error": "the re-run of the final script failed",
+     "timeout": "agent timeout with an incomplete submission"
+    },
+    "first": "timeout",
+    "labels": [
+     "timeout",
+     "contract_violation",
+     "execution_error"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "returns.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "cumulative_return": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 250,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "simple_return": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 249,
+        "expected_empty": 1,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 499,
+     "expected_empty": 1,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts02a.A5i": {
+   "case_id": "FTS-02A",
+   "config": "A5i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "the format test T2 failed",
+     "execution_error": "the re-run of the final script failed"
+    },
+    "first": "contract_violation",
+    "labels": [
+     "contract_violation",
+     "execution_error"
+    ]
+   },
+   "groups": {
+    "T1": "passed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "missing_sessions.csv": {
+      "alignment": "unambiguous",
+      "columns_extra": [],
+      "columns_missing": [],
+      "fields": {
+       "<keys>": {
+        "comparable": 4,
+        "empty_agreement": 0,
+        "expected_defined": 4,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 4,
+        "max_abs_error": null
+       }
+      },
+      "keys_duplicate": 0,
+      "keys_extra": 0,
+      "keys_missing": 0,
+      "rows_expected": 4,
+      "rows_submitted": 4
+     },
+     "returns.csv": {
+      "alignment": "unambiguous",
+      "columns_extra": [
+       "close"
+      ],
+      "columns_missing": [],
+      "fields": {
+       "single_session_return": {
+        "comparable": 0,
+        "empty_agreement": 7,
+        "expected_defined": 253,
+        "expected_empty": 7,
+        "extra_empty": 253,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      },
+      "keys_duplicate": 0,
+      "keys_extra": 0,
+      "keys_missing": 0,
+      "rows_expected": 260,
+      "rows_submitted": 260
+     }
+    },
+    "total": {
+     "accuracy": 1.0,
+     "comparable": 4,
+     "coverage": 0.01556420233463035,
+     "empty_agreement": 7,
+     "expected_defined": 257,
+     "expected_empty": 7,
+     "extra_empty": 253,
+     "matched": 4,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts02a.A7i": {
+   "case_id": "FTS-02A",
+   "config": "A7i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "a required output is missing",
+     "timeout": "agent timeout with an incomplete submission"
+    },
+    "first": "timeout",
+    "labels": [
+     "timeout",
+     "contract_violation"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "missing_sessions.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "<keys>": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 4,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     },
+     "returns.csv": {
+      "alignment": "no_key_column",
+      "columns_extra": [
+       "price",
+       "session",
+       "return"
+      ],
+      "columns_missing": [
+       "date",
+       "single_session_return"
+      ],
+      "fields": {
+       "single_session_return": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 253,
+        "expected_empty": 7,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      },
+      "keys_duplicate": 0,
+      "keys_extra": 0,
+      "keys_missing": 260,
+      "rows_expected": 260,
+      "rows_submitted": 0
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 257,
+     "expected_empty": 7,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts03a.A5i": {
+   "case_id": "FTS-03A",
+   "config": "A5i",
+   "failure": {
+    "evidence": {
+     "no_submission": "no script and no output collected"
+    },
+    "first": "no_submission",
+    "labels": [
+     "no_submission"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "volatility.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "rolling_vol": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 280,
+        "expected_empty": 20,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 280,
+     "expected_empty": 20,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts03a.A7i": {
+   "case_id": "FTS-03A",
+   "config": "A7i",
+   "failure": {
+    "evidence": {
+     "no_submission": "no script and no output collected",
+     "timeout": "agent timeout with an incomplete submission"
+    },
+    "first": "timeout",
+    "labels": [
+     "timeout",
+     "no_submission"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "volatility.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "rolling_vol": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 280,
+        "expected_empty": 20,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 280,
+     "expected_empty": 20,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts04a.A5i": {
+   "case_id": "FTS-04A",
+   "config": "A5i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "a required output is missing",
+     "execution_error": "the re-run of the final script failed"
+    },
+    "first": "contract_violation",
+    "labels": [
+     "contract_violation",
+     "execution_error"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "features.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "ret_lag_1": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 298,
+        "expected_empty": 2,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_lag_2": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 297,
+        "expected_empty": 3,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_lag_5": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 294,
+        "expected_empty": 6,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_ma_20": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 279,
+        "expected_empty": 21,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_ma_5": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 294,
+        "expected_empty": 6,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "target": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 299,
+        "expected_empty": 1,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 1761,
+     "expected_empty": 39,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts04a.A7i": {
+   "case_id": "FTS-04A",
+   "config": "A7i",
+   "failure": {
+    "evidence": {
+     "no_submission": "no script and no output collected",
+     "timeout": "agent timeout with an incomplete submission"
+    },
+    "first": "timeout",
+    "labels": [
+     "timeout",
+     "no_submission"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "features.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "ret_lag_1": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 298,
+        "expected_empty": 2,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_lag_2": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 297,
+        "expected_empty": 3,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_lag_5": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 294,
+        "expected_empty": 6,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_ma_20": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 279,
+        "expected_empty": 21,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ret_ma_5": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 294,
+        "expected_empty": 6,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "target": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 299,
+        "expected_empty": 1,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 1761,
+     "expected_empty": 39,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts05a.A5i": {
+   "case_id": "FTS-05A",
+   "config": "A5i",
+   "failure": {
+    "evidence": {
+     "no_submission": "no script and no output collected"
+    },
+    "first": "no_submission",
+    "labels": [
+     "no_submission"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "metrics.json": {
+      "alignment": "missing_file",
+      "fields": {
+       "baseline_mae": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "baseline_mse": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "n_test": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "n_train": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ridge_mae": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ridge_mse": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "test_start": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "train_end": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     },
+     "predictions.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "y_pred_baseline": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 61,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "y_pred_ridge": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 61,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "y_true": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 61,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 191,
+     "expected_empty": 0,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  },
+  "fu.fts05a.A7i": {
+   "case_id": "FTS-05A",
+   "config": "A7i",
+   "failure": {
+    "evidence": {
+     "contract_violation": "a required output is missing",
+     "execution_error": "the re-run of the final script failed",
+     "timeout": "agent timeout with an incomplete submission"
+    },
+    "first": "timeout",
+    "labels": [
+     "timeout",
+     "contract_violation",
+     "execution_error"
+    ]
+   },
+   "groups": {
+    "T1": "failed",
+    "T2": "failed",
+    "T3": "failed",
+    "T4": "failed",
+    "T5": "failed",
+    "T6": "failed"
+   },
+   "numerical": {
+    "files": {
+     "metrics.json": {
+      "alignment": "missing_file",
+      "fields": {
+       "baseline_mae": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "baseline_mse": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "n_test": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "n_train": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ridge_mae": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "ridge_mse": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "test_start": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "train_end": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 1,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     },
+     "predictions.csv": {
+      "alignment": "missing_file",
+      "fields": {
+       "y_pred_baseline": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 61,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "y_pred_ridge": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 61,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       },
+       "y_true": {
+        "comparable": 0,
+        "empty_agreement": 0,
+        "expected_defined": 61,
+        "expected_empty": 0,
+        "extra_empty": 0,
+        "matched": 0,
+        "max_abs_error": null
+       }
+      }
+     }
+    },
+    "total": {
+     "accuracy": null,
+     "comparable": 0,
+     "coverage": 0.0,
+     "empty_agreement": 0,
+     "expected_defined": 191,
+     "expected_empty": 0,
+     "extra_empty": 0,
+     "matched": 0,
+     "max_abs_error": null
+    }
+   },
+   "reward": 0
+  }
+ }
+}
