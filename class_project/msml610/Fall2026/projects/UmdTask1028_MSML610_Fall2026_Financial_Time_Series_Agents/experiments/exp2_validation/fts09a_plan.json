@@ -1,0 +1,20 @@
+{
+ "purpose": "Experiment 2 overnight Phase 3: Harbor validation of FTS-09A on synthetic development data, recorded before any job",
+ "recorded_at_utc": "2026-12-17T08:25:46Z",
+ "code_head": "e012b9f70ae1a583ab76f9a2a797eb0fbb5cbac9 plus the uncommitted overnight work; cases/fts_09a unchanged since e012b9f",
+ "data": "synthetic development data from the public MASTER_SEED (fin_ts_agents_generate_data.py --case_id FTS-09A), private dir exp2_private/dev; not a formal Experiment 2 instance; the historical SPY validation is pending the data (D80)",
+ "environment": "--environment followup: the isolated agent compose of D70 and the networkless verifier of D51",
+ "jobs": {
+  "oracle": {
+   "solution": "cases/fts_09a/fts_09a_reference.py",
+   "expected": "reward 1; every test of T1 to T6 passed; no exception, no grader_error"
+  },
+  "negative": {
+   "solution": "cases/fts_09a/negatives/fts_09a_neg_lookahead_peak.py",
+   "why": "the most meaningful planted error: a running peak over the whole sample looks ahead",
+   "expected": "reward 0; failed groups exactly T3 (numeric), T5 (robustness), and the temporal test of T6; T1, T2, T4 passed; no exception, no grader_error (the failure set of _NEGATIVES in test_fts_09a_grader.py)"
+  }
+ },
+ "isolation_check": "the compose files of the built task: agent service only on the internal network agent_isolated with tmpfs artifact volumes; verifier network_mode none",
+ "rule": "a genuine defect is fixed and only the affected job repeated; no change to the grading to make a job pass"
+}
