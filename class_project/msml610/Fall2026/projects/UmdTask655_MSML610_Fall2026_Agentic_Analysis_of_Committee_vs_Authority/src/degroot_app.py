@@ -9,11 +9,10 @@ Usage:
 from typing import Dict, Tuple
 
 import altair as alt
+import degroot as dgrt
 import numpy as np
 import pandas as pd
 import streamlit as st
-
-import degroot as dgrt
 
 st.set_page_config(page_title="DeGroot Opinion Dynamics", layout="wide")
 st.title("DeGroot Opinion Dynamics")
