@@ -380,7 +380,7 @@ digraph HMM {
   \vX_t = \mA \vX_{t-1} + \vw_t, \quad \vw_t \sim \mathcal{N}(0, \mQ)
   $$
   $$
-  \ve_t = \mC \vX_t + \vv_t, \quad \vv_t \sim \mathcal{N}(0, \mR)
+  \ve_t = \mC \vX_t + \vv{v}_t, \quad \vv{v}_t \sim \mathcal{N}(0, \mR)
   $$
   - $\mA$: state-transition matrix, $\mC$: observation matrix
   - $\mQ$, $\mR$: process and observation noise covariances

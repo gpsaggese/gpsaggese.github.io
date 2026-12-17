@@ -1,5 +1,7 @@
-"""Simulate selection bias under independent, zero-mean Gaussian returns."""
+"""Measure Sharpe ratios and study selection bias in backtests."""
 
+from math import comb
+from pathlib import Path
 from typing import Sequence, Tuple
 
 import matplotlib.pyplot as plt
@@ -10,6 +12,7 @@ from matplotlib.ticker import StrMethodFormatter
 
 TRADING_DAYS = 252
 SEARCH_SIZES = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)
+FACTOR_POOL_SIZES = (1, 2, 5, 10, 20, 50, 100, 200, 300, 360)
 
 
 def annualized_sharpe(returns: np.ndarray) -> np.ndarray:
@@ -20,6 +23,83 @@ def annualized_sharpe(returns: np.ndarray) -> np.ndarray:
     if np.any(volatility == 0):
         raise ValueError("Sharpe is undefined for constant returns")
     return np.sqrt(TRADING_DAYS) * returns.mean(axis=-1) / volatility
+
+
+def load_factor_returns(path: Path) -> pd.DataFrame:
+    """Read daily net returns with trading dates as rows and factors as columns."""
+    # Convert the original decimal strings once to preserve close scores.
+    returns = pd.read_csv(
+        path,
+        index_col="trddt",
+        parse_dates=["trddt"],
+        date_format="%Y%m%d",
+        dtype=str,
+    ).astype(float)
+    if not returns.index.is_unique or not returns.index.is_monotonic_increasing:
+        raise ValueError("Trading dates must be unique and increasing")
+    if not np.isfinite(returns.to_numpy()).all():
+        raise ValueError("Daily net returns must be finite")
+    return returns
+
+
+def factor_sharpes(returns: pd.DataFrame) -> pd.Series:
+    """Compute one annualized Sharpe per factor for the supplied dates."""
+    # annualized_sharpe expects the trading days along the last axis.
+    scores = annualized_sharpe(returns.to_numpy().T)
+    return pd.Series(scores, index=returns.columns, name="sharpe")
+
+
+def winner_probabilities(
+    train_scores: pd.Series, sizes: Sequence[int]
+) -> pd.DataFrame:
+    """Give each factor's chance of winning a uniform subset of each size."""
+    # Stable sorting breaks exact ties by factor name, even for duplicate paths.
+    ranked = train_scores.sort_index().sort_values(ascending=False, kind="stable")
+    m = len(ranked)
+    weights = {}
+    for n in sizes:
+        if not 1 <= n <= m:
+            raise ValueError(f"Pool size must be between 1 and {m}")
+        total = comb(m, n)
+        # Rank r wins if all n - 1 other factors rank below it.
+        weights[n] = [comb(m - r, n - 1) / total for r in range(1, m + 1)]
+    return pd.DataFrame.from_dict(
+        weights, orient="index", columns=ranked.index
+    ).rename_axis("N")
+
+
+def plot_training_search(curve: pd.DataFrame) -> Figure:
+    """Show the mean in-sample Sharpe of the winner across all subsets."""
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    fig.subplots_adjust(left=0.09, right=0.77, top=0.77, bottom=0.17)
+    fig.text(
+        0.09, 0.90, "How much does a wider search lift the backtest?",
+        fontsize=16, weight="bold", color="#162C41",
+    )
+    fig.text(
+        0.09, 0.83, f"2020–2022  /  {curve.index[-1]} eligible factors  /  Mean winning Sharpe (annualized)",
+        fontsize=11, color="#4C6376",
+    )
+    for pool, color in (("CSI500", "#1D4C79"), ("CSI1000", "#008477")):
+        scores = curve[pool]
+        ax.plot(curve.index, scores, "o-", color=color, linewidth=2, markersize=5)
+        ax.annotate(
+            f"CSI {pool[3:]}   {scores.iloc[-1]:.3f}",
+            (curve.index[-1], scores.iloc[-1]),
+            xytext=(10, 0), textcoords="offset points",
+            va="center", color=color, weight="bold",
+        )
+    ax.set_xscale("log")
+    ax.set_xticks([1, 2, 5, 10, 20, 50, 100, 200, curve.index[-1]])
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:.0f}"))
+    ax.margins(x=0.015, y=0.08)
+    ax.set_xlabel("Candidate factors (N, log scale)", labelpad=8)
+    ax.minorticks_off()
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color="#E0E7EC")
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color("#BCCBD6")
+    return fig
 
 
 def select_winners(

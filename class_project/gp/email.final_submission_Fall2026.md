@@ -65,7 +65,7 @@ send us an email (with the TAs in cc) so we can track the submissions.
 - Follow the
   [video recording guidelines](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md#video-recording-guidelines)
 - For other questions, check the
-  [FAQs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/FAQ.md)
+  [FAQs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research_policies/FAQ.md)
 - The video must be between 10 and 20 minutes long
 - Upload it to the Google Drive folder of your course:
   - DATA605: [DATA605 class project folder](https://drive.google.com/drive/folders/1qaQJTSOubRdZd7r_Eq1X6X05Su1E1ixp)
@@ -84,7 +84,7 @@ send us an email (with the TAs in cc) so we can track the submissions.
 - If you want to continue to work on your project, send me an email at
   gsaggese@umd.edu and I will send you the instructions for DATA699
 - If you did a good job, you can apply to join the research team: read
-  [how to join](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/policies/how_to_join_the_research_team.md)
+  [how to join](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research_policies/how_to_join_the_research_team.md)
   and send me an email
 
 Good luck with the final stretch,

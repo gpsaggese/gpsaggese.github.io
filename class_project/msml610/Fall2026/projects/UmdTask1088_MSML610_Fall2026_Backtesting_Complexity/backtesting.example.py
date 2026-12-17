@@ -107,8 +107,8 @@ plt.show()
 #   Milestone 1 specifies the range of candidate counts, the in-sample selection rule and the out-of-sample comparison.
 # - Penn State, [*STAT 414*, §26.4](https://online.stat.psu.edu/stat414/Lesson26).
 #   The Student t result gives the single-strategy Sharpe distribution under our Gaussian null.
-# - Bailey, Borwein, López de Prado, and Zhu (2014), [*Pseudo-Mathematics and Financial Charlatanism*](https://www.carmamaths.org/resources/jon/backtest.pdf).
-#   Proposition 1 relates the expected maximum of independent backtest scores to the number of trials.
+# - Bailey, Borwein, López de Prado, and Zhu (2014), [*Pseudo-Mathematics and Financial Charlatanism*](https://carmamaths.org/resources/jon/backtest.pdf#page=9).
+#   Proposition 2.1 approximates the expected maximum of $N$ independent standard normal draws for large $N$.
 #
 # **Related reading**
 #

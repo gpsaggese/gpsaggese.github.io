@@ -16,7 +16,7 @@ argument-hint: "<INPUT_REF> [--only_plan]"
 
 # Plan Only (`--only_plan`)
 
-- Follow `.claude/skills/skill.rules.md` section "Create Only a Plan with
+- Follow `.claude/skills/skill_runtime.rules.md` section "Create Only a Plan with
   `--only_plan`"
 - Write only the plan file, then stop
   - Do not read the grade files or the Drive folder: list them in the plan as steps

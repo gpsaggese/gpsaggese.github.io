@@ -20,13 +20,14 @@ import glob
 import logging
 import os
 import re
+import shlex
 from typing import List, Optional, Tuple
 
 from tqdm import tqdm
 
 import helpers.hdbg as hdbg
-import helpers.hlint as hlint
 import helpers.hio as hio
+import helpers.hlint as hlint
 import helpers.hparser as hparser
 import helpers.hselect_action as hselacti
 import helpers.hselect_input_output as hseinout
@@ -192,7 +193,6 @@ def _find_lecture_files(
 
 
 def _generate_slides_pdf(
-    class_dir: str,
     source_path: str,
     source_name: str,
     *,
@@ -202,43 +202,35 @@ def _generate_slides_pdf(
     log_level: str = "INFO",
 ) -> None:
     """
-    Generate PDF slides from a lecture source file.
+    Generate PDF slides from a lecture source file via `gen_slides.py`.
 
-    Calls notes_to_pdf.py with appropriate arguments to convert a text source
-    file into PDF slides.
+    The PDF is built in the staging dir `{class_dir}/lectures_pdf.tmp/`, which
+    is where the `release_slides_pdf` action reads it from.
 
-    :param class_dir: class directory (data605 or msml610)
     :param source_path: path to source .smd file
     :param source_name: name of source file
     :param limit: optional slide range to process (e.g., '1:3')
-    :param skip_action: action to skip (default: 'open_pdf')
-    :param cmd_opts: extra options string appended verbatim to the invoked
-        command
+    :param skip_action: `notes_to_pdf.py` action to skip (default: 'open_pdf')
+    :param cmd_opts: extra options string passed verbatim to `notes_to_pdf.py`
     :param log_level: verbosity level (e.g., "DEBUG") forwarded to
-        `notes_to_pdf.py`
+        `gen_slides.py`
     """
-    # Compute output path.
-    dst_name = source_name.replace(".smd", ".pdf")
-    lectures_dir = os.path.join(class_dir, "lectures")
-    hio.create_dir(lectures_dir, incremental=True)
-    output_path = os.path.join(lectures_dir, dst_name)
+    _LOG.info("Generating slides PDF for %s", source_name)
+    # Collect the options that `gen_slides.py` passes to `notes_to_pdf.py`.
+    notes_to_pdf_opts = [f"--skip_action {skip_action}"]
+    if limit:
+        notes_to_pdf_opts.append(f"--filter_by_slides {limit}")
+    if cmd_opts:
+        notes_to_pdf_opts.append(cmd_opts)
+    notes_to_pdf_args = shlex.quote(" ".join(notes_to_pdf_opts))
     # Build command.
-    _LOG.info("Processing %s -> %s", source_name, dst_name)
-    # TODO(ai_gp): This should go through the gen_slides.py code path.
     cmd = [
-        "notes_to_pdf.py",
+        "gen_slides.py",
         f"--input {source_path}",
-        f"--output {output_path}",
-        "--type slides",
-        "--toc_type navigation",
-        f"--skip_action {skip_action}",
-        "--debug_on_error",
+        "--only_action generate",
+        f"--notes_to_pdf_args={notes_to_pdf_args}",
         f"-v {log_level}",
     ]
-    if limit:
-        cmd.extend([f"--filter_by_slides {limit}"])
-    if cmd_opts:
-        cmd.append(cmd_opts)
     # Execute command.
     cmd_str = " ".join(cmd)
     _LOG.info("Executing: %s", cmd_str)
@@ -246,7 +238,6 @@ def _generate_slides_pdf(
 
 
 def _release_slides_pdf(
-    class_dir: str,
     source_path: str,
     source_name: str,
     *,
@@ -254,13 +245,12 @@ def _release_slides_pdf(
     log_level: str = "INFO",
 ) -> None:
     """
-    Release the slides PDF for a lecture via `gen_slides.py --action release`.
+    Release the slides PDF for a lecture via `gen_slides.py`.
 
     Copies the PDF already built in the staging dir `{class_dir}/lectures_pdf.tmp/`
     to the published dir `{class_dir}/lectures_pdf/` and compresses it in place.
     Does not rebuild the PDF: run the `generate_slides_pdf` action first.
 
-    :param class_dir: class directory (data605 or msml610)
     :param source_path: path to source .smd file
     :param source_name: name of source file
     :param cmd_opts: extra options string appended verbatim to the invoked
@@ -268,16 +258,10 @@ def _release_slides_pdf(
     :param log_level: verbosity level (e.g., "DEBUG") forwarded to
         `gen_slides.py`
     """
-    # Extract lesson number from source name (e.g., Lesson01.1-Intro.smd -> 01.1).
-    match = re.match(r"Lesson([\d.]+)", source_name)
-    hdbg.dassert_is_not(
-        match, None, "Could not extract lesson number from %s", source_name
-    )
-    lesson_number = match.group(1)
-    # Build command.
-    _LOG.info("Releasing PDF for %s (lesson %s)", source_name, lesson_number)
+    _LOG.info("Releasing slides PDF for %s", source_name)
+    # `--only_action` since `--action release` would also rebuild the PDF.
     cmd_str = (
-        f"gen_slides.py -i {class_dir}/{lesson_number} --action release "
+        f"gen_slides.py --input {source_path} --only_action release "
         f"-v {log_level}"
     )
     if cmd_opts:
@@ -557,8 +541,7 @@ def _generate_lecture_commentary(
         "Generating book chapter for %s (lesson %s)", source_name, lesson_number
     )
     cmd_str = (
-        f"gen_lecture_commentary.py {class_dir}/{lesson_number} "
-        f"-v {log_level}"
+        f"gen_lecture_commentary.py {class_dir}/{lesson_number} -v {log_level}"
     )
     if cmd_opts:
         cmd_str += f" {cmd_opts}"
@@ -719,7 +702,6 @@ def _process_lecture_file(
     for action in actions:
         if action == "generate_slides_pdf":
             _generate_slides_pdf(
-                class_dir,
                 source_path,
                 source_name,
                 limit=limit,
@@ -728,7 +710,6 @@ def _process_lecture_file(
             )
         elif action == "release_slides_pdf":
             _release_slides_pdf(
-                class_dir,
                 source_path,
                 source_name,
                 cmd_opts=cmd_opts,
@@ -902,6 +883,12 @@ def _main(parser: argparse.ArgumentParser) -> None:
     if args.limit:
         hdbg.dassert_eq(
             len(files), 1, "Need exactly one file when using --limit"
+        )
+        # A partial deck lands in the staging dir, so it must not be published.
+        hdbg.dassert_not_in(
+            "release_slides_pdf",
+            actions,
+            "Can't release a slides PDF built with --limit",
         )
     # Print the commands that would be executed without running them.
     if args.dry_run:

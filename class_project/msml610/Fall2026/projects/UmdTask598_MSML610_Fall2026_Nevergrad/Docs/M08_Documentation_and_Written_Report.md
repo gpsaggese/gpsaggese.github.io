@@ -5,12 +5,12 @@
 > **Timeframe:** Thu Dec 17 *(revised Dec 11; originally Week 9, Nov 23 – Nov 29)*
 > **Depends on:** `M7`
 > **Description:**
-> Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, finish the README, and write the full narrative report per the §14 structure (§8, §14). It is where the notebooks, README, report, and blog post are frozen (Thu Dec 17) so the video can be recorded cleanly on Fri Dec 18. Exit criterion: README complete and the notebooks read end-to-end as a 60-minute tutorial.
+> Freeze the deliverable content. Polish both notebooks so they read as a genuine **60-minute tutorial**, and finish the README, including the results narrative of §14: no paper is a deliverable, so the old narrative report (M8-3) was folded into the README (M8-2) on Dec 17 (§8, §14). It is where the notebooks, README, and blog post are frozen (Thu Dec 17) so the video can be recorded cleanly on Fri Dec 18. Exit criterion: README complete, with its results and limitations, and the notebooks read end-to-end as a 60-minute tutorial.
 
 ## Notes
 - **The tutorial IS a graded deliverable.** A reader who knows Python/ML but not Nevergrad should follow both notebooks end-to-end in ~60 minutes (§8).
 - **The example notebook reads as a narrative:** data + walk-forward → baselines → objectives → NGOpt/RandomSearch fronts → out-of-sample → robustness → bonus, with markdown explaining *why*, not just *what*, and the **Optuna/Ax comparison** included (§8).
-- **The report follows the §14 twelve-section structure** and states assumptions/limitations (in-sample vs out-of-sample gap, estimation risk, cost-model simplifications, scope exclusions: long-only, no forecasting, no taxes/slippage, no intraday) (§14, §3, §12).
+- **The README's results narrative follows §14** and states assumptions/limitations (in-sample vs out-of-sample gap, estimation risk, cost-model simplifications, scope exclusions: long-only, no forecasting, no taxes/slippage, no intraday) (§14, §3, §12).
 - **Follow the tutorial workflow** in `tutorials/README.gp.md` and the quality bar in `tutorials/tutorials_checklist.md` — avoid "AI slop," professional peer-level tone, say each thing once; note which course Claude skills produced which artifacts (§8).
 - **Freeze notebooks before recording** — record only after the content is frozen (§10).
 
@@ -43,44 +43,35 @@
 ### `M8-2` — Finalize the README / documentation
 - **Assignee:** @jake
 - **Labels:** `documentation`, `readme`
-- **Blocked by:** `M7-4`
+- **Blocked by:** `M6-2`, `M7-1`, `M7-2`, `M7-4`
 - **Blocks:** `M9-1`
 
 **Due.** Thu Dec 17, 2026.
 
-**Context.** Complete the README from the M7 draft so setup, usage, API description, and design decisions are all present and clear enough for a new reader to run the project from the README alone (§8).
+**Context.** Complete the README from the M7 draft so setup, usage, API description, design decisions, and the results narrative are all present, clear enough for a new reader to run the project and see what it found from the README alone (§8, §14). The narrative report of `M8-3` was folded in here on Dec 17: no paper is a deliverable, and §14 already places the narrative in the README.
 
 **Deliverables**
 - A finished README: Docker setup/build (base image chosen and why, any Dockerfile modifications), run steps, the Nevergrad API description, the §7 design decisions, and the Optuna/Ax comparison.
+- A results narrative per §14, kept short: the out-of-sample comparison with the baselines, the robustness across seeds and costs, and the bonuses, as tables that point to the notebook cells holding the figures.
+- Assumptions and limitations stated: the in-sample vs out-of-sample gap, estimation risk, cost-model simplifications, and scope exclusions (long-only, no forecasting, no taxes or slippage, no intraday).
 - Reproducibility notes: `version.log`, cached-data provenance (fetch date + checksum), fixed seeds, and the fixed data window.
 - A note on which course Claude skills (`notebook.*`, `tutorial_in_60_mins.*`) produced which artifacts.
 
 **Definition of Done**
 - [ ] README covers all required sections completely (setup, usage, API, design decisions, Optuna/Ax).
+- [ ] Results narrative covers out-of-sample, robustness, and the bonuses.
+- [ ] Limitations and assumptions explicitly stated.
 - [ ] Reproducibility notes included.
 - [ ] A new reader could set up and run the project from the README alone.
 
 ---
 
-### `M8-3` — Write the narrative report
+### `M8-3` — Write the narrative report (folded into `M8-2`)
 - **Assignee:** @jake
 - **Labels:** `report`, `writing`
-- **Blocked by:** `M7-1`, `M7-2`, `M6-2`
-- **Blocks:** `M9-1`
+- **Status:** folded into `M8-2` on Thu Dec 17, 2026
 
-**Due.** Thu Dec 17, 2026.
-
-**Context.** Write the full narrative report following the §14 twelve-section structure, interpreting the results and stating limitations honestly (§14).
-
-**Deliverables**
-- Report sections 1–12 per §14: introduction; data; problem formulation; method; results; **out-of-sample evaluation**; **robustness**; bonus; discussion & limitations; **comparison with Optuna/Ax**; conclusion; references & appendix.
-- Figures embedded and captioned (Pareto fronts NGOpt vs RandomSearch, cumulative net-return vs baselines, robustness error-bar, bonus comparison).
-- Assumptions and limitations stated (in-sample vs OOS gap, estimation risk, cost-model simplifications, scope exclusions).
-
-**Definition of Done**
-- [ ] All twelve report sections written, including out-of-sample, robustness, and the Optuna/Ax comparison.
-- [ ] Figures embedded and captioned.
-- [ ] Limitations and assumptions explicitly stated.
+**Context.** No paper is a deliverable, and §14 places the results narrative in the README. On Dec 17 this ticket was folded into `M8-2`: the README carries the results, the limitations, and the Optuna/Ax comparison, and the example notebook's Summary cell carries the takeaways. The notebook figures stay in the notebook rather than being embedded in a separate report.
 
 ---
 

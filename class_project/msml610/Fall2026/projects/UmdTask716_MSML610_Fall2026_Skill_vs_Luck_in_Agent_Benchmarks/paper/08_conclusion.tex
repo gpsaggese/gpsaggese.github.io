@@ -1,0 +1,37 @@
+% ##############################################################################
+\section{Conclusion}
+\label{sec:conclusion}
+
+The paper measured three kinds of luck in the scores of coding agents. The findings
+are:
+
+\begin{itemize}
+  \item \textbf{Task luck}: most of the order at the top of SWE-bench Verified is
+    within the noise of 500 tasks, and most records cannot be told apart from the one
+    that they broke, although the progress over all the records is clear.
+  \item \textbf{Run luck}: for the local models at temperature 0.8, 28\% to 53\% of the
+    variance of the outcome of one run comes from the run, so a leaderboard with one
+    run per agent often has close models in the wrong order.
+  \item \textbf{Selection luck}: the best of 20 runs or prompt variants is inflated by
+    up to 5 points. The paired rule brings the score of the best variant within 1 point
+    of its held-out value, but it does not carry over to a leaderboard of unequal
+    agents.
+\end{itemize}
+
+These findings suggest that a score should be reported with its interval, its rank
+interval, a paired test against the next agent, and the number of variants that were
+tried. The reporting protocol gives this information in one table.
+
+Four directions are left for future work:
+
+\begin{itemize}
+  \item \textbf{Run luck of real agents}: combine the task luck measured here with
+    repeated runs on SWE-bench Verified, to give intervals that separate both parts.
+  \item \textbf{Transfer across families}: score the same agents on benchmarks of
+    different kinds, e.g., issue resolution and function writing.
+  \item \textbf{Scaffold variants}: repeat the selection experiment with variants of a
+    scaffold and with a larger $K$.
+  \item \textbf{Adaptive benchmarks}: test whether tasks chosen by their Fisher
+    information, which recover the ability of an agent from a few dozen tasks
+    \cite{bulut2026scaffold}, can also resolve the gap between two close agents.
+\end{itemize}
