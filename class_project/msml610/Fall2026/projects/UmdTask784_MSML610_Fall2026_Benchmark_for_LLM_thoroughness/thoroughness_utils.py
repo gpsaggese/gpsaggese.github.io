@@ -274,7 +274,8 @@ def calibration_table(df: pd.DataFrame) -> pd.DataFrame:
     """
     if "self_report" not in df:
         raise ValueError("No self-report rows (run_lib.py --self_report)")
-    flags = df["self_report"].astype("boolean").fillna(False).astype(bool)
+    # Rows merged from several files can hold True or 1.0 here.
+    flags = pd.to_numeric(df["self_report"], errors="coerce").fillna(0) == 1
     if not flags.any():
         raise ValueError("No self-report rows (run_lib.py --self_report)")
     rows = []

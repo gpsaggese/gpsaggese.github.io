@@ -102,7 +102,9 @@ class Test_list_saved(hunitest.TestCase):
         by_file = table.set_index("file")
         self.assertEqual(by_file.loc["e2_rotate.jsonl", "rows"], 5)
         self.assertEqual(by_file.loc["e4_bare.jsonl", "rows"], 10)
-        self.assertTrue((table["list price ($)"] > 0).all())
+        # Only models in the price table have a price (Haiku for E1 to E4).
+        haiku = table[table["experiment"].isin(list(thouti.EXPERIMENT_FILES))]
+        self.assertTrue((haiku["list price ($)"] > 0).all())
 
 
 # #############################################################################
