@@ -1,4 +1,4 @@
-# trl Tutorial
+# DPO for Cautious Financial Investment Answers
 
 - Preference optimization of cautious investment answers with Hugging Face TRL
   (`trl==1.19.0`) on Qwen2.5 Instruct 0.5B and 1.5B, plus a TRL API tutorial
