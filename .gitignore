@@ -73,12 +73,10 @@ tensorboard/
 .env
 .env.*
 tutorials/tutorial_llamaindex/data/gutenberg/
+.ipynb_checkpoints/
 
-# Generated project data
-data/raw/prices/
-data/raw/sec/
-data/processed/
-outputs/
-
-# Preserve the company input file
-!data/companies.csv
+# Private files of the LOR skills: they belong in the private notes repo, never here
+/lor/
+/lor_signed/
+/student_paperwork/
+/classes/
