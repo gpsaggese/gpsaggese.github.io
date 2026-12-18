@@ -3,13 +3,13 @@
 **Name:** Dana R. Louie ([LinkedIn](https://www.linkedin.com/in/danalouie/))  
 **Course:** DATA605 – Fall 2026, University of Maryland  
 **Tool:** [AutoKeras](https://autokeras.com/), an open-source AutoML library for deep learning, built on Keras and TensorFlow.
-- [version 1.1](https://github.com/keras-team/autokeras/releases#release-1.1.0), last version with public API for `TimeseriesForecaster`.
+- [version 1.1.0](https://github.com/keras-team/autokeras/releases#release-1.1.0), last version with public API for `TimeseriesForecaster`.
 
 **Project description:** [`AutoKeras_Project_Description.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/DATA605/AutoKeras_Project_Description.md)
 
 ---
 
-In this project, I built models with AutoKeras version 1.1 `TimeseriesForecaster` to predict the next-day volatility of the S&P 500, evaluating whether neural architecture search beats standard volatility benchmarks and how stable the results are across random seeds.
+In this project, I built models with AutoKeras version 1.1.0 `TimeseriesForecaster` to predict the next-day volatility of the S&P 500, evaluating whether neural architecture search beats standard volatility benchmarks and how stable the results are across random seeds.
 
 I implemented and compared four forecasting approaches across three expanding walk-forward folds (`2020–2021`, `2022–2023`, and `2024–2025`):
 
@@ -59,6 +59,7 @@ UmdTask599_DATA605_Fall2026_AutoKeras_Project_Description/
 ├── docker_scripts.README.md             # Documentation for Docker template scripts, Dockerfile, bashrc, and etc_sudoers
 ├── Dockerfile                           # Container definition (Python 3.10 + AutoKeras 1.1.0)
 ├── etc_sudoers
+├── in_60_mins.autokeras.md              # Companion blog post and overview for the AutoKeras tutorial
 │
 ├── README.md                            # This file
 │
@@ -78,15 +79,15 @@ UmdTask599_DATA605_Fall2026_AutoKeras_Project_Description/
 │   └── test_docker_template.py          # Automated Docker template smoke test
 │
 ├── time_series_forecaster_api/          # Output directory created upon running autokeras.API.ipynb
-│   ├── seed_1                           # Seed 1 directory containing best model and checkpoints
-│   ├── seed_6                           # Seed 6 directory containing best model and checkpoints
-│   ├── seed_7                           # Seed 7 directory containing best model and checkpoints
-│   ├── seed_9                           # Seed 9 directory containing best model and checkpoints
-│   └── seed_42                          # Seed 42 directory containing best model and checkpoints
+│   ├── seed_1/                          # Seed 1 directory containing best model and checkpoints
+│   ├── seed_6/                          # Seed 6 directory containing best model and checkpoints
+│   ├── seed_7/                          # Seed 7 directory containing best model and checkpoints
+│   ├── seed_9/                          # Seed 9 directory containing best model and checkpoints
+│   └── seed_42/                         # Seed 42 directory containing best model and checkpoints
 │
 └── time_series_forecaster_ex/           # Output directory created upon running autokeras.example.ipynb
-    ├── Fold_*trials10*seed_*            # Best model & checkpoints; 10 trials; folds in [1, 2, 3]; seeds in [1, 6, 7, 9, 42]
-    └── Fold_3_2024-2025_trials*seed_*   # Best model & checkpoints; trials in [5, 20]; seeds in [1, 6, 7, 9, 42]
+    ├── Fold_*_trials10_seed_*/          # Best model & checkpoints; 10 trials; folds in [1, 2, 3]; seeds in [1, 6, 7, 9, 42]
+    └── Fold_3_2024-2025_trials*seed_*/  # Best model & checkpoints; trials in [5, 20]; seeds in [1, 6, 7, 9, 42]
 ```
 Note: Large AutoKeras files are intentionally not tracked because of GitHub’s 100MB limit. They can be regenerated from notebooks `autokeras.API.ipynb` and `autokeras.example.ipynb`.
 
@@ -186,15 +187,22 @@ spy_df = utils.load_volatility_timeseries()
 
 You only need Docker and the local dataset. No Conda, no manual pip juggling.
 
-### Step 1 – Build the Docker image
-From the project root:
+### Step 1 - Navigate to the project directory
+From the root of the repository, go to the project directory:
+```bash
+cd class_project/data605/Fall2026/projects/UmdTask599_DATA605_Fall2026_AutoKeras_Project_Description
+```
+
+### Step 2 – Build the Docker image
+From the project directory:
 ```bash
 ./docker_build.sh
 ``` 
-This uses `Dockerfile` and installs required versions of all packages (Python 3.10, TensorFlow/Keras 2.10, AutoKeras 1.1.0, etc.).
 
-### Step 2 – Start JupyterLab inside the container
-From the same root:
+This uses `Dockerfile` and installs required versions of all packages (Python 3.10, TensorFlow/Keras 2.10.1, AutoKeras 1.1.0, etc.).
+
+### Step 3 – Start JupyterLab inside the container
+From the same project directory:
 ```bash
 ./docker_jupyter.sh
 ``` 
@@ -205,7 +213,7 @@ This:
 - Prints the local JupyterLab URL in the terminal.
 Open the `http://127.0.0.1:8888/...` or `http://localhost:8888/...` link in your browser.
 
-### Step 3 – Run the notebooks
+### Step 4 – Run the notebooks
 
 Inside the Jupyter interface:
 
