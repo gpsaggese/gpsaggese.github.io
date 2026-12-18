@@ -9,8 +9,8 @@ import openai
 
 import helpers.hunit_test as hunitest
 
-import llm_lib as llmlib
-import rate_limit_lib as ratlib
+from lib import llm_lib as llmlib
+from lib import rate_limit_lib as ratlib
 
 _LOG = logging.getLogger(__name__)
 

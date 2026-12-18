@@ -16,7 +16,7 @@
 # %% [markdown]
 # # AutoKeras API Notebook (Tool Demo)
 #
-# This notebook demonstrates basic functionality of the [AutoKeras](https://autokeras.com/) [version 1.1](https://github.com/keras-team/autokeras/releases#release-1.1.0) `TimeseriesForecaster` API to predict next-day volatility of the S&P 500.
+# This notebook demonstrates basic functionality of the [AutoKeras](https://autokeras.com/) [version 1.1.0](https://github.com/keras-team/autokeras/releases#release-1.1.0) `TimeseriesForecaster` API to predict next-day volatility of the S&P 500.
 #
 # ## Contents of this notebook:
 #

@@ -38,14 +38,13 @@ import logging
 
 import nltk
 import pandas as pd
+import UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News_utils as utils
 from nltk.corpus import stopwords
 from nltk.sentiment import SentimentIntensityAnalyzer
 from nltk.stem import WordNetLemmatizer
 
 # %%
 import helpers.hnotebook as hnotebook
-
-import UmdTask791_MSML610_Fall2026_NLTK_Sentiment_Analysis_of_Financial_News_utils as utils
 
 # Initialize notebook configuration and logging.
 hnotebook.config_notebook()

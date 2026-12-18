@@ -14,12 +14,13 @@ import logging
 from typing import Any, Callable, Dict, Optional, Tuple
 
 import gymnasium as gym
-import helpers.hdbg as hdbg
-import helpers.hnotebook as hnotebo
-import helpers.hprint as hprint
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+import helpers.hdbg as hdbg
+import helpers.hnotebook as hnotebo
+import helpers.hprint as hprint
 
 _LOG = logging.getLogger(__name__)
 
@@ -261,7 +262,9 @@ class ExecutionEnv(gym.Env):
             reward = expected_reward
         # Variance of the shock P&L on the shares still held, in bps^2.
         variance = (
-            impacted_price * self.inventory * self.step_vol
+            impacted_price
+            * self.inventory
+            * self.step_vol
             / (self.s0 * self.total_shares)
             * 1e4
         ) ** 2

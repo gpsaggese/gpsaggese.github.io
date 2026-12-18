@@ -77,8 +77,7 @@ def _download(url: str, dst: str) -> None:
     with requests.get(url, stream=True, timeout=120) as response:
         response.raise_for_status()
         with open(dst, "wb") as file:
-            for chunk in response.iter_content(chunk_size=1 << 20):
-                file.write(chunk)
+            file.writelines(response.iter_content(chunk_size=1 << 20))
 
 
 def get_sha256(path: str) -> str:

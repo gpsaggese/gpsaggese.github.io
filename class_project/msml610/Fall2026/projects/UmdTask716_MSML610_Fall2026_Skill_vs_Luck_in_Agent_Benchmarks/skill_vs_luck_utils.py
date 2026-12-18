@@ -443,7 +443,7 @@ def save_swebench_dataset(
         "experiments_repo": f"https://github.com/{_EXPERIMENTS_REPO}",
         "experiments_sha": sha,
         "tasks_dataset": f"https://huggingface.co/datasets/{_HF_DATASET}",
-        "built_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime(
+        "built_at_utc": datetime.datetime.now(datetime.UTC).strftime(
             "%Y-%m-%d %H:%M:%S"
         ),
         "num_tasks": len(dataset["tasks"]),
@@ -3535,7 +3535,7 @@ def report_agent_scores(
     report["ci_high"] = cis.loc[order, "ci_high"]
     # Compare each agent with the next one.
     gaps, p_values, tasks = [], [], []
-    for agent, next_agent in zip(order[:-1], order[1:]):
+    for agent, next_agent in itertools.pairwise(order):
         comparison = compare_pair(
             outcomes.loc[agent],
             outcomes.loc[next_agent],
