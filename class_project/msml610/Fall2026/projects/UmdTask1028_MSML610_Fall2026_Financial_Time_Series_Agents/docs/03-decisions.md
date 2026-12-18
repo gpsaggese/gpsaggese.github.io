@@ -2121,3 +2121,51 @@
 - **Status**: decided by the coordinator on 2026-12-17 during the overnight
   build; a defect of the spec found before any agent trial, not a change of
   grading after a failure
+
+### `D88` (The overnight Experiment 2 development is released; `D35` and `D81` are clarified)
+
+- **Decision**: push the 8 local commits of the overnight run of 2026-12-17,
+  `0d88b53` to `2b7fa1b`, and this record to the same branch of the fork, so that
+  the professor and the TA can follow the work on Issue #1028
+  - This clarifies the publication rule of `D35` and `D81` for this one release:
+    the user's approval of 2026-12-18 replaces the end of the Experiment 2 runs
+  - The commits keep their history and dates: no squash, no rewrite
+  - Later Experiment 2 work stays in local commits until the user approves another
+    push
+- **Released**:
+  - The qualification records of `A10` (not eligible, `D83`) and `A8b`
+    (eligible, `D84`); their request logs hold only request metadata
+  - The freeze pipeline of the SPY data and its tests, and the data status of
+    `D86`
+  - The diagnostic evaluator, the 13 metric definitions, the failure labels, their
+    tests, and the post hoc analysis of Experiment 1 (`D85`)
+  - The `FTS-07A` case dir: reference, independent check, verifier, negatives,
+    development tests, and the issue-injection hook (`D82`, `D87`)
+  - The Harbor validation summaries of `FTS-07A`, `FTS-09A`, and the fresh
+    synthetic bundles: test outcomes and fingerprints only
+  - The draft protocol, still a draft: publication does not freeze it
+- **Public material**: the references, verifiers, negatives, conventions, and data
+  generators of `FTS-07A` and `FTS-09A` are public, as for the released cases of
+  `D68`, `D75`, and `D81`: neither case counts as hidden
+- **Why the release does not expose the grading of Experiment 2**:
+  - The formal instances come from the private seed of `D76` or from the private
+    SPY windows, so their inputs and expected outputs are not public
+  - The agents run on the internal network `agent_isolated` with no route out,
+    and the verifier has no network (`D70`), so a trial cannot read the public
+    branch
+- **Kept private**, in `~/.local/share/fin_ts_agents/exp2_private/`:
+  - The Experiment 2 master seed; no released diff holds it
+  - The private synthetic instances, their hidden inputs and expected outputs, and
+    the task bundles built from them
+  - The SPY files, the State Street NAV copy, and the rule and windows of the
+    historical instances
+  - The raw Harbor, server, launcher, and proxy logs, and the overnight handover
+- **Checks before the push**:
+  - Every path of `e012b9f..HEAD` is in this dir; no data file
+  - No Experiment 2 seed value, personal path, e-mail address, or key in any
+    outgoing diff; the only API keys are the placeholders `ollama` and `dummy`
+  - `gitleaks` over the 8 commits, redacted: no leak
+  - Tests in `fin_ts_agents_bench:0.1.0`: `test/` and 7 case dirs, 681 passed and
+    1 failed, the import-rule test that already fails at `b592cb6`; `FTS-07A`
+    and the adapter, 159 passed; the evaluator, 21 passed
+- **Status**: decided by the user on 2026-12-18
