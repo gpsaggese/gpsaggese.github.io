@@ -138,8 +138,8 @@ DTYPES_INSIDERTRADES = {
 FILLNA_SUBMISSION = {
     "ACCESSION_NUMBER" : pd.NA,
     "FILING_DATE" : pd.NA,
-    "PERIOD_OF_REPORT" : pd.NA,
-    "DATE_OF_ORIG_SUB" : pd.NA,
+    "PERIOD_OF_REPORT" : pd.NaT,
+    "DATE_OF_ORIG_SUB" : pd.NaT,
     "NO_SECURITIES_OWNED" : pd.NA,
     "NOT_SUBJECT_SEC16" : pd.NA,
     "FORM3_HOLDINGS_REPORTED" : pd.NA,
@@ -173,9 +173,9 @@ FILLNA_NONDERIVTRANS = {
     "NONDERIV_TRANS_SK" : pd.NA,
     "SECURITY_TITLE" : pd.NA,
     "SECURITY_TITLE_FN" : pd.NA,
-    "TRANS_DATE" : pd.NA,
+    "TRANS_DATE" : pd.NaT,
     "TRANS_DATE_FN" : pd.NA,
-    "DEEMED_EXECUTION_DATE" : pd.NA,
+    "DEEMED_EXECUTION_DATE" : pd.NaT,
     "DEEMED_EXECUTION_DATE_FN" : pd.NA,
     "TRANS_FORM_TYPE" : pd.NA,
     "TRANS_CODE" : pd.NA,
@@ -277,6 +277,7 @@ def create_insider_trades_df(
 
     # Applying small corrections to the year of mistyped dates. 
     # (Ex: 0023 when the intended date was 2023)
+    # Converting Dates from dd-MON-YYYY to YYYY-MM-DD.
     date_cols = [
         "FILING_DATE",
         "PERIOD_OF_REPORT",
@@ -286,6 +287,7 @@ def create_insider_trades_df(
     ]
     for col in date_cols:
         df[col] = df[col].str.slice_replace(7, 8, "2")
+        df[col] = pd.to_datetime(df[col], format="%d-%b-%Y", errors="coerce").dt.strftime("%Y-%m-%d")
 
     # #####################################################################################
     # Creating the column TRANS_TOTALVALUE.
@@ -513,7 +515,7 @@ def insider_trades_weekly_sum(
                 continue
         
             # Fetching the year and current week of a trade.
-            week = datetime.strptime(t["DATE"], "%d-%b-%Y").strftime("%G-W%V")
+            week = datetime.strptime(t["DATE"], "%Y-%m-%d").strftime("%G-W%V")
         
             # Initializing the weekly summation value of trades for the current ticker.
             key = (ticker, week, code)
@@ -603,7 +605,8 @@ def query_test_tinydb(
         for i in range(num_trials):
             # Timing the query.
             time_start = time.time()
-            temp.search(cond)
+            #temp.search(cond)
+            insider_trades_weekly_sum(temp)
             time_end = time.time()
     
             # Saving the query time in milliseconds.
@@ -660,25 +663,28 @@ def query_test_sqlite(
             for i in range(num_trials):
                 # Timing the query.
                 time_start = time.time()
-                cursor.execute("""
+
+                query = """
                 SELECT
-                    RPTOWNERCIK,
-                    RPTOWNERNAME,
-                    RPTOWNER_RELATIONSHIP,
+                    ISSUERTRADINGSYMBOL,
+                    strftime('%Y-W%W', TRANS_DATE) AS WEEK,
                     TRANS_CODE,
-                    TRANS_SHARES,
-                    TRANS_PRICEPERSHARE,
-                    TRANS_SHARES * TRANS_PRICEPERSHARE AS TRANS_TOTALVALUE
+                    SUM(TRANS_SHARES * TRANS_PRICEPERSHARE) AS TRANS_TOTALVALUE
                 FROM (
                     SELECT *
                     FROM INSIDERTRADES
                     LIMIT ?
                 )
-                WHERE 
-                    TRANS_SHARES * TRANS_PRICEPERSHARE > 100000 AND
-                    TRANS_CODE = 'P' AND
-                    (RPTOWNER_RELATIONSHIP LIKE '%OFFICER%' OR RPTOWNER_RELATIONSHIP LIKE '%DIRECTOR%')
-                """, (size,))
+                WHERE
+                    TRANS_CODE IN ('P', 'S') AND
+                    ISSUERTRADINGSYMBOL == 'AMD'
+                GROUP BY
+                    ISSUERTRADINGSYMBOL,
+                    WEEK,
+                    TRANS_CODE
+                """
+
+                cursor.execute(query, (size,))
                 cursor.fetchall()
                 time_end = time.time()
         
