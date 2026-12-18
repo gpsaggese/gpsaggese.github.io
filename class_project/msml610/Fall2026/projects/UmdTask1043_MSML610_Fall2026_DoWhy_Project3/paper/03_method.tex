@@ -1,0 +1,105 @@
+% ############################################################################
+\section{Method}
+\label{sec:method}
+
+Our method has three parts: a causal graph that fixes the estimand and the
+adjustment set, a cumulative outcome that defines the horizon, and an estimator
+with standard errors suited to overlapping monthly data.
+
+% ============================================================================
+\subsection{Causal graph and identification}
+\label{sec:identification}
+
+Figure~\ref{fig:graph} sketches the mechanisms that connect the shock to airline
+returns. The shock can raise the oil price, which raises expected fuel cost,
+which lowers returns. The shock can also shift expected travel demand after the
+news. Pre-shock economic conditions predict returns on their own. The arrow
+labelled other channels collects direct effects that do not pass through the
+measured oil price.
+
+% ```tikz
+% \begin{tikzpicture}[>=Stealth,
+%   channel/.style={draw=black!65, rounded corners, align=center, inner sep=5pt, font=\small},
+%   endpoint/.style={channel, draw=nodeblue, text=nodeblue, thick},
+%   omitted/.style={channel, dashed, draw=firebrick, text=firebrick}]
+%   \node[endpoint] (shock) at (0,0) {Oil supply\\news shock};
+%   \node[channel] (oil) at (3,1.7) {Oil price};
+%   \node[channel] (fuel) at (6,1.7) {Expected fuel costs};
+%   \node[channel] (demand) at (4.5,-1.65) {Demand after news};
+%   \node[endpoint] (ret) at (9,0) {Portfolio\\return};
+%   \node[channel] (cond) at (6,-3) {Pre-shock conditions};
+%   \node[omitted] (hidden) at (4.5,3.15) {Unmeasured common cause};
+%   \draw[->] (shock.north east) -- (oil.west);
+%   \draw[->] (oil.east) -- (fuel.west);
+%   \draw[->] (fuel.east) -- (ret.north west);
+%   \draw[->] (shock.east) -- node[above,font=\scriptsize] {Other channels} (ret.west);
+%   \draw[->] (shock.south east) -- (demand.west);
+%   \draw[->] (demand.east) -- (ret.south west);
+%   \draw[->] (cond.east) -| (ret.south);
+%   \draw[->, dashed, firebrick] (hidden.west) -| (shock.north);
+%   \draw[->, dashed, firebrick] (hidden.east) -| (ret.north);
+% \end{tikzpicture}
+% ```
+% caption=Assumed mechanisms linking the oil supply news shock to the airline portfolio return. Blue nodes are the treatment and the outcome. The dashed red node is an unmeasured common cause that would open a backdoor path.
+% label=fig:graph
+
+The regression itself uses a reduced graph with a single edge from the shock to
+the portfolio return. The oil price, expected fuel cost, and post-news demand all
+lie on the causal path from the shock to returns, so they are mediators and must
+not be controlled for if the target is the total effect. The only variable that
+could justify an adjustment is a pre-shock common cause of both the shock and
+returns. The construction of the shock is meant to rule this out, which is what
+lets the baseline use an empty adjustment set.
+
+\begin{assumption}[Conditional exogeneity]
+\label{asm:exog}
+The oil supply news shock has no unmeasured common cause with airline returns.
+Under this assumption the backdoor adjustment set is empty, and the total effect
+is identified by the regression of the outcome on the shock.
+\end{assumption}
+
+The dashed node in Figure~\ref{fig:graph} is exactly the violation of
+Assumption~\ref{asm:exog}. If such a factor exists and is unobserved, the empty
+adjustment set no longer identifies the total effect. Section~\ref{sec:results}
+reports a sensitivity analysis that asks how strong such a factor would need to be
+to overturn the fitted coefficient. That analysis bounds the fragility of the
+estimate; it does not restore identification.
+
+% ============================================================================
+\subsection{Cumulative outcome and horizons}
+\label{sec:horizons}
+
+We report the response at horizons $h \in \{0, 1, 3\}$ months. The outcome at
+horizon $h$ compounds the simple monthly returns from the shock month $t$ through
+month $t + h$, inclusive:
+\begin{equation}
+  y_{t}^{(h)} = 100 \left[ \prod_{j=0}^{h} \left( 1 + \frac{r_{t+j}}{100} \right) - 1 \right],
+  \label{eq:cumret}
+\end{equation}
+where $r_{s}$ is the simple monthly percentage return in month $s$. Horizon zero
+is the shock month alone, horizon one covers two monthly returns, and horizon
+three covers four. A month is dropped when its forward window runs past the end
+of the sample, so the complete-window counts on the full panel are 216, 215, and
+213 at horizons zero, one, and three. This is the local projection idea of
+\cite{jorda2005}: each horizon is a separate regression on the outcome defined for
+that horizon.
+
+% ============================================================================
+\subsection{Estimator and inference}
+\label{sec:estimator}
+
+For each outcome and horizon we fit the adjustment-set regression of $y_{t}^{(h)}$
+on the standardized shock. The point estimate is the slope. Because horizon zero
+is the integration checkpoint, we fit it two ways and require agreement: DoWhy's
+identified \texttt{backdoor.linear\_regression} estimator and a separate ordinary
+least squares fit on exactly the same rows match to numerical tolerance, which
+confirms that the library is estimating the quantity we intend.
+
+Adjacent cumulative returns share months. Ordinary standard errors ignore
+that dependence and can overstate precision. We report ninety percent intervals from the
+Newey and West heteroskedasticity and autocorrelation consistent estimator
+\cite{neweywest1987}, with a bandwidth that is at least the horizon and four lags
+at the same-month baseline. As a second check that does not rely on a kernel
+choice, we compute a moving block bootstrap \cite{kunsch1989} with 1{,}000 draws
+and blocks of six and twelve months, under a fixed seed, resampling blocks of
+adjacent months after the cumulative returns are formed.

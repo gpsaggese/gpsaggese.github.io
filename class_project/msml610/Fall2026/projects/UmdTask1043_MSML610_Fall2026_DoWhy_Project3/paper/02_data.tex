@@ -1,0 +1,62 @@
+% ############################################################################
+\section{Data}
+\label{sec:data}
+
+The analysis uses a monthly panel of 216 consecutive months, from January 2008
+through December 2025, with no gaps. The panel joins three inputs: the oil supply
+news shock, the airline prices, and a West Texas Intermediate oil price series
+used only for descriptive context.
+
+% ============================================================================
+\subsection{Treatment: the oil supply news shock}
+\label{sec:treatment}
+
+The treatment is the VAR-based monthly oil supply news shock of
+\cite{kanzig2021}. It is important to read this as news about future supply, not
+as a contemporaneous change in oil output. The series is extracted from the
+revision in oil futures prices around OPEC announcements, on the logic that a
+tight announcement window isolates the component of the news that the market had
+not already anticipated. Using the shock as a treatment inherits that source's
+identification and VAR assumptions.
+
+We standardize the shock on a frozen full-panel scale, with mean $0.0086$ and
+sample standard deviation $0.6781$, computed once over the whole panel and then
+held fixed. The full-sample regressions and the Tiingo period comparison use one standard
+deviation of this frozen scale, and a value of zero on the standardized scale
+corresponds to the full-panel mean rather than to a raw zero in the source
+series. The Yahoo prediction check instead calculates the mean and standard deviation
+using its training period and applies that scale to both periods.
+
+% ============================================================================
+\subsection{Outcome: an equal-weight airline portfolio}
+\label{sec:outcome}
+
+The primary outcome is the simple monthly percentage return of a portfolio
+rebalanced each month to equal weights in Delta, United, and Southwest. These
+three carriers are large, liquid, and fuel-intensive, which makes them a
+reasonable proxy for the hypothesis under study. The portfolio return in a month
+is the mean of the three carrier returns in that month. The three carriers are
+also reported individually as secondary outcomes.
+
+Two price sources are used, and they are kept clearly labeled throughout. The
+primary results use a frozen Tiingo panel. As a cross-check using a second price provider, we
+rebuild the same portfolio from monthly adjusted closes published by Yahoo
+Finance, using the December 2007 close to seed the January 2008 return. Both runs
+cover the same months and use the same frozen oil inputs. Reporting the two
+providers side by side guards against a result that depends on one vendor's
+adjustment conventions.
+
+% ============================================================================
+\subsection{Provenance and reproducibility}
+\label{sec:provenance}
+
+The frozen Tiingo panel is pinned by a SHA-256 checksum, and the analysis
+verifies the checksum before fitting, so a result is always tied to a known set
+of inputs. The published shock and the oil price series are retrieved from their
+documented sources and checked against reference checksums as well. Market-data
+inputs and generated outputs are kept out of version control; the code, the data
+contract, and the manifest that records sources, coverage, and checksums are
+tracked. The Yahoo run was reproduced in the final code audit. The frozen Tiingo
+numbers refer to the team's documented reference run. The full retrieval and
+build steps are documented with the project code
+at \url{https://github.com/hkilaru09/msml610-group30-dowhy-project3}.

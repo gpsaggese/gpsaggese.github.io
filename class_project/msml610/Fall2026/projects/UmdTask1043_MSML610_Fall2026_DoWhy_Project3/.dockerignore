@@ -44,11 +44,7 @@ htmlcov/
 
 # Docker build scripts (not needed at runtime)
 docker_build.sh
-docker_push.sh
-docker_clean.sh
-docker_exec.sh
 docker_cmd.sh
-docker_bash.sh
 docker_jupyter.sh
 docker_name.sh
 run_jupyter.sh
