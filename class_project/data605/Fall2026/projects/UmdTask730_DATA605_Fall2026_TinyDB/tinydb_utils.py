@@ -26,29 +26,13 @@ import pandas as pd
 from tinydb import TinyDB, Query, where
 from tinydb.storages import Storage, JSONStorage, MemoryStorage
 from tinydb.middlewares import CachingMiddleware
-import ipywidgets
 from plotly.subplots import make_subplots
 import plotly.graph_objects as go
-import plotly.express as px
-import matplotlib.pyplot as plt
 import numpy as np
-import scipy.stats
 from IPython.display import clear_output, display
 
 #import helpers.hnotebook as hnotebo
-#import helpers.htutorial as htuto#     """
-#     Create interactive widget to explore Beta and Normal distributions.
-# 
-#     Demonstrates:
-#     - Slider widgets for continuous parameters via build_widget_control()
-#     - Dropdown for selecting distribution type
-#     - Real-time plot updates using observe() callbacks
-#     - Multiple synchronized plots (1x3 layout)
-# 
-#     :param figsize: Optional figure size (width, height). Defaults to
-#         plt.rcParams["figure.figsize"]
-#     """ri
-
+#import helpers.htutorial as htuto
 
 _LOG = logging.getLogger(__name__)
 
@@ -518,7 +502,11 @@ def insider_trades_weekly_sum(
                 continue
         
             # Fetching the year and current week of a trade.
-            week = datetime.strptime(t["DATE"], "%Y-%m-%d").strftime("%G-W%V")
+            date = t["DATE"]
+            if not pd.isnull(date):
+                week = datetime.strptime(t["DATE"], "%Y-%m-%d").strftime("%G-W%V")
+            else:
+                week = None
         
             # Initializing the weekly summation value of trades for the current ticker.
             key = (ticker, week, code)
@@ -879,7 +867,7 @@ def query_test_bar_plot(
     Creates an interactive graph of bar plots.
 
     Demonstrates:
-    - Compares the average querying time between the TinyDB (JSON), TinyDB(MEMORY), and SQLite.
+    - Compares the average querying time between the SQLite, TinyDB (JSON), and TinyDB(MEMORY) .
  
     :param test_results: A Pandas DataFrame representation of the test results from the query test.
         Defaults to None.
@@ -927,7 +915,7 @@ def query_test_bar_plot(
     bars.update_xaxes(title_text = "Database")
     bars.update_yaxes(title_text = "Query Time (ms)")
     bars.update_layout(
-        title="A Comparison of Average Query Times between TinyDB (JSON), TinyDB (MEMORY), and SQLite",
+        title="A Comparison of Average Query Times between SQLite, TinyDB (JSON), and TinyDB (MEMORY)",
         title_x = 0.5,
         legend = {
             "title" : "Database"
@@ -947,7 +935,7 @@ def query_test_scatter_plot(
     Creates an interactive graph of scatter plots.
 
     Demonstrates:
-    - Compares the querying time throughout trials between the TinyDB (JSON), TinyDB(MEMORY), and SQLite.
+    - Compares the querying time throughout trials between the SQLite, TinyDB (JSON), and TinyDB(MEMORY)."
  
     :param test_results: A Pandas DataFrame representation of the test results from the query test.
         Defaults to None.
@@ -993,7 +981,7 @@ def query_test_scatter_plot(
     scatter.update_xaxes(title_text = "Trial")
     scatter.update_yaxes(title_text = "Query Time (ms)")
     scatter.update_layout(
-        title="A Comparison of Query Times Between TinyDB (JSON), TinyDB (MEMORY), and SQLite",
+        title="A Comparison of Query Times Between SQLite, TinyDB (JSON), and TinyDB (MEMORY)",
         title_x = 0.5,
         legend = {
             "title" : "Database",
