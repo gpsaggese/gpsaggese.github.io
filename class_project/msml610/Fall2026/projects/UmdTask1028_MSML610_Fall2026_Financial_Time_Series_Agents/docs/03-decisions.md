@@ -2298,3 +2298,66 @@
     tool calls in the stream, 290 finished calls in the store)
   - Where the stream was not cut, the 2 sources give the same counts
 - **Status**: recorded by the coordinator on 2026-12-18 during the matrix
+
+### `D95` (Error recovery reads each framework's own record of its tool calls)
+
+- **Finding**, after the Experiment 2 matrix, on the 48 scored trials:
+  - Protocol section 5 says error recovery comes from the per-tool-call
+    outcomes in each trial's `agent/trajectory.json`
+  - No `trajectory.json` of any framework holds a per-call outcome: 0 of 45
+    present files have a status, exit code, or error field in a tool result
+  - Harbor's Goose trajectory misses tool calls: 0 calls in 4 of 16 trials
+    whose session store holds 12 to 143 executed calls
+  - Harbor's OpenCode trajectory comes from the stdout stream: it is missing
+    in 2 of 16 trials and short in 2 more (`D94`)
+  - Read literally, the protocol leaves the metric unassessable in every trial
+- **Decision**: a measurement choice for 1 diagnostic metric, made after the
+  matrix and recorded here; no reward, test, or label changes
+  - Goose: `toolResponse` parts of its session store
+    (`agent/goose/xdg-data/goose/sessions/sessions.db`, read-only): success
+    status, no `isError`, exit code 0 or none
+  - OpenCode: finished tool parts of its session store (`D94`): `completed`
+    status, exit code 0 or none
+  - OpenHands: the tool calls of `trajectory.json`, with the exit code of each
+    `terminal` call from `openhands_sdk.txt`, and an `ERROR` prefix for the
+    other tools
+  - A trial without its record stays unassessable: 1 of 48 (OpenHands,
+    `x2.fts04a.A8b.a2`, no trajectory after its timeout)
+- **Limits**: the 3 sources differ in what counts as a failed call, so the
+  rates are not compared across frameworks as a framework property; a later
+  success need not fix the same error (`docs/02.9-design.diagnostic_metrics.md`)
+- **Status**: recorded by the coordinator on 2026-12-18 after the matrix
+
+### `D96` (A supplementary regrade for the submissions that hold a link)
+
+- **Event**: the regrade of protocol section 9 ran after the matrix, with the
+  project model server stopped and no proxy listening
+  - 45 of 48 slots regraded; all 45 give the original reward and the same
+    outcome on every test; 31 differ only in message text (the wall time and
+    the random scratch dir name inside a failure message)
+  - Harbor refused the other 3 before any container started: its task-input
+    check rejects a task whose input tree holds a link that resolves outside
+    the task ("Input paths must stay within the task"); the regrade copy
+    holds each saved file in `solution/`, so it also held the agent's links
+  - The 3: slot 2 `x2.fts01a.A7i16.a1` (`solve.py` linked to
+    `/app/solution/solve.sh`, `D93`), and Goose `x2.fts04a.A5i16.a2` and
+    `x2.fts07a.A5i16.a2`, which built a Python virtual environment in
+    `/app/solution` whose `bin/python3` links to `/usr/local/bin/python3`
+- **Decision**: regrade the 3 once more by a supplementary method,
+  `regrade/regrade_exp2_links.py` in the private dir
+  - Same bundle, oracle agent, networkless verifier, and checks as section 9
+  - The task copy holds only the saved regular files; `solve.sh` copies them
+    into `/app/solution` and `/app/output`, then recreates each saved link
+    with `ln -s` and its recorded target (shell-quoted), so the container
+    holds the same entries as at collection
+  - No submission byte is changed; the originals stay in the private dir
+- **Result**: 3 of 3 give the original reward (0) and the same outcome on
+  every test (all 3 with message-only differences), so the regrade agrees on
+  48 of 48 rewards and on every test outcome; the results are in
+  `experiments/exp2_regrade/results.json` (frozen method) and
+  `links_results.json` (this method), and `results.json` of the trials names
+  the method of each regrade reward
+- **Why it changes no outcome**: the original rewards stay the formal
+  results (section 9); the verifier copies only regular files (`D39`), so a
+  link never reached the tests in the original runs either
+- **Status**: decided by the coordinator on 2026-12-18 after the matrix

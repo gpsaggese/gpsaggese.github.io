@@ -325,6 +325,8 @@ def fig4_failures(metrics: Dict[str, Any], trials: List[Dict[str, Any]]) -> None
     grid = [[counts[(c, lab)] for lab in used] for c in CONFIGS]
     vmax = max([max(r) for r in grid] + [1])
     fig, ax = plt.subplots(figsize=(1.1 * len(used) + 2.4, 2.9))
+    # Keep the 2-line tick labels inside the figure, above the note.
+    fig.subplots_adjust(bottom=0.24)
     ax.imshow(grid, cmap=SEQ, vmin=0, vmax=vmax, aspect="auto")
     for i in range(len(CONFIGS)):
         for j in range(len(used)):
@@ -456,55 +458,64 @@ def fig6_consistency(metrics: Dict[str, Any]) -> None:
 
 def fig7_strict_vs_diag(trials: List[Dict[str, Any]]) -> None:
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    unassessable = collections.Counter()
-    for c in CONFIGS:
+    labels = []
+    for i, c in enumerate(CONFIGS):
         rows = [t for t in _ran(trials) if t["config"] == c]
         pts = [
             t
             for t in rows
             if (t.get("numerical_total") or {}).get("accuracy") is not None
         ]
-        unassessable[c] = len(rows) - len(pts)
+        labels.append(
+            f"{NAMES[c]}\n{len(pts)} with values,\n"
+            f"{len(rows) - len(pts)} without"
+        )
+        # Trials whose accuracy rounds to the same whole percent are drawn
+        # once, with their count, their passes, and their lowest coverage.
+        groups: Dict[int, List[Any]] = collections.defaultdict(
+            lambda: [0, 0, 1.0]
+        )
         for t in pts:
             nt = t["numerical_total"]
-            filled = t.get("reward") == 1
+            g = groups[round(100 * nt["accuracy"])]
+            g[0] += 1
+            g[1] += t.get("reward") == 1
+            g[2] = min(g[2], nt["coverage"])
+        for acc, (n, n_pass, cov) in sorted(groups.items()):
             ax.scatter(
-                100 * nt["coverage"],
-                100 * nt["accuracy"],
-                s=60,
-                facecolor=COLORS[c] if filled else "white",
+                i,
+                acc,
+                s=70,
+                facecolor=COLORS[c] if n_pass else "white",
                 edgecolor=COLORS[c],
                 linewidth=2,
                 zorder=3,
             )
-        ax.scatter(
-            [],
-            [],
-            s=60,
-            facecolor=COLORS[c],
-            edgecolor=COLORS[c],
-            label=f"{NAMES[c]}: {len(pts)} placed, {unassessable[c]} not assessable",
-        )
-    ax.scatter(
-        [],
-        [],
-        s=60,
-        facecolor="white",
-        edgecolor=TEXT2,
-        linewidth=2,
-        label="hollow: strict reward 0",
-    )
-    ax.set_xlim(-3, 103)
-    ax.set_ylim(-3, 108)
-    ax.set_xlabel("Numerical coverage on the visible input (%)")
+            text = f"{n} trial" + ("s" if n > 1 else "")
+            if n_pass:
+                text += f", {n_pass} pass"
+            if cov < 0.95:
+                text += f"; coverage {100 * cov:.0f}%"
+            ax.annotate(
+                text,
+                (i, acc),
+                xytext=(9, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=7.5,
+                color=TEXT2,
+            )
+    ax.set_xticks(range(len(CONFIGS)))
+    ax.set_xticklabels(labels, fontsize=8)
+    ax.set_xlim(-0.4, len(CONFIGS) - 0.1)
+    ax.set_ylim(-6, 108)
     ax.set_ylabel("Numerical accuracy of comparable values (%)")
-    ax.grid(True, color=GRID)
+    ax.grid(True, axis="y", color=GRID)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, fontsize=7.5, loc="lower right")
     ax.set_title("Strict reward versus partial numerical correctness, per trial")
     _note(
         fig,
-        "A trial with no comparable value has no accuracy and is not placed; it is counted in the legend. Filled marker: strict reward 1.",
+        "Filled marker: at least 1 trial of the point has a strict reward of 1; hollow: all have reward 0. Accuracy is over the values that could be compared on the visible input; coverage, shown when under 95%, is their share of the expected values. A trial with no comparable value is counted under its framework, not placed.",
     )
     _save(fig, "fig7_strict_vs_diagnostic")
 

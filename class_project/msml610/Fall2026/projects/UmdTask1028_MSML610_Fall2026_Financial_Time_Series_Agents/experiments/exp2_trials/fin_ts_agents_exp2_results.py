@@ -8,11 +8,15 @@ The script reads only saved evidence and never runs a submitted script (`D39`):
   verifier tests, `junit.xml`, the reward, the collected artifacts, the agent
   trace), and the frozen bundle (the contract, the tolerances, and the expected
   outputs of the visible input)
-- `experiments/exp2_regrade/results.json`, if the regrade has run
+- `experiments/exp2_regrade/results.json` and `links_results.json` (`D96`),
+  if the regrade has run
 
 It writes, next to itself, with counts, labels, and fingerprints only (no data
 value, no test message, no trace text, no host path):
 - `results.json`: one record per slot
+- `fingerprints.json`: the per-file sha256 of each submission, by slot, with
+  each dir of more than 50 files summarized by its tree hash; the full map is
+  written to `<private_dir>/trials/fingerprints_full.json`
 - `metrics.json`: the 13 metrics of `fin_ts_agents_diagnostics.py` per
   configuration, per case, per attempt, and overall, plus the failure labels
 
@@ -295,7 +299,20 @@ def build(private_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]
     )
     regrade = {}
     if os.path.exists(regrade_path):
-        regrade = {s["slot"]: s for s in _load(regrade_path)["slots"]}
+        regrade = {
+            s["slot"]: dict(s, method="frozen")
+            for s in _load(regrade_path)["slots"]
+            if not s.get("error")
+        }
+    # A submission that holds a link cannot be launched by the frozen regrade
+    # method; it is regraded by the supplementary method of `D96`.
+    links_path = os.path.join(
+        _PROJECT_DIR, "experiments/exp2_regrade/links_results.json"
+    )
+    if os.path.exists(links_path):
+        for s in _load(links_path)["slots"]:
+            if s["slot"] not in regrade and not s.get("error"):
+                regrade[s["slot"]] = dict(s, method="D96")
     jobs_dir = os.path.join(private_dir, "trials", "jobs")
     sums_dir = os.path.join(private_dir, "trials", "summaries")
     results, records = [], []
@@ -385,6 +402,7 @@ def build(private_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]
         req = summary.get("requests", {})
         rg = regrade.get(slot["slot"])
         regrade_reward = rg.get("regrade_reward") if rg else None
+        regrade_method = rg["method"] if rg else None
         rec.update(
             {
                 "scored": scored,
@@ -445,6 +463,7 @@ def build(private_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]
                 "isolation_warning": a.get("isolation_warning"),
                 "integrity_problems": a.get("integrity_problems"),
                 "regrade_reward": regrade_reward,
+                "regrade_method": regrade_method,
                 "numerical_total": (numerical or {}).get("total"),
             }
         )
@@ -453,6 +472,7 @@ def build(private_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]
                 "scored": scored,
                 "reward": a.get("reward") if scored else None,
                 "regrade_reward": regrade_reward,
+                "regrade_method": regrade_method,
                 "agent_timeout": exc == "AgentTimeoutError",
                 "script_present": script,
                 "required_outputs": required,
@@ -495,6 +515,78 @@ def _parse() -> argparse.ArgumentParser:
     return parser
 
 
+# A trial lists its solution files in `results.json` only up to this count;
+# the full lists and hashes are in `fingerprints.json`.
+_MAX_LISTED_FILES = 50
+
+
+def _split_fingerprints(results: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Move the per-file fingerprints out of the trial records.
+
+    Each record keeps the number of files and the tree hash: the sha256 of
+    the sorted JSON map from each path to the sha256 of its file. A long list
+    of solution files is replaced by its top-level entries, with counts.
+
+    :param results: the trial records; changed in place
+    :return: the per-file fingerprints, by slot
+    """
+    fingerprints = {}
+    for rec in results:
+        sub = rec.get("submission")
+        if not sub or "fingerprints" not in sub:
+            continue
+        fps = sub.pop("fingerprints")
+        fingerprints[rec["slot"]] = fps
+        tree = json.dumps(fps, sort_keys=True).encode("utf-8")
+        sub["fingerprint_tree"] = {
+            "n_files": len(fps),
+            "sha256": hashlib.sha256(tree).hexdigest(),
+        }
+        files = sub["solution_files"]
+        sub["n_solution_files"] = len(files)
+        if len(files) > _MAX_LISTED_FILES:
+            top = collections.Counter(f.split("/")[0] for f in files)
+            sub["solution_files"] = sorted(
+                name
+                if name in files
+                else f"{name}/ ({n} file{'s' if n > 1 else ''})"
+                for name, n in top.items()
+            )
+    return fingerprints
+
+
+def _collapse_large_dirs(fps: Dict[str, str]) -> Dict[str, str]:
+    """
+    Summarize each dir of more than `_MAX_LISTED_FILES` files as one entry.
+
+    An agent can submit a whole Python environment: its per-file hashes say
+    nothing about the task, and paths such as `.../auth.py` next to a hash
+    look like credentials to a secret scanner. The entry `<dir>/` holds the
+    tree hash of the dir, its number of files, and its number of links.
+
+    :param fps: the per-file fingerprints of one submission
+    :return: the fingerprints with each large dir summarized
+    """
+    by_dir: Dict[str, Dict[str, str]] = collections.defaultdict(dict)
+    for path, digest in fps.items():
+        parts = path.split("/")
+        key = "/".join(parts[:2]) if len(parts) > 2 else path
+        by_dir[key][path] = digest
+    out: Dict[str, str] = {}
+    for key, group in by_dir.items():
+        if len(group) <= _MAX_LISTED_FILES:
+            out.update(group)
+            continue
+        tree = json.dumps(group, sort_keys=True).encode("utf-8")
+        n_links = sum(1 for v in group.values() if v == "symlink")
+        out[key + "/"] = (
+            f"tree sha256 {hashlib.sha256(tree).hexdigest()};"
+            f" {len(group)} files, {n_links} links"
+        )
+    return out
+
+
 def _main(parser: argparse.ArgumentParser) -> int:
     args = parser.parse_args()
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
@@ -516,6 +608,14 @@ def _main(parser: argparse.ArgumentParser) -> int:
         c: fitadiag.compute_consistency([r for r in records if r["config"] == c])
         for c in sorted(FRAMEWORK)
     }
+    # Pair the attempts within each configuration: the group name above
+    # replaces the configuration, which would pair the attempts of different
+    # configurations of the same task.
+    overall["consistency_rate"] = fitadiag.compute_consistency(records)
+    for case_id, case_metrics in by_case.items():
+        case_metrics["consistency_rate"] = fitadiag.compute_consistency(
+            [r for r in records if r["case_id"] == case_id]
+        )
     status = collections.Counter(r["status"] for r in results)
     primary = {}
     for config in sorted(FRAMEWORK):
@@ -529,6 +629,32 @@ def _main(parser: argparse.ArgumentParser) -> int:
                 1 for r in rows if r.get("scored") and r.get("reward") == 1
             ),
         }
+    fingerprints = _split_fingerprints(results)
+    # The full per-file map stays in the private dir; the repo copy summarizes
+    # each large dir.
+    label = "per-file sha256 of each scored submission at collection, by slot; a link is recorded as 'symlink'"
+    for path, slots_map in (
+        (
+            os.path.join(
+                os.path.expanduser(args.private_dir),
+                "trials",
+                "fingerprints_full.json",
+            ),
+            fingerprints,
+        ),
+        (
+            os.path.join(_THIS_DIR, "fingerprints.json"),
+            {k: _collapse_large_dirs(v) for k, v in fingerprints.items()},
+        ),
+    ):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(
+                {"label": label, "slots": slots_map},
+                file,
+                indent=1,
+                sort_keys=True,
+            )
+            file.write("\n")
     with open(
         os.path.join(_THIS_DIR, "results.json"), "w", encoding="utf-8"
     ) as file:
