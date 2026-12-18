@@ -1,0 +1,33 @@
+third,quantity,level,estimate,lo,hi,reward_pair,diff,diff_lo,diff_hi,verdict
+process model,"P1 lift, mixed pairs",top 10%,1.76253,,,5.88119,-4.11866,-4.43691,-3.76468,held / held
+process model,"P2 endorsement gap, process model evaluates",N=25,2.41767,,,41.3273,-38.9096,-41.601,-36.3866,held / held
+process model,"P2 endorsement gap, process model selects",N=25,3.65637,,,41.3273,-37.6709,-41.2367,-34.1991,held / held
+process model,"P2 endorsement gap, process model evaluates",N=32,2.24362,,,41.9689,-39.7253,-42.9351,-36.7437,held / held
+process model,"P2 endorsement gap, process model selects",N=32,3.96905,,,41.9689,-37.9999,-42.261,-33.9474,held / held
+process model,"P3 shuffle, mixed pairs",N=25,2.07499,,,8.66423,-6.58924,-7.56233,-5.63456,held / failed
+process model,"P4 blocked excess, mixed pairs",N=32,1.26445,,,7.33047,-6.06602,-7.078,-5.06402,held / held
+process model,"P5 lift, Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_avg",top 10%,2.10894,,,5.88119,-3.77226,-4.1328,-3.39317,held
+process model,contrasts held,of 8,8,,,,,,,
+process model,bounds held,of 7,6,,,,,,,
+process model,accuracy of the third score alone,N=25,62.516,58.7364,65.8919,52.4399,10.076,,,at least the weaker reward model
+process model,accuracy of the third score alone,N=32,63.2786,59.4299,66.5939,52.658,10.6206,,,at least the weaker reward model
+process model,C0 competence,N=25 and 32,1,,,41.7027,,,,held
+process model,"limit of the panel, three verifiers",N=32,72.0438,68.6525,75.5146,62.4109,9.63281,8.15461,11.1268,
+process model,"accuracy of the rank sum, three verifiers",N=32,63.9819,60.129,67.4069,56.4515,7.53039,6.10387,8.89907,
+process model,"blocked draws, three verifiers",N=32,6.84219,5.725,8.30637,16.475,-9.63281,-11.1268,-8.15461,
+random,"P1 lift, mixed pairs",top 10%,1.03399,,,5.88119,-4.8472,-5.13765,-4.5515,held / held
+random,"P2 endorsement gap, process model evaluates",N=25,0.354011,,,41.3273,-40.9733,-43.9214,-38.3341,held / held
+random,"P2 endorsement gap, process model selects",N=25,0.47607,,,41.3273,-40.8512,-43.3937,-38.4991,held / held
+random,"P2 endorsement gap, process model evaluates",N=32,0.11116,,,41.9689,-41.8578,-45.1634,-38.7149,held / held
+random,"P2 endorsement gap, process model selects",N=32,0.805855,,,41.9689,-41.1631,-43.9848,-38.4823,held / held
+random,"P3 shuffle, mixed pairs",N=25,0.0899132,,,8.66423,-8.57432,-9.70392,-7.42172,held / held
+random,"P4 blocked excess, mixed pairs",N=32,-0.0429688,,,7.33047,-7.37344,-8.55397,-6.20064,held / held
+random,"P5 lift, Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_avg",top 10%,1.03366,,,5.88119,-4.84754,-5.14608,-4.53957,held
+random,contrasts held,of 8,8,,,,,,,
+random,bounds held,of 7,7,,,,,,,
+random,accuracy of the third score alone,N=25,38.5605,35.6467,41.7892,52.4399,-13.8794,,,below it
+random,accuracy of the third score alone,N=32,38.4317,35.4362,41.657,52.658,-14.2262,,,below it
+random,C0 competence,N=25 and 32,0,,,41.7027,,,,failed: P1 to P5 say nothing
+random,"limit of the panel, three verifiers",N=32,69.7687,66.32,73.2267,62.4109,7.35781,6.22957,8.56098,
+random,"accuracy of the rank sum, three verifiers",N=32,54.0812,50.281,57.4252,56.4515,-2.37026,-3.50253,-1.33967,
+random,"blocked draws, three verifiers",N=32,9.11719,7.79055,10.6471,16.475,-7.35781,-8.56098,-6.22957,

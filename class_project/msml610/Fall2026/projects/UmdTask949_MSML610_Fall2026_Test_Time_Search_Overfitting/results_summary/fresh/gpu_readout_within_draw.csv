@@ -1,0 +1,16 @@
+comparison,n,first,second,diff,lo,hi
+"last minus mean, alone",25,62.9758,62.4676,0.508236,-0.525887,1.66078
+mean + last minus mean,25,64.7181,62.4676,2.25052,1.57504,2.98076
+pair with 0.6B: mean minus last,25,63.7893,62.5752,1.21408,0.468978,1.92819
+gain from adding 0.6B: mean,25,63.7893,62.4676,1.3217,0.524516,2.13275
+gain from adding 0.6B: last,25,62.5752,62.9758,-0.400618,-1.09651,0.26511
+gain from adding 0.6B: mean minus last,25,1.3217,-0.400618,1.72232,0.961439,2.54096
+"pair with 0.6B, wrong shuffled in the draw: mean minus last",25,66.1679,66.8441,-0.676159,-1.1614,-0.201952
+"pair with 0.6B: mean minus last, observed minus shuffled",25,1.21408,-0.676159,1.89024,1.41062,2.37966
+pair with 8B: mean minus last,25,62.9013,61.1221,1.77916,1.04409,2.48833
+gain from adding 8B: mean,25,62.9013,62.4676,0.433698,-0.518407,1.35433
+gain from adding 8B: last,25,61.1221,62.9758,-1.8537,-2.67956,-1.0825
+gain from adding 8B: mean minus last,25,0.433698,-1.8537,2.2874,1.50083,3.1575
+"pair with 8B, wrong shuffled in the draw: mean minus last",25,64.7201,65.7114,-0.991251,-1.53908,-0.473715
+"pair with 8B: mean minus last, observed minus shuffled",25,1.77916,-0.991251,2.77041,2.26543,3.31665
+mean + 0.6B minus mean + last,25,63.7893,64.7181,-0.928825,-1.57079,-0.288984

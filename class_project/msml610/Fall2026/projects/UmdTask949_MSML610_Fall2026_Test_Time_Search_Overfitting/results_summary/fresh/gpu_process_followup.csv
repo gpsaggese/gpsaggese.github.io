@@ -1,0 +1,51 @@
+comparison,n,first,second,diff,lo,hi
+8B + process minus process model (mean),25,63.1697,62.516,0.653745,-0.257051,1.54396
+8B + process minus process model (mean),32,63.9643,63.2786,0.685738,-0.352086,1.69221
+0.6B + process minus process model (mean),25,63.9667,62.516,1.45073,0.66059,2.28831
+0.6B + process minus process model (mean),32,64.8663,63.2786,1.58778,0.687505,2.53673
+8B + process minus 8B reward model,25,63.1697,52.4399,10.7298,9.11831,12.3361
+8B + process minus 8B reward model,32,63.9643,52.658,11.3063,9.53589,13.0842
+0.6B + process minus 0.6B reward model,25,63.9667,57.1706,6.79608,5.49721,8.1452
+0.6B + process minus 0.6B reward model,32,64.8663,57.4732,7.39317,5.95244,8.88199
+reward pair + process minus reward pair,25,62.9952,56.2255,6.76967,5.60071,8.03159
+reward pair + process minus reward pair,32,63.9011,56.5347,7.3664,6.01837,8.84471
+reward pair + process minus process model (mean),25,62.9952,62.516,0.479216,-0.539715,1.49471
+reward pair + process minus process model (mean),32,63.9011,63.2786,0.622523,-0.481517,1.71519
+reward pair + process minus 0.6B + process,25,62.9952,63.9667,-0.971517,-1.46062,-0.492997
+reward pair + process minus 0.6B + process,32,63.9011,64.8663,-0.965252,-1.4938,-0.454238
+process model (mean) minus 0.6B reward model,25,62.516,57.1706,5.34535,3.74895,6.97513
+process model (mean) minus 0.6B reward model,32,63.2786,57.4732,5.80539,4.06233,7.57317
+process model (min) minus process model (mean),25,61.5209,62.516,-0.995085,-1.52118,-0.49755
+process model (min) minus process model (mean),32,62.172,63.2786,-1.10654,-1.705,-0.528503
+process model (max) minus process model (mean),25,56.5751,62.516,-5.94085,-7.31926,-4.64941
+process model (max) minus process model (mean),32,57.3307,63.2786,-5.94782,-7.45515,-4.54278
+process model (last step) minus process model (mean),25,63.068,62.516,0.552038,-0.516062,1.67041
+process model (last step) minus process model (mean),32,63.8104,63.2786,0.531812,-0.653884,1.81587
+"last minus mean, alone",25,63.068,62.516,0.552038,-0.516062,1.67041
+"last minus mean, alone",32,63.8104,63.2786,0.531812,-0.653884,1.81587
+pair with 0.6B: mean minus last,25,63.9667,62.7892,1.17752,0.434926,1.90451
+pair with 0.6B: mean minus last,32,64.8663,63.5721,1.2942,0.451206,2.12851
+gain from adding 0.6B: mean,25,63.9667,62.516,1.45073,0.66059,2.28831
+gain from adding 0.6B: mean,32,64.8663,63.2786,1.58778,0.687505,2.53673
+gain from adding 0.6B: last,25,62.7892,63.068,-0.278828,-0.983436,0.424754
+gain from adding 0.6B: last,32,63.5721,63.8104,-0.238238,-1.0681,0.555621
+gain from adding 0.6B: mean minus last,25,1.45073,-0.278828,1.72956,0.901848,2.54918
+gain from adding 0.6B: mean minus last,32,1.58778,-0.238238,1.82601,0.845366,2.80026
+"pair with 0.6B, wrong shuffled: mean minus last",25,66.3986,67.1486,-0.749942,-1.28963,-0.24747
+"pair with 0.6B, wrong shuffled: mean minus last",32,67.3861,68.1827,-0.796576,-1.40878,-0.232938
+pair with 8B: mean minus last,25,63.1697,61.4391,1.7306,1.0182,2.46444
+pair with 8B: mean minus last,32,63.9643,62.0972,1.86714,1.05246,2.67759
+gain from adding 8B: mean,25,63.1697,62.516,0.653745,-0.257051,1.54396
+gain from adding 8B: mean,32,63.9643,63.2786,0.685738,-0.352086,1.69221
+gain from adding 8B: last,25,61.4391,63.068,-1.6289,-2.39013,-0.846963
+gain from adding 8B: last,32,62.0972,63.8104,-1.71321,-2.59994,-0.796474
+gain from adding 8B: mean minus last,25,0.653745,-1.6289,2.28264,1.46096,3.14243
+gain from adding 8B: mean minus last,32,0.685738,-1.71321,2.39895,1.44015,3.38872
+"pair with 8B, wrong shuffled: mean minus last",25,64.9318,65.9967,-1.0649,-1.58956,-0.545562
+"pair with 8B, wrong shuffled: mean minus last",32,65.7533,66.9203,-1.16701,-1.76967,-0.592732
+mean + 0.6B minus mean + last,25,63.9667,64.9487,-0.982036,-1.61184,-0.341987
+mean + 0.6B minus mean + last,32,64.8663,65.8584,-0.992047,-1.71755,-0.247611
+mean + last minus last,25,64.9487,63.068,1.88073,1.18732,2.58706
+mean + last minus last,32,65.8584,63.8104,2.04801,1.2452,2.86054
+mean + last + 0.6B minus mean + last,25,65.0464,64.9487,0.097668,-0.338981,0.559497
+mean + last + 0.6B minus mean + last,32,65.9153,65.8584,0.0569236,-0.491999,0.614957
