@@ -694,3 +694,308 @@ def test_real_groq_explain_answer():
     assert statuses.pop("Random Forest importance: X5 latitude") == "mismatch"
     assert set(statuses.values()) == {"verified"}
     assert report.issues == []
+
+
+# #############################################################################
+# Permutation importances
+# #############################################################################
+
+PERMUTATION = {
+    "X3 distance to the nearest MRT station": 0.9223,
+    "X2 house age": 0.1605,
+}
+
+
+def _permutation_trace():
+    explanation = json.loads(json.dumps(EXPLANATION))
+    explanation["random_forest"]["permutation_importances"] = [
+        {"rank": rank, "feature": f, "mean_r2_decrease": v, "std": 0.01}
+        for rank, (f, v) in enumerate(PERMUTATION.items(), start=1)
+    ]
+    trace = housing_trace.ExecutionTrace()
+    trace.records.append(housing_trace.FunctionCallRecord(
+        step=1, request_index=0, plugin="HousingAnalysis",
+        function="explain_models", arguments={}, status="ok",
+        result=json.dumps(explanation),
+    ))
+    return trace
+
+
+def test_permutation_importance_is_checked_separately():
+    """A permutation importance is not compared with the impurity value."""
+    answer = (
+        f"{X3} has an impurity importance of 0.5663 and a permutation"
+        " importance of 0.9223."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _permutation_trace()
+    )
+
+    assert _statuses(report) == {
+        f"Random Forest importance: {X3}": "verified",
+        f"Random Forest permutation: {X3}": "verified",
+    }
+    assert report.ok
+
+
+def test_wrong_permutation_importance_is_a_mismatch():
+    answer = f"{X3} has a permutation importance of 0.5663."
+
+    report = housing_verify.check_reported_metrics(
+        answer, _permutation_trace()
+    )
+
+    assert _statuses(report) == {
+        f"Random Forest permutation: {X3}": "mismatch"
+    }
+    assert not report.ok
+
+
+def test_permutation_section_list_is_checked():
+    answer = """Random Forest permutation importances
+1. X3 distance to the nearest MRT station – 0.9223
+2. X2 house age – 0.1605"""
+
+    report = housing_verify.check_reported_metrics(
+        answer, _permutation_trace()
+    )
+
+    assert set(_statuses(report).values()) == {"verified"}
+    assert len(report.checks) == 2
+
+
+# #############################################################################
+# Cross-validation and split-stability scores
+# #############################################################################
+
+
+def test_cross_validation_scores_are_not_test_scores():
+    """CV and split-stability values are skipped, not flagged."""
+    answer = (
+        "Random Forest has a test RMSE of 5.6705. In 5-fold"
+        " cross-validation its mean R² is 0.6565. It has the lower RMSE in"
+        " 9 of 10 train/test splits."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    assert _statuses(report)["Random Forest RMSE"] == "verified"
+    assert _statuses(report)["Random Forest R²"] == "not_reported"
+    assert report.issues == []
+    assert report.ok
+
+
+def test_wrong_test_score_next_to_cv_score_is_still_caught():
+    answer = (
+        "Random Forest has a test RMSE of 5.1705. Its cross-validated RMSE"
+        " is 7.9242."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    assert _statuses(report)["Random Forest RMSE"] == "mismatch"
+    assert not report.ok
+
+
+def test_cross_validation_table_columns_are_skipped():
+    answer = """| Model | Test RMSE | CV RMSE |
+|---|---|---|
+| Random Forest | 5.6705 | 7.9242 |
+| Linear Regression | 7.3148 | 9.1109 |"""
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    assert _statuses(report)["Random Forest RMSE"] == "verified"
+    assert _statuses(report)["Linear Regression RMSE"] == "verified"
+    assert report.issues == []
+
+
+# #############################################################################
+# Sentences that name both models
+# #############################################################################
+
+# In a sentence that names both models, each value is attributed to one
+# model, so swapped values are mismatches instead of matching either model.
+
+
+def test_swapped_values_in_one_sentence_are_mismatches():
+    answer = (
+        "Linear Regression has RMSE 5.6705 and Random Forest has RMSE 7.3148."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    statuses = _statuses(report)
+    assert statuses["Linear Regression RMSE"] == "mismatch"
+    assert statuses["Random Forest RMSE"] == "mismatch"
+    assert not report.ok
+
+
+def test_swapped_values_in_comparison_pair_are_mismatches():
+    """The recorded Groq sentence with the two MAE values swapped."""
+    answer = REAL_GROQ_COMPARE.replace(
+        "(3.9652 vs 5.3054)", "(5.3054 vs 3.9652)"
+    )
+    assert answer != REAL_GROQ_COMPARE
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    statuses = _statuses(report)
+    assert statuses["Random Forest MAE"] == "mismatch"
+    assert statuses["Linear Regression MAE"] == "mismatch"
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert statuses["Linear Regression RMSE"] == "verified"
+    assert not report.ok
+
+
+def test_swapped_value_after_than_is_a_mismatch():
+    """The value after "than" belongs to the other model."""
+    answer = (
+        "Random Forest's RMSE is 7.3148, higher than 5.6705 for Linear"
+        " Regression."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    statuses = _statuses(report)
+    assert statuses["Random Forest RMSE"] == "mismatch"
+    assert statuses["Linear Regression RMSE"] == "mismatch"
+    assert not report.ok
+
+
+def test_unnamed_value_belongs_to_last_named_model():
+    """R² without a model name belongs to the model named before it."""
+    answer = (
+        "Random Forest has an RMSE of 5.6705 and R² of 0.6811; Linear"
+        " Regression has an RMSE of 7.3148 and R² of 0.8083."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    statuses = _statuses(report)
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert statuses["Linear Regression RMSE"] == "verified"
+    assert statuses["Random Forest R²"] == "mismatch"
+    assert statuses["Linear Regression R²"] == "mismatch"
+    assert not report.ok
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Linear Regression has RMSE 7.3148 and Random Forest has RMSE 5.6705.",
+        "Random Forest's RMSE is 5.6705, lower than 7.3148 for Linear"
+        " Regression.",
+        "Linear Regression (RMSE 7.3148) is worse than Random Forest"
+        " (RMSE 5.6705).",
+        "RF has RMSE 5.6705 while LR has RMSE 7.3148.",
+    ],
+)
+def test_correct_sentences_naming_both_models_are_verified(answer):
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    statuses = _statuses(report)
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert statuses["Linear Regression RMSE"] == "verified"
+    assert report.issues == []
+    assert report.ok
+
+
+def test_values_for_models_named_together_are_verified():
+    """Values stay unattributed and are checked against both models."""
+    answer = (
+        "Linear Regression and Random Forest have RMSE 7.3148 and 5.6705,"
+        " respectively. Comparing Linear Regression and Random Forest, the"
+        " MAE is 5.3054 and 3.9652."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    statuses = _statuses(report)
+    assert statuses["Linear Regression MAE"] == "verified"
+    assert statuses["Random Forest MAE"] == "verified"
+    assert statuses["Linear Regression RMSE"] == "verified"
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert report.ok
+
+
+def test_swap_after_respectively_is_not_found():
+    """Known limitation: values after "respectively" are not attributed."""
+    answer = (
+        "Linear Regression and Random Forest have RMSE 5.6705 and 7.3148,"
+        " respectively."
+    )
+
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(summary=False)
+    )
+
+    assert report.ok
+
+
+# #############################################################################
+# Row counts of subsets
+# #############################################################################
+
+# Only the dataset size is compared with `dataset_summary`; counts of the
+# test set or other subsets are skipped.
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "The dataset has 414 rows and 6 features. The test set has 83 rows.",
+        "The dataset has 414 rows; the training split has 331 rows and the"
+        " test set has 83 rows.",
+        "Of the 414 rows, 83 rows in the test set are used for scoring.",
+        "Test rows: 83. Total rows: 414.",
+        "The dataset (414 rows) is split 80/20, leaving 83 rows for testing.",
+    ],
+)
+def test_subset_row_counts_are_not_the_dataset_size(answer):
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(scores=False)
+    )
+
+    check = next(c for c in report.checks if c.metric == "rows")
+    assert check.status == "verified"
+    assert check.reported == ["414"]
+    assert report.ok
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "The dataset has 500 rows, and the test set has 83 rows.",
+        "Of the 500 rows, 83 rows are in the test set.",
+        "The dataset has 500 rows used for training and testing.",
+    ],
+)
+def test_wrong_dataset_rows_next_to_subsets_are_mismatches(answer):
+    report = housing_verify.check_reported_metrics(
+        answer, _trace(scores=False)
+    )
+
+    check = next(c for c in report.checks if c.metric == "rows")
+    assert check.status == "mismatch"
+    assert check.reported == ["500"]
+    assert not report.ok

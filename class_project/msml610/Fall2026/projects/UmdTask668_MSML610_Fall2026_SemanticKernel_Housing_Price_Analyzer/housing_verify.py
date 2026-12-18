@@ -8,35 +8,52 @@ with the values returned by the executed functions:
   and missing-value count
 - model metrics from `compare_models`: MAE, RMSE, and R² of each model
 - model explanations from `explain_models`: Linear Regression coefficients
-  and Random Forest importances that the answer reports
+  and Random Forest importances that the answer reports; values labeled
+  "permutation importance" are checked against the permutation importances
 
 A reported value matches when it equals the function value after rounding
 to the number of decimals used in the answer (e.g., `0.81` matches
 `0.8083`); R² and importances may also be reported as percentages. Values
 are attributed to a model when the sentence, line, or table row mentions
-exactly one model; otherwise they are checked against the values of all
-models.
+exactly one model. In a sentence that names both models, a value belongs to
+the model named between it and the previous value; after a comparison word
+such as "vs" or "than", to the other model; and otherwise to the model
+named last. Values that stay unattributed (both models named together, or
+"respectively") are checked against the values of all models.
+
+The row count is the dataset size. Counts of a subset, such as "the test
+set has 83 rows" or "83 rows in the test set", are not compared with it.
 
 An explanation value is attributed to the closest feature mentioned before
 it, or else after it. Features are found by full name (`X3 distance to the
-nearest MRT station`), description (`distance to the nearest MRT
-station`), or code (`X3`). A coefficient with
-an explicit sign must match in sign and value. A coefficient without a sign
-is only compared by magnitude and gets the status `magnitude_only`, because
-the direction of the effect is not checked.
+nearest MRT station`), description (`distance to the nearest MRT station`),
+or code (`X3`). A coefficient with an explicit sign must match in sign and
+value. A coefficient without a sign is only compared by magnitude and gets
+the status `magnitude_only`, because the direction of the effect is not
+checked. A heading line that names one explanation kind (e.g., "Random
+Forest feature importances") also applies to the list items (`-`, `•`,
+`1.`) that follow it, until the next line that is not a list item; an item
+is read only if it names a feature.
 
-Limitations: the check only covers the labels above and the phrasings it
-recognizes. Matching values do not show that the explanation, comparisons,
-or conclusions in the answer are correct. Values the check cannot read are
-skipped, never marked as verified: metrics in unrecognized phrasings are
-reported as "not reported", and explanation values get no check at all.
-A heading line that names one explanation kind (e.g., "Random Forest
-feature importances") also applies to the list items (`-`, `•`, `1.`) that
-follow it, until the next line that is not a list item. Such items are read
-only if they name a feature. Skipped explanation values include values after
-the first one following a label or in a list item, values without a decimal
-point, list items formatted with `*`, and features named in other words
-(e.g., "MRT distance").
+Values the check cannot read are skipped, never marked as verified.
+
+Limitations:
+- Only the labels above and the phrasings the check recognizes are read.
+  Metrics in other phrasings are reported as `not_reported`
+- Metrics in sentences or table cells about cross-validation, folds, or
+  repeated splits come from `evaluate_models` and are skipped
+- Correlations, exploration statistics, and residuals are not checked
+- Matching values do not show that the explanations, comparisons, or
+  conclusions in the answer are correct
+- Swapped values are not found when both models are named together or the
+  sentence says "respectively"
+- Features and models named in other words (e.g., "MRT distance", "the
+  forest") are not recognized
+- Explanation values after the first one following a label or in a list
+  item, values without a decimal point, and list items formatted with `*`
+  are skipped
+- A dataset size inside a clause about a subset (e.g., "the test set is
+  drawn from 500 rows") is not checked
 
 Import as:
 
@@ -67,8 +84,21 @@ _METRIC_RE = re.compile(
 )
 # A number that is not part of a word such as `X1` or `R2`.
 _NUMBER_RE = re.compile(r"(?<![\w.])(-?\d+(?:\.\d+)?)(\s*%)?(?![\w])")
+# Metrics from `evaluate_models` (cross-validation, repeated splits) are
+# labeled like test metrics; sentences and table cells that mention these
+# contexts are skipped instead of being checked against `compare_models`.
+_EVALUATION_CONTEXT_RE = re.compile(
+    r"cross[- ]?validat|\bCV\b|\bfolds?\b|\bsplits\b|training split",
+    re.IGNORECASE,
+)
 # Maximum distance between a metric label and its value, in characters.
 _MAX_LABEL_DISTANCE = 40
+# Words between two values that compare them, e.g., `3.9652 vs 5.3054` or
+# `lower than 7.3148`.
+_COMPARISON_RE = re.compile(
+    r"\bvs\b\.?|\bversus\b|\bcompared\s+(?:to|with)\b|\bagainst\b|\bthan\b",
+    re.IGNORECASE,
+)
 
 _ROWS_PATTERNS = (
     r"(\d[\d,]*)\s+(?:rows|records|observations|samples|transactions)\b",
@@ -83,10 +113,30 @@ _MISSING_PATTERNS = (
     r"\bmissing(?:[- ]values?)?\s*[:=]\s*(\d+)",
 )
 _NO_MISSING_RE = re.compile(r"\bno missing values?\b", re.IGNORECASE)
+# A row count that describes a subset of the dataset, such as the test set,
+# is not the dataset size: "the test set has 83 rows", "83 rows in the test
+# set", or "test rows: 83".
+_SUBSET_WORDS = (
+    r"test(?:ing)?|train(?:ing)?|held[- ]?out|hold[- ]?out|validation"
+)
+_SUBSET_RE = re.compile(
+    rf"\b(?:{_SUBSET_WORDS}|folds?|splits?|subsets?)\b", re.IGNORECASE
+)
+_SUBSET_AFTER_RE = re.compile(
+    r"\s+(?:(?:are|were|is)\s+)?(?:in|of|from|for)\s+(?:the\s+|each\s+)?"
+    rf"(?:{_SUBSET_WORDS})\b",
+    re.IGNORECASE,
+)
+# The end of a clause: a sentence end, `;`, `:`, a parenthesis, a line break,
+# or a comma that is not part of a number such as `1,234`.
+_CLAUSE_END_RE = re.compile(r"[;:()\n]|(?<!\d),|,(?!\d)|[.!?](?=\s|$)")
 
 # Explanation labels. "Coefficient of determination" is R², not a coefficient.
+# "Permutation importance" comes first so that it is not read as an
+# impurity importance.
 _EXPLANATION_RE = re.compile(
     r"(?P<coefficient>\bcoef(?:ficient)?s?\b(?!\s+of\s+determination))"
+    r"|(?P<permutation>\bpermutation[- ]importances?\b)"
     r"|(?P<importance>\bimportances?\b)",
     re.IGNORECASE,
 )
@@ -94,6 +144,7 @@ _EXPLANATION_RE = re.compile(
 _EXPLANATION_MODELS = {
     "coefficient": "Linear Regression",
     "importance": "Random Forest",
+    "permutation": "Random Forest",
 }
 # An explanation value: it has a decimal point or a percent sign, and it may
 # have an explicit sign.
@@ -241,11 +292,18 @@ def _table_values(text: str, patterns: dict[str, re.Pattern]):
     with metrics as rows and models as columns.
     """
     for header, body in _tables(text):
-        header_metrics = [_metric_of(cell) for cell in header]
+        # Columns and rows about cross-validation or repeated splits are
+        # skipped: they are not test scores from compare_models.
+        header_metrics = [
+            None if _EVALUATION_CONTEXT_RE.search(cell) else _metric_of(cell)
+            for cell in header
+        ]
         header_models = [
             (_mentioned_models(cell, patterns) or [None])[0] for cell in header
         ]
         for cells in body:
+            if _EVALUATION_CONTEXT_RE.search(cells[0]):
+                continue
             row_models = _mentioned_models(cells[0], patterns)
             row_metric = _metric_of(cells[0])
             for index, cell in enumerate(cells[1:], start=1):
@@ -270,9 +328,14 @@ def _text_values(text: str, patterns: dict[str, re.Pattern]):
         labels = list(_METRIC_RE.finditer(segment))
         if not labels:
             continue
+        if _EVALUATION_CONTEXT_RE.search(segment):
+            # Cross-validation and split-stability scores are not test
+            # scores from compare_models.
+            continue
         models = _mentioned_models(segment, patterns)
         model = models[0] if len(models) == 1 else None
         explanation_ends = [m.end() for m in _EXPLANATION_RE.finditer(segment)]
+        owners = _ModelOwners(segment, models, patterns)
         for number in _NUMBER_RE.finditer(segment):
             preceding = [m for m in labels if m.end() <= number.start()]
             if not preceding:
@@ -285,7 +348,69 @@ def _text_values(text: str, patterns: dict[str, re.Pattern]):
                 label.end() < end <= number.start() for end in explanation_ends
             ):
                 continue
-            yield model, label.lastgroup, number.group(1), bool(number.group(2))
+            owner = model if len(models) < 2 else owners.owner(number)
+            yield owner, label.lastgroup, number.group(1), bool(number.group(2))
+
+
+class _ModelOwners:
+    """
+    Attribute the values in a sentence that names several models.
+
+    A value belongs to:
+    - the only model named between the previous value and this one, as in
+      "Linear Regression has RMSE 7.3148 and Random Forest has RMSE 5.6705"
+    - else, after a comparison word such as "vs" or "than", the model other
+      than the previous value's model, as in "MAE (3.9652 vs 5.3054)"
+    - else, the model of the last value attributed by name, as in "Random
+      Forest has an RMSE of 5.6705 and R² of 0.8083"
+    - else, no model: the value is checked against the values of all models
+
+    A value stays unattributed when both models are named between two values
+    (e.g., "Linear Regression and Random Forest have RMSE 7.3148 and 5.6705"),
+    or when the sentence says "respectively".
+    """
+
+    def __init__(
+        self, segment: str, models: list[str], patterns: dict[str, re.Pattern]
+    ) -> None:
+        self._segment = segment
+        self._models = models
+        self._mentions = [
+            (match.start(), match.end(), model)
+            for model in models
+            for match in patterns[model].finditer(segment)
+        ]
+        self._respectively = bool(
+            re.search(r"\brespectively\b", segment, re.IGNORECASE)
+        )
+        self._previous_end = 0
+        self._previous: str | None = None
+        self._last_named: str | None = None
+
+    def owner(self, number: re.Match) -> str | None:
+        """Return the model of `number`, or None if it is ambiguous."""
+        if self._respectively:
+            return None
+        start = number.start()
+        named = {
+            model for begin, end, model in self._mentions
+            if begin >= self._previous_end and end <= start
+        }
+        if len(named) == 1:
+            owner = self._last_named = named.pop()
+        elif named:
+            owner = self._last_named = None
+        elif (
+            self._previous is not None
+            and len(self._models) == 2
+            and _COMPARISON_RE.search(self._segment, self._previous_end, start)
+        ):
+            owner = next(m for m in self._models if m != self._previous)
+        else:
+            owner = self._last_named
+        self._previous_end = number.end()
+        self._previous = owner
+        return owner
 
 
 def _feature_pattern(feature: str) -> re.Pattern:
@@ -430,6 +555,12 @@ def _check_explanations(
             "feature_importances", []
         ):
             expected["importance", entry["feature"]] = entry["importance"]
+        for entry in explanation.get("random_forest", {}).get(
+            "permutation_importances", []
+        ):
+            expected["permutation", entry["feature"]] = entry[
+                "mean_r2_decrease"
+            ]
     patterns = {feature: _feature_pattern(feature) for _, feature in expected}
     checks: dict[tuple[str, str], MetricCheck] = {}
     statuses: dict[tuple[str, str], list[str]] = {}
@@ -484,6 +615,30 @@ def _find_counts(text: str, patterns: tuple[str, ...]) -> list[str]:
     return values
 
 
+def _find_dataset_rows(text: str) -> list[str]:
+    """
+    Return the reported dataset sizes, skipping sizes of subsets.
+
+    A row count is skipped when a subset word (e.g., "test", "training",
+    "fold") appears earlier in the same clause, or right after the count
+    ("83 rows in the test set", "83 rows for testing"). Other counts are
+    checked, so a wrong dataset size in another clause of the same sentence
+    is still found.
+    """
+    values = []
+    for pattern in _ROWS_PATTERNS:
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            clause_start = 0
+            for end in _CLAUSE_END_RE.finditer(text, 0, match.start()):
+                clause_start = end.end()
+            if _SUBSET_RE.search(text, clause_start, match.start()):
+                continue
+            if _SUBSET_AFTER_RE.match(text, match.end()):
+                continue
+            values.append(match.group(1))
+    return values
+
+
 def _check_count(name: str, expected: float, reported: list[str]) -> MetricCheck:
     check = MetricCheck(metric=name, expected=expected, reported=reported)
     if reported:
@@ -515,7 +670,7 @@ def check_reported_metrics(
     if isinstance(summary, dict):
         if "rows" in summary:
             checks.append(_check_count(
-                "rows", summary["rows"], _find_counts(text, _ROWS_PATTERNS)))
+                "rows", summary["rows"], _find_dataset_rows(text)))
         if isinstance(summary.get("features"), list):
             checks.append(_check_count(
                 "features", len(summary["features"]),

@@ -10,12 +10,14 @@ Import as:
 import UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer_utils as utils
 """
 
+import asyncio
 import json
 import logging
 import re
+import threading
 import urllib.request
-from collections.abc import Callable
-from typing import Any, ClassVar
+from collections.abc import Awaitable, Callable
+from typing import Any, ClassVar, TypeVar
 
 import numpy as np
 import pandas as pd
@@ -39,6 +41,7 @@ import housing_llm
 import housing_trace
 
 _LOG = logging.getLogger(__name__)
+T = TypeVar("T")
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -117,6 +120,45 @@ class ScriptedChatService(ChatCompletionClientBase):
                 )
             )
         return [ChatMessageContent(role=AuthorRole.ASSISTANT, items=calls)]
+
+
+# #############################################################################
+# Running Semantic Kernel coroutines from notebook cells
+# #############################################################################
+
+_ASYNC_LOOP: asyncio.AbstractEventLoop | None = None
+_ASYNC_LOOP_LOCK = threading.Lock()
+
+
+def run_async(awaitable: Awaitable[T]) -> T:
+    """
+    Run a coroutine to completion and return its result.
+
+    The notebooks call Semantic Kernel through this function instead of a
+    top-level `await`, so that the paired `.py` files are valid Python that
+    passes `check-ast`, Ruff, and `py_compile`, and also run as scripts.
+    Jupyter already runs an event loop in the main thread, so every
+    coroutine runs on one background loop. A single loop keeps the HTTP
+    clients of the chat services usable across cells.
+
+    :param awaitable: coroutine, e.g., `kernel.invoke(...)`
+    :return: result of the coroutine
+    """
+    global _ASYNC_LOOP
+    with _ASYNC_LOOP_LOCK:
+        if _ASYNC_LOOP is None:
+            _ASYNC_LOOP = asyncio.new_event_loop()
+            threading.Thread(
+                target=_ASYNC_LOOP.run_forever,
+                name="notebook-event-loop",
+                daemon=True,
+            ).start()
+    return asyncio.run_coroutine_threadsafe(awaitable, _ASYNC_LOOP).result()
+
+
+async def thread_messages(thread: Any) -> list[ChatMessageContent]:
+    """Return all messages of an agent thread."""
+    return [message async for message in thread.get_messages()]
 
 
 def tool_results(chat_history: ChatHistory) -> list[str]:
@@ -418,11 +460,11 @@ def example_cell1_2_validation_frame(report: dict) -> pd.DataFrame:
 
 
 # #############################################################################
-# Example notebook: Cell 4.1
+# Example notebook: Cell 7.1
 # #############################################################################
 
 
-def example_cell4_1_create_service(
+def example_cell7_1_create_service(
     key: str, run_live: bool
 ) -> tuple[ChatCompletionClientBase, str]:
     """
@@ -442,17 +484,97 @@ def example_cell4_1_create_service(
         return service, f"live answer from {config.provider} {config.model}"
     example = EXAMPLE_QUESTIONS[key]
     answer = example["answer"]
-    turns = [*example["calls"], lambda chat_history: answer]
-    source = "recorded answer from a live Groq run (openai/gpt-oss-120b)"
+    if callable(answer):
+        # The answer is written by code from the function results.
+        turns = [*example["calls"], answer]
+        source = (
+            "scripted summary written by code from the function results "
+            "(no language model)"
+        )
+    else:
+        turns = [*example["calls"], lambda chat_history: answer]
+        source = "recorded answer from a live Groq run (openai/gpt-oss-120b)"
     return ScriptedChatService(turns), source
 
 
 # #############################################################################
-# Example notebook: Cell 5.2
+# Example notebook: Cell 7.4
 # #############################################################################
 
 
-def example_cell5_2_plot_importances(explanation: str) -> None:
+def example_cell7_4_summarize_results(chat_history: ChatHistory) -> str:
+    """
+    Write a complete-analysis answer from the function results.
+
+    The offline replay of the complete analysis uses this function instead
+    of a language model, so every number comes from a function result.
+
+    :param chat_history: conversation with the results of the six functions
+        in `COMPLETE_ANALYSIS_CALLS` order
+    :return: answer text
+    """
+    results = [json.loads(result) for result in tool_results(chat_history)]
+    summary, exploration, correlations, scores, evaluation, explanation = (
+        results
+    )
+    negative = correlations["strongest_negative"]
+    positive = correlations["strongest_positive"]
+    forest, linear = scores["Random Forest"], scores["Linear Regression"]
+    cv = evaluation["cross_validation"]["scores"]
+    stability = evaluation["split_stability"]
+    top = explanation["random_forest"]["feature_importances"][0]
+    permutation = explanation["random_forest"]["permutation_importances"][0]
+    price = exploration["overview"]["target_summary"]
+    return "\n".join([
+        f"- Data: {summary['rows']} rows, {len(summary['features'])}"
+        f" features, {summary['missing_values']} missing values. The median"
+        f" price is {price['median']:.4f}.",
+        f"- Correlations (Pearson): strongest negative {negative['feature']}"
+        f" ({negative['pearson']:.4f}), strongest positive"
+        f" {positive['feature']} ({positive['pearson']:.4f}). Correlation is"
+        " not causation.",
+        f"- Test set: Random Forest has an RMSE of {forest['RMSE']:.4f} and"
+        f" R² of {forest['R2']:.4f}; Linear Regression has an RMSE of"
+        f" {linear['RMSE']:.4f} and R² of {linear['R2']:.4f}.",
+        "- Reliability: 5-fold cross-validation R² is"
+        f" {cv['Random Forest']['R2_mean']:.4f} for Random Forest and"
+        f" {cv['Linear Regression']['R2_mean']:.4f} for Linear Regression."
+        " Random Forest has the lower test RMSE in"
+        f" {stability['random_forest_lower_RMSE_splits']} of"
+        f" {stability['splits']} train/test splits.",
+        f"- Features: {top['feature']} has the highest importance,"
+        f" {top['importance']:.4f}. {permutation['feature']} has the highest"
+        f" permutation importance, {permutation['mean_r2_decrease']:.4f}."
+        " Importance shows what the model relies on, not causation.",
+    ])
+
+
+COMPLETE_ANALYSIS_CALLS = [
+    ["dataset_summary"],
+    ["explore_data"],
+    ["analyze_correlations"],
+    ["compare_models"],
+    ["evaluate_models"],
+    ["explain_models"],
+]
+EXAMPLE_QUESTIONS["complete"] = {
+    "question": "Give me a complete housing analysis.",
+    "calls": COMPLETE_ANALYSIS_CALLS,
+    "answer": example_cell7_4_summarize_results,
+}
+
+
+def example_cell7_4_trace_order(trace: housing_trace.ExecutionTrace) -> str:
+    """Return the invoked functions as `a -> b -> c`."""
+    return " -> ".join(record.function for record in trace.records)
+
+
+# #############################################################################
+# Example notebook: Cell 8.2
+# #############################################################################
+
+
+def example_cell8_2_plot_importances(explanation: str) -> None:
     """
     Plot the Random Forest importances as horizontal bars.
 
@@ -481,11 +603,11 @@ def example_cell5_2_plot_importances(explanation: str) -> None:
 
 
 # #############################################################################
-# Example notebook: Part 6
+# Example notebook: Part 9
 # #############################################################################
 
 
-def example_cell6_1_metric_check_frame(report: Any) -> pd.DataFrame:
+def example_cell9_1_metric_check_frame(report: Any) -> pd.DataFrame:
     """
     Convert a `housing_verify.MetricCheckReport` into a table.
 
@@ -508,7 +630,7 @@ def example_cell6_1_metric_check_frame(report: Any) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def example_cell6_5_check_importance_claims(
+def example_cell9_5_check_importance_claims(
     answer: str, forest: Any
 ) -> pd.DataFrame:
     """
