@@ -35,9 +35,9 @@ import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hparser as hparser
 
-import llm_lib as llmlib
-import rate_limit_lib as ratlib
-import runner_lib as runlib
+from lib import llm_lib as llmlib
+from lib import rate_limit_lib as ratlib
+from lib import runner_lib as runlib
 
 _LOG = logging.getLogger(__name__)
 

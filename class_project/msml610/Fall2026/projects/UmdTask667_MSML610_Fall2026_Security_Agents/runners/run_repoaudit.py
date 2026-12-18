@@ -30,8 +30,8 @@ from typing import Any
 
 from helpers import hdbg, hio, hparser
 
-import findings_lib as finlib
-import runner_lib as runlib
+from lib import findings_lib as finlib
+from lib import runner_lib as runlib
 
 _LOG = logging.getLogger(__name__)
 

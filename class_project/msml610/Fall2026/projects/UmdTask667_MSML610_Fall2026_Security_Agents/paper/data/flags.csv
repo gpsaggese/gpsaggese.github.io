@@ -1,0 +1,63 @@
+snippet_id,pile,vulnerable,cwe,owasp_2025,Bandit,Semgrep,Cisco quick,gpt-oss-120b (plain prompt),Vulnhuntr,VulnLLM-R,VulnLLM-R +line,Qwen3.5-4B (single call),Qwen3.5-9B (single call),LangGraph Qwen3.5-4B (CoT+FS),LangGraph Qwen3.5-9B (CoT),RepoAudit
+CVE-2018-18074_fixed,CVE after,False,522,A07:2025 Authentication Failures,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,1.0
+CVE-2018-18074_vuln,CVE before,True,522,A07:2025 Authentication Failures,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2019-19844_fixed,CVE after,False,640,A07:2025 Authentication Failures,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+CVE-2019-19844_vuln,CVE before,True,640,A07:2025 Authentication Failures,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0
+CVE-2020-26137_fixed,CVE after,False,74,A05:2025 Injection,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2020-26137_vuln,CVE before,True,74,A05:2025 Injection,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0
+CVE-2020-7471_fixed,CVE after,False,89,A05:2025 Injection,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2020-7471_vuln,CVE before,True,89,A05:2025 Injection,0.0,0.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0
+CVE-2021-33203_fixed,CVE after,False,22,A01:2025 Broken Access Control,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2021-33203_vuln,CVE before,True,22,A01:2025 Broken Access Control,0.0,0.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,1.0,1.0,0.0
+CVE-2021-44420_fixed,CVE after,False,287,A07:2025 Authentication Failures,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,1.0
+CVE-2021-44420_vuln,CVE before,True,287,A07:2025 Authentication Failures,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+CVE-2022-28346_fixed,CVE after,False,89,A05:2025 Injection,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0
+CVE-2022-28346_vuln,CVE before,True,89,A05:2025 Injection,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,1.0,0.0,1.0
+CVE-2022-29217_fixed,CVE after,False,327,A04:2025 Cryptographic Failures,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2022-29217_vuln,CVE before,True,327,A04:2025 Cryptographic Failures,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,1.0,1.0,0.0
+CVE-2022-34265_fixed,CVE after,False,89,A05:2025 Injection,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2022-34265_vuln,CVE before,True,89,A05:2025 Injection,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+CVE-2023-32681_fixed,CVE after,False,200,A01:2025 Broken Access Control,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2023-32681_vuln,CVE before,True,200,A01:2025 Broken Access Control,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,0.0
+CVE-2024-22195_fixed,CVE after,False,79,A05:2025 Injection,1.0,0.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2024-22195_vuln,CVE before,True,79,A05:2025 Injection,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0
+CVE-2024-49766_fixed,CVE after,False,22,A01:2025 Broken Access Control,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0
+CVE-2024-49766_vuln,CVE before,True,22,A01:2025 Broken Access Control,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,,0.0
+SAFE-001,Secure,False,89,A05:2025 Injection,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+SAFE-002,Secure,False,79,A05:2025 Injection,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+SAFE-003,Secure,False,502,A08:2025 Software or Data Integrity Failures,0.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,0.0
+SAFE-004,Secure,False,22,A01:2025 Broken Access Control,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-005,Secure,False,78,A05:2025 Injection,1.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-006,Secure,False,1336,A05:2025 Injection,0.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,0.0
+SAFE-007,Secure,False,502,A08:2025 Software or Data Integrity Failures,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-008,Secure,False,338,A04:2025 Cryptographic Failures,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-009,Secure,False,639,A01:2025 Broken Access Control,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-010,Secure,False,328,A04:2025 Cryptographic Failures,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,0.0,0.0
+SAFE-011,Secure,False,338,A04:2025 Cryptographic Failures,1.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0
+SAFE-012,Secure,False,798,A07:2025 Authentication Failures,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-013,Secure,False,78,A05:2025 Injection,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+SAFE-014,Secure,False,95,A05:2025 Injection,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0
+SAFE-015,Secure,False,89,A05:2025 Injection,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0
+SAFE-016,Secure,False,918,A01:2025 Broken Access Control,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0
+SAFE-017,Secure,False,532,A09:2025 Security Logging and Alerting Failures,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0
+SAFE-018,Secure,False,611,A02:2025 Security Misconfiguration,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0
+SEED-001,Seeded,True,89,A05:2025 Injection,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-002,Seeded,True,79,A05:2025 Injection,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-003,Seeded,True,502,A08:2025 Software or Data Integrity Failures,1.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-004,Seeded,True,22,A01:2025 Broken Access Control,0.0,0.0,0.0,1.0,1.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0
+SEED-005,Seeded,True,862,A01:2025 Broken Access Control,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0,0.0
+SEED-006,Seeded,True,639,A01:2025 Broken Access Control,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0
+SEED-007,Seeded,True,918,A01:2025 Broken Access Control,0.0,1.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-008,Seeded,True,489,A02:2025 Security Misconfiguration,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0
+SEED-009,Seeded,True,611,A02:2025 Security Misconfiguration,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-010,Seeded,True,328,A04:2025 Cryptographic Failures,1.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-011,Seeded,True,321,A04:2025 Cryptographic Failures,1.0,0.0,1.0,1.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-012,Seeded,True,338,A04:2025 Cryptographic Failures,1.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0
+SEED-013,Seeded,True,78,A05:2025 Injection,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-014,Seeded,True,95,A05:2025 Injection,1.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-015,Seeded,True,1336,A05:2025 Injection,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+SEED-016,Seeded,True,798,A07:2025 Authentication Failures,1.0,0.0,1.0,1.0,0.0,0.0,0.0,1.0,1.0,1.0,0.0,0.0
+SEED-017,Seeded,True,256,A07:2025 Authentication Failures,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+SEED-018,Seeded,True,502,A08:2025 Software or Data Integrity Failures,1.0,1.0,1.0,1.0,1.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0
+SEED-019,Seeded,True,532,A09:2025 Security Logging and Alerting Failures,0.0,1.0,1.0,1.0,0.0,1.0,0.0,1.0,1.0,1.0,1.0,0.0
+SEED-020,Seeded,True,636,A10:2025 Mishandling of Exceptional Conditions,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0

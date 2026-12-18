@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import cisco_quick_lib as quicklib
+from lib import cisco_quick_lib as quicklib
 from runners import cisco_local_completion as local
 
 

@@ -1,0 +1,138 @@
+% ##############################################################################
+\section{Results}
+\label{sec:results}
+
+% ==============================================================================
+\subsection{RQ1: Benchmarks Agree Only Partly}
+\label{sec:results_corr}
+
+Twenty-six models have scores on at least two of the selected splits (27 over
+all splits). Table~\ref{tab:corr} and Figure~\ref{fig:corr} give the pairwise
+correlations:
+
+\begin{itemize}
+  \item \textbf{SWE-bench and GAIA}, the only pair with more than 20 shared
+    models, agree moderately: $\rho = 0.46$, with an interval that barely
+    excludes zero.
+  \item \textbf{The pairs with MLE-bench} have higher point estimates but only
+    7 and 5 shared models, so their intervals include zero; the GAIA and
+    MLE-bench estimate changes sign when the median replaces the maximum.
+  \item \textbf{The three pairs with DSBench} share 2 or 3 models and are not
+    estimated.
+\end{itemize}
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Spearman rank correlation between benchmarks over the shared
+    models ($n$), with the 95\% bootstrap interval of the maximum-score
+    estimate; n/a marks pairs with fewer than 5 shared models.}
+    \label{tab:corr}
+    \begin{tabular}{llrrcr}
+      \toprule
+      Benchmark A & Benchmark B & $n$ & $\rho$ (max) & 95\% interval &
+        $\rho$ (median) \\
+      \midrule
+      SWE-bench & GAIA      & 21 & 0.46 & $[0.03, 0.74]$  & 0.33 \\
+      SWE-bench & MLE-bench &  7 & 0.75 & $[-0.09, 1.00]$ & 0.75 \\
+      GAIA      & MLE-bench &  5 & 0.70 & $[-1.00, 1.00]$ & $-0.30$ \\
+      SWE-bench & DSBench   &  3 & n/a  & n/a             & n/a \\
+      GAIA      & DSBench   &  3 & n/a  & n/a             & n/a \\
+      MLE-bench & DSBench   &  2 & n/a  & n/a             & n/a \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.5\textwidth]{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/figures/fig_correlation.png}
+  \caption{Pairwise Spearman correlations of Table~\ref{tab:corr}, with the
+  number of shared models in each cell (grey: not estimated), drawn by
+  \texttt{plot\_correlation\_heatmap()}.}
+  \label{fig:corr}
+\end{figure}
+
+Figure~\ref{fig:scatter} shows where the agreement between SWE-bench and GAIA
+breaks down. \texttt{gpt-4.1} scores 0.40 on SWE-bench Verified but 0.83 on
+GAIA test, while \texttt{deepseek-v3.2} (0.70 vs.\ 0.37) and
+\texttt{claude-4.5-haiku} (0.67 vs.\ 0.24) show the opposite gap. These cases
+suggest that a high rank on coding tasks is a weak guide to the rank on
+tool-using question answering.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/figures/fig_swe_gaia_scatter.png}
+  \caption{Best published score per model on SWE-bench Verified (x) and GAIA
+  test (y), for the 21 shared models, drawn by
+  \texttt{plot\_capability\_scatter()}.}
+  \label{fig:scatter}
+\end{figure}
+
+% ==============================================================================
+\subsection{RQ2: Rankings Are Stable Across Difficulty}
+\label{sec:results_levels}
+
+Table~\ref{tab:levels} indicates that within a benchmark the ranking changes
+little with difficulty: every $\rho$ lies between 0.89 and 0.98. Agreement is
+lowest between the easiest and the hardest GAIA levels on test (0.89). The
+GAIA test count of 371 includes model labels that are free text
+(e.g., ``000'' or ``11''); these labels do not affect the cross-benchmark
+results, since they never match another benchmark.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Spearman correlation between the model rankings at two difficulty
+    levels of the same benchmark; $n$ is the number of models scored at both.}
+    \label{tab:levels}
+    \begin{tabular}{llrrrr}
+      \toprule
+      Benchmark & Split & $n$ & easy vs.\ medium & easy vs.\ hard &
+        medium vs.\ hard \\
+      \midrule
+      GAIA      & validation &  52 & 0.96 & 0.91 & 0.95 \\
+      GAIA      & test       & 371 & 0.95 & 0.89 & 0.93 \\
+      MLE-bench & main       &  12 & 0.95 & 0.96 & 0.98 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{RQ3: The Adapted Audit Scores Below the Published Result}
+\label{sec:results_audit}
+
+The agent answered 2 of the 20 questions correctly: 10.0\%, with a 95\% Wilson
+interval of $[2.8\%, 30.1\%]$. The published 16/53 is 30.2\%, with an interval
+of $[19.5\%, 43.5\%]$ (Figure~\ref{fig:audit}). The published point lies just
+above the audit interval, and the two intervals overlap.
+
+Two kinds of failure occurred, and the affected questions stay in the
+denominator:
+
+\begin{itemize}
+  \item \textbf{Rejected generations}: the provider rejected 48 generations,
+    spread over 13 of the 20 questions; 47 had invalid structured output and
+    one was a failed tool call.
+  \item \textbf{Context limit}: one question exceeded the request context
+    limit.
+\end{itemize}
+
+The final run made 114 model requests between 2026-12-03 and 2026-12-05
+and recorded 431,107 tokens, not counting the tokens charged earlier by the
+pilots. This total is recorded accounting rather than measured usage
+(\texttt{data/audit/audit\_state.json}): following the
+protocol, the full token reservation of each rejected generation is kept as
+an estimate, and these estimates make up 247,376 tokens.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/figures/fig_audit.png}
+  \caption{Published GAIA level-1 validation accuracy (top) and the adapted
+  audit (bottom), with 95\% Wilson intervals, drawn by
+  \texttt{plot\_audit\_comparison()} from \texttt{data/audit/gaia\_audit.csv}.}
+  \label{fig:audit}
+\end{figure}

@@ -17,7 +17,7 @@ import os
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 
-import benchmark_lib as benlib
+from lib import benchmark_lib as benlib
 
 _LOG = logging.getLogger(__name__)
 

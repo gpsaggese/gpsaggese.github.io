@@ -1,0 +1,554 @@
+% Self-contained: `style.tex` and `latex_abbrevs.sty` are local copies of the
+% course template files (`papers/template/style.tex` and the helpers
+% `latex_abbrevs.sty`). To use the shared template files instead, replace the
+% next line with `\input{papers/template/style.tex}` after moving this dir.
+\input{style.tex}
+
+\begin{document}
+  \title{Comparing AI Security Analysis Agents on a Labelled Python
+  Vulnerability Benchmark}
+
+% TODO: confirm the author list and affiliations. Names come from the git
+% history of the project and the course ideas list; the affiliation is assumed.
+  \author{Dakshi Goel \and Gautam Bulusu \and Aadit Maniar \and
+  Giacinto Paolo Saggese}
+  \address{University of Maryland, College Park}
+
+  \date{\today}
+
+  \begin{abstract}
+  Many tools now claim to find security bugs in code ranging from rule based scanners, prompted
+  language models, tracing agents, and models fine-tuned for vulnerability detection.
+  Most published comparisons often tend to mix languages, datasets and metrics, so it is hard to tell
+  which kind of tool to use. We build a labelled benchmark of 62 Python snippets (20
+  seeded bugs, 18 safe look-alikes, and 12 real CVEs each with its fixed version) and
+  run twelve configurations of nine tools through one anonymizing runner and one
+  scorer. At snippet level, \texttt{gpt-oss-120b} with one plain prompt has recall
+  0.84 but flags 53\% of the safe snippets. Bandit and Semgrep flag few safe snippets
+  but miss most bugs (recall 0.38 and 0.28). Small local Qwen3.5 models run inside a
+  LangGraph agent with chain-of-thought prompting reach the best F1 (0.75 for 4B,
+  0.71 for 9B) with a false positive rate of 0.20 and 0.17, but these configurations
+  were chosen on the same benchmark and lose accuracy under sampling. A control that
+  calls the same models once, without the graph, shows what the graph adds: the 9B
+  single call finds 29 of 32 bugs but flags 28 of 30 safe snippets (MCC $-0.05$), and
+  the graph with a plain prompt lowers that false positive rate to 0.10 at recall
+  0.50. Real CVEs are much harder than seeded bugs for every tool: the best tool
+  catches 7 of 12. Every result is a single run on 62 snippets, with no confidence
+  intervals, so differences of a few points are not established.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  % ############################################################################
+  \section{Introduction}
+  \label{sec:introduction}
+
+  Developers can choose among rule based static analysis, a language model
+  asked to review code, agents that trace data flow, and models trained for
+  vulnerability detection. These tools differ in what they report (a verdict, a
+  line, a weakness class, a fix), what they cost, and how often they raise
+  false alarms. A team that has to pick one needs to know which finds the most
+  real vulnerabilities with the fewest false alarms.
+
+  We study three research questions on Python code:
+  \begin{enumerate}
+    \item Which tool catches the most real vulnerabilities with the fewest
+      false alarms?
+    \item How do the tools compare on seeded bugs, on real CVEs, and on safe
+      code that looks risky?
+    \item Does the tool name the right line and weakness class, not only
+      the right file?
+  \end{enumerate}
+
+  \paragraph{Contributions.}
+  \begin{itemize}
+    \item A benchmark of 62 labelled Python snippets with paired safe
+      versions, where tools see anonymized code (Section~\ref{sec:benchmark}).
+    \item A common runner and scorer that turn the output of very different
+      tools into one finding format (Section~\ref{sec:method}).
+    \item A comparison of twelve tool configurations, including a single-call control
+      and prompting and graph ablations of a small local agent
+      (Section~\ref{sec:results}).
+    \item A list of limits of this evidence, mainly single runs, a small
+      benchmark, and post hoc configuration choice
+      (Section~\ref{sec:limitations}).
+  \end{itemize}
+
+  We do not evaluate whether a proposed fix removes the bug, and we do not score
+  the quality of explanations. Both are future work.
+
+  % ############################################################################
+  \section{Related Work}
+  \label{sec:related}
+
+  RealVuln \cite{pellew2026realvuln} compares 15 scanners (3 rule based, 10
+  general-purpose LLMs, 2 security-specialized) on 26 intentionally vulnerable
+  Python repositories, including 120 false-positive traps. It reports a
+  three-tier ranking in which a security-specialized scanner leads, followed by
+  the best general LLM, followed by the best rule based tool. Zhou et
+  al.~\cite{zhou2024comparison} compare 15 SAST tools with 12 open-source LLMs
+  on Java, C, and Python repositories and report that SAST tools have low
+  detection rates with relatively few false positives, while LLMs detect up to
+  90--100\% of vulnerabilities with many false positives. CASTLE
+  \cite{dubniczky2025castle} evaluates 13 static analyzers, 10 LLMs, and 2 formal
+  verification tools on 250 micro-benchmark programs and reports that LLM accuracy
+  declines and hallucinations increase as code size grows. PrimeVul
+  \cite{ding2024primevul} shows that existing datasets overestimate code
+  language models: a 7B model scored 68.26\% F1 on BigVul and 3.09\% on
+  PrimeVul.
+
+  Agents are studied less. Xiong and Zhang \cite{xiong2026sifting} compare
+  three agent frameworks (Aider, OpenHands, SWE-agent) at filtering false
+  positives from static analysis alerts, and report that gains depend strongly on
+  the backbone model and the weakness class. VulnLLM-R \cite{nie2025vulnllmr} is
+  a 7B reasoning model trained for vulnerability detection, with an agent
+  scaffold around it. RepoAudit \cite{guo2025repoaudit} is a repository-level
+  agent that traces data-flow facts and validates them to reduce false positives.
+
+  Our setting differs in three ways. We use one language (Python), one scorer
+  for tools of different types, and a benchmark in which every vulnerable
+  snippet has a safe counterpart, so false alarms are measured on the same code
+  patterns. The cost is size: 62 snippets, far smaller than the benchmarks above.
+
+  % ############################################################################
+  \section{Benchmark}
+  \label{sec:benchmark}
+
+  The benchmark has 62 Python snippets, 32 vulnerable and 30 safe
+  (Table~\ref{tab:piles_def}). Each snippet has a ground-truth label in its
+  header: vulnerable or not, CWE, OWASP 2025 category \cite{owasp2025},
+  severity, bug lines, an attack scenario, and a remediation.
+
+  \begin{table}[H]
+    \centering\small
+    \begin{tabular}{lrrl}
+      \toprule
+      Pile & Snippets & Vulnerable & Source \\
+      \midrule
+      Seeded bugs & 20 & 20 & Written by us, OWASP Top 10:2025 \\
+      Secure look-alikes & 18 & 0 & 9 safe twins, 9 risky looking but safe \\
+      Real CVEs, before fix & 12 & 12 & Upstream code before the fix \\
+      Real CVEs, after fix & 12 & 0 & Upstream code at the fix commit \\
+      \bottomrule
+    \end{tabular}
+    \caption{Benchmark composition.}
+    \label{tab:piles_def}
+  \end{table}
+
+  The 20 seeded bugs cover eight OWASP 2025 categories: Broken Access Control
+  (4), Security Misconfiguration (2), Cryptographic Failures (3), Injection (5),
+  Authentication Failures (2), Software or Data Integrity Failures (2), Logging
+  and Alerting Failures (1), and Mishandling of Exceptional Conditions (1). The
+  12 CVEs come from Django, PyJWT, Jinja, requests, urllib3, and Werkzeug; CWE
+  and severity come from the GitHub Advisory Database. Exploit tests run the
+  attack on 31 snippets: the attack must succeed on the vulnerable snippet and
+  fail on its safe twin.
+
+  Tools see anonymized copies without the header or bug-line markers, under
+  neutral file names, so a name such as \texttt{SAFE-} or \texttt{\_vuln} cannot
+  leak the label. A script rejects snippets whose code contains words that reveal
+  the label.
+
+  % ############################################################################
+  \section{Agents and Method}
+  \label{sec:method}
+
+  \subsection{Tools}
+
+  Table~\ref{tab:agents} lists the tools. Nine tools give twelve configurations,
+  plus one partial run.
+
+  \begin{table}[H]
+    \centering\small
+    \begin{tabular}{p{3.0cm}p{3.6cm}p{3.7cm}l}
+      \toprule
+      Tool & Type & Model & Where \\
+      \midrule
+      Bandit \cite{bandit} & Rule based & none & local \\
+      Semgrep \cite{semgrep} & Rule based & none & local \\
+      gpt-oss-120b, plain prompt & One fixed prompt, no agent loop & gpt-oss-120b \cite{openai2025gptoss} & Groq \\
+      Vulnhuntr \cite{vulnhuntr} & Source-to-sink tracer & gpt-oss-120b & Groq \\
+      Cisco quick \cite{ciscodeepsast} & Semgrep, LLM explains & Foundation-Sec-8B-Instruct Q8\_0 \cite{kassianik2025foundationsec} & local \\
+      Cisco deep \cite{ciscodeepsast} & Static analysis plus LLM triage & gpt-oss-120b & Groq \\
+      VulnLLM-R \cite{nie2025vulnllmr} & Fine-tuned reasoning model & VulnLLM-R-7B Q8\_0 & local \\
+      Qwen3.5 single call & One prompt, no graph & Qwen3.5 4B, 9B Q4\_K\_M & local \\
+      LangGraph agent & Analyze, verify, emit graph & Qwen3.5 4B, 9B Q4\_K\_M & local \\
+      RepoAudit \cite{guo2025repoaudit} & Repository-level data-flow agent & Qwen3.5 9B Q4\_K\_M & local \\
+      \bottomrule
+    \end{tabular}
+    \caption{Tools compared. Local models run in Ollama or \texttt{llama.cpp}
+    \cite{llamacpp}.}
+    \label{tab:agents}
+  \end{table}
+
+  Notes on each tool, as run:
+  \begin{itemize}
+    \item \textbf{gpt-oss-120b, plain prompt}: each snippet, with line numbers, is
+      sent in one fixed prompt to \texttt{gpt-oss-120b} on the Groq free tier.
+      There is no agent loop, no tool, and no second call. We call it the
+      \emph{plain prompt baseline}; the same model also powers Vulnhuntr and
+      Cisco deep, which lets us compare a bare prompt with tools built on it.
+    \item \textbf{Vulnhuntr} (pinned at commit \texttt{ead88c5}) runs in a
+      Docker image. It reports seven vulnerability types only (LFI, RCE, SSRF,
+      AFO, SQLI, XSS, IDOR), gives no line numbers, and proposes no fixes.
+      A finding counts if its confidence is at least 7.
+    \item \textbf{Cisco quick} uses Semgrep to find candidates and a local model
+      to explain them. Its detections equal those of Semgrep with the same
+      rules; the model adds explanations and untested fix suggestions. The
+      \textbf{deep} mode (LLM detection and triage) was stopped by the daily
+      Groq quota and completed only 16 of 62 snippets.
+    \item \textbf{VulnLLM-R-7B} runs alone, with the authors' prompt, no system
+      prompt, and no CWE policy, at temperature 0 with at most 8,192 tokens. We
+      do not run the authors' agent scaffold. A second configuration
+      (\texttt{+line}) adds numbered lines and asks for a line.
+    \item \textbf{Qwen3.5 single call (Exp 0)} sends each snippet once to the
+      raw local model with the analyze prompt of the graph below (no CoT, no
+      few-shot), at temperature 0, and turns the answer directly into findings:
+      no graph, no verify step. It is the control for what the graph adds.
+    \item \textbf{LangGraph agent (Qwen3.5-4B and 9B)} is a LangGraph
+      \texttt{StateGraph} with the nodes \emph{analyze}, \emph{verify}, and
+      \emph{emit} (Figure~\ref{fig:graph}), run with prompted JSON and
+      non-thinking mode on a local model. We vary four prompts (plain,
+      chain-of-thought (CoT), few-shot, CoT plus few-shot) and two optional
+      graph nodes: A1, a sweep for missed candidates, and A2, a localization
+      step. The few-shot examples are hand written and not taken from the
+      benchmark. ``Plain'' in this agent means the plain \emph{prompt} inside
+      the graph, which is different from the plain prompt baseline above, a
+      single call without a graph.
+    \item \textbf{RepoAudit} was patched to use a local OpenAI-compatible model
+      and was run with its null-pointer-dereference checker only.
+  \end{itemize}
+
+\paragraph{Naming.} Throughout, \emph{gpt-oss-120b (plain prompt)} is the
+  single-call baseline; \emph{LangGraph Qwen3.5-4B} and \emph{LangGraph
+  Qwen3.5-9B} are the graph agent with the stated prompt (CoT+FS: CoT plus
+  few-shot). The single-call rows (\emph{Qwen3.5-4B (single call)} and
+  \emph{Qwen3.5-9B (single call)}) use the same models without the graph, so the
+  effect of the graph can be read within each model size
+  (Section~\ref{sec:graph}). Across tools, model size and the presence of a
+  graph still change together, so we do not attribute differences between tools
+  to one of them alone.
+
+  \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=7mm, >=Stealth, every node/.style={font=\footnotesize},
+      box/.style={draw, rounded corners, minimum height=7mm, minimum width=14mm, align=center},
+      opt/.style={box, dashed}]
+      \node[box] (an) {analyze};
+      \node[opt, right=of an] (sw) {sweep\\(A1)};
+      \node[box, right=of sw] (ve) {verify};
+      \node[opt, right=of ve] (lo) {localize\\(A2)};
+      \node[box, right=of lo] (em) {emit};
+      \draw[->] (an) -- (sw); \draw[->] (sw) -- (ve); \draw[->] (ve) -- (lo); \draw[->] (lo) -- (em);
+      \draw[->, rounded corners] (an.south) -- ++(0,-5mm) -| (ve.south);
+      \draw[->, rounded corners] (ve.north) -- ++(0,5mm) -| (em.north);
+    \end{tikzpicture}
+    \caption{Graph of the LangGraph agent. Solid boxes always run; dashed boxes
+    (A1 sweep, A2 localize) are optional nodes spliced into the chain for the
+    ablation. Each LLM node retries once on unparsable output; a second failure
+    records a parse error and the snippet is left out of scoring.}
+    \label{fig:graph}
+  \end{figure}
+
+  \subsection{Metrics}
+
+  A snippet is \emph{flagged} if a tool reports any finding on it. We report
+  precision, recall, F1, the Matthews correlation coefficient (MCC), and the
+  false positive rate FPR $=$ FP$/($FP$+$TN$)$, the share of safe snippets
+  flagged. A finding \emph{localizes} the bug if it is within 3 lines of a
+  labelled bug line; \emph{strict} localization also needs the CWE to match, or
+  a related CWE. \emph{Paired accuracy} is the share of the 21 vulnerable
+  snippets that have a safe counterpart (9 seeded twins, 12 CVE fixes) for which
+  the vulnerable one is flagged and its counterpart is not. A snippet with no
+  valid answer is excluded from scoring and never counted as safe; this
+  applied to one or two snippets in some LangGraph Qwen runs (for example 61 scored).
+
+  % ############################################################################
+  \section{Results}
+  \label{sec:results}
+
+  We report one representative run per configuration. For the LangGraph agent we show
+  the best of the 8 prompt configurations of each model size by F1, a choice made on
+  the same benchmark (Section~\ref{sec:limitations}).
+
+  \subsection{Detection and false alarms}
+
+  \begin{table}[H]
+    \centering\small
+    \input{tables/headline.tex}
+    \caption{Snippet-level results on the 62 snippets (Qwen 9B: 61 scored).
+    TP, FN are counts among the 32 vulnerable snippets; FP, TN among the 30
+    safe ones.}
+    \label{tab:headline}
+  \end{table}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/headline.png}
+    \caption{Precision, recall and F1 of each tool configuration on the 62-snippet
+      benchmark. Higher is better; the Qwen single calls have the highest recall, and
+      the LangGraph Qwen agents the highest F1.}
+    \label{fig:headline}
+  \end{figure}
+
+  Table~\ref{tab:headline} and Figure~\ref{fig:headline} show a trade-off between
+  recall and false alarms. The plain prompt baseline (\texttt{gpt-oss-120b}) finds 27
+  of 32 vulnerable snippets but flags 16 of 30 safe ones (FPR 0.53). Semgrep flags 2
+  safe snippets but finds 9 vulnerable ones. The two LangGraph Qwen agents have the
+  highest F1 (0.75 and 0.71) and MCC (0.52 and 0.49). VulnLLM-R with the line prompt
+  has the lowest FPR among the LLM tools (0.07) and an MCC of 0.42. The 9B single
+  call has recall 0.91 but flags 28 of 30 safe snippets (FPR 0.93) and has an MCC of
+  $-0.05$: it flags 57 of 62 snippets, so its F1 of 0.65 does not reflect useful
+  detection. RepoAudit flags 4 vulnerable snippets, which is expected since its only
+  checker detects null-pointer dereference.
+
+  Vulnhuntr and Cisco quick have identical aggregate metrics (15 TP, 6 FP), but
+  they do not flag the same snippets. Cisco quick equals Semgrep run with the
+  same rules.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\linewidth]{figures/recall_vs_fpr.png}
+    \caption{Recall against false positive rate (FPR) per tool. Top left is best;
+    the dashed line is a tool that flags snippets at random. LG: LangGraph agent.}
+    \label{fig:roc}
+  \end{figure}
+
+  \subsection{Seeded bugs, CVEs, and look-alikes}
+
+  Real CVEs are harder than seeded bugs for every tool (Table~\ref{tab:piles}). The
+  Qwen-9B single call flags 11 of 12 vulnerable CVEs, but it also flags all 12 fixed
+  versions and 28 of 30 safe snippets, so this is not detection. Among the other
+  tools, the plain prompt baseline flags every seeded bug and 7 of 12 vulnerable
+  CVEs, the best CVE result; the LangGraph Qwen-4B agent flags 6 of 12. Semgrep flags
+  no CVE, and Bandit, Cisco quick, Vulnhuntr, and VulnLLM-R each flag 2. The baseline
+  also flags 5 of the 12 fixed CVE versions, so catching a CVE comes with flagging
+  its fix. Taken together, six of the tools (all but the Qwen configurations and
+  RepoAudit) cover 29 of the 32 vulnerable snippets; three CVEs (CWE-287 in Django,
+  CWE-327 in PyJWT, and CWE-200 in requests) are missed by all six.
+
+  \begin{table}[H]
+    \centering\small
+    \input{tables/piles.tex}
+    \caption{Share of snippets flagged in each pile. High is good on the first
+    two columns (vulnerable), low is good on the last two (safe).}
+    \label{tab:piles}
+  \end{table}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\linewidth]{figures/piles.png}
+    \caption{Share of snippets flagged in each pile (same data as
+    Table~\ref{tab:piles}). Darker is more flagged: good on the vulnerable piles
+    (Seeded, CVE before), bad on the safe ones (Secure, CVE after).}
+    \label{fig:piles}
+  \end{figure}
+
+  \subsection{Recall by weakness category}
+
+  Figure~\ref{fig:owasp} shows that the tools differ by weakness class. We
+  leave out the Qwen-9B single call here, since it flags 57 of 62 snippets
+  and its recall is high in every category (7 of 7 in Broken Access Control, 10 of
+  10 in Injection). Broken Access Control (7 snippets) separates the other tools
+  most: Bandit finds 0 and Semgrep 1, while the plain prompt baseline finds 6 and
+  Vulnhuntr 5. Authentication Failures (5 snippets) is hard for all: the best
+  recall among the other tools is 0.60 (plain prompt baseline), and Semgrep,
+  VulnLLM-R and the LangGraph Qwen-9B agent find none. Injection (10 snippets)
+  is covered best by the plain prompt baseline (0.90). Vulnhuntr finds none of
+  the 4 Cryptographic Failures snippets.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/owasp_recall.png}
+    \caption{Recall by OWASP 2025 category, on the vulnerable snippets only
+    ($n$ is the number of vulnerable snippets in the category; seeded bugs and
+    CVEs together). Darker is higher. Categories with one or two snippets
+    are noisy. The LangGraph Qwen-9B column excludes one unscored snippet.}
+    \label{fig:owasp}
+  \end{figure}
+
+  \subsection{Localization and weakness class}
+
+  \begin{table}[H]
+    \centering\small
+    \input{tables/localization.tex}
+    \caption{Recall, recall with a line within 3 lines (Line), strict recall
+    (line and CWE), CWE accuracy among localized findings, and paired accuracy.
+    Dashes: the tool reports no line.}
+    \label{tab:loc}
+  \end{table}
+
+  Where a tool reports a line, line recall is close to detection recall
+  (Table~\ref{tab:loc}). The weakness class is the weak point of the small models:
+  the LangGraph Qwen-4B agent (CoT+FS) has recall 0.72 but strict recall 0.12 (CWE
+  accuracy 0.21), while the Qwen-9B agent (CoT) has strict recall 0.48 (0.79) and the
+  plain prompt baseline 0.66 (0.88). Cisco's CWE accuracy is 0.92 but its lines are
+  approximate, because the adapter uses the start of the indexed function where the
+  exact line is not kept. Paired accuracy is low for all tools, at most 0.57
+  (LangGraph Qwen-4B), because it needs both a detection and a correct rejection of
+  the safe twin.
+
+  \subsection{LangGraph agent: prompting and graph ablation}
+
+  \begin{table}[H]
+    \centering\small
+    \input{tables/qwen_ablation.tex}
+    \caption{LangGraph Qwen3.5 agent: F1 / strict recall for four prompts and four
+      graph variants. One deterministic run each (temperature 0).}
+    \label{tab:qwen}
+  \end{table}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/qwen_f1.png}
+    \caption{F1 of the LangGraph Qwen3.5 agent by model size, prompt, and graph
+    variant (base graph, with the A1 sweep, with the A2 localize step, or both).}
+    \label{fig:qwen}
+  \end{figure}
+
+  CoT combined with few-shot examples gives the largest F1 gain for the 4B model
+  (0.51 to 0.75), and CoT alone the largest for the 9B model (0.63 to 0.71).
+  A1 raises the 4B F1 for all four prompts (for example 0.50 to 0.60 with
+  few-shot) but changes the 9B F1 by 0.01 to 0.04, and raises the 9B FPR
+  with CoT from 0.17 to 0.27. A2 changes no detection number for the 4B model, as
+  it only re-localizes, but raises its strict recall (for example 0.12 to
+  0.22 with CoT and few-shot).
+
+  \paragraph{Sampling.} The best configurations were run again with sampling
+  (temperature 0.3 twice and 0.7 once). For 4B with CoT and few-shot, F1 falls
+  from 0.754 to 0.698; for 9B with CoT, from 0.714 to 0.667, and
+  mean recall from 0.645 to 0.500.
+
+  \subsection{Effect of the agent graph}
+  \label{sec:graph}
+
+  Table~\ref{tab:graph} and Figure~\ref{fig:graph_effect} compare, for each
+  model size, the single call with the graph run with the same plain prompt, and
+  with the best prompt of that size. The 9B single call finds 29 of 32
+  vulnerable snippets but also flags 28 of 30 safe ones. With the graph and the
+  same plain prompt, the verify step drops the false positive rate from 0.93 to
+  0.10 and precision rises from 0.51 to 0.84, while recall falls from 0.91 to
+  0.50; MCC moves from $-0.05$ to 0.43. For the 4B model the graph with the plain
+  prompt has a lower F1 than the single call (0.51 against 0.62) but a lower
+  false positive rate (0.03 against 0.20) and a higher MCC (0.40 against 0.34).
+  The graph with CoT and few-shot examples has the best F1 and MCC of the 4B
+  rows (0.75 and 0.52); these rows differ from the single call in the prompt as
+  well as in the graph. Strict recall is similar for the 4B model in all three
+  conditions (0.10 to 0.12), and for the 9B model is highest with the graph and
+  CoT (0.48 against 0.41 for the single call).
+
+  \begin{table}[H]
+    \centering\small
+    \input{tables/graph_effect.tex}
+    \caption{Single call against the LangGraph agent, per model size. TP and FP are
+    counts (32 vulnerable and 30 safe snippets); ``Strict'' is strict recall.
+    The 4B plain prompt graph run and the 9B CoT graph run have 61 scored
+    snippets.}
+    \label{tab:graph}
+  \end{table}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/graph_effect.png}
+    \caption{Recall, false positive rate (FPR), F1 and MCC for the single call and
+      for the LangGraph agent, by Qwen3.5 model size. With the plain prompt the graph
+      lowers FPR for both sizes; the single-call 9B bars show recall and FPR both
+      near 1 and a negative MCC.}
+    \label{fig:graph_effect}
+  \end{figure}
+
+  \subsection{Cost and speed}
+
+  \begin{table}[H]
+    \centering\small
+    \input{tables/cost.tex}
+    \caption{Run time and tokens recorded in the run metadata. Times depend on
+    hardware, caching, resumed runs, and rate limits, so they are not a
+    controlled comparison. Local runs used a laptop; RepoAudit's null-pointer
+    checker ran about 3 hours.}
+    \label{tab:cost}
+  \end{table}
+
+  The local runs cost no money; the hosted runs used the Groq free tier, whose daily
+  token limit stopped the Cisco deep scan. Vulnhuntr used the most tokens (348,940
+  in, 112,983 out) and Cisco quick the fewest of the LLM tools (its counters are the
+  local model's native ones and not directly comparable).
+
+  % ############################################################################
+  \section{Discussion}
+  \label{sec:discussion}
+
+  The tools that find the most bugs raise the most false
+  alarms, and the quiet tools miss most bugs. The Qwen-9B single call is at one
+  end (recall 0.91, FPR 0.93), the plain prompt baseline next to it (0.84, 0.53),
+  and Semgrep at the other (0.28, 0.07). For a team
+  that reviews every alert, the baseline's 16 false alarms among 43 flags
+  may be acceptable; for one that does not, they may not be.
+
+  The agent graph helps in one measured case and not in another. Within the Qwen
+  models, the graph with the same plain prompt turns an indiscriminate flagger
+  (9B single call: FPR 0.93, MCC $-0.05$) into a usable one (FPR 0.10, MCC 0.43),
+  at the cost of recall (0.91 to 0.50). Across tools, Vulnhuntr, which traces
+  data flow, matches Cisco quick on aggregate metrics and trails the plain prompt
+  baseline on recall, though both used the same model. This second comparison is
+  limited: Vulnhuntr covers seven vulnerability types, and our snippets are
+  single files, so there is little chain to trace.
+
+  A small local model with the right prompt is competitive with a 120b model
+  prompted once, with a lower FPR. However, the 4B and 9B configurations were
+  picked from eight on the same data, and sampling lowers their F1, so the
+  safe reading is that small models are worth testing, not that they win.
+
+
+  % ############################################################################
+  \section{Limitations}
+  \label{sec:limitations}
+
+  \begin{itemize}
+    \item \textbf{Size and repetition.} 62 snippets and one run per
+      configuration. We report no confidence intervals and no repeated runs of
+      the hosted agents, so differences of a few points are not established.
+    \item \textbf{Selection.} The best LangGraph Qwen configurations, and the
+      VulnLLM-R \texttt{+line} prompt, were chosen after seeing results on this
+      benchmark. Their scores are optimistic.
+    \item \textbf{Single call control.} The single call is one run per
+      model size at temperature 0, and differences in strict recall between the
+      conditions are a few snippets.
+    \item \textbf{Labels.} The labels are a first-pass draft without a blind
+      second review, and the CVE proofs are not complete.
+    \item \textbf{Comparability.} Local models are quantized (Q4\_K\_M for the Qwen
+      agent, Q8\_0 for VulnLLM-R and Foundation-Sec) and are not comparable to the
+      hosted 120b model. VulnLLM-R was trained on public CVE data, so the 12 CVE
+      pairs may be data it has seen. About 10 of its 62 answers open as if the user
+      had listed CWEs to check, though our prompt has none: the model was trained
+      with such a policy.
+    \item \textbf{Partial or mismatched tools.} Cisco deep covers 16 of 62
+      snippets. RepoAudit was run with a checker unrelated to this benchmark.
+      We did not run the authors' VulnLLM-R agent scaffold.
+    \item \textbf{Scope.} Single-file Python snippets. No repository-level
+      cases, and no scoring of explanations or of whether suggested fixes work.
+  \end{itemize}
+
+  % ############################################################################
+  \section{Conclusion}
+  \label{sec:conclusion}
+
+  On a 62-snippet Python benchmark, the trade-off between finding bugs and
+  raising false alarms dominates the differences between tools. A prompted
+  120b model has recall 0.84 at an FPR of 0.53, a single call to the 9B model
+  has recall 0.91 at an FPR of 0.93, rule based tools
+  have low FPR and low recall, and small local models with CoT prompting
+  reach the best F1 (0.75, 0.71) in the single runs we have. Real CVEs are
+  harder than seeded bugs for every tool. For the small models, the verify
+  step of the agent graph is what controls false alarms: without it the 9B model
+  flags 28 of 30 safe snippets. The next steps are repeated runs with
+  confidence intervals, a blind second review of the labels, scoring of
+  explanations and fixes, and the Codex and ensemble agents.
+
+  \bibliographystyle{plain}
+  \bibliography{references}
+\end{document}
+ßß
