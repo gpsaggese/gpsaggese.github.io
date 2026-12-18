@@ -42,9 +42,8 @@ EXPOSE 8888
 # root and the host user could not delete those files.
 ENV PYTHONDONTWRITEBYTECODE=1
 
-# Streamlit (`src/app.py`, `src/degroot_app.py`). Listen on all interfaces so
-# the app is reachable from the host, and run headless since the container has
-# no browser.
+# Streamlit (`src/app.py`). Listen on all interfaces so the app is reachable
+# from the host, and run headless since the container has no browser.
 ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
     STREAMLIT_SERVER_PORT=8501 \
     STREAMLIT_SERVER_HEADLESS=true \
