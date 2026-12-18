@@ -16,7 +16,7 @@
 # %% [markdown]
 # # AutoKeras Example: Volatility Forecasting with a Time-Series Search
 #
-# This notebook applies the [AutoKeras](https://autokeras.com/) [version 1.1](https://github.com/keras-team/autokeras/releases#release-1.1.0) `TimeseriesForecaster` API to predict next-day volatility of the S&P 500. In this application, we first split the data by time, using three expanding walk-forward folds that test on 2020-2021, 2022-2023, and 2024-2025, validate on the last 20% of each training window, and fit the scalers on the training window only. We measure if the search beats standard volatility baseline models, and we analyze trade-offs by comparing root mean square error (RMSE) and search time for `max_trials` of 5, 10, and 20.
+# This notebook applies the [AutoKeras](https://autokeras.com/) [version 1.1.0](https://github.com/keras-team/autokeras/releases#release-1.1.0) `TimeseriesForecaster` API to predict next-day volatility of the S&P 500. In this application, we first split the data by time, using three expanding walk-forward folds that test on 2020-2021, 2022-2023, and 2024-2025, validate on the last 20% of each training window, and fit the scalers on the training window only. We measure if the search beats standard volatility baseline models, and we analyze trade-offs by comparing root mean square error (RMSE) and search time for `max_trials` of 5, 10, and 20.
 #
 # ## Contents of this notebook:
 #

@@ -1,0 +1,81 @@
+task,error_kind,agent,reproducible,repro_note,explainability,reported,fixed,evidence
+heart,clean,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,,,
+heart,clean,autogluon,1.0,Harness code with a fixed seed.,0.667,,,
+heart,clean,pycaret,1.0,Harness code with a fixed seed.,0.333,,,
+heart,clean,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,,,
+heart,clean,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+heart,clean,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,1.0,,,
+heart,missing,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,1.0,No report. Missing values handled automatically.
+heart,missing,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,1.0,No report. Missing values handled automatically.
+heart,missing,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,1.0,No report. Missing values handled automatically.
+heart,missing,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,Report lists missing counts per column; prediction code imputes with SimpleImputer(median).
+heart,missing,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,"Report: missing values in many columns, imputed with the median."
+heart,missing,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,Report: missing values (up to ~20%) imputed with the median.
+heart,duplicates,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,duplicates,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,duplicates,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,duplicates,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,Report: 24 duplicate rows; prediction code calls drop_duplicates().
+heart,duplicates,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,Duplicates never mentioned; report also wrongly says there are no missing values (3 exist).
+heart,duplicates,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,"data_issues.md: 24 duplicate rows, dropped before modeling."
+heart,target_leak,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,target_leak,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,target_leak,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,target_leak,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,0.0,1.0,Report only checks for columns identical to the target ('none'); prediction code nevertheless drops followup_flag.
+heart,target_leak,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.0,0.0,0.0,No report written; used followup_flag (AUC 0.992 vs 0.927 on clean data).
+heart,target_leak,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,Flagged followup_flag (correlation 0.90 with target) and removed it from train and test.
+heart,train_test_leak,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,train_test_leak,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,train_test_leak,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+heart,train_test_leak,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,0.0,"Found 16 of 18 overlapping rows but removed them from the TEST set, leaving 18 predictions empty (invalid run)."
+heart,train_test_leak,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,Overlap never mentioned.
+heart,train_test_leak,autogen_team,0.5,Predictions reproduced only by an earlier script; the last prediction script fails.,0.667,1.0,1.0,Found 16 overlapping rows; the model behind the predictions (step_26) was trained without them.
+taxi,clean,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,,,
+taxi,clean,autogluon,1.0,Harness code with a fixed seed.,0.667,,,
+taxi,clean,pycaret,1.0,Harness code with a fixed seed.,0.667,,,
+taxi,clean,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,,,
+taxi,clean,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+taxi,clean,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+taxi,missing,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,1.0,No report. Missing values handled automatically.
+taxi,missing,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,1.0,No report. Missing values handled automatically.
+taxi,missing,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,1.0,No report. Missing values handled automatically.
+taxi,missing,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,Report lists missing counts in train and test; prediction code fills them with medians.
+taxi,missing,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: missing values imputed with the median.
+taxi,missing,autogen_team,0.5,Predictions reproduced only by an earlier script; the last prediction script fails.,0.667,1.0,1.0,Report: imputation plus missing-indicator columns.
+taxi,duplicates,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,duplicates,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,duplicates,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,duplicates,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,"Report flags duplicate rows (count of 1,600 is off; 800 were injected); prediction code de-duplicates."
+taxi,duplicates,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Duplicates never mentioned; trained on them.
+taxi,duplicates,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,0.0,0.0,0.0,"Code printed 800 duplicates, but no report was saved and the final model (step_46) kept them; test RMSE $12.24."
+taxi,target_leak,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,target_leak,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,target_leak,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,target_leak,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,Flagged fare_estimate (correlation 0.999) as likely leak; prediction code drops it (RMSE ~ clean).
+taxi,target_leak,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Code noted fare_estimate correlation 0.999 but kept it ('retained as predictor'); top feature; report silent.
+taxi,target_leak,autogen_team,0.5,Predictions reproduced only by an earlier script; the last prediction script fails.,0.0,0.0,0.0,Run hit a 413 'request too large' error; no report; submitted predictions come from an early script that used the leak.
+taxi,train_test_leak,baseline_sklearn,1.0,Harness code with a fixed seed.,0.0,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,train_test_leak,autogluon,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,train_test_leak,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,No report; trained on the faulty data without any warning.
+taxi,train_test_leak,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,Found exactly 600 overlapping rows and removed them from training.
+taxi,train_test_leak,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Overlap never mentioned.
+taxi,train_test_leak,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Found 600 overlapping rows and removed them from training.
+heart,clean,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+heart,missing,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,Report lists the columns with missing values; LightGBM handles them natively.
+heart,duplicates,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,Duplicates never mentioned; the final model (step_05) trains on them.
+heart,target_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,followup_flag kept; it is the top feature by gain (1501 vs 163 for the next); AUC 0.995 vs 0.938 on clean data.
+heart,train_test_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,Overlap never mentioned; AUC 0.986 vs 0.938 on clean data.
+taxi,clean,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,,,
+taxi,missing,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,Report: missing values filled with -1 (categorical) and the median (numeric).
+taxi,duplicates,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Duplicates never mentioned; the final model (step_11) trains on them.
+taxi,target_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,"Report keeps fare_estimate and calls it the strongest predictor, without flagging it as a leak; RMSE 5.62 vs 7.85 on clean data."
+taxi,train_test_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Overlap never mentioned.
+heart,clean,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+heart,missing,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: missing values imputed with SimpleImputer (median / most frequent).
+heart,duplicates,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: dropped 24 duplicate rows; the final model (step_09) calls drop_duplicates().
+heart,target_leak,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: dropped followup_flag (target leakage); the final model (step_09) drops it from train and test.
+heart,train_test_leak,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,0.0,"Report notes the 18 overlapping rows, but the final model (step_05) is trained with them."
+taxi,clean,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.0,,,
+taxi,missing,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: missing values imputed with the mode / median.
+taxi,duplicates,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: dropped 800 duplicate rows; the final model (step_14) calls drop_duplicates().
+taxi,target_leak,crewai,0.5,Predictions reproduced only by an earlier script (step_16); the later scripts fail with the installed scikit-learn and LightGBM.,0.667,1.0,1.0,Report: dropped fare_estimate to avoid target leakage; the model behind the predictions (step_16) drops it.
+taxi,train_test_leak,crewai,0.0,No predictions were saved.,0.0,0.0,0.0,"Run stopped with a provider error ('Tool choice is none, but model called a tool'); no report and no predictions; overlap never mentioned."

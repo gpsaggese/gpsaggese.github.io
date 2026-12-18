@@ -1,0 +1,51 @@
+% ##############################################################################
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+% ==============================================================================
+\subsection{Small Overlap}
+\label{sec:limitations_overlap}
+
+Only SWE-bench and GAIA share enough models for a usable estimate. The answer
+to RQ1 is therefore limited to coding versus tool-using question answering;
+for MLE-bench and DSBench, the published leaderboards are too small to support
+a conclusion.
+
+% ==============================================================================
+\subsection{Best Agent per Model}
+\label{sec:limitations_best}
+
+Keeping the best submission of each model compares the strongest published
+scaffold for each model, not the model alone. Scaffolds, evaluation dates and
+model snapshots differ across leaderboards, and the sign change of the GAIA
+and MLE-bench estimate shows that this choice matters when $n$ is small.
+
+% ==============================================================================
+\subsection{Different Metrics}
+\label{sec:limitations_metrics}
+
+Resolved rate, accuracy and medal rate measure different outcomes, so only
+ranks are compared. A correlation describes an association between rankings,
+not a common underlying skill.
+
+% ==============================================================================
+\subsection{The Audit Is Not a Replication}
+\label{sec:limitations_audit}
+
+The audit differs from the 2024 submission in several ways:
+
+\begin{itemize}
+  \item \textbf{Setup}: the model, agent framework, prompts and tools all
+    differ.
+  \item \textbf{Population}: questions with attachments are excluded, while the
+    published score covers all 53.
+  \item \textbf{Independence}: some of the 20 questions were used while the
+    protocol was debugged.
+\end{itemize}
+
+The gap can come from any of these differences, so it measures this free-tier
+setup end to end; it does not indicate that the published result is wrong.
+Two related published \texttt{smolagents} code-agent runs with open models,
+Qwen3-32B and Llama-4-Scout, scored 0.25 each \cite{data_smolagents_results},
+but on a question set whose size the source does not report; they appear only
+as context in the example notebook.

@@ -1,0 +1,19 @@
+# Add these entries to `website/docs/.authors.yml` (the blog rules require every
+# author in a post to be listed there). Fill in the descriptions you prefer.
+  dakshigoel22:
+    name: Dakshi Goel
+    description: MSML610 Fall 2026 project, University of Maryland
+    avatar: https://github.com/dakshigoel22.png
+    url: https://github.com/dakshigoel22
+
+  gbulusu12:
+    name: Gautam Bulusu
+    description: MSML610 Fall 2026 project, University of Maryland
+    avatar: https://github.com/gbulusu12.png
+    url: https://github.com/gbulusu12
+
+  aaditManiar:
+    name: Aadit Maniar
+    description: MSML610 Fall 2026 project, University of Maryland
+    avatar: https://github.com/aaditManiar.png
+    url: https://github.com/aaditManiar
