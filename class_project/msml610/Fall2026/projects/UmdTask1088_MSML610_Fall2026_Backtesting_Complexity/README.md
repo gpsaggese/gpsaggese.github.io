@@ -1,6 +1,6 @@
 # Backtesting Complexity and Overfitting
 
-Chenhongshu Yu (@Ghostbrush) · MSML610 Fall 2026 · Group 25 · [Project issue #1088](https://github.com/gpsaggese/gpsaggese.github.io/issues/1088)
+Chenhongshu Yu (@Ghostbrush) · MSML610 Fall 2026 · Group 25 · [Project issue #1088](https://github.com/gpsaggese/gpsaggese.github.io/issues/1088) · [Research blog](backtesting.blog.md)
 
 How high can the best backtest score by chance, and how much of the
 gain from a wider search carries forward?
