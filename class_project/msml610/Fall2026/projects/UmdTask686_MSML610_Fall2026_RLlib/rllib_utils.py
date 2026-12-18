@@ -626,6 +626,45 @@ def train_dqn(
     return algo, curve
 
 
+def train_ppo(
+    env_config: Dict[str, Any], *, n_iters: int = 60, seed: int = 0
+) -> Tuple[Any, pd.DataFrame]:
+    """
+    Train a PPO agent on `ExecutionEnv` with the env step budget of
+    `train_dqn()`.
+
+    :param env_config: environment parameters overriding `DEFAULT_CONFIG`
+    :param n_iters: training iterations, each sampling 1,000 env steps
+    :param seed: seed of the env runners and the network initialization
+    :return: trained `Algorithm` and the output of `train_algo()`
+    """
+    _LOG.debug(hprint.to_str("env_config n_iters seed"))
+    # Import here, so that the environment and the baselines work without Ray.
+    from ray.rllib.algorithms.ppo import PPOConfig
+    from ray.tune.registry import register_env
+
+    register_env("execution_env", lambda cfg: ExecutionEnv(cfg))
+    config = (
+        PPOConfig()
+        .environment("execution_env", env_config=env_config)
+        .env_runners(num_env_runners=2)
+        .training(
+            lr=3e-4,
+            gamma=1.0,
+            # PPO is on-policy: each iteration samples 50 fresh episodes with
+            # the current policy and fits them in 10 clipped epochs.
+            train_batch_size_per_learner=1000,
+            minibatch_size=100,
+            num_epochs=10,
+        )
+        .debugging(seed=seed)
+    )
+    algo = config.build_algo()
+    curve = train_algo(algo, n_iters)
+    _LOG.debug("return=%s", curve.shape)
+    return algo, curve
+
+
 def plot_learning_curves(curves: Dict[str, pd.DataFrame]) -> None:
     """
     Plot the mean episode return against the env steps sampled.
