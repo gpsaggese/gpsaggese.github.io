@@ -4,7 +4,7 @@ draft: true
 authors:
     - gabebekele
 date: 2026-12-12
-description: "Applied Machine Learning graduate student"
+description: "Learn how to predict NYC Airbnb nightly prices using AutoGluon"
 categories:
     - Machine Learning
     - Data Science
