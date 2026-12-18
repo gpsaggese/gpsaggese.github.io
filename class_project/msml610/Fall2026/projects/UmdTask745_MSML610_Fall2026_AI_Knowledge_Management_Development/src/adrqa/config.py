@@ -19,6 +19,8 @@ GOLD_DIR = SPECS_DIR / "gold"
 REPO_URL = "https://github.com/eclipse-edc/Connector.git"
 SHA = "a66db8963acfecec5a7f3316115f42eaf54c0374"
 RECORD_ROOT = "docs/developer/decision-records/"
+# The original 10 (selected; see specs/01-corpus.md) followed by 20 drawn at
+# random with seed 745 for the held-out evaluation (eval/heldout/).
 RECORDS = [
     "2025-05-28-dataspace-profile-context",
     "2025-07-25-multiple-participant-identifiers",
@@ -30,6 +32,26 @@ RECORDS = [
     "2026-09-24-remove-atomikos",
     "2025-02-07-http-proxy-data-plane-deprecation",
     "2024-10-10-daps-deprecation",
+    "2022-02-14-helm-chart",
+    "2022-07-28-transfer-process-new-state",
+    "2022-09-23-extract-metamodel-and-autodoc",
+    "2023-08-01-default-datasource",
+    "2023-11-09-api-versioning",
+    "2023-11-27-refactor-protocol-services",
+    "2023-12-19-token-handling-refactor",
+    "2024-09-24-sts-accounts-api",
+    "2024-11-19-transformer-version-scheme",
+    "2025-01-21-multiple-protocol-webhooks",
+    "2025-01-28-async-protocol-message-processing",
+    "2025-02-06-object_mutability_and_copying",
+    "2025-04-25-agreement-policy-scope",
+    "2025-07-09-embed-data-plane-selector",
+    "2025-10-22-e2e-testing-improvements",
+    "2026-01-08-inline-data-flow-manager",
+    "2026-01-27-adopt-cel-expressions",
+    "2026-02-10-data-plane-selector-manager-dismission",
+    "2026-06-10-remove-dispatcher-registry",
+    "2026-06-18-lib-module-consolidation",
 ]
 
 load_dotenv(ROOT / ".env")
@@ -55,7 +77,7 @@ def get_settings() -> Settings:
             "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"
         ),
         stale_warn_threshold=float(os.environ.get("STALE_WARN_THRESHOLD", 15)),
-        nli_threshold=float(os.environ.get("NLI_THRESHOLD", 0.5)),
+        nli_threshold=float(os.environ.get("NLI_THRESHOLD", 0.3)),
         router=os.environ.get("ROUTER", "model"),
     )
 
