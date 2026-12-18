@@ -142,28 +142,32 @@ For every run, the rubric also records:
   own or only an earlier script reproduces the predictions.
   \item \textbf{Explainability}: the share of three items present in the output:
   the model choice is explained, a validation score is given, and the
-  important features are listed.
+  important features are listed. AutoGluon and PyCaret write no report, so
+  their items come from the outputs that the harness extracts from them, such
+  as the selected model and its feature importance.
 \end{itemize}
 
-The scorecard combines five components, each scaled to $[0, 1]$ with 1 for the
-best agent:
+The scorecard combines five components, each between 0 and 1, where higher is
+better:
 
 \begin{itemize}
   \item \textbf{Accuracy}: the clean-data metric of each task, min-max scaled
   across agents and averaged over the two tasks.
   \item \textbf{Error handling}: the mean of the share of the 8 faulty runs in
-  which the error was reported and the share in which it was handled.
-  \item \textbf{Code}: the mean reproducibility score.
-  \item \textbf{Explainability}: the mean explainability score.
-  \item \textbf{Cost}: the mean of the scaled log-runtime and the scaled token
-  count, where fewer is better.
+  which the error was reported and the share in which it was handled, without
+  scaling.
+  \item \textbf{Code}: the mean reproducibility score, without scaling.
+  \item \textbf{Explainability}: the mean explainability score, without scaling.
+  \item \textbf{Cost}: the mean of two terms: the log-runtime, min-max scaled
+  across agents, and one minus the ratio of the agent's tokens to the largest
+  token count; fewer seconds and tokens are better.
 \end{itemize}
 
 The final score is a weighted sum of the components, multiplied by 100.
 Table~\ref{tab:weights} lists the five weightings. The
-\emph{project description} weighting uses the example weights of the project
-description~\cite{msml610idea}: 40\% model performance, 30\% code quality,
-20\% explainability and 10\% runtime, with no weight on error handling.
+\emph{without error handling} weighting scores the agents as a conventional
+benchmark would: 40\% model performance, 30\% code quality, 20\%
+explainability and 10\% runtime, with no weight on error handling.
 
 \begin{samepage}
   \begin{table}[H]
@@ -174,7 +178,7 @@ description~\cite{msml610idea}: 40\% model performance, 30\% code quality,
         & \emph{Explainability} & \emph{Cost} \\
       \hline
       With error handling (main) & 0.30 & 0.30 & 0.15 & 0.15 & 0.10 \\
-      Project description & 0.40 & 0.00 & 0.30 & 0.20 & 0.10 \\
+      Without error handling & 0.40 & 0.00 & 0.30 & 0.20 & 0.10 \\
       Accuracy first & 0.60 & 0.10 & 0.10 & 0.10 & 0.10 \\
       Robustness first & 0.20 & 0.50 & 0.10 & 0.10 & 0.10 \\
       Cost first & 0.30 & 0.10 & 0.10 & 0.10 & 0.40 \\

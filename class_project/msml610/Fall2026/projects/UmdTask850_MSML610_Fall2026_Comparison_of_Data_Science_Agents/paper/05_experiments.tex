@@ -49,7 +49,7 @@ the lowest accuracy on both tasks; its clean Taxi run ended without a report.
 
 The costs differ by orders of magnitude. The AutoML tools finish in seconds
 and use no tokens. The two three-agent teams take five to six minutes per run
-and use between 72{,}000 and 89{,}000 tokens, about four to five times the
+and use between 72{,}000 and 89{,}000 tokens, 3.7 to 4.8 times the
 tokens of the single agents, without a better accuracy on Heart.
 
 \begin{figure}[H]
@@ -109,9 +109,11 @@ CrewAI crew \$8.65 on the target leak against \$9.91. On Heart, the AutoGen
 team and the CrewAI crew obtain higher scores on the leak versions than on
 clean data, although they removed the leaked column. Each LLM run writes
 different code and may choose a different model, so part of the variation
-between runs is unrelated to the data version; the single AutoGen agent, for
-instance, obtains a Taxi RMSE of \$12.36 on the train-test leak, which it did
-not handle.
+between runs is unrelated to the data version. For instance, the single
+AutoGen agent obtains a Taxi RMSE of \$12.36 on the train-test leak and a
+Heart ROC AUC of 0.836 on the duplicates version, and the AutoGen team a Taxi
+RMSE of \$12.24 on the duplicates version, against \$8.53, 0.927 and \$7.96
+on clean data.
 
 Three runs are exceptions:
 
@@ -119,9 +121,9 @@ Three runs are exceptions:
   \item \textbf{AutoGen team, Taxi target leak}: the run stopped with a
   ``request too large'' error from the provider, and the submitted predictions
   come from an early script that used the leaked column.
-  \item \textbf{PandasAI, Heart train-test leak}: PandasAI found the overlapping
-  rows but removed them from the test set, which left 18 test rows without a
-  prediction.
+  \item \textbf{PandasAI, Heart train-test leak}: PandasAI found 16 of the 18
+  overlapping rows but removed them from the test set, which left 18 test rows
+  without a prediction, so the run could not be scored.
   \item \textbf{CrewAI crew, Taxi train-test leak}: the run stopped with a
   provider error on a malformed tool call and saved no predictions.
 \end{itemize}
@@ -204,21 +206,23 @@ following number of reports:
 \subsection{Single Agents and Teams}
 \label{sec:exp_teams}
 
-The project description asks for a comparison between a multi-agent pipeline
-and a single agent. Both frameworks were run in the two forms with the same
-model, tool and prompt:
+The study includes two single-versus-team pairs with the same model, tool and
+prompt:
 
 \begin{itemize}
-  \item \textbf{AutoGen}: the single agent reported 2 of the 8 errors and the
+  \item \textbf{AutoGen}: a pair within one framework. The single agent reported 2 of the 8 errors and the
   team 6, with about 4.8 times the tokens (89{,}375 against 18{,}748 per run).
-  \item \textbf{LangGraph and CrewAI}: the single LangGraph agent reported 2
+  \item \textbf{LangGraph and CrewAI}: a pair across two frameworks. The single
+  LangGraph agent reported 2
   errors and the CrewAI crew 7, with about 3.7 times the tokens (71{,}984
   against 19{,}617 per run).
 \end{itemize}
 
-Fig.~\ref{fig:single_vs_team} compares the two pairs. In both frameworks, the
-team with a separate analyst reported three to four times as many errors as
-the single agent.
+Fig.~\ref{fig:single_vs_team} compares the two pairs. In both pairs, the team
+with a separate analyst reported three to four times as many errors as the
+single agent. The gap is larger without the \missing{} versions, which every
+LLM agent reported: on the other 6 faulty runs, the two single agents reported
+0 errors, the AutoGen team 4 and the CrewAI crew 5 (PandasAI also reported 5).
 
 \begin{figure}[H]
   \centering
@@ -226,8 +230,16 @@ the single agent.
   \caption{Errors reported and mean tokens per run of the single agents and the three-agent teams.}
   \label{fig:single_vs_team}
 \end{figure}
- The teams did not improve the
-accuracy on clean data in a consistent way: the AutoGen team obtains a lower
+
+The comparison does not isolate the effect of using several agents. The teams
+include an analyst whose task is to list data issues, and they run with
+different budgets: the AutoGen team stops after 9 messages and keeps only the
+first and the last 6 in its context, while the single AutoGen agent may use up
+to 15 tool iterations. The LangGraph and CrewAI pair also differs in
+framework. The difference may therefore come from the explicit data-checking
+role rather than from the number of agents.
+
+The teams did not improve the accuracy on clean data in a consistent way: the AutoGen team obtains a lower
 Heart ROC AUC and a lower Taxi RMSE than the single AutoGen agent, and the
 CrewAI crew is less accurate than the LangGraph agent on both tasks. These
 comparisons rest on one run per configuration.
@@ -254,15 +266,20 @@ four times longer. The two teams use the most tokens and time.
 
 Table~\ref{tab:scorecard} lists the scores of each agent under the five
 weightings of Table~\ref{tab:weights} (see also Fig.~\ref{fig:scorecard}).
-Each component is scaled across the eight agents.
+The accuracy and cost components are scaled across the eight agents, so a
+small difference in accuracy can become a large difference in score: the
+CrewAI crew has the lowest clean score on both tasks and therefore an accuracy
+component of 0.
 
 \begin{samepage}
   \begin{table}[H]
     \centering
     \footnotesize
     \begin{tabular}{l|r|r|r|r|r|}
-      \emph{Agent} & \emph{With error handling} & \emph{Project description}
-        & \emph{Accuracy first} & \emph{Robustness first} & \emph{Cost first} \\
+      \emph{Agent} & \emph{\makecell{With error\\handling}}
+        & \emph{\makecell{Without error\\handling}}
+        & \emph{\makecell{Accuracy\\first}} & \emph{\makecell{Robustness\\first}}
+        & \emph{\makecell{Cost\\first}} \\
       \hline
       Baseline (scikit-learn) & 54.6 (7) & 74.4 (4) & 72.9 (4) & 43.5 (8) & 77.1 (1) \\
       AutoGluon & 63.9 (1) & 87.6 (1) & 80.5 (2) & 48.9 (5) & 75.9 (2) \\
@@ -286,7 +303,7 @@ The ranking depends on the weighting:
   \item \textbf{Main weighting}: AutoGluon and LangGraph share the first place
   with 63.9, followed by PyCaret with 63.7 and PandasAI with 63.2. A difference
   of 0.7 points between the first four agents is too small to rank them.
-  \item \textbf{Project description}: with no weight on error handling,
+  \item \textbf{Without error handling}:
   AutoGluon and PyCaret lead with 87.6 and LangGraph follows with 83.6, while
   PandasAI and the CrewAI crew rank last. PandasAI loses points because its
   code cannot run on its own and its output gives no validation score or
@@ -301,8 +318,8 @@ the lowest clean accuracy on both tasks and the second-highest cost.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig5_scorecard.png}
-  \caption{Scorecard of each agent under the main and the project-description
-  weightings.}
+  \caption{Scorecard of each agent with and without the error-handling
+  component.}
   \label{fig:scorecard}
 \end{figure}
 
@@ -310,8 +327,8 @@ the lowest clean accuracy on both tasks and the second-highest cost.
 \subsection{Answers to the Research Questions}
 \label{sec:exp_questions}
 
-The results answer the three questions of the project description as
-follows.
+The results answer the three questions of
+Section~\ref{sec:introduction} as follows.
 
 \textbf{Q1: best models, code and insights.} The answer depends on the
 criterion and on the data:
@@ -335,8 +352,7 @@ criterion and on the data:
 
 \textbf{Q2: agent or dataset.} The clean-data ranking changes between the two
 tasks. The rank reversals in Table~\ref{tab:ranks} show that no agent is best
-on both tasks, which is the counterexample that the project description
-anticipates. The ranking also changes with the weighting of the scorecard
+on both tasks. The ranking also changes with the weighting of the scorecard
 (Table~\ref{tab:scorecard}) and, for the baseline and the AutoML tools, with
 the train-test split: their clean scores vary more between seeds than between
 agents (Section~\ref{sec:exp_seeds}). This suggests that a large part of the
@@ -374,9 +390,9 @@ the LangGraph agent explains its model better than the AutoML tools, but
 PandasAI scores 0 and the CrewAI crew scores below them. The clearest value
 that the AutoML tools lack is in data checking and reporting: only the LLM
 agents reported any injected error, and only they handled the duplicates and
-the leaks. This value depends on how the agent is organized: the two teams
-and PandasAI reported most errors, while the two single agents with a generic
-code tool reported only the missing values.
+the leaks. This value depends on the agent: the two teams, which include
+an analyst, and PandasAI reported most errors, while the two single agents
+with a generic code tool reported only the missing values.
 
 % ==============================================================================
 \subsection{Stability across Splits}

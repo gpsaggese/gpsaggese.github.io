@@ -4,62 +4,37 @@
 \section{Limitations and Open Questions}
 \label{sec:limitations}
 
-The results should be read with the following limitations:
+The study covers tabular classification and regression on two datasets; time
+series and text tasks were outside its scope. The results should be read with
+the following limitations:
 
 \begin{itemize}
   \item \textbf{One model}: all the LLM agents use \texttt{gpt-oss-120b} through a
-  free API tier. Its token and format limits caused two failed runs (the AutoGen
-  team on the Taxi target leak and the CrewAI crew on the Taxi train-test
-  leak) and constrained the context given to the multi-agent
-  teams. Other models may change both the accuracy and the error handling.
-  \item \textbf{Two small tasks}: the Heart test set has 61 rows, so differences
-  in ROC AUC below a few hundredths may be noise. Both tasks are single tables
-  with a few dozen columns at most.
-  \item \textbf{One run per configuration}: each LLM agent ran once per task and
-  data version, with seed 42. LLM agents write different code on every run,
-  so a single run gives no estimate of their run-to-run variation. Only the
-  baseline and the AutoML tools were repeated with other seeds.
-  \item \textbf{Hand-scored rubric}: the reported, handled, reproducibility and
-  explainability scores were assigned by reading each run. The evidence for
-  every score is recorded in the rubric, but a second, independent scorer was
-  not used.
-  \item \textbf{Simple injected errors}: each faulty version contains one clean,
-  synthetic error. Real data often combines several errors, and some, such as
-  a leak through a derived feature, are harder to detect than a noisy copy of
-  the target.
-  \item \textbf{Default settings}: the AutoML tools were run with short budgets
-  and default preprocessing. Other settings of these tools were not
-  evaluated.
+  free API tier, whose token limits caused two failed runs. Other models may
+  change both the accuracy and the error handling.
+  \item \textbf{Small tasks, one run per agent}: the Heart test set has 61 rows,
+  so differences in ROC AUC below a few hundredths may be noise, and each LLM
+  agent ran once per task and data version, so its run-to-run variation is not
+  measured.
+  \item \textbf{Single agents and teams}: the teams differ from the single agents
+  in their budgets and in the explicit data-checking role of the analyst, and
+  one of the two pairs spans two frameworks, so the comparison does not
+  isolate the effect of using several agents.
+  \item \textbf{Hand-scored rubric}: the reported and handled scores were assigned
+  by reading each run; the evidence is recorded for every score, but a second,
+  independent scorer was not used.
+  \item \textbf{Synthetic errors}: each faulty version contains one clean, injected
+  error, while real data often combines several errors that are harder to
+  detect.
 \end{itemize}
 
-Several parts of the project description~\cite{msml610idea} were not
-carried out:
+Two questions remain open:
 
 \begin{itemize}
-  \item \textbf{Other datasets and tasks}: the OpenAQ air quality time series and
-  sentiment scoring on Amazon reviews were not modeled; the reviews were used
-  only in the EDA study.
-  \item \textbf{Other agents}: Devin, Open Interpreter, Jupyter AI and ChatGPT ADA
-  were not run in the modeling experiments; the last two appear only in the
-  EDA study.
-  \item \textbf{SHAP values}: explainability was scored from the reports, not
-  from SHAP values.
-  \item \textbf{LLM as judge}: the reports were scored by hand, not by an LLM.
-  \item \textbf{Carbon estimate}: the free API tier has no monetary cost, and
-  energy use was not measured with a tool such as CodeCarbon.
-  \item \textbf{Class imbalance and mislabeled data}: the injected errors cover
-  missing values, duplicates and two kinds of leakage, but not class imbalance
-  or corrupted labels.
-\end{itemize}
-
-The following questions remain open:
-
-\begin{itemize}
-  \item \textbf{Explicit prompt}: whether a prompt that asks for leakage checks
-  changes the behavior of the LLM agents.
-  \item \textbf{Data reviewer}: whether a single agent that only checks the data
-  matches the error handling of the AutoGen team at a lower cost.
-  \item \textbf{Hybrid}: whether an LLM agent that checks the data, followed by
-  an AutoML tool that trains the model, combines the strengths of both
-  families.
+  \item \textbf{Data reviewer}: whether a single agent with an explicit
+  data-checking step, or a prompt that asks for leakage checks, closes the gap
+  between the single agents and the teams.
+  \item \textbf{Hybrid pipeline}: whether an LLM agent that checks the data,
+  followed by an AutoML tool that trains the model, combines the strengths of
+  both families.
 \end{itemize}

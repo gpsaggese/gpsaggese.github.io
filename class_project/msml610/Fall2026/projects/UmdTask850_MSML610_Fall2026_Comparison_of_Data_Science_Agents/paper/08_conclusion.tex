@@ -16,8 +16,10 @@ values.
 
 No agent ranked first on both tasks, and the clearest value of the LLM agents over
 the AutoML tools appeared in data checking rather than in accuracy. In both
-agent frameworks, a team with a separate analyst reported more errors than a
-single agent, at about four times the token cost. The results suggest that clean-data accuracy alone is not a sufficient
+single-versus-team pairs, a team with a separate analyst reported more errors
+than a single agent, at 3.7 to 4.8 times the token cost, although the teams
+also differ from the single agents in their budgets and in the explicit
+data-checking role of the analyst. The results suggest that clean-data accuracy alone is not a sufficient
 criterion for choosing a data science agent: under the weighting that ignores
 error handling the AutoML tools rank first, and under a weighting that
 emphasizes it PandasAI ranks first. The setup has the limitations of

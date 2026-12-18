@@ -49,99 +49,12 @@ the main experiments.
 \end{samepage}
 
 % ==============================================================================
-\subsection{Rubric and Grades}
-\label{sec:eda_grades}
-
-The rubric has ten criteria worth one point each, listed in
-Table~\ref{tab:eda}. Two of them concern reproducibility:
-
-\begin{itemize}
-  \item \textbf{Manually reproducible}: the tool shows its code.
-  \item \textbf{Internally reproducible}: the tool picks the same statistics and
-  graphs when prompted again.
-\end{itemize}
-
-Partial credit is given as follows:
-
-\begin{itemize}
-  \item \textbf{Per-dataset criteria}: most criteria, such as basic statistics
-  and missing values, earn 0.25 points for each dataset where the tool meets
-  them.
-  \item \textbf{Groups by target}: 0.5 points for the two Heart Disease datasets
-  together and 0.5 points for the reviews dataset.
-  \item \textbf{Concise}: 0.5 points when the only redundancy is tables with
-  empty cells, and 0 for any other redundant output.
-  \item \textbf{Internally reproducible}: no partial credit.
-\end{itemize}
-
-
-ChatGPT ADA received a bonus half point for missing values, because it
-flagged zeros that may be placeholders for missing values.
-
-\begin{samepage}
-  \begin{table}[H]
-    \centering
-    \footnotesize
-    \begin{tabular}{l|r|r|r|}
-      \emph{Criterion} & \emph{PandasAI} & \emph{Jupyter AI} & \emph{ChatGPT ADA} \\
-      \hline
-      Basic statistics & 1 & 1 & 1 \\
-      Groups by target & 0.5 & 0.5 & 1 \\
-      Missing values & 1 & 1 & 1.5 \\
-      Concise & 0.5 & 0 & 0 \\
-      Easy to read & 1 & 1 & 1 \\
-      Useful graphs & 1 & 1 & 1 \\
-      Appropriate graphs & 1 & 1 & 1 \\
-      Easy to read graphs & 1 & 1 & 0.75 \\
-      Manually reproducible & 1 & 1 & 0.75 \\
-      Internally reproducible & 0 & 1 & 1 \\
-      \hline
-      \textbf{Total (out of 10)} & \textbf{8} & \textbf{8.5} & \textbf{9} \\
-      \hline
-    \end{tabular}
-    \caption{EDA grades of three AI tools.}
-    \label{tab:eda}
-  \end{table}
-\end{samepage}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.85\linewidth]{figures/fig9_eda_grades.png}
-  \caption{EDA grade of each tool for each rubric criterion.}
-  \label{fig:eda_grades}
-\end{figure}
-
-Fig.~\ref{fig:eda_grades} compares the grades criterion by criterion. The
-three tools obtain similar totals and lose points on different criteria.
-Their outputs also differ in form:
-
-\begin{itemize}
-  \item \textbf{PandasAI} returns one summary table and one panel of three to six
-  graphs per dataset. It needed extra prompting to produce graphs, its code is
-  not placed in a notebook cell, which makes it harder to reuse, and it did not
-  pick the same analysis when prompted again.
-  \item \textbf{Jupyter AI} generates a notebook cell that prints the data types,
-  the first rows, summary statistics, missing values per column and the number
-  of duplicate rows, followed by distributions, plots by the label where
-  there is one, and a correlation matrix. It does not see the data, so its code cannot account for
-  the specific features, and its generated cell contains Markdown that must be
-  commented out before it runs; the Markdown always has the same format, so
-  this cleaning step can be automated.
-  \item \textbf{ChatGPT ADA} writes a structured report of 12 to 14 sections per
-  dataset, from a data overview to outlier detection, recommended
-  preprocessing and a conclusion, and for most datasets it includes Python
-  code that reproduces part of the analysis. It runs in the browser instead of a notebook. Much of its
-  length explains concepts that a data scientist already knows, which is why
-  it scores 0 for concision. On the reviews dataset it also analyzed the text,
-  with word frequencies, common themes and suggested text preprocessing.
-\end{itemize}
-
-% ==============================================================================
 \subsection{Data-Quality Issues Found}
 \label{sec:eda_issues}
 
-The rubric grades the presentation of the EDA. Since the main experiments ask
-whether agents notice problems in the data, Table~\ref{tab:eda_issues} lists
+Since the main experiments ask whether agents notice problems in the data, the
+first question is which data-quality issues each tool reports.
+Table~\ref{tab:eda_issues} lists
 the data-quality issues that appear in the four datasets and whether each
 tool's output reports them. A ``no'' means that the issue is not stated in the
 output shown in \texttt{Grading.pdf}.
@@ -215,6 +128,82 @@ The rows of Table~\ref{tab:eda_issues} are based on the following outputs:
   to 4 rather than the usual 1 to 5, and that they may have been re-encoded.
 \end{itemize}
 
+
+% ==============================================================================
+\subsection{Presentation Grades}
+\label{sec:eda_grades}
+
+The grading also scores the presentation of each output, with ten criteria
+worth one point each, listed in
+Table~\ref{tab:eda}. Two of them concern reproducibility:
+
+\begin{itemize}
+  \item \textbf{Manually reproducible}: the tool shows its code.
+  \item \textbf{Internally reproducible}: the tool picks the same statistics and
+  graphs when prompted again.
+\end{itemize}
+
+Most criteria give partial credit per dataset, and internal reproducibility
+has none. ChatGPT ADA received a bonus half point for missing values, because it
+flagged zeros that may be placeholders for missing values.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \begin{tabular}{l|r|r|r|}
+      \emph{Criterion} & \emph{PandasAI} & \emph{Jupyter AI} & \emph{ChatGPT ADA} \\
+      \hline
+      Basic statistics & 1 & 1 & 1 \\
+      Groups by target & 0.5 & 0.5 & 1 \\
+      Missing values & 1 & 1 & 1.5 \\
+      Concise & 0.5 & 0 & 0 \\
+      Easy to read & 1 & 1 & 1 \\
+      Useful graphs & 1 & 1 & 1 \\
+      Appropriate graphs & 1 & 1 & 1 \\
+      Easy to read graphs & 1 & 1 & 0.75 \\
+      Manually reproducible & 1 & 1 & 0.75 \\
+      Internally reproducible & 0 & 1 & 1 \\
+      \hline
+      \textbf{Total (out of 10)} & \textbf{8} & \textbf{8.5} & \textbf{9} \\
+      \hline
+    \end{tabular}
+    \caption{EDA grades of three AI tools.}
+    \label{tab:eda}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig9_eda_grades.png}
+  \caption{EDA grade of each tool for each rubric criterion.}
+  \label{fig:eda_grades}
+\end{figure}
+
+Fig.~\ref{fig:eda_grades} compares the grades criterion by criterion. The
+three tools obtain similar totals and lose points on different criteria.
+Their outputs also differ in form:
+
+\begin{itemize}
+  \item \textbf{PandasAI} returns one summary table and one panel of three to six
+  graphs per dataset. It needed extra prompting to produce graphs, its code is
+  not placed in a notebook cell, which makes it harder to reuse, and it did not
+  pick the same analysis when prompted again.
+  \item \textbf{Jupyter AI} generates a notebook cell that prints the data types,
+  the first rows, summary statistics, missing values per column and the number
+  of duplicate rows, followed by distributions, plots by the label where
+  there is one, and a correlation matrix. It does not see the data, so its code cannot account for
+  the specific features, and its generated cell contains Markdown that must be
+  commented out before it runs; the Markdown always has the same format, so
+  this cleaning step can be automated.
+  \item \textbf{ChatGPT ADA} writes a structured report of 12 to 14 sections per
+  dataset, from a data overview to outlier detection, recommended
+  preprocessing and a conclusion, and for most datasets it includes Python
+  code that reproduces part of the analysis. It runs in the browser instead of a notebook. Much of its
+  length explains concepts that a data scientist already knows, which is why
+  it scores 0 for concision. On the reviews dataset it also analyzed the text,
+  with word frequencies, common themes and suggested text preprocessing.
+\end{itemize}
 
 % ==============================================================================
 \subsection{Relation to the Main Experiments}

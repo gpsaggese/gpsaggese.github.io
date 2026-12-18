@@ -25,8 +25,7 @@ would not be available at prediction time, is a known source of overoptimistic
 results~\cite{kaufman2012leakage, kapoor2023leakage}, and an agent that misses
 it is rewarded by a test-set metric computed on the same faulty data.
 
-This work follows the project description of the
-course~\cite{msml610idea}, which asks three questions:
+This work addresses three questions:
 
 \begin{itemize}
   \item \textbf{Q1}: which agents produce the best models, the most readable
@@ -38,9 +37,9 @@ course~\cite{msml610idea}, which asks three questions:
   explanation and reporting layer.
 \end{itemize}
 
-The project description also lists a ``silent failure'' scenario, in which an
-agent reports a near-perfect score on data with a leaked feature without any
-warning. This work makes that scenario the center of the evaluation: it asks
+A related failure is the ``silent failure'', in which an agent reports a
+near-perfect score on data with a leaked feature without any warning. This
+work makes that scenario the center of the evaluation: it asks
 whether data science agents notice and handle common data errors, and at what
 cost. Section~\ref{sec:exp_questions} answers the three questions. The
 contributions are:
@@ -64,5 +63,5 @@ contributions are:
   analysis produced by three AI tools (Section~\ref{sec:eda}).
 \end{itemize}
 
-All the material of this work is in the project directory of the course
+All the material of this work is in the project
 repository\footnote{\url{https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents}}.

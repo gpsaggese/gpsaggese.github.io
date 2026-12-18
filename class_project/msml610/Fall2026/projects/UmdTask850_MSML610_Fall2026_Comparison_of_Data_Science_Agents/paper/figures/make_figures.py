@@ -222,3 +222,23 @@ _style(ax)
 handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors]
 _save(fig, "fig9_eda_grades.png", "EDA grades per criterion (totals: 8, 8.5 and 9 out of 10)",
       handles, list(grades))
+
+# =============================================================================
+# Figure 5 (redrawn): scorecard with and without the error-handling component.
+# Source: results/runs.csv and results/rubric.csv, as computed above.
+# =============================================================================
+
+fig, ax = plt.subplots(figsize=(6.5, 3.4))
+dsautils._hbars(
+    ax,
+    [_LABELS[a] for a in card.index],
+    [
+        ("With error handling (main)", list(scores["with_error_handling"])),
+        ("Without error handling", list(scores["idea_page"])),
+    ],
+    ".0f",
+    "Weighted score (0-100)",
+)
+ax.set_xlim(0, 100)
+handles, names = ax.get_legend_handles_labels()
+_save(fig, "fig5_scorecard.png", "Overall scorecard", handles, names)
