@@ -1,0 +1,48 @@
+% ##############################################################################
+\section{Introduction}
+\label{sec:intro}
+
+Benchmarks for AI agents now cover several kinds of work:
+
+\begin{itemize}
+  \item \textbf{Software engineering}: SWE-bench \cite{jimenez2024swebench}.
+  \item \textbf{General assistance with tools}: GAIA \cite{mialon2023gaia}.
+  \item \textbf{Machine learning engineering}: MLE-bench
+    \cite{chan2024mlebench}.
+  \item \textbf{Data science}: DSBench \cite{jing2024dsbench}.
+\end{itemize}
+
+Each benchmark publishes its own leaderboard, with its own metric, splits and
+model naming. Choosing a model for data science work therefore requires
+reading several leaderboards that were not designed to be compared.
+
+This study addresses three research questions:
+
+\begin{itemize}
+  \item \textbf{RQ1}: for models that appear on several leaderboards, do the
+    benchmarks rank them the same way?
+  \item \textbf{RQ2}: within one benchmark, are rankings stable from easy to
+    hard tasks?
+  \item \textbf{RQ3}: can a published result be reproduced with free resources
+    only?
+\end{itemize}
+
+The contributions are:
+
+\begin{itemize}
+  \item \textbf{Unified table}: an offline table of published results for four
+    benchmarks, with a source URL, revision and retrieval date for every row
+    (Section~\ref{sec:data}).
+  \item \textbf{Alias map and taxonomy}: a benchmark-scoped model alias map and
+    a taxonomy of nine data science benchmarks (Section~\ref{sec:data}).
+  \item \textbf{Rank analysis}: rank correlations with bootstrap intervals
+    across and within benchmarks (Sections~\ref{sec:method}
+    and~\ref{sec:results}).
+  \item \textbf{Reproducibility audit}: a resumable, quota-aware run of 20 GAIA
+    questions scored with the official scorer, compared with the published
+    score (Section~\ref{sec:results_audit}).
+\end{itemize}
+
+All code, data snapshots and notebooks are in the project directory
+(Section~\ref{sec:code}), and every number in this paper is computed from the
+committed files.
