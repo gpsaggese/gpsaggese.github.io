@@ -57,15 +57,10 @@ def _compare(
 
 
 @st.cache_data
-def _curve_over_n(
-    member_p: float, rho: float, max_n: int, *, num_points: int = 60
-) -> pd.DataFrame:
-    # Space the sizes evenly on a log axis from 1 to `max_n`, then round each to
-    # the nearest odd number (even sizes zigzag because ties are coin flips).
-    raw = np.geomspace(1, max_n, num_points)
-    sizes = 2 * np.round((raw - 1) / 2).astype(int) + 1
-    largest_odd = max_n if max_n % 2 else max_n - 1
-    sizes = np.unique(np.minimum(sizes, largest_odd))
+def _curve_over_n(member_p: float, rho: float, max_n: int) -> pd.DataFrame:
+    # Use every odd size from 1 to `max_n` (even sizes zigzag because ties are
+    # coin flips).
+    sizes = np.arange(1, max_n + 1, 2)
     acc = [cmte.majority_accuracy(int(k), member_p, rho) for k in sizes]
     return pd.DataFrame({"n": sizes, "committee": acc})
 
@@ -137,21 +132,23 @@ else:
 # Sweeps
 # #############################################################################
 
+# Show the sizes up to 101, or up to twice the best size of the cost chart below
+# if that is larger, so that the best size is always on the charts.
+best_n, best_qpt = _optimal_size(member_p, rho, time_per_member)
+max_shown_n = max(101, 2 * best_n + 1)
+
 left, right = st.columns(2)
 
 with left:
     st.subheader("Accuracy vs. committee size")
-    by_n = _curve_over_n(member_p, rho, 10_000)
+    by_n = _curve_over_n(member_p, rho, max_shown_n)
     by_n["solo expert"] = expert_p
-    # `st.line_chart` has no log scale, so draw the chart with Altair.
     by_n_long = by_n.melt("n", var_name="decision-maker", value_name="accuracy")
     chart = (
         alt.Chart(by_n_long)
-        .mark_line(point=True, strokeWidth=2)
+        .mark_line(strokeWidth=2)
         .encode(
-            x=alt.X(
-                "n:Q", scale=alt.Scale(type="log"), title="committee size n"
-            ),
+            x=alt.X("n:Q", title="committee size n"),
             y=alt.Y("accuracy:Q", scale=alt.Scale(zero=False), title="accuracy"),
             color=alt.Color("decision-maker:N", title=None),
             # Dash the expert's line so the series differ by more than color.
@@ -164,9 +161,7 @@ with left:
         )
     )
     st.altair_chart(chart, use_container_width=True)
-    st.caption(
-        f"Odd sizes n = 1 to 9,999 (log scale), at rho = {rho:.2f}."
-    )
+    st.caption(f"Odd sizes n = 1 to {max_shown_n}, at rho = {rho:.2f}.")
 
 with right:
     st.subheader("Accuracy vs. error correlation")
@@ -182,8 +177,7 @@ with right:
 st.subheader("Quality per unit time")
 st.caption(
     f"Decision time grows linearly with group size: T(n) = 1 + {time_per_member}"
-    " * n. Quality per unit time is accuracy / T(n); the solo expert takes "
-    "T(1)."
+    " * n. Quality per unit time is accuracy / T(n)."
 )
 
 
@@ -191,49 +185,27 @@ def _decision_time(k: int) -> float:
     return cmte.decision_time(k, time_per_member=time_per_member)
 
 
-expert_qpt = expert_p / _decision_time(1)
 committee_qpt = res["committee_exact"] / _decision_time(n)
-best_n, best_qpt = _optimal_size(member_p, rho, time_per_member)
 
-qcol1, qcol2, qcol3 = st.columns(3)
-qcol1.metric("Solo expert", f"{expert_qpt:.3f}")
+qcol1, qcol2 = st.columns(2)
+qcol1.metric(f"Committee (n={n})", f"{committee_qpt:.3f}")
 qcol2.metric(
-    f"Committee (n={n})",
-    f"{committee_qpt:.3f}",
-    delta=f"{committee_qpt - expert_qpt:+.3f} vs expert",
-)
-qcol3.metric(
     "Best committee size",
     f"n = {best_n}",
-    delta=f"{best_qpt - expert_qpt:+.3f} vs expert",
     help=f"Quality per unit time at n = {best_n}: {best_qpt:.3f}",
 )
 
 # Reuse the accuracy sweep and divide by each size's decision time.
-by_n_qpt = pd.DataFrame(
-    {
-        "n": by_n["n"],
-        "committee": by_n["committee"] / by_n["n"].map(_decision_time),
-        "solo expert": expert_qpt,
-    }
-)
-by_n_qpt_long = by_n_qpt.melt(
-    "n", var_name="decision-maker", value_name="quality per unit time"
-)
-x_log = alt.X("n:Q", scale=alt.Scale(type="log"), title="committee size n")
-qpt_lines = (
-    alt.Chart(by_n_qpt_long)
+qpt = by_n["committee"] / by_n["n"].map(_decision_time)
+by_n_qpt = pd.DataFrame({"n": by_n["n"], "quality per unit time": qpt})
+x_n = alt.X("n:Q", title="committee size n")
+qpt_line = (
+    alt.Chart(by_n_qpt)
     .mark_line(strokeWidth=2)
     .encode(
-        x=x_log,
+        x=x_n,
         y=alt.Y("quality per unit time:Q", title="accuracy / T(n)"),
-        color=alt.Color("decision-maker:N", title=None),
-        strokeDash=alt.StrokeDash("decision-maker:N", legend=None),
-        tooltip=[
-            "decision-maker:N",
-            "n:Q",
-            alt.Tooltip("quality per unit time:Q", format=".3f"),
-        ],
+        tooltip=["n:Q", alt.Tooltip("quality per unit time:Q", format=".3f")],
     )
 )
 # Mark the best committee size.
@@ -248,7 +220,7 @@ best_point = (
     alt.Chart(best)
     .mark_point(size=90, filled=True, color="black")
     .encode(
-        x=x_log,
+        x=x_n,
         y="quality per unit time:Q",
         tooltip=["n:Q", alt.Tooltip("quality per unit time:Q", format=".3f")],
     )
@@ -256,8 +228,8 @@ best_point = (
 best_label = best_point.mark_text(align="left", dx=8, dy=-8).encode(
     text="label:N"
 )
-st.altair_chart(qpt_lines + best_point + best_label, use_container_width=True)
+st.altair_chart(qpt_line + best_point + best_label, use_container_width=True)
 st.caption(
-    f"Odd sizes n = 1 to 9,999 (log scale), at rho = {rho:.2f}. The best size "
-    "is searched over every odd n."
+    f"Odd sizes n = 1 to {max_shown_n}, at rho = {rho:.2f}. The best size is "
+    "searched over every odd n."
 )

@@ -125,11 +125,43 @@ def _summary(*args) -> Dict[str, object]:
 
 @st.cache_data
 def _accuracy_by_round(
-    args: Tuple, num_rounds: int, num_trials: int, seed: int
-) -> np.ndarray:
+    n: int,
+    member_p: float,
+    leader_p: float,
+    social_weight: float,
+    rho: float,
+    trust: str,
+    num_rounds: int,
+    num_trials: int,
+    seed: int,
+) -> pd.DataFrame:
+    """
+    Estimate every topology's majority-vote accuracy after each round.
+
+    :return: one row per round and topology, round 0 first
+    """
     rng = np.random.default_rng(seed)
-    acc = _group(*args).accuracy_by_round(num_rounds, num_trials, rng)
-    return acc
+    rows = []
+    signals = None
+    for topology in dgrt.TOPOLOGIES:
+        group = _group(
+            n, member_p, leader_p, topology, social_weight, rho, trust
+        )
+        # The signals depend on the agents and not on the topology: score the
+        # three topologies on the same draws so that they differ only by the
+        # discussion. Round 0 is then identical for all of them.
+        if signals is None:
+            signals = group.draw_signals(num_trials, rng)
+        path = group.discuss(signals, num_rounds)
+        num_correct = (path > 0).sum(axis=2)
+        # A tie counts as half a correct decision.
+        decisions = np.where(2 * num_correct == n, 0.5, 2 * num_correct > n)
+        for rnd, round_acc in enumerate(decisions.mean(axis=1)):
+            rows.append(
+                {"round": rnd, "topology": topology, "accuracy": round_acc}
+            )
+    by_round = pd.DataFrame(rows)
+    return by_round
 
 
 @st.cache_data
@@ -191,7 +223,19 @@ def _accuracy_by_size(
 
 
 summary = _summary(*group_args)
-acc = _accuracy_by_round(group_args, num_rounds, num_trials, int(seed))
+by_round = _accuracy_by_round(
+    n,
+    member_p,
+    leader_p,
+    social_weight,
+    rho,
+    trust,
+    num_rounds,
+    num_trials,
+    int(seed),
+)
+# The selected topology's curve, for the headline numbers.
+acc = by_round.loc[by_round["topology"] == topology, "accuracy"].to_numpy()
 
 # #############################################################################
 # Headline numbers
@@ -446,38 +490,61 @@ left, right = st.columns(2)
 
 with left:
     st.subheader("Accuracy vs. discussion rounds")
-    curve = pd.DataFrame(
-        {
-            "round": np.arange(num_rounds + 1),
-            "majority vote": acc,
-            "consensus limit": summary["consensus"],
-            "optimal pooling": summary["optimal"],
-            "solo expert": expert_p,
-        }
-    ).melt("round", var_name="series", value_name="accuracy")
+    # Draw the selected topology bold and the others faint, as in the chart of
+    # quality per unit time.
+    is_selected_round = alt.datum.topology == topology
+    y_acc = alt.Y("accuracy:Q", scale=alt.Scale(zero=False), title="accuracy")
     learning = (
-        alt.Chart(curve)
-        .mark_line(strokeWidth=2)
+        alt.Chart(by_round)
+        .mark_line()
         .encode(
             x=alt.X("round:Q", title="round"),
-            y=alt.Y("accuracy:Q", scale=alt.Scale(zero=False), title="accuracy"),
-            color=alt.Color("series:N", title=None),
-            # Dash the constant benchmarks so they differ by more than color.
-            strokeDash=alt.condition(
-                alt.datum.series == "majority vote",
-                alt.value([1, 0]),
-                alt.value([5, 4]),
+            y=y_acc,
+            color=alt.Color(
+                "topology:N",
+                scale=alt.Scale(
+                    domain=list(_TOPOLOGY_COLORS),
+                    range=list(_TOPOLOGY_COLORS.values()),
+                ),
+                legend=alt.Legend(title=None, orient="bottom"),
+            ),
+            strokeWidth=alt.condition(
+                is_selected_round, alt.value(3), alt.value(1.5)
+            ),
+            opacity=alt.condition(
+                is_selected_round, alt.value(1.0), alt.value(0.6)
             ),
             tooltip=[
-                "series:N",
+                "topology:N",
                 "round:Q",
                 alt.Tooltip("accuracy:Q", format=".1%"),
             ],
         )
     )
-    st.altair_chart(learning, width="stretch")
+    # The solo expert does not discuss, so its accuracy is the same every round.
+    expert_line = (
+        alt.Chart(pd.DataFrame({"accuracy": [expert_p]}))
+        .mark_rule(strokeDash=[5, 4], color="gray")
+        .encode(y=y_acc)
+    )
+    expert_text = (
+        alt.Chart(
+            pd.DataFrame(
+                {
+                    "accuracy": [expert_p],
+                    "round": [num_rounds],
+                    "label": ["solo expert"],
+                }
+            )
+        )
+        .mark_text(align="right", dy=-8, color="gray")
+        .encode(x="round:Q", y=y_acc, text="label:N")
+    )
+    st.altair_chart(learning + expert_line + expert_text, width="stretch")
     st.caption(
-        "Round 0 is simultaneous voting. Dashed lines are exact benchmarks."
+        "Round 0 is simultaneous voting, so the three topologies start at the "
+        "same accuracy and differ only by how they discuss. The selected "
+        "topology is bold; the dashed line is the solo expert."
     )
 
 with right:
