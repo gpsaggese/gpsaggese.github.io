@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.6
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -14,7 +14,7 @@
 # ---
 
 # %% [markdown]
-# # Preference Optimization of Cautious Investment Answers
+# # Direct Preference Optimization of Cautious Investment Answers
 #
 # - This notebook tells the full story of the project, from a first naive reward
 #   to the final model, using only saved result files
