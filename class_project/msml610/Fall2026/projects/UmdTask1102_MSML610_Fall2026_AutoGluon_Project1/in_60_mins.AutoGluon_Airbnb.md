@@ -4,7 +4,7 @@ draft: true
 authors:
     - gabebekele
 date: 2026-12-12
-description:
+description: "Applied Machine Learning graduate student"
 categories:
     - Machine Learning
     - Data Science

@@ -158,7 +158,7 @@ The API notebook introduces the main methods used throughout the tutorial:
 | `.feature_importance()` | Calculate permutation feature importance. |
 | `TabularPredictor.load()` | Reload a saved predictor. |
 
-The example uses synthetic nightly prices based on room type, borough, and minimum nights. It concludes with a model-reloading demonstration and checkpoint questions.
+The example generates synthetic nightly prices based on room type, borough, and random noise, with minimum nights included as an additional input feature. It concludes with a model-reloading demonstration and checkpoint questions.
 
 ### 2. [NYC Airbnb Hands-on Example](autogluon.example.ipynb) (approximately 40 minutes)
 
