@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from cisco_quick_lib import parse_timings
+from lib.cisco_quick_lib import parse_timings
 
 
 def main():

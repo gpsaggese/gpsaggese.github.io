@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Agent & Recall & Line & Strict & CWE acc. & Paired \\
+\midrule
+Bandit & 0.38 & 0.31 & 0.22 & 0.70 & 0.19 \\
+Semgrep & 0.28 & 0.28 & 0.22 & 0.78 & 0.19 \\
+Cisco quick & 0.47 & 0.41 & 0.38 & 0.92 & 0.19 \\
+gpt-oss-120b (plain prompt) & 0.84 & 0.75 & 0.66 & 0.88 & 0.38 \\
+Vulnhuntr & 0.47 & -- & -- & -- & 0.24 \\
+VulnLLM-R & 0.34 & -- & -- & -- & 0.29 \\
+VulnLLM-R +line & 0.44 & -- & -- & -- & 0.33 \\
+Qwen3.5-4B (single call) & 0.53 & 0.41 & 0.12 & 0.31 & 0.29 \\
+Qwen3.5-9B (single call) & 0.91 & 0.69 & 0.41 & 0.59 & 0.10 \\
+LangGraph Qwen3.5-4B (CoT+FS) & 0.72 & 0.59 & 0.12 & 0.21 & 0.57 \\
+LangGraph Qwen3.5-9B (CoT) & 0.65 & 0.61 & 0.48 & 0.79 & 0.52 \\
+RepoAudit & 0.12 & 0.03 & 0.00 & 0.00 & 0.10 \\
+\bottomrule
+\end{tabular}

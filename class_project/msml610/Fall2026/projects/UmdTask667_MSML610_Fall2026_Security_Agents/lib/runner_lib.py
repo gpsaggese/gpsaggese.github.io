@@ -8,7 +8,7 @@ Every runner:
 
 Import as:
 
-import runner_lib as runlib
+from lib import runner_lib as runlib
 """
 
 import argparse
@@ -22,8 +22,8 @@ import pandas as pd
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 
-import benchmark_lib as benlib
-import findings_lib as finlib
+from lib import benchmark_lib as benlib
+from lib import findings_lib as finlib
 
 _LOG = logging.getLogger(__name__)
 

@@ -15,7 +15,7 @@ stop cleanly and resume from their caches later.
 
 Import as:
 
-import rate_limit_lib as ratlib
+from lib import rate_limit_lib as ratlib
 """
 
 import datetime

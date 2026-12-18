@@ -4,7 +4,7 @@ import json
 import os
 import re
 
-import findings_lib as finlib
+from lib import findings_lib as finlib
 
 
 def extract_remediation(text):

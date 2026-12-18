@@ -8,7 +8,7 @@ vulnerability types, but no line number, so findings use
 
 Import as:
 
-import vulnhuntr_lib as vullib
+from lib import vulnhuntr_lib as vullib
 """
 
 import json
@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 
 import helpers.hdbg as hdbg
 
-import findings_lib as finlib
+from lib import findings_lib as finlib
 
 _LOG = logging.getLogger(__name__)
 

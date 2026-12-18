@@ -7,7 +7,7 @@ a rate limit can be restarted without paying for the same request twice.
 
 Import as:
 
-import llm_lib as llmlib
+from lib import llm_lib as llmlib
 """
 
 import hashlib
@@ -23,8 +23,8 @@ import openai
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 
-import findings_lib as finlib
-import rate_limit_lib as ratlib
+from lib import findings_lib as finlib
+from lib import rate_limit_lib as ratlib
 
 _LOG = logging.getLogger(__name__)
 

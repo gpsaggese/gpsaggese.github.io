@@ -10,7 +10,7 @@ Scoring works at two levels:
 
 Import as:
 
-import scoring_lib as scolib
+from lib import scoring_lib as scolib
 """
 
 import logging
@@ -21,7 +21,7 @@ import pandas as pd
 
 import helpers.hdbg as hdbg
 
-import findings_lib as finlib
+from lib import findings_lib as finlib
 
 _LOG = logging.getLogger(__name__)
 
