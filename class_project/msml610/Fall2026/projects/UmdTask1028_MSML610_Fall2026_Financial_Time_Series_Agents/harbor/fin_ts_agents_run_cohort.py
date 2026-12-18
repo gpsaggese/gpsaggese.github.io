@@ -878,6 +878,13 @@ def summarize_job(job_dir: str) -> Dict[str, Any]:
             for name in names:
                 path = os.path.join(dir_path, name)
                 rel = os.path.relpath(path, os.path.join(trial_dir, "artifacts"))
+                if os.path.islink(path):
+                    # Never follow a link that an agent submitted (`D39`): it
+                    # can point to a path that is missing on the host (`D93`).
+                    files.append(
+                        {"path": "/" + rel, "link_to": os.readlink(path)}
+                    )
+                    continue
                 files.append({"path": "/" + rel, "bytes": os.path.getsize(path)})
     return {
         "n_trials": 1,

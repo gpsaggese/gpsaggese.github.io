@@ -2239,3 +2239,37 @@
     start if a frozen file differs from it
 - **Status**: frozen by the coordinator on 2026-12-18 under the user's
   authorization of the same day
+
+### `D93` (Deviation: the trial summary no longer follows submitted links)
+
+- **Event**: the runner paused at slot 2, `x2.fts01a.A7i16.a1`, at
+  2026-12-18T08:27:48Z with `needs_inspection`
+  - Harbor finished and graded the trial: `AgentTimeoutError` at 600 s, reward
+    0, 1 of 9 tests passed; isolation was seen and correct
+  - The agent left `/app/solution/solve.py` as a link to the absolute path
+    `/app/solution/solve.sh`, a 12-byte script holding only `#!/bin/bash`
+  - The verifier never saw the link: its copy report lists only `solve.sh`, so
+    `T1` failed on "solve.py is missing", as the untrusted-file rule `D39`
+    intends
+  - The host-side summary step of `fin_ts_agents_run_cohort.py` then crashed:
+    `summarize_job` called `os.path.getsize` on the link, which points to a
+    path that does not exist on the host
+- **Decision**: a deviation from the frozen protocol, recorded here
+  - `summarize_job` records a submitted link as `{"path", "link_to"}` and never
+    follows it; regular files are summarized as before; test
+    `Test_summarize_job.test3`
+  - The runner checks the frozen files against this deviation commit, and that
+    the protocol commit and this commit differ only in
+    `harbor/fin_ts_agents_run_cohort.py`
+  - Slot 2 is **scored** as an agent failure (agent timeout): the protocol
+    never retries an agent timeout, and rerunning a graded trial would bias
+    the matrix
+  - Its summary is rebuilt from the saved evidence and marked as rebuilt; the
+    values sampled live (memory samples, installed version, agent env,
+    containers seen) were lost and are reported as not recorded
+  - The request log holds 106 model requests, all to `qwen3:8b`, none refused
+- **Why it changes no outcome**: the change is in host-side bookkeeping after
+  grading; the tasks, the instruction, the bundles, the verifier, the scoring,
+  the framework settings, the model, and the order are unchanged
+- **Status**: decided by the coordinator on 2026-12-18 during the matrix, under
+  the user's authorization to resolve `needs_inspection` stops

@@ -305,6 +305,29 @@ class Test_summarize_job:
         """
         assert fitarco.summarize_job(str(tmp_path)) == {"n_trials": 0}
 
+    def test3(self, tmp_path: Any) -> None:
+        """
+        Record a submitted link without following it, even a dangling one.
+        """
+        job_dir = os.path.join(str(tmp_path), "toy.g1.A7")
+        trial_dir = os.path.join(job_dir, "toy__abc")
+        _write_json(os.path.join(trial_dir, "result.json"), {})
+        solution = os.path.join(trial_dir, "artifacts", "app", "solution")
+        os.makedirs(solution)
+        with open(
+            os.path.join(solution, "solve.sh"), "w", encoding="utf-8"
+        ) as fh:
+            fh.write("#!/bin/bash\n")
+        os.symlink("/app/solution/solve.sh", os.path.join(solution, "solve.py"))
+        summary = fitarco.summarize_job(job_dir)
+        assert sorted(summary["files"], key=lambda f: f["path"]) == [
+            {
+                "path": "/app/solution/solve.py",
+                "link_to": "/app/solution/solve.sh",
+            },
+            {"path": "/app/solution/solve.sh", "bytes": 12},
+        ]
+
 
 # #############################################################################
 # Test_get_gates
