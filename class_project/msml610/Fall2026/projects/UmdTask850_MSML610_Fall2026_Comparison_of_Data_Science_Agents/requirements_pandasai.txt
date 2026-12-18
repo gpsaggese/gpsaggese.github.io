@@ -9,3 +9,6 @@ scikit-learn==1.5.2
 lightgbm==4.5.0
 # Needed by LiteLLM to retry on rate-limit errors.
 tenacity
+# Used by EDA.ipynb (Jupyter AI magics and widgets).
+jupyter-ai-magic-commands
+ipywidgets

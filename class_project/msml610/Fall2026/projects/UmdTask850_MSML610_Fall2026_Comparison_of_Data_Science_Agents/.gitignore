@@ -7,3 +7,9 @@ results/runs/
 AutogluonModels/
 catboost_info/
 logs.log
+# EDA notebook: files uploaded to ChatGPT, PandasAI exports and logs, Jupyter AI chats.
+ChatGPTADA/**
+!ChatGPTADA/.gitkeep
+exports/**
+pandasai.log
+untitled.chat
