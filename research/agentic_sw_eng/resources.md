@@ -59,7 +59,7 @@
 - AI Workflows: Topics, Skills, and Rules:
   `helpers_root/docs/tools/ai/all.ai_workflows.how_to_guide.md`
 - Task Workflow: From Task List to Merged PR:
-  `helpers_root/docs/tools/ai/all.task.how_to_guide.md`
+  `helpers_root/docs/tools/ai/all.code_task.how_to_guide.md`
 - How to Create a PR With Claude Code:
   `helpers_root/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md`
 - Plan Work, with the sequence of skills from idea to merged PR:
@@ -95,7 +95,7 @@ topic.
 - Templates (directory):
   `helpers_root/.claude/templates/`
 - Rules for task Plans:
-  `helpers_root/.claude/skills/task.rules.md`
+  `helpers_root/.claude/skills/code_task.rules.md`
 - Rules for Project Docs (PRD, design, plan, progress log, decisions):
   `helpers_root/.claude/skills/sw_project.rules.md`
 - Skills for Project Docs:
@@ -110,7 +110,7 @@ topic.
 - AI Instruction Template:
   `helpers_root/.claude/templates/ai.instruction_template.md`
 - task Template:
-  `helpers_root/.claude/templates/task.template.md`
+  `helpers_root/.claude/templates/code_task.template.md`
 - Implementation Spec Template:
   `helpers_root/.claude/templates/specs.template.md`
 - Code Reviewer Agent:

@@ -85,7 +85,7 @@
   - **Notebooks**: `notebook.rules.md`, templates `notebook.template.ipynb` and
     `notebook_utils_template.py`
   - **Markdown**: `markdown.rules.md` and `text.rules.md`
-  - **Master plan**: `task.rules.md`, template `task.template.md`
+  - **Master plan**: `code_task.rules.md`, template `code_task.template.md`
   - Rules are in `.claude/skills/`, templates in `.claude/templates/`
 - Put all the code in a `_utils.py` file, with a notebook that shows it (one of
   GP's musts)
