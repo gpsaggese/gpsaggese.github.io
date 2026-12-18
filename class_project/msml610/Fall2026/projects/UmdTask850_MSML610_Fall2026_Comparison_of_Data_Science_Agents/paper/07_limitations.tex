@@ -4,14 +4,14 @@
 \section{Limitations and Open Questions}
 \label{sec:limitations}
 
-The study covers tabular classification and regression on two datasets; time
-series and text tasks were outside its scope. The results should be read with
-the following limitations:
+The study covers tabular classification and regression on two datasets. The results should be read with the following limitations:
 
 \begin{itemize}
   \item \textbf{One model}: all the LLM agents use \texttt{gpt-oss-120b} through a
   free API tier, whose token limits caused two failed runs. Other models may
-  change both the accuracy and the error handling.
+  change both the accuracy and the error handling. To stay within the rate
+  limits, the requests were spread over API keys from several free-tier
+  accounts; a replication should use a single key on a paid tier.
   \item \textbf{Small tasks, one run per agent}: the Heart test set has 61 rows,
   so differences in ROC AUC below a few hundredths may be noise, and each LLM
   agent ran once per task and data version, so its run-to-run variation is not
@@ -26,6 +26,22 @@ the following limitations:
   \item \textbf{Synthetic errors}: each faulty version contains one clean, injected
   error, while real data often combines several errors that are harder to
   detect.
+\end{itemize}
+
+Several parts of the original plan of the study~\cite{saggese2026idea} were
+not carried out, because of the token limits of the free API tier, the time
+available, and the decision to focus on error handling:
+
+\begin{itemize}
+  \item \textbf{Other tasks}: the OpenAQ air quality time series and sentiment
+  scoring on Amazon reviews were not modeled; the reviews appear only in the
+  EDA study.
+  \item \textbf{Other agents}: Devin, Open Interpreter, Jupyter AI and ChatGPT
+  Advanced Data Analysis were not run in the modeling experiments; the last two
+  appear only in the EDA study.
+  \item \textbf{SHAP, LLM judge and energy}: explainability was scored by hand
+  from the reports, without SHAP values or an LLM judge, and energy use was
+  not measured with a tool such as CodeCarbon.
 \end{itemize}
 
 Two questions remain open:

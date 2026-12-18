@@ -109,7 +109,8 @@ All the LLM agents use the open-weight model
 \href{https://groq.com}{Groq} through its OpenAI-compatible API. Using one model
 isolates the effect of the agent framework from the effect of the model. The
 free tier limits the tokens per minute and per day, so the harness rotates
-between several API keys when a rate limit is reached, and retries a request
+between API keys from several free-tier accounts when a rate limit is reached
+(see Section~\ref{sec:limitations}), and retries a request
 when the provider rejects a malformed tool call. The number of retries and key
 switches is logged for each run.
 
