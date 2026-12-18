@@ -33,8 +33,10 @@ import json
 import logging
 import os
 import re
+import shutil
 import sqlite3
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -162,7 +164,59 @@ def _tool_events_goose(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
     return events
 
 
+def _opencode_event(state: Dict[str, Any]) -> Optional[Dict[str, bool]]:
+    """
+    Return the outcome of one finished OpenCode tool part, or `None` for a part
+    that never finished.
+    """
+    if state.get("status") not in ("completed", "error"):
+        return None
+    code = (state.get("metadata") or {}).get("exit")
+    return {"ok": state.get("status") == "completed" and code in (None, 0)}
+
+
+def _tool_events_opencode_store(
+    trial_dir: str,
+) -> Optional[List[Dict[str, bool]]]:
+    """
+    Read the tool parts from OpenCode's session store, the complete record.
+
+    The JSON stream on stdout can stop early: an `EPIPE` crash of the runtime
+    or the timeout kill cuts it, while the session goes on. The store and its
+    write-ahead log are read from a scratch copy, so the evidence is never
+    opened for writing.
+    """
+    store = os.path.join(trial_dir, "agent/opencode/xdg-data/opencode")
+    db = os.path.join(store, "opencode.db")
+    if not os.path.isfile(db) or os.path.islink(db):
+        return None
+    events = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for suffix in ("", "-wal", "-shm"):
+            src = db + suffix
+            if os.path.isfile(src) and not os.path.islink(src):
+                shutil.copyfile(src, os.path.join(tmp, "opencode.db" + suffix))
+        conn = sqlite3.connect(os.path.join(tmp, "opencode.db"))
+        try:
+            rows = conn.execute(
+                "select data from part order by time_created, id"
+            ).fetchall()
+        finally:
+            conn.close()
+    for (data,) in rows:
+        part = json.loads(data or "{}")
+        if part.get("type") != "tool":
+            continue
+        event = _opencode_event(part.get("state") or {})
+        if event is not None:
+            events.append(event)
+    return events
+
+
 def _tool_events_opencode(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
+    events = _tool_events_opencode_store(trial_dir)
+    if events is not None:
+        return events
     path = os.path.join(trial_dir, "agent/opencode.txt")
     if not os.path.exists(path):
         return None
@@ -178,13 +232,9 @@ def _tool_events_opencode(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
             part = event.get("part") or {}
             if event.get("type") != "tool_use" and part.get("type") != "tool":
                 continue
-            state = part.get("state") or {}
-            if state.get("status") not in ("completed", "error"):
-                continue
-            code = (state.get("metadata") or {}).get("exit")
-            events.append(
-                {"ok": state.get("status") == "completed" and code in (None, 0)}
-            )
+            event = _opencode_event(part.get("state") or {})
+            if event is not None:
+                events.append(event)
     return events
 
 

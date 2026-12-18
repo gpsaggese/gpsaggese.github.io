@@ -2273,3 +2273,28 @@
   the framework settings, the model, and the order are unchanged
 - **Status**: decided by the coordinator on 2026-12-18 during the matrix, under
   the user's authorization to resolve `needs_inspection` stops
+
+### `D94` (OpenCode's file search needs a download that isolation blocks)
+
+- **Finding**, seen in round 1 of the Experiment 2 matrix, recorded without
+  changing anything frozen:
+  - At its first `glob` call, OpenCode 1.19.6 tries to download ripgrep from
+    `github.com` (its log: "downloading ripgrep"); the internal-only agent
+    network of `D70` blocks it, as `C4` intends
+  - Every later `glob` call then fails with "ripgrep execution failed"; in
+    some trials the model calls `glob` again and again until the 600 s limit
+  - The qualification task of `D90` never called `glob`, so the eligibility
+    check could not show this
+- **Decision**: no change to the image, the configuration, or the instruction
+  - The protocol forbids changing framework settings after observing results,
+    and pre-installing ripgrep would change the frozen environment
+  - The results report this as a framework-environment limitation of `A7i16`
+    in the isolated setting, not as a model ability
+- **Measurement**: the collector reads OpenCode's tool calls from its session
+  store (`agent/opencode/xdg-data/opencode/opencode.db` and its WAL, from a
+  scratch copy), with the stdout JSON stream as a fallback
+  - The stream can stop early: an `EPIPE` crash of the runtime or the timeout
+    kill cuts it while the session goes on (slot `x2.fts03a.A7i16.a1`: 0
+    tool calls in the stream, 290 finished calls in the store)
+  - Where the stream was not cut, the 2 sources give the same counts
+- **Status**: recorded by the coordinator on 2026-12-18 during the matrix
