@@ -1,0 +1,509 @@
+#!/usr/bin/env python
+"""
+Build the results and the diagnostic metrics of the formal Experiment 2 trials.
+
+The script reads only saved evidence and never runs a submitted script (`D39`):
+- `experiments/exp2_trials/slots.json`, the state that the runner wrote
+- Per slot, from the private dir: the runner summary, the Harbor trial dir (the
+  verifier tests, `junit.xml`, the reward, the collected artifacts, the agent
+  trace), and the frozen bundle (the contract, the tolerances, and the expected
+  outputs of the visible input)
+- `experiments/exp2_regrade/results.json`, if the regrade has run
+
+It writes, next to itself, with counts, labels, and fingerprints only (no data
+value, no test message, no trace text, no host path):
+- `results.json`: one record per slot
+- `metrics.json`: the 13 metrics of `fin_ts_agents_diagnostics.py` per
+  configuration, per case, per attempt, and overall, plus the failure labels
+
+Usage, from the project dir:
+> python3 experiments/exp2_trials/fin_ts_agents_exp2_results.py \
+    --private_dir ~/.local/share/fin_ts_agents/exp2_private/final
+
+Import as:
+
+import experiments.exp2_trials.fin_ts_agents_exp2_results as eetfaer
+"""
+
+import argparse
+import collections
+import glob
+import hashlib
+import json
+import logging
+import os
+import re
+import sqlite3
+import sys
+import xml.etree.ElementTree as ET
+from typing import Any, Dict, List, Optional, Tuple
+
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))
+sys.path.insert(0, _PROJECT_DIR)
+
+import fin_ts_agents_diagnostics as fitadiag  # noqa: E402
+
+_LOG = logging.getLogger(__name__)
+
+FRAMEWORK = {"A5i16": "Goose", "A7i16": "OpenCode", "A8b": "OpenHands"}
+# Exceptions that the runner retries; still failing after 2 retries means unscored.
+_INFRA = {
+    "SandboxBuildFailedError",
+    "EnvironmentStartTimeoutError",
+    "AgentSetupTimeoutError",
+    "HealthcheckError",
+    "MemoryLimitExceededError",
+    "AddTestsDirError",
+    "ApiRateLimitError",
+    "ApiUsageLimitError",
+    "APIConnectionError",
+    "VerifierTimeoutError",
+    "RewardFileNotFoundError",
+    "VerifierOutputParseError",
+}
+_OH_EXIT = re.compile(r"Exit code: (-?\d+)")
+
+
+def _load(path: str) -> Any:
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def _sha(path: str) -> str:
+    with open(path, "rb") as file:
+        return hashlib.sha256(file.read()).hexdigest()
+
+
+def _files(root: str) -> Dict[str, str]:
+    """
+    Return the relative path and SHA-256 of each file below `root`.
+    """
+    out = {}
+    for d, _, names in os.walk(root):
+        for name in names:
+            path = os.path.join(d, name)
+            if os.path.islink(path):
+                out[os.path.relpath(path, root)] = "symlink"
+            else:
+                out[os.path.relpath(path, root)] = _sha(path)
+    return dict(sorted(out.items()))
+
+
+def _rerun_status(junit: str) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Return the verifier's `T4` re-run status of the final script, and the error
+    class of a crash.
+    """
+    if not os.path.exists(junit):
+        return None, None
+    root = ET.parse(junit).getroot()
+    cases = [
+        c
+        for c in root.iter("testcase")
+        if c.get("name", "").startswith("test_t4_rerun")
+    ]
+    if not cases:
+        return None, None
+    failure = cases[0].find("failure")
+    if failure is None:
+        return "reproduced", None
+    text = (failure.text or "") + (failure.get("message") or "")
+    if "solve.py failed" in text:
+        tail = text.split("stderr tail:", 1)[-1]
+        errors = re.findall(
+            r"^(?:E\s+)?([A-Za-z_.]*(?:Error|Exception))\b", tail, re.MULTILINE
+        )
+        errors = [e for e in errors if e != "AssertionError"]
+        return "error", (errors[-1] if errors else None)
+    if "no solve.py" in text.lower() or "missing" in text.lower():
+        return "no_script", None
+    return "ran", None
+
+
+def _tool_events_goose(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
+    pattern = os.path.join(
+        trial_dir, "agent/goose/xdg-data/goose/sessions/sessions.db"
+    )
+    paths = glob.glob(pattern)
+    if not paths:
+        return None
+    conn = sqlite3.connect(f"file:{paths[0]}?mode=ro", uri=True)
+    events = []
+    try:
+        rows = conn.execute(
+            "select content_json from messages order by id"
+        ).fetchall()
+    finally:
+        conn.close()
+    for (content,) in rows:
+        for part in json.loads(content or "[]"):
+            if part.get("type") != "toolResponse":
+                continue
+            res = part.get("toolResult") or {}
+            value = res.get("value") or {}
+            code = (value.get("structuredContent") or {}).get("exit_code")
+            ok = (
+                res.get("status") == "success"
+                and not value.get("isError", False)
+                and code in (None, 0)
+            )
+            events.append({"ok": ok})
+    return events
+
+
+def _tool_events_opencode(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
+    path = os.path.join(trial_dir, "agent/opencode.txt")
+    if not os.path.exists(path):
+        return None
+    events = []
+    with open(path, encoding="utf-8", errors="replace") as file:
+        for line in file:
+            if not line.startswith("{"):
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            part = event.get("part") or {}
+            if event.get("type") != "tool_use" and part.get("type") != "tool":
+                continue
+            state = part.get("state") or {}
+            if state.get("status") not in ("completed", "error"):
+                continue
+            code = (state.get("metadata") or {}).get("exit")
+            events.append(
+                {"ok": state.get("status") == "completed" and code in (None, 0)}
+            )
+    return events
+
+
+def _tool_events_openhands(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
+    traj = os.path.join(trial_dir, "agent/trajectory.json")
+    log = os.path.join(trial_dir, "agent/openhands_sdk.txt")
+    if not os.path.exists(traj) or not os.path.exists(log):
+        return None
+    with open(log, encoding="utf-8", errors="replace") as file:
+        codes = [int(c) for c in _OH_EXIT.findall(file.read())]
+    events = []
+    for step in _load(traj).get("steps", []):
+        calls = step.get("tool_calls") or []
+        results = (step.get("observation") or {}).get("results") or []
+        for call, res in zip(calls, results):
+            name = call.get("function_name")
+            text = str(res.get("content", ""))
+            if name == "terminal":
+                code = codes.pop(0) if codes else None
+                ok = code == 0
+            elif name in ("finish", "think", "task_tracker"):
+                continue
+            else:
+                ok = not text.lstrip().upper().startswith("ERROR")
+            events.append({"ok": ok})
+    return events
+
+
+def _tool_events(config: str, trial_dir: str) -> Optional[List[Dict[str, bool]]]:
+    try:
+        if config == "A5i16":
+            return _tool_events_goose(trial_dir)
+        if config == "A7i16":
+            return _tool_events_opencode(trial_dir)
+        if config == "A8b":
+            return _tool_events_openhands(trial_dir)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        _LOG.warning("tool events of %s: %s", trial_dir, exc)
+    return None
+
+
+def _trial_dir(jobs_dir: str, job: str) -> Optional[str]:
+    dirs = [
+        d
+        for d in glob.glob(os.path.join(jobs_dir, job, "*"))
+        if os.path.isdir(d)
+    ]
+    return dirs[0] if len(dirs) == 1 else None
+
+
+def build(private_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Return the result records and the evaluator records of every slot.
+    """
+    slots = _load(os.path.join(_THIS_DIR, "slots.json"))
+    regrade_path = os.path.join(
+        _PROJECT_DIR, "experiments/exp2_regrade/results.json"
+    )
+    regrade = {}
+    if os.path.exists(regrade_path):
+        regrade = {s["slot"]: s for s in _load(regrade_path)["slots"]}
+    jobs_dir = os.path.join(private_dir, "trials", "jobs")
+    sums_dir = os.path.join(private_dir, "trials", "summaries")
+    results, records = [], []
+    for slot in slots["slots"]:
+        rec: Dict[str, Any] = {
+            "order": slot["order"],
+            "slot": slot["slot"],
+            "config": slot["config"],
+            "framework": FRAMEWORK[slot["config"]],
+            "case": slot["task"].upper(),
+            "dataset": "synthetic",
+            "attempt": slot["attempt"],
+            "task_hash": slot["task_hash"],
+            "status": slot["status"],
+            "n_launches": len(slot["attempts"]),
+        }
+        evaluator: Dict[str, Any] = {
+            "trial": slot["slot"],
+            "config": slot["config"],
+            "case_id": slot["task"].upper(),
+            "instance": "synthetic",
+            "attempt": slot["attempt"],
+            "scored": False,
+            "reward": None,
+            "regrade_reward": None,
+        }
+        if slot["status"] != "done" or not slot["attempts"]:
+            rec["scored"] = False
+            rec["unscored_reason"] = (
+                "not run" if not slot["attempts"] else slot["status"]
+            )
+            results.append(rec)
+            # A slot that did not run gets no failure label: it stays in the
+            # scheduled count of `primary` only.
+            continue
+        a = slot["attempts"][-1]
+        job = a["job_name"]
+        exc = a.get("exception_type")
+        scored = a.get("label") in ("passed", "agent_failure") or (
+            a.get("label") == "review" and a.get("reward") is not None
+        )
+        if exc in _INFRA:
+            scored = False
+        tdir = _trial_dir(jobs_dir, job)
+        summary_path = os.path.join(sums_dir, job + ".summary.json")
+        summary = _load(summary_path) if os.path.exists(summary_path) else {}
+        bundle = os.path.join(private_dir, "tasks", slot["task"])
+        contract = _load(os.path.join(bundle, "tests/contract.json"))
+        tolerances = _load(os.path.join(bundle, "tests/tolerances.json"))
+        required = [o["file"] for o in contract["outputs"]]
+        tests, sol, out, rerun, crash, numerical, events = (
+            None,
+            {},
+            {},
+            None,
+            None,
+            None,
+            None,
+        )
+        if tdir:
+            tpath = os.path.join(tdir, "verifier/test_results.json")
+            if os.path.exists(tpath):
+                tests = [
+                    {k: t[k] for k in ("name", "group", "tag", "outcome")}
+                    for t in _load(tpath)
+                ]
+            sol = _files(os.path.join(tdir, "artifacts/app/solution"))
+            out = _files(os.path.join(tdir, "artifacts/app/output"))
+            rerun, crash = _rerun_status(
+                os.path.join(tdir, "verifier/junit.xml")
+            )
+            numerical = fitadiag.compare_outputs(
+                os.path.join(tdir, "artifacts/app/output"),
+                os.path.join(bundle, "tests/expected/visible"),
+                contract,
+                tolerances,
+            )
+            events = _tool_events(slot["config"], tdir)
+        script = "solve.py" in sol
+        if not script:
+            rerun = "no_script"
+        present = [f for f in required if f in out]
+        job_info = summary.get("job", {})
+        times = job_info.get("times_s") or {}
+        req = summary.get("requests", {})
+        rg = regrade.get(slot["slot"])
+        regrade_reward = rg.get("regrade_reward") if rg else None
+        rec.update(
+            {
+                "scored": scored,
+                "label": a.get("label"),
+                "retries": len(slot["attempts"]) - 1,
+                "harbor_job_id": a.get("harbor_job_id"),
+                "exception_type": exc,
+                "agent_timeout": exc == "AgentTimeoutError",
+                "reward": a.get("reward"),
+                "tests_passed": sum(
+                    t["outcome"] == "passed" for t in tests or []
+                ),
+                "tests_total": len(tests or []),
+                "failed_tests": [
+                    {
+                        "group": t["group"],
+                        "tag": t["tag"],
+                        "name": t["name"].split("::")[-1],
+                    }
+                    for t in tests or []
+                    if t["outcome"] != "passed"
+                ],
+                "runtime_s": {
+                    "agent_execution": times.get("agent_execution"),
+                    "harbor_trial": job_info.get("trial_s"),
+                    "launcher": summary.get("wall_s"),
+                },
+                "submission": {
+                    "script_present": script,
+                    "solution_files": sorted(sol),
+                    "required_outputs": required,
+                    "required_outputs_present": present,
+                    "other_output_files": sorted(
+                        f for f in out if f not in required
+                    ),
+                    "rerun_on_visible_input": rerun,
+                    "rerun_error_class": crash,
+                    "fingerprints": {
+                        **{"solution/" + k: v for k, v in sol.items()},
+                        **{"output/" + k: v for k, v in out.items()},
+                    },
+                },
+                "model_requests": {
+                    "total": req.get("n_model_requests"),
+                    "ok": req.get("n_model_requests_ok"),
+                    "prompt_tokens_max": req.get("prompt_tokens_max"),
+                    "prompt_tokens_sum": req.get("prompt_tokens_sum"),
+                    "completion_tokens_sum": req.get("completion_tokens_sum"),
+                    "thinking_chars_sum": req.get("thinking_chars_sum"),
+                },
+                "tool_events": None
+                if events is None
+                else {
+                    "executed": len(events),
+                    "failed": sum(not e["ok"] for e in events),
+                },
+                "isolation": a.get("isolation", {}).get("ok"),
+                "isolation_warning": a.get("isolation_warning"),
+                "integrity_problems": a.get("integrity_problems"),
+                "regrade_reward": regrade_reward,
+                "numerical_total": (numerical or {}).get("total"),
+            }
+        )
+        evaluator.update(
+            {
+                "scored": scored,
+                "reward": a.get("reward") if scored else None,
+                "regrade_reward": regrade_reward,
+                "agent_timeout": exc == "AgentTimeoutError",
+                "script_present": script,
+                "required_outputs": required,
+                "outputs_present": present,
+                "rerun": rerun,
+                "tests": tests,
+                "runtime_s": {
+                    "agent": times.get("agent_execution"),
+                    "harbor_trial": job_info.get("trial_s"),
+                    "launcher": summary.get("wall_s"),
+                },
+                "numerical": numerical,
+                "tool_events": events,
+            }
+        )
+        results.append(rec)
+        records.append(evaluator)
+    return results, records
+
+
+def _strip_metrics(metrics: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Drop the per-trial numerical details, which repeat `results.json`.
+    """
+    out = json.loads(json.dumps(metrics, default=str))
+    for group in out.get("configs", {}).values():
+        group.get("numerical_accuracy", {}).pop("per_trial", None)
+    return out
+
+
+def _parse() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--private_dir", required=True, help="exp2_private/final"
+    )
+    parser.add_argument("--log_level", action="store", default="INFO")
+    return parser
+
+
+def _main(parser: argparse.ArgumentParser) -> int:
+    args = parser.parse_args()
+    logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
+    results, records = build(os.path.expanduser(args.private_dir))
+    overall = fitadiag.compute_metrics([dict(r, config="all") for r in records])[
+        "configs"
+    ]["all"]
+    by_config = fitadiag.compute_metrics(records)
+    by_case = fitadiag.compute_metrics(
+        [dict(r, config=r["case_id"]) for r in records]
+    )["configs"]
+    by_attempt = fitadiag.compute_metrics(
+        [dict(r, config=f"attempt_{r['attempt']}") for r in records]
+    )["configs"]
+    by_config_case = fitadiag.compute_metrics(
+        [dict(r, config=f"{r['config']}|{r['case_id']}") for r in records]
+    )["configs"]
+    consistency = {
+        c: fitadiag.compute_consistency([r for r in records if r["config"] == c])
+        for c in sorted(FRAMEWORK)
+    }
+    status = collections.Counter(r["status"] for r in results)
+    primary = {}
+    for config in sorted(FRAMEWORK):
+        rows = [r for r in results if r["config"] == config]
+        primary[config] = {
+            "framework": FRAMEWORK[config],
+            "scheduled": len(rows),
+            "run_and_scored": sum(1 for r in rows if r.get("scored")),
+            "unscored_or_not_run": sum(1 for r in rows if not r.get("scored")),
+            "passes": sum(
+                1 for r in rows if r.get("scored") and r.get("reward") == 1
+            ),
+        }
+    with open(
+        os.path.join(_THIS_DIR, "results.json"), "w", encoding="utf-8"
+    ) as file:
+        json.dump(
+            {
+                "protocol": "experiments/exp2_protocol/protocol.md",
+                "protocol_commit": _load(os.path.join(_THIS_DIR, "slots.json"))[
+                    "protocol_commit"
+                ],
+                "label": "formal Experiment 2 trials (Plan B); the reward is the strict binary reward of D11",
+                "slot_status": dict(status),
+                "trials": results,
+            },
+            file,
+            indent=1,
+        )
+        file.write("\n")
+    metrics = {
+        "label": "diagnostic metrics of fin_ts_agents_diagnostics.py; they never change a reward",
+        "primary": primary,
+        "overall": _strip_metrics({"configs": {"all": overall}})["configs"][
+            "all"
+        ],
+        "by_config": _strip_metrics(by_config),
+        "by_case": _strip_metrics({"configs": by_case})["configs"],
+        "by_attempt": _strip_metrics({"configs": by_attempt})["configs"],
+        "by_config_case": _strip_metrics({"configs": by_config_case})["configs"],
+        "consistency_by_config": consistency,
+    }
+    with open(
+        os.path.join(_THIS_DIR, "metrics.json"), "w", encoding="utf-8"
+    ) as file:
+        json.dump(metrics, file, indent=1, default=str)
+        file.write("\n")
+    _LOG.info("slots %s", dict(status))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main(_parse()))
