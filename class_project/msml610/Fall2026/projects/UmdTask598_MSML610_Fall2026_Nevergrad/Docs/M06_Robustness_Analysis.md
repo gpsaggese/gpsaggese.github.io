@@ -34,9 +34,9 @@
 - Everything but seed and cost held fixed; the harness reuses existing utils (no duplicated math).
 
 **Definition of Done**
-- [ ] All 15 `(seed, cost)` runs complete and record OOS Sharpe.
-- [ ] Seeds set before parametrization use; each run is individually reproducible.
-- [ ] Only seed and cost vary across runs; the harness reuses the M3→M5 code.
+- [x] All 15 `(seed, cost)` runs complete and record OOS Sharpe.
+- [x] Seeds set before parametrization use; each run is individually reproducible.
+- [x] Only seed and cost vary across runs; the harness reuses the M3→M5 code.
 
 ---
 
@@ -56,9 +56,9 @@
 - A written interpretation separating the seed spread (optimizer stability) from the cost sensitivity (how much the edge depends on frictions).
 
 **Definition of Done**
-- [ ] Mean ± std OOS Sharpe reported per cost level across five seeds.
-- [ ] Table and/or error-bar figure generated reproducibly.
-- [ ] Interpretation addresses both optimizer noise and cost sensitivity.
+- [x] Mean ± std OOS Sharpe reported per cost level across five seeds.
+- [x] Table and/or error-bar figure generated reproducibly.
+- [x] Interpretation addresses both optimizer noise and cost sensitivity.
 
 ---
 
@@ -78,6 +78,6 @@
 - Optionally, finite-difference gradients or a Monte-Carlo weighting spread as a deeper variant.
 
 **Definition of Done**
-- [ ] Each asset's weight perturbed and renormalized correctly; per-asset return/risk deltas recorded.
-- [ ] A sensitivity bar chart generated; directions of change are economically sensible and explained.
-- [ ] Clearly gated as stretch — core M6 does not depend on it.
+- [x] Each asset's weight perturbed and renormalized correctly; per-asset return/risk deltas recorded.
+- [x] A sensitivity bar chart generated; directions of change are economically sensible and explained.
+- [x] Clearly gated as stretch — core M6 does not depend on it.

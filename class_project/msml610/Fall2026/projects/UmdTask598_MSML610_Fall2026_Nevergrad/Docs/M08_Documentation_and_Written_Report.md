@@ -34,9 +34,9 @@
 - A timing sanity-check that a reader can complete the pair in ~60 minutes.
 
 **Definition of Done**
-- [ ] The example notebook reads as a coherent narrative, not just code, and includes the Optuna/Ax comparison.
-- [ ] Both notebooks execute end-to-end, no manual steps, seeds fixed.
-- [ ] Content frozen for recording.
+- [x] The example notebook reads as a coherent narrative, not just code, and includes the Optuna/Ax comparison.
+- [x] Both notebooks execute end-to-end, no manual steps, seeds fixed.
+- [x] Content frozen for recording.
 
 ---
 
@@ -58,11 +58,11 @@
 - A note on which course Claude skills (`notebook.*`, `tutorial_in_60_mins.*`) produced which artifacts.
 
 **Definition of Done**
-- [ ] README covers all required sections completely (setup, usage, API, design decisions, Optuna/Ax).
-- [ ] Results narrative covers out-of-sample, robustness, and the bonuses.
-- [ ] Limitations and assumptions explicitly stated.
-- [ ] Reproducibility notes included.
-- [ ] A new reader could set up and run the project from the README alone.
+- [x] README covers all required sections completely (setup, usage, API, design decisions, Optuna/Ax).
+- [x] Results narrative covers out-of-sample, robustness, and the bonuses.
+- [x] Limitations and assumptions explicitly stated.
+- [x] Reproducibility notes included.
+- [x] A new reader could set up and run the project from the README alone.
 
 ---
 
@@ -82,6 +82,6 @@
 - No repeated tutorial content, and no number that the notebooks do not produce.
 
 **Definition of Done**
-- [ ] Blog post saved in the project directory, following the blog rules and template.
-- [ ] Links to the tutorial files resolve from the PR branch.
-- [ ] Short: a pointer to the tutorial, not a copy of it.
+- [x] Blog post saved in the project directory, following the blog rules and template.
+- [x] Links to the tutorial files resolve from the PR branch.
+- [x] Short: a pointer to the tutorial, not a copy of it.

@@ -36,9 +36,9 @@
 - The PR tidied: scoped commits, meaningful messages, `Fixes …#598` line, reviewers added, no stray debug/temp files.
 
 **Definition of Done**
-- [ ] Image builds and both notebooks run cleanly from the documented steps.
-- [ ] §12 Definition-of-Done checklist fully green (OOS vs baselines + robustness, not an analytical-curve claim).
-- [ ] PR clean (scoped commits, linked issue, no clutter).
+- [x] Image builds and both notebooks run cleanly from the documented steps.
+- [x] §12 Definition-of-Done checklist fully green (OOS vs baselines + robustness, not an analytical-curve claim).
+- [x] PR clean (scoped commits, linked issue, no clutter).
 
 ---
 
