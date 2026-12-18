@@ -109,15 +109,20 @@ TEMPLATE_DIR = os.path.join(_HARBOR_DIR, "task_template")
 #   environment of `experiments/followup_isolation/task/net_check/`, where `C4`
 #   was demonstrated for `A5i` and `A7i` (`D70`): the agent image
 #   `fin_ts_agents_agents:0.1.0` on an internal network, and the relay sidecar
-ENVIRONMENTS = ("pilot", "followup")
+# - `exp2`: `task_template_exp2/environment/`, byte for byte the environment of
+#   `experiments/exp2_eligibility/task/qual_exec_iso_v2/`, where `C4` was
+#   demonstrated for `A8b`, `A5i16`, and `A7i16`: the `followup` compose on the
+#   agent image `fin_ts_agents_agents:0.2.0`, which adds the OpenHands SDK
+ENVIRONMENTS = ("pilot", "followup", "exp2")
 DEFAULT_ENVIRONMENT = "pilot"
 ENVIRONMENT_TEMPLATE_DIRS = {
     "pilot": os.path.join(TEMPLATE_DIR, "environment"),
     "followup": os.path.join(
         _HARBOR_DIR, "task_template_followup", "environment"
     ),
+    "exp2": os.path.join(_HARBOR_DIR, "task_template_exp2", "environment"),
 }
-# Image of the relay sidecar of the `followup` environment.
+# Image of the relay sidecar of the `followup` and `exp2` environments.
 RELAY_IMAGE = "fin_ts_agents_model_relay:0.1.0"
 TREE_HASH_FILE = "tree_hash.json"
 # Dir of the real tasks, which never holds a scratch copy.
@@ -934,8 +939,9 @@ def _parse() -> argparse.ArgumentParser:
         choices=ENVIRONMENTS,
         default=DEFAULT_ENVIRONMENT,
         help=(
-            "Agent environment: `pilot`, or `followup`, the isolated"
-            " environment of D70, only outside tasks/ (D71)"
+            "Agent environment: `pilot`; `followup`, the isolated"
+            " environment of D70; or `exp2`, the same on the agent image"
+            " 0.2.0; the last 2 only outside tasks/ (D71)"
         ),
     )
     parser.add_argument("--log_level", action="store", default="INFO")

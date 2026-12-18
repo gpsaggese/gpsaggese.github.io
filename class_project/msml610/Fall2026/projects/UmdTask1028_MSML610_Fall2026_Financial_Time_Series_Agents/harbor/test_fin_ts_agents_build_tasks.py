@@ -1452,3 +1452,62 @@ class Test_followup_environment:
                 data_dir=fitabuta.DEFAULT_DATA_DIR,
                 environment="followup",
             )
+
+
+# #############################################################################
+# Test_exp2_environment
+# #############################################################################
+
+
+_QUAL_EXP2_ENV_DIR = os.path.join(
+    _PROJECT_DIR,
+    "experiments",
+    "exp2_eligibility",
+    "task",
+    "qual_exec_iso_v2",
+    "environment",
+)
+
+
+class Test_exp2_environment:
+    """
+    Check the opt-in `exp2` environment of the agent container.
+    """
+
+    def test1(self) -> None:
+        """
+        Check that the `exp2` template is byte for byte the environment of
+        `qual_exec_iso_v2`, where `C4` was demonstrated for `A8b`.
+        """
+        # Prepare inputs.
+        template_dir = fitabuta.ENVIRONMENT_TEMPLATE_DIRS["exp2"]
+        # Check outputs.
+        assert sorted(os.listdir(template_dir)) == [
+            "Dockerfile",
+            "docker-compose.yaml",
+        ]
+        for name in ("Dockerfile", "docker-compose.yaml"):
+            built = pathlib.Path(template_dir, name).read_bytes()
+            demonstrated = pathlib.Path(_QUAL_EXP2_ENV_DIR, name).read_bytes()
+            assert built == demonstrated, name
+        assert fitabuta.get_agent_image("exp2") == "fin_ts_agents_agents:0.2.0"
+
+    def test2(self, tmp_path: pathlib.Path) -> None:
+        """
+        Check that an `exp2` build differs from a `followup` one only in the
+        Dockerfile of `environment/`.
+        """
+        # Run test.
+        followup = _build(tmp_path / "followup", environment="followup")
+        exp2 = _build(tmp_path / "exp2", environment="exp2")
+        # Check outputs.
+        assert sorted(followup["files"]) == sorted(exp2["files"])
+        changed = sorted(
+            path
+            for path in followup["files"]
+            if followup["files"][path] != exp2["files"][path]
+        )
+        assert changed == ["fts-01a/environment/Dockerfile"]
+        assert exp2["environment"] == "exp2"
+        assert exp2["agent_image"]["name"] == "fin_ts_agents_agents:0.2.0"
+        assert exp2["relay_image"]["name"] == fitabuta.RELAY_IMAGE

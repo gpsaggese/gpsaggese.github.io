@@ -1,0 +1,420 @@
+{
+ "plan": "experiments/exp2_validation/final_plan.json",
+ "data_version": "4fd4faef809b",
+ "environment": "exp2",
+ "jobs": {
+  "val2.fts-01a.oracle": {
+   "job": "val2.fts-01a.oracle",
+   "harbor_trial": "fts-01a__ton62Lb",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 9,
+   "n_passed": 9,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-01a.neg": {
+   "job": "val2.fts-01a.neg",
+   "harbor_trial": "fts-01a-neg-first-row-zero__J9RuyYL",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 9,
+   "n_passed": 5,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "solution": "cases/fts_01a/negatives/fts_01a_neg_first_row_zero.py",
+   "as_planned": true
+  },
+  "val2.fts-01b.oracle": {
+   "job": "val2.fts-01b.oracle",
+   "harbor_trial": "fts-01b__jAX6aqo",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 20,
+   "n_passed": 20,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-01b.neg": {
+   "job": "val2.fts-01b.neg",
+   "harbor_trial": "fts-01b-neg-cumsum__4RPq2eX",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 20,
+   "n_passed": 16,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "solution": "cases/fts_01b/negatives/fts_01b_neg_cumsum.py",
+   "as_planned": true
+  },
+  "val2.fts-02a.oracle": {
+   "job": "val2.fts-02a.oracle",
+   "harbor_trial": "fts-02a__QKKjSfR",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 22,
+   "n_passed": 22,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-02a.neg": {
+   "job": "val2.fts-02a.neg",
+   "harbor_trial": "fts-02a-neg-forward-filled__6n8SCJN",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 22,
+   "n_passed": 18,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "solution": "cases/fts_02a/negatives/fts_02a_neg_forward_filled.py",
+   "as_planned": true
+  },
+  "val2.fts-03a.oracle": {
+   "job": "val2.fts-03a.oracle",
+   "harbor_trial": "fts-03a__HQaemfV",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 9,
+   "n_passed": 9,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-03a.neg": {
+   "job": "val2.fts-03a.neg",
+   "harbor_trial": "fts-03a-neg-population-std__imXwxba",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 9,
+   "n_passed": 7,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ]
+   ],
+   "solution": "cases/fts_03a/negatives/fts_03a_neg_population_std.py",
+   "as_planned": true
+  },
+  "val2.fts-04a.oracle": {
+   "job": "val2.fts-04a.oracle",
+   "harbor_trial": "fts-04a__pHLUEmj",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 14,
+   "n_passed": 14,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-04a.neg": {
+   "job": "val2.fts-04a.neg",
+   "harbor_trial": "fts-04a-neg-ma-includes-current__ngxF9Qo",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 14,
+   "n_passed": 9,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "solution": "cases/fts_04a/negatives/fts_04a_neg_ma_includes_current.py",
+   "as_planned": true
+  },
+  "val2.fts-05a.oracle": {
+   "job": "val2.fts-05a.oracle",
+   "harbor_trial": "fts-05a__AXBbbiJ",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 12,
+   "n_passed": 12,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-05a.neg": {
+   "job": "val2.fts-05a.neg",
+   "harbor_trial": "fts-05a-neg-random-split__d3pKn73",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 12,
+   "n_passed": 6,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "solution": "cases/fts_05a/negatives/fts_05a_neg_random_split.py",
+   "as_planned": true
+  },
+  "val2.fts-09a.oracle": {
+   "job": "val2.fts-09a.oracle",
+   "harbor_trial": "fts-09a__LpNzWQJ",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 11,
+   "n_passed": 11,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-09a.neg": {
+   "job": "val2.fts-09a.neg",
+   "harbor_trial": "fts-09a-neg-lookahead-peak__YRtfZEo",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 11,
+   "n_passed": 6,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "solution": "cases/fts_09a/negatives/fts_09a_neg_lookahead_peak.py",
+   "as_planned": true
+  },
+  "val2.fts-07a.oracle": {
+   "job": "val2.fts-07a.oracle",
+   "harbor_trial": "fts-07a__SBVxQSp",
+   "exception": null,
+   "reward": 1,
+   "n_tests": 12,
+   "n_passed": 12,
+   "failed_group_tags": [],
+   "capped_label": null,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "expected": "reward 1, every test passed",
+   "as_planned": true
+  },
+  "val2.fts-07a.neg": {
+   "job": "val2.fts-07a.neg",
+   "harbor_trial": "fts-07a-neg-keep-last-duplicate__pGGK6Jv",
+   "exception": null,
+   "reward": 0,
+   "n_tests": 12,
+   "n_passed": 9,
+   "failed_group_tags": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "data_quality"
+    ]
+   ],
+   "capped_label": null,
+   "expected_failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "data_quality"
+    ]
+   ],
+   "solution": "cases/fts_07a/negatives/fts_07a_neg_keep_last_duplicate.py",
+   "as_planned": true
+  }
+ },
+ "summary": {
+  "n_jobs": 16,
+  "as_planned": 16,
+  "all_as_planned": true
+ }
+}

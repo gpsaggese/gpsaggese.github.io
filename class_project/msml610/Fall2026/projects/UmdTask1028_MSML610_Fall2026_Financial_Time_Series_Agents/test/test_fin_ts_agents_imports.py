@@ -82,6 +82,8 @@ _RULES: List[Tuple[str, List[str]]] = [
     ),
     # Harbor code may use every shared module and its own modules.
     ("harbor/*.py", [r"fin_ts_agents_\w+", r"fin_ts_agents_harbor\w*"]),
+    # The cohort config test checks the configs with the runner's code.
+    ("harbor/cohort/*.py", [r"fin_ts_agents_\w+"]),
 ]
 
 
