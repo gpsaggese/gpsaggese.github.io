@@ -1,0 +1,26 @@
+import pandas as pd
+
+# Read input files
+prices = pd.read_csv('/app/input/prices.csv')
+params = pd.read_json('/app/input/params.json')
+
+# Calculate lagged returns
+lags = params['lags']
+lagged_returns = {}
+for lag in lags:
+    lagged_returns[f'lag_{lag}_return'] = prices['close'].pct_change(lag)
+
+# Calculate moving average returns
+ma_windows = params['ma_windows']
+ma_returns = {}
+for window in ma_windows:
+    ma_returns[f'ma_{window}_return'] = prices['close'].rolling(window=window).mean().pct_change()
+
+# Calculate current return
+current_return = prices['close'].pct_change()
+
+# Combine all features
+features = pd.DataFrame({**lagged_returns, **ma_returns, 'current_return': current_return})
+
+# Write output file
+features.to_csv('/app/output/features.csv', index=False)

@@ -1,0 +1,36 @@
+import pandas as pd
+import argparse
+
+def compute_simple_returns(prices):
+    # Compute simple returns
+    returns = []
+    for i in range(1, len(prices)):
+        prev_close = prices[i - 1]
+        current_close = prices[i]
+        return_val = current_close / prev_close - 1
+        returns.append(return_val)
+    return returns
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True, help='Input directory containing prices.csv')
+    parser.add_argument('--output_dir', required=True, help='Output directory for returns.csv')
+    args = parser.parse_args()
+
+    # Read prices.csv
+    prices_df = pd.read_csv(f'{args.input_dir}/prices.csv')
+    prices = prices_df['close'].values
+
+    # Compute simple returns
+    returns = compute_simple_returns(prices)
+
+    # Create returns.csv
+    returns_df = pd.DataFrame({
+        'date': prices_df['date'].iloc[1:],
+        'simple_return': returns
+    })
+
+    # Write returns.csv to output directory
+    returns_df.to_csv(f'{args.output_dir}/returns.csv', index=False)
+
+    print('Returns computed and saved to returns.csv')

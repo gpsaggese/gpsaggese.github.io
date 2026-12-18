@@ -15,6 +15,14 @@
 | `M1` Foundation        | 2026-12-03  | done; `T1.1` passed 2026-12-04    | none |
 | `M2` FTS-01A in Harbor | 2026-12-05  | done 2026-12-04                   | none |
 | `M3` Local agents      | 2026-12-06  | feasibility done 2026-12-05       | none |
+| Goose pilot (`D67`)    | 2026-12-11  | done: 3 trials, 1 passed          | none |
+| Experiment 1 (`D69`-`D75`) | 2026-12-14 | done: 12 trials, 0 passed; released | none |
+| Experiment 2 (`D76`-`D96`) | 2026-12-18 | done: 48 trials, 2 passed; regraded 48 of 48 | none |
+| Experiment 2 release   | 2026-12-18  | built and validated; not committed | none |
+| Research report `R32`  | -           | not started                       | none |
+| Notebooks `R31`, `R34` | -           | not started: no Experiment 2 content | none |
+| Video `R34`            | -           | not started                       | none |
+| GitHub PR `R35`        | -           | not opened                        | none |
 
 - The milestones `M1` to `M7` of the build, from 2026-12-03 to 2026-12-12, are in
   `04-plan.md`, section "Milestones"
@@ -222,14 +230,14 @@
 
 ## Next
 
-1. FTS-01A gets the `output unusable:` precondition of `D59` (Agent A)
-2. Rebuild the tasks of FTS-01A, FTS-01B, and FTS-02A and the toy task, then the
-   `r6` runs: the grader changed (`D58`, `D59`), so the Oracle, negatives, and
-   attacks run again; the `r5` evidence stays as history
-3. `PR_C4` (FTS-02B) and onward: at most 2 writing subagents at a time
-4. Ask the instructor whether hosted model inference is allowed: PRD open question 1;
-   hosted runs stay off until then
-5. Confirm the title of issue #1028
+- The experimental work is closed (2026-12-18): no new experiment, agent, task,
+  or model; the results of Experiment 2 are final
+1. Commit the Experiment 2 release after the user reviews it
+2. Write the research report (`R32`): related work, methodology, findings, and
+   limitations, with the frozen 2 of 48 and the 1 of 48 sensitivity analysis
+3. Add the Experiment 2 results to the 2 notebooks and run them in the course
+   Docker container (`R31`, `R34`)
+4. Record the video (`R34`); open the PR that references issue #1028 (`R35`)
 
 ## History
 
@@ -286,3 +294,16 @@
 |            | Fixed `FTS-02A` and `FTS-01B` after review: 147 case tests passed       |
 |            | `PR_G1`, `PR_G2`: Goose and Aider on `qwen3:8b`, thinking off (`D64`)   |
 |            | Feasibility on `FTS-01A`: both graded, reward 0; both join the cohort   |
+| 2026-12-05 | Decision `D64`: Goose and Aider reach `qwen3:8b` with the same settings |
+| 2026-12-11 | Closed Aider and OpenCode for the pilot (`D65`, `D66`); froze the pilot (`D67`) |
+|            | Goose pilot: 3 trials, 1 passed (`FTS-01A`, used in development)    |
+|            | Released the project history (`D68`)                                |
+| 2026-12-13 | Follow-up steps 1 to 6 (`D69` to `D74`): eligibility, isolation, private seed, 6 tasks, frozen protocol |
+| 2026-12-14 | Experiment 1: 12 matched trials, Goose and OpenCode 0 of 6 each; regraded 12 of 12; released (`D75`) |
+| 2026-12-16 | Experiment 2 scope and methods (`D76`); `FTS-09A`, OpenHands, qualification (`D77` to `D80`) |
+| 2026-12-17 | `FTS-07A` (`D82`, `D87`); `A10` not eligible (`D83`); `A8b` eligible (`D84`); diagnostic evaluator (`D85`); no historical data yet (`D86`) |
+| 2026-12-18 | Plan B, synthetic only (`D89`); 16,384 context (`D90`); final bundles (`D91`); protocol frozen in `f864865` (`D92`) |
+|            | Experiment 2: 48 of 48 trials scored, 2 passed; `D93` and `D94` recorded during the matrix |
+|            | Regrade 48 of 48 agree (`D96`); error-recovery sources (`D95`); results committed in `f18dfc6` and pushed |
+|            | Read-only evidence audit: 13 metrics recomputed, 0 mismatches; experimental phase closed |
+|            | Experiment 2 release built and validated from a fresh export: 8 of 8 task hashes, 48 of 48 regrades, metrics, and figures; not committed |

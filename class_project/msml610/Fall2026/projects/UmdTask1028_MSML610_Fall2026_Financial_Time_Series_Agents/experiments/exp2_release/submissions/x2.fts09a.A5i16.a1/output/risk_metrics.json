@@ -1,0 +1,13 @@
+{
+    "n_returns": 503,
+    "drawdown_duration": 1,
+    "annualized_return": 0.24553244673127606,
+    "annualized_volatility": 0.21746425259515437,
+    "sharpe_ratio": 1.0270195921188008,
+    "max_drawdown": -0.4374861045851999,
+    "var_historical": 0.017796811366583176,
+    "expected_shortfall": 0.032084313999324716,
+    "trough_date": "2022-02-11",
+    "peak_date": "2022-02-11",
+    "recovery_date": "2022-02-14"
+}

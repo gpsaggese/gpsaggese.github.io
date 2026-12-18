@@ -18,7 +18,8 @@ value, no test message, no trace text, no host path):
   each dir of more than 50 files summarized by its tree hash; the full map is
   written to `<private_dir>/trials/fingerprints_full.json`
 - `metrics.json`: the 13 metrics of `fin_ts_agents_diagnostics.py` per
-  configuration, per case, per attempt, and overall, plus the failure labels
+  configuration, per case, per family, per attempt, and overall, plus the
+  failure labels
 
 Usage, from the project dir:
 > python3 experiments/exp2_trials/fin_ts_agents_exp2_results.py \
@@ -49,6 +50,7 @@ _PROJECT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))
 sys.path.insert(0, _PROJECT_DIR)
 
 import fin_ts_agents_diagnostics as fitadiag  # noqa: E402
+import fin_ts_agents_types as fitatype  # noqa: E402
 
 _LOG = logging.getLogger(__name__)
 
@@ -587,36 +589,83 @@ def _collapse_large_dirs(fps: Dict[str, str]) -> Dict[str, str]:
     return out
 
 
-def _main(parser: argparse.ArgumentParser) -> int:
-    args = parser.parse_args()
-    logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
-    results, records = build(os.path.expanduser(args.private_dir))
-    overall = fitadiag.compute_metrics([dict(r, config="all") for r in records])[
+def _family(case_id: str) -> str:
+    """
+    Return the family id of a case id, e.g., `FTS-01` of `FTS-01B`.
+    """
+    return case_id[:6]
+
+
+def _grouped(
+    records: List[Dict[str, Any]], key: Any, *, pair_within: Any
+) -> Dict[str, Any]:
+    """
+    Compute the metrics of each group of records.
+
+    :param records: the evaluator records
+    :param key: the group name of a record
+    :param pair_within: the records whose attempts are paired for the
+        consistency of a group, i.e., the records of that group with their
+        own configuration
+    :return: the metrics by group name
+    """
+    groups = fitadiag.compute_metrics([dict(r, config=key(r)) for r in records])[
         "configs"
-    ]["all"]
+    ]
+    # Pair the attempts within each configuration: the group name replaces the
+    # configuration, which would pair the attempts of different configurations
+    # of the same task.
+    for name, group in groups.items():
+        group["consistency_rate"] = fitadiag.compute_consistency(
+            [r for r in records if pair_within(r, name)]
+        )
+    return groups
+
+
+def compute_metric_tables(
+    results: List[Dict[str, Any]], records: List[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """
+    Return the content of `metrics.json`.
+
+    The release script `experiments/exp2_release/fin_ts_agents_exp2_metrics.py`
+    calls this function on records rebuilt from the public evidence.
+
+    :param results: the result records, for the primary counts
+    :param records: the evaluator records of `fin_ts_agents_diagnostics.py`
+    :return: the primary counts and the metrics overall, by configuration,
+        case, family, attempt, configuration and case, and configuration and
+        family
+    """
+    overall = _grouped(records, lambda r: "all", pair_within=lambda r, n: True)[
+        "all"
+    ]
     by_config = fitadiag.compute_metrics(records)
-    by_case = fitadiag.compute_metrics(
-        [dict(r, config=r["case_id"]) for r in records]
-    )["configs"]
+    by_case = _grouped(
+        records,
+        lambda r: r["case_id"],
+        pair_within=lambda r, n: r["case_id"] == n,
+    )
+    by_family = _grouped(
+        records,
+        lambda r: _family(r["case_id"]),
+        pair_within=lambda r, n: _family(r["case_id"]) == n,
+    )
     by_attempt = fitadiag.compute_metrics(
         [dict(r, config=f"attempt_{r['attempt']}") for r in records]
     )["configs"]
     by_config_case = fitadiag.compute_metrics(
         [dict(r, config=f"{r['config']}|{r['case_id']}") for r in records]
     )["configs"]
+    by_config_family = _grouped(
+        records,
+        lambda r: f"{r['config']}|{_family(r['case_id'])}",
+        pair_within=lambda r, n: f"{r['config']}|{_family(r['case_id'])}" == n,
+    )
     consistency = {
         c: fitadiag.compute_consistency([r for r in records if r["config"] == c])
         for c in sorted(FRAMEWORK)
     }
-    # Pair the attempts within each configuration: the group name above
-    # replaces the configuration, which would pair the attempts of different
-    # configurations of the same task.
-    overall["consistency_rate"] = fitadiag.compute_consistency(records)
-    for case_id, case_metrics in by_case.items():
-        case_metrics["consistency_rate"] = fitadiag.compute_consistency(
-            [r for r in records if r["case_id"] == case_id]
-        )
-    status = collections.Counter(r["status"] for r in results)
     primary = {}
     for config in sorted(FRAMEWORK):
         rows = [r for r in results if r["config"] == config]
@@ -629,6 +678,34 @@ def _main(parser: argparse.ArgumentParser) -> int:
                 1 for r in rows if r.get("scored") and r.get("reward") == 1
             ),
         }
+    families = sorted({_family(r["case_id"]) for r in records})
+    metrics = {
+        "label": "diagnostic metrics of fin_ts_agents_diagnostics.py; they never change a reward",
+        "primary": primary,
+        "overall": _strip_metrics({"configs": {"all": overall}})["configs"][
+            "all"
+        ],
+        "by_config": _strip_metrics(by_config),
+        "by_case": _strip_metrics({"configs": by_case})["configs"],
+        "by_attempt": _strip_metrics({"configs": by_attempt})["configs"],
+        "by_config_case": _strip_metrics({"configs": by_config_case})["configs"],
+        "consistency_by_config": consistency,
+        # The families of `fin_ts_agents_types.FAMILY_NAMES` (`R25`).
+        "family_names": {f: fitatype.FAMILY_NAMES[f] for f in families},
+        "by_family": _strip_metrics({"configs": by_family})["configs"],
+        "by_config_family": _strip_metrics({"configs": by_config_family})[
+            "configs"
+        ],
+    }
+    return metrics
+
+
+def _main(parser: argparse.ArgumentParser) -> int:
+    args = parser.parse_args()
+    logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
+    results, records = build(os.path.expanduser(args.private_dir))
+    metrics = compute_metric_tables(results, records)
+    status = collections.Counter(r["status"] for r in results)
     fingerprints = _split_fingerprints(results)
     # The full per-file map stays in the private dir; the repo copy summarizes
     # each large dir.
@@ -672,18 +749,6 @@ def _main(parser: argparse.ArgumentParser) -> int:
             indent=1,
         )
         file.write("\n")
-    metrics = {
-        "label": "diagnostic metrics of fin_ts_agents_diagnostics.py; they never change a reward",
-        "primary": primary,
-        "overall": _strip_metrics({"configs": {"all": overall}})["configs"][
-            "all"
-        ],
-        "by_config": _strip_metrics(by_config),
-        "by_case": _strip_metrics({"configs": by_case})["configs"],
-        "by_attempt": _strip_metrics({"configs": by_attempt})["configs"],
-        "by_config_case": _strip_metrics({"configs": by_config_case})["configs"],
-        "consistency_by_config": consistency,
-    }
     with open(
         os.path.join(_THIS_DIR, "metrics.json"), "w", encoding="utf-8"
     ) as file:

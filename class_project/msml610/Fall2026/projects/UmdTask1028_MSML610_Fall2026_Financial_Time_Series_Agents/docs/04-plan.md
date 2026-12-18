@@ -78,6 +78,30 @@
   - Exception: `v0.3` and `v0.4` overlap in time, since real-agent tests start
     before the last cases exist
 
+### Status on 2026-12-18
+
+- The experiments ran in a revised scope, not as the plan PRs above: a box stays
+  unchecked unless that plan PR landed as written
+  - `v0.4` to `v0.6`: 6 of the 12 PRD cases (`FTS-01A`, `01B`, `02A`, `03A`,
+    `04A`, `05A`) and 2 new cases (`FTS-07A`, `FTS-09A`, `D76`) were built and
+    validated; `FTS-02B`, `03B`, `04B`, `05B`, `06A`, and `06B` were not
+    built; the Goose pilot (`D67`),
+    Experiment 1 (`D69` to `D75`, 12 trials), and Experiment 2 (`D76` to `D96`,
+    48 trials, 3 configurations, 2 attempts) replace `PR_X1` and `PR_X2`; the
+    12-case matrix of `R20` was not run
+  - `PR_G3` (hosted configurations): not run; the cohort is local only (`D76`)
+  - `PR_R1` (regrade): done for Experiment 2 in `experiments/exp2_regrade/` and
+    `experiments/exp2_release/regrade.sh`, not as `fin_ts_agents_regrade.py`
+  - `PR_R2` (metrics, figures, analysis notebook): the metrics and the figures
+    are done by scripts (`experiments/exp2_trials/`, `experiments/exp2_figures/`);
+    the analysis notebook of `R31` is not done
+  - `PR_R3` (API notebook): not done
+  - `PR_W1`, `PR_W2` (report): not started; the reproduction instructions of
+    `R33` exist in `experiments/exp2_release/README.md` and `README.md`
+  - `PR_W3` (course submission): the branch is pushed; the video and the PR are
+    not done
+- The experimental phase is closed: no further experiment, agent, task, or model
+
 # Component Specs
 
 ## Setup (`S`)

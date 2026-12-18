@@ -46,6 +46,8 @@
   - `../exp2_regrade/results.json` and `../exp2_regrade/links_results.json`:
     the regrade
   - `../exp2_figures/`: the figures and their script
+  - `../exp2_release/`: the reproduction materials: the seed, the frozen
+    hashes, the 48 saved submissions, the regrade, and the metric script
 - The submissions, outputs, verifier messages, agent traces, and request logs
   stay in the private dir, outside the repo
 
@@ -104,6 +106,36 @@
 | Both failed | 8 | 7 | 7 |
 | Mixed | 0 | 1 | 1 |
 | Same first-failure label (share of both-failed pairs) | 0.750 | 0.429 | 0.857 |
+
+## Sensitivity: Timed-Out Passes
+
+- The formal outcome is the strict reward of protocol section 5; section 6
+  grades what a timed-out agent left, so `x2.fts01b.A7i16.a2` counts as a pass
+- PRD `R22` calls a run over the time limit an agent failure, in the context of
+  runs that do not pass; read alone, it would count this trial as a failure
+- The original scores stay as recorded; this table only recounts them
+
+| Rule | Goose `A5i16` | OpenCode `A7i16` | OpenHands `A8b` | All | Pairs: both failed / mixed / both passed |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Frozen protocol (reported) | 0/16 | 1/16 | 1/16 | 2/48 | 22 / 2 / 0 |
+| A timed-out trial counts as a failure | 0/16 | 0/16 | 1/16 | 1/48 | 23 / 1 / 0 |
+
+## Per Family
+
+- Strict passes over scheduled trials (`R25`); the families of
+  `fin_ts_agents_types.FAMILY_NAMES`; every metric per family and per
+  configuration and family is in `metrics.json` (`by_family`,
+  `by_config_family`)
+
+| Family | Cases | Goose | OpenCode | OpenHands | All |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `FTS-01` Financial Returns | `FTS-01A`, `FTS-01B` | 0 / 4 | 1 / 4 | 0 / 4 | 1 / 12 |
+| `FTS-02` Market Calendars and Data Quality | `FTS-02A` | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 6 |
+| `FTS-03` Rolling Statistics and Volatility | `FTS-03A` | 0 / 2 | 0 / 2 | 1 / 2 | 1 / 6 |
+| `FTS-04` Temporal Feature Engineering | `FTS-04A` | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 6 |
+| `FTS-05` Time-Series Model Evaluation | `FTS-05A` | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 6 |
+| `FTS-07` Exploratory Data Analysis | `FTS-07A` | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 6 |
+| `FTS-09` Financial Risk and Drawdowns | `FTS-09A` | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 6 |
 
 ## Diagnostic Metrics
 

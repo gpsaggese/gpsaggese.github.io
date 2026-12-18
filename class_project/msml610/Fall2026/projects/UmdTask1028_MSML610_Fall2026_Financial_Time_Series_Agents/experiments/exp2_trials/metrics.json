@@ -6338,5 +6338,4270 @@
    "numerical_pairs": 1,
    "numerical_mean_abs_gap": 1.0
   }
+ },
+ "family_names": {
+  "FTS-01": "Financial Returns",
+  "FTS-02": "Market Calendars and Data Quality",
+  "FTS-03": "Rolling Statistics and Volatility",
+  "FTS-04": "Temporal Feature Engineering",
+  "FTS-05": "Time-Series Model Evaluation",
+  "FTS-07": "Exploratory Data Analysis",
+  "FTS-09": "Financial Risk and Drawdowns"
+ },
+ "by_family": {
+  "FTS-01": {
+   "verified_task_success_rate": {
+    "numerator": 1,
+    "eligible": 12,
+    "scheduled": 12,
+    "value": 0.08333333333333333,
+    "value_over_scheduled": 0.08333333333333333
+   },
+   "code_generation_rate": {
+    "numerator": 10,
+    "eligible": 12,
+    "scheduled": 12,
+    "value": 0.8333333333333334,
+    "value_over_scheduled": 0.8333333333333334
+   },
+   "execution_success_rate": {
+    "numerator": 7,
+    "eligible": 10,
+    "scheduled": 12,
+    "value": 0.7,
+    "value_over_scheduled": 0.5833333333333334
+   },
+   "artifact_completion_rate": {
+    "numerator": 6,
+    "eligible": 12,
+    "scheduled": 12,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "scheduled": 12,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "numerical_accuracy": {
+    "expected_defined": 4548,
+    "comparable": 2271,
+    "matched": 1517,
+    "accuracy": 0.6679876706296786,
+    "coverage": 0.49934036939313986,
+    "trials_assessable": 6,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 1,
+    "eligible": 10,
+    "scheduled": 12,
+    "value": 0.1,
+    "value_over_scheduled": 0.08333333333333333
+   },
+   "temporal_correctness": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 12,
+    "value": 0.5,
+    "value_over_scheduled": 0.08333333333333333
+   },
+   "timeout_rate": {
+    "numerator": 4,
+    "eligible": 12,
+    "scheduled": 12,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "error_recovery_rate": {
+    "numerator": 10,
+    "eligible": 10,
+    "instrumented": 12,
+    "scheduled": 12,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 12,
+      "n_missing": 0,
+      "mean": 345.68333333333334,
+      "median": 322.20000000000005,
+      "q1": 167.35,
+      "q3": 600.1,
+      "iqr": 432.75
+     },
+     "without_timeouts": {
+      "n": 8,
+      "n_missing": 0,
+      "mean": 218.4625,
+      "median": 217.7,
+      "q1": 125.15,
+      "q3": 300.75,
+      "iqr": 175.6
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 12,
+      "n_missing": 0,
+      "mean": 390.68333333333334,
+      "median": 363.70000000000005,
+      "q1": 212.4,
+      "q3": 633.9250000000001,
+      "iqr": 421.5250000000001
+     },
+     "without_timeouts": {
+      "n": 8,
+      "n_missing": 0,
+      "mean": 261.35,
+      "median": 268.9,
+      "q1": 157.89999999999998,
+      "q3": 342.0,
+      "iqr": 184.10000000000002
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 11,
+      "n_missing": 1,
+      "mean": 376.3,
+      "median": 330.1,
+      "q1": 208.89999999999998,
+      "q3": 537.2,
+      "iqr": 328.30000000000007
+     },
+     "without_timeouts": {
+      "n": 8,
+      "n_missing": 0,
+      "mean": 273.875,
+      "median": 281.25,
+      "q1": 169.475,
+      "q3": 352.925,
+      "iqr": 183.45000000000002
+     }
+    },
+    "timeouts": 4
+   },
+   "reproducibility_agreement": {
+    "numerator": 12,
+    "eligible": 12,
+    "scheduled": 12,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 6,
+    "both_pass": 0,
+    "both_fail": 5,
+    "mixed": 1,
+    "binary_agreement": 0.8333333333333334,
+    "failure_category_agreement": 0.8,
+    "numerical_pairs": 2,
+    "numerical_mean_abs_gap": 0.5
+   }
+  },
+  "FTS-02": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 1542,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 3,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "instrumented": 6,
+    "scheduled": 6,
+    "value": 0.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 422.5,
+      "median": 449.70000000000005,
+      "q1": 289.77500000000003,
+      "q3": 600.1,
+      "iqr": 310.325
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 244.86666666666667,
+      "median": 286.6,
+      "q1": 217.65,
+      "q3": 292.95000000000005,
+      "iqr": 75.30000000000004
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 461.8833333333334,
+      "median": 488.70000000000005,
+      "q1": 345.675,
+      "q3": 631.3499999999999,
+      "iqr": 285.6749999999999
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 290.46666666666664,
+      "median": 345.5,
+      "q1": 262.6,
+      "q3": 345.85,
+      "iqr": 83.25
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 473.0833333333333,
+      "median": 499.5,
+      "q1": 356.57500000000005,
+      "q3": 643.4000000000001,
+      "iqr": 286.82500000000005
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 301.3333333333333,
+      "median": 356.1,
+      "q1": 273.0,
+      "q3": 357.05,
+      "iqr": 84.05000000000001
+     }
+    },
+    "timeouts": 3
+   },
+   "reproducibility_agreement": {
+    "numerator": 6,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 3,
+    "both_pass": 0,
+    "both_fail": 3,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.6666666666666666,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "FTS-03": {
+   "verified_task_success_rate": {
+    "numerator": 1,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.16666666666666666,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "execution_success_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "artifact_completion_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "schema_compliance_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "numerical_accuracy": {
+    "expected_defined": 1680,
+    "comparable": 280,
+    "matched": 280,
+    "accuracy": 1.0,
+    "coverage": 0.16666666666666666,
+    "trials_assessable": 1,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "instrumented": 6,
+    "scheduled": 6,
+    "value": 0.3333333333333333
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 362.90000000000003,
+      "median": 425.7,
+      "q1": 159.4,
+      "q3": 557.075,
+      "iqr": 397.67500000000007
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 244.29999999999998,
+      "median": 247.39999999999998,
+      "q1": 67.15,
+      "q3": 424.54999999999995,
+      "iqr": 357.4
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 410.18333333333334,
+      "median": 486.6,
+      "q1": 195.85,
+      "q3": 598.85,
+      "iqr": 403.0
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 290.1,
+      "median": 290.6,
+      "q1": 97.35,
+      "q3": 483.35,
+      "iqr": 386.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 424.3666666666666,
+      "median": 499.35,
+      "q1": 206.77499999999998,
+      "q3": 609.8249999999999,
+      "iqr": 403.04999999999995
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 301.75,
+      "median": 302.95,
+      "q1": 107.37499999999999,
+      "q3": 497.32500000000005,
+      "iqr": 389.95000000000005
+     }
+    },
+    "timeouts": 2
+   },
+   "reproducibility_agreement": {
+    "numerator": 6,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 3,
+    "both_pass": 0,
+    "both_fail": 2,
+    "mixed": 1,
+    "binary_agreement": 0.6666666666666666,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "FTS-04": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 4,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.6666666666666666,
+    "value_over_scheduled": 0.6666666666666666
+   },
+   "execution_success_rate": {
+    "numerator": 1,
+    "eligible": 4,
+    "scheduled": 6,
+    "value": 0.25,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "artifact_completion_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "schema_compliance_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "numerical_accuracy": {
+    "expected_defined": 10566,
+    "comparable": 3160,
+    "matched": 2601,
+    "accuracy": 0.8231012658227848,
+    "coverage": 0.29907249668748814,
+    "trials_assessable": 2,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 1,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 3,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 3,
+    "eligible": 4,
+    "instrumented": 5,
+    "scheduled": 6,
+    "value": 0.75
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 537.7833333333333,
+      "median": 587.55,
+      "q1": 501.125,
+      "q3": 600.1,
+      "iqr": 98.97500000000002
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 475.3333333333333,
+      "median": 476.5,
+      "q1": 425.5,
+      "q3": 525.75,
+      "iqr": 100.25
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 577.9166666666666,
+      "median": 623.15,
+      "q1": 545.8249999999999,
+      "q3": 639.125,
+      "iqr": 93.30000000000007
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 513.2666666666667,
+      "median": 523.8,
+      "q1": 463.95,
+      "q3": 567.8499999999999,
+      "iqr": 103.89999999999992
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 590.2833333333333,
+      "median": 632.95,
+      "q1": 556.0250000000001,
+      "q3": 658.9499999999999,
+      "iqr": 102.92499999999984
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 523.1999999999999,
+      "median": 534.2,
+      "q1": 474.05,
+      "q3": 577.85,
+      "iqr": 103.80000000000001
+     }
+    },
+    "timeouts": 3
+   },
+   "reproducibility_agreement": {
+    "numerator": 6,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 3,
+    "both_pass": 0,
+    "both_fail": 3,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.3333333333333333,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "FTS-05": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 4,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.6666666666666666,
+    "value_over_scheduled": 0.6666666666666666
+   },
+   "execution_success_rate": {
+    "numerator": 1,
+    "eligible": 4,
+    "scheduled": 6,
+    "value": 0.25,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 1146,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 2,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.3333333333333333
+   },
+   "error_recovery_rate": {
+    "numerator": 4,
+    "eligible": 4,
+    "instrumented": 6,
+    "scheduled": 6,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 432.3333333333333,
+      "median": 518.05,
+      "q1": 256.32500000000005,
+      "q3": 592.5,
+      "iqr": 336.17499999999995
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 348.45,
+      "median": 326.35,
+      "q1": 182.57500000000002,
+      "q3": 492.22499999999997,
+      "iqr": 309.65
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 470.05,
+      "median": 552.55,
+      "q1": 292.475,
+      "q3": 624.3000000000001,
+      "iqr": 331.82500000000005
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 387.4,
+      "median": 359.15,
+      "q1": 224.02500000000003,
+      "q3": 522.525,
+      "iqr": 298.49999999999994
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 481.81666666666666,
+      "median": 563.0,
+      "q1": 303.125,
+      "q3": 635.225,
+      "iqr": 332.1
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 399.45,
+      "median": 369.54999999999995,
+      "q1": 236.29999999999998,
+      "q3": 532.6999999999999,
+      "iqr": 296.4
+     }
+    },
+    "timeouts": 2
+   },
+   "reproducibility_agreement": {
+    "numerator": 6,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 3,
+    "both_pass": 0,
+    "both_fail": 3,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "FTS-07": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 6252,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.16666666666666666,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 4,
+    "instrumented": 6,
+    "scheduled": 6,
+    "value": 0.5
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 281.6166666666667,
+      "median": 200.75,
+      "q1": 174.675,
+      "q3": 387.40000000000003,
+      "iqr": 212.72500000000002
+     },
+     "without_timeouts": {
+      "n": 5,
+      "n_missing": 0,
+      "mean": 217.92,
+      "median": 176.7,
+      "q1": 174.0,
+      "q3": 224.8,
+      "iqr": 50.80000000000001
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 320.55,
+      "median": 235.85,
+      "q1": 214.55,
+      "q3": 416.90000000000003,
+      "iqr": 202.35000000000002
+     },
+     "without_timeouts": {
+      "n": 5,
+      "n_missing": 0,
+      "mean": 257.94,
+      "median": 216.5,
+      "q1": 213.9,
+      "q3": 255.2,
+      "iqr": 41.29999999999998
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 334.43333333333334,
+      "median": 248.05,
+      "q1": 225.525,
+      "q3": 427.475,
+      "iqr": 201.95000000000002
+     },
+     "without_timeouts": {
+      "n": 5,
+      "n_missing": 0,
+      "mean": 269.21999999999997,
+      "median": 228.6,
+      "q1": 224.5,
+      "q3": 267.5,
+      "iqr": 43.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 6,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 3,
+    "both_pass": 0,
+    "both_fail": 3,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.6666666666666666,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "FTS-09": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 4,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.6666666666666666,
+    "value_over_scheduled": 0.6666666666666666
+   },
+   "execution_success_rate": {
+    "numerator": 3,
+    "eligible": 4,
+    "scheduled": 6,
+    "value": 0.75,
+    "value_over_scheduled": 0.5
+   },
+   "artifact_completion_rate": {
+    "numerator": 1,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.16666666666666666,
+    "value_over_scheduled": 0.16666666666666666
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 1,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 6114,
+    "comparable": 1019,
+    "matched": 1016,
+    "accuracy": 0.9970559371933267,
+    "coverage": 0.16666666666666666,
+    "trials_assessable": 1,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 6,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 6,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 3,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 4,
+    "eligible": 4,
+    "instrumented": 6,
+    "scheduled": 6,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 436.20000000000005,
+      "median": 568.05,
+      "q1": 240.05,
+      "q3": 600.1,
+      "iqr": 360.05
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 272.3,
+      "median": 141.4,
+      "q1": 140.45,
+      "q3": 338.7,
+      "iqr": 198.25
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 473.6666666666667,
+      "median": 598.2,
+      "q1": 281.07500000000005,
+      "q3": 632.125,
+      "iqr": 351.04999999999995
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 311.93333333333334,
+      "median": 186.4,
+      "q1": 185.35000000000002,
+      "q3": 375.75,
+      "iqr": 190.39999999999998
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 6,
+      "n_missing": 0,
+      "mean": 486.5333333333333,
+      "median": 608.5,
+      "q1": 293.125,
+      "q3": 649.15,
+      "iqr": 356.025
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 323.5333333333333,
+      "median": 198.9,
+      "q1": 197.4,
+      "q3": 387.34999999999997,
+      "iqr": 189.94999999999996
+     }
+    },
+    "timeouts": 3
+   },
+   "reproducibility_agreement": {
+    "numerator": 6,
+    "eligible": 6,
+    "scheduled": 6,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 3,
+    "both_pass": 0,
+    "both_fail": 3,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.3333333333333333,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  }
+ },
+ "by_config_family": {
+  "A5i16|FTS-01": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 3,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.75,
+    "value_over_scheduled": 0.75
+   },
+   "execution_success_rate": {
+    "numerator": 3,
+    "eligible": 3,
+    "scheduled": 4,
+    "value": 1.0,
+    "value_over_scheduled": 0.75
+   },
+   "artifact_completion_rate": {
+    "numerator": 2,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 1516,
+    "comparable": 757,
+    "matched": 261,
+    "accuracy": 0.34478203434610305,
+    "coverage": 0.49934036939313986,
+    "trials_assessable": 2,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 3,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 4,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.25,
+    "value_over_scheduled": 0.25
+   },
+   "error_recovery_rate": {
+    "numerator": 3,
+    "eligible": 3,
+    "instrumented": 4,
+    "scheduled": 4,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 225.175,
+      "median": 113.4,
+      "q1": 85.87500000000001,
+      "q3": 252.70000000000002,
+      "iqr": 166.825
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 100.2,
+      "median": 89.9,
+      "q1": 81.85,
+      "q3": 113.4,
+      "iqr": 31.55000000000001
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 261.775,
+      "median": 150.2,
+      "q1": 129.75,
+      "q3": 282.225,
+      "iqr": 152.47500000000002
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 138.33333333333334,
+      "median": 134.8,
+      "q1": 124.7,
+      "q3": 150.2,
+      "iqr": 25.499999999999986
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 273.3,
+      "median": 161.85,
+      "q1": 141.0,
+      "q3": 294.15,
+      "iqr": 153.14999999999998
+     },
+     "without_timeouts": {
+      "n": 3,
+      "n_missing": 0,
+      "mean": 149.29999999999998,
+      "median": 146.6,
+      "q1": 135.4,
+      "q3": 161.85,
+      "iqr": 26.44999999999999
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 4,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 2,
+    "both_pass": 0,
+    "both_fail": 2,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.5,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A5i16|FTS-02": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 514,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": null
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 600.1500000000001,
+      "median": 600.1500000000001,
+      "q1": 600.125,
+      "q3": 600.1750000000001,
+      "iqr": 0.05000000000006821
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 631.3,
+      "median": 631.3,
+      "q1": 631.25,
+      "q3": 631.3499999999999,
+      "iqr": 0.09999999999990905
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 642.6,
+      "median": 642.6,
+      "q1": 641.8,
+      "q3": 643.4000000000001,
+      "iqr": 1.6000000000001364
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "timeouts": 2
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A5i16|FTS-03": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 560,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 0.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 62.900000000000006,
+      "median": 62.900000000000006,
+      "q1": 58.65,
+      "q3": 67.15,
+      "iqr": 8.500000000000007
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 62.900000000000006,
+      "median": 62.900000000000006,
+      "q1": 58.65,
+      "q3": 67.15,
+      "iqr": 8.500000000000007
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 93.6,
+      "median": 93.6,
+      "q1": 89.85,
+      "q3": 97.35,
+      "iqr": 7.5
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 93.6,
+      "median": 93.6,
+      "q1": 89.85,
+      "q3": 97.35,
+      "iqr": 7.5
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 104.15,
+      "median": 104.15,
+      "q1": 100.92500000000001,
+      "q3": 107.37499999999999,
+      "iqr": 6.449999999999974
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 104.15,
+      "median": 104.15,
+      "q1": 100.92500000000001,
+      "q3": 107.37499999999999,
+      "iqr": 6.449999999999974
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A5i16|FTS-04": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "artifact_completion_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 1,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 3522,
+    "comparable": 1399,
+    "matched": 840,
+    "accuracy": 0.6004288777698356,
+    "coverage": 0.3972174900624645,
+    "trials_assessable": 1,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 587.75,
+      "median": 587.75,
+      "q1": 581.375,
+      "q3": 594.125,
+      "iqr": 12.75
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 575.0,
+      "median": 575.0,
+      "q1": 575.0,
+      "q3": 575.0,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 626.3,
+      "median": 626.3,
+      "q1": 619.0999999999999,
+      "q3": 633.5,
+      "iqr": 14.400000000000091
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 611.9,
+      "median": 611.9,
+      "q1": 611.9,
+      "q3": 611.9,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 642.65,
+      "median": 642.65,
+      "q1": 632.075,
+      "q3": 653.2249999999999,
+      "iqr": 21.149999999999864
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 621.5,
+      "median": 621.5,
+      "q1": 621.5,
+      "q3": 621.5,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A5i16|FTS-05": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 382,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 600.1,
+      "median": 600.1,
+      "q1": 600.1,
+      "q3": 600.1,
+      "iqr": 0.0
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 635.35,
+      "median": 635.35,
+      "q1": 631.7750000000001,
+      "q3": 638.925,
+      "iqr": 7.149999999999864
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 646.55,
+      "median": 646.55,
+      "q1": 642.825,
+      "q3": 650.275,
+      "iqr": 7.449999999999932
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "timeouts": 2
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A5i16|FTS-07": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 2084,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 148.65,
+      "median": 148.65,
+      "q1": 110.575,
+      "q3": 186.72500000000002,
+      "iqr": 76.15000000000002
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 148.65,
+      "median": 148.65,
+      "q1": 110.575,
+      "q3": 186.72500000000002,
+      "iqr": 76.15000000000002
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 194.25,
+      "median": 194.25,
+      "q1": 163.775,
+      "q3": 224.72499999999997,
+      "iqr": 60.94999999999996
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 194.25,
+      "median": 194.25,
+      "q1": 163.775,
+      "q3": 224.72499999999997,
+      "iqr": 60.94999999999996
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 206.1,
+      "median": 206.1,
+      "q1": 175.39999999999998,
+      "q3": 236.8,
+      "iqr": 61.400000000000034
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 206.1,
+      "median": 206.1,
+      "q1": 175.39999999999998,
+      "q3": 236.8,
+      "iqr": 61.400000000000034
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A5i16|FTS-09": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "artifact_completion_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 1,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 2038,
+    "comparable": 1019,
+    "matched": 1016,
+    "accuracy": 0.9970559371933267,
+    "coverage": 0.5,
+    "trials_assessable": 1,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 600.1,
+      "median": 600.1,
+      "q1": 600.1,
+      "q3": 600.1,
+      "iqr": 0.0
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 637.45,
+      "median": 637.45,
+      "q1": 634.925,
+      "q3": 639.975,
+      "iqr": 5.050000000000068
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 648.4000000000001,
+      "median": 648.4000000000001,
+      "q1": 644.8000000000001,
+      "q3": 652.0,
+      "iqr": 7.199999999999932
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "timeouts": 2
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A7i16|FTS-01": {
+   "verified_task_success_rate": {
+    "numerator": 1,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.25,
+    "value_over_scheduled": 0.25
+   },
+   "code_generation_rate": {
+    "numerator": 3,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.75,
+    "value_over_scheduled": 0.75
+   },
+   "execution_success_rate": {
+    "numerator": 2,
+    "eligible": 3,
+    "scheduled": 4,
+    "value": 0.6666666666666666,
+    "value_over_scheduled": 0.5
+   },
+   "artifact_completion_rate": {
+    "numerator": 2,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 4,
+    "value": 1.0,
+    "value_over_scheduled": 0.5
+   },
+   "numerical_accuracy": {
+    "expected_defined": 1516,
+    "comparable": 997,
+    "matched": 997,
+    "accuracy": 1.0,
+    "coverage": 0.6576517150395779,
+    "trials_assessable": 2,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 1,
+    "eligible": 3,
+    "scheduled": 4,
+    "value": 0.3333333333333333,
+    "value_over_scheduled": 0.25
+   },
+   "temporal_correctness": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 4,
+    "value": 0.5,
+    "value_over_scheduled": 0.25
+   },
+   "timeout_rate": {
+    "numerator": 3,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.75,
+    "value_over_scheduled": 0.75
+   },
+   "error_recovery_rate": {
+    "numerator": 4,
+    "eligible": 4,
+    "instrumented": 4,
+    "scheduled": 4,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 494.475,
+      "median": 600.1,
+      "q1": 494.45000000000005,
+      "q3": 600.125,
+      "iqr": 105.67499999999995
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 177.5,
+      "median": 177.5,
+      "q1": 177.5,
+      "q3": 177.5,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 548.325,
+      "median": 639.4,
+      "q1": 536.55,
+      "q3": 651.175,
+      "iqr": 114.625
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 228.0,
+      "median": 228.0,
+      "q1": 228.0,
+      "q3": 228.0,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 3,
+      "n_missing": 1,
+      "mean": 514.5666666666667,
+      "median": 650.7,
+      "q1": 445.70000000000005,
+      "q3": 651.5,
+      "iqr": 205.79999999999995
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 240.7,
+      "median": 240.7,
+      "q1": 240.7,
+      "q3": 240.7,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 3
+   },
+   "reproducibility_agreement": {
+    "numerator": 4,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 2,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 1,
+    "binary_agreement": 0.5,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 1,
+    "numerical_mean_abs_gap": 0.0
+   }
+  },
+  "A7i16|FTS-02": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 514,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 0.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 374.4,
+      "median": 374.4,
+      "q1": 261.55,
+      "q3": 487.25000000000006,
+      "iqr": 225.70000000000005
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 148.7,
+      "median": 148.7,
+      "q1": 148.7,
+      "q3": 148.7,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 408.5,
+      "median": 408.5,
+      "q1": 294.09999999999997,
+      "q3": 522.9,
+      "iqr": 228.8
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 179.7,
+      "median": 179.7,
+      "q1": 179.7,
+      "q3": 179.7,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 419.59999999999997,
+      "median": 419.59999999999997,
+      "q1": 304.75,
+      "q3": 534.4499999999999,
+      "iqr": 229.69999999999993
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 189.9,
+      "median": 189.9,
+      "q1": 189.9,
+      "q3": 189.9,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A7i16|FTS-03": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 560,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 0.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 600.1,
+      "median": 600.1,
+      "q1": 600.1,
+      "q3": 600.1,
+      "iqr": 0.0
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 650.35,
+      "median": 650.35,
+      "q1": 642.225,
+      "q3": 658.475,
+      "iqr": 16.25
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 669.5999999999999,
+      "median": 669.5999999999999,
+      "q1": 657.4499999999999,
+      "q3": 681.75,
+      "iqr": 24.300000000000068
+     },
+     "without_timeouts": {
+      "n": 0,
+      "n_missing": 0
+     }
+    },
+    "timeouts": 2
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A7i16|FTS-04": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 3522,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 0.5
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 487.3,
+      "median": 487.3,
+      "q1": 430.9,
+      "q3": 543.7,
+      "iqr": 112.80000000000007
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 374.5,
+      "median": 374.5,
+      "q1": 374.5,
+      "q3": 374.5,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 519.25,
+      "median": 519.25,
+      "q1": 461.67500000000007,
+      "q3": 576.8249999999999,
+      "iqr": 115.14999999999986
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 404.1,
+      "median": 404.1,
+      "q1": 404.1,
+      "q3": 404.1,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 529.15,
+      "median": 529.15,
+      "q1": 471.525,
+      "q3": 586.775,
+      "iqr": 115.25
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 413.9,
+      "median": 413.9,
+      "q1": 413.9,
+      "q3": 413.9,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A7i16|FTS-05": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 382,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 518.05,
+      "median": 518.05,
+      "q1": 492.22499999999997,
+      "q3": 543.875,
+      "iqr": 51.650000000000034
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 518.05,
+      "median": 518.05,
+      "q1": 492.22499999999997,
+      "q3": 543.875,
+      "iqr": 51.650000000000034
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 552.55,
+      "median": 552.55,
+      "q1": 522.525,
+      "q3": 582.575,
+      "iqr": 60.05000000000007
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 552.55,
+      "median": 552.55,
+      "q1": 522.525,
+      "q3": 582.575,
+      "iqr": 60.05000000000007
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 563.0,
+      "median": 563.0,
+      "q1": 532.6999999999999,
+      "q3": 593.3000000000001,
+      "iqr": 60.600000000000136
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 563.0,
+      "median": 563.0,
+      "q1": 532.6999999999999,
+      "q3": 593.3000000000001,
+      "iqr": 60.600000000000136
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A7i16|FTS-07": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 2084,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 0.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 520.85,
+      "median": 520.85,
+      "q1": 481.225,
+      "q3": 560.475,
+      "iqr": 79.25
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 441.6,
+      "median": 441.6,
+      "q1": 441.6,
+      "q3": 441.6,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 552.2,
+      "median": 552.2,
+      "q1": 511.5,
+      "q3": 592.9000000000001,
+      "iqr": 81.40000000000009
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 470.8,
+      "median": 470.8,
+      "q1": 470.8,
+      "q3": 470.8,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 570.65,
+      "median": 570.65,
+      "q1": 525.725,
+      "q3": 615.575,
+      "iqr": 89.85000000000002
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 480.8,
+      "median": 480.8,
+      "q1": 480.8,
+      "q3": 480.8,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A7i16|FTS-09": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 2038,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 568.05,
+      "median": 568.05,
+      "q1": 552.025,
+      "q3": 584.075,
+      "iqr": 32.05000000000007
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 536.0,
+      "median": 536.0,
+      "q1": 536.0,
+      "q3": 536.0,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 598.2,
+      "median": 598.2,
+      "q1": 581.6500000000001,
+      "q3": 614.75,
+      "iqr": 33.09999999999991
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 565.1,
+      "median": 565.1,
+      "q1": 565.1,
+      "q3": 565.1,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 613.8,
+      "median": 613.8,
+      "q1": 594.8,
+      "q3": 632.8,
+      "iqr": 38.0
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 575.8,
+      "median": 575.8,
+      "q1": 575.8,
+      "q3": 575.8,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A8b|FTS-01": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 4,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 2,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "artifact_completion_rate": {
+    "numerator": 2,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 1516,
+    "comparable": 517,
+    "matched": 259,
+    "accuracy": 0.5009671179883946,
+    "coverage": 0.34102902374670185,
+    "trials_assessable": 2,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 4,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 3,
+    "eligible": 3,
+    "instrumented": 4,
+    "scheduled": 4,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 317.4,
+      "median": 322.20000000000005,
+      "q1": 273.95000000000005,
+      "q3": 365.65000000000003,
+      "iqr": 91.69999999999999
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 317.4,
+      "median": 322.20000000000005,
+      "q1": 273.95000000000005,
+      "q3": 365.65000000000003,
+      "iqr": 91.69999999999999
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 361.95000000000005,
+      "median": 363.70000000000005,
+      "q1": 317.675,
+      "q3": 407.975,
+      "iqr": 90.30000000000001
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 361.95000000000005,
+      "median": 363.70000000000005,
+      "q1": 317.675,
+      "q3": 407.975,
+      "iqr": 90.30000000000001
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 375.6,
+      "median": 375.75,
+      "q1": 328.02500000000003,
+      "q3": 423.32499999999993,
+      "iqr": 95.2999999999999
+     },
+     "without_timeouts": {
+      "n": 4,
+      "n_missing": 0,
+      "mean": 375.6,
+      "median": 375.75,
+      "q1": 328.02500000000003,
+      "q3": 423.32499999999993,
+      "iqr": 95.2999999999999
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 4,
+    "eligible": 4,
+    "scheduled": 4,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 2,
+    "both_pass": 0,
+    "both_fail": 2,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 1,
+    "numerical_mean_abs_gap": 1.0
+   }
+  },
+  "A8b|FTS-02": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 514,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": null
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 292.95000000000005,
+      "median": 292.95000000000005,
+      "q1": 289.77500000000003,
+      "q3": 296.125,
+      "iqr": 6.349999999999966
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 292.95000000000005,
+      "median": 292.95000000000005,
+      "q1": 289.77500000000003,
+      "q3": 296.125,
+      "iqr": 6.349999999999966
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 345.85,
+      "median": 345.85,
+      "q1": 345.675,
+      "q3": 346.025,
+      "iqr": 0.3499999999999659
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 345.85,
+      "median": 345.85,
+      "q1": 345.675,
+      "q3": 346.025,
+      "iqr": 0.3499999999999659
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 357.05,
+      "median": 357.05,
+      "q1": 356.57500000000005,
+      "q3": 357.525,
+      "iqr": 0.9499999999999318
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 357.05,
+      "median": 357.05,
+      "q1": 356.57500000000005,
+      "q3": 357.525,
+      "iqr": 0.9499999999999318
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A8b|FTS-03": {
+   "verified_task_success_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "numerical_accuracy": {
+    "expected_defined": 560,
+    "comparable": 280,
+    "matched": 280,
+    "accuracy": 1.0,
+    "coverage": 0.5,
+    "trials_assessable": 1,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": 1.0
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 425.7,
+      "median": 425.7,
+      "q1": 424.54999999999995,
+      "q3": 426.85,
+      "iqr": 2.300000000000068
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 425.7,
+      "median": 425.7,
+      "q1": 424.54999999999995,
+      "q3": 426.85,
+      "iqr": 2.300000000000068
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 486.6,
+      "median": 486.6,
+      "q1": 483.35,
+      "q3": 489.85,
+      "iqr": 6.5
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 486.6,
+      "median": 486.6,
+      "q1": 483.35,
+      "q3": 489.85,
+      "iqr": 6.5
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 499.35,
+      "median": 499.35,
+      "q1": 497.32500000000005,
+      "q3": 501.37499999999994,
+      "iqr": 4.049999999999898
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 499.35,
+      "median": 499.35,
+      "q1": 497.32500000000005,
+      "q3": 501.37499999999994,
+      "iqr": 4.049999999999898
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 0,
+    "mixed": 1,
+    "binary_agreement": 0.0,
+    "failure_category_agreement": null,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A8b|FTS-04": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "schema_compliance_rate": {
+    "numerator": 1,
+    "eligible": 1,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 0.5
+   },
+   "numerical_accuracy": {
+    "expected_defined": 3522,
+    "comparable": 1761,
+    "matched": 1761,
+    "accuracy": 1.0,
+    "coverage": 0.5,
+    "trials_assessable": 1,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 1,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 1,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.5,
+    "value_over_scheduled": 0.5
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "instrumented": 1,
+    "scheduled": 2,
+    "value": null
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 538.3,
+      "median": 538.3,
+      "q1": 507.4,
+      "q3": 569.2,
+      "iqr": 61.80000000000007
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 476.5,
+      "median": 476.5,
+      "q1": 476.5,
+      "q3": 476.5,
+      "iqr": 0.0
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 588.2,
+      "median": 588.2,
+      "q1": 556.0,
+      "q3": 620.4000000000001,
+      "iqr": 64.40000000000009
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 523.8,
+      "median": 523.8,
+      "q1": 523.8,
+      "q3": 523.8,
+      "iqr": 0.0
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 599.05,
+      "median": 599.05,
+      "q1": 566.625,
+      "q3": 631.4749999999999,
+      "iqr": 64.84999999999991
+     },
+     "without_timeouts": {
+      "n": 1,
+      "n_missing": 0,
+      "mean": 534.2,
+      "median": 534.2,
+      "q1": 534.2,
+      "q3": 534.2,
+      "iqr": 0.0
+     }
+    },
+    "timeouts": 1
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 0.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A8b|FTS-05": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 382,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": null
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 178.85000000000002,
+      "median": 178.85000000000002,
+      "q1": 175.125,
+      "q3": 182.57500000000002,
+      "iqr": 7.450000000000017
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 178.85000000000002,
+      "median": 178.85000000000002,
+      "q1": 175.125,
+      "q3": 182.57500000000002,
+      "iqr": 7.450000000000017
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 222.25,
+      "median": 222.25,
+      "q1": 220.47499999999997,
+      "q3": 224.02500000000003,
+      "iqr": 3.550000000000068
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 222.25,
+      "median": 222.25,
+      "q1": 220.47499999999997,
+      "q3": 224.02500000000003,
+      "iqr": 3.550000000000068
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 235.89999999999998,
+      "median": 235.89999999999998,
+      "q1": 235.5,
+      "q3": 236.29999999999998,
+      "iqr": 0.799999999999983
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 235.89999999999998,
+      "median": 235.89999999999998,
+      "q1": 235.5,
+      "q3": 236.29999999999998,
+      "iqr": 0.799999999999983
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A8b|FTS-07": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 2084,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": null
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 175.35,
+      "median": 175.35,
+      "q1": 174.675,
+      "q3": 176.02499999999998,
+      "iqr": 1.349999999999966
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 175.35,
+      "median": 175.35,
+      "q1": 174.675,
+      "q3": 176.02499999999998,
+      "iqr": 1.349999999999966
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 215.2,
+      "median": 215.2,
+      "q1": 214.55,
+      "q3": 215.85,
+      "iqr": 1.299999999999983
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 215.2,
+      "median": 215.2,
+      "q1": 214.55,
+      "q3": 215.85,
+      "iqr": 1.299999999999983
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 226.55,
+      "median": 226.55,
+      "q1": 225.525,
+      "q3": 227.575,
+      "iqr": 2.049999999999983
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 226.55,
+      "median": 226.55,
+      "q1": 225.525,
+      "q3": 227.575,
+      "iqr": 2.049999999999983
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  },
+  "A8b|FTS-09": {
+   "verified_task_success_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "code_generation_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "execution_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "artifact_completion_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "schema_compliance_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "numerical_accuracy": {
+    "expected_defined": 2038,
+    "comparable": 0,
+    "matched": 0,
+    "accuracy": null,
+    "coverage": 0.0,
+    "trials_assessable": 0,
+    "trials_without_evidence": 0
+   },
+   "hidden_test_success_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "temporal_correctness": {
+    "numerator": 0,
+    "eligible": 0,
+    "scheduled": 2,
+    "value": null,
+    "value_over_scheduled": 0.0
+   },
+   "timeout_rate": {
+    "numerator": 0,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 0.0,
+    "value_over_scheduled": 0.0
+   },
+   "error_recovery_rate": {
+    "numerator": 0,
+    "eligible": 0,
+    "instrumented": 2,
+    "scheduled": 2,
+    "value": null
+   },
+   "runtime": {
+    "agent": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 140.45,
+      "median": 140.45,
+      "q1": 139.975,
+      "q3": 140.925,
+      "iqr": 0.950000000000017
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 140.45,
+      "median": 140.45,
+      "q1": 139.975,
+      "q3": 140.925,
+      "iqr": 0.950000000000017
+     }
+    },
+    "harbor_trial": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 185.35000000000002,
+      "median": 185.35000000000002,
+      "q1": 184.82500000000002,
+      "q3": 185.875,
+      "iqr": 1.049999999999983
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 185.35000000000002,
+      "median": 185.35000000000002,
+      "q1": 184.82500000000002,
+      "q3": 185.875,
+      "iqr": 1.049999999999983
+     }
+    },
+    "launcher": {
+     "all": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 197.4,
+      "median": 197.4,
+      "q1": 196.65,
+      "q3": 198.15,
+      "iqr": 1.5
+     },
+     "without_timeouts": {
+      "n": 2,
+      "n_missing": 0,
+      "mean": 197.4,
+      "median": 197.4,
+      "q1": 196.65,
+      "q3": 198.15,
+      "iqr": 1.5
+     }
+    },
+    "timeouts": 0
+   },
+   "reproducibility_agreement": {
+    "numerator": 2,
+    "eligible": 2,
+    "scheduled": 2,
+    "value": 1.0,
+    "value_over_scheduled": 1.0
+   },
+   "consistency_rate": {
+    "pairs": 1,
+    "both_pass": 0,
+    "both_fail": 1,
+    "mixed": 0,
+    "binary_agreement": 1.0,
+    "failure_category_agreement": 1.0,
+    "numerical_pairs": 0,
+    "numerical_mean_abs_gap": null
+   }
+  }
  }
 }
