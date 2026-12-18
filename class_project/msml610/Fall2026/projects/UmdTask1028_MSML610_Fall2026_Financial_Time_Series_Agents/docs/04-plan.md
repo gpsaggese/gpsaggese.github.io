@@ -94,12 +94,16 @@
     `experiments/exp2_release/regrade.sh`, not as `fin_ts_agents_regrade.py`
   - `PR_R2` (metrics, figures, analysis notebook): the metrics and the figures
     are done by scripts (`experiments/exp2_trials/`, `experiments/exp2_figures/`);
-    the analysis notebook of `R31` is not done
-  - `PR_R3` (API notebook): not done
-  - `PR_W1`, `PR_W2` (report): not started; the reproduction instructions of
-    `R33` exist in `experiments/exp2_release/README.md` and `README.md`
-  - `PR_W3` (course submission): the branch is pushed; the video and the PR are
-    not done
+    `fin_ts_agents.example.ipynb` recomputes the metrics and regenerates the
+    figures from the committed records (`R31`); written and run in the course
+    image, not committed
+  - `PR_R3` (API notebook): `fin_ts_agents.API.ipynb`, written and run in the
+    course image, not committed
+  - `PR_W1`, `PR_W2` (report): the paper is in `paper/`, built with the course
+    template, not committed; the reproduction instructions of `R33` exist in
+    `experiments/exp2_release/README.md` and `README.md`
+  - `PR_W3` (course submission): the branch is pushed; the paper and the blog are
+    written, not committed; the video and the PR are not done
 - The experimental phase is closed: no further experiment, agent, task, or model
 
 # Component Specs

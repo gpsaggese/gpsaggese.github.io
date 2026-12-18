@@ -18,9 +18,10 @@
 | Goose pilot (`D67`)    | 2026-12-11  | done: 3 trials, 1 passed          | none |
 | Experiment 1 (`D69`-`D75`) | 2026-12-14 | done: 12 trials, 0 passed; released | none |
 | Experiment 2 (`D76`-`D96`) | 2026-12-18 | done: 48 trials, 2 passed; regraded 48 of 48 | none |
-| Experiment 2 release   | 2026-12-18  | built and validated; not committed | none |
-| Research report `R32`  | -           | not started                       | none |
-| Notebooks `R31`, `R34` | -           | not started: no Experiment 2 content | none |
+| Experiment 2 release   | 2026-12-18  | committed and pushed in `d837430` | none |
+| Research report `R32`  | 2026-12-18  | `paper/`; built with the course template; not committed | none |
+| Blog                   | 2026-12-18  | `blog.md`; not committed          | none |
+| Notebooks `R31`, `R34` | 2026-12-18  | written; run in the course image; not committed | none |
 | Video `R34`            | -           | not started                       | none |
 | GitHub PR `R35`        | -           | not opened                        | none |
 
@@ -232,12 +233,10 @@
 
 - The experimental work is closed (2026-12-18): no new experiment, agent, task,
   or model; the results of Experiment 2 are final
-1. Commit the Experiment 2 release after the user reviews it
-2. Write the research report (`R32`): related work, methodology, findings, and
-   limitations, with the frozen 2 of 48 and the 1 of 48 sensitivity analysis
-3. Add the Experiment 2 results to the 2 notebooks and run them in the course
-   Docker container (`R31`, `R34`)
-4. Record the video (`R34`); open the PR that references issue #1028 (`R35`)
+1. Commit the 2 notebooks and the README after the user reviews them
+2. Commit the research paper (`R32`) in `paper/` and the blog in `blog.md`
+   after the user reviews them
+3. Record the video (`R34`); open the PR that references issue #1028 (`R35`)
 
 ## History
 
@@ -307,3 +306,4 @@
 |            | Regrade 48 of 48 agree (`D96`); error-recovery sources (`D95`); results committed in `f18dfc6` and pushed |
 |            | Read-only evidence audit: 13 metrics recomputed, 0 mismatches; experimental phase closed |
 |            | Experiment 2 release built and validated from a fresh export: 8 of 8 task hashes, 48 of 48 regrades, metrics, and figures; not committed |
+|            | Release committed and pushed in `d837430`; the 2 notebooks written and run end to end in the course image, not committed |

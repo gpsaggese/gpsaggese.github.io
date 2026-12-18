@@ -44,6 +44,17 @@ import matplotlib.pyplot as plt  # noqa: E402
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 _PROJECT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))
 _TRIALS_DIR = os.path.join(_PROJECT_DIR, "experiments", "exp2_trials")
+# Dir where `_save()` writes the figures; `render_figures()` sets it.
+_output_dir = _THIS_DIR
+FIGURE_NAMES = [
+    "fig1_outcome_pipeline",
+    "fig2_task_by_framework",
+    "fig3_numerical_accuracy",
+    "fig4_failure_labels",
+    "fig5_runtime",
+    "fig6_consistency",
+    "fig7_strict_vs_diagnostic",
+]
 
 CONFIGS = ["A5i16", "A7i16", "A8b"]
 NAMES = {"A5i16": "Goose", "A7i16": "OpenCode", "A8b": "OpenHands"}
@@ -106,7 +117,7 @@ def _style() -> None:
 
 def _save(fig: Any, name: str) -> None:
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(_THIS_DIR, f"{name}.{ext}"), dpi=200)
+        fig.savefig(os.path.join(_output_dir, f"{name}.{ext}"), dpi=200)
     plt.close(fig)
 
 
@@ -520,17 +531,34 @@ def fig7_strict_vs_diag(trials: List[Dict[str, Any]]) -> None:
     _save(fig, "fig7_strict_vs_diagnostic")
 
 
+def render_figures(output_dir: str = _THIS_DIR) -> List[str]:
+    """
+    Draw the 7 figures from the committed results into a dir.
+
+    :param output_dir: the dir of the PNG and PDF files; the committed figures
+        are in this script's dir
+    :return: the paths of the PNG files, in figure order
+    """
+    global _output_dir
+    _output_dir = output_dir
+    try:
+        _style()
+        trials = _load(os.path.join(_TRIALS_DIR, "results.json"))["trials"]
+        metrics = _load(os.path.join(_TRIALS_DIR, "metrics.json"))
+        fig1_pipeline(trials)
+        fig2_heatmap(trials)
+        fig3_numerical(metrics)
+        fig4_failures(metrics, trials)
+        fig5_runtime(trials)
+        fig6_consistency(metrics)
+        fig7_strict_vs_diag(trials)
+    finally:
+        _output_dir = _THIS_DIR
+    return [os.path.join(output_dir, f"{n}.png") for n in FIGURE_NAMES]
+
+
 def main() -> int:
-    _style()
-    trials = _load(os.path.join(_TRIALS_DIR, "results.json"))["trials"]
-    metrics = _load(os.path.join(_TRIALS_DIR, "metrics.json"))
-    fig1_pipeline(trials)
-    fig2_heatmap(trials)
-    fig3_numerical(metrics)
-    fig4_failures(metrics, trials)
-    fig5_runtime(trials)
-    fig6_consistency(metrics)
-    fig7_strict_vs_diag(trials)
+    render_figures(_THIS_DIR)
     return 0
 
 

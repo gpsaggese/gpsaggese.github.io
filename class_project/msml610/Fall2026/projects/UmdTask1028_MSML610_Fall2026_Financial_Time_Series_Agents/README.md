@@ -1,14 +1,21 @@
 # Benchmarking Data Science Agents on Financial Time-Series Data
 
-- **Goal**: a reproducible benchmark that evaluates autonomous AI agents on financial
-  time-series data science tasks
-  - MSML610 Fall 2026 research project, issue
-    [gpsaggese/gpsaggese.github.io#1028](https://github.com/gpsaggese/gpsaggese.github.io/issues/1028)
-- **Status**: the experimental work is complete; the results below are final
+- **Author**: Rushil Joshi
+- **Course**: MSML610 Advanced Machine Learning, Fall 2026, University of
+  Maryland; research project
+- **Issue**:
+  [gpsaggese/gpsaggese.github.io#1028](https://github.com/gpsaggese/gpsaggese.github.io/issues/1028)
+- **Objective**: a reproducible benchmark that evaluates autonomous AI agents on
+  financial time-series data science tasks, under strict grading with hidden
+  variants, and that shows where they fail
+- **Status**: the experimental work is complete and the results below are final
   - Experiment 2, the main study, is released with its reproduction materials in
     `experiments/exp2_release/`
-  - The research report, the notebooks with the results, the video, and the PR
-    are still to come (see "Remaining Work")
+  - The 2 notebooks run end to end in the course Docker image (see "Run the
+    Notebooks")
+  - The [research paper](paper/paper.pdf) and the [blog](blog.md) are in this
+    dir (see "Paper and Blog")
+  - The video and the PR are still to come (see "Remaining Work")
 - **Input**: synthetic financial time series and the task of each benchmark case
 - **Output**: the strict grade of each agent configuration on each case, with
   diagnostic metrics, figures, and the evidence to check them
@@ -28,6 +35,41 @@
   development, and it ran before the isolation of `D70`
 - Experiment 1 used the earlier agent image and context; its results stay an
   immutable record (`D76`)
+
+## Benchmark Architecture
+
+- Every stage is a plain Python module of this dir, around the Harbor 0.27.0
+  framework:
+
+| Stage | Files | What it does |
+| :-- | :-- | :-- |
+| Generate data | `fin_ts_agents_generate_data.py`, `fin_ts_agents_datagen.py` | Synthetic prices of each case from a master seed |
+| Specify the task | `cases/fts_*/fts_*_spec.py`, `instruction.md` | Inputs, output contract, parameters, tolerances |
+| Expected outputs | `cases/fts_*/fts_*_reference.py`, `fts_*_check.py`, `fin_ts_agents_make_expected.py` | A reference and an independent check that must agree |
+| Build the task | `harbor/fin_ts_agents_build_tasks.py`, `harbor/task_template_exp2/` | Agent container on an internal network, separate verifier |
+| Run an agent | `harbor/fin_ts_agents_run_capped.py`, `experiments/exp2_eligibility/` | Goose, OpenCode, or OpenHands on the local `qwen3:8b` |
+| Verify | `cases/fts_*/fts_*_verifier.py`, `fin_ts_agents_grading.py` | Tests `T1` to `T6` in a networkless container; strict reward |
+| Measure | `experiments/exp2_trials/fin_ts_agents_exp2_results.py`, `fin_ts_agents_diagnostics.py` | Results, 13 metrics, failure labels |
+| Release | `experiments/exp2_release/` | Seed, hashes, saved submissions, model-free regrade |
+
+- `fin_ts_agents.API.ipynb` walks through these stages on the real modules
+
+## Synthetic Data
+
+- One synthetic asset per case: daily prices from a geometric Brownian motion,
+  or, for `FTS-05A`, a synthetic chronological regression dataset, with
+  planted edge cases, e.g., a 15% jump, a drawdown, missing sessions, shuffled
+  rows, duplicate dates, a volatility regime change
+- One benchmark-only master seed drives every random stream; the stream of a
+  case variant is `(master_seed, case number, variant number)`
+  - Experiment 2 seed: `experiments/exp2_release/master_seed.txt`,
+    `data_version` `4fd4faef809b`
+- Each case has a visible input, which the agent sees, and 1 or 2 hidden
+  variants with another seed and another structure, which only the verifier
+  uses
+- Why synthetic: exact expected values, controlled edge cases, and cheap hidden
+  variants; no lawful, zero-cost, programmatic source of historical prices was
+  found (`D89`), so the results describe synthetic tasks, not real markets
 
 ## Benchmark Structure
 
@@ -248,26 +290,88 @@
   correctness 3 of 48; error recovery uses 3 different records
 - **Scope**: 6 of the 12 planned cases plus 2 new ones; no backtesting family
 
+## Paper and Blog
+
+- [Research paper (PDF)](paper/paper.pdf): "Benchmarking Data Science Agents
+  on Financial Time Series Tasks", 18 pages, built with the course paper
+  template
+  - [LaTeX source](paper/paper.tex): `paper.tex` inputs the 12 section files
+    `paper/01_introduction.tex` to `paper/12_conclusion.tex` and
+    `paper/reference.tex`; the figures are in `paper/figs/`
+  - `paper/Makefile` links to the course `papers/template/Makefile`; build the
+    PDF from the repo root of a full checkout (it needs `papers/template/` and
+    Docker):
+    ```bash
+    > make -C class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper latex
+    ```
+- [Blog](blog.md): "Benchmarking AI Agents on Financial Time Series Data", a
+  short summary of the results
+- Notebooks: [`fin_ts_agents.API.ipynb`](fin_ts_agents.API.ipynb), how the
+  benchmark works, and [`fin_ts_agents.example.ipynb`](fin_ts_agents.example.ipynb),
+  the results of Experiment 2 (see "Run the Notebooks")
+- Results and reproduction materials: see "Figures and Evidence" and
+  "Reproduction"
+
 ## Figures and Evidence
 
-- `experiments/exp2_figures/`: `fig1_outcome_pipeline`, `fig2_task_by_framework`,
-  `fig3_numerical_accuracy`, `fig4_failure_labels`, `fig5_runtime`,
-  `fig6_consistency`, `fig7_strict_vs_diagnostic`, each as PNG and PDF
-- `experiments/exp2_trials/README.md`: the full results, per-trial table, and
-  failure labels
-- `experiments/exp2_trials/results.json`, `metrics.json`, `slots.json`,
-  `fingerprints.json`
-- `experiments/exp2_regrade/`: the regrade of protocol section 9
-- `experiments/exp2_release/`: the reproduction materials
-- `docs/03-decisions.md`: every decision, `D1` to `D96`
+- The 7 figures of Experiment 2, each also as PDF next to the PNG:
+  - [Where trials stop](experiments/exp2_figures/fig1_outcome_pipeline.png)
+  - [Tests passed per task and framework](experiments/exp2_figures/fig2_task_by_framework.png)
+  - [Numerical accuracy and coverage](experiments/exp2_figures/fig3_numerical_accuracy.png)
+  - [First-failure labels](experiments/exp2_figures/fig4_failure_labels.png)
+  - [Agent runtime](experiments/exp2_figures/fig5_runtime.png)
+  - [Repeated-attempt consistency](experiments/exp2_figures/fig6_consistency.png)
+  - [Strict success versus partial correctness](experiments/exp2_figures/fig7_strict_vs_diagnostic.png)
+- Evidence:
+  - [Experiment 2 results](experiments/exp2_trials/README.md): the full
+    results, the per-trial table, and the failure labels; `results.json`,
+    `metrics.json`, `slots.json`, `fingerprints.json`
+  - [Experiment 2 protocol](experiments/exp2_protocol/protocol.md), frozen in
+    `f864865`
+  - [Experiment 2 release](experiments/exp2_release/README.md): the
+    reproduction materials and commands
+  - `experiments/exp2_regrade/`: the regrade of protocol section 9
+  - [Experiment 1 results](experiments/followup_trials/README.md) and
+    [release](experiments/followup_release/README.md)
+  - [Decisions](docs/03-decisions.md), `D1` to `D96`;
+    [PRD](docs/01-prd.md); [progress](docs/07-progress.md);
+    [plan](docs/04-plan.md); [docs index](docs/README.md)
+
+## Run the Notebooks
+
+- **Requirements**: Docker and this repo; the notebooks need no API key, no
+  model, no Ollama, no Harbor run, and no private file
+- **Build** the course image, from this dir; the `Dockerfile` and
+  `requirements.txt` are the template's, unchanged (`D2`):
+  ```bash
+  > cd class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents
+  > ./docker_build.sh
+  ```
+- **Start Jupyter Lab** on port 8888 and open `http://localhost:8888/lab`:
+  ```bash
+  > ./docker_jupyter.sh
+  ```
+- **Order**: first `fin_ts_agents.API.ipynb`, how the benchmark works; then
+  `fin_ts_agents.example.ipynb`, the results; each runs with Restart Kernel and
+  Run All in a few seconds
+  - Each notebook is paired with a `py:percent` script of the same name
+    (`jupytext`); `fin_ts_agents_utils.py` holds their code
+- **Run both without the browser**, in the course image, where the repo is
+  mounted at `/git_root`:
+  ```bash
+  > ./docker_cmd.sh "cd /git_root/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents && jupyter nbconvert --to notebook --execute --inplace fin_ts_agents.API.ipynb fin_ts_agents.example.ipynb"
+  ```
+- The notebooks need `numpy`, `pandas`, and `matplotlib`, which the template
+  image has; byte-identical data regeneration needs `numpy` 2.5.5 and `pandas`
+  3.1.2, the versions of the image built on 2026-12-18
 
 ## Remaining Work
 
-- Not done yet, see `docs/04-plan.md`, versions `R` and `W`:
-  - The research report (`R32`), with related work, which does not exist yet
-  - The notebooks `fin_ts_agents.API.ipynb` and `fin_ts_agents.example.ipynb`
-    with the results, run in the course Docker container (`R31`, `R34`)
-  - The video (`R34`) and the GitHub PR that references issue #1028 (`R35`)
+- Done: the research paper (`R32`) in `paper/` and the blog in `blog.md`
+- Not done yet:
+  - The video, for the MSML610 class project Google Drive folder
+  - The GitHub PR that references issue #1028 (`R35`)
+- See `docs/04-plan.md`, section "Status on 2026-12-18"
 
 ## Structure of the Dir
 
@@ -278,6 +382,7 @@
 | `docs/` | PRD, design, decisions, plan, progress, and how we work |
 | `experiments/` | The records of every study, by study and step |
 | `harbor/` | The Harbor task builder, task templates, cohort configs, launchers, and proxy |
+| `paper/` | The research paper: LaTeX source, figures, the built PDF, and the link to the course `Makefile` |
 | `test/` | Tests of the shared modules and of the import rules |
 
 ## Description of Files
@@ -286,13 +391,16 @@
 | :-- | :-- |
 | `CLAUDE.md` | Project rules for Claude Code and its subagents |
 | `README.md` | This file |
+| `blog.md` | The blog post: a short summary of the results |
 | `idea.md` | Research idea and scope |
 | `fin_ts_agents_types.py` | Shared types: cases, families, contracts |
 | `fin_ts_agents_datagen.py`, `fin_ts_agents_generate_data.py` | Synthetic data generation from a master seed |
 | `fin_ts_agents_make_expected.py` | Expected outputs from the references |
 | `fin_ts_agents_grading.py`, `fin_ts_agents_check_format.py` | Grading helpers copied into the verifier and the agent container |
 | `fin_ts_agents_diagnostics.py` | The 13 diagnostic metrics and the failure labels |
-| `fin_ts_agents_utils.py`, `fin_ts_agents.API.py`, `fin_ts_agents.example.py` | Notebook helpers and paired scripts (template placeholders) |
+| `fin_ts_agents.API.ipynb`, `fin_ts_agents.API.py` | How the benchmark works, on its own modules; paired notebook and script |
+| `fin_ts_agents.example.ipynb`, `fin_ts_agents.example.py` | The research story and the results of Experiment 2; paired notebook and script |
+| `fin_ts_agents_utils.py` | The code of the 2 notebooks |
 | `docker_scripts.README.md` | Course guide to the Docker scripts, copied from the template |
 
 # Description of Executables
@@ -311,30 +419,32 @@
 | `experiments/exp2_trials/fin_ts_agents_exp2_results.py` | Collect the Experiment 2 results from the private evidence |
 | `experiments/exp2_figures/fin_ts_agents_exp2_figures.py` | Draw the Experiment 2 figures |
 
-## Docker Setup
+## Docker Images
 
-- **Base image**: `python:3.12-slim`, the default of the template
-- **Dependencies**: the template `requirements.txt`, unchanged
-  - Notebooks install extra packages with pinned `!pip install` cells
-- **Changes from the template**: only `IMAGE_NAME` in `docker_name.sh` (`D2`)
-- Build the image and start Jupyter Lab on port 8888:
-  ```bash
-  > ./docker_build.sh
-  > ./docker_jupyter.sh
-  ```
+- **Course image**: the template `Dockerfile` (`python:3.12-slim`) and
+  `requirements.txt`, unchanged; only `IMAGE_NAME` in `docker_name.sh` differs
+  (`D2`); it runs the notebooks
+- **Benchmark images**, used by the experiments and the release, not by the
+  notebooks: `fin_ts_agents_bench:0.1.0` (`bench/`), and the agent and relay
+  images of `experiments/exp2_release/README.md`
 
 # Review Roadmap
 
-- Read in this order: this README, `experiments/exp2_trials/README.md`,
+- Read in this order: this README, `fin_ts_agents.API.ipynb`,
+  `fin_ts_agents.example.ipynb`, `experiments/exp2_trials/README.md`,
   `experiments/exp2_protocol/protocol.md`, `experiments/exp2_release/README.md`,
   and `docs/03-decisions.md` from `D76`
 
 ## Testing
 
-- Run the project tests from this dir; `pytest.ini` sets the test paths and stops
-  pytest at this dir (`D26`)
+- Run the project tests in the benchmark image, their intended environment,
+  from this dir; `pytest.ini` sets the test paths and stops pytest at this dir
+  (`D26`)
   ```bash
-  > pytest
+  > bash bench/build.sh
+  > bash bench/run_tests.sh
   ```
+  - On another Python, the tests that compare the committed data with its package
+    versions fail by design
 - `class_project/msml610/conftest.py` stops pytest from collecting these tests in
   repo-level runs
