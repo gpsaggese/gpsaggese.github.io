@@ -22,7 +22,7 @@ The workflow fits the rules and tasks together into analysis through a sequence 
 %   rankdir=LR;
 %   nodesep=0.30;
 %   ranksep=0.45;
-%
+% 
 %   node [shape=box,
 %         style="rounded,filled",
 %         fillcolor="#FFFFFF",
@@ -32,9 +32,9 @@ The workflow fits the rules and tasks together into analysis through a sequence 
 %         fontcolor="#243B53",
 %         fontsize=10,
 %         margin="0.16,0.08"];
-%
+% 
 %   edge [color="#A3B1C0", penwidth=1.2, arrowhead=vee, arrowsize=0.7];
-%
+% 
 %   Rules [label=<<b>Rules</b><br/><font point-size="8.5">40, each with a checker<br/>&amp; an applicability test</font>>,
 %          fillcolor="#E9E1F7", color="#A88FD9"];
 %   Tasks [label=<<b>Tasks</b><br/><font point-size="8.5">10 (5 kinds x 2 topics)</font>>,
@@ -51,7 +51,7 @@ The workflow fits the rules and tasks together into analysis through a sequence 
 %          fillcolor="#D4EEEB", color="#7FC2B9"];
 %   Analysis [label=<<b>Analysis</b><br/><font point-size="8.5">curves, comparisons<br/>&amp; regression</font>>,
 %             fillcolor="#D4EEEB", color="#7FC2B9"];
-%
+% 
 %   Tasks -> RuleLess -> Applic;
 %   Rules -> Applic;
 %   Rules -> Prompts;
@@ -63,6 +63,13 @@ The workflow fits the rules and tasks together into analysis through a sequence 
 % label=fig:workflow
 % caption=The measurement workflow, from rules and tasks to the analysis.
 % rendered_images:end
+% render_images:begin
+\begin{figure}[H]
+  \includegraphics[width=\linewidth]{03_experimental_design.tex.figs/03_experimental_design.1.png}
+  \caption{The measurement workflow, from rules and tasks to the analysis.}
+  \label{fig:workflow}
+\end{figure}
+% render_images:end
 
 % ==============================================================================
 \subsection{Rules}
