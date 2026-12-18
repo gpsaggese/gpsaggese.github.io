@@ -8,7 +8,7 @@ reported as a parse error, never as "not flagged".
 
 Import as:
 
-import qwen_agent_lib as qwenlib
+from lib import qwen_agent_lib as qwenlib
 """
 
 import json
@@ -19,8 +19,8 @@ from typing import Any, Callable, Dict, List, Optional, TypedDict
 import openai
 from langgraph.graph import END, START, StateGraph
 
-import findings_lib as finlib
-import llm_lib as llmlib
+from lib import findings_lib as finlib
+from lib import llm_lib as llmlib
 
 _LOG = logging.getLogger(__name__)
 

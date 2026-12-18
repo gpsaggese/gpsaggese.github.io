@@ -17,7 +17,7 @@ with `build_labels_df()` and checked by `validate_benchmark()`.
 
 Import as:
 
-import benchmark_lib as benlib
+from lib import benchmark_lib as benlib
 """
 
 import hashlib

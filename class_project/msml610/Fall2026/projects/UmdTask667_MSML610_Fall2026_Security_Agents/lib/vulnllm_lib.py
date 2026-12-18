@@ -16,7 +16,7 @@ trained on, so its results are a separate config.
 
 Import as:
 
-import vulnllm_lib as vulllib
+from lib import vulnllm_lib as vulllib
 """
 
 import hashlib
@@ -30,8 +30,8 @@ from tqdm import tqdm
 
 import helpers.hio as hio
 
-import findings_lib as finlib
-import llm_lib as llmlib
+from lib import findings_lib as finlib
+from lib import llm_lib as llmlib
 
 _LOG = logging.getLogger(__name__)
 

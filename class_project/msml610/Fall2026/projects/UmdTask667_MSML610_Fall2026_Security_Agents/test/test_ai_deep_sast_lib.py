@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-import ai_deep_sast_lib as cislib
+from lib import ai_deep_sast_lib as cislib
 
 
 @pytest.mark.parametrize("cwe", ["CWE-89", "89", 89])

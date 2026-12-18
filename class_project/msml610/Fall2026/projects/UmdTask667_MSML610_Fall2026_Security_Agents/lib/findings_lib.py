@@ -13,7 +13,7 @@ original line numbers.
 
 Import as:
 
-import findings_lib as finlib
+from lib import findings_lib as finlib
 """
 
 import json

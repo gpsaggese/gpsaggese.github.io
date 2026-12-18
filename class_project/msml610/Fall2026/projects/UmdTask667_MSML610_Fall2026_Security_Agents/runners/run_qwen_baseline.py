@@ -55,9 +55,9 @@ from tqdm import tqdm  # noqa: E402
 import helpers.hdbg as hdbg  # noqa: E402
 import helpers.hio as hio  # noqa: E402
 
-import findings_lib as finlib  # noqa: E402
-import qwen_agent_lib as qwenlib  # noqa: E402
-import runner_lib as runlib  # noqa: E402
+from lib import findings_lib as finlib  # noqa: E402
+from lib import qwen_agent_lib as qwenlib  # noqa: E402
+from lib import runner_lib as runlib  # noqa: E402
 
 _LOG = logging.getLogger(__name__)
 

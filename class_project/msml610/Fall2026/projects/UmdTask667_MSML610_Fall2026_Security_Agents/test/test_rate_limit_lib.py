@@ -5,7 +5,7 @@ import os
 
 import helpers.hunit_test as hunitest
 
-import rate_limit_lib as ratlib
+from lib import rate_limit_lib as ratlib
 
 _LOG = logging.getLogger(__name__)
 

@@ -4,7 +4,7 @@ import json
 import os
 from typing import Any, Dict, List
 
-import findings_lib as finlib
+from lib import findings_lib as finlib
 
 
 def read_report(

@@ -4,8 +4,8 @@ import os
 
 import helpers.hunit_test as hunitest
 
-import findings_lib as finlib
-import vulnhuntr_lib as vullib
+from lib import findings_lib as finlib
+from lib import vulnhuntr_lib as vullib
 
 _LOG = logging.getLogger(__name__)
 

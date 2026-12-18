@@ -14,11 +14,15 @@
   > ./docker_build.sh
   > ./docker_jupyter.sh
   ```
-- Open `http://localhost:8888` and run the notebooks in order:
+- Open `http://localhost:8888` (if the port is taken, run
+  `./docker_jupyter.sh -p 8890` and open `http://localhost:8890`) and run the
+  notebooks in order:
   1. `UmdTask667_MSML610_Fall2026_Security_Agents.API.ipynb`: the benchmark, the
-     finding format, scoring, and the LLM prompt wrapper (about 20 min)
+     finding format, scoring, the LLM wrappers, and the Qwen agent graph (about 25 min)
   2. `UmdTask667_MSML610_Fall2026_Security_Agents.example.ipynb`: score and compare
-     the committed results of 9 agent runs (about 25 min)
+     the committed results of the 12 tool configurations of the paper, the Qwen
+     prompt and graph study, cost, and the answers to the 3 research questions
+     (about 40 min)
 - The notebooks need no API key and start no agent: they replay the findings in
   `results/normalized/`
 - See `docker_scripts.README.md` for the details of the Docker scripts
@@ -27,8 +31,10 @@
 
 - The `Dockerfile` and `requirements.txt` are the same as in
   `class_project/project_template` (Python 3.12 slim image)
-- The API notebook installs the only extra package with
-  `!pip install -q openai==3.40.0`
+- The API notebook installs the only extra packages with
+  `!pip install -q openai==3.40.0 langgraph==1.2.25`
+- On macOS set `DOCKER_ENGINE=docker` before the Docker scripts, since the
+  default engine is Apple's `container`
 - Running the agents needs tools and keys that this image does not have, so it
   is done outside it (see "Setup to Re-run the Agents"):
   - `docker/vulnhuntr.Dockerfile` builds a separate Python 3.10 image for
@@ -191,6 +197,11 @@
 | `benchmark/secure/`        | 18 safe snippets that look like vulnerabilities                     |
 | `benchmark/cve/`           | 12 real CVEs as `_vuln` and `_fixed` pairs                          |
 | `benchmark/exploit_tests/test/` | Tests that run each attack to prove the labels                      |
+| `lib/`                    | Python modules shared by the runners, notebooks, and tests          |
+| `analysis/`                | Per-category breakdowns and the Qwen ablation table                  |
+| `paper/`                   | LaTeX paper, its data snapshot, figures, and tables (`make` builds it) |
+| `blog/`                    | Blog post summarizing the paper, with its figures                    |
+| `results/experiments/`     | Qwen single-call baseline and the A1/A2 study runs                   |
 | `docker/`                  | Vulnhuntr Docker image and the hook that logs its API calls          |
 | `runners/`                 | One script per agent, writing normalized findings                   |
 | `results/raw/`             | Anonymized snippets, raw agent output, and the API usage ledger, git-ignored |
@@ -203,25 +214,25 @@
 | File                     | Description                                                          | Cluster    |
 | :----------------------- | :------------------------------------------------------------------- | :--------- |
 | `.env.example`           | Names of the API keys to put in `.env`                               | Setup      |
-| `UmdTask667_MSML610_Fall2026_Security_Agents.API.ipynb`, `.py` | Notebook on the benchmark, finding format, scoring, and LLM wrapper | Notebooks |
-| `UmdTask667_MSML610_Fall2026_Security_Agents.example.ipynb`, `.py` | Notebook that scores and compares the committed agent runs | Notebooks |
+| `UmdTask667_MSML610_Fall2026_Security_Agents.API.ipynb`, `.py` | Notebook on the benchmark, finding format, scoring, LLM wrappers, and Qwen agent graph | Notebooks |
+| `UmdTask667_MSML610_Fall2026_Security_Agents.example.ipynb`, `.py` | Notebook that scores and compares the 12 committed configurations, the Qwen study, and cost | Notebooks |
 | `UmdTask667_MSML610_Fall2026_Security_Agents_utils.py` | Notebook helpers: recall per category and the recall vs FPR plot | Notebooks |
 | `Dockerfile`, `docker_*.sh`, `utils.sh` | Docker files, the same as `class_project/project_template` | Docker |
 | `docker_scripts.README.md` | How to use the Docker scripts, copied from `project_template` | Docker |
 | `benchmark/labels.csv`   | One row per snippet, generated from the snippet headers              | Benchmark  |
-| `benchmark_lib.py`       | Parse headers, validate the benchmark, strip answers, anonymize      | Benchmark  |
-| `findings_lib.py`        | Normalized finding format, SARIF and Bandit readers, storage         | Findings   |
-| `llm_lib.py`             | Prompt, cached OpenAI-compatible calls, answer parsing               | Agents     |
-| `rate_limit_lib.py`      | Rate limit headers, daily vs per-minute 429s, shared usage ledger    | Agents     |
+| `lib/benchmark_lib.py`   | Parse headers, validate the benchmark, strip answers, anonymize      | Benchmark  |
+| `lib/findings_lib.py`    | Normalized finding format, SARIF and Bandit readers, storage         | Findings   |
+| `lib/llm_lib.py`         | Prompt, cached OpenAI-compatible calls, answer parsing               | Agents     |
+| `lib/rate_limit_lib.py`  | Rate limit headers, daily vs per-minute 429s, shared usage ledger    | Agents     |
 | `pytest.ini`             | Loads the course `conftest.py` and sets test paths                   | Setup      |
 | `requirements.txt`       | Packages of the Docker image, the same as `project_template`         | Setup      |
-| `runner_lib.py`          | Shared steps of all runners: anonymize, map back, write the run      | Agents     |
+| `lib/runner_lib.py`      | Shared steps of all runners: anonymize, map back, write the run      | Agents     |
 | `score_results.py`       | Score every run and print the metrics table                          | Evaluation |
-| `scoring_lib.py`         | Match findings to labels and compute metrics                         | Evaluation |
+| `lib/scoring_lib.py`     | Match findings to labels and compute metrics                         | Evaluation |
 | `setenv.sh`              | Activate the host venv and add `helpers_root` to `PYTHONPATH`        | Setup      |
 | `update_labels.py`       | Validate the benchmark and regenerate `labels.csv`                   | Benchmark  |
-| `vulnhuntr_lib.py`       | Parse Vulnhuntr logs into findings, summarize its API calls          | Agents     |
-| `vulnllm_lib.py`         | VulnLLM-R prompt, answer parser, and the cached review loop          | Agents     |
+| `lib/vulnhuntr_lib.py`   | Parse Vulnhuntr logs into findings, summarize its API calls          | Agents     |
+| `lib/vulnllm_lib.py`     | VulnLLM-R prompt, answer parser, and the cached review loop          | Agents     |
 
 # Setup to Re-run the Agents
 
@@ -297,6 +308,14 @@
 | `runners/run_ai_deep_sast_quick.py` | Run Cisco's Semgrep-first scan with local Foundation-Sec-8B |
 | `runners/run_vulnhuntr.py`    | Run Vulnhuntr in Docker on each snippet                      |
 | `runners/run_vulnllm_r.py`    | Ask the local VulnLLM-R-7B to review each snippet            |
+| `runners/run_repoaudit.py`    | Run RepoAudit with a local LLM on the anonymized benchmark   |
+| `runners/run_qwen_agent.py`   | Run the LangGraph Qwen agent (analyze, verify, emit) via Ollama |
+| `runners/run_qwen_baseline.py` | Qwen single-call baseline, no graph (Experiment 0)          |
+| `runners/run_qwen_matrix.py`  | Prompt matrix (plain, CoT, few-shot, both) for 4B and 9B     |
+| `runners/run_study_grid.py`   | A1 sweep and A2 localize grid (Experiments 2 to 4)           |
+| `runners/run_qwen_followup.py`, `runners/run_qwen_9b_confirm.py` | Re-run the best Qwen configs under sampling |
+| `analysis/breakdown.py`       | Recall and false positives by snippet type and OWASP category |
+| `analysis/qwen_ablation.py`   | Side-by-side table of Qwen conditions                        |
 | `score_results.py`            | Score every run and write `results/scores.csv`               |
 
 ## `update_labels.py`
@@ -423,7 +442,7 @@
     which wraps the HTTP client without changing Vulnhuntr's code
 - Check today's usage:
   ```bash
-  > python -c "import rate_limit_lib as r; \
+  > python -c "from lib import rate_limit_lib as r; \
       print(r.get_tokens_in_window(r.DEFAULT_LEDGER_FILE))"
   ```
 
@@ -446,6 +465,8 @@
     `# {!LINE}`
   - Run `update_labels.py`, then `python -m pytest -q`
 - Explore the results: run the two notebooks (see "Quick Start")
+- Rebuild the paper: `make -C paper` (needs `pdflatex` or Docker); refresh its data
+  with `python3 paper/tools/export_data.py`
 - Run an agent and compare it:
   - Run its runner with a new `--run_id`
   - Run `score_results.py`

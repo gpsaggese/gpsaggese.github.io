@@ -37,8 +37,8 @@ import openai
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 
-import runner_lib as runlib
-import vulnllm_lib as vulllib
+from lib import runner_lib as runlib
+from lib import vulnllm_lib as vulllib
 
 _LOG = logging.getLogger(__name__)
 
