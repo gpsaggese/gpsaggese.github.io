@@ -1,0 +1,19 @@
+% ##############################################################################
+\section{Conclusion}
+\label{sec:conclusion}
+
+Price responses can replace human labels for financial sentiment. On 42,988
+out-of-sample events, a simple model trained on overnight reactions orders stocks
+about as well as FinBERT, significantly better than a financial dictionary, and
+almost as well for companies that it never saw.
+
+The same labels do not produce a forecast. Once the market opens, the scores of
+every text model are unrelated to the rest of the day. A study that reports only
+a return window that starts before the open would present a description of the
+reaction as predictive power. Fixing the start of the label at the first price
+that can be traded avoids this error.
+
+Attribution needs the same care. Earlier news explains 17.9\% of large moves, and
+most of them stay unexplained with the news available here. Allowing this answer,
+and measuring how often calm days receive an explanation, makes the explained
+share meaningful.

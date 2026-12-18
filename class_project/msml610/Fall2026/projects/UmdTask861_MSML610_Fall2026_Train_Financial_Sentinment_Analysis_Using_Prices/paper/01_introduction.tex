@@ -1,0 +1,57 @@
+% ##############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+Financial sentiment models are usually trained on text that people have marked
+as positive or negative. Such labels are expensive, they disagree between
+annotators, and they measure tone instead of economic effect. A different source
+of supervision is available for free: after news about a company is published,
+its stock price moves. This paper studies what a text model learns when that
+price response is used as the label.
+
+The idea is attractive but ambiguous. A price response contains two parts. The
+first part is the reaction: the market reads the news and the opening price
+changes. The second part is what happens afterwards. A model trained on price
+labels may therefore learn to describe a reaction that has already happened, or
+to forecast a movement that can still be traded. The two cases look identical if
+only one return window is reported. This paper separates them.
+
+The study asks four questions:
+
+\begin{itemize}
+  \item \textbf{Content}: Does a model trained on price labels read real content
+    in news, or does it only recognize company names?
+
+  \item \textbf{Supervision}: How does it compare with FinBERT~\cite{araci2019}
+    and the Loughran--McDonald dictionary~\cite{loughran2011}, whose labels come
+    from people?
+
+  \item \textbf{Timing}: Does the learned signal survive after the market opens?
+
+  \item \textbf{Attribution}: What share of large price moves can be matched to
+    earlier news, and how often does the same method explain a move that did not
+    happen?
+\end{itemize}
+
+The main findings are:
+
+\begin{itemize}
+  \item \textbf{Price labels teach real content}: On 42,988 out-of-sample
+    events, the mean daily rank correlation with the overnight reaction is
+    0.0715 ($t = 8.61$). It is 0.0674 ($t = 9.31$) for
+    companies whose news was never used in training.
+
+  \item \textbf{The content is already in the opening price}: For the return from
+    the open to the close, the same scores have a mean rank correlation of
+    $-0.0014$ ($t = -0.21$).
+
+  \item \textbf{Most large moves stay unexplained}: News published before the
+    open explains 17.9\% of moves of at least three standard deviations, with a
+    false-attribution rate of 2.3\% on calm days.
+\end{itemize}
+
+Section~\ref{sec:problem} defines the labels. Section~\ref{sec:method} describes
+the data, the models, and the evaluation. Section~\ref{sec:experiments} reports
+the results. Section~\ref{sec:related_work} discusses related work,
+Section~\ref{sec:limitations} lists the limits of the evidence, and
+Section~\ref{sec:conclusion} concludes.

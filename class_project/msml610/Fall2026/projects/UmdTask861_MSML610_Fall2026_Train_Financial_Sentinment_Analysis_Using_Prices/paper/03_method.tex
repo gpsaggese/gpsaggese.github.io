@@ -1,0 +1,98 @@
+% ##############################################################################
+\section{Method}
+\label{sec:method}
+
+% ==============================================================================
+\subsection{Data}
+\label{sec:data}
+
+The main data set contains 220,169 news articles distributed by the Alpaca
+market-data service between April 29 and December 4, 2026. An article enters the
+sample if it names at most two companies. Prices are adjusted for splits and
+dividends. A company enters on a given session if its previous close is at least
+\$5 and its average daily dollar volume over 20 sessions is at least \$20
+million. Both filters use only past data. This gives 66,361 events for 2,613
+companies over 152 sessions. The text of an event joins the latest six items,
+each with its headline and the first 300 characters of its summary.
+
+Table~\ref{tab:data} summarizes the three data sets in this paper. They answer
+different questions, and their samples are never combined.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X r r}
+    \toprule
+    \textbf{Data set} & \textbf{Use} & \textbf{Training} & \textbf{Test} \\
+    \midrule
+    2026 news, 2,613 companies & Price labels against human labels & Expanding & 42,988 events \\
+    2026 prices, liquid stocks & Attribution of large moves & Expanding & 233,047 stock-days \\
+    2023 news, 3 companies & Fine-tuning of BERT & 272 rows & 154 rows \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Data sets. The 2023 study uses headlines from FNSPID~\cite{dong2024}
+  for Agilent, Amazon, and Microsoft.}
+  \label{tab:data}
+\end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Models}
+\label{sec:models}
+
+The models in the main comparison are:
+
+\begin{itemize}
+  \item \textbf{Price-label ridge}: Each text is mapped to a 384-dimensional
+    vector by a frozen sentence encoder of the MiniLM
+    family~\cite{wang2020,reimers2019}, which reads the first 160 tokens. A ridge regression~\cite{hoerl1970} with
+    penalty 30 is trained on the reaction label in Equation~\eqref{eq:gap}.
+    Training labels are clipped at their 1st and 99th percentiles.
+
+  \item \textbf{FinBERT}: A BERT model for financial sentiment~\cite{araci2019}
+    scores the latest headline of the event. The score is the probability of
+    positive minus the probability of negative. It is used as published, with no
+    retraining.
+
+  \item \textbf{Loughran--McDonald}: The number of positive minus negative words
+    in a financial dictionary~\cite{loughran2011}, divided by the number of
+    words in the event text. The word lists hold 354 positive and 2,355 negative
+    words; 61.3\% of events contain none of them and receive a score of zero.
+
+  \item \textbf{Controls without text}: The return of the previous day and of the
+    previous five days, and the average past reaction of each company.
+\end{itemize}
+
+The company-average control matters. If some companies tend to rise, a text model
+can score well by recognizing their names. A second version of the ridge model
+tests the same concern directly: companies are split into five groups, and each
+group is scored by a model that never saw its news.
+
+% ==============================================================================
+\subsection{Evaluation}
+\label{sec:evaluation}
+
+Models are refit at the start of each month on earlier sessions only, with a gap
+of at least one full session between the last training label and the first test
+event. The test period runs from July 1 to December 4, 2026, which is 110
+sessions.
+
+The metric is the Spearman rank correlation between scores and labels across
+companies within one session, averaged over sessions. Daily averaging treats the
+session, and not the event, as the unit of observation, because companies move
+together on a given day. The $t$-statistics use the Newey--West
+estimator~\cite{newey1987} with $H - 1$ lags to account for overlapping labels.
+
+% ==============================================================================
+\subsection{Attribution method}
+\label{sec:attribution_method}
+
+A large move is a daily return in excess of SPY of at least three times the
+standard deviation of the previous 20 sessions. A calm day is a move of less than
+one standard deviation. A logistic regression on the same text vectors estimates
+the probability that news belongs to a large-move day. It is refit monthly on
+earlier sessions. The acceptance threshold is the 90th percentile of scores on
+held-out calm days in the training period, so that about 10\% of calm days with
+news should be flagged by design. A large move is explained if it has news above
+the threshold, and unexplained otherwise.

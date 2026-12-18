@@ -1,0 +1,55 @@
+\input{papers/template/style.tex}
+
+% ##############################################################################
+% Project-specific notation.
+% ##############################################################################
+
+\newcommand{\projdir}{class_project/msml610/Fall2026/projects/UmdTask861_MSML610_Fall2026_Train_Financial_Sentinment_Analysis_Using_Prices}
+\newcommand{\gaplabel}{y^{\mathrm{react}}}
+\newcommand{\daylabel}{y^{\mathrm{after}}}
+
+\begin{document}
+  \title{Do Price-Based Sentiment Labels Learn the Future or the Reaction? Evidence from US Stock News}
+
+  \author{Yuliang Peng}
+
+  \date{December 2026}
+
+  \begin{abstract}
+    Financial sentiment models usually learn from human labels. This paper trains a
+    text model on price responses instead, and asks whether it learns the future or
+    only the reaction that has already happened. On 42,988 news events for 2,458 US
+    companies in 2026, a ridge regression on sentence vectors has a mean daily rank
+    correlation of 0.072 with overnight excess returns ($t = 8.6$), against 0.056 for
+    FinBERT and 0.046 for the Loughran--McDonald dictionary. The lead over FinBERT is
+    not statistically significant. The result holds for companies that were never
+    seen in training (0.067). From the open to the close, no text model has a
+    correlation different from zero. Price labels therefore teach real content, but
+    this content is already in the opening price. The same text vectors are used to
+    attribute large moves to earlier news, with ``unexplained'' as a valid answer:
+    17.9\% of 6,041 large moves are explained, with false attributions on 2.3\% of
+    calm days.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  \input{\projdir/paper/01_introduction.tex}
+
+  \input{\projdir/paper/02_problem.tex}
+
+  \input{\projdir/paper/03_method.tex}
+
+  \input{\projdir/paper/04_experiments.tex}
+
+  \input{\projdir/paper/05_related_work.tex}
+
+  \input{\projdir/paper/06_limitations.tex}
+
+  \input{\projdir/paper/07_conclusion.tex}
+
+  \input{\projdir/paper/reference.tex}
+
+\end{document}

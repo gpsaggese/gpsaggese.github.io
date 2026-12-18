@@ -1,0 +1,261 @@
+% ##############################################################################
+\section{Experiments}
+\label{sec:experiments}
+
+% ==============================================================================
+\subsection{Price labels against human labels}
+\label{sec:comparison}
+
+Table~\ref{tab:main} reports the mean daily rank correlation for both labels. The
+test set has 42,988 events, 2,458 companies, and 110 sessions.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r r r}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Reaction}} & \multicolumn{2}{c}{\textbf{After the open}} \\
+    \textbf{Model} & Mean & $t$ & Days $> 0$ & Mean & $t$ \\
+    \midrule
+    Price-label ridge & 0.0715 & 8.61 & 76\% & $-0.0014$ & $-0.21$ \\
+    Price-label ridge, unseen companies & 0.0674 & 9.31 & 78\% & 0.0027 & 0.44 \\
+    FinBERT & 0.0560 & 9.02 & 85\% & $-0.0005$ & $-0.09$ \\
+    Loughran--McDonald & 0.0455 & 8.44 & 80\% & $-0.0019$ & $-0.42$ \\
+    Company average only & 0.0148 & 0.98 & 53\% & $-0.0143$ & $-1.54$ \\
+    Previous-day return & $-0.0269$ & $-1.14$ & 49\% & 0.0053 & 0.29 \\
+    Previous 5-day return & $-0.0658$ & $-2.69$ & 45\% & 0.0039 & 0.24 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mean daily rank correlation with the reaction label
+  (Equation~\ref{eq:gap}) and with the open-to-close label
+  (Equation~\ref{eq:after}, $H = 1$).}
+  \label{tab:main}
+\end{table}
+\end{samepage}
+
+Three results follow from the reaction columns:
+
+\begin{itemize}
+  \item \textbf{All three text models read the direction of news}: Their
+    correlations are small in size but positive on 76\% to 85\% of days.
+
+  \item \textbf{Price labels are competitive with human labels}: The price-label
+    model has the highest mean. Its paired daily advantage is 0.0260 over the
+    dictionary ($t = 2.93$) and 0.0155 over FinBERT ($t = 1.73$). The second
+    difference is not significant at the 5\% level, and FinBERT is positive on
+    more days. A model with no human labels therefore matches FinBERT on this
+    task, but it is not shown to be better.
+
+  \item \textbf{Company names do not drive the result}: The model keeps most of
+    its correlation on companies that it never saw, while the average past
+    reaction of each company has no significant correlation.
+\end{itemize}
+
+The advantage over FinBERT also changes over time. FinBERT has the higher mean in
+July and October, and the price-label model is higher in the other four months.
+Figure~\ref{fig:cumulative} shows the daily correlations added over time.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{\projdir/figures/cumulative_ic.png}
+  \caption{Cumulative daily rank correlation with the reaction label. A steady
+  slope means that a model works in most sessions.}
+  \label{fig:cumulative}
+\end{figure}
+
+% ==============================================================================
+\subsection{Before and after the opening price}
+\label{sec:after_open}
+
+The last two columns of Table~\ref{tab:main} and Figure~\ref{fig:comparison} repeat
+the test on returns from the open to the close. No model has a mean correlation
+that differs from zero. The result does not depend on the training label: a ridge
+model trained directly on the open-to-close return reaches 0.0088 ($t = 1.12$).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{\projdir/figures/model_comparison.png}
+  \caption{Mean daily rank correlation with 95\% intervals, before and after the
+  opening price.}
+  \label{fig:comparison}
+\end{figure}
+
+Table~\ref{tab:horizon} extends the window after the open.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Model} & $H = 1$ & $H = 3$ & $H = 5$ & $H = 10$ \\
+    \midrule
+    Ridge, reaction label & $-0.0014$ ($-0.21$) & $-0.0165$ ($-1.76$) & $-0.0241$ ($-2.38$) & $-0.0311$ ($-2.31$) \\
+    Ridge, label at same $H$ & 0.0088 (1.12) & $-0.0032$ ($-0.32$) & $-0.0053$ ($-0.42$) & $-0.0042$ ($-0.26$) \\
+    FinBERT & $-0.0005$ ($-0.09$) & $-0.0063$ ($-0.94$) & $-0.0149$ ($-2.14$) & $-0.0109$ ($-1.57$) \\
+    Loughran--McDonald & $-0.0019$ ($-0.42$) & 0.0015 (0.25) & 0.0002 (0.03) & 0.0005 (0.08) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mean daily rank correlation with $\daylabel(H)$, in sessions after the
+  open. Newey--West $t$-statistics are in parentheses.}
+  \label{tab:horizon}
+\end{table}
+\end{samepage}
+
+No entry shows a continuation of the reaction. The scores trained on the reaction
+have negative correlations at five and ten sessions, which would be consistent
+with a partial reversal. This observation is only suggestive: it is one of
+several horizons tested, models trained directly on those horizons do not
+reproduce it, and the $t$-statistics would not survive a strict correction for
+multiple tests. The main conclusion is that the content that price labels teach is
+already included in the opening price.
+
+% ==============================================================================
+\subsection{Fine-tuning BERT on price labels}
+\label{sec:bert}
+
+An earlier experiment in the same project trained the network itself instead of
+a linear model on frozen vectors. The last encoder layer of
+BERT~\cite{devlin2019} and a regression head were fine-tuned on the 10-session
+excess return of three companies, with 272 training rows before September 2023 and
+154 later test rows. Table~\ref{tab:bert} compares it with eight baselines.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Model} & \textbf{Agilent} & \textbf{Amazon} & \textbf{Microsoft} \\
+    \midrule
+    Training mean & 5.656 & 3.237 & 2.528 \\
+    BERT on price labels & 5.683 & 2.712 & 2.590 \\
+    Price features & 5.356 & 3.532 & 2.483 \\
+    TF-IDF & 5.532 & 3.199 & 2.520 \\
+    FinBERT features & 5.584 & 3.301 & 2.479 \\
+    Loughran--McDonald features & 5.640 & 3.270 & 2.503 \\
+    Price and TF-IDF & 5.288 & 3.473 & 2.474 \\
+    Price and FinBERT features & 5.422 & 3.751 & 2.456 \\
+    Price and Loughran--McDonald features & 5.409 & 3.556 & 2.454 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mean absolute error in percentage points on the 2023 test set. Lower is
+  better.}
+  \label{tab:bert}
+\end{table}
+\end{samepage}
+
+BERT reduces the error for Amazon by 16\% against the training mean, and it is
+worse than the training mean for Agilent and Microsoft. No model is best for all
+three companies. With 272 rows, the differences are too unstable to rank the
+methods. The 2026 study has about 240 times more events
+and uses a simpler model.
+
+% ==============================================================================
+\subsection{Trading simulations}
+\label{sec:trading}
+
+Two simulations check whether text adds value in a decision. In a 32-session test
+with \$50,000 of capital and an assumed cost of 2 basis points per side, adding
+text to a price-only model changed the simulated profit by $-\$84.07$. In the 2026
+sample, six long/short portfolios that buy the ten highest-ranked and sell the ten
+lowest-ranked stocks at the open, and close them the same day, were tested over 110
+sessions at 5 basis points per side. Their annualized Sharpe ratios range from
+$-1.79$ to $0.75$, and no mean daily profit is statistically different from zero.
+These results agree with Section~\ref{sec:after_open}.
+
+% ==============================================================================
+\subsection{Attribution of large moves}
+\label{sec:attribution_results}
+
+The test period contains 6,041 large moves and 165,426 calm stock-days.
+Table~\ref{tab:attribution} gives the rates.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r}
+    \toprule
+    \textbf{Share of stock-days} & \textbf{Large moves} & \textbf{Calm days} \\
+    \midrule
+    With earlier news & 32.2\% & 17.4\% \\
+    With earlier news that the model accepts & 17.9\% & 2.3\% \\
+    Accepted, among those with news & 55.5\% & 13.3\% \\
+    Unexplained & 82.1\% & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Attribution results from July 1 to December 4, 2026. The second row is
+  the explained share for large moves and the false-attribution rate for calm
+  days.}
+  \label{tab:attribution}
+\end{table}
+\end{samepage}
+
+A 95\% interval that resamples whole sessions places the explained share between
+14.1\% and 21.7\%. Two points follow:
+
+\begin{itemize}
+  \item \textbf{The presence of news is weak evidence}: Calm days have earlier
+    news 17.4\% of the time. A rule that blames any available headline would
+    explain 32.2\% of large moves, and would also explain 17.4\% of days on which
+    nothing happened.
+
+  \item \textbf{The content is informative}: Given that news exists, the text
+    separates large-move days from calm days with an area under the ROC curve of
+    0.763.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{\projdir/figures/attribution.png}
+  \caption{Share of large moves explained by earlier news, by minimum move size in
+  trailing standard deviations (left) and by month for moves of at least three
+  standard deviations (right).}
+  \label{fig:attribution}
+\end{figure}
+
+Figure~\ref{fig:attribution} shows that larger moves are explained more often:
+10.5\% at two standard deviations and 23.6\% at five. The monthly share is not
+stable, and it falls to 3.0\% in September. Coverage
+alone does not account for the drop: among large moves that do have news, the share
+accepted is 13\% in September and between 55\% and 69\% in every other month.
+September lies between two quarterly earnings seasons, which is a possible reason,
+but this explanation was not tested. The false-attribution rate also varies by
+month, from 0.4\% in September to 4.5\% in July.
+
+% ==============================================================================
+\subsection{Human review}
+\label{sec:human_review}
+
+The author judged 40 items without seeing the answer key or the model output. Each
+item showed the news, the date, and the size and direction of the move, and the
+question was whether the news explains the move. Thirty items are large moves with
+their own earlier news. Ten are decoys, in which a large move is paired with news of
+the same company from a calm day at least ten days away.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Items} & \textbf{Explains} & \textbf{Does not} & \textbf{Unsure} & \textbf{Total} \\
+    \midrule
+    Own news, accepted by the model & 10 & 4 & 1 & 15 \\
+    Own news, rejected by the model & 6 & 4 & 5 & 15 \\
+    Decoy news & 4 & 5 & 1 & 10 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Human judgments on 40 blind items.}
+  \label{tab:human}
+\end{table}
+\end{samepage}
+
+The reader accepted 16 of 30 true pairs (53\%) and 4 of 10 decoys (40\%). This
+difference is not significant (Fisher exact test, $p = 0.72$), and neither is the
+difference between news that the model accepts and rejects (10 against 6 of 15, $p =
+0.27$). The sample is too small to validate the model. It does show how easily a
+plausible headline is taken as the cause of a move once the direction is known, which
+supports measuring false attributions on cases where the answer is known to be wrong.
