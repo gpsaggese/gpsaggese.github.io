@@ -1,0 +1,13 @@
+name,agent,run_id,model,seconds,tokens_in,tokens_out,n_findings,n_scored,tool_version
+Bandit,bandit,r1,,0.28,,,28,62,bandit 1.9.4
+Semgrep,semgrep,r1,,5.05,,,21,62,1.182.1
+Cisco quick,ai_deep_sast_quick,quick_r1,fdtn-ai/Foundation-Sec-8B-Instruct-Q8_0-GGUF,2041.05,17835.0,20516.0,44,62,741a9e025ce0810cf06764f5869e490d1b80278c
+gpt-oss-120b (plain prompt),plain_llm,r1,openai/gpt-oss-120b,382.61,37418.0,29685.0,50,62,prompt-c81fdbaf
+Vulnhuntr,vulnhuntr,r1,openai/gpt-oss-120b,63.16,348940.0,112983.0,25,62,vulnhuntr ead88c5
+VulnLLM-R,vulnllm_r,r1,VulnLLM-R-7B-Q8_0,905.22,31653.0,22513.0,14,62,prompt-84a62185
+VulnLLM-R +line,vulnllm_r,line_r1,VulnLLM-R-7B-Q8_0,10849.93,41443.0,22607.0,16,62,prompt-84a62185
+Qwen3.5-4B (single call),qwen_agent,e0_m4b_plain,qwen3.5:4b-q4_K_M,197.44,32821.0,2839.0,26,62,"qwen baseline v1 (single-shot, no LangGraph, no nodes)"
+Qwen3.5-9B (single call),qwen_agent,e0_m9b_plain,qwen3.5:9b-q4_K_M,940.21,33217.0,10221.0,65,62,"qwen baseline v1 (single-shot, no LangGraph, no nodes)"
+LangGraph Qwen3.5-4B (CoT+FS),qwen_agent,m4b_cotfs,qwen3.5:4b-q4_K_M,781.83,158087.0,11945.0,32,62,qwen_agent v1 (langgraph analyze->verify->emit)
+LangGraph Qwen3.5-9B (CoT),qwen_agent,m9b_cot,qwen3.5:9b-q4_K_M,2510.63,66253.0,24618.0,28,61,qwen_agent v1 (langgraph analyze->verify->emit)
+RepoAudit,repoaudit,r1,qwen3.5:9b,11291.32,,,9,62,RepoAudit 160f5bc + local-llm patch

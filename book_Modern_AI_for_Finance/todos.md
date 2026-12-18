@@ -1,4 +1,6 @@
-~/src/umd_classes1/book_Modern_AI_for_Finance/book_map.md
+# BACKLOG
+
+### [ ] Review ~/src/umd_classes1/book_Modern_AI_for_Finance/book_map.md
 
 - Review
   - [x] gen_slides.py -i book_Modern_AI_for_Finance/06.01
@@ -7,8 +9,9 @@
   - [x] Chap 4: Execute book_scripts/prompt.slides.create_from_book_map.md
   - notebook_outline.factor.md
 
+### [ ] Read AutoML papers
+
 - ./book_Modern_AI_for_Finance/paper_list.md
-  - [ ] Read AutoML papers
 
 ### [ ] Read finance papers
 - From book_Modern_AI_for_Finance/paper_list.md
@@ -31,3 +34,16 @@
   Decision Intelligence (Wiley, forthcoming Fall 2027)
 - matthew-dixon.com/books: has the entry on his forthcoming book, Agentic AI Under
   Risk
+
+### [ ] Align book_map.md with book_map.rules.md
+
+- In `book_Modern_AI_for_Finance/book_map.md`
+  - [ ] Short TOC: use nested bullets and remove the topics
+    - First move to `### Topics` each topic that is only in the Short TOC
+  - [ ] Point chapters 04 and 11 to their existing decks in `### Slides` and in
+        the Roadmap
+  - [ ] Shorten `### Topics` of chapters 06 and 11 to 25 lines and 200 words
+  - [ ] Rename the Roadmap tutorials heading to `## Tutorials`
+  - [ ] Review the sources below 10% in `### Lesson Materials`, then remove them
+
+# DONE

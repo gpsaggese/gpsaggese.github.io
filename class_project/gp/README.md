@@ -2,7 +2,7 @@
 
 - `class_project/README.md`: Project rules for DATA605 and MSML610. Two project
   types, team size, deliverables. Start here
-- `policies/fork_and_pr.how_to_guide.md`: Fork and PR workflow for student
+- `research_policies/fork_and_pr.how_to_guide.md`: Fork and PR workflow for student
   contributions
 
 # Project Template and Creation
@@ -136,7 +136,7 @@
   an idea
 - `class_project/gp/email.research.md`: Email on doing research while taking the
   class
-- `policies/how_to_join_the_research_team.md`: Steps to join the research group
+- `research_policies/how_to_join_the_research_team.md`: Steps to join the research group
 - `msml610/lectures_source/Class_Mechanics.aux.md`: Slides "Class Project: Small
   Research"
 - `data605/gp/announcements.md`: Announcements with the project sign-up links

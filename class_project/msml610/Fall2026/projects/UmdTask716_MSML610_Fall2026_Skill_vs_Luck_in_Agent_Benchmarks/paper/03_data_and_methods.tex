@@ -1,0 +1,273 @@
+% ##############################################################################
+\section{Data and Methods}
+\label{sec:data_and_methods}
+
+% ==============================================================================
+\subsection{Data}
+\label{sec:data}
+
+Table~\ref{tab:data} lists the data. All of it is public or was generated on a
+laptop, so the study has no cost of model calls.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|>{\centering\arraybackslash}m{3.0cm}
+        |>{\centering\arraybackslash}m{4.2cm}
+        |>{\centering\arraybackslash}m{3.4cm}
+        |>{\centering\arraybackslash}m{3.6cm}|}
+      \hline
+      \emph{Data} & \emph{Agents} & \emph{Tasks} & \emph{Outcomes per task} \\
+      \hline
+      SWE-bench Verified & 173 submissions & 500 & 1 \\
+      \hline
+      Local runs & 6 models, 2 scaffolds
+        & 164 (HumanEval+), 378 (MBPP+) & 1 or 2 greedy, 3 to 8 sampled \\
+      \hline
+      EvalPlus samples & 8 models at 2 temperatures, ChatGPT at 1
+        & 164 (HumanEval+) & 50 sampled \\
+      \hline
+      EvalPlus greedy answers & 12 models
+        & 164 (HumanEval+), 378 (MBPP+) & 1 greedy \\
+      \hline
+      Prompt variants & 20 variants of 1 model
+        & 164 (HumanEval+), 378 (MBPP+) & 1 greedy \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Data of the study.}
+    \label{tab:data}
+  \end{table}
+\end{samepage}
+
+\begin{itemize}
+  \item \textbf{SWE-bench Verified}: the per-task results at commit
+    \texttt{40f164d} of the public repository
+    \href{https://github.com/SWE-bench/experiments}{SWE-bench/experiments}. Of its
+    182 submissions, 7 have no per-task results, and the per-task results of 2
+    disagree with their reported score, which leaves 173. For the 39 of them that
+    report a score, the score computed from the per-task results is within 0.13
+    points of it.
+  \item \textbf{Local runs}: the answers of 6 open coding models on HumanEval+ and
+    MBPP+, described in Sec.~\ref{sec:local_runs}. HumanEval+ and MBPP+ extend the
+    HumanEval \cite{chen2021humaneval} and MBPP \cite{austin2021mbpp} benchmarks
+    with more tests \cite{liu2023evalplus}.
+  \item \textbf{EvalPlus samples and greedy answers}: answers of earlier models
+    released by the authors of
+    \href{https://github.com/evalplus/evalplus}{EvalPlus}
+    \cite{liu2023evalplus}, scored again for this study. The samples have 200
+    answers per task at temperatures 0.2 and 0.8, and the first 50 are scored.
+  \item \textbf{Prompt variants}: the greedy answers of DeepSeek Coder 1.3B with
+    20 prompts, i.e., all the combinations of 2 system prompts, 2 instructions,
+    and 5 lines of guidance.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Local Runs}
+\label{sec:local_runs}
+
+The 6 models in Table~\ref{tab:models} are served by
+\href{https://ollama.com}{Ollama} with 4-bit weights. Each model is used with two
+scaffolds:
+
+\begin{itemize}
+  \item \textbf{One-shot}: the model answers once.
+  \item \textbf{Repair}: when the answer fails an example shown in the prompt, the
+    model sees the error and answers once more. The hidden tests are never used.
+\end{itemize}
+
+Each model has one greedy run on both benchmarks, and sampled runs with the
+settings of EvalPlus (top-$p$ 0.95 and top-$k$ 50):
+
+\begin{itemize}
+  \item \textbf{First phase}: DeepSeek Coder 1.3B, CodeQwen 7B, and OpenCoder 8B,
+    with 5 runs per task at temperature 0.8 on both benchmarks.
+  \item \textbf{Second phase}: CodeGemma 7B, Llama 3.1 8B, and DeepSeek Coder
+    6.7B, with 3 runs per task at temperature 0.8 on both benchmarks. The models of
+    the first phase also have 3 runs at temperature 0.2 and a second greedy run on
+    HumanEval+.
+\end{itemize}
+
+All the answers are scored with the tests of EvalPlus in a sandboxed container,
+twice each, to find flaky tests. The second score differs for none of the 19,512
+answers of the first phase and for 2 of the 17,928 answers of the second phase. On
+5 public sets of greedy answers, the scorer is within 2 tasks of the scores
+published by EvalPlus. Table~\ref{tab:models} compares the local greedy scores
+with the published ones, which were obtained with full-precision weights. Of the
+12 pairs of scores, 11 are within 2 points. The exception is Llama 3.1 8B on
+MBPP+, 7.6 points above its published score, for which no reason was found.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|c|c|c|c|}
+      \hline
+        & \multicolumn{2}{c|}{\emph{HumanEval+}}
+        & \multicolumn{2}{c|}{\emph{MBPP+}} \\
+      \cline{2-5}
+      \emph{Model} & \emph{Published} & \emph{Local}
+        & \emph{Published} & \emph{Local} \\
+      \hline
+      DeepSeek Coder 1.3B & 60.4 & 59.1 & 54.8 & 53.4 \\
+      \hline
+      CodeQwen 7B & 78.7 & 78.7 & 69.0 & 69.6 \\
+      \hline
+      OpenCoder 8B & 77.4 & 79.3 & 71.4 & 70.9 \\
+      \hline
+      CodeGemma 7B & 51.8 & 51.2 & 56.9 & 56.3 \\
+      \hline
+      Llama 3.1 8B & 62.8 & 64.0 & 55.6 & 63.2 \\
+      \hline
+      DeepSeek Coder 6.7B & 71.3 & 71.3 & 65.6 & 63.8 \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Greedy one-shot scores of the local models, in percent, and the
+    scores published by EvalPlus.}
+    \label{tab:models}
+  \end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Pre-Registration}
+\label{sec:preregistration}
+
+The design and the predictions of each phase were committed to the repository of
+the project before the analyses that test them: 7 predictions for the first phase
+of the local runs, 13 for the second phase, and 15 for transfer and selection. All
+of them are reported, whether or not they held (Sec.~\ref{sec:predictions}). An
+analysis that was added later is called an \emph{extra look} in the text. The
+analyses of SWE-bench Verified in Sec.~\ref{sec:results_precision} and
+Sec.~\ref{sec:results_persistence} came first and had no predictions.
+
+% ==============================================================================
+\subsection{Intervals, Tests, and Rankings}
+\label{sec:tools}
+
+All the results use the following tools:
+
+\begin{itemize}
+  \item \textbf{Intervals}: 95\% bootstrap intervals with 2,000 samples of the
+    tasks \cite{efron1993bootstrap}.
+  \item \textbf{Paired tests}: for one outcome per task, exact McNemar tests
+    \cite{mcnemar1947proportions}; for several runs per task, paired $t$-tests on
+    the success rates of the tasks. The Holm correction \cite{holm1979multiple}
+    accounts for the number of tests. Two agents are \emph{distinguishable} when
+    the corrected $p$-value is below 0.05.
+  \item \textbf{Equal variants}: Cochran's $Q$ test of equal success rates on the
+    same tasks \cite{cochran1950matched}.
+  \item \textbf{Rankings}: bootstrap rank intervals and the chance of each agent to
+    come first, with ties split among the tied agents. The stability of a ranking
+    is the Kendall correlation between the rankings on two random halves of the
+    tasks, over 1,000 splits.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Transfer and Effective Size}
+\label{sec:transfer_methods}
+
+The reliability of each benchmark is measured with the Kuder-Richardson
+coefficient (KR-20) \cite{kuder1937reliability}, the share of the spread of the
+scores that comes from the models and not from the luck of which tasks were drawn.
+The correlation $r$ between the scores on two benchmarks is corrected for this luck
+\cite{spearman1904association},
+\begin{equation}
+  r_{\mathrm{corrected}} = \frac{r}{\sqrt{\rho_1 \rho_2}} ,
+  \label{eq:corrected}
+\end{equation}
+where $\rho_1$ and $\rho_2$ are the KR-20 coefficients of the two benchmarks. The
+interval of $r_{\mathrm{corrected}}$ resamples both the models and the tasks.
+
+A model is \emph{benchmark-specific} when its score on one benchmark differs from
+what its score on the other predicts. The difference between the logits of the two
+scores of each model is compared with the median difference of all the models, and
+the model is benchmark-specific when the 95\% interval of this residual, over
+samples of the tasks, excludes 0.
+
+The effective size of a benchmark uses the 2PL model \cite{embretson2000irt}, in
+which agent $a$ solves task $i$ with probability
+\begin{equation}
+  P_{a,i} = \frac{1}{1 + \exp(-\alpha_i (\vartheta_a - b_i))} ,
+  \label{eq:irt}
+\end{equation}
+where $\vartheta_a$ is the ability of the agent, and $b_i$ and $\alpha_i$ are the
+difficulty and the discrimination of the task. The model is fitted with
+variational inference in NumPyro \cite{phan2019numpyro}. On a subset of 40 agents
+and 150 tasks, the abilities have a correlation of 0.997 with those of a Markov
+chain Monte Carlo fit. With $I_i$ the Fisher information
+$\alpha_i^2 P_{a,i} (1 - P_{a,i})$ of task $i$, averaged over a group of agents,
+the effective size is
+\begin{equation}
+  N_{\mathrm{eff}} = \frac{\left( \sum_i I_i \right)^2}{\sum_i I_i^2} ,
+  \label{eq:effective_size}
+\end{equation}
+which is $N$ when all the tasks are equally informative and 1 when one task has all
+the information.
+
+% ==============================================================================
+\subsection{Selection Experiments}
+\label{sec:selection_design}
+
+Three experiments pick a winner on part of the data and score it on the rest, which
+the selection never saw:
+
+\begin{itemize}
+  \item \textbf{Runs}: for each of 47 cells (one agent at one temperature on one
+    benchmark), the best of $K$ runs, over 500 random draws, is compared with the
+    mean of the runs left out. There are 17 public cells with 50 runs, and 30
+    local cells with 3 or 5 runs.
+  \item \textbf{Prompt variants}: in 1,000 trials, $K$ of the 20 variants are drawn
+    and the tasks are split into two random halves. The variant with the best score
+    on the first half is scored on the second half.
+  \item \textbf{Leaderboard} (an extra look): in 1,000 random splits of the tasks
+    of SWE-bench Verified, the leader of the 173 agents on one half is scored on the
+    other half.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Corrections of the Score of a Winner}
+\label{sec:corrections}
+
+The winner of $K$ candidates has the score $p$ on the $n$ tasks of the selection.
+Let $\bar{p}$ and $s^2$ be the mean and the variance of the $K$ scores, and $v$ the
+mean, over the pairs of candidates, of the variance of the difference of their
+scores. The corrections are:
+
+\begin{itemize}
+  \item \textbf{Binomial}: $p - \sqrt{p (1 - p) / n} \, \emax$, which treats the
+    scores as independent.
+  \item \textbf{Paired}: $p - \sqrt{v / 2} \, \emax$, which uses only the noise that
+    the candidates do not share.
+  \item \textbf{Empirical Bayes}: $\bar{p} + B (p - \bar{p})$ with
+    $B = \max(0, 1 - (v / 2) / s^2)$, which shrinks the winner toward the mean.
+  \item \textbf{Conditional}: the median-unbiased estimate of the mean of the winner
+    given that it won \cite{andrews2024winners}, with ties broken by a random
+    jitter of up to half a task.
+  \item \textbf{Hybrid} (an extra look): the conditional estimate restricted to an
+    interval that covers the means of all the candidates with probability 0.995
+    \cite{andrews2024winners}.
+  \item \textbf{Asymptotic} (an extra look): $p - \sqrt{p (1 - p) / n}
+    \sqrt{2 \ln K}$, the binomial rule with the bound of Eq.~(\ref{eq:emax}).
+\end{itemize}
+
+The error of a correction is the corrected score minus the score on the held-out
+data. A rule for choosing one was fixed in the pre-registration: keep the
+corrections among paired, empirical Bayes, and conditional whose mean error is
+within 1 point of 0 in every setting of the first two experiments, and recommend
+the one with the lowest root mean squared error (RMSE), averaged over the settings.
+
+% ==============================================================================
+\subsection{Reproducibility}
+\label{sec:reproducibility}
+
+The code, the executed notebooks, the pre-registration documents, and the tests are
+in the
+\href{https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks}{project
+directory}. The analyses run in a Docker container with pinned packages and fixed
+seeds, and each figure of this paper is copied from a notebook. A set of tests runs
+the notebooks of the selection and transfer experiments again and checks that their
+main results do not change.

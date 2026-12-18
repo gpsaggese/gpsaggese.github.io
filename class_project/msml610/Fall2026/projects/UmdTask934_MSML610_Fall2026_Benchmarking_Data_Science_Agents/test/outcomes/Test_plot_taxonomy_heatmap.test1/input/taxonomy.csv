@@ -1,0 +1,3 @@
+benchmark,full_name,task_style,metric,tools,n_tasks,in_table,source_url
+gaia,GAIA,reasoning,accuracy,python;web_browser;file_io;vision,466,yes,https://huggingface.co/datasets/gaia-benchmark/GAIA
+swe_bench,SWE-bench,coding,resolved_rate,python;bash;file_io,2294,yes,https://www.swebench.com

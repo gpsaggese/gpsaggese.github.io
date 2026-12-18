@@ -15,16 +15,21 @@
 | 1         | Container, `ExecutionEnv`, calibration, baselines       | Done        | [#725](https://github.com/gpsaggese/gpsaggese.github.io/pull/725) |
 | 2         | `rllib.API.ipynb`: RLlib API on CartPole                | Done        | [#796](https://github.com/gpsaggese/gpsaggese.github.io/pull/796) |
 | 3         | `rllib.example.ipynb`: DQN on the execution environment | Done        | [#873](https://github.com/gpsaggese/gpsaggese.github.io/pull/873) |
+| Bonus 1   | Almgren-Chriss variance penalty and analytic schedule   | Done        | [#952](https://github.com/gpsaggese/gpsaggese.github.io/pull/952) |
+| Bonus 2   | PPO vs DQN on the execution environment                 | In review   | [#1127](https://github.com/gpsaggese/gpsaggese.github.io/pull/1127) |
 
 ## Built
 
-- `rllib_utils.py`: `ExecutionEnv` (Gymnasium), TWAP and sell-all baselines,
-  episode runner, greedy policy, summary table, `train_dqn()`, plots
+- `rllib_utils.py`: `ExecutionEnv` (Gymnasium), TWAP, sell-all, and
+  Almgren-Chriss baselines, risk penalty, episode runner, greedy policy,
+  summary table, `train_dqn()`, `train_ppo()`, plots
 - `data_utils.py`: Alpaca and FRED VIX downloads, calibration, VIX regime labels,
   `compute_m1_table()`
 - `taq_utils.py`: SPY 1-minute bars from NYSE TAQ on WRDS
 - `rllib.API.ipynb` / `.py`: RLlib API tutorial on CartPole-v1
-- `rllib.example.ipynb` / `.py`: DQN against TWAP on the calibrated market
+- `rllib.example.ipynb` / `.py`: DQN and PPO against TWAP and Almgren-Chriss
+  on the calibrated market
+- `rllib.blog.md`: blog post
 - `test/`: unit tests for `rllib_utils`, `data_utils`, `taq_utils`
 - `README.md`: setup, results, and how to run
 
@@ -49,18 +54,35 @@
 7. TWAP-multiple actions help DQN; training 2.5x longer and hiding the price do
    not (tuned on the 2015-2019 market only)
 8. With TWAP-multiple actions, averaged over 3 training seeds, DQN's expected
-   cost is 8-22% above TWAP at 100,000 shares (0.224 and 0.254 vs 0.208 bps)
+   cost is 7-16% above TWAP at 100,000 shares (0.223 and 0.241 vs 0.208 bps)
    and 1.5-1.7x TWAP for larger orders (1/5/10% ADV)
    - Data: `rllib.example.ipynb`, sections "Evaluate the Policy" and "Order Size
      Sweep"
 9. Two runs of the same notebook gave DQN 5.52 vs 4.18 bps at 10% ADV, so one
    training run is not enough to compare policies
+10. With the Almgren-Chriss risk penalty at `1e-4`, DQN beats TWAP by 15% on
+    the risk-adjusted cost (0.409 vs 0.481 bps) but not the analytic schedule
+    (0.291); at `1e-5` it is worse than TWAP (0.285 vs 0.236)
+    - Data: `rllib.example.ipynb`, section "Bonus: Almgren-Chriss Risk
+      Aversion"
+11. DQN learns about the same front-loaded schedule at both risk aversions,
+    and training 150 instead of 60 iterations at `1e-4` made it worse (0.493
+    ± 0.066), so more training alone does not close the gap
+12. PPO with the env step budget of DQN lands between the two DQN agents
+    without the risk penalty (0.227 vs 0.223 and 0.241 bps), and with the
+    penalty at `1e-4` it follows the Almgren-Chriss schedule almost exactly:
+    0.309 vs 0.291 risk-adjusted, where DQN is at 0.409
+    - Data: `rllib.example.ipynb`, section "Bonus: PPO vs DQN"
+13. The risk penalty is the term the agents learn from: the PPO learning
+    curves move by under 0.01 bps without it and by 0.03 bps at `1e-4`
+14. Re-running the notebook end to end moved the DQN rows within the seed
+    noise (e.g. 0.225 to 0.223 bps for the `shortfall` agent); the README
+    tables follow the committed notebook
 
 ## Next
 
-1. Almgren-Chriss variance penalty and its analytic schedule
-2. PPO vs DQN on the execution environment
+1. Address the review of #1127
 
 ## Open Work
 
-- [#873](https://github.com/gpsaggese/gpsaggese.github.io/pull/873): M3, in review
+- [#1127](https://github.com/gpsaggese/gpsaggese.github.io/pull/1127): PPO vs DQN bonus, in review

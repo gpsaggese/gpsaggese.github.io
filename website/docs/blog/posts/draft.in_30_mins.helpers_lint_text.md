@@ -24,31 +24,214 @@ the content
 
 ## What Is `lint_text.py`?
 
+- Markdown written by many people, or by an agent, drifts: `*` and `-` bullets,
+  lowercase headers, curly quotes, em-dashes, lines of any length
+- [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
+  fixes the format with code, not with an LLM
+- It runs a list of actions on the file, e.g., `beautify` (wrap with
+  `prettier`), `capitalize_header`, `convert_asterisk_bullets_to_dashes`,
+  `remove_trailing_periods`
+- It handles markdown (`.md`), slide markdown (`--type smd`), LaTeX (`.tex`),
+  text (`.txt`), and Typst (`.typ`)
+- Code blocks and comments are protected from the formatting
+
 ## When to Use `lint_text.py`
 
+- Before committing a markdown file, a blog, or a lesson
+- On every file changed in a branch (`--branch`, the default)
+- After an agent writes or edits a document
+
 ## When NOT to Use `lint_text.py`
+
+- **To improve the content**: it fixes the format only, so use
+  [`cc_lint.py`](in_30_mins.helpers_cc_lint.md) for the rules that need judgment
+- **On a file you will not diff**: always read the diff, or use `--check`
+- **On code**: use the code linter
 
 # How It Works
 
 ## The Actions
 
+- With no option, it runs the default actions in order, e.g.:
+    - `preprocess`: curly quotes to straight quotes, `…` to `...`, `•` bullets
+      to `-`
+    - `beautify`: wrap the text with `prettier`, at 85 characters by default
+    - `replace_em_dash_with_colon`: `text — description` becomes
+      `text: description`
+    - `remove_trailing_periods`: no `.` at the end of a line
+    - `capitalize_header`: headers in title case
+    - `md_format` or `smd_format`: blank lines around headers, tables, and
+      blocks
+- Four actions run only when asked: `check_links`, `refresh_toc`,
+  `frame_chapters`, `remove_markdown_formatting`
+
 ## Backup and Revert
+
+- Before editing a file in place, it saves the original as
+  `tmp.lint_text.<file>`
+- `--revert` copies the backup back
 
 ## Content Check
 
+- `--check` runs `pandoc` on the text before and after, and fails if the content
+  changed, e.g., a lost word, a changed code block, or a changed link
+- It ignores the changes made on purpose: wrapping, letter case, `.`, `:`, `—`,
+  bullet markers
+- The file is already written when the check fails, so the next step is
+  `--revert` or a fix by hand
+
 # Real-World Scenarios
+
+- `lint_text.py` calls no LLM, so every run below is free
+- All the runs use this messy file, `messy.md` (the code block at the end is
+  left out here):
+
+    ```markdown
+    # setup notes for the new repo
+
+    ## why we need it
+
+    Our docs were written by 5 people, so the style drifts.
+
+    - Use the `helpers` repo — it has the tools.
+    - Read the “rules” file first.
+        - Fast tests first.
+
+    * Ask in the channel if something breaks…
+
+    ## steps to install
+
+    1. Clone the repo.
+    2. Create the venv. This is a very long line that goes well past the eighty
+       character limit of the repo and should be wrapped by the formatter.
+    ```
 
 ## Setup
 
+- Clone [`helpers`](https://github.com/causify-ai/helpers) and run the commands
+  from the repo root, with the repo on the path:
+    ```bash
+    > export PYTHONPATH=$(pwd)
+    ```
+- Start Docker, since `prettier` runs in a container by default
+    - On macOS, also set `CSFY_DOCKER_ENGINE=docker`
+    - Without Docker, add `--no_use_dockerized_prettier` and install `prettier`
+- The examples call `lint_text.py`: from the repo root, it is
+  `python dev_scripts_helpers/documentation/lint_text.py`
+
 ## Scenario 1: Format a Markdown File
+
+- Run the default actions:
+    ```bash
+    > lint_text.py -i messy.md
+    ```
+- The first run took 13 seconds, since it builds the `prettier` container; every
+  later run took less than 3 seconds
+- The result:
+
+    ```markdown
+    # Setup Notes for the New Repo
+
+    ## Why We Need It
+
+    Our docs were written by 5 people, so the style drifts
+
+    - Use the `helpers` repo: it has the tools
+    - Read the "rules" file first
+        - Fast tests first
+    - Ask in the channel if something breaks
+
+    ## Steps to Install
+
+    1. Clone the repo
+    2. Create the venv. This is a very long line that goes well past the eighty
+       character limit of the repo and should be wrapped by the formatter
+    ```
+
+- Headers, bullets, quotes, the em-dash, and the trailing periods are fixed, and
+  the code block is unchanged
+- Two surprises:
+    - The `…` after "breaks" is gone: `preprocess` turns it into `...`, then
+      `remove_trailing_periods` removes the dots
+    - The long line joined item 2: in markdown, a line right after a list item
+      without a blank line belongs to that item
 
 ## Scenario 2: Catch Lost Content with `--check`
 
+- Run the same formatting with the content check:
+    ```bash
+    > lint_text.py -i messy.md --check
+    ```
+- In 2.7 seconds, it writes the file and then fails:
+    ```bash
+    ERROR ... Check failed for 'messy.md': the processing changed the content, use `--revert` to restore the backup
+    --- before
+    +++ after
+    ...
+    -breaks…
+    +breaks
+    ```
+- The check caught the lost `…` from Scenario 1
+- It also flagged two changes that are not content:
+    - The `*` bullets, since `pandoc` reads a list with no blank line before it
+      as text
+    - The curly quotes
+- The file is already written when the check fails, so the next step is
+  `--revert` or a fix by hand
+
 ## Scenario 3: Run Only One Action
+
+- Run only `capitalize_header`:
+    ```bash
+    > lint_text.py -i messy.md --only_action capitalize_header
+    ```
+- In less than a second, the headers change, and nothing else is formatted:
+
+    ```markdown
+    # Setup Notes for the New Repo
+
+    ## Why We Need It
+
+    ## Steps to Install
+    ```
+
+- Use `--only_action`, not `--action`
+    - `--action X` adds `X` to the default actions, so all of them run
+    - `--skip_action X` removes `X`
+- The two `*` bullets were title-cased too, e.g.,
+  `* Read the “rules” File First.`
+    - A line starting with `* ` is a slide title for this action, so convert the
+      bullets to `-` first
 
 ## Scenario 4: Undo with `--revert`
 
+- Put back the original from the backup:
+    ```bash
+    > lint_text.py -i messy.md --revert
+    ```
+- In less than a second, the file is back: `diff` against the original shows no
+  difference
+
 ## Scenario 5: Format the Slides of a Lesson
+
+- Run it on the 1,225-line source of a lesson of the companion book, with the
+  check:
+    ```bash
+    > lint_text.py -i Lesson07.01_Code_Cosmetics.smd --type smd --check
+    ```
+- It took 2.6 seconds, and `smd_format` applied the slide rules, e.g.:
+    ```bash
+    - @Problem@: an agent writes a diff in minutes, ...
+    + @Problem@: An agent writes a diff in minutes, ...
+    ```
+- The check failed, and the diff shows the two changes it flagged:
+    - The slide rule that capitalizes after `: ` also applies inside inline
+      code: `` `file:line: message [action]` `` became
+      `` `file:line: Message [action]` ``
+    - The `label=` and `caption=` lines under each figure were joined into one
+      paragraph, which breaks the figure captions
+- `--check` stops before these go into a commit, so you can decide which to
+  keep, `--revert`, or fix by hand
 
 # Advanced Features
 

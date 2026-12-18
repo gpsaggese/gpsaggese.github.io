@@ -1,0 +1,4 @@
+benchmark,model,canonical,note
+all,claude-sonnet-4,claude-4-sonnet,vendor name order
+all,gemini-3-pro-preview,gemini-3-pro,drop preview tag
+dsbench,claude,claude-3.5-sonnet,DSBench Appendix A: claude-3-5-sonnet-20240620

@@ -16,9 +16,9 @@ import pandas as pd
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 
-import benchmark_lib as benlib
-import findings_lib as finlib
-import scoring_lib as scolib
+from lib import benchmark_lib as benlib
+from lib import findings_lib as finlib
+from lib import scoring_lib as scolib
 
 _LOG = logging.getLogger(__name__)
 

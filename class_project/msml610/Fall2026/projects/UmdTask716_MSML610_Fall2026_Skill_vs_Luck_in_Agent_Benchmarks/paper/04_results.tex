@@ -1,0 +1,443 @@
+% ##############################################################################
+\section{Results}
+\label{sec:results}
+
+% ==============================================================================
+\subsection{Precision of a Leaderboard Score}
+\label{sec:results_precision}
+
+On SWE-bench Verified, the median 95\% interval of a score is 8.2 points wide, so a
+score is known to about 4 points either way (Fig.~\ref{fig:leaderboard_cis}). The
+median gap between neighbors on the leaderboard is 0.2 points. None of the 172
+pairs of neighbors is distinguishable, and 18 agents, down to rank 19, cannot be
+told apart from the leader.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\linewidth]{leaderboard_cis.png}
+  \caption{Scores of the top 25 agents of SWE-bench Verified with their 95\%
+  bootstrap intervals. The shaded band is the interval of the leader.}
+  \label{fig:leaderboard_cis}
+\end{figure}
+
+With the median $\sigmapair$ of the pairs of neighbors (0.433), 80\% power, and a
+level of 0.05, Eq.~(\ref{eq:min_tasks}) shows that 500 tasks resolve gaps of about
+5.4 points or more, and that a gap of 1 point needs about 14,700 tasks
+(Fig.~\ref{fig:min_tasks}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{min_tasks_curve.png}
+  \caption{Number of tasks needed to resolve a gap at 80\% power, against the size
+  of the gap.}
+  \label{fig:min_tasks}
+\end{figure}
+
+The ranking is uncertain too (Fig.~\ref{fig:rank_intervals}). Over 2,000 bootstrap
+samples of the tasks, the top 3 agents share 94\% of the first places, and none of
+them is first in more than 34\% of the samples. The median 95\% rank interval of
+the top 25 agents is 18.5 ranks wide. In simulated benchmarks with 10 agents of
+known ability, where the best agent is 1 point ahead, it comes first in 50.2\% of
+the cases with 500 tasks, 70.8\% with 2,000, and 96.5\% with 10,000.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.95\linewidth]{rank_intervals.png}
+  \caption{Bootstrap 95\% rank intervals of the top 25 agents of SWE-bench
+  Verified.}
+  \label{fig:rank_intervals}
+\end{figure}
+
+% ==============================================================================
+\subsection{Records of SWE-bench Verified}
+\label{sec:results_records}
+
+Between October 2023 and December 2025, 30 records took the top score of SWE-bench
+Verified from 4.4\% to 79.2\%. Each record is tested against the one that it broke
+(Fig.~\ref{fig:records}):
+
+\begin{itemize}
+  \item \textbf{Single records}: only 2 of the 30 are distinguishable from the
+    previous record, and they carry 33\% of the 74.8 points of progress. The median
+    gain of a record is 1.5 points.
+  \item \textbf{Whole progress}: the last record is clearly above the first one
+    (exact McNemar $p = 5 \times 10^{-113}$).
+  \item \textbf{Since June 2024}: 27 records in a row are each within the noise of
+    the previous one, although together they add 46.6 points.
+  \item \textbf{Levels} (an extra look): when a record starts a new level only if it
+    is distinguishable from the start of the current one, without a correction for
+    the number of tests, the 31 top scores form 12 levels, each 4 to 18 points above
+    the previous one.
+\end{itemize}
+
+A single new record on 500 tasks is thus weak evidence of progress, while the trend
+over many records is strong evidence. Of the 30 records, 25 come from submissions
+that declare more than one attempt per task, so most of them are not the score of a
+single attempt.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{records.png}
+  \caption{Records of SWE-bench Verified over time, tested against the record that
+  they broke.}
+  \label{fig:records}
+\end{figure}
+
+% ==============================================================================
+\subsection{Run Luck}
+\label{sec:results_runs}
+
+Table~\ref{tab:run_luck} gives the run share of the local models at temperature 0.8
+with the one-shot scaffold, and Fig.~\ref{fig:variance_parts} shows the two parts of
+the variance for the models of the first phase. Over the two scaffolds, the run
+share is 35\% to 53\% on HumanEval+ and 28\% to 38\% on MBPP+. It is far from
+uniform across models: CodeQwen 7B has more run luck than OpenCoder 8B at about the
+same score.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|c|c|c|c|c|c|c|}
+      \hline
+        & & \multicolumn{3}{c|}{\emph{HumanEval+}}
+        & \multicolumn{3}{c|}{\emph{MBPP+}} \\
+      \cline{3-8}
+      \emph{Model} & \emph{Runs} & \emph{Score} & \emph{Run share}
+        & \emph{Error} & \emph{Score} & \emph{Run share} & \emph{Error} \\
+      \hline
+      CodeQwen 7B & 5 & 74.1 & 52\% & 3.4 & 66.0 & 38\% & 2.4 \\
+      \hline
+      OpenCoder 8B & 5 & 72.7 & 37\% & 3.5 & 68.8 & 29\% & 2.4 \\
+      \hline
+      DeepSeek Coder 6.7B & 3 & 66.7 & 51\% & 3.7 & 61.0 & 28\% & 2.5 \\
+      \hline
+      Llama 3.1 8B & 3 & 57.3 & 40\% & 3.9 & 60.0 & 32\% & 2.5 \\
+      \hline
+      DeepSeek Coder 1.3B & 5 & 55.5 & 42\% & 3.9 & 48.7 & 38\% & 2.6 \\
+      \hline
+      CodeGemma 7B & 3 & 47.2 & 43\% & 3.9 & 54.9 & 34\% & 2.6 \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Score in percent, run share, and standard error in points of the score
+    of one run, for the one-shot scaffold at temperature 0.8.}
+    \label{tab:run_luck}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{variance_parts.png}
+  \caption{Task part and run part of the variance of the outcome of one run on
+  HumanEval+, at temperature 0.8.}
+  \label{fig:variance_parts}
+\end{figure}
+
+A leaderboard with one run per agent is drawn at random from the runs and compared
+with the order over all the runs:
+
+\begin{itemize}
+  \item \textbf{Models of the first phase, with both scaffolds}: the order of the 6
+    agents is right in 18.5\% of the leaderboards on HumanEval+ and 25.3\% on MBPP+,
+    mostly because a model with and without repair is nearly the same agent. With
+    one scaffold, the order of the 3 models is right in 76\% to 96\%.
+  \item \textbf{Six models, one-shot}: the order is right in 88.9\% of the
+    leaderboards on HumanEval+ and 44.4\% on MBPP+, where two models are 1.1 points
+    apart.
+  \item \textbf{Closest pair of the first phase}: CodeQwen 7B and OpenCoder 8B
+    cannot be distinguished even with 5 runs per task. With the one-shot scaffold on
+    HumanEval+, their gap in single runs goes from $-2.4$ to $+6.1$ points, and the
+    run part of the variance of their gap is about 3 times the task part.
+\end{itemize}
+
+Two more results qualify the role of the temperature and of the data:
+
+\begin{itemize}
+  \item \textbf{Temperature}: at 0.2 the run share falls to 15\% to 21\% on
+    HumanEval+, and two greedy runs give the same result on every task. The score of
+    one run is only a little more precise, with a standard error of 3.1 to 3.9
+    points, since part of the variance moves from the runs to the tasks.
+  \item \textbf{Run share from one run}: an estimator based on an IRT model, tuned
+    on the public samples, is within 10 points of the measured run share for only 7
+    of 18 new cases. Run luck thus has to be measured with repeated runs.
+\end{itemize}
+
+% ==============================================================================
+\subsection{Persistence of the Ranking on SWE-bench Verified}
+\label{sec:results_persistence}
+
+On two random halves of the 500 tasks, the rankings of the 173 agents agree, with a
+median Kendall correlation of 0.90. Among the top 20 agents the correlation is only
+0.25, in part because the choice of the top 20 from the total score pushes it down.
+Under the 2PL model, the 500 tasks are worth about 107 equally informative tasks for
+the top 20 agents, and 39 tasks hold half of their information: these agents all
+solve 254 tasks and all fail 36.
+
+% ==============================================================================
+\subsection{Transfer between HumanEval+ and MBPP+}
+\label{sec:results_transfer}
+
+Table~\ref{tab:transfer} summarizes the comparison of the two benchmarks on 18
+models: the 6 local models and 12 public ones. The order of the models transfers,
+while the scale does not (Fig.~\ref{fig:transfer_scores}):
+
+\begin{itemize}
+  \item \textbf{Order}: both benchmarks are reliable, and their correlation after
+    removing task luck is 0.991, with an interval that includes 1. On the 89 models
+    of the EvalPlus leaderboard with both scores, the Spearman correlation is 0.94.
+  \item \textbf{Scale}: 8 of the 18 models are benchmark-specific. Of the 7 chat
+    models, 6 score 14 to 21 points more on HumanEval+ than a typical model with the
+    same MBPP+ score, and 2 base models score 4 to 5 points less. The data cannot
+    tell whether the chat models were tuned toward tasks like those of HumanEval+,
+    or whether their prompt suits it better.
+\end{itemize}
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|c|c|}
+      \hline
+      \emph{Quantity} & \emph{HumanEval+} & \emph{MBPP+} \\
+      \hline
+      Tasks & 164 & 378 \\
+      \hline
+      Reliability (KR-20) & 0.986 & 0.980 \\
+      \hline
+      Effective size & 119 (72\%) & 214 (57\%) \\
+      \hline
+      Spearman correlation
+        & \multicolumn{2}{c|}{0.983 [0.807, 0.996]} \\
+      \hline
+      Correlation corrected for task luck
+        & \multicolumn{2}{c|}{0.991 [0.921, 1.004]} \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Reliability, effective number of tasks, and agreement of the two
+    benchmarks on 18 models, with 95\% intervals in brackets.}
+    \label{tab:transfer}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{transfer_scores.png}
+  \caption{HumanEval+ score against MBPP+ score of the 18 models, with the curve of
+  a typical model. The benchmark-specific models are in red. CodeT5+ 6B and
+  Mistral 7B have the same two scores, so their points overlap.}
+  \label{fig:transfer_scores}
+\end{figure}
+
+% ==============================================================================
+\subsection{Best of \texorpdfstring{$K$}{K} Runs}
+\label{sec:results_best_of_k}
+
+On the public samples, the best of $K$ runs is above the runs left out by 1.2 points
+for $K = 2$ and by 4.0 points for $K = 20$ (Fig.~\ref{fig:best_of_k}). This is what
+Eq.~(\ref{eq:emax}) predicts when $\sigma$ is the standard deviation of the score due
+to the runs alone: the ratio of the measured to the predicted inflation goes from
+1.00 to 1.04. On the local runs the inflation is 1.41 times the prediction for
+$K = 2$. The prediction estimates $p_{a,i} (1 - p_{a,i})$ from only 3 or 5 runs, which
+makes it too low, and correcting this bias brings the ratio to 1.20 (an extra look).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{best_of_k_runs.png}
+  \caption{Inflation of the best of $K$ runs, measured against the runs left out,
+  and predicted from the noise of the runs.}
+  \label{fig:best_of_k}
+\end{figure}
+
+% ==============================================================================
+\subsection{Best of \texorpdfstring{$K$}{K} Prompt Variants}
+\label{sec:results_variants}
+
+The 20 prompt variants score 50.0\% to 60.4\% on HumanEval+ and 41.8\% to 54.0\% on
+MBPP+, and Cochran's $Q$ test rejects equal success rates on both benchmarks
+($p = 0.002$ and $p$ of about $10^{-33}$). The largest effect comes from a line that
+asks the model to handle edge cases, which lowers the score by 7 to 12 points.
+
+The first row of Table~\ref{tab:corrections} gives the cost of selecting the best
+variant on half of the tasks. On the other half, the winner scores less by 1.9 points
+for $K = 2$ and 5.1 points for $K = 20$ on HumanEval+, and by 0.6 to 2.5 points on
+MBPP+.
+
+% ==============================================================================
+\subsection{Corrections for Near-Equal Variants}
+\label{sec:results_corrections}
+
+Table~\ref{tab:corrections} and Fig.~\ref{fig:correction_errors} give the mean error
+of each correction on the prompt variants:
+
+\begin{itemize}
+  \item \textbf{Binomial}: it corrects too much, and more as $K$ grows, since it
+    counts the task luck that the variants share.
+  \item \textbf{Paired}: it stays within 1 point of the held-out score for every $K$
+    on both benchmarks, with a largest error of $-0.97$ points, and it has the lowest
+    RMSE for $K = 20$.
+  \item \textbf{Empirical Bayes}: it corrects too little as $K$ grows, since the
+    spread of the $K$ scores also holds the real differences between the variants.
+  \item \textbf{Conditional}: it is close to the held-out score on the median, but it
+    is too low on average, and its RMSE reaches 31 points. When the winner only just
+    won, the estimate falls far below the observed score, at times below 0.
+  \item \textbf{Hybrid}: it reduces the RMSE of the conditional estimate by a factor
+    of 1.7 to 2.9, but its error still reaches 1.5 points.
+  \item \textbf{Asymptotic}: it corrects more than the binomial rule.
+\end{itemize}
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+      \hline
+        & \multicolumn{4}{c|}{\emph{HumanEval+}}
+        & \multicolumn{4}{c|}{\emph{MBPP+}} \\
+      \cline{2-9}
+      \emph{Correction} & $K = 2$ & $K = 5$ & $K = 10$ & $K = 20$
+        & $K = 2$ & $K = 5$ & $K = 10$ & $K = 20$ \\
+      \hline
+      None & $1.88$ & $2.88$ & $4.29$ & $5.08$
+        & $0.58$ & $1.48$ & $1.84$ & $2.47$ \\
+      \hline
+      Binomial & $-1.17$ & $-3.38$ & $-3.96$ & $-4.90$
+        & $-1.46$ & $-2.73$ & $-3.73$ & $-4.29$ \\
+      \hline
+      \textbf{Paired} & $0.23$ & $-0.70$ & $-0.47$ & $-0.72$
+        & $-0.41$ & $-0.63$ & $-0.97$ & $-0.96$ \\
+      \hline
+      Empirical Bayes & $0.76$ & $0.67$ & $1.58$ & $1.98$
+        & $0.00$ & $0.64$ & $1.05$ & $1.63$ \\
+      \hline
+      Conditional & $-2.14$ & $-4.84$ & $-7.70$ & $-5.43$
+        & $-0.88$ & $-2.12$ & $-3.56$ & $-3.44$ \\
+      \hline
+      Hybrid & $-0.11$ & $-1.47$ & $-1.46$ & $-0.99$
+        & $-0.12$ & $-0.38$ & $-0.87$ & $-0.77$ \\
+      \hline
+      Asymptotic & $-4.48$ & $-6.77$ & $-7.21$ & $-8.00$
+        & $-3.69$ & $-5.01$ & $-5.92$ & $-6.38$ \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Mean error, in points, of the corrected score of the best of $K$ prompt
+    variants against its score on held-out tasks. The rule in bold is the only one
+    within 1 point in every column.}
+    \label{tab:corrections}
+  \end{table}
+\end{samepage}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{correction_errors.png}
+  \caption{Mean error of the pre-registered corrections on the prompt variants of
+  HumanEval+, against the number of variants. The band is 1 point either way.}
+  \label{fig:correction_errors}
+\end{figure}
+
+The paired rule is also within 1 point on the runs, public and local, for every $K$.
+It is therefore the rule that the pre-registered criterion recommends, and the
+recommendation does not change when the hybrid estimate is added as a candidate.
+
+% ==============================================================================
+\subsection{Corrections on a Leaderboard}
+\label{sec:results_leaderboard}
+
+The runs and the variants are near-equal candidates, while the agents of a
+leaderboard are far apart. Table~\ref{tab:leaderboard_corrections} repeats the test
+on SWE-bench Verified, as an extra look. The leader of one half of the tasks scores
+1.88 points less on the other half.\footnote{A separate analysis with other random
+splits, which splits the ties for first, gives a drop of 2.0 points.} No correction
+is within 1 point:
+
+\begin{itemize}
+  \item \textbf{Rules that assume equal candidates} (binomial, paired, and
+    asymptotic): they correct 3.8 to 6.3 points too much.
+  \item \textbf{Empirical Bayes}: it leaves most of the drop, but it has the lowest
+    RMSE.
+  \item \textbf{Hybrid}: it is the closest on average, with an error of $-1.01$
+    points.
+\end{itemize}
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|c|c|}
+      \hline
+      \emph{Correction} & \emph{Mean error} & \emph{RMSE} \\
+      \hline
+      None & $1.88$ & 3.84 \\
+      \hline
+      Binomial & $-4.95$ & 6.09 \\
+      \hline
+      Paired & $-3.84$ & 5.09 \\
+      \hline
+      Empirical Bayes & $1.56$ & 3.70 \\
+      \hline
+      Conditional & $-2.70$ & 11.72 \\
+      \hline
+      Hybrid & $-1.01$ & 5.42 \\
+      \hline
+      Asymptotic & $-6.25$ & 7.21 \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Mean error and RMSE, in points, of the corrected score of the leader of
+    SWE-bench Verified on half of the tasks, against its score on the other half.}
+    \label{tab:leaderboard_corrections}
+  \end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Predictions}
+\label{sec:predictions}
+
+Of the 35 pre-registered predictions, 22 held (Table~\ref{tab:predictions}).
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|>{\centering\arraybackslash}m{7.6cm}|c|}
+      \hline
+      \emph{Phase} & \emph{Topics} & \emph{Held} \\
+      \hline
+      First phase of the local runs
+        & Run luck, pairs of models, repair, temperature & 4 of 7 \\
+      \hline
+      Second phase
+        & Records, run share from one run, temperature 0.2, more models
+        & 8 of 13 \\
+      \hline
+      Transfer and selection
+        & HumanEval+ and MBPP+, best of $K$ runs and variants & 10 of 15 \\
+      \hline
+    \end{tabular}
+    \vspace{6pt}
+    \caption{Pre-registered predictions that held.}
+    \label{tab:predictions}
+  \end{table}
+\end{samepage}
+
+Among the 13 predictions that did not hold, five concern the main conclusions:
+
+\begin{itemize}
+  \item \textbf{Run share}: it was predicted at 10\% to 40\% for the first phase, and
+    it exceeds 40\% for 3 of the 6 agents on HumanEval+.
+  \item \textbf{Progress by records}: more than half of the progress was expected to
+    come in records that can be distinguished, and 33\% did.
+  \item \textbf{Transfer}: the corrected correlation was expected to be below 0.95,
+    with an interval below 1.
+  \item \textbf{Local best of $K$}: the inflation was expected within 20\% of its
+    prediction for every $K$, and the small number of runs made the prediction too
+    low.
+  \item \textbf{Conditional estimate}: its mean error was expected within 1 point.
+\end{itemize}

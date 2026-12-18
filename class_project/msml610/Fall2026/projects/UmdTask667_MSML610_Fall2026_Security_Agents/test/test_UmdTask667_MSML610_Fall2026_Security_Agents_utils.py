@@ -4,7 +4,7 @@ import pandas as pd
 
 import helpers.hunit_test as hunitest
 
-import findings_lib as finlib
+from lib import findings_lib as finlib
 import UmdTask667_MSML610_Fall2026_Security_Agents_utils as utils
 
 _LOG = logging.getLogger(__name__)
@@ -112,3 +112,54 @@ class Test_get_flagged_by_run(hunitest.TestCase):
         self.assertEqual(flagged.loc["SEED-001", "b/r1"], False)
         self.assertTrue(pd.isna(flagged.loc["SAFE-001", "b/r1"]))
 
+
+
+# #############################################################################
+# Test_select_paper_runs
+# #############################################################################
+
+
+class Test_select_paper_runs(hunitest.TestCase):
+    """
+    Test the choice of the paper configurations among all runs.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that smoke runs are dropped and the paper order is kept.
+        """
+        # Prepare inputs.
+        runs = pd.DataFrame(
+            [
+                {"agent": "plain_llm", "run_id": "smoke"},
+                {"agent": "semgrep", "run_id": "r1"},
+                {"agent": "bandit", "run_id": "r1"},
+            ]
+        )
+        # Run test.
+        actual = utils.select_paper_runs(runs)
+        # Check outputs.
+        self.assertEqual(actual["name"].tolist(), ["Bandit", "Semgrep"])
+
+
+# #############################################################################
+# Test_make_fake_client
+# #############################################################################
+
+
+class Test_make_fake_client(hunitest.TestCase):
+    """
+    Test the stand-in model client.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the answers are replayed in order.
+        """
+        # Prepare inputs.
+        client = utils.make_fake_client(["a", "b"])
+        # Run test.
+        create = client.chat.completions.create
+        actual = [create(model="m").choices[0].message.content for _ in range(2)]
+        # Check outputs.
+        self.assertEqual(actual, ["a", "b"])

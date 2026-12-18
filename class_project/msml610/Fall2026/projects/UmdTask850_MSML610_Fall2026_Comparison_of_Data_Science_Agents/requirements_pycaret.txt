@@ -1,0 +1,10 @@
+# Installed in /opt/venv_pycaret (Jupyter kernel "Python (PyCaret)").
+# PyCaret 3.3.2 needs pandas<2.2, which conflicts with AutoGluon 1.6.
+pycaret==3.3.2
+numpy==1.26.4
+pandas==2.1.4
+scipy==1.11.4
+scikit-learn==1.4.2
+joblib==1.3.2
+pyarrow<19
+six

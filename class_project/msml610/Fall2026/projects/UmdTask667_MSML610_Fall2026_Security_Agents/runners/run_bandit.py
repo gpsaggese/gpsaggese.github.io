@@ -19,8 +19,8 @@ import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 import helpers.hsystem as hsystem
 
-import findings_lib as finlib
-import runner_lib as runlib
+from lib import findings_lib as finlib
+from lib import runner_lib as runlib
 
 _LOG = logging.getLogger(__name__)
 

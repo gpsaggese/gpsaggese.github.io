@@ -75,6 +75,51 @@ fits.to_csv(output / "synthetic_fits.csv")
 plt.show()
 
 # %% [markdown]
+# ## How high can the best Sharpe get by chance?
+#
+# Let $F$ be the CDF of one scaled $t_{755}$ score. The maximum $M_N$
+# is at most $x$ only when all $N$ scores are at most $x$. Independence gives
+#
+# $$
+# P(M_N\le x)=F(x)^N,\qquad P(M_N>2)=1-F(2)^N.
+# $$
+#
+# For the finite-sample expectation, divide the annualized Sharpe range
+# $[-8,8]$ into bins of width 0.001. Normalize the scaled $t$ density at
+# the midpoints to obtain the bin probabilities. Sum them to get $F$ at
+# the edges. Weight each midpoint by the change in $F^N$ across its bin.
+# Widening the grid to $[-10,10]$ and halving the width changed each
+# expectation and exceedance probability by less than $10^{-6}$ here.
+#
+# Bailey et al. (2014, Eq. 3.1) also give a large-$N$ approximation.
+# With $\Phi^{-1}$ the standard normal quantile and $\gamma\approx0.5772$
+# Euler's constant, their formula for $T/252$ training years is
+#
+# $$
+# E[M_N]\approx\sqrt{252/T}\left[
+# (1-\gamma)\Phi^{-1}(1-1/N)+\gamma\Phi^{-1}(1-1/(eN))\right].
+# $$
+#
+# At $N=1$ the expected score is zero by symmetry. Compare both benchmarks
+# with the simulated mean **training** Sharpe of the winner.
+
+# %%
+theory = utils.synthetic_benchmarks(config["sizes"], config["train_days"])
+comparison = summary[["mean_is"]].join(theory)
+comparison["simulation_minus_theory"] = (
+    comparison["mean_is"] - comparison["t_expected"]
+)
+display(comparison.round(6))
+comparison.to_csv(output / "synthetic_theory.csv")
+
+# %% [markdown]
+# At $N=10{,}000$, the mean simulated winner scored 2.2319. The scaled
+# $t$ distribution predicts 2.2357 and the normal approximation gives 2.2290.
+# Under this null, a single strategy has a 0.0281% chance of exceeding 2.
+# With 10,000 independent strategies that chance rises to 93.98%.
+# The A-share factors are correlated, so the same probabilities do not apply.
+
+# %% [markdown]
 # ## Interpret the comparison
 #
 # - At $N=1$, no strategy selection occurs. The mean gap should be near zero.
@@ -103,19 +148,22 @@ plt.show()
 #
 # **Sources for this experiment**
 #
-# - GP Saggese, [*Backtesting Complexity and Overfitting*](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Backtesting_Complexity.md#implementation-plan).
+# - GP Saggese, [*Backtesting Complexity and Overfitting*](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Backtesting_Complexity.md#implementation-plan).
 #   Milestone 1 specifies the range of candidate counts, the in-sample selection rule and the out-of-sample comparison.
 # - Penn State, [*STAT 414*, §26.4](https://online.stat.psu.edu/stat414/Lesson26).
 #   The Student t result gives the single-strategy Sharpe distribution under our Gaussian null.
-# - Bailey, Borwein, López de Prado, and Zhu (2014), [*Pseudo-Mathematics and Financial Charlatanism*](https://www.carmamaths.org/resources/jon/backtest.pdf).
-#   Proposition 1 relates the expected maximum of independent backtest scores to the number of trials.
+# - NIST, [*t Distribution*](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3664.htm).
+#   The numerical integral uses this density after scaling to annualized Sharpe.
+# - Bailey, Borwein, López de Prado, and Zhu (2014), [*Pseudo-Mathematics and Financial Charlatanism*, p. 9](https://www.davidhbailey.com/dhbpapers/backtest-pseudo.pdf#page=9).
+#   Proposition 2.1 gives the large-$N$ normal approximation. Equation (3.1)
+#   scales it by the length of the backtest in years.
 #
 # **Related reading**
 #
 # - Bailey and López de Prado (2014), [*The Deflated Sharpe Ratio*](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf).
 #   This adjusts the assessment of a selected Sharpe ratio for multiple trials and non-normal returns.
-# - Bailey, Borwein, López de Prado, and Zhu, [*The Probability of Backtest Overfitting* (2014 draft)](https://carmamaths.org/resources/jon/backtest2.pdf).
-#   Cited in the course's [*Test-Time Search Overfitting* reading list](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/draft.Test_Time_Search_Overfitting.md#references).
+# - Bailey, Borwein, López de Prado, and Zhu, [*The Probability of Backtest Overfitting* (2014 draft)](https://carmamaths.org/resources/jon/backtest2.pdf#page=9).
+#   Cited in the course's [*Test-Time Search as Backtest Overfitting* reading list](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Test_Time_Search_Overfitting.md#references).
 #   Definition 2.2 asks how often the in-sample winner ranks below the out-of-sample median.
 #   This notebook reports the mean Sharpe gap and does not estimate either DSR or PBO.
 # - Shalev-Shwartz and Ben-David (2014), [*Understanding Machine Learning*](https://doi.org/10.1017/CBO9781107298019), §§4.2 and 26.1.
@@ -124,4 +172,4 @@ plt.show()
 # - Harvey, Liu, and Zhu (2016), [*… and the Cross-Section of Expected Returns*](https://doi.org/10.1093/rfs/hhv059).
 #   Background on multiple testing when many related factors are examined.
 # - Li, Liu, Liu, and Wei, [*Replicating and Digesting Anomalies in the Chinese A-Share Market*](https://doi.org/10.1287/mnsc.2023.4904).
-#   Background for the planned A-share study, especially how stock selection and portfolio weights affect factor returns.
+#   Background on how stock selection and portfolio weights affect A-share factor returns.
