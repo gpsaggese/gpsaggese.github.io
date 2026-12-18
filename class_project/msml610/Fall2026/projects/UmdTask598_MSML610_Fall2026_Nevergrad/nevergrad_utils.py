@@ -13,31 +13,31 @@ Utility functions shared by the Nevergrad tutorial notebooks
 
 Import as:
 
-import nevergrad_utils as nvutils
+import nevergrad_utils as utils
 """
 
 import concurrent.futures
 import datetime
 import hashlib
 import inspect
+import io
 import logging
 import multiprocessing
 import os
-import io
-import zipfile
 import textwrap
 import urllib.request
-from typing import Any, Callable, Dict, Iterator, List, Tuple, Union, Optional
+import zipfile
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple, Union
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
-import pandas as pd
-import numpy as np
 import nevergrad as ng
 import nevergrad.optimization.multiobjective as ngmo
-import yfinance as yf
+import numpy as np
+import pandas as pd
 import scipy.optimize as spo
+import yfinance as yf
 
 import helpers.hdbg as hdbg
 import helpers.hio as hio
@@ -180,7 +180,7 @@ def align_and_clean_data(prices: pd.DataFrame) -> pd.DataFrame:
 
 def compute_returns(prices: pd.DataFrame) -> pd.DataFrame:
     """
-    Computes daily simple returns from prices.
+    Compute daily simple returns from prices.
 
     Simple (not log) returns are used because a portfolio's daily return
     is then exactly the weighted sum `w * r` of its assets' returns.
@@ -242,7 +242,7 @@ def check_returns(
 
 def _compute_sha256(path: str) -> str:
     """
-    Compute the SHA-256 checksum of the files bytes.
+    Compute the SHA-256 checksum of the file's bytes.
     """
     with open(path, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()
@@ -889,15 +889,15 @@ def portfolio_losses(
         the depth of their `max_drawdown()`, >= 0, as a third loss
     """
     hdbg.dassert_in(objective, OBJECTIVE_COLUMNS)
-    net, turnover, w = simulate_portfolio(
+    net, _, _ = simulate_portfolio(
         train_returns, weights, rebal_freq=rebal_freq, cost_bps=cost_bps
     )
     net_annual = annualized_return(net)
     if objective == "cvar":
         risk = cvar(net)
     else:
-        sigma = train_returns.cov() * 252
-        var = weights.T @ sigma @ weights
+        sigma = train_returns.cov() * TRADING_DAYS_PER_YEAR
+        var = weights @ sigma @ weights
         risk = np.sqrt(var)
     losses = [float(risk), -float(net_annual)]
     if objective == "drawdown":
@@ -1263,7 +1263,7 @@ def max_return_weights(mean_returns: pd.Series, max_weight: float) -> np.ndarray
     sorted_returns = mean_returns.sort_values(ascending=False)
     remaining_weight = 1.0
     weights = {}
-    for ticker, _ in sorted_returns.items():
+    for ticker in sorted_returns.index:
         weights[ticker] = min(max_weight, remaining_weight)
         remaining_weight -= weights[ticker]
     weights = np.array([weights[t] for t in mean_returns.index])
