@@ -1,9 +1,9 @@
 """
 Interactive demo of DeGroot opinion dynamics in a deciding group.
 
-Usage:
+This is a page of the app in `app.py`. Usage:
     > pip install -r requirements.txt
-    > streamlit run src/degroot_app.py
+    > streamlit run src/app.py
 """
 
 from typing import Dict, Tuple
@@ -14,8 +14,18 @@ import pandas as pd
 import streamlit as st
 
 import degroot as dgrt
+import network_layout as ntwlay
 
-st.set_page_config(page_title="DeGroot Opinion Dynamics", layout="wide")
+# Largest group the controls and the sweep over group sizes cover.
+_MAX_GROUP_SIZE = 30
+# Color of each topology in the charts that compare them (Okabe-Ito, as in the
+# paper's figures).
+_TOPOLOGY_COLORS = {
+    "fully connected": "#0072B2",
+    "hierarchical": "#E69F00",
+    "hub-and-spoke": "#009E73",
+}
+
 st.title("DeGroot Opinion Dynamics")
 st.caption(
     "Each agent starts from a noisy signal about a yes/no question (true state "
@@ -32,7 +42,7 @@ st.caption(
 
 with st.sidebar:
     st.header("Group")
-    n = st.slider("Group size n", 2, 30, 7, 1)
+    n = st.slider("Group size n", 2, _MAX_GROUP_SIZE, 7, 1)
     member_p = st.slider("Member accuracy p_member", 0.51, 0.99, 0.70, 0.01)
     leader_p = st.slider(
         "Leader accuracy p_leader",
@@ -63,6 +73,14 @@ with st.sidebar:
     num_rounds = st.slider("Discussion rounds T", 1, 50, 20, 1)
     st.header("Comparison")
     expert_p = st.slider("Solo expert accuracy", 0.51, 0.99, 0.90, 0.01)
+    time_per_link = st.select_slider(
+        "Time per link per round c",
+        options=[0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01],
+        value=0.0002,
+        help="Decision time = 1 + c * links * T: in each of the T rounds every "
+        "link carries one exchange. The solo expert has no links and takes "
+        "time 1.",
+    )
     st.header("Simulation")
     num_trials = st.select_slider(
         "Trials", options=[1_000, 5_000, 20_000, 50_000], value=20_000
@@ -125,6 +143,53 @@ def _paths(
     return path
 
 
+@st.cache_data
+def _accuracy_by_size(
+    member_p: float,
+    leader_p: float,
+    social_weight: float,
+    rho: float,
+    trust: str,
+    num_rounds: int,
+    num_trials: int,
+    seed: int,
+) -> pd.DataFrame:
+    """
+    Estimate every topology's accuracy after `num_rounds` for each group size.
+
+    :return: one row per group size and topology, with the accuracy of the
+        majority vote and the number of links
+    """
+    rng = np.random.default_rng([seed, 2])
+    rows = []
+    for size in range(2, _MAX_GROUP_SIZE + 1):
+        # The signals depend on the agents and not on the topology: score the
+        # three topologies on the same draws so that they differ only by the
+        # discussion.
+        signals = None
+        for topology in dgrt.TOPOLOGIES:
+            group = _group(
+                size, member_p, leader_p, topology, social_weight, rho, trust
+            )
+            if signals is None:
+                signals = group.draw_signals(num_trials, rng)
+            # With no adversaries this is the vote after `num_rounds`, with a
+            # tie counted as half a correct decision.
+            acc, _ = dgrt.accuracy_with_adversaries(
+                group, (), signals, num_rounds
+            )
+            rows.append(
+                {
+                    "n": size,
+                    "topology": topology,
+                    "links": dgrt.num_links(size, topology),
+                    "accuracy": acc,
+                }
+            )
+    by_size = pd.DataFrame(rows)
+    return by_size
+
+
 summary = _summary(*group_args)
 acc = _accuracy_by_round(group_args, num_rounds, num_trials, int(seed))
 
@@ -159,9 +224,144 @@ st.caption(
     f"solo expert {expert_p:.1%}. Simulated over {num_trials:,} discussions."
 )
 
+
 # #############################################################################
-# One discussion and influence
+# Network and influence
 # #############################################################################
+
+
+def _network_chart(
+    n: int, topology: str, influence: np.ndarray
+) -> alt.LayerChart:
+    """
+    Draw the group's network, each agent's area proportional to its influence.
+
+    :param n: group size
+    :param topology: one of `dgrt.TOPOLOGIES`
+    :param influence: each agent's weight in the consensus
+    :return: chart
+    """
+    positions = ntwlay.node_positions(n, topology)
+    nodes = pd.DataFrame(
+        {
+            "node": np.arange(n),
+            "agent": [f"agent {i}" for i in range(n)],
+            "x": positions[:, 0],
+            "y": positions[:, 1],
+            "influence": influence,
+            "role": ["leader"] + ["member"] * (n - 1),
+        }
+    )
+    links = ntwlay.link_segments(n, topology, positions)
+    # Hide the axes and use the same scale on both, so a circle stays round.
+    scale = alt.Scale(domain=[-1.25, 1.25])
+    x = alt.X("x:Q", axis=None, scale=scale)
+    y = alt.Y("y:Q", axis=None, scale=scale)
+    # Fade the links of dense networks so that they do not hide the agents.
+    link_opacity = 0.7 if len(links) <= 50 else 0.25
+    link_layer = (
+        alt.Chart(links)
+        .mark_rule(color="#9a9a9a", strokeWidth=1, opacity=link_opacity)
+        .encode(x=x, y=y, x2="x2:Q", y2="y2:Q")
+    )
+    node_layer = (
+        alt.Chart(nodes)
+        .mark_circle(opacity=1, stroke="white", strokeWidth=1)
+        .encode(
+            x=x,
+            y=y,
+            size=alt.Size(
+                "influence:Q",
+                scale=alt.Scale(
+                    domain=[0.0, float(influence.max())], range=[0, 700]
+                ),
+                legend=None,
+            ),
+            color=alt.Color("role:N", title=None),
+            tooltip=[
+                "agent:N",
+                "role:N",
+                alt.Tooltip("influence:Q", format=".3f"),
+            ],
+        )
+    )
+    chart = link_layer + node_layer
+    # Number the agents only while the labels fit.
+    if n <= 15:
+        label_layer = (
+            alt.Chart(nodes)
+            .mark_text(dx=14, dy=-14, fontSize=11)
+            .encode(x=x, y=y, text="node:N")
+        )
+        chart = chart + label_layer
+    chart = chart.properties(width=360, height=360).configure_view(
+        strokeWidth=0
+    )
+    return chart
+
+
+left, right = st.columns(2)
+
+with left:
+    st.subheader("Network")
+    st.altair_chart(
+        _network_chart(n, topology, summary["influence"]),
+        width="content",
+    )
+    st.caption(
+        f"{topology.capitalize()} network of {n} agents with "
+        f"{dgrt.num_links(n, topology)} links. Agent 0 is the leader: the hub "
+        "in hub-and-spoke, the root in hierarchical. Each agent's area is "
+        "proportional to its influence on the consensus."
+    )
+
+with right:
+    st.subheader("Influence on the consensus")
+    infl = pd.DataFrame(
+        {
+            "agent": [f"agent {i}" for i in range(n)],
+            "influence": summary["influence"],
+            "role": ["leader"] + ["member"] * (n - 1),
+        }
+    )
+    bars = (
+        alt.Chart(infl)
+        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+        .encode(
+            x=alt.X("agent:N", sort=None, title=None),
+            y=alt.Y("influence:Q", title="influence pi_i"),
+            color=alt.Color("role:N", title=None),
+            tooltip=["agent:N", alt.Tooltip("influence:Q", format=".3f")],
+        )
+    )
+    equal_share = (
+        alt.Chart(pd.DataFrame({"y": [1.0 / n]}))
+        .mark_rule(strokeDash=[4, 4], color="gray")
+        .encode(y="y:Q")
+    )
+    st.altair_chart(bars + equal_share, width="stretch")
+    note = (
+        f"Dashed line: equal share 1/n = {1.0 / n:.3f}. Influence depends on "
+        "the topology and trust rule, not on lambda, which only sets the speed."
+    )
+    if topology == "hub-and-spoke":
+        # In a star, members hear only the leader, so `pi_0 = 1 - pi_0`.
+        note += (
+            " In hub-and-spoke the leader always holds half the influence, "
+            "whatever the trust rule."
+        )
+    st.caption(note)
+
+# #############################################################################
+# One discussion and opinion distribution
+# #############################################################################
+
+# Votes are correct above this line, since the true state is +1.
+boundary = (
+    alt.Chart(pd.DataFrame({"y": [0.0]}))
+    .mark_rule(strokeDash=[4, 4], color="gray")
+    .encode(y="y:Q")
+)
 
 left, right = st.columns(2)
 
@@ -190,94 +390,10 @@ with left:
             ],
         )
     )
-    boundary = (
-        alt.Chart(pd.DataFrame({"y": [0.0]}))
-        .mark_rule(strokeDash=[4, 4], color="gray")
-        .encode(y="y:Q")
-    )
-    st.altair_chart(lines + boundary, use_container_width=True)
+    st.altair_chart(lines + boundary, width="stretch")
     st.caption(
         "One random draw. Above the dashed line an agent votes correctly; the "
         "opinions converge to a common value."
-    )
-
-with right:
-    st.subheader("Influence on the consensus")
-    infl = pd.DataFrame(
-        {
-            "agent": [f"agent {i}" for i in range(n)],
-            "influence": summary["influence"],
-            "role": ["leader"] + ["member"] * (n - 1),
-        }
-    )
-    bars = (
-        alt.Chart(infl)
-        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
-        .encode(
-            x=alt.X("agent:N", sort=None, title=None),
-            y=alt.Y("influence:Q", title="influence pi_i"),
-            color=alt.Color("role:N", title=None),
-            tooltip=["agent:N", alt.Tooltip("influence:Q", format=".3f")],
-        )
-    )
-    equal_share = (
-        alt.Chart(pd.DataFrame({"y": [1.0 / n]}))
-        .mark_rule(strokeDash=[4, 4], color="gray")
-        .encode(y="y:Q")
-    )
-    st.altair_chart(bars + equal_share, use_container_width=True)
-    note = (
-        f"Dashed line: equal share 1/n = {1.0 / n:.3f}. Influence depends on "
-        "the topology and trust rule, not on lambda, which only sets the speed."
-    )
-    if topology == "hub-and-spoke":
-        # In a star, members hear only the leader, so `pi_0 = 1 - pi_0`.
-        note += (
-            " In hub-and-spoke the leader always holds half the influence, "
-            "whatever the trust rule."
-        )
-    st.caption(note)
-
-# #############################################################################
-# Learning curve and opinion distribution
-# #############################################################################
-
-left, right = st.columns(2)
-
-with left:
-    st.subheader("Accuracy vs. discussion rounds")
-    curve = pd.DataFrame(
-        {
-            "round": np.arange(num_rounds + 1),
-            "majority vote": acc,
-            "consensus limit": summary["consensus"],
-            "optimal pooling": summary["optimal"],
-            "solo expert": expert_p,
-        }
-    ).melt("round", var_name="series", value_name="accuracy")
-    learning = (
-        alt.Chart(curve)
-        .mark_line(strokeWidth=2)
-        .encode(
-            x=alt.X("round:Q", title="round"),
-            y=alt.Y("accuracy:Q", scale=alt.Scale(zero=False), title="accuracy"),
-            color=alt.Color("series:N", title=None),
-            # Dash the constant benchmarks so they differ by more than color.
-            strokeDash=alt.condition(
-                alt.datum.series == "majority vote",
-                alt.value([1, 0]),
-                alt.value([5, 4]),
-            ),
-            tooltip=[
-                "series:N",
-                "round:Q",
-                alt.Tooltip("accuracy:Q", format=".1%"),
-            ],
-        )
-    )
-    st.altair_chart(learning, use_container_width=True)
-    st.caption(
-        "Round 0 is simultaneous voting. Dashed lines are exact benchmarks."
     )
 
 with right:
@@ -315,9 +431,185 @@ with right:
             ],
         )
     )
-    st.altair_chart(hist + boundary, use_container_width=True)
+    st.altair_chart(hist + boundary, width="stretch")
     st.caption(
         "All agents' opinions over 2,000 discussions. Discussion shrinks the "
         "spread; the share right of the dashed line is the share of correct "
         "individual votes."
+    )
+
+# #############################################################################
+# Accuracy and cost
+# #############################################################################
+
+left, right = st.columns(2)
+
+with left:
+    st.subheader("Accuracy vs. discussion rounds")
+    curve = pd.DataFrame(
+        {
+            "round": np.arange(num_rounds + 1),
+            "majority vote": acc,
+            "consensus limit": summary["consensus"],
+            "optimal pooling": summary["optimal"],
+            "solo expert": expert_p,
+        }
+    ).melt("round", var_name="series", value_name="accuracy")
+    learning = (
+        alt.Chart(curve)
+        .mark_line(strokeWidth=2)
+        .encode(
+            x=alt.X("round:Q", title="round"),
+            y=alt.Y("accuracy:Q", scale=alt.Scale(zero=False), title="accuracy"),
+            color=alt.Color("series:N", title=None),
+            # Dash the constant benchmarks so they differ by more than color.
+            strokeDash=alt.condition(
+                alt.datum.series == "majority vote",
+                alt.value([1, 0]),
+                alt.value([5, 4]),
+            ),
+            tooltip=[
+                "series:N",
+                "round:Q",
+                alt.Tooltip("accuracy:Q", format=".1%"),
+            ],
+        )
+    )
+    st.altair_chart(learning, width="stretch")
+    st.caption(
+        "Round 0 is simultaneous voting. Dashed lines are exact benchmarks."
+    )
+
+with right:
+    st.subheader("Quality per unit time")
+    by_size = _accuracy_by_size(
+        member_p,
+        leader_p,
+        social_weight,
+        rho,
+        trust,
+        num_rounds,
+        num_trials,
+        int(seed),
+    ).copy()
+    by_size["time"] = [
+        dgrt.discussion_time(
+            int(size), top, num_rounds, time_per_link=time_per_link
+        )
+        for size, top in zip(by_size["n"], by_size["topology"])
+    ]
+    by_size["quality per unit time"] = by_size["accuracy"] / by_size["time"]
+    # The solo expert does not discuss, so it takes only the fixed time 1.
+    expert_qpt = expert_p
+    # The best size of each topology, and this group's point.
+    best = by_size.loc[
+        by_size.groupby("topology")["quality per unit time"].idxmax()
+    ]
+    this_rows = by_size[
+        (by_size["n"] == n) & (by_size["topology"] == topology)
+    ]
+    this_group = this_rows.iloc[0]
+    best_here = best[best["topology"] == topology].iloc[0]
+    qcol1, qcol2 = st.columns(2)
+    qcol1.metric(
+        f"This group (n={n})",
+        f"{this_group['quality per unit time']:.3f}",
+        delta=f"{this_group['quality per unit time'] - expert_qpt:+.3f} vs "
+        "expert",
+        help=f"Solo expert: {expert_qpt:.3f}. Accuracy after {num_rounds} "
+        f"rounds {this_group['accuracy']:.1%}, decision time "
+        f"{this_group['time']:.3f}.",
+    )
+    qcol2.metric(
+        f"Best size, {topology}",
+        f"n = {int(best_here['n'])}",
+        delta=f"{best_here['quality per unit time'] - expert_qpt:+.3f} vs "
+        "expert",
+        help=f"Quality per unit time at n = {int(best_here['n'])}: "
+        f"{best_here['quality per unit time']:.3f}",
+    )
+    x_size = alt.X(
+        "n:Q",
+        title="group size n",
+        scale=alt.Scale(domain=[2, _MAX_GROUP_SIZE]),
+    )
+    y_qpt = alt.Y(
+        "quality per unit time:Q",
+        scale=alt.Scale(zero=False),
+        title="accuracy / decision time",
+    )
+    color = alt.Color(
+        "topology:N",
+        scale=alt.Scale(
+            domain=list(_TOPOLOGY_COLORS), range=list(_TOPOLOGY_COLORS.values())
+        ),
+        legend=alt.Legend(title=None, orient="bottom"),
+    )
+    tooltip = [
+        "topology:N",
+        "n:Q",
+        "links:Q",
+        alt.Tooltip("accuracy:Q", format=".1%"),
+        alt.Tooltip("time:Q", title="decision time", format=".3f"),
+        alt.Tooltip("quality per unit time:Q", format=".3f"),
+    ]
+    # Draw the selected topology bold and the others faint.
+    is_selected = alt.datum.topology == topology
+    qpt_lines = (
+        alt.Chart(by_size)
+        .mark_line()
+        .encode(
+            x=x_size,
+            y=y_qpt,
+            color=color,
+            strokeWidth=alt.condition(
+                is_selected, alt.value(3), alt.value(1.5)
+            ),
+            opacity=alt.condition(is_selected, alt.value(1.0), alt.value(0.5)),
+            tooltip=tooltip,
+        )
+    )
+    best_points = (
+        alt.Chart(best)
+        .mark_point(filled=True, size=90, opacity=1)
+        .encode(x=x_size, y=y_qpt, color=color, tooltip=tooltip)
+    )
+    # Ring this group's own point.
+    this_point = (
+        alt.Chart(this_rows)
+        .mark_point(filled=False, size=220, color="black", strokeWidth=1.5)
+        .encode(x=x_size, y=y_qpt)
+    )
+    expert_rule = (
+        alt.Chart(pd.DataFrame({"quality per unit time": [expert_qpt]}))
+        .mark_rule(strokeDash=[5, 4], color="gray")
+        .encode(y=y_qpt)
+    )
+    expert_label = (
+        alt.Chart(
+            pd.DataFrame(
+                {
+                    "quality per unit time": [expert_qpt],
+                    "n": [_MAX_GROUP_SIZE],
+                    "label": ["solo expert"],
+                }
+            )
+        )
+        .mark_text(align="right", dy=-8, color="gray")
+        .encode(x=x_size, y=y_qpt, text="label:N")
+    )
+    st.altair_chart(
+        qpt_lines
+        + expert_rule
+        + expert_label
+        + best_points
+        + this_point,
+        width="stretch",
+    )
+    st.caption(
+        f"Decision time = 1 + {time_per_link} * links * {num_rounds} rounds. "
+        "A fully connected group has n(n-1)/2 links, a hierarchical or "
+        "hub-and-spoke group n-1, so talking to everyone gets expensive fast. "
+        "Dots mark each topology's best size; the ring is this group. "
+        f"Simulated over {num_trials:,} discussions per size."
     )

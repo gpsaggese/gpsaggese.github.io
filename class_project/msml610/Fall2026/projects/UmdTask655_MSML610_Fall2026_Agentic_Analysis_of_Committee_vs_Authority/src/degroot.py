@@ -17,9 +17,10 @@ Import as:
 import degroot as dgrt
 """
 
+import itertools
 import logging
 import math
-from typing import List
+from typing import Iterable, List, Tuple
 
 import numpy as np
 import scipy.stats as sstats
@@ -74,6 +75,55 @@ def build_adjacency(n: int, topology: str) -> np.ndarray:
         raise ValueError(f"topology='{topology}' must be one of {TOPOLOGIES}")
     np.fill_diagonal(adj, 0.0)
     return adj
+
+
+def num_links(n: int, topology: str) -> int:
+    """
+    Count the communication links of a topology.
+
+    :param n: number of agents, at least 2
+    :param topology: one of `TOPOLOGIES`
+    :return: number of pairs of agents that talk to each other:
+        `n (n - 1) / 2` when fully connected, `n - 1` for a tree or a star
+    """
+    adj = build_adjacency(n, topology)
+    links = int(np.triu(adj).sum())
+    return links
+
+
+def discussion_time(
+    n: int,
+    topology: str,
+    num_rounds: int,
+    *,
+    time_per_link: float,
+    fixed_time: float = 1.0,
+) -> float:
+    """
+    Compute the time a discussion takes, linear in the messages exchanged.
+
+    `time = fixed_time + time_per_link * L * R`: every decision costs
+    `fixed_time` (gathering information, acting), and in each of the `R`
+    rounds every one of the `L` links carries one exchange that takes
+    `time_per_link`. A solo expert has no links and takes `fixed_time`.
+
+    :param n: number of agents, at least 2
+    :param topology: one of `TOPOLOGIES`
+    :param num_rounds: number of discussion rounds `R`
+    :param time_per_link: time one link takes in one round
+    :param fixed_time: time any decision takes regardless of the discussion
+    :return: decision time
+    """
+    if num_rounds < 0:
+        raise ValueError(f"num_rounds='{num_rounds}' must be non-negative")
+    if time_per_link < 0 or fixed_time < 0:
+        raise ValueError(
+            f"Times must be non-negative: time_per_link='{time_per_link}' "
+            f"fixed_time='{fixed_time}'"
+        )
+    links = num_links(n, topology)
+    time = fixed_time + time_per_link * links * num_rounds
+    return time
 
 
 # #############################################################################
@@ -310,3 +360,115 @@ def make_group(
         trust=trust,
     )
     return group
+
+
+# #############################################################################
+# Adversaries
+# #############################################################################
+
+
+# Opinion an adversary holds throughout: the wrong state `-1`, as far below the
+# decision boundary as an average honest signal is above it.
+ADVERSARY_OPINION = -1.0
+
+
+def adversarial_trust_matrix(
+    group: DiscussionGroup, adversaries: Iterable[int]
+) -> np.ndarray:
+    """
+    Build the trust matrix of a group in which some agents are adversaries.
+
+    An adversary is stubborn: it listens to no one, so its row of `W` is the
+    identity row. Honest agents do not know who the adversaries are and keep
+    trusting them as before.
+
+    :param group: discussion group
+    :param adversaries: indices of the adversarial agents
+    :return: `n x n` row-stochastic trust matrix
+    """
+    idx = list(adversaries)
+    trust_matrix = group.trust_matrix.copy()
+    trust_matrix[idx, :] = 0.0
+    trust_matrix[idx, idx] = 1.0
+    return trust_matrix
+
+
+def accuracy_with_adversaries(
+    group: DiscussionGroup,
+    adversaries: Iterable[int],
+    signals: np.ndarray,
+    num_rounds: int,
+) -> Tuple[float, np.ndarray]:
+    """
+    Estimate the accuracy of a majority vote after discussing with adversaries.
+
+    Adversaries hold `ADVERSARY_OPINION` from the start and never move, so they
+    always vote wrong; honest agents start from their signals. After
+    `num_rounds` rounds all `n` agents vote, adversaries included. A tie counts
+    as half a correct decision (the expected value of a fair coin), so that
+    placements scored on the same signals differ only through the discussion.
+
+    :param group: discussion group
+    :param adversaries: indices of the adversarial agents
+    :param signals: `num_trials x n` initial opinions from `draw_signals()`;
+        the adversaries' columns are ignored
+    :param num_rounds: number of discussion rounds
+    :return: probability that the group decides correctly, and each agent's
+        probability of voting correctly
+    """
+    idx = list(adversaries)
+    opinions = signals.copy()
+    opinions[:, idx] = ADVERSARY_OPINION
+    # Run all the rounds at once: `x(T) = W^T x(0)`, with `W^T` the `T`-th
+    # power of the trust matrix.
+    trust_matrix = adversarial_trust_matrix(group, idx)
+    rounds_matrix = np.linalg.matrix_power(trust_matrix, num_rounds)
+    final = opinions @ rounds_matrix.T
+    # Tally the votes.
+    correct_votes = final > 0
+    num_correct = correct_votes.sum(axis=1)
+    decisions = np.where(
+        2 * num_correct == group.n, 0.5, 2 * num_correct > group.n
+    )
+    acc = float(decisions.mean())
+    vote_acc = correct_votes.mean(axis=0)
+    return acc, vote_acc
+
+
+def worst_adversaries(
+    group: DiscussionGroup,
+    num_adversaries: int,
+    signals: np.ndarray,
+    num_rounds: int,
+) -> Tuple[Tuple[int, ...], float]:
+    """
+    Find where adversaries minimize the chance of a correct decision.
+
+    Search every placement exhaustively, scoring all of them on the same
+    signals so that they differ by placement and not by sampling noise. This
+    takes `C(n, k)` simulations: a few hundred for groups of up to 15 agents.
+
+    :param group: discussion group
+    :param num_adversaries: number of adversaries `k`, in [1, n)
+    :param signals: `num_trials x n` initial opinions from `draw_signals()`
+    :param num_rounds: number of discussion rounds
+    :return: indices of the adversaries in the worst placement, and the
+        group's accuracy with them
+    """
+    if not 1 <= num_adversaries < group.n:
+        raise ValueError(
+            f"num_adversaries='{num_adversaries}' must be in [1, {group.n})"
+        )
+    worst_placement: Tuple[int, ...] = ()
+    worst_acc = math.inf
+    for placement in itertools.combinations(range(group.n), num_adversaries):
+        acc, _ = accuracy_with_adversaries(
+            group, placement, signals, num_rounds
+        )
+        # Keep the first placement among equally bad ones.
+        if acc < worst_acc:
+            worst_placement, worst_acc = placement, acc
+    _LOG.debug(
+        "Worst placement='%s' with accuracy='%s'", worst_placement, worst_acc
+    )
+    return worst_placement, worst_acc
