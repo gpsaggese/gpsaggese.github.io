@@ -318,7 +318,7 @@ if HAS_KEY:
     )
     task = Task(description=QUESTION, expected_output="Two sentences.", agent=analyst)
     crew = Crew(agents=[analyst], tasks=[task], process=Process.sequential)
-    print(crew.kickoff())
+    print(await crew.kickoff_async())
 
 # %% [markdown]
 # ### PandasAI
