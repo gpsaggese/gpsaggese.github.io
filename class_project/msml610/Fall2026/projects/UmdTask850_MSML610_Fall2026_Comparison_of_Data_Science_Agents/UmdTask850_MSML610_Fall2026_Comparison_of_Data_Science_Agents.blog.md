@@ -1,6 +1,6 @@
 ---
 title: "Do Data Science Agents Notice Bad Data?"
-description:
+description: "Eight data science agents, four injected data errors: who notices?"
 authors:
     - aditik168
     - rkommare

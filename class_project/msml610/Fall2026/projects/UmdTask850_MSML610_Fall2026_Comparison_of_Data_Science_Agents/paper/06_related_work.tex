@@ -34,6 +34,17 @@ best agent solved 34\% of the analysis tasks. Like most benchmarks, it scores
 the final answer. This work instead fixes a small number of tasks and varies
 the data quality, to measure whether an agent notices problems in the data.
 
+Two earlier student projects study related questions. DS-RouteBench~\cite{dsroutebench}
+compares eight agents, including AutoGluon, PyCaret, AutoGen and PandasAI, on
+the same Heart Disease and NYC Taxi data, scores them on six dimensions, and
+recommends an agent for given preference weights; its robustness score measures
+how much accuracy drops under flipped labels and missing values. A second
+project~\cite{benchdsagents} compares public benchmarks for data science agents
+through their leaderboards. This work differs from both in what it measures:
+whether each agent reports and handles an injected error, including two kinds
+of leakage and duplicated rows, rather than only how its accuracy changes. It
+also compares single agents with multi-agent teams.
+
 % ==============================================================================
 \subsection{Data Leakage}
 \label{sec:related_leakage}
