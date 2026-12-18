@@ -31,4 +31,4 @@
 
 ## Video
 
-- Link to be added
+- [Video walkthrough](https://drive.google.com/file/d/1gQDfC7aNSsI6r5OHtwuBHbmwtTsNuAVg/view?usp=drive_link)
