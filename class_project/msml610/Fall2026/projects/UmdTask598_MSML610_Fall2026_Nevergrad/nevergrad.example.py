@@ -1130,18 +1130,19 @@ hintros.print_obj_info(utils.evaluate_out_of_sample)
 # ## Cell 5.3: Cumulative Net Return Over 2011-2025
 #
 # **Goal**
-# - Follow \$1 through all 15 test years of each strategy: the chained daily net
-#   returns of Cell 5.2, compounded into one path, since each year starts from
-#   the holdings the previous year ended with
+# - Follow <span>&#36;</span>1 through all 15 test years of each strategy: the
+#   chained daily net returns of Cell 5.2, compounded into one path, since each
+#   year starts from the holdings the previous year ended with
 # - See the drawdowns behind the yearly averages of Cell 5.2
 # - Summarize the growth with the compound annual growth rate (CAGR)
-#   - It is the one steady yearly return that turns \$1 into the same final
-#     wealth: $\text{CAGR} = W_{\text{final}}^{1 / \text{years}} - 1$
-#   - E.g., `NGOpt` turns \$1 into \$2.85 in 3,772 trading days, or 14.97
-#     years of 252 days: $2.85^{1 / 14.97} - 1 = 7.25\%$ a year
+#   - It is the one steady yearly return that turns <span>&#36;</span>1 into the
+#     same final wealth: $\text{CAGR} = W_{\text{final}}^{1 / \text{years}} - 1$
+#   - E.g., `NGOpt` turns <span>&#36;</span>1 into <span>&#36;</span>2.85 in
+#     3,772 trading days, or 14.97 years of 252 days:
+#     $2.85^{1 / 14.97} - 1 = 7.25\%$ a year
 #   - It is lower than the 7.90% mean of the yearly returns of Cell 5.2,
 #     because a loss needs a larger gain to recover: -20% then +20% leaves
-#     \$0.96, not \$1
+#     <span>&#36;</span>0.96, not <span>&#36;</span>1
 #   - So the more the yearly returns swing, the further CAGR falls below their
 #     mean: by about half their variance
 
@@ -1192,12 +1193,12 @@ for name, row in path_table.iterrows():
 #   - Observe equal weight fall 20.2%, almost as far as in 2022, against 16.1%
 #     for `NGOpt` and 7.5% for min variance
 # - Compare the final values
-#   - Observe `NGOpt` highest at \$2.85: the strategy with the best mean Sharpe
-#     (0.97) also ends highest
-#   - Observe min variance lowest at \$1.77, below equal weight's \$2.29,
-#     despite its higher mean Sharpe (0.77 against 0.69): Sharpe divides the
-#     excess return by the risk, so a calm portfolio can score well and still
-#     grow slowly
+#   - Observe `NGOpt` highest at <span>&#36;</span>2.85: the strategy with the
+#     best mean Sharpe (0.97) also ends highest
+#   - Observe min variance lowest at <span>&#36;</span>1.77, below equal
+#     weight's <span>&#36;</span>2.29, despite its higher mean Sharpe (0.77
+#     against 0.69): Sharpe divides the excess return by the risk, so a calm
+#     portfolio can score well and still grow slowly
 # - Compare `cagr` with `mean_yearly_return`
 #   - Observe 7.25% against 7.90% for `NGOpt`, 5.70% against 6.10% for equal
 #     weight, and 3.89% against 4.09% for min variance
@@ -1211,8 +1212,8 @@ for name, row in path_table.iterrows():
 #   root for the number of years, `len(net)` / 252
 # - `cell5_3_plot_cumulative_returns()` compounds each strategy's chained daily
 #   net returns into wealth, `(1 + net).cumprod()`, and draws `drawdown()`
-#   below it: wealth over its running peak, minus 1, with the starting \$1 as
-#   the first peak
+#   below it: wealth over its running peak, minus 1, with the starting
+#   <span>&#36;</span>1 as the first peak
 # - `cell5_3_get_path_table()` finds the worst trough with `drawdown()`, the
 #   peak before it, and the first day back at that peak
 
@@ -1280,9 +1281,9 @@ print(f"60/40 reset to its weights each January 1: $1 becomes ${reset['final_wea
 # %% [markdown]
 # **Guided usage**
 # - Compare the final values
-#   - Observe 100% SPY at \$7.09 (14.0% a year) and 60/40 at \$4.82 (11.1%),
-#     against \$2.85 (7.3%) for `NGOpt`, with a turnover of 0 against 0.58 a
-#     year
+#   - Observe 100% SPY at <span>&#36;</span>7.09 (14.0% a year) and 60/40 at
+#     <span>&#36;</span>4.82 (11.1%), against <span>&#36;</span>2.85 (7.3%) for
+#     `NGOpt`, with a turnover of 0 against 0.58 a year
 #   - Observe both mean Sharpe ratios above that of `NGOpt`: 1.09 and 1.19
 #     against 0.97
 # - Compare the drawdowns
@@ -1307,8 +1308,8 @@ print(f"60/40 reset to its weights each January 1: $1 becomes ${reset['final_wea
 # - Compare with a 60/40 reset to its weights each January 1, in the last
 #   comment
 #   - With annual rebalancing instead of never, the same selector ends at
-#     \$3.90, with a mean Sharpe of 1.18 and a worst drawdown of -21.4%: it
-#     beats `NGOpt` on all three
+#     <span>&#36;</span>3.90, with a mean Sharpe of 1.18 and a worst drawdown of
+#     -21.4%: it beats `NGOpt` on all three
 
 # %% [markdown]
 # **Implementation** `utils.get_passive_selectors()`
