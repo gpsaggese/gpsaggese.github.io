@@ -1,1 +1,2 @@
 Groq: <your Groq API key>
+OpenAI: <your OpenAI API key, only for the EDA notebook>

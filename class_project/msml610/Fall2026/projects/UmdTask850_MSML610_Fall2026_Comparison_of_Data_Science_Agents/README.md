@@ -101,6 +101,9 @@ UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/
     [usage policy](https://console.groq.com/docs/legal/ai-policy) does not allow
   - To use Gemini instead, add a `Gemini: <key>` line and set
     `LLM_PROVIDER=gemini` before starting Jupyter
+  - The EDA notebook (`<project>.EDA.ipynb`) needs an OpenAI API key on an
+    `OpenAI:` line: PandasAI and Jupyter AI call OpenAI models there
+    (keys at [platform.openai.com](https://platform.openai.com/api-keys))
   - `api_keys.txt` is listed in `.gitignore`, so it is never committed
 
 - Build the Docker image
@@ -129,6 +132,15 @@ UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/
   - Then `<project>.example.ipynb`: the grid is resumable, so runs already in
     `results/runs.csv` are skipped; a full run from scratch takes several hours
     and about 2 million Groq tokens
+  - `<project>.EDA.ipynb` needs the `OpenAI:` key and the `Python (PandasAI)`
+    kernel
+    - Its ChatGPT Advanced Data Analysis sections are manual: the notebook saves
+      each dataset to `ChatGPTADA/`, and you upload it to ChatGPT with the prompt
+      "Perform Exploratory Data Analysis"
+    - A paid ChatGPT plan is needed for the full analysis; a free account returns
+      only a partial result
+    - If you subscribe only for this experiment, cancel the subscription manually
+      in your ChatGPT account settings afterwards, or it renews and keeps billing
 
 - (Optional) Open a shell in the container
   ```bash
