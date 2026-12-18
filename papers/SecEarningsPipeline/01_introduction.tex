@@ -1,0 +1,48 @@
+% ############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+Corporate earnings announcements provide investors with new information
+about a firm's financial performance. The market response to an announcement
+can vary substantially across firms and reporting periods. Understanding
+whether historical price behavior and announcement characteristics contain
+information about the magnitude of following price movements is 
+a useful empirical question.
+
+This project dives into the following research question: \emph{Can
+historical stock behavior and earnings-announcement timing help predict the
+magnitude of a stock's abnormal return following an earnings announcement?}
+The task is framed as a regression problem. Rather than predicting the
+direction of a price movement, the models estimate the absolute magnitude of
+the stock's return relative to a broad-market benchmark.
+
+The study combines two data sources. SEC EDGAR provides filing metadata and
+the text of current and historical company filings. Daily adjusted prices
+are retrieved through Yahoo Finance, with SPY used as the market benchmark.
+The SEC provides public JSON-based access to filing submissions and related
+historical filing records \cite{sec_edgar_api}. The pipeline processes
+earnings-related Form 8-K filings for a fixed universe of 30 companies.
+
+The project makes three practical contributions:
+\begin{itemize}
+    \item \textbf{Data engineering:} an automated workflow retrieves filing
+    and price data, verifies downloaded files with SHA-256 checksums, and
+    constructs an event-level dataset.
+    \item \textbf{Feature construction:} historical volatility, momentum,
+    previous event reactions, and announcement-time categories are computed
+    using information available at the defined feature cutoff.
+    \item \textbf{Predictive evaluation:} a mean baseline, Ridge regression,
+    and Random Forest regression are compared using a chronological
+    holdout set.
+\end{itemize}
+
+The results should be treated as an exploratory forecasting evaluation,
+not as evidence that the features cause market reactions. In particular, the
+target is a simplified SPY-adjusted return measure. It is not an estimate
+from a market model with firm-specific beta coefficients. The distinction
+matters when interpreting the term ``abnormal return'' and the scope of the
+conclusions.
+
+The remainder of the paper reviews relevant event-study and earnings
+research, describes the data and modeling methodology, reports the
+experiments, and discusses limitations and potential extensions.
