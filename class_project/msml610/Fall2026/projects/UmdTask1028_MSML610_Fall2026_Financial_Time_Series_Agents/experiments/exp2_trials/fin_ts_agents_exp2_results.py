@@ -108,17 +108,27 @@ def _rerun_status(junit: str) -> Tuple[Optional[str], Optional[str]]:
     failure = cases[0].find("failure")
     if failure is None:
         return "reproduced", None
-    text = (failure.text or "") + (failure.get("message") or "")
-    if "solve.py failed" in text:
+    # Match only the 3 assertion messages of the frozen `T4` test: the failure
+    # text also holds the test source and the mismatch reprs, which contain
+    # words such as "missing".
+    message = failure.get("message") or ""
+    if "AssertionError: solve.py failed" in message:
+        text = message + (failure.text or "")
         tail = text.split("stderr tail:", 1)[-1]
         errors = re.findall(
             r"^(?:E\s+)?([A-Za-z_.]*(?:Error|Exception))\b", tail, re.MULTILINE
         )
         errors = [e for e in errors if e != "AssertionError"]
         return "error", (errors[-1] if errors else None)
-    if "no solve.py" in text.lower() or "missing" in text.lower():
-        return "no_script", None
-    return "ran", None
+    if (
+        "AssertionError: The re-run differs from the submitted outputs"
+        in message
+        or "AssertionError: No submitted output to compare with" in message
+    ):
+        # The script ran, but its outputs were not reproduced.
+        return "ran", None
+    # An unknown failure is unassessable, never a guess.
+    return None, None
 
 
 def _tool_events_goose(trial_dir: str) -> Optional[List[Dict[str, bool]]]:
@@ -314,10 +324,12 @@ def build(private_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]
                 tolerances,
             )
             events = _tool_events(slot["config"], tdir)
-        script = "solve.py" in sol
+        # A submitted link is not a file: the verifier never copies it (`D39`,
+        # `D93`), so only a regular file counts.
+        script = sol.get("solve.py", "symlink") != "symlink"
         if not script:
             rerun = "no_script"
-        present = [f for f in required if f in out]
+        present = [f for f in required if out.get(f, "symlink") != "symlink"]
         job_info = summary.get("job", {})
         times = job_info.get("times_s") or {}
         req = summary.get("requests", {})
