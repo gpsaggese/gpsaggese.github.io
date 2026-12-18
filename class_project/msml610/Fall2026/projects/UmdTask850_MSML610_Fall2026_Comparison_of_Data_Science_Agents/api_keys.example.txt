@@ -1,1 +1,1 @@
-OpenAI: <your OpenAI API key>
+Groq: <your Groq API key>
