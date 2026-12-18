@@ -275,9 +275,7 @@ def create_insider_trades_df(
     # Ensuring that all transaction codes are capitalized.
     df["TRANS_CODE"] = df["TRANS_CODE"].str.upper()
 
-    # Applying small corrections to the year of mistyped dates. 
-    # (Ex: 0023 when the intended date was 2023)
-    # Converting Dates from dd-MON-YYYY to YYYY-MM-DD.
+    # Cleaning date strings.
     date_cols = [
         "FILING_DATE",
         "PERIOD_OF_REPORT",
@@ -286,8 +284,11 @@ def create_insider_trades_df(
         "DEEMED_EXECUTION_DATE"
     ]
     for col in date_cols:
-        df[col] = df[col].str.slice_replace(7, 8, "2")
-        df[col] = pd.to_datetime(df[col], format="%d-%b-%Y", errors="coerce").dt.strftime("%Y-%m-%d")
+        # Applying small corrections to the year of mistyped dates. 
+        # (Ex: 0023 when the intended date was 2023)
+        df[col] = df[col].str.slice_replace(7, 8, "2") 
+        # Converting Dates from dd-MON-YYYY to YYYY-MM-DD.
+        df[col] = pd.to_datetime(df[col].str.upper(), format="%d-%b-%Y", errors="coerce").dt.strftime("%Y-%m-%d")
 
     # #####################################################################################
     # Creating the column TRANS_TOTALVALUE.
@@ -296,6 +297,8 @@ def create_insider_trades_df(
     # #####################################################################################
 
     df["TRANS_TOTALVALUE"] = df["TRANS_SHARES"] * df["TRANS_PRICEPERSHARE"]
+
+    return df
 
 # #############################################################################
 # Cell 4: Insider Trades to list of Documents
@@ -361,7 +364,7 @@ def insider_trades_to_documents(
     :return: A list[dict] of the data extracted from the Insider Trades dataframe.
     """
     # Checking if parameters are valid.
-    if type(df) is not pd.DataFrame:
+    if not isinstance(df, pd.DataFrame):
         raise ValueError("Please input a valid Pandas DataFrame instance!")
 
 
@@ -495,7 +498,7 @@ def insider_trades_weekly_sum(
     """
 
     # Checking if parameters are valid.
-    if type(db) is not TinyDB:
+    if not isinstance(db, TinyDB):
         raise ValueError("Please input a valid TinyDB instance!")
 
     # Fetch forms where the issuer has a valid ticker.
@@ -529,7 +532,184 @@ def insider_trades_weekly_sum(
     return results
 
 # #############################################################################
-# Cell 7: Query Test for TinyDB
+# Cell 7: Comparing Aggregation Results Between TinyDB and Pandas
+# #############################################################################
+
+def comparing_aggregation(
+        agg: list[dict] = None,
+        df: pd.DataFrame = None,
+        ticker: str = None,
+) -> go.Figure:
+    """
+    Creates a Scatter Plot representation between the results of aggregation for both TinyDB and Pandas.
+    
+    Process:
+        1. Converts the aggregation results from TinyDB into a dataframe.
+        2. Applies the same aggregation to the original Insider Trades dataframe.
+        3. Creates scatter plots for both results.
+
+    :param agg: A list[dict] of the results of aggregating using TinyDB.
+        Defaults to None.
+    :param df: A Pandas DataFrame of the Insider Trades dataset.
+        Defaults to None.
+    :param ticker: A String representation of the issuer ticker to display their weekly summation.
+        Defaults to None.
+
+    :return: A Plotly Figure with scatter plots representing the weekly summation for the ticker between the two databases.
+    """
+
+    if isinstance(agg, list) or len(agg) < 1:
+        raise ValueError("Please input the aggregation results from TinyDB!")
+    elif not isinstance(df, pd.DataFrame):
+        raise ValueError("Please input the Insider Trades Pandas DataFrame!")
+    elif not isinstance(ticker, str):
+        raise ValueError("Please insert a String representation of an issuer ticker")
+    
+    # Converting our aggregation results from TinyDB to a Pandas DataFrame.
+    tdb = pd.DataFrame.from_dict(agg, orient='index', columns=["WEEKLY TOTAL OF TRANSACTIONS (USD)"])
+    tdb.index = pd.MultiIndex.from_tuples(tdb.index, names=["ISSUERTRADINGSYMBOL", "WEEK", "TRANS_CODE"])
+    tdb = tdb.sort_values(by=["ISSUERTRADINGSYMBOL", "WEEK"], ascending = True)
+    tdb = tdb.reset_index()
+
+    # Aggregating our original Pandas DataFrame
+    cond_a = df["ISSUERTRADINGSYMBOL"].notna()
+    cond_b = df["TRANS_CODE"].between("P", "S")
+    p = df[cond_a & cond_b].copy()
+
+    # Removing forms with no trade value.
+    p = p[p["TRANS_SHARES"] > 0]
+
+    # Logging the weekly sum of TRANS_TOTALVALUE for each issuer in the Quartile.
+    p["WEEK"] = pd.to_datetime(p["TRANS_DATE"], format="%Y-%m-%d", errors="coerce").dt.strftime("%G-W%V")
+
+    p = p.groupby(
+        ["ISSUERTRADINGSYMBOL", "WEEK", "TRANS_CODE"]
+    )["TRANS_TOTALVALUE"].agg(["sum"]).sort_values(by=["ISSUERTRADINGSYMBOL", "WEEK"], ascending=True)
+
+    p = p.rename(columns={p.columns[0]: "WEEKLY TOTAL OF TRANSACTIONS (USD)"})
+    p = p.reset_index()
+
+    # Creating Scatter plots.
+    colors = {
+        "P" : "red",
+        "S" : "green"
+    }
+
+    scatter = make_subplots(
+        rows = 1,
+        cols = 2, 
+        subplot_titles=["TinyDB", "Pandas"]
+    )
+
+    for i, temp in enumerate([tdb, p]):
+        temp = temp[temp["ISSUERTRADINGSYMBOL"] == ticker]
+        for j, code in enumerate(["P", "S"]):
+            trace = go.Scatter(
+                x = temp[temp["TRANS_CODE"] == code]["WEEK"],
+                y = temp[temp["TRANS_CODE"] == code]["WEEKLY TOTAL OF TRANSACTIONS (USD)"],
+                mode = "lines+markers",
+                name = code,
+                marker_color = colors[code],
+                legendgroup = code,
+                showlegend = (i == 0),
+                hovertemplate="Code: "+ code +"<br>Total Sum: %{y:.2f} (USD)<extra></extra>",
+            )
+            scatter.add_trace(trace, row = 1, col = 1 + i)
+
+    # Adding axis labels to the subplots.
+    scatter.update_xaxes(title_text = "Week")
+    scatter.update_yaxes(title_text = "Total Transaction Sum (USD)")
+    scatter.update_layout(
+        title=f"A Comparison of the Weekly Sum Results Between TinyDB and Pandas on the Ticker: {ticker}",
+        title_x = 0.5,
+        legend = {
+            "title" : "Transaction Code"
+        },
+        hovermode="x unified",
+        height = 400
+    )
+    return scatter
+
+# #############################################################################
+# Cell 8: Initialize the Insider Trades dataset in SQLite
+# #############################################################################
+
+def insider_trades_to_sqlite(
+        filepaths: tuple[str] = None,
+        output_file: str = "insider_trades.db"
+) -> None: 
+    """
+    Initializes a SQLite database for the Insider Trades dataset.
+
+    :param filepaths: A tuple[str] of the filepaths for the Insider Trades datasets with the order(Submission, Reporting Owner, Non Deriv Transactions)
+        Defaults to None.
+
+    :param output_file: A String of the output storage path for SQLite. 
+    """
+
+    path_sub, path_rptown, path_ndt = (Path(fp) for fp in filepaths)
+
+    # Checking if paths are valid.
+    if not path_sub.exists():
+        raise FileNotFoundError("Invalid Filepath for: Submission Form!")
+    elif not path_rptown.exists():
+        raise FileNotFoundError("Invalid Filepath for: Reporting Owner Form!")
+    elif not path_ndt.exists():
+        raise FileNotFoundError("Invalid Filepath for: Non Deriv Transaction Form!")
+
+    with sqlite3.connect(output_file) as connection:
+        # #####################################################################################
+        # Inserting the dataframes into an SQLite database.
+        # - We can utilize our original Pandas DataFrames we used to build the TinyDB database
+        #   to create a SQLite database for the SEC filings.
+        # #####################################################################################
+
+        # Fetching the dataframes.
+        df_submission = pd.read_csv(path_sub, sep="\t", dtype=DTYPES_SUBMISSION).fillna(FILLNA_SUBMISSION)
+        df_reportingowner = pd.read_csv(path_rptown, sep="\t", dtype=DTYPES_REPORTINGOWNER).fillna(FILLNA_REPORTINGOWNER)
+        df_nonderivtrans = pd.read_csv(path_ndt, sep="\t", dtype=DTYPES_NONDERIVTRANS).fillna(FILLNA_NONDERIVTRANS)
+
+        # Applying the dataframes to the SQLite database.
+        df_submission.to_sql(name = "SUBMISSION", con = connection, if_exists = "replace", index = False)
+        df_reportingowner.to_sql(name = "REPORTINGOWNER", con = connection, if_exists = "replace", index = False)
+        df_nonderivtrans.to_sql(name = "NONDERIVTRANS", con = connection, if_exists = "replace", index = False)
+
+        # Joining the Tables.
+        cursor = connection.cursor()
+        cursor.execute("""
+        DROP TABLE IF EXISTS INSIDERTRADES
+        """)
+
+        # Creating a function to reprocess dates.
+        connection.create_function(
+            "CLEAN_DATE",
+            1,
+            lambda date: datetime.strptime((date[:7] + "2" + date[8:]).upper(), "%d-%b-%Y").strftime("%Y-%m-%d") if date else None
+        )
+
+        cursor.execute("""
+        CREATE TABLE INSIDERTRADES AS
+        SELECT s.*, r.*, n.*
+        FROM SUBMISSION AS s
+        JOIN REPORTINGOWNER AS r ON s.ACCESSION_NUMBER = r.ACCESSION_NUMBER
+        JOIN NONDERIVTRANS AS n ON s.ACCESSION_NUMBER = n.ACCESSION_NUMBER
+        """)
+
+        cursor.execute("""
+        UPDATE INSIDERTRADES
+        SET
+            RPTOWNER_RELATIONSHIP = UPPER(RPTOWNER_RELATIONSHIP),
+            TRANS_CODE = UPPER(TRANS_CODE),
+            FILING_DATE = CLEAN_DATE(FILING_DATE),
+            PERIOD_OF_REPORT = CLEAN_DATE(PERIOD_OF_REPORT),
+            DATE_OF_ORIG_SUB = CLEAN_DATE(DATE_OF_ORIG_SUB),
+            TRANS_DATE = CLEAN_DATE(TRANS_DATE),
+            DEEMED_EXECUTION_DATE = CLEAN_DATE(DEEMED_EXECUTION_DATE)
+        """)
+        cursor.close()
+
+# #############################################################################
+# Cell 9: Query Test for TinyDB
 # #############################################################################
 
 def query_test_tinydb(
@@ -538,7 +718,7 @@ def query_test_tinydb(
         db_sizes: list = None,
         output_file: Optional[str] = "query_test.json",
         storage: Optional[Storage] = JSONStorage
-) -> dict:
+) -> pd.DataFrame:
     """
     Performns a trial test for the querying speed on TinyDB.
  
@@ -556,7 +736,7 @@ def query_test_tinydb(
     :param storage: An optional storage type to use when testing the TinyDB instance.
         Defaults to JSONStorage.
 
-    :return: A list[dict] of the results of the test with the following structure:
+    :return: A Pandas DataFrame of the results of the test with the following structure:
         {
             DATABASE TYPE: str,
             DATABASE SIZE: int,
@@ -571,21 +751,12 @@ def query_test_tinydb(
     elif db_sizes is None or len(db_sizes) < 1:
         raise ValueError("Input a list filled with the number of database sizes you want to test!")
 
-    # We'll be basing this test off our previous query:
-    # - Forms with a trade transaction code of 'P'.
-    # - Forms with a trade total value over 100,000 USD.
-    # - Forms submitted by either an officer or director.
-    cond_a = where("TRADES").test(lambda trades: any(t["CODE"] == "P" for t in trades))
-    cond_b = where("TRADES").test(lambda trades: any(np.nan_to_num(t["TOTAL_VALUE"]) > 100000 for t in trades))
-    cond_c = where("OWNERS").test(lambda owners: any("OFFICER" in o["RELATIONSHIPS"] or "DIRECTOR" in o["RELATIONSHIPS"] for o in owners))
-    cond = cond_a & cond_b & cond_c
-
     # Fetching database type
-    db_type = "TINYDB"
-    if storage == MemoryStorage or storage == CachingMiddleware(MemoryStorage):
-        db_type = "TINYDB (MEMORY)"
-    elif storage == JSONStorage or storage == CachingMiddleware(JSONStorage):
-        db_type = "TINYDB (JSON)"
+    db_type = "TinyDB"
+    if storage is MemoryStorage:
+        db_type = db_type + " (MEMORY)"
+    elif storage is JSONStorage:
+        db_type = db_type + " (JSON)"
 
     # Fetching the query times.
     results = list()
@@ -617,17 +788,17 @@ def query_test_tinydb(
                 "QUERY TIME (ms)" : (time_end - time_start) * 1000
             })
         temp.close()
-    return results
+    return pd.DataFrame(results)
 
 # #############################################################################
-# Cell 8: Query Test for SQLite
+# Cell 10: Query Test for SQLite
 # #############################################################################
 
 def query_test_sqlite(
         filepath: str = None,
         num_trials: int = None, 
         db_sizes: list = None,
-) -> dict:
+) -> pd.DataFrame:
     """
     Performns a trial test for the querying speed on SQLite.
  
@@ -641,7 +812,7 @@ def query_test_sqlite(
     :param num_documents: The number of documents we want to limit the test to.
         Defaults to None.
 
-    :return: A list[dict] of the results of the test with the following structure:
+    :return: A Pandas DataFrame of the results of the test with the following structure:
         {
             DATABASE TYPE: str,
             DATABASE SIZE: int,
@@ -690,20 +861,20 @@ def query_test_sqlite(
         
                 # Saving the query time in milliseconds.
                 results.append({
-                    "DATABASE TYPE" : "SQLITE",
+                    "DATABASE TYPE" : "SQLite",
                     "DATABASE SIZE" : size,
                     "TRIAL" : i,
                     "QUERY TIME (ms)" : (time_end - time_start) * 1000
                 })
         cursor.close()
-    return results
+    return pd.DataFrame(results)
 
 # #############################################################################
-# Cell 9: Interactive Distribution Explorer with Plot Type Selection
+# Cell 11: Display a Bar Plot for the Average Query Time for Each Database
 # #############################################################################
 def query_test_bar_plot(
         test_results: pd.DataFrame = None,
-) -> go.Bar:
+) -> go.Figure:
     """
     Creates an interactive graph of bar plots.
 
@@ -723,9 +894,9 @@ def query_test_bar_plot(
     db_sizes = test_results["DATABASE SIZE"].sort_values(ascending=True).unique()
     subplot_titles = [f"DB Size: {size}" for size in db_sizes]
     colors = {
-            "TINYDB (JSON)": "blue",
-            "TINYDB (MEMORY)": "red",
-            "SQLITE": "green"
+            "TinyDB (JSON)": "blue",
+            "TinyDB (MEMORY)": "red",
+            "SQLite": "green"
     }
     # Creating bar graphs for the average query time between each database.
     bars = make_subplots(
@@ -746,30 +917,32 @@ def query_test_bar_plot(
                 text = avg_time.round(4),
                 textposition = "auto",
                 legendgroup = db,
+                legendrank = i,
                 showlegend = (i == 0),
                 hovertemplate="Database: %{x}<br>Time: %{y:.4f} ms<extra></extra>"
             )
             bars.add_trace(trace, row = 1, col = i + 1)
 
     # Adding axis labels to the subplots.
-    bars.update_xaxes(title_text = "Trial", row = 1)
-    bars.update_xaxes(title_text = "Database", row = 2)
+    bars.update_xaxes(title_text = "Database")
     bars.update_yaxes(title_text = "Query Time (ms)")
     bars.update_layout(
         title="A Comparison of Average Query Times between TinyDB (JSON), TinyDB (MEMORY), and SQLite",
         title_x = 0.5,
+        legend = {
+            "title" : "Database"
+        },
         barmode="group",
         height = 400
     )
-
     return bars
 
 # #############################################################################
-# Cell 10: Interactive Distribution Explorer with Plot Type Selection
+# Cell 12: Display a Scatter Plot for the Query Test Trials for Each Database
 # #############################################################################
 def query_test_scatter_plot(
         test_results: pd.DataFrame = None,
-) -> go.Scatter:
+) -> go.Figure:
     """
     Creates an interactive graph of scatter plots.
 
@@ -789,9 +962,9 @@ def query_test_scatter_plot(
     db_sizes = test_results["DATABASE SIZE"].sort_values(ascending=True).unique()
     subplot_titles = [f"DB Size: {size}" for size in db_sizes]
     colors = {
-                "TINYDB (JSON)": "blue",
-                "TINYDB (MEMORY)": "red",
-                "SQLITE": "green"
+                "TinyDB (JSON)": "blue",
+                "TinyDB (MEMORY)": "red",
+                "SQLite": "green"
     }
     # Creating scatter graphs for the average query time between each database.
     scatter = make_subplots(
@@ -810,22 +983,24 @@ def query_test_scatter_plot(
                 name = db,
                 marker_color = colors[db],
                 legendgroup = db,
+                legendrank= i + 1,
                 showlegend = (i == 0),
                 hovertemplate="Database: "+ db +"<br>Time: %{y:.4f} ms<extra></extra>"
             )
             scatter.add_trace(trace, row = 1, col = i + 1)
 
     # Adding axis labels to the subplots.
-    scatter.update_xaxes(title_text = "Trial", row = 1)
-    scatter.update_xaxes(title_text = "Database", row = 2)
+    scatter.update_xaxes(title_text = "Trial")
     scatter.update_yaxes(title_text = "Query Time (ms)")
     scatter.update_layout(
         title="A Comparison of Query Times Between TinyDB (JSON), TinyDB (MEMORY), and SQLite",
         title_x = 0.5,
+        legend = {
+            "title" : "Database",
+        },
         hovermode="x unified",
         height = 400
     )
-
     return scatter
 
 # #############################################################################
