@@ -1,7 +1,7 @@
 // The Ask view: an answer, and under it the stages the pipeline went through to produce it.
-import { el, api, plural, num, truncate, spinner, errorBox, badge, chip, short, titleOf } from "./dom.js";
+import { el, api, plural, num, truncate, spinner, errorBox, badge, chip, short, titleOf, announce } from "./dom.js";
 import { explain } from "./glossary.js";
-import { termify, termsIn, glossaryInfo } from "./terms.js";
+import { termify } from "./terms.js";
 
 const SET_NAME = { record_fields: "decision sections", record_whole: "whole decision records", code: "code", readme: "the README" };
 const WHY = {
@@ -44,47 +44,81 @@ export function warningList(list) {
   });
 }
 
-function answerBody(r, terms) {
-  const known = new Set(r.sources_checked);
-  if (r.outcome === "abstained") return el("div", { class: "answer" }, "No recorded rationale found.");
-  if (r.route === "graph") return el("div", { class: "answer" }, r.text.split("\n")[0], el("div", {}, r.sources_checked.map((s) => el("div", {}, chip(s)))));
-  return el("div", { class: "answer" }, inline(r.text, known, { terms }));
+export function answerBody(r, terms = false) {
+  const known = new Set(r.sources_checked || []);
+  if (r.outcome === "abstained") return el("div", {},
+    el("p", { class: "answer", text: "No recorded rationale found in the retrieved sources." }),
+    el("p", { class: "note", text: "This is not proof that the entire repository lacks a rationale." }),
+    known.size ? el("details", {}, el("summary", { text: `Sources checked (${known.size})` }), [...known].map((id) => el("div", {}, chip(id)))) : null);
+  if (r.route === "graph") return el("div", {},
+    el("div", { class: "answer graph-answer", text: r.text }),
+    known.size ? el("div", { class: "source-links" }, [...known].map((id) => el("div", {}, chip(id)))) : null);
+  const blocks = r.text.split(/\n\s*\n|(?<=\])\s+(?=[A-Z0-9`])/).filter((line) => line.trim());
+  return el("div", { class: "answer cited-prose" }, blocks.map((line) => {
+    const text = line.trim();
+    if (/^\(\d+ unsupported sentences? removed\.\)$/.test(text))
+      return el("p", { class: "screening-note", text });
+    return el("p", {}, inline(text, known, { terms }));
+  }));
 }
 
-const outcomeBadge = (r) => (r.outcome === "abstained" ? badge("abstained", "bad") : badge("answered", "ok"));
+export function outcomeBadge(r, config = r.config) {
+  if (r.outcome === "abstained") return badge("Abstained", "plain");
+  if (r.route === "graph") return badge("Graph lookup", "plain");
+  if (config === "B4" && r.claims?.some((c) => c.supported && c.entailment !== null && c.entailment !== undefined))
+    return badge("NLI-screened answer", "ok", "Heuristic screening, not a correctness guarantee");
+  return badge("Generated answer (not NLI-screened)", "plain");
+}
 
-// The rewrite for a newcomer. It sits above the cited answer and is labelled as a rewrite.
+// The rewrite for a newcomer. It sits BELOW the cited answer: it is a second generation pass and
+// nothing in it has been checked against a source (UI_REDESIGN.md, audit H6).
 function plainBox(p) {
   const lines = p.text.split(/\n+/).filter(Boolean).map((line) => {
     const m = /^(Short answer|Why|What it means):\s*(.*)$/i.exec(line);
     return m ? el("p", {}, el("strong", { text: m[1] + ": " }), termify(m[2])) : el("p", {}, termify(line));
   });
-  return el("div", { class: "plainbox" },
-    el("div", { class: "plainhead" }, el("strong", { text: "In plain words" }), el("span", { class: "note", text: "  A rewrite of the answer below for a newcomer. It adds nothing new." })),
+  return el("section", { class: "card plainbox" },
+    el("h3", { text: "In plain words" }), el("p", { class: "note", text: "Generated rewrite of the cited answer; not independently checked against the sources." }),
     lines,
-    p.novel.length ? el("div", { class: "warn" }, el("div", { class: "wplain", text: `Check this summary: it mentions ${p.novel.join(", ")}, which the answer below doesn't.` })) : null);
-}
-
-function termsBox(texts) {
-  const found = termsIn(texts);
-  if (!found.length) return null;
-  const info = glossaryInfo();
-  return el("details", { class: "explain terms", open: true }, el("summary", { text: `Terms in this answer (${found.length})` }),
-    el("dl", {}, found.map((t) => [el("dt", { text: t.term }), el("dd", { text: t.short })])),
-    info.reviewed ? null : el("p", { class: "note", text: info.note }));
+    p.novel.length ? el("div", { class: "warn" }, el("div", { class: "wplain", text: `Check this summary: it mentions ${p.novel.join(", ")}, which the answer above doesn't.` })) : null);
 }
 
 // ---- the stages ------------------------------------------------------------------------------------------
 function stage(title, status, kind, ...body) {
-  return el("li", { class: "stage" + (kind === "off" ? " off" : "") }, el("div", { class: "snum" }),
-    el("div", { class: "sbody" }, el("div", { class: "shead" }, el("strong", { text: title }), badge(status, kind === "off" ? "plain" : kind)), ...body));
+  return el("li", { class: "stage" + (kind === "off" ? " off" : ""), "data-stage-title": title, "data-stage-status": status },
+    el("div", { class: "snum" }), el("div", { class: "sbody" },
+      el("div", { class: "shead" }, el("strong", { text: title }), badge(status, kind === "off" ? "plain" : kind)), ...body));
 }
 
 function numbered(stages) {
   const items = stages.filter(Boolean);
-  items.forEach((li, i) => { li.querySelector(".snum").textContent = String(i + 1); });
-  return el("ol", { class: "flow" }, items);
+  let selected = 0;
+  const buttons = items.map((li, i) => {
+    li.querySelector(".snum").textContent = String(i + 1);
+    return el("button", { class: "trace-step", "aria-pressed": "false", onclick: () => select(i) },
+      el("span", { class: "trace-step-number", text: String(i + 1) }),
+      el("span", { class: "trace-step-title", text: li.dataset.stageTitle }),
+      el("span", { class: "trace-step-status", text: li.dataset.stageStatus }));
+  });
+  const back = el("button", { class: "btn ghost small", text: "Previous", onclick: () => select(selected - 1) });
+  const next = el("button", { class: "btn small", text: "Next stage", onclick: () => select(selected + 1) });
+  const status = el("span", { class: "trace-position", role: "status" });
+  const select = (index, scroll = true) => {
+    selected = Math.max(0, Math.min(items.length - 1, index));
+    items.forEach((li, i) => { li.hidden = i !== selected; });
+    buttons.forEach((btn, i) => { btn.classList.toggle("on", i === selected); btn.setAttribute("aria-pressed", String(i === selected)); });
+    back.disabled = selected === 0; next.disabled = selected === items.length - 1;
+    status.textContent = `Stage ${selected + 1} of ${items.length}`;
+    // Keep the selected trace node visible when this strip scrolls locally on a narrow screen.
+    if (scroll) buttons[selected].scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+  select(0, false);
+  return el("div", { class: "trace-walkthrough" },
+    el("nav", { class: "trace-nav", "aria-label": "Answer pipeline stages" }, buttons),
+    el("ol", { class: "flow trace-content", "aria-label": "Selected pipeline stage" }, items),
+    el("div", { class: "trace-footer" }, status, el("div", { class: "stage-actions" }, back, next)));
 }
+
 
 function highlightWord(text, word) {
   const i = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1;
@@ -94,8 +128,12 @@ function highlightWord(text, word) {
 function routeStage(r) {
   const t = r.trace.route;
   if (t.how === "off") return stage("Route", "off", "off", el("p", { text: "This configuration has no router. The question goes straight to a single search pool." }), explain("route"));
-  const how = t.how === "rule" ? `Chosen by a rule: ${t.rule}.` : t.how === "fallback" ? `${t.rule}. The LLM replied “${t.llm_reply}”.` : t.rule + ".";
-  return stage("Route", t.how === "fallback" ? "LLM chose" : "by rule", "ok",
+  const LABEL = { rule: "by rule", model: "model chose", fallback: "model fallback", default: "no rule matched" };
+  const how = t.how === "rule" ? `Chosen by a rule: ${t.rule}.`
+    : t.how === "fallback" ? `${t.rule}. The model replied “${t.llm_reply}”.`
+    : t.how === "model" ? `Chosen by the model: ${t.rule}.${t.lookup ? ` Lookup: ${t.lookup}.` : ""}`
+    : t.rule + ".";
+  return stage("Route", LABEL[t.how] || t.how, "ok",
     el("p", { class: "qline" }, ...highlightWord(r.question, t.matched[0] || ""), "  →  ", badge(t.value, "kind")),
     el("p", { class: "note", text: how }), explain("route"));
 }
@@ -106,7 +144,7 @@ function retrieveStage(r) {
   const calls = t.calls.map((c) => el("div", { class: "call" },
     el("div", { class: "note" }, `Searched ${c.sets.map((s) => SET_NAME[s] || s).join(" + ")}, top ${c.top}, `, c.vectors ? "keyword and vector search combined" : "keyword search only",
       c.boost ? [" · ", badge(`rationale ×${c.boost.rationale}`, "kind", "This question is about intent, so rationale text is weighted up")] : null),
-    el("div", { class: "scroll" }, el("table", {}, el("tr", {}, ["#", "Result", "Keyword", "Vector", "Score"].map((h) => el("th", { text: h }))),
+    el("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": "Retrieval results" }, el("table", {}, el("tr", {}, ["#", "Result", "Keyword", "Vector", "Score"].map((h) => el("th", { text: h }))),
       c.hits.map((h, i) => el("tr", {}, el("td", { class: "num", text: i + 1 }),
         el("td", {}, chip(h.source_id), " ", h.field && h.field !== "whole" && h.source_type === "record" ? badge(h.field, "kind") : null, el("div", { class: "note", text: truncate(h.preview.replace(/\s+/g, " "), 110) })),
         el("td", { class: "num", text: h.keyword_rank ?? "–" }), el("td", { class: "num", text: h.vector_rank ?? "–" }),
@@ -139,7 +177,7 @@ function answerStage(r) {
   if (!t) return null;
   const known = new Set(r.sources_checked);
   const abstained = t.raw.startsWith("NO_RECORDED_RATIONALE");
-  return stage("Answer", abstained ? "no rationale found" : "answered", abstained ? "bad" : "ok",
+  return stage("Answer", abstained ? "no rationale found" : "generated", "plain",
     el("p", { class: "note", text: `Model: ${t.model}. It saw only the sources below and the question.` }),
     abstained ? el("p", {}, "The model replied with the fixed phrase meaning the sources hold no reason for this. The system turns that into an abstention.") : el("div", { class: "answer" }, inline(t.raw, known)),
     el("details", {}, el("summary", { text: "The exact context sent to the model" }), el("pre", { class: "ctext", text: t.context })),
@@ -152,19 +190,31 @@ function verifyStage(r) {
   if (!v.enabled) return stage("Verify citations", "off", "off", el("p", { text: `Not checked in ${r.config}. Every sentence the model wrote is kept as it came. Only B4 checks sentences.` }), explain("verify"));
   const known = new Set(r.sources_checked);
   const slider = el("input", { type: "range", min: "0", max: "1", step: "0.05", value: String(v.threshold), "aria-label": "Entailment threshold" });
-  const readout = el("strong"), summary = el("p"), rows = el("div", { class: "scroll" });
+  const readout = el("strong"), summary = el("p"), rows = el("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": "Citation verification results" });
+  const claimRows = r.claims.map((c) => {
+    const marker = el("b");
+    const bar = el("i", { style: `width:${(c.entailment || 0) * 100}%` });
+    const verdict = el("span");
+    const score = c.entailment === null ? el("span", { class: "note", text: "not checked: bad citation" })
+      : el("div", {}, c.entailment.toFixed(2), el("div", { class: "rbar" }, bar, marker));
+    const row = el("tr", {}, el("td", {}, inline(c.text, known), c.evidence ? el("details", {}, el("summary", { text: "Closest passage in the cited source" }), el("p", { class: "note", text: c.evidence_source }), el("blockquote", { text: c.evidence })) : null),
+      el("td", {}, c.citations.map((i) => chip(i, { known: known.has(i) }))), el("td", {}, score), el("td", {}, verdict));
+    return { c, row, marker, bar, verdict };
+  });
+  rows.append(el("table", {}, el("tr", {}, ["Sentence", "Cites", "Entailment", "Verdict"].map((h) => el("th", { scope: "col", text: h }))), claimRows.map(({ row }) => row)));
+  summary.setAttribute("role", "status");
   const draw = () => {
     const t = Number(slider.value);
     readout.textContent = t.toFixed(2);
-    const kept = r.claims.filter((c) => c.in_context && c.entailment !== null && c.entailment >= t).length;
-    rows.replaceChildren(el("table", {}, el("tr", {}, ["Sentence", "Cites", "Entailment", "Verdict"].map((h) => el("th", { text: h }))),
-      r.claims.map((c) => {
-        const ok = c.in_context && c.entailment !== null && c.entailment >= t;
-        const score = c.entailment === null ? el("span", { class: "note", text: "not checked: bad citation" })
-          : el("div", {}, c.entailment.toFixed(2), el("div", { class: "rbar" }, el("i", { class: ok ? "ok" : "bad", style: `width:${c.entailment * 100}%` }), el("b", { style: `left:${t * 100}%` })));
-        return el("tr", {}, el("td", {}, inline(c.text, known), c.evidence ? el("details", {}, el("summary", { text: "Closest passage in the cited source" }), el("p", { class: "note", text: c.evidence_source }), el("blockquote", { text: c.evidence })) : null),
-          el("td", {}, c.citations.map((i) => chip(i, { known: known.has(i) }))), el("td", {}, score), el("td", {}, badge(ok ? "kept" : c.in_context ? "removed" : "bad citation", ok ? "ok" : "bad")));
-      })));
+    let kept = 0;
+    for (const { c, marker, bar, verdict } of claimRows) {
+      const ok = c.in_context && c.entailment !== null && c.entailment >= t;
+      if (ok) kept++;
+      marker.style.left = `${t * 100}%`;
+      bar.className = ok ? "ok" : "bad";
+      verdict.className = "badge " + (ok ? "ok" : "bad");
+      verdict.textContent = ok ? "kept" : c.in_context ? "removed" : "bad citation";
+    }
     const removed = r.claims.length - kept;
     summary.textContent = kept === 0 ? "At this threshold every sentence would be removed, so the system would abstain."
       : `At this threshold ${kept} of ${r.claims.length} sentences are kept` + (removed ? ` and ${removed} removed.` : ".");
@@ -182,7 +232,7 @@ function plainStage(r) {
   const p = r.trace.plain;
   if (!p) return null;
   return stage("Plain words", "extra step", "ok",
-    el("p", { class: "note", text: `After the checks, ${p.model} rewrote the ${plural(p.sentences.length, "sentence")} that passed. It can't see the sources, it is told not to add anything, and it may only explain ${p.terms.length ? p.terms.join(", ") : "no terms"} using the glossary.` }),
+    el("p", { class: "note", text: `${p.model} rewrote ${plural(p.sentences.length, "sentence")} from the response. It can't see the sources, it is told not to add anything, and it may only explain ${p.terms.length ? p.terms.join(", ") : "no terms"} using the glossary.` }),
     el("details", {}, el("summary", { text: "The sentences it was given" }), p.sentences.map((s) => el("p", { text: s }))),
     p.novel.length ? el("div", { class: "warn" }, el("div", { class: "wplain", text: `A guard found words in the rewrite that the answer doesn't contain: ${p.novel.join(", ")}.` }))
       : el("p", { class: "note", text: "A guard found no number, acronym or name in the rewrite that isn't in the answer." }));
@@ -190,7 +240,7 @@ function plainStage(r) {
 
 function outcomeStage(r) {
   const removed = r.text.match(/\((\d+) unsupported sentences? removed\.\)/);
-  return stage("Outcome", r.outcome, r.outcome === "answered" ? "ok" : "bad",
+  return stage("Outcome", r.outcome, "plain",
     el("p", { text: r.outcome === "abstained" ? "The system declined to answer, rather than risk inventing a reason." : "The answer above is what the reader sees." + (removed ? ` ${removed[1]} sentence(s) failed the check and were removed.` : "") }),
     r.warnings.length ? warningList(r.warnings) : el("p", { class: "note", text: "No warnings apply to this answer." }), explain("warnings"));
 }
@@ -206,43 +256,63 @@ export function stageList(r) {
 }
 
 function resultCard(r, heading, note, { terms = false } = {}) {
-  return el("div", { class: "card" }, heading ? el("div", { class: "cardtitle" }, el("strong", { text: heading }), note ? el("span", { class: "note", text: "  " + note }) : null) : null,
+  return el("div", { class: "card answer-card" }, heading ? el("div", { class: "cardtitle" }, el("strong", { text: heading }), note ? el("span", { class: "note", text: "  " + note }) : null) : null,
     el("div", {}, outcomeBadge(r), " ", badge("route: " + r.route, "plain")),
-    r.plain ? plainBox(r.plain) : null, r.plain ? el("h4", { text: "The answer, with sources" }) : null,
-    answerBody(r, terms), terms ? termsBox([r.text, r.plain && r.plain.text]) : null, warningList(r.warnings));
+    answerBody(r, terms), warningList(r.warnings));
 }
 
 // ---- the page --------------------------------------------------------------------------------------------
 let page = null;
 
 function build(meta) {
-  const q = el("textarea", { id: "q", placeholder: "Why was the Atomikos transaction extension removed?", "aria-label": "Question" });
-  const cfg = el("select", { "aria-label": "Configuration" }, meta.configs.map((c) => el("option", { value: c.name, text: `${c.name}: ${c.note}` })));
+  const q = el("textarea", { id: "q", maxlength: 2000, required: true, placeholder: "Why was the Atomikos transaction extension removed?", "aria-label": "Question" });
+  const cfg = el("select", { id: "ask-config", "aria-label": "Configuration" }, meta.configs.map((c) => el("option", { value: c.name, text: `${c.name}: ${c.note}` })));
   cfg.value = "B4";
-  const sample = el("select", { "aria-label": "Test questions" }, el("option", { value: "", text: "Choose a test question…" }),
+  const sample = el("select", { id: "ask-sample", "aria-label": "Test questions" }, el("option", { value: "", text: "Choose a test question…" }),
     meta.samples.map((s) => el("option", { value: s.question, text: `${s.id} · ${s.type.replace(/_/g, " ")} · ${s.question}` })));
   sample.addEventListener("change", () => { if (sample.value) q.value = sample.value; });
-  const result = el("div");
+  const result = el("div", { class: "ask-results" });
   const ask = el("button", { class: "btn", text: "Ask" }), compare = el("button", { class: "btn ghost", text: "Compare B0–B4" });
-  const busy = (on) => { ask.disabled = on; compare.disabled = on; };
+  const busy = (on) => {
+    ask.disabled = on; compare.disabled = on;
+    q.disabled = on; cfg.disabled = on; sample.disabled = on;
+    result.setAttribute("aria-busy", String(on));
+  };
+  const requestHeading = (question, configuration) => el("div", { class: "result-context" },
+    el("h2", { text: question }), el("p", { class: "note", text: configuration }));
+  const validate = () => {
+    if (q.value.trim() && q.value.trim().length <= 2000) { q.removeAttribute("aria-invalid"); return true; }
+    q.setAttribute("aria-invalid", "true");
+    result.replaceChildren(errorBox(q.value.trim() ? "Use at most 2,000 characters." : "Enter a question or choose an evaluation example."));
+    q.focus(); return false;
+  };
+  q.addEventListener("input", () => q.removeAttribute("aria-invalid"));
 
   ask.addEventListener("click", async () => {
+    if (!validate()) return;
     const question = q.value.trim();
-    if (!question) return q.focus();
     busy(true);
+    announce("Answer request started.");
     result.replaceChildren(spinner("Retrieving, answering and checking citations. The first question takes longer while the models load."));
     try {
-      const r = await api("/api/ask", { question, config: cfg.value, plain: true });
-      result.replaceChildren(resultCard(r, null, null, { terms: true }), el("h3", { class: "flowhead", text: "How this answer was made" }), stageList(r));
-    } catch (e) { result.replaceChildren(errorBox(e.message)); }
-    busy(false);
+      const configuration = cfg.value;
+      const r = await api("/api/ask", { question, config: configuration, plain: true });
+      result.replaceChildren(requestHeading(question, configuration),
+        el("div", { class: "answer-workspace" },
+          el("section", { class: "answer-column", "aria-label": "Cited answer" }, resultCard(r, "Cited answer", null, { terms: true })),
+          r.plain ? plainBox(r.plain) : null,
+          el("section", { class: "trace-panel", "aria-label": "How this answer was made" }, el("h3", { text: "Answer pipeline trace" }), stageList(r))));
+      if (result.isConnected) announce("Answer and pipeline trace loaded.");
+    } catch (e) { result.replaceChildren(requestHeading(question, cfg.value), errorBox(e.message, () => ask.click())); }
+    finally { busy(false); }
   });
   compare.addEventListener("click", async () => {
+    if (!validate()) return;
     const question = q.value.trim();
-    if (!question) return q.focus();
     busy(true);
+    announce("Configuration comparison started.");
     const grid = el("div", { class: "grid" });
-    result.replaceChildren(el("p", { class: "note", text: "The same question through each configuration. Open “Show the steps” on any card. Comparison skips the plain-words summary." }), grid);
+    result.replaceChildren(requestHeading(question, "B0 to B4 comparison"), el("p", { class: "note", text: "The same question through each configuration. Open “Show the steps” on any card. Comparison skips the plain-words summary." }), grid);
     for (const c of meta.configs) {
       const holder = spinner(`${c.name}: working…`);
       grid.append(holder);
@@ -254,13 +324,24 @@ function build(meta) {
       } catch (e) { holder.replaceWith(errorBox(`${c.name}: ${e.message}`)); }
     }
     busy(false);
+    if (result.isConnected) announce("Configuration comparison complete.");
   });
-  return el("div", {}, el("p", { class: "lead", text: "Ask a question about the repository's design. You get a plain-words summary, the cited answer, and the stages the pipeline went through to produce it." }),
-    el("div", { class: "card" }, el("label", { for: "q", text: "Question" }), q,
-      el("div", { class: "row" }, el("div", { class: "grow" }, el("label", { text: "Configuration" }), cfg), ask, compare),
-      el("div", { class: "samples" }, el("label", { text: "Or pick a test question" }), sample),
-      el("p", { class: "note", text: "New questions call OpenAI twice: once to answer, once for the plain-words summary. Repeated questions come from the cache and are free." })),
-    result, explain("configs", "What are B0 to B4?"));
+  q.addEventListener("keydown", (event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !ask.disabled) { event.preventDefault(); ask.click(); } });
+  return el("div", {},
+    el("div", { class: "query-flow", "aria-label": "Online question-answering workflow" },
+      el("div", { class: "query-source" }, el("a", { href: "#/decisions", text: "Prepared repository evidence" }), el("span", { text: "Search index, decision graph, change signals" })),
+      el("div", { class: "query-route" }, el("strong", { text: "Route the question" }), el("span", { text: "Choose a search strategy, where enabled" })),
+      el("div", { class: "query-route" }, el("strong", { text: "Resolve from evidence" }), el("span", { text: "Direct graph lookup, or retrieval, generation and optional screening" })),
+      el("div", { class: "query-result" }, el("strong", { text: "Return an outcome" }), el("span", { text: "Cited answer or abstention" }))),
+    el("div", { class: "card ask-composer" },
+      el("div", { class: "ask-layout" },
+        el("div", { class: "ask-prompt" }, el("label", { for: "q", text: "Question" }), q),
+        el("div", { class: "ask-options" }, el("label", { for: "ask-config", text: "Configuration" }), cfg,
+          el("div", { class: "samples" }, el("label", { for: "ask-sample", text: "Or pick an evaluation example" }), sample))),
+      el("div", { class: "ask-actions" }, ask, compare)),
+    result, explain("configs", "What are B0 to B4?"),
+    el("nav", { class: "walkthrough-footer", "aria-label": "Continue walkthrough" }, el("a", { class: "btn ghost", href: "#/decisions", text: "Back to decisions" }),
+      el("a", { href: "#/evaluation", class: "btn", text: "Next: Evaluation" })));
 }
 
 export function renderAsk(root, meta) {

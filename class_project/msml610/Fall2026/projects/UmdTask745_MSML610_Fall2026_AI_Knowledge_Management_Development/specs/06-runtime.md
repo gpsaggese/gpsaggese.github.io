@@ -34,7 +34,7 @@ OPENAI_EMBEDDING_MODEL=text-embedding-3-large
 OPENAI_BASE_URL=https://us.api.openai.com/v1
 HF_HOME=D:/hf-cache
 STALE_WARN_THRESHOLD=15
-NLI_THRESHOLD=0.5
+NLI_THRESHOLD=0.3
 ```
 
 `python -m adrqa doctor` confirms the key works without printing it, lists the chat models it can use, and checks the clone and dependencies. We pick the chat model from that list, so the spec does not assume one that may not be available.
