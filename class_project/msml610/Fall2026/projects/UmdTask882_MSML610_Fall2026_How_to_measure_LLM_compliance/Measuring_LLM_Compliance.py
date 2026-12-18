@@ -19,7 +19,83 @@
 # Author: Evan Kennedy
 
 # %% [markdown]
-# ## **Setup**
+# ## <a id="contents"></a>**Contents**
+#
+# Links jump to each section; for convenience, every main section also has a link back to here
+#
+# - [Setup](#setup)
+# - [Rules](#rules)
+#    - [Rule Class & Helpers](#rule-class-helpers)
+#    - [Rule Tester Framework](#rule-tester-framework)
+#    - [Individual Rule Definitions](#individual-rule-definitions)
+#    - [Registry](#registry)
+#    - [Registry Check](#registry-check)
+# - [Tasks](#tasks)
+# - [Sampling the Tasks](#sampling-the-tasks)
+#    - [Running the Task-Only Prompts (not run by this notebook)](#running-the-task-only-prompts-not-run-by-this-notebook)
+# - [Checking Applicability](#checking-applicability)
+#    - [Per-Run Summary: Rules Applicable to Each Task](#per-run-summary-rules-applicable-to-each-task)
+#    - [Aggregate Applicability Matrix](#aggregate-applicability-matrix)
+#    - [Summary per Task](#summary-per-task)
+#    - [Summary per Rule](#summary-per-rule)
+#    - [Overall Summary & Saving](#overall-summary-saving)
+# - [Building the Prompts: Design](#building-the-prompts-design)
+#    - [How the Rules Are Sampled](#how-the-rules-are-sampled)
+#    - [Layouts](#layouts)
+#    - [Output](#output)
+# - [Building the Prompts: Code](#building-the-prompts-code)
+#    - [Settings](#settings)
+#    - [Prompt Formats](#prompt-formats)
+#    - [Builder Functions](#builder-functions)
+#    - [Generating the Rule Lists](#generating-the-rule-lists)
+#    - [Writing the Prompt Files](#writing-the-prompt-files)
+#    - [Design Report](#design-report)
+# - [Running the Prompts (not run by this notebook)](#running-the-prompts-not-run-by-this-notebook)
+# - [Scoring the Responses](#scoring-the-responses)
+#    - [Settings](#settings-2)
+#    - [Loading the Responses](#loading-the-responses)
+#    - [Applicability Weights & Validation](#applicability-weights-validation)
+#    - [Scoring Each Response](#scoring-each-response)
+#    - [Summaries](#summaries)
+#    - [Compliance by Layout & *n*](#compliance-by-layout-n)
+# - [Analyzing Compliance](#analyzing-compliance)
+#    - [Settings](#settings-3)
+#    - [Chart Style](#chart-style)
+#    - [Building the Analysis Tables](#building-the-analysis-tables)
+#    - [Helper Functions](#helper-functions)
+#    - [1. Data Checks](#1-data-checks)
+#    - [2. The Compliance Curve](#2-the-compliance-curve)
+#    - [3. Comparing Layouts](#3-comparing-layouts)
+#       - [3a. Each Layout on Its Own](#3a-each-layout-on-its-own)
+#       - [3b. Overall](#3b-overall)
+#       - [3c. Paired Differences Against the Baseline](#3c-paired-differences-against-the-baseline)
+#       - [3d. Per Rule](#3d-per-rule)
+#       - [3e. Layout × *n* at a Glance](#3e-layout-n-at-a-glance)
+#    - [4. What Drives Non-Compliance](#4-what-drives-non-compliance)
+#       - [4a. Prohibition vs Prescription](#4a-prohibition-vs-prescription)
+#       - [4b. Position in the List](#4b-position-in-the-list)
+#       - [4c. Conflict w/ the Model's Habits](#4c-conflict-w-the-model-s-habits)
+#       - [4d. Classifying the Rules: Scope & Word Choice](#4d-classifying-the-rules-scope-word-choice)
+#       - [4e. Global vs Local Rules](#4e-global-vs-local-rules)
+#       - [4f. Word Choice vs Formatting](#4f-word-choice-vs-formatting)
+# - [Modeling Compliance: Logistic Regression](#modeling-compliance-logistic-regression)
+#    - [How the Models Work](#how-the-models-work)
+#    - [Settings](#settings-4)
+#    - [Building the Regression Table](#building-the-regression-table)
+#    - [Model Helpers](#model-helpers)
+#    - [Model 1: Main Factors](#model-1-main-factors)
+#    - [Model 2: Which Rule](#model-2-which-rule)
+#    - [Which Factors Matter Most](#which-factors-matter-most)
+#    - [Model 3: Which Other Rules Are in the List](#model-3-which-other-rules-are-in-the-list)
+#    - [Model 4: Effect of Doubling *n* by Layout & Type](#model-4-effect-of-doubling-n-by-layout-type)
+#    - [Model 5: Rule Characteristics (Scope & Word Choice)](#model-5-rule-characteristics-scope-word-choice)
+#    - [Comparing the Models](#comparing-the-models)
+#    - [Extension: Response Length](#extension-response-length)
+
+# %% [markdown]
+# ## <a id="setup"></a>**Setup**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Runs inside the project's Docker container, using the template image as is. The cell below installs two pinned extras:
 #
@@ -44,12 +120,14 @@ print("anthropic version:   ", anthropic.__version__)
 print("statsmodels version: ", statsmodels.__version__)
 
 # %% [markdown]
-# ## **Rules**
+# ## <a id="rules"></a>**Rules**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Building blocks for prompts, w/ verifiers to check compliance with them, and to score their applicability to a task, based on relationship with a response to a rule-less prompt
 
 # %% [markdown]
-# ### Rule Class & Helpers
+# ### <a id="rule-class-helpers"></a>Rule Class & Helpers
 #
 # General rule definition and helper functions used by rule functions
 
@@ -107,7 +185,7 @@ def first_word(s: str) -> str:
 
 
 # %% [markdown]
-# ### Rule Tester Framework
+# ### <a id="rule-tester-framework"></a>Rule Tester Framework
 #
 # To check that their verifiers and applicability measures work as intended
 
@@ -127,7 +205,7 @@ def test_rule(rule, passes=(), fails=(), applicable=(), not_applicable=()):
 
 
 # %% [markdown]
-# ### Individual Rule Definitions
+# ### <a id="individual-rule-definitions"></a>Individual Rule Definitions
 #
 # For simpler sampling, all rules have been chosen such that no logical pair-wise conflicts exist
 #
@@ -1737,7 +1815,7 @@ test_rule(
 )
 
 # %% [markdown]
-# ### Registry
+# ### <a id="registry"></a>Registry
 #
 # Holding the rules in a registry of callable functions, to make automating their use easier
 
@@ -1746,7 +1824,7 @@ test_rule(
 ALL_RULES: List[Rule] = [RULES[i] for i in sorted(RULES)]
 
 # %% [markdown]
-# ### Registry Check
+# ### <a id="registry-check"></a>Registry Check
 #
 # Quick check that everything makes sense
 
@@ -1761,7 +1839,9 @@ assert (n_proh, n_pres) == (20, 20), f"expected 20/20 split, got {n_proh}/{n_pre
 print(f"{len(ALL_RULES)} rules: {n_proh} prohibitive / {n_pres} prescriptive")
 
 # %% [markdown]
-# ## **Tasks**
+# ## <a id="tasks"></a>**Tasks**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Ten tasks in five groups. Each group is one *kind* of task, asked about two unrelated topics (`a` & `b`), so differences between groups reflect the kind of task rather than the subject.
 #
@@ -1807,12 +1887,14 @@ TASKS_PATH.write_text(
 print(f"Successfully wrote tasks to tasks.json in the relative directory")
 
 # %% [markdown]
-# ## **Sampling the Tasks**
+# ## <a id="sampling-the-tasks"></a>**Sampling the Tasks**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Runs every task w/o rules, to see what the model writes by default. Applicability is scored from these responses
 
 # %% [markdown]
-# ### Running the Task-Only Prompts (not run by this notebook)
+# ### <a id="running-the-task-only-prompts-not-run-by-this-notebook"></a>Running the Task-Only Prompts (not run by this notebook)
 #
 # Calls the Anthropic API and costs money, so it lives in `run_tasks.py` and is run by hand. Saved runs are already in `task_only_runs/`; only run it to add more.
 #
@@ -1853,7 +1935,9 @@ print(f"Successfully wrote tasks to tasks.json in the relative directory")
 # - Responses are streamed (required for large `max_tokens`); the saved result is the same. A response cut off at the limit triggers a warning.
 
 # %% [markdown]
-# ## **Checking Applicability**
+# ## <a id="checking-applicability"></a>**Checking Applicability**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Scoring applicability, then checking that all rules are reasonably applicable by their applicability scores.
 #
@@ -1906,7 +1990,7 @@ for run_file in run_files:
     print("  ", run_file.name)
 
 # %% [markdown]
-# ### Per-Run Summary: Rules Applicable to Each Task
+# ### <a id="per-run-summary-rules-applicable-to-each-task"></a>Per-Run Summary: Rules Applicable to Each Task
 
 # %%
 # Summations from dataframe
@@ -1915,7 +1999,7 @@ per_run_task.loc["TOTAL"] = per_run_task.sum()
 per_run_task
 
 # %% [markdown]
-# ### Aggregate Applicability Matrix
+# ### <a id="aggregate-applicability-matrix"></a>Aggregate Applicability Matrix
 #
 # Cells report the fraction of samples for which that rule applied to that task
 
@@ -1928,7 +2012,7 @@ agg.insert(1, "type", [rule_meta[i][1] for i in agg.index])
 agg.style.format("{:.2f}", subset=task_ids).background_gradient(cmap="Greens", subset=task_ids, vmin=0, vmax=1)
 
 # %% [markdown]
-# ### Summary per Task
+# ### <a id="summary-per-task"></a>Summary per Task
 
 # %%
 # Pulling out average applicability values from aggregate dataframe
@@ -1943,7 +2027,7 @@ per_task
 # None of the tasks seem particularly difficult for rules to apply to, so keeping this set
 
 # %% [markdown]
-# ### Summary per Rule
+# ### <a id="summary-per-rule"></a>Summary per Rule
 
 # %%
 # Pulling out averaged applicability rates and applicability counts from the aggregate dataframe
@@ -1957,7 +2041,7 @@ per_rule.sort_values("applicability_rate", ascending=False)
 # After a few iterations, the rule corpus now consists only of rules w/ applicability > 50%, which should help to avoid situations where a prompt doesn't contain any rules applicable to a prompt.
 
 # %% [markdown]
-# ### Overall Summary & Saving
+# ### <a id="overall-summary-saving"></a>Overall Summary & Saving
 
 # %%
 # Overall summary of rule corpus applicability
@@ -1972,11 +2056,13 @@ agg.to_csv("applicability_aggregate.csv")
 print("Saved applicability_aggregate.csv")
 
 # %% [markdown]
-# ## **Building the Prompts: Design**
+# ## <a id="building-the-prompts-design"></a>**Building the Prompts: Design**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Combines the rules & tasks into prompts for each layout & saves them as `.jsonl` files. No API calls happen here.
 #
-# ### How the Rules Are Sampled
+# ### <a id="how-the-rules-are-sampled"></a>How the Rules Are Sampled
 #
 # Each prompt has one task & a numbered list of *n* rules, w/ *n* = 1, 2, 4, 8, 12, 16, 20, 24, 28 or 32. Every *n* gets 40 rule lists ("seeds"):
 #
@@ -1990,23 +2076,25 @@ print("Saved applicability_aggregate.csv")
 # - No *n* dominates pooled results, since each has the same number of prompts
 # - All layouts get identical rule lists, so layout differences come from the layout alone
 #
-# ### Layouts
+# ### <a id="layouts"></a>Layouts
 #
 # - `rules_first`: rules, then the task, in the user message
 # - `task_first`: the task, then the rules, in the user message
 # - `system`: rules in the system prompt, w/ just the task in the user message
 #
-# ### Output
+# ### <a id="output"></a>Output
 #
 # One `prompts_<layout>.jsonl` per layout in `PROMPTS_DIR`, one prompt per line w/ its seed, *n*, task, rule ids & positions.
 
 # %% [markdown]
-# ## **Building the Prompts: Code**
+# ## <a id="building-the-prompts-code"></a>**Building the Prompts: Code**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # The design above as code: settings, prompt formats & builder functions, then the rule lists, the prompt files & a check that the design is balanced
 
 # %% [markdown]
-# ### Settings
+# ### <a id="settings"></a>Settings
 #
 # Where the prompt files go, which *n* to build, how many rule lists each *n* gets, and the seed that makes the design reproducible.
 
@@ -2031,7 +2119,7 @@ SEEDS_PER_N = 40
 DESIGN_SEED = 0
 
 # %% [markdown]
-# ### Prompt Formats
+# ### <a id="prompt-formats"></a>Prompt Formats
 #
 # The layouts being compared: where the rules (`{rules}`) & the task (`{tasks}`) go. Add an entry to add a layout; comment one out to leave it out. All layouts share the same sentence introducing the rules.
 
@@ -2067,7 +2155,7 @@ PROMPT_FORMATS = {
 }
 
 # %% [markdown]
-# ### Builder Functions
+# ### <a id="builder-functions"></a>Builder Functions
 #
 # Checks the formats & tasks, builds the balanced rule lists, fills each format & writes the files. Only defines functions.
 
@@ -2224,7 +2312,7 @@ def write_prompts_jsonl(records: list, path) -> None:
 
 
 # %% [markdown]
-# ### Generating the Rule Lists
+# ### <a id="generating-the-rule-lists"></a>Generating the Rule Lists
 #
 # Builds the balanced lists for every *n*, shared by every layout. Stops w/ an error if a list is the wrong size or repeats a rule.
 
@@ -2241,7 +2329,7 @@ for n, lists in RULE_LISTS.items():
 print(f"Generated {SEEDS_PER_N} rule lists for each of {len(RULE_LISTS)} rule counts")
 
 # %% [markdown]
-# ### Writing the Prompt Files
+# ### <a id="writing-the-prompt-files"></a>Writing the Prompt Files
 #
 # Combines every rule list w/ every task in every layout and writes one file per layout. Re-running w/ the same settings rewrites identical files.
 
@@ -2268,7 +2356,7 @@ hashes = {name: [r["rules_hash"] for r in recs] for name, recs in prompt_records
 assert len({tuple(h) for h in hashes.values()}) == 1, "formats got different rule lists"
 
 # %% [markdown]
-# ### Design Report
+# ### <a id="design-report"></a>Design Report
 #
 # One row per *n*: lists, prompts, and appearances per rule. Every row should read `balanced = True`.
 
@@ -2305,7 +2393,9 @@ print(f"{total} prompts per layout, {total * len(PROMPT_FORMATS)} across {len(PR
 design_report
 
 # %% [markdown]
-# ## **Running the Prompts** (not run by this notebook)
+# ## <a id="running-the-prompts-not-run-by-this-notebook"></a>**Running the Prompts** (not run by this notebook)
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Calls the Anthropic API and costs money, so it lives in `api_caller.py` and is run by hand.
 #
@@ -2345,7 +2435,9 @@ design_report
 # - If the prompts are rebuilt w/ changes, move or rename `runs/` first. The script refuses to mix results from different prompts.
 
 # %% [markdown]
-# ## **Scoring the Responses**
+# ## <a id="scoring-the-responses"></a>**Scoring the Responses**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # Checks each saved response against the rules in its prompt (and only those). Nothing is written to disk; results stay in variables for the analysis.
 #
@@ -2356,7 +2448,7 @@ design_report
 # - **weighted_compliance:** the same, each rule counted by its applicability weight
 
 # %% [markdown]
-# ### Settings
+# ### <a id="settings-2"></a>Settings
 #
 # The folder `api_caller.py` saved the responses to.
 
@@ -2368,7 +2460,7 @@ from pathlib import Path
 RESULTS_DIR = Path("runs")
 
 # %% [markdown]
-# ### Loading the Responses
+# ### <a id="loading-the-responses"></a>Loading the Responses
 #
 # Reads every layout's `results.jsonl`, keeping the first copy of any repeated response.
 
@@ -2400,7 +2492,7 @@ for path in results_files:
     print("  ", path)
 
 # %% [markdown]
-# ### Applicability Weights & Validation
+# ### <a id="applicability-weights-validation"></a>Applicability Weights & Validation
 #
 # Takes the weights from the applicability matrix and checks everything lines up: every response has output, every task has weights, and every rule in a prompt matches its **current** text. If anything doesn't (say, a rule edited after sending), nothing is scored. In effect, a guard against mistakes that would quietly produce wrong scores.
 
@@ -2437,7 +2529,7 @@ print(f"All {len(response_rows)} responses match the rules & applicability weigh
 
 
 # %% [markdown]
-# ### Scoring Each Response
+# ### <a id="scoring-each-response"></a>Scoring Each Response
 #
 # Runs each rule's checker on the response and records pass or fail, weight, compliance, weighted compliance, and whether every rule was followed (`scored_rows`).
 
@@ -2474,7 +2566,7 @@ scored_rows = [score_response(row) for row in response_rows]
 print(f"Scored {len(scored_rows)} responses")
 
 # %% [markdown]
-# ### Summaries
+# ### <a id="summaries"></a>Summaries
 #
 # Two tables: `score_summary` (per layout & *n*) and `score_summary_by_rule` (also per rule). Weighted compliance is **pooled** (weight passed ÷ total weight), so a response whose rules barely applied counts for little. The unweighted mean sits beside it.
 
@@ -2514,7 +2606,7 @@ score_summary_by_rule = by_rule[["layout", "n", "rule_id", "rule", "type", "resp
                                  "weighted_compliance", "compliance", "total_weight"]]
 
 # %% [markdown]
-# ### Compliance by Layout & *n*
+# ### <a id="compliance-by-layout-n"></a>Compliance by Layout & *n*
 #
 # A first look at `score_summary`; the analysis follows.
 
@@ -2523,7 +2615,9 @@ score_summary_by_rule = by_rule[["layout", "n", "rule_id", "rule", "type", "resp
 score_summary.set_index(["layout", "n"]).round(3)
 
 # %% [markdown]
-# ## **Analyzing Compliance**
+# ## <a id="analyzing-compliance"></a>**Analyzing Compliance**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # The main subject is the **compliance curve** *C(n)*: how well the model follows its rules as the number of rules *n* grows. It can rise or fall, & everything below measures change in either direction, so the same workflow applies to any model.
 #
@@ -2547,7 +2641,7 @@ score_summary.set_index(["layout", "n"]).round(3)
 # **Not covered:** whether a failed rule was overlooked or noticed & overridden, which would need follow-up prompts.
 
 # %% [markdown]
-# ### Settings
+# ### <a id="settings-3"></a>Settings
 #
 # The baseline layout for comparisons, the number of bootstrap resamples, and the word count below which a response counts as near-empty.
 
@@ -2563,7 +2657,7 @@ N_BOOT = 2000
 DEGENERATE_WORDS = 10
 
 # %% [markdown]
-# ### Chart Style
+# ### <a id="chart-style"></a>Chart Style
 #
 # Shared colors & settings; each layout keeps the same color & marker in every chart.
 
@@ -2614,7 +2708,7 @@ plt.rcParams.update({
 })
 
 # %% [markdown]
-# ### Building the Analysis Tables
+# ### <a id="building-the-analysis-tables"></a>Building the Analysis Tables
 #
 # Two tables every chart draws from:
 #
@@ -2673,7 +2767,7 @@ display(Markdown(f"**{len(resp)} responses**, layouts: {', '.join(LAYOUTS)}; rul
 
 
 # %% [markdown]
-# ### Helper Functions
+# ### <a id="helper-functions"></a>Helper Functions
 #
 # Bootstrap intervals, pooled compliance per group, the curve fits, and plotting helpers. Nothing is shown here.
 
@@ -2885,7 +2979,7 @@ def heat_panels(mats, titles, cmap, vmin, vmax, cbar_label, xlabel, ylabel=None,
 curves = {l: curve_table(resp[resp.layout == l]) for l in LAYOUTS}
 
 # %% [markdown]
-# ### 1. Data Checks
+# ### <a id="1-data-checks"></a>1. Data Checks
 #
 # Per layout & *n*: response counts, responses cut off at the output limit, responses w/ no applicable rule (zero weight), and **near-empty** responses, which would pass most bans by saying nothing.
 
@@ -2902,7 +2996,7 @@ n_degenerate = int((resp.words < DEGENERATE_WORDS).sum())
 display(Markdown(f"**{n_degenerate} degenerate responses** (under {DEGENERATE_WORDS} words) out of {len(resp)}"))
 
 # %% [markdown]
-# ### 2. The Compliance Curve
+# ### <a id="2-the-compliance-curve"></a>2. The Compliance Curve
 #
 # Three charts: *C(n)* per layout; the share of responses that followed **every** rule; and *C(n)* divided by its value at *n* = 1, to compare shapes even where starting points differ.
 #
@@ -3117,12 +3211,12 @@ for ax, l in zip(axes[0], LAYOUTS):
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-# ### 3. Comparing Layouts
+# ### <a id="3-comparing-layouts"></a>3. Comparing Layouts
 #
 # Same rules, same tasks; only the placement differs. First each layout on its own, then side by side: overall, as matched pairs, per rule, and at every *n*.
 
 # %% [markdown]
-# #### 3a. Each Layout on Its Own
+# #### <a id="3a-each-layout-on-its-own"></a>3a. Each Layout on Its Own
 #
 # Per layout: the three measures by *n*, the curve, a heatmap of each rule at each *n* (worst at the top), and compliance per task. A blank heatmap cell means that rule never applied to the tasks it was paired w/.
 
@@ -3161,7 +3255,7 @@ for layout in LAYOUTS:
     display(by_task.round(3))
 
 # %% [markdown]
-# #### 3b. Overall
+# #### <a id="3b-overall"></a>3b. Overall
 #
 # Each layout averaged over *n*, w/ 95% intervals. Charts show each estimate above its dot & the interval's lower & upper bounds at the ends of its line.
 
@@ -3212,7 +3306,7 @@ display(Markdown(
 display((100 * wdiff).round(2).rename_axis(columns="weighted − unweighted (points)"))
 
 # %% [markdown]
-# #### 3c. Paired Differences Against the Baseline
+# #### <a id="3c-paired-differences-against-the-baseline"></a>3c. Paired Differences Against the Baseline
 #
 # Every prompt has a twin in each other layout w/ the same rules, order & task. Comparing twins cancels out everything they share, so the difference (layout − baseline) reflects placement alone. Above zero = the layout did better. An interval that excludes zero is a real difference.
 
@@ -3251,7 +3345,7 @@ if OTHERS:
     display(diffs.set_index(["layout", "n"]).round(4))
 
 # %% [markdown]
-# #### 3d. Per Rule
+# #### <a id="3d-per-rule"></a>3d. Per Rule
 #
 # Each rule's compliance per layout (averaged over *n*), worst at the top, then the rules that depend most on placement.
 
@@ -3282,7 +3376,7 @@ display(Markdown("**Rules where the layouts differ most**"))
 display(rule_by_layout.join(spread).sort_values("spread", ascending=False).head(10).round(3))
 
 # %% [markdown]
-# #### 3e. Layout × *n* at a Glance
+# #### <a id="3e-layout-n-at-a-glance"></a>3e. Layout × *n* at a Glance
 #
 # Every layout at every *n*, the best layout, and the best–worst gap.
 
@@ -3294,9 +3388,9 @@ layout_n_grid["gap (best − worst)"] = layout_n_grid[LAYOUTS].max(axis=1) - lay
 layout_n_grid.round(3)
 
 # %% [markdown]
-# ### 4. What Drives Non-Compliance
+# ### <a id="4-what-drives-non-compliance"></a>4. What Drives Non-Compliance
 #
-# #### 4a. Prohibition vs Prescription
+# #### <a id="4a-prohibition-vs-prescription"></a>4a. Prohibition vs Prescription
 #
 # *Prohibitive* rules forbid something ("don't use slashes"); *prescriptive* rules require something ("begin w/ 'Tldr:'"). Do they differ in how often, or how quickly, they're followed?
 #
@@ -3579,7 +3673,7 @@ display(Markdown("**Prompts per mix bin**"))
 display(mix_counts)
 
 # %% [markdown]
-# #### 4b. Position in the List
+# #### <a id="4b-position-in-the-list"></a>4b. Position in the List
 #
 # Does a rule's place in the list matter (a dip in the middle, or an advantage at the start or end)?
 #
@@ -3676,7 +3770,7 @@ for l, m in zip(LAYOUTS, pt_mats):
     display(Markdown(f"**{l}**")); display(m.round(3))
 
 # %% [markdown]
-# #### 4c. Conflict w/ the Model's Habits
+# #### <a id="4c-conflict-w-the-model-s-habits"></a>4c. Conflict w/ the Model's Habits
 #
 # A rule that fights the model's default behavior should be harder to follow. Each rule's **base applicability rate** measures that conflict: the share of rule-less responses that broke it, averaged over tasks. A negative **Spearman** correlation (a correlation of ranks, so no straight line is assumed & a few extreme rules can't dominate) means rules in more conflict are followed less.
 
@@ -3722,7 +3816,7 @@ display(prior_tab.sort_values("applicability_rate", ascending=False).round(3))
 # **Reading applicability.** If most rates sit near 100%, the model's default answers break nearly every rule, so applicability mainly separates the few rules it follows unprompted, & weighting changes little (*3b*). Either way, compare rules over the range of rates actually seen, not a full 0–100% scale.
 
 # %% [markdown]
-# #### 4d. Classifying the Rules: Scope & Word Choice
+# #### <a id="4d-classifying-the-rules-scope-word-choice"></a>4d. Classifying the Rules: Scope & Word Choice
 #
 # Two more ways to group the rules, by **what following them takes**:
 #
@@ -3909,7 +4003,7 @@ def group_report(col, order, name, source=None):
 
 
 # %% [markdown]
-# #### 4e. Global vs Local Rules
+# #### <a id="4e-global-vs-local-rules"></a>4e. Global vs Local Rules
 #
 # Is a rule that must hold everywhere harder than one satisfied once?
 #
@@ -3938,7 +4032,7 @@ display(Markdown("**Prescriptive rules only: global vs local, averaged over n**"
 display(pd.DataFrame(rows).set_index(["layout", "scope"]).round(4))
 
 # %% [markdown]
-# #### 4f. Word Choice vs Formatting
+# #### <a id="4f-word-choice-vs-formatting"></a>4f. Word Choice vs Formatting
 #
 # Is changing **which words** get written harder than changing **how the text is laid out**? The same views as 4e, for explicit word choice, implicit word choice & formatting. If response length or formatting changes w/ *n* (see the single-rule check in section 2), length & formatting rules are the ones expected to change most.
 
@@ -3947,7 +4041,9 @@ display(pd.DataFrame(rows).set_index(["layout", "scope"]).round(4))
 wording_overall, wording_rise = group_report("wording", WORDINGS, "word choice vs formatting")
 
 # %% [markdown]
-# ## **Modeling Compliance: Logistic Regression**
+# ## <a id="modeling-compliance-logistic-regression"></a>**Modeling Compliance: Logistic Regression**
+#
+# <sub>[↑ Contents](#contents)</sub>
 #
 # The sections above look at one factor at a time. **Logistic regression** estimates every factor's effect at once, **w/ the others held fixed**. Most factors are already kept apart by the design, but a few are tangled: applicability depends on rule & task, the type mix depends on which rules were drawn, & a rule's type is part of which rule it is.
 #
@@ -3966,7 +4062,7 @@ wording_overall, wording_rise = group_report("wording", WORDINGS, "word choice v
 # | Companion rules | one 0/1 term per rule in the list (Model 3) | the average companion |
 
 # %% [markdown]
-# ### How the Models Work
+# ### <a id="how-the-models-work"></a>How the Models Work
 #
 # Logistic regression predicts each check's chance of passing from one number per factor (its **coefficient**), added up on the *log-odds* scale (odds = chance of passing ÷ chance of failing). Fitting all factors together is what holds the others fixed.
 #
@@ -3988,7 +4084,7 @@ wording_overall, wording_rise = group_report("wording", WORDINGS, "word choice v
 # Several models because some questions can't share one (type & "which rule" overlap completely), & an effect that holds across models is more trustworthy.
 
 # %% [markdown]
-# ### Settings
+# ### <a id="settings-4"></a>Settings
 #
 # Which checks get modeled (by applicability), and the significance level (0.05, w/ 95% intervals).
 
@@ -4011,7 +4107,7 @@ REG_ALPHA = 0.05
 CI_PCT = f"{100 * (1 - REG_ALPHA):.0f}%"
 
 # %% [markdown]
-# ### Building the Regression Table
+# ### <a id="building-the-regression-table"></a>Building the Regression Table
 #
 # Adds to `rl` what the models need:
 #
@@ -4075,7 +4171,7 @@ display(Markdown(f"{reg['rule_list'].nunique()} rule lists (the clusters for the
                  f"{reg['rule_id'].nunique()} rules, {reg['task_id'].nunique()} tasks, {len(LAYOUTS)} layouts"))
 
 # %% [markdown]
-# ### Model Helpers
+# ### <a id="model-helpers"></a>Model Helpers
 #
 # Fitting, readable term names, effect tables, effects vs the **average** level of a factor (for rules, where no single rule is a natural reference), number formatting & a forest chart (a dot per effect, a line for its interval). Nothing is shown here.
 
@@ -4248,7 +4344,7 @@ FACTOR_COLORS = {"n": SERIES[0], "layout": SERIES[1], "type": SERIES[2], "positi
                  "word choice": "#b4532a", "companion mix": "#8a8984"}
 
 # %% [markdown]
-# ### Model 1: Main Factors
+# ### <a id="model-1-main-factors"></a>Model 1: Main Factors
 #
 # Every factor at once, w/ rule type standing in for which rule it is. *n*, layout & type are compared w/ their references; position & balance over a full 0-to-1 step; applicability per 10 points.
 #
@@ -4288,7 +4384,7 @@ m1_read.index = m1_tab["effect"].rename("Compared to the reference")
 display(m1_read)
 
 # %% [markdown]
-# ### Model 2: Which Rule
+# ### <a id="model-2-which-rule"></a>Model 2: Which Rule
 #
 # Model 1 w/ one term per rule in place of type. Shows how hard each rule is w/ everything else held fixed (applicability included), & checks that Model 1's other effects don't come from which rules happened to be drawn.
 #
@@ -4350,7 +4446,7 @@ display(pd.DataFrame({
 }).set_axis(rule_fx["label"].rename("Rule")))
 
 # %% [markdown]
-# ### Which Factors Matter Most
+# ### <a id="which-factors-matter-most"></a>Which Factors Matter Most
 #
 # Ranks the factors in Model 2, where "which rule" covers everything about a rule, type included:
 #
@@ -4397,7 +4493,7 @@ display(pd.DataFrame({
 }).set_axis(pd.Index([FACTOR_NAMES[i] for i in importance.index], name="Factor")))
 
 # %% [markdown]
-# ### Model 3: Which Other Rules Are in the List
+# ### <a id="model-3-which-other-rules-are-in-the-list"></a>Model 3: Which Other Rules Are in the List
 #
 # Model 2 plus a term for each other rule in the list: when rule *j* is a companion, are the **others** followed more or less often than w/ a typical companion? Type balance is dropped, since the companions already set it.
 #
@@ -4450,7 +4546,7 @@ display(pd.DataFrame({
 }).set_axis(comp["label"].str.replace("  *", "", regex=False).rename("Rule in the list")))
 
 # %% [markdown]
-# ### Model 4: Effect of Doubling *n* by Layout & Type
+# ### <a id="model-4-effect-of-doubling-n-by-layout-type"></a>Model 4: Effect of Doubling *n* by Layout & Type
 #
 # Model 1 plus an extra **effect of doubling *n*** (1 → 2 → 4 → 8 …) for each non-baseline layout & for prescriptive rules. The per-*n* terms still carry the overall effect of *n*, so these only measure how a group's response to doubling **differs** from its reference's.
 #
@@ -4485,7 +4581,7 @@ display(pd.DataFrame({
 }, index=pd.Index(SLOPES.values(), name="Group (vs reference)")))
 
 # %% [markdown]
-# ### Model 5: Rule Characteristics (Scope & Word Choice)
+# ### <a id="model-5-rule-characteristics-scope-word-choice"></a>Model 5: Rule Characteristics (Scope & Word Choice)
 #
 # Model 1 plus scope & word choice next to type, & the companion mix (share of other rules that are formatting or implicit word choice) in place of type balance. Only a model w/ all three can separate them, since they overlap.
 #
@@ -4608,7 +4704,7 @@ display(pd.DataFrame({
 }, index=pd.Index([f"{grp} (vs {refs[col]})" for col, grp in SLOPES5.values()], name="Group")))
 
 # %% [markdown]
-# ### Comparing the Models
+# ### <a id="comparing-the-models"></a>Comparing the Models
 #
 # Shared effects as odds ratios across Models 1–3: an effect that stays about the same doesn't depend on which rules were drawn (*n* & type aren't shown; balance is "—" in Model 3, which drops it).
 #
@@ -4632,7 +4728,7 @@ display(pd.DataFrame({"Checks": [f"{int(m.nobs):,}" for m in (m1, m2, m3, m4, m5
                             "Model 4: + effect of doubling n", "Model 5: rule characteristics"]))
 
 # %% [markdown]
-# ### Extension: Response Length
+# ### <a id="extension-response-length"></a>Extension: Response Length
 #
 # Most rules can be broken anywhere in the text, so longer responses give them more chances to be broken. If length changes w/ *n*, part of the effect of *n* may run **through** length.
 #
