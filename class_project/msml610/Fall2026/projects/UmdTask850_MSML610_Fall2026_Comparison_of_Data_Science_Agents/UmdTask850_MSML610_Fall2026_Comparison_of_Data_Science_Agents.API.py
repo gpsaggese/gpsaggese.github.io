@@ -145,6 +145,10 @@ display(pd.DataFrame(records)[cols])
 # models and stacks them; `leaderboard()` ranks them and `feature_importance()`
 # shows which columns the final model relies on. On the leak version, the
 # leaked column comes first, although AutoGluon never warns about it.
+#
+# The warnings about PyTorch, FastAI and CatBoost are expected: the image
+# installs AutoGluon without these optional libraries, so AutoGluon skips the
+# models that need them and trains the others (LightGBM, random forests, ...).
 
 # %%
 from autogluon.tabular import TabularPredictor
@@ -347,6 +351,14 @@ if HAS_KEY and os.path.exists(dsautils.PANDASAI_PYTHON):
     print(proc.stdout[-2000:] or proc.stderr[-2000:])
 elif HAS_KEY:
     print("PandasAI environment not found: run this notebook in the project container.")
+
+# %% [markdown]
+# PandasAI got this wrong. It was given the same leaked training table, where
+# `followup_flag` has the highest correlation with the target (0.902, see Section
+# 1), but it named `worst_concave_points` (0.798 in absolute value). The other
+# three agents were shown the correlations in the prompt and flagged
+# `followup_flag`; PandasAI had to compute them itself and missed the planted
+# leak, as it missed the target leak on Heart in the main experiment.
 
 # %% [markdown]
 # ## 6. Running the experiment

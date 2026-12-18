@@ -95,8 +95,10 @@ UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/
 - Add your API key
   - Copy `api_keys.example.txt` to `api_keys.txt` and put your Groq key on the
     `Groq:` line (free keys at [console.groq.com](https://console.groq.com))
-  - Several `Groq:` lines (e.g., `Groq:`, `Groq2:`) are rotated when a rate limit
-    is reached
+  - One key is enough for the API notebook; a full run of the example notebook
+    needs about 2M tokens, so use a paid Groq tier rather than several free
+    accounts, which Groq's
+    [usage policy](https://console.groq.com/docs/legal/ai-policy) does not allow
   - To use Gemini instead, add a `Gemini: <key>` line and set
     `LLM_PROVIDER=gemini` before starting Jupyter
   - `api_keys.txt` is listed in `.gitignore`, so it is never committed
