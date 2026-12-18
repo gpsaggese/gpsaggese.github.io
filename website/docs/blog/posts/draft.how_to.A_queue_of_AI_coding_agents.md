@@ -144,8 +144,8 @@ TL;DR: My workflow to run a queue of AI agents that fix issues asynchronously
   direct the model to do something in a way that would not surprise me at the time of
   the PR review
 - I have several agent skills to help with managing the specs:
-  - `/task.create_specs_from_todos`: create specs for a list of TODOs
-  - `/task.criticize`: review and improve the specs of tasks that will be
+  - `/code_task.create_specs_from_todos`: create specs for a list of TODOs
+  - `/code_task.criticize`: review and improve the specs of tasks that will be
     executed asynchronously
 
 ## Feed Tasks to the Agent

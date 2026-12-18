@@ -31,7 +31,7 @@
   [`02.1-design.pipeline.md`](/research/Estimate_academic_paper_quality/docs/02.1-design.pipeline.md)
 - Not built: `PR_Q2` (the tier list needs a person), `PR_V1` and `PR_V2` (they
   need the labeled sets), and the unscheduled PRs
-- Resolver as a separate executable (task 1 of `todos.md`, decision `D26`):
+- Resolver as a separate executable (task 1 of `tasks.md`, decision `D26`):
   `resolve_papers.py` reads an input CSV and writes a papers CSV and an issues CSV;
   the pipeline script of that time (`estimate_paper_quality.py`, replaced since by
   the entry below) lost the stage `resolve` and the flag `--email`, and

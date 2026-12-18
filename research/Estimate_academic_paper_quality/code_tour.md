@@ -216,7 +216,7 @@
       `research/Estimate_academic_paper_quality/populate_affiliation_tiers.py`
 - [ ] (3 mins) Read all of `research/Estimate_academic_paper_quality/log.md`
       (79 lines, modified): the steps that made the docs, and the original idea
-- [ ] (3 mins) Read all of `research/Estimate_academic_paper_quality/todos.md`
+- [ ] (3 mins) Read all of `research/Estimate_academic_paper_quality/tasks.md`
       (77 lines): the open tasks, e.g., `Task9`, `Task10`, and `Task0`
 - [ ] (5 mins) Read all of
       `research/Estimate_academic_paper_quality/semantic_scholar.md` (142 lines):

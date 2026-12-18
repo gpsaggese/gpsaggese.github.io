@@ -87,7 +87,7 @@ and update all the references
     `../class_project/project_descriptions/{DATA605,MSML610}/` and
     `../class_project/{data605,msml610}/`: all targets exist on disk
   - Updated the references, including the GitHub URLs, in `class_project/`
-    (`README.md`, `gp/README.md`, `gp/email.*.md`, `todos.md`,
+    (`README.md`, `gp/README.md`, `gp/email.*.md`, `tasks.md`,
     `project_descriptions/prompt.*.md`),
     `msml610/lectures_source/Class_Mechanics.aux.md`, and
     `research_policies/how_to_join_the_research_team.md`
