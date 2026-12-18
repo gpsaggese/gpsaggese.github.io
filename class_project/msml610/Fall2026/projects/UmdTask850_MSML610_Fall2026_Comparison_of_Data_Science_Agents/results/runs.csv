@@ -59,3 +59,83 @@ taxi,autogen_team,target_leak,42,8000,,,,281.18,71129.0,19140.0,90269.0,"agent e
 taxi,pandasai,train_test_leak,42,8600,,,,13.74,7189.0,5231.0,12420.0,,2026-12-12T21:44:59,8.77987901385468,3.345871666382951,0.814295332362061,True,True,2.0,,,2.0,0.0
 taxi,autogen_single,train_test_leak,42,8600,,,,13.96,9974.0,2741.0,12715.0,,2026-12-12T21:45:14,12.362617672401834,6.907166013610946,0.6318145400071824,True,False,6.0,14.0,1.0,7.0,0.0
 taxi,autogen_team,train_test_leak,42,8600,,,,657.36,69935.0,19478.0,89413.0,,2026-12-12T22:12:33,7.703073434394986,2.7561883558566795,0.8570533990080562,True,True,27.0,63.0,6.0,24.0,0.0
+heart,langgraph,clean,42,242,0.9383116883116882,0.8524590163934426,0.8421052631578947,50.16,9409.0,2957.0,12366.0,,2026-12-18T04:13:47,,,,True,False,4.0,10.0,1.0,1.0,0.0
+heart,crewai,clean,42,242,0.8852813852813852,0.8688524590163934,0.8666666666666667,333.42,64987.0,11329.0,76316.0,,2026-12-18T04:19:23,,,,True,False,20.0,,,4.0,0.0
+heart,langgraph,missing,42,242,0.9415584415584416,0.8852459016393442,0.8771929824561403,69.31,10473.0,2400.0,12873.0,,2026-12-18T06:05:58,,,,True,True,7.0,16.0,2.0,0.0,0.0
+heart,crewai,missing,42,242,0.9393939393939394,0.8852459016393442,0.8813559322033898,243.3,47240.0,7990.0,55230.0,,2026-12-18T06:10:04,,,,True,True,16.0,,,2.0,0.0
+heart,langgraph,duplicates,42,266,0.9329004329004328,0.8524590163934426,0.8524590163934426,26.91,10148.0,2287.0,12435.0,,2026-12-18T06:10:33,,,,True,False,6.0,14.0,2.0,1.0,0.0
+heart,crewai,duplicates,42,266,0.9426406926406926,0.8688524590163934,0.8709677419354839,394.18,59528.0,10806.0,70334.0,,2026-12-18T06:17:10,,,,True,True,16.0,,,2.0,0.0
+heart,langgraph,target_leak,42,242,0.9945887445887446,0.9508196721311476,0.9473684210526316,62.79,22197.0,4992.0,27189.0,,2026-12-18T06:18:16,,,,True,False,12.0,26.0,0.0,2.0,0.0
+heart,crewai,target_leak,42,242,0.961038961038961,0.8852459016393442,0.8852459016393442,340.51,76259.0,10793.0,87052.0,,2026-12-18T06:23:59,,,,True,True,21.0,,,9.0,0.0
+heart,langgraph,train_test_leak,42,260,0.985930735930736,0.9508196721311476,0.9473684210526316,70.67,13808.0,4308.0,18116.0,,2026-12-18T06:25:12,,,,True,False,5.0,12.0,1.0,1.0,0.0
+heart,crewai,train_test_leak,42,260,0.9393939393939394,0.8688524590163934,0.8571428571428571,207.4,48938.0,8530.0,57468.0,,2026-12-18T06:28:42,,,,True,True,13.0,,,2.0,0.0
+taxi,langgraph,clean,42,8000,,,,64.53,15840.0,4435.0,20275.0,,2026-12-18T06:29:52,7.849417340545367,3.4368501627203663,0.8515703724152527,True,False,7.0,16.0,0.0,1.0,0.0
+taxi,crewai,clean,42,8000,,,,282.27,79809.0,12828.0,92637.0,,2026-12-18T06:34:38,9.907447518273774,2.9859829806258924,0.7635336662980116,False,False,24.0,,,9.0,0.0
+taxi,langgraph,missing,42,8000,,,,112.08,26123.0,7189.0,33312.0,,2026-12-18T06:36:36,9.341239972069596,3.840514490669153,0.7897893016296174,True,True,12.0,26.0,1.0,3.0,0.0
+taxi,crewai,missing,42,8000,,,,393.7,73591.0,12582.0,86173.0,,2026-12-18T06:43:12,9.529669845073082,4.023874119887317,0.7812230988357017,True,True,22.0,,,9.0,0.0
+taxi,langgraph,duplicates,42,8800,,,,162.16,21800.0,6356.0,28156.0,,2026-12-18T06:45:58,8.126924070811357,3.650283038998498,0.8408897488181963,True,False,11.0,24.0,1.0,0.0,0.0
+taxi,crewai,duplicates,42,8800,,,,218.71,49080.0,11357.0,60437.0,"agent error: BadRequestError: Error code: 400 - {'error': {'message': 'Failed to parse tool call arguments as JSON', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'failed_generation': '{""name"": ""run_python"", ""arguments"": {""code"":""import pandas as pd, numpy as np, os, json, warnings\\nw",2026-12-18T06:49:40,8.316026707121079,2.783521216075468,0.8333990368641109,True,True,21.0,,,4.0,0.0
+taxi,langgraph,target_leak,42,8000,,,,76.28,10521.0,2604.0,13125.0,,2026-12-18T06:50:59,5.622619917430828,0.6243434077100531,0.9238406532348228,True,False,5.0,12.0,2.0,0.0,0.0
+taxi,crewai,target_leak,42,8000,,,,356.94,60427.0,12818.0,73245.0,"agent error: BadRequestError: Error code: 400 - {'error': {'message': 'Tool choice is none, but model called a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'failed_generation': '{""name"": ""run_python"", ""arguments"": {""code"":""import pandas as pd, os, json, sys\\npred = pd.read_csv",2026-12-18T06:56:58,8.649662509114826,2.841179945830189,0.8197629451948258,True,True,24.0,,,4.0,0.0
+taxi,langgraph,train_test_leak,42,8600,,,,94.91,14036.0,4289.0,18325.0,,2026-12-18T06:58:36,7.433744255436602,3.086634474458649,0.8668745806727899,True,False,6.0,14.0,1.0,0.0,0.0
+taxi,crewai,train_test_leak,42,8600,,,,359.45,47253.0,13692.0,60945.0,"NO_PREDICTIONS: FileNotFoundError: [Errno 2] No such file or directory: 'results/runs/taxi/train_test_leak/crewai/predictions.csv'; agent error: BadRequestError: Error code: 400 - {'error': {'message': 'Tool choice is none, but model called a tool', 'type': 'invalid_request_error', 'code': 'tool_use_failed', 'failed_generation': '{""name"": ""run_python"", ""arguments"": {""code"":""import sklearn, sys, warnings, pandas as pd, numpy as n",2026-12-18T07:04:38,,,,False,False,19.0,,,4.0,0.0
+heart,baseline_sklearn,clean,43,242,0.7846320346320347,0.7213114754098361,0.6530612244897959,0.11,,,,,2026-12-18T07:04:39,,,,,,,,,,
+heart,autogluon,clean,43,242,0.8560606060606061,0.7540983606557377,0.7058823529411765,3.5,,,,"best_model=WeightedEnsemble_L2; top_features=ca, cp, chol, thalach, age",2026-12-18T07:04:45,,,,,,,,,,
+heart,pycaret,clean,43,242,0.8160173160173161,0.7377049180327869,0.7037037037037037,8.86,,,,"best_model=LGBMClassifier; top_features=thalach, trestbps, age, chol, oldpeak",2026-12-18T07:05:03,,,,,,,,,,
+heart,baseline_sklearn,missing,43,242,0.8701298701298702,0.819672131147541,0.7924528301886793,1.01,,,,,2026-12-18T07:05:04,,,,,,,,,,
+heart,autogluon,missing,43,242,0.8311688311688311,0.8032786885245902,0.7692307692307693,3.43,,,,"best_model=WeightedEnsemble_L2; top_features=ca, cp, age, thal, oldpeak",2026-12-18T07:05:08,,,,,,,,,,
+heart,pycaret,missing,43,242,0.8511904761904762,0.7704918032786885,0.7307692307692307,7.7,,,,"best_model=LGBMClassifier; top_features=age, chol, trestbps, ca, thalach",2026-12-18T07:05:18,,,,,,,,,,
+heart,baseline_sklearn,duplicates,43,266,0.8008658008658008,0.7540983606557377,0.6938775510204082,0.09,,,,,2026-12-18T07:05:19,,,,,,,,,,
+heart,autogluon,duplicates,43,266,0.854978354978355,0.7540983606557377,0.7058823529411765,3.41,,,,"best_model=WeightedEnsemble_L2; top_features=ca, cp, thal, age, chol",2026-12-18T07:05:22,,,,,,,,,,
+heart,pycaret,duplicates,43,266,0.862012987012987,0.7540983606557377,0.7169811320754716,8.77,,,,"best_model=RandomForestClassifier; top_features=thalach, thal, cp, ca, chol",2026-12-18T07:05:34,,,,,,,,,,
+heart,baseline_sklearn,target_leak,43,242,0.9491341991341992,0.9016393442622952,0.8888888888888888,0.09,,,,,2026-12-18T07:05:34,,,,,,,,,,
+heart,autogluon,target_leak,43,242,0.9404761904761904,0.918032786885246,0.912280701754386,3.25,,,,"best_model=WeightedEnsemble_L2; top_features=followup_flag, ca, chol, oldpeak, cp",2026-12-18T07:05:38,,,,,,,,,,
+heart,pycaret,target_leak,43,242,0.961038961038961,0.9016393442622952,0.8888888888888888,7.76,,,,"best_model=RandomForestClassifier; top_features=followup_flag, cp, thalach, ca, age",2026-12-18T07:05:48,,,,,,,,,,
+heart,baseline_sklearn,train_test_leak,43,260,0.8679653679653679,0.8032786885245902,0.7857142857142857,0.08,,,,,2026-12-18T07:05:48,,,,,,,,,,
+heart,autogluon,train_test_leak,43,260,0.9166666666666666,0.8032786885245902,0.7777777777777778,3.56,,,,"best_model=WeightedEnsemble_L2; top_features=thal, ca, cp, age, oldpeak",2026-12-18T07:05:54,,,,,,,,,,
+heart,pycaret,train_test_leak,43,260,0.935064935064935,0.8524590163934426,0.8235294117647058,7.09,,,,best_model=GaussianNB; top_features=n/a,2026-12-18T07:06:04,,,,,,,,,,
+taxi,baseline_sklearn,clean,43,8000,,,,0.21,,,,,2026-12-18T07:06:05,4.785864190771284,2.1406419979515348,0.928778690172432,,,,,,,
+taxi,autogluon,clean,43,8000,,,,8.58,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, VendorID, PULocationID",2026-12-18T07:06:14,4.689485737422038,2.064353936290741,0.9316183376311348,,,,,,,
+taxi,pycaret,clean,43,8000,,,,25.88,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, VendorID",2026-12-18T07:06:43,5.035309370268932,2.289098477512556,0.9211609226052808,,,,,,,
+taxi,baseline_sklearn,missing,43,8000,,,,0.25,,,,,2026-12-18T07:06:44,5.67321072622875,2.710898908505313,0.8999200576869202,,,,,,,
+taxi,autogluon,missing,43,8000,,,,9.4,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, PULocationID",2026-12-18T07:07:01,5.899081216967902,2.687770528402329,0.8917923496874756,,,,,,,
+taxi,pycaret,missing,43,8000,,,,22.53,,,,"best_model=ExtraTreesRegressor; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, PULocationID",2026-12-18T07:07:26,6.035531484797492,2.892982750440836,0.886728603396051,,,,,,,
+taxi,baseline_sklearn,duplicates,43,8800,,,,0.18,,,,,2026-12-18T07:07:27,4.932468161789114,2.191346903616024,0.9243484558543388,,,,,,,
+taxi,autogluon,duplicates,43,8800,,,,10.18,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, VendorID, PULocationID",2026-12-18T07:07:50,5.038859654993439,2.1317104308223724,0.9210497080491824,,,,,,,
+taxi,pycaret,duplicates,43,8800,,,,27.22,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, VendorID",2026-12-18T07:08:21,5.101792710077908,2.3342018223101504,0.9190652865407732,,,,,,,
+taxi,baseline_sklearn,target_leak,43,8000,,,,0.19,,,,,2026-12-18T07:08:21,1.49753951896715,0.4510439139287552,0.9930265803765588,,,,,,,
+taxi,autogluon,target_leak,43,8000,,,,7.9,,,,"best_model=WeightedEnsemble_L2; top_features=fare_estimate, trip_distance, duration_min, RatecodeID, pickup_dayofweek",2026-12-18T07:08:36,0.8250949911072395,0.3443846198892593,0.9978831157241718,,,,,,,
+taxi,pycaret,target_leak,43,8000,,,,22.06,,,,"best_model=LinearRegression; top_features=fare_estimate, trip_distance, passenger_count, pickup_dayofweek, VendorID",2026-12-18T07:09:01,0.5930935434466752,0.3692688059028854,0.9989062058201378,,,,,,,
+taxi,baseline_sklearn,train_test_leak,43,8600,,,,0.17,,,,,2026-12-18T07:09:01,4.51932271297208,2.040030466640581,0.936490904985516,,,,,,,
+taxi,autogluon,train_test_leak,43,8600,,,,7.9,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, passenger_count, VendorID",2026-12-18T07:09:14,4.3232184002531415,1.840298114137649,0.9418829492427706,,,,,,,
+taxi,pycaret,train_test_leak,43,8600,,,,21.8,,,,"best_model=ExtraTreesRegressor; top_features=trip_distance, duration_min, RatecodeID, pickup_dayofweek, DOLocationID",2026-12-18T07:09:38,4.766604950064688,1.7806991417717932,0.929350753384351,,,,,,,
+heart,baseline_sklearn,clean,44,242,0.8062770562770563,0.7377049180327869,0.6923076923076923,0.08,,,,,2026-12-18T07:09:38,,,,,,,,,,
+heart,autogluon,clean,44,242,0.8262987012987013,0.7540983606557377,0.6938775510204082,2.86,,,,"best_model=WeightedEnsemble_L2; top_features=ca, thal, cp, oldpeak, exang",2026-12-18T07:09:43,,,,,,,,,,
+heart,pycaret,clean,44,242,0.8295454545454546,0.7049180327868853,0.6538461538461539,5.81,,,,"best_model=ExtraTreesClassifier; top_features=thal, ca, cp, exang, thalach",2026-12-18T07:09:51,,,,,,,,,,
+heart,baseline_sklearn,missing,44,242,0.8376623376623377,0.7377049180327869,0.7037037037037037,0.09,,,,,2026-12-18T07:09:51,,,,,,,,,,
+heart,autogluon,missing,44,242,0.8506493506493507,0.7868852459016393,0.7346938775510204,8.41,,,,"best_model=WeightedEnsemble_L2; top_features=ca, thal, cp, chol, oldpeak",2026-12-18T07:10:00,,,,,,,,,,
+heart,pycaret,missing,44,242,0.8409090909090909,0.7377049180327869,0.68,6.03,,,,"best_model=RandomForestClassifier; top_features=thal, thalach, ca, cp, oldpeak",2026-12-18T07:10:08,,,,,,,,,,
+heart,baseline_sklearn,duplicates,44,266,0.8084415584415584,0.7377049180327869,0.6923076923076923,0.07,,,,,2026-12-18T07:10:08,,,,,,,,,,
+heart,autogluon,duplicates,44,266,0.8398268398268398,0.7213114754098361,0.6666666666666666,2.87,,,,"best_model=WeightedEnsemble_L2; top_features=ca, cp, thal, chol, oldpeak",2026-12-18T07:10:12,,,,,,,,,,
+heart,pycaret,duplicates,44,266,0.8165584415584416,0.7213114754098361,0.6792452830188679,6.19,,,,"best_model=ExtraTreesClassifier; top_features=thal, cp, ca, thalach, exang",2026-12-18T07:10:20,,,,,,,,,,
+heart,baseline_sklearn,target_leak,44,242,0.9956709956709956,0.9508196721311476,0.9454545454545454,0.07,,,,,2026-12-18T07:10:20,,,,,,,,,,
+heart,autogluon,target_leak,44,242,0.9924242424242424,0.9508196721311476,0.9433962264150944,2.52,,,,"best_model=WeightedEnsemble_L2; top_features=followup_flag, ca, thalach, sex, chol",2026-12-18T07:10:23,,,,,,,,,,
+heart,pycaret,target_leak,44,242,0.9956709956709956,0.9508196721311476,0.9454545454545454,8.42,,,,"best_model=ExtraTreesClassifier; top_features=followup_flag, thal, cp, ca, exang",2026-12-18T07:10:33,,,,,,,,,,
+heart,baseline_sklearn,train_test_leak,44,260,0.8658008658008658,0.8524590163934426,0.8363636363636363,0.06,,,,,2026-12-18T07:10:33,,,,,,,,,,
+heart,autogluon,train_test_leak,44,260,0.8582251082251082,0.7868852459016393,0.7547169811320755,2.72,,,,"best_model=WeightedEnsemble_L2; top_features=ca, cp, thal, age, chol",2026-12-18T07:10:36,,,,,,,,,,
+heart,pycaret,train_test_leak,44,260,0.8560606060606061,0.7377049180327869,0.7037037037037037,5.77,,,,"best_model=RandomForestClassifier; top_features=cp, ca, thalach, thal, oldpeak",2026-12-18T07:10:43,,,,,,,,,,
+taxi,baseline_sklearn,clean,44,8000,,,,0.2,,,,,2026-12-18T07:10:44,5.358620673316936,2.2452804433007403,0.906224466412228,,,,,,,
+taxi,autogluon,clean,44,8000,,,,7.91,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, VendorID, pickup_hour",2026-12-18T07:10:56,5.469912809815166,2.289423460187912,0.9022888058310036,,,,,,,
+taxi,pycaret,clean,44,8000,,,,20.42,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, VendorID, passenger_count",2026-12-18T07:11:18,5.419827719009648,2.432327513811129,0.9040699928069,,,,,,,
+taxi,baseline_sklearn,missing,44,8000,,,,0.21,,,,,2026-12-18T07:11:19,6.033796418483713,2.804033182159003,0.8811046637907103,,,,,,,
+taxi,autogluon,missing,44,8000,,,,9.06,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, pickup_hour",2026-12-18T07:11:30,6.43260928982329,2.7813924139595034,0.864868106982672,,,,,,,
+taxi,pycaret,missing,44,8000,,,,20.2,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, VendorID, DOLocationID",2026-12-18T07:11:52,6.384684640755052,3.208959266754825,0.8668741433346457,,,,,,,
+taxi,baseline_sklearn,duplicates,44,8800,,,,0.35,,,,,2026-12-18T07:11:53,5.458376834828099,2.300805793019181,0.9027005145043993,,,,,,,
+taxi,autogluon,duplicates,44,8800,,,,9.59,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, passenger_count, PULocationID",2026-12-18T07:12:08,5.233627851862952,2.2109836852264406,0.9105481783014546,,,,,,,
+taxi,pycaret,duplicates,44,8800,,,,21.12,,,,"best_model=RandomForestRegressor; top_features=trip_distance, duration_min, RatecodeID, DOLocationID, PULocationID",2026-12-18T07:12:31,5.670907901617952,2.378581193187237,0.8949759644913593,,,,,,,
+taxi,baseline_sklearn,target_leak,44,8000,,,,0.18,,,,,2026-12-18T07:12:32,1.701068519524434,0.451461041038444,0.9905501018349664,,,,,,,
+taxi,autogluon,target_leak,44,8000,,,,8.45,,,,"best_model=WeightedEnsemble_L2; top_features=fare_estimate, trip_distance, duration_min, PULocationID, RatecodeID",2026-12-18T07:12:47,0.6369778197861554,0.3290404909276962,0.998674950405426,,,,,,,
+taxi,pycaret,target_leak,44,8000,,,,19.24,,,,"best_model=HuberRegressor; top_features=fare_estimate, VendorID, trip_distance, pickup_dayofweek, passenger_count",2026-12-18T07:13:08,0.5827419503222623,0.3617576467054305,0.9988909884230576,,,,,,,
+taxi,baseline_sklearn,train_test_leak,44,8600,,,,0.18,,,,,2026-12-18T07:13:09,5.103856273689451,2.128786736605385,0.9149292257354368,,,,,,,
+taxi,autogluon,train_test_leak,44,8600,,,,7.56,,,,"best_model=WeightedEnsemble_L2; top_features=trip_distance, duration_min, RatecodeID, pickup_hour, PULocationID",2026-12-18T07:13:17,4.994917790548695,1.8535789553928368,0.9185220294691608,,,,,,,
+taxi,pycaret,train_test_leak,44,8600,,,,18.68,,,,"best_model=GradientBoostingRegressor; top_features=trip_distance, duration_min, RatecodeID, VendorID, DOLocationID",2026-12-18T07:13:38,5.202975250874715,2.3428077286857008,0.9115929226084778,,,,,,,

@@ -803,14 +803,15 @@ def _is_failed(runs: pd.DataFrame) -> pd.Series:
     return runs["notes"].astype(str).str.startswith("FAILED")
 
 
-def get_done_runs(path: str = RUNS_CSV) -> set:
+def get_done_runs(path: str = RUNS_CSV, *, seed: int = 42) -> set:
     """
-    Return the (task, agent, error_kind) triples that ran successfully.
+    Return the (task, agent, error_kind) triples that ran successfully with
+    the given seed.
     """
     if not os.path.exists(path):
         return set()
     runs = pd.read_csv(path)
-    runs = runs[~_is_failed(runs)]
+    runs = runs[~_is_failed(runs) & (runs["seed"] == seed)]
     return set(zip(runs["task"], runs["agent"], runs["error_kind"]))
 
 
@@ -883,12 +884,12 @@ def run_grid(
         print(f"Retrying {n_failed} failed run(s)")
     for task in tasks:
         for kind in error_kinds:
-            todo = [a for a in agents if (task, a, kind) not in get_done_runs(path)]
+            todo = [a for a in agents if (task, a, kind) not in get_done_runs(path, seed=seed)]
             if not todo:
                 continue
             inputs = make_run_inputs(task, kind, seed=seed)
             for agent in todo:
-                print(f"Running {agent} on {task} / {kind} ...", flush=True)
+                print(f"Running {agent} on {task} / {kind} (seed {seed}) ...", flush=True)
                 try:
                     record = agents[agent](inputs)
                 except Exception as e:  # pylint: disable=broad-except
@@ -898,6 +899,11 @@ def run_grid(
                     )
                 log_run(record, path=path)
     return pd.read_csv(path)
+
+
+# Seed of the main experiment. Extra seeds (43, 44) are used only to check how
+# stable the free agents' results are across random splits.
+MAIN_SEED = 42
 
 
 def summarize_runs(runs: pd.DataFrame) -> Dict[str, pd.DataFrame]:
@@ -910,6 +916,7 @@ def summarize_runs(runs: pd.DataFrame) -> Dict[str, pd.DataFrame]:
     :param runs: results table
     :return: task name -> pivot table
     """
+    runs = runs[runs["seed"] == MAIN_SEED]
     tables = {}
     for task, spec in TASKS.items():
         sub = runs[runs["task"] == task]
@@ -1296,7 +1303,9 @@ AGENT_ORDER = [
     "pycaret",
     "pandasai",
     "autogen_single",
+    "langgraph",
     "autogen_team",
+    "crewai",
 ]
 AGENT_LABELS = {
     "baseline_sklearn": "Baseline (sklearn)",
@@ -1305,6 +1314,8 @@ AGENT_LABELS = {
     "pandasai": "PandasAI",
     "autogen_single": "AutoGen single",
     "autogen_team": "AutoGen team",
+    "langgraph": "LangGraph",
+    "crewai": "CrewAI crew",
 }
 
 # Weightings of the five scorecard components. `with_error_handling` is the
@@ -1349,6 +1360,7 @@ def build_scorecard(runs: pd.DataFrame, rubric: pd.DataFrame) -> pd.DataFrame:
     :param rubric: hand-scored rubric (`results/rubric.csv`)
     :return: one row per agent with the components and supporting numbers
     """
+    runs = runs[runs["seed"] == MAIN_SEED]
     agents = [a for a in AGENT_ORDER if a in set(runs["agent"])]
     card = pd.DataFrame(index=agents)
     clean = runs[runs["error_kind"] == "clean"].set_index(["task", "agent"])
@@ -1482,7 +1494,9 @@ def plot_figures(runs: pd.DataFrame, card: pd.DataFrame, scores: pd.DataFrame, *
     _save(fig, "fig1_clean_accuracy.png", "Accuracy on clean data")
 
     # 2. How much each leak makes a model look better than it is.
-    piv = runs.pivot_table(index=["task", "agent"], columns="error_kind", values=["roc_auc", "rmse"])
+    piv = runs[runs["seed"] == MAIN_SEED].pivot_table(
+        index=["task", "agent"], columns="error_kind", values=["roc_auc", "rmse"]
+    )
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
     for ax, task, metric, sign, fmt, xlabel in [
         (axes[0], "heart", "roc_auc", 1, "+.3f", "Heart: AUC gain vs. clean data"),
@@ -1532,3 +1546,118 @@ def plot_figures(runs: pd.DataFrame, card: pd.DataFrame, scores: pd.DataFrame, *
     ax.set_xlim(0, 100)
     _save(fig, "fig5_scorecard.png", "Overall scorecard", ax)
     return paths
+
+
+# #############################################################################
+# Stability across random splits
+# #############################################################################
+
+
+def summarize_seeds(runs: pd.DataFrame) -> Dict[str, pd.DataFrame]:
+    """
+    Summarize each agent's main metric across random splits (seeds).
+
+    Only agents that ran with more than one seed are included.
+
+    :param runs: results table
+    :return: task name -> table of mean, std and count per (data version, agent)
+    """
+    tables = {}
+    for task, spec in TASKS.items():
+        sub = runs[(runs["task"] == task) & runs[spec.main_metric].notna()]
+        multi = sub.groupby("agent")["seed"].nunique()
+        sub = sub[sub["agent"].isin(multi[multi > 1].index)]
+        if sub.empty:
+            continue
+        stats = sub.groupby(["error_kind", "agent"])[spec.main_metric].agg(["mean", "std", "count"])
+        table = stats.unstack("agent").round(3)
+        tables[task] = table.reindex([k for k in ERROR_KINDS if k in table.index])
+    return tables
+
+
+def rank_stability(runs: pd.DataFrame, task: str, error_kind: str = "clean") -> pd.DataFrame:
+    """
+    Rank the multi-seed agents on one task and data version, seed by seed.
+
+    :return: one column of ranks per seed (1 = best)
+    """
+    spec = TASKS[task]
+    sub = runs[(runs["task"] == task) & (runs["error_kind"] == error_kind)]
+    multi = sub.groupby("agent")["seed"].nunique()
+    sub = sub[sub["agent"].isin(multi[multi > 1].index)]
+    piv = sub.pivot_table(index="agent", columns="seed", values=spec.main_metric)
+    return piv.rank(ascending=spec.main_metric == "rmse").astype(int)
+
+
+# #############################################################################
+# Shared code tool for the CrewAI and LangGraph agents
+# #############################################################################
+
+# Same limits as the AutoGen agents (see run_autogen.py).
+MAX_TOOL_OUTPUT_CHARS = 1200
+CODE_TIMEOUT_S = 300
+
+
+def make_python_runner(run_dir: str):
+    """
+    Build a function that runs a Python script inside the run directory.
+
+    Every script is saved as `code/step_<n>.py`; long output is truncated to
+    keep the free tier's tokens-per-minute budget.
+
+    :param run_dir: run directory, used as working directory
+    :return: function `run_python(code) -> output`
+    """
+    import subprocess
+    import sys
+
+    code_dir = os.path.join(run_dir, "code")
+    os.makedirs(code_dir, exist_ok=True)
+    counter = {"n": 0}
+
+    def run_python(code: str) -> str:
+        counter["n"] += 1
+        path = os.path.join(code_dir, f"step_{counter['n']:02d}.py")
+        with open(path, "w") as f:
+            f.write(code)
+        try:
+            proc = subprocess.run(
+                [sys.executable, os.path.relpath(path, run_dir)],
+                cwd=run_dir,
+                capture_output=True,
+                text=True,
+                timeout=CODE_TIMEOUT_S,
+            )
+            output, status = proc.stdout + proc.stderr, f"exit code {proc.returncode}"
+        except subprocess.TimeoutExpired:
+            output, status = "", f"timed out after {CODE_TIMEOUT_S}s"
+        if len(output) > MAX_TOOL_OUTPUT_CHARS:
+            half = MAX_TOOL_OUTPUT_CHARS // 2
+            output = output[:half] + "\n... [output truncated] ...\n" + output[-half:]
+        return f"[{status}]\n{output}"
+
+    return run_python
+
+
+def run_langgraph(inputs: RunInputs) -> Dict[str, Any]:
+    """
+    Run a single agent built as an explicit LangGraph graph (model <-> tools).
+
+    :param inputs: run inputs
+    :return: the record of this run
+    """
+    import sys
+
+    return _run_agent_script(sys.executable, "run_langgraph.py", inputs, "langgraph")
+
+
+def run_crewai(inputs: RunInputs) -> Dict[str, Any]:
+    """
+    Run a CrewAI crew of three agents: data analyst, modeler and reviewer.
+
+    :param inputs: run inputs
+    :return: the record of this run
+    """
+    import sys
+
+    return _run_agent_script(sys.executable, "run_crewai.py", inputs, "crewai")

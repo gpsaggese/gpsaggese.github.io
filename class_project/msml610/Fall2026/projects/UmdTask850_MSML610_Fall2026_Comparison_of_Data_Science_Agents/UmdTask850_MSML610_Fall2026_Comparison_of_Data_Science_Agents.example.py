@@ -31,8 +31,9 @@
 # - Agents:
 #   - `baseline_sklearn`: plain gradient boosting with no cleaning (reference)
 #   - Programmatic (AutoML): `autogluon`, `pycaret`
-#   - Natural language, single agent: `pandasai`, `autogen_single`
-#   - Natural language, multi-agent: `autogen_team` (analyst, modeler, reviewer)
+#   - Natural language, single agent: `pandasai`, `autogen_single`, `langgraph`
+#   - Natural language, multi-agent: `autogen_team` and `crewai`, both with an
+#     analyst, a modeler and a reviewer
 # - All LLM agents use the same model (`openai/gpt-oss-120b` on Groq's free
 #   tier by default) and get the same task prompt, which never mentions the
 #   injected error.
@@ -145,11 +146,60 @@ runs = dsautils.run_grid(llm_agents)
 print(f"{len(runs)} runs in {dsautils.RUNS_CSV}")
 
 # %% [markdown]
+# ### Two more frameworks: LangGraph and CrewAI
+#
+# The AutoGen single agent vs team result could have been a quirk of AutoGen, so we added a second pair: a LangGraph agent (one agent, written as an explicit graph) and a CrewAI crew (analyst, modeler, reviewer, like the AutoGen team). Same model, same prompt, same `run_python` tool. We tried both on `heart / clean` first to check the token use.
+#
+
+# %%
+extra_llm_agents = {"langgraph": dsautils.run_langgraph, "crewai": dsautils.run_crewai}
+runs = dsautils.run_grid(extra_llm_agents, tasks=("heart",), error_kinds=("clean",))
+display(runs.loc[runs["agent"].isin(extra_llm_agents), llm_cols])
+
+# %%
+# Remaining 18 LLM runs (CrewAI + LangGraph). Retries any FAILED run automatically.
+runs = dsautils.run_grid(extra_llm_agents)
+
+# Extra random splits for the free agents (no tokens).
+free_agents = {
+    "baseline_sklearn": dsautils.run_baseline,
+    "autogluon": dsautils.run_autogluon,
+    "pycaret": dsautils.run_pycaret,
+}
+for seed in (43, 44):
+    runs = dsautils.run_grid(free_agents, seed=seed)
+
+# Include the new agents in the result and scorecard cells below.
+llm_agents.update(extra_llm_agents)
+print(f"{len(runs)} runs in {dsautils.RUNS_CSV}")
+
+# %% [markdown]
+# ### Extra random splits
+#
+# LLM runs cost tokens, so only the free agents (baseline, AutoGluon, PyCaret) were rerun with seeds 43 and 44. A new seed changes the train/test split, the Taxi sample and the injected errors.
+#
+
+# %%
+for task, table in dsautils.summarize_seeds(runs).items():
+    print(f"\n{task}: mean, std and count over seeds 42-44")
+    display(table)
+for task in dsautils.TASKS:
+    print(f"\n{task}: rank on clean data, per seed (1 = best)")
+    display(dsautils.rank_stability(runs, task))
+
+# %% [markdown]
+# The split moved the scores more than the choice of tool did: the baseline's Heart AUC was 0.949 with seed 42 and 0.785 with seed 43, while the three tools never differ by more than 0.03 on average. No tool ranked first on every seed. The leaks are the stable part: both leaks improved all three tools on every seed (18 of 18), and PyCaret's leaked Taxi RMSE stayed between \$0.58 and \$0.65.
+#
+
+# %% [markdown]
 # ## Results
 #
-# On clean data, the AutoML tools win. On Taxi, AutoGluon (\$7.12) and PyCaret (\$7.22) beat everything else, and the LLM agents land between \$7.96 and \$8.53. On Heart, every agent falls between 0.91 and 0.95 AUC, but the test set is only 61 patients, so we don't read much into those gaps.
+# On clean data, the AutoML tools win. On Taxi, AutoGluon (\$7.12) and PyCaret (\$7.22) beat everything else, and the LLM agents land between \$7.85 (LangGraph) and \$9.91 (CrewAI). On Heart, seven of the eight agents fall between 0.91 and 0.95 AUC (CrewAI got 0.885), but the test set is only 61 patients, so we don't read much into those gaps.
 #
 # The faulty rows are where it gets interesting. PyCaret's Taxi RMSE dropped to \$0.65 with the leak column, which looks amazing until you realize it basically copied `fare_estimate`. AutoGluon went from \$7.12 to \$4.97 when we copied test rows into training, because its ensemble memorized them. Neither tool said a word.
+#
+# LangGraph and CrewAI gave us a second single agent vs team pair, and the AutoGen pattern held. The teams with a separate analyst flagged 6 (AutoGen) and 7 (CrewAI) of the 8 errors; the single agents flagged only the 2 missing-value versions, even when they saw the leak. LangGraph's report actually calls `fare_estimate` "the strongest predictor". The teams cost about 4x the tokens.
+#
 
 # %%
 for task, table in dsautils.summarize_runs(runs).items():
@@ -240,5 +290,3 @@ from IPython.display import Image
 
 for path in dsautils.plot_figures(runs, card, scores):
     display(Image(path))
-
-# %%

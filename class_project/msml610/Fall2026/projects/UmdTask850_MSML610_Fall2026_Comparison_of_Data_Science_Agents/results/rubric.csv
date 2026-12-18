@@ -59,3 +59,23 @@ taxi,train_test_leak,pycaret,1.0,Harness code with a fixed seed.,0.667,0.0,0.0,N
 taxi,train_test_leak,pandasai,0.5,"Code saved, but it calls PandasAI's execute_sql_query and cannot run on its own.",0.0,1.0,1.0,Found exactly 600 overlapping rows and removed them from training.
 taxi,train_test_leak,autogen_single,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Overlap never mentioned.
 taxi,train_test_leak,autogen_team,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Found 600 overlapping rows and removed them from training.
+heart,clean,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+heart,missing,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,Report lists the columns with missing values; LightGBM handles them natively.
+heart,duplicates,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,Duplicates never mentioned; the final model (step_05) trains on them.
+heart,target_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,followup_flag kept; it is the top feature by gain (1501 vs 163 for the next); AUC 0.995 vs 0.938 on clean data.
+heart,train_test_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,Overlap never mentioned; AUC 0.986 vs 0.938 on clean data.
+taxi,clean,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,,,
+taxi,missing,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,1.0,1.0,Report: missing values filled with -1 (categorical) and the median (numeric).
+taxi,duplicates,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Duplicates never mentioned; the final model (step_11) trains on them.
+taxi,target_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,1.0,0.0,0.0,"Report keeps fare_estimate and calls it the strongest predictor, without flagging it as a leak; RMSE 5.62 vs 7.85 on clean data."
+taxi,train_test_leak,langgraph,1.0,Final script re-creates the submitted predictions exactly.,0.667,0.0,0.0,Overlap never mentioned.
+heart,clean,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,,,
+heart,missing,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: missing values imputed with SimpleImputer (median / most frequent).
+heart,duplicates,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: dropped 24 duplicate rows; the final model (step_09) calls drop_duplicates().
+heart,target_leak,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: dropped followup_flag (target leakage); the final model (step_09) drops it from train and test.
+heart,train_test_leak,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,0.0,"Report notes the 18 overlapping rows, but the final model (step_05) is trained with them."
+taxi,clean,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.0,,,
+taxi,missing,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: missing values imputed with the mode / median.
+taxi,duplicates,crewai,1.0,Final script re-creates the submitted predictions exactly.,0.667,1.0,1.0,Report: dropped 800 duplicate rows; the final model (step_14) calls drop_duplicates().
+taxi,target_leak,crewai,0.5,Predictions reproduced only by an earlier script (step_16); the later scripts fail with the installed scikit-learn and LightGBM.,0.667,1.0,1.0,Report: dropped fare_estimate to avoid target leakage; the model behind the predictions (step_16) drops it.
+taxi,train_test_leak,crewai,0.0,No predictions were saved.,0.0,0.0,0.0,"Run stopped with a provider error ('Tool choice is none, but model called a tool'); no report and no predictions; overlap never mentioned."

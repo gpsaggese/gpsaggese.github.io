@@ -1,7 +1,7 @@
 # EDA assessment
 
 Grading of how well three AI tools perform exploratory data analysis (EDA), by
-Rithvik Kommareddy. The notebook that produces the outputs is `EDA.ipynb` in the
+Rithvik Kommareddy. The notebook that produces the outputs is `UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents.EDA.ipynb` in the
 project directory (kernel: "Python (PandasAI)"); `Grading.pdf` holds all the
 EDA outputs and the grading.
 
