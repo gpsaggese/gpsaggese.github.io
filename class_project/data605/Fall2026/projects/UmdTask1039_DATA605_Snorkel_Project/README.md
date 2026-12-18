@@ -13,7 +13,7 @@ Author: Izzy Yizar (ayizar)
 UID: 116059732
 
 ## Docker Server and JupyterLab Launch Instructions
-The **snorkel_utils.py**, **snorkel.api.ipynb**, and **snorkel.example.ipynb** files are located within UmdTask1039_DATA605_Snorkel_Project/notebooks
+The **snorkel_utils.py**, **snorkel.api.ipynb**, and **snorkel.example.ipynb** files are located within [UmdTask1039_DATA605_Snorkel_Project/notebooks](../UmdTask1039_DATA605_Snorkel_Project/notebooks/)
 
 From the UmdTask1039_DATA605_Snorkel_Project repository, the Docker image can be created with the following command:
 
@@ -32,7 +32,7 @@ To exit the server safely, select the File-Shut Down command.
 
 
 ## TeX Paper Instructions
-The **paper.tex** and **references.bib** files are located within UmdTask1039_DATA605_Snorkel_Project/paper
+The **paper.tex** and **references.bib** files are located within [UmdTask1039_DATA605_Snorkel_Project/paper](../UmdTask1039_DATA605_Snorkel_Project/paper/)
 
 Install rubber, if it is not already installed:
 ```console
@@ -41,9 +41,9 @@ sudo apt-get install rubber
 
 To create the **paper.pdf** file, run:
 ```console
-cd paper
+cd paper ;
 make -f Makefile
 ```
 
 ## Snorkel Markdown Blog
-The **snorkel.blog.md** markdown file is located within UmdTask1039_DATA605_Snorkel_Project/blog
+The **snorkel.blog.md** markdown file is located within [UmdTask1039_DATA605_Snorkel_Project/blog](../UmdTask1039_DATA605_Snorkel_Project/blog/)
