@@ -15,10 +15,9 @@ import tinydb_utils.py as utils
 
 import logging
 
-from sys import path
 from pathlib import Path
 import time
-from typing import Any, Optional, Tuple
+from typing import Optional, Tuple
 from datetime import datetime
 import sqlite3
 
