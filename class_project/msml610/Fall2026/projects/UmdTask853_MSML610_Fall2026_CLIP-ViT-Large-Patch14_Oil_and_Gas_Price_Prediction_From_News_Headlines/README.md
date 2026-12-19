@@ -127,7 +127,7 @@ The framework combines frozen CLIP ViT-L/14 headline embeddings, multi-scale tem
 
 **Research materials:** [Paper](paper/GeoEnergy.pdf) · [Demonstration notebook](demo/GeoEnergy_Demo.ipynb) · [Complete metrics](validation/verified_metrics.csv) · [Ablation results](results/gated_ablation/ablation.csv) · [Original course benchmark](README_BASELINE.md).
 
-Course tracking: [Master issue #853](https://github.com/gpsaggese/gpsaggese.github.io/issues/853) · [Initial implementation PR #863](https://github.com/gpsaggese/gpsaggese.github.io/pull/863).
+Course tracking: [Master issue #853](https://github.com/gpsaggese/gpsaggese.github.io/issues/853) · [Initial implementation PR #863](https://github.com/gpsaggese/gpsaggese.github.io/pull/863) · [Final submission PR #1193](https://github.com/gpsaggese/gpsaggese.github.io/pull/1193).
 
 ## Research progression
 
@@ -326,7 +326,7 @@ Open [GeoEnergy_Demo.ipynb](demo/GeoEnergy_Demo.ipynb) in Jupyter or Google Cola
 | Official course Docker integration suite | 5/5 passed in 184.81 seconds |
 | Total automated tests | **29/29 passed** |
 | Saved forecast verification | 126/126 configurations; 29,862/29,862 records |
-| Official course-helper wrapper | Not independently executed |
+| Official course-helper wrapper | 5/5 passed |
 | Full historical retraining | Not repeated in final environment |
 
 See [API execution](validation/api_notebook_execution.txt), [example execution](validation/example_notebook_execution.txt), [final ML tests](validation/final_ml_tests.txt) and [verified metrics](validation/verified_metrics.csv). The final validation comprises 24 ML tests and five official course Docker integration tests, all passing. The ML suite includes 18 core tests and six numerical forecasting and PatchTST tests. The official integration suite validates Docker construction, Bash execution, command execution and both tutorial notebooks. See the [official Docker test log](validation/official_docker_tests.txt). The official suite emitted 23 nonfatal framework warnings. Tests cover date-only news alignment, missing and nonpositive prices, feature and embedding shapes, training-only preprocessing, and synthetic end-to-end execution. Real pretrained inference was additionally exercised in the notebooks.
