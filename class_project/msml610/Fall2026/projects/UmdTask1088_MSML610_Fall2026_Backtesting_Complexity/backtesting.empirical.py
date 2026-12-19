@@ -16,10 +16,11 @@
 # %% [markdown]
 # # Strategy selection in Chinese A-share backtests
 #
-# How much of the gain from searching more factors carries forward?
-# I selected winners in 2020–2022 and followed them through 2023–2024
-# and 2025. I also used the same resampled dates to estimate selection
-# bias and to see how high a search could score with zero mean returns.
+# Following my advisor's suggestion, I used the 361 archived A-share
+# backtests per universe from my internship. How high could a search
+# score under zero means? How did the 2020–2022 winners perform later?
+# The baseline in each period is the mean of the 360 eligible fields'
+# individual Sharpe ratios. A field can beat most peers yet trail the mean.
 
 # %%
 from pathlib import Path
@@ -37,6 +38,13 @@ from IPython.display import display
 # monthly rebalanced long-short portfolios. Each strategy ranks stocks
 # on one field. A field can itself be a composite score. The files let
 # us reproduce the search starting from the portfolio returns.
+#
+# The simulator targeted the top and bottom fifths at the second trading
+# day's open after month-end. Each leg's net return uses its own prior
+# equity. Adding the long and simulated short returns cancels the opposite
+# index adjustments. Buys and covers cost 13 bp, sales and short sales
+# 23 bp. There is no borrow fee. The files already include the trading
+# costs, so we do not subtract them again.
 #
 # The source for `pledge_ratio` uses reporting dates without checking when
 # the figures became public. Drop that column from both panels on input.
@@ -86,7 +94,7 @@ display(coverage)
 # Use $\sqrt{252}\,\bar r/s$ with the sample standard deviation across
 # trading days. The original backtests set each sign from the 2020–2022
 # rank correlation between the field and subsequent 20-day stock returns.
-# They averaged over eligible month-ends within each universe, then gave
+# They averaged over valid observations at 35 eligible month-ends, then gave
 # the two universes equal weight. The signs are already in the input returns.
 # Keep them fixed, even when a factor's training Sharpe is negative.
 
@@ -173,6 +181,39 @@ display(winners.round(4))
 winners.to_csv(output / "training_winners.csv")
 
 # %% [markdown]
+# ### How stable was first place?
+#
+# As a retrospective check, omit one calendar month of training returns
+# at a time. Keep the fitted directions fixed and rank the remaining days.
+# The original winners stay fixed for the later evaluations.
+
+# %%
+stability = []
+for pool, panel in training.items():
+    months = panel.index.to_period("M")
+    winner = winners.at[pool, "factor"]
+    top_two = train_sharpe[pool].nlargest(2)
+    retained = 0
+    for month in months.unique():
+        scores = utils.factor_sharpes(panel.loc[months != month]).sort_index()
+        retained += int(scores.idxmax() == winner)
+    stability.append({
+        "universe": pool,
+        "winner": winner,
+        "runner_up": top_two.index[1],
+        "lead": top_two.iloc[0] - top_two.iloc[1],
+        "retained": retained,
+        "months": months.nunique(),
+    })
+stability = pd.DataFrame(stability).set_index("universe")
+display(stability.round(4))
+stability.to_csv(output / "training_stability.csv")
+
+# %% [markdown]
+# The CSI 500 leader was only 0.0474 ahead of the runner-up and kept
+# first place in 17 of 36 checks. The CSI 1000 leader was 0.5295 ahead
+# and stayed first in all 36. This measures training rank stability.
+#
 # A larger search can only raise or preserve the expected training maximum.
 # Whether the gain persists is a separate question. The one-factor baseline
 # already includes the choice of direction made in training.
@@ -265,8 +306,8 @@ plt.show()
 #
 # Return to all 360 eligible factors per universe. Draw 20-day blocks of
 # uncentered training returns with replacement. A block that runs past
-# December 2022 wraps to January 2020. Keep 36 blocks and the first seven
-# days of the last block. Use the same dates for every factor in both pools
+# December 2022 wraps to January 2020. Keep 36 full blocks and the first
+# seven days of a 37th. Use the same dates for every factor in both pools
 # to preserve their joint moves and some short-term dependence. Twenty
 # days approximates one month. A block can cross a rebalance date.
 
@@ -300,7 +341,7 @@ trace.to_csv(output / "bootstrap_draws.csv")
 # ### Adjust the original winner's score
 #
 # In the first CSI 500 draw, `cash_conversion_cycle` wins with 2.7655.
-# Its original Sharpe was 1.0433, so this draw contributes 1.7222.
+# Its original Sharpe was 1.0433. This draw's difference was 1.7222.
 # The original winner, `q_score`, enters the final subtraction below.
 #
 # For the original training winner $w$, subtract the average optimism
@@ -355,7 +396,8 @@ correction.to_csv(output / "training_correction.csv")
 # Reuse the same training blocks across factors and universes. Dates move
 # together, so related factors still tend to make similar bets. The blocks
 # preserve some short-run dependence. The centered panel is a statistical
-# reference, including on the 16 cash days.
+# reference, including on the 16 cash days. This holds the training-fitted
+# directions fixed. It cannot replay the earlier choice of signs.
 #
 # In each draw, recompute all 360 Sharpe ratios and keep the maximum in
 # each universe. Compare that distribution with the observed training
@@ -363,14 +405,8 @@ correction.to_csv(output / "training_correction.csv")
 # [White (2000)](https://doi.org/10.1111/1468-0262.00152) to Sharpe scores.
 
 # %%
-null_maxima = pd.DataFrame(
-    {
-        pool: utils.bootstrap_winners(panel - panel.mean(), train_days)[
-            "bootstrap_sharpe"
-        ]
-        for pool, panel in training.items()
-    }
-)
+centered = {pool: panel - panel.mean() for pool, panel in training.items()}
+null_maxima = utils.centered_maxima(centered, train_days)
 observed = winners["training_sharpe"]
 null_summary = pd.DataFrame(
     {
@@ -390,13 +426,52 @@ figure.savefig(output / "training_null_maxima.png", dpi=160)
 plt.show()
 
 # %% [markdown]
-# With zero means, 1,620 of 2,000 searches in CSI 500 matched or exceeded
-# 1.1756. In CSI 1000 only 117 reached 2.0604. These frequencies depend
-# on the fixed library and its return history. Inferring how likely a
-# winner is to have no edge would require more information about the
-# search process ([López de Prado and Fabozzi, 2026](https://doi.org/10.2139/ssrn.6450418)).
-# We keep the estimates from 2.4 unchanged. The separate validation test
-# in 2.5 uses a different period, statistic and family of 720 series.
+# ### Same cutoff or different winners?
+#
+# The two observed cutoffs differ. Compare both markets at Sharpe 2 first.
+# Then ask what happens if the researcher can report the better market.
+# The row maximum uses each synchronized draw once, even if both markets
+# cross the threshold. These are retrospective readings of the same draws.
+
+# %%
+common_hits = (null_maxima >= 2).sum()
+joint_hits = (null_maxima.max(axis=1) >= observed.max()).sum()
+print("Hits at Sharpe 2 out of", len(null_maxima), common_hits.to_dict())
+print(f"Either market at or above {observed.max():.4f}: "
+      f"{joint_hits}/{len(null_maxima)} = {joint_hits / len(null_maxima):.2%}")
+
+# %% [markdown]
+# At 2, the frequencies are similar (8.10% and 7.50%). At each market's
+# own winning score they are 81.00% and 5.85%. Allowing either market to
+# reach the higher score gives 9.20%. None is the probability that a
+# particular winner has no edge ([López de Prado and Fabozzi, 2026](https://doi.org/10.2139/ssrn.6450418)).
+#
+# ### Does the choice of block length matter?
+#
+# Keep 20 days for the main analysis. For a post hoc sensitivity check,
+# restart the training stream for each alternative length. The threshold
+# in each column is that market's original training maximum.
+
+# %%
+block_rates = {20: null_summary["share_at_or_above"]}
+for length in (10, 40):
+    indices = utils.circular_block_indices(
+        n_days=len(periods["Training"]),
+        block_size=length,
+        draws=len(null_maxima),
+        rng=np.random.Generator(np.random.PCG64(train_seed)),
+    )
+    maxima = utils.centered_maxima(centered, indices)
+    block_rates[length] = (maxima >= observed).mean()
+block_rates = pd.DataFrame(block_rates).T.sort_index().rename_axis("block_days")
+display(block_rates.style.format("{:.2%}"))
+block_rates.to_csv(output / "training_block_rates.csv")
+
+# %% [markdown]
+# The CSI 1000 rate ranges from 4.40% to 7.30%. Its precise position
+# relative to 5% depends on the block length. The validation test below
+# uses a different period and tests means across a family of 720 series.
+# The original training adjustment and winners are unchanged.
 
 # %% [markdown]
 # ## Milestone 2.5 — Did the training gains carry forward?
@@ -589,6 +664,66 @@ display(time_check.round(4))
 time_check.to_csv(output / "holdout_winners.csv")
 
 # %% [markdown]
+# ### What explains the difference between the two winners?
+#
+# Look at both parts of Sharpe. Daily net means are in basis points (bp).
+# Volatility is the sample standard deviation times $\sqrt{252}$, in percent.
+
+# %%
+rows = []
+for pool, name in winners["factor"].items():
+    for period, dates in periods.items():
+        daily = returns[pool].loc[dates, name]
+        rows.append({
+            "universe": pool,
+            "period": period,
+            "factor": name,
+            "mean_bp": daily.mean() * 10_000,
+            "annual_vol_pct": daily.std(ddof=1) * np.sqrt(utils.TRADING_DAYS) * 100,
+            "sharpe": utils.annualized_sharpe(daily.to_numpy()),
+        })
+winner_risk = pd.DataFrame(rows).set_index(["universe", "period"])
+display(winner_risk.round(4))
+winner_risk.to_csv(output / "winner_risk.csv")
+
+# %% [markdown]
+# From validation to 2025, the CSI 1000 winner's daily mean rose from
+# 2.95 to 4.33 bp and annualized volatility fell from 13.65% to 6.92%.
+# The CSI 500 winner's volatility fell too, but its mean turned negative.
+# For context, read the same two fields in each universe without reselecting.
+
+# %%
+display(holdout_sharpe.loc[winners["factor"].tolist()].round(4))
+
+# %% [markdown]
+# Both fields scored higher in the CSI 1000 in 2025. The returns alone
+# cannot separate the effects of constituents, exposures and market conditions.
+#
+# ### Why did the CSI 500 curve turn down?
+#
+# At $N=100$, the training leader wins whenever it enters the subset.
+# For subsets without it, renormalize the remaining winning probabilities.
+# This accounts for every subset without using later returns to select fields.
+
+# %%
+leader = winners.at["CSI500", "factor"]
+probabilities = weights["CSI500"].loc[100]
+included = probabilities[leader]
+other = probabilities.drop(leader)
+scores_2025 = holdout_sharpe["CSI500"]
+without = (other / other.sum()).dot(scores_2025.loc[other.index])
+with_leader = scores_2025[leader]
+mixture = included * with_leader + (1 - included) * without
+print(f"With {leader} ({included:.2%}): {with_leader:.4f}")
+print(f"Without it ({1 - included:.2%}): {without:.4f}")
+print(f"Mean winner Sharpe at N=100: {mixture:.4f}")
+
+# %% [markdown]
+# As the search grows from 100 to 360 fields, the weight on `q_score`
+# rises from 27.78% to 100%. The 2025 mean falls from 0.428 to −0.556
+# even though the mean training score rises by 0.067.
+
+# %% [markdown]
 # ### Do the training duplicates matter in 2025?
 #
 # Keep the same alphabetic representatives even when their later returns
@@ -606,8 +741,9 @@ holdout_robustness.to_csv(output / "holdout_robustness.csv")
 # - CSI 500. The full search gained 1.1093 in training. In 2025, the
 #   winner scored −0.5562, just below the random-factor mean of −0.5385.
 # - CSI 1000. The winner fell from 2.0604 to 1.5770. The random-factor
-#   mean fell even further, from 0.1182 to −0.3948. The winner's advantage
-#   over that baseline actually grew by 0.0296.
+#   mean fell further, from 0.1182 to −0.3948. The observed lead was
+#   1.9718 versus 1.9422 in training. The validation tests concern daily
+#   means. They do not test whether this Sharpe difference persisted.
 # - The fixed adjustments reduced absolute error in both cases. They
 #   still missed by 0.5408 and 0.3563. Two related universes and one year
 #   cannot establish how well the adjustment works in general.
@@ -615,12 +751,118 @@ holdout_robustness.to_csv(output / "holdout_robustness.csv")
 #   at most 0.0718 and 0.0242 across the nine comparable sizes.
 
 # %% [markdown]
-# ### Revision history
+# ## Milestone 3.1 — How well can the return paths fit random signs?
+#
+# Hold the $T$ training days and $N$ candidate paths fixed. Give each day
+# an independent fair sign $\sigma_t \in \{-1,+1\}$, shared across all
+# fields. For each sign pattern, take the largest signed daily mean,
+# then average over the signs. [Massart's finite-class lemma](https://pages.cs.wisc.edu/~kandasamy/courses/25fall-cs861/lectures/tengyu_ma_notes.pdf#page=37)
+# bounds this empirical Rademacher complexity without simulating signs.
+#
+# $$
+# \widehat{\mathfrak R}_T
+# =\mathbb E_\sigma\!\left[\max_{j\le N}
+# \frac{1}{T}\sum_{t=1}^T \sigma_t r_{tj}\right]
+# \le \underbrace{\max_{j\le N}\sqrt{\frac{1}{T}\sum_{t=1}^T r_{tj}^2}}_{\text{largest daily RMS}}
+# \sqrt{\frac{2\ln N}{T}}.
+# $$
+#
+# Use the original net returns in each universe, including the 16 initial
+# cash days. Both RMS and the bound are in basis points per day (1 bp = 0.0001).
+
+# %%
+bounds = pd.DataFrame.from_dict(
+    {pool: utils.rademacher_bound(panel) for pool, panel in training.items()},
+    orient="index",
+).rename_axis("universe")
+display(bounds.round(6))
+bounds.to_csv(output / "rademacher_bounds.csv")
+
+# %% [markdown]
+# The bounds are **17.40 bp/day for CSI 500** and **15.84 bp/day for CSI 1000**.
+# Both multiply the largest root mean square (RMS) return by 0.127251.
+# `analyst_fy12p` and `ret_m` set the two bounds, while `q_score` and
+# `profit_trend` won on Sharpe. The higher CSI 500 bound reflects a
+# larger RMS. It cannot establish more overfitting.
+# Exact copies leave each signed maximum unchanged but can loosen the bound.
+#
+# ## Milestone 3.2 — Why does search add a log term?
+#
+# For the [Lesson 5.1 VC argument](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/msml610/lectures_source/Lesson05.1-Learning_Theory.smd#L1170-L1195),
+# assume $T$ i.i.d. observations, binary rules and 0–1 loss. The growth
+# function $m_j(k)$ is the maximum number of label patterns that class
+# $\mathcal H_j$ can produce on $k$ points. Its VC dimension is the largest
+# $k$ with $m_j(k)=2^k$. For $N$ prespecified classes, the number of
+# patterns in their union cannot exceed the sum of their counts.
+#
+# $$
+# \mathcal H=\bigcup_{j=1}^{N}\mathcal H_j,\qquad
+# m_{\mathcal H}(2T)\le\sum_{j=1}^{N}m_j(2T)\le N m_*,
+# \qquad m_*=\max_j m_j(2T).
+# $$
+#
+# Write $\widehat L_T$ for the training error and $L$ for the population
+# error. The lecture's VC inequality applies to the entire union.
+#
+# $$
+# \Pr\!\left(\sup_{h\in\mathcal H}|L(h)-\widehat L_T(h)|>\epsilon\right)
+# \le 4m_{\mathcal H}(2T)e^{-T\epsilon^2/8}
+# \le 4N m_* e^{-T\epsilon^2/8}.
+# $$
+#
+# Set the last expression to $\delta$ with $0<\delta<1$ and solve for
+# $\epsilon$. With probability at least $1-\delta$, the bound holds for
+# every rule, including the training winner $\hat h$.
+#
+# $$
+# |L(\hat h)-\widehat L_T(\hat h)|
+# \le \sqrt{\frac{8}{T}\left[\ln\frac{4m_*}{\delta}+\ln N\right]}.
+# $$
+#
+# **Where does VC dimension enter?** Suppose each class has VC dimension
+# at most $d$, with $1\le d\le 2T$. Applying [Sauer's lemma](https://arxiv.org/pdf/2603.07388#page=5)
+# to each class on $2T$ points and bounding the binomial sum gives
+#
+# $$
+# m_* \le \sum_{i=0}^{d}\binom{2T}{i}
+# \le \left(\frac{2eT}{d}\right)^d.
+# $$
+#
+# Substitute $\ln m_*\le d\ln(2eT/d)$ into the previous bound. The
+# logarithm separates the cost of searching $N$ classes from the
+# complexity within each class.
+#
+# $$
+# |L(\hat h)-\widehat L_T(\hat h)|
+# \le \sqrt{\frac{8}{T}\left[
+# \underbrace{d\ln(2eT/d)}_{\text{within class}}
+# +\underbrace{\ln N}_{\text{search}}
+# +\underbrace{\ln(4/\delta)}_{\text{confidence}}
+# \right]}.
+# $$
+#
+# This bounds a classification error gap. A separate [VC dimension bound](https://arxiv.org/pdf/2603.07388#page=6)
+# gives $\mathrm{VC}(\mathcal H)=O(d+\ln N)$. This supports the
+# [project's intuition](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Backtesting_Complexity.md#formalization)
+# behind $VC_{\mathrm{eff}}=d+\log N$. Repeating the same class leaves
+# its VC dimension unchanged, so the equality cannot hold in general.
+#
+# In the simulation, the mean Sharpe gap fit $\sqrt{\ln N}$ slightly
+# better than $\ln N$ ($R^2$ of 0.982 vs. 0.973). This is consistent with
+# a Gaussian approximation to the simulated $t$ scores. The fit is descriptive.
+# The 360 A-share fields give the size of our search. Their count alone
+# cannot determine $d$. Factor signs were fitted in training and returns
+# can be serially dependent. The fixed-matrix Rademacher bound still holds,
+# but neither bound gives a Sharpe deduction or a guarantee for future returns.
+
+# %% [markdown]
+# ## Revision history
 #
 # The audit flagged the timing issue before the initial 361-factor run.
 # After seeing the training ranks, we applied the exclusion and reran
 # training with 360 factors before evaluating the later periods.
 # The centered training comparison and September sensitivity check were
 # added after exploration of the validation results. Neither changes the
-# 2025 evaluation rule. The backtest disclosure table in the project README
-# documents the scope of the search and earlier access to the data.
+# 2025 evaluation rule. After reviewing 2025 I checked block length,
+# training rank stability and the common and joint cutoffs. The winner
+# breakdowns use the original rankings and the same daily returns.

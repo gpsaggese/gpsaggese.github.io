@@ -124,6 +124,16 @@ def bootstrap_winners(
     return results
 
 
+def centered_maxima(
+    centered: dict[str, pd.DataFrame], day_indices: np.ndarray
+) -> pd.DataFrame:
+    """Use the same blocks in each centered panel, one maximum per draw."""
+    return pd.DataFrame({
+        pool: bootstrap_winners(panel, day_indices)["bootstrap_sharpe"]
+        for pool, panel in centered.items()
+    })
+
+
 def search_gaps(
     weights: dict[str, pd.DataFrame],
     train_sharpe: pd.DataFrame,
@@ -211,6 +221,22 @@ def joint_mean_test(
         },
         index=validation.columns,
     )
+
+
+def rademacher_bound(training: pd.DataFrame) -> dict:
+    """Return Massart's upper bound for the fixed daily net return paths."""
+    days, candidates = training.shape
+    rms = np.sqrt((training ** 2).mean(axis=0))
+    multiplier = np.sqrt(2 * np.log(candidates) / days)
+    max_rms_bps = 10_000 * rms.max()
+    return {
+        "days": days,
+        "candidates": candidates,
+        "max_rms_field": rms.idxmax(),
+        "max_rms_bps": max_rms_bps,
+        "multiplier": multiplier,
+        "bound_bps": max_rms_bps * multiplier,
+    }
 
 
 def plot_training_search(curve: pd.DataFrame) -> Figure:

@@ -2,14 +2,20 @@
 
 Chenhongshu Yu (@Ghostbrush) · MSML610 Fall 2026 · Group 25 · [Project issue #1088](https://github.com/gpsaggese/gpsaggese.github.io/issues/1088)
 
-How high can the best backtest score by chance, and how much of the
-gain from a wider search carries forward?
+**How high can a Sharpe ratio get by chance?** With 10,000 independent
+zero-mean strategies, the winner averaged **2.232** in training and
+**−0.018** on fresh data.
 
-With 10,000 independent strategies and zero expected excess returns,
-the best training Sharpe averaged **2.232**. On fresh data the same
-strategies averaged **−0.018**. In the A-share study, the advantage of
-searching 360 fields instead of picking one at random faded in the CSI 500
-and persisted in the CSI 1000 in 2025.
+Following my advisor's recommendation, I used 361 archived Chinese A-share
+backtests per universe from my internship for the empirical part of the
+[course project](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Backtesting_Complexity.md#implementation-plan).
+Each field defines one strategy. After a timing check, 360 remained.
+Neither training winner passed the 5% test for positive mean net returns
+in 2023–2024. In a retrospective 2025 check, the CSI 500 winner was near
+its library's mean Sharpe and the CSI 1000 winner was 1.972 above it.
+
+[Research paper](paper/paper.tex) · [Methods](paper/03_data_and_methods.tex) ·
+[Results](paper/04_results.tex) · [Limitations](paper/06_discussion_and_limitations.tex)
 
 ## Run the notebooks
 
@@ -55,6 +61,19 @@ select the Python 3 kernel and choose **Run → Run All Cells** for each
 notebook. The notebooks share [backtesting_utils.py](backtesting_utils.py).
 Git ignores `data/` and `results/`.
 
+### Build the paper
+
+With Docker running and the course helpers Python environment active, run
+this from the project directory. The shared Makefile renders the figures
+from the LaTeX source and writes `paper/paper.pdf`. No private data is
+needed for this step.
+
+```bash
+root=$(git rev-parse --show-toplevel)
+PYTHONPATH="$root/helpers_root:$root" CSFY_DOCKER_ENGINE=docker \
+  make -C paper RUN_LATEX_ACTIONS="--skip_action open_pdf"
+```
+
 ## Experiment 1 · Search under zero expected returns
 
 Each of 2,000 trials (seed 1234) selects the highest training Sharpe
@@ -92,11 +111,32 @@ The incremental gap is the training gain minus the later gain.
 | CSI 500 | 1.1093 | 0.1040 | −0.0177 | 1.0053 | 1.1270 |
 | CSI 1000 | 1.9422 | 0.6634 | 1.9718 | 1.2788 | −0.0296 |
 
-In the CSI 1000, the winner's Sharpe fell by 0.4834 in 2025, but the
-random-field baseline fell by 0.5130. This explains the small negative
-incremental gap. The simulation isolates the effect of search under
-zero expected returns. The A-share results also reflect market changes
-and possible differences in expected returns across factors.
+The CSI 1000 winner lost 0.4834 Sharpe units from training to 2025.
+The library average lost 0.5130, leaving a slightly larger relative lead.
+The 0.0296 difference is a one-year observation. The validation tests
+below concern mean returns and do not test persistence of this lead.
+
+In the CSI 500, a search of 100 fields includes `q_score` 27.78% of the
+time. It always wins when included, scoring −0.5562 in 2025. Winners of
+the remaining subsets averaged +0.8061. Weighting those outcomes gives
++0.4277 at 100 fields. At 360 fields, `q_score` wins every time.
+
+### Why did the winners diverge?
+
+| Winner | Period | Mean net bp/day | Annualized volatility | Sharpe |
+| --- | --- | ---: | ---: | ---: |
+| CSI 500 · `q_score` | 2020–22 | 4.548 | 9.75% | 1.176 |
+| | 2023–24 | 0.011 | 12.85% | 0.002 |
+| | 2025 | −1.829 | 8.29% | −0.556 |
+| CSI 1000 · `profit_trend` | 2020–22 | 7.871 | 9.63% | 2.060 |
+| | 2023–24 | 2.946 | 13.65% | 0.544 |
+| | 2025 | 4.332 | 6.92% | 1.577 |
+
+Volatility fell for both winners in 2025. The CSI 500 winner's mean
+turned negative. For the CSI 1000 winner, applying validation volatility
+to its 2025 annualized mean gives 0.80, compared with 1.58 at 2025 volatility.
+Both fields scored higher in the CSI 1000 that year, even holding the
+field fixed. The returns alone cannot identify the underlying exposures.
 
 ### How much did the adjustment help?
 
@@ -118,11 +158,20 @@ later year give limited evidence about future accuracy.
 
 ### How unusual were the scores?
 
-I subtracted each factor's training mean once and reused the same blocks.
-The best of 360 reached the observed training maximum in 1,620 of 2,000
-draws (81.00%) for the CSI 500 and 117 (5.85%) for the CSI 1000.
-These frequencies describe a zero-mean search. They cannot tell us
-the probability that a particular winner has no edge.
+I centered each training column once, kept its fitted direction and
+searched 360 fields per universe using 2,000 synchronized 20-day block
+draws. Comparing both markets at the same cutoff gives a different
+perspective from comparing each against its own winner.
+
+| Maximum at or above | CSI 500 | CSI 1000 |
+| --- | ---: | ---: |
+| Sharpe 2 | 162/2,000 (8.10%) | 150/2,000 (7.50%) |
+| Own observed maximum (1.1756 or 2.0604) | 1,620/2,000 (81.00%) | 117/2,000 (5.85%) |
+
+If the researcher can report the better market, 184 of the same draws
+(9.20%) reach the higher observed maximum in at least one market.
+These are reference frequencies for this last selection step. They
+cannot give the probability that a particular winner has no edge.
 
 Separately, I tested for positive mean net returns in 2023–2024. A
 single-step adjustment compares each winner's standardized mean with
@@ -136,6 +185,13 @@ Neither winner cleared the one-sided 5% threshold even individually.
 
 ### Sensitivity checks
 
+- **Block length.** For 10, 20 and 40 days the frequencies at each
+  market's own maximum were 81.50%, 81.00%, 77.60% in the CSI 500 and
+  4.40%, 5.85%, 7.30% in the CSI 1000. The primary length stays at 20.
+- **Rank stability.** With signs fixed, omitting one training month at
+  a time left `q_score` in first place 17/36 times and `profit_trend`
+  36/36 times. Their leads over the runners-up were 0.0474 and 0.5295.
+  These overlapping checks describe sensitivity to training months.
 - **Duplicates.** Keeping one name per distinct training path changed
   average winning Sharpe by at most 0.0061 and 0.0172 in training,
   0.0285 and 0.0221 in validation, and 0.0718 and 0.0242 in 2025
@@ -154,13 +210,23 @@ Neither winner cleared the one-sided 5% threshold even individually.
 | Library | 361 fields per universe across 12 categories informed by prior research. Each strategy ranks stocks on one input field, which may itself be a composite score. |
 | Eligibility | The audit flagged `pledge_ratio` because its source uses reporting dates without checking public release dates. It topped the initial CSI 500 ranking. I then excluded it from both universes and reran training before the project's later-period evaluation. |
 | Search | N counts fields drawn uniformly from this library. Categories with more fields have more chances to enter. Earlier research trials are outside this count. |
-| Portfolio rule | Monthly signals, rebalance at the second trading day's open. Go long the top 20% of eligible stocks and simulate shorting the bottom 20%. Positions carry across year-end. Trading costs are modeled. Borrow availability and full execution are unverified. |
+| Portfolio rule | Monthly signals, rebalance at the second trading day's open. Go long the top 20% of eligible stocks and simulate shorting the bottom 20%. Positions carry across year-end. Actual fills and borrowing are unverified. |
+| Net returns | Add the two legs' after-fee returns, each relative to its own previous equity at adjusted opening marks. Opposite index adjustments cancel. Purchases and covers cost 13 bp, sales and short sales 23 bp. No borrowing fee is charged. |
 | Direction | Each sign comes from the mean rank correlation between the field and subsequent 20-day stock returns in training. The two universes receive equal weight and share the sign. |
 | Selection | Annualized Sharpe uses √252 times the daily net mean divided by the sample standard deviation. Break ties alphabetically. Keep training choices fixed in both later windows. |
 | Dependence | 346 and 347 distinct training paths remain. Even then, 270 and 387 pairs have correlation ≥ 0.90. The independent trial count is unknown. |
 | Data limits | Both winners are vendor model scores. I could not verify their historical model versions, training cutoffs or release dates. This limits claims about real-time trading. |
 | Timing | Training uses 727 days, including 16 initial cash days. I had explored 2023–2024 during my internship. Other research used some 2025 data. The 243 days of 2025 serve as a separate time check. |
-| Later checks | I added the centered bootstrap and September window after exploring validation. I kept the original winners and estimates for 2025. |
+| Later checks | I added the centered bootstrap and September window after exploring validation. The common and joint cutoffs, alternative blocks and monthly ranking checks are post hoc. All use the original library and leave the 2025 choices unchanged. |
+
+## Learning theory
+
+The [empirical notebook](backtesting.empirical.ipynb) and
+[paper, Section 2](paper/02_problem_formulation.tex) derive the extra
+log N term for a union of binary rule classes. For the fixed training
+return matrices, the Rademacher upper bounds are 17.40 and 15.84 bp/day.
+The bounds describe alignment with random signs. Neither gives a Sharpe
+deduction or a forecast of future returns.
 
 ## Where to find the results
 
@@ -168,7 +234,11 @@ The notebooks write tables and figures to `results/`. Start with
 `synthetic_search.png`, `training_null_maxima.png` and `search_over_time.png`.
 For the numbers behind them, see `synthetic_theory.csv`,
 `training_null_summary.csv`, `validation_search.csv`, `holdout_search.csv`
-and `holdout_winners.csv`. The notebook sections show the remaining files.
+and `holdout_winners.csv`. The diagnostic tables are `training_stability.csv`,
+`training_block_rates.csv` and `winner_risk.csv`. The finite-class bounds
+are in `rademacher_bounds.csv`.
+
+OpenAI Codex assisted with implementation, numerical checks and editing.
 
 ## References
 
