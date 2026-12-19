@@ -6,6 +6,7 @@ Import as:
 import class_scripts.common_utils as csccouti
 """
 
+import argparse
 import glob
 import logging
 import os
@@ -116,6 +117,60 @@ def parse_lesson_spec(arg: str) -> Tuple[str, str]:
     dir_input, lesson = parts
     hdbg.dassert_dir_exists(dir_input)
     return dir_input, lesson
+
+
+def add_lesson_spec_args(parser: argparse.ArgumentParser) -> None:
+    """
+    Add the options selecting the lectures to process: `-i/--input` for one
+    lecture and `-f/--files` for many, exactly one of which is required.
+
+    Use `get_lesson_specs()` to read the selected specifications back.
+
+    :param parser: parser to add the options to
+    """
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "-i",
+        "--input",
+        type=str,
+        help="Lecture specification: 'data605/08.1', 'msml610/08.1', "
+        "'book_AI_Software_Engineering/13.01', or file path "
+        "'msml610/lectures_source/Lesson10.2-Name.smd'",
+    )
+    group.add_argument(
+        "-f",
+        "--files",
+        type=str,
+        help="Space-separated list of lecture specifications to process in "
+        "one run, e.g., 'msml610/08.1 msml610/08.2' (each element follows "
+        "the same format as -i/--input)",
+    )
+
+
+def get_lesson_specs(args: argparse.Namespace) -> List[str]:
+    """
+    Get the lecture specifications selected through `add_lesson_spec_args()`.
+
+    :param args: parsed command-line arguments
+    :return: lecture specifications, e.g. ["msml610/08.1", "msml610/08.2"]
+    """
+    input_specs = args.files.split() if args.files else [args.input]
+    hdbg.dassert_lte(1, len(input_specs), "No lecture specification given")
+    return input_specs
+
+
+def find_lecture_file_from_spec(input_spec: str) -> Path:
+    """
+    Find the lecture source file selected by a lecture specification.
+
+    :param input_spec: lecture specification, e.g. 'data605/08.1' or
+        'data605/lectures_source/Lesson08.1-Name.smd'
+    :return: path to the lecture source file
+    """
+    dir_arg, lesson_arg = parse_lesson_spec(input_spec)
+    validate_dir_lesson_args(dir_arg, lesson_arg)
+    lecture_file = find_lecture_file(dir_arg, lesson_arg)
+    return lecture_file
 
 
 def find_lecture_file(
