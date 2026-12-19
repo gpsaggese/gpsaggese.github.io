@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     git \
     graphviz \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install project specific packages. Pin jupytext to avoid jitter in the

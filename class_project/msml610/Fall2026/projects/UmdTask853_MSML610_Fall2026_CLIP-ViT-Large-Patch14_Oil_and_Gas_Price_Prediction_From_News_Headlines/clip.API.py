@@ -2,200 +2,118 @@
 # jupyter:
 #   jupytext:
 #     formats: ipynb,py:percent
-#     text_representation:
-#       extension: .py
-#       format_name: percent
-#       format_version: '1.3'
-#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
 #     name: python3
 # ---
-
 # %% [markdown]
-# # Description
-# ### CLIP API: Encoding Energy News Headlines
+# # CLIP ViT-L/14: API tutorial
+# GeoEnergy | MSML610 | University of Maryland
 #
-# This notebook demonstrates how to use the frozen text encoder of
-# `openai/clip-vit-large-patch14` to represent energy news headlines
-# as numerical embeddings.
+# This notebook introduces the frozen CLIP interface used for energy news forecasting. Run from the project root using the supplied Docker environment. First execution requires internet access and several GB of model-cache space. CPU inference is supported. Examples are illustrative, not historical observations or forecasting results.
 #
-# The walkthrough covers dependency installation, model loading,
-# text tokenization, and embedding extraction. These representations
-# will later be used in the oil and natural gas forecasting example.
+# ## 1. Architecture
+# CLIP jointly trains an image encoder and a text encoder using contrastive image–caption matching. ViT-L/14 uses 14-pixel image patches; its projected text and image representations share a 768-dimensional space. The text encoder accepts at most 77 tokens including special tokens. We freeze both towers; only the downstream forecasting model is trained.
 #
-# The headlines below are illustrative examples used to verify the API.
-# This notebook does not yet evaluate forecasting performance.
+# For normalized representations $u$ and $v$, cosine similarity is $u^T v$. CLIP was not trained specifically for commodity returns.
 #
-# ## Learning objectives
-#
-# - Load CLIP with `CLIPModel` and `CLIPProcessor`.
-# - Freeze model parameters and run inference.
-# - Convert headlines into 768-dimensional embeddings.
-# - Check embedding shapes and numerical validity.
-#
-# ## References
-#
-# - [CLIP paper](https://arxiv.org/abs/2103.00020)
-# - [Model card](https://huggingface.co/openai/clip-vit-large-patch14)
-# - [Transformers CLIP documentation](https://huggingface.co/docs/transformers/v4.53.2/model_doc/clip)
-
-# %% [markdown]
-# ## Install dependencies
-
-# %%
-# Install the CPU version of PyTorch.
-# %pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-
-# Install CLIP support and the forecasting utilities.
-# %pip install -q transformers==4.53.2 scikit-learn==1.7.1
-
-# %% [markdown]
-# ## Imports
+# References: [CLIP paper](https://arxiv.org/abs/2103.00020), [checkpoint](https://huggingface.co/openai/clip-vit-large-patch14), [API documentation](https://huggingface.co/docs/transformers/v4.53.2/model_doc/clip).
 
 # %%
 import numpy as np
 import pandas as pd
-import sklearn
+import matplotlib.pyplot as plt
 import torch
-import transformers
 from IPython.display import display
-from transformers import CLIPModel, CLIPProcessor
+from PIL import Image, ImageDraw
+from clip_utils import load_clip, encode_texts, cosine_similarity
+from clip_features import MODEL_ID, make_daily_clip_table
+from forecast_utils import EVENT_PROMPTS
 
-print("PyTorch:", torch.__version__)
-print("Transformers:", transformers.__version__)
-print("scikit-learn:", sklearn.__version__)
-print("NumPy:", np.__version__)
-print("pandas:", pd.__version__)
-print("CLIP and forecasting imports passed.")
+model, processor, device = load_clip()
+assert not model.training
+assert not any(p.requires_grad for p in model.parameters())
+print(MODEL_ID, device, model.config.projection_dim)
 
 # %% [markdown]
-# ## Load the frozen model and encode sample headlines
+# ## 2. Tokenization
+# Padding makes a batch rectangular; attention masks distinguish padding from valid tokens. Truncation can discard information in long articles.
 
 # %%
-from pathlib import Path
-
-# Cache model files in the mounted project folder.
-cache_dir = Path.cwd() / ".cache" / "huggingface"
-cache_dir.mkdir(parents=True, exist_ok=True)
-
-# Load the assigned CLIP checkpoint.
-model_id = "openai/clip-vit-large-patch14"
-processor = CLIPProcessor.from_pretrained(model_id, cache_dir=str(cache_dir))
-model = CLIPModel.from_pretrained(model_id, cache_dir=str(cache_dir))
-
-# Freeze all parameters and disable training behavior.
-model.requires_grad_(False)
-model.eval()
-
-# Use illustrative headlines to verify text encoding.
 headlines = [
     "OPEC announces a reduction in oil production.",
     "Oil demand weakens as economic activity slows.",
     "Cold weather increases demand for natural gas.",
+    "OPEC announces an increase in oil production.",
 ]
-
-inputs = processor(
-    text=headlines,
-    return_tensors="pt",
-    padding=True,
-    truncation=True,
-    max_length=77,
-)
-
-# Extract one embedding per headline without computing gradients.
-with torch.inference_mode():
-    embeddings = model.get_text_features(**inputs)
-
-assert embeddings.shape == (3, 768)
-assert torch.isfinite(embeddings).all()
-assert not any(parameter.requires_grad for parameter in model.parameters())
-
-print("Model:", model_id)
-print("Embedding shape:", tuple(embeddings.shape))
-print("Frozen CLIP text encoding passed.")
-
-# %%
-from pathlib import Path
-
-# Exclude downloaded models and generated Python/notebook caches.
-ignore_path = Path.cwd() / ".gitignore"
-existing = ignore_path.read_text() if ignore_path.exists() else ""
-patterns = [".cache/", "__pycache__/", ".ipynb_checkpoints/"]
-missing = [
-    pattern for pattern in patterns if pattern not in existing.splitlines()
-]
-
-if missing:
-    separator = "\n" if existing and not existing.endswith("\n") else ""
-    ignore_path.write_text(existing + separator + "\n".join(missing) + "\n")
-
-print("Project directory:", Path.cwd())
-print("Cache exclusions saved.")
+tokens = processor(text=headlines, padding=True, truncation=True,
+                   max_length=77, return_tensors="pt")
+print({k: tuple(v.shape) for k, v in tokens.items()})
+print(processor.tokenizer.convert_ids_to_tokens(tokens.input_ids[0].tolist()))
 
 # %% [markdown]
-# ## Compare headlines with energy-event prompts
-#
-# We compare headline embeddings with embeddings of predefined energy
-# events using cosine similarity. Higher scores indicate greater
-# similarity in CLIP's representation space.
-#
-# These scores are experimental text features, not event probabilities
-# or predictions of price direction.
+# ## 3. Frozen text representations
+# The public encoder batches inputs, disables gradient tracking and normalizes each projected vector.
 
 # %%
-# Define illustrative energy-event prompts.
-event_prompts = [
-    "OPEC production cut",
-    "weak oil demand",
-    "increased natural gas demand due to cold weather",
-    "oil supply disruption",
-]
-
-# Tokenize prompts using the same processor as the headlines.
-prompt_inputs = processor(
-    text=event_prompts,
-    return_tensors="pt",
-    padding=True,
-    truncation=True,
-    max_length=77,
-)
-
-# Encode prompts with the frozen model.
-with torch.inference_mode():
-    prompt_embeddings = model.get_text_features(**prompt_inputs)
-
-# Normalize vectors so their dot products give cosine similarities.
-headline_vectors = torch.nn.functional.normalize(embeddings, dim=-1)
-prompt_vectors = torch.nn.functional.normalize(prompt_embeddings, dim=-1)
-similarities = headline_vectors @ prompt_vectors.T
-
-# Display one row per headline and one column per event prompt.
-scores = pd.DataFrame(
-    similarities.cpu().numpy(),
-    index=pd.Index(headlines, name="Headline"),
-    columns=event_prompts,
-)
-
-assert scores.shape == (3, 4)
-assert np.isfinite(scores.to_numpy()).all()
-
-display(scores.round(3))
+vectors = encode_texts(headlines, model=model, processor=processor, device=device)
+assert vectors.shape == (len(headlines), 768)
+assert np.isfinite(vectors).all()
+np.testing.assert_allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-5)
+print(vectors.shape, vectors.dtype)
 
 # %% [markdown]
-# ### Interpretation
-#
-# Each illustrative headline has its highest cosine similarity with the
-# corresponding event prompt. This verifies that the encoding and similarity
-# calculation work on these three examples.
-#
-# Scores for other prompts are also high, so absolute similarity values
-# should not be interpreted as calibrated probabilities. These examples
-# have closely matching wording and do not establish performance on real
-# news or predictive value for future returns.
-#
-# The forecasting experiment will test whether these features improve
-# predictions beyond historical price features on unseen dates.
+# ## 4. Semantic similarity and direction sensitivity
+# Similar topics can have opposite economic implications. Compare production increases and decreases rather than assuming that similarity encodes direction.
 
 # %%
+similarity = cosine_similarity(vectors, vectors)
+display(pd.DataFrame(similarity, index=headlines, columns=headlines).round(3))
+fig, ax = plt.subplots(figsize=(6, 4))
+im = ax.imshow(similarity, vmin=-1, vmax=1, cmap="coolwarm")
+ax.set(xticks=range(4), yticks=range(4), title="Headline cosine similarity")
+fig.colorbar(im, ax=ax)
+plt.show()
+
+# %% [markdown]
+# ## 5. Energy-event prompt features
+# These similarities are not calibrated probabilities, causal effects or price forecasts. Prompt wording affects the representation.
+
+# %%
+prompt_vectors = encode_texts(EVENT_PROMPTS, model=model, processor=processor, device=device)
+scores = cosine_similarity(vectors, prompt_vectors)
+display(pd.DataFrame(scores, index=headlines, columns=EVENT_PROMPTS).round(3))
+variants = ["oil production falls", "oil production rises", "a reduction in crude supply"]
+variant_vectors = encode_texts(variants, model=model, processor=processor, device=device)
+display(pd.DataFrame(cosine_similarity(vectors, variant_vectors), index=headlines, columns=variants).round(3))
+
+# %% [markdown]
+# ## 6. Image tower and zero-shot comparison
+# A synthetic shape image demonstrates the shared embedding interface without requiring an external image dataset. Softmax scores are relative to the supplied candidate labels; this is not an image-classification benchmark.
+
+# %%
+image = Image.new("RGB", (224, 224), "white")
+ImageDraw.Draw(image).ellipse((42, 42, 182, 182), fill="red")
+labels = ["a red circle", "a blue square", "a green triangle"]
+inputs = processor(text=labels, images=image, padding=True, return_tensors="pt")
+with torch.inference_mode():
+    output = model(**{k: v.to(device) for k, v in inputs.items()})
+    probabilities = output.logits_per_image.softmax(dim=-1).cpu().numpy()[0]
+display(image)
+display(pd.Series(probabilities, index=labels, name="Candidate-relative score"))
+
+# %% [markdown]
+# ## 7. Daily aggregation
+# The following dates are illustrative eligible forecast dates, not publication dates. In the forecasting pipeline, date-only news is first mapped strictly after publication. Daily features contain mean embeddings, counts, coverage flags and event similarities.
+
+# %%
+mapped = pd.DataFrame({"date": pd.to_datetime(["2024-01-03", "2024-01-03", "2024-01-04", "2024-01-04"])})
+daily = make_daily_clip_table(mapped, vectors, prompt_vectors)
+assert daily.news_count.sum() == len(headlines)
+display(daily[["date", "news_count", "has_news", "clip_000", "event_00"]])
+print("Daily feature shape:", daily.shape)
+
+# %% [markdown]
+# ## 8. Limitations and next steps
+# CLIP may conflate opposing events, miss financial terminology and truncate long inputs. Missing news is not evidence that no event occurred. Predictive value must be evaluated against price-only and count controls on chronological held-out data with training-only preprocessing. Continue with `clip.example.ipynb`.
