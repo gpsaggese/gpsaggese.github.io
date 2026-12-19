@@ -1,0 +1,164 @@
+% ############################################################################
+\section{Results}
+\label{sec:results}
+
+\subsection{Primary model comparison}
+\label{subsec:primary-results}
+
+Table~\ref{tab:primary-metrics} reports the primary chronological holdout
+results. Ridge regression achieves the lowest MAE and RMSE and the highest
+\(R^2\) among the three evaluated models. Its MAE is approximately 0.0297,
+compared with 0.0317 for the mean baseline. The Random Forest also improves
+on the baseline, but does not outperform Ridge regression on the primary
+test set.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Primary chronological test-set performance (161 observations).}
+\label{tab:primary-metrics}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{\(R^2\)} \\
+\midrule
+Mean baseline & 0.031691 & 0.045633 & -0.035055 \\
+Ridge regression & 0.029712 & 0.042344 & 0.108764 \\
+Random Forest & 0.030302 & 0.042541 & 0.100465 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{samepage}
+
+The positive \(R^2\) values for Ridge and Random Forest indicate that both
+models account for some test-set variation relative to a constant-mean
+prediction. However, the values are close to zero, so the amount of
+explained variation is limited. The difference between Ridge and Random
+Forest is also small. These results support the idea that historical features 
+do hold some predictive power in this dataset, but they do not yield highly 
+accurate estimates of individual event magnitudes.
+
+Figure~\ref{fig:predicted-vs-actual} provides a visual comparison of
+predicted and observed target values for the evaluated models. The
+dispersion around the ideal prediction relationship is consistent with
+the modest \(R^2\) values in Table~\ref{tab:primary-metrics}.
+
+\begin{samepage}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{class_project/data605/Fall2026/projects/UmdTask925_DATA605_Fall2026_SEC_Earnings_Pipeline/outputs/predicted_vs_actual.png}
+\caption{Predicted versus actual absolute SPY-adjusted event returns on the
+chronological test set.}
+\label{fig:predicted-vs-actual}
+\end{figure}
+\end{samepage}
+
+\subsection{Announcement-period comparison}
+\label{subsec:period-results}
+
+The supplementary timing comparison evaluates the models on a common
+subset without the six during-market announcements. As shown in
+Table~\ref{tab:period-comparison}, adding the announcement-period feature
+slightly improves the MAE of both Ridge regression and Random Forest.
+The Ridge MAE changes from 0.029953 without the feature to 0.029823 with
+it. The Random Forest MAE changes from 0.030511 to 0.030330. The
+corresponding \(R^2\) values also increase.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Supplementary comparison with and without announcement-period
+information (common test set of 160 observations).}
+\label{tab:period-comparison}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Model} & \textbf{Features} & \textbf{MAE} & \textbf{RMSE} & \textbf{\(R^2\)} \\
+\midrule
+Ridge & Without period & 0.029953 & 0.042852 & 0.092717 \\
+Ridge & With period & 0.029823 & 0.042465 & 0.109011 \\
+Random Forest & Without period & 0.030511 & 0.042972 & 0.087593 \\
+Random Forest & With period & 0.030330 & 0.042458 & 0.109323 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{samepage}
+
+The improvement is not very noteworthy. It suggests that announcement timing may
+contribute useful information, but the comparison does not establish that
+timing alone explains the observed differences. The supplementary
+experiment also uses a different sample from the primary evaluation.
+
+\subsection{Permutation importance}
+\label{subsec:importance-results}
+
+Table~\ref{tab:permutation-importance} reports test-set permutation
+importance for the primary feature configuration. The previous
+absolute abnormal return and 20-day stock volatility have the largest
+importance values for both models. Announcement period also contributes
+a positive, though smaller, importance value. Market volatility and
+momentum have substantially smaller measured contributions in this
+experiment.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Test-set permutation importance, measured as the increase in MAE
+after feature permutation.}
+\label{tab:permutation-importance}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Feature} & \textbf{Ridge} & \textbf{Random Forest} \\
+\midrule
+Previous absolute abnormal return & 0.001818 & 0.001177 \\
+20-day stock volatility & 0.000746 & 0.001076 \\
+Announcement period & 0.000557 & 0.000573 \\
+20-day market volatility & 0.000048 & 0.000001 \\
+20-session stock momentum & 0.000033 & approximately 0.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{samepage}
+
+These values describe the fitted models and the selected test sample.
+They do not imply that changing a feature would cause a corresponding
+change in market reaction. The small importance values for some features
+also suggest that their incremental contribution to predictive performance
+is limited under the present model and feature design.
+
+\subsection{Error patterns}
+\label{subsec:error-results}
+
+The announcement-period error summary shows that prediction is more
+difficult for after-hours events than for pre-market events in the primary
+test set. There are 59 after-hours observations and 102 pre-market
+observations. Ridge MAE is 0.0354 for after-hours events and 0.0264 for
+pre-market events. Random Forest MAE is 0.0353 and 0.0274, respectively.
+The mean baseline MAE is 0.0390 for after-hours events and 0.0274 for
+pre-market events.
+
+The reaction-size analysis shows that all models have difficulty with the
+largest observed reactions. In the highest reaction-magnitude quartile
+(\(Q4\), 40 observations), the mean actual target is 0.1099. Ridge MAE
+is 0.0594 and Random Forest MAE is 0.0560, compared with 0.0700 for
+the baseline. The models therefore improve on the baseline in this group,
+but their absolute errors remain large. This pattern is consistent with
+predictions that are conservative relative to unusually large realized
+reactions.
+
+The largest individual misses further illustrate this limitation. For
+example, the ORCL event on September 9, 2025 has an observed target of
+0.263505, while the Ridge and Random Forest predictions are 0.087146
+and 0.099604, respectively. Such examples should be interpreted as
+illustrations of tail error, not as representative performance estimates.
+
+\subsection{Pipeline execution}
+\label{subsec:pipeline-results}
+
+The Luigi ingestion workflow completed 62 of 62 scheduled tasks
+successfully in the recorded full run: 30 filing-retrieval tasks,
+31 price-retrieval tasks, and the coordinating wrapper task. The run
+produced 122 raw files. A controlled retry test also demonstrated the
+configured retry behavior, with a deliberately failing task subsequently
+succeeding after the retry delay. These checks provide evidence that the
+workflow executed as configured in the tested environment. They do not
+guarantee that future external data requests will always succeed or that
+source data will remain unchanged.

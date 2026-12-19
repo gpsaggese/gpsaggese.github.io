@@ -1,0 +1,59 @@
+% ############################################################################
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a reproducible pipeline for collecting earnings-related
+SEC filings and daily stock prices, constructing event-level features, and
+evaluating models that estimate the magnitude of post-announcement
+SPY-adjusted stock returns. The final dataset contains 890 events from
+30 companies. A chronological evaluation compared a mean baseline,
+Ridge regression, and Random Forest regression.
+
+Ridge regression achieved the strongest primary test-set results, with
+an MAE of 0.0297, an RMSE of 0.0423, and an \(R^2\) of 0.1088. The Random
+Forest performed similarly, while both models improved modestly on the
+mean baseline. The supplementary experiment found a small improvement
+when announcement-period information was included. Previous event
+reaction and recent stock volatility were the most influential features
+according to the permutation-importance analysis.
+
+The findings are limited by several aspects of the study design:
+\begin{itemize}
+    \item \textbf{Daily price resolution:} daily adjusted closing prices
+    cannot isolate the exact intraday response to an announcement.
+    The event-window measure may include price movements that occur after
+    the announcement but are not attributable to it.
+    \item \textbf{Benchmark adjustment:} subtracting the SPY return is a
+    simple benchmark adjustment. It does not account for firm-specific
+    market exposure, industry factors, or other risk factors.
+    \item \textbf{Sample coverage:} the dataset includes 30 companies and
+    depends on the filing-selection and ticker configuration. Results may
+    not generalize to other firms, sectors, or periods.
+    \item \textbf{Limited predictive performance:} the low positive
+    \(R^2\) values indicate that much of the variation in reaction
+    magnitude remains unexplained. Large reactions are particularly
+    difficult to estimate.
+    \item \textbf{Observational interpretation:} predictive associations
+    and permutation importance do not establish causal relationships.
+\end{itemize}
+
+Several extensions could make the analysis more informative:
+\begin{itemize}
+    \item Use intraday price data to define narrower announcement windows
+    and separate overnight from intraday reactions.
+    \item Estimate conventional market-model expected returns and compare
+    those abnormal-return estimates with the SPY-difference target.
+    \item Expand the company universe and evaluate robustness across
+    sectors and market regimes.
+    \item Add announcement-level information, such as earnings surprises
+    and filing-text features, while preserving strict temporal controls.
+    \item Evaluate additional baselines and models, and report uncertainty
+    intervals or repeated temporal holdout results.
+\end{itemize}
+
+Overall, the experiment suggests that recent historical stock behavior and
+announcement timing contain limited information about the magnitude of
+subsequent benchmark-adjusted returns. The pipeline provides a foundation
+for further study, while the modest predictive performance and measurement
+limitations argue against treating the current models as reliable forecasts
+of individual earnings reactions.

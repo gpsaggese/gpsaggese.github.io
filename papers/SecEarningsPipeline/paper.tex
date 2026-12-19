@@ -1,0 +1,46 @@
+\input{papers/template/style.tex}
+
+% Macros used in this paper.
+\newcommand{\absabnormalreturn}{\left|r_i-r_{\mathrm{SPY}}\right|}
+
+\begin{document}
+
+\title{Forecasting the Magnitude of Post-Earnings Stock Reactions}
+\author{Mason Lam}
+\date{\today}
+
+\begin{abstract}
+This paper describes a reproducible data pipeline and a supervised learning
+experiment for estimating the magnitude of stock-price reactions following
+corporate earnings announcements. The dataset combines earnings-related
+Form 8-K filings retrieved from the U.S. Securities and Exchange Commission
+(SEC) with daily adjusted stock prices and a broad-market benchmark obtained
+through Yahoo Finance. The resulting dataset contains 890 earnings events
+from 30 companies over the period from January 2020 through November 2026.
+The prediction target is the absolute difference between a stock's event-window
+return and the corresponding return of the SPY benchmark. Historical
+volatility, momentum, prior event reactions, and announcement timing are
+used as predictors. A mean baseline is compared with Ridge regression and a
+Random Forest regressor using a chronological train-test split. On the held-out
+test set, Ridge regression achieves a mean absolute error (MAE) of 0.0297 and
+an \(R^2\) of 0.1088, modestly outperforming the baseline and the Random Forest.
+The results indicate that the selected historical features contain some
+predictive information, but explain only a limited proportion of the variation
+in reaction magnitude. The paper also discusses timing-related comparisons,
+pipeline reliability, and limitations arising from daily price data and the
+event-window definition.
+\end{abstract}
+
+\maketitle
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\input{papers/SecEarningsPipeline/01_introduction.tex}
+\input{papers/SecEarningsPipeline/02_related_work.tex}
+\input{papers/SecEarningsPipeline/03_methodology.tex}
+\input{papers/SecEarningsPipeline/04_experimental_setup.tex}
+\input{papers/SecEarningsPipeline/05_results.tex}
+\input{papers/SecEarningsPipeline/06_conclusion.tex}
+\input{papers/SecEarningsPipeline/reference.tex}
+
+\end{document}
