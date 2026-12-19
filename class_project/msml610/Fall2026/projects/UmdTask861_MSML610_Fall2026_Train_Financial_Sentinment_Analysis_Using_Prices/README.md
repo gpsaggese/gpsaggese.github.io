@@ -46,6 +46,8 @@ the full rule is untested in a strong bull market. The results do not show that 
 causes the moves. The [live demo](https://ypeng12-quant-ai.hf.space)
 shows the strategy and the sentiment model.
 
+![Trade Replay in the live demo: one trade, its news and the rule checks](figures/trade_replay.png)
+
 ## Deliverables
 
 | Item | Where |

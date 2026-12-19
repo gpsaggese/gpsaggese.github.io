@@ -203,6 +203,30 @@ pd.DataFrame(robust["market_direction"]).T[["signals", "win", "mean"]]
 pd.DataFrame(robust["price_conditions_by_year"]).T[["spy_year", "signals", "mean"]]
 
 # %% [markdown]
+# ### From the notebook to a live system
+#
+# The strategy also runs in a web application, **[Quant.ai](https://ypeng12-quant-ai.hf.space)**
+# ([source code](https://github.com/ypeng12/Quant.ai)). The simulation and the live
+# system call the same decision functions.
+#
+# | Page | What it shows |
+# | --- | --- |
+# | [Strategy](https://ypeng12-quant-ai.hf.space/?tab=strategy) | Simulated capital, monthly returns and all 78 trades |
+# | [Trade Replay](https://ypeng12-quant-ai.hf.space/?tab=replay) | Each trade on a candlestick chart, with its news and the rule checks |
+# | [News Now](https://ypeng12-quant-ai.hf.space/?tab=news) | The latest news with model scores, and the next candidates |
+# | [Financial Sentiment](https://ypeng12-quant-ai.hf.space/?tab=financial_sentiment) | The research in simple steps |
+#
+# **Trade Replay.** The chart marks the short sale and the purchase that closes it.
+# Beside it are the news published before the open and the result of each rule.
+#
+# ![Trade Replay in Quant.ai](figures/trade_replay.png)
+#
+# **News Now.** The trained model scores new headlines and lists the stocks that
+# could be traded next. Paper trading with this strategy starts on December 21, 2026.
+#
+# ![News Now in Quant.ai](figures/news_now.png)
+
+# %% [markdown]
 # ## 7. Explaining large moves
 #
 # A large move is an excess return of at least 3 trailing standard deviations. A
