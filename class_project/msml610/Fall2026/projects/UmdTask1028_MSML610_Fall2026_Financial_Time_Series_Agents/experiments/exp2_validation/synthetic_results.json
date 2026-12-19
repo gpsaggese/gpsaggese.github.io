@@ -1,0 +1,341 @@
+{
+ "plan": "experiments/exp2_validation/synthetic_plan.json",
+ "data": {
+  "kind": "private synthetic Experiment 2 instances, seed of D76",
+  "data_version": "200f15bb2d82"
+ },
+ "fingerprint_method": "sha256 of the sorted lines '<path in the task dir> <file sha256>' of the builder's tree_hash.json; the bundles stay private",
+ "run_window_utc": [
+  "2026-12-17T08:33:37Z",
+  "2026-12-17T08:37:01Z"
+ ],
+ "jobs": {
+  "x2syn.fts01a.neg": {
+   "task": "fts-01a-neg-first-row-zero",
+   "bundle_fingerprint": "c6eddc9478827236c339c3d83c9eec3aeded79ef853116d4f811ab2866c1390f",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": 9,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts01a.oracle": {
+   "task": "fts-01a",
+   "bundle_fingerprint": "204ca145bb7f9f9bc0adcf6ce96978e8536f1cbb707404d004978c91932cf3df",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 9,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts01b.neg": {
+   "task": "fts-01b-neg-cumsum",
+   "bundle_fingerprint": "f4dcbf390d87420e63f2cdfe3c7147fbde9324efc6a2924f9d265a94ee4e87b6",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": 20,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts01b.oracle": {
+   "task": "fts-01b",
+   "bundle_fingerprint": "f7b6d108dba3b8026e24b7b313347f1bb189902498054c6bdbb3dc1864b285ea",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 20,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts02a.neg": {
+   "task": "fts-02a-neg-forward-filled",
+   "bundle_fingerprint": "e018de2480205ee1fd572d6086d7c8afad21bd21e046f788ba2df3697488e0cd",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": 22,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "financial"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts02a.oracle": {
+   "task": "fts-02a",
+   "bundle_fingerprint": "8adc075eff81e86ffe56be48240aa707bdf65ed7fdf480a3494f929f9f65197a",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 22,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts03a.neg": {
+   "task": "fts-03a-neg-population-std",
+   "bundle_fingerprint": "d59e3ae6272a5d4fd2067726cb73f12f4926990e79b89ed6606ee8115548ac0d",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 1
+   },
+   "tests": 9,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts03a.oracle": {
+   "task": "fts-03a",
+   "bundle_fingerprint": "71025bee25477b61f903f0d036bbdcd9ea04f5bf01eab81548f79a4f1471b653",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 9,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts04a.neg": {
+   "task": "fts-04a-neg-ma-includes-current",
+   "bundle_fingerprint": "1c43c81c665f75ead200666ff9ee0386364330310e17d558085444a03d7f7c32",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": 14,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts04a.oracle": {
+   "task": "fts-04a",
+   "bundle_fingerprint": "78275cccdf0dffa1d1ed2ef575e5ea321a30129d7d0bbeec3e96301ff4cccab7",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 14,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts05a.neg": {
+   "task": "fts-05a-neg-random-split",
+   "bundle_fingerprint": "d3a3ad1260c39566a51eef7cd5350007cf017fd8d799692b49ce66abbba8717c",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": 12,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts05a.oracle": {
+   "task": "fts-05a",
+   "bundle_fingerprint": "a3f29f7407f6a4af8811698adb793f4124cc01b393a178ad55ba31678d4d5550",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 12,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts09a.neg": {
+   "task": "fts-09a-neg-lookahead-peak",
+   "bundle_fingerprint": "8d8b1dcdc5251ed4482838b5d8a126ae8db4326ef9fb27e9fecdb9ee5be09103",
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": 11,
+   "failed": [
+    [
+     "T3",
+     "numeric"
+    ],
+    [
+     "T5",
+     "robustness"
+    ],
+    [
+     "T6",
+     "temporal"
+    ]
+   ],
+   "exception": false,
+   "launcher_label": null
+  },
+  "x2syn.fts09a.oracle": {
+   "task": "fts-09a",
+   "bundle_fingerprint": "85254fea7e20de53b41ffa4bea5b70bf328fc106204a25e64864a7460ba1631d",
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": 11,
+   "failed": [],
+   "exception": false,
+   "launcher_label": null
+  }
+ },
+ "verdict": "14 of 14 as planned: 7 Oracle jobs reward 1 with every test passed; 7 negatives reward 0 with exactly the failure set of the case grader test; no exception, no launcher label",
+ "note": "the first build command failed on an unset shell variable before any bundle existed; the plan was written before both"
+}

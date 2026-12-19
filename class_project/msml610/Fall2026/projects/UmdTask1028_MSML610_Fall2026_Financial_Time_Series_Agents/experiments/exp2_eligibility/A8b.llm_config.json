@@ -1,0 +1,7 @@
+{
+ "litellm_extra_body": {
+  "reasoning_effort": "none"
+ },
+ "max_input_tokens": 16384,
+ "max_output_tokens": 4096
+}

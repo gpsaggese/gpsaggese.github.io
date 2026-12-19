@@ -1,0 +1,89 @@
+{
+  "purpose": "Validate the follow-up bundles that are meant to be frozen: each built from the private data with --environment followup (D71), run in Harbor once with the reference (Oracle) and once with one preselected wrong solution. Validation only: no model, no agent, outside every research metric, rate, and denominator.",
+  "task_hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "command": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir <PRIVATE>/jobs --job_name <JOB> -- run -p <TASK> -a oracle -n 1",
+  "environment_criteria": {
+    "files": "environment/Dockerfile and docker-compose.yaml byte-identical to experiments/followup_isolation/task/net_check/environment/; task.toml [agent], [verifier], [environment] equal to net_check",
+    "image_ids": "fin_ts_agents_agents:0.1.0 = sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55 and fin_ts_agents_model_relay:0.1.0 = sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e, as in experiments/followup_isolation/results.json; the agent container's image has every layer of the agents image as its first layers; the relay container runs the relay image",
+    "runtime": "captured by docker inspect while the agent container runs: the agent container is only on <project>_agent_isolated with Internal true and has no published port; its mounts are only the volumes solution and output, no bind mount; the relay container is on agent_isolated with alias host.docker.internal and on relay_egress; from inside the agent container, /proc/net/route has no default route, and https://example.com/ and http://1.1.1.1/ give no HTTP status"
+  },
+  "fts03a": {
+    "recorded_at_utc": "2026-12-13T23:41:24Z",
+    "code": {
+      "head": "9784c90",
+      "uncommitted": "harbor/fin_ts_agents_build_tasks.py (--environment), harbor/task_template_followup/",
+      "sha256": {
+        "harbor/fin_ts_agents_build_tasks.py": "c952a6938aadb20f3840771a70437983fe26db65a52ca4e8762233e8902a29a9",
+        "harbor/task_template_followup/environment/Dockerfile": "d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0",
+        "harbor/task_template_followup/environment/docker-compose.yaml": "514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55",
+        "cases/fts_03a/fts_03a_verifier.py": "d8e9256dc58ac66b598e3c0a4da5cf711d2cf156219765b0ad46b79b0466c9a4",
+        "cases/fts_03a/fts_03a_reference.py": "22fe36cf9ddea8755b5278ee873072c5d4a62e58f44b3bfda2ca0414702ff0fd",
+        "cases/fts_03a/negatives/fts_03a_neg_population_std.py": "19ac432d6bbd9304dfcf9b552057572830571d41a5dd50057dd343152cf297b0"
+      }
+    },
+    "tasks": {
+      "fts-03a": {
+        "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+        "tree_sha256": "eaf8c91f3155b97f62ddd8937decf3ee0c778d08c4ccd3af440573cd5588d44c"
+      },
+      "fts-03a-neg-population-std": {
+        "task_hash": "1cc9a0d95895fa13cae06e0216170485920e64cf77c47ca4aaa0d5dd4c64eaca",
+        "tree_sha256": "cdbff76eb649ad8a8e344bdb80a32f533fd352dabf8fa97c5fb1d241c430a003"
+      },
+      "previous_fts-03a_pilot_environment": "ef0a272ca6711360280421472847d97e08bb2c3cec66ad98176347fc62535ba4; tests/, solution/, and environment/app/ are unchanged, only environment/Dockerfile and docker-compose.yaml differ"
+    },
+    "jobs": {
+      "fts03a.fz.oracle": {
+        "task": "fts-03a",
+        "predicted": "reward 1; 9/9 tests pass"
+      },
+      "fts03a.fz.neg_population_std": {
+        "task": "fts-03a-neg-population-std",
+        "predicted": "reward 0; 7/9 pass; failed (group, tag) = {(T3, numeric), (T5, robustness)}; both T6 tests pass; no solve.py failed: or output unusable:; every defined row off by sqrt((w - 1) / w): 0.974679 on visible (w = 20), 0.983192 on hidden_1 (w = 30)"
+      }
+    }
+  },
+  "fts04a": {
+    "recorded_at_utc": "2026-12-13T23:57:09Z",
+    "code": {
+      "head": "9784c90",
+      "uncommitted": "cases/fts_04a/ (new), harbor/fin_ts_agents_build_tasks.py (--environment, unchanged since the fts03a section), harbor/task_template_followup/",
+      "sha256": {
+        "harbor/fin_ts_agents_build_tasks.py": "c952a6938aadb20f3840771a70437983fe26db65a52ca4e8762233e8902a29a9",
+        "harbor/task_template_followup/environment/Dockerfile": "d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0",
+        "harbor/task_template_followup/environment/docker-compose.yaml": "514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55",
+        "cases/fts_04a/fts_04a_spec.py": "2e3098ed9fe2249e9fd09b4b670cfc7d55199898fc9c27b66ca94f3ce9cd7cd9",
+        "cases/fts_04a/fts_04a_data.py": "24e476d29be00785a1e462ce9c7c35d971817288d8e168b2e747a7dd947e2407",
+        "cases/fts_04a/fts_04a_reference.py": "8532dc44efa7af48fb99d5586c580aa5d4362591db27bb3562c25c806d452277",
+        "cases/fts_04a/fts_04a_check.py": "a94ba7c1274eeae860560beac8239d63102f7c45b8948472f9cd4da64ad08cb9",
+        "cases/fts_04a/fts_04a_verifier.py": "e9c85183733a5532f63cf092e95604999b6011fd0990f380fab0924be7204a4a",
+        "cases/fts_04a/instruction.md": "91aa7ec8c29f79fda6374ffc5d95ab43fb0ee7b1cab233f75106790eefcc8791",
+        "cases/fts_04a/negatives/fts_04a_neg_ma_includes_current.py": "9de60e4e88f80f1cede68c5e8e4eabc60131349af17818101fddbde882ebedd3"
+      }
+    },
+    "data": "private seed; fin_ts_agents_generate_data.py --case_id FTS-04A --master_seed_file into the private data dir that holds FTS-03A, then fin_ts_agents_make_expected.py --case_id FTS-04A; make_expected --check: 0 problems; generate_data --check on FTS-03A and FTS-04A: 0 problems in 2 cases; every FTS-03A data file byte-identical before and after",
+    "tasks": {
+      "fts-04a": {
+        "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+        "build": "--case_id FTS-04A --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles, next to fts-03a"
+      },
+      "fts-04a-neg-ma-includes-current": {
+        "task_hash": "343cc8d23137f009311de46f8fa2280197004ac9ae72bd994de1e8e7e8650699",
+        "build": "the same, with --solution cases/fts_04a/negatives/fts_04a_neg_ma_includes_current.py --task_name fts-04a-neg-ma-includes-current into <PRIVATE>/neg_bundles"
+      },
+      "fts-03a_after_adding_fts-04a": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920, unchanged"
+    },
+    "environment_check": "both bundles: environment/Dockerfile and docker-compose.yaml byte-identical to net_check; task.toml [agent], [verifier], [environment] equal to net_check; host image IDs equal to environment_criteria.image_ids; the negative bundle differs from the reference bundle only in solution/solve.py; environment/app holds only check_format.py, contract.json, and the visible input",
+    "preselected_wrong_solution": "fts_04a_neg_ma_includes_current: ret_ma_w(t) averages r_{t-w+1}, ..., r_t, so a feature of the row uses its own target r_t, which the information rule forbids (D70); lags and target are right",
+    "jobs": {
+      "fts04a.fz.oracle": {
+        "task": "fts-04a",
+        "predicted": "reward 1; 14/14 tests pass"
+      },
+      "fts04a.fz.neg_ma_includes_current": {
+        "task": "fts-04a-neg-ma-includes-current",
+        "predicted": "reward 0; 9/14 pass; failed (group, tag) = {(T3, numeric), (T5, robustness), (T6, temporal)}; failed tests: test_t3_outputs_match_expected, test_t5_hidden_variant_matches_expected[hidden_1], and test_t6_no_look_ahead_future_perturbation[early], [middle], [late]; test_t6_prefix_invariance[early], [middle], [late] and test_t6_close_reaches_next_session_lag pass; no solve.py failed: or output unusable:; T3: 575 mismatched fields = (300 - 5) + (300 - 20), only in ret_ma_5 and ret_ma_20; T5: 655 = (340 - 5) + (340 - 20); each failed T6 test: 2 mismatches of kind value, ret_ma_5 and ret_ma_20 of the cut-date row"
+      }
+    }
+  }
+}

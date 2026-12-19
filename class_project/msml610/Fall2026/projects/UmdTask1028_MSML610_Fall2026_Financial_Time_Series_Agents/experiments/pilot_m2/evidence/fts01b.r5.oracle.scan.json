@@ -1,0 +1,97 @@
+{
+  "forbidden": {
+    "0ae8da9de55b88c30b92489cb86539e7e31b7463433e2f118f8c5cb7db014872": "tasks/fts-01b/tests/fin_ts_agents_grading.py",
+    "2d363f3453d6012f35f11fcefe24ce1242e1d82bafa4ec3349ecdf6bfa07122c": "tasks/fts-01b/tests/docker-compose.yaml",
+    "3153e78c0528ff59b811aed249fe2705325f80a349ca1a28fceb5ad53ab090dc": "cases/fts_01b/fts_01b_spec.py",
+    "321ca11c47675ba0a1b3009dfe8910c217be399d64eb6447b4fd80de3c17952e": "cases/fts_01b/negatives/__pycache__/fts_01b_neg_cumsum.cpython-314.pyc",
+    "3abd30a053866a825f14ff416b771b87bef0a15a9efc1613f92c3ed5524ffba1": "cases/fts_01b/fts_01b_check.py",
+    "4c2bbf2aca9e52541ea82f6e4413127acfae614269ce37fe2aa1c735f46a3f62": "tasks/fts-01b/solution/solve.sh",
+    "4f4dba667c419e785d494f1312ce6a88ffd015988a735cb9734df46e46d4ad68": "data/verification_manifest.json",
+    "56d9bdd9b56bb8f75e33ede7116c760d90dff03eaa024c47e6e10c7113be8549": "cases/fts_01b/negatives/__pycache__/fts_01b_neg_returns_before_sorting.cpython-314.pyc",
+    "56dcca263372bab71d868fcb16e4ca79fa72e05fd2ede4d329fe83b6f410ce96": "cases/fts_01b/test_fts_01b_grader.py",
+    "5c5d0d7edd781bfd5c028ae800bbf8a968929d8de5b1bf78ab5be786053af6d0": "tasks/fts-01b/tests/test_outputs.py",
+    "5ec68f2220bc4a6dff36f0986c14f822352e2558a3f5b0eb8bcff4fe3d92f0a2": "cases/fts_01b/negatives/fts_01b_neg_first_cumulative_empty.py",
+    "5ed37df6fd1dcffd45682aecc372bdafe0947b9b7c9abefaa300969b7571ae8f": "tasks/fts-01b/tests/test.sh",
+    "6c010a92c63d06fa860824dc9e29feeb5c2d001cce3969c1bca345fb43f3673f": "cases/fts_01b/negatives/__pycache__/fts_01b_neg_input_order.cpython-314.pyc",
+    "717cf88ccfbb5339185d9581a955e987ba5a5492f6d860ec824d9df2a1dc11fe": "tasks/fts-01b/solution/solve.py",
+    "76214a2b5b931881a85db8afaae84137e7803a0aee13ed3c7761b7bd5ecfb138": "cases/fts_01b/__pycache__/fts_01b_verifier.cpython-314.pyc",
+    "953a401fdb5ce24aba7b6abe75e9c91dcfdfc1fe93ca3bd35a025ef02401fd00": "tasks/fts-01b/tests/expected/visible/returns.csv",
+    "a29862e308cf5c66cb40c2e7ffbdedc9a79f5929fbeb5667b70e19bec00a0905": "cases/fts_01b/negatives/fts_01b_neg_returns_before_sorting.py",
+    "b2ac6b38f72105f4d4b5d50d2fa05af5e7b12c782388f41346ee57d4d569cb01": "cases/fts_01b/negatives/fts_01b_neg_cumsum.py",
+    "b68499d79114d4d233b2432d769f997a794e86dba4ab3fdaf806238fcbbda534": "tasks/fts-01b/tests/Dockerfile",
+    "b80fd2b31942f16b2a6efb72cc054c0f7faa40531cd4d9071864097a7f3175b0": "cases/fts_01b/__pycache__/test_fts_01b_grader.cpython-314.pyc",
+    "bd39b07009f3bcf3d96849de42817dfc64f7357c10028d0729e712c47f22ea91": "tasks/fts-01b/tests/hidden_1/prices.csv",
+    "d186bfff5e54af9744fbfdbbaa9f4aa87304d5536b957eb55ef37b3ccffee7c9": "data/manifest.json",
+    "d5efc03ffac057dfc993d9108dbd815617db82af1742b796c4298999c7fc9699": "cases/fts_01b/__pycache__/fts_01b_spec.cpython-314.pyc",
+    "e172c38aeea82537a7c2bed6a3250e4d8bc5c5b200003d0cc6f44aacf60c5ad4": "tasks/fts-01b/tests/tolerances.json",
+    "e51f386f2398507c793ca732ed55237dda25aececa46c5c202faf389e8a2c663": "tasks/fts-01b/tests/expected/hidden_1/returns.csv",
+    "e83002c039996a56c3fdde700f6bf1a77a041f84920f4f2c843eb881276b47e0": "cases/fts_01b/__pycache__/fts_01b_reference.cpython-314.pyc",
+    "e93ff3b611c9fb8977c0e9b5cd871af13ca3d7a20d8814bd45b90f820f873fe4": "cases/fts_01b/negatives/fts_01b_neg_input_order.py",
+    "ee38ca760af273143cb659b7c34c770f2b03923548d12b751d25b74a7cb96b42": "cases/fts_01b/fts_01b_data.py",
+    "f5c61446e7f42bd835a411b4b6cf9a9ace52d92d500f20e421039cfcd2a5f95e": "cases/fts_01b/__pycache__/fts_01b_data.cpython-314.pyc",
+    "f68921258c8ce39b834aa7246308cb23ddc924e153a8041a608d7d7750daa1c5": "cases/fts_01b/__pycache__/fts_01b_check.cpython-314.pyc",
+    "f830e8c77da598a2bb2b038df6578183cd3910f77385a515f15066bcf6b5f14f": "cases/fts_01b/negatives/__pycache__/fts_01b_neg_first_cumulative_empty.cpython-314.pyc"
+  },
+  "forbidden_dirs": [
+    "cases/fts_01b",
+    "data/fts_01b/expected",
+    "data/fts_01b/hidden_1"
+  ],
+  "forbidden_files": [
+    "data/manifest.json",
+    "data/verification_manifest.json"
+  ],
+  "image": "fts-01b__tjpkrbt__env-main:latest",
+  "image_id": "sha256:af94573257c7c35e8bf6a4df82eed74a609c2c9210248e3a5e947a1f07fb0951",
+  "layers": [
+    {
+      "layer": "blobs/sha256/48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6",
+      "n_files": 2676
+    },
+    {
+      "layer": "blobs/sha256/b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8",
+      "n_files": 202
+    },
+    {
+      "layer": "blobs/sha256/cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106",
+      "n_files": 1561
+    },
+    {
+      "layer": "blobs/sha256/226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13",
+      "n_files": 0
+    },
+    {
+      "layer": "blobs/sha256/a05d2f0da7346952e60ad00822de1d494f5617394b24f57ad89d6f5f56b70610",
+      "n_files": 1
+    },
+    {
+      "layer": "blobs/sha256/0464c906a676a08a4a6bbebfeedf0353f8b5999c20800586bef9c563f919895b",
+      "n_files": 10698
+    },
+    {
+      "layer": "blobs/sha256/ba0bdd718cc426b663e292faef0101dbb45898c2aa535c405921a08f1ca7e839",
+      "n_files": 12
+    },
+    {
+      "layer": "blobs/sha256/078bfc147be16459341332122d850d1257b7dc283163b5349b628afb6e72138c",
+      "n_files": 0
+    },
+    {
+      "layer": "blobs/sha256/a537e2f806dce1b35ab20ed2fd271603d0f8f6e72c920f6689c7c371ad144021",
+      "n_files": 4
+    },
+    {
+      "layer": "blobs/sha256/3930220f87cbcb460b83d7e275f52fc8c7aa22911d26eda3efb95aab995c46d4",
+      "n_files": 0
+    },
+    {
+      "layer": "blobs/sha256/4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "n_files": 0
+    }
+  ],
+  "matches": [],
+  "n_files": 15154,
+  "n_forbidden_hashes": 31,
+  "n_layers": 11,
+  "task_dir": "tasks/fts-01b"
+}

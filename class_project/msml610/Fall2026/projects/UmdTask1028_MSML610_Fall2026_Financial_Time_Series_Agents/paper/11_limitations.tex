@@ -1,0 +1,38 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Limitations and Future Work}
+\label{sec:limitations}
+% ============================================================================
+\subsection{Scope of inference}
+\label{sec:scope}
+The eight instances sample a small part of financial data science. The original plan
+included 12 cases and a backtesting family. The completed study did not evaluate
+backtesting. The planned historical comparison was deferred because a source satisfying
+the project's acquisition and reuse requirements was not established. No result in this
+paper measures performance on historical market observations.
+
+Earlier designs and some reference implementations were public before the main study.
+Agents received fresh synthetic instances and had no public network route during
+execution. These controls restrict direct access to the released answers. They cannot
+rule out prior familiarity with similar tasks. For the leakage-free feature engineering task, the unseen data used the same lags and rolling windows as the supplied data to keep the required column names consistent. It therefore does
+not demonstrate adaptation to a changed parameter set.
+
+% ============================================================================
+\subsection{External validity and replication}
+\label{sec:external}
+The study covers one quantized model and two attempts per configuration and task. Tool
+availability and response limits varied. There is little power to distinguish
+configurations with zero or one successful trial. The results are descriptive. A larger
+comparison should use additional independently generated instances, matched tool
+dependencies and more attempts before drawing population-level conclusions.
+
+A fresh export was verified on the original Mac using existing images. Building and
+running the full stack on a second machine remains unverified. The capped launcher is
+specific to macOS. Since sampling was unseeded, a new agent run may produce different
+files. The observed 48/48 agreement applies to regrading the saved submissions.
+
+Future studies could pair the synthetic controls with a single redistributable
+historical series over matching windows. Testing more than one model family under the
+same configurations would help investigate the extent to which failures depend on the
+model. Reporting diagnostics for hidden outputs would also show whether visible partial
+accuracy transfers to changed inputs.

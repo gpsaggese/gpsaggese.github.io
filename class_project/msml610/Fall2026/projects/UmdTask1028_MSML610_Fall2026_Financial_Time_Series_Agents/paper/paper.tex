@@ -1,0 +1,41 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+\input{papers/template/style.tex}
+\hypersetup{hidelinks,pdfauthor={Rushil Joshi},pdftitle={Benchmarking Data Science Agents on Financial Time Series Tasks}}
+\begin{document}
+\raggedbottom
+\title[Data Science Agents on Financial Time Series]{Benchmarking Data Science Agents on Financial Time Series Tasks}
+\author{Rushil Joshi}
+\date{18 December 2026}
+\begin{abstract}
+A data science agent can calculate returns correctly yet deliver a file that a
+downstream program cannot use. We evaluated Goose, OpenCode and OpenHands on eight
+synthetic financial time series tasks. Each framework used the same locally hosted
+language model (Qwen3 8B) and attempted every task twice. Two of 48 trials passed all mandatory checks
+(4.17\%). Neither success repeated. In 44 of 46 failed trials, the primary label
+concerned a missing submission, a violation of the output requirements or incomplete work at timeout.
+Only ten trials produced numerical values that could be compared with the reference on the input shown to the agent. Of 6,730 comparable values, 5,414
+matched the reference (80.45\%). These comparisons covered 21.1\% of expected values. One successful
+submission was graded after the agent reached its time limit. Counting all timeouts as
+failures reduces success to 1/48. Regrading saved submissions on the original machine
+reproduced all 48 rewards. These findings show why a financial benchmark should report
+the coverage of numerical checks alongside end-to-end success.
+\end{abstract}
+\maketitle
+\begin{center}\small University of Maryland, College Park \quad MSML610 \quad Fall 2026\end{center}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/01_introduction.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/02_related_work.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/03_formulation.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/04_benchmark.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/05_method.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/06_metrics.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/07_results.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/08_failure_analysis.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/09_discussion.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/10_reproducibility.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/11_limitations.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/12_conclusion.tex}
+\input{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/reference.tex}
+\end{document}

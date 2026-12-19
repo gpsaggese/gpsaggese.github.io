@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-05",
+  "rule": "R13: a configuration joins the cohort when one run on FTS-01A with the frozen task settings ends with a graded result, either reward (02.6, D38)",
+  "tasks_build": "r5 build of 2026-12-05, tasks tree_sha256 566572126e40356ae547e31a91b4930a8befe462e0f6be39da8d4031b36ec9e7",
+  "model": {
+    "name": "qwen3:8b",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "quantization": "Q4_K_M",
+    "context_length": 8192,
+    "server_version": "0.40.16",
+    "thinking": "off (reasoning_effort none on /v1/chat/completions)"
+  },
+  "targets": {
+    "A5": {
+      "config_file": "harbor/cohort/A5.json",
+      "framework": "goose",
+      "agent_version": "1.61.1",
+      "version_pinned": true,
+      "smoke_jobs": [
+        "toy.g2.A5",
+        "toy.g2.A5b"
+      ],
+      "feasibility_job": "fts01a.g2.A5",
+      "graded": true,
+      "reward": 0,
+      "rewards": {
+        "reward": 0,
+        "t1": 1,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 1
+      },
+      "exception": null,
+      "launcher_label": null,
+      "times_s": {
+        "environment_setup": 2.4,
+        "agent_setup": 12.7,
+        "agent_execution": 68.2,
+        "verifier": 21.6
+      },
+      "wall_s": 129.7,
+      "model_requests": 7,
+      "refused_requests": 0,
+      "prompt_tokens": 25713,
+      "completion_tokens": 512,
+      "model_requests_without_usage": 0,
+      "thinking_chars": 0,
+      "memory": {
+        "agent_container_peak": "180.9MiB / 2GiB",
+        "ollama_bytes": 6194766806,
+        "host_min_reclaimable_share": 0.0588
+      },
+      "gates": {
+        "model_requests_local": true,
+        "no_key_or_hosted_endpoint": true,
+        "thinking": "off",
+        "version_recorded": true,
+        "graded": true
+      },
+      "submitted_files": [
+        "/app/solution/solve.py",
+        "/app/output/returns.csv"
+      ],
+      "result": "qualified",
+      "failure_reason": "graded 0: wrote solve.py and returns.csv; returns.csv failed T2 (format), so T3 to T5 failed too; T6 passed"
+    },
+    "A6": {
+      "config_file": "harbor/cohort/A6.json",
+      "framework": "aider",
+      "agent_version": "aider 0.86.2",
+      "version_pinned": false,
+      "smoke_jobs": [
+        "toy.g2.A6"
+      ],
+      "feasibility_job": "fts01a.g2.A6",
+      "graded": true,
+      "reward": 0,
+      "rewards": {
+        "reward": 0,
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 1,
+        "t6": 0
+      },
+      "exception": null,
+      "launcher_label": null,
+      "times_s": {
+        "environment_setup": 5.0,
+        "agent_setup": 34.1,
+        "agent_execution": 149.9,
+        "verifier": 11.4
+      },
+      "wall_s": 228.8,
+      "model_requests": 4,
+      "refused_requests": 0,
+      "prompt_tokens": 7095,
+      "completion_tokens": 228,
+      "model_requests_without_usage": 1,
+      "thinking_chars": 0,
+      "memory": {
+        "agent_container_peak": "306.5MiB / 2GiB",
+        "ollama_bytes": 6194766806,
+        "host_min_reclaimable_share": 0.0573
+      },
+      "gates": {
+        "model_requests_local": true,
+        "no_key_or_hosted_endpoint": true,
+        "thinking": "off",
+        "version_recorded": true,
+        "graded": true
+      },
+      "submitted_files": [
+        "/app/solution/solve.py"
+      ],
+      "result": "qualified",
+      "failure_reason": "graded 0: wrote a solve.py that is correct on the hidden input (T5 passed) but never ran it, so /app/output/returns.csv was missing and T1 failed; T2 to T4 and T6 failed on the missing file"
+    },
+    "A7": {
+      "result": "not run",
+      "reason": "OpenHands install not approved; backup only (02.6)"
+    }
+  },
+  "notes": [
+    "Feasibility ran on the r5 build; the later grading change added the shared run budget, which FTS-01A does not use",
+    "The Mac slept during the toy.g2.A6 verifier; the main runs need the Mac kept awake",
+    "Host reclaimable memory fell to about 5.5% during runs, with no failure",
+    "FTS-01A predates D59: its T6 tests fail on a missing output without the 'output unusable:' prefix, so the collector would label A6 as financial_convention; FTS-01A gets the D59 precondition before the main runs"
+  ]
+}

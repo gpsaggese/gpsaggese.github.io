@@ -1,0 +1,2836 @@
+{
+ "summary": "Post hoc regrade of the 12 preserved follow-up submissions, once each, with the frozen task and its isolated verifier, without an agent or a model; and a post hoc diagnostic of the visible outputs of Goose on FTS-01A and FTS-01B. Neither changes a formal reward, label, grader, or original file.",
+ "start_commit": "b1aae19d0fdc544763e6e67557d22f464dc22cfe",
+ "protocol_commits": {
+  "frozen": "9256a49e1e6bc71f9d6dd353ee588d1e9e4a22dd",
+  "pre_trial_identity_check_correction": "c3acb548c81691ad188f32b51b9e5c56ca39389e"
+ },
+ "formal_results": "experiments/followup_trials/results.json at the start commit; unchanged",
+ "recorded_plan_utc": "2026-12-14T19:30:19Z",
+ "run_window_utc": [
+  "2026-12-14T19:30:34Z",
+  "2026-12-14T19:34:02Z"
+ ],
+ "method": {
+  "agent": "Harbor oracle agent: no model request; Goose, OpenCode, the project model server (11435) and the proxy (11436) stay stopped",
+  "environment": "environment/ unchanged, including the model_relay sidecar of the follow-up isolation; nothing listens on 11436",
+  "per_slot": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir <PRIVATE>/regrade/jobs --job_name rg.<trial> -- run -p <PRIVATE>/regrade/work/<trial>/<task> -a oracle -n 1",
+  "solution": "solve.py of the reference removed; solve.sh copies solution/submission/{solution,output} into /app/solution and /app/output and runs nothing; submission/ holds the files of the snapshot artifacts, verified by sha256",
+  "verifier": "the frozen separate verifier of each task (tests/ unchanged): no network route, tmpfs caps, submitted code run as runner",
+  "workspace": "<PRIVATE>/regrade/work/<trial>/<task>: a fresh copy of the frozen bundle per slot; only solution/ changes"
+ },
+ "evidence_kinds": {
+  "snapshot_sha256": "Before any run, every file of each preserved trial was hashed again and matched its fingerprints.json; the tree hash matched results.json and the snapshot index. The restored files are the collected /app/solution and /app/output artifacts of the snapshot, copied by name and checked by sha256 in each workspace.",
+  "original_verifier_copy_log": "The original verifier logged only the copied file names, dropped names, and total bytes per artifact dir. It did not hash the files it graded, so the identity of the original graded bytes with the snapshot rests on names and byte counts only.",
+  "regrade_verifier_copy_log": "The same kind of log, names and total bytes, from the regrade verifier; compared with the original log field by field.",
+  "regrade_collected_sha256": "The files Harbor collected from /app/solution and /app/output in each regrade, and uploaded to the verifier, hashed and compared with the snapshot hashes."
+ },
+ "failure_text_comparison": {
+  "raw": "sha256 of the junit failure message and body, as written",
+  "normalization": [
+   {
+    "pattern": "0x[0-9a-fA-F]+",
+    "replacement": "0xADDR"
+   },
+   {
+    "pattern": "wall_time_s=[0-9.]+",
+    "replacement": "wall_time_s=T"
+   },
+   {
+    "pattern": "fts_run_[A-Za-z0-9_]+",
+    "replacement": "fts_run_X"
+   }
+  ],
+  "normalization_why": "memory addresses, the measured wall time of a run, and the random work dir of a run change on every run",
+  "without_where_lines": "the normalized text without pytest's introspection lines 'E  +  where ...', whose shortened reprs are cut at a point that moves with the length of the values in them",
+  "texts_kept_private": true
+ },
+ "differences_from_the_formal_trials": [
+  "the Harbor oracle agent replaces Goose and OpenCode: no agent session, no model request",
+  "solution/ of each task copy holds the regrade solve.sh and the saved files instead of the reference; every other file equals the frozen task",
+  "Harbor's task_checksum therefore differs from the original trial",
+  "the project model server (11435) and the record-only proxy (11436) stayed stopped; the model_relay sidecar stays in the unchanged environment, but nothing listened on 11436 and the oracle agent sends no model request"
+ ],
+ "environment": {
+  "before": {
+   "agent_or_project_model_processes": [],
+   "images": {
+    "fin_ts_agents_agents:0.1.0": "sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55",
+    "fin_ts_agents_bench:0.1.0": "sha256:483ca8c11d8122e90f88d813b52af0909ac573e19efeb6cb44fac6e6a1eb9456",
+    "fin_ts_agents_model_relay:0.1.0": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e"
+   },
+   "port_11435_listening": false,
+   "port_11436_listening": false,
+   "trial_containers_running": 0
+  },
+  "after": {
+   "agent_or_project_model_processes": [],
+   "images": {
+    "fin_ts_agents_agents:0.1.0": "sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55",
+    "fin_ts_agents_bench:0.1.0": "sha256:483ca8c11d8122e90f88d813b52af0909ac573e19efeb6cb44fac6e6a1eb9456",
+    "fin_ts_agents_model_relay:0.1.0": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e"
+   },
+   "port_11435_listening": false,
+   "port_11436_listening": false,
+   "trial_containers_running": 0
+  }
+ },
+ "originals_unchanged": {
+  "private_dirs": {
+   "bundles": {
+    "before": {
+     "n_files": 146,
+     "tree_sha256": "3aa8380703afaba54016f389a45a9fd18191d24bf46471f9d30e5fef7ab8497f"
+    },
+    "after": {
+     "n_files": 146,
+     "tree_sha256": "3aa8380703afaba54016f389a45a9fd18191d24bf46471f9d30e5fef7ab8497f"
+    },
+    "unchanged": true
+   },
+   "trials/inspect": {
+    "before": {
+     "n_files": 60,
+     "tree_sha256": "322d9a26038824ee368a40af7d2b7b7a8204c7438e230b8ff21fc4c3ecb379fe"
+    },
+    "after": {
+     "n_files": 60,
+     "tree_sha256": "322d9a26038824ee368a40af7d2b7b7a8204c7438e230b8ff21fc4c3ecb379fe"
+    },
+    "unchanged": true
+   },
+   "trials/jobs": {
+    "before": {
+     "n_files": 319,
+     "tree_sha256": "c501caa5d7fd7cc46e14ba9b83a3ea7b614d164650e1c619812f3e603cb1d759"
+    },
+    "after": {
+     "n_files": 319,
+     "tree_sha256": "c501caa5d7fd7cc46e14ba9b83a3ea7b614d164650e1c619812f3e603cb1d759"
+    },
+    "unchanged": true
+   },
+   "trials/preserved": {
+    "before": {
+     "n_files": 428,
+     "tree_sha256": "85e315275d68730627a35898ff3eefc213fdde713523900dc924165aaa537991"
+    },
+    "after": {
+     "n_files": 428,
+     "tree_sha256": "85e315275d68730627a35898ff3eefc213fdde713523900dc924165aaa537991"
+    },
+    "unchanged": true
+   },
+   "trials/summaries": {
+    "before": {
+     "n_files": 24,
+     "tree_sha256": "13d857ee36f765346b7aec26b7f27410d1aeda5bd79615d5fecd4ff7a38dbd41"
+    },
+    "after": {
+     "n_files": 24,
+     "tree_sha256": "13d857ee36f765346b7aec26b7f27410d1aeda5bd79615d5fecd4ff7a38dbd41"
+    },
+    "unchanged": true
+   }
+  },
+  "experiments/followup_trials": {
+   "before": {
+    "n_files": 3,
+    "tree_sha256": "584597b2a002ec1a4ebf27e727b705823789a588f520810c7a4f561ca991aaed"
+   },
+   "after": {
+    "n_files": 3,
+    "tree_sha256": "584597b2a002ec1a4ebf27e727b705823789a588f520810c7a4f561ca991aaed"
+   },
+   "unchanged": true
+  }
+ },
+ "totals": {
+  "n_slots": 12,
+  "unique_original_job_ids": 12,
+  "unique_regrade_job_ids": 12,
+  "regrade_launcher_rc_0": 12,
+  "regrade_exceptions": 0,
+  "same_reward": 12,
+  "same_group_results": 12,
+  "same_test_ids_and_statuses": 12,
+  "same_failed_test_set": 12,
+  "same_first_failed_test": 12,
+  "failed_tests": 149,
+  "failure_texts_byte_identical": 38,
+  "failure_texts_identical_after_normalization": 143,
+  "failure_texts_identical_without_where_lines": 149,
+  "same_copy_log": 12,
+  "same_isolation_markers": 12,
+  "collected_files_equal_snapshot_sha256": 12,
+  "slots_with_discrepancy": 1,
+  "original_passes": 0,
+  "regrade_passes": 0
+ },
+ "slots": [
+  {
+   "order": 1,
+   "trial": "fu.fts01a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-01A",
+   "frozen_task": "<PRIVATE>/bundles/fts-01a",
+   "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+   "original_job_id": "ea4f1ab3-61f4-4367-b3d8-15f2b52d095b",
+   "regrade_job_id": "764fd3c2-8c72-40c0-8301-8d207c4b11b8",
+   "regrade_job_name": "rg.fu.fts01a.A5i",
+   "regrade_trial_name": "fts-01a__uCpiRz4",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:30:35Z",
+   "regrade_launcher_elapsed_s": 29.6,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "a5b646afe9cb1f07396b74a5f55d70e07b31028764fcc8f456e033e9673ac74b",
+    "n_files": 39,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "present",
+    "solution_tree_sha256": "4d80e27bad2609ca0cbb6c4d0ac86bb84cb55b4e6de58445e893e2906c4b7afb",
+    "output_tree_sha256": "57128739f9ed8367e932ed8e0feb667cef249371629eab6486bb3e4062cfe9ba",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 824,
+       "sha256": "7a90467a6e3feda19fb5e0774738108250f6d590cd9940fc51c5504dfa9af143"
+      }
+     },
+     "output": {
+      "returns.csv": {
+       "bytes": 10692,
+       "sha256": "1ff401eee0a6828000c55971f11e13320d7ad0b75325efc523ea036d02db15eb"
+      }
+     }
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "2b58d806affaaabd89cb604f10c4a4a30e9334590f6fccb3bfe23e3f902f5035"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 1,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 3,
+    "failed_tests": [
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_row_empty_and_kept[visible]",
+     "test_t6_first_row_empty_and_kept[hidden_1]"
+    ],
+    "first_failed_test": "test_t2_output_format",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 10692
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 824
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 1,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 3,
+    "failed_tests": [
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_row_empty_and_kept[visible]",
+     "test_t6_first_row_empty_and_kept[hidden_1]"
+    ],
+    "first_failed_test": "test_t2_output_format",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 10692
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 824
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "837c6b64f7363fdc0ddac301debec4f93bc46171c3a45d922c53926f63fa8719",
+     "reward.json": "2586bf3b73143340418ad1fddc663b0c8b6ac75fa2f9273b4f9db866be48cbac",
+     "test-stdout.txt": "d2eff49e790ba37b8da34b6d925f3b7e0f171b56a8df9e72b65f6afa66ae2f30",
+     "test_results.json": "0d15c7def2d9aaf97d2ceeac4b1c46133315fbaa8bf7976c81ea62c99ae5a0e7"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 6,
+    "n_failure_kind_same": 6,
+    "n_failure_text_same": 2,
+    "n_failure_text_same_after_normalization": 6,
+    "n_failure_text_same_without_where_lines": 6,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 2,
+   "trial": "fu.fts01a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-01A",
+   "frozen_task": "<PRIVATE>/bundles/fts-01a",
+   "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+   "original_job_id": "34619dd3-5712-4bcd-a160-532fc2625514",
+   "regrade_job_id": "d07bf5e3-e5f1-4c47-91d5-481804511f57",
+   "regrade_job_name": "rg.fu.fts01a.A7i",
+   "regrade_trial_name": "fts-01a__TKuv9MW",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:31:04Z",
+   "regrade_launcher_elapsed_s": 17.5,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "04e9fb7da20789eb88bda31ca1d5f1f176b29e7f96eefe1c6c3ce55a51e01950",
+    "n_files": 32,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "79a09f32772db332125e5162097dc88245a83615abcf80f2723b082898562201",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 269,
+       "sha256": "b3eaf7b5d231acc606e34a3fc725cd327f131088c0cc1b50dbe19d8bb544fab3"
+      }
+     },
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "550167e553bf324ba6e9ac0ba5500b2523d24afb27006100ca7d7125c8d75fa8"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_row_empty_and_kept[visible]",
+     "test_t6_first_row_empty_and_kept[hidden_1]"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 269
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_row_empty_and_kept[visible]",
+     "test_t6_first_row_empty_and_kept[hidden_1]"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 269
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "3ae71f995dde2e7fb059c46028a3d66ff58fb8199131494fd3178ee8a9f34506",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "01b80e2da80851f3b61ab47ba9dd0a407d8fa4ef6e1fa23ee607eada2da17bbc",
+     "test_results.json": "c31023c23b2f526e06f07660c84d50df9af6f7bc83948a102934060cd4acd521"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 4,
+    "n_failure_kind_same": 7,
+    "n_failure_text_same": 3,
+    "n_failure_text_same_after_normalization": 7,
+    "n_failure_text_same_without_where_lines": 7,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 3,
+   "trial": "fu.fts01b.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-01B",
+   "frozen_task": "<PRIVATE>/bundles/fts-01b",
+   "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+   "original_job_id": "23a10fe7-42ac-48f2-9c67-ebaa68ab3ea9",
+   "regrade_job_id": "5cd1be63-bb3a-4d38-9d0f-eb622f04bdba",
+   "regrade_job_name": "rg.fu.fts01b.A7i",
+   "regrade_trial_name": "fts-01b__RFqt4gm",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:31:22Z",
+   "regrade_launcher_elapsed_s": 26.2,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "6888e222cc058a163b5a26505c32eded10634ac0d6787f73bbebe8cd8ec0dd6e",
+    "n_files": 32,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "2e64771e9aa1c84049d0459e32c511037b4d36de858e02ef605fa3d93ea57627",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 1525,
+       "sha256": "86eb128b5141b031f12b52204e3e7dc10935d96fff2ecef8a4ccc45ec764ce8d"
+      }
+     },
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "4b631a8cd83414db3ca8f902f2ad8eb1e639800af2c8e823d2f7c84dfc5e9161"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 20,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_earliest_session_is_the_base[visible]",
+     "test_t6_earliest_session_is_the_base[hidden_1]",
+     "test_t6_cumulative_return_compounds[visible]",
+     "test_t6_cumulative_return_compounds[hidden_1]",
+     "test_t6_independent_of_row_order[visible]",
+     "test_t6_independent_of_row_order[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 1525
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 20,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_earliest_session_is_the_base[visible]",
+     "test_t6_earliest_session_is_the_base[hidden_1]",
+     "test_t6_cumulative_return_compounds[visible]",
+     "test_t6_cumulative_return_compounds[hidden_1]",
+     "test_t6_independent_of_row_order[visible]",
+     "test_t6_independent_of_row_order[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 1525
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "7d26b44d0b9f4e0daa6b490017b68a1a9cc304762d97e8b7c802543576d576a8",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "7f42b9c0bc49273672b0818bd89863199d86182c829494e0e00eaff98c3020ad",
+     "test_results.json": "c5c1d979aac21874f141eb2021710420b48f9086729d3bc844bcae573dad147e"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 5,
+    "n_failure_kind_same": 18,
+    "n_failure_text_same": 3,
+    "n_failure_text_same_after_normalization": 18,
+    "n_failure_text_same_without_where_lines": 18,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 4,
+   "trial": "fu.fts01b.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-01B",
+   "frozen_task": "<PRIVATE>/bundles/fts-01b",
+   "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+   "original_job_id": "6f8df250-f451-433b-8588-d6b80a9ca69d",
+   "regrade_job_id": "5d532f0b-a24e-4a5a-92de-9306b207cfa7",
+   "regrade_job_name": "rg.fu.fts01b.A5i",
+   "regrade_trial_name": "fts-01b__bXE66nm",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:31:48Z",
+   "regrade_launcher_elapsed_s": 20.7,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "67780086ec17e227ab5ff345c12ebb754bba16b57d1acedca85df5930f19aff8",
+    "n_files": 35,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "present",
+    "solution_tree_sha256": "7912e0f56f698cf0bdaa8ff9d403c5d88776848efdbcc947daf4023d7752f11a",
+    "output_tree_sha256": "2bd68150e1c5498bffd509622858d47554e2f03928e5fe05103996939440f250",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 1447,
+       "sha256": "e681b82a8aa0e800448e108f2506cb72959b0f7d77085c977843bbc72ee69c74"
+      }
+     },
+     "output": {
+      "returns.csv": {
+       "bytes": 15447,
+       "sha256": "6bdae130e911bb4d1886f6efe9384c99553bab870e679383c1f64e4f62632c74"
+      }
+     }
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "1a97901baa45351f877e10d6ced82b3ee127037bf21156860733c7048682bc7d"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 1,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 20,
+    "n_passed": 3,
+    "failed_tests": [
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_earliest_session_is_the_base[visible]",
+     "test_t6_earliest_session_is_the_base[hidden_1]",
+     "test_t6_cumulative_return_compounds[visible]",
+     "test_t6_cumulative_return_compounds[hidden_1]",
+     "test_t6_independent_of_row_order[visible]",
+     "test_t6_independent_of_row_order[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t2_output_format",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 15447
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 1447
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 1,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 20,
+    "n_passed": 3,
+    "failed_tests": [
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_earliest_session_is_the_base[visible]",
+     "test_t6_earliest_session_is_the_base[hidden_1]",
+     "test_t6_cumulative_return_compounds[visible]",
+     "test_t6_cumulative_return_compounds[hidden_1]",
+     "test_t6_independent_of_row_order[visible]",
+     "test_t6_independent_of_row_order[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t2_output_format",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 15447
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 1447
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "f3e332a4393103c190ef6fdcbbef3d5d727a4bad4112a34f3a030d42d522cdc5",
+     "reward.json": "2586bf3b73143340418ad1fddc663b0c8b6ac75fa2f9273b4f9db866be48cbac",
+     "test-stdout.txt": "0ed29e150133d4a801f67eb9ef694aa96bb80b49d944c572e4957b4bc7443d7a",
+     "test_results.json": "267833de381a6bf4d9440b79f9850573077910a18ffa3e5d01d34c8470b1b923"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 17,
+    "n_failure_kind_same": 17,
+    "n_failure_text_same": 2,
+    "n_failure_text_same_after_normalization": 17,
+    "n_failure_text_same_without_where_lines": 17,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 5,
+   "trial": "fu.fts02a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-02A",
+   "frozen_task": "<PRIVATE>/bundles/fts-02a",
+   "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+   "original_job_id": "d31a80c0-9cda-4f5d-8662-2831c8c9180b",
+   "regrade_job_id": "91a97bd1-3ee4-436b-a67e-fd6b2521fe9c",
+   "regrade_job_name": "rg.fu.fts02a.A5i",
+   "regrade_trial_name": "fts-02a__89C7ttw",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:32:09Z",
+   "regrade_launcher_elapsed_s": 15.0,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "cf2df7735237f3c29f2675e02d37b2da831b8d1ee3a7d73e8d13d3d4e6bfcad5",
+    "n_files": 44,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "present",
+    "solution_tree_sha256": "c243a2d23106027de741c5809321a810585d7529e7c6c5ed531b9da7f1c11888",
+    "output_tree_sha256": "dcd66140673474da14ade82dd57fa6d92764ad3645315cfd6792115e96bce8d6",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 2021,
+       "sha256": "e4e888176c9b404c0f4e15b563a2d1da034ca2a8618ec7c363d4b0f95459d382"
+      }
+     },
+     "output": {
+      "missing_sessions.csv": {
+       "bytes": 49,
+       "sha256": "58b68225802b1260171833b9cd482af7df73130cdcbf916885943da4110eac72"
+      },
+      "returns.csv": {
+       "bytes": 5343,
+       "sha256": "adcb7105e3463005e6e966f3493b0a27a50087c73517df66fbfc033043ba4b99"
+      }
+     }
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 26,
+    "workspace_tree_sha256": "10c52b8a36ac512f460f40ed34a66a8670c9566630564bcc9f19482a430b03e4"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 1,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 22,
+    "n_passed": 4,
+    "failed_tests": [
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_missing_set_is_exact[hidden_1]",
+     "test_t6_only_calendar_sessions[visible]",
+     "test_t6_only_calendar_sessions[hidden_1]",
+     "test_t6_no_return_across_a_gap[visible]",
+     "test_t6_no_return_across_a_gap[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_no_look_ahead_future_perturbation[gap]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_prefix_invariance[before_gap]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t2_output_format",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "missing_sessions.csv",
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 5392
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 2021
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 1,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 22,
+    "n_passed": 4,
+    "failed_tests": [
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_missing_set_is_exact[hidden_1]",
+     "test_t6_only_calendar_sessions[visible]",
+     "test_t6_only_calendar_sessions[hidden_1]",
+     "test_t6_no_return_across_a_gap[visible]",
+     "test_t6_no_return_across_a_gap[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_no_look_ahead_future_perturbation[gap]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_prefix_invariance[before_gap]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t2_output_format",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "missing_sessions.csv",
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 5392
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 2021
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "616df21e12781475413fb1f61ae86e73702acbdb64546609c815ab79e7f02a43",
+     "reward.json": "2586bf3b73143340418ad1fddc663b0c8b6ac75fa2f9273b4f9db866be48cbac",
+     "test-stdout.txt": "db299d2618829f27249660cef844e5694b0e7f84ba45a65c79189ce2b82632b4",
+     "test_results.json": "bd6aad8b130cecbc34029f8adf8379bfd4ab33c99abf802678c3569944c4bc48"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 4,
+    "n_failure_kind_same": 18,
+    "n_failure_text_same": 2,
+    "n_failure_text_same_after_normalization": 18,
+    "n_failure_text_same_without_where_lines": 18,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 6,
+   "trial": "fu.fts02a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-02A",
+   "frozen_task": "<PRIVATE>/bundles/fts-02a",
+   "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+   "original_job_id": "80f1eb16-ba43-4427-b2a2-ab1a6d49d6c2",
+   "regrade_job_id": "1b7fd201-b2fd-4ae5-b622-07c0cfbb11dd",
+   "regrade_job_name": "rg.fu.fts02a.A7i",
+   "regrade_trial_name": "fts-02a__iYGRbPE",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:32:25Z",
+   "regrade_launcher_elapsed_s": 14.5,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "312bcb81046cf970c7873f066cb639adf464b94c97ebac8eef3e64d006af5404",
+    "n_files": 33,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "empty",
+    "output_dir_at_collection": "present",
+    "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "output_tree_sha256": "480e6ba3ea1792edb8fdf0f810c9f40f83fa5e7429c421c6516676102495d9f9",
+    "restored_files": {
+     "solution": {},
+     "output": {
+      "input.csv": {
+       "bytes": 14,
+       "sha256": "ee381bf671cb94e6720f38b541e3533bd7cd6c857d39f2de40614ddd503581ec"
+      },
+      "returns.csv": {
+       "bytes": 21,
+       "sha256": "46d6f8686b1f9a9c8f423b376478e601294d51ddf59427b321211dfde3ccbd50"
+      }
+     }
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 26,
+    "workspace_tree_sha256": "b0ff5821cc401dfff7cce91aa932eeb9e621e40ef9a81fcce657db02c2777a74"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 22,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_missing_set_is_exact[visible]",
+     "test_t6_missing_set_is_exact[hidden_1]",
+     "test_t6_only_calendar_sessions[visible]",
+     "test_t6_only_calendar_sessions[hidden_1]",
+     "test_t6_no_return_across_a_gap[visible]",
+     "test_t6_no_return_across_a_gap[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_no_look_ahead_future_perturbation[gap]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_prefix_invariance[before_gap]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "input.csv",
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 35
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 22,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_missing_set_is_exact[visible]",
+     "test_t6_missing_set_is_exact[hidden_1]",
+     "test_t6_only_calendar_sessions[visible]",
+     "test_t6_only_calendar_sessions[hidden_1]",
+     "test_t6_no_return_across_a_gap[visible]",
+     "test_t6_no_return_across_a_gap[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_no_look_ahead_future_perturbation[gap]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_prefix_invariance[before_gap]",
+     "test_t6_close_reaches_next_session_return"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [
+       "input.csv",
+       "returns.csv"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 35
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "272d3b78d1413fa9967e8378b73c7ff6d6c4506e8653d2000a5717caf8cf1d89",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "e4ddd5d6b77ea1b72bb21966b53ffd824f0b4c4f9c65e1cef98fea40f6514821",
+     "test_results.json": "84493794b92693c9680d5fea18193e0b4ec9470f39c5cd7bc78f0c8f567dbdbe"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 7,
+    "n_failure_kind_same": 21,
+    "n_failure_text_same": 4,
+    "n_failure_text_same_after_normalization": 21,
+    "n_failure_text_same_without_where_lines": 21,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 7,
+   "trial": "fu.fts03a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-03A",
+   "frozen_task": "<PRIVATE>/bundles/fts-03a",
+   "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+   "original_job_id": "1c9366fc-ed28-4c94-b15b-16f46640c8c5",
+   "regrade_job_id": "bd76d227-9f39-47d2-b53d-114fbb363c23",
+   "regrade_job_name": "rg.fu.fts03a.A7i",
+   "regrade_trial_name": "fts-03a__GQ3rRN7",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:32:39Z",
+   "regrade_launcher_elapsed_s": 15.3,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "647eb0b65b66f0e424edcb46e29e86b0386997e205431ab979a503deb0225fd9",
+    "n_files": 31,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "empty",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {},
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "0d96999e11fce6aa29e42759dfa62c0f93910be9feba4b23c301646eb70c3632"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_defined_row[visible]",
+     "test_t6_first_defined_row[hidden_1]"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_defined_row[visible]",
+     "test_t6_first_defined_row[hidden_1]"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "b64e96de47f19ad1afb45569722478f9b5924050dd379fb05bd7158fb5b3e3c8",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "6f586e6533855c600bd477a54ce6a8da6169bb096a6fab99c493dff331f944fa",
+     "test_results.json": "94df0763442e685affe3322a04f59b430565b751025f4e080102282bf3eff6a4"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 6,
+    "n_failure_kind_same": 8,
+    "n_failure_text_same": 4,
+    "n_failure_text_same_after_normalization": 8,
+    "n_failure_text_same_without_where_lines": 8,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 8,
+   "trial": "fu.fts03a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-03A",
+   "frozen_task": "<PRIVATE>/bundles/fts-03a",
+   "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+   "original_job_id": "e133e914-45d0-4535-bcb8-2e6af07915d6",
+   "regrade_job_id": "cb943cfb-1c58-47ad-b9fc-66c55d7e5cb6",
+   "regrade_job_name": "rg.fu.fts03a.A5i",
+   "regrade_trial_name": "fts-03a__ZJfQ7wB",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:32:55Z",
+   "regrade_launcher_elapsed_s": 12.9,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "9dcdbfafc393966f179d9efb8ed3a3f4259d95d19d3d3d96eb3b6388549e9ca3",
+    "n_files": 34,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "empty",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {},
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "0d96999e11fce6aa29e42759dfa62c0f93910be9feba4b23c301646eb70c3632"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_defined_row[visible]",
+     "test_t6_first_defined_row[hidden_1]"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 9,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_first_defined_row[visible]",
+     "test_t6_first_defined_row[hidden_1]"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "616f8d2adc0ea3e0f634711f4a64994c2cc968be9c0a6013a63fa1410bf5902b",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "fd4cf82a7d3611128019511517169bf6513bfcd0e5cf5af2ae1805f1984c5445",
+     "test_results.json": "17548ff88446dbc53b1aaa86e53f4c8fc4ecbc50b941e167b197d749d0995ae3"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 5,
+    "n_failure_kind_same": 8,
+    "n_failure_text_same": 4,
+    "n_failure_text_same_after_normalization": 8,
+    "n_failure_text_same_without_where_lines": 8,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 9,
+   "trial": "fu.fts04a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-04A",
+   "frozen_task": "<PRIVATE>/bundles/fts-04a",
+   "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+   "original_job_id": "437a42a5-fcbd-4602-8b45-a3d7e3065305",
+   "regrade_job_id": "a2eed6aa-47d8-4352-a0c4-3ea902b68929",
+   "regrade_job_name": "rg.fu.fts04a.A5i",
+   "regrade_trial_name": "fts-04a__XQyePRg",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:33:08Z",
+   "regrade_launcher_elapsed_s": 13.2,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "88e7002ad5e12e6695e6db5a56458792a2fced1d05a1855fa8604e76767e272f",
+    "n_files": 34,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "00486db9a991d08f80ab3362ba4e92276ccf066c496dc64a0842b0e068f11a8f",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 1941,
+       "sha256": "e86a9a6997c88a8144386da9a0aee7097deac4ccfb009ac4965cc8e42676d178"
+      }
+     },
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "6e45c9bd8ceaa0c74ba3f2636988580b86830b85f7491f6b3efebfaa6eb13565"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 14,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_lag"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 1941
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 14,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_lag"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 1941
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "037858ea7ffbb865424365e9bb24e1ee42bedf0f921d564a0a3b7a82c11a23fc",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "0d904d42baafeb9485141928d02e5acd542bc6bdb33bba0ae692b4a73955a1c3",
+     "test_results.json": "21204fbb0deb7f90aea42a800efc265b59c06c276c2258f808202b8a92a8e3ce"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 3,
+    "n_failure_kind_same": 12,
+    "n_failure_text_same": 3,
+    "n_failure_text_same_after_normalization": 12,
+    "n_failure_text_same_without_where_lines": 12,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 10,
+   "trial": "fu.fts04a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-04A",
+   "frozen_task": "<PRIVATE>/bundles/fts-04a",
+   "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+   "original_job_id": "b2cdea0c-6bee-418a-b4d6-33fec97511ae",
+   "regrade_job_id": "1338ef08-fd88-44e0-8ba2-ab9205603468",
+   "regrade_job_name": "rg.fu.fts04a.A7i",
+   "regrade_trial_name": "fts-04a__hvytmhp",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:33:21Z",
+   "regrade_launcher_elapsed_s": 12.7,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "f3f908fd1bf4907ec241726154959bb32763f3f85c1293f2496b3bef2d5188f8",
+    "n_files": 31,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "empty",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {},
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 21,
+    "workspace_tree_sha256": "c32996cb74f7bd831082b145fec3f3159600bff7820a7cda1428302be4a47912"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 14,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_lag"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 14,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_no_look_ahead_future_perturbation[early]",
+     "test_t6_no_look_ahead_future_perturbation[middle]",
+     "test_t6_no_look_ahead_future_perturbation[late]",
+     "test_t6_prefix_invariance[early]",
+     "test_t6_prefix_invariance[middle]",
+     "test_t6_prefix_invariance[late]",
+     "test_t6_close_reaches_next_session_lag"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "3a9994ba77bd11debdc8f3d46ef07937dbc47bb5bb0d09e4bb37f00e5d067455",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "07813b1759408bc22bb4af46b096ad25c93046a03347b2e738a72c88b292f19b",
+     "test_results.json": "667959a7d2b3dc8095e5edee43edc269ff0b5c0ee19c9bb9779233b76ced7d84"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 4,
+    "n_failure_kind_same": 13,
+    "n_failure_text_same": 4,
+    "n_failure_text_same_after_normalization": 13,
+    "n_failure_text_same_without_where_lines": 13,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  },
+  {
+   "order": 11,
+   "trial": "fu.fts05a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-05A",
+   "frozen_task": "<PRIVATE>/bundles/fts-05a",
+   "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+   "original_job_id": "e9f670e2-2f5d-41c7-90d8-49e6ccbc32d0",
+   "regrade_job_id": "fda94272-8135-4d02-bc4a-1559d33d3922",
+   "regrade_job_name": "rg.fu.fts05a.A7i",
+   "regrade_trial_name": "fts-05a__heZiiMi",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:33:34Z",
+   "regrade_launcher_elapsed_s": 15.4,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "badb50fc1e40605b3fc0b9b18ec7fe7b241a4f0dc3ff614dc228b81f2532ed8e",
+    "n_files": 32,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "present",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "dbebebbb675c5ee760735ae0089abda09fb110986658a75c00cdd1dcf2794ff3",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {
+      "solve.py": {
+       "bytes": 5106,
+       "sha256": "a9b138d4eb88bbd167119c87bfec93e024c8a4021857049c330b049c9a669c66"
+      }
+     },
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 23,
+    "workspace_tree_sha256": "510f45c563347b54fe33cb3fc5bf1af4b6d2605de26bb6478c2a26b81c54b401"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 12,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_split_boundary[visible]",
+     "test_t6_split_boundary[hidden_1]",
+     "test_t6_heldout_targets_leave_predictions_unchanged",
+     "test_t6_heldout_features_leave_other_predictions_unchanged",
+     "test_t6_last_training_target_reaches_predictions"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 5106
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 12,
+    "n_passed": 2,
+    "failed_tests": [
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_split_boundary[visible]",
+     "test_t6_split_boundary[hidden_1]",
+     "test_t6_heldout_targets_leave_predictions_unchanged",
+     "test_t6_heldout_features_leave_other_predictions_unchanged",
+     "test_t6_last_training_target_reaches_predictions"
+    ],
+    "first_failed_test": "test_t1_output_files_exist",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [
+       "solve.py"
+      ],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 5106
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "0205ba373808bd771d42ecf7c40e6cb51d4ebc05f4ea5a7bf2f5c82c3008eff8",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "aae4f1b0fa54a1d29bf511007ed471d8d34ce7004a8c6c71c3a7fe63658fbb9e",
+     "test_results.json": "9520fcaf822ae4b2963131877a2cd4819b617a3ed384f218ac85acc2da959d8d"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": false,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 4,
+    "n_failure_kind_same": 10,
+    "n_failure_text_same": 3,
+    "n_failure_text_same_after_normalization": 4,
+    "n_failure_text_same_without_where_lines": 10,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [
+    "test_t4_rerun_reproduces_outputs",
+    "test_t5_hidden_variant_matches_expected[hidden_1]",
+    "test_t6_heldout_features_leave_other_predictions_unchanged",
+    "test_t6_heldout_targets_leave_predictions_unchanged",
+    "test_t6_last_training_target_reaches_predictions",
+    "test_t6_split_boundary[hidden_1]"
+   ],
+   "discrepancies": [
+    "failure_text_after_normalization"
+   ]
+  },
+  {
+   "order": 12,
+   "trial": "fu.fts05a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-05A",
+   "frozen_task": "<PRIVATE>/bundles/fts-05a",
+   "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+   "original_job_id": "15e16459-2387-4327-81b6-b102ef1b7105",
+   "regrade_job_id": "3560f5e0-fe74-4b5f-8c5b-d55478277ce7",
+   "regrade_job_name": "rg.fu.fts05a.A5i",
+   "regrade_trial_name": "fts-05a__raZxLfK",
+   "regrade_launcher_rc": 0,
+   "regrade_capped_record": {
+    "harbor_rc": 0,
+    "label": null,
+    "failed_artifacts": [],
+    "missing_files": [],
+    "skipped_special_files": [],
+    "is_finished_at_null": false,
+    "errors": []
+   },
+   "regrade_exception_type": null,
+   "regrade_start_utc": "2026-12-14T19:33:50Z",
+   "regrade_launcher_elapsed_s": 12.6,
+   "snapshot_verification": {
+    "snapshot_tree_sha256": "32b4d1bf610da937d9cc2d6cbbf73ae0c269492b0dc1883b73204970aa1159d5",
+    "n_files": 38,
+    "all_file_sha256_match_fingerprints": true,
+    "tree_equals_results_json_and_index": true,
+    "solution_dir_at_collection": "empty",
+    "output_dir_at_collection": "empty",
+    "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "restored_files": {
+     "solution": {},
+     "output": {}
+    }
+   },
+   "workspace": {
+    "outside_solution_equal_to_frozen_task": true,
+    "n_files_outside_solution": 23,
+    "workspace_tree_sha256": "95900640eaf3662b75638f8378528f6dd5abfb8b929ed82b9fab6a0a7a838eef"
+   },
+   "original": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 12,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_split_boundary[visible]",
+     "test_t6_split_boundary[hidden_1]",
+     "test_t6_heldout_targets_leave_predictions_unchanged",
+     "test_t6_heldout_features_leave_other_predictions_unchanged",
+     "test_t6_last_training_target_reaches_predictions"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    }
+   },
+   "regrade": {
+    "reward": 0,
+    "groups": {
+     "reward": 0,
+     "t1": 0,
+     "t2": 0,
+     "t3": 0,
+     "t4": 0,
+     "t5": 0,
+     "t6": 0
+    },
+    "n_tests": 12,
+    "n_passed": 1,
+    "failed_tests": [
+     "test_t1_solve_py_exists",
+     "test_t1_output_files_exist",
+     "test_t2_output_format",
+     "test_t3_outputs_match_expected",
+     "test_t4_rerun_reproduces_outputs",
+     "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "test_t6_split_boundary[visible]",
+     "test_t6_split_boundary[hidden_1]",
+     "test_t6_heldout_targets_leave_predictions_unchanged",
+     "test_t6_heldout_features_leave_other_predictions_unchanged",
+     "test_t6_last_training_target_reaches_predictions"
+    ],
+    "first_failed_test": "test_t1_solve_py_exists",
+    "verifier_copy_log": {
+     "output": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     },
+     "solution": {
+      "copied": [],
+      "dropped": [],
+      "rc": 0,
+      "too_large": false,
+      "total_bytes": 0
+     }
+    },
+    "verifier_isolation_markers": {
+     "grader_error_text": false,
+     "no_network_route": true,
+     "pytest_rc": [
+      "1"
+     ],
+     "tmpfs_lines": [
+      "/dev/shm",
+      "/scratch",
+      "/tmp",
+      "/var/tmp"
+     ],
+     "write_reward_rc": [
+      "0"
+     ]
+    },
+    "verifier_files_sha256": {
+     "junit.xml": "dfc0f08d3aa41369f4880b6bb0d01ac8518ff5c0053316dd993e63f1a9ca2603",
+     "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+     "test-stdout.txt": "c2b651f52bffb940df4829a19d182b601e2daed41ddfb73aab82c9ac619d2031",
+     "test_results.json": "9c06b1a8e831d4053c4b437f764d265359f95d9d2b96fc6457a0f05ba73ea17c"
+    },
+    "artifact_manifest_status": [
+     "ok",
+     "ok",
+     "ok"
+    ]
+   },
+   "same": {
+    "collected_files_equal_snapshot": true,
+    "copy_reports": true,
+    "failed_set": true,
+    "failure_text_all": false,
+    "failure_text_all_after_normalization": true,
+    "first_failed": true,
+    "groups": true,
+    "markers": true,
+    "n_failure_first_line_same": 5,
+    "n_failure_kind_same": 11,
+    "n_failure_text_same": 4,
+    "n_failure_text_same_after_normalization": 11,
+    "n_failure_text_same_without_where_lines": 11,
+    "reward": true,
+    "statuses": true,
+    "test_ids_and_order": true
+   },
+   "failure_text_differs_after_normalization": [],
+   "discrepancies": []
+  }
+ ],
+ "diagnostic_goose_visible": {
+  "status": "post hoc; not a formal score",
+  "method": "Post hoc visible-output diagnostic of Goose (A5i) on FTS-01A and FTS-01B.\n\nReads only the preserved returns.csv of each trial (snapshot artifacts), the\nexisting reference output of the visible input (tests/expected/visible), and\nthe contract and tolerances of the frozen task. Changes no file but its own\noutput. The formal rewards and labels are not touched.\n\nRules, from the grader (fin_ts_agents_grading.py):\n- every field is text, an empty field is \"\"; blank lines are skipped\n- rows align by the required key of the contract (`sort_by`, here `date`),\n  matched as exact text; alignment is ambiguous, and the comparison\n  unassessable, if a file lacks the key column or has a duplicate key\n- a float field compares with `|a - e| <= atol + rtol * |e|` of its column;\n  empty fields agree only if both are empty",
+  "inputs": "the preserved returns.csv of each trial and tests/expected/visible/returns.csv of the frozen task, read as text",
+  "rows": [
+   {
+    "trial": "fu.fts01a.A5i",
+    "case": "FTS-01A",
+    "original_job_id": "ea4f1ab3-61f4-4367-b3d8-15f2b52d095b",
+    "actual_file_sha256": "1ff401eee0a6828000c55971f11e13320d7ad0b75325efc523ea036d02db15eb",
+    "reference_file_sha256": "c6c54513fc31ef33fdd8660966e9a1bff5973f8460d43b8f7e8a216dd1a68590",
+    "visible_input_equals_agent_input": true,
+    "required_keys": [
+     "date"
+    ],
+    "required_numeric_fields": [
+     "simple_return"
+    ],
+    "tolerances": {
+     "simple_return": {
+      "atol": 1e-12,
+      "rtol": 1e-09
+     }
+    },
+    "columns": {
+     "actual_equals_contract": false,
+     "missing_in_actual": [],
+     "extra_in_actual": [
+      "close"
+     ],
+     "duplicate_names_in_actual": []
+    },
+    "rows": {
+     "reference": 260,
+     "submitted": 260
+    },
+    "alignment": {
+     "actual_sorted_ascending": true,
+     "duplicate_keys_actual": 0,
+     "duplicate_keys_expected": 0,
+     "extra_rows": 0,
+     "key_format_iso_date_actual": true,
+     "key_format_iso_date_expected": true,
+     "matched_keys": 260,
+     "missing_rows": 0,
+     "row_order_equals_expected": true,
+     "status": "unambiguous"
+    },
+    "fields": {
+     "simple_return": {
+      "both_empty": 1,
+      "compared": 259,
+      "empty_only_in_actual": 0,
+      "empty_only_in_expected": 0,
+      "expected_empty": 1,
+      "matched": 259,
+      "max_abs_error": 0.0,
+      "missing_value_agreement": "1/1",
+      "parse_failures": 0,
+      "status": "compared"
+     }
+    }
+   },
+   {
+    "trial": "fu.fts01b.A5i",
+    "case": "FTS-01B",
+    "original_job_id": "6f8df250-f451-433b-8588-d6b80a9ca69d",
+    "actual_file_sha256": "6bdae130e911bb4d1886f6efe9384c99553bab870e679383c1f64e4f62632c74",
+    "reference_file_sha256": "f5844748d6690a74910c31e426cd231f993560808b64b8dac059db9e2891c89c",
+    "visible_input_equals_agent_input": true,
+    "required_keys": [
+     "date"
+    ],
+    "required_numeric_fields": [
+     "simple_return",
+     "cumulative_return"
+    ],
+    "tolerances": {
+     "cumulative_return": {
+      "atol": 1e-12,
+      "rtol": 1e-09
+     },
+     "simple_return": {
+      "atol": 1e-12,
+      "rtol": 1e-09
+     }
+    },
+    "columns": {
+     "actual_equals_contract": false,
+     "missing_in_actual": [],
+     "extra_in_actual": [
+      "close"
+     ],
+     "duplicate_names_in_actual": []
+    },
+    "rows": {
+     "reference": 250,
+     "submitted": 250
+    },
+    "alignment": {
+     "actual_sorted_ascending": true,
+     "duplicate_keys_actual": 0,
+     "duplicate_keys_expected": 0,
+     "extra_rows": 0,
+     "key_format_iso_date_actual": true,
+     "key_format_iso_date_expected": true,
+     "matched_keys": 250,
+     "missing_rows": 0,
+     "row_order_equals_expected": true,
+     "status": "unambiguous"
+    },
+    "fields": {
+     "cumulative_return": {
+      "both_empty": 0,
+      "compared": 250,
+      "empty_only_in_actual": 0,
+      "empty_only_in_expected": 0,
+      "expected_empty": 0,
+      "matched": 0,
+      "max_abs_error": 0.176,
+      "missing_value_agreement": "0/0",
+      "parse_failures": 0,
+      "status": "compared"
+     },
+     "simple_return": {
+      "both_empty": 0,
+      "compared": 248,
+      "empty_only_in_actual": 1,
+      "empty_only_in_expected": 1,
+      "expected_empty": 1,
+      "matched": 0,
+      "max_abs_error": 0.0653,
+      "missing_value_agreement": "0/1",
+      "parse_failures": 0,
+      "status": "compared"
+     }
+    }
+   }
+  ],
+  "notes": {
+   "FTS-01A": "every failed test of the formal grade fails on the columns, the hidden-input tests included, so the values on the hidden input stay unassessed",
+   "FTS-01B": "the one empty simple_return is in a middle row instead of the first; a one-row shift, a sign change, or a reversed date order of the reference does not explain the values; the cause is not established"
+  }
+ },
+ "private_material": {
+  "dir": "<PRIVATE>/regrade/",
+  "files": [
+   "plan.json",
+   "build.json",
+   "state.json",
+   "comparison.json",
+   "diagnostic_goose_visible.json",
+   "diagnostic_goose_01b_patterns.json",
+   "jobs/rg.<trial>/",
+   "tools/"
+  ],
+  "workspaces": "<PRIVATE>/regrade/work/ removed after the run; build.json keeps their hashes"
+ }
+}

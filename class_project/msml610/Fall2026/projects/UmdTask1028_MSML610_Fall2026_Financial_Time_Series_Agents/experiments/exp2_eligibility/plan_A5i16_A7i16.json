@@ -1,0 +1,26 @@
+{
+ "purpose": "Experiment 2 final overnight Phase 2: requalification of A5i (Goose v1.61.1) and A7i (OpenCode 1.19.6) on qwen3:8b at the common 16,384-token context that the user approved on 2026-12-18, recorded before the jobs",
+ "recorded_at_utc": "2026-12-18T08:00:58Z",
+ "code_head": "d0432a5cb949c6f9171bff9c9b3dc031267f7824",
+ "label": "qualification jobs: outside every research metric, rate, and denominator; no financial task",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso_v2 (agent image fin_ts_agents_agents:0.2.0), the task of A8 and A8b",
+ "jobs_allowed": "one qualification job per configuration (qual.A5i16, qual.A7i16), authorized by the user on 2026-12-18",
+ "criteria": "C1 to C4 exactly as in experiments/exp2_eligibility/plan.json",
+ "additional_checks": {
+  "model_identity": "the project server lists qwen3:8b with digest 500a1f067a9f... and weights sha256:a3de86cd...",
+  "context": "the server runs with OLLAMA_CONTEXT_LENGTH=16384 and loads qwen3:8b with -c 16384 (server log)",
+  "instruction_delivery": "the first model request holds the whole 235-token instruction: its prompt tokens exceed the framework overhead plus the instruction and stay below 16384",
+  "thinking": "every request carries reasoning_effort none and every response has 0 thinking chars",
+  "output_limit": "A5i16 sends none; A7i16 sends 2048 (as in A5i, A7i)",
+  "sampling": "no request sends temperature or top_p unless the framework already did so in Experiment 1; any sent field is recorded",
+  "destination": "every request goes to the proxy on 11436 and names qwen3:8b",
+  "memory": "ollama ps size and host memory sampled by the runner",
+  "stability": "no crash of the server or the agent container"
+ },
+ "verdict_rule": "eligible only if C1 to C4 are all demonstrated; extra checks are recorded, and a failed thinking or delivery check is a configuration limitation, not a financial result; a framework that fails only through a demonstrated setup problem keeps its 8,192 qualification for a documented fallback",
+ "not_allowed": "tuning any setting on a financial task outcome; a second job per configuration unless the first fails for a confirmed infrastructure reason",
+ "configs": [
+  "experiments/exp2_eligibility/A5i16.json",
+  "experiments/exp2_eligibility/A7i16.json"
+ ]
+}

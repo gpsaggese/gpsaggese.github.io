@@ -1,0 +1,2 @@
+image=fts-01b__tjpkrbt__env-main:latest image_id=sha256:af94573257c7c35e8bf6a4df82eed74a609c2c9210248e3a5e947a1f07fb0951 layers=11 files=15154 forbidden_hashes=31 matches=0
+scan rc=0

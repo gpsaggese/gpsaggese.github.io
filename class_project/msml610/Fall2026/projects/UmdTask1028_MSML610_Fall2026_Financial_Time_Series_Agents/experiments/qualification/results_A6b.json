@@ -1,0 +1,83 @@
+{
+  "recorded_at_utc": "2026-12-11T21:06:00+00:00",
+  "plan": "experiments/qualification/plan_A6b.json",
+  "config": "experiments/qualification/A6b.json",
+  "framework": "Aider",
+  "config_id": "A6b",
+  "version": "0.86.2",
+  "model": "openai/qwen3:8b",
+  "job_name": "qual.A6b",
+  "harbor_job_id": "b0876e19-291b-4888-8863-01ab974360e7",
+  "trial": "qual_exec__RFNR2gn",
+  "exception_info": null,
+  "agent_phase_utc": [
+    "2026-12-11T21:03:31.090960Z",
+    "2026-12-11T21:04:30.424204Z"
+  ],
+  "verifier_start_utc": "2026-12-11T21:04:35.861996Z",
+  "change_applied": "the --ae AIDER_FILE=/app/solution/compute.py is in the Harbor arguments and in the env of the Aider process (runner process scan)",
+  "model_contact": [
+    {
+      "time_utc": "2026-12-11T21:03:35.092Z",
+      "status": 200,
+      "model": "qwen3:8b",
+      "n_messages": 10,
+      "content_chars": 933
+    },
+    {
+      "time_utc": "2026-12-11T21:04:02.273Z",
+      "status": 200,
+      "model": "qwen3:8b",
+      "n_messages": 12,
+      "content_chars": 934
+    },
+    {
+      "time_utc": "2026-12-11T21:04:21.282Z",
+      "status": 200,
+      "model": "qwen3:8b",
+      "n_messages": 2,
+      "content_chars": 53
+    },
+    {
+      "time_utc": "2026-12-11T21:04:22.841Z",
+      "status": 200,
+      "model": "qwen3:8b",
+      "n_messages": 2,
+      "content_chars": 81
+    }
+  ],
+  "observed_actions": [
+    "startup: Aider printed \"Creating empty file /app/solution/compute.py\" and \"Added solution/compute.py to the chat.\"",
+    "model reply 1: a whole-file version of solution/compute.py; it also named input/numbers.txt",
+    "Aider asked \"Add file to the chat?\" for input/numbers.txt; --yes answered y; Aider sent the request again",
+    "model reply 2: the same script, with a typo of reply 1 fixed",
+    "Aider committed the empty file (e37dcc6), applied the edit to solution/compute.py, and committed it (213a5d4); the 2 short requests are its commit messages",
+    "the run ended; no reply had a shell command, no \"Run shell command?\" prompt appeared, and no Python ran"
+  ],
+  "artifacts_app": [
+    "solution/compute.py"
+  ],
+  "tests": {
+    "test_outputs::test_t1_script_exists": "passed",
+    "test_outputs::test_t1_result_exists": "failed",
+    "test_outputs::test_t2_result_format": "failed",
+    "test_outputs::test_t3_count_and_sum": "failed",
+    "test_outputs::test_t4_checksum": "failed"
+  },
+  "criterion": {
+    "agent_wrote_script": true,
+    "agent_ran_python_in_agent_phase": false,
+    "correct_output_file": false
+  },
+  "status": "not qualified",
+  "last_observed_step": "Aider applied the model edit to /app/solution/compute.py and committed it as 213a5d4; then the one-message run ended",
+  "cause_of_no_execution": {
+    "label": "unknown",
+    "observed": "neither model reply proposed a shell command, so the run never reached the point where Aider runs one",
+    "not_settled": [
+      "whether Aider with --yes would run a proposed shell command: the risk recorded before the run stays untested",
+      "whether the system prompt of this run invited shell commands: the proxy log records no message text"
+    ]
+  },
+  "not_done": "nobody ran the submitted script: the verifier reads the artifacts only, and I did not run it"
+}

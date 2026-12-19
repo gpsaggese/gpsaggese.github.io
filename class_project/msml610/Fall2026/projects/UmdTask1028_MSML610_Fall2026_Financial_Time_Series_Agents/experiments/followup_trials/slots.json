@@ -1,0 +1,273 @@
+{
+  "protocol": "experiments/followup_protocol/protocol.md",
+  "protocol_commit": "c3acb548c81691ad188f32b51b9e5c56ca39389e",
+  "recorded_before_trial_1_utc": "2026-12-14T03:19:55Z",
+  "private_dirs": "<PRIVATE>/trials/jobs, <PRIVATE>/trials/summaries, <PRIVATE>/trials/inspect",
+  "slots": [
+    {
+      "order": 1,
+      "trial": "fu.fts01a.A5i",
+      "task": "fts-01a",
+      "config": "A5i",
+      "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts01a.A5i",
+          "started_utc": "2026-12-14T03:19:55Z",
+          "finished_utc": "2026-12-14T03:22:00Z",
+          "runner_rc": 0,
+          "harbor_job_id": "ea4f1ab3-61f4-4367-b3d8-15f2b52d095b",
+          "exception_type": null,
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 2,
+      "trial": "fu.fts01a.A7i",
+      "task": "fts-01a",
+      "config": "A7i",
+      "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts01a.A7i",
+          "started_utc": "2026-12-14T03:22:00Z",
+          "finished_utc": "2026-12-14T03:32:31Z",
+          "runner_rc": 0,
+          "harbor_job_id": "34619dd3-5712-4bcd-a160-532fc2625514",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 3,
+      "trial": "fu.fts01b.A7i",
+      "task": "fts-01b",
+      "config": "A7i",
+      "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts01b.A7i",
+          "started_utc": "2026-12-14T03:32:32Z",
+          "finished_utc": "2026-12-14T03:43:00Z",
+          "runner_rc": 0,
+          "harbor_job_id": "23a10fe7-42ac-48f2-9c67-ebaa68ab3ea9",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 4,
+      "trial": "fu.fts01b.A5i",
+      "task": "fts-01b",
+      "config": "A5i",
+      "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts01b.A5i",
+          "started_utc": "2026-12-14T03:43:00Z",
+          "finished_utc": "2026-12-14T03:44:40Z",
+          "runner_rc": 0,
+          "harbor_job_id": "6f8df250-f451-433b-8588-d6b80a9ca69d",
+          "exception_type": null,
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 5,
+      "trial": "fu.fts02a.A5i",
+      "task": "fts-02a",
+      "config": "A5i",
+      "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts02a.A5i",
+          "started_utc": "2026-12-14T03:44:40Z",
+          "finished_utc": "2026-12-14T03:55:04Z",
+          "runner_rc": 0,
+          "harbor_job_id": "d31a80c0-9cda-4f5d-8662-2831c8c9180b",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 6,
+      "trial": "fu.fts02a.A7i",
+      "task": "fts-02a",
+      "config": "A7i",
+      "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts02a.A7i",
+          "started_utc": "2026-12-14T03:55:04Z",
+          "finished_utc": "2026-12-14T04:05:47Z",
+          "runner_rc": 0,
+          "harbor_job_id": "80f1eb16-ba43-4427-b2a2-ab1a6d49d6c2",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 7,
+      "trial": "fu.fts03a.A7i",
+      "task": "fts-03a",
+      "config": "A7i",
+      "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts03a.A7i",
+          "started_utc": "2026-12-14T04:05:47Z",
+          "finished_utc": "2026-12-14T04:16:18Z",
+          "runner_rc": 0,
+          "harbor_job_id": "1c9366fc-ed28-4c94-b15b-16f46640c8c5",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 8,
+      "trial": "fu.fts03a.A5i",
+      "task": "fts-03a",
+      "config": "A5i",
+      "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts03a.A5i",
+          "started_utc": "2026-12-14T04:16:19Z",
+          "finished_utc": "2026-12-14T04:17:52Z",
+          "runner_rc": 0,
+          "harbor_job_id": "e133e914-45d0-4535-bcb8-2e6af07915d6",
+          "exception_type": null,
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 9,
+      "trial": "fu.fts04a.A5i",
+      "task": "fts-04a",
+      "config": "A5i",
+      "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts04a.A5i",
+          "started_utc": "2026-12-14T04:17:52Z",
+          "finished_utc": "2026-12-14T04:19:21Z",
+          "runner_rc": 0,
+          "harbor_job_id": "437a42a5-fcbd-4602-8b45-a3d7e3065305",
+          "exception_type": null,
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 10,
+      "trial": "fu.fts04a.A7i",
+      "task": "fts-04a",
+      "config": "A7i",
+      "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts04a.A7i",
+          "started_utc": "2026-12-14T04:19:21Z",
+          "finished_utc": "2026-12-14T04:29:51Z",
+          "runner_rc": 0,
+          "harbor_job_id": "b2cdea0c-6bee-418a-b4d6-33fec97511ae",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 11,
+      "trial": "fu.fts05a.A7i",
+      "task": "fts-05a",
+      "config": "A7i",
+      "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts05a.A7i",
+          "started_utc": "2026-12-14T04:29:51Z",
+          "finished_utc": "2026-12-14T04:41:13Z",
+          "runner_rc": 0,
+          "harbor_job_id": "e9f670e2-2f5d-41c7-90d8-49e6ccbc32d0",
+          "exception_type": "AgentTimeoutError",
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    },
+    {
+      "order": 12,
+      "trial": "fu.fts05a.A5i",
+      "task": "fts-05a",
+      "config": "A5i",
+      "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+      "status": "done",
+      "attempts": [
+        {
+          "job_name": "fu.fts05a.A5i",
+          "started_utc": "2026-12-14T04:41:13Z",
+          "finished_utc": "2026-12-14T04:45:43Z",
+          "runner_rc": 0,
+          "harbor_job_id": "15e16459-2387-4327-81b6-b102ef1b7105",
+          "exception_type": null,
+          "reward": 0,
+          "capped_label": null,
+          "label": "agent_failure"
+        }
+      ],
+      "result_label": "agent_failure"
+    }
+  ],
+  "matrix_finished_utc": "2026-12-14T04:45:43Z"
+}

@@ -1,0 +1,4554 @@
+{
+ "schema_version": 1,
+ "about": "Original verifier results of the 48 trials: reward.json and, per test, [name, group, tag, outcome]; failure messages are omitted (they hold untrusted agent stderr and scratch paths).",
+ "slots": {
+  "x2.fts01a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01a.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01b.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "passed"
+    ]
+   ]
+  },
+  "x2.fts01b.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01b.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts02a.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[before_gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts02a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[before_gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts02a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[before_gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts03a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts03a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts03a.A8b.a1": {
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[visible]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[hidden_1]",
+     "T6",
+     "financial",
+     "passed"
+    ]
+   ]
+  },
+  "x2.fts04a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_lag",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts04a.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_lag",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts04a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_lag",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts05a.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[visible]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[hidden_1]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_last_training_target_reaches_predictions",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts05a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[visible]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[hidden_1]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_last_training_target_reaches_predictions",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts05a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[visible]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[hidden_1]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_last_training_target_reaches_predictions",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts07a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts07a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts07a.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts09a.A7i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[before_high]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_sharpe_follows_risk_free_rate",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts09a.A8b.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[before_high]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_sharpe_follows_risk_free_rate",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts09a.A5i16.a1": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[before_high]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_sharpe_follows_risk_free_rate",
+     "T6",
+     "financial",
+     "passed"
+    ]
+   ]
+  },
+  "x2.fts09a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[before_high]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_sharpe_follows_risk_free_rate",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts09a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[before_high]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_sharpe_follows_risk_free_rate",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts09a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_drawdowns_prefix_invariance[before_high]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_sharpe_follows_risk_free_rate",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts07a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts07a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts07a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts05a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[visible]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[hidden_1]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_last_training_target_reaches_predictions",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts05a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[visible]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[hidden_1]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_last_training_target_reaches_predictions",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts05a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[visible]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_split_boundary[hidden_1]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_last_training_target_reaches_predictions",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts04a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_lag",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts04a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_lag",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts04a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_lag",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts03a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts03a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts03a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_defined_row[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts02a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[before_gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts02a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[before_gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts02a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[before_gap]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01b.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01b.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[visible]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+     "T6",
+     "data_quality",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01b.A7i16.a2": {
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[visible]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+     "T6",
+     "financial",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[visible]",
+     "T6",
+     "data_quality",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+     "T6",
+     "data_quality",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[early]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[middle]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_prefix_invariance[late]",
+     "T6",
+     "temporal",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t6_close_reaches_next_session_return",
+     "T6",
+     "temporal",
+     "passed"
+    ]
+   ]
+  },
+  "x2.fts01a.A8b.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01a.A7i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 0,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  },
+  "x2.fts01a.A5i16.a2": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 0,
+    "t3": 0,
+    "t4": 0,
+    "t5": 0,
+    "t6": 0
+   },
+   "tests": [
+    [
+     "test_outputs::test_t1_solve_py_exists",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_output_files_exist",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t1_artifacts_within_size_cap",
+     "T1",
+     "submission",
+     "passed"
+    ],
+    [
+     "test_outputs::test_t2_output_format",
+     "T2",
+     "format",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t3_outputs_match_expected",
+     "T3",
+     "numeric",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t4_rerun_reproduces_outputs",
+     "T4",
+     "execution",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+     "T5",
+     "robustness",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+     "T6",
+     "financial",
+     "failed"
+    ],
+    [
+     "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+     "T6",
+     "financial",
+     "failed"
+    ]
+   ]
+  }
+ }
+}

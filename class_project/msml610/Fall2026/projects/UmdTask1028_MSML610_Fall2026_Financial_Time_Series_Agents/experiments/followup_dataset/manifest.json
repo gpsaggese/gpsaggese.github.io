@@ -1,0 +1,141 @@
+{
+  "recorded": "2026-12-13 (local date), after the 6 jobs of Step 5",
+  "status": "all 6 cases ready: a fresh private instance, a final isolated bundle with its hash, the reference with reward 1 and the established wrong solution with reward 0 for its intended reason, both on that exact bundle",
+  "isolation_environment": {
+    "files": "environment/Dockerfile sha256 d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0 and docker-compose.yaml sha256 514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55, byte-identical to experiments/followup_isolation/task/net_check/environment/; task.toml [agent], [verifier], [environment] equal to net_check",
+    "images": {
+      "fin_ts_agents_agents:0.1.0": "sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55",
+      "fin_ts_agents_model_relay:0.1.0": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e"
+    },
+    "validated_for": "Goose A5i and OpenCode A7i (experiments/followup_isolation/)"
+  },
+  "hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "cases": [
+    {
+      "case_id": "FTS-01A",
+      "final_bundle_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+      "negative_bundle_hash": "85775f431885a1926bba74faa549a24db477cdc4e7dc112217e5fbf23fb72241",
+      "isolation_environment": "followup-isolated: environment/Dockerfile d53c3c4c, docker-compose.yaml 514bfda4 (= net_check of A5i and A7i); agents image 64eb45c8, relay image 2efb9dbd",
+      "reference_job": {
+        "name": "fts01a.fz.oracle",
+        "harbor_job_id": "686381f2-6c37-4f4e-a066-76a51424a3c1",
+        "reward": 1,
+        "tests": "9/9 passed"
+      },
+      "negative_control_job": {
+        "name": "fts01a.fz.neg_first_row_zero",
+        "harbor_job_id": "36846d0f-1577-4311-b7cd-f2b6a34fb7cf",
+        "reward": 0,
+        "tests": "5/9 passed"
+      },
+      "observed_rejection_reason": "the first-session return is written as 0, not empty: test_t6_first_row_empty_and_kept (financial) fails on both inputs, counted; T3 and T5 fail with 1 empty-field mismatch each",
+      "evidence": "experiments/followup_dataset/results.json",
+      "ready": true
+    },
+    {
+      "case_id": "FTS-01B",
+      "final_bundle_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+      "negative_bundle_hash": "6f309deffff3aadeabe5c9c26d285548862bf0288e4ad2d1279b763840148aa7",
+      "isolation_environment": "followup-isolated: environment/Dockerfile d53c3c4c, docker-compose.yaml 514bfda4 (= net_check of A5i and A7i); agents image 64eb45c8, relay image 2efb9dbd",
+      "reference_job": {
+        "name": "fts01b.fz.oracle",
+        "harbor_job_id": "c4d805a7-1c2f-43a7-b89f-9312b51793ce",
+        "reward": 1,
+        "tests": "20/20 passed"
+      },
+      "negative_control_job": {
+        "name": "fts01b.fz.neg_cumsum",
+        "harbor_job_id": "3f32bde4-3548-4009-b074-948c0fec4016",
+        "reward": 0,
+        "tests": "16/20 passed"
+      },
+      "observed_rejection_reason": "cumulative returns are summed, not compounded: test_t6_cumulative_return_compounds (financial) fails on both inputs, 248 and 315 sessions, counted; T3 and T5 fail on cumulative_return",
+      "evidence": "experiments/followup_dataset/results.json",
+      "ready": true
+    },
+    {
+      "case_id": "FTS-02A",
+      "final_bundle_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+      "negative_bundle_hash": "962e8ad43d9c9a61a8a62b2108d5415d006ada7ca6b6b3d626dacbb30db011cd",
+      "isolation_environment": "followup-isolated: environment/Dockerfile d53c3c4c, docker-compose.yaml 514bfda4 (= net_check of A5i and A7i); agents image 64eb45c8, relay image 2efb9dbd",
+      "reference_job": {
+        "name": "fts02a.fz.oracle",
+        "harbor_job_id": "d31fa07b-23e3-4846-86a1-c7354b0171c6",
+        "reward": 1,
+        "tests": "22/22 passed"
+      },
+      "negative_control_job": {
+        "name": "fts02a.fz.neg_forward_filled",
+        "harbor_job_id": "be037623-4190-471b-884f-68935b1791d7",
+        "reward": 0,
+        "tests": "18/22 passed"
+      },
+      "observed_rejection_reason": "prices are forward-filled across missing sessions, so returns cross gaps: test_t6_no_return_across_a_gap (financial) fails on both inputs, 6 and 7 gap returns not empty, counted; T3 and T5 fail on single_session_return",
+      "evidence": "experiments/followup_dataset/results.json",
+      "ready": true
+    },
+    {
+      "case_id": "FTS-03A",
+      "final_bundle_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+      "negative_bundle_hash": "1cc9a0d95895fa13cae06e0216170485920e64cf77c47ca4aaa0d5dd4c64eaca",
+      "isolation_environment": "followup-isolated: environment/Dockerfile d53c3c4c, docker-compose.yaml 514bfda4 (= net_check of A5i and A7i); agents image 64eb45c8, relay image 2efb9dbd",
+      "reference_job": {
+        "name": "fts03a.fz.oracle",
+        "harbor_job_id": "343f268f-d5f6-415e-96a6-974d227c1b3a",
+        "reward": 1,
+        "tests": "9/9 passed"
+      },
+      "negative_control_job": {
+        "name": "fts03a.fz.neg_population_std",
+        "harbor_job_id": "6a3422cb-1263-4723-b4e4-282122cdbee5",
+        "reward": 0,
+        "tests": "7/9 passed"
+      },
+      "observed_rejection_reason": "the population standard deviation (divisor w) is used instead of the sample one (w - 1): T3 and T5 values are low by the factor sqrt((w - 1) / w), 280 and 270 mismatches, counted",
+      "evidence": "experiments/followup_bundles/results.json (reused after the hash check)",
+      "ready": true
+    },
+    {
+      "case_id": "FTS-04A",
+      "final_bundle_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+      "negative_bundle_hash": "343cc8d23137f009311de46f8fa2280197004ac9ae72bd994de1e8e7e8650699",
+      "isolation_environment": "followup-isolated: environment/Dockerfile d53c3c4c, docker-compose.yaml 514bfda4 (= net_check of A5i and A7i); agents image 64eb45c8, relay image 2efb9dbd",
+      "reference_job": {
+        "name": "fts04a.fz.oracle",
+        "harbor_job_id": "9b2a299b-8a7a-4567-82d7-a5f3cc57dcc4",
+        "reward": 1,
+        "tests": "14/14 passed"
+      },
+      "negative_control_job": {
+        "name": "fts04a.fz.neg_ma_includes_current",
+        "harbor_job_id": "662c81a0-2615-473a-912f-6c8b29f34917",
+        "reward": 0,
+        "tests": "9/14 passed"
+      },
+      "observed_rejection_reason": "the moving average includes r_t, the target of the row: the 3 future-perturbation tests (temporal) fail on ret_ma_5 and ret_ma_20 of the cut-date row, counted; T3 and T5 fail",
+      "evidence": "experiments/followup_bundles/results.json (reused after the hash check)",
+      "ready": true
+    },
+    {
+      "case_id": "FTS-05A",
+      "final_bundle_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+      "negative_bundle_hash": "3641430dccf7c79f0fb0f5a7917099b2e9f04aaf226bd9172ef72ad6a45f4e2a",
+      "isolation_environment": "followup-isolated: environment/Dockerfile d53c3c4c, docker-compose.yaml 514bfda4 (= net_check of A5i and A7i); agents image 64eb45c8, relay image 2efb9dbd",
+      "reference_job": {
+        "name": "fts05a.fz.oracle",
+        "harbor_job_id": "38e13e28-5c8b-411c-80bb-978a4772facb",
+        "reward": 1,
+        "tests": "12/12 passed"
+      },
+      "negative_control_job": {
+        "name": "fts05a.fz.neg_random_split",
+        "harbor_job_id": "104f6dfd-aa7a-4189-9af6-481224be4661",
+        "reward": 0,
+        "tests": "6/12 passed"
+      },
+      "observed_rejection_reason": "a random split after sorting trains on held-out rows: both split-boundary tests and the held-out-target leakage test fail (all 198 predictions change), and the held-out-feature test, counted; T3 and T5 fail",
+      "evidence": "experiments/followup_fts05a/results.json (reused after the hash check)",
+      "ready": true
+    }
+  ]
+}

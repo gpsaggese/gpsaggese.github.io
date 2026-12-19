@@ -1,0 +1,116 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Experimental Results}
+\label{sec:results}
+% ============================================================================
+\subsection{Framework outcomes}
+\label{sec:completion}
+Two of 48 trials passed all mandatory tests (4.17\%). OpenCode solved the cumulative return task on its second attempt. OpenHands solved the rolling volatility task on its first attempt. Goose completed none of its 16 trials successfully.
+Table~\ref{tab:diagnostics} reports the 13 measures. The denominators limit the
+comparisons that can be made between configurations.
+
+Figure~\ref{fig:outcomes} counts what the agent delivered and what the verifier could
+run. Half of the trials produced a script. Of the 24 scripts, 14 ran successfully on the
+visible input. Eleven trials supplied all requested outputs. Four of those eleven passed
+the format check. The counts are separate observations. A program can exit cleanly
+without producing every file, and a file can remain from an earlier execution.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Experiment 2 metrics by configuration. Counts use eligible denominators. Numerical accuracy counts individual values. Runtime is in seconds.}
+\label{tab:diagnostics}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Measure & Goose & OpenCode & OpenHands & Overall\\
+\midrule
+Verified success & 0/16 & 1/16 & 1/16 & 2/48\\
+Script present & 9/16 & 7/16 & 8/16 & 24/48\\
+Script ran on supplied data & 5/9 & 5/7 & 4/8 & 14/24\\
+All outputs present & 4/16 & 2/16 & 5/16 & 11/48\\
+Format compliance & 0/4 & 2/2 & 2/5 & 4/11\\
+Numerical accuracy & 2,117/3,175 & 997/997 & 2,300/2,558 & 5,414/6,730\\
+\quad Value coverage & 29.9\% & 9.4\% & 24.1\% & 21.1\%\\
+\quad Contributing trials & 4/16 & 2/16 & 4/16 & 10/48\\
+Success on unseen data & 0/9 & 1/7 & 1/8 & 2/24\\
+Temporal correctness & N/A & 1/2 & 0/1 & 1/3\\
+Timeout & 8/16 & 9/16 & 1/16 & 18/48\\
+Tool recovery & 11/13 & 9/16 & 5/5 & 25/34\\
+Median agent time & 587.5 & 600.1 & 283.0 & 434.8\\
+Regrade agreement & 16/16 & 16/16 & 16/16 & 48/48\\
+Attempt agreement & 8/8 & 7/8 & 7/8 & 22/24\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{samepage}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/figs/outcomes.pdf}
+  \caption{Number of the 48 trials meeting each condition, counted separately.}
+  \label{fig:outcomes}
+\end{figure}
+
+% ============================================================================
+\subsection{Results by task and family}
+\label{sec:families}
+Figure~\ref{fig:tests} shows each attempt. The daily and cumulative return tasks together accounted for one success in 12
+trials (8.33\%). Rolling volatility had one in six (16.67\%). Each of the other five
+families had zero in six. Only two tasks had any success. These results concern one
+instance per case. The relative difficulty of the families cannot be estimated reliably
+from this sample.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/figs/tests.pdf}
+  \caption{Mandatory checks passed out of checks run for each task and attempt. Darker shading indicates a larger fraction within that task.}
+  \label{fig:tests}
+\end{figure}
+
+On the cumulative return task, OpenCode passed 11 of 20 checks on its first attempt and all 20 on its second. The task and its requirements were identical across attempts. The test counts
+cannot be interpreted as equal increments of financial skill because several checks may
+depend on one output file.
+
+% ============================================================================
+\subsection{Accuracy on assessable values}
+\label{sec:comparable}
+Of 6,730 comparable values, 5,414 matched the visible reference (80.45\%). These
+comparisons covered 21.1\% of expected values and came from ten of 48 trials (20.83\%).
+The remaining 38 trials supplied no comparable values. Eight of the ten matched at least
+60\% of their comparable fields. Six matched every comparable field. Only two passed the
+full task~\cite{project}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/figs/coverage.pdf}
+  \caption{Visible numerical accuracy and value coverage. The contributing trial counts are four for Goose, two for OpenCode and four for OpenHands.}
+  \label{fig:coverage}
+\end{figure}
+
+The contrast in Figure~\ref{fig:coverage} is largest for OpenCode. It matched all 997
+comparable values, which covered 9.4\% of its expected fields. Its strict success rate
+was 1/16. Hidden numerical accuracy could not be calculated because the hidden outputs
+were not retained. Two of the 24 submitted scripts passed every check on the unseen data. This measures success at the script level.
+
+% ============================================================================
+\subsection{Time limits and repeated attempts}
+\label{sec:time}
+Eighteen trials reached the time limit (37.5\%). The overall median agent time was 434.8
+seconds, with quartiles of 177.3 and 600.1 seconds. Among the 30 trials that ended
+before the limit, the median was 241.4 seconds. Figure~\ref{fig:runtime} shows the
+recorded times. The small excess over 600 seconds reflects measured elapsed time around
+the stop. The unobserved time needed to finish a stopped run is unknown.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/figs/runtime.pdf}
+  \caption{Agent-phase time for each trial. Points at the time limit are separated vertically to show repeated observations.}
+  \label{fig:runtime}
+\end{figure}
+
+The 24 pairs included 22 double failures and two mixed outcomes. Neither success was
+repeated. Of the 22 double failures, 15 received the same primary failure label on both
+attempts. Thus agreement on the binary outcome did not imply agreement on the observed
+failure category.

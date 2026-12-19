@@ -1,0 +1,35 @@
+import pandas as pd
+import numpy as np
+import argparse
+
+def compute_simple_returns(prices):
+    # Compute simple returns
+    returns = pd.DataFrame()
+    returns['date'] = prices['date']
+    returns['simple_return'] = np.nan
+
+    # Compute returns for each row
+    for i in range(1, len(prices)):
+        previous_price = prices.iloc[i-1]['close']
+        current_price = prices.iloc[i]['close']
+        return_value = current_price / previous_price - 1
+        returns.loc[i, 'simple_return'] = return_value
+
+    return returns
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', type=str, required=True)
+    parser.add_argument('--output_dir', type=str, required=True)
+    args = parser.parse_args()
+
+    # Read prices.csv
+    prices_path = f"{args.input_dir}/prices.csv"
+    prices = pd.read_csv(prices_path)
+
+    # Compute simple returns
+    returns = compute_simple_returns(prices)
+
+    # Write returns.csv
+    returns_path = f"{args.output_dir}/returns.csv"
+    returns.to_csv(returns_path, index=False)

@@ -1,0 +1,44 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Reproducibility}
+\label{sec:reproducibility}
+% ============================================================================
+\subsection{Task reconstruction and saved submissions}
+\label{sec:rebuild}
+The
+\href{https://github.com/RushilJoshi07/gpsaggese.github.io/tree/d837430/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/experiments/exp2_release}{Experiment
+2 release} contains the benchmark seed and a manifest of sanitized
+submissions~\cite{release}. It also provides the evidence used to reconstruct diagnostic
+tables. The following checks were performed from a fresh export on the original machine.
+
+\begin{itemize}
+\item \textbf{Inputs.} We verified that the eight reconstructed tasks matched the original files individually and as a collection by comparing their SHA-256 checksums. The data manifest matched the trial manifest byte for byte.
+\item \textbf{Submissions.} All 38 stored submission files matched the release manifest. Twenty-one trials had an empty submission record. A file with zero bytes remains distinguishable from an absent file.
+\item \textbf{Scores.} Grading all 48 saved submissions again reproduced the original rewards and individual test outcomes. The verifier used the saved files without an agent model call.
+\item \textbf{Aggregates.} The release check matched 862 stored metric entries across reporting groups. A deliberately altered numerator was detected. These are entries derived from 13 measures.
+\item \textbf{Figures.} The seven original project PNG files regenerated identically. This check concerns the released experiment figures, which are separate from the illustrations in this paper. The corresponding PDF files differed only in their creation timestamps.
+\end{itemize}
+
+The release uses the original per-test records for some diagnostics. In particular, an
+offline regrade cannot reconstruct original elapsed times or agent timeouts. Tool
+recovery is aggregated from preserved outcome sequences. The metric script shares the
+collector's aggregation function, so agreement checks the release pipeline without
+independently validating every formula.
+
+% ============================================================================
+\subsection{Protocol deviations and corrections}
+\label{sec:deviations}
+Four implementation and measurement issues affect interpretation~\cite{project}.
+
+\begin{itemize}
+\item \textbf{Submission collection.} After the second trial, a symbolic link in a submission interrupted data collection. We changed the collection program to record these file references without following them. Some runtime information was lost. The recorded agent time and formal reward remained available.
+\item \textbf{Search tool availability.} The isolated environment blocked OpenCode's attempt to obtain the ripgrep search utility. Searches requiring that utility were unavailable. Seven OpenCode trials had nonzero exits with a broken pipe error. The records do not establish that the blocked search caused these exits.
+\item \textbf{Measuring recovery from tool errors.} Harbor did not record whether each tool call succeeded. We used each framework's own logs to identify successful calls after a failure. One OpenHands trial lacked a session log. The three logging formats limit direct comparison.
+\item \textbf{Regrading symbolic links.} Harbor accepted 45 saved submissions through the original regrade procedure. Three containing links required a supplementary reconstruction inside the container. All three agreed with their original scores.
+\end{itemize}
+
+The sanitized release omits two submitted virtual environments and reconstructs the
+remaining link inside the isolated environment. This explains why the release procedure
+recreates one link while the initial regrade required special handling for three
+submissions. The collector also corrected link handling and paired attempts within each
+configuration before publication. None of these changes altered a formal reward.

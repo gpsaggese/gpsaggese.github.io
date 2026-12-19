@@ -1,0 +1,52 @@
+{
+  "purpose": "Validate the FTS-03A bundle end to end in Harbor before any follow-up trial: one Oracle job on the task and one job with the known-wrong population-standard-deviation solution, as the r6 validation of the pilot cases (experiments/r6_validation/). Validation only: no model, no agent, outside every research metric, rate, and denominator.",
+  "recorded_at_utc": "2026-12-13T23:00:16Z",
+  "code": {
+    "head": "d9e9c57",
+    "uncommitted": "cases/fts_03a/ and the opt-in seed and default-case changes of D70",
+    "sha256": {
+      "cases/fts_03a/fts_03a_spec.py": "c164c53235db66e74e5bf571b062c7af50d4169a332328d18ec9c9b0bea89da3",
+      "cases/fts_03a/fts_03a_data.py": "ca4e6312dde4c058a15fd5f3f24275bc963fc8516ae6834ed2ec6c165df61409",
+      "cases/fts_03a/fts_03a_reference.py": "22fe36cf9ddea8755b5278ee873072c5d4a62e58f44b3bfda2ca0414702ff0fd",
+      "cases/fts_03a/fts_03a_check.py": "c434507d8f6797d36f8c8398efd06eed3e644916cf340e6ea15d6f515aca27c6",
+      "cases/fts_03a/fts_03a_verifier.py": "d8e9256dc58ac66b598e3c0a4da5cf711d2cf156219765b0ad46b79b0466c9a4",
+      "cases/fts_03a/instruction.md": "39e0566bc8fb3228f426f7bf82b71b0438126f81fbda0efb4d9d5e6e94a30cd7",
+      "cases/fts_03a/negatives/fts_03a_neg_population_std.py": "19ac432d6bbd9304dfcf9b552057572830571d41a5dd50057dd343152cf297b0",
+      "fin_ts_agents_grading.py": "1845d380eeb4a44bad39e9812e84ba47c3c3e7c1007e5a5f3350c1f9843372af"
+    }
+  },
+  "data": "Private master seed of the follow-up (D70), outside the repo; only the task hashes are recorded here",
+  "tasks": {
+    "fts-03a": {
+      "task_hash": "ef0a272ca6711360280421472847d97e08bb2c3cec66ad98176347fc62535ba4",
+      "tree_sha256": "0359a3a3403d6abba2d1df38a941898db469dc0ad211b4049789dcb907293b13"
+    },
+    "fts-03a-neg-population-std": {
+      "task_hash": "db57763d786cf53502ec4ad09ae53450ef700cfd2206d1689f2bfe2a60dd6035",
+      "tree_sha256": "8dc2e59736609e8e4bc52204345e7b08ce66fef4eba88d77d91802f0a033cef1",
+      "differs_from_fts-03a_only_in": [
+        "solution/solve.py",
+        "task.toml"
+      ],
+      "tests_equal_to_fts-03a": true
+    }
+  },
+  "task_hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "command": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir <PRIVATE>/jobs --job_name <JOB> -- run -p <PRIVATE>/<TASKS>/<TASK> -a oracle -n 1",
+  "validation_criteria": {
+    "oracle": "launcher exit 0 and job finished; verifier ran; reward 1; all 9 tests passed; no test error",
+    "negative": "launcher exit 0 and job finished; verifier ran; reward 0; no test error; no failure message starting with solve.py failed: or output unusable:; failed (group, tag) set equals {(T3, numeric), (T5, robustness)}; both T6 tests pass; every value mismatch shown in the T3 and T5 messages has actual / expected equal to sqrt((w - 1) / w) within rtol 1e-9: sqrt(19/20) = 0.974679 on visible (w = 20, 2.53% low), sqrt(29/30) = 0.983192 on hidden_1 (w = 30, 1.68% low)",
+    "not_valid": "a zero caused by a timeout, a crash of solve.py, a missing verifier result, or a grader error does not validate the check",
+    "privacy": "the job dirs stay in the private dir outside the repo, since the failure messages quote expected values; only ratios and counts enter results.json"
+  },
+  "jobs": {
+    "fts03a.fu.oracle": {
+      "task": "fts-03a",
+      "expected": "reward 1, 9/9 tests pass"
+    },
+    "fts03a.fu.neg_population_std": {
+      "task": "fts-03a-neg-population-std",
+      "expected": "reward 0, 7/9 pass; T3 numeric and T5 robustness fail by the factor sqrt((w - 1) / w)"
+    }
+  }
+}

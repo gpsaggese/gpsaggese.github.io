@@ -1,0 +1,147 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Experimental Methodology}
+\label{sec:method}
+% ============================================================================
+\subsection{Study phases}
+\label{sec:phases}
+We established the evaluation procedure in a three-task pilot with Goose.
+The daily returns task had already been used during development. Experiment 1 compared
+Goose and OpenCode on six new task instances. We report the phases separately in
+Table~\ref{tab:phases} because the tasks and configurations changed. We calculated additional diagnostic measures for Experiment 1 retrospectively.
+Experiment 2 used a new seed and doubled the context window from 8,192 to 16,384 tokens.
+It also introduced OpenHands and two additional tasks. These changes preclude
+attributing a difference between phases to any one intervention.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Agent evaluation trials by phase. Validation jobs and regrades are excluded.}
+\label{tab:phases}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Phase & Tasks & Frameworks & Attempts per pair & Trials & Passes\\
+\midrule
+Pilot &3&1&1&3&1\\
+Experiment 1 &6&2&1&12&0\\
+Experiment 2 &8&3&2&48&2\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{samepage}
+
+% ============================================================================
+\subsection{What happens during one attempt}
+\label{sec:workflow}
+We used Harbor to launch and grade each attempt. An attempt starts with a written assignment and a folder of input files.
+The instructions describe the required calculation, the output columns and the
+location for the Python program and its results. The agent receives neither the
+reference answer nor the second dataset used for testing.
+
+\begin{enumerate}
+\item \textbf{Inspect the input.} The framework sends the task to the language model.
+The model can request a tool to inspect the files, for example to check the names
+and order of the columns in a price series.
+\item \textbf{Write and test the program.} The model can ask the framework to save
+a Python script and execute it. The framework returns the command output or error
+message. The model can then change the script and try again within the time limit.
+This describes the available actions. An agent may stop without taking them.
+\item \textbf{Collect the submission.} When the agent stops or reaches ten minutes,
+Harbor collects the final script and output files. An edit after the last execution
+can leave an older result beside a newer script.
+\item \textbf{Check the work.} The verifier checks the files as delivered. When a
+script is available, it also tests whether the program works on the supplied data
+and on an unseen input. A separate analysis compares any values that can be matched
+reliably, without changing the pass or fail decision.
+\end{enumerate}
+
+For example, a script that writes the expected result to one fixed folder may
+appear to work in the agent's session. Running it with a different input and output
+folder tests whether another analyst can reuse it without editing the code.
+
+% ============================================================================
+\subsection{Isolation and validation}
+\label{sec:execution}
+Harbor 0.27.0 created a fresh environment for each attempt. Figure~\ref{fig:architecture} separates grading
+from diagnostic analysis. The agent could reach the local model through a recording
+proxy but had no public network route. The agent had no access to the hidden tests.
+After collection, the verifier ran in a separate container without network access.
+Submitted scripts ran under a restricted account. The per-execution time limit was 120
+seconds with a shared 360-second budget for script executions in a grade.
+
+% rendered_images:begin
+% ```graphviz
+% digraph flow {
+% graph [bgcolor="transparent",rankdir=TB,nodesep=.35,ranksep=.33,margin=.02,pad=.06];
+% node [shape=box,style="rounded,filled",fontname="DejaVu Sans",fontsize=11,color="#54758A",fontcolor="#16354C",fillcolor="#E7F0F6",margin=".15,.10"];
+% edge [arrowsize=.65,color="#456176",fontname="DejaVu Sans",fontsize=9];
+% {rank=same;start[label="Read the task\nand inspect input files"];write[label="Write or edit\nthe Python script"];run[label="Run the script and\ninspect the result"];}
+% start->write->run;
+% run->write [constraint=false,label="Revise if time permits"];
+% collect[label="Collect any saved files at the end of the attempt"];
+% start->collect [style=dashed];write->collect [style=dashed];run->collect;
+% score[label="Mandatory checks\nFiles, reruns and unseen data",fillcolor="#DDF2ED"];
+% diag[label="Additional analysis\nAccuracy and coverage",fillcolor="#FFF0DC"];
+% collect->score;collect->diag;
+% }
+% ```
+% caption=One attempt and its evaluation. Dashed arrows show how an attempt can end before the script runs. Only mandatory checks determine the grade.
+% label=fig:architecture
+% rendered_images:end
+% render_images:begin
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/figs/architecture.pdf}
+  \caption{One attempt and its evaluation. Dashed arrows show how an attempt can end before the script runs. Only mandatory checks determine the grade.}
+  \label{fig:architecture}
+\end{figure}
+% render_images:end
+
+Before Experiment 2, a reference solution and a deliberately incorrect solution were run
+on the exact version of each task used in the experiment. All eight reference solutions passed. All eight deliberately incorrect solutions
+produced the specified failures. These checks establish that the selected errors were
+detectable. They cannot guarantee that every incorrect implementation would fail.
+
+% ============================================================================
+\subsection{Configuration and scheduling}
+\label{sec:settings}
+The main experiment used a local Qwen3 8B model with Q4\_K\_M quantization through
+Ollama 0.40.16. The server handled one request at a time with cloud access disabled. We disabled the model's optional thinking mode in all three configurations. Table~\ref{tab:config} lists the response limits that
+remained different. The default sampling parameters were temperature 0.6, top-$p$ 0.95 and top-$k$
+20. A fixed seed controlled data generation. Model sampling used no fixed seed.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Experiment 2 configurations with a shared 16,384-token context.}
+\label{tab:config}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Framework & Version & Requested response limit\\
+\midrule
+Goose & 1.61.1 & No explicit limit\\
+OpenCode & 1.19.6 & 2,048 tokens\\
+OpenHands SDK & 1.69.0 & 4,096 tokens\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{samepage}
+
+A configuration qualified by demonstrating local model access and the ability to read
+and write task files. It also had to run Python during the agent phase and operate under
+runtime isolation. Aider did not demonstrate the required execution in the tested setup.
+Qualification jobs and scripted diagnostics did not enter the financial trial counts.
+
+We finalized and archived the protocol before the first formal
+trial~\cite{protocol}. Round one rotated the order of configurations across tasks. Round
+two reversed the complete order of the first 24 jobs. Each attempt used a fresh session
+with fresh storage. The local model server could reuse cached prompt prefixes. The
+design restricts direct carryover between attempts but does not establish statistical
+independence.
+
+The 48 trials ran one at a time for approximately six hours on 18 December 2026. Each
+agent had 600 seconds. Up to two retries were allowed for confirmed infrastructure
+failures. No retries were needed. All 48 jobs yielded scores and passed the isolation
+checks.

@@ -1,0 +1,42 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Discussion}
+\label{sec:discussion}
+% ============================================================================
+\subsection{What a downstream analyst can use}
+\label{sec:utility}
+The two Goose submissions in Section~\ref{sec:case_studies} call for different
+responses from an analyst. For daily returns, the analyst could inspect the available
+values and ask for a corrected file layout. For missing sessions, the analyst would
+need to repair the script and check that it can regenerate the result before
+scheduling it to run again~\cite{project}.
+
+The cost of an extra column depends on who uses the file. An analyst inspecting a small file may recover the useful
+column immediately. A scheduled pipeline may require a stable file layout to continue.
+The study reports both views, without treating an evaluator's ability to recover fields
+as evidence that the original assignment was fulfilled.
+
+% ============================================================================
+\subsection{Why observed accuracy cannot rank the agents}
+\label{sec:selection}
+The set of comparable values is selected by the agents' behavior. A configuration that
+produces usable fields only on simple tasks may achieve high conditional accuracy.
+Another configuration may cover more fields and make more observable mistakes. The
+lowest value coverage in this study coincided with the highest conditional accuracy. The
+data cannot establish what the missing outputs would have contained.
+
+The observed timeout difference is also insufficient to identify the effect of a
+framework. OpenHands reached the limit in one of 16 trials, while OpenCode reached it in
+nine. Yet both had one strict success. Ending early can mean a task is complete or that
+the agent stopped without producing a usable file. These behaviors require different
+interventions.
+
+% ============================================================================
+\subsection{What to measure next}
+\label{sec:next_test}
+A useful follow-up would assign matched tasks to either the existing instructions or the
+same instructions with immediate feedback about output formatting. The primary outcome could remain
+strict success. Changes in output coverage would then show whether feedback made more
+submissions assessable. Comparing newly assessable values with previously assessable
+values would help separate improved file delivery from changes in calculation quality.
+The current data provide no causal estimate of that intervention.

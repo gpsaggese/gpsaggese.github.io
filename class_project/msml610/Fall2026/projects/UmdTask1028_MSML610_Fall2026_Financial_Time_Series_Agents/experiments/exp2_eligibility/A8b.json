@@ -1,0 +1,90 @@
+{
+ "schema_version": 1,
+ "config": "A8b",
+ "recorded": "2026-12-17",
+ "framework": "OpenHands (SDK)",
+ "status": "Experiment 2 candidate (D84): eligible only after C1 to C4 of D69 on the non-financial task qual_exec_iso_v2",
+ "harbor_version": "0.27.0",
+ "harbor_agent": "openhands-sdk",
+ "agent_version": {
+  "requested": "openhands-sdk 1.69.0, openhands-tools 1.69.0",
+  "pinned": true,
+  "how": "installed at build time in the local image fin_ts_agents_agents:0.2.0 (experiments/exp2_eligibility/images/agents_v2/Dockerfile) with the commands of the Harbor adapter openhands_sdk.py; --ak skip_install=true, so the trial runs no install; the adapter's configure() uploads its runner script run_agent.py at each trial",
+  "source": "PyPI, astral.sh (uv 0.x), and the uv Python 3.12 build, at image build time only",
+  "why_sdk_adapter": "openhands-ai 1.11.0, the current release, no longer has openhands.core.main, the entry point of Harbor's legacy openhands adapter (build log attempt 1); the SDK adapter is Harbor's adapter for the current OpenHands (D78)",
+  "installed": "read from each trial by the runner: /opt/openhands-sdk-venv/bin/python -c 'import openhands.sdk'"
+ },
+ "model_id": "qwen3:8b",
+ "provider": "openai-compatible (LiteLLM openai/ route) to the local Ollama",
+ "endpoint": {
+  "container_url": "http://host.docker.internal:11436/v1",
+  "api": "OpenAI-compatible /v1/chat/completions of Ollama through LiteLLM (model openai/qwen3:8b), the endpoint that A5i and A7i use",
+  "proxy": "harbor/fin_ts_agents_llm_proxy.py on 127.0.0.1:11436, record-only, forwards to the dedicated Ollama server",
+  "server": "Ollama 0.40.16 on 127.0.0.1:11435 (experiments/cohort/local_model.json)"
+ },
+ "auth_method": {
+  "method": "none",
+  "dummy_key": {
+   "env": "LLM_API_KEY",
+   "value": "ollama",
+   "reason": "LiteLLM's openai route needs a key; Ollama ignores it"
+  }
+ },
+ "model_settings": {
+  "context_length": 16384,
+  "context_source": "OLLAMA_CONTEXT_LENGTH=16384 of the project server for this configuration; the SDK sends no num_ctx; max_input_tokens 16384 in the SDK LLM config tells the SDK the window, the minimum that the SDK accepts (MIN_CONTEXT_WINDOW_TOKENS)",
+  "sampling": {
+   "source": "not sent by the SDK (LLM temperature, top_p None in the A8 diagnostic): the qwen3:8b Modelfile defaults apply",
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "top_k": 20,
+   "repeat_penalty": 1
+  },
+  "thinking": {
+   "requested": "off: litellm_extra_body {\"reasoning_effort\": \"none\"} in the SDK LLM config, plus --ak reasoning_effort=none as in A8",
+   "why": "offline check on 2026-12-17: a top-level reasoning_effort none turns qwen3:8b thinking off on Ollama 0.40.16 (0 reasoning chars), think false does not; the SDK alone dropped the setting in qual.A8"
+  },
+  "max_output_tokens": "4096, sent as max_completion_tokens (SDK LLM max_output_tokens)",
+  "native_tool_calling": "true: 4 tools sent, structured tool_calls returned (qual.A8)",
+  "prompt_size_in_qual.A8": "6145 prompt tokens in the first request (system prompt and 4 tool schemas), about 75% of the 8192-token context"
+ },
+ "tool_permissions": {
+  "mode": "the SDK runner of the adapter: TerminalTool and FileEditorTool, no confirmation",
+  "max_iterations": "SDK default, bounded by the agent timeout of the task"
+ },
+ "telemetry": {
+  "OPENHANDS_SUPPRESS_BANNER": "1",
+  "network": "none at runtime: the agent container is on the internal network only"
+ },
+ "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+ "quantization": "Q4_K_M",
+ "harbor_args": {
+  "agent": "openhands-sdk",
+  "model": "openai/qwen3:8b",
+  "base_url": "http://host.docker.internal:11436/v1",
+  "agent_kwargs": {
+   "version": "1.69.0",
+   "skip_install": "true",
+   "reasoning_effort": "none",
+   "config": "experiments/exp2_eligibility/A8b.llm_config.json"
+  },
+  "agent_env": {
+   "LLM_API_KEY": "ollama",
+   "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+   "OPENHANDS_SUPPRESS_BANNER": "1"
+  }
+ },
+ "notes": [
+  "LITELLM_LOCAL_MODEL_COST_MAP=True stops LiteLLM's fetch of its model cost map from GitHub at import; without it the fetch fails in the isolated network and LiteLLM falls back to the same local copy after retries",
+  "Differences from A5i and A7i, recorded for RQ2: framework, tool set (terminal and file editor), system prompt, output limit not sent (A7i sends 2048), and LiteLLM between the framework and the server",
+  "qual.A8 (2026-12-16): the A8 diagnostic called LiteLLM directly and sent reasoning_effort; the SDK's own request path dropped it"
+ ],
+ "isolation": {
+  "task_environment": "the follow-up task compose: the agent service only on the internal network agent_isolated; the sidecar model_relay answers there as host.docker.internal and relays port 11436 only to the host proxy",
+  "plan": "experiments/exp2_eligibility/plan.json"
+ },
+ "derived_from": {
+  "config": "experiments/exp2_eligibility/A8.json",
+  "change": "thinking off through litellm_extra_body, max_output_tokens 4096, max_input_tokens 16384, and a server context of 16384; framework, version, image, model, endpoint, and isolation unchanged"
+ }
+}
