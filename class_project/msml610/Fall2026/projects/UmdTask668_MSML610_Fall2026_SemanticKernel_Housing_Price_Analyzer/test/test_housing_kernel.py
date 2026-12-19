@@ -13,7 +13,14 @@ def test_kernel_registration():
     assert PLUGIN_NAME in kernel.plugins
     assert "dataset_summary" in kernel.plugins[PLUGIN_NAME]
     assert "compare_models" in kernel.plugins[PLUGIN_NAME]
-    assert "explain_models" in kernel.plugins[PLUGIN_NAME]
+    assert set(kernel.plugins[PLUGIN_NAME].functions) == {
+        "dataset_summary",
+        "explore_data",
+        "analyze_correlations",
+        "compare_models",
+        "evaluate_models",
+        "explain_models",
+    }
 
 
 def test_kernel_invocation():

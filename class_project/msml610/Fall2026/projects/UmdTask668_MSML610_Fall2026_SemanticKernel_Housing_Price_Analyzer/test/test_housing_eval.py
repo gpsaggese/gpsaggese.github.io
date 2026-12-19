@@ -97,14 +97,15 @@ CASES = {
         dict.fromkeys(METRICS, "verified"),
         [],
     ),
-    # The sentence names both models, so its values are checked against all
-    # models. The wrong RMSE matches none of them and becomes an issue.
+    # The sentence names both models. In "RMSE (5.1705 vs 7.3148)" the first
+    # value belongs to Random Forest, the subject of the sentence, and the
+    # value after "vs" to Linear Regression, so the wrong RMSE is a mismatch.
     "models, wrong RMSE": (
         _wrong("models", "5.6705", "5.1705"),
         ["compare_models"],
-        {"Random Forest RMSE": "not_reported",
+        {"Random Forest RMSE": "mismatch",
          "Linear Regression RMSE": "verified"},
-        ["RMSE 5.1705 matches no model's RMSE"],
+        [],
     ),
     "features": (
         _case("features"),

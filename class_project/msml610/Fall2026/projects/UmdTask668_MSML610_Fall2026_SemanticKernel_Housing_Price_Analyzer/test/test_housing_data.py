@@ -1,10 +1,13 @@
 
 """Tests for housing dataset validation and preprocessing."""
 
+import types
+
 import numpy as np
 import pandas as pd
 import pytest
 
+import housing_data
 from housing_data import (
     check_duplicates,
     check_missing_values,
@@ -123,3 +126,91 @@ def test_invalid_preprocessing_strategy(sample_data):
         preprocess_housing_data(
             X, y, missing_strategy="impute"
         )
+
+
+# #############################################################################
+# Loading and caching, with a fake UCI download (no network access).
+# #############################################################################
+
+
+class _FakeDownload:
+    """Stand-in for `fetch_ucirepo` that counts the downloads."""
+
+    def __init__(self, features, targets, error=None):
+        self.calls = 0
+        self._features = features
+        self._targets = targets
+        self._error = error
+
+    def __call__(self, id):
+        self.calls += 1
+        assert id == housing_data.DATASET_ID
+        if self._error is not None:
+            raise self._error
+        data = types.SimpleNamespace(
+            features=self._features, targets=self._targets
+        )
+        return types.SimpleNamespace(data=data)
+
+
+@pytest.fixture
+def fake_download(monkeypatch, sample_data):
+    X, y = sample_data
+    features = X.assign(No=[1, 2, 3, 4])
+    targets = y.rename("Y house price of unit area").to_frame()
+    fake = _FakeDownload(features, targets)
+    monkeypatch.setattr(housing_data, "fetch_ucirepo", fake)
+    monkeypatch.delenv(housing_data.CACHE_ENV_VAR, raising=False)
+    return fake
+
+
+def test_load_writes_and_reuses_cache(fake_download, tmp_path):
+    cache = tmp_path / "data" / "housing.csv"
+
+    X1, y1 = housing_data.load_housing_data(cache)
+    X2, y2 = housing_data.load_housing_data(cache)
+
+    assert fake_download.calls == 1
+    assert cache.is_file()
+    assert "No" not in X1.columns
+    pd.testing.assert_frame_equal(X1, X2)
+    pd.testing.assert_series_equal(y1, y2)
+    assert y2.name == "Y house price of unit area"
+
+
+def test_load_without_cache_always_downloads(fake_download, tmp_path):
+    cache = tmp_path / "housing.csv"
+
+    housing_data.load_housing_data(cache, use_cache=False)
+    housing_data.load_housing_data(cache, use_cache=False)
+
+    assert fake_download.calls == 2
+    assert not cache.exists()
+
+
+def test_cache_location_from_environment(fake_download, tmp_path, monkeypatch):
+    cache = tmp_path / "env.csv"
+    monkeypatch.setenv(housing_data.CACHE_ENV_VAR, str(cache))
+
+    housing_data.load_housing_data()
+
+    assert cache.is_file()
+
+
+def test_load_applies_preprocessing_strategy(fake_download, tmp_path):
+    fake_download._features.iloc[1] = fake_download._features.iloc[0]
+    fake_download._targets.iloc[1] = fake_download._targets.iloc[0]
+
+    X, y = housing_data.load_housing_data(
+        tmp_path / "housing.csv", duplicate_strategy="drop"
+    )
+
+    assert len(X) == len(y) == 3
+
+
+def test_download_failure_has_clear_error(monkeypatch, tmp_path):
+    fake = _FakeDownload(None, None, error=ConnectionError("offline"))
+    monkeypatch.setattr(housing_data, "fetch_ucirepo", fake)
+
+    with pytest.raises(RuntimeError, match="Could not download"):
+        housing_data.load_housing_data(tmp_path / "missing.csv")
