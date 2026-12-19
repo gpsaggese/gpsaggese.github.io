@@ -178,6 +178,31 @@ print(f"Walk-forward total: +{walk['total_pct']}%")
 pd.Series(walk["return_pct"], index=walk["months"], name="return_pct")
 
 # %% [markdown]
+# ### Could random stocks do as well?
+#
+# Each morning, the chosen stocks are replaced with random ones that pass the same
+# price conditions. Per signal, the difference is small and not significant. In the
+# full capital simulation, only 6 of 1,000 random runs reach the strategy's gain.
+
+# %%
+candidates = plst.load_candidates()
+print(plst.same_day_random_test(candidates))
+robust = reversal["robustness"]
+pd.Series(robust["random_capital_price"], name="random stocks, capital")
+
+# %% [markdown]
+# ### Does it need a falling market?
+#
+# The strategy earns less when SPY rises during the trade. Its price conditions can
+# be tested since 2017, without news. Alone, they lose money in most strong years.
+
+# %%
+pd.DataFrame(robust["market_direction"]).T[["signals", "win", "mean"]]
+
+# %%
+pd.DataFrame(robust["price_conditions_by_year"]).T[["spy_year", "signals", "mean"]]
+
+# %% [markdown]
 # ## 7. Explaining large moves
 #
 # A large move is an excess return of at least 3 trailing standard deviations. A
@@ -219,8 +244,8 @@ pd.DataFrame(plst.load_reported("human_review")).T
 #   rest of the day.
 # - **Shown in simulation:** a reversal strategy that uses accumulated sentiment
 #   gains 206% over 6.5 months, and 21.7% in the stricter walk-forward test.
-# - **Not shown:** that the strategy earns this with real money. Borrow fees and
-#   unseen market conditions are not covered.
+# - **Not shown:** that the strategy earns this with real money, or in a strong bull
+#   market. It earned less when SPY rose.
 # - **Not shown:** that a flagged headline *caused* a move. The attributor
 #   measures association, and it does not see news published during the session.
 # - **Limit:** the main test covers 110 sessions in one market period.

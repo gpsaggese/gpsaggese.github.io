@@ -64,5 +64,304 @@
       "mean_return_pct": 0.7,
       "mean_return_untuned_months_pct": 1.0
     }
-  ]
+  ],
+  "robustness": {
+    "same_day_random": {
+      "observed": 7.1,
+      "random_mean": 6.65,
+      "random_95": [
+        5.62,
+        7.7
+      ],
+      "p_one_sided": 0.198,
+      "dates": 64,
+      "dates_with_choice": 62
+    },
+    "same_day_random_news": {
+      "random_mean": 6.55,
+      "p_one_sided": 0.0248,
+      "dates_with_choice": 31
+    },
+    "random_capital_price": {
+      "draws": 1000,
+      "median": 127.5,
+      "range95": [
+        80.9,
+        188.0
+      ],
+      "p_one_sided": 0.007,
+      "share_positive": 1.0
+    },
+    "capital": {
+      "price": {
+        "total": 67.3,
+        "dd": -20.9,
+        "trades": 127,
+        "win": 59,
+        "avg": 2.79
+      },
+      "news": {
+        "total": 123.1,
+        "dd": -11.0,
+        "trades": 95,
+        "win": 71,
+        "avg": 4.55
+      },
+      "full": {
+        "total": 206.0,
+        "dd": -8.3,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.64
+      }
+    },
+    "cost": {
+      "10bp": {
+        "total": 206.0,
+        "dd": -8.3,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.64
+      },
+      "20bp": {
+        "total": 201.6,
+        "dd": -8.4,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.54
+      },
+      "50bp": {
+        "total": 188.7,
+        "dd": -8.5,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.24
+      },
+      "100bp": {
+        "total": 168.4,
+        "dd": -8.8,
+        "trades": 78,
+        "win": 79,
+        "avg": 6.74
+      },
+      "200bp": {
+        "total": 131.7,
+        "dd": -9.6,
+        "trades": 78,
+        "win": 77,
+        "avg": 5.74
+      }
+    },
+    "borrow": {
+      "5%": {
+        "total": 201.8,
+        "dd": -8.4,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.55
+      },
+      "20%": {
+        "total": 189.4,
+        "dd": -8.5,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.26
+      },
+      "50%": {
+        "total": 166.1,
+        "dd": -8.8,
+        "trades": 78,
+        "win": 79,
+        "avg": 6.68
+      },
+      "100%": {
+        "total": 131.0,
+        "dd": -9.6,
+        "trades": 78,
+        "win": 77,
+        "avg": 5.73
+      }
+    },
+    "market": {
+      "alpha_daily_pct": 0.82,
+      "alpha_t": 4.3,
+      "beta": -0.75,
+      "beta_t": -2.88,
+      "r2": 0.086,
+      "days": 140
+    },
+    "without_best": {
+      "5 trades": {
+        "total": 186.6,
+        "dd": -9.5,
+        "trades": 78,
+        "win": 86,
+        "avg": 7.16
+      },
+      "10 trades": {
+        "total": 172.0,
+        "dd": -9.7,
+        "trades": 77,
+        "win": 86,
+        "avg": 6.88
+      },
+      "5 stocks": {
+        "total": 150.6,
+        "dd": -8.7,
+        "trades": 73,
+        "win": 85,
+        "avg": 6.74,
+        "names": [
+          "LITE",
+          "SNDK",
+          "COHR",
+          "BE",
+          "WULF"
+        ]
+      }
+    },
+    "mean_return_ci95_pct": [
+      5.05,
+      9.16
+    ],
+    "mirrored_long_rule": {
+      "signals": 150,
+      "win_rate_pct": 45,
+      "mean_return_pct": 0.82,
+      "total_pct": 8.3,
+      "max_dd_pct": -24.1,
+      "trades": 89
+    },
+    "market_direction": {
+      "spy_up": {
+        "signals": 38,
+        "dates": 23,
+        "win": 73.7,
+        "mean": 3.45,
+        "vs_spy": 4.63,
+        "by_date": 3.77,
+        "t_5day_blocks": 1.7
+      },
+      "spy_down": {
+        "signals": 115,
+        "dates": 41,
+        "win": 86.1,
+        "mean": 8.3,
+        "vs_spy": 6.57,
+        "by_date": 8.05,
+        "t_5day_blocks": 5.9
+      }
+    },
+    "price_conditions_by_year": {
+      "2017": {
+        "spy_year": 21.7,
+        "signals": 14,
+        "dates": 14,
+        "win": 50.0,
+        "mean": 1.61,
+        "vs_spy": 1.84,
+        "by_date": 1.61,
+        "t_5day_blocks": 1.1
+      },
+      "2018": {
+        "spy_year": -5.0,
+        "signals": 76,
+        "dates": 58,
+        "win": 50.0,
+        "mean": 2.09,
+        "vs_spy": 2.16,
+        "by_date": 0.94,
+        "t_5day_blocks": 0.3
+      },
+      "2019": {
+        "spy_year": 31.1,
+        "signals": 46,
+        "dates": 39,
+        "win": 43.5,
+        "mean": -3.48,
+        "vs_spy": -2.5,
+        "by_date": -3.7,
+        "t_5day_blocks": -1.2
+      },
+      "2020": {
+        "spy_year": 18.5,
+        "signals": 879,
+        "dates": 168,
+        "win": 54.0,
+        "mean": 1.0,
+        "vs_spy": 3.06,
+        "by_date": -0.34,
+        "t_5day_blocks": 0.9
+      },
+      "2021": {
+        "spy_year": 28.6,
+        "signals": 830,
+        "dates": 208,
+        "win": 55.9,
+        "mean": -0.18,
+        "vs_spy": 0.37,
+        "by_date": -0.95,
+        "t_5day_blocks": 0.0
+      },
+      "2022": {
+        "spy_year": -18.2,
+        "signals": 885,
+        "dates": 167,
+        "win": 57.9,
+        "mean": 2.21,
+        "vs_spy": 1.88,
+        "by_date": 0.56,
+        "t_5day_blocks": 0.7
+      },
+      "2023": {
+        "spy_year": 26.2,
+        "signals": 203,
+        "dates": 122,
+        "win": 46.3,
+        "mean": -1.11,
+        "vs_spy": -0.71,
+        "by_date": -1.06,
+        "t_5day_blocks": -0.5
+      },
+      "2024": {
+        "spy_year": 24.9,
+        "signals": 289,
+        "dates": 142,
+        "win": 52.2,
+        "mean": -1.56,
+        "vs_spy": -1.06,
+        "by_date": -1.5,
+        "t_5day_blocks": -0.1
+      },
+      "2025": {
+        "spy_year": 17.7,
+        "signals": 741,
+        "dates": 191,
+        "win": 57.2,
+        "mean": 1.39,
+        "vs_spy": 1.51,
+        "by_date": -0.09,
+        "t_5day_blocks": -0.4
+      },
+      "2026": {
+        "spy_year": 6.0,
+        "signals": 1376,
+        "dates": 199,
+        "win": 62.8,
+        "mean": 2.89,
+        "vs_spy": 2.58,
+        "by_date": 0.95,
+        "t_5day_blocks": 0.5
+      }
+    },
+    "price_conditions_before_2026": {
+      "signals": 3963,
+      "dates": 1109,
+      "win": 55.1,
+      "mean": 0.77,
+      "vs_spy": 1.36,
+      "by_date": -0.53,
+      "t_5day_blocks": 0.1
+    }
+  }
 }

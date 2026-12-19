@@ -31,14 +31,19 @@ and 2,458 companies. The score is the mean daily rank correlation.
   short after a fast rise turns $100,000 into $306,032 in a simulation from June 1
   to December 17, 2026 (+206%, maximum drawdown 8.3%), while SPY loses 4.6%. A
   stricter walk-forward search gains 21.7% from September to December.
+- **The choice of stocks matters.** Random stocks with the same price jump gain 127.5%
+  in the median of 1,000 simulations, and 6 of them reach 206%. The gain per trade is
+  smaller when the market rises (3.5% against 8.3%).
 - **People are fooled too.** In a blind review, the author accepted 16 of 30 true
   news and move pairs, and also 4 of 10 decoys. The difference is not significant.
 
 ![Return by accumulated sentiment, and simulated capital](figures/reversal.png)
 
-The trading results are simulations without borrow fees. The rule was designed on
-data from July to November, so the replay is favorable to it. The results do not
-show that news causes the moves. The [live demo](https://ypeng12-quant-ai.hf.space)
+The trading results are simulations. The main result has no borrow fees, and the paper
+shows the effect of fees and higher costs. The rule was designed on data from July to
+November, so the replay is favorable to it. The news archive starts in April 2026, so
+the full rule is untested in a strong bull market. The results do not show that news
+causes the moves. The [live demo](https://ypeng12-quant-ai.hf.space)
 shows the strategy and the sentiment model.
 
 ## Deliverables
@@ -78,7 +83,8 @@ The last command prints a URL with a token. Open it with port 8890 in place of
 | `data/attribution_daily_counts.csv` | Daily counts of large and calm moves |
 | `data/price_label_study.json`, `data/attribution_study.json` | Reported numbers |
 | `data/reversal_daily.csv`, `data/reversal_trades.csv` | Simulated equity and trade returns |
-| `data/reversal_study.json` | Reported numbers of the reversal strategy |
+| `data/reversal_candidates.csv` | Stocks that pass the price conditions, for the random-stock test |
+| `data/reversal_study.json` | Reported numbers of the strategy and its robustness tests |
 | `data/human_review.json` | Counts from the blind review of 40 items |
 | `data/historical_features.json` | Numeric features for the live refit of four models |
 | `data/move_attribution_summary.json` | Earlier single-company detection run, superseded |
@@ -91,7 +97,7 @@ The last command prints a URL with a token. Open it with port 8890 in place of
 
 - **From this directory:** every rank correlation, t-statistic, attribution rate,
   and figure of the main study, the return and drawdown of the reversal strategy from
-  its daily equity, plus a refit of four small models.
+  its daily equity, the random-stock test per signal, plus a refit of four small models.
 - **Only with your own data access:** the steps from raw articles and prices to
   those ranks. Run `research_sources/price_label_2026/` in the order given in its
   README. The articles and prices come from Alpaca under a license that does not

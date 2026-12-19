@@ -139,6 +139,22 @@ period, which flatters it. When I repeated the whole search each month using onl
 earlier data, the gain was 21.7% in four months. And the fast price jump does most of
 the work. Sentiment is the filter that picks the better cases.
 
+I then tried to break the result:
+
+- **Could random stocks do as well?** I replaced my choices with random stocks that had
+  jumped just as much on the same mornings, 1,000 times. The typical run gained 128%,
+  and only 6 runs reached 206%.
+- **What if trading costs more?** With a cost of 1% per trade, ten times my assumption,
+  the simulation still gains 168%.
+- **Why only bet against stocks?** I tested the opposite rule, which buys stocks after a
+  fall when sentiment is low. It gained 8%, and fewer than half of its trades made
+  money. In this sample, excitement fades more reliably than pessimism.
+- **Does it need a falling market?** Partly. Trades earned 8.3% on average when the
+  market fell and 3.5% when it rose. My news archive starts in April 2026, so I cannot
+  test the full rule on an earlier bull market. I can test its price conditions back to
+  2017, and on their own they lost money in strong years such as 2019 and 2023. Whether
+  the news filter is enough to protect the strategy in a bull market is still open.
+
 ## What I would tell someone starting a similar project
 
 - **Choose the start of your label carefully.** Moving it from the previous close to

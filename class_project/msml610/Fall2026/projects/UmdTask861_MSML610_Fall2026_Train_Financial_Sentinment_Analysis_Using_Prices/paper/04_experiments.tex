@@ -182,26 +182,9 @@ the five sessions after the open, the lowest group beats SPY by 0.53\% and the
 highest group trails it by 0.66\%. The return falls at every step between them, and
 the difference of $-1.19\%$ has $t = -2.5$.
 
-The strategy sells a stock short at the open and covers at the close of the fifth
-session when all of these conditions hold:
-
-\begin{itemize}
-  \item The median daily dollar volume is at least \$300 million, and the price is
-    at least \$5.
-
-  \item The stock has news that morning, and its accumulated score is in the top
-    half of liquid stocks.
-
-  \item It gained at least 10\% more than SPY in the last three sessions.
-
-  \item Its previous close is at least 7\% below its 60-session high.
-
-  \item It had no earnings release that day or in the previous five sessions.
-\end{itemize}
-
-Each trade uses 20\% of equity, and total short exposure is at most 100\% when a
-trade is opened. Costs are 10 basis points per round trip. The simulation replays
-the decisions day by day and uses only information available before each open.
+The strategy in Section~\ref{sec:rule} sells such stocks short after a fast rise. The
+simulation replays its decisions day by day and uses only information available before
+each open.
 
 \begin{figure}[H]
   \centering
@@ -236,15 +219,131 @@ per trade. The maximum drawdown is 8.3\%, and all seven calendar months are posi
 \end{table}
 \end{samepage}
 
-Table~\ref{tab:ablation} shows where the return comes from. The three-day gain is the
-main driver. News and sentiment act as a filter: they remove most candidates and
-raise both the share of profitable trades and the mean return.
+Table~\ref{tab:ablation} shows where the return of a signal comes from. The three-day
+gain is the main driver. News and sentiment act as a filter: they remove most
+candidates and raise the share of profitable trades.
+
+Table~\ref{tab:steps} runs the capital simulation for three versions of the rule. Each
+added condition raises the final return and lowers the drawdown. One likely
+reason is the capital limit: leaving out weaker signals keeps money free for better ones.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r r r}
+    \toprule
+    \textbf{Version} & \textbf{Return} & \textbf{Drawdown} & \textbf{Trades} & \textbf{Profitable} & \textbf{Other months} \\
+    \midrule
+    Price conditions only & 67\% & 20.9\% & 127 & 59\% & 30\% \\
+    With news that morning & 123\% & 11.0\% & 95 & 71\% & 55\% \\
+    With accumulated sentiment & 206\% & 8.3\% & 78 & 86\% & 65\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Capital simulation with the same capital, costs, and dates. The last column
+  compounds June and October to December only.}
+  \label{tab:steps}
+\end{table}
+\end{samepage}
 
 The rule was designed on data from July to November, so the replay is favorable to
 it. A stricter test repeats the complete rule search each month on earlier data only
 and trades the following month. It gains 21.7\% from September to December and is
 positive in all four months. This is the more conservative estimate of what the
-approach can earn.
+approach can earn. Each monthly search is an evolutionary search that starts four times
+and evaluates 8,192 candidate rules per generation for up to 400 generations.
+
+% ==============================================================================
+\subsection{Robustness of the strategy}
+\label{sec:robustness}
+
+A high simulated gain can come from luck, from low assumed costs, from a few stocks, or
+from a falling market. This section tests each explanation in turn.
+
+\textbf{Could random stocks do as well?} On each morning with signals, the chosen stocks
+are replaced by the same number of random stocks that pass all price conditions. In
+1,000 repetitions of the capital simulation, the median gain is 127.5\%, and 95\% of the
+runs lie between 80.9\% and 188.0\%. Only 6 runs reach 206\% ($p = 0.007$). The choice of
+stocks by news and sentiment therefore adds value in the simulation. Measured per
+signal, the evidence is weaker: the mean return is 7.1\% against 6.7\% for random
+stocks ($p = 0.20$). When the random stocks must also have news that morning, the
+accumulated sentiment makes a significant difference (7.1\% against 6.5\%, $p = 0.02$).
+These tests use the months on which the rule was designed, so the $p$-values are
+favorable to it.
+
+\textbf{How precise is the mean?} Signals of one morning move together. An interval that
+resamples whole mornings places the mean return per signal between 5.1\% and 9.2\%.
+
+\textbf{Costs and concentration}: Table~\ref{tab:robust} changes one assumption at a time.
+The gain stays above 130\% with a cost of 2\% per trade, or with a borrow fee of 100\% per
+year. Without the five most profitable stocks, it is 151\%.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Simulation} & \textbf{Return} & \textbf{Drawdown} & \textbf{Trades} \\
+    \midrule
+    Base case, 0.1\% cost per round trip & 206\% & 8.3\% & 78 \\
+    Cost of 0.5\% & 189\% & 8.5\% & 78 \\
+    Cost of 1\% & 168\% & 8.8\% & 78 \\
+    Cost of 2\% & 132\% & 9.6\% & 78 \\
+    Borrow fee of 20\% per year & 189\% & 8.5\% & 78 \\
+    Borrow fee of 100\% per year & 131\% & 9.6\% & 78 \\
+    Without the 10 best trades & 172\% & 9.7\% & 77 \\
+    Without the 5 most profitable stocks & 151\% & 8.7\% & 73 \\
+    \midrule
+    Mirrored rule: buy after a fall & 8\% & 24.1\% & 89 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Capital simulation under other assumptions. Borrow fees are charged for seven
+  calendar days per trade.}
+  \label{tab:robust}
+\end{table}
+\end{samepage}
+
+\textbf{Why only short?} The mirrored rule buys stocks that fell at least 10\% more than SPY
+in three sessions, have news, and rank in the lower half of accumulated sentiment. It has
+150 signals, of which 45\% are profitable, with a mean return of 0.8\%. In this sample,
+excitement fades more reliably than pessimism. A long strategy would need a different
+signal.
+
+\textbf{Does it need a falling market?} Partly. A regression of daily strategy returns on
+SPY gives a beta of $-0.75$ ($t = -2.9$) and a daily alpha of 0.82\% ($t = 4.3$), and SPY
+explains 8.6\% of the variance. Signals earn 8.3\% on average when SPY falls during the
+trade (115 signals) and 3.5\% when it rises (38 signals on 23 days). The gain is smaller
+in a rising market.
+
+The news archive begins on April 29, 2026, so the complete rule cannot be tested on an
+earlier market. Its price conditions can. Table~\ref{tab:years} applies them, unchanged,
+to daily prices since 2017. Before 2026 they earn 0.8\% per signal on average, which is
+not different from zero ($t = 0.1$), and they lose money in 2019, 2021, 2023, and 2024,
+when SPY rose by 25\% to 31\%. The price pattern alone is therefore not a stable source of
+profit. Whether news and sentiment also protect the strategy in a strong bull market is
+an open question.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r r r r r r r r}
+    \toprule
+    & 2017 & 2018 & 2019 & 2020 & 2021 & 2022 & 2023 & 2024 & 2025 & 2026 \\
+    \midrule
+    SPY (\%) & 21.7 & $-5.0$ & 31.1 & 18.5 & 28.6 & $-18.2$ & 26.2 & 24.9 & 17.7 & 6.0 \\
+    Signals & 14 & 76 & 46 & 879 & 830 & 885 & 203 & 289 & 741 & 1,376 \\
+    Mean (\%) & 1.6 & 2.1 & $-3.5$ & 1.0 & $-0.2$ & 2.2 & $-1.1$ & $-1.6$ & 1.4 & 2.9 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Price conditions of the rule without news and sentiment: mean return per short
+  signal after costs. Earnings
+  dates are available from October 2024. The stock list comes from recent years, so
+  companies that disappeared earlier are missing.}
+  \label{tab:years}
+\end{table}
+\end{samepage}
 
 % ==============================================================================
 \subsection{Attribution of large moves}

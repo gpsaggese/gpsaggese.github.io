@@ -7,6 +7,8 @@ The package ships derived inputs, and neither article text nor prices:
 - `data/attribution_daily_counts.csv`: daily counts of large and calm moves
 - `data/reversal_daily.csv`, `data/reversal_trades.csv`: simulated equity and
   trade returns of the reversal strategy
+- `data/reversal_candidates.csv`: every stock that passes the price conditions of the
+  reversal strategy, with its return, and whether the strategy selects it
 - `data/price_label_study.json`, `data/reversal_study.json`: the numbers
   reported in the paper
 
@@ -323,6 +325,49 @@ def reversal_summary(
         "trades": len(trades),
         "win_rate_pct": 100 * (trades["return_pct"] > 0).mean(),
         "mean_trade_pct": trades["return_pct"].mean(),
+    }
+
+
+def load_candidates(data_dir: Optional[Path] = None) -> pd.DataFrame:
+    """
+    Load the stocks that pass the price conditions, with the selected ones marked.
+    """
+    path = Path(data_dir or DATA_DIR) / "reversal_candidates.csv"
+    # "NA" is a valid ticker.
+    return pd.read_csv(path, keep_default_na=False)
+
+
+def same_day_random_test(
+    candidates: pd.DataFrame, *, draws: int = 5000, seed: int = 610
+) -> Dict[str, float]:
+    """
+    Compare the selected stocks with random candidates of the same mornings.
+
+    Each draw keeps the number of signals of every morning, so market moves and
+    the timing of the strategy cancel out and only the choice of stocks is tested.
+
+    :param candidates: output of `load_candidates()`
+    :return: observed mean return, mean of the random draws, one-sided p-value
+    """
+    rng = np.random.default_rng(seed)
+    groups = [
+        (group["return_pct"].to_numpy(), int(group["selected"].sum()))
+        for _, group in candidates.groupby("entry_date")
+        if group["selected"].any()
+    ]
+    size = sum(k for _, k in groups)
+    observed = candidates.loc[candidates["selected"] == 1, "return_pct"].mean()
+    random = np.array(
+        [
+            sum(rng.permutation(values)[:k].sum() for values, k in groups)
+            / size
+            for _ in range(draws)
+        ]
+    )
+    return {
+        "observed_mean_pct": float(observed),
+        "random_mean_pct": float(random.mean()),
+        "p_one_sided": float((1 + (random >= observed).sum()) / (draws + 1)),
     }
 
 

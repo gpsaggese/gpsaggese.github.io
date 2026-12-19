@@ -83,6 +83,30 @@ class TestPublishedData(unittest.TestCase):
             summary["mean_trade_pct"], kpi["avg_pct"], delta=0.01
         )
 
+    def test_candidates_match_report(self) -> None:
+        candidates = plst.load_candidates()
+        selected = candidates[candidates["selected"] == 1]
+        ablation = plst.load_reported("reversal_study")["ablation"]
+        self.assertEqual(len(candidates), ablation[1]["signals"])
+        self.assertEqual(len(selected), ablation[0]["signals"])
+        self.assertTrue((selected["news"] == 1).all())
+        self.assertAlmostEqual(
+            selected["return_pct"].mean(),
+            ablation[0]["mean_return_pct"],
+            delta=0.06,
+        )
+
+    def test_random_selection_matches_report(self) -> None:
+        result = plst.same_day_random_test(plst.load_candidates(), draws=2000)
+        study = plst.load_reported("reversal_study")["robustness"]
+        reported = study["same_day_random"]
+        self.assertAlmostEqual(
+            result["random_mean_pct"], reported["random_mean"], delta=0.1
+        )
+        self.assertAlmostEqual(
+            result["p_one_sided"], reported["p_one_sided"], delta=0.05
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

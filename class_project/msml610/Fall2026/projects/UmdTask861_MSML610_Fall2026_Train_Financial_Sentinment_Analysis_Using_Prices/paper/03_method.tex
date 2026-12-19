@@ -85,6 +85,50 @@ together on a given day. The $t$-statistics use the Newey--West
 estimator~\cite{newey1987} with $H - 1$ lags to account for overlapping labels.
 
 % ==============================================================================
+\subsection{Accumulated sentiment and the trading rule}
+\label{sec:rule}
+
+The last question needs a score that covers many days. Let $\hat{y}_{i,d}$ be the
+price-label prediction for stock $i$ on session $d$, with $\hat{y}_{i,d} = 0$ when the
+stock has no news. The accumulated sentiment is an exponential average with a
+half-life of 10 sessions:
+\begin{equation}
+  A_{i,d} = (1 - \alpha) \, A_{i,d-1} + \alpha \, \hat{y}_{i,d},
+  \qquad \alpha = 1 - 2^{-1/10} .
+  \label{eq:accumulated}
+\end{equation}
+Let $h_{i,d} \in (0, 1]$ be the percentile rank of $A_{i,d}$ among liquid stocks with
+news in the last 20 sessions, and let $g_{i,d}$ be the stock's gain over the three
+sessions before $d$, minus the gain of SPY. A stock is sold short at the open of
+session $d$ when all of these conditions hold:
+
+\begin{itemize}
+  \item \textbf{Liquidity}: The median daily dollar volume over 20 sessions is at least
+    \$300 million, and the previous close is at least \$5.
+
+  \item \textbf{News and sentiment}: The stock has news that morning, and
+    $h_{i,d} \geq 0.5$.
+
+  \item \textbf{Fast rise}: $g_{i,d} \geq 10\%$.
+
+  \item \textbf{Room below the high}: The previous close is at least 7\% below the
+    highest price of the last 60 sessions.
+
+  \item \textbf{No earnings}: No earnings release (SEC Form 8-K, item 2.02) reached the
+    market on that day or in the previous five sessions.
+\end{itemize}
+
+The position is closed at the close of the fifth session. Each trade uses 20\% of
+current equity, and total short exposure is at most 100\% when a trade is opened. If
+there is not enough room, the stocks farthest below their 60-session high come first.
+Costs are 10 basis points per round trip.
+
+The reasoning behind the rule is simple. The first two conditions find stocks that the
+news has praised for about two weeks. The third finds those whose price has just run
+ahead. The fourth separates a bounce inside a decline from a new high, and the last one
+removes moves that follow new financial results.
+
+% ==============================================================================
 \subsection{Attribution method}
 \label{sec:attribution_method}
 
@@ -96,3 +140,52 @@ earlier sessions. The acceptance threshold is the 90th percentile of scores on
 held-out calm days in the training period, so that about 10\% of calm days with
 news should be flagged by design. A large move is explained if it has news above
 the threshold, and unexplained otherwise.
+
+% ==============================================================================
+\subsection{Implementation and protection against look-ahead}
+\label{sec:implementation}
+
+Table~\ref{tab:code} lists the steps of one trading morning. The simulation calls the
+same decision functions as the live system, one session at a time, so that the two
+cannot differ in their rules.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X l}
+    \toprule
+    \textbf{Time (ET)} & \textbf{Step} & \textbf{Code} \\
+    \midrule
+    09:25 & Stop collecting news. Build one event per stock. & \texttt{build\_events.py} \\
+    09:26 & Encode the text and predict the reaction. & \texttt{s610\_live.py} \\
+    & Update $A_{i,d}$, rank the stocks, and apply the rule. & \texttt{s610\_shadow.py} \\
+    & Remove stocks with a recent earnings release. & \texttt{s610\_live.py} \\
+    09:30 & Set position sizes and sell short at the open. & \texttt{s610\_strategy.py} \\
+    15:50 & Buy back positions in their fifth session. & \texttt{s610\_strategy.py} \\
+    \midrule
+    Offline & Replay of all sessions, one at a time. & \texttt{replay\_shadow.py} \\
+    & Random selection, cost, and market tests. & \texttt{robustness.py} \\
+    & The same rule for buying. & \texttt{long\_side.py} \\
+    & Price conditions since 2017. & \texttt{long\_history.py} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Steps of the live system and the code of each step, in the repository
+  \href{https://github.com/ypeng12/Quant.ai}{\texttt{ypeng12/Quant.ai}}.}
+  \label{tab:code}
+\end{table}
+\end{samepage}
+
+Four choices keep future information out of the results:
+
+\begin{itemize}
+  \item \textbf{News}: Only articles published before 09:25 count for a session.
+
+  \item \textbf{Prices}: Every condition uses prices up to the previous close.
+
+  \item \textbf{Model}: In the simulation, the ridge model is refit for each session on
+    events of earlier sessions only. The live system uses one model, trained on data up
+    to December 17, 2026, before its first trade.
+
+  \item \textbf{Earnings}: A release counts from the time the SEC accepted it.
+\end{itemize}

@@ -1,6 +1,6 @@
 # Video outline
 
-Target length: 13 minutes (the course asks for 10 to 20). The recording goes to
+Target length: 15 minutes (the course asks for 10 to 20). The recording goes to
 the [course Drive folder](https://drive.google.com/drive/folders/1TCgFt1qETfd0eDW4PITIXaHfMYvNwHG6),
 and its link goes in the pull request.
 
@@ -13,7 +13,8 @@ and its link goes in the pull request.
 | 3:30 | Example, sections 1 and 2 | Events and model comparison |
 | 6:00 | Example, section 3 | Signal before and after the open |
 | 7:30 | Example, sections 4 and 5 | BERT fine-tuning and first trading simulation |
-| 8:30 | Example, section 6 | Reversal strategy, then the live demo |
-| 10:30 | Example, section 7 | Attribution and false attributions |
-| 12:00 | Example, section 8 | Limits |
-| 12:30 | Paper and blog | Where to find the details |
+| 8:20 | Example, section 6 | Reversal strategy and its robustness tests |
+| 11:00 | Live demo | Strategy, Trade Replay, News Now |
+| 12:20 | Example, section 7 | Attribution and false attributions |
+| 13:20 | Example, section 8 | Limits |
+| 14:20 | Paper and blog | Where to find the details |

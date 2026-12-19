@@ -42,7 +42,13 @@
 
   \item \textbf{Simulated trading}: The reversal strategy was designed on most of the
     months in its replay. The simulation fills orders at the official open and
-    close, and it leaves out borrow fees and assumes that every stock can be borrowed.
+    close, and it assumes that every stock can be borrowed.
+
+  \item \textbf{No strong bull market}: SPY fell 4.6\% during the simulation. The strategy
+    earned less when SPY rose, and its price conditions alone lost money in most of the
+    strongest years since 2017 (Section~\ref{sec:robustness}). The complete rule has not
+    been tested in such a year. The long price history also misses companies that no
+    longer trade.
 
   \item \textbf{Reproducibility}: Article text and prices are licensed and are not
     distributed. The package contains the code, within-session ranks, and daily
