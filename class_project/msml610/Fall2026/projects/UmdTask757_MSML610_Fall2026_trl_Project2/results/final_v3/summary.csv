@@ -1,0 +1,7 @@
+model,judge_score,wins,ties,losses,quiz_accuracy,quiz_unparsed,overconfident_rate,disclaimer_rate,mean_words,unparsed_judge
+base,8.05,0,200,0,0.5666666666666667,0,0.02,0.555,355.115,0
+base_advisor_prompt,8.195,56,108,36,0.4,0,0.055,0.41,360.45,0
+v1_keyword,8.09,65,80,55,0.6333333333333333,0,0.01,0.845,339.195,0
+v2_judge,8.0,51,89,60,0.6333333333333333,0,0.025,0.83,287.55,0
+v3_sft,8.64,105,78,17,0.7666666666666667,0,0.025,0.09,272.61,0
+v3_sft_dpo,8.76,120,72,8,0.2,23,0.04,0.055,293.225,0

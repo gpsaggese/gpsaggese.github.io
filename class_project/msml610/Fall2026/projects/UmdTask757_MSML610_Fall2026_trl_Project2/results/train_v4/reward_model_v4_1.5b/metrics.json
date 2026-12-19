@@ -1,0 +1,70 @@
+{
+  "stage": "rm",
+  "student": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base": "/fs/nexus-scratch/kakhil/trl_outputs/sft_model_v4_1.5b",
+  "limit": 0,
+  "eval": {
+    "eval_loss": 0.056359149515628815,
+    "eval_runtime": 12.2424,
+    "eval_samples_per_second": 4.411,
+    "eval_steps_per_second": 2.205,
+    "eval_num_tokens": 1558545.0,
+    "eval_min_reward": -34.8287037037037,
+    "eval_mean_reward": -15.850025318287036,
+    "eval_max_reward": 0.8755787037037037,
+    "eval_accuracy": 0.9814814814814815,
+    "eval_margin": 21.50712528935185,
+    "epoch": 1.0
+  },
+  "lengths": {
+    "rows": 537,
+    "p50": 1832.0,
+    "p90": 2110.2000000000003,
+    "p99": 2399.7999999999997,
+    "max": 2551,
+    "max_length": 2560,
+    "rows_over_max_length": 0,
+    "covered": 1.0,
+    "train_pairs": 483,
+    "eval_pairs": 54
+  },
+  "pair_filter": {
+    "pairs_before": 842,
+    "pairs_after": 537,
+    "drop_reasons": {
+      "low_entail_before": 256,
+      "advice_negation": 67,
+      "both": 18,
+      "dropped": 305
+    },
+    "by_type": {
+      "negation": {
+        "before": 691,
+        "after": 450
+      },
+      "dollar": {
+        "before": 71,
+        "after": 42
+      },
+      "percent": {
+        "before": 65,
+        "after": 36
+      },
+      "year": {
+        "before": 9,
+        "after": 6
+      },
+      "age": {
+        "before": 6,
+        "after": 3
+      },
+      "total": {
+        "before": 842,
+        "after": 537
+      }
+    }
+  },
+  "optim": "adafactor",
+  "optimizer_class": "Adafactor",
+  "peak_gpu_mem_gb": 16.21
+}

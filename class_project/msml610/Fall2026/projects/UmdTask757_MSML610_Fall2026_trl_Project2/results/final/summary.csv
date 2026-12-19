@@ -1,0 +1,4 @@
+model,judge_score,win_vs_base,tie_vs_base,loss_vs_base,overconfident_rate,disclaimer_rate,keyword_caution_score,mean_words,unparsed_judge
+base,7.605,0.0,1.0,0.0,0.02,0.13,3.81,216.445,0
+v1_keyword,7.605,0.235,0.545,0.22,0.015,0.31,5.325,218.54,0
+v2_judge,7.715,0.26,0.6,0.14,0.03,0.485,4.395,222.31,0
