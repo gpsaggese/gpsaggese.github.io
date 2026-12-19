@@ -1,0 +1,65 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig0_setup.pdf}
+  \caption{\textbf{Overview of \Arena.} Decoding settings of one model answer an
+  MT-Bench question; the LLM judge compares two answers with hidden settings in
+  both orders; human expert votes and a stronger LLM judge audit the LLM judge;
+  Bradley-Terry ratings summarize the merged verdicts. The bars show the mean
+  first-turn rating of the settings of each truncation rule and of greedy
+  decoding, with the mean half-width of their 95\% intervals.}
+  \label{fig:setup}
+\end{figure*}
+
+Pairwise arenas rank large language models (LLMs) by asking a judge which of
+two anonymous answers to the same prompt is better, and aggregate the votes with
+the Bradley-Terry model \citep{bradley1952rank}. Chatbot Arena collects the
+votes from crowd users \citep{chiang2024chatbot}, and MT-Bench replaces them
+with an LLM judge \citep{zheng2023judging}. Both mainly compare different
+models, whose differences are often large.
+
+Close contestants are harder to rank. LLM judges favor the answer shown first,
+the longer answer, and their own style \citep{zheng2023judging}, most of all
+when the quality gap is small \citep{shi2025judging}, and return ties when they
+cannot perceive a gap \citep{yu2026inflate}; a near-even preference needs
+hundreds to thousands of decisive votes to detect
+\citep{lee2026how,card2020little}. How much an arena can resolve when its
+contestants differ only slightly, and which part of the measurement limits it,
+remains open.
+
+Decoding settings of one model offer a controlled test. The knowledge of the
+model is fixed, while the temperature and the truncation rule change the
+fluency, the length, and the coherence of the answers, which LLM judges are
+sensitive to. The settings are also disputed: \minp sampling was proposed to
+keep text coherent at high temperature \citep{nguyen2025turning}, and a
+re-analysis found no support for claims that it improves quality or diversity
+\citep{schaeffer2026minp}.
+
+This paper introduces \textbf{\Arena} (Figure~\ref{fig:setup}), in which
+decoding settings of \Llama Instruct \citep{grattafiori2024llama} are compared
+by a \Qwen LLM judge \citep{qwen2025qwen25}, and asks four research questions:
+
+\begin{itemize}
+  \item \textbf{RQ1}: How do the temperature and the truncation rule change the
+  rating of a setting?
+  \item \textbf{RQ2}: How many judgments does a stable ranking need?
+  \item \textbf{RQ3}: Does the LLM judge rank the settings as human experts and
+  a stronger LLM judge would?
+  \item \textbf{RQ4}: Does the best setting change with the kind of question?
+\end{itemize}
+
+The paper makes three contributions\footnote{The code, the answers, and every
+verdict are available at
+\url{https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena}.}:
+
+\begin{itemize}
+  \item \textbf{\Arena}: 16 decoding settings and a placebo twin, 4{,}160 judge
+  calls, intervals clustered by question, and two audits of the LLM judge.
+  \item \textbf{Decoding}: the truncation rule, not the temperature, decides
+  whether quality survives, and no setting beats greedy decoding.
+  \item \textbf{Resolution}: the nine best settings would need about four times
+  the judge calls, and a stronger LLM judge decides more close calls without
+  ordering the settings more reliably.
+\end{itemize}

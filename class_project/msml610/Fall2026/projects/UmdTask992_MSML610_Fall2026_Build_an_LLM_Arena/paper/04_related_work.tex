@@ -1,0 +1,26 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\paragraph{Truncation sampling.} \Topp sampling avoids the degeneration of
+unrestricted sampling \citep{holtzman2020curious}, and \minp scales its
+threshold with the most likely token \citep{nguyen2025turning}; a re-analysis
+found its gains unsupported once tuning is controlled for
+\citep{schaeffer2026minp}. Greedy decoding beats sampling on most benchmarks
+\citep{song2025good}, the best method depends on the task
+\citep{shi2024thorough}, temperatures from 0 to 1 do not affect problem solving
+\citep{renze2024effect}, and \topp and \minp admit more noise tokens as the
+temperature rises \citep{tang2024topnsigma}. These studies use benchmark scores
+or win rates against a fixed reference; \Arena rates settings against each
+other.
+
+\paragraph{LLM judges and arena statistics.} LLM judges show position,
+verbosity, and self-enhancement biases \citep{zheng2023judging,shi2025judging},
+default to ties \citep{yu2026inflate}, flip across identical trials
+\citep{yagubyan2026coin}, and can be tested with exact duplicates
+\citep{usami2026dark}; several MT-Bench references are wrong
+\citep{krumdick2025nofree,inflection2024benchmarks}. Arenas fit Bradley-Terry
+ratings \citep{bradley1952rank,hunter2004mm} with bootstrap intervals
+\citep{chiang2024chatbot}, and other work studies ties
+\citep{ameli2025statistical}, the robustness of Elo \citep{boubdir2023elo}, and
+the power of NLP experiments \citep{card2020little,lee2026how}. \Arena adds how
+the ties of an LLM judge and the variation of single answers limit resolution.
