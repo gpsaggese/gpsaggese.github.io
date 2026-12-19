@@ -5,7 +5,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from load_zbw import load_zbw
+if __package__:
+    from .load_zbw import load_zbw
+else:
+    from load_zbw import load_zbw
 
 
 STANDARD_BOARD = [

@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from load_zbw import ZBW_COLUMNS, load_zbw
+from src.load_zbw import ZBW_COLUMNS, load_zbw
 
 
 @pytest.fixture
