@@ -13,7 +13,7 @@ import networkx as nx
 import pytest
 
 from adrqa.answer import Deps, ask, select_warnings
-from adrqa.config import GOLD_DIR, SPECS_DIR, Settings
+from adrqa.config import GOLD_DIR, SPECS_DIR, Settings, get_settings
 from adrqa.expand import Context, build_context
 from adrqa.config import CONFIGS
 from adrqa.graph import build_graph
@@ -123,6 +123,27 @@ def test_verify_applies_threshold_only_when_asked():
     ]
     unchecked = verify_claims(claim, blocks(), FakeScorer(0.2), 0.5, False)[0]
     assert unchecked["supported"] and unchecked["entailment"] is None
+
+
+def test_default_threshold_accepts_atomikos_score_without_relaxing_citations(
+    monkeypatch,
+):
+    """
+    The 0.3 default accepts the Atomikos claim (0.3742) but still rejects
+    uncited claims and unknown sources.
+    """
+    monkeypatch.delenv("NLI_THRESHOLD", raising=False)
+    threshold = get_settings().nli_threshold
+    assert threshold == 0.3
+    claims = [
+        {"text": "Atomikos explanation", "citations": ["a"]},
+        {"text": "Uncited explanation", "citations": []},
+        {"text": "Unknown source", "citations": ["missing"]},
+    ]
+    checked = verify_claims(claims, blocks(), FakeScorer(0.3742), threshold, True)
+    assert [c["supported"] for c in checked] == [True, False, False]
+    low = verify_claims(claims[:1], blocks(), FakeScorer(0.2), threshold, True)
+    assert not low[0]["supported"]
 
 
 def test_context_fit_drops_code_before_records():

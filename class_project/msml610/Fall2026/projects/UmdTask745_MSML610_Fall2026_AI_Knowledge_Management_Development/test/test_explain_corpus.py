@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from adrqa.config import SPECS_DIR
+from adrqa.config import RECORDS, SPECS_DIR
 from adrqa.explain import EXPLAIN_DIR, module_of
 
 pytestmark = [
@@ -37,20 +37,27 @@ def measured():
     )["records"]
 
 
-def test_all_ten_records_are_explained(explained, measured):
-    assert set(explained) == set(measured)
+def test_all_thirty_records_are_explained(explained, measured):
+    """
+    All 30 records are explained, including the 10 hand-measured ones.
+    """
+    assert set(explained) == set(RECORDS) and len(explained) == 30
+    assert set(measured) <= set(explained)
 
 
 def test_timeline_commits_equal_the_staleness_score_inputs(explained, measured):
     for rid, e in explained.items():
         s = e["staleness"]
         assert s["matches_score"], rid
+        if rid not in measured:  # held-out records have no hand measurements
+            continue
         assert s["n_commits"] == (measured[rid]["churn_code"] or 0), rid
         assert s["stale"] == measured[rid]["stale"], rid
 
 
 def test_linked_files_match_the_measurements(explained, measured):
-    for rid, e in explained.items():
+    for rid in measured:
+        e = explained[rid]
         assert (
             sorted(f["file"] for f in e["link"]["files"])
             == measured[rid]["linked_files"]
@@ -64,16 +71,24 @@ def test_every_mark_points_at_its_text(explained):
             assert lines[m["line"]][m["start"] : m["end"]] == m["text"], (rid, m)
 
 
-def test_sections_stay_inside_the_record_and_include_the_three_fields(explained):
+def test_sections_stay_inside_the_record_and_include_the_three_fields(
+    explained, measured
+):
+    """
+    Every record's fields come in template order; the 10 measured records have all three.
+
+    Two held-out records do not follow the template fully: 2022-02-14-helm-chart has
+    no rationale or approach section, 2023-12-19-token-handling-refactor no approach.
+    """
+    order = ["decision", "rationale", "approach"]
     for rid, e in explained.items():
         n = len(e["parse"]["lines"])
         for s in e["parse"]["sections"]:
             assert 0 <= s["start"] < s["end"] <= n, (rid, s)
-        assert [s["field"] for s in e["parse"]["sections"] if s["field"]] == [
-            "decision",
-            "rationale",
-            "approach",
-        ], rid
+        fields = [s["field"] for s in e["parse"]["sections"] if s["field"]]
+        assert fields == [f for f in order if f in fields], rid
+        if rid in measured:
+            assert fields == order, rid
 
 
 def test_unlinked_records_explain_why(explained):
@@ -137,8 +152,10 @@ def test_graph_shows_the_partial_supersede_and_shared_files(explained):
     assert any(r.startswith("shares 8 files") for r in older["relations"])
 
 
-def test_adr_commit_signal_has_no_live_code(explained):
-    for rid, e in explained.items():
+def test_adr_commit_signal_has_no_live_code(explained, measured):
+    # True for the 10 measured records; three held-out records still have live code.
+    for rid in measured:
+        e = explained[rid]
         assert e["link"]["adr_commit"]["code_files_still_present"] == 0, rid
 
 

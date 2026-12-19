@@ -3,15 +3,27 @@ Lane 3: run B0-B4 on the gold questions, compute metrics and prepare the blind g
 """
 
 import csv
+import hashlib
 import json
 import random
 import re
 from collections import defaultdict
+from datetime import datetime
 
 from .answer import Deps, ask, load_deps
 from .config import DATA_DIR, EVAL_DIR, GOLD_DIR, SHA
 from .gitstore import GitStore, is_test
 from .parser import FIELDS
+
+
+def answer_hash(question_id: str, config: str, text: str) -> str:
+    """
+    Tie a grade to the exact answer it was given for.
+
+    A later run with a different answer then cannot rebind the grade (audit C2).
+    """
+    payload = f"{question_id}\x00{config}\x00{text}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:16]
 
 
 def _gold(name: str) -> dict:
@@ -222,6 +234,12 @@ def write_grading_sheet(
     """
     rows = [(r, _qid(r, items)) for r in results]
     random.Random(seed).shuffle(rows)
+    # Keep the previous key: grades.csv refers to it, and overwriting it
+    # silently rebinds grades to different answers.
+    previous = EVAL_DIR / "grading_key.csv"
+    if previous.exists() and (EVAL_DIR / "grades.csv").exists():
+        stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+        previous.replace(EVAL_DIR / f"grading_key.{stamp}.csv")
     with (
         open(
             EVAL_DIR / "grading_sheet.csv", "w", newline="", encoding="utf-8-sig"
@@ -243,7 +261,7 @@ def write_grading_sheet(
                 "notes",
             ]
         )
-        key.writerow(["answer_id", "question_id", "config"])
+        key.writerow(["answer_id", "question_id", "config", "answer_hash"])
         for n, (r, qid) in enumerate(rows, start=1):
             q = items[qid]
             warnings = "\n".join(
@@ -261,27 +279,59 @@ def write_grading_sheet(
                     "",
                 ]
             )
-            key.writerow([n, qid, r["config"]])
+            key.writerow(
+                [n, qid, r["config"], answer_hash(qid, r["config"], r["text"])]
+            )
 
 
-def read_grades() -> dict[tuple[str, str], int]:
+def read_grades(
+    results: list[dict] | None = None, items: dict | None = None, log=print
+) -> dict[tuple[str, str], int]:
     """
     (question_id, config) to grade, if a graded sheet exists.
+
+    A grade is used only when its answer_hash still matches the answer it was
+    given for; stale grades are reported and dropped rather than silently
+    applied to a different answer (audit C2).
     """
     graded = EVAL_DIR / "grades.csv"
     if not graded.exists():
         return {}
     with open(EVAL_DIR / "grading_key.csv", encoding="utf-8") as k:
-        key = {
-            r["answer_id"]: (r["question_id"], r["config"])
-            for r in csv.DictReader(k)
+        key = {r["answer_id"]: r for r in csv.DictReader(k)}
+    current = {}
+    if results is not None and items is not None:
+        current = {
+            (_qid(r, items), r["config"]): answer_hash(
+                _qid(r, items), r["config"], r["text"]
+            )
+            for r in results
         }
+    out, stale, unknown = {}, 0, 0
     with open(graded, encoding="utf-8-sig") as f:
-        return {
-            key[r["answer_id"]]: int(r["grade_0_1_2"])
-            for r in csv.DictReader(f)
-            if r["grade_0_1_2"].strip()
-        }
+        for row in csv.DictReader(f):
+            if not row["grade_0_1_2"].strip():
+                continue
+            entry = key.get(row["answer_id"])
+            if entry is None:
+                unknown += 1
+                continue
+            pair = (entry["question_id"], entry["config"])
+            expected = current.get(pair)
+            if (
+                expected is not None
+                and entry.get("answer_hash")
+                and entry["answer_hash"] != expected
+            ):
+                stale += 1
+                continue
+            out[pair] = int(row["grade_0_1_2"])
+    if stale or unknown:
+        log(
+            f"  grades: dropped {stale} for changed answers, "
+            f"{unknown} with no key entry; {len(out)} used"
+        )
+    return out
 
 
 def write_report(
@@ -504,7 +554,7 @@ def run_eval(configs: list[str], deps: Deps | None = None, log=print) -> dict:
     )
     write_grading_sheet(results, items)
     sweep = sweep_thresholds(results, items) if "B4" in configs else []
-    grades = read_grades()
+    grades = read_grades(results, items, log)
     report = write_report(
         extraction, linking, scores, sweep, grades, items, configs
     )
