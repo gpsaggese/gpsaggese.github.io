@@ -6,7 +6,9 @@ Import as:
 import class_scripts.test.test_common_utils as csttcout
 """
 
+import argparse
 import contextlib
+import io
 import logging
 import os
 import sys
@@ -391,6 +393,131 @@ class Test_find_lecture_file(hunitest.TestCase):
         # Run test.
         with self.assertRaises(AssertionError) as cm:
             csccouti.find_lecture_file(dir_path, "01")
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
+# Test_get_lesson_specs
+# #############################################################################
+
+
+class Test_get_lesson_specs(hunitest.TestCase):
+    """
+    Test `add_lesson_spec_args()` and `get_lesson_specs()` functions.
+    """
+
+    def helper(self, arg_list: list) -> list:
+        """
+        Parse `arg_list` and return the selected lecture specifications.
+
+        :param arg_list: command-line arguments
+        :return: lecture specifications
+        """
+        parser = argparse.ArgumentParser()
+        csccouti.add_lesson_spec_args(parser)
+        args = parser.parse_args(arg_list)
+        return csccouti.get_lesson_specs(args)
+
+    def test1(self) -> None:
+        """
+        Test `-i` selects a single lecture specification.
+        """
+        # Prepare inputs.
+        arg_list = ["-i", "book_AI_Software_Engineering/13.01"]
+        # Prepare outputs.
+        expected = ["book_AI_Software_Engineering/13.01"]
+        # Run test.
+        actual = self.helper(arg_list)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test `--files` splits the space-separated lecture specifications.
+        """
+        # Prepare inputs.
+        arg_list = ["--files", "msml610/08.1  msml610/08.2"]
+        # Prepare outputs.
+        expected = ["msml610/08.1", "msml610/08.2"]
+        # Run test.
+        actual = self.helper(arg_list)
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test3(self) -> None:
+        """
+        Test edge case: `-i` and `--files` together are rejected.
+        """
+        # Prepare inputs.
+        arg_list = ["-i", "msml610/08.1", "--files", "msml610/08.2"]
+        # Run test.
+        with (
+            self.assertRaises(SystemExit),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.helper(arg_list)
+
+    def test4(self) -> None:
+        """
+        Test edge case: no selection is rejected.
+        """
+        # Run test.
+        with (
+            self.assertRaises(SystemExit),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.helper([])
+
+    def test5(self) -> None:
+        """
+        Test edge case: an empty `--files` list is rejected.
+        """
+        # Prepare inputs.
+        arg_list = ["--files", " "]
+        # Prepare outputs.
+        expected = "No lecture specification given"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper(arg_list)
+        # Check outputs.
+        self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
+# Test_find_lecture_file_from_spec
+# #############################################################################
+
+
+class Test_find_lecture_file_from_spec(hunitest.TestCase):
+    """
+    Test `find_lecture_file_from_spec()` function.
+    """
+
+    def test1(self) -> None:
+        """
+        Test happy path: a lecture source file path selects the lecture.
+        """
+        # Prepare inputs.
+        scratch_dir = self.get_scratch_space()
+        source_dir = os.path.join(scratch_dir, "lectures_source")
+        os.makedirs(source_dir, exist_ok=True)
+        lecture_file = os.path.join(source_dir, "Lesson13.01-Design.smd")
+        hio.to_file(lecture_file, "content")
+        # Run test.
+        actual = csccouti.find_lecture_file_from_spec(lecture_file)
+        # Check outputs.
+        self.assert_equal(str(actual), lecture_file)
+
+    def test2(self) -> None:
+        """
+        Test edge case: a spec without a directory is rejected.
+        """
+        # Prepare outputs.
+        expected = "Invalid input"
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            csccouti.find_lecture_file_from_spec("13.01")
         # Check outputs.
         self.assertIn(expected, str(cm.exception))
 

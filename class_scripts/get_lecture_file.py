@@ -9,10 +9,13 @@ This script finds exactly one lecture file matching the pattern:
 # Usage Example
 
 - Find the lecture file for lesson 01.1 in the data605 course:
-> get_lecture_file.py data605/01.1
+> get_lecture_file.py -i data605/01.1
 
-- Find the lecture file for lesson 02.3 in the msml610 course:
-> get_lecture_file.py msml610/02.3
+- Find the lecture file for lesson 13.01 of the AI Software Engineering book:
+> get_lecture_file.py -i book_AI_Software_Engineering/13.01
+
+- Find the lecture files of multiple lessons:
+> get_lecture_file.py --files "msml610/02.3 msml610/02.4"
 
 Import as:
 
@@ -22,9 +25,10 @@ import class_scripts.get_lecture_file as clgelifi
 import argparse
 import logging
 
-import class_scripts.common_utils as csccouti
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
+
+import class_scripts.common_utils as csccouti
 
 _LOG = logging.getLogger(__name__)
 
@@ -36,12 +40,7 @@ def _parse() -> argparse.ArgumentParser:
         description=__doc__,
         formatter_class=hparser.CustomHelpFormatter,
     )
-    parser.add_argument(
-        "input",
-        type=str,
-        help="Lecture specification: 'data605/08.1', 'msml610/08.1', "
-        "or file path 'msml610/lectures_source/Lesson10.2-Name.smd'",
-    )
+    csccouti.add_lesson_spec_args(parser)
     hparser.add_verbosity_arg(parser)
     return parser
 
@@ -49,13 +48,10 @@ def _parse() -> argparse.ArgumentParser:
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=False)
-    # Parse and validate arguments.
-    dir_arg, lesson_arg = csccouti.parse_lesson_spec(args.input)
-    csccouti.validate_dir_lesson_args(dir_arg, lesson_arg)
-    # Find the lecture file.
-    lecture_file = csccouti.find_lecture_file(dir_arg, lesson_arg)
-    # Print the file path.
-    _LOG.info("Lecture file: %s", lecture_file)
+    for input_spec in csccouti.get_lesson_specs(args):
+        # Find the lecture file and print its path.
+        lecture_file = csccouti.find_lecture_file_from_spec(input_spec)
+        _LOG.info("Lecture file: %s", lecture_file)
 
 
 if __name__ == "__main__":

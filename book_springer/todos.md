@@ -1,43 +1,76 @@
 # BACKLOG
 
-### [x] Create workflow skill
+### [ ] Browse all the slides
 
-/workflow.create
+> ls -1 book_springer/lectures_pdf/*.pdf
+- [.] book_springer/lectures_pdf/Lesson01.1_Introduction.pdf
+- [.] book_springer/lectures_pdf/Lesson02.1_From_Data_Science_To_Decision_Science.pdf
+- [ ] book_springer/lectures_pdf/Lesson03.1_Integrating_Causality_And_Probability_in_ML.pdf
+- [ ] book_springer/lectures_pdf/Lesson03.2_Integrating_Business_Objective_And_Real_World_Dynamics.pdf
+- [ ] book_springer/lectures_pdf/Lesson04.1_Knowledge_Representation.pdf
+- [ ] book_springer/lectures_pdf/Lesson05.1_Probabilistic_ML.pdf
+- [ ] book_springer/lectures_pdf/Lesson06.1_Causal_ML.pdf
+- [ ] book_springer/lectures_pdf/Lesson07.1_Building_Probabilistic_And_Causal_Knowledge.pdf
+- [ ] book_springer/lectures_pdf/Lesson08.1_Causal_Data_Pipelines.pdf
+- [ ] book_springer/lectures_pdf/Lesson10.1_Taxonomy_of_Decision_Problems.pdf
+- [ ] book_springer/lectures_pdf/Lesson11.1_Simple_Decisions.pdf
+- [ ] book_springer/lectures_pdf/Lesson12.1_Complex_Decisions.pdf
+- [ ] book_springer/lectures_pdf/Lesson15.1_Deployment_Monitoring_And_Adaptation.pdf
 
-### [x] Create workflow for a book
+### [ ] Fix Lesson01.1_Introduction.tex
 
-- Create "book_map → slides → chapter"
+- **Description**:
+  - Lesson01.1 has 4 slides and no chapter; its part list differs from `book_map.md`
+  - Pipeline and roadmap sit in Lesson02.1; audience and approach are in no chapter
+- **Solution**:
+  - Fix parts, move pipeline and roadmap from Lesson02.1, add a "what breaks" slide
+  - Audience and approach to `preface.tex`; add chapter to `book.tex`, `book_map.md`
 
-book_scripts/all.create_book_chapters.how_to_guide.md
+### [ ] Simpson’s Paradox
 
-###
+Switch w <-> w/o
+Add bold for best
+Add another column for ratio vs %
 
-- Regenerate / read slides
+### [ ] Add control for size of each column in the table in typ
+
+### [?] Use a makefile
+
+- Use a makefile instead of a README.md
+  - make book
+  - make slides
+  - ...
+
+### [ ] Use different style for links
+
+- The note should be underlined / blue (like a link) and on top of it
   ```
-  > gen_slides.py -i book_springer/02.1
+  spurious or not [1]
   ```
 
-- Generate all slides
-  ```
-  > gen_slides.py --files "$(echo book_springer/lectures_source/Lesson*.smd)" \
-    --action release \
-    --notes_to_pdf_args="--skip_action open_pdf" \
-    --no_abort_on_error
-  ```
+### [ ] 
 
-- 
-  ```
-  for_loop_lessons.py --class book_springer \
-    --action generate_slides_pdf --action release_slides_pdf
-  ```
+- Use all capitalized words in pics
 
-- Browse all the slides
+### [ ] 
 
-### [ ] Use run_latex.py 
+- How to check if something is not rendered in a single slide
+
+### [ ] Epistemic vs Aleatoric Uncertainty Conflated
+
+- Any definition is always bold
+- E.g., aleatoric ... -> bold
+
+### [ ] 
+
+- Use lighter gray for Italic quotes?
+- Maybe add a step in the automatic formatting
+
+### [?] Use run_latex.py 
 
 - Can we replace book_springer/book/run_latex.sh with using run_latex.py?
 - Do we need the Makefile approach?
-- Understand what is the modern way to perform this
+- Understand what is the new way to perform this
 
 ### [ ] Add refs to course slides / tutorials
 
@@ -94,6 +127,38 @@ msml610/tutorials/L09_multi_armed_bandits/
 
 # DONE
 
+### [x] Regenerate the slides
+
+- Regenerate / read slides
+  ```
+  > gen_slides.py -i book_springer/02.1
+  ```
+
+- Generate all slides
+  ```
+  > gen_slides.py --files "$(echo book_springer/lectures_source/Lesson*.smd)" \
+    --action release \
+    --notes_to_pdf_args="--skip_action open_pdf" \
+    --no_abort_on_error
+  ```
+
+- Slides generated
+  ```
+  for_loop_lessons.py --class book_springer \
+    --action generate_slides_pdf --action release_slides_pdf
+  ```
+
+- [x] Create a script to do this like book_AI_Software_Engineering/generate_slides_pdf.sh
+
+- **Notes**:
+  - Created `book_springer/generate_slides_pdf.sh` (executable, `git add`ed)
+  - It runs the `gen_slides.py --files ... --action release` command, with
+    `--notes_to_pdf_args="--skip_action open_pdf"` and `--no_abort_on_error`
+  - The `for_loop_lessons.py` command is a commented alternative, to avoid
+    building every PDF twice
+  - The user asked for the script only: the PDFs in `book_springer/lectures_pdf/`
+    were not rebuilt, and the script was not run
+
 ### [x] Check if book_springer/book_map.md follows rules
 
 - Check if book_springer/book_map.md follows the book_map rules
@@ -110,3 +175,13 @@ msml610/tutorials/L09_multi_armed_bandits/
     no columns for the slide, tutorial, and chapter files
   - Not checked: coverage percentages, and whether the slides and `.tex` files
     compile
+
+### [x] Create workflow skill
+
+/workflow.create
+
+### [x] Create workflow for a book
+
+- Create "book_map → slides → chapter"
+
+book_scripts/all.create_book_chapters.how_to_guide.md
