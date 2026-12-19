@@ -174,4 +174,3 @@ def experiment(root,macro=None,horizons=(252,1,5,21,63,126)):
     (out/'README.txt').write_text("""Exploratory 2024 common origins eligible for annual scoring. Log returns. Monthly expanding fits use outcomes ending before cutoff. News through previous day. Each branch retrained. Gated news uses counts plus CLIP. Clip only excludes explicit counts. Price residual uses historical prices on news-eligible rows, with no news values. Price full uses all eligible completed history. vs columns are percent RMSE reduction over named comparator, positive is better. vs_macro and vs_macro_counts use gated news plus macro. changed and closer are percent of all dates versus price full. Outcomes overlap. No independent significance claims. Macro data must be indexed by first availability.""")
     if macro is not None: macro.to_csv(out/'macro_input.csv')
     return pd.DataFrame(results).sort_values(['asset','h']),Path(shutil.make_archive(str(out),'zip',out))
-

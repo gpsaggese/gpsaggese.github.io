@@ -122,4 +122,3 @@ def run(root, macro=None):
         if not split: print(g.round(6).to_string(index=False))
     (out/'README.txt').write_text('252-session log returns. 2024 origins, overlapping outcomes through 2025. Retrospective only. Monthly expanding Ridge, prior-day CLIP + counts. Gate uses matured replay errors only, minimum 40 observations, zero otherwise. Weights nonnegative with sum <=1. Positive gain_pct means lower RMSE vs price_full. Macro supplied: '+str(M is not None))
     return Path(shutil.make_archive(str(out),'zip',out))
-
