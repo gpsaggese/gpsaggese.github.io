@@ -76,7 +76,7 @@ Open the link it prints, then `thoroughness.API.ipynb` and
 Run the tests inside Docker:
 
 ```bash
-./docker_cmd.sh "cd /git_root/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness && PYTHONPATH=\$PYTHONPATH:. python -m pytest test/ --ignore=test/test_docker_all.py -q"
+./docker_cmd.sh "cd /git_root/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness && PYTHONPATH=\$PYTHONPATH:. python -m pytest test/test_*.py -k \"not Test_docker\" -q"
 ```
 
 ### Without Docker
