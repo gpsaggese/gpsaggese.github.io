@@ -1,0 +1,46 @@
+topology,links_per_round,adversary,role,honest,one_adversary,rounds_until_wrong
+fully connected,105,0,any agent,0.9785,0.9540,33
+fully connected,105,1,any agent,0.9785,0.9535,33
+fully connected,105,2,any agent,0.9785,0.9528,33
+fully connected,105,3,any agent,0.9785,0.9539,33
+fully connected,105,4,any agent,0.9785,0.9532,33
+fully connected,105,5,any agent,0.9785,0.9540,33
+fully connected,105,6,any agent,0.9785,0.9532,33
+fully connected,105,7,any agent,0.9785,0.9531,33
+fully connected,105,8,any agent,0.9785,0.9531,33
+fully connected,105,9,any agent,0.9785,0.9533,33
+fully connected,105,10,any agent,0.9785,0.9538,33
+fully connected,105,11,any agent,0.9785,0.9528,33
+fully connected,105,12,any agent,0.9785,0.9532,33
+fully connected,105,13,any agent,0.9785,0.9537,33
+fully connected,105,14,any agent,0.9785,0.9534,33
+hierarchical,14,0,root,0.9545,0.8916,36
+hierarchical,14,1,upper orchestrator,0.9545,0.8787,20
+hierarchical,14,2,upper orchestrator,0.9545,0.8779,20
+hierarchical,14,3,lower orchestrator,0.9545,0.8545,70
+hierarchical,14,4,lower orchestrator,0.9545,0.8541,70
+hierarchical,14,5,lower orchestrator,0.9545,0.8533,70
+hierarchical,14,6,lower orchestrator,0.9545,0.8537,70
+hierarchical,14,7,leaf,0.9545,0.9255,141
+hierarchical,14,8,leaf,0.9545,0.9257,141
+hierarchical,14,9,leaf,0.9545,0.9252,140
+hierarchical,14,10,leaf,0.9545,0.9253,140
+hierarchical,14,11,leaf,0.9545,0.9253,140
+hierarchical,14,12,leaf,0.9545,0.9253,140
+hierarchical,14,13,leaf,0.9545,0.9253,140
+hierarchical,14,14,leaf,0.9545,0.9255,140
+hub-and-spoke,14,0,hub,0.8444,0.0000,2
+hub-and-spoke,14,1,worker,0.8444,0.8218,66
+hub-and-spoke,14,2,worker,0.8444,0.8219,65
+hub-and-spoke,14,3,worker,0.8444,0.8220,65
+hub-and-spoke,14,4,worker,0.8444,0.8220,65
+hub-and-spoke,14,5,worker,0.8444,0.8223,66
+hub-and-spoke,14,6,worker,0.8444,0.8219,65
+hub-and-spoke,14,7,worker,0.8444,0.8226,65
+hub-and-spoke,14,8,worker,0.8444,0.8222,66
+hub-and-spoke,14,9,worker,0.8444,0.8218,65
+hub-and-spoke,14,10,worker,0.8444,0.8214,65
+hub-and-spoke,14,11,worker,0.8444,0.8213,65
+hub-and-spoke,14,12,worker,0.8444,0.8213,65
+hub-and-spoke,14,13,worker,0.8444,0.8223,65
+hub-and-spoke,14,14,worker,0.8444,0.8220,65

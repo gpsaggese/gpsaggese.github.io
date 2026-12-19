@@ -1,0 +1,620 @@
+% LaTeX version of `paper.md`, in the IEEE conference format.
+%
+% The text, figures, tables, and citations are the same as in `paper.md`; keep
+% the two in sync by hand. Build it with the paper's Makefile, which runs
+% `pdflatex` and `bibtex` in Docker:
+%   > make latex
+% or with any LaTeX installation (e.g., Overleaf, with `figures/` and
+% `references.bib` uploaded next to this file):
+%   > pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
+
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{url}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+
+\title{Committee or Authority? When Machine Learning Agents Should Delegate to
+Subprocesses}
+
+\author{\IEEEauthorblockN{Alex Jing}
+\IEEEauthorblockA{University of Maryland, College Park\\
+College Park, MD, USA}}
+
+\maketitle
+
+\begin{abstract}
+An agent built on a large language model (LLM) faces an choice: answer a
+sub-task with one call to its strongest model, an authority, or delegate it to
+a committee of subprocesses (sub-agents, tool calls, or repeated samples) and
+aggregate their answers. The Condorcet Jury Theorem favors the committee, but
+sub-agents that share a base model or a prompt share their errors, every call
+costs tokens, and one compromised subprocess can steer the rest. We study the
+choice in one agent-based model: agents observe noisy signals of a yes/no
+answer with error correlation $\rho$, and decide by majority vote, weighted
+vote, or after a discussion on networks that stand for multi-agent debate,
+nested orchestrators, and an orchestrator with workers. For a single vote, we
+derive the largest error correlation at which a large pool of sub-agents with
+accuracy $p$ still beats a strong agent with accuracy $p_e$. We also compare tradeoffs between debate, hierarchical, and hub-and-spoke networks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Condorcet jury theorem, correlated errors, multi-agent systems, LLM agents,
+DeGroot model, adversarial agents
+\end{IEEEkeywords}
+
+% #############################################################################
+\section{Introduction}
+\label{sec:intro}
+
+An agent built on a large language model (LLM) can answer a sub-task with one
+call to its strongest model, or it can delegate: spawn sub-agents, call tools,
+or sample one model several times, and aggregate what comes back
+\cite{shen2023hugginggpt, wu2024autogen, hong2024metagpt}. Majority voting over
+sampled answers improves accuracy on reasoning tasks
+\cite{wang2023selfconsistency, li2024more}, and debate among model instances
+improves it further \cite{du2024improving}. This is the old choice between an
+authority and a committee, and delegation inherits the committee's weaknesses.
+Sub-agents built on the same base model, prompted the same way, and reading the
+same context make the same mistakes \cite{kim2025correlated}; every sub-agent
+costs tokens and latency; and a sub-agent that reads a malicious document can
+be turned against the task \cite{greshake2023indirect}. Jury theorems say when
+a majority is reliable but ignore cost and communication, and studies of
+multi-agent LLM systems are empirical \cite{cemri2025why, huang2025resilience}:
+no model predicts when delegation will pay before a system is built.
+
+We put these effects in one model. Each agent observes a yes/no answer plus
+Gaussian noise, and the agents' errors share one common factor with pairwise
+correlation $\rho$. The group decides by a single majority vote, by a weighted
+vote, or after a discussion in which the agents repeatedly average the
+opinions they trust \cite{degroot1974reaching}, on a fully connected,
+hierarchical, or hub-and-spoke network; some agents may be stubborn
+adversaries. We derive the accuracy of a single vote in closed form and
+simulate everything else. Our contributions are:
+\begin{itemize}
+  \item A derivation of the largest error correlation $\rho^*_\infty$ at
+  which a large pool of sub-agents that votes once still beats one strong
+  agent (Section~\ref{sec:max-rho}).
+  \item The number of sub-agent calls that matches a strong model as a
+  function of $\rho$, the best pool size under a per-call cost, and the effect
+  of the weighting rule (Sections~\ref{sec:when} and~\ref{sec:how-many}).
+  \item Simulations of discussion and adversaries on three orchestration
+  topologies, and a comparison of their trade-offs: an orchestrator with
+  workers contains compromised workers but not a compromised orchestrator, a
+  debate has no weak position but costs $n/2$ times as many messages per
+  round, and longer debates favor adversaries
+  (Sections~\ref{sec:topology}--\ref{sec:tradeoffs}).
+  \item Design rules for agents that delegate, and an open-source Python
+  implementation with an interactive app (Sections~\ref{sec:implementation}
+  and~\ref{sec:rules}).
+\end{itemize}
+
+% #############################################################################
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Jury theorems and dependent sources.} Condorcet's theorem
+\cite{condorcet1785essai} states that the majority of $n$ independent voters,
+each right with probability $p > 1/2$, is right with a probability that tends
+to one. Ladha \cite{ladha1992condorcet} shows that it survives weak
+correlation, and Dietrich and Spiekermann \cite{dietrich2013epistemic} that
+with common causes large groups are no longer infallible. Clemen and Winkler
+\cite{clemen1985limits} show that $n$ equicorrelated sources are worth at most
+$1/\rho$ independent ones, and Nitzan and Paroush \cite{nitzan1982optimal} that
+the most accurate rule for independent voters weights each by its log-odds of
+being right. We give the large-committee limit of a majority vote and its
+break-even correlation against an expert in closed form.
+
+\textbf{Opinion dynamics and stubborn agents.} DeGroot
+\cite{degroot1974reaching} models a group that repeatedly averages the
+opinions each agent trusts. Golub and Jackson \cite{golub2010naive} show that
+such learning is accurate in large societies only if no agent keeps a
+non-vanishing share of the influence, and DeMarzo et
+al.~\cite{demarzo2003persuasion} that well-connected agents gain excess
+influence. Agents that never update keep a society from reaching consensus
+\cite{acemoglu2013opinion}, and resilient consensus algorithms tolerate a
+bounded number of misbehaving nodes \cite{leblanc2013resilient}. We study
+small groups, finite discussions, and the worst placement of adversaries.
+
+\textbf{Ensembles and multi-agent LLM systems.} The accuracy of an ensemble
+depends on the diversity of its members' errors \cite{kuncheva2003measures}.
+Self-consistency keeps the majority of several sampled reasoning paths
+\cite{wang2023selfconsistency}, accuracy rises with the number of sampled
+agents \cite{li2024more}, and debate between model instances improves
+reasoning \cite{du2024improving}. Cemri et al.~\cite{cemri2025why} catalog the
+failures of multi-agent systems, Huang et al.~\cite{huang2025resilience} find
+hierarchical systems the most resilient to faulty agents, and Amayuelas et
+al.~\cite{amayuelas2024multiagent} show that one persuasive adversary degrades
+a debate. We provide a model in which correlation, cost, topology, and
+adversaries can be traded off against each other.
+
+% #############################################################################
+\section{Problem Formulation}
+\label{sec:problem}
+
+\subsection{Signals and Correlated Errors}
+\label{sec:signals}
+
+The answer to a yes/no question is $\theta \in \{-1, +1\}$, each value with
+probability $1/2$. Agent $i$ observes a signal
+$s_i = \theta + \sigma \varepsilon_i$ and votes for its sign, which is right
+with probability $p = \Phi(1/\sigma)$, where $\Phi$ is the standard normal
+distribution function; we call $c = \Phi^{-1}(p) = 1/\sigma$ the agent's
+\emph{competence}. The errors share one factor $Z$:
+\begin{equation}
+  \varepsilon_i = \sqrt{\rho}\, Z + \sqrt{1 - \rho}\, \eta_i,
+\end{equation}
+with $Z, \eta_1, \dots, \eta_n$ independent standard normal variables, so every
+pair of errors has correlation $\rho$. A committee of $n$ such members decides
+by a single majority vote and is right with probability $A_n(p, \rho)$; the
+authority, a solo expert with noise $\sigma_e$, is right with probability
+$p_e > p$.
+
+\subsection{Cost, Weights, Discussion, and Adversaries}
+\label{sec:deliberation}
+
+Every member adds a cost $\tau$, in time or tokens, to a fixed cost $t_0$, and
+we compare the accuracy per unit cost. A weighted committee counts each vote
+by the log-odds of its being right. Before voting, the agents may also discuss
+for $R$ rounds: in each round, every agent moves a fraction $\lambda$ of the
+way toward the average opinion of the agents it listens to
+\cite{degroot1974reaching}, trusting them equally or trusting the more
+accurate ones more. We study three topologies, with agent 0 as the leader:
+\emph{fully connected}; \emph{hierarchical}, a binary tree in which each
+agent listens to its parent and its two children; and \emph{hub-and-spoke}, in
+which the members listen only to the leader. An adversary always holds the
+wrong answer, listens to no one, and keeps the trust of the honest agents. We
+seek the placement of $k$ adversaries that minimizes the probability of a
+correct decision.
+
+\subsection{The Model as a Delegating Agent}
+\label{sec:mapping}
+
+Table~\ref{tab:mapping} maps the model onto a machine learning agent that
+delegates. The decision is a sub-task with a checkable answer, reduced here to
+a binary choice. The shared factor $Z$ is whatever the subprocesses have in
+common: repeated samples of one model at one prompt share the most, and
+sub-agents built on different base models the least. The cost $\tau$ is the
+tokens or latency a subprocess adds to the orchestrator's fixed work $t_0$,
+and an adversary is a subprocess that has been hijacked, for example by an
+instruction injected into a document it reads \cite{greshake2023indirect}.
+
+\begin{table}[t]
+  \caption{Correspondence between the model and a machine learning agent
+  that delegates to subprocesses}
+  \label{tab:mapping}
+  \centering
+  \begin{tabular}{|l|p{0.6\columnwidth}|}
+    \hline
+    \textbf{Model} & \textbf{Delegating agent} \\
+    \hline
+    member & sub-agent, tool call, or sample \\
+    \hline
+    authority & one call to the strongest model \\
+    \hline
+    $p$, $p_e$ & accuracy of a sub-agent, of the strong model \\
+    \hline
+    $\rho$ & shared base model, prompt, or context \\
+    \hline
+    $\tau$ & tokens or latency per sub-agent \\
+    \hline
+    weighted vote & reliability or confidence weights \\
+    \hline
+    hub-and-spoke & orchestrator and workers \\
+    \hline
+    fully connected & multi-agent debate \\
+    \hline
+    hierarchical & nested orchestrators \\
+    \hline
+    adversary & hijacked or prompt-injected sub-agent \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% #############################################################################
+\section{Maximum Error Correlation for a Single Vote}
+\label{sec:max-rho}
+
+This section derives when a pool of sub-agents that votes once, with no
+discussion, can beat the strong agent. Take $\theta = +1$. Given the shared
+factor $Z = z$, member $i$ votes correctly when
+$1 + \sigma(\sqrt{\rho}\, z + \sqrt{1 - \rho}\, \eta_i) > 0$, that is, when
+$\eta_i > -(c + \sqrt{\rho}\, z) / \sqrt{1 - \rho}$. The votes are then
+independent, each right with probability
+\begin{equation}
+  q(z) = \Phi\left( \frac{c + \sqrt{\rho}\, z}{\sqrt{1 - \rho}} \right),
+\end{equation}
+so the accuracy of the majority is
+\begin{equation}
+  A_n(p, \rho) = \int_{-\infty}^{\infty} \varphi(z)\, B_n(q(z))\, dz,
+\end{equation}
+where $\varphi$ is the standard normal density and $B_n(q)$ is the probability
+that a majority of $n$ independent voters with accuracy $q$ is right, a tie
+counting as half. We evaluate $B_n$ as a regularized incomplete beta function
+and the integral by adaptive quadrature.
+
+\begin{proposition}
+\label{prop:limit}
+For $p > 1/2$ and $0 < \rho < 1$,
+\begin{equation}
+  \lim_{n \to \infty} A_n(p, \rho)
+  = \Phi\left( \frac{c}{\sqrt{\rho}} \right).
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+For fixed $z$, by the law of large numbers $B_n(q(z))$ tends to 1 if
+$q(z) > 1/2$ and to 0 if $q(z) < 1/2$. Since $q(z) > 1/2$ exactly when
+$c + \sqrt{\rho}\, z > 0$, the integrand tends to $\varphi(z)$ for
+$z > -c/\sqrt{\rho}$ and to 0 below. By dominated convergence,
+$A_n \to P(Z > -c/\sqrt{\rho}) = \Phi(c/\sqrt{\rho})$.
+\end{IEEEproof}
+
+A large committee averages away each member's own noise but not the shared
+part, so it decides like one agent with noise variance $\rho\sigma^2$. The same
+ceiling holds for the best possible weighted average of the signals
+\cite{clemen1985limits}: correlation, not the aggregation rule, sets it.
+
+\begin{corollary}
+\label{cor:threshold}
+A large enough committee beats an expert with accuracy $p_e$ if and only if
+\begin{equation}
+  \rho < \rho^*_\infty
+  = \left( \frac{\Phi^{-1}(p)}{\Phi^{-1}(p_e)} \right)^2
+  = \frac{\sigma_e^2}{\sigma^2}.
+\end{equation}
+\end{corollary}
+
+\begin{IEEEproof}
+The expert is right with probability $p_e = \Phi(c_e)$, where
+$c_e = \Phi^{-1}(p_e) = 1/\sigma_e$. Since $\Phi$ is increasing, the limit of
+Proposition~\ref{prop:limit} exceeds $p_e$ exactly when
+$c / \sqrt{\rho} > c_e$, that is, when
+$\rho < (c / c_e)^2 = \sigma_e^2 / \sigma^2$.
+\end{IEEEproof}
+
+In words, a large committee beats the expert when the shared part of a
+member's noise variance is smaller than the expert's whole noise variance. For
+$p = 0.7$ and $p_e = 0.9$, $\rho^*_\infty = (0.524/1.282)^2 = 0.167$. The
+finite-size break-even correlation $\rho^*(n)$, found by root-finding on the
+exact $A_n$, rises toward this limit in every case we computed (0.113 at
+$n = 25$ and 0.154 at $n = 101$), so $\rho^*_\infty$ is an upper bound. With
+discussion there is no such closed form, and we rely on simulation.
+
+% #############################################################################
+\section{Implementation}
+\label{sec:implementation}
+
+The models are implemented in three Python modules built on \texttt{numpy} and
+\texttt{scipy}: \texttt{agent.py} (an agent with a given accuracy),
+\texttt{committee.py} (correlated committees, the exact $A_n$, the break-even
+correlation by Brent's method, and accuracy per unit time), and
+\texttt{degroot.py} (the topologies, influence, deliberation, adversaries, and
+the worst-case search). A Streamlit app lets a user vary a committee, run a
+deliberation, and click agents in the three networks to make them adversarial
+or place the worst case. One script, \path{paper/figures/make_figures.py},
+produces every number and figure from fixed seeds in under a minute. Unless
+stated otherwise, $p = 0.7$, $p_e = 0.9$, $\lambda = 0.3$, $R = 5$, and
+networks have $n = 15$ agents, so that the tree is complete: a root, two upper
+and four lower orchestrators, and eight leaves. Monte Carlo estimates use
+$10^5$ to $4 \times 10^5$ decisions, for standard errors below 0.0015, and the
+exact $A_n$ agrees with simulation within 1.5 standard errors on six
+configurations with $\rho$ from 0 to 0.5.
+
+% #############################################################################
+\section{Results}
+\label{sec:results}
+
+\subsection{When to Delegate}
+\label{sec:when}
+
+Correlation caps the accuracy of a pool of sub-agents
+(Proposition~\ref{prop:limit}). With $p = 0.7$, the ceiling is 0.990 at
+$\rho = 0.05$, 0.880 at $\rho = 0.2$, and 0.771 at $\rho = 0.5$.
+Fig.~\ref{fig:frontier} plots the threshold of
+Corollary~\ref{cor:threshold}, which falls quickly as the strong model
+improves. Sub-agents with $p = 0.7$ can replace a model with $p_e = 0.8$ up to
+$\rho = 0.39$, one with $p_e = 0.9$ up to 0.167, and one with $p_e = 0.99$
+only up to 0.051. Replacing a frontier model with many weak samples therefore
+needs nearly independent errors, which repeated samples of one model at one
+prompt are unlikely to have, since the difficulty of a question is a factor
+they all share. The finding that LLMs agree on their wrong answers
+\cite{kim2025correlated} suggests that $\rho$ is far from zero, and
+Proposition~\ref{prop:limit} predicts that the gains from sampling more agents
+\cite{li2024more} saturate below one.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/delegation_frontier.png}
+  \caption{Delegation frontier: the largest error correlation
+  $\rho^*_\infty$ among sub-agents with accuracy $p$ at which a large pool of
+  them still beats one strong agent with accuracy $p_e$
+  (Corollary~\ref{cor:threshold}). Below a curve, delegating to enough
+  sub-agents wins; above it, the strong agent wins at any pool size. The dot
+  marks $p = 0.7$ against $p_e = 0.9$.}
+  \label{fig:frontier}
+\end{figure}
+
+Table~\ref{tab:calls} gives the cost side. For sub-agents with $p = 0.7$
+against a strong model with $p_e = 0.9$, 9 calls suffice when their errors are
+independent, but 13 are needed at $\rho = 0.05$, 21 at 0.1, and 77 at 0.15,
+and no number suffices at 0.2. Delegation saves money only if one strong call
+costs more than that many weak calls, so the price ratio of two models can be
+compared directly with a measured $\rho$.
+
+\begin{table}[t]
+  \caption{Smallest number of sub-agent calls (accuracy $p$) whose majority
+  beats one call to a strong model (accuracy $p_e$), by error correlation
+  $\rho$. A dash means that no number suffices; the last column is the
+  threshold $\rho^*_\infty$}
+  \label{tab:calls}
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|r|r|r|r|r|r|r|}
+    \hline
+    & \multicolumn{6}{c|}{$\rho$} & \\
+    \cline{2-7}
+    $(p, p_e)$ & 0 & 0.02 & 0.05 & 0.1 & 0.15 & 0.2 & $\rho^*_\infty$ \\
+    \hline
+    (0.7, 0.9) & 9 & 11 & 13 & 21 & 77 & -- & 0.167 \\
+    \hline
+    (0.8, 0.95) & 7 & 7 & 7 & 9 & 13 & 21 & 0.262 \\
+    \hline
+    (0.9, 0.99) & 5 & 5 & 7 & 7 & 9 & 13 & 0.303 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{How Many Sub-Agents and How to Aggregate}
+\label{sec:how-many}
+
+A per-call cost caps the useful pool. With $t_0 = 1$ and independent
+sub-agents with $p = 0.7$, the pool that maximizes accuracy per unit cost has
+31 members at $\tau = 0.001$, 11 at $\tau = 0.01$, 5 at $\tau = 0.03$, and 1 at
+$\tau = 0.1$. At $\tau = 0.01$, the best pool is right 92.2\% of the time but
+yields 0.830 correct decisions per unit cost, so a strong model with an
+accuracy of only 0.839 matches it. When sub-agents run in parallel, latency
+grows little with their number while the token cost grows linearly, so a
+latency budget allows more sub-agents than a cost budget.
+
+The aggregation rule matters as much as the pool size. An orchestrator with a
+strong model ($p_e = 0.9$) that also asks four sub-agents with $p = 0.7$ and
+takes the majority is right 89.0\% of the time, less than its strong model
+alone. Weighting each answer by its log-odds of being right, which requires
+calibrated estimates of each sub-agent's reliability, raises this to 91.7\%,
+the best any rule can do with independent members \cite{nitzan1982optimal}.
+With $\rho = 0.3$, the same weights give 88.6\%, again below the strong model,
+because weights derived for independent members over-trust correlated ones.
+Uncalibrated confidence is worse: in a pool of five, one sub-agent with
+$p = 0.55$ whose answer counts four times, for example because it answers
+more assertively, lowers the accuracy from 79.7\% to 60.2\%.
+
+\subsection{Orchestration Topology}
+\label{sec:topology}
+
+Fig.~\ref{fig:degroot} shows how discussion changes the vote of 15 identical
+agents. Before any discussion, all three groups are right 95.0\% of the time.
+Multi-agent debate, the fully connected topology, pools the agents' continuous
+evidence: the vote reaches 0.976 after three rounds and converges to 0.979, the
+best that any weighted average of the signals can do. An orchestrator that
+iteratively reconciles its view with its workers', the hub-and-spoke topology,
+does the opposite. An agent's weight in the final consensus grows with its
+number of links, so the hub ends up with half of it whatever the size of the
+group: 15 agents are worth fewer than four independent ones, and the vote falls
+to 0.846 within five rounds. Nested orchestrators, the tree, lie in between
+(consensus 0.965) but converge slowly: their vote is 0.955 after five rounds
+and reaches 0.964 only after 40. The hub-and-spoke structure is a bet on the
+hub: when the orchestrator runs a strong model with $p = 0.9$, the same
+structure reaches 0.984, close to the best possible 0.990.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/degroot_rounds.png}
+  \caption{Accuracy of the majority vote of 15 identical agents ($p = 0.7$,
+  $\lambda = 0.3$) after $R$ rounds of DeGroot deliberation. Round 0 is the
+  simultaneous vote. The dotted lines are the accuracies of the consensus each
+  group converges to.}
+  \label{fig:degroot}
+\end{figure}
+
+\subsection{Compromised Subprocesses}
+\label{sec:compromised}
+
+A hijacked sub-agent \cite{greshake2023indirect}, or a model instance that
+argues persistently for a wrong answer \cite{amayuelas2024multiagent}, behaves
+like our stubborn adversary. With 15 agents and $R = 5$, one adversary at the
+hub of a hub-and-spoke group, 7\% of the agents, drives the accuracy to zero.
+In the tree, the worst positions are lower orchestrators, whose workers report
+only to them: two adversaries at agents 3 and 6, in different branches, capture
+the four leaves below them, and the accuracy falls from 0.955 to 0.574. In the
+debate, all positions are alike, and two adversaries lower the accuracy from
+0.979 to 0.903. Section~\ref{sec:tradeoffs} compares the positions one by one.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/adversaries_rounds.png}
+  \caption{Probability of a correct decision with two adversaries at the worst
+  placement, against the number of discussion rounds $R$. The placement is
+  searched again for each $R$ and scored on an independent sample.}
+  \label{fig:adversaries}
+\end{figure}
+
+Fig.~\ref{fig:adversaries} shows that the number of rounds is itself the attack
+surface. With no discussion, two adversaries cost two votes in every topology.
+In the debate, the first rounds help, and the accuracy peaks at 0.910 after
+four rounds; then the adversaries win, with 0.797 after 10 rounds and almost
+zero after 30, since adversaries never move and, given enough rounds, pull
+every honest agent to their side \cite{acemoglu2013opinion}. Without
+adversaries, the debate gains less than 0.004 after the third round, so a short
+debate keeps nearly all of the benefit and limits the risk.
+
+\subsection{Pros and Cons of Each Topology}
+\label{sec:tradeoffs}
+
+The three topologies fail in different ways, so the best one depends on which
+agents can be trusted. Table~\ref{tab:tradeoffs} places one adversary at each
+position of the 15-agent groups and reports the accuracy after five rounds and
+the number of rounds the adversary needs to flip the decision. A round sends
+one exchange over every link, so the topologies also differ in cost: the debate
+has $n(n-1)/2$ links, 105 here, and the other two have $n - 1$, 14 here.
+
+\begin{table}[t]
+  \caption{Accuracy of 15 agents ($p = 0.7$, $\lambda = 0.3$) with one
+  adversary, by topology and by position of the adversary (agent numbers in
+  parentheses). The accuracy is after $R = 5$ rounds, averaged over the agents
+  in the same position; the last column is the smallest $R$ after which the
+  group is wrong more often than right}
+  \label{tab:tradeoffs}
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|r|r|}
+    \hline
+    & Accuracy & Rounds \\
+    Adversary at & at $R = 5$ & until wrong \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Fully connected, 105 links}} \\
+    \hline
+    no one & 0.979 & -- \\
+    any agent & 0.953 & 33 \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Hierarchical, 14 links}} \\
+    \hline
+    no one & 0.955 & -- \\
+    root (0) & 0.892 & 36 \\
+    upper orchestrator (1, 2) & 0.878 & 20 \\
+    lower orchestrator (3--6) & 0.854 & 70 \\
+    leaf (7--14) & 0.925 & 140--141 \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Hub-and-spoke, 14 links}} \\
+    \hline
+    no one & 0.844 & -- \\
+    worker (1--14) & 0.822 & 65--66 \\
+    hub (0) & 0.000 & 2 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\textbf{Orchestrator and workers (hub-and-spoke).} Its strength is containment:
+a worker reaches the others only through the hub, which averages it with 13
+honest workers, so a compromised worker lowers the accuracy only from 0.844 to
+0.822 and needs at least 65 rounds to flip the decision. It is also cheap, with
+one link per worker. Its weakness is a single point of failure: every worker
+copies a compromised hub, so the decision is wrong after two rounds and the
+accuracy is zero after five. Even an honest hub holds half of the influence
+(Section~\ref{sec:topology}). The structure pays off when the orchestrator runs
+the strongest model, where it reaches 0.984, and can be secured, for example by
+letting only the workers read untrusted documents and tool outputs.
+
+\textbf{Debate (fully connected).} Its strength is that no position is special:
+one adversary lowers the accuracy from 0.979 to 0.953 wherever it sits, so an
+attacker gains nothing by choosing a target, and without adversaries the debate
+is the most accurate topology. Its weaknesses are cost and exposure. Every pair
+of agents talks, so four rounds of debate send as many messages as 30 rounds on
+the other topologies, and the ratio, $n/2$, grows with the group. And every
+honest agent hears the adversary directly in every round, so a long debate
+hands it the decision: the group is wrong more often than right after 33
+rounds. Debate suits small groups in which no agent is more trustworthy than
+another, with a short, fixed number of rounds.
+
+\textbf{Nested orchestrators (hierarchical).} The tree is as cheap as the hub
+and also contains compromised leaves: a leaf talks only to its parent, so the
+accuracy stays at 0.925 and the decision holds for at least 140 rounds. Unlike
+the hub, its root is not a single point of failure: a compromised root leaves
+0.892, since its influence reaches the leaves only through the orchestrators
+below it. Its weak points are those orchestrators, and which one is worst
+depends on the length of the discussion: after five rounds, the lower
+orchestrators 3 to 6, which lead two leaves each (0.854); in a long discussion,
+the upper orchestrators 1 and 2, whose branches hold 7 of the 15 agents each
+and which talk to the root, so that the decision flips after 20 rounds. Huang
+et al.~\cite{huang2025resilience} find hierarchies the most resilient to faulty
+agents, but their faulty agents make errors rather than push one answer, and
+they report typical rather than worst-case placements. In our tree too, an
+adversary at a random position leaves 0.90 on average but one at the worst
+position leaves 0.854, while in a debate it leaves 0.953 wherever it sits. The
+tree also learns slowly (Section~\ref{sec:topology}). It suits large groups in
+which cost matters, provided that the inner orchestrators can be secured as
+carefully as a hub.
+
+\subsection{Design Rules}
+\label{sec:rules}
+
+The results suggest these rules for an orchestrator:
+\begin{itemize}
+  \item \textbf{Delegate for diversity, not volume.} More sub-agents help only
+  while their error correlation is below $\rho^*_\infty$. Different base
+  models, prompts, and contexts lower $\rho$ more than repeated samples do.
+  \item \textbf{Price the calls.} Delegate only when one strong call costs
+  more than the weak calls of Table~\ref{tab:calls}.
+  \item \textbf{Weight by calibrated reliability,} never by how confident an
+  answer sounds.
+  \item \textbf{Vote before reconciling.} Collect independent answers first,
+  and let the orchestrator weigh in only if it runs the strongest model.
+  \item \textbf{Choose the topology by what can be secured.} Use an
+  orchestrator with workers when the orchestrator runs the strongest model and
+  reads no untrusted input, a debate when no agent is more trustworthy than
+  another, and nested orchestrators when cost matters and the inner
+  orchestrators can be secured.
+  \item \textbf{Keep discussions short.} A few rounds capture nearly all of
+  the benefit, and every extra round helps a stubborn adversary.
+\end{itemize}
+
+% #############################################################################
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\textbf{Model assumptions.} Proposition~\ref{prop:limit} and
+Corollary~\ref{cor:threshold} rely on Gaussian noise and one shared factor.
+The proof carries over to any one-factor model in which the conditional
+accuracy is monotone in the factor, but the closed form does not. The linear
+cost and its constants are assumptions; in particular, the messages of a round
+of LLM debate can be sent in parallel, so its links raise the token cost more
+than the latency. DeGroot agents neither learn
+whom to trust nor discount repeated information \cite{demarzo2003persuasion}.
+Our adversaries are stubborn, undetected, and fully trusted, which is a worst
+case, and we have not evaluated defenses such as trimmed averaging
+\cite{leblanc2013resilient}.
+
+\textbf{From the model to LLM agents.} LLM sub-agents are not Gaussian voters.
+Their errors depend on the difficulty of each question, so $\rho$ is a
+distribution over questions rather than a constant. Their answers are rarely
+binary, and correlated errors concentrate on the same wrong option
+\cite{kim2025correlated}. They persuade one another rather than average, so
+DeGroot dynamics are at best a first-order description of a debate. Every
+number in this paper is a property of the model: we have not estimated $p$,
+$\rho$, or $\tau$ for any LLM system, and the design rules are hypotheses to
+test.
+
+% #############################################################################
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We compared a committee of subprocesses with a single authority in one model
+of correlated errors, cost, topology, and adversaries. For a single vote,
+correlation caps a pool's accuracy, so delegation pays only while the
+sub-agents' errors are nearly independent: below a correlation of
+0.17 for sub-agents with $p = 0.7$ against a strong model with $p_e = 0.9$.
+Independent votes should come before any reconciliation, and a few rounds of
+debate are worth more than many. No topology is best against adversaries: an
+orchestrator with workers contains compromised workers but not a compromised
+orchestrator, a debate has no weak position but costs the most per round, and
+nested orchestrators contain compromised leaves but not compromised inner
+orchestrators. The next steps are to measure $p$ and $\rho$
+for LLM sub-agents across repeated samples, prompts, and base models and test
+Corollary~\ref{cor:threshold} and Table~\ref{tab:calls} against them; to
+replace the DeGroot agents with LLM agents that debate; to extend the model to
+answers with many options; and to evaluate defenses against prompt-injected
+sub-agents.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
