@@ -8,7 +8,7 @@ sys.path.insert(0, os.environ["CISCO_TOOL_DIR"])
 
 import deepscan
 
-from cisco_client_lib import CachedClient
+from lib.cisco_client_lib import CachedClient
 
 
 if __name__ == "__main__":

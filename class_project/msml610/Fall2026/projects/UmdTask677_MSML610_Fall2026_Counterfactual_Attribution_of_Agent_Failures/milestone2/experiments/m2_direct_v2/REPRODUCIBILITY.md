@@ -16,7 +16,7 @@ uv pip install --python .venv/bin/python -r requirements-analysis.lock
 mkdir -p inputs/m1_original
 tar -xzf inputs/archive/m1_runs.tar.gz -C inputs/m1_original
 .venv/bin/python scripts/report_remaining_m2.py
-.venv/bin/python -m pytest -q -c /dev/null tests vendor/pr917/test/test_caaf.py
+.venv/bin/python -m pytest -q -c /dev/null test vendor/pr917/test/test_caaf.py
 ```
 
 The reporting command performs no model inference. It checks all 3,900

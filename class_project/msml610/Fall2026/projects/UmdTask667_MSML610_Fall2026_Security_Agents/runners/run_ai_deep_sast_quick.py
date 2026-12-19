@@ -16,10 +16,10 @@ import time
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 
-import benchmark_lib as benlib
-import cisco_quick_lib as quicklib
-import findings_lib as finlib
-import runner_lib as runlib
+from lib import benchmark_lib as benlib
+from lib import cisco_quick_lib as quicklib
+from lib import findings_lib as finlib
+from lib import runner_lib as runlib
 
 _AGENT = "ai_deep_sast_quick"
 _MODEL_SHA = "d0072df70235e92bd996d4efd2347b38c9db530ed83df21f6be3f8958a9832d0"

@@ -22,7 +22,7 @@
 # Why Documentation Matters With Agents
 
 * Two Readers: Humans and Agents
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:915 '* Documentation as a Machine-Consumable Artifact'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:917 '* Documentation as a Machine-Consumable Artifact'
 // From: helpers_root/docs/documentation_meta/all.writing_docs.how_to_guide.md:35 '## Summary'
 
 ::: columns
@@ -82,7 +82,7 @@ caption=One set of docs (green) describes the code (orange) for three readers: h
 :::
 
 * Docs Rot Because Nothing Fails
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:954 '* Generating and Maintaining READMEs with AI'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:956 '* Generating and Maintaining READMEs with AI'
 // From: helpers_root/docs/documentation_meta/all.where_to_add_material.explanation.md:6 '## Motivation'
 
 - @Problem@: a doc is written once and rots, since no test fails when it goes
@@ -212,8 +212,8 @@ Estimate_academic_paper_quality/
   capital letter, and a final period
 
 * Anatomy of a REST Docstring
-// From: .claude/skills/coding.rules.md:761 '## Use Docstrings on Three Lines'
-// From: .claude/skills/coding.rules.md:779 '## Use REST Style for Docstrings'
+// From: .claude/skills/coding.rules.md:781 '## Use Docstrings on Three Lines'
+// From: .claude/skills/coding.rules.md:799 '## Use REST Style for Docstrings'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:448 '#### Docstrings Style'
 // From: research/Estimate_academic_paper_quality/epq_paths.py:124 'def get_markdown_path(output_dir: str, base_name: str) -> str:'
 
@@ -255,7 +255,7 @@ def get_markdown_path(
 :::
 
 * Examples in Docstrings
-// From: .claude/skills/coding.rules.md:849 '## Add Input/Output Examples to Docstrings When Non-Obvious'
+// From: .claude/skills/coding.rules.md:869 '## Add Input/Output Examples to Docstrings When Non-Obvious'
 // From: research/Estimate_academic_paper_quality/epq_types.py:135 'class Paper:'
 
 ::: columns
@@ -299,7 +299,7 @@ class Paper:
 :::
 
 * Comments Explain Why, Not What
-// From: .claude/skills/coding.rules.md:1045 '## Comment Chunks of Code to Explain Why'
+// From: .claude/skills/coding.rules.md:1065 '## Comment Chunks of Code to Explain Why'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:626 '#### Comment Chunks of Code'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:590 '#### Replace Empty Lines in Code with Comments'
 
@@ -371,14 +371,14 @@ class Paper:
   - `git blame` finds the author, and the fix goes in a PR or an issue
 
 - @Techniques@: an agent turns TODOs into work
-  - `coding.annotate_with_todoai` writes a `TODO(ai_gp)` for each rule
+  - `todo.annotate_with_ai` writes a `TODO(ai_gp)` for each rule
     violation in a file
-  - `coding.todoai_gp` implements each `TODO(ai_gp)` and removes it
+  - `todo.ai_gp` implements each `TODO(ai_gp)` and removes it
 
 * Rules That Override Agent Defaults
-// From: .claude/skills/coding.rules.md:1005 '## Add Comments Liberally'
-// From: .claude/skills/coding.rules.md:1010 '## Do Not Remove Existing Comments'
-// From: .claude/skills/coding.rules.md:824 '## Update Docstrings If Out-of-sync'
+// From: .claude/skills/coding.rules.md:1025 '## Add Comments Liberally'
+// From: .claude/skills/coding.rules.md:1030 '## Do Not Remove Existing Comments'
+// From: .claude/skills/coding.rules.md:844 '## Update Docstrings If Out-of-sync'
 // From: .claude/skills/coding.fix_docstring/SKILL.md:2 'description: Fix Python Docstrings'
 // From: .claude/skills/coding.fix_comments/SKILL.md:2 'description: Update docstrings and comments in a Python file without changing logic'
 
@@ -592,7 +592,7 @@ caption=Code view of the bibliographic clients: one service class and the frozen
 
 * Diataxis: Four Modes of Documentation
 // From: helpers_root/docs/documentation_meta/all.diataxis.explanation.md:13 '## Diataxis: a Framework to Write Documentation'
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:915 '* Documentation as a Machine-Consumable Artifact'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:917 '* Documentation as a Machine-Consumable Artifact'
 
 - @Problem@: a doc that mixes a lesson, a recipe, a spec, and a design essay
   serves none of its readers
@@ -768,9 +768,9 @@ caption=Code view of the bibliographic clients: one service class and the frozen
 # Maintaining Docs
 
 * Update Docs in the Same PR
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:300 '## Keep Docs in Sync'
-// From: .claude/skills/project.rules.md:393 '## Map Each Event to the Doc to Update'
-// From: .claude/skills/readme_dir.rules.md:32 '# Writing Conventions'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:210 '## Keep Docs in Sync'
+// From: .claude/skills/sw_project.rules.md:415 '## Map Each Event to the Doc to Update'
+// From: .claude/skills/readme_dir.rules.md:35 '# Writing Conventions'
 
 - @Problem@: _"update the docs later"_ means never
 
@@ -794,13 +794,13 @@ caption=Code view of the bibliographic clients: one service class and the frozen
 )
 ```
 
-- @Techniques@: `/project.update_progress` drafts the updates of the plan, the
+- @Techniques@: `/sw_project.update_progress` drafts the updates of the plan, the
   progress log, and the decisions log
 
 * READMEs for a File and a Directory
 // From: .claude/skills/readme_file.rules.md:13 '# Overall Structure'
-// From: .claude/skills/readme_dir.rules.md:11 '# Overall Structure'
-// From: .claude/skills/project.rules.md:139 '## Say How a Doc Was Generated'
+// From: .claude/skills/readme_dir.rules.md:14 '# Overall Structure'
+// From: .claude/skills/sw_project.rules.md:164 '## Say How a Doc Was Generated'
 
 ```{=typst}
 #styled-table(
@@ -825,8 +825,8 @@ caption=Code view of the bibliographic clients: one service class and the frozen
   and the README stay linked
 
 * Generating READMEs With an Agent
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:427 '## Document the Executables'
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:954 '* Generating and Maintaining READMEs with AI'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:341 '## Document the Executables'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:956 '* Generating and Maintaining READMEs with AI'
 
 ::: columns
 :::: {.column width=56%}
@@ -889,8 +889,8 @@ caption=The README flow: skills (blue) turn the executables (orange) into README
 :::
 
 * Finding Stale Docs Incrementally
-// From: research/ideas/draft.Use_agents_to_update_repo_doc.md:7 '## Core Idea'
-// From: research/ideas/draft.Use_agents_to_update_repo_doc.md:51 '## Implementation plan'
+// From: research/ideas/Use_agents_to_update_repo_doc.md:6 '## Core Idea'
+// From: research/ideas/Use_agents_to_update_repo_doc.md:50 '## Implementation plan'
 
 ::: columns
 :::: {.column width=56%}
@@ -955,7 +955,7 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.tools_reference.md:1811 '### Vale'
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.tools_reference.md:1892 '### lychee'
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.tools_reference.md:1877 '### markdown-link-check'
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:96 '## Key Examples'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:95 '## Key Examples'
 
 - @Problem@: a reviewer reads the diff, not the docs that the diff makes wrong
 
@@ -986,8 +986,8 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
   checks in CI are still rare
 
 * AI Documentation Tools: Capability Levels
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:66 '### Documentation Agent Capabilities'
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:55 '### Comparison of Documentation Agents'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:65 '### Documentation Agent Capabilities'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:54 '### Comparison of Documentation Agents'
 
 ```{=typst}
 #styled-table(
@@ -1016,8 +1016,8 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
   to measure
 
 * Evaluating Generated Docs
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:76 '### Documentation Evaluation Rubric'
-// From: research/ideas/draft.Comparison_of_Documentation_Agents.md:96 '## Key Examples'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:75 '### Documentation Evaluation Rubric'
+// From: research/ideas/Comparison_of_Documentation_Agents.md:95 '## Key Examples'
 
 - @Problem@: generated docs read well, and fluent text can still be wrong
   - E.g., a docstring says that a function raises `ValueError`, and it never
@@ -1049,7 +1049,7 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
 # Project Docs
 
 * One Doc per Question
-// From: .claude/skills/project.rules.md:21 '## Use One Doc per Question'
+// From: .claude/skills/sw_project.rules.md:34 '## Use One Doc per Question'
 // From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:98 '## Plan Documents'
 
 - @Problem@: one big project doc mixes requirements, design, plan, and status,
@@ -1079,8 +1079,8 @@ caption=Incremental update: compare the change dates (orange), run the skill onl
   - Writing the PRD and the plan is covered in detail in Lesson 11.01
 
 * Slot Numbers and Linkable IDs
-// From: .claude/skills/project.rules.md:43 '## Name the Docs with a Slot Number'
-// From: .claude/skills/project.rules.md:178 '## Link Requirements and Decisions'
+// From: .claude/skills/sw_project.rules.md:72 '## Name the Docs with a Slot Number'
+// From: .claude/skills/sw_project.rules.md:204 '## Link Requirements and Decisions'
 
 ::: columns
 :::: {.column width=62%}
@@ -1125,7 +1125,7 @@ docs/
 :::
 
 * Decision Records
-// From: .claude/skills/project.rules.md:373 '## Record Every Non-Obvious Choice'
+// From: .claude/skills/sw_project.rules.md:395 '## Record Every Non-Obvious Choice'
 // From: research/Estimate_academic_paper_quality/docs/03-decisions.md:703 '### `D27` (The Pipeline Is Split Into One Executable Per Stage)'
 
 // TODO(gp): Check the reference for ADRs: Nygard's post "Documenting
@@ -1157,7 +1157,7 @@ docs/
   - With no log, an agent may "simplify" the code back to the rejected design
 
 * The Flow of Project Docs
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:568 '# Software Project Documents'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:391 '# Software Project Documents'
 
 ```graphviz
 digraph DocFlow {

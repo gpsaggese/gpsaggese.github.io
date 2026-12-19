@@ -1,0 +1,5 @@
+phase,rule,error_change_vs_accuracy,low,high,supported
+settled,combined,-0.28605,-0.32786,-0.24239,True
+settled,robustness,-0.22507,-0.26725,-0.18089,True
+transition,combined,-0.19275,-0.22146,-0.16249,True
+transition,robustness,-0.16963,-0.20275,-0.1342,True

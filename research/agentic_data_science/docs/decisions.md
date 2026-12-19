@@ -74,3 +74,28 @@
 - **Why**: two teams building the same policy would duplicate work (D-1)
 - **Alternatives**: train our own policy in parallel
 - **Status**: proposed, to confirm with GP and the Tukey team
+
+### D-8. One Bake-off with three task groups
+
+- **Decision**: the Bake-off scores agents on three task groups with one runner
+  and one scorecard: 1, questions with known answers; 2, prediction and
+  robustness on real data; 3, causal structure against a known graph
+- **Why**: each class project (#850, #628, #802, #673) measures one of these on
+  its own; in one harness their agents meet the same tasks, and the paper can ask
+  whether any agent wins across all three; each group can be given to
+  different people
+- **Alternatives**: keep each class project as a separate comparison
+- **Status**: accepted by GP on 2026-11-29
+
+### D-9. Develop on cheap models, run Claude when tokens are free
+
+- **Decision**: while the setup is built, agents run on cheap or free models
+  through OpenRouter and on small runs (1 task, then 10, then the full sample);
+  the full runs on Claude wait for free research tokens or GP's budget
+- **Update 2026-12-07**: no free Qwen or DeepSeek model was available, so the
+  setup check used `nvidia/nemotron-3-ultra-550b-a55b:free`; GP is funding an
+  OpenRouter key ($100) for the experiments; free-token applications in #1030
+- **Why**: the full Claude runs cost about $120, and setup bugs found on 2 tasks
+  are cheap to fix
+- **Alternatives**: pay for the full Claude runs now
+- **Status**: accepted by GP on 2026-11-30

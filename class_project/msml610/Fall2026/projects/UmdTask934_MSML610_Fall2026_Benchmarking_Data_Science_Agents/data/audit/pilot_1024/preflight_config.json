@@ -1,0 +1,32 @@
+{
+  "audit_type": "adapted audit",
+  "budget_calendar": "UTC day; local to this output directory",
+  "config": "2023_level1",
+  "daily_tokens": 180000,
+  "dataset_id": "gaia-benchmark/GAIA",
+  "dataset_revision": "682dd723ee1e1697e00360edccf2366dc8418dd9",
+  "exclusion_rule": "all attachments unsupported",
+  "framework": "smolagents==1.26.0",
+  "input_source": "pinned_huggingface_dataset",
+  "max_new_tokens": 1024,
+  "max_request_tokens": 7500,
+  "max_steps": 6,
+  "model_id": "openai/gpt-oss-120b",
+  "n_tasks": 20,
+  "page_characters": 3000,
+  "reasoning_effort": "low",
+  "request_interval": 60,
+  "requirements_sha256": "9217b81b0e713d7ea05320bce3d888f0de795f0f40aeab45e089cc565b9a5b96",
+  "runner_sha256": "739651c832a15b4abe36c035b44647ff707dbb796de0c98b33b5cae9d056b8dc",
+  "scorer_sha256": "0d44c07f3046eec521697c22e3eaca8719cc81e422a8eaf32695c5f22bdac6e2",
+  "search_results": 3,
+  "seed": 42,
+  "split": "validation",
+  "steps_definition": "model requests including final fallback",
+  "temperature": 0,
+  "tools": [
+    "DuckDuckGoSearchTool",
+    "VisitWebpageTool",
+    "Python"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "stage": "m4_sokoban_blame_v1",
+  "mode": "live",
+  "design_sha256": "35e357f0c229046587d6198c965b218f7e31872b3e9a14af06e7c1736b21b804",
+  "jobs_total": 400,
+  "jobs_recorded": 337,
+  "preflight_ok": 0,
+  "completed": 322,
+  "won": 56,
+  "errors": 15,
+  "interrupted_pending": 0,
+  "model_calls": 5890,
+  "cost_usd": 11.415927,
+  "elapsed_seconds": 196,
+  "budget": {
+    "cap_usd": 28.0,
+    "accounted_plus_reserved_usd": 19.61870259,
+    "within_cap": true,
+    "requests": 5873,
+    "by_status": [
+      {
+        "status": "settled",
+        "requests": 5858,
+        "nanodollars": 7843702590
+      },
+      {
+        "status": "uncertain_maximum_retained",
+        "requests": 15,
+        "nanodollars": 11775000000
+      }
+    ]
+  }
+}

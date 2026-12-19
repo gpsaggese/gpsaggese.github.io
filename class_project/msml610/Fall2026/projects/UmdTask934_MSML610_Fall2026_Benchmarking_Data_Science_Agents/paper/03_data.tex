@@ -1,0 +1,124 @@
+% ##############################################################################
+\section{Data}
+\label{sec:data}
+
+% ==============================================================================
+\subsection{Sources}
+\label{sec:data_sources}
+
+Table~\ref{tab:sources} lists the four sources. For the three benchmarks with
+an online leaderboard, \texttt{fetch\_leaderboards.py} downloads a snapshot at
+a pinned commit or dataset revision and records its URL, revision, download
+date and SHA-256 hash in \texttt{data/raw/provenance.json}. DSBench publishes
+its results only in its paper, so they were typed from Tables 4 and 6 of
+version 3 \cite{jing2024dsbench} into \texttt{data/manual/dsbench.csv}.
+
+\begin{samepage}
+  \begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Sources of the unified table. Rows count one submission per split
+    and difficulty level, after exact duplicates are dropped.}
+    \label{tab:sources}
+    \begin{tabular}{llllr}
+      \toprule
+      Benchmark & Source & Revision & Splits (rows) & Rows \\
+      \midrule
+      SWE-bench & leaderboard JSON \cite{data_swebench} & \texttt{193160a} &
+        verified (180), lite (84), other (59) & 323 \\
+      GAIA & results dataset \cite{data_gaia} & \texttt{4b950a3} &
+        test (16,888), validation (383) & 17,271 \\
+      MLE-bench & README table \cite{data_mlebench} & \texttt{507f92e} &
+        main (112) & 112 \\
+      DSBench & paper, Tables 4 and 6 \cite{jing2024dsbench} & arXiv v3 &
+        analysis (19), modeling (10) & 29 \\
+      \midrule
+      Total & & & & 17,735 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Schema}
+\label{sec:data_schema}
+
+\texttt{build\_scores\_table()} in \texttt{benchmarking\_agents\_utils.py}
+verifies the hash of each snapshot, runs one loader per benchmark, drops exact
+duplicates and validates the result, which is saved as
+\texttt{data/scores.csv.gz}. The table is in long format, with one row per
+submission, split and difficulty level. Its columns fall into three groups:
+
+\begin{itemize}
+  \item \textbf{Identity}: \texttt{benchmark}, \texttt{split}, \texttt{agent},
+    \texttt{model\_raw} (the published name) and \texttt{model} (the canonical
+    name).
+  \item \textbf{Result}: \texttt{task\_type}, \texttt{metric},
+    \texttt{difficulty}, \texttt{score} and \texttt{cost\_usd}.
+  \item \textbf{Provenance}: \texttt{date}, \texttt{source\_url} and
+    \texttt{retrieved}.
+\end{itemize}
+
+All scores are fractions in $[0, 1]$. Each benchmark keeps its own metric:
+
+\begin{itemize}
+  \item \textbf{SWE-bench}: \texttt{resolved\_rate}.
+  \item \textbf{GAIA}: \texttt{accuracy}, at the difficulty levels
+    \texttt{level1}, \texttt{level2} and \texttt{level3}.
+  \item \textbf{MLE-bench}: \texttt{any\_medal\_rate}, at the difficulty levels
+    \texttt{low}, \texttt{medium} and \texttt{high}.
+  \item \textbf{DSBench}: \texttt{accuracy} for data analysis and
+    \texttt{rpg} for data modeling.
+\end{itemize}
+
+Every benchmark also reports an overall score, at difficulty \texttt{all}.
+
+% ==============================================================================
+\subsection{Model Names}
+\label{sec:data_aliases}
+
+The same model appears under several names, for example
+\texttt{claude-3-7-sonnet}, \texttt{claude-37-sonnet} and
+\texttt{claude-3.7-sonnet}; DSBench's bare ``GPT-4'' is the snapshot
+\texttt{gpt-4-turbo-2024-04-09} named in its appendix.
+\texttt{data/model\_aliases.csv} holds 45 aliases: 34 apply to every
+benchmark, and 11 apply to one benchmark only, because a name such as
+``Claude'' denotes a specific version on DSBench but not on GAIA. The map
+follows two rules:
+
+\begin{itemize}
+  \item \textbf{Releases stay separate}: the June and October 2024 releases of
+    Claude 3.5 Sonnet are two models.
+  \item \textbf{Composite entries are unknown}: ensembles and multi-model
+    entries map to \texttt{unknown}.
+\end{itemize}
+
+Over all splits, aliasing raises the number of normalized model names scored
+on at least two, three and four benchmarks from 26, 6 and 0 to 27, 7 and 1
+(GPT-4o). The table has 84 distinct models on SWE-bench, 404 on GAIA, 12 on
+MLE-bench and 9 on DSBench. Of the 11,491 \texttt{unknown} rows, 11,429 are
+GAIA submissions with no published model; the other 62 (50 on SWE-bench, 12 on
+MLE-bench) have a label that names no single model, such as ``Undisclosed''
+or ``o3 + GPT-4.1''.
+
+% ==============================================================================
+\subsection{Taxonomy}
+\label{sec:data_taxonomy}
+
+\texttt{data/taxonomy.csv} classifies the four loaded benchmarks and the five
+benchmarks of Section~\ref{sec:related} by task style, metric, number of tasks
+and required tools. The classification is the authors' own, based on each
+benchmark's paper. Figure~\ref{fig:taxonomy} shows the required tools: all nine
+benchmarks need Python and file access, only GAIA needs a web browser, and
+only DA-Code needs SQL. Benchmarks with the same task style still differ in
+their metric: the four data analysis benchmarks use three different metrics.
+For this reason, the analysis compares ranks, not scores.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.55\textwidth]{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/figures/fig_taxonomy.png}
+  \caption{Tools required by each benchmark of the taxonomy (filled cell:
+  required), drawn by \texttt{plot\_taxonomy\_heatmap()} from
+  \texttt{data/taxonomy.csv}.}
+  \label{fig:taxonomy}
+\end{figure}

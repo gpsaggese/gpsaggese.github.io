@@ -1,0 +1,3 @@
+# Pair notebooks with percent-format Python scripts (mirrors helpers_root/pyproject.toml
+# and prevents Jupytext from failing on unmaterialized Windows Git symlinks at repo root).
+formats = "ipynb,py:percent"

@@ -1,2 +1,5 @@
-*__pycache__*
-*tests*
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+ledge_demo/demo_runs/
+pipeline/table1/

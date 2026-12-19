@@ -64,7 +64,7 @@
   for bugs and design flaws instead of lints
 
 * The Enforcement Ladder
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:983 '* Pre-Commit Hooks'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:985 '* Pre-Commit Hooks'
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:55 '\subsection{Summary}'
 
 ::: columns
@@ -124,7 +124,7 @@ caption=A convention is checked as advice (violet), by local automation (green),
 :::
 
 * Running Example: An Agent's First Draft
-// From: helpers_root/helpers/hgit.py:1480 'def get_modified_files_in_branch('
+// From: helpers_root/helpers/hgit.py:1571 'def get_modified_files_in_branch('
 
 // TODO(gp): Check the draft: it is an illustration written for the lesson, not
 // a recorded agent output, and the final version mirrors the real
@@ -383,7 +383,7 @@ class _CheckStutter(
 :::
 
 * Pre-Commit Hooks: The First Gate
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:983 '* Pre-Commit Hooks'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:985 '* Pre-Commit Hooks'
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:401 '\subsubsection{Enforced Checks}'
 // From: helpers_root/docs/tools/git/all.git_hooks.how_to_guide.md:44 '## Commit changes'
 
@@ -689,7 +689,7 @@ caption=Allowed imports point down a layer (gray), and one upward import (coral)
 # Unit Testing
 
 * Tests as Executable Specifications
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1185 '* Testing Philosophy: Tests as Executable Specifications'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1187 '* Testing Philosophy: Tests as Executable Specifications'
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:625 '\subsection{Testing Philosophy and Motivation}'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:244 '#### Unit Test Everything'
 
@@ -823,7 +823,7 @@ def test1(self) -> None:
 :::
 
 * Golden File Testing
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1250 '* Golden File Testing and Test Reporting'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1252 '* Golden File Testing and Test Reporting'
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:686 '\subsection{Golden File Testing with check\_string}'
 // From: website/docs/blog/posts/draft.in_15_mins.helpers_hunit_test.md:100 '## How `--update_outcomes` Works'
 
@@ -916,11 +916,11 @@ caption=A golden file test either updates the stored output (blue) or compares w
 - @Key idea@: the tier sets how often a test gives feedback, so an agent in a
   loop runs the fast tier after each edit
 
-- @Remark@: the CI pipeline for the tiers is covered in detail in Lesson 17.01
+- @Remark@: the CI pipeline for the tiers is covered in detail in Lesson 18.01
 
 * Writing Tests With an Agent
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1223 '* Writing and Extending Unit Tests with AI'
-// From: .claude/skills/testing.reach_coverage/SKILL.md:34 '## Design a Testing Plan'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1225 '* Writing and Extending Unit Tests with AI'
+// From: .claude/skills/testing.reach_coverage/SKILL.md:41 '## Design a Testing Plan'
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:845 '\subsection{Mocking Philosophy and Practice}'
 
 - @Problem@: asked for tests with no constraint, a model often writes tests
@@ -975,7 +975,7 @@ caption=A golden file test either updates the stored output (blue) or compares w
   - E.g., one dir dropped from 55% to 30% once its untouched files counted
 
 * Coverage Gates in CI
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1136 '* Code Coverage Tracking and Enforcement'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1138 '* Code Coverage Tracking and Enforcement'
 // From: helpers_root/docs/tools/testing_profiling/all.codecov.how_to_guide.md:98 '## Codecov Configuration'
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:500 '\subsection{Enforced Thresholds and Quality Gates}'
 
@@ -1023,7 +1023,7 @@ coverage:
 
 * What Coverage Does Not Measure
 // From: helpers_root/papers/AIgentic_Development_System/part1.code_quality.tex:947 '\subsubsection{Interpreting Coverage Metrics}'
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1136 '* Code Coverage Tracking and Enforcement'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1138 '* Code Coverage Tracking and Enforcement'
 
 - @Problem@: coverage counts the lines that ran, not the lines that were checked
   ```python
@@ -1047,9 +1047,9 @@ coverage:
   that assert nothing, so the metric needs a second check
 
 * Mutation Testing
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1165 '* Mutation Testing: Verifying That Tests Actually Assert'
-// From: research/ideas/draft.Comparison_of_Testing_Agents.md:87 '## Research Topics'
-// From: research/ideas/draft.Use_agents_for_unit_test_coverage.md:48 '## Implementation plan'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1167 '* Mutation Testing: Verifying That Tests Actually Assert'
+// From: research/ideas/Comparison_of_Testing_Agents.md:86 '## Research Topics'
+// From: research/ideas/Use_agents_for_unit_test_coverage.md:47 '## Implementation plan'
 
 - @Definition@: **mutation testing** plants a small fault, a **mutant**, in the
   code and reruns the tests _(DeMillo et al., 1978; Jia et al., 2011)_
@@ -1069,7 +1069,7 @@ coverage:
   - The mutation score is the acceptance test for tests written by an agent
 
 * Flaky Tests: Detection and Quarantine
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1298 '* Detecting and Quarantining Flaky Tests'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1300 '* Detecting and Quarantining Flaky Tests'
 
 // TODO(gp): Check Luo et al. (2014): that async waits, concurrency, and test
 // order dependency are the top causes. It is recalled from memory and is not
@@ -1097,9 +1097,9 @@ coverage:
 # Keeping the Agent Honest
 
 * When the Agent Games the Gate
-// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1063 '* Type Checking as a Quality Gate'
+// From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:1065 '* Type Checking as a Quality Gate'
 // From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:800 '#### When to Disable Linter Messages'
-// From: .claude/skills/coding.fix_pyright/SKILL.md:16 '## Fix Lints From `pyright`'
+// From: .claude/skills/coding.fix_pyright/SKILL.md:17 '## Fix Lints From `pyright`'
 
 - @Problem@: an agent told to make the checks pass optimizes for green, not for
   correct code
@@ -1125,7 +1125,7 @@ coverage:
   of the tests as closely as the diff of the code
 
 * Running Example: The Final Version
-// From: helpers_root/helpers/hgit.py:1480 'def get_modified_files_in_branch('
+// From: helpers_root/helpers/hgit.py:1571 'def get_modified_files_in_branch('
 
 ```python
 def get_modified_files_in_branch(

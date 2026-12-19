@@ -68,11 +68,19 @@
 
 ## 2. Create an Issue
 
+- Use the `Blog` issue template: New issue → `Blog`
+  - It fills the title and the checklist below, and adds the issue to the
+    `Blogs_Tutorials` project
+  - Assign it to the author and the 2 reviewers
 - Title: `Blog: <Title of the blog>`
-- Add it to the `Blogs_Tutorials` project
-- Use this template as the body:
+- The template body, for reference:
 
   ```markdown
+  ## Who
+  - Author(s): @...
+  - Reviewer 1: @...
+  - Reviewer 2: @...
+
   ## Blog
   - File: `website/docs/blog/posts/draft.<name>.md`
   - Current readiness (from `README.blog.md`): XX%
@@ -88,16 +96,20 @@
   - [ ] Ran every command / notebook in the blog and they work
   - [ ] Scratch notes at the end turned into content or removed
   - [ ] No TODOs left in the file
+  - [ ] Ran `/blog.humanize` and `/blog.add_links`
   - [ ] Formatted and linted
   - [ ] `mkdocs build --strict` passes
   - [ ] Previewed on the local website
   - [ ] PR: #...
-  - [ ] Reviewer 1: @...
-  - [ ] Reviewer 2: @...
+  - [ ] Reviewer 1 approved
+  - [ ] Reviewer 2 approved
+  - [ ] Reviewers added as co-authors (see step 5)
   - [ ] PR merged
   - [ ] Publication week set in the gsheet
   - [ ] Substack entry created
   - [ ] Published on website / Substack / LinkedIn
+  - [ ] No dead links, locally and on the live site
+  - [ ] Issue closed and the gsheet row marked as published
   ```
 
 - Post an update in the issue every 2-3 days: done, next, blockers
@@ -125,7 +137,7 @@
     `website/mkdocs.yml`
 - Check the front matter (the YAML block between `---` lines at the top of the
   blog) against "Front Matter Fields" in
-  [`website/README.md`](../website/README.md), plus `draft: true`
+  [`website/README.blog.md`](../website/README.blog.md), plus `draft: true`
 - Add yourself as an author
   - Add an entry in `website/docs/.authors.yml`
   - Add your id to `authors:` in the blog front matter
@@ -142,7 +154,7 @@
       needed
   - No TODOs left
     ```bash
-    > cc -p "/coding.todoai_gp $FILE"
+    > cc -p "/todo.ai_gp $FILE"
     ```
   - Remove AI slop
     ```bash
@@ -222,6 +234,21 @@
   ready to publish yet
 - Update the issue checklist and the gsheet
 
+### Credit the Reviewers
+
+- The 2 reviewers get credit as **co-authors** of the blog, so that helping with
+  reviews pays off
+  - Author order: the people who wrote it first, then the reviewers, then GP
+    last
+  - E.g., [#1072](https://github.com/gpsaggese/gpsaggese.github.io/issues/1072):
+    Harshit, Linu, Ameer, GP
+- Add them to `authors:` in the front matter, and to `.authors.yml` if they are
+  not there yet
+- The authors show on the website and on Substack; tag them in the LinkedIn post
+  too
+- The author adds the reviewers before the blog is marked ready (step 8), and GP
+  approves it in the PR
+
 ## 6. Schedule the Blog for Publication
 
 - We publish one blog per week
@@ -276,9 +303,9 @@
 # Related docs
 - [Blog gsheet](https://docs.google.com/spreadsheets/d/1EXprKVLcm6rkqaxM4GYhthGNq3YQwgMzr1ORf7c8C1I)
 - [`website/README.blog.md`](../website/README.blog.md): list of published blogs,
-  blogs ready for review, and drafts ranked by readiness
-- [`website/README.md`](../website/README.md): how the website is built, front matter
-  fields, categories, formatting rules
+  blogs ready for review, drafts ranked by readiness, front matter fields,
+  categories, formatting rules
+- [`website/README.website.md`](../website/README.website.md): how the website is built
 - [`pr_process.how_to_guide.md`](pr_process.how_to_guide.md): how to create a PR
   (branches, commits, testing section)
 - [`My_AI_Policy.md`](../website/docs/blog/posts/My_AI_Policy.md) and

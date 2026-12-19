@@ -1,0 +1,390 @@
+\documentclass{article}
+\usepackage{hyperref}
+\usepackage{graphicx} % Required for inserting images
+\graphicspath{ {images/} }
+
+\begin{document}
+\title{Text Classification with Snorkel Labeling Functions and Models}
+
+\author{Izzy Yizar}
+
+\date{\today}
+
+\maketitle
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% ############################################################################
+\section{Introduction}
+\label{sec:introduction}
+The team behind the Snorkel project describes it as “a system for quickly generating training data with weak supervision.”\cite{Snorkel2024GitHub} The following experiments focus on the exploration of the Snorkel tool’s labeling functions and labeling models with respect to their utility in text classification.
+
+\section{Problem Formulation}
+\label{sec:problem_formulation}
+The following experiments focus on a classification problem in which tweets are classified with respect to financial news sentiment. That is, whether a given tweet’s text indicates a downward economic trend or an upward economic trend. If it is neither, the classification would be neutral.
+This paper aims to investigate how the usefulness of the Snorkel tool’s labeling functions and models compare to that of a more traditional method of text classification, such as logistic regression.
+
+\section{Method Design}
+\label{sec:method_design}
+    \subsection{Docker Container}
+    The Dockerfile utilized is based on one from an article posted via the ML Journey blog, written by Peter Song.\cite{Song2025Building} \newline\newline 	
+    Build Command:\newline
+    docker build -t snorkel-jupyter-project:latest .\newline
+    \newline
+    Run Command:\newline
+    docker run -p 8888:8888 -v \$(pwd)/notebooks:/home/jovyan/work snorkel-jupyter-project:latest\newline\newline
+    The notebooks for the following experiments can then be run inside of JupyterLab.
+	To exit the server safely, select the File-Shut Down command, as pictured below.\newline
+
+    \centerline{\includegraphics[scale=0.65]{images/jupyter_shutdown.png}}
+    
+    \subsection{Loading the Data}
+    The data is loaded from the twitter-financial-news-sentiment dataset on HuggingFace.\cite{MIT2024zeroshot}
+
+        \subsubsection{Dataset}
+        Every entry is text from a tweet, which either is given the label BEARISH, BULLISH, or NEUTRAL. The implication is that the tweet will either indicate a downward economic swing, an upward economic swing, or not be relevant to either.\newline\newline
+	    The data is appropriately clean. There are no missing entries, labels, or NaNs, so minimal preprocessing is required.
+
+        \subsubsection{Dataset Split}
+        The training data is randomized, using a DataFrame sample function, and the first 500 entries are withheld to be the dev set. The rest is used as the train set, and the test set remains as it is stored in the HuggingFace repository.\newline\newline
+        The train set has 9040 entries after preprocessing. The dev set has 500 entries, as stated previously. The train set has 2387 entries after preprocessing. For more information on preprocessing steps, see Section 4.1 Preprocessing.
+        \subsubsection{Class Labels}
+        There are three native class labels for the twitter-financial-news-sentiment dataset. BEARISH, BULLISH, and NEUTRAL.\newline\newline
+        BEARISH sentiments indicate downwards economic trends, such as recessions, company losses, or drops in stock prices. In all, “bearish” trends indicate decreasing economic value.\newline\newline
+	    BULLISH sentiments indicate upwards economic trends, such as economic growth, company profits, or raised stock prices. In all, “bullish” trends indicate increasing economic value.\newline\newline
+        NEUTRAL sentiments indicate neither bearish nor bullish trends, and may not have anything to do with economics or financial news at all.
+
+    \subsection{Classification Models}
+    The Snorkel tool has two models which will be tested over the following experiments. These two models are the MajorityLabelVoter and the LabelModel classifiers. Both of these models receive output from the PandasLFApplier to produce results. \newline\newline
+	The final results from these models will then be compared against the output of a logistic regression classifier, which will compute over tf-idf vectorized text.
+        \subsubsection{LabelingFunction}
+        The Snorkel tool has labeling functions that can be written by a developer to identify certain keywords and phrases associated with given labels. It also has the ability to ABSTAIN from making a decision. Each label will have a numeric integer association, with ABSTAIN being the value of -1.
+        \subsubsection{MajorityLabelVoter}
+        MajorityLabelVoter\cite{Snorkel2024MajorityLabelVoter} is a Snorkel classifier that is given a numpy array from a PandasLFApplier\cite{SnorkelPandasLFApplier} object. The PandasLFApplier creates a multidimensional numpy array of labels given each labeling function’s results for supplied text data.\newline\newline
+        MajorityLabelVoter then chooses the most-selected label as the result for each data point, and ties are split based on the tie\_break\_policy argument given to the model’s predict function. The default for this is ‘random’, which is a random selection via deterministic hash.
+        \subsubsection{LabelModel}
+        LabelModel\cite{Snorkel2024LabelModel} is defined in the Snorkel documentation as “a conditionally independent LabelModel to learn LF weights and assign training labels.” It is given a numpy array from a PandasLFApplier\cite{SnorkelPandasLFApplier} object. The PandasLFApplier creates a multidimensional numpy array of labels given each labeling function’s results for supplied text data. LabelModel trains on given training data results, calculating weights for each labeling function, and then the model can be used to predict labels for text input. Ties are split based on the tie\_break\_policy argument given to the  model’s predict function. The default for this is ‘random’, which is a random selection via deterministic hash.
+        \subsubsection{Logistic Regression with TF-IDF Vectorization}
+        TF-IDF, or Term Frequency-Inverse Document Frequency vectorization is used to transform text data into numeric numpy arrays, with values corresponding to how frequently terms occur in a document and how important the terms are.\cite{Anurag2024TF} It is a common vectorization method for text classification problems in machine learning. In this experiment, the Scikit-Learn TfidfVectorizer\cite{Scikit2018TfidfVectorizer} is used to perform the vectorization task.\newline\newline
+	    Logistic regression classifiers are probabilistic models that are used to perform classification tasks in machine learning. They do so by modeling the relationship between predictive features and a response variable\cite{Eberly2018LogReg}. In this experiment, the Scikit-Learn LogisticRegression\cite{Scikit2014LogisticRegression} model is used, and the TF-IDF vector contains the predictive features.
+    \subsection{Evaluation Metrics}
+    To measure the effectiveness of the Snorkel labeling functions, several metrics are utilized.
+        \subsubsection{Majority Class Baseline}
+        The majority class baseline\cite{Castillo2025Majority} is defined as the accuracy of a model given that it always predicts the majority class. This is especially important in imbalanced datasets, as classifiers can artificially inflate accuracy through this method. If the model performs better than the resulting percentage accuracy, then it can be reasoned that there is an indication that some probabilistic deduction being performed, rather than training to only predict one class.\newline\newline
+	    The majority class baseline for the twitter-financial-news-sentiment train, dev, and test sets utilized are as follows:\newline\newline
+        \centerline{\includegraphics[scale=0.7]{images/majority_class_baseline.png}}
+        \subsubsection{F1-Statistic (Macro)}
+        The F1 score\cite{GeeksforGeeks2023F1} is the harmonic mean of precision, which measures how many predictions of a given class are true predictions,  and recall, which measures how many items of a given class are accurately predicted. The score then serves as a more robust metric of a model’s efficacy than sole accuracy. The Macro-average F1 score as utilized in the following experiments average the F1 score for each class without weighting for class imbalance.
+        \subsubsection{Accuracy}
+        Accuracy is the percentage of data points correctly labeled by a model. It is a common metric, and creates a more holistic picture of efficacy when combined with other metrics, as with the following experiments.
+        \subsubsection{Coverage, Overlaps, Conflicts (Snorkel LFAnalysis)}
+        Snorkel uses three metrics in its LFAnalysis function to estimate the efficacy of a LabelingFunction.\newline\newline
+	    Coverage is the “fraction of data points with at least one label,”\cite{Snorkel2019LFAnalysis} indicating how well a LabelFunction designates a common pattern within the domain. \newline\newline
+	    Overlaps are “the fraction of examples each LF labels that are labeled by another LF,”\cite{Snorkel2019LFAnalysis} indicating how often functions may be targeting a similar behavior, as well as the potential usefulness of combining functions if the overlap is high and the conflict (see below) low. \newline\newline
+	    Conflicts are “the fraction of examples each LF labels and labeled differently by another LF,”\cite{Snorkel2019LFAnalysis} indicating whether one or more of the conflicting functions may be ill-suited to the behavior it is being used to target.
+        
+\section{Experiments}
+\label{sec:experiments}
+    \subsection{Preprocessing}
+    The text is largely left as-is, with the exception of link removal through regex substitution. The reasoning for this is that the links in question are not useful in pattern identification, as they will be unique hashes for nearly each, if not each, data entry without any other context as an indicator.\newline\newline
+	Any entries that become empty strings as a result of link removal are removed from the dataset. A total of 4 entries are removed from the data due to this: 3 from the train set and 1 from the test set.\newline\newline
+	Later more preprocessing methods were tested, but the link removal method was retained, as out of the tested options, it improved the Logistic Regression results and did not negatively impact the Snorkel model results. \newline\newline
+	These tests were done using the NEUTRAL class as an additional classification target rather than an ABSTAIN, and so most scores hover around the baseline.\newline\newline
+    \centerline{\includegraphics[scale=0.7]{images/preprocessing_stats.png}}
+    \subsection{Regex Labelers}
+    Experiments using regex queries for LabelingFunctions were tested for the BEARISH and BULLISH labels, using trends found in the training data.
+        \subsubsection{Search Query}
+        For the BEARISH label, the regex labeling function queried for: \newline
+	   ‘-\$xx.xx’, ‘down \$xx.xx’, ‘fall \$xx.xx’, ‘-xx.xx\%’, ‘down xx.xx\%’, ‘fall xx.xx\%’.\newline\newline
+	   For the BULLISH label, the regex labeling function queried for:\newline
+	   ‘+\$xx.xx’, ‘up \$xx.xx’, ‘rise \$xx.xx’, ‘+xx.xx\%’, ‘up xx.xx\%’, ‘rise xx.xx\%’.
+        \subsubsection{Coverage, Overlap, and Conflict}
+        
+        The coverage of the functions was middling, being between 7-10\%, which may suggest an appropriate relevance to patterns of the text data. The overlap and conflict of the regex functions was equivalent, and high relative to the coverage, indicating confusion between the labels assigned by the conglomerate functions. It is possible that either the BEARISH or BULLISH targeting functions are more suited for association to the identified percentage and monetary patterns, and may function better without the opposing targeted identifier.
+        \centerline{\includegraphics[scale=0.8]{images/regex_coverage.png}}
+       
+        
+        \subsubsection{F1-Score and Accuracy}
+        The F1-score and accuracy for the four labeling functions were below the baseline of 63.4\% for the dev set, which meets expectations due to the high overlap and conflict relative to coverage.\newline
+        \centerline{\includegraphics[scale=0.77]{images/regex_scores.png}}
+
+        \subsubsection{Confusion Matrix and Analysis}
+        As can be seen from the confusion matrices below, both Snorkel models trained on the regex labeling functions greatly overpredicted the NEUTRAL (-1) label, with some accurate identification of the BEARISH (0) and BULLISH (1) labels for the training data. However, the pattern does not appear to be transferable for the MajorityLabelVoter, as nearly no BEARISH or BULLISH labels are identified within the dev set. The LabelModel predicts BEARISH and BULLISH labels, but does not do so with any consistency that indicates the labeling identifiers designated match their categories.\newline\newline
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_train_confusion_regex.png}}
+            {\includegraphics[scale=0.57]{images/lab_train_confusion_regex.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_dev_confusion_regex.png}}
+            {\includegraphics[scale=0.57]{images/lab_dev_confusion_regex.png}}
+        }
+        
+        Thus, it can be reasoned that the percentages and monetary patterns are weak BEARISH and BULLISH identifiers within the dataset.
+        
+    \subsection{Bearish Keyword Labelers}
+    Experiments using keyword queries for LabelingFunctions were tested for the BEARISH labels, using trends found in the training data.
+        \subsubsection{Search Query}
+        For BEARISH verbs, the keyword labeling function queried for all tenses of:\newline
+	    ‘fall’, ‘sink’, ‘slump’, ‘miss’, ‘dip’, ‘lower’, ‘plummet’, ‘layoff’, ‘lose’.\newline\newline
+	    For BEARISH lone keywords, the keyword labeling function queried for:\newline
+	    ‘down’, ‘low’, ‘recession’, ‘bearish’, ‘misses by’, ‘misses on’, ‘miss’.
+        
+        \subsubsection{Coverage, Overlap, and Conflict}
+        The coverage of the labeling functions was very small overall, with all functions having less than 10\% coverage, and most functions having less than 1\%. Overlap was roughly equivalent with coverage for the keyword 'miss' and 'lower', indicating that they covered the same text patterns as other labeling functions and could be redundant. \newline\newline
+    
+        \centerline{\includegraphics[scale=0.8]{images/bearish_key_coverage_1.png}}
+
+        An informal metric known as 'true coverage' was utilized to reduce the list of labeling functions to only those that had a unique coverage above 0.1\%.\newline
+        \centerline{
+        \includegraphics[scale=0.8]{images/bearish_true_coverage.png}
+        }
+        % \centerline{\includegraphics[scale=0.83]{images/bearish_acceptable_true_coverage.png}}
+
+        Based on the metric, five keyword labeling functions were retained to experiment upon.\newline\newline
+        \centerline{\includegraphics[scale=0.8]{images/bearish_key_coverage_2.png}}
+        
+        \subsubsection{F1-Score and Accuracy}
+        The F1-score and accuracy were calculated on the dev set for combinations of 3 to 5 of the selected functions, and are reported below.\newline
+        
+        \centerline{\includegraphics[scale=0.7]{images/bearish_key_scores.png}}
+
+        The scoring for all combinations was below the baseline, which could have been in part due to the labeling functions' limitation of only targeting BEARISH keywords.\newline\newline
+
+        The highest scores come from the group of keyword\_fall, keyword\_slump, keyword\_dip, and keyword\_bearish labeling functions, but were still below the baseline of 63.4\% for the dev set.\newline
+        
+        \centerline{\includegraphics[scale=0.77]{images/bearish_key_scores_top.png}}
+
+        \subsubsection{Confusion Matrix and Analysis}
+        As can be seen from the confusion matrices below, both Snorkel models trained on the keyword labeling functions  overpredicted the NEUTRAL (-1) label, with some accurate identification of the BEARISH (0) label for the training data. However, there seems to be confusion between the two labels in identification, with the predictions of the BEARISH class roughly being equivalent between true BEARISH and NEUTRAL ground truths.\newline\newline
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_train_confusion_bearish.png}}
+            {\includegraphics[scale=0.57]{images/lab_train_confusion_bearish.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_dev_confusion_bearish.png}}
+            {\includegraphics[scale=0.57]{images/lab_dev_confusion_bearish.png}}
+        }
+        
+        Thus, it can be reasoned that the keyword identifiers require additional labeling functions to improve classification quality for the BEARISH label and distinguish it from NEUTRAL content.
+        
+    \subsection{Bullish Keyword Labelers}
+    Experiments using keyword queries for LabelingFunctions were tested for the BULLISH labels, using trends found in the training data.
+        \subsubsection{Search Query}
+        For BULLISH verbs, the keyword labeling function queried for all tenses of:\newline
+	    ‘grow’, ‘raise’, ‘surge’, ‘beat’, ‘rise’, ‘jump’.\newline\newline
+	    For BULLISH lone keywords, the keyword labeling function queried for:\newline
+	    ‘up’, ‘high’, ‘above’, ‘growth’, ‘bullish’, ‘beats by’, ‘beats on’, ‘beats’.
+        
+        \subsubsection{Coverage, Overlap, and Conflict}
+        The coverage of the functions was mostly small overall, with most labeling functions having less than 10\% coverage. The exception was the labeling function for bullish terms, designated in the table as keyword\_up, which had a coverage of nearly 20\%. Overlap was overall lower than coverage for all functions, indicating that the functions were spread well in finding separate patterns unique to the targeted BULLISH category.\newline\newline
+        \centerline{\includegraphics[scale=0.8]{images/bullish_key_coverage_1.png}}
+
+
+        The true coverage was above 0.1\% for all functions, so none were removed.
+        \centerline{\includegraphics[scale=0.8]{images/bullish_acceptable_true_coverage.png}}
+
+        
+        \subsubsection{F1-Score and Accuracy}
+        The F1-score and accuracy were calculated on the dev set for combinations of 3 to 7 of the selected functions, and the top results are reported below.\newline
+        
+        \centerline{\includegraphics[scale=0.7]{images/bullish_key_scores.png}}
+
+        The scoring for all combinations was below the baseline, which could have been in part due to the labeling functions' limitation of only targeting BULLISH keywords.\newline\newline
+
+        The highest scores come from the group of keyword\_grow, keyword\_surge, keyword\_beat, and keyword\_bullish labeling functions, but were still below the baseline of 63.4\% for the dev set.\newline
+        
+        \centerline{\includegraphics[scale=0.77]{images/bullish_key_scores_top.png}}
+
+        \subsubsection{Confusion Matrix and Analysis}
+        As can be seen from the confusion matrices below, both Snorkel models trained on the keyword labeling functions  overpredicted the NEUTRAL (-1) label, with some accurate identification of the BULLISH (1) label for the training data. However, there seems to be confusion between the two labels in identification, with the predictions of the BULLISH class roughly being equivalent between true BULLISH and NEUTRAL ground truths.\newline\newline
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_train_confusion_bullish.png}}
+            {\includegraphics[scale=0.57]{images/lab_train_confusion_bullish.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_dev_confusion_bullish.png}}
+            {\includegraphics[scale=0.57]{images/lab_dev_confusion_bullish.png}}
+        }
+        
+        Thus, it can be reasoned that the keyword identifiers require additional labeling functions to improve classification quality for the BULLISH label and distinguish it from NEUTRAL content.
+
+    \subsection{Aggregate Labelers}
+    Experiments using the top-scoring keyword and regex queries were tested for label function classification.
+        \subsubsection{Search Query}
+        For the BEARISH label, the regex labeling function queried for: \newline
+	    ‘-\$xx.xx’, ‘down \$xx.xx’, ‘fall \$xx.xx’, ‘-xx.xx\%’, ‘down xx.xx\%’, ‘fall xx.xx\%’.\newline\newline
+	    For the BULLISH label, the regex labeling function queried for:\newline
+	    ‘+\$xx.xx’, ‘up \$xx.xx’, ‘rise \$xx.xx’, ‘+xx.xx\%’, ‘up xx.xx\%’, ‘rise xx.xx\%’.
+        For BEARISH verbs, the keyword labeling function queried for all tenses of:\newline
+	    ‘fall’, ‘slump’, ‘dip’.\newline\newline
+	    For BEARISH lone keywords, the keyword labeling function queried for:\newline
+	    ‘down’, ‘low’, ‘recession’, ‘bearish’, ‘misses by’, ‘misses on’, ‘miss’.
+        For BULLISH verbs, the keyword labeling function queried for all tenses of:\newline
+	    ‘grow’, ‘surge’, ‘beat’.\newline\newline
+	    For BULLISH lone keywords, the keyword labeling function queried for:\newline
+	    ‘up’, ‘high’, ‘above’, ‘growth’, ‘bullish’, ‘beats by’, ‘beats on’, ‘beats’.
+        
+        \subsubsection{Coverage, Overlap, and Conflict}
+        The coverage of the labeling functions was between 0.6-20\% coverage for all functions. Overlap was low for all but the regex functions, which is expected given previous results, and conflict varied per function, but usually approached the overlap percentage value. \newline\newline
+    
+        \centerline{\includegraphics[scale=0.8]{images/agg_coverage_1.png}}
+
+        An informal metric known as 'true coverage' was utilized to reduce the list of labeling functions to only those that had a unique coverage above 0.1\%.\newline
+        \centerline{
+        \includegraphics[scale=0.8]{images/agg_acceptable_true_coverage.png}
+        }
+
+        Based on the metric, ten keyword labeling functions were retained to experiment upon.\newline\newline
+        \centerline{\includegraphics[scale=0.8]{images/agg_coverage_2.png}}
+        
+        \subsubsection{F1-Score and Accuracy}
+        The F1-score and accuracy were calculated on the dev set for the models created using the 10 selected functions, and are reported below.\newline
+        
+        \centerline{\includegraphics[scale=0.7]{images/agg_scores.png}}
+
+        The scoring for all combinations was still below the baseline of 63.4\%. The scoring for the MajorityLabelVoter increased, but that of the LabelModel decreased. This implies that the weights assigned by the LabelModel through use of all 10 functions may have decreased efficacy, while the efficacy by raw number of votes was improved by the increased number of functions.
+
+        \subsubsection{Confusion Matrix and Analysis}
+        As can be seen from the confusion matrices below, both Snorkel models trained on the labeling functions overpredicted the NEUTRAL (-1) label. The MajorityLabelVoter does a better job of identifying BEARISH text with the aggregated functions, though still has difficulty distinguishing the BULLISH and NEUTRAL labels from one another. The LabelModel similarly struggles with this issue, but also has difficulty identifying any BEARISH text, which indicates a lack of significance from its labeling functions; their weights were likely deprioritized in training.\newline\newline
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_train_confusion_aggkeys.png}}
+            {\includegraphics[scale=0.57]{images/lab_train_confusion_aggkeys.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_dev_confusion_aggkeys.png}}
+            {\includegraphics[scale=0.57]{images/lab_dev_confusion_aggkeys.png}}
+        }
+        
+        One possibility drawn is that a large number of small, low-efficacy labeling functions will improve the MajorityLabelVoter's scoring, while they will not improve the LabelModel's scoring due to deprioritization via weights if a function is lacking in significance.
+        
+    \subsection{Spacy Labelers}
+        \subsubsection{Search Query}
+        Experiments using queries for relevance to money, percentages, and organization labels, as designated by Spacy preexisting classifiers, were tested for the BULLISH and BEARISH labels.\newline\newline
+
+        Experiments using queries for polarity of the text sentiment, as designated by Spacy preexisting classifiers, were tested for the BULLISH and BEARISH labels, with low polarity being NEUTRAL, middling polarity being BULLISH, and high polarity being BEARISH. The reasoning for this is that more 'negative' content, such as bearish sentiments might have higher polarity than 'positive' content, such as bullish sentiment. Then, low polarity would indicate neither, and therefore would be assigned the neutral value. \newline\newline
+
+        Experiments using queries for subjectivity of the text sentiment, as designated by Spacy preexisting classifiers, were tested for the BULLISH and BEARISH labels, with low subjectivity being NEUTRAL, middling subjectivity being BULLISH, and high subjectivity being BEARISH. The reasoning for this is that more 'negative' content, such as bearish sentiments might be more subjective than 'positive' content, such as bullish sentiment. Then, low subjectivity would indicate neither, and therefore would be assigned the neutral value. \newline\newline
+        
+        \subsubsection{Coverage, Overlap, and Conflict}
+        The coverage for the three new Spacy labelers was much higher than any other labeling function, though they also had a high overlap. This was expected and acceptable, as the Spacy labelers were intended mostly more to support value assignment to labeling functions with less coverage. The conflict was lower than the overlap by around 7-20\% for all three labeling functions, which indicates that they work for that purpose.\newline
+        
+        \centerline{\includegraphics[scale=0.8]{images/spacy_key_coverage.png}}
+        
+        \subsubsection{F1-Score and Accuracy}
+        The F1-score and accuracy were calculated on the dev set for combinations of 3 to 7 of the selected functions, and the top results are reported below.\newline
+        
+        \centerline{\includegraphics[scale=0.6]{images/spacy_key_scores_top.png}}
+
+        The scoring for all combinations was below the baseline, but improved overall for both Snorkel models.\newline\newline
+
+        The highest scores come from the group of textblob\_polarity, keyword\_bearish, keyword\_bullish, and plus\_percent\_num labeling functions, but were still below the baseline of 63.4\% for the dev set.\newline
+
+        \centerline{\includegraphics[scale=0.77]{images/spacy_scores_top.png}}
+
+        \subsubsection{Confusion Matrix and Analysis}
+        As can be seen from the confusion matrices below, both Snorkel models trained on the labeling functions overpredicted the NEUTRAL (-1) and BULLISH (1) labels. The two models perform at similar levels, with both struggling to distinguish between the class labels despite the improvement in scoring. Both non-ABSTAIN classes are confused with the NEUTRAL class, though are not often confused for each other. \newline\newline
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_train_confusion_spacy.png}}
+            {\includegraphics[scale=0.57]{images/lab_train_confusion_spacy.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_dev_confusion_spacy.png}}
+            {\includegraphics[scale=0.57]{images/lab_dev_confusion_spacy.png}}
+        }
+        
+        It is possible that the labeling functions are then effective partitions between the BEARISH and BULLISH class, but are otherwise too broad in scope. Potential remedies for such an issue would be to treat the NEUTRAL class as its own category rather than a lack of one, or to conduct more technical analysis upon the features of each native category's text data.
+        
+    \subsection{Final Labelers}
+    The final experiment used an aggregate of past tested labeling functions from the highest performing tests.
+        \subsubsection{Search Query}
+        For the BEARISH label, the regex labeling function queried for: \newline
+	    ‘-xx.xx\%’, ‘down xx.xx\%’, ‘fall xx.xx\%’.\newline\newline
+	    For the BULLISH label, the regex labeling function queried for:\newline 
+        ‘+xx.xx\%’, ‘up xx.xx\%’, ‘rise xx.xx\%’.
+        For BEARISH verbs, the keyword labeling function queried for all tenses of:\newline
+	    ‘fall’, ‘slump’, ‘dip’.\newline\newline
+	    For BEARISH lone keywords, the keyword labeling function queried for:\newline
+	    ‘down’, ‘low’, ‘recession’, ‘bearish’, ‘misses by’, ‘misses on’, ‘miss’.
+        For BULLISH verbs, the keyword labeling function queried for all tenses of:\newline
+	    ‘grow’, ‘surge’, ‘beat’.\newline\newline
+	    For BULLISH lone keywords, the keyword labeling function queried for:\newline
+	    ‘up’, ‘high’, ‘above’, ‘growth’, ‘bullish’, ‘beats by’, ‘beats on’, ‘beats’.
+        Utilized queries for polarity of the text sentiment, as designated by Spacy preexisting classifiers, were tested for the BULLISH and BEARISH labels, with low subjectivity being NEUTRAL, middling subjectivity being BULLISH, and high subjectivity being BEARISH. \newline\newline
+        
+        \subsubsection{Coverage, Overlap, and Conflict}
+        
+        The coverage of the labeling functions was between 0.6-30\% coverage for all functions. Overlap was low for most labeling functions, and conflict varied per function, but usually approached the overlap percentage value. \newline\newline
+    
+        \centerline{\includegraphics[scale=0.7]{images/final_coverage.png}}
+
+        As all labeling functions had been previously measured for 'true coverage', there was no need to remove any functions from the list.
+        
+        \subsubsection{F1-Score and Accuracy}
+        The F1-score and accuracy were calculated on the dev set for combinations of 10 to 11 of the selected functions, and the results are reported below.\newline
+        
+        \centerline{\includegraphics[scale=0.6]{images/final_scores.png}}
+
+        The scoring for some combinations was above the baseline for the MajorityLabelVoter accuracy, which shows the potential for the labeling models' results to approach a desirable state. The other scores still remained below the baseline of 63.4\% for the dev set, but improved from the previous aggregate test.\newline\newline
+
+        The highest scores come from the group of keyword\_fall, keyword\_slump, keyword\_dip, keyword\_bearish, keyword\_grow, keyword\_surge, keyword\_beat, keyword\_bullish, plus\_percent\_num, and textblob\_polarity functions.\newline
+        
+        \centerline{\includegraphics[scale=0.77]{images/final_dev.png}}
+
+        The scores on the test set are similar, with the MajorityLabelVoter acheiving a score above the test baseline of 65.5\%, and the F1-score falling below. The LabelModel likewise scored below the baseline.\newline
+
+        \centerline{\includegraphics[scale=0.77]{images/final_test.png}}
+        
+        \subsubsection{Confusion Matrix and Analysis}
+        As can be seen from the confusion matrices below, both Snorkel models trained on the labeling functions overpredicted the NEUTRAL (-1) and BULLISH (1) labels. The MajorityLabelVoter performs better than the LabelModel, though still struggles to distinguish the class labels. Once again, the non-ABSTAIN classes are confused with the NEUTRAL class. However, the LabelModel's performance worsens in the labeling of BEARISH text, rarely predicting the class. For the LabelModel, the improvement may be misleading, as it is likely due to the increased prediction of the two majority classes. \newline\newline
+
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_train_confusion_final.png}}
+            {\includegraphics[scale=0.57]{images/lab_train_confusion_final.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_dev_confusion_final.png}}
+            {\includegraphics[scale=0.57]{images/lab_dev_confusion_final.png}}
+        }
+        \centerline{
+            {\includegraphics[scale=0.5]{images/maj_test_confusion_final.png}}
+            {\includegraphics[scale=0.57]{images/lab_test_confusion_final.png}}
+        }
+        
+        Stronger predictors are required to improve the the two models' efficacy, and based on past results, it can be speculated that fewer high quality labeling functions would generate a more consistent model than the many middling to low quality labeling functions used in the experiments. Future work should then be focused on refining the indicators of each domain to create more effective labeling functions.
+
+    \subsection{Logistic Regression}
+    Logistic regression is used to compare results of the final labeling models to that of a more traditional classification strategy.
+        
+        \subsubsection{F1-Score and Accuracy}
+        Both the F1-score and accuracy for the logistic regression are valued above the baseline of 65.6\% for the test set.\newline
+        \centerline{\includegraphics[scale=0.9]{images/logistic_regression_scores.png}}
+
+        \subsubsection{Confusion Matrix and Analysis}
+        The confusion matrix is much cleaner for the logistic regression model than for the Snorkel models, with only a slight tendency to overpredict the NEUTRAL class.\newline
+        \centerline{{\includegraphics[scale=0.7]{images/logistic_regression_confusion.png}}}
+        This could be an indication that logistic regression is a preferable solution to the text classification problem, as the algorithm will find patterns during its runtime, more accurately than pattern recognition impaired by human error, as Snorkel does. That human error could possibly be mitigated through more computational analysis of text patterns, but that cannot be verified within this paper, and is an avenue for future research.
+        
+\section{Related Work}
+\label{sec:related_work}
+The Snorkel tutorials demonstrate a similar exploration of the labeling functions and models, and can be found at the snorkel-tutorials GitHub.\cite{Snorkel2024GitHub}
+\section{Open Questions}
+\label{sec:open_questions}
+The next avenue for research to explore the efficacy of the Snorkel labeling functions and models would be to focus on computational analysis of the BEARISH and BULLISH text labels' domains within the dataset, to pull information that may be more tangibly useful within labeling functions.\newline\newline
+There also could be promise in further explorting Spacy labeling functions, as experimenting further with varied numeric thresholds could produce new results and insights.\newline\newline
+There is also a question of whether combining bearish and bullish labeling functions, such as the regex functions, through use of if-else statements might improve results by deconflicting the returned results. This is another experiment that could be run in future research.
+
+\section{Conclusion}
+\label{sec:conclusion}
+The efficacy of the MajorityLabelVoter classifier seems to be improved by quantity of labeling functions used, so long as the patterns are accurate to the labels. For this model, the breadth of individual coverage does not seem to matter as much.
+
+The efficacy of the LabelModel classifier is improved by quality of labeling functions used, and is most effective over smaller quantities of high-coverage and high-relevance labelers. 
+
+Both classifiers require a certain benchmark of domain knowledge to be useful. From the above experiments, it can be surmised that an analyst without thorough domain knowledge, or without a means to supplement the required knowledge, would create a higher performance model through traditional classification methods such as logistic regression, which requires no human input for pattern analysis.
+
+Thus, it can be concluded that the efficacy of the Snorkel labeling functions and models is dependent upon the analyst. An analyst familiar with the text label domains may find Snorkel labeling functions and models useful, while one who isn't may prefer traditional logistic regression.
+
+\newpage 
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

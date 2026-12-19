@@ -49,9 +49,9 @@ import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hparser as hparser
 
-import rate_limit_lib as ratlib
-import runner_lib as runlib
-import vulnhuntr_lib as vullib
+from lib import rate_limit_lib as ratlib
+from lib import runner_lib as runlib
+from lib import vulnhuntr_lib as vullib
 
 _LOG = logging.getLogger(__name__)
 

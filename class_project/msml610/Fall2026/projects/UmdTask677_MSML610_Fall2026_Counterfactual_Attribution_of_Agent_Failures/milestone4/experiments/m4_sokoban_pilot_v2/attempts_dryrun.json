@@ -1,0 +1,170 @@
+{
+  "medium-train-000-638:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:34+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:42+00:00"
+    }
+  ],
+  "medium-train-000-638:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:34+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:36+00:00"
+    }
+  ],
+  "medium-train-000-638:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:36+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:38+00:00"
+    }
+  ],
+  "medium-train-000-734:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:38+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:45+00:00"
+    }
+  ],
+  "medium-train-000-734:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:41+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:44+00:00"
+    }
+  ],
+  "medium-train-000-734:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:44+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:45+00:00"
+    }
+  ],
+  "medium-train-000-681:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:45+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:47+00:00"
+    }
+  ],
+  "medium-train-000-681:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:45+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:48+00:00"
+    }
+  ],
+  "medium-train-000-681:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:47+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:53+00:00"
+    }
+  ],
+  "medium-train-000-362:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:48+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:51+00:00"
+    }
+  ],
+  "medium-train-000-362:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:50+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:52+00:00"
+    }
+  ],
+  "medium-train-000-362:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:52+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:54+00:00"
+    }
+  ],
+  "medium-train-000-178:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:53+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:59+00:00"
+    }
+  ],
+  "medium-train-000-178:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:54+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:56+00:00"
+    }
+  ],
+  "medium-train-000-178:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:56+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:58+00:00"
+    }
+  ],
+  "medium-train-000-278:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:58+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:38:59+00:00"
+    }
+  ],
+  "medium-train-000-278:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:11+00:00"
+    }
+  ],
+  "medium-train-000-278:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:38:59+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:12+00:00"
+    }
+  ],
+  "medium-train-000-869:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:39:11+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:15+00:00"
+    }
+  ],
+  "medium-train-000-869:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:39:12+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:17+00:00"
+    }
+  ],
+  "medium-train-000-869:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:39:15+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:19+00:00"
+    }
+  ],
+  "medium-train-000-790:slack02:rep00": [
+    {
+      "started_utc": "2026-12-04T20:39:17+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:24+00:00"
+    }
+  ],
+  "medium-train-000-790:slack04:rep00": [
+    {
+      "started_utc": "2026-12-04T20:39:19+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:24+00:00"
+    }
+  ],
+  "medium-train-000-790:slack06:rep00": [
+    {
+      "started_utc": "2026-12-04T20:39:24+00:00",
+      "ended": "recorded",
+      "ended_utc": "2026-12-04T20:39:27+00:00"
+    }
+  ]
+}

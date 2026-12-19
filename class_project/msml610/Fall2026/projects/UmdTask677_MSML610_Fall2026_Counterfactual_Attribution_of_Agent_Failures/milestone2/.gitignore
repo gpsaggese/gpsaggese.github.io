@@ -10,9 +10,8 @@ evidence/
 
 .pytest_cache/
 
-# Local delivery copies and future-milestone planning are outside M2 publication.
+# Local delivery copies are outside publication.
 delivery/
-experiments/m3_plan_v1/
 
 # Preserve operational evidence locally; publish scientific summaries instead.
 *.sqlite

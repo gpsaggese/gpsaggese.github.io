@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>How the Phase B data is made</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="250" fill="#FFFFFF"/>
+
+  <rect x="10" y="30" width="160" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="90" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Run config</text>
+  <text x="90" y="76" text-anchor="middle" font-size="12" fill="#115E59">17 settings, 1 judge</text>
+  <line x1="170" y1="61" x2="191" y2="61" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="195" y="30" width="160" height="62" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="275" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">generate</text>
+  <text x="275" y="76" text-anchor="middle" font-size="12" fill="#1A3FA0">Llama 3.2 3B, Ollama</text>
+  <line x1="355" y1="61" x2="376" y2="61" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="380" y="30" width="160" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="460" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Response store</text>
+  <text x="460" y="76" text-anchor="middle" font-size="12" fill="#115E59">2,720 answers</text>
+  <line x1="540" y1="61" x2="561" y2="61" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="565" y="30" width="150" height="62" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="640" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#1A3FA0">judge</text>
+  <text x="640" y="76" text-anchor="middle" font-size="12" fill="#1A3FA0">Qwen2.5 7B, both orders</text>
+  <line x1="715" y1="61" x2="736" y2="61" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="740" y="30" width="150" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="815" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Ratings</text>
+  <text x="815" y="76" text-anchor="middle" font-size="12" fill="#115E59">per setting, with CIs</text>
+
+  <rect x="380" y="160" width="160" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="460" y="186" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">MT-Bench items</text>
+  <text x="460" y="206" text-anchor="middle" font-size="12" fill="#115E59">300 voted by experts</text>
+  <path d="M540 191 L600 191 L600 96" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M680 92 L680 191 L736 191" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="608" y="140" font-size="11" fill="#4B5563">calibrate</text>
+
+  <rect x="740" y="160" width="150" height="62" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="815" y="186" text-anchor="middle" font-size="14" font-weight="600" fill="#134E4A">Agreement</text>
+  <text x="815" y="206" text-anchor="middle" font-size="12" fill="#115E59">vs experts and GPT-4</text>
+
+  <text x="10" y="140" font-size="12" fill="#4B5563">80 questions x 2 turns x 17 settings;</text>
+  <text x="10" y="158" font-size="12" fill="#4B5563">each pair of the 16 main settings meets</text>
+  <text x="10" y="176" font-size="12" fill="#4B5563">on 8 questions, in both orders, plus a</text>
+  <text x="10" y="194" font-size="12" fill="#4B5563">placebo pair (same setting, two seeds)</text>
+  <text x="10" y="212" font-size="12" fill="#4B5563">on all 80 questions.</text>
+</svg>

@@ -80,10 +80,11 @@ except ImportError:
 #   labels
 #   - Each model streams the corpus, so the corpus does not need to fit in
 #     memory
-# - **Key abstraction**: a corpus is an iterable of sparse vectors, and a model
-#   is a transformation from one vector space to another
-#   - `model[vector]` transforms one document
-#   - `model[corpus]` transforms a whole corpus lazily
+# - **Key abstraction**:
+#   - A corpus is an iterable of sparse vectors
+#   - A model is a transformation from one vector space to another
+#     - `model[vector]` transforms one document
+#     - `model[corpus]` transforms a whole corpus lazily
 # - **Mental model**:
 #
 # | Object | Description | Comments |
@@ -181,8 +182,10 @@ display(train_df["label"].value_counts(normalize=True).round(3))
 #
 # **Goal**
 # - `Dictionary` gives each distinct token an integer id
-# - It also counts in how many sentences each token appears (`dfs`), which
-#   the next cells use to filter tokens and to compute TF-IDF
+# - It also counts in how many sentences each token appears (`dfs`)
+#   - The next cells use these counts:
+#     - To filter tokens
+#     - To compute TF-IDF
 
 # %%
 # Build the vocabulary of the train slice.
@@ -199,7 +202,8 @@ print("dictionary.token2id['profit']=", dictionary.token2id["profit"])
 # - `filter_extremes()` drops the tokens that carry little information:
 #   - `no_below=2`: tokens in fewer than 2 sentences, mostly names and typos
 #   - `no_above=0.5`: tokens in more than half of the sentences
-# - It changes the dictionary in place and gives new, compact ids
+# - It changes the dictionary in place
+#   - It gives new, compact ids
 
 # %%
 # Drop the rare and the very common tokens.
@@ -338,7 +342,9 @@ print("index.index.shape=", index.index.shape)
 #
 # **Goal**
 # - Query the index with a test sentence, after the same 2 steps as the
-#   corpus: `doc2bow()`, then `tfidf[...]`
+#   corpus:
+#   - `doc2bow()`
+#   - Then `tfidf[...]`
 # - `cell4_2_top_matches()` shows the train sentences with the highest scores
 
 # %%
@@ -364,8 +370,9 @@ with pd.option_context("display.max_colwidth", None):
 # ## Cell 5.1: Fit an LdaModel
 #
 # **Goal**
-# - LDA explains each sentence as a mix of topics, and each topic as a
-#   distribution over words
+# - LDA explains:
+#   - Each sentence as a mix of topics
+#   - Each topic as a distribution over words
 # - It works on counts, so it takes the bag-of-words corpus, not the TF-IDF
 #   one
 # - `random_state` fixes the initialization, so that the topics can be
@@ -425,7 +432,8 @@ print("doc_topics=", [(topic, round(float(w), 3)) for topic, w in doc_topics])
 # - The `c_v` coherence checks how often the top words of each topic appear
 #   together in the sentences
 #   - It needs the tokenized `texts`, not only the corpus
-#   - It ranges from 0 to 1, and higher means more interpretable topics
+#   - It ranges from 0 to 1
+#   - Higher means more interpretable topics
 # - `processes=1` keeps the computation in this process
 
 # %%
@@ -447,8 +455,9 @@ print("c_v=", round(c_v, 3))
 # ## Cell 5.5: Choose the number of topics with the coherence
 #
 # **Goal**
-# - Fit one model per number of topics, with the same settings, and compare
-#   their `c_v`
+# - Compare the numbers of topics:
+#   - Fit one model per number of topics, with the same settings
+#   - Compare the `c_v` of the models
 # - `cell5_5_coherence_by_num_topics()` runs the same 2 steps as Cells 5.1
 #   and 5.4 for each number
 
@@ -480,9 +489,9 @@ display(coherence_df)
 #   - `workers=1` with `seed=42`: one thread, so the run is reproducible
 # - It takes the token lists directly, not the bag-of-words corpus, since
 #   word order matters
-# - On a corpus this small, the default CBOW (`sg=0`) collapses: every pair
-#   of words gets a similarity close to 1, so skip-gram with more epochs is
-#   used
+# - On a corpus this small, the default CBOW (`sg=0`) collapses
+#   - Every pair of words gets a similarity close to 1
+#   - So skip-gram with more epochs is used
 
 # %%
 # Train the word vectors on the train slice.
@@ -542,7 +551,8 @@ display(utils.cell6_3_most_similar_to_df(w2v.wv, terms, topn=5))
 # **Goal**
 # - `similarity()` returns the cosine similarity of 2 words
 # - Opposite words often get close vectors, since they appear in the same
-#   contexts (e.g., "profit rose" and "profit fell")
+#   contexts
+#   - E.g., "profit rose" and "profit fell"
 
 # %%
 # Compare pairs of related and opposite words.
@@ -564,8 +574,9 @@ display(pairs_df)
 # ## Cell 7.1: Train a FastText model
 #
 # **Goal**
-# - `FastText` has the same API as `Word2Vec`, but it also learns a vector
-#   for each character n-gram of 3 to 6 characters (`min_n`, `max_n`)
+# - `FastText` has the same API as `Word2Vec`
+#   - It also learns a vector for each character n-gram of 3 to 6 characters
+#     (`min_n`, `max_n`)
 # - A word vector is the sum of the vectors of the word and its n-grams
 # - The n-grams are hashed into `bucket` slots
 #   - The default of 2,000,000 slots takes about 400 MB for 50 dimensions
@@ -625,7 +636,8 @@ print("ft.wv.most_similar(word)=", ft.wv.most_similar(word, topn=5))
 #
 # **Goal**
 # - `wv.save()` writes only the vectors and the vocabulary, not the training
-#   state, so the file is smaller than the full model
+#   state
+#   - So the file is smaller than the full model
 # - The file goes in `data/`, which is not committed
 
 # %%
@@ -658,8 +670,8 @@ print("same vectors=", np.allclose(kv.vectors, w2v.wv.vectors))
 # **Goal**
 # - The loaded `KeyedVectors` answer the same queries as `w2v.wv`, without
 #   the model
-# - Pretrained vectors, e.g., `glove-wiki-gigaword-100` from
-#   `gensim.downloader`, load as the same `KeyedVectors` type
+# - Pretrained vectors load as the same `KeyedVectors` type
+#   - E.g., `glove-wiki-gigaword-100` from `gensim.downloader`
 #   - They are not downloaded here, to keep the notebook fast
 
 # %%
@@ -692,8 +704,9 @@ print("odd_one=", odd_one)
 #
 # **Goal**
 # - `get_mean_vector()` averages the vectors of a list of words
-# - The mean is a simple sentence vector: same length as a word vector, word
-#   order lost
+# - The mean is a simple sentence vector:
+#   - Same length as a word vector
+#   - Word order lost
 
 # %%
 # Average the vectors of the words of the example sentence.
@@ -726,8 +739,9 @@ print("X_test.shape=", X_test.shape)
 # ## Cell 9.3: Fit a logistic regression on the sentence features
 #
 # **Goal**
-# - Check that the features carry sentiment: fit a logistic regression on the
-#   train slice and score it on the test slice
+# - Check that the features carry sentiment:
+#   - Fit a logistic regression on the train slice
+#   - Score it on the test slice
 # - The full comparison with the TF-IDF and majority-class baselines is in
 #   the example notebook
 
@@ -749,8 +763,11 @@ print("accuracy=", round(accuracy, 3))
 # ## Cell 10.1: Tokenize the same sentence with NLTK and Gensim
 #
 # **Goal**
-# - NLTK is a toolkit of text processing steps, e.g., tokenizers, stemmers,
-#   and taggers, but it does not learn vectors
+# - NLTK is a toolkit of text processing steps, such as:
+#   - Tokenizers
+#   - Stemmers
+#   - Taggers
+# - NLTK does not learn vectors
 # - Compare on one sentence of the dataset:
 #   - The NLTK Treebank tokenizer
 #   - `simple_preprocess()` of Gensim
@@ -796,7 +813,8 @@ with pd.option_context("display.max_colwidth", None):
 # | Gensim Word2Vec / FastText | Dense vector per word, averaged per sentence | Your corpus | FastText only | Lost in the mean | Low, CPU in seconds |
 # | SBert | Dense vector per sentence | Large pretrained transformer | Handled by subwords | Kept | High, a GPU helps |
 #
-# - NLTK prepares the text, while Gensim and SBert turn it into vectors
+# - NLTK prepares the text
+# - Gensim and SBert turn the text into vectors
 # - Gensim learns from your own sentences:
 #   - It is fast and needs no labels
 #   - Its quality is limited by the size of the corpus, about 4,800 sentences
@@ -810,12 +828,15 @@ with pd.option_context("display.max_colwidth", None):
 # %% [markdown]
 # ## Summary: The Mental Model
 #
-# - Every Gensim model is a transformation between vector spaces, applied with
-#   `model[vector]` to one document or `model[corpus]` to a whole corpus
+# - Every Gensim model is a transformation between vector spaces, applied with:
+#   - `model[vector]` to one document
+#   - `model[corpus]` to a whole corpus
 # - The sparse pipeline is `Dictionary` -> `doc2bow()` -> `TfidfModel` or
-#   `LdaModel` -> `MatrixSimilarity`, and the query goes through the same steps
-#   as the corpus
-# - `Word2Vec` and `FastText` learn dense word vectors from the token lists,
-#   and `FastText` also covers unseen words through character n-grams
-# - `KeyedVectors` holds the vectors alone: it saves, loads, and answers
-#   `most_similar()` without the model, and is also how pretrained vectors load
+#   `LdaModel` -> `MatrixSimilarity`
+#   - The query goes through the same steps as the corpus
+# - `Word2Vec` and `FastText` learn dense word vectors from the token lists
+#   - `FastText` also covers unseen words through character n-grams
+# - `KeyedVectors` holds the vectors alone, without the model:
+#   - It saves and loads them
+#   - It answers `most_similar()`
+#   - It is also how pretrained vectors load

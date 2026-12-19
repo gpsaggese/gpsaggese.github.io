@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import cisco_client_lib as clientlib
-from cisco_client_lib import CachedClient, strip_json_formatting
+from lib import cisco_client_lib as clientlib
+from lib.cisco_client_lib import CachedClient, strip_json_formatting
 
 
 def make_client(tmp_path, text, finish_reason="stop"):

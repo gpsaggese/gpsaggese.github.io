@@ -24,8 +24,10 @@
 #   - Part 2: sample a hidden graph and score candidate graphs against it
 #   - Part 3: call the statistical tools, run the scripted agent and the
 #     baselines
-# - This version covers Milestones 1-2; the learned policy (Milestone 3) and
-#   the Milestone 4 additions arrive with the next PRs
+#   - Part 4: load a trained policy, play it, and sample from its decoder
+#   - Part 5: the Milestone 4 additions: the mutual-information tool, a hidden
+#     confounder scored against its PAG, and real data without a reference
+#     graph
 
 # %%
 # %load_ext autoreload
@@ -41,6 +43,7 @@ import helpers.hintrospection as hintros
 import helpers.hnotebook as hnotebook
 import tukey_utils as utils
 import tukey_env as tenv
+import tukey_policy as tpolic
 import tukey_scripted as tscrip
 import tukey_tools as ttools
 
@@ -281,6 +284,192 @@ display(utils.cell3_3_compare_baselines(inst))
 
 # %%
 hintros.print_obj_info(utils.cell3_3_compare_baselines)
+
+# %% [markdown]
+# # Part 4: The learned policy
+
+# %% [markdown]
+# ## Cell 4.1: What a policy reads and can do
+#
+# **Goal**
+# - See the inputs of a policy and the calls it chooses among
+#
+# **Description**
+# - `node`, `pair`, `global features`: built only from the agent's evidence
+# - `candidates`: one per tool call still legal on d variables, plus STOP
+# - The same weights serve every number of variables
+
+# %%
+# The Milestone 3 policy (seed 0 of `tukey_train.py --preset m3_main`) in half
+# precision (`checkpoints/m3_main_s0_fp16.json` measures the difference). The
+# project commits no binary files: the file is downloaded once from the
+# team's Drive folder and checked against its SHA-256.
+path = tpolic.fetch_checkpoint(
+    tpolic.DEMO_CHECKPOINT_PATH,
+    tpolic.DEMO_CHECKPOINT_URL,
+    tpolic.DEMO_CHECKPOINT_SHA256,
+)
+policy, config = tpolic.load_checkpoint(path)
+display(utils.cell4_1_describe_policy(policy, 6))
+# Outcome: 268 candidate calls on 6 variables (150 CI tests given one or two
+# variables, 90 regressions, 15 pairwise LiNGAM tests, 6 + 6 node tools, STOP)
+# and about 182,000 parameters; the feature widths do not depend on d.
+
+# %% [markdown]
+# **Implementation** `cell4_1_describe_policy()`
+# - Counts the candidate calls by tool and the policy's parameters
+
+# %%
+hintros.print_obj_info(utils.cell4_1_describe_policy)
+
+# %% [markdown]
+# ## Cell 4.2: Play the policy on the instance of Part 2
+#
+# **Goal**
+# - Watch the policy choose tool calls, stop, and emit a graph
+#
+# **Description**
+# - Budget: the matched budget for 6 variables, `B_match(6) = 50` calls, the
+#   prototype rule's median
+# - The policy may stop before the budget is spent
+
+# %%
+calls, scores = utils.cell4_2_play_policy(policy, inst, 50)
+display(calls.head(15))
+print("calls:", len(calls), "score:", round(scores["score"], 3))
+print("shd_target:", scores["shd_target"])
+print("pred_frac:", round(scores["pred_frac"], 3))
+# Outcome: the policy spends the whole budget with the structure of the
+# strength-ordered teacher it was cloned from (one pair tested given each other
+# variable, then both regressions, then the next pair); on this Gaussian
+# instance it scores -0.438 with SHD 5 against the CPDAG target, while PC and
+# GES recover the class exactly (Cell 3.3): its advantage over the scripted rule
+# is an average over graphs (example notebook, Part 3), not a guarantee.
+
+# %% [markdown]
+# **Implementation** `cell4_2_play_policy()`
+# - Plays the greedy tool head through the same `Evidence` the scripted agent
+#   uses, then decodes the greedy graph and scores it
+
+# %%
+hintros.print_obj_info(utils.cell4_2_play_policy)
+
+# %% [markdown]
+# ## Cell 4.3: Sample graphs from the decoder
+#
+# **Goal**
+# - Check that every graph the decoder samples is acyclic and that the joint
+#   log-probability of its causal order and the graph is exact (the graph's
+#   marginal probability would sum over every order consistent with it)
+#
+# **Description**
+# - The decoder samples a causal order (Plackett-Luce), then each edge along
+#   it (Bernoulli); the greedy graph takes the most likely order and the edges
+#   above probability 1/2
+
+# %%
+display(utils.cell4_3_sample_graphs(policy, inst, 50, n_samples=5))
+# Outcome: every sampled graph is acyclic; joint log-probabilities of -0.63 and
+# -1.14 (probabilities 0.53 and 0.32 for the order and graph) show a confident
+# decoder; two samples differ from the greedy graph in one mark (SHD 6 instead
+# of 5).
+
+# %% [markdown]
+# **Implementation** `cell4_3_sample_graphs()`
+# - `sample_graphs()` and `order_edge_log_prob()` from `tukey_policy`
+
+# %%
+hintros.print_obj_info(utils.cell4_3_sample_graphs)
+
+# %% [markdown]
+# ## Cell 4.4: The tool budget on one instance
+#
+# **Goal**
+# - See how the emitted graph changes as the budget grows
+
+# %%
+display(utils.cell4_4_budget_curve(policy, inst, 50, [0.0, 0.25, 0.5, 1.0]))
+# Outcome: on one instance more calls do not always help (12 and 25 calls score
+# below none); averaged over the test graphs the score rises steadily with the
+# budget (example notebook, Part 3).
+
+# %% [markdown]
+# # Part 5: Milestone 4 additions
+
+# %% [markdown]
+# ## Cell 5.1: The mutual-information tool
+#
+# **Goal**
+# - See dependence that correlation misses
+#
+# **Description**
+# - The Milestone 4 tool set adds `mutual_info`: a k-nearest-neighbour estimate
+#   (Kraskov et al. 2004) and its excess over a Gaussian pair with the same
+#   correlation, which is near 0 for linear-Gaussian dependence
+# - The example is a `nonlinear` graph whose mechanism is a bounded square, so
+#   an edge can be far stronger than its correlation shows
+
+# %%
+display(utils.cell5_1_mutual_info_example())
+# Outcome: on the quadratic edge |r| = 0.38 implies 0.08 nats for a Gaussian
+# pair, but the estimate is 0.48 (excess 0.41); the independent pair gives
+# 0.015, the estimator's noise level.
+
+# %% [markdown]
+# **Implementation** `cell5_1_mutual_info_example()`
+# - Searches seeds for a quadratic graph, then records `mutual_info` calls in an
+#   `Evidence` built with `toolset="m4"`
+
+# %%
+hintros.print_obj_info(utils.cell5_1_mutual_info_example)
+
+# %% [markdown]
+# ## Cell 5.2: A hidden confounder and its PAG
+#
+# **Goal**
+# - Score answers on the spec's Key Example 2 when the confounder is hidden
+#
+# **Description**
+# - U causes T1 and T2 and is dropped from the data; the observed variables
+#   identify only a PAG, in which T1 and T2 stay adjacent with no direction
+# - A DAG cannot express that answer, so DAG outputs get PAG-compatible measures
+#   only: keeping the pair adjacent is correct, directing it is an overclaim;
+#   FCI emits a PAG and is also scored mark by mark (`shd_pag`)
+
+# %%
+marks, answers = utils.cell5_2_hidden_confounder()
+print("true PAG on the confounded pair:", marks)
+display(answers)
+# Outcome: the PAG is `o-o` on the pair; the directed DAG keeps the adjacency
+# but overclaims a direction, the empty graph loses it, and FCI keeps it
+# undirected but adds two spurious adjacencies on this instance (precision
+# 0.33).
+
+# %% [markdown]
+# ## Cell 5.3: Real data without a reference graph
+#
+# **Goal**
+# - Run agents on real data with label-free measures only
+#
+# **Description**
+# - The Sachs et al. (2005) calibration file (anti-CD3/CD28 + ICAM-2, 902
+#   cells, log after a floor at the detector limit) and the diabetes data
+#   (Efron et al. 2004, 442 patients), which have no reference graph
+# - The policy gets the prototype rule's number of calls on the same rows; the
+#   held-out log-likelihood gain over the empty graph needs no labels
+# - The Sachs evaluation file and the two published reference graphs are read
+#   once, by the final evaluation (example notebook, Part 4)
+
+# %%
+real, at_limit = utils.cell5_3_real_data(policy)
+print(f"Sachs values at the detector limit: {at_limit:.1%}")
+display(real)
+# Outcome: on this Sachs split the Milestone 3 policy, given the rule's 110
+# calls, emits a graph with the rule's 10 edges and held-out gain (2.775); on
+# diabetes it stops after 278 of 358 calls with 22 edges against 17 and
+# nearly the same held-out gain (2.273 against 2.275); both graphs break a
+# rule of domain knowledge 4 times.
+
 # %% [markdown]
 # ## Summary: The Mental Model
 #
@@ -290,7 +479,13 @@ hintros.print_obj_info(utils.cell3_3_compare_baselines)
 #   a wrong graph can score above it); the empty graph scores -1 when the hidden
 #   graph has an edge; graphs in the same equivalence class tie when only the
 #   class is identifiable
-# - Tools are pure functions of the training rows; the scripted agent reads
-#   `Evidence`, as the learned policy of Milestone 3 will, while the baselines
-#   read the training rows through `run_baseline()`; all of them use the same
-#   training split and the same scorer
+# - Tools are pure functions of the training rows; the scripted agent and the
+#   learned policy read `Evidence`, while the baselines read the training rows
+#   through `run_baseline()`; all of them use the same training split and the
+#   same scorer
+# - The policy picks one call at a time from the legal ones, may stop early, and
+#   its decoder emits an acyclic graph with the exact joint probability of
+#   the order it drew and the graph
+# - Milestone 4 widens the same interface: a tool set with mutual information,
+#   targets a DAG cannot express (PAGs, scored with compatible measures), and
+#   real data where only label-free measures exist

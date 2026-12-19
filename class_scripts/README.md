@@ -20,8 +20,10 @@ automated LLM-powered transformations
   `data605/`, `msml610/`) contains a subset of the following dirs:
   - `lectures_source/`: directory containing `Lesson*.smd` files
   - `lectures_pdf.tmp/`: directory storing temporary PDF slides
-  - `lectures_pdf/`: directory storing generated PDF slides
     - E.g., `gen_slides.py`, `for_loop_lessons.py --action generate_slides_pdf`
+  - `lectures_pdf/`: directory storing released PDF slides
+    - E.g., `gen_slides.py --action release`,
+      `for_loop_lessons.py --action release_slides_pdf`
   - `lectures_tex/`: directory for generated `.tex` slide sources
     - E.g., `for_loop_lessons.py --action generate_tex`
   - `lectures_video_script/`: directory for generated video script files
@@ -91,7 +93,8 @@ automated LLM-powered transformations
 ## Script Dependency Hierarchy
 
 - `for_loop_lessons.py` (Main orchestrator)
-  - action=`generate_slides_pdf` -> `notes_to_pdf.py`
+  - action=`generate_slides_pdf` -> `gen_slides.py` -> `notes_to_pdf.py`
+  - action=`release_slides_pdf` -> `gen_slides.py`
   - action=`generate_tex` -> `notes_to_pdf.py`
   - action=`generate_script` -> `gen_lecture_video_script.py`
   - action=`reduce_slide` -> `process_slides.py`
@@ -866,7 +869,9 @@ automated LLM-powered transformations
 - Provides slide range limiting for focused processing
 - Includes dry-run mode for previewing commands **Available Actions:**
 - `generate_slides_pdf`: Generate presentation slide PDFs from text source files,
-  written to `<class>/lectures/`
+  written to `<class>/lectures_pdf.tmp/`
+- `release_slides_pdf`: Publish the PDFs already built in
+  `<class>/lectures_pdf.tmp/` to `<class>/lectures_pdf/`, without rebuilding
 - `generate_tex`: Generate `.tex` slide sources (no PDF), written to
   `<class>/lectures_tex/`
 - `generate_script`: Generate instructor reading scripts with commentary
@@ -892,10 +897,11 @@ automated LLM-powered transformations
   - Continuous range (hyphen-separated): '01.1-03.2' (inclusive)
   - Note: Range and union syntax cannot be mixed
 - `--class`: Class directory name (required, e.g., data605, msml610)
-- `--action`: Actions to perform (default: generate_slides_pdf)
+- `--action`: Actions to perform (no default)
   - Can specify multiple: `--action generate_slides_pdf --action generate_script`
 - `--limit`: Optional slide range to process (e.g., '1:3')
   - Only works when processing a single lecture file
+  - Can't be used with `release_slides_pdf`
 - `--cmd_opts`: Extra options string passed through verbatim to the invoked commands
   (e.g., `gen_lecture_commentary.py`, `notes_to_pdf.py`, `process_slides.py`), to
   control their behavior from inside the loop
@@ -960,7 +966,8 @@ automated LLM-powered transformations
 2. Find matching lecture source files in `<class>/lectures_source/` directory
 3. For each matching file, execute specified actions in sequence
 4. Output generated files to appropriate directories:
-   - PDF slides -> `<class>/lectures/`
+   - PDF slides -> `<class>/lectures_pdf.tmp/`, released to
+     `<class>/lectures_pdf/`
    - TeX sources -> `<class>/lectures_tex/`
    - Scripts -> `<class>/lectures_video_script/`
    - Book chapters -> `<class>/book/`
@@ -974,15 +981,24 @@ automated LLM-powered transformations
 ### Generate PDF Slides for All Lessons in a Course
 
 - Generates PDF files for all lessons starting with 0 or 1 (e.g., 01.1, 01.2, 10.1,
-  etc.) in `data605/lectures/`:
+  etc.) in `data605/lectures_pdf.tmp/`:
 
   ```bash
   > for_loop_lessons.py --lectures "0*:1*" --class data605 --action generate_slides_pdf
   ```
 
+### Generate and Release PDF Slides for a Course
+
+- Builds the PDFs and publishes them to `book_springer/lectures_pdf/`:
+
+  ```bash
+  > for_loop_lessons.py --class book_springer --action generate_slides_pdf --action release_slides_pdf
+  ```
+
 ### Generate Both PDF Slides and Reading Scripts
 
-- Generates PDFs in `lectures/` and scripts in `lectures_video_script/`:
+- Generates PDFs in `lectures_pdf.tmp/` and scripts in
+  `lectures_video_script/`:
 
   ```bash
   > for_loop_lessons.py --lectures 01* --class msml610 --action generate_slides_pdf --action generate_script

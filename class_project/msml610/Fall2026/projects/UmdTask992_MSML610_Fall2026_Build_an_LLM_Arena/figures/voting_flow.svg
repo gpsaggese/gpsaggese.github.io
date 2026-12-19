@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>How the voting widget collects a vote</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="900" height="400" fill="#FFFFFF"/>
+
+  <rect x="30" y="40" width="190" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="125" y="67" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">Answer bank</text>
+  <text x="125" y="87" text-anchor="middle" font-size="12" fill="#115E59">turn 1: 80 questions × 6</text>
+  <line x1="220" y1="72" x2="256" y2="72" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="260" y="40" width="270" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="395" y="67" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">ArenaSession.next_pair()</text>
+  <text x="395" y="87" text-anchor="middle" font-size="12" fill="#1A3FA0">random unvoted pair, sides shuffled</text>
+  <line x1="530" y1="72" x2="566" y2="72" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="570" y="40" width="300" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="720" y="67" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">VotingWidget</text>
+  <text x="720" y="87" text-anchor="middle" font-size="12" fill="#1A3FA0">A | B shown blind: A better, tie, B better, skip</text>
+
+  <path d="M720 104 L720 150 L395 150 L395 186" fill="none" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="560" y="142" text-anchor="middle" font-size="12" fill="#4B5563">vote</text>
+  <path d="M800 104 L800 128 L886 128 L886 22 L395 22 L395 36" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="640" y="14" text-anchor="middle" font-size="12" fill="#6B7280">skip: next pair, nothing stored</text>
+
+  <rect x="260" y="190" width="270" height="64" rx="8" fill="#EEF2FC" stroke="#2457D6"/>
+  <text x="395" y="217" text-anchor="middle" font-size="15" font-weight="600" fill="#1A3FA0">ArenaSession.record()</text>
+  <text x="395" y="237" text-anchor="middle" font-size="12" fill="#1A3FA0">make_vote(), left answer shown first</text>
+  <line x1="395" y1="254" x2="395" y2="290" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="260" y="294" width="270" height="64" rx="8" fill="#E6F4F1" stroke="#0F766E"/>
+  <text x="395" y="321" text-anchor="middle" font-size="15" font-weight="600" fill="#134E4A">votes/arena_votes.csv</text>
+  <text x="395" y="341" text-anchor="middle" font-size="12" fill="#115E59">vote log format, committed to the PR</text>
+  <line x1="530" y1="326" x2="606" y2="326" stroke="#4B5563" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="610" y="294" width="260" height="64" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+  <text x="740" y="321" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">Same analyses as MT-Bench</text>
+  <text x="740" y="341" text-anchor="middle" font-size="12" fill="#4B5563">ratings, agreement with experts</text>
+
+  <text x="125" y="226" text-anchor="middle" font-size="12" fill="#4B5563">Nothing is revealed after a</text>
+  <text x="125" y="244" text-anchor="middle" font-size="12" fill="#4B5563">vote unless reveal=True, so</text>
+  <text x="125" y="262" text-anchor="middle" font-size="12" fill="#4B5563">voters are not anchored to</text>
+  <text x="125" y="280" text-anchor="middle" font-size="12" fill="#4B5563">the experts or to GPT-4.</text>
+</svg>

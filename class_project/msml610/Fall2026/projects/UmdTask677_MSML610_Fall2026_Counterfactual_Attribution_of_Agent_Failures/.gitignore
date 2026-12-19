@@ -1,4 +1,29 @@
-# Experiment stores and the API ledger (large; summaries go to results/).
+# Checkpoint stores and the API ledger of the paid runs: large, and the class
+# rules forbid large files. Summaries go to `results/`, archives to the project
+# Google Drive (`docs/milestone4.md`, section "Outside Git").
 runs/
-# Downloaded by data/fetch_tablebases.sh.
+# Downloaded by `data/fetch_tablebases.sh`.
 data/syzygy/
+
+# Artifact archives that `fetch_artifacts.sh` may leave here after a download.
+# Never commit these: the M1 archive is 66 MB and the M4 set is 1.6 GB.
+m1_runs.tar.gz
+MSML610_Fall2026_Counterfactual_Attribution_of_Agent_Failures.M1_runs.tar.gz
+*_store_ledger.tar.gz
+
+# Credentials. The API key is read from here and must never be committed.
+.env
+.env.*
+
+# The package report the image prints at build time, rewritten by every build.
+docker_build.version.log
+
+# Virtual environments and caches.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Left behind by the review tooling.
+.Rhistory
