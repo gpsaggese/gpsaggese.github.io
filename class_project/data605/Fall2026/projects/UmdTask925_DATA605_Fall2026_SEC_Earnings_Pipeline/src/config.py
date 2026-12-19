@@ -10,7 +10,6 @@ PRICE_DIR = DATA_DIR / "raw" / "prices"
 PROCESSED_DIR = DATA_DIR / "processed"
 
 # SEC API identification
-# Replace with your actual name and email before making SEC requests.
 USER_AGENT = "EarningsPipeline/1.0 Mason Lam masonlam154@gmail.com"
 
 # Historical price range

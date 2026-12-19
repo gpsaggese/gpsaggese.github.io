@@ -130,7 +130,6 @@ def load_all_filings(ticker):
     with open(path, "r") as f:
         data = json.load(f)
 
-    # Your existing FetchFilings task saves this wrapper
     current = data.get("current", data)
 
     records = get_filing_records(current)
