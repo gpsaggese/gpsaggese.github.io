@@ -11,7 +11,7 @@ MSML610 — Advanced Machine Learning · Fall 2026
 [![Paper](https://img.shields.io/badge/Research-Paper-444444)](paper/GeoEnergy.pdf)
 [![Demo](https://img.shields.io/badge/Jupyter-Demo-444444)](demo/GeoEnergy_Demo.ipynb)
 [![Results](https://img.shields.io/badge/Evaluation-Results-444444)](validation/verified_metrics.csv)
-[![Tests](https://img.shields.io/badge/Final%20Docker%20tests-18%2F18-39734e)](validation/final_ml_tests.txt)
+[![Tests](https://img.shields.io/badge/Automated%20tests-29%2F29-39734e)](validation/final_ml_tests.txt)
 
 [Quick start](#quick-start) · [Datasets](#datasets) · [Research progression](#research-progression) · [Method](#method) · [Results](#experimental-results) · [Reproducibility](#reproducibility)
 
@@ -320,13 +320,16 @@ Open [GeoEnergy_Demo.ipynb](demo/GeoEnergy_Demo.ipynb) in Jupyter or Google Cola
 | CLIP API notebook | 7/7 cells, zero errors |
 | Forecasting example notebook | 8/8 cells, zero errors |
 | Notebook/Python AST synchronization | Both pairs passed |
-| Latest standalone Docker ML suite | 18/18 passed in 15.72 seconds |
-| Earlier expanded Docker suite | 24/24 passed; collection difference not yet reconciled |
+| Core Docker ML suite | 18/18 passed in 13.55 seconds |
+| Numerical and transformer benchmark suite | 6/6 passed in 9.70 seconds |
+| Complete Docker ML suite | 24/24 passed |
+| Official course Docker integration suite | 5/5 passed in 184.81 seconds |
+| Total automated tests | **29/29 passed** |
 | Saved forecast verification | 126/126 configurations; 29,862/29,862 records |
 | Official course-helper wrapper | Not independently executed |
 | Full historical retraining | Not repeated in final environment |
 
-See [API execution](validation/api_notebook_execution.txt), [example execution](validation/example_notebook_execution.txt), [final ML tests](validation/final_ml_tests.txt) and [verified metrics](validation/verified_metrics.csv). The latest standalone test count is 18; the earlier 24-test run is not a claim about the current collection. Tests cover date-only news alignment, missing and nonpositive prices, feature and embedding shapes, training-only preprocessing, and synthetic end-to-end execution. Real pretrained inference was additionally exercised in the notebooks.
+See [API execution](validation/api_notebook_execution.txt), [example execution](validation/example_notebook_execution.txt), [final ML tests](validation/final_ml_tests.txt) and [verified metrics](validation/verified_metrics.csv). The final validation comprises 24 ML tests and five official course Docker integration tests, all passing. The ML suite includes 18 core tests and six numerical forecasting and PatchTST tests. The official integration suite validates Docker construction, Bash execution, command execution and both tutorial notebooks. See the [official Docker test log](validation/official_docker_tests.txt). The official suite emitted 23 nonfatal framework warnings. Tests cover date-only news alignment, missing and nonpositive prices, feature and embedding shapes, training-only preprocessing, and synthetic end-to-end execution. Real pretrained inference was additionally exercised in the notebooks.
 
 ## Reproducing the final research training
 

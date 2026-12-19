@@ -1,3 +1,4 @@
+===== CORE ML TESTS =====
 ============================= test session starts ==============================
 platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
 rootdir: /project
@@ -24,4 +25,21 @@ test/test_news_fusion.py::test_news_strictly_after_publication_and_price_lags PA
 test/test_news_fusion.py::test_end_to_end_synthetic_does_not_require_model_downloads PASSED [ 94%]
 test/test_news_fusion.py::test_encoder_stub_real_shapes PASSED           [100%]
 
-============================= 18 passed in 15.72s ==============================
+============================= 18 passed in 13.55s ==============================
+===== NUMERICAL AND TRANSFORMER TESTS =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /project/price_only_benchmarks
+configfile: ../../dev/null
+plugins: platformdirs-4.16.0, anyio-4.16.0
+collecting ... collected 6 items
+
+test/test_benchmark_models.py::test_target_and_features_come_from_previous_observations PASSED [ 16%]
+test/test_benchmark_models.py::test_negative_wti_gap_not_bridged PASSED  [ 33%]
+test/test_benchmark_models.py::test_metrics_and_models PASSED            [ 50%]
+test/test_patchtst.py::test_patchtst_forward_and_backward PASSED         [ 66%]
+test/test_patchtst.py::test_patchtst_rejects_bad_shapes PASSED           [ 83%]
+test/test_patchtst.py::test_patchtst_quick_real_pipeline_synthetic PASSED [100%]
+
+============================== 6 passed in 9.70s ===============================
+===== ALL ML TEST SUITES PASSED =====
