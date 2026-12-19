@@ -1,6 +1,6 @@
 # Backtesting Complexity and Overfitting
 
-Chenhongshu Yu (@Ghostbrush) · MSML610 Fall 2026 · Group 25 · [Project issue #1088](https://github.com/gpsaggese/gpsaggese.github.io/issues/1088)
+Chenhongshu Yu (@Ghostbrush) · MSML610 Fall 2026 · Group 25 · [Project issue #1088](https://github.com/gpsaggese/gpsaggese.github.io/issues/1088) · [Research blog](backtesting.blog.md)
 
 **How high can a Sharpe ratio get by chance?** With 10,000 independent
 zero-mean strategies, the winner averaged **2.232** in training and
