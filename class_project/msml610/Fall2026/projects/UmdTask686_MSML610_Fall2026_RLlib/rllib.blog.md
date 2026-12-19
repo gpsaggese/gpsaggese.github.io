@@ -67,6 +67,7 @@ This tutorial includes all the code, notebooks, and Docker files in
 - [`taq_utils.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask686_MSML610_Fall2026_RLlib/taq_utils.py) and [`data_utils.py`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask686_MSML610_Fall2026_RLlib/data_utils.py):
   SPY 1-minute bars from NYSE TAQ on WRDS, the VIX, and the market calibration
 - [`progress.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/projects/UmdTask686_MSML610_Fall2026_RLlib/progress.md): the findings in the order they were made
+- [Video walkthrough](https://drive.google.com/file/d/1PINFCWO2zjXAE0zBeB0vblaSEgRTUpZQ/view): the recorded walkthrough of the files, the notebooks, and the results
 
 ## The Problem
 

@@ -9,6 +9,8 @@ Almgren-Chriss schedule.
 - Spec:
   [RLlib_Project_Description.md](../../../../project_descriptions/MSML610/RLlib_Project_Description.md),
   Project 1
+- Video: [walkthrough](
+  https://drive.google.com/file/d/1PINFCWO2zjXAE0zBeB0vblaSEgRTUpZQ/view)
 
 This is a running doc: status, results, and decisions are updated with each
 milestone, newest first.
@@ -21,7 +23,7 @@ milestone, newest first.
 | M2 | `rllib.API.ipynb`: RLlib API on CartPole | Done |
 | M3 | `rllib.example.ipynb`: DQN agent, evaluation by VIX regime, order-size sweep | Done |
 | Bonus 1 | Almgren-Chriss variance penalty and analytic schedule | Done |
-| Bonus 2 | PPO vs DQN on the execution environment | In review |
+| Bonus 2 | PPO vs DQN on the execution environment | Done |
 
 ## Results
 
