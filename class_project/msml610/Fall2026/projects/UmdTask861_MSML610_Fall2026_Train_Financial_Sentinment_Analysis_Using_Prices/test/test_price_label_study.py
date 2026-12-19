@@ -67,6 +67,22 @@ class TestPublishedData(unittest.TestCase):
             rates["false_attribution"], test["calm_flagged"], 3
         )
 
+    def test_reversal_matches_report(self) -> None:
+        summary = plst.reversal_summary(*plst.load_reversal())
+        kpi = plst.load_reported("reversal_study")["kpi"]
+        self.assertEqual(summary["trades"], kpi["trades"])
+        for name, key in (
+            ("total_return_pct", "total_pct"),
+            ("max_drawdown_pct", "max_dd_pct"),
+        ):
+            self.assertAlmostEqual(summary[name], kpi[key], delta=0.06)
+        self.assertAlmostEqual(
+            summary["win_rate_pct"], kpi["win_pct"], delta=0.51
+        )
+        self.assertAlmostEqual(
+            summary["mean_trade_pct"], kpi["avg_pct"], delta=0.01
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

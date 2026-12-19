@@ -163,7 +163,88 @@ sample, six long/short portfolios that buy the ten highest-ranked and sell the t
 lowest-ranked stocks at the open, and close them the same day, were tested over 110
 sessions at 5 basis points per side. Their annualized Sharpe ratios range from
 $-1.79$ to $0.75$, and no mean daily profit is statistically different from zero.
-These results agree with Section~\ref{sec:after_open}.
+These results agree with Section~\ref{sec:after_open}: the news of a single morning
+is not enough. The next section accumulates it.
+
+% ==============================================================================
+\subsection{From accumulated sentiment to a reversal strategy}
+\label{sec:reversal}
+
+Table~\ref{tab:horizon} hints that stocks with high scores give back part of their
+gain in the following days. This section turns the hint into a strategy. The daily
+scores of the price-label model are accumulated with a half-life of 10 sessions, so
+that a high value marks a stock that the news has praised for about two weeks. Here
+the model is refit every morning on earlier news, and the sample runs from June 1 to
+December 17, 2026.
+
+Figure~\ref{fig:reversal} (left) sorts liquid stocks by this accumulated score. Over
+the five sessions after the open, the lowest group beats SPY by 0.53\% and the
+highest group trails it by 0.66\%. The return falls at every step between them, and
+the difference of $-1.19\%$ has $t = -2.5$.
+
+The strategy sells a stock short at the open and covers at the close of the fifth
+session when all of these conditions hold:
+
+\begin{itemize}
+  \item The median daily dollar volume is at least \$300 million, and the price is
+    at least \$5.
+
+  \item The stock has news that morning, and its accumulated score is in the top
+    half of liquid stocks.
+
+  \item It gained at least 10\% more than SPY in the last three sessions.
+
+  \item Its previous close is at least 7\% below its 60-session high.
+
+  \item It had no earnings release that day or in the previous five sessions.
+\end{itemize}
+
+Each trade uses 20\% of equity, and total short exposure is at most 100\% when a
+trade is opened. Costs are 10 basis points per round trip. The simulation replays
+the decisions day by day and uses only information available before each open.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{\projdir/figures/reversal.png}
+  \caption{Left: return over five sessions after the open, in excess of SPY, by
+  accumulated sentiment. Right: simulated capital of the reversal strategy and of
+  SPY, from \$100,000 on June 1, 2026.}
+  \label{fig:reversal}
+\end{figure}
+
+The simulation turns \$100,000 into \$306,032, a gain of 206.0\%, while SPY loses
+4.6\%. It makes 78 trades, of which 86\% are profitable, with a mean return of 7.6\%
+per trade. The maximum drawdown is 8.3\%, and all seven calendar months are positive.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l r r r r}
+    \toprule
+    \textbf{Rule} & \textbf{Signals} & \textbf{Profitable} & \textbf{Mean} & \textbf{Mean, other months} \\
+    \midrule
+    All conditions & 153 & 83\% & 7.1\% & 7.0\% \\
+    Without news and sentiment & 881 & 72\% & 5.7\% & 6.6\% \\
+    Without the three-day gain & 5,846 & 54\% & 0.7\% & 1.0\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Return per signal after costs, with conditions removed. Other months are
+  June and October to December, which were not used to tune the rule. The capital
+  limit leaves room for 78 of the 153 signals.}
+  \label{tab:ablation}
+\end{table}
+\end{samepage}
+
+Table~\ref{tab:ablation} shows where the return comes from. The three-day gain is the
+main driver. News and sentiment act as a filter: they remove most candidates and
+raise both the share of profitable trades and the mean return.
+
+The rule was designed on data from July to November, so the replay is favorable to
+it. A stricter test repeats the complete rule search each month on earlier data only
+and trades the following month. It gains 21.7\% from September to December and is
+positive in all four months. This is the more conservative estimate of what the
+approach can earn.
 
 % ==============================================================================
 \subsection{Attribution of large moves}

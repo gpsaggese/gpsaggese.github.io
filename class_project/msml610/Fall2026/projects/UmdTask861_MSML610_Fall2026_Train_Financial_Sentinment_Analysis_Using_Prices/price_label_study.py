@@ -1,11 +1,14 @@
 """
 Recompute the 2026 price-label study from the published derived data.
 
-The package ships three derived inputs, and neither article text nor prices:
+The package ships derived inputs, and neither article text nor prices:
 - `data/price_label_test_ranks.csv.gz`: within-session ranks of labels and of
   model scores for every out-of-sample event
 - `data/attribution_daily_counts.csv`: daily counts of large and calm moves
-- `data/price_label_study.json`: the numbers reported in the paper
+- `data/reversal_daily.csv`, `data/reversal_trades.csv`: simulated equity and
+  trade returns of the reversal strategy
+- `data/price_label_study.json`, `data/reversal_study.json`: the numbers
+  reported in the paper
 
 Import as:
 
@@ -17,6 +20,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional, Sequence, Tuple
 
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -280,4 +284,86 @@ def plot_attribution(
         ax.set_xlabel(title)
         _strip(ax)
     axes[0].set_ylabel("Explained large moves (%)")
+    return fig, axes
+
+
+# #############################################################################
+# Reversal strategy.
+# #############################################################################
+
+
+def load_reversal(
+    data_dir: Optional[Path] = None,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Load the simulated daily equity and the trades of the reversal strategy.
+    """
+    folder = Path(data_dir or DATA_DIR)
+    daily = pd.read_csv(
+        folder / "reversal_daily.csv", parse_dates=["session"]
+    ).set_index("session")
+    trades = pd.read_csv(
+        folder / "reversal_trades.csv", parse_dates=["entry_date", "exit_date"]
+    )
+    return daily, trades
+
+
+def reversal_summary(
+    daily: pd.DataFrame, trades: pd.DataFrame, start: float = 100_000.0
+) -> Dict[str, float]:
+    """
+    Compute return, drawdown, and trade statistics from the daily equity.
+    """
+    equity = daily["strategy"]
+    peak = equity.cummax().clip(lower=start)
+    return {
+        "total_return_pct": 100 * (equity.iloc[-1] / start - 1),
+        "spy_return_pct": 100 * (daily["spy"].iloc[-1] / start - 1),
+        "max_drawdown_pct": 100 * (equity / peak - 1).min(),
+        "trades": len(trades),
+        "win_rate_pct": 100 * (trades["return_pct"] > 0).mean(),
+        "mean_trade_pct": trades["return_pct"].mean(),
+    }
+
+
+def plot_reversal(
+    daily: pd.DataFrame, reported: Dict[str, Any]
+) -> Tuple[plt.Figure, np.ndarray]:
+    """
+    Plot the return after the open by sentiment group, and simulated equity.
+    """
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(7.2, 3.2),
+        layout="constrained",
+        gridspec_kw={"width_ratios": [1, 1.5]},
+    )
+    groups = reported["after_open_5_sessions"]["excess_return_pct_by_quintile"]
+    bars = axes[0].bar(
+        ["Low", "2", "3", "4", "High"], groups, color=_BLUE, width=0.65
+    )
+    axes[0].bar_label(bars, fmt="%+.2f", fontsize=8, padding=2)
+    axes[0].axhline(0, color=_GRAY, linewidth=0.8)
+    axes[0].margins(y=0.15)
+    axes[0].set_xlabel("Accumulated sentiment group")
+    axes[0].set_ylabel("Five-session return minus SPY (%)")
+    for column, name, color, style in (
+        ("strategy", "Reversal strategy", _BLUE, "-"),
+        ("spy", "SPY", _GRAY, "--"),
+    ):
+        axes[1].plot(
+            daily.index,
+            daily[column] / 1000,
+            color=color,
+            linestyle=style,
+            linewidth=1.8,
+            label=name,
+        )
+    axes[1].set_ylabel("Simulated capital ($1,000)")
+    axes[1].xaxis.set_major_locator(mdates.MonthLocator())
+    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    axes[1].legend(frameon=False)
+    for ax in axes:
+        _strip(ax)
     return fig, axes

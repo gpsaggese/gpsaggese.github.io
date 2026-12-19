@@ -16,7 +16,7 @@ labels may therefore learn to describe a reaction that has already happened, or
 to forecast a movement that can still be traded. The two cases look identical if
 only one return window is reported. This paper separates them.
 
-The study asks four questions:
+The study asks five questions:
 
 \begin{itemize}
   \item \textbf{Content}: Does a model trained on price labels read real content
@@ -31,6 +31,9 @@ The study asks four questions:
   \item \textbf{Attribution}: What share of large price moves can be matched to
     earlier news, and how often does the same method explain a move that did not
     happen?
+
+  \item \textbf{Use}: If the market has already priced today's news, can the
+    sentiment that builds up over many days still guide a trading strategy?
 \end{itemize}
 
 The main findings are:
@@ -48,6 +51,11 @@ The main findings are:
   \item \textbf{Most large moves stay unexplained}: News published before the
     open explains 17.9\% of moves of at least three standard deviations, with a
     false-attribution rate of 2.3\% on calm days.
+
+  \item \textbf{Accumulated excitement reverses}: A strategy that sells heavily
+    covered stocks short after a fast rise gains 206\% in a simulation over 6.5
+    months, with a maximum drawdown of 8.3\%. A stricter walk-forward search gains
+    21.7\% in four months.
 \end{itemize}
 
 Section~\ref{sec:problem} defines the labels. Section~\ref{sec:method} describes

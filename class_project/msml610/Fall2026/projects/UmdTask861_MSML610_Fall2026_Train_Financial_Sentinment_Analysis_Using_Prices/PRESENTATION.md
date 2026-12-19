@@ -12,7 +12,8 @@ and its link goes in the pull request.
 | 1:50 | API notebook | Price label, rank correlation |
 | 3:30 | Example, sections 1 and 2 | Events and model comparison |
 | 6:00 | Example, section 3 | Signal before and after the open |
-| 8:00 | Example, sections 4 and 5 | BERT fine-tuning and trading simulation |
-| 9:30 | Example, section 6 | Attribution and false attributions |
-| 11:30 | Example, section 7 | Limits |
-| 12:15 | Paper and blog | Where to find the details |
+| 7:30 | Example, sections 4 and 5 | BERT fine-tuning and first trading simulation |
+| 8:30 | Example, section 6 | Reversal strategy, then the live demo |
+| 10:30 | Example, section 7 | Attribution and false attributions |
+| 12:00 | Example, section 8 | Limits |
+| 12:30 | Paper and blog | Where to find the details |

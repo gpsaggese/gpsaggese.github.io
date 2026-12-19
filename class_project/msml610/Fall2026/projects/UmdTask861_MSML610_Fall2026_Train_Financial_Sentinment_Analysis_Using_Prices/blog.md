@@ -11,7 +11,9 @@ categories:
 
 TL;DR: I trained a news sentiment model on stock price reactions instead of human
 labels. It performed about as well as FinBERT at matching news to the opening
-price. After the market opened, it had no measurable predictive power.
+price. After the market opened, a single morning of news had no measurable predictive power.
+Two weeks of accumulated excitement did: betting against it, after a fast price jump,
+turned $100,000 into $306,032 in a simulation.
 
 <!-- more -->
 
@@ -113,6 +115,29 @@ decoys: a real large move paired with unrelated news of the same company. I said
 the news explained the move in 16 of 30 real cases, and also in 4 of the 10 decoys.
 The sample is too small to separate the two rates. Once you know that a stock jumped,
 almost any headline starts to look like the reason.
+
+## Finding 4: excitement that lasts too long reverses
+
+One morning of good news is priced in at once. What about two weeks of it?
+
+I added up the model's scores over time, so that a high total means the news has been
+talking a stock up for days. Over the next five sessions, the most praised stocks
+trailed the market by 0.66%, and the least praised beat it by 0.53%.
+
+I turned this into a simple strategy: when a large stock with strong accumulated
+sentiment has just jumped at least 10% more than the market in three days, but is
+still well below its recent high, bet against it for five sessions.
+
+![Return by accumulated sentiment, and simulated capital](figures/reversal.png)
+
+In a day-by-day simulation from June 1 to December 17, $100,000 became $306,032, while
+the S&P 500 fund SPY lost 4.6%. Of 78 trades, 86% made money, and the worst drop from a
+peak was 8.3%.
+
+Two things keep this number in perspective. I designed the rule on part of the same
+period, which flatters it. When I repeated the whole search each month using only
+earlier data, the gain was 21.7% in four months. And the fast price jump does most of
+the work. Sentiment is the filter that picks the better cases.
 
 ## What I would tell someone starting a similar project
 

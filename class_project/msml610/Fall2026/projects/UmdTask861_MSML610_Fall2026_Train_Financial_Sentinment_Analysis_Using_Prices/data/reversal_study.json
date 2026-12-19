@@ -1,0 +1,68 @@
+{
+  "kpi": {
+    "final": 306032,
+    "total_pct": 206.0,
+    "max_dd_pct": -8.3,
+    "trades": 78,
+    "win_pct": 86,
+    "avg_pct": 7.64
+  },
+  "monthly_pct": {
+    "2026-06": 10.8,
+    "2026-07": 41.4,
+    "2026-08": 13.0,
+    "2026-09": 16.0,
+    "2026-10": 14.2,
+    "2026-11": 19.0,
+    "2026-12": 9.5
+  },
+  "walk_forward_search": {
+    "months": [
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "return_pct": [
+      7.8,
+      3.5,
+      2.1,
+      6.7
+    ],
+    "total_pct": 21.7
+  },
+  "after_open_5_sessions": {
+    "excess_return_pct_by_quintile": [
+      0.53,
+      0.2,
+      0.0,
+      -0.21,
+      -0.66
+    ],
+    "highest_minus_lowest_pct": -1.19,
+    "t": -2.5
+  },
+  "ablation": [
+    {
+      "rule": "All conditions",
+      "signals": 153,
+      "win_rate_pct": 83,
+      "mean_return_pct": 7.1,
+      "mean_return_untuned_months_pct": 7.0
+    },
+    {
+      "rule": "Without news and sentiment",
+      "signals": 881,
+      "win_rate_pct": 72,
+      "mean_return_pct": 5.7,
+      "mean_return_untuned_months_pct": 6.6
+    },
+    {
+      "rule": "Without the three-day gain",
+      "signals": 5846,
+      "win_rate_pct": 54,
+      "mean_return_pct": 0.7,
+      "mean_return_untuned_months_pct": 1.0
+    }
+  ]
+}

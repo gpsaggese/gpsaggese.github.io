@@ -5,13 +5,14 @@
 #
 # Usual sentiment models learn from people who mark a sentence as positive or
 # negative. This project uses the stock's own price response as the label. The
-# notebook answers four questions:
+# notebook answers five questions:
 #
 # 1. Does a text model trained on price labels read real content in news?
 # 2. Is that content still useful after the market has opened?
 # 3. What happened when BERT itself was fine-tuned on price labels?
 # 4. How many large moves can be explained by earlier news, and how often does
 #    the attributor explain a move that did not happen?
+# 5. Can sentiment that builds up over many days guide a trading strategy?
 #
 # Every cell runs offline, without keys. Article text and prices are not
 # shipped: the inputs are derived ranks, daily counts and published results.
@@ -145,7 +146,39 @@ pd.DataFrame(audit["models"])[
 ]
 
 # %% [markdown]
-# ## 6. Explaining large moves
+# ## 6. Accumulated sentiment and the reversal strategy
+#
+# One morning of news is already priced in. Scores that add up over two weeks mark
+# stocks that the news keeps praising, and these tend to fall back. The strategy
+# sells such a stock short after it gained at least 10% more than SPY in three
+# sessions while still at least 7% below its 60-session high, and covers at the
+# close of the fifth session.
+
+# %%
+daily, trades = plst.load_reversal()
+summary = plst.reversal_summary(daily, trades)
+pd.Series(summary).round(2)
+
+# %%
+reversal = plst.load_reported("reversal_study")
+plst.plot_reversal(daily, reversal)
+plt.show()
+
+# %%
+pd.DataFrame(reversal["ablation"]).set_index("rule")
+
+# %% [markdown]
+# This is a historical simulation, and the rule was designed on July to November
+# data. The stricter test repeats the whole rule search each month on earlier data
+# only, and trades the next month.
+
+# %%
+walk = reversal["walk_forward_search"]
+print(f"Walk-forward total: +{walk['total_pct']}%")
+pd.Series(walk["return_pct"], index=walk["months"], name="return_pct")
+
+# %% [markdown]
+# ## 7. Explaining large moves
 #
 # A large move is an excess return of at least 3 trailing standard deviations. A
 # classifier reads the news that came *before* the move and either accepts it as
@@ -178,13 +211,16 @@ pd.DataFrame(plst.load_reported("human_review")).T
 # is too small to separate them.
 
 # %% [markdown]
-# ## 7. What these results do and do not show
+# ## 8. What these results do and do not show
 #
 # - **Shown:** price labels teach a text model real content, also for companies
 #   that it never saw.
 # - **Shown:** that content is in the opening price, so it did not forecast the
 #   rest of the day.
-# - **Not shown:** any profitable strategy.
+# - **Shown in simulation:** a reversal strategy that uses accumulated sentiment
+#   gains 206% over 6.5 months, and 21.7% in the stricter walk-forward test.
+# - **Not shown:** that the strategy earns this with real money. Borrow fees and
+#   unseen market conditions are not covered.
 # - **Not shown:** that a flagged headline *caused* a move. The attributor
 #   measures association, and it does not see news published during the session.
 # - **Limit:** the main test covers 110 sessions in one market period.
