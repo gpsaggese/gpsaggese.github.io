@@ -1,0 +1,57 @@
+% ##############################################################################
+\section{Problem formulation}
+\label{sec:problem}
+
+% ==============================================================================
+\subsection{Events and labels}
+\label{sec:labels}
+
+An event $(i, d)$ is a company $i$ and a trading session $d$ with at least one
+company-specific article published between 16:00 Eastern Time on the previous
+session and 09:25 on session $d$. Let $x_{i,d}$ be the text of the event, let
+$O_{i,d}$ and $C_{i,d}$ be the opening and closing prices, and let $m$ be the SPY
+exchange-traded fund, used as the market benchmark. The reaction label is the
+overnight return in excess of the market:
+\begin{equation}
+  \gaplabel_{i,d} = \left( \frac{O_{i,d}}{C_{i,d-1}} - 1 \right)
+    - \left( \frac{O_{m,d}}{C_{m,d-1}} - 1 \right) .
+  \label{eq:gap}
+\end{equation}
+
+The label for the period after the reaction starts at the opening price. For a
+horizon of $H$ sessions,
+\begin{equation}
+  \daylabel_{i,d}(H) = \left( \frac{C_{i,d+H-1}}{O_{i,d}} - 1 \right)
+    - \left( \frac{C_{m,d+H-1}}{O_{m,d}} - 1 \right) .
+  \label{eq:after}
+\end{equation}
+
+The two labels share no time interval. News published before 09:25 is known when
+the market opens, so only $\daylabel$ measures something that a reader of the
+news could still act on.
+
+% ==============================================================================
+\subsection{Weak supervision}
+\label{sec:weak}
+
+A text model $f$ is trained to predict the reaction, $f(x_{i,d}) \approx
+\gaplabel_{i,d}$. The label is weak: a price also moves for reasons that are not
+in the text. It is also a statement about value and not about tone. A sentence
+with positive words receives a negative label when investors expected more.
+
+% ==============================================================================
+\subsection{Attribution with an unexplained class}
+\label{sec:attribution_problem}
+
+Attribution works in the opposite direction. Given a large move, the task is to
+decide whether earlier news explains it. A method that must always name a cause
+will always find one, so two requirements are added:
+
+\begin{itemize}
+  \item \textbf{Unexplained is a valid answer}: A move with no earlier news, or
+    with news that looks unremarkable, is reported as unexplained.
+
+  \item \textbf{False attributions are measured}: The same method runs on calm
+    days, where there is no large move to explain. Every explanation given on a
+    calm day is counted as a false attribution.
+\end{itemize}

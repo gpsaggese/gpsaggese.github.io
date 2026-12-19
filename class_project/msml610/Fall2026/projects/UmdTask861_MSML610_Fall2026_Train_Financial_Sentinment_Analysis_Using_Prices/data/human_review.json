@@ -1,0 +1,17 @@
+{
+ "real_accepted_by_model": {
+  "yes": 10,
+  "no": 4,
+  "unsure": 1
+ },
+ "real_rejected_by_model": {
+  "yes": 6,
+  "no": 4,
+  "unsure": 5
+ },
+ "decoy": {
+  "yes": 4,
+  "no": 5,
+  "unsure": 1
+ }
+}
