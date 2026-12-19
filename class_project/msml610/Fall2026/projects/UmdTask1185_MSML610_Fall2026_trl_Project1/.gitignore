@@ -1,0 +1,5 @@
+# Large or generated files: do not check them in.
+outputs/
+data/
+*.safetensors
+checkpoint-*/
