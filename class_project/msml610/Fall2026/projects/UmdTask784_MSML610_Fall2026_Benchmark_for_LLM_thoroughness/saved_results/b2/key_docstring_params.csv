@@ -1,0 +1,41 @@
+id,truth,kind,origin,line
+D8253,added,added_param,document N=10 L=5000 seed=0,3142
+D9541,real,real,importlib/resources/_functional.py,51
+D5267,added,added_param,document N=10 L=5000 seed=12,3010
+D2020,real,real,ast.py,355
+D9989,real,real,http/server.py,1053
+D1230,added,added_param,document N=10 L=5000 seed=15,387
+D2528,real,real,unittest/case.py,1353
+D7534,real,real,inspect.py,1897
+D1018,added,added_param,document N=10 L=5000 seed=1,4172
+D9086,real,real,concurrent/interpreters/_queues.py,241
+D6458,added,added_param,document N=10 L=5000 seed=7,772
+D4996,added,added_param,document N=10 L=5000 seed=5,4561
+D6328,added,added_param,document N=10 L=5000 seed=10,3888
+D2031,added,added_param,document N=10 L=5000 seed=13,912
+D4130,added,added_param,document N=10 L=5000 seed=14,2518
+D4632,real,real,ssl.py,1002
+D4909,real,real,tkinter/__init__.py,2293
+D3334,real,real,logging/__init__.py,1197
+D9896,real,real,collections/__init__.py,619
+D8339,added,added_param,document N=10 L=5000 seed=17,4751
+D2494,added,added_param,document N=10 L=5000 seed=8,1625
+D2318,real,real,_pydecimal.py,381
+D6243,added,added_param,document N=10 L=5000 seed=3,2562
+D9322,real,real,calendar.py,525
+D9016,added,added_param,document N=10 L=5000 seed=9,3822
+D2786,added,added_param,document N=10 L=5000 seed=4,3271
+D5938,real,real,xml/sax/handler.py,156
+D5769,added,added_param,document N=10 L=5000 seed=6,2173
+D3044,real,real,importlib/metadata/_context.py,72
+D9969,added,added_param,document N=10 L=5000 seed=18,2560
+D6451,added,added_param,document N=10 L=5000 seed=11,3932
+D9852,real,real,pathlib/__init__.py,725
+D4329,added,added_param,document N=10 L=5000 seed=19,4538
+D9965,real,real,pdb.py,738
+D5712,real,real,tarfile.py,1508
+D8290,real,real,zipfile/_path/glob.py,77
+D2501,added,added_param,document N=10 L=5000 seed=16,2601
+D7306,added,added_param,document N=10 L=5000 seed=2,1174
+D6194,real,real,http/client.py,258
+D4966,real,real,asyncio/protocols.py,189
