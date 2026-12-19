@@ -1,0 +1,58 @@
+\FloatBarrier
+\section{Controls and Robustness}
+\label{sec:appendix_controls}
+
+\begin{table}[!htbp]
+\centering
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{l|c}
+\toprule
+\textbf{Check (turn 1 unless stated)} & \textbf{Result} \\
+\midrule
+Placebo pair, turn 1 & $0$ \ci{-39}{+39} \\
+Placebo pair, turn 2 & $+13$ \ci{-26}{+52} \\
+Separate orders vs merged & $\rho = 0.96$ \\
+Resampling votes vs questions & 15\% narrower \\
+Split halves, 16 settings & $\bar\rho = 0.76$ \\
+Split halves, 13 coherent settings & $\bar\rho = 0.51$ \\
+Without 13 wrong references, turn 1 & $\rho = 0.98$ \\
+Without 13 wrong references, turn 2 & $\rho = 0.96$ \\
+\bottomrule
+\end{tabular}}
+\caption{Controls and robustness checks. Placebo rows give the rating gap of
+seed 1 over seed 0 in points with its 95\% interval; $\rho$ is the Spearman
+correlation with the main ranking and $\bar\rho$ the mean correlation between
+the rankings of two random halves of the questions over 200 splits.}
+\label{tab:controls}
+\end{table}
+
+Table~\ref{tab:controls} summarizes the controls.
+
+\paragraph{Placebo twin.} On the second turn, seed 1 wins 13 merged votes,
+seed 0 wins 10, and 57 are ties. On the 30 placebo items of the sample, \Claude
+picks seed 1 twelve times, seed 0 nine times, and returns nine ties, a gap of
+$+34$ points \ci{-68}{+142}.
+
+\paragraph{Merging the two orders.} Treating the two orders of every match as
+two independent votes, instead of merging them, gives a ranking with a
+Spearman correlation of 0.96 with the main one.
+
+\paragraph{Resampling questions instead of votes.} Each question is reused by
+the 120 pairs of settings and by both orders, so its votes are not
+independent. A bootstrap that resamples single votes gives intervals that are
+15\% narrower on average (64 against 76 points of full width), which would
+overstate the precision of the ratings, as \citet{miller2024adding} warn.
+
+\paragraph{Wrong reference answers.} Four of the 13 questions with wrong
+references (104, 105, 111, and 128) were flagged by the stronger LLM judge
+during the study and checked by hand; \citet{krumdick2025nofree} report the
+error in question 111. Without the 13 questions, no rating moves by more than
+25 points.
+
+\paragraph{Length.} Among the decisive single-order verdicts on close calls,
+the longer answer wins 55\% \ci{49}{61} on the first turn and 53\%
+\ci{49}{58} on the second, with $p = 0.12$ and $p = 0.13$ against 50\%. When the
+longer answer is at least twice as long, it wins 60\% \ci{43}{76} of 73
+verdicts on the first turn and 70\% \ci{54}{82} of 76 on the second
+(uncorrected $p = 0.24$ and $0.018$). In one-cut matches, the longer answer,
+which is the degenerate one, wins 4\% and 5\% of the decisive verdicts.

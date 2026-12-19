@@ -1,0 +1,18 @@
+\begin{abstract}
+Pairwise arenas rank large language models (LLMs) from judgments between two
+anonymous answers, mostly to compare different models. This paper asks how much
+an arena can resolve when its contestants differ only slightly. \Arena compares
+16 decoding settings of \Llama Instruct and a placebo twin on the 80 MT-Bench
+questions, with a 7B LLM judge and 4{,}160 judge calls. The truncation rule, not
+the temperature, decides whether answer quality survives high temperature: per
+$+1.0$ of temperature, the first-turn rating falls by 255 points without
+truncation and by 95 under \topp~0.9, and does not change significantly under
+\minp~0.1. No setting is rated above greedy decoding. Eight questions per pair
+separate the degraded settings but not the nine best, which would need about
+four times the judge calls. When it picks a winner, the LLM judge agrees with
+human experts about as often as GPT-4, and a stronger LLM judge returns about
+half as many ties on close comparisons, yet its additional verdicts carry no
+measurable information about the order of the settings. With one answer per
+setting and question, the arena is limited by the variation between answers
+more than by its judge.\footnote{Project code: \href{https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena}{GitHub repository}.}
+\end{abstract}

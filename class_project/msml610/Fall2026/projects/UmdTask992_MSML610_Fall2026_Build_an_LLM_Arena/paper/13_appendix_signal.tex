@@ -1,0 +1,32 @@
+\FloatBarrier
+\section{Signal per Vote of the Two LLM Judges}
+\label{sec:appendix_signal}
+
+\paragraph{Held-out order.} The 200 sampled items include 170 matches between
+two different main settings. The order of the two settings in each match is
+taken from Bradley-Terry ratings fitted to the \Qwen votes of the first turn
+without these 170 items (790 of the 960 first-turn items; Spearman 0.99 with
+the fit on all items). As a second order, the ratings of the second turn are
+used, which share no answers and no verdicts with the sampled items.
+
+\paragraph{Signal per vote.} For each item, let $d = +1$ if the order places
+the first setting of the pair higher and $d = -1$ otherwise, and let $y$ be
+the merged vote of a judge for the first setting. The signal per vote is the
+mean of $(y - \tfrac{1}{2})\, d$ over the items. It is $0.5$ for a judge that
+always follows the order, 0 for a judge whose verdicts are unrelated to it,
+and it decreases with the share of ties, since a tie contributes 0. With tie
+rate $\tau$ and share $\alpha$ of decisive verdicts that follow the order, it
+equals $\tfrac{1}{2}(1 - \tau)(2\alpha - 1)$. The number of votes needed to
+detect the order grows with the variance of $(y - \tfrac{1}{2})\, d$ divided
+by the square of its mean. The tie rates alone, with equal $\alpha$, would give
+a factor of $(1 - 0.307) / (1 - 0.664) \approx 2.06$ in favor of \Claude.
+
+\paragraph{Results.} Table~\ref{tab:tie_cost} reports the share of decisive
+verdicts that follow the order and the signal per vote, for both orders, on
+the 140 close calls and on all 170 non-placebo items. In no case does the
+interval of the difference between the two judges exclude 0; on the close
+calls with the first-turn order, the one-sided p-value is 0.31. Because both
+orders are derived from \Qwen, they may favor it; an order derived from human
+votes or from a third judge would remove this dependence.
+
+\input{tables/tie_cost.tex}

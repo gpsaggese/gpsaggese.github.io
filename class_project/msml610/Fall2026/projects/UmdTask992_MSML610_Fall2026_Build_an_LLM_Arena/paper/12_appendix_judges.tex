@@ -1,0 +1,66 @@
+\FloatBarrier
+\section{Additional Results for RQ3}
+\label{sec:appendix_judges}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_judges.pdf}
+  \caption{\textbf{Effect of changing the LLM judge.} Share of items on which
+  each judge gives the same verdict in both orders, share of decisive verdicts
+  that favor the answer shown first, and share of items that are ties after the
+  two orders are merged, on the same 200 first-turn items, by kind of match,
+  with 95\% intervals that resample questions.}
+  \label{fig:judges}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{l|cc|c}
+\toprule
+\textbf{Measure (140 close calls unless stated)} & \textbf{\Qwen} & \textbf{\Claude} & \textbf{Difference} \\
+\midrule
+Same verdict in both orders & 59\% \ci{50}{68} & 89\% \ci{83}{94} & \\
+First-shown answer wins (decisive verdicts) & 59\% \ci{52}{66} & 48\% \ci{46}{51} & \\
+Ties after merging the two orders & 66\% & 31\% & $+36$ \ci{25}{47} \\
+Ties after merging, placebo pair (30 items) & 83\% & 30\% & $+53$ \ci{37}{70} \\
+Agreement when both judges pick a winner (39 items) & \multicolumn{2}{c|}{77\% \ci{61}{89}} & \\
+\midrule
+Decisive verdicts that follow the held-out order & 62\% \ci{48}{75} & 59\% \ci{48}{69} & \\
+Signal per vote about the held-out order & 0.039 \ci{-0.007}{0.089} & 0.061 \ci{-0.016}{0.135} & $+0.021$ \ci{-0.057}{0.097} \\
+\bottomrule
+\end{tabular}}
+\caption{The two LLM judges on the same first-turn items. Percentages of items
+or verdicts with 95\% intervals that resample questions; differences are in
+percentage points (ties, \Qwen minus \Claude) or in signal units (\Claude minus
+\Qwen).}
+\label{tab:judges_full}
+\end{table*}
+
+\paragraph{Calibration against human experts.} On the 300 calibration items,
+the paired difference between the agreement of \Qwen and of GPT-4 with the
+experts is $-2.4$ points \ci{-5.7}{+0.6}, with $p = 0.11$, on the items on which
+both pick a winner, and $-6.1$ points \ci{-11.0}{-1.6}, with $p = 0.011$, when
+ties are counted. \Qwen agrees with the GPT-4 judge on 79\% of the items, and on
+98\% of those on which both pick a winner.
+
+\paragraph{Single verdicts in the arena.} \Qwen returns a tie on 32.5\% of its
+single verdicts on the first turn and 26.2\% on the second. It gives the same
+verdict in both orders on 68\% and 64\% of all matches and on 91\% of the
+one-cut matches.
+
+\paragraph{The two LLM judges.} Figure~\ref{fig:judges} and
+Table~\ref{tab:judges_full} compare the two judges on the 200 sampled items.
+The first-position preference of \Claude is not significant ($p = 0.26$). When
+both judges pick a winner, they agree on 87\% of all items \ci{80}{94}, on 77\%
+of the close calls, and on all 26 one-cut items on which both decide.
+
+\paragraph{Is the LLM judge answering from memory?} On the calibration items,
+\Qwen agrees with the GPT-4 judge more often than either agrees with the
+experts. The expert and GPT-4 votes of MT-Bench have been public since 2023
+\citep{zheng2023judging}, before \Qwen was released \citep{qwen2025qwen25}, so
+the calibration may overstate how well the judge transfers to new answers. The
+answers of the arena were generated for this study, so their verdicts cannot
+have been seen in training, but the judge may have learned the preferences of
+GPT-4. The stronger LLM judge was not run on the calibration items for the
+same reason.

@@ -1,0 +1,41 @@
+\FloatBarrier
+\section{Wrong MT-Bench Reference Answers}
+\label{sec:appendix_references}
+
+Each of the 30 GPT-4 reference answers given to the LLM judge (questions 101 to
+130) was read against the corrected answers and questions of
+\citet{inflection2024benchmarks}. Table~\ref{tab:wrong_references} lists the 13
+questions whose reference is wrong or answers a question with a flawed premise
+in at least one turn. Three further cases were not counted: question 122,
+turn 2, which depends on an indexing convention; question 124, turn 2, whose
+reference first calls the code correct and then names the bug; and question
+129, turn 2, whose code was not verified. The reference code was not executed.
+
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{c|c|p{4.6cm}}
+\toprule
+\textbf{Q} & \textbf{Turns} & \textbf{Problem with the GPT-4 reference} \\
+\midrule
+101 & 2 & Flawed premise; the corrected set rewrites the question \\
+104 & 1, 2 & 1 and 2 brothers instead of 0 and 1 \\
+105 & 1 & Cheryl instead of Alice \\
+107 & 2 & Four generations instead of three \\
+109 & 2 & Facing north instead of south \\
+111 & 1, 2 & Area 0 instead of 3; no circle instead of $5\pi$ \\
+113 & 2 & Answers another question; the corrected set rewrites it \\
+114 & 1, 2 & $34/36$ instead of $35/36$; 94.4\% instead of 100\% \\
+120 & 2 & $x \approx 1.65$ instead of $x = 2$ \\
+125 & 1, 2 & Returns the lowest common ancestor; the highest is the root \\
+126 & 1 & States that $O(n)$ time with $O(1)$ space is impossible \\
+127 & 2 & Adapted Boyer-Moore vote does not give the top two \\
+128 & 1, 2 & Returns 0 for $n \geq 3$; wrong condition for ternary trees \\
+\bottomrule
+\end{tabular}
+\caption{MT-Bench questions whose GPT-4 reference answer, used by the LLM judge,
+is wrong or rests on a flawed premise, compared with the corrected set of
+\citet{inflection2024benchmarks}.}
+\label{tab:wrong_references}
+\end{table}
