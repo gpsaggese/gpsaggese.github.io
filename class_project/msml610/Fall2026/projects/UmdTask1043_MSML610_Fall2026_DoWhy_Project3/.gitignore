@@ -18,3 +18,5 @@ results/generated/
 tmp.*
 *.log
 .DS_Store
+
+*.pyc

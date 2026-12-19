@@ -19,7 +19,7 @@
   "duplicate_months": 0,
   "missing_cells": 0,
   "treatment_column": "Oil supply news shock",
-  "units_and_sign": "Publisher values retained as-is; verify interpretation in the cited paper before analysis.",
+  "units_and_sign": "Publisher structural-shock values retained without sign reversal or rescaling. Positive shocks raise the real oil price under the paper's sign convention and represent adverse news about future supply. The project reports a one-full-panel-SD increase, not a dollar change in WTI.",
   "license": "CC BY 4.0",
   "attribution": "Känzig, Diego R. (2021). The Macroeconomic Effects of Oil Supply News: Evidence from OPEC Announcements. American Economic Review, 111(4), 1092-1125. https://doi.org/10.1257/aer.20190964",
   "storage": "Raw workbook and derived data are not committed; see data/README.md for retrieval steps.",
@@ -44,5 +44,112 @@
       "reuse_note": "FRED marks the series Public Domain: Citation Requested; cite the source attribution above.",
       "aggregation": "Arithmetic mean of available daily observations by calendar month; missing daily observations are not interpolated. The 2020-04-20 daily value of -36.98 dollars per barrel is retained; no log WTI transform is used."
     }
-  ]
+  ],
+  "airline_price_source": {
+    "name": "Tiingo End-of-Day",
+    "source_url": "https://www.tiingo.com/documentation/end-of-day",
+    "endpoint_template": "https://api.tiingo.com/tiingo/daily/{ticker}/prices",
+    "tickers": [
+      "DAL",
+      "UAL",
+      "LUV"
+    ],
+    "status": "downloaded locally on 2026-12-07; confirm current provider terms before team members independently retrieve",
+    "price_field": "adjClose",
+    "adjustment": "Tiingo documents adjusted prices as incorporating dividends and splits using a CRSP-based methodology.",
+    "frequency": "daily, aggregated to last observed trading day per calendar month",
+    "requested_coverage": {
+      "start": "2007-12-01",
+      "end": "2025-12-31"
+    },
+    "daily_snapshots": {
+      "retrieved_at": "2026-12-07",
+      "rows_per_ticker": 4549,
+      "coverage_per_ticker": {
+        "start": "2007-12-03",
+        "end": "2025-12-31"
+      },
+      "files": {
+        "DAL": {
+          "file": "data/raw/market/tiingo/tiingo_dal_daily.json",
+          "sha256": "8cfe1419a658635fc4c180373b57e1d11a0b035f9929433afe93d6bb21ae8df1"
+        },
+        "UAL": {
+          "file": "data/raw/market/tiingo/tiingo_ual_daily.json",
+          "sha256": "241b5946b4f89c53127e436bbb7b81018548da504ef42d88aa45524f32040de7"
+        },
+        "LUV": {
+          "file": "data/raw/market/tiingo/tiingo_luv_daily.json",
+          "sha256": "5cf56ee868d269cbe8d5165e32a21bce4958405e1bc4972984aba406d740589a"
+        }
+      }
+    },
+    "monthly_price_return_snapshot": {
+      "file": "data/processed/airline_monthly_prices_returns.csv",
+      "sha256": "a9ad2eb90a87e5a1241b2d0055ee385dba2acb6f5d32b3a518522c3e078cb5ca",
+      "coverage": {
+        "start": "2008-01",
+        "end": "2025-12",
+        "observations": 216
+      },
+      "missing_cells": 0,
+      "duplicate_months": 0
+    },
+    "return_formula": "100 * (adjusted_month_end_close[t] / adjusted_month_end_close[t-1] - 1)",
+    "UAL_symbol_history": "UAUA through 2010-09-30; UAL from 2010-10-01. The provider snapshot returned under UAL includes the earlier history. Keep the same issuer series, without splicing CAL into it. Source: https://www.sec.gov/Archives/edgar/data/100517/000119312510221669/d424b5.htm.",
+    "analysis_panel": {
+      "file": "data/processed/airline_shock_panel_monthly.csv",
+      "sha256": "18b34d77a055016c27a65a8d5f182fb67b1cabcfed4909f928b3a14d4746d3d6",
+      "coverage": {
+        "start": "2008-01",
+        "end": "2025-12",
+        "observations": 216
+      },
+      "missing_cells": 0,
+      "shock_sample_mean": 0.00859175834521365,
+      "shock_sample_standard_deviation_ddof_1": 0.6781445390347292,
+      "shock_sd_rule": "(supply_news_shock - 0.00859175834521365) / 0.6781445390347292; constants frozen from the complete 216-month panel, ddof=1; do not recompute for subsamples",
+      "portfolio_return_rule": "monthly equal-weighted mean of DAL, UAL, and LUV total returns; reset to equal weights each month",
+      "zero_on_standardized_scale": "sample mean in source units, not a recorded zero in the source column",
+      "missing_month_policy": "Reject calendar gaps before calculating returns. December 2007 is the initial price month, excluded because no November 2007 price was requested; it supports the January 2008 return."
+    },
+    "license_note": "Free plan is listed as Internal Use Only. Review current provider terms before use; do not commit or redistribute raw or derived price data. Each collaborator uses their own token.",
+    "token_storage": "TIINGO_TOKEN environment variable only; never store in repository or manifest",
+    "fallback": "UMD Smith School WRDS/CRSP monthly stock returns if the team has eligible access"
+  },
+  "yahoo_airline_prices": {
+    "provider": "Yahoo Finance",
+    "retrieved_at": "2026-12-17",
+    "urls": {
+      "DAL": "https://finance.yahoo.com/quote/DAL/history/?period1=1196467200&period2=1767225600&frequency=1mo",
+      "UAL": "https://finance.yahoo.com/quote/UAL/history/?period1=1196467200&period2=1767225600&frequency=1mo",
+      "LUV": "https://finance.yahoo.com/quote/LUV/history/?period1=1196467200&period2=1767225600&frequency=1mo"
+    },
+    "field": "Adj Close",
+    "display_precision": "two decimal places",
+    "price_coverage": {
+      "start": "2007-12",
+      "end": "2025-12",
+      "observations_per_ticker": 217
+    },
+    "normalized_file": "data/raw/market/yahoo/adjusted_monthly.csv",
+    "normalized_sha256": "848270ccd8e2b970dc8664253b994c0f9e196969f8585700e4db223862210fba",
+    "holdout_start": "2020-01-01"
+  },
+  "interpretation_sources": [
+    {
+      "url": "https://dkaenzig.github.io/diegokaenzig.com/Papers/kaenzig_oilsupplynews.pdf",
+      "location": "Section 3.2, author manuscript p. 14; Appendix C.1",
+      "finding": "Positive structural shocks raise the oil price; paper impulse responses are normalized to a 10 percent oil price increase. This reporting normalization is distinct from the project's panel standardization."
+    },
+    {
+      "url": "https://github.com/dkaenzig/oilsupplynews/blob/master/README.md",
+      "finding": "Monthly sheet distinguishes VAR-extracted news shocks from the separate supply surprise series."
+    }
+  ],
+  "environment": {
+    "python": "3.12",
+    "dependencies": "requirements.txt",
+    "execution": "Dockerfile; source and runtime checks recorded locally in results/generated/data_validation.json"
+  }
 }
