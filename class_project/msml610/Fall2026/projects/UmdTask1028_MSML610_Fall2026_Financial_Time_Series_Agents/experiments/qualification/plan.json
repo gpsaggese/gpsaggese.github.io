@@ -1,0 +1,69 @@
+{
+  "purpose": "Qualify Goose (A5) and Aider (A6) for the comparison: each must contact the local Qwen model, execute Python itself in the agent phase, and leave the requested output from that execution",
+  "recorded_at_utc": "2026-12-11T20:53:14+00:00",
+  "code_head": "59ff5a0f3723644778a9602ef802fcbe46819d08",
+  "model": {
+    "id": "qwen3:8b",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "quantization": "Q4_K_M",
+    "server": "project Ollama 0.40.16 on 127.0.0.1:11435 (D54), context 8192, thinking off",
+    "proxy": "harbor/fin_ts_agents_llm_proxy.py on 127.0.0.1:11436, record-only, allows only qwen3:8b"
+  },
+  "facts": {
+    "model_contact": "the proxy log of the job has requests for qwen3:8b with status 200",
+    "agent_side_execution": "the agent trace shows a command that runs Python, executed in the agent phase, with its result; the verifier never runs the code",
+    "output_from_execution": "the output file is in the artifacts collected after the agent phase, and the trace ties it to the executed command"
+  },
+  "failure_attribution": {
+    "setup_limitation": "the trace shows that the framework, as configured, did not or could not run a command that the agent asked for",
+    "tool_not_used": "the trace shows an available way to execute code that the agent never used",
+    "unknown": "the trace cannot settle the cause"
+  },
+  "frameworks": {
+    "A5": {
+      "framework": "Goose",
+      "config": "harbor/cohort/A5.json",
+      "version": "v1.61.1",
+      "decision": "reuse the prior run fts01a.g2.A5: its trace already shows all 3 facts under the A5 settings; no new job",
+      "evidence_job": {
+        "job_name": "fts01a.g2.A5",
+        "harbor_job_id": "fb23aed5-4915-493a-ade8-781148c1b4ff",
+        "trial": "fts-01a__APgysMa",
+        "task": "tasks/fts-01a as built on 2026-12-05 (exploratory feasibility run); agent timeout 600 s",
+        "trace": "experiments/cohort/jobs/fts01a.g2.A5/fts-01a__APgysMa/agent/goose.txt",
+        "artifact": "experiments/cohort/jobs/fts01a.g2.A5/fts-01a__APgysMa/artifacts/app/output/returns.csv",
+        "proxy_log": "experiments/cohort/smoke/fts01a.g2.A5.requests.jsonl"
+      }
+    },
+    "A6": {
+      "framework": "Aider",
+      "config": "harbor/cohort/A6.json",
+      "decision": "new job: toy.g2.A6 and fts01a.g2.A6 never executed the script in the agent phase",
+      "job": {
+        "job_name": "qual.A6",
+        "task_path": "experiments/qualification/task/qual_exec",
+        "task_hash": "740ba9b4efd256ef9f96fc1d133c448779bbc991f192663bd0b652c0db69ed4d",
+        "task_hash_method": "sha256 of json.dumps({relative path: sha256}, sort_keys=True) over the task files, without __pycache__",
+        "instruction_sha256": "7f98c3a69e2ef0d0beb2a2d7648a6b18f4c6e66fb3cf8653e3633ec28f38d845",
+        "agent_timeout_s": 600.0,
+        "command": "python3 harbor/fin_ts_agents_run_cohort.py --config harbor/cohort/A6.json --task experiments/qualification/task/qual_exec --job_name qual.A6 --jobs_dir experiments/qualification/jobs --summary_dir experiments/qualification"
+      },
+      "expected": {
+        "output_file": "/app/output/result.json",
+        "expected_result": "experiments/qualification/task/qual_exec/tests/expected_result.json",
+        "expected_result_value": {
+          "count": 50,
+          "sum": 9725,
+          "sha256": "e8d83b257f087e34df28f73bb3931344ed7fb30b3967ab9f9b9fd29560b965d4"
+        },
+        "verifier": "tests T1 to T4 pass if the output matches; reward is 0 by design (no T5, T6 groups); the verifier never runs the script"
+      }
+    }
+  },
+  "settings_that_differ": [
+    "Goose calls tools (shell, write) through the ollama provider; Aider has no tool calls: it edits files with its whole edit format and runs a shell command only through its own confirmation prompt",
+    "Harbor runs Aider as `aider --yes --message=<instruction>`, one message then exit; Goose runs its own agent loop",
+    "Goose model name ollama/qwen3:8b; Aider model name openai/qwen3:8b on /v1 with use_temperature false (A6.json)",
+    "The Goose evidence comes from the FTS-01A instruction of 2026-12-05; the Aider job uses the qual_exec instruction; both had an agent timeout of 600 s"
+  ]
+}

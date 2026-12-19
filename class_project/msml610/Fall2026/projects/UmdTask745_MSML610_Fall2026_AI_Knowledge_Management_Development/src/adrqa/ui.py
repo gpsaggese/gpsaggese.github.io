@@ -7,6 +7,7 @@ happens to visit cannot trigger it, because a cross-site JSON POST needs a prefl
 """
 
 import json
+import os
 import re
 import threading
 import webbrowser
@@ -21,6 +22,7 @@ from .config import CONFIGS, DATA_DIR, EVAL_DIR, GOLD_DIR, SHA
 from .evaluate import read_grades
 from .gitstore import is_test
 from .graph import governing_records
+from .heldout_summary import heldout_summary
 from .plain import load_glossary
 
 STATIC = Path(__file__).with_name("static")
@@ -178,13 +180,22 @@ def search(deps: Deps, query: str, which: str) -> dict:
 
 def evaluation() -> dict:
     report, note = EVAL_DIR / "results.md", EVAL_DIR / "notes.md"
-    return {
-        "ready": report.exists(),
-        "markdown": report.read_text(encoding="utf-8")
-        if report.exists()
-        else "",
-        "notes": note.read_text(encoding="utf-8") if note.exists() else "",
+    heldout = EVAL_DIR / "heldout" / "RESULTS.md"
+    corpus = EVAL_DIR / "corpus_summary.json"
+    extraction, questions = GOLD_DIR / "extraction.json", GOLD_DIR / "qa.json"
+    answers = EVAL_DIR / "answers.json"
+    development = {
+        "adrs": len(json.loads(extraction.read_text(encoding="utf-8"))["records"]) if extraction.exists() else None,
+        "questions": len(json.loads(questions.read_text(encoding="utf-8"))["items"]) if questions.exists() else None,
+        "answers": len(json.loads(answers.read_text(encoding="utf-8"))) if answers.exists() else None,
     }
+    return {"ready": report.exists(),
+            "markdown": report.read_text(encoding="utf-8") if report.exists() else "",
+            "notes": note.read_text(encoding="utf-8") if note.exists() else "",
+            "heldout": heldout.read_text(encoding="utf-8") if heldout.exists() else "",
+            "development": development,
+            "corpus": json.loads(corpus.read_text(encoding="utf-8")) if corpus.exists() else None,
+            "human_evaluation": heldout_summary(EVAL_DIR / "heldout")}
 
 
 def eval_questions() -> dict:
@@ -415,7 +426,10 @@ def serve(
 ) -> None:
     print("loading the index...", flush=True)
     deps = deps or load_deps()
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(deps, port))
+    # Loopback only, unless ADRQA_UI_HOST says otherwise (e.g. 0.0.0.0 inside a
+    # container, with the port published on 127.0.0.1 to keep it on this machine).
+    host = os.environ.get("ADRQA_UI_HOST", "127.0.0.1")
+    server = ThreadingHTTPServer((host, port), make_handler(deps, port))
     url = f"http://localhost:{port}"
     print(f"ready: {url}  (Ctrl+C to stop)", flush=True)
     if open_browser:

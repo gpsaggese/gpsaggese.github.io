@@ -5,8 +5,8 @@ import pandas as pd
 
 import helpers.hunit_test as hunitest
 
-import findings_lib as finlib
-import scoring_lib as scolib
+from lib import findings_lib as finlib
+from lib import scoring_lib as scolib
 
 _LOG = logging.getLogger(__name__)
 

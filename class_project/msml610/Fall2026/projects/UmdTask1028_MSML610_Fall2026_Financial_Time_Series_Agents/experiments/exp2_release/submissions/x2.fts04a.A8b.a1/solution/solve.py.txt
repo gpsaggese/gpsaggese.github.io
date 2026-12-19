@@ -1,0 +1,49 @@
+import pandas as pd
+import numpy as np
+import argparse
+
+def calculate_returns(prices):
+    prices = prices.sort_values('date')
+    prices['close'] = pd.to_numeric(prices['close'], errors='coerce')
+    prices['ret'] = np.nan
+
+    prices['ret'] = prices['close'].pct_change()
+    prices['ret'] = prices['ret'].fillna(0)
+
+    return prices
+
+def create_features(prices, lags, ma_windows):
+    features = pd.DataFrame()
+    features['date'] = prices['date']
+
+    for lag in lags:
+        features[f'ret_lag_{lag}'] = np.nan
+        for i in range(len(prices)):
+            if i - lag >= 0:
+                features.loc[i, f'ret_lag_{lag}'] = prices['ret'].iloc[i - lag]
+
+    for window in ma_windows:
+        features[f'ret_ma_{window}'] = np.nan
+        for i in range(len(prices)):
+            if i - window >= 0:
+                window_returns = prices['ret'].iloc[i - window:i]
+                features.loc[i, f'ret_ma_{window}'] = window_returns.mean()
+
+    features['target'] = prices['ret']
+    return features
+
+def main(input_path, output_path, lags, ma_windows):
+    prices = pd.read_csv(input_path)
+    prices = calculate_returns(prices)
+    features = create_features(prices, lags, ma_windows)
+    features.to_csv(output_path, index=False)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_path', type=str, required=True)
+    parser.add_argument('--output_path', type=str, required=True)
+    parser.add_argument('--lags', type=int, nargs='+', required=True)
+    parser.add_argument('--ma_windows', type=int, nargs='+', required=True)
+    args = parser.parse_args()
+
+    main(args.input_path, args.output_path, args.lags, args.ma_windows)

@@ -1,0 +1,83 @@
+{
+ "purpose": "Experiment 2 final overnight Phase 3-4: Harbor validation of the 8 formal synthetic instances of Plan B (fresh private seed of D76) in the exp2 environment, before any formal trial; not a formal trial",
+ "recorded_at_utc": "2026-12-18T08:04:06Z",
+ "code_head": "d0432a5 plus the uncommitted exp2 environment of harbor/fin_ts_agents_build_tasks.py; case dirs unchanged since 3ab22cc",
+ "data": "private: exp2_private/final/data, data_version 4fd4faef809b: the 7 cases of data_version 200f15bb2d82, byte-identical (54 of 54 files), plus FTS-07A from the same seed",
+ "environment": "--environment exp2: the isolated agent compose of D70 on fin_ts_agents_agents:0.2.0 (byte-identical to qual_exec_iso_v2), networkless verifier (D51)",
+ "why_rebuilt": "the bundles of 2026-12-17 used agent image 0.1.0, which has no OpenHands; one bundle per instance on 0.2.0 serves all 3 configurations with one task hash",
+ "rule": "every Oracle job: reward 1 with every test passed; every negative: reward 0 with exactly the listed failed (group, tag) set; any other outcome is a defect to resolve before the freeze, never a change of the expected set",
+ "cases": {
+  "FTS-01A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_01a/negatives/fts_01a_neg_first_row_zero.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"financial\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-01B": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_01b/negatives/fts_01b_neg_cumsum.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"financial\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-02A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_02a/negatives/fts_02a_neg_forward_filled.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"financial\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-03A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_03a/negatives/fts_03a_neg_population_std.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-04A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_04a/negatives/fts_04a_neg_ma_includes_current.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"temporal\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-05A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_05a/negatives/fts_05a_neg_random_split.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"temporal\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-09A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_09a/negatives/fts_09a_neg_lookahead_peak.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"temporal\"]], as _NEGATIVES of the case grader test; no exception"
+   }
+  },
+  "FTS-07A": {
+   "oracle": {
+    "expected": "reward 1, every test passed"
+   },
+   "negative": {
+    "solution": "cases/fts_07a/negatives/fts_07a_neg_keep_last_duplicate.py",
+    "expected": "reward 0; failed (group, tag) set exactly [[\"T3\", \"numeric\"], [\"T5\", \"robustness\"], [\"T6\", \"data_quality\"]]: _NEGATIVES of the case grader test; the private visible variant has duplicated dates (edge case duplicate_dates_with_different_close) and hidden_2 has 5 (duplicate_with_empty_first_close), so T3 and T5 fail; no exception"
+   }
+  }
+ }
+}

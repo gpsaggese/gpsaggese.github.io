@@ -32,11 +32,11 @@
 - `.dockerignore` extended to exclude `data/`, `*.csv`, `*.pkl`, `*.parquet` alongside the template's `__pycache__/`, `.venv/`, `.ipynb_checkpoints/`, `.git/`, `*.log` (§4.5).
 
 **Definition of Done**
-- [ ] Exactly one base-image section active in the Dockerfile.
-- [ ] `requirements.txt` lists only project libs, all pinned; no `jupyterlab`/`ipywidgets`.
-- [ ] `nevergrad==1.0.12` pinned (API confirmed against this release; §4.4).
-- [ ] Pins confirmed against the live index before freezing (`pip index versions yfinance`, `pip index versions nevergrad`); if a newer release supersedes `yfinance==1.7.0` / `nevergrad==1.0.12`, update the pin and re-check the dependent API notes (§4.4, §6.1, §6.3).
-- [ ] `.dockerignore` excludes data artifacts and caches.
+- [x] Exactly one base-image section active in the Dockerfile.
+- [x] `requirements.txt` lists only project libs, all pinned; no `jupyterlab`/`ipywidgets`.
+- [x] `nevergrad==1.0.12` pinned (API confirmed against this release; §4.4).
+- [x] Pins confirmed against the live index before freezing (`pip index versions yfinance`, `pip index versions nevergrad`); if a newer release supersedes `yfinance==1.7.0` / `nevergrad==1.0.12`, update the pin and re-check the dependent API notes (§4.4, §6.1, §6.3).
+- [x] `.dockerignore` excludes data artifacts and caches.
 
 ---
 
@@ -54,10 +54,10 @@
 - `version.log` reviewed after the build (auto-generated at Stage 8 via `version.sh`) and kept with the project (§4.7).
 
 **Definition of Done**
-- [ ] `docker_build.sh` completes without errors.
-- [ ] `docker_bash.sh ls` smoke test passes.
-- [ ] JupyterLab loads at `:8888`.
-- [ ] `version.log` generated and reviewed.
+- [x] `docker_build.sh` completes without errors.
+- [x] `docker_bash.sh ls` smoke test passes.
+- [x] JupyterLab loads at `:8888`.
+- [x] `version.log` generated and reviewed.
 
 ---
 
@@ -75,9 +75,9 @@
 - Directory reviewed against `tutorials/Autogen` (and `tutorials/Ax_Multi_Objective_Optimization/`, the Fall2025 Optuna project, and `msml610/tutorials/L03_knowledge_representation/`) for structure parity (§5.5).
 
 **Definition of Done**
-- [ ] Notebooks renamed to `nevergrad.API.ipynb` and `nevergrad.example.ipynb`; utils to `nevergrad_utils.py`.
-- [ ] `nevergrad_utils.py` present and importable inside the container.
-- [ ] Layout matches the reference tutorials' file convention.
+- [x] Notebooks renamed to `nevergrad.API.ipynb` and `nevergrad.example.ipynb`; utils to `nevergrad_utils.py`.
+- [x] `nevergrad_utils.py` present and importable inside the container.
+- [x] Layout matches the reference tutorials' file convention.
 
 ---
 
@@ -95,6 +95,6 @@
 - First meaningful commits pushed (environment + renamed notebooks), each subject ending with `(gpsaggese/gpsaggese.github.io#598)` — not a single end-of-term dump.
 
 **Definition of Done**
-- [ ] Draft PR open with the correct name, `Fixes …#598` line, and issue link.
-- [ ] Reviewers (TAs + `@gpsaggese`) added; PR self-assigned.
-- [ ] Environment + notebook-rename commits pushed to the fork branch, cross-linked to #598.
+- [x] Draft PR open with the correct name, `Fixes …#598` line, and issue link.
+- [x] Reviewers (TAs + `@gpsaggese`) added; PR self-assigned.
+- [x] Environment + notebook-rename commits pushed to the fork branch, cross-linked to #598.

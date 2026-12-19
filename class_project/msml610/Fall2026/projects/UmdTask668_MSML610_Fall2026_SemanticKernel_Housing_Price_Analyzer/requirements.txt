@@ -1,18 +1,26 @@
+# Versions verified in the project Docker image (Python 3.12.16) on
+# 2026-12-03: the full test suite passed and both notebooks ran from fresh
+# kernels. Update a pin only after rerunning both.
 
-ipywidgets
-matplotlib
-numpy
-pandas
-seaborn
-tqdm
-pytest
+ipywidgets==8.1.9
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+seaborn==0.13.2
+tqdm==4.70.1
+pytest==9.2.0
 
 # Machine learning
-scikit-learn
-scipy
+scikit-learn==1.9.1
+scipy==1.18.1
 
 # UCI dataset
-ucimlrepo
+ucimlrepo==0.0.7
 
-# Semantic Kernel
-semantic-kernel
+# Semantic Kernel and the packages the project imports directly; these are
+# also dependencies of semantic-kernel and are pinned to the same versions.
+semantic-kernel==1.47.0
+openai==3.63.0
+httpx==0.29.0
+pydantic==2.13.5
+python-dotenv==1.2.4

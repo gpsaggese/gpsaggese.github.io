@@ -1,0 +1,72 @@
+import argparse
+import os
+import pandas as pd
+import numpy as np
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True)
+    parser.add_argument('--output_dir', required=True)
+    return parser.parse_args()
+
+def load_data(input_dir):
+    prices_path = os.path.join(input_dir, 'prices.csv')
+    params_path = os.path.join(input_dir, 'params.json')
+
+    # Load prices data
+    prices_df = pd.read_csv(prices_path, parse_dates=['date'])
+    prices_df = prices_df.sort_values('date')
+
+    # Load parameters
+    with open(params_path, 'r') as f:
+        params = json.load(f)
+    lags = params['lags']
+    ma_windows = params['ma_windows']
+
+    return prices_df, lags, ma_windows
+
+def calculate_returns(prices_df):
+    # Calculate simple returns
+    prices_df['return'] = prices_df['close'].pct_change()
+    return prices_df
+
+def create_features(prices_df, lags, ma_windows):
+    # Create features dataframe
+    features_df = pd.DataFrame()
+    features_df['date'] = prices_df['date']
+
+    # Add lagged returns
+    for lag in lags:
+        col_name = f'ret_lag_{lag}'
+        features_df[col_name] = prices_df['return'].shift(lag)
+
+    # Add moving averages
+    for window in ma_windows:
+        col_name = f'ret_ma_{window}'
+        features_df[col_name] = prices_df['return'].rolling(window=window).mean()
+
+    # Drop rows with NaN values
+    features_df = features_df.dropna()
+    return features_df
+
+def main():
+    args = parse_args()
+    input_dir = args.input_dir
+    output_dir = args.output_dir
+
+    # Load data
+    prices_df, lags, ma_windows = load_data(input_dir)
+
+    # Calculate returns
+    prices_df = calculate_returns(prices_df)
+
+    # Create features
+    features_df = create_features(prices_df, lags, ma_windows)
+
+    # Save output
+    output_path = os.path.join(output_dir, 'features.csv')
+    features_df.to_csv(output_path, index=False)
+
+if __name__ == '__main__':
+    import json
+    main()

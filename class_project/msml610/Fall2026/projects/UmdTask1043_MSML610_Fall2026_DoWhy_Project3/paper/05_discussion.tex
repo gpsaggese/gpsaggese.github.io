@@ -1,0 +1,52 @@
+% ############################################################################
+\section{Discussion}
+\label{sec:discussion}
+
+The full-sample estimates point in the direction predicted by the fuel-cost
+hypothesis. The later-period estimate is too imprecise to establish the direction
+of the relationship.
+
+% ============================================================================
+\subsection{Interpretation}
+\label{sec:interpretation}
+
+Three points guide the interpretation. First, the causal reading depends on
+Assumption~\ref{asm:exog}. The published shock is built to be exogenous to
+information the market has already priced, but no dataset can prove the absence of
+an unmeasured common cause, and the sensitivity analysis only bounds how fragile
+the estimate is. Second, the period comparison is exploratory: both periods
+contain data we had already examined, and the twelve comparisons carry no
+multiplicity adjustment, so the finding is a flag for instability rather than a
+confirmed structural break. A difference across periods could reflect a genuine
+change in how airlines respond, or a change in the confounding, and the data alone
+do not say which. Third, the historical prediction exercise is not a forecast
+test: it reuses observed shocks over periods already seen, so its higher
+prediction error is descriptive and is not evidence about real-time trading.
+
+% ============================================================================
+\subsection{Related work}
+\label{sec:related-work}
+
+The treatment series is due to \cite{kanzig2021}, who identifies oil supply news
+from high-frequency futures moves around OPEC announcements and studies its
+macroeconomic effects. Our horizon-by-horizon design follows the local projection
+approach of \cite{jorda2005}. The identification language, the explicit graph, and
+the backdoor estimand follow the DoWhy framework \cite{dowhy2020} and the backdoor
+criterion \cite{pearl2009}. The inference combines the heteroskedasticity and
+autocorrelation consistent estimator of \cite{neweywest1987} with the moving block
+bootstrap of \cite{kunsch1989}. The contribution here is not a new method but a
+careful application of these tools to a single, well-defined question, with the
+assumptions and the uncertainty made explicit.
+
+% ============================================================================
+\subsection{Limitations}
+\label{sec:limitations}
+
+The panel has 216 months, and the later period has only 72, so the period
+estimates are noisy. The portfolio holds three carriers, which keeps the outcome
+interpretable but limits how far the conclusion generalizes to the industry. The
+cumulative outcomes overlap, which we address in the standard errors but which
+still leaves the short sample influential. Finally, the estimates measure a total
+response through the stated horizons and do not separate the fuel cost channel
+from shifts in expected demand, because those channels are mediators of the same
+treatment.

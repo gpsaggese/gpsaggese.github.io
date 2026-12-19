@@ -25,10 +25,10 @@ from dotenv import load_dotenv
 import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 
-import ai_deep_sast_lib as cislib
-import benchmark_lib as benlib
-import findings_lib as finlib
-import runner_lib as runlib
+from lib import ai_deep_sast_lib as cislib
+from lib import benchmark_lib as benlib
+from lib import findings_lib as finlib
+from lib import runner_lib as runlib
 
 _AGENT = "ai_deep_sast"
 _LOG = logging.getLogger(__name__)

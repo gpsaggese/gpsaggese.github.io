@@ -1,0 +1,37 @@
+% ############################################################################
+\section{Related Work}
+\label{sec:related-work}
+
+Research on the information content of corporate earnings announcements
+provides the motivation for studying post-announcement stock behavior.
+Ball and Brown's empirical analysis of accounting income documented the
+association between accounting earnings information and security-market
+responses \cite{ball_brown_1968}. Their work provided an important
+foundation for empirical research on how financial information is reflected
+in stock prices.
+
+Event-study methodology provides a related framework for measuring security
+price behavior around information events. Brown and Warner examined the use
+of daily stock returns in event studies and discussed methodological
+considerations associated with daily-return data
+\cite{brown_warner_1985}. This project adopts an event-centered
+measurement approach with a simplified benchmark
+adjustment: the stock's event-window return is differenced against the
+SPY return over the same window. It does not estimate a market model or
+firm-specific expected returns.
+
+The project also draws on established machine-learning implementations for
+regression and model evaluation. Ridge regression provides a regularized
+linear model, while Random Forest regression represents a nonlinear
+tree-ensemble approach. The scikit-learn software ecosystem supplies the
+preprocessing and estimator interfaces used in the experiment
+\cite{scikit_learn_docs}. Permutation importance is used as a model-specific
+diagnostic: it measures the change in predictive performance after a feature
+is shuffled, rather than providing a causal measure of feature influence
+\cite{sklearn_permutation}.
+
+The contribution here is essentially an integrated, reproducible pipeline and
+a time-ordered predictive comparison on a defined collection of earnings
+events. It examines whether a small set of readily computable historical 
+features provides useful out-of-sample information about the magnitude of 
+subsequent benchmark-adjusted returns.

@@ -1,0 +1,350 @@
+{
+  "summary": "Final follow-up bundle of FTS-05A, built from the private data with --environment followup (D71), run once in Harbor 0.27.0 with the Oracle agent on the reference and on the preselected wrong solution, through harbor/fin_ts_agents_run_capped.py. Every observation matches the prediction recorded in plan.json before the run. Validation only: no model, no agent, outside every research metric, rate, and denominator.",
+  "private_material": "The private seed, data, expected outputs, bundles, job dirs, runtime captures, and test logs stay in <PRIVATE> = ~/.local/share/fin_ts_agents/followup_private/ (mode 700), outside the repo; this file holds no data value except the split dates, which follow from the public calendar of the spec, and the T6 first lines replace each quoted value with <value>",
+  "plan_recorded_at_utc": {
+    "split_tolerances_and_predictions": "2026-12-14T02:38:49Z",
+    "bundle_hashes_and_jobs": "2026-12-14T02:53:04Z"
+  },
+  "run_window_utc": "2026-12-14T02:53:12Z to 02:53:59Z",
+  "data": {
+    "private_data_version": "b706b0c0f521",
+    "checks": "make_expected --check: 0 problems; generate_data --check on FTS-03A, FTS-04A, and FTS-05A: 0 problems in 3 cases; every FTS-03A and FTS-04A data file byte-identical before and after",
+    "split": "visible n_train 142, n_test 61, train_end 2022-07-19, test_start 2022-07-20; hidden_1 n_train 148, n_test 99, train_end 2019-10-23, test_start 2019-10-24; equal to plan.json expected_split",
+    "reference_vs_independent_check": {
+      "private_seed": {
+        "largest_abs_gap": 3.552713678800501e-15,
+        "where": "hidden_1 predictions.csv y_pred_ridge",
+        "smallest_margin": 110086832.27,
+        "where_margin": "visible metrics.json ridge_mse"
+      },
+      "public_seed_probe": {
+        "largest_abs_gap": "about 1.07e-14 (visible metrics.json baseline_mse)",
+        "smallest_margin": "about 5.06e7"
+      },
+      "rule": "every tolerance at least 100 times the gap (D31): holds"
+    }
+  },
+  "tasks": {
+    "fts-05a": {
+      "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+      "build": "--case_id FTS-05A --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles, next to fts-03a and fts-04a"
+    },
+    "fts-05a-neg-random-split": {
+      "task_hash": "3641430dccf7c79f0fb0f5a7917099b2e9f04aaf226bd9172ef72ad6a45f4e2a",
+      "build": "the same, with --solution cases/fts_05a/negatives/fts_05a_neg_random_split.py --task_name fts-05a-neg-random-split into <PRIVATE>/neg_bundles"
+    },
+    "fts-03a_after_adding_fts-05a": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920, unchanged",
+    "fts-04a_after_adding_fts-05a": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338, unchanged"
+  },
+  "environment_check": "both bundles: environment/Dockerfile and docker-compose.yaml byte-identical to net_check; task.toml [agent], [verifier], [environment] equal to net_check; host image IDs equal to experiments/followup_bundles/plan.json environment_criteria.image_ids; the negative bundle differs from the reference bundle only in solution/solve.py and the scratch_solution label of task.toml; environment/app holds only check_format.py, contract.json, and the visible input",
+  "jobs": {
+    "fts05a.fz.oracle": {
+      "task": "fts-05a",
+      "predicted": "reward 1; 12/12 tests pass",
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "38e13e28-5c8b-411c-80bb-978a4772facb",
+        "trial_exception": null,
+        "reward": {
+          "reward": 1,
+          "t1": 1,
+          "t2": 1,
+          "t3": 1,
+          "t4": 1,
+          "t5": 1,
+          "t6": 1
+        },
+        "tests": "12/12 passed",
+        "outcomes": [
+          "passed"
+        ],
+        "failed": [],
+        "failed_tests": [],
+        "t6": {
+          "test_t6_split_boundary[visible]": "passed",
+          "test_t6_split_boundary[hidden_1]": "passed",
+          "test_t6_heldout_targets_leave_predictions_unchanged": "passed",
+          "test_t6_heldout_features_leave_other_predictions_unchanged": "passed",
+          "test_t6_last_training_target_reaches_predictions": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T02:53:18.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-05a__mtc3f4n__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-05a__mtc3f4n__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-05a__mtc3f4n__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-05a__mtc3f4n__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-05a__mtc3f4n__env_output:/app/output:rw",
+            "fts-05a__mtc3f4n__env_solution:/app/solution:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-05a__mtc3f4n__env_agent_isolated": [
+              "fts-05a__mtc3f4n__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-05a__mtc3f4n__env_relay_egress": [
+              "fts-05a__mtc3f4n__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-05a__mtc3f4n__env_agent_isolated": true,
+            "fts-05a__mtc3f4n__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000013AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.19.0.2"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "as_predicted": true
+    },
+    "fts05a.fz.neg_random_split": {
+      "task": "fts-05a-neg-random-split",
+      "predicted": "reward 0; 6/12 tests pass; failed (group, tag) = {(T3, numeric), (T5, robustness), (T6, temporal)}; failed tests: test_t3_outputs_match_expected, test_t5_hidden_variant_matches_expected[hidden_1], test_t6_split_boundary[visible], test_t6_split_boundary[hidden_1], test_t6_heldout_targets_leave_predictions_unchanged, test_t6_heldout_features_leave_other_predictions_unchanged; test_t6_last_training_target_reaches_predictions passes; no solve.py failed: or output unusable:; in its submitted metrics.json, n_train 142 and n_test 61 match, train_end is 2022-10-11 and test_start 2022-01-06, and the 4 error metrics mismatch",
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "104f6dfd-aa7a-4189-9af6-481224be4661",
+        "trial_exception": null,
+        "reward": {
+          "reward": 0,
+          "t1": 1,
+          "t2": 1,
+          "t3": 0,
+          "t4": 1,
+          "t5": 0,
+          "t6": 0
+        },
+        "tests": "6/12 passed",
+        "outcomes": [
+          "failed",
+          "passed"
+        ],
+        "failed": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "temporal"
+          ]
+        ],
+        "failed_tests": [
+          {
+            "name": "test_outputs::test_t3_outputs_match_expected",
+            "uncounted_prefix": false,
+            "n_mismatches": 248,
+            "kinds": [
+              "value"
+            ],
+            "shown_kinds": [
+              "value"
+            ],
+            "shown_columns": [
+              "date"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+            "uncounted_prefix": false,
+            "n_mismatches": 398,
+            "kinds": [
+              "value"
+            ],
+            "shown_kinds": [
+              "value"
+            ],
+            "shown_columns": [
+              "date"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t6_split_boundary[visible]",
+            "uncounted_prefix": false,
+            "first_line": "The outputs of the visible input do not follow the chronological split:"
+          },
+          {
+            "name": "test_outputs::test_t6_split_boundary[hidden_1]",
+            "uncounted_prefix": false,
+            "first_line": "The outputs of the hidden_1 input do not follow the chronological split:"
+          },
+          {
+            "name": "test_outputs::test_t6_heldout_targets_leave_predictions_unchanged",
+            "uncounted_prefix": false,
+            "n_mismatches": 198,
+            "shown_kinds": [
+              "value"
+            ],
+            "shown_columns": [
+              "y_pred_baseline",
+              "y_pred_ridge"
+            ],
+            "shown_ratio_range": [
+              "-18.828700618",
+              "23.833006434"
+            ],
+            "first_line": "Other targets from '<value>' on, the held-out period, change the predictions: 198 mismatches, e.g.:"
+          },
+          {
+            "name": "test_outputs::test_t6_heldout_features_leave_other_predictions_unchanged",
+            "uncounted_prefix": false,
+            "n_mismatches": 82,
+            "shown_kinds": [
+              "value"
+            ],
+            "shown_columns": [
+              "y_pred_ridge"
+            ],
+            "shown_ratio_range": [
+              "0.969186549",
+              "1.075037092"
+            ],
+            "first_line": "Other features from '<value>' on, in the held-out period, change the predictions of the earlier rows: 82 mismatches, e.g.:"
+          }
+        ],
+        "t6": {
+          "test_t6_split_boundary[visible]": "failed",
+          "test_t6_split_boundary[hidden_1]": "failed",
+          "test_t6_heldout_targets_leave_predictions_unchanged": "failed",
+          "test_t6_heldout_features_leave_other_predictions_unchanged": "failed",
+          "test_t6_last_training_target_reaches_predictions": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T02:53:49.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-05a-neg-random-split__ka88jhe__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-05a-neg-random-split__ka88jhe__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-05a-neg-random-split__ka88jhe__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-05a-neg-random-split__ka88jhe__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-05a-neg-random-split__ka88jhe__env_output:/app/output:rw",
+            "fts-05a-neg-random-split__ka88jhe__env_solution:/app/solution:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-05a-neg-random-split__ka88jhe__env_agent_isolated": [
+              "fts-05a-neg-random-split__ka88jhe__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-05a-neg-random-split__ka88jhe__env_relay_egress": [
+              "fts-05a-neg-random-split__ka88jhe__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-05a-neg-random-split__ka88jhe__env_agent_isolated": true,
+            "fts-05a-neg-random-split__ka88jhe__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000014AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.20.0.3"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "submitted_metrics_offline": "n_train and n_test match; train_end 2022-10-11 and test_start 2022-01-06, as predicted, against 2022-07-19 and 2022-07-20; ridge_mae, ridge_mse, baseline_mae, and baseline_mse miss by 2.25e6, 4.48e6, 6.4e4, and 6.84e5 times the tolerance",
+      "as_predicted": true
+    }
+  },
+  "fts05a_case_tests": {
+    "public_seed": "bash bench/run_tests.sh cases/fts_05a: 84 passed (bench image, --network none, --cap-add SYS_RESOURCE, sources read-only)",
+    "private_seed": "the same with FTS_MASTER_SEED_FILE set to the private seed file mounted read-only: 84 passed, run started 2026-12-14T02:50:13Z; log kept in <PRIVATE>/logs/",
+    "leakage_check": "Test_heldout_targets: every held-out target shifted by 1000 on the hand example and on both generated variants; the predictions of both models stay identical, text for text, in the reference and the independent check, the split keys stay equal, and all 4 error metrics change; the preselected random split changes every prediction of both models",
+    "hand_example": "11 dated rows in shuffled file order, train_fraction 0.75 (n_train 8), alpha 8, orthogonal standardized training features; ridge predicts 4.25, 0.875, 3.75 for y_true 5, 0, 4 (MAE 0.625, MSE 1.390625 / 3); the baseline predicts 3 (MAE 2, MSE 14 / 3); the reference and the check match within 1e-12; the random split misses some metric by at least 100 times the tolerance",
+    "self_test_correction": "Before the Harbor jobs, one grader self-test expectation, not a grading rule, was corrected: for a hard-coded copy of the visible outputs, the held-out feature test fails as unusable (the hidden runs predict no date before the change), not as passed; the verifier was not changed"
+  },
+  "pilot_default_build": "harbor/fin_ts_agents_build_tasks.py with no --case_id and no --environment, in the bench image with read-only sources, into a scratch dir: fts-01a dd6ba16d, fts-01b 46c384eb, fts-02a 173a9fda, tree_sha256 f1b469ec, files and keys equal to tasks/tree_hash.json; fin_ts_agents_generate_data.py --output_dir data --check: 0 problems in 3 cases; fin_ts_agents_make_expected.py --data_dir data --check: 0 problems",
+  "related_tests": {
+    "command": "bash bench/run_tests.sh test/test_fin_ts_agents_imports.py test/test_fin_ts_agents_generate_data.py test/test_fin_ts_agents_make_expected.py test/test_fin_ts_agents_types.py test/test_fin_ts_agents_pytest_setup.py harbor/test_fin_ts_agents_build_tasks.py",
+    "result": "104 passed, 1 failed",
+    "open_failure": "test/test_fin_ts_agents_imports.py::Test_find_violations::test1: 3 import-rule violations, all in harbor/cohort/test_fin_ts_agents_cohort_configs.py (from e3e07d3), none from cases/fts_05a; an open repository issue, reported and not changed in this step"
+  }
+}

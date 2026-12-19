@@ -1,0 +1,38 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Problem Formulation}
+\label{sec:formulation}
+Let $i$ denote a task instance, $f$ a framework configuration and $a$ an attempt. A
+trial $j=(i,f,a)$ produces a submission $S_j=(p_j,O_j)$, where $p_j$ is the final script
+and $O_j$ is the set of output files collected when the agent stops. Either may be
+absent. The program and the files are recorded separately because the program may have
+changed since the agent last generated its output.
+
+Each task supplies data $X_i$ visible to the agent and a written output specification $C_i$. The verifier retains
+a hidden input $X_i'$ and reference outputs. For a given input, the specification defines
+how rows are identified and how missing values must be represented. It also determines
+which fields must be present. A verifier test $v_{ik}$ returns one for a pass and zero
+for a failure. A trial succeeds only if every mandatory test passes. We express this rule as a binary score, also called the strict reward,
+\begin{equation}
+\label{eq:strict}
+Y_j=\prod_{k=1}^{K_i}v_{ik}(S_j), \qquad Y_j\in\{0,1\}.
+\end{equation}
+Here $K_i$ is the number of mandatory tests for task $i$. A test may inspect the files
+directly or use a new execution of the submitted program. Equation~\eqref{eq:strict}
+gives equal weight to each trial when rewards are averaged. A task with 22 tests
+contributes the same maximum reward as a task with nine.
+
+% ============================================================================
+\subsection{What a failed trial reveals}
+\label{sec:observability}
+Let $E_j$ be the set of expected visible fields under the diagnostic comparison rule.
+Let $C_j^*\subseteq E_j$ be the fields for which an aligned, defined candidate value and
+reference value exist. The set can be empty even when the trial has a valid strict
+reward. A trial can also have a large $C_j^*$ despite an unexpected output column. These
+properties allow the evaluation to distinguish missing evidence from observed
+disagreement.
+
+The unit of analysis changes with the question. Completion concerns a trial. Numerical
+accuracy concerns an individual comparable field. Repeatability concerns two attempts at
+the same task by the same configuration. Treating the fields as independent trials would
+give long series disproportionate influence over claims about task completion.

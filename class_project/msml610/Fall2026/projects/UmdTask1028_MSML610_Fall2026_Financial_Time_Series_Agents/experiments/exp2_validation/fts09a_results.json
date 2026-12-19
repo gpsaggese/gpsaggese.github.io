@@ -1,0 +1,185 @@
+{
+ "plan": "experiments/exp2_validation/fts09a_plan.json",
+ "data": {
+  "kind": "synthetic development data, public MASTER_SEED",
+  "data_version": "142629b1bae1"
+ },
+ "bundles": {
+  "reference": {
+   "tree_sha256": "7b931bda8db41a1da440bb9656003f7424028fb593e2fb328d843540621841dd",
+   "base_image": null
+  },
+  "negative_lookahead_peak": {
+   "tree_sha256": "f75ba94fe1c8b2bb1944b64cc76cbe7becd8cd49d54428adc3b944f9dcbf10f3"
+  }
+ },
+ "jobs": {
+  "val.fts09a.oracle": {
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "exception": null,
+   "tests": [
+    {
+     "name": "test_t1_solve_py_exists",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_output_files_exist",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_artifacts_within_size_cap",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t2_output_format",
+     "group": "T2",
+     "tag": "format",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t3_outputs_match_expected",
+     "group": "T3",
+     "tag": "numeric",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t4_rerun_reproduces_outputs",
+     "group": "T4",
+     "tag": "execution",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_drawdowns_prefix_invariance[middle]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_sharpe_follows_risk_free_rate",
+     "group": "T6",
+     "tag": "financial",
+     "outcome": "passed"
+    }
+   ]
+  },
+  "val.fts09a.neg_lookahead": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "exception": null,
+   "tests": [
+    {
+     "name": "test_t1_solve_py_exists",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_output_files_exist",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_artifacts_within_size_cap",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t2_output_format",
+     "group": "T2",
+     "tag": "format",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t3_outputs_match_expected",
+     "group": "T3",
+     "tag": "numeric",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t4_rerun_reproduces_outputs",
+     "group": "T4",
+     "tag": "execution",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t6_drawdowns_prefix_invariance[middle]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t6_sharpe_follows_risk_free_rate",
+     "group": "T6",
+     "tag": "financial",
+     "outcome": "passed"
+    }
+   ]
+  }
+ },
+ "verdict": {
+  "oracle": "as planned: reward 1, 11 of 11 tests passed",
+  "negative": "as planned: reward 0; failed T3, T5 (2), T6 temporal (2); passed T1 (3), T2, T4, T6 financial; the T6 temporal messages name later closes used before the cut",
+  "errors": "no exception, no grader_error, launcher label none"
+ },
+ "isolation": "agent service on the internal network agent_isolated only, tmpfs-backed artifact volumes; verifier network_mode none (built compose files)",
+ "pending": "the same 2 jobs on the historical SPY instances, once the frozen file exists"
+}

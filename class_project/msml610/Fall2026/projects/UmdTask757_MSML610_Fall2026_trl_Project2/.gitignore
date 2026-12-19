@@ -1,0 +1,4 @@
+data/
+outputs/
+docker_build.version.log
+anaconda_projects/

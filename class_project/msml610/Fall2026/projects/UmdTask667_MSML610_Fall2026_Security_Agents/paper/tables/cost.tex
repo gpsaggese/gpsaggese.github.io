@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrr}
+\toprule
+Agent & Minutes & Tokens in & Tokens out & Findings \\
+\midrule
+Bandit & 0.0 & -- & -- & 28 \\
+Semgrep & 0.1 & -- & -- & 21 \\
+Cisco quick & 34.0 & 17,835 & 20,516 & 44 \\
+gpt-oss-120b (plain prompt) & 6.4 & 37,418 & 29,685 & 50 \\
+Vulnhuntr & 1.1 & 348,940 & 112,983 & 25 \\
+VulnLLM-R & 15.1 & 31,653 & 22,513 & 14 \\
+VulnLLM-R +line & 180.8 & 41,443 & 22,607 & 16 \\
+Qwen3.5-4B (single call) & 3.3 & 32,821 & 2,839 & 26 \\
+Qwen3.5-9B (single call) & 15.7 & 33,217 & 10,221 & 65 \\
+LangGraph Qwen3.5-4B (CoT+FS) & 13.0 & 158,087 & 11,945 & 32 \\
+LangGraph Qwen3.5-9B (CoT) & 41.8 & 66,253 & 24,618 & 28 \\
+RepoAudit & 188.2 & -- & -- & 9 \\
+\bottomrule
+\end{tabular}

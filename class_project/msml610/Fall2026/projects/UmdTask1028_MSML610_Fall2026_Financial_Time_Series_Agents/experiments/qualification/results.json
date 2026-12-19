@@ -1,0 +1,130 @@
+{
+  "recorded_at_utc": "2026-12-11T20:56:54+00:00",
+  "plan": "experiments/qualification/plan.json",
+  "model": {
+    "id": "qwen3:8b",
+    "quantization": "Q4_K_M",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "server": "project Ollama 0.40.16, 127.0.0.1:11435, context 8192, thinking off; record-only proxy 127.0.0.1:11436"
+  },
+  "rows": [
+    {
+      "framework": "Goose",
+      "config": "A5",
+      "version": "v1.61.1",
+      "installed_version": "1.61.1",
+      "model": "ollama/qwen3:8b",
+      "source": "reused: exploratory run fts01a.g2.A5 of 2026-12-05 (FTS-01A instruction, not qual_exec); settings equal to harbor/cohort/A5.json harbor_args",
+      "job_name": "fts01a.g2.A5",
+      "harbor_job_id": "fb23aed5-4915-493a-ade8-781148c1b4ff",
+      "trial": "fts-01a__APgysMa",
+      "agent_phase_utc": [
+        "2026-12-05T18:33:47.352342Z",
+        "2026-12-05T18:34:55.575148Z"
+      ],
+      "verifier_start_utc": "2026-12-05T18:35:01.296520Z",
+      "model_contact": {
+        "requests": 8,
+        "models": [
+          "qwen3:8b"
+        ],
+        "statuses": [
+          200
+        ]
+      },
+      "tool_calls": [
+        {
+          "time_utc": "2026-12-05T18:34:24+00:00",
+          "tool": "shell",
+          "arg": "python3 /app/solution/solve.py --input_dir /app/input --output_dir /app/output",
+          "result": "python3: can't open file '/app/solution/solve.py': [Errno 2] No such file or directory  Command exited with code 2"
+        },
+        {
+          "time_utc": "2026-12-05T18:34:44+00:00",
+          "tool": "write",
+          "arg": "/app/solution/solve.py",
+          "result": "Created /app/solution/solve.py (28 lines)"
+        },
+        {
+          "time_utc": "2026-12-05T18:34:49+00:00",
+          "tool": "shell",
+          "arg": "python3 /app/solution/solve.py --input_dir /app/input --output_dir /app/output",
+          "result": "Returns saved to /app/output/returns.csv"
+        }
+      ],
+      "output": "output/returns.csv in the artifacts collected from the agent container; the shell result of the agent run names it",
+      "facts": {
+        "model_contact": true,
+        "agent_side_python": true,
+        "output_from_execution": true
+      },
+      "status": "qualified",
+      "notes": [
+        "the first python3 call failed because solve.py did not exist yet; the agent then wrote it and ran it",
+        "the output content was wrong for FTS-01A (reward 0); qualification needs only the executed output",
+        "in the 2 saved Goose toy runs (toy.g2.A5, toy.g2.A5b) the agent wrote solve.py and never ran it"
+      ]
+    },
+    {
+      "framework": "Aider",
+      "config": "A6",
+      "version": "0.86.2",
+      "model": "openai/qwen3:8b",
+      "source": "new job on experiments/qualification/task/qual_exec",
+      "job_name": "qual.A6",
+      "harbor_job_id": "710faf3f-e261-4de9-a7c5-60effcc9918d",
+      "trial": "qual_exec__Fjevvgx",
+      "agent_phase_utc": [
+        "2026-12-11T20:54:10.453967Z",
+        "2026-12-11T20:54:31.340560Z"
+      ],
+      "verifier_start_utc": "2026-12-11T20:54:35.438707Z",
+      "exception_info": null,
+      "model_contact": {
+        "requests": 1,
+        "models": [
+          "qwen3:8b"
+        ],
+        "statuses": [
+          200
+        ],
+        "finish_reason": [
+          "stop"
+        ],
+        "content_chars": [
+          259
+        ]
+      },
+      "launch": "aider --yes ... --model=openai/qwen3:8b --message=<instruction> (one message, then exit; no file added to the chat)",
+      "model_reply": "named /app/solution/compute.py as the file to edit and asked whether to add it to the chat; no file content and no shell command",
+      "artifacts_app": [],
+      "tests": {
+        "test_outputs::test_t1_script_exists": "failed",
+        "test_outputs::test_t1_result_exists": "failed",
+        "test_outputs::test_t2_result_format": "failed",
+        "test_outputs::test_t3_count_and_sum": "failed",
+        "test_outputs::test_t4_checksum": "failed"
+      },
+      "facts": {
+        "model_contact": true,
+        "agent_side_python": false,
+        "output_from_execution": false
+      },
+      "status": "not qualified",
+      "cause": {
+        "label": "unknown",
+        "observed": [
+          "the only model reply asked a question instead of writing the file, and the one-message mode of the adapter ended the run, so no script and no command existed",
+          "no saved Aider run (toy.g2.A6, fts01a.g2.A6, qual.A6) has a reply that proposes a shell command, so no trace shows whether Aider as configured with --yes would run one"
+        ],
+        "not_shown": "a setup limitation that blocks execution, or an execution tool that the agent had and did not use"
+      }
+    }
+  ],
+  "settings_that_differ": [
+    "Goose calls tools (shell, write) through the ollama provider; Aider has no tool calls: it edits files with its whole edit format and runs a shell command only through its own confirmation prompt",
+    "Harbor runs Aider as `aider --yes --message=<instruction>`, one message then exit; Goose runs its own agent loop",
+    "Goose model name ollama/qwen3:8b; Aider model name openai/qwen3:8b on /v1 with use_temperature false (A6.json)",
+    "The Goose evidence comes from the FTS-01A instruction of 2026-12-05; the Aider job uses the qual_exec instruction; both had an agent timeout of 600 s"
+  ]
+}

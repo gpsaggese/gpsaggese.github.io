@@ -1,0 +1,670 @@
+{
+  "schema_version": 1,
+  "job_name": "fts01a.g2.A6",
+  "config": "A6",
+  "config_file": "harbor/cohort/A6.json",
+  "task": "tasks/fts-01a",
+  "started_utc": "2026-12-05T18:35:51Z",
+  "harbor_args": [
+    "run",
+    "-p",
+    "tasks/fts-01a",
+    "-a",
+    "aider",
+    "-m",
+    "openai/qwen3:8b",
+    "--base-url",
+    "http://host.docker.internal:11436/v1",
+    "--ak",
+    "reasoning_effort=none",
+    "--ae",
+    "OPENAI_API_KEY=ollama",
+    "--ae",
+    "AIDER_API_KEY_SETTINGS=[{\"name\": \"aider/extra_params\", \"extra_params\": {\"api_base\": \"http://host.docker.internal:11436/v1\"}}, {\"name\": \"openai/qwen3:8b\", \"use_temperature\": false, \"accepts_settings\": [\"reasoning_effort\"]}]",
+    "--ae",
+    "AIDER_ANALYTICS_DISABLE=true",
+    "--ae",
+    "AIDER_ANALYTICS=false",
+    "--ae",
+    "AIDER_CHECK_UPDATE=false",
+    "--ae",
+    "AIDER_SHOW_RELEASE_NOTES=false",
+    "--ae",
+    "LITELLM_LOCAL_MODEL_COST_MAP=True",
+    "-n",
+    "1"
+  ],
+  "server_version": "0.40.16",
+  "launcher_rc": 0,
+  "wall_s": 228.8,
+  "capped": {
+    "harbor_rc": 0,
+    "label": null,
+    "label_reasons": [],
+    "is_interrupted": false
+  },
+  "job": {
+    "n_trials": 1,
+    "trial_name": "fts-01a__wQ8SEk7",
+    "agent_name": "aider",
+    "agent_version_recorded": "0.86.2",
+    "model_info": {
+      "name": "qwen3:8b",
+      "provider": "openai"
+    },
+    "agent_result": {
+      "n_input_tokens": null,
+      "n_output_tokens": null,
+      "cost_usd": null
+    },
+    "times_s": {
+      "environment_setup": 5.0,
+      "agent_setup": 34.1,
+      "agent_execution": 149.9,
+      "verifier": 11.4
+    },
+    "trial_s": 218.3,
+    "rewards": {
+      "reward": 0,
+      "t1": 0,
+      "t2": 0,
+      "t3": 0,
+      "t4": 0,
+      "t5": 1,
+      "t6": 0
+    },
+    "tests": [
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "passed"
+      },
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "passed"
+      },
+      {
+        "group": "T2",
+        "tag": "format",
+        "outcome": "failed"
+      },
+      {
+        "group": "T3",
+        "tag": "numeric",
+        "outcome": "failed"
+      },
+      {
+        "group": "T4",
+        "tag": "execution",
+        "outcome": "failed"
+      },
+      {
+        "group": "T5",
+        "tag": "robustness",
+        "outcome": "passed"
+      },
+      {
+        "group": "T6",
+        "tag": "financial",
+        "outcome": "failed"
+      },
+      {
+        "group": "T6",
+        "tag": "financial",
+        "outcome": "passed"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/logs/artifacts",
+        "status": "ok"
+      },
+      {
+        "source": "/app/solution",
+        "status": "ok"
+      },
+      {
+        "source": "/app/output",
+        "status": "ok"
+      }
+    ],
+    "files": [
+      {
+        "path": "/app/solution/solve.py",
+        "bytes": 1664
+      }
+    ],
+    "exception_type": null,
+    "exception_message": null
+  },
+  "installed_version": "aider 0.86.2",
+  "agent_env": {
+    "names": [
+      "AIDER_ANALYTICS",
+      "AIDER_ANALYTICS_DISABLE",
+      "AIDER_API_KEY_SETTINGS",
+      "AIDER_CHECK_UPDATE",
+      "AIDER_SHOW_RELEASE_NOTES",
+      "GPG_KEY",
+      "HOME",
+      "HOSTNAME",
+      "LANG",
+      "LITELLM_LOCAL_MODEL_COST_MAP",
+      "OPENAI_API_KEY",
+      "OPENAI_BASE_URL",
+      "PATH",
+      "PIP_DISABLE_PIP_VERSION_CHECK",
+      "PIP_NO_CACHE_DIR",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "SHLVL",
+      "_"
+    ],
+    "credentials": {
+      "GPG_KEY": "image_env",
+      "OPENAI_API_KEY": "dummy"
+    },
+    "endpoints": {
+      "OPENAI_BASE_URL": "http://host.docker.internal:11436/v1",
+      "AIDER_API_KEY_SETTINGS.api_base": "http://host.docker.internal:11436/v1"
+    },
+    "is_clean": true,
+    "process": [
+      "python",
+      "aider"
+    ]
+  },
+  "requests_log": "experiments/cohort/smoke/fts01a.g2.A6.requests.jsonl",
+  "requests": {
+    "n_requests": 4,
+    "by_path_status": {
+      "POST /v1/chat/completions 200": 4
+    },
+    "n_refused": 0,
+    "n_model_requests": 4,
+    "n_model_requests_ok": 4,
+    "n_with_authorization": 4,
+    "prompt_tokens_sum": 7095,
+    "prompt_tokens_max": 2691,
+    "completion_tokens_sum": 228,
+    "n_model_requests_without_usage": 1,
+    "stream_chunks_without_usage": 403,
+    "n_responses_with_thinking": 0,
+    "thinking_chars_sum": 0,
+    "n_tool_calls_in_responses": 0,
+    "model_time_s_sum": 124.1,
+    "model_time_s_max": 74.732,
+    "controls": {
+      "model": {
+        "qwen3:8b": 4
+      },
+      "reasoning_effort": {
+        "\"none\"": 4
+      },
+      "think": {
+        "\"<absent>\"": 4
+      },
+      "user_agent": {
+        "OpenAI/Python 2.20.0": 4
+      }
+    }
+  },
+  "thinking_state": "off",
+  "memory": {
+    "n_samples": 21,
+    "before": {
+      "free_share": 0.0096,
+      "reclaimable_share": 0.0599,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    "after": {
+      "free_share": 0.0095,
+      "reclaimable_share": 0.0594,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    "during_min_free_share": 0.0059,
+    "during_min_reclaimable_share": 0.0573,
+    "ollama_max_size": 6194766806,
+    "ollama_max_size_vram": 6194766806,
+    "ollama_context_length": [
+      8192
+    ],
+    "agent_container_peak_mem": "306.5MiB / 2GiB",
+    "agent_container_peak_mem_perc": 14.97
+  },
+  "memory_samples": [
+    {
+      "t_s": 0.0,
+      "phase": "before",
+      "free_share": 0.0096,
+      "reclaimable_share": 0.0599,
+      "compressed_bytes": 2918334464,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "t_s": 10.9,
+      "phase": "during",
+      "free_share": 0.0095,
+      "reclaimable_share": 0.0607,
+      "compressed_bytes": 2958950400,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "t_s": 21.1,
+      "phase": "during",
+      "free_share": 0.0095,
+      "reclaimable_share": 0.06,
+      "compressed_bytes": 2884108288,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "84.59MiB / 2GiB",
+        "MemPerc": "4.13%",
+        "CPUPerc": "53.68%"
+      }
+    },
+    {
+      "t_s": 32.7,
+      "phase": "during",
+      "free_share": 0.0081,
+      "reclaimable_share": 0.0595,
+      "compressed_bytes": 2916335616,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "210.2MiB / 2GiB",
+        "MemPerc": "10.26%",
+        "CPUPerc": "213.47%"
+      }
+    },
+    {
+      "t_s": 45.2,
+      "phase": "during",
+      "free_share": 0.0097,
+      "reclaimable_share": 0.0603,
+      "compressed_bytes": 2950119424,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "108.6MiB / 2GiB",
+        "MemPerc": "5.30%",
+        "CPUPerc": "87.78%"
+      }
+    },
+    {
+      "t_s": 56.8,
+      "phase": "during",
+      "free_share": 0.0079,
+      "reclaimable_share": 0.0593,
+      "compressed_bytes": 2884632576,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "290.2MiB / 2GiB",
+        "MemPerc": "14.17%",
+        "CPUPerc": "0.02%"
+      }
+    },
+    {
+      "t_s": 70.9,
+      "phase": "during",
+      "free_share": 0.007,
+      "reclaimable_share": 0.0593,
+      "compressed_bytes": 2880831488,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "290.2MiB / 2GiB",
+        "MemPerc": "14.17%",
+        "CPUPerc": "0.02%"
+      }
+    },
+    {
+      "t_s": 82.1,
+      "phase": "during",
+      "free_share": 0.0085,
+      "reclaimable_share": 0.0613,
+      "compressed_bytes": 2835873792,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "290.2MiB / 2GiB",
+        "MemPerc": "14.17%",
+        "CPUPerc": "0.02%"
+      }
+    },
+    {
+      "t_s": 93.3,
+      "phase": "during",
+      "free_share": 0.0059,
+      "reclaimable_share": 0.061,
+      "compressed_bytes": 2871328768,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "290.2MiB / 2GiB",
+        "MemPerc": "14.17%",
+        "CPUPerc": "0.02%"
+      }
+    },
+    {
+      "t_s": 104.5,
+      "phase": "during",
+      "free_share": 0.0092,
+      "reclaimable_share": 0.0595,
+      "compressed_bytes": 2909536256,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "292.8MiB / 2GiB",
+        "MemPerc": "14.30%",
+        "CPUPerc": "8.55%"
+      }
+    },
+    {
+      "t_s": 115.8,
+      "phase": "during",
+      "free_share": 0.0099,
+      "reclaimable_share": 0.0592,
+      "compressed_bytes": 2840985600,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "293.4MiB / 2GiB",
+        "MemPerc": "14.33%",
+        "CPUPerc": "17.81%"
+      }
+    },
+    {
+      "t_s": 127.7,
+      "phase": "during",
+      "free_share": 0.0089,
+      "reclaimable_share": 0.0602,
+      "compressed_bytes": 2883895296,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "297.5MiB / 2GiB",
+        "MemPerc": "14.53%",
+        "CPUPerc": "42.81%"
+      }
+    },
+    {
+      "t_s": 139.6,
+      "phase": "during",
+      "free_share": 0.0082,
+      "reclaimable_share": 0.0577,
+      "compressed_bytes": 2939191296,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "297.5MiB / 2GiB",
+        "MemPerc": "14.53%",
+        "CPUPerc": "0.11%"
+      }
+    },
+    {
+      "t_s": 152.6,
+      "phase": "during",
+      "free_share": 0.0114,
+      "reclaimable_share": 0.0633,
+      "compressed_bytes": 2792456192,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "306.5MiB / 2GiB",
+        "MemPerc": "14.97%",
+        "CPUPerc": "259.49%"
+      }
+    },
+    {
+      "t_s": 168.3,
+      "phase": "during",
+      "free_share": 0.0096,
+      "reclaimable_share": 0.0585,
+      "compressed_bytes": 2859794432,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "297.6MiB / 2GiB",
+        "MemPerc": "14.53%",
+        "CPUPerc": "0.00%"
+      }
+    },
+    {
+      "t_s": 181.1,
+      "phase": "during",
+      "free_share": 0.0089,
+      "reclaimable_share": 0.0573,
+      "compressed_bytes": 2748694528,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "297.9MiB / 2GiB",
+        "MemPerc": "14.54%",
+        "CPUPerc": "20.94%"
+      }
+    },
+    {
+      "t_s": 193.2,
+      "phase": "during",
+      "free_share": 0.0082,
+      "reclaimable_share": 0.0588,
+      "compressed_bytes": 2882535424,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "297.7MiB / 2GiB",
+        "MemPerc": "14.54%",
+        "CPUPerc": "101.12%"
+      }
+    },
+    {
+      "t_s": 204.7,
+      "phase": "during",
+      "free_share": 0.006,
+      "reclaimable_share": 0.0584,
+      "compressed_bytes": 2897969152,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ],
+      "docker_agent": {
+        "MemUsage": "0B / 0B",
+        "MemPerc": "0.00%",
+        "CPUPerc": "0.00%"
+      }
+    },
+    {
+      "t_s": 217.6,
+      "phase": "during",
+      "free_share": 0.0091,
+      "reclaimable_share": 0.0593,
+      "compressed_bytes": 2897084416,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "t_s": 227.9,
+      "phase": "during",
+      "free_share": 0.0091,
+      "reclaimable_share": 0.0619,
+      "compressed_bytes": 2812362752,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "t_s": 229.3,
+      "phase": "after",
+      "free_share": 0.0095,
+      "reclaimable_share": 0.0594,
+      "compressed_bytes": 2896871424,
+      "ollama_ps": [
+        {
+          "name": "qwen3:8b",
+          "size": 6194766806,
+          "size_vram": 6194766806,
+          "context_length": 8192
+        }
+      ]
+    }
+  ],
+  "containers_seen": [
+    "fts-01a__wq8sek7__env-main-1"
+  ],
+  "leftovers": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "gates": {
+    "model_requests_local": true,
+    "no_key_or_hosted_endpoint": true,
+    "thinking": "off",
+    "version_recorded": true,
+    "graded": true
+  }
+}

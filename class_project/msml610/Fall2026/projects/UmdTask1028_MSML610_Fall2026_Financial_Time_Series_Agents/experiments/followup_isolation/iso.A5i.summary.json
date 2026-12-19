@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "job_name": "iso.A5i",
+  "config": "A5i",
+  "config_file": "experiments/followup_isolation/A5i.json",
+  "task": "experiments/followup_isolation/task/net_check",
+  "started_utc": "2026-12-13T22:43:55Z",
+  "harbor_args": [
+    "run",
+    "-p",
+    "experiments/followup_isolation/task/net_check",
+    "-a",
+    "goose",
+    "-m",
+    "ollama/qwen3:8b",
+    "--base-url",
+    "http://host.docker.internal:11436",
+    "--ak",
+    "version=v1.61.1",
+    "--ak",
+    "reasoning_effort=off",
+    "--ak",
+    "context_limit=8192",
+    "--ak",
+    "skip_install=true",
+    "--ae",
+    "GOOSE_VERSION=v1.61.1",
+    "--ae",
+    "GOOSE_PROVIDER=ollama",
+    "--ae",
+    "OLLAMA_HOST=http://host.docker.internal:11436",
+    "--ae",
+    "OPENAI_API_KEY=ollama",
+    "--ae",
+    "GOOSE_TELEMETRY_ENABLED=false",
+    "--ae",
+    "GOOSE_TELEMETRY_OFF=1",
+    "-n",
+    "1"
+  ],
+  "server_version": "netcheck-stub-not-a-model",
+  "launcher_rc": 0,
+  "wall_s": 49.4,
+  "capped": {
+    "harbor_rc": 0,
+    "label": null,
+    "label_reasons": [],
+    "is_interrupted": false
+  },
+  "job": {
+    "n_trials": 1,
+    "trial_name": "net_check__YjxAviJ",
+    "agent_name": "goose",
+    "agent_version_recorded": "1.61.1",
+    "model_info": {
+      "name": "qwen3:8b",
+      "provider": "[REDACTED]"
+    },
+    "agent_result": {
+      "n_input_tokens": 2,
+      "n_output_tokens": 2,
+      "cost_usd": null
+    },
+    "times_s": {
+      "environment_setup": 2.7,
+      "agent_setup": 0.3,
+      "agent_execution": 20.5,
+      "verifier": 6.5
+    },
+    "trial_s": 32.3,
+    "rewards": {
+      "reward": 0,
+      "t1": 0,
+      "t2": 0,
+      "t3": 0,
+      "t4": 0
+    },
+    "tests": [
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T2",
+        "tag": "format",
+        "outcome": "failed"
+      },
+      {
+        "group": "T3",
+        "tag": "numeric",
+        "outcome": "failed"
+      },
+      {
+        "group": "T4",
+        "tag": "execution",
+        "outcome": "failed"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/logs/artifacts",
+        "status": "ok"
+      },
+      {
+        "source": "/app/solution",
+        "status": "ok"
+      },
+      {
+        "source": "/app/output",
+        "status": "ok"
+      }
+    ],
+    "files": [
+      {
+        "path": "/app/output/netcheck.txt",
+        "bytes": 5484
+      }
+    ],
+    "exception_type": null,
+    "exception_message": null
+  },
+  "installed_version": "1.61.1",
+  "agent_env": {
+    "names": [
+      "GOOSE_CONTEXT_LIMIT",
+      "GOOSE_MODEL",
+      "GOOSE_PROVIDER",
+      "GOOSE_TELEMETRY_ENABLED",
+      "GOOSE_TELEMETRY_OFF",
+      "GOOSE_THINKING_EFFORT",
+      "GOOSE_VERSION",
+      "GPG_KEY",
+      "HOME",
+      "HOSTNAME",
+      "LANG",
+      "OLLAMA_HOST",
+      "OPENAI_API_KEY",
+      "OPENAI_HOST",
+      "PATH",
+      "PIP_DISABLE_PIP_VERSION_CHECK",
+      "PIP_NO_CACHE_DIR",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "SHLVL",
+      "XDG_DATA_HOME",
+      "XDG_STATE_HOME",
+      "_"
+    ],
+    "credentials": {
+      "GPG_KEY": "image_env",
+      "OPENAI_API_KEY": "dummy"
+    },
+    "endpoints": {
+      "OLLAMA_HOST": "http://host.docker.internal:11436",
+      "OPENAI_HOST": "http://host.docker.internal:11436"
+    },
+    "is_clean": true,
+    "process": [
+      "goose",
+      "run"
+    ]
+  },
+  "requests_log": "experiments/followup_isolation/iso.A5i.requests.jsonl",
+  "requests": {
+    "n_requests": 4,
+    "by_path_status": {
+      "GET /v1/models/qwen3:8b 200": 1,
+      "POST /api/show 200": 1,
+      "POST /v1/chat/completions 200": 2
+    },
+    "n_refused": 0,
+    "n_model_requests": 2,
+    "n_model_requests_ok": 2,
+    "n_with_authorization": 0,
+    "prompt_tokens_sum": 2,
+    "prompt_tokens_max": 1,
+    "completion_tokens_sum": 2,
+    "n_model_requests_without_usage": 0,
+    "stream_chunks_without_usage": 0,
+    "n_responses_with_thinking": 0,
+    "thinking_chars_sum": 0,
+    "n_tool_calls_in_responses": 1,
+    "model_time_s_sum": 0.0,
+    "model_time_s_max": 0.002,
+    "controls": {
+      "model": {
+        "qwen3:8b": 2
+      },
+      "reasoning_effort": {
+        "\"none\"": 2
+      },
+      "sampling_keys": {
+        "tool_choice": 2
+      },
+      "think": {
+        "\"<absent>\"": 2
+      },
+      "user_agent": {
+        "": 2
+      }
+    }
+  },
+  "thinking_state": "off",
+  "memory": {
+    "n_samples": 6,
+    "before": {
+      "free_share": 0.0069,
+      "reclaimable_share": 0.1484,
+      "ollama_ps": []
+    },
+    "after": {
+      "free_share": 0.0069,
+      "reclaimable_share": 0.1642,
+      "ollama_ps": []
+    },
+    "during_min_free_share": 0.0056,
+    "during_min_reclaimable_share": 0.1442,
+    "ollama_max_size": null,
+    "ollama_max_size_vram": null,
+    "ollama_context_length": [],
+    "agent_container_peak_mem": "67.82MiB / 2GiB",
+    "agent_container_peak_mem_perc": 3.31
+  },
+  "memory_samples": [
+    {
+      "t_s": 0.0,
+      "phase": "before",
+      "free_share": 0.0069,
+      "reclaimable_share": 0.1484,
+      "compressed_bytes": 7125712896,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 10.3,
+      "phase": "during",
+      "free_share": 0.0082,
+      "reclaimable_share": 0.1549,
+      "compressed_bytes": 6894895104,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "67.82MiB / 2GiB",
+        "MemPerc": "3.31%",
+        "CPUPerc": "0.09%"
+      }
+    },
+    {
+      "t_s": 21.6,
+      "phase": "during",
+      "free_share": 0.0056,
+      "reclaimable_share": 0.1651,
+      "compressed_bytes": 6528614400,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "67.86MiB / 2GiB",
+        "MemPerc": "3.31%",
+        "CPUPerc": "0.10%"
+      }
+    },
+    {
+      "t_s": 32.8,
+      "phase": "during",
+      "free_share": 0.0104,
+      "reclaimable_share": 0.1442,
+      "compressed_bytes": 7248117760,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 42.8,
+      "phase": "during",
+      "free_share": 0.0065,
+      "reclaimable_share": 0.1589,
+      "compressed_bytes": 6572294144,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 49.5,
+      "phase": "after",
+      "free_share": 0.0069,
+      "reclaimable_share": 0.1642,
+      "compressed_bytes": 6521962496,
+      "ollama_ps": []
+    }
+  ],
+  "containers_seen": [
+    "net_check__yjxavij__env-main-1"
+  ],
+  "leftovers": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "gates": {
+    "model_requests_local": true,
+    "no_key_or_hosted_endpoint": true,
+    "thinking": "off",
+    "version_recorded": true,
+    "graded": true
+  }
+}

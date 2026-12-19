@@ -1,0 +1,26 @@
+import argparse
+import pandas as pd
+import os
+
+def compute_simple_returns(input_dir, output_dir):
+    # Read prices.csv
+    prices_path = os.path.join(input_dir, 'prices.csv')
+    prices_df = pd.read_csv(prices_path)
+
+    # Compute simple returns
+    prices_df['simple_return'] = prices_df['close'].pct_change()
+
+    # Handle the first row (no previous session)
+    prices_df.loc[0, 'simple_return'] = float('nan')
+
+    # Save returns.csv
+    returns_path = os.path.join(output_dir, 'returns.csv')
+    prices_df.to_csv(returns_path, index=False)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True)
+    parser.add_argument('--output_dir', required=True)
+    args = parser.parse_args()
+
+    compute_simple_returns(args.input_dir, args.output_dir)

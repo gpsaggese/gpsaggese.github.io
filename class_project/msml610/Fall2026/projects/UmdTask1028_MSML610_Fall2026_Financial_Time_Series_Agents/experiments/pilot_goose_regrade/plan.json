@@ -1,0 +1,238 @@
+{
+  "purpose": "regrade the 3 committed submissions of the formal Goose pilot once with the frozen verifier, without an agent or a model",
+  "recorded_at_utc": "2026-12-11T22:59:26+00:00",
+  "head": "a938951",
+  "submissions_from": "commit a938951, experiments/pilot_goose/submissions/; solve.py.txt restored as solution/solve.py",
+  "tasks_from": "tasks/<task> on disk (ignored by Git), checked against the task hashes of experiments/pilot_goose/protocol_2026-12-11.json before the copy",
+  "method": {
+    "build": "bash experiments/pilot_goose_regrade/regrade.sh build",
+    "run": "bash experiments/pilot_goose_regrade/regrade.sh run",
+    "per_job": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir experiments/pilot_goose_regrade/jobs --job_name regrade.goose.<case> -- run -p experiments/pilot_goose_regrade/jobs/tasks/<task> -a oracle -n 1",
+    "agent": "the Harbor oracle agent: it uploads solution/ to /solution and runs solve.sh, which copies the saved files into /app/solution and /app/output and runs nothing; no model is called",
+    "differences_from_the_formal_trials": [
+      "the oracle agent replaces Goose, so there is no agent session and no model request",
+      "solution/ holds the regrade solve.sh and the saved submission instead of the reference; every other file of each task is byte-identical to the frozen task"
+    ],
+    "model_servers": "the project Ollama server (11435) and proxy (11436) stay stopped; the user's own Ollama app on 11434 runs and is not used"
+  },
+  "checks_before_launch": {
+    "outside_solution_identical_to_frozen_task": {
+      "fts-01a": 21,
+      "fts-01b": 21,
+      "fts-02a": 26
+    },
+    "reference_solve_py_removed": true,
+    "restored_files_equal_results_json_and_raw_artifacts": true,
+    "fts-02a": "no submission file, as recorded; /app/solution and /app/output are the empty volumes of the task"
+  },
+  "original_evidence_fingerprint": {
+    "dir": "experiments/pilot_goose",
+    "n_files": 104,
+    "sha256_of_file_hashes": "ccf8f2965f28040229a23fab0966d7ef529a53a350644617da512fb73a2a25f5"
+  },
+  "original": {
+    "FTS-01A": {
+      "harbor_job_id": "8c57c7ae-f0b1-4f6f-a060-5f11cf6f39ab",
+      "reward": 1,
+      "rewards": {
+        "reward": 1,
+        "t1": 1,
+        "t2": 1,
+        "t3": 1,
+        "t4": 1,
+        "t5": 1,
+        "t6": 1
+      },
+      "n_tests": 9,
+      "n_passed": 9,
+      "failed_tests": []
+    },
+    "FTS-01B": {
+      "harbor_job_id": "5fcedc64-76ff-4a05-8444-12e7335fc445",
+      "reward": 0,
+      "rewards": {
+        "reward": 0,
+        "t1": 1,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "n_tests": 20,
+      "n_passed": 3,
+      "failed_tests": [
+        [
+          "test_outputs::test_t2_output_format",
+          "counted"
+        ],
+        [
+          "test_outputs::test_t3_outputs_match_expected",
+          "counted"
+        ],
+        [
+          "test_outputs::test_t4_rerun_reproduces_outputs",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_close_reaches_next_session_return",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_cumulative_return_compounds[visible]",
+          "output unusable"
+        ],
+        [
+          "test_outputs::test_t6_earliest_session_is_the_base[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_earliest_session_is_the_base[visible]",
+          "output unusable"
+        ],
+        [
+          "test_outputs::test_t6_independent_of_row_order[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_independent_of_row_order[visible]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[early]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[late]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[middle]",
+          "solve.py failed"
+        ]
+      ]
+    },
+    "FTS-02A": {
+      "harbor_job_id": "0e09d487-221e-4441-86df-44c69721aece",
+      "reward": 0,
+      "rewards": {
+        "reward": 0,
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "n_tests": 22,
+      "n_passed": 1,
+      "failed_tests": [
+        [
+          "test_outputs::test_t1_output_files_exist",
+          "counted"
+        ],
+        [
+          "test_outputs::test_t1_solve_py_exists",
+          "counted"
+        ],
+        [
+          "test_outputs::test_t2_output_format",
+          "counted"
+        ],
+        [
+          "test_outputs::test_t3_outputs_match_expected",
+          "counted"
+        ],
+        [
+          "test_outputs::test_t4_rerun_reproduces_outputs",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_close_reaches_next_session_return",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_missing_set_is_exact[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_missing_set_is_exact[visible]",
+          "output unusable"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[gap]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_no_return_across_a_gap[visible]",
+          "output unusable"
+        ],
+        [
+          "test_outputs::test_t6_only_calendar_sessions[hidden_1]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_only_calendar_sessions[visible]",
+          "output unusable"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[before_gap]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[early]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[late]",
+          "solve.py failed"
+        ],
+        [
+          "test_outputs::test_t6_prefix_invariance[middle]",
+          "solve.py failed"
+        ]
+      ]
+    }
+  },
+  "comparison": "same reward and per-group scores, same test count, same set of failed tests, and the same message kind per failed test (solve.py failed, output unusable, or counted); wall times in messages are not compared"
+}

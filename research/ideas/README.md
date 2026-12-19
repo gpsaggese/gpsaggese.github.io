@@ -76,6 +76,8 @@
 
 | Project name | Link | Priority | Status | Authors | GitHub Issue | Session | Result |
 | :----------- | :--- | :------- | :----- | :------ | :----------- | :------ | :----- |
+| Language_Mixing_LLM_and_Code | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Language_Mixing_LLM_and_Code.md) | high | 01.draft |  |  |  |  |
+| Unit_Testing_LLM_Skills | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Unit_Testing_LLM_Skills.md) | high | 01.draft |  |  |  |  |
 | Analysis_of_Apple_Containers | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Analysis_of_Apple_Containers.md) |  | 01.draft |  |  |  |  |
 | Benchmarking_Backtest_Overfitting_Tests | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Benchmarking_Backtest_Overfitting_Tests.md) |  | 01.draft |  |  |  |  |
 | Blog_Cross_Posting_and_Engagement_System | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Blog_Cross_Posting_and_Engagement_System.md) |  | 01.draft |  |  |  |  |
@@ -124,7 +126,6 @@
 | Intelligence_Server | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Intelligence_Server.md) |  | 01.draft |  |  |  |  |
 | Knowledge_Base_Construction_from_Papers_and_Hacker_News_for_LLMs | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Knowledge_Base_Construction_from_Papers_and_Hacker_News_for_LLMs.md) |  | 01.draft |  |  |  |  |
 | Kolmogorov_Complexity_Over_Time | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Kolmogorov_Complexity_Over_Time.md) |  | 01.draft |  |  |  |  |
-| Language_Mixing_LLM_and_Code | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Language_Mixing_LLM_and_Code.md) |  | 01.draft |  |  |  |  |
 | Lean | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Lean.md) |  | 01.draft |  |  |  |  |
 | Learned_Confidence_Scoring_for_Model_Reasoning | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learned_Confidence_Scoring_for_Model_Reasoning.md) |  | 01.draft |  |  |  |  |
 | Learned_Image_and_Video_Compression_via_Adaptive_Regions | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Learned_Image_and_Video_Compression_via_Adaptive_Regions.md) |  | 01.draft |  |  |  |  |
@@ -168,7 +169,6 @@
 | Track_Agents_in_Tmux | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Track_Agents_in_Tmux.md) |  | 01.draft |  |  |  |  |
 | Train_LLM_on_simple_language | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Train_LLM_on_simple_language.md) |  | 01.draft |  |  |  |  |
 | Tutorial_claude_agent_sdk | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Tutorial_claude_agent_sdk.md) |  | 01.draft |  |  |  |  |
-| Unit_Testing_LLM_Skills | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Unit_Testing_LLM_Skills.md) |  | 01.draft |  |  |  |  |
 | Use_agents_for_unit_test_coverage | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Use_agents_for_unit_test_coverage.md) |  | 01.draft |  |  |  |  |
 | Use_agents_to_update_repo_doc | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Use_agents_to_update_repo_doc.md) |  | 01.draft |  |  |  |  |
 | Validity_of_LLM_Agents_as_Human_Simulacra | [link](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/ideas/Validity_of_LLM_Agents_as_Human_Simulacra.md) |  | 01.draft |  |  |  |  |

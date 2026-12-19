@@ -1,0 +1,13 @@
+leader_p,trust,topology,n_eff,leader_influence,vote_R0,vote_R5,consensus,optimal_pooling
+0.7,equal,fully connected,15.00,0.067,0.9498,0.9788,0.9789,0.9789
+0.7,equal,hierarchical,11.88,0.071,0.9498,0.9546,0.9646,0.9789
+0.7,equal,hub-and-spoke,3.73,0.500,0.9498,0.8464,0.8445,0.9789
+0.7,competence,fully connected,15.00,0.067,0.9498,0.9788,0.9789,0.9789
+0.7,competence,hierarchical,11.88,0.071,0.9498,0.9546,0.9646,0.9789
+0.7,competence,hub-and-spoke,3.73,0.500,0.9498,0.8464,0.8445,0.9789
+0.9,equal,fully connected,15.00,0.067,0.9628,0.9820,0.9817,0.9904
+0.9,equal,hierarchical,11.88,0.071,0.9628,0.9602,0.9682,0.9904
+0.9,equal,hub-and-spoke,3.73,0.500,0.9628,0.9844,0.9841,0.9904
+0.9,competence,fully connected,10.14,0.239,0.9628,0.9900,0.9899,0.9904
+0.9,competence,hierarchical,7.31,0.249,0.9628,0.9657,0.9639,0.9904
+0.9,competence,hub-and-spoke,3.73,0.500,0.9628,0.9844,0.9841,0.9904

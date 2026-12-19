@@ -1,0 +1,16 @@
+import pandas as pd
+
+def main(input_dir, output_dir):
+    prices = pd.read_csv(f{input_dir}/prices.csv)
+    prices = prices.sort_values(date)
+    prices[simple_return] = prices[close]/prices[close].shift(1) - 1
+    prices[simple_return]=prices[simple_return].fillna()
+    prices.to_csv(f{output_dir}/returns.csv, index=False)
+
+if __name__ == __main__:
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument(--input_dir)
+    parser.add_argument(--output_dir)
+    args = parser.parse_args()
+    main(args.input_dir, args.output_dir)

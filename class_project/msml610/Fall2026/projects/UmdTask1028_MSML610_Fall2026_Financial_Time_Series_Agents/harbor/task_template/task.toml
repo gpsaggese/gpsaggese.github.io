@@ -1,0 +1,26 @@
+artifacts = ["/app/solution", "/app/output"]
+
+[metadata]
+case_id = "${case_id}"
+family_id = "${family_id}"${extra_metadata}
+
+[agent]
+# Harbor's default is no timeout: always set it.
+timeout_sec = 600.0
+
+[verifier]
+# Explicit, instead of inferred from [verifier.environment].
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+# The CPU and memory limits of the agent; without them the verifier has none.
+cpus = 2
+memory_mb = 2048
+${verifier_network_comment}network_mode = "${verifier_network_mode}"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+network_mode = "public"

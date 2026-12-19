@@ -1,0 +1,35 @@
+import pandas as pd
+import numpy as np
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--input_dir', type=str, required=True)
+parser.add_argument('--output_dir', type=str, required=True)
+args = parser.parse_args()
+
+# Read prices.csv
+prices_df = pd.read_csv(f'{args.input_dir}/prices.csv')
+prices_df = prices_df.sort_values('date')
+prices_df['date'] = pd.to_datetime(prices_df['date'])
+prices_df = prices_df.set_index('date')
+
+# Read params.json
+params_df = pd.read_json(f'{args.input_dir}/params.json', orient="index")
+params_df = params_df.T
+window = params_df['window'][0]
+periods_per_year = params_df['periods_per_year'][0]
+
+# Calculate returns
+returns = prices_df['close'].pct_change()
+returns = returns.dropna()
+
+# Calculate rolling volatility
+volatility = returns.rolling(window=window).std() * np.sqrt(periods_per_year)
+volatility = volatility.reset_index()
+volatility = volatility.rename(columns={'index': 'date', 0: 'rolling_vol'})
+
+# Merge with original prices dataframe to include all dates
+final_df = pd.merge(prices_df.reset_index(), volatility, on='date', how='left')
+
+# Save to output
+final_df.to_csv(f'{args.output_dir}/volatility.csv', index=False)

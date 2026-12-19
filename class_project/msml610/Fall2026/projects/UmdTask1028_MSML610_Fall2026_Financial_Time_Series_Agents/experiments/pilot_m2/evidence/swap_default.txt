@@ -1,0 +1,4 @@
+docker run --memory 2048m: Docker's default swap for a memory limit
+memory.max=2147483648 memory.swap.max=2147483648
+docker run --memory 2048m --memory-swap 2048m:
+memory.max=2147483648 memory.swap.max=0

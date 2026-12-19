@@ -1,0 +1,82 @@
+import argparse
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+def main(input_dir, output_dir):
+    # Load data
+    dataset_path = f"{input_dir}/dataset.csv"
+    params_path = f"{input_dir}/params.json"
+
+    # Read dataset
+    dataset = pd.read_csv(dataset_path)
+    params = pd.read_json(params_path, orient="index")
+
+    # Extract parameters
+    train_fraction = params.loc["train_fraction"].item()
+    ridge_alpha = params.loc["ridge_alpha"].item()
+
+    # Sort by date
+    dataset = dataset.sort_values(by="date")
+
+    # Split into training and test sets
+    n = len(dataset)
+    n_train = int(train_fraction * n)
+    train_data = dataset.iloc[:n_train]
+    test_data = dataset.iloc[n_train:] 
+
+    # Standardize features using training set statistics
+    scaler = StandardScaler()
+    scaler.fit(train_data["x1":"x5"])
+    scaled_train = scaler.transform(train_data["x1":"x5"])
+    scaled_test = scaler.transform(test_data["x1":"x5"])
+
+    # Fit ridge model
+    ridge_model = Ridge(alpha=ridge_alpha, fit_intercept=True)
+    ridge_model.fit(scaled_train, train_data["y"])
+
+    # Compute baseline prediction
+    baseline_pred = train_data["y"].mean()
+
+    # Predict on test set
+    ridge_pred = ridge_model.predict(scaled_test)
+    baseline_pred_test = np.repeat(baseline_pred, len(test_data))
+
+    # Compute metrics
+    ridge_mae = mean_absolute_error(test_data["y"], ridge_pred)
+    ridge_mse = mean_squared_error(test_data["y"], ridge_pred)
+    baseline_mae = mean_absolute_error(test_data["y"], baseline_pred_test)
+    baseline_mse = mean_squared_error(test_data["y"], baseline_pred_test)
+
+    # Prepare predictions dataframe
+    predictions = pd.DataFrame({"date": test_data["date"],
+                               "y_true": test_data["y"],
+                               "y_pred_ridge": ridge_pred,
+                               "y_pred_baseline": baseline_pred_test})
+
+    # Prepare metrics dictionary
+    metrics = {
+        "n_train": n_train,
+        "n_test": len(test_data),
+        "train_end": train_data.iloc[-1]["date"],
+        "test_start": test_data.iloc[0]["date"],
+        "ridge_mae": ridge_mae,
+        "ridge_mde": ridge_mse,
+        "baseline_mae": baseline_mae,
+        "baseline_mse": baseline_mse
+    }
+
+    # Write output files
+    predictions.to_csv(f"{output_dir}/predictions.csv", index=False)
+    metrics_json = pd.DataFrame([metrics]).to_json(orient="index")
+    with open(f"{output_dir}/metrics.json", "w") as f:
+        f.write(metrics_json)
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input_dir", required=True)
+    parser.add_argument("--output_dir", required=True)
+    args = parser.parse_args()
+    main(args.input_dir, args.output_dir)

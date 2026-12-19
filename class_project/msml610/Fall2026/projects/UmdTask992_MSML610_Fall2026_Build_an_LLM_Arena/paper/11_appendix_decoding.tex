@@ -1,0 +1,72 @@
+\FloatBarrier
+\section{Additional Results for RQ1}
+\label{sec:appendix_decoding}
+
+\begin{table*}[!htbp]
+\centering
+\small
+\begin{tabular}{l|cc|cc}
+\toprule
+\textbf{Contrast} & \textbf{Turn 1} & \textbf{Holm p} & \textbf{Turn 2} & \textbf{Holm p} \\
+\midrule
+Slope, no truncation & $-255$ \ci{-301}{-212} & 0.006 & $-299$ \ci{-341}{-259} & 0.006 \\
+Slope, \topp~0.9 & $-95$ \ci{-135}{-60} & 0.006 & $-66$ \ci{-98}{-37} & 0.006 \\
+Slope, \minp~0.1 & $+10$ \ci{-18}{+36} & 0.52 & $+15$ \ci{-13}{+43} & 0.30 \\
+\midrule
+\topp minus \minp & $-105$ \ci{-151}{-61} & 0.006 & $-82$ \ci{-124}{-40} & 0.006 \\
+No truncation minus \topp & $-159$ \ci{-212}{-110} & 0.006 & $-233$ \ci{-282}{-189} & 0.006 \\
+No truncation minus \minp & $-264$ \ci{-315}{-215} & 0.006 & $-315$ \ci{-359}{-270} & 0.006 \\
+\bottomrule
+\end{tabular}
+\caption{All six slope contrasts, in rating points per $+1.0$ of temperature,
+with 95\% bootstrap intervals and p-values adjusted with the Holm procedure over
+the six contrasts of each turn; 0.006 is the smallest attainable value.}
+\label{tab:slopes_full}
+\end{table*}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_text_measures.pdf}
+  \caption{\textbf{Effect of changing the temperature on the answers.} Share of
+  the 80 answers of each setting that reached the 1{,}024-token cap, median
+  compression ratio of the answer text, and mean answer length, for each
+  truncation rule and turn. The dotted line marks greedy decoding.}
+  \label{fig:text_measures}
+\end{figure*}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig8_ratings_turn2.pdf}
+  \caption{\textbf{Effect of changing the temperature on the second turn.}
+  Bradley-Terry ratings of the 16 main settings on the second turn of MT-Bench,
+  with 95\% bootstrap intervals that resample questions; the gray band marks
+  greedy decoding.}
+  \label{fig:ratings_turn2}
+\end{figure}
+
+Table~\ref{tab:slopes_full} lists all six slope contrasts,
+Table~\ref{tab:ratings} the ratings of the 16 main settings on both turns,
+Table~\ref{tab:gaps} the gap of each setting to greedy decoding, and Figure~\ref{fig:ratings_turn2} the second-turn ratings.
+
+\paragraph{Untruncated answers degenerate into token soup.} Without truncation,
+88\% of the first-turn answers reach the token cap at $T = 1.4$ and all of them
+do at $T = 1.8$ and $T = 2.2$ (Figure~\ref{fig:text_measures},
+Table~\ref{tab:text}). These answers are not repetition loops: their share of
+distinct word bigrams is 1.0, their compression ratio is 0.64 to 0.69 against
+0.45 for greedy decoding, and 2\% to 6\% of their characters are outside ASCII.
+Under \topp~0.9, the share of answers at the cap rises to 25\% on the first
+turn and 30\% on the second at $T = 2.2$. Under \minp~0.1, no answer reaches
+the cap at $T \geq 1.4$, and the answers keep the compression ratio (0.44 to
+0.46) and the length (240 to 258 words on average) of greedy decoding.
+
+\paragraph{Non-inferiority of \minp.} The one-sided bounds of the \minp
+settings rule out a deficit to greedy decoding larger than 11 to 62 points on
+the first turn, depending on the temperature, and larger than 33 points on the
+second; at $T = 1.8$ and $T = 2.2$ on the second turn they rule out any
+deficit (Table~\ref{tab:gaps}). The largest positive gaps, $+28$ points for
+\topp~0.9 at $T = 1.0$ on the first turn and $+39$ points for \minp~0.1 at
+$T = 2.2$ on the second, are not significant even before the correction.
+
+\input{tables/text_measures.tex}
+\input{tables/ratings.tex}
+\input{tables/gaps.tex}

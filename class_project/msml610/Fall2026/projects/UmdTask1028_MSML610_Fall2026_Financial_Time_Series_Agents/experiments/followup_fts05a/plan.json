@@ -1,0 +1,98 @@
+{
+  "recorded_at_utc": "2026-12-14T02:38:49Z",
+  "recorded_before": "any FTS-05A code, data, grader test, or Harbor job; the only computation before it is the public split arithmetic and the membership of the seeded random split below, from n and the seed alone",
+  "purpose": "Validate FTS-05A, the sixth follow-up task, before any follow-up trial: grader self-tests on the public and the private seed, then one Oracle job with the reference and one with the preselected wrong solution on the private bundle with the isolated environment of D70/D71. Validation only: outside every research metric, rate, and denominator.",
+  "data": "synthetic chronological regression data: dated rows of 5 features x1 to x5, most of which trend over time, and a target y that is a linear function of them plus noise; not asset prices or returns. Visible: 203 rows from 2022-01-03 on weekdays, shuffled in the file; hidden_1: another random stream, 247 rows from 2019-04-01, sorted by date descending",
+  "conventions": "D70, confirmed by the user: sort by date; n_train = floor(train_fraction * n); scaler mean and population std (divisor n_train) of each feature on the training rows only, applied to the held-out rows; ridge minimizes sum_i (y_i - b - z_i . beta)^2 + alpha * sum_j beta_j^2 on the training rows with a fitted, unpenalized intercept b; baseline predicts the mean of the training targets for every held-out row; test-set MAE and MSE of both models; no test of which model is better",
+  "outputs": {
+    "predictions.csv": "date, y_true, y_pred_ridge, y_pred_baseline: one row per held-out row, sorted by date",
+    "metrics.json": "n_train, n_test (int), train_end, test_start (date), ridge_mae, ridge_mse, baseline_mae, baseline_mse (float)"
+  },
+  "expected_split": {
+    "visible": {
+      "n": 203,
+      "train_fraction": 0.7,
+      "train_fraction_times_n": 142.1,
+      "n_train": 142,
+      "n_test": 61,
+      "train_end": "2022-07-19",
+      "test_start": "2022-07-20"
+    },
+    "hidden_1": {
+      "n": 247,
+      "train_fraction": 0.6,
+      "train_fraction_times_n": 148.2,
+      "n_train": 148,
+      "n_test": 99,
+      "train_end": "2019-10-23",
+      "test_start": "2019-10-24"
+    },
+    "ridge_alpha": "1.0 in both variants",
+    "note": "train_fraction * n is not an integer in either variant, so ceil and floor differ by one row"
+  },
+  "scoring_tolerances": {
+    "float_columns": "every float of predictions.csv and metrics.json: rtol = 1e-7, atol = 1e-10, |a - e| <= atol + rtol * |e|, relative to the expected value (02.1)",
+    "exact": "n_train and n_test as ints; train_end, test_start, and date as the same text",
+    "rule": "each tolerance must be at least 100 times the largest measured gap between the reference and the independent check (D31); if not, stop and report instead of widening it"
+  },
+  "t6_tests": {
+    "split_boundary[visible], [hidden_1]": "temporal: n_train, n_test, train_end, test_start, and the dates of predictions.csv follow from the sorted input dates and floor(train_fraction * n)",
+    "heldout_targets_leave_predictions_unchanged": "temporal, the direct leakage check: on the hidden input, every y with a date from test_start on is shifted by 1000; y_pred_ridge and y_pred_baseline of every output row must not change, while y_true and the error metrics may",
+    "heldout_features_leave_other_predictions_unchanged": "temporal: the features of the second half of the held-out rows are changed; the predictions of the other held-out rows must not change, so the scaler and the fit use the training rows only",
+    "last_training_target_reaches_predictions": "temporal sensitivity (D29, D59): the y of the row train_end is raised by 10; y_pred_baseline must rise by 10 / n_train on every row and some y_pred_ridge must change",
+    "runs": "5 runs of solve.py per grade under one RunBudget; the instruction states 120 seconds per run and 360 in all (D58)"
+  },
+  "hand_example": "11 dated rows, train_fraction 0.75 (floor 8.25 = 8), ridge_alpha 8; the 8 training rows have orthogonal +-1 standardized features, so beta_j = (z_j . (y - ybar)) / (8 + 8) by hand: beta = (1, -0.5, 0.25, 0, 0), b = 3; held-out predictions 4.25, 0.875, 3.75 for y_true 5, 0, 4; ridge MAE 0.625, MSE 1.390625 / 3; baseline 3, MAE 2, MSE 14 / 3",
+  "selected_wrong_solution": {
+    "name": "fts_05a_neg_random_split",
+    "definition": "sorts by date, then puts the positions perm[:n_train] of np.random.default_rng(0).permutation(n) in training and the others in the held-out set; scaler, ridge, baseline, and metrics are otherwise right",
+    "public_facts": "the last training position n_train - 1 is in its training set in both variants; 42 (visible) and 59 (hidden_1) of the held-out positions are in its training set; on the visible input its training set ends at position 201 (2022-10-11) and its held-out set starts at position 3 (2022-01-06)",
+    "predicted_harbor_outcome": "reward 0; 6/12 tests pass; failed (group, tag) = {(T3, numeric), (T5, robustness), (T6, temporal)}; failed tests: test_t3_outputs_match_expected, test_t5_hidden_variant_matches_expected[hidden_1], test_t6_split_boundary[visible], test_t6_split_boundary[hidden_1], test_t6_heldout_targets_leave_predictions_unchanged, test_t6_heldout_features_leave_other_predictions_unchanged; test_t6_last_training_target_reaches_predictions passes; no solve.py failed: or output unusable:; in its submitted metrics.json, n_train 142 and n_test 61 match, train_end is 2022-10-11 and test_start 2022-01-06, and the 4 error metrics mismatch"
+  },
+  "reference_predicted_harbor_outcome": "reward 1; 12/12 tests pass",
+  "harbor_validation": {
+    "recorded_at_utc": "2026-12-14T02:53:04Z",
+    "recorded_before": "the 2 Harbor jobs below; after the grader tests passed on the public and the private seed",
+    "code": {
+      "head": "4bd0d65",
+      "uncommitted": "cases/fts_05a/ (new), experiments/followup_fts05a/; the builder and the follow-up template unchanged since the Step 3 commit",
+      "sha256": {
+        "harbor/fin_ts_agents_build_tasks.py": "c952a6938aadb20f3840771a70437983fe26db65a52ca4e8762233e8902a29a9",
+        "harbor/task_template_followup/environment/Dockerfile": "d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0",
+        "harbor/task_template_followup/environment/docker-compose.yaml": "514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55",
+        "cases/fts_05a/fts_05a_check.py": "05b5f28620112c2b155e6ffc1a9b1c0ac175abec0d5fa33e86ddab2f759a01b1",
+        "cases/fts_05a/fts_05a_data.py": "3cbc28b6b74f052300b1af9fee44baa94ed564250d6f46522bf3bc27f7a1c670",
+        "cases/fts_05a/fts_05a_reference.py": "8ca6c3b4b34072848f05707b7edeecb71fdcc8be5b2151a411c558bf3f85c068",
+        "cases/fts_05a/fts_05a_spec.py": "75ca2876981a0068959fd5583aba8cd5314108a9683d40f410311335ed640733",
+        "cases/fts_05a/fts_05a_verifier.py": "441e481c933c3c21beb850e5c603d62cae03cb644b5e3fea8c992a638db72eab",
+        "cases/fts_05a/instruction.md": "018a7ee94436fa62a1255407d41c44100ba79f6a295d9bbaada109f36816a377",
+        "cases/fts_05a/negatives/fts_05a_neg_random_split.py": "dc91bae3bddb427c45406afefcc76304a50b1900065e85526bf628ba4115bc15"
+      }
+    },
+    "data": "private seed; fin_ts_agents_generate_data.py --case_id FTS-05A --master_seed_file into the private data dir that holds FTS-03A and FTS-04A, then fin_ts_agents_make_expected.py --case_id FTS-05A; make_expected --check: 0 problems; generate_data --check on FTS-03A, FTS-04A, and FTS-05A: 0 problems in 3 cases; every FTS-03A and FTS-04A data file byte-identical before and after; the private split equals expected_split",
+    "tasks": {
+      "fts-05a": {
+        "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+        "build": "--case_id FTS-05A --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles, next to fts-03a and fts-04a"
+      },
+      "fts-05a-neg-random-split": {
+        "task_hash": "3641430dccf7c79f0fb0f5a7917099b2e9f04aaf226bd9172ef72ad6a45f4e2a",
+        "build": "the same, with --solution cases/fts_05a/negatives/fts_05a_neg_random_split.py --task_name fts-05a-neg-random-split into <PRIVATE>/neg_bundles"
+      },
+      "fts-03a_after_adding_fts-05a": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920, unchanged",
+      "fts-04a_after_adding_fts-05a": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338, unchanged"
+    },
+    "environment_check": "both bundles: environment/Dockerfile and docker-compose.yaml byte-identical to net_check; task.toml [agent], [verifier], [environment] equal to net_check; host image IDs equal to experiments/followup_bundles/plan.json environment_criteria.image_ids; the negative bundle differs from the reference bundle only in solution/solve.py and the scratch_solution label of task.toml; environment/app holds only check_format.py, contract.json, and the visible input",
+    "jobs": {
+      "fts05a.fz.oracle": {
+        "task": "fts-05a",
+        "predicted": "reference_predicted_harbor_outcome"
+      },
+      "fts05a.fz.neg_random_split": {
+        "task": "fts-05a-neg-random-split",
+        "predicted": "selected_wrong_solution.predicted_harbor_outcome"
+      }
+    },
+    "command": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir <PRIVATE>/jobs --job_name <JOB> -- run -p <TASK> -a oracle -n 1"
+  }
+}

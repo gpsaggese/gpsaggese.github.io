@@ -68,7 +68,7 @@ Applies only in config B4. For each sentence in the answer:
 0. **What counts as the cited source.** The record's own text, in windows of 3 sentences, plus its title and date, which are also what the model was shown. The title and date are added as extra passages (the header alone, and the header with the first window), never prefixed to the existing ones. A prefix lowered some scores on the real evaluation, and an extra passage can only raise the best score, so nothing supported before can stop being supported. Without this, a sentence about a date or title could never pass.
 1. **ID check.** Every cited ID must be in the context. A sentence with no citation fails, except a lead-in of up to two words such as "Yes.", which stays with the next claim (*added during the build*).
 2. **Entailment.** Split the cited sources into windows of 3 sentences. Using `cross-encoder/nli-MiniLM2-L6-H768`, run each window as premise and the sentence (citations removed) as hypothesis. `entailment` is the highest score across windows.
-3. A sentence is `supported` if the ID check passes and `entailment` ≥ `NLI_THRESHOLD` (default 0.5).
+3. A sentence is `supported` if the ID check passes and `entailment` ≥ `NLI_THRESHOLD` (default 0.3; the historical evaluation used 0.5).
 
 The model runs locally on CPU. The label order is read from the model's config and never assumed.
 

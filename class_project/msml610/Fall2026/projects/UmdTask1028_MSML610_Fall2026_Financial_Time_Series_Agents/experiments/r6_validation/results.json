@@ -1,0 +1,485 @@
+{
+  "plan": "plan.json",
+  "jobs": [
+    {
+      "job_name": "fts01a.r6.oracle",
+      "case_id": "FTS-01A",
+      "kind": "oracle",
+      "task_path": "tasks/fts-01a",
+      "task_hash": "dd6ba16d57bb974b471e2e3ef9643ecfd438801e36912b5b6124558ec80ae32d",
+      "expected": {
+        "reward": 1,
+        "failed_group_tags": [],
+        "all_tests_passed": true
+      },
+      "launcher": {
+        "harbor_rc": 0,
+        "is_finished_at_null": false,
+        "is_interrupted": false,
+        "label": null,
+        "errors": []
+      },
+      "harbor_job_id": "a2fed9a5-ebd0-449a-9be3-c28229b7758e",
+      "started_at": "2026-12-11T15:00:16.796415",
+      "finished_at": "2026-12-11T15:00:28.772474",
+      "n_trials": 1,
+      "trial_name": "fts-01a__EmFzFA7",
+      "harbor_task_checksum": "77168a71099c739e5c845d920beaec2c7a2a6fc769fe9d79aeb8c6118a4593ca",
+      "exception": null,
+      "rewards": {
+        "reward": 1,
+        "t1": 1,
+        "t2": 1,
+        "t3": 1,
+        "t4": 1,
+        "t5": 1,
+        "t6": 1
+      },
+      "reward_json": "experiments/r6_validation/jobs/fts01a.r6.oracle/fts-01a__EmFzFA7/verifier/reward.json",
+      "n_tests": 9,
+      "n_passed": 9,
+      "failed_group_tags": [],
+      "failed_tests": [],
+      "observed_reward": 1,
+      "checks": {
+        "finished": true,
+        "reward_1": true,
+        "all_passed": true
+      },
+      "verdict": "validated"
+    },
+    {
+      "job_name": "fts01a.r6.neg_first_row_zero",
+      "case_id": "FTS-01A",
+      "kind": "negative",
+      "task_path": "experiments/r6_validation/jobs/neg_tasks/fts_01a/fts_01a_neg_first_row_zero",
+      "task_hash": "9f25bfa23c7dc3db44007abbf7eadb4c2a08235aa178448142102a50568aa9c7",
+      "expected": {
+        "reward": 0,
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_group_tags_source": "_NEGATIVES[\"first_row_zero\"] in cases/fts_01a/test_fts_01a_grader.py",
+        "intended_test": "test_t6_first_row_empty_and_kept",
+        "intended_test_outcome": "fails on every variant with a counted message: neither solve.py failed: nor output unusable:"
+      },
+      "launcher": {
+        "harbor_rc": 0,
+        "is_finished_at_null": false,
+        "is_interrupted": false,
+        "label": null,
+        "errors": []
+      },
+      "harbor_job_id": "54f75c30-a5d2-4f03-8654-a1ae84dcf286",
+      "started_at": "2026-12-11T15:00:43.282948",
+      "finished_at": "2026-12-11T15:00:55.435213",
+      "n_trials": 1,
+      "trial_name": "fts_01a_neg_first_row_zero__mFwTrhe",
+      "harbor_task_checksum": "739d82f1952ce3c151761daab8353394065988c9a21aff6018292138786a00c0",
+      "exception": null,
+      "rewards": {
+        "reward": 0,
+        "t1": 1,
+        "t2": 1,
+        "t3": 0,
+        "t4": 1,
+        "t5": 0,
+        "t6": 0
+      },
+      "reward_json": "experiments/r6_validation/jobs/fts01a.r6.neg_first_row_zero/fts_01a_neg_first_row_zero__mFwTrhe/verifier/reward.json",
+      "n_tests": 9,
+      "n_passed": 5,
+      "failed_group_tags": [
+        [
+          "T3",
+          "numeric"
+        ],
+        [
+          "T5",
+          "robustness"
+        ],
+        [
+          "T6",
+          "financial"
+        ]
+      ],
+      "failed_tests": [
+        {
+          "name": "test_outputs::test_t3_outputs_match_expected",
+          "group": "T3",
+          "tag": "numeric",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "group": "T5",
+          "tag": "robustness",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "label": "counted"
+        }
+      ],
+      "observed_reward": 0,
+      "intended_test_results": [
+        {
+          "name": "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+          "label": "counted"
+        }
+      ],
+      "checks": {
+        "finished": true,
+        "reward_0": true,
+        "no_error_or_run_failure": true,
+        "no_unusable_label": true,
+        "failed_set_as_expected": true,
+        "intended_test_fails_counted_on_every_variant": true
+      },
+      "verdict": "validated"
+    },
+    {
+      "job_name": "fts01b.r6.oracle",
+      "case_id": "FTS-01B",
+      "kind": "oracle",
+      "task_path": "tasks/fts-01b",
+      "task_hash": "46c384eb20105b8c8751fa8a32ff1c1d68f71b855b7353a119a653995d07ff20",
+      "expected": {
+        "reward": 1,
+        "failed_group_tags": [],
+        "all_tests_passed": true
+      },
+      "launcher": {
+        "harbor_rc": 0,
+        "is_finished_at_null": false,
+        "is_interrupted": false,
+        "label": null,
+        "errors": []
+      },
+      "harbor_job_id": "b00d8c7c-7417-4d25-ae1c-8a107fb57d6e",
+      "started_at": "2026-12-11T15:00:58.037025",
+      "finished_at": "2026-12-11T15:01:10.349740",
+      "n_trials": 1,
+      "trial_name": "fts-01b__LpMQvXu",
+      "harbor_task_checksum": "b4a8ca6100bcbeaa93c670cb50448bc263a4e00244679a77c367dc032bc66081",
+      "exception": null,
+      "rewards": {
+        "reward": 1,
+        "t1": 1,
+        "t2": 1,
+        "t3": 1,
+        "t4": 1,
+        "t5": 1,
+        "t6": 1
+      },
+      "reward_json": "experiments/r6_validation/jobs/fts01b.r6.oracle/fts-01b__LpMQvXu/verifier/reward.json",
+      "n_tests": 20,
+      "n_passed": 20,
+      "failed_group_tags": [],
+      "failed_tests": [],
+      "observed_reward": 1,
+      "checks": {
+        "finished": true,
+        "reward_1": true,
+        "all_passed": true
+      },
+      "verdict": "validated"
+    },
+    {
+      "job_name": "fts01b.r6.neg_cumsum",
+      "case_id": "FTS-01B",
+      "kind": "negative",
+      "task_path": "experiments/r6_validation/jobs/neg_tasks/fts_01b/fts_01b_neg_cumsum",
+      "task_hash": "fbe90988bafcfbed41a76bab7965f2f164eb60e3bdbd408c858cec5f41b38e68",
+      "expected": {
+        "reward": 0,
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_group_tags_source": "_NEGATIVES[\"cumsum\"] in cases/fts_01b/test_fts_01b_grader.py",
+        "intended_test": "test_t6_cumulative_return_compounds",
+        "intended_test_outcome": "fails on every variant with a counted message: neither solve.py failed: nor output unusable:"
+      },
+      "launcher": {
+        "harbor_rc": 0,
+        "is_finished_at_null": false,
+        "is_interrupted": false,
+        "label": null,
+        "errors": []
+      },
+      "harbor_job_id": "6a88db8c-efbe-4053-9866-c64cfd6846ce",
+      "started_at": "2026-12-11T15:01:13.103837",
+      "finished_at": "2026-12-11T15:01:24.737401",
+      "n_trials": 1,
+      "trial_name": "fts_01b_neg_cumsum__dus6jSx",
+      "harbor_task_checksum": "0d807d4eccf9dac59e885eaa9d708a3577474adbc5e5e34162360829abe0adb1",
+      "exception": null,
+      "rewards": {
+        "reward": 0,
+        "t1": 1,
+        "t2": 1,
+        "t3": 0,
+        "t4": 1,
+        "t5": 0,
+        "t6": 0
+      },
+      "reward_json": "experiments/r6_validation/jobs/fts01b.r6.neg_cumsum/fts_01b_neg_cumsum__dus6jSx/verifier/reward.json",
+      "n_tests": 20,
+      "n_passed": 16,
+      "failed_group_tags": [
+        [
+          "T3",
+          "numeric"
+        ],
+        [
+          "T5",
+          "robustness"
+        ],
+        [
+          "T6",
+          "financial"
+        ]
+      ],
+      "failed_tests": [
+        {
+          "name": "test_outputs::test_t3_outputs_match_expected",
+          "group": "T3",
+          "tag": "numeric",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "group": "T5",
+          "tag": "robustness",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_cumulative_return_compounds[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "label": "counted"
+        }
+      ],
+      "observed_reward": 0,
+      "intended_test_results": [
+        {
+          "name": "test_outputs::test_t6_cumulative_return_compounds[visible]",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+          "label": "counted"
+        }
+      ],
+      "checks": {
+        "finished": true,
+        "reward_0": true,
+        "no_error_or_run_failure": true,
+        "no_unusable_label": true,
+        "failed_set_as_expected": true,
+        "intended_test_fails_counted_on_every_variant": true
+      },
+      "verdict": "validated"
+    },
+    {
+      "job_name": "fts02a.r6.oracle",
+      "case_id": "FTS-02A",
+      "kind": "oracle",
+      "task_path": "tasks/fts-02a",
+      "task_hash": "173a9fdadc4118035de7be1b01f1b0ea99a0aab03fb7449cb9dcb283392e1eb7",
+      "expected": {
+        "reward": 1,
+        "failed_group_tags": [],
+        "all_tests_passed": true
+      },
+      "launcher": {
+        "harbor_rc": 0,
+        "is_finished_at_null": false,
+        "is_interrupted": false,
+        "label": null,
+        "errors": []
+      },
+      "harbor_job_id": "fdd78c40-15af-4ac7-abcb-d8c43b5c25fa",
+      "started_at": "2026-12-11T15:01:27.245801",
+      "finished_at": "2026-12-11T15:01:39.383912",
+      "n_trials": 1,
+      "trial_name": "fts-02a__6UVWpsd",
+      "harbor_task_checksum": "064f099f0f02f37c1917ec368c45901c9d6eef34bb4ded99a59fc053dd653832",
+      "exception": null,
+      "rewards": {
+        "reward": 1,
+        "t1": 1,
+        "t2": 1,
+        "t3": 1,
+        "t4": 1,
+        "t5": 1,
+        "t6": 1
+      },
+      "reward_json": "experiments/r6_validation/jobs/fts02a.r6.oracle/fts-02a__6UVWpsd/verifier/reward.json",
+      "n_tests": 22,
+      "n_passed": 22,
+      "failed_group_tags": [],
+      "failed_tests": [],
+      "observed_reward": 1,
+      "checks": {
+        "finished": true,
+        "reward_1": true,
+        "all_passed": true
+      },
+      "verdict": "validated"
+    },
+    {
+      "job_name": "fts02a.r6.neg_forward_filled",
+      "case_id": "FTS-02A",
+      "kind": "negative",
+      "task_path": "experiments/r6_validation/jobs/neg_tasks/fts_02a/fts_02a_neg_forward_filled",
+      "task_hash": "c9b463dc928dcd4b4708dabd605a7bff66c1e72efc013dad4fb4713097fa020f",
+      "expected": {
+        "reward": 0,
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_group_tags_source": "_NEGATIVES[\"forward_filled\"] in cases/fts_02a/test_fts_02a_grader.py",
+        "intended_test": "test_t6_no_return_across_a_gap",
+        "intended_test_outcome": "fails on every variant with a counted message: neither solve.py failed: nor output unusable:"
+      },
+      "launcher": {
+        "harbor_rc": 0,
+        "is_finished_at_null": false,
+        "is_interrupted": false,
+        "label": null,
+        "errors": []
+      },
+      "harbor_job_id": "3ba493b7-252d-4ef3-9536-50a345158c4f",
+      "started_at": "2026-12-11T15:01:42.183567",
+      "finished_at": "2026-12-11T15:01:54.625238",
+      "n_trials": 1,
+      "trial_name": "fts_02a_neg_forward_filled__CVPitne",
+      "harbor_task_checksum": "6e10782b4d9be378e40d0ca7bed779cc48a78cf82b36783f1811918f5ce3d3a9",
+      "exception": null,
+      "rewards": {
+        "reward": 0,
+        "t1": 1,
+        "t2": 1,
+        "t3": 0,
+        "t4": 1,
+        "t5": 0,
+        "t6": 0
+      },
+      "reward_json": "experiments/r6_validation/jobs/fts02a.r6.neg_forward_filled/fts_02a_neg_forward_filled__CVPitne/verifier/reward.json",
+      "n_tests": 22,
+      "n_passed": 18,
+      "failed_group_tags": [
+        [
+          "T3",
+          "numeric"
+        ],
+        [
+          "T5",
+          "robustness"
+        ],
+        [
+          "T6",
+          "financial"
+        ]
+      ],
+      "failed_tests": [
+        {
+          "name": "test_outputs::test_t3_outputs_match_expected",
+          "group": "T3",
+          "tag": "numeric",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "group": "T5",
+          "tag": "robustness",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_no_return_across_a_gap[visible]",
+          "group": "T6",
+          "tag": "financial",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+          "group": "T6",
+          "tag": "financial",
+          "label": "counted"
+        }
+      ],
+      "observed_reward": 0,
+      "intended_test_results": [
+        {
+          "name": "test_outputs::test_t6_no_return_across_a_gap[visible]",
+          "label": "counted"
+        },
+        {
+          "name": "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+          "label": "counted"
+        }
+      ],
+      "checks": {
+        "finished": true,
+        "reward_0": true,
+        "no_error_or_run_failure": true,
+        "no_unusable_label": true,
+        "failed_set_as_expected": true,
+        "intended_test_fails_counted_on_every_variant": true
+      },
+      "verdict": "validated"
+    }
+  ]
+}

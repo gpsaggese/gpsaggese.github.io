@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analysis import _fit_clustered, run_analysis
+from src.analysis import _fit_clustered, run_analysis
 
 
 def test_clustered_fit_and_probability_scale_report(model_sample, capsys):

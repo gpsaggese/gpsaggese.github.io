@@ -69,7 +69,7 @@ Four ideas up front make every task fall into place and make the tutorial defens
 7. **Video recording (10–20 min)** — uploaded to the course Google Drive (see §10).
 8. **`version.log`** — auto-generated build record for reproducibility.
 9. **Paired `.py` files** (via `jupytext`) for each notebook, so the code lints and runs end-to-end headless (see §8).
-10. **Blog post** — required for tutorials since Dec 5 2026 (`class_project/README.md`, "Final Submission" → "Blog"): a short pointer to the tutorial, describing Nevergrad and linking the notebooks and README without repeating them. Saved in the project directory, from `website/docs/blog/posts/draft.blog_template.md`, following `.claude/skills/blog.rules.md` (ticket `M8-4`).
+10. **Blog post** — required for tutorials since Dec 5 2026 (`class_project/README.md`, "Final Submission" → "Blog"): a short pointer to the tutorial, describing Nevergrad and linking the notebooks and README without repeating them. Saved in the project directory, from `website/docs/blog/posts/draft.blog_template.md`, following `.claude/skills/blog.rules.md` (ticket `M8-3`).
 
 ---
 
@@ -316,7 +316,7 @@ The spec defines three high-level milestones — **M1** (container + data + base
 | Mon Dec 14 | M5-1 selection; M5-2 metrics; M5-3 figures; M5-4 buy-and-hold benchmark *(stretch)* | Per-fold OOS table vs baselines and benchmark; both figures |
 | Tue Dec 15 | M6-1 sweep (runs in the background); M6-2 table/figure and interpretation; M6-3 weight sensitivity *(stretch)* | Robustness table/figure |
 | Wed Dec 16 | M7-1 CVaR bonus; M7-2 drawdown as a third objective; M7-3 example notebook end-to-end (**spec Milestone 3**); M7-4 README begun | Example notebook runs top-to-bottom; both bonuses interpreted |
-| Thu Dec 17 | M8-1 notebook polish; M8-2 README with the results narrative (M8-3 folded in on Dec 17); M8-4 blog; content frozen; M9-1 final verification, including the upstream template re-check | Content frozen; DoD checklist green |
+| Thu Dec 17 | M8-1 notebook polish; M8-2 README with the results narrative (the narrative report folded in on Dec 17); M8-3 blog; content frozen; M9-1 final verification, including the upstream template re-check | Content frozen; DoD checklist green |
 | Fri Dec 18 | M9-2 record the video (morning); M9-3 final PR out of draft and video upload (by mid-afternoon). The rest of the day, until 11:59 PM ET, is buffer | Final PR submitted + video in Google Drive |
 
 **Milestone checklist:**

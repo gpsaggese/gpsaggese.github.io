@@ -1,0 +1,55 @@
+{
+  "cases": {
+    "FTS-01A": {
+      "hidden_1": {
+        "returns.csv": {
+          "rows": 400,
+          "sha256": "7bb1871c89267b8d83a788cbda02a75c0995600e3cf6b1f4841332ebb3395d54"
+        }
+      },
+      "visible": {
+        "returns.csv": {
+          "rows": 260,
+          "sha256": "cbe7e24ba6c169a018eab0069a73807b5a77c31698c153467fa533ed5aa5e7de"
+        }
+      }
+    },
+    "FTS-01B": {
+      "hidden_1": {
+        "returns.csv": {
+          "rows": 317,
+          "sha256": "e51f386f2398507c793ca732ed55237dda25aececa46c5c202faf389e8a2c663"
+        }
+      },
+      "visible": {
+        "returns.csv": {
+          "rows": 250,
+          "sha256": "953a401fdb5ce24aba7b6abe75e9c91dcfdfc1fe93ca3bd35a025ef02401fd00"
+        }
+      }
+    },
+    "FTS-02A": {
+      "hidden_1": {
+        "missing_sessions.csv": {
+          "rows": 6,
+          "sha256": "58603e026782145265be6ac8df7b04fd51526d9510913e3ee02711e8d23cd54e"
+        },
+        "returns.csv": {
+          "rows": 300,
+          "sha256": "e74296e3b17497cec34ae5e0f461f83eb2804ae4a96fddab06ce569ebd8d30aa"
+        }
+      },
+      "visible": {
+        "missing_sessions.csv": {
+          "rows": 4,
+          "sha256": "699cf6d7dfefe571f30473e796842cf7b1e6d3d16e2764f5dddca58de2ba0299"
+        },
+        "returns.csv": {
+          "rows": 260,
+          "sha256": "fb34a3a847fb3789cd3ad91f41f1ecafd8a2ca9bda2789a74d3cadc1e0dfed8b"
+        }
+      }
+    }
+  },
+  "schema_version": 1
+}

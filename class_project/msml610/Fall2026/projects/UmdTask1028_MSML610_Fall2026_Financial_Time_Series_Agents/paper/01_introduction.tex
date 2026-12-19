@@ -1,0 +1,56 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Introduction}
+\label{sec:introduction}
+A script can calculate every daily return correctly and still fail the analyst who
+requested it. In a preliminary comparison, the Goose coding agent produced all 259 comparable returns
+correctly on one visible input. It also retained a price column that the file
+specification excluded. The output failed the format check. An analyst reading the
+column could use the numbers, while a downstream program expecting the agreed columns
+could reject the file. A single pass or fail score cannot convey both
+observations~\cite{project}.
+
+Financial series introduce another difficulty. Whether an observation may enter a
+calculation depends on when the result is needed. An average that includes today's
+closing price is legitimate in a report produced after the close. The same average leaks
+information if it is supplied to a predictor that was due yesterday. A file can meet
+every formatting requirement and still encode information that would have been
+unavailable at prediction time.
+
+These examples motivate a benchmark that asks an autonomous agent to deliver a working
+analysis. An agent framework connects a language model to tools for reading files, writing code
+and running commands. We compare Goose, OpenCode and OpenHands using the same model.
+Each agent receives a task description and data files. It must write a Python
+program and produce the requested outputs. A separate verifier evaluates the delivered
+files and executes the program again on new inputs. Diagnostic checks examine the
+portions of the output that remain interpretable when a mandatory check fails.
+
+% ============================================================================
+\subsection{Research questions}
+\label{sec:questions}
+The protocol specified before data collection grouped the study around task completion, framework comparison and
+repeatability~\cite{protocol}. The following five questions organize the analysis. They
+separate task and failure breakdowns from the overall result and distinguish repeat
+attempts from regrading.
+
+\begin{itemize}
+\item \textbf{RQ1. Task completion.} How often do agents satisfy every mandatory requirement?
+\item \textbf{RQ2. Task variation.} How do observed outcomes vary across financial task families?
+\item \textbf{RQ3. Failure patterns.} Which failures occur, and how often can the financial calculations still be assessed?
+\item \textbf{RQ4. Framework comparison.} How do the tested configurations differ when they share the language model and task inputs?
+\item \textbf{RQ5. Reliability.} How often does success repeat, and how often does regrading a saved submission preserve its result?
+\end{itemize}
+
+% ============================================================================
+\subsection{Contributions}
+\label{sec:contributions}
+The study contributes an eight-task benchmark with executable checks for financial
+conventions. It pairs an all-requirements score with diagnostic measures that report how
+much evidence each calculation uses. The main comparison includes two attempts per
+framework and task. A separate release supports reconstruction of the task inputs and
+verification of saved submissions without further model inference~\cite{release}.
+
+The main finding concerns a limit on what can be inferred from failures. Only ten of 48
+trials produced values that could be checked against the reference for the supplied data. For the other 38, a low completion rate
+provides little evidence about the calculations the agents might have performed if they
+had delivered usable files.

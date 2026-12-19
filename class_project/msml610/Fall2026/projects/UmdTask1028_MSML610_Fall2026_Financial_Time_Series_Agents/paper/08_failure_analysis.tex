@@ -1,0 +1,146 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Failure Analysis}
+\label{sec:failure_analysis}
+% ============================================================================
+\subsection{Primary labels and overlapping errors}
+\label{sec:priority}
+The diagnostic collector assigns one primary failure label by a fixed precedence rule
+and retains the other applicable labels. The primary label does not identify the
+earliest event in a trace or establish the cause of failure. Figure~\ref{fig:failures}
+gives the resulting partition.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/paper/figs/failures.pdf}
+  \caption{Primary outcome counts in 16 trials per configuration. Each trial contributes once. A timeout here indicates incomplete work at the deadline.}
+  \label{fig:failures}
+\end{figure}
+
+Among 46 failed trials, 16 received the no-submission label, 14 a violation of the output requirements and
+14 a timeout with an incomplete submission. These three categories accounted for 44 of
+46 failures (95.65\%). The remaining two received a primary numerical error label. A
+limited opportunity to observe numerical errors is one explanation for their low count.
+
+The multiple-label counts in Table~\ref{tab:errors} show how the classification changes
+when overlapping errors are retained. For example, six trials had numerical error
+labels. Four of those six had a different primary label. The timeout failure label
+applied to 14 incomplete submissions, whereas the runtime measure counted all 18 agents
+reaching the limit.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Nonzero failure-label counts with multiple labels allowed per trial.}
+\label{tab:errors}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Label & Goose & OpenCode & OpenHands & Total\\
+\midrule
+No submission & 7&9&8&24\\
+Output requirement violation &9&5&6&20\\
+Timeout with incomplete work &5&8&1&14\\
+Execution error &4&2&4&10\\
+Numerical error &3&1&2&6\\
+Temporal leakage &0&1&1&2\\
+Financial methodology error &0&1&0&1\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{samepage}
+
+On the data cleaning and exploration task, the primary label was no submission in five trials and a timeout in the
+sixth. None produced a strict pass. These outcomes offer little evidence about the
+ability to identify extreme returns after deduplication. A different limitation applies
+to temporal correctness. Only three trials across the entire matrix met the eligibility
+criteria. One passed all temporal checks. No Goose trial was eligible, so assigning
+Goose a temporal score of zero would misrepresent the evidence.
+
+% ============================================================================
+\subsection{Case studies of agent successes and failures}
+\label{sec:case_studies}
+\textbf{Correct daily returns in an invalid file.}
+In Experiment 1, Goose received a dated series of closing prices. The task was to
+retain each trading date, leave the first return blank and report the fractional
+change from the previous close. Table~\ref{tab:daily_audit} compares the required
+output with the saved file. The task description is summarized here. The counts
+come from the
+\href{https://github.com/RushilJoshi07/gpsaggese.github.io/tree/b592cb63fd2302e8144761da8ac0ec55805b9c16/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/experiments/followup_regrade}{Experiment 1 regrade record}.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Daily returns submitted by Goose in Experiment 1. The numerical comparison uses only the data supplied to the agent.}
+\label{tab:daily_audit}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Check & Expected & Observed\\
+\midrule
+Output fields & \texttt{date}, \texttt{simple\_return} & Both fields plus \texttt{close}\\
+Dates & 260 dates in order & All 260 aligned in order\\
+First return & Blank & Blank\\
+Remaining returns & 259 defined values & All 259 matched exactly\\
+Formal outcome & All nine checks required & Three passed and six failed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{samepage}
+
+The final script reproduced the extra price column when the verifier ran it again.
+All six failed checks reported that same problem. The unseen input also failed the
+format check, so its numerical accuracy remains unknown. Counting six distinct
+mathematical mistakes here would misrepresent a single formatting error.
+
+\textbf{An output that the final program could not reproduce.}
+In a separate Experiment 1 task, Goose supplied a list of missing trading sessions
+and a file of returns. The list of missing dates matched the reference on the
+supplied input. The final script stopped with a Python \texttt{NameError} when the
+verifier tried to run it again. The correct list survived in the output folder,
+but the saved program could not regenerate it. Only four of 22 checks passed.
+These two examples are outside the 48 trials in Experiment 2.
+
+\textbf{Different outcomes on repeated attempts.}
+In Experiment 2, OpenHands passed all nine rolling volatility checks on its first
+attempt. The second attempt passed three. The primary failure concerned the output
+format. We cannot infer from that label that the agent chose the wrong volatility
+formula. OpenCode showed the opposite pattern on cumulative returns. Its first
+attempt passed 11 of 20 checks and had a numerical error as its primary failure.
+Its second passed all 20. The timing of that second submission matters for how we
+interpret the result.
+
+% ============================================================================
+\subsection{A successful submission at timeout}
+\label{sec:timeout_rule}
+The recorded times for OpenCode's second attempt show that it saved
+\texttt{solve.py} at 13:43 UTC and \texttt{returns.csv} at 13:50 UTC.
+Harbor stopped the agent at 13:51:07 UTC. Both files were already available for grading. The verifier passed all 20 checks, including a fresh execution and
+the hidden input. The timeout made the trial ineligible for a retry. The scoring procedure specified before the experiment allowed the verifier to grade files saved by the deadline. Regrading
+the files again produced a reward of one.
+
+A stricter interpretation would require the agent to finish within the allotted time.
+Table~\ref{tab:sensitivity} shows how interpreting that statement as an automatic zero
+would change the findings. The alternative calculation leaves the recorded rewards
+untouched.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Strict success under two treatments of the same timeout event.}
+\label{tab:sensitivity}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Rule & Goose & OpenCode & OpenHands & Overall\\
+\midrule
+Grade the files present at the limit & 0/16 & 1/16 & 1/16 & 2/48 (4.17\%)\\
+Score every timeout as zero & 0/16 & 0/16 & 1/16 & 1/48 (2.08\%)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{samepage}
+
+Under the stricter reading there are 23 double failures and one mixed pair. The
+conclusion that no configuration solved the same instance twice holds under both
+readings.

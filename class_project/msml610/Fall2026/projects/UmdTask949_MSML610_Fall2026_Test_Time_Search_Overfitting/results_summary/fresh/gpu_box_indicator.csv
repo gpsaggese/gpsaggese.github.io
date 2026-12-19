@@ -1,0 +1,39 @@
+comparison,n,first,second,diff,lo,hi
+mean + box minus mean + last,25,65.039,64.9487,0.0902384,-0.558035,0.757304
+mean + box minus mean + last,32,65.9959,65.8584,0.137542,-0.609467,0.908546
+mean + box minus mean + 0.6B,25,65.039,63.9667,1.07227,0.380692,1.77935
+mean + box minus mean + 0.6B,32,65.9959,64.8663,1.12959,0.336946,1.94038
+mean + box minus mean,25,65.039,62.516,2.52301,1.91322,3.15366
+mean + box minus mean,32,65.9959,63.2786,2.71736,2.02431,3.43506
+last + box minus last,25,63.3345,63.068,0.266541,-0.00819519,0.59171
+last + box minus last,32,64.0734,63.8104,0.263002,-0.0315908,0.602785
+0.6B + box minus 0.6B,25,57.4707,57.1706,0.300067,0.148536,0.473991
+0.6B + box minus 0.6B,32,57.7798,57.4732,0.306668,0.149924,0.488025
+8B + box minus 8B,25,52.4956,52.4399,0.0556948,-0.0456623,0.159555
+8B + box minus 8B,32,52.7318,52.658,0.0738559,-0.034124,0.195093
+reward pair + box minus reward pair,25,56.3654,56.2255,0.139841,0.0189959,0.269042
+reward pair + box minus reward pair,32,56.6985,56.5347,0.163832,0.0368102,0.305603
+mean + 0.6B + box minus mean + box,25,64.1311,65.039,-0.907867,-1.55353,-0.308703
+mean + 0.6B + box minus mean + box,32,64.9815,65.9959,-1.01443,-1.75544,-0.301924
+mean + box minus last + box,25,65.039,63.3345,1.70443,0.716023,2.66459
+mean + box minus last + box,32,65.9959,64.0734,1.92255,0.78025,3.04901
+"pair with 0.6B, as observed: mean minus last",25,63.9667,62.7892,1.17752,0.434926,1.90451
+"pair with 0.6B, as observed: mean minus last",32,64.8663,63.5721,1.2942,0.451206,2.12851
+"pair with 0.6B, wrong shuffled inside no strata: mean minus last",25,66.3756,67.1286,-0.752926,-1.26291,-0.265185
+"pair with 0.6B, wrong shuffled inside no strata: mean minus last",32,67.3576,68.1399,-0.782357,-1.37478,-0.226399
+"pair with 0.6B, wrong shuffled inside completion: mean minus last",25,65.5377,66.3262,-0.788512,-1.34814,-0.272403
+"pair with 0.6B, wrong shuffled inside completion: mean minus last",32,66.4898,67.327,-0.837208,-1.46198,-0.252685
+"pair with 0.6B, wrong shuffled inside completion and box: mean minus last",25,65.8332,65.6722,0.160959,-0.398603,0.678979
+"pair with 0.6B, wrong shuffled inside completion and box: mean minus last",32,66.8264,66.6164,0.209936,-0.426206,0.791516
+"pair with 0.6B, wrong shuffled inside completion, box and length band: mean minus last",25,65.617,65.2908,0.326195,-0.255851,0.87892
+"pair with 0.6B, wrong shuffled inside completion, box and length band: mean minus last",32,66.6052,66.2072,0.398041,-0.265438,1.0108
+"pair with 8B, as observed: mean minus last",25,63.1697,61.4391,1.7306,1.0182,2.46444
+"pair with 8B, as observed: mean minus last",32,63.9643,62.0972,1.86714,1.05246,2.67759
+"pair with 8B, wrong shuffled inside no strata: mean minus last",25,64.9415,65.9318,-0.990264,-1.50977,-0.486411
+"pair with 8B, wrong shuffled inside no strata: mean minus last",32,65.779,66.8395,-1.06044,-1.64898,-0.492101
+"pair with 8B, wrong shuffled inside completion: mean minus last",25,63.7978,64.7515,-0.953647,-1.52543,-0.397144
+"pair with 8B, wrong shuffled inside completion: mean minus last",32,64.6191,65.6123,-0.993218,-1.63993,-0.358369
+"pair with 8B, wrong shuffled inside completion and box: mean minus last",25,64.1994,63.8643,0.335143,-0.208501,0.87599
+"pair with 8B, wrong shuffled inside completion and box: mean minus last",32,65.0628,64.6539,0.408891,-0.201548,1.00871
+"pair with 8B, wrong shuffled inside completion, box and length band: mean minus last",25,63.9941,63.5735,0.420595,-0.145484,0.989639
+"pair with 8B, wrong shuffled inside completion, box and length band: mean minus last",32,64.8313,64.3608,0.470513,-0.16744,1.10889

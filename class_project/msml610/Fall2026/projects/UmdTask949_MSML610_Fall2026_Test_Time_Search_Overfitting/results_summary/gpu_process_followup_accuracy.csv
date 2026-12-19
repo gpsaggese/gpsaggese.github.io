@@ -1,0 +1,63 @@
+selector,n,accuracy
+8B reward model,25,53.6248
+8B reward model,64,53.7548
+0.6B reward model,25,58.5398
+0.6B reward model,64,60.0609
+process model (mean),25,62.935
+process model (mean),64,65.4414
+process model (min),25,61.9012
+process model (min),64,63.94
+process model (max),25,57.0539
+process model (max),64,59.4401
+process model (last step),25,64.5444
+process model (last step),64,67.1275
+reward pair,25,57.6883
+reward pair,64,59.2213
+8B + process,25,64.9254
+8B + process,64,68.0327
+0.6B + process,25,65.2188
+0.6B + process,64,68.7562
+reward pair + process,25,64.7507
+reward pair + process,64,68.0541
+judge,25,58.2374
+judge,64,59.9893
+0.6B + judge,25,60.163
+0.6B + judge,64,61.712
+process + judge,25,64.5191
+process + judge,64,67.5915
+0.6B + process + judge,25,64.7997
+0.6B + process + judge,64,67.8729
+8B,25,53.6248
+8B,64,53.7548
+0.6B,25,58.5398
+0.6B,64,60.0609
+mean,25,62.935
+mean,64,65.4414
+last,25,64.5444
+last,64,67.1275
+min,25,61.9012
+min,64,63.94
+mean + 0.6B,25,65.2188
+mean + 0.6B,64,68.7562
+mean + 8B,25,64.9254
+mean + 8B,64,68.0327
+last + 0.6B,25,64.7486
+last + 0.6B,64,67.8953
+last + 8B,25,63.7119
+last + 8B,64,66.3301
+min + 0.6B,25,65.3072
+min + 0.6B,64,68.8561
+min + 8B,25,64.8517
+min + 8B,64,67.967
+mean + last,25,65.5289
+mean + last,64,68.7592
+mean + last + 0.6B,25,66.1756
+mean + last + 0.6B,64,69.3457
+"mean + 0.6B, wrong shuffled",25,68.002
+"mean + 0.6B, wrong shuffled",64,71.8128
+"mean + 8B, wrong shuffled",25,66.8544
+"mean + 8B, wrong shuffled",64,69.8416
+"last + 0.6B, wrong shuffled",25,69.3653
+"last + 0.6B, wrong shuffled",64,73.7868
+"last + 8B, wrong shuffled",25,68.3815
+"last + 8B, wrong shuffled",64,72.1578

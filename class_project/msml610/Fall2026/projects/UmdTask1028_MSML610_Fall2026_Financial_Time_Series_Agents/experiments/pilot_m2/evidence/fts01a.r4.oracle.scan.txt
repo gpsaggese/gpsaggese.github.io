@@ -1,0 +1,2 @@
+image=fts-01a__crunvds__env-main:latest image_id=sha256:ee0acdd2273c157cd35dc107ff95e0bfb27a0316d9ac4ba0f9ee8ca269f31fb3 layers=11 files=15154 forbidden_hashes=32 matches=0
+scan rc=0

@@ -1,0 +1,11 @@
+\section*{Ethics Statement}
+\label{sec:ethics}
+
+The study uses the publicly released MT-Bench questions, reference answers,
+and expert votes \citep{zheng2023judging}, and the corrected questions of
+\citet{inflection2024benchmarks}. No new human annotation was collected. The
+contestant and the LLM judge are open-weight models run locally; the stronger
+LLM judge is a commercial model accessed through its standard interface. Some
+degenerate answers contain arbitrary words from many languages; they are
+released only as part of the evaluation data. All generation and judging ran
+on a single laptop (Appendix~\ref{sec:appendix_setup}).

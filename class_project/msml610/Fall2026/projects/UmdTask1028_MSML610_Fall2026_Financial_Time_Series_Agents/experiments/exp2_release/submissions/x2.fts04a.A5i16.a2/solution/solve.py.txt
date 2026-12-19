@@ -1,0 +1,49 @@
+import argparse
+import pandas as pd
+import numpy as np
+import os
+
+def main(input_dir, output_dir):
+    # Read prices.csv
+    prices_path = os.path.join(input_dir, 'prices.csv')
+    params_path = os.path.join(input_dir, 'params.json')
+
+    # Read params.json
+    with open(params_path, 'r') as f:
+        params = pd.read_json(f)
+    lags = params['lags'].tolist()
+    ma_windows = params['ma_windows'].tolist()
+
+    # Read prices.csv
+    prices = pd.read_csv(prices_path)
+    prices = prices.sort_values('date')
+
+    # Calculate returns
+    prices['return'] = prices['close'].pct_change()
+
+    # Initialize features DataFrame
+    features = pd.DataFrame()
+    features['date'] = prices['date']
+
+    # Compute features
+    for k in lags:
+        features[f'ret_lag_{k}'] = prices['return'].shift(k)
+    for w in ma_windows:
+        features[f'ret_ma_{w}'] = prices['return'].rolling(window=w).mean()
+
+    # Set target as return
+    features['target'] = prices['return']
+
+    # Handle undefined values as empty strings
+    features = features.fillna('')
+
+    # Write features.csv
+    output_path = os.path.join(output_dir, 'features.csv')
+    features.to_csv(output_path, index=False)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True)
+    parser.add_argument('--output_dir', required=True)
+    args = parser.parse_args()
+    main(args.input_dir, args.output_dir)

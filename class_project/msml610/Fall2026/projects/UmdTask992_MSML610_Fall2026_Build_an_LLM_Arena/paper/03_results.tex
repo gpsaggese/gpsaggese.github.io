@@ -1,0 +1,184 @@
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{RQ1: Temperature and Truncation}
+\label{sec:rq1}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_ratings_turn1.pdf}
+  \caption{\textbf{Effect of changing the temperature under three truncation
+  rules.} First-turn Bradley-Terry ratings of the 16 main settings, with 95\%
+  bootstrap intervals that resample questions; the gray band is greedy
+  decoding.}
+  \label{fig:ratings_turn1}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{l|c|c}
+\toprule
+\textbf{Slope} & \textbf{Turn 1} & \textbf{Turn 2} \\
+\midrule
+No truncation & $\mathbf{-255}$ \ci{-301}{-212} & $\mathbf{-299}$ \ci{-341}{-259} \\
+\Topp~0.9 & $\mathbf{-95}$ \ci{-135}{-60} & $\mathbf{-66}$ \ci{-98}{-37} \\
+\Minp~0.1 & $+10$ \ci{-18}{+36} & $+15$ \ci{-13}{+43} \\
+\midrule
+\Topp minus \minp & $\mathbf{-105}$ \ci{-151}{-61} & $\mathbf{-82}$ \ci{-124}{-40} \\
+\bottomrule
+\end{tabular}}
+\caption{Slope of the rating against temperature, in points per $+1.0$ of
+temperature, with 95\% bootstrap intervals, and the difference between the
+\topp and \minp slopes. Bold marks a contrast that is significant after the
+Holm correction (adjusted $p = 0.006$).}
+\label{tab:slopes}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_gaps.pdf}
+  \caption{\textbf{Effect of changing the decoding setting, relative to greedy
+  decoding.} Rating gap of each setting to greedy decoding with its 95\%
+  paired bootstrap interval, for each turn. A filled marker marks a gap that is
+  significant after the Holm correction over the 15 gaps. The bottom row shows
+  the placebo pair: the same setting under seed 1 against seed 0.}
+  \label{fig:gaps}
+\end{figure*}
+
+\paragraph{The truncation rule decides how temperature acts.} Without
+truncation, the rating falls by 255 points per $+1.0$ of temperature on the
+first turn and by 299 on the second; under \topp~0.9 it falls by 95 and 66;
+under \minp~0.1 neither slope differs from 0 (Figure~\ref{fig:ratings_turn1},
+Table~\ref{tab:slopes}). The ranking carries over from the first turn to the
+second with a Spearman correlation of 0.90 \ci{0.67}{0.96}. From $T = 1.4$,
+88\% to 100\% of the untruncated answers reach the token cap as token soup, not
+repetition loops, while under \minp~0.1 none does and the answers keep the
+length of greedy decoding (Appendix~\ref{sec:appendix_decoding}).
+
+\paragraph{No setting is rated above greedy decoding.} After the Holm
+correction (Figure~\ref{fig:gaps}), the settings rated below greedy decoding are the untruncated ones
+at $T \geq 1.4$ (307 to 401 points below) and \topp~0.9 at $T = 1.8$ and $2.2$
+on the first turn (76 and 128 below). No positive gap is significant even
+before the correction, the nine best settings lie within 47 points of each
+other, and the one-sided bounds of the \minp settings rule out a deficit to
+greedy decoding larger than 11 to 62 points on the first turn. This agrees with \citet{schaeffer2026minp} that \minp does not
+outperform the other settings, with the narrower claim of
+\citet{nguyen2025turning} that it keeps text coherent at high temperature, and
+with \citet{song2025good} that greedy decoding is hard to beat.
+
+\subsection{RQ2: Vote Budget}
+\label{sec:rq2}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig5_budget.pdf}
+  \caption{\textbf{Effect of changing the number of questions per pair.} Mean
+  half-width of the 95\% intervals of the 15 first-turn gaps to greedy
+  decoding when each pair keeps $k$ of its eight questions (mean, minimum, and
+  maximum over five random subsets), and the projection $c / \sqrt{k}$ fitted
+  at $k = 8$.}
+  \label{fig:budget}
+\end{figure}
+
+\paragraph{Resolving the best settings needs about four times the budget.}
+When each pair keeps only $k$ of its eight first-turn questions, the mean
+half-width of the gap intervals shrinks from 67 points at $k = 2$ to
+57, 52, and 49 points at $k = 4$, 6, and 8 (Figure~\ref{fig:budget}). The
+projection $c / \sqrt{k}$, with $c = 138.6$, reaches $\pm 25$ points at 31
+questions per pair, or 7{,}600 judge calls per turn instead of 2{,}080;
+$\pm 15$ points would need 86, more than MT-Bench contains.
+
+\paragraph{The coarse ranking is stable; the order at the top is not.} The
+rankings fitted on two random halves of the questions agree with a mean
+Spearman correlation of 0.76 over all 16 settings but of only 0.51 over the 13
+coherent ones, as expected for close systems \citep{lee2026how}.
+
+\subsection{RQ3: The LLM Judge}
+\label{sec:rq3}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{l|cc}
+\toprule
+\multicolumn{3}{l}{\textit{Agreement with human experts on 300 MT-Bench items}} \\
+\textbf{Voter} & \textbf{Without ties} & \textbf{With ties} \\
+\midrule
+\Qwen & 83\% & 60\% \\
+GPT-4 & 85\% & 66\% \\
+Another expert & 85\% & 70\% \\
+\midrule
+\multicolumn{3}{l}{\textit{Two LLM judges on 140 close calls of the arena}} \\
+\textbf{Measure} & \textbf{\Qwen} & \textbf{\Claude} \\
+\midrule
+Same verdict in both orders & 59\% & 89\% \\
+Ties after merging & 66\% & 31\% \\
+Ties after merging, placebo pair & 83\% & 30\% \\
+Decisive verdicts following the order & 62\% & 59\% \\
+Signal per vote & 0.039 & 0.061 \\
+\bottomrule
+\end{tabular}}
+\caption{The LLM judge against human experts (top) and against a stronger
+LLM judge (bottom). The placebo row uses the 30 placebo items. The order is
+that of the two settings in \Qwen ratings fitted without the sampled items;
+Appendix~\ref{sec:appendix_judges} gives the intervals.}
+\label{tab:judges}
+\end{table}
+
+\paragraph{The LLM judge agrees with experts as often as GPT-4, but is
+undecided on close calls.} When both pick a winner, \Qwen agrees with the
+experts on 83\% of the calibration items against 85\% for GPT-4, a paired
+difference of $-2.4$ points \ci{-5.7}{+0.6} (Table~\ref{tab:judges}), and
+60\% against 66\% when ties are counted, because it returns more ties; these
+votes have been public since 2023, so the agreement may be optimistic
+(Appendix~\ref{sec:appendix_judges}). In the arena, the answer shown first wins
+58.7\% of its decisive verdicts on the first turn, and on close calls it gives
+the same verdict in both orders on only 57\%, so that 70\% of the merged close
+calls are ties.
+
+\paragraph{A stronger LLM judge decides more, but its additional verdicts carry
+no measurable signal.} On the sampled close calls, \Claude is consistent
+across orders on 89\% of the items, shows no first-position preference, and
+returns 31\% ties against 66\%, a difference of 36 points \ci{25}{47}. Its tie
+rate alone would halve the votes needed, if both judges' decisive verdicts were
+equally informative. To test this, each close call is compared with the order
+of its two settings in \Qwen ratings fitted without the sampled items; the
+\emph{signal per vote} is the mean of $y - \tfrac{1}{2}$, with $y$ the merged
+vote for the setting placed higher. It is 0.061 for \Claude and 0.039 for
+\Qwen, a difference of $+0.021$ \ci{-0.057}{0.097}, and $-0.018$ with the
+second-turn order (Appendix~\ref{sec:appendix_signal}). The placebo pair
+explains why: \Claude picks a winner on 70\% of the placebo items, split evenly
+between the seeds. A decisive judge resolves the difference between the two
+answers in front of it, which, with one answer per setting, is mostly noise
+with respect to the settings.
+
+
+\subsection{RQ4: Prompt Category}
+\label{sec:rq4}
+
+\paragraph{No change in the best setting is detected.} Repeated within the
+open-ended categories (writing, roleplay, humanities, STEM) and the
+closed-ended ones (math, reasoning, coding, extraction), the difference between
+the \topp and \minp slopes is $-105$ points \ci{-156}{-58} and $-81$ points
+\ci{-147}{-23}. The \topp slope excludes 0 in six of the eight categories, the
+\minp slope in none, and no category rewards high temperature
+(Appendix~\ref{sec:appendix_categories}), though 120 votes per category reveal
+only large effects.
+
+\subsection{Controls}
+\label{sec:controls}
+
+The measurement passes the following checks (Appendix~\ref{sec:appendix_controls}):
+
+\begin{itemize}
+  \item \textbf{Placebo twin}: the twins each win 10 of 80 first-turn votes and
+  tie on 60, a gap of $0$ points \ci{-39}{+39}.
+  \item \textbf{Wrong references}: 13 of the 30 GPT-4 reference answers are
+  wrong or rest on a flawed premise \citep{inflection2024benchmarks}; without
+  them, the rankings correlate with the main ones at 0.98 and 0.96, and the
+  \topp minus \minp slope stays significant (Appendix~\ref{sec:appendix_references}).
+  \item \textbf{Clustering and length}: resampling single votes would give
+  intervals 15\% narrower, and the longer answer wins only 55\% \ci{49}{61} of
+  decisive close-call verdicts.
+\end{itemize}

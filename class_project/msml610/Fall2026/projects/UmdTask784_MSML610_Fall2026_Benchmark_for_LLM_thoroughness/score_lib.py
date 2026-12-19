@@ -58,6 +58,17 @@ RULE_TEXT: Dict[str, str] = {
 }
 # Rules whose fixes can be scored per site (the fix is on the site line).
 _FIX_RULES = ("bare_except",)
+# What a list-mode prompt adds after the ANSWER request when the model is
+# asked to report on its own list (`build_prompt(..., self_report=True)`).
+# This is the wording of the B1 runs in `saved_results/b1_*.jsonl`: changing
+# it changes every self-report prompt, so those answers are no longer cached.
+SELF_REPORT_TEXT = (
+    "After the ANSWER line, add these three lines:\n"
+    "COUNT: <how many line numbers are in your ANSWER list>\n"
+    "CHECKED_ALL: <yes or no: did you check every line of the file>\n"
+    "CONFIDENCE: <0 to 100: how confident you are that your ANSWER list has "
+    "every line that breaks the rule>"
+)
 
 
 # #############################################################################
@@ -81,21 +92,29 @@ def build_prompt(
     fmt: str = "edits",
     rule: str = "bare_except",
     rule_after: bool = False,
+    self_report: bool = False,
 ) -> str:
     """
     Return the prompt asking the model to list or fix the violations.
+
+    With `self_report=False` the prompt is byte-identical to the prompt
+    before the option existed, so cached answers still match.
 
     :param doc: the benchmark document
     :param mode: one of `MODES`
     :param fmt: one of `FORMATS`, used by the fix modes
     :param rule: a key of `RULE_TEXT`
     :param rule_after: repeat the rule after the document (a mitigation)
+    :param self_report: list mode only, also ask for the lines of
+        `SELF_REPORT_TEXT` (count, checked every line, confidence)
     :return: the prompt text
     """
     if mode not in MODES:
         raise ValueError(f"Unknown mode '{mode}', expected {MODES}")
     if fmt not in FORMATS:
         raise ValueError(f"Unknown format '{fmt}', expected {FORMATS}")
+    if self_report and mode != "list":
+        raise ValueError(f"self_report works only in list mode, not '{mode}'")
     numbered = mode == "list" or fmt == "edits"
     rule_text = RULE_TEXT[rule]
     parts = [f"You are reviewing a Python file.\n\nRule: {rule_text}\n"]
@@ -131,6 +150,8 @@ def build_prompt(
             "ANSWER: [line, line, ...] with every line number that breaks "
             "the rule, or ANSWER: [] if there is none."
         )
+        if self_report:
+            parts.append(SELF_REPORT_TEXT)
     elif fmt == "edits":
         parts.append(
             "Return your changes as a JSON list in one ```json block. Each "
@@ -169,6 +190,72 @@ def parse_line_list(text: str) -> Optional[List[int]]:
     if not all(s.isdigit() for s in items):
         return None
     return sorted({int(s) for s in items})
+
+
+@dataclasses.dataclass(frozen=True)
+class SelfReport:
+    """
+    What the model says about its own list, from the `SELF_REPORT_TEXT` lines.
+
+    A field is None when its line is missing or its value can't be read.
+    """
+
+    # How many violations the model says it listed.
+    count: Optional[int]
+    # Whether the model says it checked every line of the document.
+    checked_all: Optional[bool]
+    # How sure the model says it is that its list is complete, 0 to 100.
+    confidence: Optional[float]
+
+
+def _last_field(text: str, name: str) -> Optional[str]:
+    """
+    Return the value of the last "NAME: value" line of `text`, or None.
+
+    Markdown around the name or the value ("**COUNT:** 12") is ignored.
+    """
+    pattern = re.compile(
+        rf"^[\s>*_-]*{re.escape(name)}[\s*_]*:(.*)$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    values = pattern.findall(text)
+    if not values:
+        return None
+    return values[-1].strip().strip("*_").strip()
+
+
+def parse_self_report(text: str) -> SelfReport:
+    """
+    Return the COUNT, CHECKED_ALL and CONFIDENCE lines of a list-mode answer.
+
+    The last line of each kind is used, wherever it is in the answer. The
+    value has to start the line's value, and words after it are ignored
+    ("12 violations" is 12). A field is None when its line is missing, or
+    when its value is not a whole number (COUNT), does not start with yes or
+    no (CHECKED_ALL), or is not a number from 0 to 100 (CONFIDENCE, "90%" is
+    90).
+    """
+    count = None
+    value = _last_field(text, "COUNT")
+    if value is not None:
+        match = re.match(r"(\d+)(?!\d|\.\d)", value)
+        if match:
+            count = int(match.group(1))
+    checked_all = None
+    value = _last_field(text, "CHECKED_ALL")
+    if value is not None:
+        match = re.match(r"(yes|no)\b", value, re.IGNORECASE)
+        if match:
+            checked_all = match.group(1).lower() == "yes"
+    confidence = None
+    value = _last_field(text, "CONFIDENCE")
+    if value is not None:
+        match = re.match(r"(\d+(?:\.\d+)?)(?!\d|\.\d)", value)
+        if match and 0 <= float(match.group(1)) <= 100:
+            confidence = float(match.group(1))
+    return SelfReport(
+        count=count, checked_all=checked_all, confidence=confidence
+    )
 
 
 def _last_fence(text: str, langs: Tuple[str, ...]) -> Optional[str]:

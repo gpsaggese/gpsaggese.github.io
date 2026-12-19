@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "case_id": "FTS-01A",
+  "files": {
+    "returns.csv": {
+      "simple_return": {
+        "rtol": 1e-09,
+        "atol": 1e-12
+      }
+    }
+  }
+}

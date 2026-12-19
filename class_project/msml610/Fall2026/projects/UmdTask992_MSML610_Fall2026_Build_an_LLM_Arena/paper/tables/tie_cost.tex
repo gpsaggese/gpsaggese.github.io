@@ -1,0 +1,18 @@
+
+\begin{table*}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{ll|cc|cc|c}
+\toprule
+& & \multicolumn{2}{c|}{\textbf{Follow the order}} & \multicolumn{2}{c|}{\textbf{Signal per vote}} & \\
+\textbf{Items} & \textbf{Order} & \textbf{\Qwen} & \textbf{\Claude} & \textbf{\Qwen} & \textbf{\Claude} & \textbf{Difference} \\
+\midrule
+140 close calls & Turn 1, held out & 62\% (48 to 75) & 59\% (48 to 69) & 0.039 ($-$0.007 to 0.089) & 0.061 ($-$0.016 to 0.135) & $+0.021$ ($-$0.057 to +0.097) \\
+140 close calls & Turn 2 & 62\% (47 to 75) & 52\% (42 to 60) & 0.043 ($-$0.007 to 0.092) & 0.025 ($-$0.042 to 0.087) & $-0.018$ ($-$0.085 to +0.045) \\
+170 non-placebo items & Turn 1, held out & 75\% (66 to 85) & 69\% (60 to 77) & 0.109 (0.063 to 0.157) & 0.138 (0.073 to 0.201) & $+0.029$ ($-$0.037 to +0.092) \\
+170 non-placebo items & Turn 2 & 75\% (66 to 85) & 63\% (55 to 70) & 0.112 (0.064 to 0.161) & 0.109 (0.048 to 0.164) & $-0.003$ ($-$0.060 to +0.052) \\
+\bottomrule
+\end{tabular}}
+\caption{Share of the decisive verdicts of each judge that follow the held-out order of the two settings, and signal per vote, with 95\% intervals that resample questions (4{,}000 replicates). The difference is Claude minus Qwen.}
+\label{tab:tie_cost}
+\end{table*}

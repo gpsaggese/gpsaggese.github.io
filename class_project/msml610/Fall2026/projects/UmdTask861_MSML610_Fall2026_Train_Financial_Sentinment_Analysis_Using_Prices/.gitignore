@@ -7,3 +7,8 @@ executed/
 data/*
 !data/historical_features.json
 !data/move_attribution_summary.json
+!data/price_label_test_ranks.csv.gz
+!data/attribution_daily_counts.csv
+!data/price_label_study.json
+!data/attribution_study.json
+!data/human_review.json

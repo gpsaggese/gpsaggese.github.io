@@ -26,7 +26,7 @@ export function renderMarkdown(md) {
       const rows = [];
       while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++].slice(1, -1).split("|").map((c) => c.trim()));
       i--;
-      out.push(el("div", { class: "scroll" }, el("table", {},
+      out.push(el("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": `Results table: ${rows[0].join(", ")}` }, el("table", {},
         el("tr", {}, rows[0].map((c) => el("th", {}, inline(c)))),
         rows.slice(2).map((r) => el("tr", {}, r.map((c) => el("td", {}, inline(c))))))));
       continue;

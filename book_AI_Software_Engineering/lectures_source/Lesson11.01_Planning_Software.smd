@@ -74,7 +74,7 @@
 
 * Humans Own Intent, Agents Own Implementation
 // From: website/docs/blog/posts/draft.A_proposal_for_AI_based_software_engineering.md:100 '## Principles'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:67 '## From Idea to Merged PR'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:99 '## From Idea to Merged PR'
 
 - @Definition@: **planning** turns an idea into an ordered set of small,
   reviewable PRs, each with a check that says when it is done
@@ -93,8 +93,8 @@
   that it is the right plan
 
 * A Running Example: `shortlink`
-// From: book_AI_Software_Engineering/running_example.md:20 '## What It Is'
-// From: book_AI_Software_Engineering/running_example.md:70 '## Chapter Fit'
+// From: book_AI_Software_Engineering/running_example.md:24 '## What It Is'
+// From: book_AI_Software_Engineering/running_example.md:74 '## Chapter Fit'
 
 // TODO(gp): The shortlink planning docs do not exist yet: the requirement,
 // decision, and PR ids and the numbers of this lesson are illustrative. Sync
@@ -135,7 +135,7 @@
 # Planning Hierarchy
 
 * From Idea to Commit
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:19 '## Planning Hierarchy'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:23 '## Planning Hierarchy'
 
 ::: columns
 :::: {.column width=60%}
@@ -194,7 +194,7 @@ caption=The planning hierarchy: an idea (orange) becomes planned work (teal), th
 :::
 
 * Capturing an Idea
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:44 '## Capture an Idea'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:79 '## Capture an Idea'
 
 - @Goal@: keep track of the work that could be done, with low friction
 
@@ -214,7 +214,7 @@ caption=The planning hierarchy: an idea (orange) becomes planned work (teal), th
     marked exploratory issue
 
 * Four Phases, Four Human Gates
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:67 '## From Idea to Merged PR'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:99 '## From Idea to Merged PR'
 
 ::: columns
 :::: {.column width=50%}
@@ -272,10 +272,10 @@ caption=The four phases of a project (teal), each passed only through a human ga
 :::
 
 * Docs and Skills per Phase
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:326 '## Define'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:342 '## Plan'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:356 '## Build'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:443 '## Update Docs and Close GH Issue'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:253 '## Define'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:269 '## Plan'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:287 '## Build'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:363 '## Update Docs and Close GH Issue'
 
 ```{=typst}
 #styled-table(
@@ -299,7 +299,7 @@ caption=The four phases of a project (teal), each passed only through a human ga
 # Plan Documents
 
 * Start With Three Docs
-// From: .claude/skills/sw_project.rules.md:21 '## Use One Doc per Question'
+// From: .claude/skills/sw_project.rules.md:34 '## Use One Doc per Question'
 // From: .claude/skills/sw_project.rules.md:241 '## Write the Meta-Doc'
 
 - @Problem@: a full doc set for a two-week project is overhead, not planning
@@ -322,8 +322,8 @@ caption=The four phases of a project (teal), each passed only through a human ga
     keep in one plan
 
 * Writing a PRD
-// From: .claude/skills/sw_project.rules.md:147 '## Write a PRD (Product Requirements Document)'
-// From: .claude/skills/sw_project.write_prd/SKILL.md:25 '## Ask If the Idea Is Unclear'
+// From: .claude/skills/sw_project.rules.md:172 '## Write a PRD (Product Requirements Document)'
+// From: .claude/skills/sw_project.write_prd/SKILL.md:27 '## Ask If the Idea Is Unclear'
 
 - @Definition@: a **product requirements document** (PRD) says what the product
   must do and must not do, and never how it is built
@@ -345,7 +345,7 @@ caption=The four phases of a project (teal), each passed only through a human ga
   looked at the alternatives
 
 * Requirements That a Test Can Check
-// From: book_AI_Software_Engineering/running_example.md:20 '## What It Is'
+// From: book_AI_Software_Engineering/running_example.md:24 '## What It Is'
 
 - @Problem@: a requirement that no test can check is a wish, and an agent
   implements a wish in any way it likes
@@ -366,7 +366,7 @@ caption=The four phases of a project (teal), each passed only through a human ga
 - @Key idea@: if you cannot write the test, you cannot review the PR
 
 * Non-Goals and Success Metrics
-// From: book_AI_Software_Engineering/running_example.md:20 '## What It Is'
+// From: book_AI_Software_Engineering/running_example.md:24 '## What It Is'
 
 - @Motivation@: an agent extends the scope whenever the scope is silent
   - A non-goal is a requirement that says _"stop here"_
@@ -388,8 +388,8 @@ caption=The four phases of a project (teal), each passed only through a human ga
   to measure these three numbers
 
 * From the PRD to the Design
-// From: .claude/skills/sw_project.write_design/SKILL.md:32 '## Split Into Components'
-// From: .claude/skills/sw_project.write_design/SKILL.md:38 '## Write the Overview'
+// From: .claude/skills/sw_project.write_design/SKILL.md:40 '## Split Into Components'
+// From: .claude/skills/sw_project.write_design/SKILL.md:70 '## Write the Overview'
 
 - @Goal@: decide how to build the product before the code exists
 
@@ -411,7 +411,7 @@ caption=The four phases of a project (teal), each passed only through a human ga
 
 * One Plan: Roadmap and Execution
 // From: .claude/skills/sw_project.rules.md:255 '## Keep One Plan'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:230 '## Create an End-to-End Plan'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:166 '## Create an End-to-End Plan'
 
 - @Goal@: one canonical file says what to build and in which order, so that
   anyone, human or agent, picks the next PR without asking
@@ -470,8 +470,8 @@ caption=The four phases of a project (teal), each passed only through a human ga
 :::
 
 * Versions That Run
-// From: .claude/skills/sw_project.create_plan/SKILL.md:32 '## Split Into Versions'
-// From: book_AI_Software_Engineering/running_example.md:20 '## What It Is'
+// From: .claude/skills/sw_project.create_plan/SKILL.md:34 '## Split Into Versions'
+// From: book_AI_Software_Engineering/running_example.md:24 '## What It Is'
 
 - @Definition@: a **version** is a set of PRs whose result a person can run or
   demo
@@ -516,7 +516,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
   plan the next one in detail and the later ones as a few bullets
 
 * Anatomy of a PR Entry
-// From: .claude/skills/sw_project.rules.md:306 '## Format a PR Entry'
+// From: .claude/skills/sw_project.rules.md:324 '## Format a PR Entry'
 // From:
 
 ::: columns
@@ -553,7 +553,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
 :::
 
 * Ordering the PRs
-// From: .claude/skills/task.create_plan_for_feature/SKILL.md:90 '## Rank the PRs'
+// From: .claude/skills/task.create_plan_for_feature/SKILL.md:120 '## Rank the PRs'
 // From: .claude/skills/sw_project.rules.md:264 '## Structure the Plan File'
 // From: helpers_root/docs/work_organization/all.scrum.explanation.md:89 '## High-priority vs lower-priority tasks'
 
@@ -603,7 +603,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
   decided yet
 
 * Architecture Rules During Planning
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:173 '## Follow the Architecture Rules'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:153 '## Follow the Architecture Rules'
 
 - @Goal@: every design, plan, and PR follows the same architectural decisions,
   so the code of different projects is organized the same way
@@ -625,8 +625,8 @@ caption=The four versions of the shortlink features: three deliver a feature tha
   `03-decisions.md` and cite the tag it departs from
 
 * When a PR Needs a Spec
-// From: .claude/skills/task.create_plan_for_feature/SKILL.md:47 '## Decide Which PRs Need a Full Spec'
-// From: .claude/skills/sw_project.rules.md:235 '## Write a Spec for a Complex PR'
+// From: .claude/skills/task.create_plan_for_feature/SKILL.md:65 '## Decide Which PRs Need a Full Spec'
+// From: .claude/skills/sw_project.rules.md:232 '## Write a Spec for a Complex PR'
 
 - @Problem@: a PR entry of ten lines is too short for a PR that adds an
   interface, and a spec for a rename is waste
@@ -652,7 +652,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
 
 * Automating Requirements Capture
 // From: book_AI_Software_Engineering/lectures_source/Tools_source.smd:271 '* Automating Requirements Capture'
-// From: .claude/skills/sw_project.write_prd/SKILL.md:25 '## Ask If the Idea Is Unclear'
+// From: .claude/skills/sw_project.write_prd/SKILL.md:27 '## Ask If the Idea Is Unclear'
 
 - @Definition@: a **specification** separates _"what the user wants"_ from
   _"how it is built"_, and is written before a branch exists
@@ -672,7 +672,7 @@ caption=The four versions of the shortlink features: three deliver a feature tha
     and `task.criticize` all stop and wait when the input is unclear
 
 * Tracing Requirements to PRs and Tests
-// From: .claude/skills/sw_project.create_plan/SKILL.md:81 '# Verification'
+// From: .claude/skills/sw_project.create_plan/SKILL.md:88 '# Verification'
 // From:
 
 ::: columns
@@ -730,7 +730,7 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
 :::
 
 * Decisions Made While Planning
-// From: .claude/skills/sw_project.rules.md:375 '## Record Every Non-Obvious Choice'
+// From: .claude/skills/sw_project.rules.md:395 '## Record Every Non-Obvious Choice'
 // From:
 
 - @Motivation@: design and planning make most of the choices of a project, and
@@ -753,8 +753,8 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
 # Tracking Progress
 
 * The Progress Log
-// From: .claude/skills/sw_project.rules.md:329 '## Structure the Log File'
-// From: .claude/skills/sw_project.rules.md:343 '## Write the Log'
+// From: .claude/skills/sw_project.rules.md:348 '## Structure the Log File'
+// From: .claude/skills/sw_project.rules.md:362 '## Write the Log'
 
 ::: columns
 :::: {.column width=58%}
@@ -794,7 +794,7 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
 
 * Findings Need Evidence
 // From:
-// From: .claude/skills/sw_project.rules.md:343 '## Write the Log'
+// From: .claude/skills/sw_project.rules.md:362 '## Write the Log'
 
 - @Problem@: _"analytics are fast"_ is not a finding: nobody can check it, and
   nobody can tell when it stops being true
@@ -818,8 +818,8 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
   number: a missing number is a question for the human
 
 * Closing the Loop After a Merge
-// From: .claude/skills/sw_project.update_progress/SKILL.md:21 '# Workflow'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:443 '## Update Docs and Close GH Issue'
+// From: .claude/skills/sw_project.update_progress/SKILL.md:23 '# Workflow'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:363 '## Update Docs and Close GH Issue'
 
 - @Algorithm@: `/sw_project.update_progress <PR_ID>`
   1. Check that the PR is merged, or stop: a PR is checked only when merged
@@ -865,7 +865,7 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
 # Planning With an AI
 
 * Task Lists for Agents
-// From: .claude/templates/task.template.md:3 '### [ ] <Title of the GitHub Issue>'
+// From: .claude/templates/task.template.md:3 '# [ ] <Title of the GitHub Issue>'
 // From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:60 '## Step 1: Create a Task List'
 
 ::: columns
@@ -928,9 +928,9 @@ caption=One requirement and one decision (orange) traced to the plan entry (teal
   on a schedule, not through the queue
 
 * Criticize Before Executing
-// From: .claude/skills/task.criticize/SKILL.md:6 '# Goal'
-// From: .claude/skills/task.rules.md:21 '## Ask for Clarification Before Executing an Unclear Plan'
-// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:68 '## Step 2: Criticize the Plan'
+// From: .claude/skills/task.criticize/SKILL.md:7 '# Goal'
+// From: .claude/skills/task.rules.md:38 '## Ask for Clarification Before Executing an Unclear Plan'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:72 '## Step 2: Criticize the Plan'
 
 ::: columns
 :::: {.column width=55%}
@@ -991,9 +991,9 @@ caption=The criticize step (blue) sends a clear plan (teal) to execution (coral)
 :::
 
 * Executing the Plan in a Loop
-// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:83 '## Step 3: Choose an Execution Mode'
-// From: .claude/skills/task.rules.md:48 '## Track Task Status'
-// From: .claude/skills/task.rules.md:55 '## The User Owns Commit and Merge Decisions'
+// From: helpers_root/docs/tools/ai/all.task.how_to_guide.md:87 '## Step 3: Choose an Execution Mode'
+// From: .claude/skills/task.rules.md:75 '## Track Task Status'
+// From: .claude/skills/task.rules.md:81 '## The User Owns Commit and Merge Decisions'
 
 ```{=typst}
 #styled-table(
@@ -1018,9 +1018,9 @@ caption=The criticize step (blue) sends a clear plan (teal) to execution (coral)
   in Lesson 15.01
 
 * The Flow as Commands
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:326 '## Define'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:342 '## Plan'
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:356 '## Build'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:253 '## Define'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:269 '## Plan'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:287 '## Build'
 
 \begingroup \scriptsize
 ```text
@@ -1071,7 +1071,7 @@ caption=The criticize step (blue) sends a clear plan (teal) to execution (coral)
   - Cons: the conventions live in rules and skills that the team maintains
 
 * Limits of Planning With AI
-// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:230 '## Create an End-to-End Plan'
+// From: helpers_root/docs/planning/all.plan_work.how_to_guide.md:166 '## Create an End-to-End Plan'
 
 - @Limitations@: what the flow does not cover yet
   - _Effort estimation_: the plan gives a complexity per PR, not hours or dates

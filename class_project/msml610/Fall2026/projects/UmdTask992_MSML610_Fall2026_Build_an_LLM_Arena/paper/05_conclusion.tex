@@ -1,0 +1,21 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\Arena measured what a pairwise arena can resolve when its contestants differ
+only slightly. For RQ1, the truncation rule rather than the temperature decides
+whether quality survives: \minp~0.1 is robust to temperature but not better
+than greedy decoding, possibly helped by the order in which the server applies
+the sampling steps (Appendix~\ref{sec:appendix_sampler}). For RQ2, the nine best
+settings would need about four times the judge calls. For RQ3, the LLM judge
+agrees with experts about as often as GPT-4 when it commits, and a stronger LLM
+judge, though more decisive, does not order the settings more reliably. For
+RQ4, no change of the best setting with the kind of question is detected.
+When contestants are this close, an arena is limited more by the answers and
+questions it samples than by the strength of its judge, so a larger budget is
+better spent on more answers per setting and more questions than on a stronger
+judge. Future work will add
+several answers per setting, which also measures diversity, human votes on the
+answers of the arena, and agent comparisons such as data science
+agents\footnote{\url{https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Comparison_of_Data_Science_Agents.md}},
+where blind matches can replace hand-weighted rubrics and a rating per dataset
+can test whether rankings reverse.

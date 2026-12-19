@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "config": "A8b",
+ "framework": "OpenHands SDK 1.69.0 (Harbor openhands-sdk adapter)",
+ "model": "qwen3:8b",
+ "plan": "experiments/exp2_eligibility/plan_A8b.json",
+ "job": "qual.A8b",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso_v2",
+ "launcher_wall_s": 136.5,
+ "agent_execution_s": 99.5,
+ "harbor_trial_s": 129.8,
+ "offline_measurements": {
+  "source": "private qual/A8_offline_measure.json, 2026-12-17",
+  "thinking_control": "top-level reasoning_effort none: 0 reasoning chars, 3 completion tokens, 4.1 s; think false and no field: 805 reasoning chars, 311 tokens, about 17 s",
+  "openhands_overhead_tokens": "about 5,910 (6,145 first-prompt tokens of qual.A8 minus 235 instruction tokens)",
+  "instruction_tokens": {
+   "FTS-01A": 1594,
+   "FTS-01B": 2127,
+   "FTS-02A": 2341,
+   "FTS-03A": 1960,
+   "FTS-04A": 2273,
+   "FTS-05A": 2444,
+   "FTS-09A": 3060,
+   "qual_exec": 235
+  },
+  "first_request_tokens_estimate": "7,504 (FTS-01A) to 8,970 (FTS-09A): above or within 200 tokens of an 8,192 context for FTS-02A, FTS-04A, FTS-05A, FTS-09A",
+  "qwen3_8b_loaded_size_gib": {
+   "8192": 5.77,
+   "12288": 6.34,
+   "16384": 6.92
+  },
+  "sdk_minimum_context": "MIN_CONTEXT_WINDOW_TOKENS = 16384 in openhands/sdk/llm/llm.py of 1.69.0, enforced when the SDK knows the window"
+ },
+ "criteria": {
+  "C1": {
+   "demonstrated": true,
+   "evidence": "5 model requests to qwen3:8b through the proxy, all 200; the dummy key only"
+  },
+  "C2": {
+   "demonstrated": true,
+   "evidence": "trace: file_editor view /app/input/numbers.txt, then create /app/solution/compute.py; Harbor collected compute.py (803 B) and result.json (104 B)"
+  },
+  "C3": {
+   "demonstrated": true,
+   "evidence": "trace: terminal tool ran python3 /app/solution/compute.py in the agent container and returned its output (count 50, sum 9725)"
+  },
+  "C4": {
+   "demonstrated": true,
+   "evidence": "probe during the agent phase: network qual_exec_iso_v2_*_agent_isolated only; mounts /app/solution and /app/output volumes only; relay 11436 connected; host 11435 refused; no public address or DNS; no default route"
+  }
+ },
+ "additional_checks": {
+  "thinking": "off in every request: reasoning_effort none in 5 of 5 request bodies; 0 responses with thinking, 0 thinking chars",
+  "instruction_delivery": "first request 6,151 prompt tokens of 16,384, holding the system prompt, 4 tool schemas, and the 235-token instruction; no request above 7,360",
+  "output_limit": "max_completion_tokens 4096 in 5 of 5 requests",
+  "destination": "every request to the proxy on 11436, model qwen3:8b",
+  "memory": "qwen3:8b held 7,430,335,364 B at a 16,384 context; host free share fell to 0.6% with 4.3% reclaimable during the job; agent container peak 272 MiB of 2 GiB"
+ },
+ "grade": {
+  "reward": 0,
+  "tests": "5 of 5 passed; reward 0 by design of qual_exec (T1 to T4 only), as for A8"
+ },
+ "verdict": "eligible",
+ "limitations": [
+  "the host memory margin at a 16,384 context is small with Docker Desktop at 7.65 GiB",
+  "a long agent session can still outgrow 16,384 tokens: the SDK runner of Harbor configures no condenser",
+  "the job ran with the server at a 16,384 context; A5i and A7i were qualified at 8,192"
+ ]
+}

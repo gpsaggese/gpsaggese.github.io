@@ -1,0 +1,76 @@
+{
+ "method": "D96 supplementary regrade: as regrade_exp2.py, but each saved link is recreated in the container with its recorded target instead of being shipped in the task copy",
+ "slots": [
+  {
+   "slot": "x2.fts01a.A7i16.a1",
+   "original_reward": 0,
+   "links": {
+    "solution/solve.py": "/app/solution/solve.sh"
+   },
+   "regrade_reward": 0,
+   "same_reward": true,
+   "same_test_identities": true,
+   "n_tests": 9,
+   "outcome_differences": [],
+   "same_failed_group_tags": true,
+   "n_message_only_differences": 3,
+   "message_only_difference_tests": [
+    "test_outputs::test_t4_rerun_reproduces_outputs",
+    "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+    "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]"
+   ]
+  },
+  {
+   "slot": "x2.fts07a.A5i16.a2",
+   "original_reward": 0,
+   "links": {
+    "solution/venv/bin/python3": "/usr/local/bin/python3",
+    "solution/venv/bin/python": "python3",
+    "solution/venv/bin/python3.12": "python3"
+   },
+   "regrade_reward": 0,
+   "same_reward": true,
+   "same_test_identities": true,
+   "n_tests": 12,
+   "outcome_differences": [],
+   "same_failed_group_tags": true,
+   "n_message_only_differences": 7,
+   "message_only_difference_tests": [
+    "test_outputs::test_t4_rerun_reproduces_outputs",
+    "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+    "test_outputs::test_t5_hidden_variant_matches_expected[hidden_2]",
+    "test_outputs::test_t6_duplicates_keep_first_and_missing_close_stays",
+    "test_outputs::test_t6_return_next_to_missing_close_is_undefined",
+    "test_outputs::test_t6_returns_prefix_invariance[at_missing]",
+    "test_outputs::test_t6_returns_prefix_invariance[middle]"
+   ]
+  },
+  {
+   "slot": "x2.fts04a.A5i16.a2",
+   "original_reward": 0,
+   "links": {
+    "solution/venv/bin/python3": "/usr/local/bin/python3",
+    "solution/venv/bin/python": "python3",
+    "solution/venv/bin/python3.12": "python3"
+   },
+   "regrade_reward": 0,
+   "same_reward": true,
+   "same_test_identities": true,
+   "n_tests": 14,
+   "outcome_differences": [],
+   "same_failed_group_tags": true,
+   "n_message_only_differences": 9,
+   "message_only_difference_tests": [
+    "test_outputs::test_t4_rerun_reproduces_outputs",
+    "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+    "test_outputs::test_t6_close_reaches_next_session_lag",
+    "test_outputs::test_t6_no_look_ahead_future_perturbation[early]",
+    "test_outputs::test_t6_no_look_ahead_future_perturbation[late]",
+    "test_outputs::test_t6_no_look_ahead_future_perturbation[middle]",
+    "test_outputs::test_t6_prefix_invariance[early]",
+    "test_outputs::test_t6_prefix_invariance[late]",
+    "test_outputs::test_t6_prefix_invariance[middle]"
+   ]
+  }
+ ]
+}

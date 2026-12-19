@@ -1,0 +1,77 @@
+% ##############################################################################
+\section{Method}
+\label{sec:method}
+
+% ==============================================================================
+\subsection{Cross-Benchmark Rank Correlation}
+\label{sec:method_corr}
+
+\texttt{get\_model\_scores()} reduces the table to one overall score per model
+and benchmark, from one split per benchmark, all at difficulty \texttt{all}:
+
+\begin{itemize}
+  \item \textbf{SWE-bench}: Verified.
+  \item \textbf{GAIA}: test.
+  \item \textbf{MLE-bench}: main.
+  \item \textbf{DSBench}: data analysis.
+\end{itemize}
+
+A model with several submissions keeps its best one (the maximum over agents);
+the median over agents serves as a sensitivity check.
+\texttt{compute\_rank\_correlations()} then computes Spearman's $\rho$
+\cite{spearman1904association} for every pair of benchmarks over the models
+scored on both, with a 95\% percentile bootstrap interval
+\cite{efron1979bootstrap} from 1,000 resamples of models (seed 0). Pairs with
+fewer than five shared models are not estimated.
+
+% ==============================================================================
+\subsection{Stability Across Difficulty}
+\label{sec:method_levels}
+
+\texttt{compute\_level\_stability()} ranks models separately at each difficulty
+level, using the best score of each model at that level, and computes $\rho$
+between every pair of levels. It is applied to GAIA \texttt{level1} to
+\texttt{level3}, on validation and on test, and to MLE-bench \texttt{low},
+\texttt{medium} and \texttt{high}.
+
+% ==============================================================================
+\subsection{Reproducibility Audit}
+\label{sec:method_audit}
+
+The target is the published GAIA validation result of ``HuggingFace Agents +
+Llama3-70B'' (2024-05-07), which solved 16 of the 53 level-1 questions
+(30.19\%) \cite{data_gaia}.
+Groq shut down its Llama 3.3 70B model (\texttt{llama-3.3-70b-versatile}) for
+free and developer accounts on 2026-08-16 and names
+\texttt{openai/gpt-oss-120b} as a replacement \cite{groq_deprecations}, and
+free Hugging Face accounts receive no inference credits \cite{hf_pricing}.
+\texttt{run\_gaia\_audit.py} therefore runs \texttt{openai/gpt-oss-120b}
+\cite{openai2025gptoss} on the free tier of Groq, in a \texttt{smolagents}
+1.26.0 \texttt{CodeAgent} \cite{smolagents} with web search, page reading and
+Python tools. Two unscored pilots (\texttt{data/audit/pilot\_1024/} and
+\texttt{data/audit/pilot\_2048\_ambiguous/}) were used to debug the output
+limit and the prompt; their rows are kept apart and never enter the result.
+The final protocol was then frozen in \texttt{data/audit/run\_config.json},
+which also stores SHA-256 hashes of the runner, the scorer and the
+requirements, with the package versions in
+\texttt{data/audit/runtime\_environment.json}:
+
+\begin{itemize}
+  \item \textbf{Sample}: all 53 level-1 validation questions; the 11 with an
+    attachment are excluded, since the agent has no tool to read them; seed 42
+    selects 20 of the remaining 42 (\texttt{data/audit/sample.csv}).
+  \item \textbf{Agent}: at most 6 steps, plus one final fallback request in
+    which \texttt{CodeAgent} asks for an answer if the step limit is reached
+    without one; temperature
+    0, low reasoning effort,
+    at most 2,048 new tokens per request, one request per minute, and a local
+    limit of 180,000 tokens per day. Groq's own counter
+    covers every request of the account, including the earlier pilot runs,
+    and has a daily limit of 200,000 tokens
+    (\texttt{data/audit/provider\_rate\_limit.json}).
+  \item \textbf{Scoring}: an unmodified copy of the official GAIA scorer
+    \cite{data_gaia_scorer} (\texttt{gaia\_scorer.py}); answers are scored in
+    memory, and only task IDs and correctness are committed.
+  \item \textbf{Uncertainty}: 95\% Wilson intervals \cite{wilson1927probable},
+    computed by \texttt{wilson\_interval()}.
+\end{itemize}

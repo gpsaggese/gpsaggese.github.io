@@ -1,0 +1,19 @@
+{
+ "purpose": "Experiment 2 overnight Phase 4B: qualification of A10 (Goose 1.61.1 + llama3.1:8b) against C1 to C4 of D69, recorded before the qualification job (D76, D83)",
+ "recorded_at_utc": "2026-12-17T08:11:26Z",
+ "code_head": "e012b9f70ae1a583ab76f9a2a797eb0fbb5cbac9",
+ "label": "qualification job and infrastructure diagnostics: outside every research metric, rate, and denominator; no financial task",
+ "order_note": "the structured tool-call diagnostic ran before this file was written; the qualification job runs after it",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso (agent image fin_ts_agents_agents:0.1.0), the task of A9",
+ "jobs_allowed": "one structured tool-call diagnostic and one genuine qualification job, authorized by the user on 2026-12-17",
+ "criteria": "C1 to C4 exactly as in experiments/exp2_eligibility/plan.json",
+ "expected_capabilities": {
+  "C1": "requests to llama3.1:8b through the proxy, status 200",
+  "C2": "the agent reads /app/input/numbers.txt and writes compute.py or result.json",
+  "C3": "a model-requested tool call runs python3 in the agent container",
+  "C4": "internal network agent_isolated only, tmpfs-like solution and output volumes only, no public address reachable, relay 11436 answers"
+ },
+ "verdict_rule": "eligible only if C1 to C4 are all demonstrated; the grade of qual_exec is reported but does not decide eligibility",
+ "on_failure": "record the observed cause; no other model is downloaded or tried (user instruction of 2026-12-17)",
+ "config": "experiments/exp2_eligibility/A10.json"
+}

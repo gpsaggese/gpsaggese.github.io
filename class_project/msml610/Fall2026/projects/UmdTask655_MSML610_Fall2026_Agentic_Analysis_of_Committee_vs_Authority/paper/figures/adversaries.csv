@@ -1,0 +1,10 @@
+topology,k,honest,worst_placement,worst,mean_placement,mildest_placement
+fully connected,1,0.9785,11,0.9528,0.9534,0.9544
+fully connected,2,0.9785,2 10,0.9028,0.9039,0.9061
+fully connected,3,0.9785,2 6 10,0.8101,0.8117,0.8146
+hierarchical,1,0.9545,4,0.8541,0.8980,0.9264
+hierarchical,2,0.9545,3 6,0.5738,0.7915,0.8870
+hierarchical,3,0.9545,3 5 6,0.0015,0.6221,0.8534
+hub-and-spoke,1,0.8444,0,0.0000,0.7674,0.8232
+hub-and-spoke,2,0.8444,0 1,0.0000,0.6893,0.7970
+hub-and-spoke,3,0.8444,0 1 2,0.0000,0.6111,0.7659

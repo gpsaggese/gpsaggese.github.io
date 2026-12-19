@@ -39,10 +39,10 @@
 - A documented softmax/simplex caveat for the tutorial narrative.
 
 **Definition of Done**
-- [ ] Simplex-mapped weights are non-negative and sum to 1 for arbitrary input vectors.
-- [ ] `portfolio_losses` returns `[volatility, −net_return]` with the sign confirmed; an equal-weight portfolio yields plausible numbers.
-- [ ] The constraint rejects any portfolio with a weight > 40% (float < 0 there, ≥ 0 otherwise).
-- [ ] Turnover is unit-tested on a known weight change.
+- [x] Simplex-mapped weights are non-negative and sum to 1 for arbitrary input vectors.
+- [x] `portfolio_losses` returns `[volatility, −net_return]` with the sign confirmed; an equal-weight portfolio yields plausible numbers.
+- [x] The constraint rejects any portfolio with a weight > 40% (float < 0 there, ≥ 0 otherwise).
+- [x] Turnover is unit-tested on a known weight change.
 
 ---
 
@@ -63,11 +63,11 @@
 - A convergence check: increasing the budget stops materially changing the front.
 
 **Definition of Done**
-- [ ] Multiple distinct, non-dominated portfolios per optimizer; all respect the 40% cap.
-- [ ] Front stops changing as the budget increases (convergence shown).
-- [ ] Each Pareto `Parameter` decodes (`.value`) to weights + chosen frequency + `(volatility, net_return)`.
-- [ ] NGOpt's front is at least as good as RandomSearch's at equal budget — or, if not, that is discussed (budget too small, noisy objective), not hidden.
-- [ ] Seeds fixed **before parametrization use**; a re-run reproduces both fronts.
+- [x] Multiple distinct, non-dominated portfolios per optimizer; all respect the 40% cap.
+- [x] Front stops changing as the budget increases (convergence shown).
+- [x] Each Pareto `Parameter` decodes (`.value`) to weights + chosen frequency + `(volatility, net_return)`.
+- [x] NGOpt's front is at least as good as RandomSearch's at equal budget — or, if not, that is discussed (budget too small, noisy objective), not hidden.
+- [x] Seeds fixed **before parametrization use**; a re-run reproduces both fronts.
 
 ---
 
@@ -87,9 +87,9 @@
 - The notebook runs top-to-bottom in the container; scaffold it with the course `notebook.*` Claude skills and note which produced what (§8).
 
 **Definition of Done**
-- [ ] All API concepts demonstrated in isolated, runnable cells (`ng.p.Dict`/`Array`/`Choice`, `ask`/`tell`, constraints, multi-objective, `pareto_front`).
-- [ ] Each concept has a short written explanation; no deprecated idioms.
-- [ ] Notebook executes end-to-end with no manual steps (completes spec Milestone 2).
+- [x] All API concepts demonstrated in isolated, runnable cells (`ng.p.Dict`/`Array`/`Choice`, `ask`/`tell`, constraints, multi-objective, `pareto_front`).
+- [x] Each concept has a short written explanation; no deprecated idioms.
+- [x] Notebook executes end-to-end with no manual steps (completes spec Milestone 2).
 
 ---
 
@@ -109,9 +109,9 @@
 - Next incremental branch (`..._1`) started for M5 work.
 
 **Definition of Done**
-- [ ] Checkpoint PR #1 open with data + baselines + fronts + API notebook; reviewers pinged.
-- [ ] Commits are incremental and scoped (no single dump).
-- [ ] Work continues on the `..._1` branch regardless of review latency.
+- [x] Checkpoint PR #1 open with data + baselines + fronts + API notebook; reviewers pinged.
+- [x] Commits are incremental and scoped (no single dump).
+- [x] Work continues on the `..._1` branch regardless of review latency.
 
 ---
 
@@ -131,6 +131,6 @@
 - A note on exactly what this cross-check does and does not validate (no-cost, single-fold).
 
 **Definition of Done**
-- [ ] Analytical frontier overlaid on the Nevergrad front for a stated fold.
-- [ ] Max gap reported; the no-cost / single-fold caveat stated.
-- [ ] Clearly gated as stretch — core M4 does not depend on it.
+- [x] Analytical frontier overlaid on the Nevergrad front for a stated fold.
+- [x] Max gap reported; the no-cost / single-fold caveat stated.
+- [x] Clearly gated as stretch — core M4 does not depend on it.

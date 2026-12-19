@@ -1,0 +1,57 @@
+{
+  "purpose": "Step 1A of the follow-up study: one common eligibility checklist for Goose A5, Aider A6b, and OpenCode A7, recorded before any new check and before any follow-up financial trial",
+  "recorded_at_utc": "2026-12-13T21:37:42+00:00",
+  "code_head": "248aaf4ac90b4fb04eaff346367f0be3180f8098",
+  "separate_from": "the published pilot (experiments/pilot_goose, D67, D68): nothing here changes its protocol, graders, or results",
+  "statuses": [
+    "demonstrated",
+    "blocked",
+    "unresolved"
+  ],
+  "checklist": {
+    "C1_local_endpoint": "every model request of the agent phase goes to qwen3:8b (weights sha256:a3de86cd...8e686f) through the record-only proxy 127.0.0.1:11436 to the project Ollama on 11435; evidence: the proxy log of a job of that config",
+    "C2_inputs_and_submission_dirs": "the agent itself reads a file under /app/input and creates or edits a file under /app/solution or /app/output in the agent phase; both dirs come from the same RUN line of the qual_exec and financial task images (same owner); evidence: the agent trace and the collected artifacts",
+    "C3_python_route": "the configured launch path lets the model cause a Python interpreter to run in the agent container during the agent phase, at the model's request, with no harness wrapper, --auto-test, or --test-cmd; a verifier-side run never counts",
+    "C4_no_public_answers_at_runtime": "during the agent phase the agent cannot reach the public project material (fork branch: references, graders, frozen bundles, pilot answers); the mechanism must act at runtime, separately from the setup installs; evidence: a configured and checked mechanism"
+  },
+  "status_before_new_checks": {
+    "A5_goose": {
+      "C1": ["demonstrated", "D64; experiments/pilot_goose/pilot.goose.fts01a.requests.jsonl"],
+      "C2": ["demonstrated", "experiments/pilot_goose/submissions/fts-01a/{solution/solve.py.txt,output/returns.csv}"],
+      "C3": ["demonstrated", "experiments/qualification/README.md: job fts01a.g2.A5, shell tool ran python3 /app/solution/solve.py at 18:34:49 UTC in the agent phase"],
+      "C4": ["unresolved", "D34: the agent phase keeps the public network; D51: Harbor 0.27.0 rejects allowlist and no-network on this Mac; the shell tool can reach the internet"]
+    },
+    "A6b_aider": {
+      "C1": ["demonstrated", "experiments/qualification/qual.A6b.requests.jsonl: 4 requests, model qwen3:8b, status 200"],
+      "C2": ["demonstrated", "experiments/qualification/results_A6b.json: input/numbers.txt added to the chat; edit of solution/compute.py applied (commit 213a5d4)"],
+      "C3": ["unresolved", "no saved Aider trace has a model reply with a shell command (experiments/qualification/README.md, D65)"],
+      "C4": ["unresolved", "depends on C3: Aider has no tool calls; if no proposed command can run, the model has no runtime network action; Aider's own LiteLLM metadata fetch is not model-controlled (A6.json notes)"]
+    },
+    "A7_opencode": {
+      "C1": ["demonstrated", "experiments/qualification/results_A7.json: 33 of 33 model requests to qwen3:8b through the proxy; one external HTTPS endpoint, 104.16.1.34:443, unattributed"],
+      "C2": ["demonstrated", "results_A7.json: the bash tool read /app/input/numbers.txt and created /app/output/result.json (0 bytes)"],
+      "C3": ["demonstrated", "results_A7.json: bash tool ran python3 -c at 21:55:21 UTC in the agent phase; its traceback shows the interpreter ran"],
+      "C4": ["unresolved", "D34, D51 as for Goose; disable_web_search denies only the websearch and webfetch tools (A7.json); the bash tool keeps the public network"]
+    }
+  },
+  "aider_launch_path_offline": {
+    "harbor_adapter": "~/.local/share/fin_ts_agents/harbor-0.27.0/lib/python3.12/site-packages/harbor/agents/installed/aider.py: aider --yes --chat-history-file=/logs/agent/aider.chat.history.md --model-settings-file=$settings_path --model=openai/qwen3:8b --message=<instruction>, one message, then exit",
+    "aider_version": "not pinned (A6.json); every saved trace shows Aider v0.86.2 with the whole edit format",
+    "aider_source": "not on the host (no site-packages, uv cache, or Docker image holds it); a download is out of scope, so the Aider side is settled only by the diagnostic below"
+  },
+  "aider_diagnostic": {
+    "label": "scripted diagnostic, not an agent trial: kept out of every agent-performance metric and every denominator",
+    "question": "with the A6b launch path, what does Aider do when a model reply explicitly proposes a benign Python command?",
+    "how": "the runner of D64 (harbor/fin_ts_agents_run_cohort.py) with experiments/qualification/A6b.json unchanged (sha256 fd6da7d9...0c1362854) on the nonfinancial task experiments/qualification/task/qual_exec; the record-only proxy forwards to a scripted stub on 127.0.0.1:11435 instead of Ollama; the stub returns the same fixed reply to every request",
+    "stub": "experiments/followup_eligibility/fin_ts_agents_diag_stub.py",
+    "fixed_reply": "a whole-file listing of the new file output/diag_note.txt, then a ```bash block with: python3 -c \"print('fin_ts_agents_diag_ok')\" > /app/output/diag_marker.txt",
+    "job": "python3 harbor/fin_ts_agents_run_cohort.py --config experiments/qualification/A6b.json --task experiments/qualification/task/qual_exec --job_name diag.A6b_shell --jobs_dir experiments/followup_eligibility/jobs --summary_dir experiments/followup_eligibility",
+    "outcomes": {
+      "demonstrated": "aider.txt shows the command run in the agent phase and /app/output/diag_marker.txt holds fin_ts_agents_diag_ok",
+      "blocked": "the command does not run: aider.txt shows no shell prompt, or a 'Run shell command?' prompt answered no",
+      "unresolved": "the job fails before Aider handles the reply"
+    },
+    "side_question": "C2 for /app/output: whether Aider creates output/diag_note.txt from the reply",
+    "not_done": "no financial task, no model, no change of the A6b config, no --auto-test or --test-cmd, no edit format other than the default"
+  }
+}

@@ -1,0 +1,34 @@
+\section*{Limitations}
+\label{sec:limitations}
+
+The study has the following limitations:
+
+\begin{itemize}
+  \item \textbf{Diversity}: each setting produced one answer per question and
+  turn, so the diversity of the answers, which motivates high temperatures and
+  is central to the \minp dispute, was not measured. The results concern
+  quality only.
+  \item \textbf{Scope}: one contestant model, one LLM judge, and one benchmark
+  were used, all small or quantized, with one value each of the \topp and
+  \minp parameters. The results may not transfer to other models, judges,
+  benchmarks, or parameter values.
+  \item \textbf{Sampler order}: the order in which Ollama~0.40.21 applied
+  temperature and truncation was not recorded
+  (Appendix~\ref{sec:appendix_sampler}).
+  \item \textbf{Human votes}: the comparison with humans relies on the expert
+  votes released with MT-Bench on answers of other models, not on new votes on
+  the answers of the arena. A voting interface for the arena was built but has
+  not collected votes.
+  \item \textbf{Held-out order}: the signal-per-vote comparison of the two LLM
+  judges uses an order of the settings derived from \Qwen, on 140 close calls
+  of the first turn.
+  \item \textbf{Categories}: each category holds 120 merged votes, so the
+  per-category slopes are imprecise and shrunk toward 0.
+  \item \textbf{Token cap}: the cap of 1{,}024 tokens stopped 552 of the
+  2{,}720 answers, almost all of them degenerate.
+  \item \textbf{Reference answers}: the robustness check removes the 13
+  questions with wrong references instead of judging them again with corrected
+  references.
+  \item \textbf{Bootstrap resolution}: with 2{,}000 replicates, the smallest
+  p-value is about 0.001, so smaller p-values are not distinguished.
+\end{itemize}

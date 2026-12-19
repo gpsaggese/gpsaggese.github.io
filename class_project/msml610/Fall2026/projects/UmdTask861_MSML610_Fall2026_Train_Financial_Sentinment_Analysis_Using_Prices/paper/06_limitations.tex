@@ -1,0 +1,61 @@
+% ##############################################################################
+\section{Limitations and open questions}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item \textbf{Headlines that report the move}: Some articles published before
+    09:25 describe the pre-market price change itself. A model can read the
+    direction of the reaction from such text. The correlation with the reaction
+    therefore measures how well the text describes it, and is not evidence of
+    foresight. The results after the open are not affected, because they start
+    after all the news was published.
+
+  \item \textbf{One market period}: The test covers 110 sessions in the second
+    half of 2026. Other market regimes may differ.
+
+  \item \textbf{Different inputs}: FinBERT reads the latest headline, while the
+    ridge model and the dictionary read up to six items with summaries. Part of
+    the difference between them can come from the input and not from the labels.
+
+  \item \textbf{Different training domains}: FinBERT was not retrained, while the
+    ridge model learned from the same news service on which it is tested.
+
+  \item \textbf{News during the session}: The attribution uses only news published
+    before 09:25, while the move is measured to the close. Moves caused by news
+    during the session count as unexplained, so 82.1\% is an upper bound for this
+    news source and not an estimate of moves without a cause.
+
+  \item \textbf{Association, not cause}: An accepted article came before the move
+    and resembles articles that came before other large moves. This does not prove
+    that it caused the move.
+
+  \item \textbf{Wrong company tags}: The news service sometimes attaches a ticker to
+    the wrong company. In the human review, two items tagged ACA, the ticker of
+    Arcosa, are about the bank Cr\'edit Agricole. Such errors were not removed, and
+    their frequency was not measured.
+
+  \item \textbf{One reader}: The human review has 40 items and a single reader, who
+    is the author. It gives no measure of agreement between readers.
+
+  \item \textbf{Repeated use of the sample}: Several analyses were run on the same
+    2026 sample. The results were not confirmed on a later, untouched period.
+
+  \item \textbf{Simulated trading}: The reversal strategy was designed on most of the
+    months in its replay. The simulation fills orders at the official open and
+    close, and it assumes that every stock can be borrowed.
+
+  \item \textbf{No strong bull market}: SPY fell 4.6\% during the simulation. The strategy
+    earned less when SPY rose, and its price conditions alone lost money in most of the
+    strongest years since 2017 (Section~\ref{sec:robustness}). The complete rule has not
+    been tested in such a year. The long price history also misses companies that no
+    longer trade.
+
+  \item \textbf{Reproducibility}: Article text and prices are licensed and are not
+    distributed. The package contains the code, within-session ranks, and daily
+    counts, from which the main rates and correlations can be recomputed.
+\end{itemize}
+
+Two extensions follow directly. Timestamped news during the session would make it
+possible to test how fast the reaction is completed. A subset of articles that
+make no reference to a price change would separate reading of business content
+from reading of reported moves.

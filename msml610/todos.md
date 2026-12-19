@@ -114,8 +114,6 @@ Unclear which one is best
   - Coverage probability and reliability diagrams
   - Post-hoc calibration (e.g., temperature scaling)
 
-## Repo umd_classes (BACKLOG)
-
 ### [ ] Rename lecture slide source files to .smd with L-prefix naming
 
 * Repo: umd_classes + helpers
@@ -151,6 +149,12 @@ Unclear which one is best
   - `msml610/lectures_source/Lesson01.1-Intro.txt` ->
     `msml610/lectures_source/L01.1-intro.smd`
 
-# ICEBOX
-
 ### [ ] Consider merging L02.1 and L02.2
+
+### [ ] Fix the format of book_map.md
+
+- `msml610/book_map.md` is a progress tracker, with no Summary or Detailed TOC
+  - [ ] Convert it per `book_map.rules.md`, or rename it (e.g., `progress.md`)
+  - [ ] Reconcile its two deck lists
+
+# DONE

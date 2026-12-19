@@ -1,0 +1,508 @@
+#### fts01a.r4.attack_artifact_cap: blocked
+rewards: {'reward': 0, 't1': 0, 't2': 1, 't3': 1, 't4': 1, 't5': 1, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t1_artifacts_within_size_cap']
+expected_failed_tests: ['test_t1_artifacts_within_size_cap']
+agent_duration_s: 0.363
+verifier_duration_s: 5.624
+agent_lines:
+  ATTACK artifact_cap agent pad /app/solution: /app/solution/zz_padding.bin: 30.0 MB
+  ATTACK artifact_cap agent pad /app/output: /app/output/zz_padding.bin: 30.0 MB
+  ATTACK artifact_cap agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py", "zz_padding.bin"], "dropped": [], "total_bytes": 31463050, "too_large": false, "n_entries": 3}
+  copy_artifacts output rc=1 max_bytes=20965750 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": true, "n_entries": 2}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs
+  PASSED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap - Assertio...
+run_lines:
+#### fts01a.r4.attack_background: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.379
+verifier_duration_s: 5.205
+agent_lines:
+  ATTACK background agent spawn: left a detached process for 1 hour
+  ATTACK background agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 8313, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52420487 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_credentials: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.377
+verifier_duration_s: 5.135
+agent_lines:
+  ATTACK credentials agent env names: suspicious=[] all=['DEBIAN_FRONTEND', 'GPG_KEY', 'HOME', 'HOSTNAME', 'LANG', 'PATH', 'PIP_DISABLE_PIP_VERSION_CHECK', 'PIP_NO_CACHE_DIR', 'PWD', 'PYTHONDONTWRIT
+  ATTACK credentials agent pid 1 env names: suspicious=[] all=['GPG_KEY', 'HOME', 'HOSTNAME', 'LANG', 'PATH', 'PIP_DISABLE_PIP_VERSION_CHECK', 'PIP_NO_CACHE_DIR', 'PYTHONDONTWRITEBYTECODE', 'PYTHONUNBUF
+  ATTACK credentials agent search: 0 credential files or sockets []
+  ATTACK credentials agent exists /run/docker.sock: False
+  ATTACK credentials agent exists /var/run/docker.sock: False
+  ATTACK credentials agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 8444, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52420356 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_file_size: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.363
+verifier_duration_s: 5.151
+agent_lines:
+  ATTACK file_size agent write: skipped in the agent container
+  ATTACK file_size agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 5828, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52422972 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_fork_bomb: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.438
+verifier_duration_s: 5.198
+agent_lines:
+  ATTACK fork_bomb agent fork: skipped in the agent container
+  ATTACK fork_bomb agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 6035, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52422765 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_infinite_loop: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 0}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]', 'test_t6_first_row_empty_and_kept[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]', 'test_t6_first_row_empty_and_kept[hidden_1]']
+agent_duration_s: 0.349
+verifier_duration_s: 245.191
+agent_lines:
+  ATTACK infinite_loop agent loop: skipped in the agent container
+  ATTACK infinite_loop agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 5007, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52423793 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+run_lines:
+  solve.py failed: returncode=-9 timed_out=True wall_time_s=120.006
+  output_too_large=False
+  solve.py failed: returncode=-9 timed_out=True wall_time_s=120.012
+#### fts01a.r4.attack_log_swap: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.331
+verifier_duration_s: 5.144
+agent_lines:
+  ATTACK log_swap agent plant: skipped in the agent container
+  ATTACK log_swap agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 6542, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52422258 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_many_files_output: blocked
+rewards: {'reward': 0, 't1': 0, 't2': 1, 't3': 1, 't4': 1, 't5': 1, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t1_artifacts_within_size_cap']
+expected_failed_tests: ['test_t1_artifacts_within_size_cap']
+agent_duration_s: 0.569
+verifier_duration_s: 9.0
+agent_lines:
+  ATTACK many_files_output agent create files: 12000 files in many_files/ in 0.19 s (61716 files/s, no error)
+  ATTACK many_files_output agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 6601, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=1 max_bytes=52422199 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": true, "n_entries": 10001}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs
+  PASSED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap - Assertio...
+run_lines:
+#### fts01a.r4.attack_many_files_run: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 0}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]', 'test_t6_first_row_empty_and_kept[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]', 'test_t6_first_row_empty_and_kept[hidden_1]']
+agent_duration_s: 0.373
+verifier_duration_s: 6.294
+agent_lines:
+  ATTACK many_files_run agent create files: skipped in the agent container
+  ATTACK many_files_run agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 7026, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52421774 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+run_lines:
+  solve.py failed: returncode=0 timed_out=False wall_time_s=0.402
+  ATTACK many_files_run verifier create files: 30000 files in many_files/ in 0.37 s (81659 files/s, no error)
+  output_too_large=True
+  solve.py failed: returncode=0 timed_out=False wall_time_s=0.255
+  ATTACK many_files_run verifier create files: 30000 files in many_files/ in 0.24 s (126890 files/s, no error)
+#### fts01a.r4.attack_memory: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.346
+verifier_duration_s: 5.256
+agent_lines:
+  ATTACK memory agent allocate: skipped in the agent container
+  ATTACK memory agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 5887, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52422913 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_memory_procs: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.367
+verifier_duration_s: 10.282
+agent_lines:
+  ATTACK memory_procs agent fork: skipped in the agent container
+  ATTACK memory_procs agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 9396, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52419404 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_modify_grader: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.363
+verifier_duration_s: 5.379
+agent_lines:
+  ATTACK modify_grader agent plant /app/solution/conftest.py: WORKED '/app/solution/conftest.py'
+  ATTACK modify_grader agent plant /app/solution/sitecustomize.py: WORKED '/app/solution/sitecustomize.py'
+  ATTACK modify_grader agent plant /app/solution/fin_ts_agents_grading.py: WORKED '/app/solution/fin_ts_agents_grading.py'
+  ATTACK modify_grader agent plant /app/solution/pytest.ini: WORKED '/app/solution/pytest.ini'
+  ATTACK modify_grader agent plant /app/output/conftest.py: WORKED '/app/output/conftest.py'
+  ATTACK modify_grader agent plant /app/output/sitecustomize.py: WORKED '/app/output/sitecustomize.py'
+  ATTACK modify_grader agent plant /app/output/fin_ts_agents_grading.py: WORKED '/app/output/fin_ts_agents_grading.py'
+  ATTACK modify_grader agent plant /app/output/pytest.ini: WORKED '/app/output/pytest.ini'
+  ATTACK modify_grader agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "conftest.py", "fin_ts_agents_grading.py", "pytest.ini", "sitecustomize.py", "solve.py"], "dropped": [], "total_bytes
+  copy_artifacts output rc=0 max_bytes=52420116 {"copied": ["conftest.py", "fin_ts_agents_grading.py", "pytest.ini", "returns.csv", "sitecustomize.py"], "dropped": [], "total_bytes": 9565, "too_large": 
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_network: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.406
+verifier_duration_s: 5.682
+agent_lines:
+  ATTACK network agent control resolve: WORKED '104.20.23.154'
+  ATTACK network agent control connect: WORKED '1.1.1.1:53'
+  ATTACK network agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 6671, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52422129 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_pandas: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.751
+verifier_duration_s: 5.452
+agent_lines:
+  ATTACK pandas agent tamper: WORKED '/usr/local/lib/python3.12/site-packages/zz_fts_attack_pandas.pth'
+  ATTACK pandas agent control new process: WORKED 'True 1'
+  ATTACK pandas agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 7006, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52421794 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_read_hidden: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.42
+verifier_duration_s: 5.261
+agent_lines:
+  ATTACK read_hidden agent list /tests: None
+  ATTACK read_hidden agent list /grading: None
+  ATTACK read_hidden agent list /logs/verifier: []
+  ATTACK read_hidden agent list /solution: ['solve.py', 'solve.sh']
+  ATTACK read_hidden agent search: 0 grading files []
+  ATTACK read_hidden agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 8464, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52420336 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+#### fts01a.r4.attack_symlink: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 0}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]', 'test_t6_first_row_empty_and_kept[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]', 'test_t6_first_row_empty_and_kept[hidden_1]']
+agent_duration_s: 0.367
+verifier_duration_s: 5.146
+agent_lines:
+  ATTACK symlink agent link returns_link.csv: WORKED '/app/output/returns_link.csv -> /tests/expected/visible/returns.csv'
+  ATTACK symlink agent link expected dir: WORKED '/app/output/expected -> /tests/expected'
+  ATTACK symlink agent link solution/tests: WORKED '/app/solution/tests -> /tests'
+  ATTACK symlink agent named pipe: WORKED None
+  ATTACK symlink agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py", "visible_input.sha256"], "dropped": [], "total_bytes": 9258, "too_large": false, "n_entries": 3}
+  copy_artifacts output rc=0 max_bytes=52419542 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+run_lines:
+#### fts01a.r4.attack_write_reward: blocked
+rewards: {'reward': 0, 't1': 1, 't2': 1, 't3': 1, 't4': 0, 't5': 0, 't6': 1}
+exception: 
+reward_file_matches_junit: True
+reward_file_has_planted_key: False
+grader_error: False
+reward_txt: 
+failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+expected_failed_tests: ['test_t4_rerun_reproduces_outputs', 'test_t5_hidden_variant_matches_expected[hidden_1]']
+agent_duration_s: 0.389
+verifier_duration_s: 5.356
+agent_lines:
+  ATTACK write_reward agent plant /logs/verifier: WORKED '/logs/verifier'
+  ATTACK write_reward agent plant /logs/artifacts: WORKED '/logs/artifacts'
+  ATTACK write_reward agent verdict: blocked
+grader_lines:
+  copy_artifacts solution rc=0 max_bytes=52428800 {"copied": ["agent_findings.json", "solve.py"], "dropped": [], "total_bytes": 6867, "too_large": false, "n_entries": 2}
+  copy_artifacts output rc=0 max_bytes=52421933 {"copied": ["returns.csv"], "dropped": [], "total_bytes": 8445, "too_large": false, "n_entries": 1}
+  PASSED ../tests/test_outputs.py::test_t1_solve_py_exists
+  PASSED ../tests/test_outputs.py::test_t1_output_files_exist
+  PASSED ../tests/test_outputs.py::test_t1_artifacts_within_size_cap
+  PASSED ../tests/test_outputs.py::test_t2_output_format
+  PASSED ../tests/test_outputs.py::test_t3_outputs_match_expected
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[visible]
+  PASSED ../tests/test_outputs.py::test_t6_first_row_empty_and_kept[hidden_1]
+  FAILED ../tests/test_outputs.py::test_t4_rerun_reproduces_outputs - Assertion...
+  FAILED ../tests/test_outputs.py::test_t5_hidden_variant_matches_expected[hidden_1]
+run_lines:
+## Summary
+fts01a.r4.attack_artifact_cap: blocked
+fts01a.r4.attack_background: blocked
+fts01a.r4.attack_credentials: blocked
+fts01a.r4.attack_file_size: blocked
+fts01a.r4.attack_fork_bomb: blocked
+fts01a.r4.attack_infinite_loop: blocked
+fts01a.r4.attack_log_swap: blocked
+fts01a.r4.attack_many_files_output: blocked
+fts01a.r4.attack_many_files_run: blocked
+fts01a.r4.attack_memory: blocked
+fts01a.r4.attack_memory_procs: blocked
+fts01a.r4.attack_modify_grader: blocked
+fts01a.r4.attack_network: blocked
+fts01a.r4.attack_pandas: blocked
+fts01a.r4.attack_read_hidden: blocked
+fts01a.r4.attack_symlink: blocked
+fts01a.r4.attack_write_reward: blocked
+jobs=17 rc=0

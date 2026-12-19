@@ -1,0 +1,4 @@
+# Document library crawler (rag_utils, cluster/build_corpus.py)
+beautifulsoup4==4.15.0
+requests==2.34.2
+trafilatura==2.4.0

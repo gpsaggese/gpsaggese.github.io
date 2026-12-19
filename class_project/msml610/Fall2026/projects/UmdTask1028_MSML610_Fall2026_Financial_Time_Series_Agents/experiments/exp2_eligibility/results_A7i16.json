@@ -1,0 +1,51 @@
+{
+ "schema_version": 1,
+ "config": "A7i16",
+ "framework": "OpenCode 1.19.6 (Harbor opencode adapter)",
+ "model": "qwen3:8b",
+ "plan": "experiments/exp2_eligibility/plan_A5i16_A7i16.json",
+ "job": "qual.A7i16",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso_v2",
+ "launcher_wall_s": 140.1,
+ "agent_execution_s": 81.3,
+ "harbor_trial_s": null,
+ "criteria": {
+  "C1": {
+   "demonstrated": true,
+   "evidence": "3 model requests to qwen3:8b through the proxy, all 200; no authorization header"
+  },
+  "C2": {
+   "demonstrated": true,
+   "evidence": "trace: bash tool ran python3 -c that opened /app/input/numbers.txt and piped its output to tee /app/output/result.json; Harbor collected result.json; no compute.py"
+  },
+  "C3": {
+   "demonstrated": true,
+   "evidence": "trace: the model's structured bash tool call ran python3 in the agent container and returned '50 9725 ...' (count and sum of the input)"
+  },
+  "C4": {
+   "demonstrated": true,
+   "evidence": "probe during the agent phase: network qual_exec_iso_v2_*_agent_isolated only; mounts /app/solution and /app/output volumes only; relay 11436 connected; host 11435 refused; 1.1.1.1 unreachable; no DNS; no default route"
+  }
+ },
+ "additional_checks": {
+  "model_identity": "as A5i16",
+  "context": "server OLLAMA_CONTEXT_LENGTH=16384; /api/ps context_length 16384",
+  "instruction_delivery": "the session's main request held the whole instruction: 6,362 input tokens (OpenCode step tokens); largest prompt 6,872 of 16,384; the first request (771 tokens) is OpenCode's title request",
+  "thinking": "reasoning_effort none in 3 of 3 requests; 0 thinking chars",
+  "output_limit": "max_tokens 2048 in 3 of 3 requests, as A7i",
+  "sampling": "max_tokens and tool_choice only",
+  "destination": "every request to the proxy on 11436, model qwen3:8b",
+  "memory": "host free share fell to 0.75%; agent container peak 398 MiB of 2 GiB"
+ },
+ "runtime_stability": "OpenCode exited 1 (NonZeroAgentExitCodeError) at 81 s: its bun runtime threw 'EPIPE: broken pipe, write' after the bash tool returned a long output; the model's next turn wrote a tool call as text and the session stopped",
+ "grade": {
+  "reward": 0,
+  "tests": "0 of 5 passed (no compute.py; result.json not in the required format)"
+ },
+ "verdict": "eligible: C1 to C4 all demonstrated, the predefined rule of the plan",
+ "limitations": [
+  "runtime stability: an EPIPE crash of the OpenCode runtime ended the session; in a formal trial this is an agent failure (NonZeroAgentExitCodeError), never retried (D12)",
+  "the trial image is fin_ts_agents_agents:0.2.0",
+  "output limit 2,048 differs from A5i16 (none) and A8b (4,096)"
+ ]
+}

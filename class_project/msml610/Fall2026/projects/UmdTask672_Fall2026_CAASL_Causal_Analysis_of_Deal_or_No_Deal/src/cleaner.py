@@ -1,10 +1,16 @@
-from load_zbw import load_zbw
+import pandas as pd
+
+from src.load_zbw import load_zbw
 
 
 INCLUDE_SERIES = [2.00, 3.00, 3.10]
+EXCLUDE_SPECIAL_SHOW_FLAGS = (1, 2, 3)
 
 
-def clean(df):
+def clean(
+    df: pd.DataFrame, *, series: list[float] = INCLUDE_SERIES,
+    exclude_special_show_flags: list[int] | tuple[int, ...] = EXCLUDE_SPECIAL_SHOW_FLAGS,
+) -> pd.DataFrame:
     """Filter eligible series and exclude entire shows with special rounds."""
     missing = {"show_id", "series_id", "special_show"}.difference(df.columns)
     if missing:
@@ -20,11 +26,11 @@ def clean(df):
             f"Resolve in source data before cleaning."
         )
 
-    df = df.loc[df["series_id"].isin(INCLUDE_SERIES)].copy()
+    df = df.loc[df["series_id"].isin(series)].copy()
 
     # Unknown flags count as clean; any known special round excludes the show.
     contaminated = set(
-        df.loc[df["special_show"].isin([1, 2, 3]), "show_id"]
+        df.loc[df["special_show"].isin(exclude_special_show_flags), "show_id"]
     )
     df = df.loc[~df["show_id"].isin(contaminated)].copy()
 
