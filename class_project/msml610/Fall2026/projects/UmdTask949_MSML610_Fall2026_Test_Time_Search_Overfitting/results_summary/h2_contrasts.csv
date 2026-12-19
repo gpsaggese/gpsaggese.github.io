@@ -1,0 +1,23 @@
+q,contrast,n_pairs,n_files,mean_lift,mean_excess,mean_excess_cal,lift_min,lift_max
+0.9,"C2 same base model, other lineage, ORM pairs",36,5,0.68971,0.00869106,0.00898099,0.68971,0.68971
+0.9,"C2p same base model, other lineage, PRM pairs (Qwen2.5-Math-7B)",32,8,1.60816,0.0339653,0.0320552,1.60816,1.60816
+0.9,C2b same lineage (fine-tuned from the same RM),152,8,4.57231,0.0272356,0.0162132,3.85206,4.97064
+0.9,"C2b-ORM same lineage, ORM pairs only",136,8,4.97064,0.0407851,0.0290698,4.51846,5.21857
+0.9,"C3 same recipe, other base family",40,8,5.09708,0.0462082,0.0340404,4.69434,5.70119
+0.9,"C4 same data (Skywork-80K), other base family, other method",230,8,4.00629,0.0174539,0.00770562,3.70394,4.42856
+0.9,C5 different mechanism (ORM vs PRM),654,8,1.47595,-0.0114248,-0.0138753,1.04542,1.69122
+0.9,"C5b both ORM, other family, no recorded shared data",618,8,3.07694,0.032341,0.0261841,2.69597,3.42511
+0.9,"C5c both PRM, other group",48,8,1.4676,-0.00666828,-0.00965247,1.18649,1.4676
+0.9,"C7 both Llama-family (generator family), ORM pairs",538,8,4.29167,0.0496811,0.0407351,3.70904,4.94016
+0.9,"C7b neither Llama-family, ORM pairs",232,8,3.29687,0.0267342,0.0194074,2.93737,3.71098
+0.95,"C2 same base model, other lineage, ORM pairs",36,5,0.630194,0.00268514,0.00257164,0.630194,0.630194
+0.95,"C2p same base model, other lineage, PRM pairs (Qwen2.5-Math-7B)",32,8,1.99317,0.0265524,0.0256314,1.99317,1.99317
+0.95,C2b same lineage (fine-tuned from the same RM),152,8,7.70125,0.01121,-0.00148351,6.46346,8.44732
+0.95,"C2b-ORM same lineage, ORM pairs only",136,8,8.44732,0.0205203,0.00693943,7.73942,8.68593
+0.95,"C3 same recipe, other base family",40,8,8.10434,0.00668843,-0.00717814,7.71084,8.69459
+0.95,"C4 same data (Skywork-80K), other base family, other method",230,8,6.31885,-0.0010384,-0.0129265,5.88783,6.90055
+0.95,C5 different mechanism (ORM vs PRM),654,8,1.7765,-0.0122791,-0.0146816,1.19623,2.06663
+0.95,"C5b both ORM, other family, no recorded shared data",618,8,4.7247,0.0258189,0.0186877,4.0542,5.34438
+0.95,"C5c both PRM, other group",48,8,1.78199,-0.00494105,-0.00727188,1.35963,1.78199
+0.95,"C7 both Llama-family (generator family), ORM pairs",538,8,6.92642,0.0274128,0.0166986,5.87914,8.05471
+0.95,"C7b neither Llama-family, ORM pairs",232,8,5.24878,0.0209539,0.0123715,4.41006,6.01254

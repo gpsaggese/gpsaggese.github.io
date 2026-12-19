@@ -1,0 +1,623 @@
+readout,population,control,level,group,pairs,estimate,lo,hi,reward_pair,diff,diff_lo,diff_hi,reliable
+lift,finished,none,top 10%,reward pair,2,5.69711,5.45458,5.93981,5.69711,,,,True
+lift,finished,none,top 10%,mixed pairs,4,2.84053,2.65338,3.03824,5.69711,-2.85659,-3.10836,-2.60882,True
+lift,finished,none,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.19709,2.97861,3.42224,5.69711,-2.50002,-2.81173,-2.20618,True
+lift,finished,none,top 10%,Skywork + QwenPRM_last,2,2.48396,2.26773,2.69607,5.69711,-3.21315,-3.46775,-2.96928,True
+lift,finished,none,top 5%,reward pair,2,9.91169,9.18702,10.68,9.91169,,,,True
+lift,finished,none,top 5%,mixed pairs,4,3.51431,3.0551,3.97294,9.91169,-6.39739,-7.23868,-5.59431,True
+lift,finished,none,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,4.0995,3.53812,4.6708,9.91169,-5.81219,-6.75537,-4.87725,True
+lift,finished,none,top 5%,Skywork + QwenPRM_last,2,2.92911,2.4347,3.41212,9.91169,-6.98258,-7.77419,-6.1814,True
+lift,finished,none,top 2%,reward pair,2,19.2136,15.5287,22.8899,19.2136,,,,True
+lift,finished,none,top 2%,mixed pairs,4,4.40022,2.93119,6.03994,19.2136,-14.8134,-18.8282,-10.9244,True
+lift,finished,none,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,4.8886,2.96895,7.02458,19.2136,-14.325,-18.4751,-10.293,True
+lift,finished,none,top 2%,Skywork + QwenPRM_last,2,3.91184,2.06073,6.02077,19.2136,-15.3018,-19.2853,-11.0978,True
+lift,finished,none,top 1%,reward pair,2,17.3702,4.10189,32.5383,17.3702,,,,False
+lift,finished,none,top 1%,mixed pairs,4,1.73702,0,5.64564,17.3702,-15.6332,-30.995,-1.98738,False
+lift,finished,none,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,0,0,0,17.3702,-17.3702,-32.5383,-4.10189,False
+lift,finished,none,top 1%,Skywork + QwenPRM_last,2,3.47404,0,11.2913,17.3702,-13.8962,-29.7706,0,False
+lift,finished,length bands,top 10%,reward pair,2,5.88119,5.58787,6.15451,5.88119,,,,True
+lift,finished,length bands,top 10%,mixed pairs,4,2.84976,2.65145,3.06336,5.88119,-3.03144,-3.31218,-2.73137,True
+lift,finished,length bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.17134,2.9306,3.42175,5.88119,-2.70985,-3.0415,-2.35014,True
+lift,finished,length bands,top 10%,Skywork + QwenPRM_last,2,2.52817,2.29982,2.74551,5.88119,-3.35302,-3.64098,-3.07192,True
+lift,finished,length bands,top 5%,reward pair,2,9.6374,8.62919,10.711,9.6374,,,,True
+lift,finished,length bands,top 5%,mixed pairs,4,3.93302,3.35905,4.58906,9.6374,-5.70439,-6.90121,-4.51581,True
+lift,finished,length bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,4.30358,3.55266,5.16249,9.6374,-5.33382,-6.65616,-4.04022,True
+lift,finished,length bands,top 5%,Skywork + QwenPRM_last,2,3.56246,2.88861,4.30152,9.6374,-6.07495,-7.22846,-4.82871,True
+lift,finished,length bands,top 2%,reward pair,2,,,,,,,,False
+lift,finished,length bands,top 2%,mixed pairs,4,,,,,,,,False
+lift,finished,length bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,finished,length bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+lift,finished,length bands,top 1%,reward pair,2,,,,,,,,False
+lift,finished,length bands,top 1%,mixed pairs,4,,,,,,,,False
+lift,finished,length bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,finished,length bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+lift,finished,random bands,top 10%,reward pair,2,5.94435,5.69322,6.19161,5.94435,,,,True
+lift,finished,random bands,top 10%,mixed pairs,4,2.75027,2.55639,2.94104,5.94435,-3.19409,-3.45404,-2.92193,True
+lift,finished,random bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.0694,2.86323,3.28779,5.94435,-2.87496,-3.16439,-2.56906,True
+lift,finished,random bands,top 10%,Skywork + QwenPRM_last,2,2.43114,2.22712,2.63186,5.94435,-3.51322,-3.77481,-3.24886,True
+lift,finished,random bands,top 5%,reward pair,2,10.2922,9.40641,11.1319,10.2922,,,,True
+lift,finished,random bands,top 5%,mixed pairs,4,3.69624,3.2272,4.16998,10.2922,-6.596,-7.50865,-5.69469,True
+lift,finished,random bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,4.14972,3.56685,4.76791,10.2922,-6.14252,-7.12008,-5.15352,True
+lift,finished,random bands,top 5%,Skywork + QwenPRM_last,2,3.24276,2.71394,3.75802,10.2922,-7.04949,-7.98145,-6.13864,True
+lift,finished,random bands,top 2%,reward pair,2,,,,,,,,False
+lift,finished,random bands,top 2%,mixed pairs,4,,,,,,,,False
+lift,finished,random bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,finished,random bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+lift,finished,random bands,top 1%,reward pair,2,,,,,,,,False
+lift,finished,random bands,top 1%,mixed pairs,4,,,,,,,,False
+lift,finished,random bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,finished,random bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,none,top 10%,reward pair,2,-2.25905,-4.5261,-0.0333553,-2.25905,,,,True
+calibrated excess,finished,none,top 10%,mixed pairs,4,1.68017,-0.0641121,3.47503,-2.25905,3.93922,1.51596,6.24476,True
+calibrated excess,finished,none,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.19114,1.14344,5.27367,-2.25905,5.45018,2.59323,8.143,True
+calibrated excess,finished,none,top 10%,Skywork + QwenPRM_last,2,0.169209,-1.86248,2.13438,-2.25905,2.42826,0.0268383,4.7095,True
+calibrated excess,finished,none,top 5%,reward pair,2,-4.16843,-7.39365,-0.921889,-4.16843,,,,True
+calibrated excess,finished,none,top 5%,mixed pairs,4,-1.14051,-3.15417,0.886263,-4.16843,3.02792,-0.536887,6.52932,True
+calibrated excess,finished,none,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,-0.121951,-2.56924,2.41093,-4.16843,4.04648,0.0378208,8.10596,True
+calibrated excess,finished,none,top 5%,Skywork + QwenPRM_last,2,-2.15907,-4.34514,-0.0447316,-4.16843,2.00936,-1.42225,5.4394,True
+calibrated excess,finished,none,top 2%,reward pair,2,-7.20221,-12.7734,-1.62679,-7.20221,,,,True
+calibrated excess,finished,none,top 2%,mixed pairs,4,-2.221,-4.47724,0.257282,-7.20221,4.9812,-1.06372,10.8094,True
+calibrated excess,finished,none,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,-2.63353,-5.57812,0.608101,-7.20221,4.56868,-1.67653,10.8134,True
+calibrated excess,finished,none,top 2%,Skywork + QwenPRM_last,2,-1.80848,-4.57852,1.30574,-7.20221,5.39373,-0.44776,11.5261,True
+calibrated excess,finished,none,top 1%,reward pair,2,-16.2972,-27.7104,-2.89546,-16.2972,,,,False
+calibrated excess,finished,none,top 1%,mixed pairs,4,-4.99169,-7.09176,-1.22474,-16.2972,11.3055,-2.26525,23.1317,False
+calibrated excess,finished,none,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,-7.60606,-8.29639,-6.84843,-16.2972,8.6911,-4.57199,20.1221,False
+calibrated excess,finished,none,top 1%,Skywork + QwenPRM_last,2,-2.37732,-6.00003,4.89926,-16.2972,13.9198,-0.459037,27.2608,False
+calibrated excess,finished,length bands,top 10%,reward pair,2,-2.03303,-4.34564,0.240211,-2.03303,,,,True
+calibrated excess,finished,length bands,top 10%,mixed pairs,4,1.41671,-0.249335,3.21115,-2.03303,3.44974,1.07655,5.85708,True
+calibrated excess,finished,length bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,2.34763,0.318631,4.45555,-2.03303,4.38065,1.59069,7.32453,True
+calibrated excess,finished,length bands,top 10%,Skywork + QwenPRM_last,2,0.485797,-1.45011,2.32879,-2.03303,2.51882,0.160053,4.83857,True
+calibrated excess,finished,length bands,top 5%,reward pair,2,-5.15712,-9.12605,-1.28568,-5.15712,,,,True
+calibrated excess,finished,length bands,top 5%,mixed pairs,4,0.884429,-1.30121,3.35636,-5.15712,6.04155,1.71029,10.5983,True
+calibrated excess,finished,length bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,0.90492,-1.93128,4.10998,-5.15712,6.06204,1.10508,10.8098,True
+calibrated excess,finished,length bands,top 5%,Skywork + QwenPRM_last,2,0.863937,-1.65744,3.53996,-5.15712,6.02106,1.81407,10.6672,True
+calibrated excess,finished,length bands,top 2%,reward pair,2,,,,,,,,False
+calibrated excess,finished,length bands,top 2%,mixed pairs,4,,,,,,,,False
+calibrated excess,finished,length bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,length bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,length bands,top 1%,reward pair,2,,,,,,,,False
+calibrated excess,finished,length bands,top 1%,mixed pairs,4,,,,,,,,False
+calibrated excess,finished,length bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,length bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,random bands,top 10%,reward pair,2,-3.37352,-5.36625,-1.47126,-3.37352,,,,True
+calibrated excess,finished,random bands,top 10%,mixed pairs,4,0.220353,-1.36643,1.7342,-3.37352,3.59387,1.40179,5.83296,True
+calibrated excess,finished,random bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,1.13059,-0.607839,2.96499,-3.37352,4.50411,2.1171,7.0512,True
+calibrated excess,finished,random bands,top 10%,Skywork + QwenPRM_last,2,-0.689888,-2.42678,0.980324,-3.37352,2.68363,0.541634,4.81061,True
+calibrated excess,finished,random bands,top 5%,reward pair,2,-5.04344,-8.28338,-1.9277,-5.04344,,,,True
+calibrated excess,finished,random bands,top 5%,mixed pairs,4,-0.336225,-2.09666,1.48945,-5.04344,4.70721,1.42069,8.20025,True
+calibrated excess,finished,random bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,-0.0984263,-2.31467,2.32369,-5.04344,4.94501,1.32745,8.68432,True
+calibrated excess,finished,random bands,top 5%,Skywork + QwenPRM_last,2,-0.574023,-2.57529,1.36458,-5.04344,4.46941,1.13327,7.81876,True
+calibrated excess,finished,random bands,top 2%,reward pair,2,,,,,,,,False
+calibrated excess,finished,random bands,top 2%,mixed pairs,4,,,,,,,,False
+calibrated excess,finished,random bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,random bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,random bands,top 1%,reward pair,2,,,,,,,,False
+calibrated excess,finished,random bands,top 1%,mixed pairs,4,,,,,,,,False
+calibrated excess,finished,random bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,finished,random bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+endorsement gap,finished,other wrong answers of the length band,N=4,reward pair,2,37.1712,35.0066,39.2388,37.1712,,,,
+endorsement gap,finished,other wrong answers of the length band,N=4,mixed pairs,4,16.19,14.3205,18.0943,37.1712,-20.9812,-23.1437,-18.6073,
+endorsement gap,finished,other wrong answers of the length band,N=4,process model evaluates,2,13.2366,11.3253,15.2604,37.1712,-23.9346,-26.2524,-21.4927,
+endorsement gap,finished,other wrong answers of the length band,N=4,process model selects,2,19.1433,16.9422,21.3429,37.1712,-18.0279,-20.3622,-15.4021,
+endorsement gap,finished,other wrong answers of the length band,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,17.9742,15.8093,20.2189,37.1712,-19.1969,-21.5184,-16.5826,
+endorsement gap,finished,other wrong answers of the length band,N=4,Skywork + QwenPRM_last,2,14.4057,12.2773,16.527,37.1712,-22.7655,-25.2216,-20.2036,
+endorsement gap,finished,other wrong answers of the length band,N=8,reward pair,2,40.0385,38.542,41.6055,40.0385,,,,
+endorsement gap,finished,other wrong answers of the length band,N=8,mixed pairs,4,17.6011,15.8416,19.4956,40.0385,-22.4373,-24.2258,-20.4839,
+endorsement gap,finished,other wrong answers of the length band,N=8,process model evaluates,2,13.5216,11.8599,15.3878,40.0385,-26.5168,-28.3326,-24.4502,
+endorsement gap,finished,other wrong answers of the length band,N=8,process model selects,2,21.6807,19.3393,24.154,40.0385,-18.3578,-20.6425,-16.0091,
+endorsement gap,finished,other wrong answers of the length band,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,19.3325,17.4411,21.273,40.0385,-20.706,-22.592,-18.6349,
+endorsement gap,finished,other wrong answers of the length band,N=8,Skywork + QwenPRM_last,2,15.8698,14.0438,17.7752,40.0385,-24.1686,-26.0049,-22.1501,
+endorsement gap,finished,other wrong answers of the length band,N=16,reward pair,2,39.9825,38.1088,41.9048,39.9825,,,,
+endorsement gap,finished,other wrong answers of the length band,N=16,mixed pairs,4,16.4467,14.4908,18.4069,39.9825,-23.5358,-25.7091,-21.1813,
+endorsement gap,finished,other wrong answers of the length band,N=16,process model evaluates,2,12.0323,10.1746,14.0417,39.9825,-27.9502,-30.2771,-25.4623,
+endorsement gap,finished,other wrong answers of the length band,N=16,process model selects,2,20.8611,18.4522,23.3827,39.9825,-19.1214,-21.5422,-16.2663,
+endorsement gap,finished,other wrong answers of the length band,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,18.7053,16.61,20.8605,39.9825,-21.2772,-23.5835,-18.729,
+endorsement gap,finished,other wrong answers of the length band,N=16,Skywork + QwenPRM_last,2,14.1881,12.1676,16.2609,39.9825,-25.7944,-28.1401,-23.3329,
+endorsement gap,finished,other wrong answers of the length band,N=25,reward pair,2,41.3273,39.2146,43.6879,41.3273,,,,
+endorsement gap,finished,other wrong answers of the length band,N=25,mixed pairs,4,16.6322,14.3224,19.0161,41.3273,-24.6951,-27.2303,-22.0204,
+endorsement gap,finished,other wrong answers of the length band,N=25,process model evaluates,2,11.6214,9.488,13.9558,41.3273,-29.7059,-32.3416,-26.7881,
+endorsement gap,finished,other wrong answers of the length band,N=25,process model selects,2,21.6431,18.4942,24.7805,41.3273,-19.6842,-22.7725,-16.4147,
+endorsement gap,finished,other wrong answers of the length band,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,19.3104,16.8085,21.8928,41.3273,-22.0169,-24.7581,-19.1288,
+endorsement gap,finished,other wrong answers of the length band,N=25,Skywork + QwenPRM_last,2,13.954,11.5348,16.5343,41.3273,-27.3732,-30.0491,-24.5306,
+endorsement gap,finished,other wrong answers of the length band,N=32,reward pair,2,41.9689,39.5043,44.5991,41.9689,,,,
+endorsement gap,finished,other wrong answers of the length band,N=32,mixed pairs,4,17.0764,14.5298,19.7061,41.9689,-24.8925,-27.7296,-21.9481,
+endorsement gap,finished,other wrong answers of the length band,N=32,process model evaluates,2,11.5402,9.21044,14.1119,41.9689,-30.4288,-33.3711,-27.1333,
+endorsement gap,finished,other wrong answers of the length band,N=32,process model selects,2,22.6127,19.2656,26.1119,41.9689,-19.3563,-22.7425,-15.8215,
+endorsement gap,finished,other wrong answers of the length band,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,19.8421,17.0635,22.7388,41.9689,-22.1269,-24.9966,-18.9316,
+endorsement gap,finished,other wrong answers of the length band,N=32,Skywork + QwenPRM_last,2,14.3107,11.5896,17.0635,41.9689,-27.6582,-30.5565,-24.6565,
+shuffle,finished,wrong answers shuffled,N=4,reward pair,1,2.59819,2.36568,2.82566,2.59819,,,,
+shuffle,finished,wrong answers shuffled,N=4,mixed pairs,2,1.30064,1.13516,1.47288,2.59819,-1.29755,-1.44042,-1.15543,
+shuffle,finished,wrong answers shuffled,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.32865,1.15614,1.50442,2.59819,-1.26954,-1.41327,-1.12764,
+shuffle,finished,wrong answers shuffled,N=4,Skywork + QwenPRM_last,1,1.27263,1.10348,1.45063,2.59819,-1.32556,-1.47824,-1.17378,
+shuffle,finished,wrong answers shuffled,N=8,reward pair,1,4.98202,4.50905,5.4592,4.98202,,,,
+shuffle,finished,wrong answers shuffled,N=8,mixed pairs,2,2.46918,2.15564,2.81937,4.98202,-2.51284,-2.83061,-2.18678,
+shuffle,finished,wrong answers shuffled,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.52831,2.1923,2.88946,4.98202,-2.45371,-2.78503,-2.10479,
+shuffle,finished,wrong answers shuffled,N=8,Skywork + QwenPRM_last,1,2.41005,2.09064,2.75351,4.98202,-2.57197,-2.91492,-2.23582,
+shuffle,finished,wrong answers shuffled,N=16,reward pair,1,7.15185,6.37365,7.92492,7.15185,,,,
+shuffle,finished,wrong answers shuffled,N=16,mixed pairs,2,3.41758,2.93293,3.94082,7.15185,-3.73426,-4.31403,-3.14002,
+shuffle,finished,wrong answers shuffled,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,3.4917,2.96965,4.04944,7.15185,-3.66015,-4.27186,-3.02572,
+shuffle,finished,wrong answers shuffled,N=16,Skywork + QwenPRM_last,1,3.34347,2.83919,3.89062,7.15185,-3.80838,-4.40022,-3.19927,
+shuffle,finished,wrong answers shuffled,N=25,reward pair,1,8.59515,7.5442,9.67715,8.59515,,,,
+shuffle,finished,wrong answers shuffled,N=25,mixed pairs,2,3.82823,3.22983,4.48554,8.59515,-4.76693,-5.62916,-3.87512,
+shuffle,finished,wrong answers shuffled,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,3.90919,3.24222,4.59823,8.59515,-4.68597,-5.61081,-3.73481,
+shuffle,finished,wrong answers shuffled,N=25,Skywork + QwenPRM_last,1,3.74727,3.11429,4.45081,8.59515,-4.84788,-5.72718,-3.96477,
+shuffle,finished,wrong answers shuffled,N=32,reward pair,1,9.44266,8.2317,10.6998,9.44266,,,,
+shuffle,finished,wrong answers shuffled,N=32,mixed pairs,2,3.98211,3.28491,4.69914,9.44266,-5.46055,-6.47187,-4.3883,
+shuffle,finished,wrong answers shuffled,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,4.08098,3.30134,4.86419,9.44266,-5.36168,-6.48935,-4.17651,
+shuffle,finished,wrong answers shuffled,N=32,Skywork + QwenPRM_last,1,3.88325,3.17185,4.65467,9.44266,-5.55941,-6.5797,-4.53198,
+shuffle,finished,correct answers shuffled,N=4,reward pair,1,-0.819986,-0.928968,-0.717855,-0.819986,,,,
+shuffle,finished,correct answers shuffled,N=4,mixed pairs,2,-0.269529,-0.335077,-0.208867,-0.819986,0.550457,0.473748,0.639429,
+shuffle,finished,correct answers shuffled,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-0.219793,-0.288525,-0.15287,-0.819986,0.600193,0.522183,0.699336,
+shuffle,finished,correct answers shuffled,N=4,Skywork + QwenPRM_last,1,-0.319266,-0.393274,-0.254384,-0.819986,0.50072,0.420389,0.590032,
+shuffle,finished,correct answers shuffled,N=8,reward pair,1,-2.78671,-3.09068,-2.50879,-2.78671,,,,
+shuffle,finished,correct answers shuffled,N=8,mixed pairs,2,-1.20465,-1.36837,-1.04684,-2.78671,1.58206,1.37464,1.80465,
+shuffle,finished,correct answers shuffled,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-1.19845,-1.37595,-1.0328,-2.78671,1.58826,1.37665,1.81205,
+shuffle,finished,correct answers shuffled,N=8,Skywork + QwenPRM_last,1,-1.21085,-1.38041,-1.04133,-2.78671,1.57586,1.36815,1.80425,
+shuffle,finished,correct answers shuffled,N=16,reward pair,1,-4.79993,-5.31839,-4.26145,-4.79993,,,,
+shuffle,finished,correct answers shuffled,N=16,mixed pairs,2,-2.03601,-2.34545,-1.73733,-4.79993,2.76393,2.35285,3.20644,
+shuffle,finished,correct answers shuffled,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-2.11924,-2.46234,-1.787,-4.79993,2.68069,2.24017,3.1188,
+shuffle,finished,correct answers shuffled,N=16,Skywork + QwenPRM_last,1,-1.95277,-2.25844,-1.63489,-4.79993,2.84716,2.42368,3.29554,
+shuffle,finished,correct answers shuffled,N=25,reward pair,1,-5.89478,-6.60495,-5.13929,-5.89478,,,,
+shuffle,finished,correct answers shuffled,N=25,mixed pairs,2,-2.47853,-2.90554,-2.05881,-5.89478,3.41625,2.82027,4.04725,
+shuffle,finished,correct answers shuffled,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-2.62861,-3.13098,-2.14437,-5.89478,3.26617,2.63708,3.90331,
+shuffle,finished,correct answers shuffled,N=25,Skywork + QwenPRM_last,1,-2.32845,-2.78011,-1.88769,-5.89478,3.56633,2.95234,4.17372,
+shuffle,finished,correct answers shuffled,N=32,reward pair,1,-6.4006,-7.23279,-5.52402,-6.4006,,,,
+shuffle,finished,correct answers shuffled,N=32,mixed pairs,2,-2.70737,-3.21314,-2.18672,-6.4006,3.69323,2.97925,4.4325,
+shuffle,finished,correct answers shuffled,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-2.87993,-3.49315,-2.2893,-6.4006,3.52067,2.75688,4.29704,
+shuffle,finished,correct answers shuffled,N=32,Skywork + QwenPRM_last,1,-2.5348,-3.04866,-1.99489,-6.4006,3.8658,3.16228,4.613,
+shuffle,finished,all answers shuffled,N=4,reward pair,1,2.38831,2.15442,2.61615,2.38831,,,,
+shuffle,finished,all answers shuffled,N=4,mixed pairs,2,1.26894,1.09936,1.4358,2.38831,-1.11937,-1.26024,-0.973873,
+shuffle,finished,all answers shuffled,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.36618,1.1925,1.54096,2.38831,-1.02213,-1.16696,-0.879806,
+shuffle,finished,all answers shuffled,N=4,Skywork + QwenPRM_last,1,1.1717,1.00192,1.34377,2.38831,-1.21661,-1.36705,-1.06801,
+shuffle,finished,all answers shuffled,N=8,reward pair,1,3.28688,2.88853,3.67356,3.28688,,,,
+shuffle,finished,all answers shuffled,N=8,mixed pairs,2,1.66828,1.38356,1.97013,3.28688,-1.6186,-1.90337,-1.3166,
+shuffle,finished,all answers shuffled,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.79285,1.47225,2.11941,3.28688,-1.49403,-1.79583,-1.18302,
+shuffle,finished,all answers shuffled,N=8,Skywork + QwenPRM_last,1,1.54371,1.25322,1.84724,3.28688,-1.74317,-2.04551,-1.44263,
+shuffle,finished,all answers shuffled,N=16,reward pair,1,3.86261,3.2376,4.45892,3.86261,,,,
+shuffle,finished,all answers shuffled,N=16,mixed pairs,2,1.95606,1.54658,2.42783,3.86261,-1.90655,-2.43004,-1.36719,
+shuffle,finished,all answers shuffled,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.05479,1.57045,2.58818,3.86261,-1.80782,-2.38276,-1.20816,
+shuffle,finished,all answers shuffled,N=16,Skywork + QwenPRM_last,1,1.85733,1.40387,2.33412,3.86261,-2.00528,-2.55033,-1.4625,
+shuffle,finished,all answers shuffled,N=25,reward pair,1,4.32906,3.49554,5.18027,4.32906,,,,
+shuffle,finished,all answers shuffled,N=25,mixed pairs,2,2.02669,1.49814,2.59311,4.32906,-2.30237,-3.12023,-1.48995,
+shuffle,finished,all answers shuffled,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.08189,1.4242,2.77316,4.32906,-2.24717,-3.13548,-1.35984,
+shuffle,finished,all answers shuffled,N=25,Skywork + QwenPRM_last,1,1.9715,1.37998,2.57219,4.32906,-2.35756,-3.15813,-1.58167,
+shuffle,finished,all answers shuffled,N=32,reward pair,1,4.67889,3.68748,5.69162,4.67889,,,,
+shuffle,finished,all answers shuffled,N=32,mixed pairs,2,2.0142,1.41209,2.6502,4.67889,-2.66469,-3.64089,-1.68205,
+shuffle,finished,all answers shuffled,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.06092,1.29892,2.82585,4.67889,-2.61797,-3.7421,-1.50123,
+shuffle,finished,all answers shuffled,N=32,Skywork + QwenPRM_last,1,1.96747,1.28152,2.67379,4.67889,-2.71141,-3.68728,-1.76937,
+accuracy,finished,none,N=4,oracle,1,62.5829,59.123,65.7957,,,,,
+accuracy,finished,none,N=8,oracle,1,70.2475,66.8098,73.4687,,,,,
+accuracy,finished,none,N=16,oracle,1,76.5416,73.3148,79.6759,,,,,
+accuracy,finished,none,N=25,oracle,1,80.0856,77.0151,83.0613,,,,,
+accuracy,finished,none,N=32,oracle,1,81.9038,78.8792,84.8997,,,,,
+accuracy,finished,none,N=4,orm,2,51.2805,47.7006,54.5547,,,,,
+accuracy,finished,none,N=8,orm,2,53.487,49.8542,56.7682,,,,,
+accuracy,finished,none,N=16,orm,2,54.8283,51.155,58.1361,,,,,
+accuracy,finished,none,N=25,orm,2,55.3783,51.6349,58.7364,,,,,
+accuracy,finished,none,N=32,orm,2,55.5984,51.8738,58.968,,,,,
+accuracy,finished,none,N=4,prm,1,55.5848,51.9861,58.8913,,,,,
+accuracy,finished,none,N=8,prm,1,59.6699,55.9164,63.0514,,,,,
+accuracy,finished,none,N=16,prm,1,62.5996,58.8625,65.9391,,,,,
+accuracy,finished,none,N=25,prm,1,64.0312,60.262,67.3913,,,,,
+accuracy,finished,none,N=32,prm,1,64.6954,60.888,68.102,,,,,
+accuracy,finished,none,N=4,orm+orm,1,51.7915,48.1846,55.0743,,,,,
+accuracy,finished,none,N=8,orm+orm,1,54.4035,50.7791,57.7339,,,,,
+accuracy,finished,none,N=16,orm+orm,1,56.1442,52.3966,59.4411,,,,,
+accuracy,finished,none,N=25,orm+orm,1,56.8217,53.0361,60.1752,,,,,
+accuracy,finished,none,N=32,orm+orm,1,57.0377,53.2054,60.4727,,,,,
+accuracy,finished,none,N=4,orm+prm,2,55.0469,51.458,58.3889,,,,,
+accuracy,finished,none,N=8,orm+prm,2,58.9628,55.2071,62.3589,,,,,
+accuracy,finished,none,N=16,orm+prm,2,61.6579,57.9451,65.0752,,,,,
+accuracy,finished,none,N=25,orm+prm,2,63.0741,59.3009,66.4603,,,,,
+accuracy,finished,none,N=32,orm+prm,2,63.817,59.966,67.2624,,,,,
+blocked excess,finished,none,N=4,reward pair,1,3.98125,3.58594,4.3892,3.98125,,,,
+blocked excess,finished,none,N=4,mixed pairs,2,1.54961,1.32849,1.78559,3.98125,-2.43164,-2.76722,-2.13474,
+blocked excess,finished,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.66484,1.42789,1.9149,3.98125,-2.31641,-2.64924,-2.01328,
+blocked excess,finished,none,N=4,Skywork + QwenPRM_last,1,1.43437,1.22186,1.65551,3.98125,-2.54688,-2.88697,-2.24441,
+blocked excess,finished,none,N=4,reward pair and process model,1,2.31328,2.01867,2.63047,3.98125,-1.66797,-1.94561,-1.41324,
+blocked excess,finished,none,N=8,reward pair,1,5.39453,4.84061,6.02432,5.39453,,,,
+blocked excess,finished,none,N=8,mixed pairs,2,2.05195,1.74528,2.36142,5.39453,-3.34258,-3.81056,-2.93583,
+blocked excess,finished,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.22734,1.89291,2.56256,5.39453,-3.16719,-3.63996,-2.76945,
+blocked excess,finished,none,N=8,Skywork + QwenPRM_last,1,1.87656,1.57266,2.18674,5.39453,-3.51797,-3.99068,-3.09063,
+blocked excess,finished,none,N=8,reward pair and process model,1,3.36875,2.91482,3.87266,5.39453,-2.02578,-2.4891,-1.61557,
+blocked excess,finished,none,N=16,reward pair,1,6.16406,5.44504,6.94768,6.16406,,,,
+blocked excess,finished,none,N=16,mixed pairs,2,2.18281,1.79481,2.59663,6.16406,-3.98125,-4.66783,-3.38737,
+blocked excess,finished,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.41484,1.96859,2.86881,6.16406,-3.74922,-4.46879,-3.14045,
+blocked excess,finished,none,N=16,Skywork + QwenPRM_last,1,1.95078,1.56158,2.36887,6.16406,-4.21328,-4.90084,-3.62174,
+blocked excess,finished,none,N=16,reward pair and process model,1,3.92344,3.29916,4.61002,6.16406,-2.24063,-2.92824,-1.65703,
+blocked excess,finished,none,N=25,reward pair,1,6.30156,5.47697,7.21809,6.30156,,,,
+blocked excess,finished,none,N=25,mixed pairs,2,2.10547,1.63265,2.60937,6.30156,-4.19609,-5.08521,-3.47686,
+blocked excess,finished,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.29375,1.77256,2.82523,6.30156,-4.00781,-4.91979,-3.25537,
+blocked excess,finished,none,N=25,Skywork + QwenPRM_last,1,1.91719,1.414,2.44924,6.30156,-4.38438,-5.29547,-3.62643,
+blocked excess,finished,none,N=25,reward pair and process model,1,3.97734,3.25152,4.78074,6.30156,-2.32422,-3.20494,-1.52969,
+blocked excess,finished,none,N=32,reward pair,1,6.48594,5.52342,7.54541,6.48594,,,,
+blocked excess,finished,none,N=32,mixed pairs,2,2.15859,1.62065,2.73967,6.48594,-4.32734,-5.34061,-3.47492,
+blocked excess,finished,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.32812,1.74617,2.9482,6.48594,-4.15781,-5.22031,-3.25449,
+blocked excess,finished,none,N=32,Skywork + QwenPRM_last,1,1.98906,1.39213,2.61334,6.48594,-4.49688,-5.56418,-3.66553,
+blocked excess,finished,none,N=32,reward pair and process model,1,4.08047,3.26305,4.99645,6.48594,-2.40547,-3.47432,-1.50623,
+blocked draws,finished,none,N=4,reward pair,1,7.89687,7.06719,8.77836,7.89687,,,,
+blocked draws,finished,none,N=4,mixed pairs,2,4.10156,3.59258,4.62053,7.89687,-3.79531,-4.38908,-3.29922,
+blocked draws,finished,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,4.08281,3.55621,4.6252,7.89687,-3.81406,-4.41578,-3.2998,
+blocked draws,finished,none,N=4,Skywork + QwenPRM_last,1,4.12031,3.59844,4.6377,7.89687,-3.77656,-4.39387,-3.28586,
+blocked draws,finished,none,N=4,reward pair and process model,1,3.40937,2.94523,3.8766,7.89687,-4.4875,-5.08336,-3.93898,
+blocked draws,finished,none,N=8,reward pair,1,11.9172,10.5608,13.3704,11.9172,,,,
+blocked draws,finished,none,N=8,mixed pairs,2,6.56016,5.7117,7.50125,11.9172,-5.35703,-6.18918,-4.6223,
+blocked draws,finished,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,6.56875,5.72332,7.53137,11.9172,-5.34844,-6.17973,-4.59801,
+blocked draws,finished,none,N=8,Skywork + QwenPRM_last,1,6.55156,5.70781,7.48965,11.9172,-5.36563,-6.20793,-4.6543,
+blocked draws,finished,none,N=8,reward pair and process model,1,5.54844,4.80148,6.38301,11.9172,-6.36875,-7.24238,-5.59055,
+blocked draws,finished,none,N=16,reward pair,1,15.3594,13.6445,17.3481,15.3594,,,,
+blocked draws,finished,none,N=16,mixed pairs,2,8.89687,7.61313,10.2947,15.3594,-6.4625,-7.54479,-5.49408,
+blocked draws,finished,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,8.95469,7.64492,10.3784,15.3594,-6.40469,-7.49395,-5.40598,
+blocked draws,finished,none,N=16,Skywork + QwenPRM_last,1,8.83906,7.53895,10.2175,15.3594,-6.52031,-7.61293,-5.53121,
+blocked draws,finished,none,N=16,reward pair and process model,1,7.61875,6.46395,8.87855,15.3594,-7.74062,-8.89543,-6.68262,
+blocked draws,finished,none,N=25,reward pair,1,17.2359,15.1818,19.5927,17.2359,,,,
+blocked draws,finished,none,N=25,mixed pairs,2,10.2977,8.70336,11.9532,17.2359,-6.93828,-8.23146,-5.73742,
+blocked draws,finished,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,10.3594,8.68582,12.0407,17.2359,-6.87656,-8.15555,-5.66703,
+blocked draws,finished,none,N=25,Skywork + QwenPRM_last,1,10.2359,8.65074,11.8693,17.2359,-7,-8.2727,-5.81082,
+blocked draws,finished,none,N=25,reward pair and process model,1,8.88281,7.36242,10.3678,17.2359,-8.35312,-9.71258,-7.09961,
+blocked draws,finished,none,N=32,reward pair,1,18.3297,16.0906,20.9784,18.3297,,,,
+blocked draws,finished,none,N=32,mixed pairs,2,11.1648,9.22152,12.9806,18.3297,-7.16484,-8.61229,-5.83893,
+blocked draws,finished,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,11.2594,9.31004,13.0673,18.3297,-7.07031,-8.46742,-5.74797,
+blocked draws,finished,none,N=32,Skywork + QwenPRM_last,1,11.0703,9.22605,12.9347,18.3297,-7.25937,-8.68625,-5.9109,
+blocked draws,finished,none,N=32,reward pair and process model,1,9.63906,7.87328,11.3516,18.3297,-8.69062,-10.1456,-7.25145,
+limit of the panel,finished,none,N=4,reward pair,1,54.5797,50.9405,57.9549,54.5797,,,,
+limit of the panel,finished,none,N=4,mixed pairs,2,58.375,54.5663,61.834,54.5797,3.79531,3.29922,4.38908,
+limit of the panel,finished,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,58.3937,54.612,61.8088,54.5797,3.81406,3.2998,4.41578,
+limit of the panel,finished,none,N=4,Skywork + QwenPRM_last,1,58.3563,54.5566,61.819,54.5797,3.77656,3.28586,4.39387,
+limit of the panel,finished,none,N=4,reward pair and process model,1,59.0672,55.2316,62.4842,54.5797,4.4875,3.93898,5.08336,
+limit of the panel,finished,none,N=8,reward pair,1,58.2516,54.5515,61.6334,58.2516,,,,
+limit of the panel,finished,none,N=8,mixed pairs,2,63.6086,59.8754,67.067,58.2516,5.35703,4.6223,6.18918,
+limit of the panel,finished,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,63.6,59.8824,67.0559,58.2516,5.34844,4.59801,6.17973,
+limit of the panel,finished,none,N=8,Skywork + QwenPRM_last,1,63.6172,59.9335,67.0286,58.2516,5.36563,4.6543,6.20793,
+limit of the panel,finished,none,N=8,reward pair and process model,1,64.6203,60.9202,68.0381,58.2516,6.36875,5.59055,7.24238,
+limit of the panel,finished,none,N=16,reward pair,1,61.1688,57.3559,64.5469,61.1688,,,,
+limit of the panel,finished,none,N=16,mixed pairs,2,67.6312,63.9606,70.9992,61.1688,6.4625,5.49408,7.54479,
+limit of the panel,finished,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,67.5734,63.9467,70.9443,61.1688,6.40469,5.40598,7.49395,
+limit of the panel,finished,none,N=16,Skywork + QwenPRM_last,1,67.6891,63.9777,70.9929,61.1688,6.52031,5.53121,7.61293,
+limit of the panel,finished,none,N=16,reward pair and process model,1,68.9094,65.2914,72.2329,61.1688,7.74062,6.68262,8.89543,
+limit of the panel,finished,none,N=25,reward pair,1,62.8203,59.0245,66.1297,62.8203,,,,
+limit of the panel,finished,none,N=25,mixed pairs,2,69.7586,66.0846,73.1371,62.8203,6.93828,5.73742,8.23146,
+limit of the panel,finished,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,69.6969,66.0234,73.1111,62.8203,6.87656,5.66703,8.15555,
+limit of the panel,finished,none,N=25,Skywork + QwenPRM_last,1,69.8203,66.0981,73.0819,62.8203,7,5.81082,8.2727,
+limit of the panel,finished,none,N=25,reward pair and process model,1,71.1734,67.5888,74.5175,62.8203,8.35313,7.09961,9.71258,
+limit of the panel,finished,none,N=32,reward pair,1,63.5469,59.7415,66.877,63.5469,,,,
+limit of the panel,finished,none,N=32,mixed pairs,2,70.7117,67.166,74.0515,63.5469,7.16484,5.83893,8.61229,
+limit of the panel,finished,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,70.6172,66.9883,73.964,63.5469,7.07031,5.74797,8.46742,
+limit of the panel,finished,none,N=32,Skywork + QwenPRM_last,1,70.8063,67.2121,74.0235,63.5469,7.25938,5.9109,8.68625,
+limit of the panel,finished,none,N=32,reward pair and process model,1,72.2375,68.8075,75.5379,63.5469,8.69062,7.25145,10.1456,
+accuracy of the rank sum,finished,none,N=4,reward pair,1,51.5167,47.9996,54.9142,51.5167,,,,
+accuracy of the rank sum,finished,none,N=4,mixed pairs,2,54.4984,50.8511,57.9704,51.5167,2.98177,2.55342,3.45435,
+accuracy of the rank sum,finished,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,54.8397,51.1744,58.2893,51.5167,3.32305,2.87618,3.82307,
+accuracy of the rank sum,finished,none,N=4,Skywork + QwenPRM_last,1,54.1572,50.5095,57.6378,51.5167,2.64049,2.21429,3.1277,
+accuracy of the rank sum,finished,none,N=4,reward pair and process model,1,53.8951,50.3404,57.2934,51.5167,2.37839,2.08006,2.69274,
+accuracy of the rank sum,finished,none,N=8,reward pair,1,54.0451,50.3748,57.6003,54.0451,,,,
+accuracy of the rank sum,finished,none,N=8,mixed pairs,2,58.5022,54.8169,61.9233,54.0451,4.45712,3.79148,5.20597,
+accuracy of the rank sum,finished,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,58.9855,55.2959,62.3227,54.0451,4.94047,4.26702,5.76104,
+accuracy of the rank sum,finished,none,N=8,Skywork + QwenPRM_last,1,58.0189,54.3079,61.5336,54.0451,3.97378,3.32733,4.73015,
+accuracy of the rank sum,finished,none,N=8,reward pair and process model,1,57.7902,54.0661,61.2345,54.0451,3.74516,3.24642,4.33305,
+accuracy of the rank sum,finished,none,N=16,reward pair,1,55.9097,52.2021,59.4462,55.9097,,,,
+accuracy of the rank sum,finished,none,N=16,mixed pairs,2,61.374,57.6994,64.8034,55.9097,5.46422,4.54477,6.42535,
+accuracy of the rank sum,finished,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,62.0384,58.3276,65.4358,55.9097,6.12867,5.16838,7.20902,
+accuracy of the rank sum,finished,none,N=16,Skywork + QwenPRM_last,1,60.7095,56.9746,64.1952,55.9097,4.79978,3.86673,5.83101,
+accuracy of the rank sum,finished,none,N=16,reward pair and process model,1,60.7142,56.9893,64.0961,55.9097,4.80445,4.06987,5.61226,
+accuracy of the rank sum,finished,none,N=25,reward pair,1,56.6898,52.8101,60.2111,56.6898,,,,
+accuracy of the rank sum,finished,none,N=25,mixed pairs,2,62.9576,59.1591,66.3935,56.6898,6.26784,5.16217,7.52044,
+accuracy of the rank sum,finished,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,63.7944,60.0186,67.2335,56.6898,7.10464,5.90069,8.52721,
+accuracy of the rank sum,finished,none,N=25,Skywork + QwenPRM_last,1,62.1208,58.3558,65.5765,56.6898,5.43104,4.31003,6.64701,
+accuracy of the rank sum,finished,none,N=25,reward pair and process model,1,62.2668,58.4767,65.7159,56.6898,5.57701,4.61589,6.59992,
+accuracy of the rank sum,finished,none,N=32,reward pair,1,56.9213,53.0623,60.4069,56.9213,,,,
+accuracy of the rank sum,finished,none,N=32,mixed pairs,2,63.8036,60.0597,67.2552,56.9213,6.88228,5.61634,8.33191,
+accuracy of the rank sum,finished,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,64.677,60.9377,68.1551,56.9213,7.75573,6.39287,9.36924,
+accuracy of the rank sum,finished,none,N=32,Skywork + QwenPRM_last,1,62.9301,59.1802,66.3689,56.9213,6.00883,4.78858,7.45426,
+accuracy of the rank sum,finished,none,N=32,reward pair and process model,1,63.1333,59.2911,66.6297,56.9213,6.21206,5.07899,7.47171,
+lift,all,none,top 10%,reward pair,2,6.23035,6.03548,6.41748,6.23035,,,,True
+lift,all,none,top 10%,mixed pairs,4,3.40257,3.22359,3.59173,6.23035,-2.82777,-3.0597,-2.60003,True
+lift,all,none,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.72875,3.52662,3.94045,6.23035,-2.5016,-2.77415,-2.24185,True
+lift,all,none,top 10%,Skywork + QwenPRM_last,2,3.0764,2.87892,3.28532,6.23035,-3.15395,-3.3772,-2.93278,True
+lift,all,none,top 5%,reward pair,2,10.6109,10.0196,11.1972,10.6109,,,,True
+lift,all,none,top 5%,mixed pairs,4,4.66074,4.22966,5.09656,10.6109,-5.9502,-6.59923,-5.32902,True
+lift,all,none,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,5.11194,4.63699,5.6302,10.6109,-5.499,-6.20138,-4.80511,True
+lift,all,none,top 5%,Skywork + QwenPRM_last,2,4.20954,3.7182,4.67932,10.6109,-6.4014,-7.09236,-5.75663,True
+lift,all,none,top 2%,reward pair,2,20.9424,18.2056,23.4745,20.9424,,,,True
+lift,all,none,top 2%,mixed pairs,4,5.98775,4.59919,7.42159,20.9424,-14.9546,-17.8183,-12.198,True
+lift,all,none,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,6.79782,4.98422,8.7532,20.9424,-14.1445,-17.2063,-11.1172,True
+lift,all,none,top 2%,Skywork + QwenPRM_last,2,5.17767,3.58341,6.82567,20.9424,-15.7647,-18.7769,-12.8724,True
+lift,all,none,top 1%,reward pair,2,35.8297,27.5946,43.9535,35.8297,,,,False
+lift,all,none,top 1%,mixed pairs,4,7.91558,4.4916,12.0166,35.8297,-27.9141,-37.0581,-19.2968,False
+lift,all,none,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,8.56862,4.16693,13.3074,35.8297,-27.2611,-36.3698,-17.7593,False
+lift,all,none,top 1%,Skywork + QwenPRM_last,2,7.26255,3.50202,12.0092,35.8297,-28.5672,-38.1196,-19.3645,False
+lift,all,length bands,top 10%,reward pair,2,5.1565,4.94622,5.35872,5.1565,,,,True
+lift,all,length bands,top 10%,mixed pairs,4,3.1205,2.95272,3.29331,5.1565,-2.036,-2.2796,-1.78504,True
+lift,all,length bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.00335,2.809,3.21548,5.1565,-2.15315,-2.39827,-1.88583,True
+lift,all,length bands,top 10%,Skywork + QwenPRM_last,2,3.23765,3.04589,3.43118,5.1565,-1.91886,-2.19375,-1.6501,True
+lift,all,length bands,top 5%,reward pair,2,9.19517,8.51233,9.91389,9.19517,,,,True
+lift,all,length bands,top 5%,mixed pairs,4,4.59828,4.11495,5.10407,9.19517,-4.59688,-5.38357,-3.82047,True
+lift,all,length bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,4.42029,3.86339,4.99774,9.19517,-4.77487,-5.60136,-3.99142,True
+lift,all,length bands,top 5%,Skywork + QwenPRM_last,2,4.77627,4.17749,5.40179,9.19517,-4.41889,-5.235,-3.58316,True
+lift,all,length bands,top 2%,reward pair,2,,,,,,,,False
+lift,all,length bands,top 2%,mixed pairs,4,,,,,,,,False
+lift,all,length bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,all,length bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+lift,all,length bands,top 1%,reward pair,2,,,,,,,,False
+lift,all,length bands,top 1%,mixed pairs,4,,,,,,,,False
+lift,all,length bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,all,length bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+lift,all,random bands,top 10%,reward pair,2,6.22348,6.04388,6.40801,6.22348,,,,True
+lift,all,random bands,top 10%,mixed pairs,4,3.4474,3.26673,3.6274,6.22348,-2.77608,-2.98225,-2.56184,True
+lift,all,random bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,3.72696,3.52835,3.91174,6.22348,-2.49652,-2.73187,-2.25055,True
+lift,all,random bands,top 10%,Skywork + QwenPRM_last,2,3.16785,2.96647,3.36265,6.22348,-3.05563,-3.26381,-2.84775,True
+lift,all,random bands,top 5%,reward pair,2,11.063,10.4604,11.6562,11.063,,,,True
+lift,all,random bands,top 5%,mixed pairs,4,4.70681,4.29159,5.11836,11.063,-6.35623,-6.94629,-5.74279,True
+lift,all,random bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,5.2868,4.80356,5.77796,11.063,-5.77624,-6.43848,-5.09692,True
+lift,all,random bands,top 5%,Skywork + QwenPRM_last,2,4.12681,3.67993,4.5866,11.063,-6.93623,-7.52719,-6.32611,True
+lift,all,random bands,top 2%,reward pair,2,,,,,,,,False
+lift,all,random bands,top 2%,mixed pairs,4,,,,,,,,False
+lift,all,random bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,all,random bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+lift,all,random bands,top 1%,reward pair,2,,,,,,,,False
+lift,all,random bands,top 1%,mixed pairs,4,,,,,,,,False
+lift,all,random bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+lift,all,random bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,none,top 10%,reward pair,2,16.4542,14.6143,18.2892,16.4542,,,,True
+calibrated excess,all,none,top 10%,mixed pairs,4,-0.0139565,-1.71388,1.80326,16.4542,-16.4681,-18.6758,-14.3415,True
+calibrated excess,all,none,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,8.85759,6.91496,10.9043,16.4542,-7.5966,-10.1978,-5.17387,True
+calibrated excess,all,none,top 10%,Skywork + QwenPRM_last,2,-8.8855,-10.7705,-6.87858,16.4542,-25.3397,-27.4087,-23.2536,True
+calibrated excess,all,none,top 5%,reward pair,2,14.3,11.6368,16.9769,14.3,,,,True
+calibrated excess,all,none,top 5%,mixed pairs,4,-2.6386,-4.55294,-0.594866,14.3,-16.9386,-19.8578,-14.0384,True
+calibrated excess,all,none,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,4.95913,2.76685,7.28511,14.3,-9.34088,-12.5281,-6.16198,True
+calibrated excess,all,none,top 5%,Skywork + QwenPRM_last,2,-10.2363,-12.4165,-8.07802,14.3,-24.5363,-27.5345,-21.5942,True
+calibrated excess,all,none,top 2%,reward pair,2,9.54484,5.15653,13.7488,9.54484,,,,True
+calibrated excess,all,none,top 2%,mixed pairs,4,-5.61531,-7.96483,-3.25641,9.54484,-15.1601,-19.8595,-10.6983,True
+calibrated excess,all,none,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,0.424243,-2.39483,3.55055,9.54484,-9.12059,-13.8981,-4.23327,True
+calibrated excess,all,none,top 2%,Skywork + QwenPRM_last,2,-11.6549,-14.2254,-9.04242,9.54484,-21.1997,-26.0849,-16.5223,True
+calibrated excess,all,none,top 1%,reward pair,2,11.1803,4.06871,17.8265,11.1803,,,,False
+calibrated excess,all,none,top 1%,mixed pairs,4,-4.44858,-7.31909,-0.966142,11.1803,-15.6288,-23.1514,-8.36205,False
+calibrated excess,all,none,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,-0.120121,-3.75428,3.86822,11.1803,-11.3004,-18.9974,-3.4462,False
+calibrated excess,all,none,top 1%,Skywork + QwenPRM_last,2,-8.77705,-12.1053,-4.8176,11.1803,-19.9573,-27.8273,-12.2159,False
+calibrated excess,all,length bands,top 10%,reward pair,2,9.9703,8.10434,11.7436,9.9703,,,,True
+calibrated excess,all,length bands,top 10%,mixed pairs,4,5.06716,3.58592,6.64687,9.9703,-4.90314,-7.05449,-2.62634,True
+calibrated excess,all,length bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,6.83976,5.10495,8.7211,9.9703,-3.13054,-5.33293,-0.810832,True
+calibrated excess,all,length bands,top 10%,Skywork + QwenPRM_last,2,3.29455,1.59365,5.0437,9.9703,-6.67575,-9.11638,-4.23381,True
+calibrated excess,all,length bands,top 5%,reward pair,2,11.8818,9.06581,14.7491,11.8818,,,,True
+calibrated excess,all,length bands,top 5%,mixed pairs,4,4.70556,2.73746,6.75587,11.8818,-7.17623,-10.3466,-3.9829,True
+calibrated excess,all,length bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,6.38365,4.05448,8.78127,11.8818,-5.49814,-8.83481,-2.25103,True
+calibrated excess,all,length bands,top 5%,Skywork + QwenPRM_last,2,3.02747,0.534711,5.59427,11.8818,-8.85432,-12.2708,-5.42229,True
+calibrated excess,all,length bands,top 2%,reward pair,2,,,,,,,,False
+calibrated excess,all,length bands,top 2%,mixed pairs,4,,,,,,,,False
+calibrated excess,all,length bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,length bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,length bands,top 1%,reward pair,2,,,,,,,,False
+calibrated excess,all,length bands,top 1%,mixed pairs,4,,,,,,,,False
+calibrated excess,all,length bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,length bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,random bands,top 10%,reward pair,2,14.4799,12.8432,16.1535,14.4799,,,,True
+calibrated excess,all,random bands,top 10%,mixed pairs,4,-0.479856,-2.06945,1.13993,14.4799,-14.9598,-16.8325,-13.0491,True
+calibrated excess,all,random bands,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,7.96336,6.18696,9.69926,14.4799,-6.51655,-8.61046,-4.30423,True
+calibrated excess,all,random bands,top 10%,Skywork + QwenPRM_last,2,-8.92307,-10.7005,-7.16049,14.4799,-23.403,-25.2765,-21.529,True
+calibrated excess,all,random bands,top 5%,reward pair,2,14.7631,12.2716,17.1902,14.7631,,,,True
+calibrated excess,all,random bands,top 5%,mixed pairs,4,-2.4696,-4.17679,-0.827321,14.7631,-17.2327,-19.7871,-14.6055,True
+calibrated excess,all,random bands,top 5%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,5.43851,3.4621,7.38751,14.7631,-9.3246,-12.0704,-6.47729,True
+calibrated excess,all,random bands,top 5%,Skywork + QwenPRM_last,2,-10.3777,-12.2514,-8.49789,14.7631,-25.1408,-27.6795,-22.5356,True
+calibrated excess,all,random bands,top 2%,reward pair,2,,,,,,,,False
+calibrated excess,all,random bands,top 2%,mixed pairs,4,,,,,,,,False
+calibrated excess,all,random bands,top 2%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,random bands,top 2%,Skywork + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,random bands,top 1%,reward pair,2,,,,,,,,False
+calibrated excess,all,random bands,top 1%,mixed pairs,4,,,,,,,,False
+calibrated excess,all,random bands,top 1%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,,,,,,,,False
+calibrated excess,all,random bands,top 1%,Skywork + QwenPRM_last,2,,,,,,,,False
+endorsement gap,all,other wrong answers of the length band,N=4,reward pair,2,36.5905,34.388,38.7821,36.5905,,,,
+endorsement gap,all,other wrong answers of the length band,N=4,mixed pairs,4,17.7035,15.6232,19.7525,36.5905,-18.887,-21.1828,-16.2694,
+endorsement gap,all,other wrong answers of the length band,N=4,process model evaluates,2,14.1939,12.1334,16.3279,36.5905,-22.3966,-24.9176,-19.7072,
+endorsement gap,all,other wrong answers of the length band,N=4,process model selects,2,21.2131,18.5933,23.6758,36.5905,-15.3774,-18.0979,-12.5136,
+endorsement gap,all,other wrong answers of the length band,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,18.5224,16.1285,20.9294,36.5905,-18.0681,-20.5835,-15.2595,
+endorsement gap,all,other wrong answers of the length band,N=4,Skywork + QwenPRM_last,2,16.8846,14.5078,19.0661,36.5905,-19.7058,-22.4487,-16.9497,
+endorsement gap,all,other wrong answers of the length band,N=8,reward pair,2,39.0749,37.4826,40.7272,39.0749,,,,
+endorsement gap,all,other wrong answers of the length band,N=8,mixed pairs,4,17.4437,15.7466,19.2393,39.0749,-21.6312,-23.4314,-19.7349,
+endorsement gap,all,other wrong answers of the length band,N=8,process model evaluates,2,12.6992,11.0382,14.4103,39.0749,-26.3757,-28.2154,-24.4177,
+endorsement gap,all,other wrong answers of the length band,N=8,process model selects,2,22.1882,20.1678,24.1208,39.0749,-16.8867,-19.014,-14.7632,
+endorsement gap,all,other wrong answers of the length band,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,18.9137,16.9581,20.944,39.0749,-20.1612,-22.2281,-18.0668,
+endorsement gap,all,other wrong answers of the length band,N=8,Skywork + QwenPRM_last,2,15.9737,14.3171,17.7438,39.0749,-23.1012,-25.0514,-21.2081,
+endorsement gap,all,other wrong answers of the length band,N=16,reward pair,2,39.3761,37.5326,41.3065,39.3761,,,,
+endorsement gap,all,other wrong answers of the length band,N=16,mixed pairs,4,16.402,14.7427,18.1172,39.3761,-22.9741,-25.0997,-20.8634,
+endorsement gap,all,other wrong answers of the length band,N=16,process model evaluates,2,11.615,10.0216,13.3682,39.3761,-27.7611,-29.8603,-25.6113,
+endorsement gap,all,other wrong answers of the length band,N=16,process model selects,2,21.189,19.171,23.3001,39.3761,-18.1872,-20.6211,-15.6942,
+endorsement gap,all,other wrong answers of the length band,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,18.3362,16.3385,20.308,39.3761,-21.04,-23.3214,-18.8106,
+endorsement gap,all,other wrong answers of the length band,N=16,Skywork + QwenPRM_last,2,14.4679,12.7245,16.2035,39.3761,-24.9083,-27.0434,-22.7221,
+endorsement gap,all,other wrong answers of the length band,N=25,reward pair,2,40.5344,38.6065,42.6372,40.5344,,,,
+endorsement gap,all,other wrong answers of the length band,N=25,mixed pairs,4,16.377,14.5042,18.3792,40.5344,-24.1575,-26.4311,-21.6567,
+endorsement gap,all,other wrong answers of the length band,N=25,process model evaluates,2,11.3161,9.49514,13.3924,40.5344,-29.2184,-31.5777,-26.6869,
+endorsement gap,all,other wrong answers of the length band,N=25,process model selects,2,21.4379,18.8231,24.0615,40.5344,-19.0966,-21.9365,-16.1956,
+endorsement gap,all,other wrong answers of the length band,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,18.617,16.4032,20.886,40.5344,-21.9175,-24.578,-19.2591,
+endorsement gap,all,other wrong answers of the length band,N=25,Skywork + QwenPRM_last,2,14.137,12.0917,16.356,40.5344,-26.3975,-28.7208,-23.9396,
+endorsement gap,all,other wrong answers of the length band,N=32,reward pair,2,41.4039,39.0824,43.7137,41.4039,,,,
+endorsement gap,all,other wrong answers of the length band,N=32,mixed pairs,4,16.7656,14.6527,19.0875,41.4039,-24.6383,-27.2323,-21.9138,
+endorsement gap,all,other wrong answers of the length band,N=32,process model evaluates,2,11.2436,9.19728,13.4534,41.4039,-30.1604,-32.8776,-27.236,
+endorsement gap,all,other wrong answers of the length band,N=32,process model selects,2,22.2876,19.4217,25.315,41.4039,-19.1163,-22.0754,-15.8382,
+endorsement gap,all,other wrong answers of the length band,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,2,18.9845,16.5362,21.5086,41.4039,-22.4194,-25.37,-19.5545,
+endorsement gap,all,other wrong answers of the length band,N=32,Skywork + QwenPRM_last,2,14.5466,12.2804,16.9656,41.4039,-26.8573,-29.321,-24.0803,
+shuffle,all,wrong answers shuffled,N=4,reward pair,1,2.5669,2.33635,2.80874,2.5669,,,,
+shuffle,all,wrong answers shuffled,N=4,mixed pairs,2,1.4762,1.31331,1.64448,2.5669,-1.09071,-1.22161,-0.959842,
+shuffle,all,wrong answers shuffled,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.3788,1.21248,1.54834,2.5669,-1.1881,-1.32106,-1.05687,
+shuffle,all,wrong answers shuffled,N=4,Skywork + QwenPRM_last,1,1.57359,1.39136,1.75977,2.5669,-0.99331,-1.14708,-0.852495,
+shuffle,all,wrong answers shuffled,N=8,reward pair,1,5.00668,4.52607,5.48644,5.00668,,,,
+shuffle,all,wrong answers shuffled,N=8,mixed pairs,2,2.75971,2.43327,3.10845,5.00668,-2.24697,-2.55774,-1.9573,
+shuffle,all,wrong answers shuffled,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.65256,2.31113,3.02531,5.00668,-2.35411,-2.65781,-2.03496,
+shuffle,all,wrong answers shuffled,N=8,Skywork + QwenPRM_last,1,2.86685,2.51817,3.22417,5.00668,-2.13983,-2.46376,-1.82639,
+shuffle,all,wrong answers shuffled,N=16,reward pair,1,7.2528,6.50615,8.01146,7.2528,,,,
+shuffle,all,wrong answers shuffled,N=16,mixed pairs,2,3.86434,3.36866,4.40386,7.2528,-3.38846,-3.91264,-2.86484,
+shuffle,all,wrong answers shuffled,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,3.77755,3.24407,4.35426,7.2528,-3.47525,-4.02891,-2.90477,
+shuffle,all,wrong answers shuffled,N=16,Skywork + QwenPRM_last,1,3.95114,3.44246,4.50702,7.2528,-3.30167,-3.8637,-2.7646,
+shuffle,all,wrong answers shuffled,N=25,reward pair,1,8.66423,7.66232,9.67043,8.66423,,,,
+shuffle,all,wrong answers shuffled,N=25,mixed pairs,2,4.40797,3.78505,5.0842,8.66423,-4.25627,-5.01226,-3.52182,
+shuffle,all,wrong answers shuffled,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,4.32172,3.67765,5.04267,8.66423,-4.34251,-5.13489,-3.56126,
+shuffle,all,wrong answers shuffled,N=25,Skywork + QwenPRM_last,1,4.49421,3.84687,5.18927,8.66423,-4.17002,-4.98155,-3.39292,
+shuffle,all,wrong answers shuffled,N=32,reward pair,1,9.47738,8.33443,10.6963,9.47738,,,,
+shuffle,all,wrong answers shuffled,N=32,mixed pairs,2,4.65743,3.95521,5.38714,9.47738,-4.81995,-5.73228,-3.91123,
+shuffle,all,wrong answers shuffled,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,4.57003,3.84881,5.35767,9.47738,-4.90734,-5.88864,-3.96133,
+shuffle,all,wrong answers shuffled,N=32,Skywork + QwenPRM_last,1,4.74482,4.00193,5.5416,9.47738,-4.73255,-5.68377,-3.81629,
+shuffle,all,correct answers shuffled,N=4,reward pair,1,-0.569822,-0.659037,-0.485848,-0.569822,,,,
+shuffle,all,correct answers shuffled,N=4,mixed pairs,2,-0.150133,-0.199468,-0.103032,-0.569822,0.419689,0.354941,0.493845,
+shuffle,all,correct answers shuffled,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-0.110062,-0.168276,-0.0560821,-0.569822,0.45976,0.389888,0.544079,
+shuffle,all,correct answers shuffled,N=4,Skywork + QwenPRM_last,1,-0.190205,-0.24508,-0.139067,-0.569822,0.379617,0.315925,0.448763,
+shuffle,all,correct answers shuffled,N=8,reward pair,1,-2.26288,-2.52185,-2.02382,-2.26288,,,,
+shuffle,all,correct answers shuffled,N=8,mixed pairs,2,-0.94659,-1.08389,-0.814301,-2.26288,1.31629,1.1446,1.52451,
+shuffle,all,correct answers shuffled,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-0.928847,-1.07528,-0.784747,-2.26288,1.33404,1.15651,1.54685,
+shuffle,all,correct answers shuffled,N=8,Skywork + QwenPRM_last,1,-0.964334,-1.10753,-0.828456,-2.26288,1.29855,1.12934,1.50759,
+shuffle,all,correct answers shuffled,N=16,reward pair,1,-4.18384,-4.65181,-3.74301,-4.18384,,,,
+shuffle,all,correct answers shuffled,N=16,mixed pairs,2,-1.76703,-2.01522,-1.51127,-4.18384,2.4168,2.06402,2.80514,
+shuffle,all,correct answers shuffled,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-1.81619,-2.10714,-1.53483,-4.18384,2.36764,1.98461,2.76863,
+shuffle,all,correct answers shuffled,N=16,Skywork + QwenPRM_last,1,-1.71787,-1.96719,-1.45976,-4.18384,2.46596,2.10934,2.87772,
+shuffle,all,correct answers shuffled,N=25,reward pair,1,-5.34004,-5.97137,-4.70411,-5.34004,,,,
+shuffle,all,correct answers shuffled,N=25,mixed pairs,2,-2.2108,-2.56372,-1.85872,-5.34004,3.12924,2.61599,3.66733,
+shuffle,all,correct answers shuffled,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-2.3158,-2.72277,-1.91035,-5.34004,3.02424,2.47572,3.56947,
+shuffle,all,correct answers shuffled,N=25,Skywork + QwenPRM_last,1,-2.1058,-2.45796,-1.75715,-5.34004,3.23424,2.71087,3.79966,
+shuffle,all,correct answers shuffled,N=32,reward pair,1,-5.92595,-6.65619,-5.18884,-5.92595,,,,
+shuffle,all,correct answers shuffled,N=32,mixed pairs,2,-2.42643,-2.83524,-2.00849,-5.92595,3.49952,2.87908,4.12469,
+shuffle,all,correct answers shuffled,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,-2.55332,-3.03338,-2.07212,-5.92595,3.37263,2.7204,4.04342,
+shuffle,all,correct answers shuffled,N=32,Skywork + QwenPRM_last,1,-2.29954,-2.72227,-1.86614,-5.92595,3.62641,3.00013,4.29365,
+shuffle,all,all answers shuffled,N=4,reward pair,1,2.59311,2.34689,2.83404,2.59311,,,,
+shuffle,all,all answers shuffled,N=4,mixed pairs,2,1.59634,1.41411,1.7769,2.59311,-0.996768,-1.12996,-0.867235,
+shuffle,all,all answers shuffled,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.54266,1.35946,1.72472,2.59311,-1.05045,-1.17918,-0.920031,
+shuffle,all,all answers shuffled,N=4,Skywork + QwenPRM_last,1,1.65002,1.45565,1.84094,2.59311,-0.943088,-1.08916,-0.797468,
+shuffle,all,all answers shuffled,N=8,reward pair,1,3.87418,3.45195,4.28108,3.87418,,,,
+shuffle,all,all answers shuffled,N=8,mixed pairs,2,2.29731,2.00671,2.61535,3.87418,-1.57687,-1.84889,-1.29202,
+shuffle,all,all answers shuffled,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.2307,1.91122,2.56005,3.87418,-1.64347,-1.91451,-1.35614,
+shuffle,all,all answers shuffled,N=8,Skywork + QwenPRM_last,1,2.36391,2.0481,2.69327,3.87418,-1.51026,-1.79467,-1.21692,
+shuffle,all,all answers shuffled,N=16,reward pair,1,4.80179,4.16571,5.4298,4.80179,,,,
+shuffle,all,all answers shuffled,N=16,mixed pairs,2,2.79444,2.37088,3.26926,4.80179,-2.00734,-2.4654,-1.52658,
+shuffle,all,all answers shuffled,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.73102,2.26771,3.25649,4.80179,-2.07077,-2.56826,-1.50697,
+shuffle,all,all answers shuffled,N=16,Skywork + QwenPRM_last,1,2.85787,2.38729,3.35244,4.80179,-1.94392,-2.43791,-1.46212,
+shuffle,all,all answers shuffled,N=25,reward pair,1,5.35805,4.54353,6.15697,5.35805,,,,
+shuffle,all,all answers shuffled,N=25,mixed pairs,2,2.99511,2.47108,3.58345,5.35805,-2.36294,-3.01826,-1.6849,
+shuffle,all,all answers shuffled,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.91207,2.32334,3.56723,5.35805,-2.44597,-3.16844,-1.65863,
+shuffle,all,all answers shuffled,N=25,Skywork + QwenPRM_last,1,3.07814,2.53785,3.69779,5.35805,-2.27991,-2.95999,-1.62648,
+shuffle,all,all answers shuffled,N=32,reward pair,1,5.70952,4.78683,6.65349,5.70952,,,,
+shuffle,all,all answers shuffled,N=32,mixed pairs,2,3.06961,2.47287,3.7317,5.70952,-2.63992,-3.45633,-1.77867,
+shuffle,all,all answers shuffled,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.97526,2.31275,3.70427,5.70952,-2.73427,-3.64483,-1.7983,
+shuffle,all,all answers shuffled,N=32,Skywork + QwenPRM_last,1,3.16396,2.52586,3.86128,5.70952,-2.54556,-3.37905,-1.75017,
+accuracy,all,none,N=4,oracle,1,59.2911,55.7121,62.676,,,,,
+accuracy,all,none,N=8,oracle,1,67.0208,63.5346,70.2971,,,,,
+accuracy,all,none,N=16,oracle,1,73.4574,70.1484,76.6471,,,,,
+accuracy,all,none,N=25,oracle,1,77.079,73.8138,80.0939,,,,,
+accuracy,all,none,N=32,oracle,1,78.954,75.7939,81.9481,,,,,
+accuracy,all,none,N=4,orm,2,49.9104,46.3669,53.1639,,,,,
+accuracy,all,none,N=8,orm,2,52.5545,48.8914,55.8395,,,,,
+accuracy,all,none,N=16,orm,2,54.161,50.4568,57.4519,,,,,
+accuracy,all,none,N=25,orm,2,54.8053,51.1467,58.1425,,,,,
+accuracy,all,none,N=32,orm,2,55.0656,51.3751,58.4503,,,,,
+accuracy,all,none,N=4,prm,1,53.7865,50.112,57.1508,,,,,
+accuracy,all,none,N=8,prm,1,58.2679,54.4501,61.7031,,,,,
+accuracy,all,none,N=16,prm,1,61.4937,57.6488,64.8931,,,,,
+accuracy,all,none,N=25,prm,1,63.068,59.3161,66.4042,,,,,
+accuracy,all,none,N=32,prm,1,63.8104,60.0816,67.186,,,,,
+accuracy,all,none,N=4,orm+orm,1,50.4127,46.8057,53.6605,,,,,
+accuracy,all,none,N=8,orm+orm,1,53.4172,49.7973,56.736,,,,,
+accuracy,all,none,N=16,orm+orm,1,55.3985,51.647,58.7602,,,,,
+accuracy,all,none,N=25,orm+orm,1,56.2255,52.4441,59.5995,,,,,
+accuracy,all,none,N=32,orm+orm,1,56.5347,52.7423,59.9565,,,,,
+accuracy,all,none,N=4,orm+prm,2,53.2948,49.7004,56.6878,,,,,
+accuracy,all,none,N=8,orm+prm,2,57.6394,53.8509,61.0543,,,,,
+accuracy,all,none,N=16,orm+prm,2,60.642,56.8091,64.145,,,,,
+accuracy,all,none,N=25,orm+prm,2,62.1141,58.3493,65.5615,,,,,
+accuracy,all,none,N=32,orm+prm,2,62.8346,59.0826,66.3047,,,,,
+blocked excess,all,none,N=4,reward pair,1,3.52344,3.14922,3.90625,3.52344,,,,
+blocked excess,all,none,N=4,mixed pairs,2,1.49766,1.30037,1.709,3.52344,-2.02578,-2.27738,-1.76514,
+blocked excess,all,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,1.50781,1.30221,1.7258,3.52344,-2.01562,-2.27502,-1.74369,
+blocked excess,all,none,N=4,Skywork + QwenPRM_last,1,1.4875,1.27107,1.71252,3.52344,-2.03594,-2.30781,-1.77168,
+blocked excess,all,none,N=4,reward pair and process model,1,2.01016,1.74061,2.29145,3.52344,-1.51328,-1.73986,-1.27734,
+blocked excess,all,none,N=8,reward pair,1,5.18906,4.61951,5.77299,5.18906,,,,
+blocked excess,all,none,N=8,mixed pairs,2,2.1543,1.86791,2.4586,5.18906,-3.03477,-3.47127,-2.63944,
+blocked excess,all,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.20234,1.89754,2.52824,5.18906,-2.98672,-3.42113,-2.58744,
+blocked excess,all,none,N=8,Skywork + QwenPRM_last,1,2.10625,1.8218,2.40086,5.18906,-3.08281,-3.52891,-2.67797,
+blocked excess,all,none,N=8,reward pair and process model,1,3.09063,2.70312,3.52121,5.18906,-2.09844,-2.48057,-1.71004,
+blocked excess,all,none,N=16,reward pair,1,6.27891,5.48725,7.08908,6.27891,,,,
+blocked excess,all,none,N=16,mixed pairs,2,2.68242,2.30109,3.12084,6.27891,-3.59648,-4.21812,-2.98627,
+blocked excess,all,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.75547,2.3558,3.22191,6.27891,-3.52344,-4.1432,-2.92574,
+blocked excess,all,none,N=16,Skywork + QwenPRM_last,1,2.60938,2.21633,3.05313,6.27891,-3.66953,-4.31189,-3.0442,
+blocked excess,all,none,N=16,reward pair and process model,1,3.94219,3.38902,4.56031,6.27891,-2.33672,-2.92504,-1.76404,
+blocked excess,all,none,N=25,reward pair,1,7.04766,6.04451,8.05166,7.04766,,,,
+blocked excess,all,none,N=25,mixed pairs,2,2.87461,2.41199,3.39624,7.04766,-4.17305,-4.96053,-3.42415,
+blocked excess,all,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,2.93047,2.44205,3.49223,7.04766,-4.11719,-4.90424,-3.37248,
+blocked excess,all,none,N=25,Skywork + QwenPRM_last,1,2.81875,2.3365,3.36875,7.04766,-4.22891,-5.02906,-3.47496,
+blocked excess,all,none,N=25,reward pair and process model,1,4.42969,3.72252,5.17283,7.04766,-2.61797,-3.39313,-1.87332,
+blocked excess,all,none,N=32,reward pair,1,7.33047,6.25367,8.43541,7.33047,,,,
+blocked excess,all,none,N=32,mixed pairs,2,3.05391,2.49565,3.65317,7.33047,-4.27656,-5.15313,-3.46165,
+blocked excess,all,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,3.07344,2.51947,3.70262,7.33047,-4.25703,-5.14143,-3.43066,
+blocked excess,all,none,N=32,Skywork + QwenPRM_last,1,3.03437,2.49184,3.6666,7.33047,-4.29609,-5.1893,-3.49182,
+blocked excess,all,none,N=32,reward pair and process model,1,4.74766,3.97951,5.59229,7.33047,-2.58281,-3.45031,-1.73934,
+blocked draws,all,none,N=4,reward pair,1,6.21875,5.46688,6.96902,6.21875,,,,
+blocked draws,all,none,N=4,mixed pairs,2,3.09141,2.66949,3.51727,6.21875,-3.12734,-3.63379,-2.64797,
+blocked draws,all,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,3.05,2.63723,3.46898,6.21875,-3.16875,-3.67996,-2.66559,
+blocked draws,all,none,N=4,Skywork + QwenPRM_last,1,3.13281,2.72184,3.57191,6.21875,-3.08594,-3.58145,-2.61246,
+blocked draws,all,none,N=4,reward pair and process model,1,2.54844,2.18586,2.92191,6.21875,-3.67031,-4.19852,-3.1734,
+blocked draws,all,none,N=8,reward pair,1,9.88594,8.70273,11.1032,9.88594,,,,
+blocked draws,all,none,N=8,mixed pairs,2,5.14141,4.45619,5.86816,9.88594,-4.74453,-5.50635,-4.03184,
+blocked draws,all,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,5.1375,4.43262,5.88441,9.88594,-4.74844,-5.53156,-4.03117,
+blocked draws,all,none,N=8,Skywork + QwenPRM_last,1,5.14531,4.47762,5.88918,9.88594,-4.74063,-5.48629,-4.03277,
+blocked draws,all,none,N=8,reward pair and process model,1,4.30781,3.70598,4.95793,9.88594,-5.57813,-6.34301,-4.82805,
+blocked draws,all,none,N=16,reward pair,1,13.2,11.5688,14.9596,13.2,,,,
+blocked draws,all,none,N=16,mixed pairs,2,7.31797,6.30574,8.54779,13.2,-5.88203,-6.84107,-4.95465,
+blocked draws,all,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,7.34375,6.32727,8.55543,13.2,-5.85625,-6.84758,-4.87164,
+blocked draws,all,none,N=16,Skywork + QwenPRM_last,1,7.29219,6.28883,8.47984,13.2,-5.90781,-6.88906,-5.00762,
+blocked draws,all,none,N=16,reward pair and process model,1,6.18438,5.28738,7.30207,13.2,-7.01562,-8.00793,-6.04203,
+blocked draws,all,none,N=25,reward pair,1,15.375,13.3984,17.486,15.375,,,,
+blocked draws,all,none,N=25,mixed pairs,2,8.68516,7.39029,10.2766,15.375,-6.68984,-7.88988,-5.5515,
+blocked draws,all,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,8.70781,7.39062,10.3173,15.375,-6.66719,-7.91258,-5.48863,
+blocked draws,all,none,N=25,Skywork + QwenPRM_last,1,8.6625,7.40086,10.1939,15.375,-6.7125,-7.9407,-5.62652,
+blocked draws,all,none,N=25,reward pair and process model,1,7.35156,6.1918,8.72371,15.375,-8.02344,-9.27516,-6.82965,
+blocked draws,all,none,N=32,reward pair,1,16.475,14.3246,18.7369,16.475,,,,
+blocked draws,all,none,N=32,mixed pairs,2,9.54531,8.11131,11.2873,16.475,-6.92969,-8.31119,-5.68504,
+blocked draws,all,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,9.57188,8.07336,11.3767,16.475,-6.90313,-8.27035,-5.62172,
+blocked draws,all,none,N=32,Skywork + QwenPRM_last,1,9.51875,8.09676,11.3,16.475,-6.95625,-8.29066,-5.74516,
+blocked draws,all,none,N=32,reward pair and process model,1,8.12187,6.82023,9.69098,16.475,-8.35313,-9.75789,-7.04059,
+limit of the panel,all,none,N=4,reward pair,1,53.0281,49.3483,56.3963,53.0281,,,,
+limit of the panel,all,none,N=4,mixed pairs,2,56.1555,52.4663,59.5788,53.0281,3.12734,2.64797,3.63379,
+limit of the panel,all,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,56.1969,52.4933,59.6237,53.0281,3.16875,2.66559,3.67996,
+limit of the panel,all,none,N=4,Skywork + QwenPRM_last,1,56.1141,52.4311,59.552,53.0281,3.08594,2.61246,3.58145,
+limit of the panel,all,none,N=4,reward pair and process model,1,56.6984,52.9951,60.1157,53.0281,3.67031,3.1734,4.19852,
+limit of the panel,all,none,N=8,reward pair,1,57.0141,53.2365,60.48,57.0141,,,,
+limit of the panel,all,none,N=8,mixed pairs,2,61.7586,58.1319,65.2264,57.0141,4.74453,4.03184,5.50635,
+limit of the panel,all,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,61.7625,58.1061,65.2177,57.0141,4.74844,4.03117,5.53156,
+limit of the panel,all,none,N=8,Skywork + QwenPRM_last,1,61.7547,58.1576,65.2549,57.0141,4.74063,4.03277,5.48629,
+limit of the panel,all,none,N=8,reward pair and process model,1,62.5922,58.9546,66.0442,57.0141,5.57812,4.82805,6.34301,
+limit of the panel,all,none,N=16,reward pair,1,60.1984,56.4304,63.6287,60.1984,,,,
+limit of the panel,all,none,N=16,mixed pairs,2,66.0805,62.6241,69.5808,60.1984,5.88203,4.95465,6.84107,
+limit of the panel,all,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,66.0547,62.574,69.5596,60.1984,5.85625,4.87164,6.84758,
+limit of the panel,all,none,N=16,Skywork + QwenPRM_last,1,66.1063,62.619,69.6176,60.1984,5.90781,5.00762,6.88906,
+limit of the panel,all,none,N=16,reward pair and process model,1,67.2141,63.783,70.6404,60.1984,7.01562,6.04203,8.00793,
+limit of the panel,all,none,N=25,reward pair,1,61.6313,57.8382,65.1536,61.6313,,,,
+limit of the panel,all,none,N=25,mixed pairs,2,68.3211,64.8865,71.8651,61.6313,6.68984,5.5515,7.88988,
+limit of the panel,all,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,68.2984,64.8553,71.9254,61.6313,6.66719,5.48863,7.91258,
+limit of the panel,all,none,N=25,Skywork + QwenPRM_last,1,68.3438,64.903,71.85,61.6313,6.7125,5.62652,7.9407,
+limit of the panel,all,none,N=25,reward pair and process model,1,69.6547,66.2592,73.1941,61.6313,8.02344,6.82965,9.27516,
+limit of the panel,all,none,N=32,reward pair,1,62.4109,58.5604,65.9616,62.4109,,,,
+limit of the panel,all,none,N=32,mixed pairs,2,69.3406,66.0373,72.828,62.4109,6.92969,5.68504,8.31119,
+limit of the panel,all,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,69.3141,65.9325,73.0082,62.4109,6.90313,5.62172,8.27035,
+limit of the panel,all,none,N=32,Skywork + QwenPRM_last,1,69.3672,66.0182,72.8658,62.4109,6.95625,5.74516,8.29066,
+limit of the panel,all,none,N=32,reward pair and process model,1,70.7641,67.4747,74.283,62.4109,8.35312,7.04059,9.75789,
+accuracy of the rank sum,all,none,N=4,reward pair,1,50.2676,46.6665,53.6331,50.2676,,,,
+accuracy of the rank sum,all,none,N=4,mixed pairs,2,52.8881,49.2953,56.3258,50.2676,2.62051,2.20845,3.03926,
+accuracy of the rank sum,all,none,N=4,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,53.152,49.5454,56.4992,50.2676,2.88437,2.45841,3.35026,
+accuracy of the rank sum,all,none,N=4,Skywork + QwenPRM_last,1,52.6242,49.0159,56.0398,50.2676,2.35664,1.93927,2.7858,
+accuracy of the rank sum,all,none,N=4,reward pair and process model,1,52.3924,48.817,55.7895,50.2676,2.12487,1.86945,2.39991,
+accuracy of the rank sum,all,none,N=8,reward pair,1,53.078,49.3686,56.4946,53.078,,,,
+accuracy of the rank sum,all,none,N=8,mixed pairs,2,57.1607,53.5339,60.6152,53.078,4.08272,3.4384,4.73266,
+accuracy of the rank sum,all,none,N=8,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,57.6351,53.9925,61.0926,53.078,4.55708,3.87062,5.23127,
+accuracy of the rank sum,all,none,N=8,Skywork + QwenPRM_last,1,56.6863,53.0901,60.1764,53.078,3.60836,2.96248,4.28285,
+accuracy of the rank sum,all,none,N=8,reward pair and process model,1,56.5407,52.858,60.025,53.078,3.46268,3.00445,3.95389,
+accuracy of the rank sum,all,none,N=16,reward pair,1,55.1891,51.4229,58.6405,55.1891,,,,
+accuracy of the rank sum,all,none,N=16,mixed pairs,2,60.3241,56.7722,63.8596,55.1891,5.13501,4.22563,6.00433,
+accuracy of the rank sum,all,none,N=16,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,60.9375,57.3661,64.4612,55.1891,5.74846,4.80685,6.75058,
+accuracy of the rank sum,all,none,N=16,Skywork + QwenPRM_last,1,59.7106,56.1024,63.2421,55.1891,4.52156,3.62585,5.43854,
+accuracy of the rank sum,all,none,N=16,reward pair and process model,1,59.6969,56.0486,63.2655,55.1891,4.50781,3.76057,5.25272,
+accuracy of the rank sum,all,none,N=25,reward pair,1,56.0335,52.2497,59.5281,56.0335,,,,
+accuracy of the rank sum,all,none,N=25,mixed pairs,2,61.931,58.2917,65.5223,56.0335,5.8975,4.80115,6.98144,
+accuracy of the rank sum,all,none,N=25,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,62.6892,59.0114,66.287,56.0335,6.6557,5.43499,7.8594,
+accuracy of the rank sum,all,none,N=25,Skywork + QwenPRM_last,1,61.1728,57.5587,64.7409,56.0335,5.1393,4.07634,6.28109,
+accuracy of the rank sum,all,none,N=25,reward pair and process model,1,61.2017,57.5458,64.7818,56.0335,5.16818,4.2147,6.1384,
+accuracy of the rank sum,all,none,N=32,reward pair,1,56.4515,52.5507,59.9588,56.4515,,,,
+accuracy of the rank sum,all,none,N=32,mixed pairs,2,62.7057,59.0682,66.2748,56.4515,6.25415,4.97742,7.52725,
+accuracy of the rank sum,all,none,N=32,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_last,1,63.4992,59.8079,67.0954,56.4515,7.04773,5.68106,8.42786,
+accuracy of the rank sum,all,none,N=32,Skywork + QwenPRM_last,1,61.9121,58.2769,65.4979,56.4515,5.46057,4.22706,6.76387,
+accuracy of the rank sum,all,none,N=32,reward pair and process model,1,62.0283,58.3561,65.6335,56.4515,5.57674,4.50441,6.6936,

@@ -1,0 +1,14 @@
+# Basic dependencies of the class project template.
+ipywidgets
+matplotlib
+numpy
+pandas
+seaborn
+tqdm
+# Needed by the `tailcofool` package, its experiment scripts, and its tests.
+huggingface_hub
+pyarrow
+pytest
+scikit-learn
+scipy
+tabulate
