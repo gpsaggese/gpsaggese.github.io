@@ -4,3 +4,9 @@ numpy
 pandas
 seaborn
 tqdm
+scipy
+scikit-learn
+pytest
+pyarrow
+requests
+transformers==4.53.2
