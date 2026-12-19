@@ -1130,18 +1130,19 @@ hintros.print_obj_info(utils.evaluate_out_of_sample)
 # ## Cell 5.3: Cumulative Net Return Over 2011-2025
 #
 # **Goal**
-# - Follow \$1 through all 15 test years of each strategy: the chained daily net
-#   returns of Cell 5.2, compounded into one path, since each year starts from
-#   the holdings the previous year ended with
+# - Follow <span>&#36;</span>1 through all 15 test years of each strategy: the
+#   chained daily net returns of Cell 5.2, compounded into one path, since each
+#   year starts from the holdings the previous year ended with
 # - See the drawdowns behind the yearly averages of Cell 5.2
 # - Summarize the growth with the compound annual growth rate (CAGR)
-#   - It is the one steady yearly return that turns \$1 into the same final
-#     wealth: $\text{CAGR} = W_{\text{final}}^{1 / \text{years}} - 1$
-#   - E.g., `NGOpt` turns \$1 into \$2.85 in 3,772 trading days, or 14.97
-#     years of 252 days: $2.85^{1 / 14.97} - 1 = 7.25\%$ a year
+#   - It is the one steady yearly return that turns <span>&#36;</span>1 into the
+#     same final wealth: $\text{CAGR} = W_{\text{final}}^{1 / \text{years}} - 1$
+#   - E.g., `NGOpt` turns <span>&#36;</span>1 into <span>&#36;</span>2.85 in
+#     3,772 trading days, or 14.97 years of 252 days:
+#     $2.85^{1 / 14.97} - 1 = 7.25\%$ a year
 #   - It is lower than the 7.90% mean of the yearly returns of Cell 5.2,
 #     because a loss needs a larger gain to recover: -20% then +20% leaves
-#     \$0.96, not \$1
+#     <span>&#36;</span>0.96, not <span>&#36;</span>1
 #   - So the more the yearly returns swing, the further CAGR falls below their
 #     mean: by about half their variance
 
@@ -1192,12 +1193,12 @@ for name, row in path_table.iterrows():
 #   - Observe equal weight fall 20.2%, almost as far as in 2022, against 16.1%
 #     for `NGOpt` and 7.5% for min variance
 # - Compare the final values
-#   - Observe `NGOpt` highest at \$2.85: the strategy with the best mean Sharpe
-#     (0.97) also ends highest
-#   - Observe min variance lowest at \$1.77, below equal weight's \$2.29,
-#     despite its higher mean Sharpe (0.77 against 0.69): Sharpe divides the
-#     excess return by the risk, so a calm portfolio can score well and still
-#     grow slowly
+#   - Observe `NGOpt` highest at <span>&#36;</span>2.85: the strategy with the
+#     best mean Sharpe (0.97) also ends highest
+#   - Observe min variance lowest at <span>&#36;</span>1.77, below equal
+#     weight's <span>&#36;</span>2.29, despite its higher mean Sharpe (0.77
+#     against 0.69): Sharpe divides the excess return by the risk, so a calm
+#     portfolio can score well and still grow slowly
 # - Compare `cagr` with `mean_yearly_return`
 #   - Observe 7.25% against 7.90% for `NGOpt`, 5.70% against 6.10% for equal
 #     weight, and 3.89% against 4.09% for min variance
@@ -1211,8 +1212,8 @@ for name, row in path_table.iterrows():
 #   root for the number of years, `len(net)` / 252
 # - `cell5_3_plot_cumulative_returns()` compounds each strategy's chained daily
 #   net returns into wealth, `(1 + net).cumprod()`, and draws `drawdown()`
-#   below it: wealth over its running peak, minus 1, with the starting \$1 as
-#   the first peak
+#   below it: wealth over its running peak, minus 1, with the starting
+#   <span>&#36;</span>1 as the first peak
 # - `cell5_3_get_path_table()` finds the worst trough with `drawdown()`, the
 #   peak before it, and the first day back at that peak
 
@@ -1247,7 +1248,8 @@ hintros.print_obj_info(utils.compound_annual_growth_rate)
 #   - `Yearly means`: mean cumulative return, Sharpe, maximum drawdown, and
 #     turnover of each strategy over the 15 test years
 #   - `Comments`: the number of years `NGOpt` has the highest Sharpe of the
-#     three
+#     three, and the scores of the 60/40 mix reset to its weights each
+#     January 1
 
 # %%
 # Compare NGOpt with two benchmarks that buy once and never trade.
@@ -1269,13 +1271,19 @@ display(compared_metrics.mean().unstack("strategy").loc[test_metrics].round(3))
 compared_sharpes = compared_metrics["sharpe"]
 best = (compared_sharpes["NGOpt"] > compared_sharpes.drop(columns = "NGOpt").max(axis = 1)).sum()
 print(f"NGOpt has the highest Sharpe of the three in {best} of {len(compared_sharpes)} test years.")
+# The same 60/40, traded back to its weights on the first day of each year.
+reset = utils.cell5_4_get_annual_reset(returns, rf_monthly, cost_bps = cost_bps)
+print(f"60/40 reset to its weights each January 1: $1 becomes ${reset['final_wealth']:.2f}, with a mean "
+      f"Sharpe of {reset['mean_sharpe']:.2f}, a mean yearly return of {reset['mean_return']:.1%}, a mean "
+      f"yearly max drawdown of {reset['mean_max_drawdown']:.1%}, a worst drawdown of "
+      f"{reset['worst_drawdown']:.1%}, and a turnover of {reset['turnover']:.2f} a year.")
 
 # %% [markdown]
 # **Guided usage**
 # - Compare the final values
-#   - Observe 100% SPY at \$7.09 (14.0% a year) and 60/40 at \$4.82 (11.1%),
-#     against \$2.85 (7.3%) for `NGOpt`, with a turnover of 0 against 0.58 a
-#     year
+#   - Observe 100% SPY at <span>&#36;</span>7.09 (14.0% a year) and 60/40 at
+#     <span>&#36;</span>4.82 (11.1%), against <span>&#36;</span>2.85 (7.3%) for
+#     `NGOpt`, with a turnover of 0 against 0.58 a year
 #   - Observe both mean Sharpe ratios above that of `NGOpt`: 1.09 and 1.19
 #     against 0.97
 # - Compare the drawdowns
@@ -1297,10 +1305,11 @@ print(f"NGOpt has the highest Sharpe of the three in {best} of {len(compared_sha
 #     led
 #   - Both are still fair references: they are the conventional defaults, fixed
 #     before looking at any result
-# - Compare with a 60/40 reset to its weights each January 1
+# - Compare with a 60/40 reset to its weights each January 1, in the last
+#   comment
 #   - With annual rebalancing instead of never, the same selector ends at
-#     \$3.90, with a mean Sharpe of 1.18 and a worst drawdown of -21.4%: it
-#     beats `NGOpt` on all three
+#     <span>&#36;</span>3.90, with a mean Sharpe of 1.18 and a worst drawdown of
+#     -21.4%: it beats `NGOpt` on all three
 
 # %% [markdown]
 # **Implementation** `utils.get_passive_selectors()`
@@ -1314,6 +1323,8 @@ print(f"NGOpt has the highest Sharpe of the three in {best} of {len(compared_sha
 #   $\sum_i w_{0,i} \prod_t (1 + r_{i,t})$, to within $10^{-15}$
 # - Reuses `evaluate_out_of_sample()`, `cell5_3_get_path_table()`, and
 #   `cell5_3_plot_cumulative_returns()`
+# - `cell5_4_get_annual_reset()` scores the 60/40 selector with `"annual"` in
+#   place of `"never"`
 
 # %%
 hintros.print_obj_info(utils.get_passive_selectors)
@@ -1336,7 +1347,8 @@ hintros.print_obj_info(utils.get_passive_selectors)
 #     enters the search (the net-return loss), the selection, and the test
 #     years
 # - Each cell of the table averages twice: over the 15 test years of each run,
-#   then over the 5 seeds, shown as mean ± standard deviation across seeds
+#   then over the 5 seeds, shown as mean $\pm$ standard deviation across
+#   seeds
 
 # %% [markdown]
 # **Description**
@@ -1348,10 +1360,10 @@ hintros.print_obj_info(utils.get_passive_selectors)
 #     processes, about an hour; then the cache brings it to about 3 minutes
 #
 # - Panels
-#   - `Robustness table`: the mean Sharpe over the 15 test years, as mean ±
-#     standard deviation across seeds, per cost
-#   - `Sharpe versus cost`: each optimizer as mean ± standard deviation error
-#     bars with a dot per seed, and the baselines as dashed lines
+#   - `Robustness table`: the mean Sharpe over the 15 test years, as mean
+#     $\pm$ standard deviation across seeds, per cost
+#   - `Sharpe versus cost`: each optimizer as mean $\pm$ standard deviation
+#     error bars with a dot per seed, and the baselines as dashed lines
 #   - `Turnover`: the mean turnover a year over the test years, per cost
 #   - `Front comparison`: per cost and seed, the folds where the `NGOpt` front
 #     has the larger hypervolume, as in Cell 4.3, and the smallest gap
@@ -1400,9 +1412,9 @@ for cost, rows in robustness.groupby(level = "cost_bps"):
 # %% [markdown]
 # **Guided usage**
 # - Read the `NGOpt` column
-#   - Observe 0.998 ± 0.019 at 0 basis points, 0.985 ± 0.013 at 10, and 0.987
-#     ± 0.024 at 25: the 0.969 of Cell 5.2 (seed 0 at 10 basis points) was the
-#     lowest of the five seeds
+#   - Observe 0.998 $\pm$ 0.019 at 0 basis points, 0.985 $\pm$ 0.013 at 10,
+#     and 0.987 $\pm$ 0.024 at 25: the 0.969 of Cell 5.2 (seed 0 at 10 basis
+#     points) was the lowest of the five seeds
 #   - Observe every seed above both baselines at every cost: the lead over min
 #     variance, 0.22 at each cost, is 9 to 16 seed standard deviations, so it
 #     is not a lucky seed
@@ -1914,7 +1926,7 @@ hintros.print_obj_info(utils.calmar_ratio)
 #   two or more losses, `NGOpt` runs differential evolution
 # - Its picks beat both baselines out of sample: a mean Sharpe of 0.97 against
 #   0.69 (equal weight) and 0.77 (min variance) with seed 0 (Cell 5.2), and
-#   0.985 ± 0.013 across five seeds at 10 basis points (Cell 6.1)
+#   0.985 $\pm$ 0.013 across five seeds at 10 basis points (Cell 6.1)
 # - The lead survives the seeds and costs from 0 to 25 basis points, but it is
 #   about one standard error of the 15 test years: a lucky seed is ruled out,
 #   lucky years are not (Cell 6.1)

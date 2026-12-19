@@ -34,9 +34,9 @@
 - A written comparison: does the CVaR front pick different portfolios, and why?
 
 **Definition of Done**
-- [ ] The CVaR objective is implemented and the front recomputed under an otherwise-identical setup.
-- [ ] CVaR-vs-volatility fronts compared in one figure/table.
-- [ ] The comparison is interpreted, not just plotted; the bonus is delimited from the required run.
+- [x] The CVaR objective is implemented and the front recomputed under an otherwise-identical setup.
+- [x] CVaR-vs-volatility fronts compared in one figure/table.
+- [x] The comparison is interpreted, not just plotted; the bonus is delimited from the required run.
 
 ---
 
@@ -56,9 +56,9 @@
 - A discussion of how the third objective reshapes the trade-off.
 
 **Definition of Done**
-- [ ] The three-objective front is produced and non-dominated.
-- [ ] The 3-D front is visualized (or projected) and selection-with-three-objectives is discussed.
-- [ ] The bonus is interpreted and clearly delimited from the required run.
+- [x] The three-objective front is produced and non-dominated.
+- [x] The 3-D front is visualized (or projected) and selection-with-three-objectives is discussed.
+- [x] The bonus is interpreted and clearly delimited from the required run.
 
 ---
 
@@ -78,9 +78,9 @@
 - The notebook paired to a `.py` via `jupytext` and runnable headless via `./docker_cmd.sh python .../nevergrad.example.py`.
 
 **Definition of Done**
-- [ ] The example notebook runs top-to-bottom in the container with fixed seeds (completes spec Milestone 3).
-- [ ] It reads as a narrative and includes the Optuna/Ax comparison.
-- [ ] Paired `.py` runs end-to-end headless.
+- [x] The example notebook runs top-to-bottom in the container with fixed seeds (completes spec Milestone 3).
+- [x] It reads as a narrative and includes the Optuna/Ax comparison.
+- [x] Paired `.py` runs end-to-end headless.
 
 ---
 
@@ -100,6 +100,6 @@
 - A note on which course Claude skills (`notebook.*`, `tutorial_in_60_mins.*`) produced which artifacts.
 
 **Definition of Done**
-- [ ] README draft covers setup, usage, API description, and design decisions.
-- [ ] Utility functions documented with docstrings; PEP 8 / `lint_cc.py` clean.
-- [ ] README committed to the branch with the Claude-skills usage note.
+- [x] README draft covers setup, usage, API description, and design decisions.
+- [x] Utility functions documented with docstrings; PEP 8 / `lint_cc.py` clean.
+- [x] README committed to the branch with the Claude-skills usage note.

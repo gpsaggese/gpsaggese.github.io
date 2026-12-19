@@ -36,9 +36,9 @@
 - The PR tidied: scoped commits, meaningful messages, `Fixes …#598` line, reviewers added, no stray debug/temp files.
 
 **Definition of Done**
-- [ ] Image builds and both notebooks run cleanly from the documented steps.
-- [ ] §12 Definition-of-Done checklist fully green (OOS vs baselines + robustness, not an analytical-curve claim).
-- [ ] PR clean (scoped commits, linked issue, no clutter).
+- [x] Image builds and both notebooks run cleanly from the documented steps.
+- [x] §12 Definition-of-Done checklist fully green (OOS vs baselines + robustness, not an analytical-curve claim).
+- [x] PR clean (scoped commits, linked issue, no clutter).
 
 ---
 
@@ -57,9 +57,9 @@
 - One rehearsal pass; aim for a tight 12–15 minutes.
 
 **Definition of Done**
-- [ ] Video recorded covering all seven required segments.
-- [ ] Docker build/run success shown; the full walkthrough demonstrates correctness.
-- [ ] Length within 10–20 min, rehearsed.
+- [x] Video recorded covering all seven required segments.
+- [x] Docker build/run success shown; the full walkthrough demonstrates correctness.
+- [x] Length within 10–20 min, rehearsed.
 
 ---
 
@@ -79,6 +79,6 @@
 - Submission confirmed before Fri Dec 18, 11:59 PM ET.
 
 **Definition of Done**
-- [ ] Final PR submitted and clean.
-- [ ] Video uploaded to the course Google Drive.
-- [ ] Everything complete by **Friday, December 18, 2026, 11:59 PM ET**.
+- [x] Final PR submitted and clean.
+- [x] Video uploaded to the course Google Drive.
+- [x] Everything complete by **Friday, December 18, 2026, 11:59 PM ET**.
