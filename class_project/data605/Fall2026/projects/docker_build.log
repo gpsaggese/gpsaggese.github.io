@@ -1,0 +1,57 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.86kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 1.72kB done
+#3 DONE 0.0s
+
+#4 [ 1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.65kB done
+#5 DONE 0.0s
+
+#6 [ 9/10] COPY version.sh /install/
+#6 CACHED
+
+#7 [ 3/10] RUN mkdir -p /install
+#7 CACHED
+
+#8 [ 7/10] COPY etc_sudoers /etc/sudoers
+#8 CACHED
+
+#9 [ 2/10] RUN apt-get update && apt-get install -y     build-essential     ca-certificates     git     graphviz     && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [ 5/10] RUN pip install --upgrade pip &&     pip install --no-cache-dir jupyterlab jupyterlab_vim "ipykernel<7" jupytext==1.19.3 -r /install/requirements.txt
+#10 CACHED
+
+#11 [ 6/10] COPY etc_sudoers /install/
+#11 CACHED
+
+#12 [ 4/10] COPY requirements.txt /install/requirements.txt
+#12 CACHED
+
+#13 [ 8/10] COPY bashrc /root/.bashrc
+#13 CACHED
+
+#14 [10/10] RUN /install/version.sh 2>&1 | tee version.log
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:0665ddeb573f388de07be38d329e03ffc6edc2598ea21290f907bfc85acaf0e3 done
+#15 exporting config sha256:363cdef03f0e3f15fb8350ce7d5ccd86cfd7ed42c578bc141b1f0865eaa1da54 done
+#15 exporting attestation manifest sha256:bc59d08399cb964b8bd9016164f9a73e5fd8466eed2e0700b56246136fff44c6 done
+#15 exporting manifest list sha256:d24b5389692fda2ff9f3d247eb9d16307b7a87f84a16efe08816d04cfcddf4f7 done
+#15 naming to docker.io/gpsaggese/umd_project_umdtask730_data605_fall2026_tinydb:latest done
+#15 unpacking to docker.io/gpsaggese/umd_project_umdtask730_data605_fall2026_tinydb:latest done
+#15 DONE 0.0s
