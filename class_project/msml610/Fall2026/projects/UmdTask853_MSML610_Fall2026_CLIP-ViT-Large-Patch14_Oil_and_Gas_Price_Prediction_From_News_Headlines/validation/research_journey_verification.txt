@@ -1,0 +1,6 @@
+{'forecast_rows': 21996, 'metric_rows_verified': 882, 'paired_point_estimates_verified': 630, 'first_origin': '2021-01-04', 'last_origin': '2025-12-31', 'limitations': 'Point estimates and arithmetic verified; no independent retraining, interval recreation, or historical source-vintage audit.'}
+PASS demo/GeoEnergy_Research_Journey.ipynb: 10 code cells executed (new API cells only)
+{'forecast_rows': 21996, 'metric_rows_verified': 882, 'paired_point_estimates_verified': 630, 'first_origin': '2021-01-04', 'last_origin': '2025-12-31', 'limitations': 'Point estimates and arithmetic verified; no independent retraining, interval recreation, or historical source-vintage audit.'}
+PASS clip.API.ipynb: 2 code cells executed (new API cells only)
+PASS 2 new research evidence test functions
+Existing API CLIP inference cells not rerun here; previously verified in user Docker. No retraining performed.

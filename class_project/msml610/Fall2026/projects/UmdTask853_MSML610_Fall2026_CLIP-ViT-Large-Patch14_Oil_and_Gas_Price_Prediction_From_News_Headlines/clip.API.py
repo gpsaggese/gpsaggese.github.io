@@ -117,3 +117,38 @@ print("Daily feature shape:", daily.shape)
 # %% [markdown]
 # ## 8. Limitations and next steps
 # CLIP may conflate opposing events, miss financial terminology and truncate long inputs. Missing news is not evidence that no event occurred. Predictive value must be evaluated against price-only and count controls on chronological held-out data with training-only preprocessing. Continue with `clip.example.ipynb`.
+
+# %% [markdown]
+# ## 9. From a text encoder to a forecasting research project
+# The API above demonstrates tokenization, frozen text embeddings, similarity and pooling. We then evaluated numerical models (including PatchTST, iTransformer, DLinear, TimeMixer and TimeXer), domain-specific CrudeBERT, financial FinBERT, semantic encoders including E5 and Qwen, and multiple fusion and gating designs. The final V6.4 keeps CLIP frozen and uses a numerical expert plus a gated news residual.
+#
+# The next cells read archived experimental metrics, rather than retraining every architecture on CPU. See the [research journey notebook](demo/GeoEnergy_Research_Journey.ipynb) for the full tables, paired plots, realized-move diagnostic and archived price forecasts. For the executable course forecasting example, open [clip.example.ipynb](clip.example.ipynb).
+
+# %%
+from pathlib import Path
+import sys
+from IPython.display import display
+import matplotlib.pyplot as plt
+ROOT = Path.cwd()
+if not (ROOT / "research_journey.py").exists():
+    ROOT = ROOT.parent
+assert (ROOT / "research_journey.py").exists(), "Open notebook inside the project root or demo folder."
+sys.path.insert(0, str(ROOT))
+import research_journey as journey
+from v64_report import load_archive, verify_archive
+evidence = journey.evidence(ROOT)
+print(f"{len(evidence)} recorded evidence tables verified by SHA-256")
+display(journey.matched_stages(evidence).round(6))
+journey.plot_prior(evidence)
+plt.show()
+
+# %% [markdown]
+# ## 10. Final model: evidence, not just architecture
+# The final research question is whether headline content improves forecasts on matched origins beyond numerical information. The forest plot summarizes the exploratory 2024–2025 V6.4 evaluation. It computes the visualization directly from saved metric rows, with supplied paired pointwise confidence intervals. Positive values mean lower RMSE.
+
+# %%
+print(verify_archive(ROOT))
+forecasts, scores, paired, protocol = load_archive(ROOT)
+journey.plot_forest(scores)
+plt.show()
+

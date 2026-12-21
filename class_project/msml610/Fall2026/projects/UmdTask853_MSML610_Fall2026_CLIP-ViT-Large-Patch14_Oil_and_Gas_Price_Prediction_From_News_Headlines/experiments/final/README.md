@@ -40,3 +40,8 @@ final submission environment.
 The evaluation is retrospective, with overlapping outcomes,
 and does not establish independent statistical significance
 or state-of-the-art performance.
+
+
+## V6.4 extension
+
+The newer frozen-V9-backbone experiment is documented in [v64/README.md](v64/README.md). Its archived forecasts, metrics and paired comparisons live under `results/v64/`. The prior annual experiment above is unchanged.

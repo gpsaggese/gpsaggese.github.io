@@ -11,11 +11,72 @@ MSML610 — Advanced Machine Learning · Fall 2026
 [![Paper](https://img.shields.io/badge/Research-Paper-444444)](paper/GeoEnergy.pdf)
 [![Demo](https://img.shields.io/badge/Jupyter-Demo-444444)](demo/GeoEnergy_Demo.ipynb)
 [![Results](https://img.shields.io/badge/Evaluation-Results-444444)](validation/verified_metrics.csv)
-[![Tests](https://img.shields.io/badge/Automated%20tests-29%2F29-39734e)](validation/final_ml_tests.txt)
+[![Tests](https://img.shields.io/badge/Archived%20tests-29%2F29-39734e)](validation/final_ml_tests.txt)
 
 [Quick start](#quick-start) · [Datasets](#datasets) · [Research progression](#research-progression) · [Method](#method) · [Results](#experimental-results) · [Reproducibility](#reproducibility)
 
 </div>
+
+## Research blog and course diagnostics
+
+Read the [research blog](blog/GeoEnergy_Blog.md). The bounded `clip.example.ipynb`
+now includes a training-only shuffled semantic control, cumulative squared-error
+curves and examples of available headlines at the largest predicted movements.
+These diagnostics are not individual-headline attribution. WTI is the default;
+set `GEOENERGY_ASSET=HenryHub` for the separate natural-gas run.
+The earlier Docker and test logs describe the previous snapshot; rerun
+the notebook and tests after applying this update.
+
+## Latest research update: V6.4
+
+V6.4 keeps the original V6 frozen CLIP text encoder, five-window pooling, training-only PCA, residual Ridge and monthly adaptive gate, but replaces the numerical forecast input with the rolling V9 numerical expert. This is a separate retrospective experiment with the same frozen numerical forecasts across all matched news ablations. Results for the earlier annual gated version are preserved below and in the existing paper; they must not be mistaken for the V6.4 scores.
+
+| Latest V6.4 evidence | Entry point |
+|---|---|
+| Offline forecast replay and ablations | [V6.4 demo](demo/GeoEnergy_V64_Demo.ipynb) |
+| Recomputed metrics and gate consistency | `python v64_report.py` |
+| Original saved scores | [metrics.csv](results/v64/metrics.csv) |
+| Matched CLIP/count comparisons | [paired_comparisons.csv](results/v64/paired_comparisons.csv) |
+| Research implementation and input protocol | [V6.4 source](experiments/final/v64/README.md) |
+
+Exploratory 2024–2025 log-return RMSE reductions relative to the **same frozen V9 numerical expert** include 13.24% for Brent (126 sessions, gated CLIP-only), 9.87% for WTI (126 sessions, gated CLIP-only), and 11.88% for Henry Hub (252 sessions, gated CLIP + counts). These are selected configurations, not uniform improvements. The complete table includes all assets, horizons, counts-only, price residual, no-change, and ungated controls. Annual targets have too few independent overlapping blocks for reliable intervals. The combined news branch can also worsen errors or receive a zero gate. These are exploratory comparisons, not independently validated SOTA or evidence of a causal geopolitical effect.
+
+The supplied saved forecasts support offline metric verification without downloading news, weights or training a model. The existing notebook's bounded tutorial remains executable with its original inputs. The final protocol is frozen to the V6.4 inputs; subsequent exploratory source expansion did not establish a consistent improvement and is outside these results. Earlier test logs refer to the earlier implementation; V6.4 verification is separately recorded in [v64_archive_verification.txt](validation/v64_archive_verification.txt).
+
+## Research journey and full V6.4 results
+
+See [recording guide](demo/RECORDING_GUIDE.md) for the required walkthrough sequence. Start with [CLIP API](clip.API.ipynb), followed by the runnable [forecasting example](clip.example.ipynb) and the offline [Research Journey](demo/GeoEnergy_Research_Journey.ipynb). The latter reads versioned aggregate metrics and rebuilds the figures from saved predictions. It compares numerical transformer baselines, CrudeBERT/CLIP ablations, a separately reported FinBERT/STL benchmark, E5 and Qwen variants, TimeXer, and the V10 matched comparison. The optional joint FinBERT/CrudeBERT configuration is not claimed as executed by the V10 core run. Earlier protocols are not one directly comparable leaderboard.
+
+The complete 2024–2025 V6.4 log-return RMSE table below uses common forecast origins within each asset/horizon. Count, CLIP and combined variants all use the same frozen numerical reference. Negative gains are retained; values near zero may round to zero.
+
+| Asset | Sessions | n | V9 RMSE | Counts RMSE | CLIP RMSE | CLIP + counts RMSE | CLIP gain (%) | Combined gain (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Brent | 1 | 488 | 0.01825 | 0.01825 | 0.01825 | 0.01825 | +0.00 | +0.00 |
+| Brent | 5 | 484 | 0.04296 | 0.04296 | 0.04296 | 0.04296 | +0.00 | +0.00 |
+| Brent | 21 | 468 | 0.06654 | 0.06702 | 0.06654 | 0.06655 | +0.00 | -0.01 |
+| Brent | 63 | 426 | 0.08960 | 0.08960 | 0.08621 | 0.08959 | +3.79 | +0.02 |
+| Brent | 126 | 363 | 0.09992 | 0.10014 | 0.08669 | 0.09639 | +13.24 | +3.53 |
+| Brent | 252 | 237 | 0.18695 | 0.18709 | 0.18695 | 0.18695 | +0.00 | +0.00 |
+| Henry Hub | 1 | 488 | 0.12559 | 0.12559 | 0.12559 | 0.12559 | +0.00 | +0.00 |
+| Henry Hub | 5 | 484 | 0.16857 | 0.16855 | 0.16860 | 0.16854 | -0.02 | +0.02 |
+| Henry Hub | 21 | 468 | 0.23914 | 0.23814 | 0.23983 | 0.23870 | -0.29 | +0.18 |
+| Henry Hub | 63 | 426 | 0.34520 | 0.34349 | 0.34520 | 0.34653 | +0.00 | -0.38 |
+| Henry Hub | 126 | 363 | 0.38705 | 0.38705 | 0.38705 | 0.38705 | +0.00 | +0.00 |
+| Henry Hub | 252 | 237 | 0.39873 | 0.37090 | 0.36330 | 0.35135 | +8.89 | +11.88 |
+| WTI | 1 | 488 | 0.01885 | 0.01885 | 0.01885 | 0.01885 | +0.00 | +0.00 |
+| WTI | 5 | 484 | 0.04295 | 0.04295 | 0.04295 | 0.04295 | +0.00 | +0.00 |
+| WTI | 21 | 468 | 0.06510 | 0.06558 | 0.06510 | 0.06510 | +0.00 | +0.00 |
+| WTI | 63 | 426 | 0.09669 | 0.09669 | 0.09380 | 0.09669 | +2.99 | +0.00 |
+| WTI | 126 | 363 | 0.12258 | 0.12258 | 0.11048 | 0.12001 | +9.87 | +2.10 |
+| WTI | 252 | 237 | 0.19644 | 0.19516 | 0.19644 | 0.19644 | +0.00 | +0.00 |
+
+![V6.4 matched forest plot](paper/figures/v64_forest.png)
+
+![Full controls](paper/figures/v64_controls.png)
+
+![CLIP against counts](paper/figures/v64_incremental_clip.png)
+
+The [paper-ready addendum](paper/V64_results_addendum.md) includes the full table, a large-move diagnostic and the limitations. The saved figures use realized FRED/EIA spot prices, not a third-party's forecast. The additional plots are regenerated in the research notebook, with raw result provenance in [the evidence inventory](experiments/final/research_journey/inventory.json). Heavy prior runs are shown from saved metrics. They have not all been independently retrained.
 
 ## Quick start
 
@@ -25,6 +86,8 @@ MSML610 — Advanced Machine Learning · Fall 2026
 |---|---|---|
 | Understand CLIP | [clip.API.ipynb](clip.API.ipynb) | Pretrained CLIP checkpoint; no market dataset |
 | Train a small forecasting experiment | [clip.example.ipynb](clip.example.ipynb) | Price CSVs, financial headline manifest, CLIP checkpoint |
+| Walk through all recorded research stages | [Research Journey](demo/GeoEnergy_Research_Journey.ipynb) | Included aggregate tables and V6.4 forecasts |
+| Explore V6.4 forecasts | [GeoEnergy_V64_Demo.ipynb](demo/GeoEnergy_V64_Demo.ipynb) | Included forecast archive; no model download |
 | Explore historical forecasts | [GeoEnergy_Demo.ipynb](demo/GeoEnergy_Demo.ipynb) | Embedded saved forecasts; optional FRED access |
 | Verify the final research results | [verify_results.py](verify_results.py) | Six external forecast CSVs and corresponding metrics |
 | Study the full research architecture | [Final source](experiments/final/README.md), [paper](paper/GeoEnergy.pdf) | Historical caches for retraining |
@@ -39,7 +102,19 @@ bash docker_build.sh
 bash docker_jupyter.sh
 ```
 
-Open the notebook URL printed by the launcher. Start with `clip.API.ipynb`, then `clip.example.ipynb`. The image was successfully built and both notebooks were executed using Docker; the interactive launcher itself has not been separately validated in the final environment.
+Open the notebook URL printed by the launcher. Start with `clip.API.ipynb`, then `clip.example.ipynb`. The image was successfully built and the original API and example notebooks were executed using Docker. If the official launcher fails because the university helper scripts are unavailable, use this direct fallback from the project directory:
+
+```bash
+docker run --rm -it --name geoenergy-jupyter \
+    --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -e PYTHONPATH=/project -e HF_HOME=/project/.cache/huggingface \
+    -v "$PWD:/project" -w /project \
+    -p 127.0.0.1:8888:8888 --entrypoint python \
+    gpsaggese/msml610_clip_oil_gas_853:latest \
+    -m jupyterlab --ip=0.0.0.0 --port=8888 --no-browser \
+    --ServerApp.root_dir=/project --ContentsManager.allow_hidden=True
+```
+Open the printed URL with its token. The GPU training experiments are represented by their saved results; the research-journey plots are regenerated offline.
 
 For local execution with Python 3.12:
 
@@ -377,3 +452,4 @@ See the [research paper](paper/GeoEnergy.pdf) and [original benchmark documentat
 ## Acknowledgments
 
 I thank Professor Giacinto Paolo Saggese and the MSML610 teaching team for their guidance and feedback throughout this course project.
+

@@ -2,11 +2,17 @@
 # jupyter:
 #   jupytext:
 #     formats: ipynb,py:percent
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
 #     name: python3
 # ---
+
 # %% [markdown]
 # # GeoEnergy: forecasting energy returns with frozen CLIP
 # MSML610 · University of Maryland · Shashank Ashoka
@@ -69,6 +75,11 @@ news = manifest.loc[flag & manifest.published_date.between(START,END),
     ["published_date","headline_text"]].drop_duplicates().sort_values(["published_date","headline_text"]).reset_index(drop=True)
 assert len(news)>0, "No eligible headlines in the configured window"
 print("Candidate headlines:",len(news))
+candidate_daily = news.groupby("published_date").size().reindex(
+    pd.date_range(START, END), fill_value=0
+).rename("candidate_headlines")
+display(candidate_daily.describe().to_frame())
+print("Calendar days with candidate headlines:", int(candidate_daily.gt(0).sum()))
 if len(news)>MAX_HEADLINES:
     news = news.iloc[np.linspace(0,len(news)-1,MAX_HEADLINES,dtype=int)].reset_index(drop=True)
 print("Selected headlines:",len(news))
@@ -105,11 +116,11 @@ print("Frame shape:",frame.shape)
 
 # %% [markdown]
 # ## 5. Baselines and CLIP fusion
-# Compare zero return, training mean, price Ridge, price plus sampled counts, price plus counts and CLIP, and the latter with economic prompt features. All models use identical test origins. RMSE and MAE are in log-return units. Direction accuracy excludes zero predictions and zero actual returns; zero baseline direction is undefined. Out-of-sample R² uses the training mean reference.
+# Compare zero return, training mean, price Ridge, price plus sampled counts, price plus counts and CLIP, and the latter with economic prompt features. A shuffled-semantic control also refits the CLIP+prompt model with permuted training-day semantic vectors on covered days; counts, labels, missing-news patterns and original test rows remain unchanged. Its Ridge penalty is fixed at the real model’s training-CV-selected value. All models use identical test origins. RMSE and MAE are in log-return units. Direction accuracy excludes zero predictions and zero actual returns; zero baseline direction is undefined. Out-of-sample R² uses the training mean reference.
 
 # %%
 with threadpool_limits(limits=2):
-    scores, predictions = evaluate_forecasts(frame)
+    scores, predictions = evaluate_forecasts(frame, include_shuffle=True)
 display(scores.sort_values("rmse"))
 y = predictions.target_next_return.to_numpy()
 for name in ["clip_ridge","clip_events_ridge"]:
@@ -120,6 +131,21 @@ for col in ["target_next_return","price_ridge","clip_events_ridge"]:
     ax.plot(predictions.date,predictions[col],label=col,alpha=.8)
 ax.set_ylabel("Next-observed log return"); ax.legend(); fig.tight_layout(); plt.show()
 scores.set_index("model").rmse.plot.bar(title="Fresh tutorial test RMSE",figsize=(9,3)); plt.tight_layout(); plt.show()
+
+# %% [markdown]
+# ### 5.1. Did the semantic features help, and when?
+# The cumulative squared-error curves use identical test origins. Lower is better. The table lists the largest absolute CLIP news-model forecasts on covered origins and the sampled headlines available before those origins. These are contextual examples, **not** causal or per-headline contributions. The shuffled training control is a diagnostic placebo, not a prospective news policy.
+
+# %%
+from course_diagnostics import cumulative_squared_errors, headline_examples
+errors = cumulative_squared_errors(predictions)
+ax = errors[["zero", "price_ridge", "counts_ridge", "clip_events_ridge",
+             "shuffled_clip_events_ridge"]].plot(figsize=(11,4))
+ax.set_ylabel("Cumulative squared log-return error")
+ax.set_title("Matched chronological test origins")
+plt.tight_layout(); plt.show()
+display(headline_examples(predictions, mapped, n=5))
+print("Largest forecasts above show context, not individual headline attribution.")
 
 # %% [markdown]
 # ## 6. Final GeoEnergy research architecture (saved evaluation)
@@ -164,3 +190,54 @@ else:
 # %% [markdown]
 # ## 8. Interpretation and limitations
 # The saved annual experiment improves over price-only Ridge for all three assets, while short-horizon gains are negligible or negative. Some annual controls outperform gated news for Henry Hub. Long-horizon targets overlap and the retrospective period was repeatedly examined; these are not independent prospective tests or evidence of state-of-the-art performance. The bounded tutorial may improve or worsen RMSE and does not reproduce the full research corpus. CLIP was trained on image captions rather than financial news; date-only headlines and FRED observation dates do not establish real-time availability. See `experiments/final/README.md` for missing historical caches and `demo/GeoEnergy_Demo.ipynb` for the separate June 2025 case study.
+
+# %% [markdown]
+# ## 9. V6.4: stronger numerical forecasts with adaptive CLIP residual correction
+#
+# The experiment above remains a small, executable CLIP tutorial. The following is the **separate archived V6.4 research experiment**, not a retraining of that tutorial. The frozen V9 numerical expert combines candidate numerical models on rolling historical folds; the news arm retains the frozen CLIP text tower, five temporal windows (7, 30, 90, 180, 365 calendar days), training-only four-component PCA per window, residual Ridge and a monthly gate. The gate only uses matured historical forecast errors.
+#
+# For a commodity and horizon, the final log-return prediction is
+#
+# $$\widehat{y}_{t,h}=f_{\theta}(X_t)+\alpha_{t,h}g_{\phi}(Z_t),\qquad 0\leq\alpha_{t,h}\leq1.$$
+#
+# Price forecasts are reconstructed as $\widehat P_{t+h}=P_t\exp(\widehat y_{t,h})$. CLIP-only, counts-only and combined-news variants share the same frozen numerical baseline. The archive starts in 2021, and the 2024–2025 evaluation is exploratory (previously examined; overlapping targets). It is not proof of a prospective or state-of-the-art forecasting advantage. The expanded historical article experiment is not part of these results.
+#
+
+# %%
+from v64_report import (load_archive, verify_archive, gain_table, plot_gains,
+                        replay_table, plot_replay)
+v64_check = verify_archive(ROOT)
+print(v64_check)
+v64_forecasts, v64_scores, v64_pairs, v64_protocol = load_archive(ROOT)
+display(gain_table(v64_scores).round(3))
+
+
+# %% [markdown]
+# ### 9.1. Ablation: when does news reduce error?
+#
+# Positive values indicate lower log-return RMSE than the frozen V9 expert. The plot retains all horizons and three commodities, including zero or negative improvements. A CLIP-only gain compared with the numerical baseline is distinct from a gain from adding CLIP to an existing headline-count model. The latter is examined by the paired combined-news versus counts comparison. Intervals are pointwise block-bootstrap intervals taken from the saved experiment, not recomputed by this notebook.
+
+# %%
+plot_gains(v64_scores)
+plt.show()
+v64_incremental = v64_pairs.loc[
+    v64_pairs.period.eq("exploratory_test") & v64_pairs.scope.eq("all") &
+    v64_pairs.model.eq("gated_news") & v64_pairs.reference.eq("gated_counts"),
+    ["asset","h","n","gain_pct","lo95","hi95"]]
+display(v64_incremental.round(4))
+
+
+# %% [markdown]
+# ### 9.2. Recorded forecast replay
+#
+# Choose a commodity and horizon. The numerical prediction and both gated CLIP corrections are reconstructed from the saved forecast rows; the actual price is the later observed quote. The x-axis is the **target date**, not the forecast issue date. This is not live news crawling or a counterfactual geopolitical simulation. The archived aggregate vector does not identify which individual headline caused a particular correction.
+
+# %%
+V64_ASSET, V64_HORIZON = "Brent", 126
+plot_replay(v64_forecasts, V64_ASSET, V64_HORIZON)
+plt.show()
+v64_replay = replay_table(v64_forecasts, V64_ASSET, V64_HORIZON)
+display(v64_replay[["origin","target_end","actual_price","numerical_price",
+                    "gated_clip_only_price","gated_news_price","weight_clip_only",
+                    "weight_news","news_adjustment_logreturn"]].tail(10).round(5))
+

@@ -63,7 +63,7 @@ def build_forecast_frame(prices: pd.DataFrame, news: pd.DataFrame,
     return attach_daily_news_features(frame, daily)
 
 
-def evaluate_forecasts(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def evaluate_forecasts(frame: pd.DataFrame, *, include_shuffle: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Fit price, count and CLIP Ridge controls on chronological training rows.
 
     Returns test metrics and aligned predictions. This is the original
@@ -84,10 +84,17 @@ def evaluate_forecasts(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]
     for name, cols in [('price_ridge', None), ('counts_ridge', counts),
                        ('clip_ridge', counts + vectors),
                        ('clip_events_ridge', counts + vectors + events)]:
-        predictions[name] = tune_ridge(train, clip_cols=cols).predict(test)
+        fitted = tune_ridge(train, clip_cols=cols)
+        predictions[name] = fitted.predict(test)
+        if include_shuffle and name == 'clip_events_ridge':
+            from course_diagnostics import shuffled_predictions
+            predictions['shuffled_clip_events_ridge'] = shuffled_predictions(
+                train, test, fitted.best_estimator_
+            )
     rows = []
     for name in predictions.columns[3:]:
         p = predictions[name].to_numpy()
         rows.append({'model': name, 'n': len(y), **metrics(y, p, reference_mean=mean),
                      'mae': float(np.mean(np.abs(y - p)))})
     return pd.DataFrame(rows), predictions
+
