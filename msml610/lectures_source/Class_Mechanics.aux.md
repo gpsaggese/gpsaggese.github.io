@@ -168,7 +168,7 @@
   - Implement a research project based on instructions
   - Create Jupyter notebooks to demo your project
   - Commit code to GitHub and contribute to open-source repo
-  - Write a blog entry / paper for you project
+  - Write a paper and a blog entry for you project
   - Present your research project in a video
 
 - @Links@

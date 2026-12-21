@@ -13,8 +13,9 @@
 - Examples of past projects are in:
   - `research/ideas/README.md`
   - `research/ideas/*.md`
-- Well done projects lead to a blog post or publication, but these are the most
-  challenging class projects
+- The final submission is a paper and a blog
+- Well done projects lead to a publication, but these are the most challenging class
+  projects
 
 ## Tutorials "Learn X in 60 Minutes"
 
@@ -29,6 +30,7 @@
 - Each tutorial is similar in spirit to the tutorials for various technologies we
   have looked at and studied in classes
   - E.g., `Git`, `Docker`, `SQL`, `Mongo`, `Airflow`, `Dask`
+- The final submission is a blog that points to the tutorial
 - Well done projects become blog entries and potential publications
 
 ## Selection Rules
@@ -248,6 +250,9 @@
 - Check your work against the [grading rubric](#grading-rubric) before you submit
 
 ### Deliverables
+
+- Tutorial: the blog (plus code and video)
+- Research project: the paper and the blog (plus code and video)
 
 | Deliverable | Research projects | Tutorials |
 | :---------- | :---------------- | :-------- |
