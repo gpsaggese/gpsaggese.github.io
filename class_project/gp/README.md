@@ -130,9 +130,9 @@
 ## Rules and Policies
 
 - `class_project/README.md`: "Research Projects" section. Open question, teams of at
-  most 3 students, good work becomes a blog post or paper
+  most 3 students, the final submission is a paper and a blog
 - `class_project/gp/email.project.md`: Email to students describing the small
-  research project (notebooks, GitHub, blog or paper, video) and the links to pick
+  research project (notebooks, GitHub, paper and blog, video) and the links to pick
   an idea
 - `class_project/gp/email.research.md`: Email on doing research while taking the
   class
