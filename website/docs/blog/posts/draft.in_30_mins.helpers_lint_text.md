@@ -25,14 +25,17 @@ the content
 ## What Is `lint_text.py`?
 
 - Markdown written by many people, or by an agent, drifts: `*` and `-` bullets,
-  lowercase headers, curly quotes, em-dashes, lines of any length
+  lowercase headers, [curly quotes](https://en.wikipedia.org/wiki/Smart_quotes),
+  em-dashes, lines of any length
 - [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
-  fixes the format with code, not with an LLM
+  fixes the format with code, not with an
+  [LLM](https://en.wikipedia.org/wiki/Large_language_model)
 - It runs a list of actions on the file, e.g., `beautify` (wrap with
   `prettier`), `capitalize_header`, `convert_asterisk_bullets_to_dashes`,
   `remove_trailing_periods`
-- It handles markdown (`.md`), slide markdown (`--type smd`), LaTeX (`.tex`),
-  text (`.txt`), and Typst (`.typ`)
+- It handles markdown (`.md`), slide markdown (`--type smd`),
+  [LaTeX](https://www.latex-project.org/) (`.tex`), text (`.txt`), and
+  [Typst](https://typst.app/) (`.typ`)
 - Code blocks and comments are protected from the formatting
 
 ## When to Use `lint_text.py`
@@ -59,7 +62,8 @@ the content
     - `replace_em_dash_with_colon`: `text — description` becomes
       `text: description`
     - `remove_trailing_periods`: no `.` at the end of a line
-    - `capitalize_header`: headers in title case
+    - `capitalize_header`: headers in
+      [title case](https://en.wikipedia.org/wiki/Title_case)
     - `md_format` or `smd_format`: blank lines around headers, tables, and
       blocks
 - Four actions run only when asked: `check_links`, `refresh_toc`,
@@ -73,8 +77,9 @@ the content
 
 ## Content Check
 
-- `--check` runs `pandoc` on the text before and after, and fails if the content
-  changed, e.g., a lost word, a changed code block, or a changed link
+- `--check` runs [`pandoc`](https://pandoc.org/) on the text before and after,
+  and fails if the content changed, e.g., a lost word, a changed code block, or
+  a changed link
 - It ignores the changes made on purpose: wrapping, letter case, `.`, `:`, `—`,
   bullet markers
 - The file is already written when the check fails, so the next step is
@@ -113,7 +118,8 @@ the content
     ```bash
     > export PYTHONPATH=$(pwd)
     ```
-- Start Docker, since `prettier` runs in a container by default
+- Start [Docker](https://docs.docker.com/get-started/), since `prettier` runs in
+  a container by default
     - On macOS, also set `CSFY_DOCKER_ENGINE=docker`
     - Without Docker, add `--no_use_dockerized_prettier` and install `prettier`
 - The examples call `lint_text.py`: from the repo root, it is
@@ -148,13 +154,14 @@ the content
        character limit of the repo and should be wrapped by the formatter
     ```
 
-- Headers, bullets, quotes, the em-dash, and the trailing periods are fixed, and
-  the code block is unchanged
+- The run fixes the headers, bullets, quotes, the em-dash, and the trailing
+  periods, and it leaves the code block unchanged
 - Two surprises:
     - The `…` after "breaks" is gone: `preprocess` turns it into `...`, then
       `remove_trailing_periods` removes the dots
-    - The long line joined item 2: in markdown, a line right after a list item
-      without a blank line belongs to that item
+    - The long line joined item 2:
+      [in markdown](https://spec.commonmark.org/0.31.2/#lists), a line right
+      after a list item without a blank line belongs to that item
 
 ## Scenario 2: Catch Lost Content with `--check`
 
@@ -251,7 +258,7 @@ the content
 ## Pick the Backend and the Width
 
 - `--backend mdformat` or `--backend flowmark` replaces `prettier`, and `--mode`
-  chooses how it runs, e.g., `uvx`
+  chooses how it runs, e.g., [`uvx`](in_30_mins.uv.md)
 - `-w` sets the line width (default: 85)
 
 # Comparison with Alternatives
