@@ -1,0 +1,60 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/shash/src/geoenergy_final_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/shash/src/geoenergy_clean_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines
+configfile: ../../../../../../../../../dev/null
+plugins: platformdirs-4.16.0
+collecting ... [0m06:31:32 - [36mINFO [0m hdbg.py init_logger:1167                               Saving log to file 'tmp.pytest.log'
+06:31:32 - [36mINFO [0m hdbg.py init_logger:1177                               [94m> /home/shash/src/geoenergy_final_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/.venv/lib/python3.12/site-packages/pytest/__main__.py -c /dev/null --rootdir=/home/shash/src/geoenergy_clean_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines --noconftest -p conftest -v -x test/test_docker_template.py::Test_docker::test_docker_build test/test_docker_template.py::Test_docker::test_docker_bash test/test_docker_template.py::Test_docker::test_docker_cmd test/test_docker_template.py::Test_docker::test1 test/test_docker_template.py::Test_docker::test2[0m
+collected 5 items
+
+test/test_docker_template.py::Test_docker::test_docker_build (11.10 s) PASSED      [ 20%]
+test/test_docker_template.py::Test_docker::test_docker_bash (1.98 s) PASSED       [ 40%]
+test/test_docker_template.py::Test_docker::test_docker_cmd (2.17 s) PASSED        [ 60%]
+test/test_docker_template.py::Test_docker::test1 (125.93 s) PASSED                  [ 80%]
+test/test_docker_template.py::Test_docker::test2 (34.73 s) PASSED                  [100%]
+
+=============================== warnings summary ===============================
+../../../../../../umd_classes1/helpers_root/helpers/hwarnings.py:87
+  /home/shash/src/umd_classes1/helpers_root/helpers/hwarnings.py:87: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+    pd.set_option("mode.chained_assignment", None)  # type: ignore[possibly-unbound]
+
+../../../../../../umd_classes1/helpers_root/helpers/hdocker_tests.py:154
+  /home/shash/src/umd_classes1/helpers_root/helpers/hdocker_tests.py:154: PytestUnknownMarkWarning: Unknown pytest.mark.order - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.order(1)
+
+../../../../../../umd_classes1/helpers_root/helpers/hdocker_tests.py:155
+  /home/shash/src/umd_classes1/helpers_root/helpers/hdocker_tests.py:155: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+../../../../../../umd_classes1/helpers_root/helpers/hdocker_tests.py:168
+  /home/shash/src/umd_classes1/helpers_root/helpers/hdocker_tests.py:168: PytestUnknownMarkWarning: Unknown pytest.mark.order - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.order(2)
+
+../../../../../../umd_classes1/helpers_root/helpers/hdocker_tests.py:169
+  /home/shash/src/umd_classes1/helpers_root/helpers/hdocker_tests.py:169: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+../../../../../../umd_classes1/helpers_root/helpers/hdocker_tests.py:184
+  /home/shash/src/umd_classes1/helpers_root/helpers/hdocker_tests.py:184: PytestUnknownMarkWarning: Unknown pytest.mark.order - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.order(3)
+
+../../../../../../umd_classes1/helpers_root/helpers/hdocker_tests.py:185
+  /home/shash/src/umd_classes1/helpers_root/helpers/hdocker_tests.py:185: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+test/test_docker_template.py:27
+  /home/shash/src/geoenergy_clean_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/test/test_docker_template.py:27: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+test/test_docker_template.py:39
+  /home/shash/src/geoenergy_clean_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/test/test_docker_template.py:39: PytestUnknownMarkWarning: Unknown pytest.mark.slow - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.slow
+
+../../../../../../umd_classes1/helpers_root/helpers/hlogging.py:683: 4 warnings
+test/test_docker_template.py: 10 warnings
+  /home/shash/src/umd_classes1/helpers_root/helpers/hlogging.py:683: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    dt = datetime.datetime.utcnow()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 5 passed, 23 warnings in 184.81s (0:03:04) ==================
