@@ -237,10 +237,58 @@ the content
 
 ## Pick the Files
 
+- `-i` for one file, `--files` for a list, `--from_file` for a file with one
+  path per line
+- `--modified` for the files changed in the client, `--branch` for the files
+  changed since the branch point (the default), `--last_commit`, `--all_files`
+
 ## Pick the Actions
+
+- `--only_action X` runs only `X`, `--action X` adds `X` to the defaults, and
+  `--skip_action X` removes it
+- `--all_actions` starts from every action, `--clear_actions` from none
 
 ## Pick the Backend and the Width
 
+- `--backend mdformat` or `--backend flowmark` replaces `prettier`, and `--mode`
+  chooses how it runs, e.g., `uvx`
+- `-w` sets the line width (default: 85)
+
 # Comparison with Alternatives
 
+- [`prettier`](https://prettier.io/),
+  [`mdformat`](https://github.com/hukkin/mdformat), and
+  [`flowmark`](https://github.com/jlevy/flowmark) format markdown, and
+  `lint_text.py` uses them as backends
+    - They do not apply the house rules, e.g., title case, no em-dash, no
+      trailing period, the slide rules
+- The test `Test_format_md_comparison_and_performance` times the backends on the
+  same file, repeated up to 10,000 times:
+    ```bash
+    > pytest helpers/test/test_hmarkdown_formatting.py::Test_format_md_comparison_and_performance -s
+    ```
+- One run on a laptop (Dec 2026), at 80 characters:
+
+| File size | `mdformat` (`uvx`) | `prettier` (local) | `prettier` (Docker) |
+| --------- | ------------------ | ------------------ | ------------------- |
+| 0.6 KB    | 1.50 s             | 1.30 s             | 1.94 s              |
+| 58 KB     | 0.13 s             | 0.16 s             | 0.56 s              |
+| 577 KB    | 0.19 s             | 0.23 s             | 1.12 s              |
+| 5.8 MB    | 1.03 s             | 1.38 s             | 1.89 s              |
+
+- In this run:
+    - The three outputs have the same size
+    - The first row is mostly start-up time
+    - The container adds up to about 1 second per run
+    - `flowmark` failed with `Error: Empty backup_suffix`
+- [`cc_lint.py`](in_30_mins.helpers_cc_lint.md): applies the written rules with
+  an LLM, for the rules that need judgment
+
 # References
+
+- [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
+- [`dev_scripts_helpers/documentation/lint_text.README.md`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.README.md)
+- [`dev_scripts_helpers/documentation/lib_lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lib_lint_text.py)
+- [`helpers/hselect_action.py`](https://github.com/causify-ai/helpers/blob/master/helpers/hselect_action.py)
+- [`helpers/test/test_hmarkdown_formatting.py`](https://github.com/causify-ai/helpers/blob/master/helpers/test/test_hmarkdown_formatting.py)
+- [`.claude/skills/markdown.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/markdown.rules.md)
