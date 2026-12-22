@@ -25,8 +25,7 @@ the content
 ## What Is `lint_text.py`?
 
 - Markdown written by many people, or by an agent, drifts: `*` and `-` bullets,
-  lowercase headers, [curly quotes](https://en.wikipedia.org/wiki/Smart_quotes),
-  em-dashes, lines of any length
+  lowercase headers, curly quotes, em-dashes, lines of any length
 - [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
   fixes the format with code, not with an
   [LLM](https://en.wikipedia.org/wiki/Large_language_model)
@@ -62,8 +61,7 @@ the content
     - `replace_em_dash_with_colon`: `text — description` becomes
       `text: description`
     - `remove_trailing_periods`: no `.` at the end of a line
-    - `capitalize_header`: headers in
-      [title case](https://en.wikipedia.org/wiki/Title_case)
+    - `capitalize_header`: headers in title case
     - `md_format` or `smd_format`: blank lines around headers, tables, and
       blocks
 - Four actions run only when asked: `check_links`, `refresh_toc`,
@@ -159,9 +157,8 @@ the content
 - Two surprises:
     - The `…` after "breaks" is gone: `preprocess` turns it into `...`, then
       `remove_trailing_periods` removes the dots
-    - The long line joined item 2:
-      [in markdown](https://spec.commonmark.org/0.31.2/#lists), a line right
-      after a list item without a blank line belongs to that item
+    - The long line joined item 2: in markdown, a line right after a list item
+      without a blank line belongs to that item
 
 ## Scenario 2: Catch Lost Content with `--check`
 
@@ -257,8 +254,10 @@ the content
 
 ## Pick the Backend and the Width
 
-- `--backend mdformat` or `--backend flowmark` replaces `prettier`, and `--mode`
-  chooses how it runs, e.g., [`uvx`](in_30_mins.uv.md)
+- `--backend mdformat` or `--backend flowmark` replaces `prettier`, together
+  with `--mode` for how it runs, e.g., `--backend mdformat --mode uvx` runs it
+  with [`uvx`](in_30_mins.uv.md)
+    - Without `--mode`, `lint_text.py` still uses `prettier`
 - `-w` sets the line width (default: 85)
 
 # Comparison with Alternatives
