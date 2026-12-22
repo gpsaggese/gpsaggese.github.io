@@ -1,4 +1,6 @@
-"""Exercise order submission through the gateway against PostgreSQL."""
+"""
+Exercise order submission through the gateway against PostgreSQL.
+"""
 
 import datetime
 import os
@@ -31,12 +33,24 @@ _BUYER = {"Authorization": f"Bearer {db.BUYER_KEY}"}
 _OPERATOR = {"Authorization": f"Bearer {db.OPERATOR_KEY}"}
 
 
+# #############################################################################
+# TestOrderApi
+# #############################################################################
+
+
 class TestOrderApi(hunitest.TestCase):
+    """
+    Test durable order submission through the gateway and order API.
+    """
+
     def test1(self) -> None:
-        """Receipts identify the persisted order after a gateway restart."""
+        """
+        Verify that receipts identify persisted orders after a gateway restart.
+        """
 
         async def check(pool):
             async with gateway.running_gateway({}) as gw:
+                # Submit two bids and an ask through the same gateway.
                 receipts = []
                 for path, body, headers in (
                     ("/bids", _BID, _BUYER),
@@ -51,6 +65,7 @@ class TestOrderApi(hunitest.TestCase):
                 self.assertNotEqual(
                     receipts[0]["order_id"], receipts[1]["order_id"]
                 )
+            # Read the same orders through a new app instance.
             async with gateway.running_gateway({}) as restarted:
                 for index, receipt in enumerate(receipts):
                     if index < 2:
@@ -70,11 +85,14 @@ class TestOrderApi(hunitest.TestCase):
         db.run_with_clean_db(self, check)
 
     def test2(self) -> None:
-        """Rejected keys, owners, quantities and sellers leave both books intact."""
+        """
+        Verify that rejected submissions leave both books intact.
+        """
 
         async def check(pool):
             async with gateway.running_gateway({}) as gw:
                 counts = "SELECT (SELECT count(*) FROM bids), (SELECT count(*) FROM asks)"
+                # Capture both order counts before testing invalid submissions.
                 before = await db.fetch_all(pool, counts)
                 for path, body, headers, status in (
                     ("/bids", _BID, {}, 401),
@@ -102,7 +120,9 @@ class TestOrderApi(hunitest.TestCase):
         db.run_with_clean_db(self, check)
 
     def test3(self) -> None:
-        """The Compose order API shares the gateway database and serves orders only."""
+        """
+        Verify that the Compose order API shares the gateway database.
+        """
 
         async def check(pool):
             environ = {
