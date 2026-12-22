@@ -27,6 +27,7 @@ placeholder is committed until the reviewed paid run is executed.
 | `02-design.architecture.md`              | C4-model architecture (context, container, component) of the code                        | Design     |
 | `02.1-design.gateway.md`                 | Gateway design: request flow, blame rules, faults, endpoints, config                     | Design     |
 | `02.2-design.checker.md`                 | Checker evaluation flow, thresholds, window policy, canaries, and what is not built      | Design     |
+| `02.3-design.market_page.md`             | Market page design: who sees what, the endpoint behind it, and what is not built         | Design     |
 | `03-decisions.md`                        | MVP decisions and the alternatives considered                                            | Specs      |
 | `04-plan.md`                             | Roadmap (`PR_M*`, `PR_S*`, `PR_P*`) and MVP plan (claim, rules, criteria, risks, tasks)  | Plans      |
 | `06-spec.PR_M16.md`                      | Implementation spec: economic surplus of Noesis vs a posted-price baseline               | Specs      |

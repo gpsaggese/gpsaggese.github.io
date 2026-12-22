@@ -7,4 +7,5 @@
 !research/Noesis/common/seed.yaml
 !research/Noesis/common/migrations/*.sql
 !research/Noesis/gateway/*.py
+!research/Noesis/noesis_platform/market_view.py
 !research/Noesis/noesis_platform/order_api.py

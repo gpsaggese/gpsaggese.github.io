@@ -238,6 +238,18 @@
 - **Why**: Streamlit is the fastest path to a dashboard; replace it later
 - **Status**: proposed
 
+### `D37` (A static market page served by the order API)
+
+- **Decision**: the market page is plain HTML, CSS, and JavaScript served by the
+  order API, with no build step and no framework
+- **Why**: it adds no dependency and no container to the Compose stack, and the
+  browser calls the same API as any other client
+- **Alternatives**: Streamlit
+  ([`D21`](#d21-stack-python-311-fastapi-postgres-streamlit-formerly-prd-d12)): a
+  fourth service and a new dependency, and forms that rerun the whole script; it
+  stays an option for the operator dashboard
+- **Status**: proposed to GP (question 2 of `idea.md`)
+
 ## Market Scenario Families (PR_M11)
 
 ### `D15` (Seeded Named Families With Guaranteed Regimes)

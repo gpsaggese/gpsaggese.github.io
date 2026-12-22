@@ -17,6 +17,7 @@ from typing import Optional
 import psycopg_pool
 
 import helpers.hprint as hprint
+
 import research.Noesis.common.noesis_seed as rnonosee
 
 _LOG = logging.getLogger(__name__)
@@ -142,6 +143,29 @@ def parse_contract_id(header: Optional[str]) -> int:
 # #############################################################################
 
 
+async def identify(
+    pool: psycopg_pool.AsyncConnectionPool, api_key: str
+) -> Account:
+    """
+    Look up the account by the hash of its key, whatever its kind.
+
+    :param pool: open connection pool
+    :param api_key: raw key from the request
+    :return: the account; raises `RoutingError` 401 if the key is unknown
+    """
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT account_id, kind FROM accounts WHERE api_key_hash = %s",
+            (rnonosee.hash_api_key(api_key),),
+        )
+        row = await cursor.fetchone()
+    if row is None:
+        raise RoutingError(401, "invalid_api_key", "Invalid API key")
+    account = Account(account_id=row[0], kind=row[1])
+    _LOG.debug("return=%s", account)
+    return account
+
+
 async def authenticate(
     pool: psycopg_pool.AsyncConnectionPool, api_key: str, kind: str
 ) -> Account:
@@ -155,15 +179,7 @@ async def authenticate(
         (wrong kind)
     """
     _LOG.debug(hprint.to_str("kind"))
-    async with pool.connection() as conn:
-        cursor = await conn.execute(
-            "SELECT account_id, kind FROM accounts WHERE api_key_hash = %s",
-            (rnonosee.hash_api_key(api_key),),
-        )
-        row = await cursor.fetchone()
-    if row is None:
-        raise RoutingError(401, "invalid_api_key", "Invalid API key")
-    account = Account(account_id=row[0], kind=row[1])
+    account = await identify(pool, api_key)
     if account.kind != kind:
         raise RoutingError(
             403, "wrong_account_kind", f"This endpoint needs a {kind} key"
