@@ -276,12 +276,13 @@
   ```
   - Title: `Blog: Publish <Title of the blog>`
   - The script renames the file with `git mv`, so commit the rename
-- After the PR is merged, GP deploys the website once a week, as the last step
-  of the flow
-  ```bash
-  > website/publish_website.sh
-  ```
-  - Authors do not run it
+- Merge the publish PR on the publication day set in the gsheet, not before
+  - The merge deploys the website automatically (GitHub Action
+    [`publish_website.yml`](../.github/workflows/publish_website.yml)), so the
+    post goes live a few minutes later
+  - If the post is not live, check the
+    [runs of the workflow](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml)
+    and start it again with "Run workflow"
 - Once the blog is live, publish the Substack entry and post on LinkedIn,
   following [`blog_linkedin.how_to_guide.md`](blog_linkedin.how_to_guide.md)
 - Refresh `website/README.blog.md`
