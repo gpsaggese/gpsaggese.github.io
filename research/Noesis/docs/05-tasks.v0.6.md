@@ -27,8 +27,9 @@
 
 ### Solution
 
-- [ ] PR_M8: Activate and admit buyer tasks through the gateway
+- [x] PR_M8: Activate and admit buyer tasks through the gateway
   - Depends on: PR_M7 (#1213), PR_S1, PR_S7 and D24
+  - PR #1215 open; regression and Compose checks passed
 
 ## PR_M8: Activate and Admit Buyer Tasks Through the Gateway
 
