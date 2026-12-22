@@ -33,6 +33,7 @@ import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
+import research.Noesis.noesis_platform.market_page as rnnpmapa
 import research.Noesis.noesis_platform.market_view as rnnpmavi
 import research.Noesis.noesis_platform.order_api as rnorder
 
@@ -111,6 +112,8 @@ def create_app(
     app.include_router(rnogaapi.build_health_router())
     if provider is not None:
         app.include_router(rnogaapi.build_router())
+    else:
+        app.include_router(rnnpmapa.build_router())
     app.include_router(rnorder.build_router())
     app.include_router(rnnpmavi.build_router())
     return app

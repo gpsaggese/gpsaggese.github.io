@@ -42,6 +42,7 @@ _ALLOWED: Dict[str, List[str]] = {
     "gateway": [
         "common",
         # The gateway app mounts the routes of the market on its own database.
+        "noesis_platform.market_page",
         "noesis_platform.market_view",
         "noesis_platform.order_api",
     ],

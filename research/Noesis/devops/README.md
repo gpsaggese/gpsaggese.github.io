@@ -25,6 +25,10 @@ done > .env)
 docker compose -f docker-compose.noesis.yml up -d --build --wait
 ```
 
+Open the market page at `http://localhost:8000` and sign in with
+`NOESIS_BUYER_1_KEY` (to post bids) or `NOESIS_OPERATOR_KEY` (to post asks) from
+`.env`. Rounds and contracts stay empty until the auction runs on a timer.
+
 Open the order API at `http://localhost:8000/docs` and the gateway at
 `http://localhost:8001/docs`. Buyers submit bids and the operator submits asks
 for seeded sellers. Both processes use the same database. The gateway initializes
