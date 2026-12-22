@@ -141,8 +141,9 @@
 
 ### Solution
 
-- [ ] PR_S4: Start and stop contract monitoring in the gateway
+- [x] PR_S4: Start and stop contract monitoring in the gateway
   - Depends on: PR_M8 (#1215), existing checker and prober runtime
+  - PR #1216 open; regression, Compose and calibration dry-run checks passed
 
 ## PR_S4: Start and Stop Contract Monitoring in the Gateway
 
