@@ -24,9 +24,9 @@
   - [x] `PR_M1`
   - [x] `PR_M2`
   - [x] `PR_M10`
-  - [ ] `PR_M11`
-  - [ ] `PR_M12`
-  - [ ] `PR_M13`
+  - [x] `PR_M11`
+  - [x] `PR_M12`
+  - [x] `PR_M13`
 - **v0.2**: NoesisMarket on a Postgres database, still controlled from Python and a
   notebook without APIs
   - [ ] `PR_M14`
@@ -43,24 +43,24 @@
 - **v0.5**: Create an adapter from OpenRouter to the API as demand to provide
   capacity (real providers replace the mock ones on the supply side)
   - [x] `PR_S7`
-  - [ ] `PR_S9`
+  - [x] `PR_S9`
 - **v0.6**: Implement NoesisServer where people can pay for capacity and get served
   through the API of the providers (without extra charging), with delivery measured
   against the contract and fed back into seller reputation
   - [x] `PR_S1`
-  - [ ] `PR_S11`
-  - [ ] `PR_S4`
-  - [ ] `PR_S6`
+  - [.] `PR_S11`
+  - [x] `PR_S4`
+  - [x] `PR_S6`
   - [ ] `PR_M8`
   - [ ] `PR_M3`
-  - [ ] `PR_P4`
+  - [x] `PR_P4`
 - **v0.7**: Buyers can see whether a model was quietly downgraded (model nerfing)
   and what a correct task costs: a per-model quality and price-per-task time series,
   with a nerfing flag fed to the market
-  - [ ] `PR_S13`
-  - [ ] `PR_S14`
-  - [ ] `PR_S15`
-  - [ ] `PR_S16`
+  - [x] `PR_S13`
+  - [x] `PR_S14`
+  - [.] `PR_S15`
+  - [.] `PR_S16`
 - Releases are cumulative: each version also requires every PR listed under the
   versions before it (e.g. `v0.4` also needs `v0.1`-`v0.3`'s PRs)
 
@@ -235,8 +235,10 @@
 - Implemented in `market/round_runner.py`; focused runner tests, unchanged API
   tests, and component-boundary checks cover the extraction. See `03-decisions.md` D29.
 
-### `PR_M11`: [ ] Deterministic Scenario Fixtures for Bids and Asks
+### `PR_M11`: [x] Deterministic Scenario Fixtures for Bids and Asks
 
+- Status (2026-12-21): merged in PR #674 (2026-10-17) and the review follow-up
+  PR #729 (2026-10-23); `market/scenarios.py`
 - Background: `v0.1`'s notebook needs input requests that a reader can scan and
   that are the same on every run; `PR_M1`'s tests build orders inline, one case at a
   time
@@ -259,10 +261,12 @@
 - Result: a fixed set of readable input requests, each tied to one auction regime,
   that the notebooks and later tests share
 
-### `PR_M12`: [ ] Auction Result Report and Plot Helpers
+### `PR_M12`: [x] Auction Result Report and Plot Helpers
 
-- Implementation is split into four review units: tables, round summaries, plots,
-  and the offline demo. Keep this item open until all four changes are merged.
+- Status (2026-12-21): all four review units merged on 2026-11-06: tables
+  (PR #866), round summaries (PR #867), plots (PR #868), and the offline demo
+  (PR #869); `market/auction_report.py`, `market/auction_plot.py`,
+  `scripts/demo_auction_report.py`
 
 - Background: `TierClearResult`, `Fill`, and `Contract` objects are not readable in
   a notebook cell; the input requests and the auction result need tables and a plot
@@ -282,8 +286,10 @@
 - Result: any `RoundResult` becomes a set of tables and one plot, so the notebook
   shows the auction without custom code in its cells
 
-### `PR_M13`: [ ] Notebook: Input Requests and Auction Result (In-memory)
+### `PR_M13`: [x] Notebook: Input Requests and Auction Result (In-memory)
 
+- Status (2026-12-21): merged in PR #887 (2026-11-08);
+  `notebooks/market_in_memory.ipynb`
 - Add a Jupyter notebook for `NoesisMarket`, paired with a `.py` and with logic in a
   `*_utils.py`, following the repo's notebook conventions; one section per
   `PR_M11` scenario:
@@ -470,8 +476,10 @@
   stand-ins; once wired to `NoesisMarket`, a cleared ask can be fulfilled by an
   actual OpenRouter call in place of `mock_fulfill()`
 
-### `PR_S9`: [ ] OpenRouter Capacity as Market Supply (Auto-ask Adapter)
+### `PR_S9`: [x] OpenRouter Capacity as Market Supply (Auto-ask Adapter)
 
+- Status (2026-12-21): merged in PR #687 (2026-10-20), with the walkthrough in
+  PR #724 (2026-10-23); `market/supply_adapter.py`, `noesis_platform/supply_feed.py`
 - Background:
   - `PR_S7` gives `Gateway` real OpenRouter-backed capacity and pricing
     (`GET /api/v1/models`), but nothing in the plan turns that capacity into
@@ -502,12 +510,15 @@
   logged (tracked as an open question below)
 - Result: every request/response pair is logged and queryable
 
-### `PR_S11`: [ ] Capability-measurement Estimator (hat-c(x))
+### `PR_S11`: [.] Capability-measurement Estimator (hat-c(x))
 
 - Status (2026-10-17): PR #604 established versioned normalizers, exact-match
   grading, bank validation, and secret balanced selection. The follow-up adds the
   300-question candidate bank, live calibration/activation command, generated
   findings, and scheduled probing. The reviewed paid calibration run remains open.
+- Status (2026-12-21): partly done. The implementation merged in PR #676
+  (2026-10-18). The reviewed paid calibration has not run:
+  `docs/findings/calibration.md` is still a placeholder
 - Background: `papers/Noesis/01_introduction.tex` Table~tab:components lists
   capability measurement as one of the five pluggable components, instantiated in the
   paper as "a verifier model, benchmark probe, or reference-model agreement," with a
@@ -525,8 +536,11 @@
 - Result: `NoesisServer` `PR_S4`/`PR_S6` gain a real (not stubbed) source for
   `capability_ok(x)`; should land before `PR_S4`/`PR_S6` are considered complete
 
-### `PR_S4`: [ ] Fulfillment Monitoring Wired to the Market (stubbed Both Sides)
+### `PR_S4`: [x] Fulfillment Monitoring Wired to the Market (stubbed Both Sides)
 
+- Status (2026-12-21): done for the stubbed scope. The stacked PRs #742, #744,
+  #747, and #749 merged on 2026-10-28 and 2026-10-31. Verdicts reach only the
+  recording `VerdictSink` mock; the real reputation adapter remains in `PR_M3`.
 - Status (2026-10-25): implementation is under stacked review. PR #597 added
   contract binding, request logging, and provider attribution; PR #604 added
   seller-attributable evidence, separate latency/quality assessments, verdicts,
@@ -562,8 +576,10 @@
 - Result: closed loop between a matched contract and its measured fulfillment, real
   once both sides swap the mock for the real interface
 
-### `PR_S6`: [ ] Statistical Fulfillment Violation Test
+### `PR_S6`: [x] Statistical Fulfillment Violation Test
 
+- Status (2026-12-21): done. Runtime window orchestration merged in PR #747
+  (2026-10-31) and the offline replay validation in PR #832 (2026-11-06)
 - Status (2026-10-12): the pure statistical and verdict logic landed in PR #604.
   Runtime window orchestration and offline replay validation remain open.
 - Background: `papers/Noesis/05_noesis_server.tex`'s fulfillment monitoring section
@@ -617,8 +633,9 @@
 - Result: sellers that under-deliver lose eligibility/priority, or are downgraded a
   tier, in later auctions
 
-### `PR_P4`: [ ] No-charge Credit Ledger for Bid Gating
+### `PR_P4`: [x] No-charge Credit Ledger for Bid Gating
 
+- Status (2026-12-21): merged in PR #795 (2026-10-29); `market/credit_ledger.py`
 - Background: the roadmap's `v0.6` explicitly scopes "No charge", but the only PR
   that gates `POST /bids` on a balance is `PR_P3`, which requires real Stripe/crypto
   payment rails; `v0.6` needs the balance-gating _mechanism_ without collecting real
@@ -636,8 +653,9 @@
 
 ## v0.7: Model-nerfing Detection and Cost per Task
 
-### `PR_S13`: [ ] Standalone Monitoring Design and Boundaries
+### `PR_S13`: [x] Standalone Monitoring Design and Boundaries
 
+- Status (2026-12-21): merged in PR #737 (2026-11-06); `docs/spec.PR_S13.md`
 - Specify the model-quality monitor before implementation
 - Map the existing `PR_S11` bank, grader, capability measurer, provider interface,
   and calibration runtime to the reusable monitoring path
@@ -648,8 +666,10 @@
 - Result: an approved, reviewable implementation plan for issue #684 with no runtime
   behavior change
 
-### `PR_S14`: [ ] Standalone Model Monitor MVP
+### `PR_S14`: [x] Standalone Model Monitor MVP
 
+- Status (2026-12-21): merged in PR #739 (2026-11-06); `monitor/monitor_runtime.py`,
+  `monitor/monitor_store.py`, `monitor/monitor_cli.py`
 - Add an explicit one-shot command that probes a configured `(provider, model_id)`
   without creating a market contract
 - Reuse `PR_S11`'s versioned canary bank, deterministic grader,
@@ -660,8 +680,11 @@
   market, contract, verdict, or reputation API is called
 - Result: one model can be checked on demand, independently of `NoesisMarket`
 
-### `PR_S15`: [ ] Recurring Monitoring Windows and Metrics
+### `PR_S15`: [.] Recurring Monitoring Windows and Metrics
 
+- Status (2026-12-21): partly done. Window aggregation with `cost_per_task` and
+  `cost_per_correct_task` exists in `monitor/monitor_metrics.py`. The recurring
+  scheduler, idempotent slot claims, retries, and per-window budget are not built
 - Schedule repeated standalone runs into non-overlapping windows for each
   `(provider, model_id, probe_set_version)` series
 - Add bounded retries, a per-window call budget, idempotent claims, and graceful
@@ -672,8 +695,13 @@
   remain explicit; provider errors do not stop later windows
 - Result: a queryable longitudinal record of model performance and cost
 
-### `PR_S16`: [ ] Nerfing Detection, Reports, and Paper Evidence
+### `PR_S16`: [.] Nerfing Detection, Reports, and Paper Evidence
 
+- Status (2026-12-21): partly done. PR #884 (2026-11-07) added the offline
+  capability-drift harness; PR #953 (2026-11-18) added the live warm-up,
+  Hamming-MMD fingerprint, stability, and offline CUSUM pilot experiments, with
+  findings under `docs/findings/model_drift_*`. A recurring `OK`/`NERFED`/
+  `INSUFFICIENT` report over `PR_S15` windows is not built
 - Compare each closed window with a baseline from the same
   `(provider, model_id, probe_set_version)` series
 - Require statistical significance, a minimum practical quality drop, and
@@ -1207,7 +1235,7 @@ Every task: branch → PR → tests green in CI → one reviewer (another teamma
 | T2.1 | ✅ Versioned 300-question production candidate bank, validation, secret balanced selection, normalizers, and exact-match grader | Grader unit tests incl. number formats ("1,000" = "1000"); bank has ≥ 300 records | PR_S11 (simplified) |
 | T2.2 | 🟨 Live calibration runner, persistence, survivor gate, activation, and findings generator are implemented. The reviewed paid provider run remains | `docs/findings/calibration.md`: survivors ≥ 150, weak-model accuracy on survivors, per-provider p95, cost | PR_S11 |
 | T2.3 | ✅ For each ACTIVE contract, secret deterministic canaries are spread over its window, atomically claimed, sent as ordinary traffic, graded, and persisted server-side | Integration test with fake provider | new |
-| T2.4 | 🟨 PR #604 merged the evidence/verdict foundation; stacked PRs #744, #747, and #749 add target-or-deadline closing, atomic orchestration, and worker integration | Unit and PostgreSQL-backed tests cover readiness, idempotency, and failure isolation | PR_S4, PR_S6 (corrected) |
+| T2.4 | ✅ PR #604 merged the evidence/verdict foundation; stacked PRs #744, #747, and #749 (merged 10/28 and 10/31) add target-or-deadline closing, atomic orchestration, and worker integration | Unit and PostgreSQL-backed tests cover readiness, idempotency, and failure isolation | PR_S4, PR_S6 (corrected) |
 | T2.5 | 🟨 `VerdictSink` interface and recording mock implemented; real reputation adapter remains in T3.4 | Complete payload and actionability tests; worker injects the sink | PR_S4 |
 | T2.6 | ✅ **Offline replay harness**: deterministic healthy, slowed, weak-model, borderline, and insufficient-evidence streams run through production checker logic; JSON/CSV/Markdown findings generated over 5 seeds × 1,000 contracts per scenario | All six aggregate rates pass statistical agreement and remain within ±5 pts of analytic numbers; healthy has 0/5,000 false alarms | new |
 
