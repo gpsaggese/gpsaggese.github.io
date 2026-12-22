@@ -119,11 +119,12 @@ C4Context
 - Describes the components (one dir each) of `research/Noesis`, their modules, and
   the dependencies between them
 - Allowed imports between components, checked by `test/test_component_imports.py`:
-  `gateway/` imports `common/`; `checker/` imports `common/` and
+  `gateway/` imports `common/`, `noesis_platform/market_view.py`, and
+  `noesis_platform/order_api.py`; `checker/` imports `common/` and
   `gateway/gateway_providers.py`; `prober/` coordinates `checker/`, `common/`, and
   `gateway/`; `monitor/` coordinates `checker/`, `common/`, and the provider
-  modules in `gateway/`; `noesis_platform/` imports `market/` and
-  `gateway/passthrough_proxy.py`; `common/` and `market/` import no other component
+  modules in `gateway/`; `noesis_platform/` imports `market/`,
+  `gateway/passthrough_proxy.py`, and `gateway/gateway_routing.py`; `common/` and `market/` import no other component
 
 ```mermaid
 %%{init: {"c4": {"c4ShapeMargin": 90, "c4ShapePadding": 20, "diagramMarginX": 40, "diagramMarginY": 50, "personFontSize": 16, "personFontWeight": "bold", "systemFontSize": 16, "external_systemFontSize": 16, "containerFontSize": 16, "containerFontWeight": "bold", "boundaryFontSize": 16, "messageFontSize": 15}}}%%
