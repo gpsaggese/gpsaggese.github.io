@@ -107,6 +107,7 @@ def create_app(
             f"{where}: {first.get('msg', 'invalid request')}",
         )
 
+    app.include_router(rnogaapi.build_health_router())
     if provider is not None:
         app.include_router(rnogaapi.build_router())
     app.include_router(rnorder.build_router())

@@ -17,6 +17,7 @@
 | File               | Description                                                              | Cluster  |
 | :----------------- | :----------------------------------------------------------------------- | :------- |
 | `main.py`          | `uvicorn` entry point; picks the memory or Postgres backend              | Entry    |
+| `order_api.py`     | `POST /bids` and `POST /asks` on the gateway database; mounted by `gateway/gateway_app.py` | HTTP     |
 | `platform_api.py`  | `create_app()`: HTTP endpoints delegating rounds to the market runner     | HTTP     |
 | `postgres_store.py` | Postgres implementations of `OrderBookStore`, `ContractStore`, `RequestLogStore` | Database |
 | `supply_feed.py`   | Reads `common/seed.yaml`, fetches the OpenRouter endpoint catalog, and queues asks via `market/supply_adapter.py` | Supply   |

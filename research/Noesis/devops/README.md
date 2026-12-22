@@ -33,6 +33,7 @@ Groq provider. For live requests, set `NOESIS_GATEWAY_FACTORY=build_default_app`
 and `OPENROUTER_API_KEY` in the Compose environment and run the same up command.
 
 ```bash
+curl -fsS http://localhost:8000/health
 curl -fsS http://localhost:8001/health
 docker compose -f docker-compose.noesis.yml ps
 docker compose -f docker-compose.noesis.yml down

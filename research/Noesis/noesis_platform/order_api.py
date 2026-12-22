@@ -9,6 +9,9 @@ import pydantic
 
 import research.Noesis.gateway.gateway_routing as rnogarou
 
+# Text with a visible character and no NUL, which PostgreSQL `TEXT` rejects.
+_TEXT_PATTERN = r"^[^\x00]*[^\s\x00][^\x00]*$"
+
 
 class OrderInput(pydantic.BaseModel):
     """Fields common to both sides of the market."""
@@ -20,7 +23,7 @@ class OrderInput(pydantic.BaseModel):
 class BidInput(OrderInput):
     """Buyer terms for a new bid."""
 
-    c_level_min: str = pydantic.Field(min_length=1, pattern=r"\S")
+    c_level_min: str = pydantic.Field(min_length=1, pattern=_TEXT_PATTERN)
     l_max: float = pydantic.Field(gt=0)
     r_min: float = pydantic.Field(ge=0, le=1)
     p_max: float = pydantic.Field(ge=0)
@@ -29,8 +32,8 @@ class BidInput(OrderInput):
 class AskInput(OrderInput):
     """Seller capacity and terms submitted by the demo operator."""
 
-    seller_id: str = pydantic.Field(min_length=1, pattern=r"\S")
-    c_level: str = pydantic.Field(min_length=1, pattern=r"\S")
+    seller_id: str = pydantic.Field(min_length=1, pattern=_TEXT_PATTERN)
+    c_level: str = pydantic.Field(min_length=1, pattern=_TEXT_PATTERN)
     l_typical: float = pydantic.Field(gt=0)
     r_typical: float = pydantic.Field(ge=0, le=1)
     p_min: float = pydantic.Field(ge=0)
