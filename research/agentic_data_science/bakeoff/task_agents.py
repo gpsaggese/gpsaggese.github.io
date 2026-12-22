@@ -539,11 +539,15 @@ class OpenDsStarTaskAgent(TaskAgent):
     # cannot run (`NameError: name 'sm' is not defined`).
     # The sandbox deletes every import line before it runs the code, so a
     # name like `stats` from `from scipy import stats` is never defined.
+    # A blocked call such as open() raises outside the retry loop and ends the
+    # task at once (DABStep 1305 failed after 3 s), so name those too.
     LIBRARIES = (
         "pandas as pd, numpy as np, and scipy, already loaded; import lines are "
         "removed before your code runs, so always write full names such as "
         "scipy.stats.ttest_ind or scipy.stats.chi2_contingency, never stats.* "
-        "or a bare function name; statsmodels and sklearn are not available"
+        "or a bare function name; statsmodels and sklearn are not available; "
+        "read every file, text files too, with load_file(filename=...), because "
+        "open(), os, sys and pathlib are blocked and a blocked call ends the task"
     )
 
     name = "open_ds_star"
