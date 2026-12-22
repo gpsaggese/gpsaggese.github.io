@@ -24,6 +24,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 import helpers.hdbg as hdbg
+
 import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.noesis_seed as rnonosee
 import research.Noesis.common.noesis_settings as rnonoset
@@ -32,6 +33,7 @@ import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
+import research.Noesis.noesis_platform.order_api as rnorder
 
 _LOG = logging.getLogger(__name__)
 
@@ -104,6 +106,7 @@ def create_app(
         )
 
     app.include_router(rnogaapi.build_router())
+    app.include_router(rnorder.build_router())
     return app
 
 
