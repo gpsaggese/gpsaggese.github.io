@@ -70,6 +70,7 @@ const CONTRACT_COLUMNS = [
   ["Round", (row) => row.round_id],
   ["Provider", (row) => row.seller_id],
   ["Tasks", (row) => formatCount(row.n_tasks), true],
+  ["Started", (row) => formatCount(row.buyer_tasks_started), true],
   ["Tier", (row) => row.c_level],
   ["Latency limit", (row) => formatSeconds(row.l_max), true],
   ["Reliability", (row) => formatShare(row.r_min), true],

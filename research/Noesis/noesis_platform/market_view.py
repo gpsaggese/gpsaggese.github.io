@@ -101,6 +101,7 @@ class ContractView(pydantic.BaseModel):
     buyer_account_id: str
     seller_id: str
     n_tasks: int
+    buyer_tasks_started: int
     c_level: str
     l_max: float
     r_min: float
@@ -168,7 +169,7 @@ async def read_market(
         conn,
         ContractView,
         "SELECT contract_id, round_id, buyer_account_id, seller_id, n_tasks,"
-        " c_level, l_max, r_min, price, state FROM contracts"
+        " c_level, l_max, r_min, price, state, buyer_tasks_started FROM contracts"
         " WHERE %s OR buyer_account_id = %s ORDER BY contract_id DESC LIMIT %s",
         *owner,
     )
