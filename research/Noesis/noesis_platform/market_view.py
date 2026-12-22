@@ -107,6 +107,13 @@ class ContractView(pydantic.BaseModel):
     r_min: float
     price: float
     state: str
+    qos_verdict: Optional[str]
+    qos_latency_rate: Optional[float]
+    qos_quality_rate: Optional[float]
+    qos_n_requests: Optional[int]
+    qos_n_canaries: Optional[int]
+    qos_bank_version: Optional[str]
+    qos_reason: Optional[str]
 
 
 class MarketView(pydantic.BaseModel):
@@ -168,9 +175,16 @@ async def read_market(
     contracts = await _fetch(
         conn,
         ContractView,
-        "SELECT contract_id, round_id, buyer_account_id, seller_id, n_tasks,"
-        " c_level, l_max, r_min, price, state, buyer_tasks_started FROM contracts"
-        " WHERE %s OR buyer_account_id = %s ORDER BY contract_id DESC LIMIT %s",
+        "SELECT c.contract_id, c.round_id, c.buyer_account_id, c.seller_id,"
+        " c.n_tasks, c.c_level, c.l_max, c.r_min, c.price, c.state,"
+        " c.buyer_tasks_started, v.verdict AS qos_verdict,"
+        " v.r_lat AS qos_latency_rate, v.q AS qos_quality_rate,"
+        " v.n AS qos_n_requests, v.n_canary AS qos_n_canaries,"
+        " v.bank_version AS qos_bank_version, v.reason AS qos_reason"
+        " FROM contracts c LEFT JOIN contract_verdicts v"
+        " ON c.contract_id = v.contract_id"
+        " WHERE %s OR c.buyer_account_id = %s"
+        " ORDER BY c.contract_id DESC LIMIT %s",
         *owner,
     )
     rounds = await _fetch(

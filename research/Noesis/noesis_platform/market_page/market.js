@@ -20,6 +20,8 @@ const formatPrice = (value) =>
 const formatCount = (value) => value.toLocaleString("en-US");
 const formatSeconds = (value) => `${value} s`;
 const formatShare = (value) => `${Number((value * 100).toFixed(4))}%`;
+const formatMeasuredShare = (value, count) =>
+  value === null ? "—" : `${formatShare(value)} (${formatCount(count)})`;
 const formatTime = (value) =>
   value === null ? "Running" : new Date(value).toLocaleString("en-US", {
         month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
@@ -76,6 +78,10 @@ const CONTRACT_COLUMNS = [
   ["Reliability", (row) => formatShare(row.r_min), true],
   ["Price", (row) => formatPrice(row.price), true],
   ["State", (row) => row.state.toLowerCase()],
+  ["Measured reliability", (row) => formatMeasuredShare(row.qos_latency_rate, row.qos_n_requests), true],
+  ["Canary accuracy", (row) => formatMeasuredShare(row.qos_quality_rate, row.qos_n_canaries), true],
+  ["Verdict", (row) => row.qos_verdict ?? "Pending evidence"],
+  ["Bank", (row) => row.qos_bank_version === "demo-v1" ? "Scripted demo" : (row.qos_bank_version ?? "—")],
 ];
 
 // The operator sees every buyer, so its tables also name the buyer.

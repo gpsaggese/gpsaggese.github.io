@@ -46,6 +46,34 @@ rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
   from the market page before running the command. The first valid request
   activates the contract; each admitted request consumes one task.
 
+## Contract QoS
+
+- The gateway can run the existing prober and checker on activated contracts
+- The default mode is `NOESIS_QOS_MODE=off`
+- For an offline scripted demonstration, use a fresh Compose project and set
+  `NOESIS_QOS_MODE=demo` with the default fake gateway factory
+  - Generate and retain `NOESIS_CANARY_SCHEDULE_SECRET` in the private `.env`
+  - The service installs the explicitly scripted `demo-v1` canary bank
+  - Submit a Groq ask and a bid for at least 20 tasks, then serve the contract
+  - Default contract windows run up to 300 seconds; the checker writes the
+    verdict once sufficient evidence is collected or the deadline is reached
+- For live monitoring, set `NOESIS_QOS_MODE=live` with
+  `NOESIS_GATEWAY_FACTORY=build_default_app` after reviewed paid calibration
+  has activated at least 150 canaries from one completed run for the model
+  - The default bank is `v1`; configure `NOESIS_QOS_BANK_VERSION` if needed
+  - Live mode incurs provider costs for scheduled canaries
+  - Do not enable live mode until the calibration and spend budget are approved
+  - The image includes the candidate bank and calibration CLI. With monitoring
+    off, run the calibration CLI in the gateway container against its shared
+    database; use `--report /tmp/calibration.md` and copy the report out
+  - See `docs/09-onboarding.md` Sec. 6 for the dry-run command. Paid execution
+    requires separate approval and the CLI's explicit `--execute` flag
+- Set `NOESIS_QOS_POLL_INTERVAL_SECONDS` to change the worker's default 1-second
+  polling delay
+- Do not run the standalone probe CLI concurrently with the embedded worker
+- The market page displays measured reliability, canary accuracy, sample counts,
+  bank version and final verdict. Scripted demo verdicts are explicitly labeled
+
 Open the order API at `http://localhost:8000/docs` and the gateway at
 `http://localhost:8001/docs`. Buyers submit bids and the operator submits asks
 for seeded sellers. Both processes use the same database. The gateway initializes
