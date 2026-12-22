@@ -205,6 +205,7 @@ class Test_wrappers(hunitest.TestCase):
         self.assertEqual(seen["tools"], ["load_file"])
         # The prompt promises only what OpenDsStar's sandbox has.
         self.assertIn("statsmodels and sklearn are not available", seen["query"])
+        self.assertIn("import lines are removed", seen["query"])
         self.assertNotIn("scipy, statsmodels, sklearn)", seen["query"])
 
     def test_open_ds_star_gave_up(self) -> None:

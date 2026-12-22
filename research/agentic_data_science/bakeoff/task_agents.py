@@ -537,10 +537,13 @@ class OpenDsStarTaskAgent(TaskAgent):
     # OpenDsStar's sandbox forbids imports and preloads only pandas, numpy and
     # scipy; telling it about statsmodels and sklearn made it write code that
     # cannot run (`NameError: name 'sm' is not defined`).
+    # The sandbox deletes every import line before it runs the code, so a
+    # name like `stats` from `from scipy import stats` is never defined.
     LIBRARIES = (
-        "pandas as pd, numpy as np, and scipy, already loaded: use scipy.stats, "
-        "scipy.optimize and so on without importing; statsmodels and sklearn are "
-        "not available"
+        "pandas as pd, numpy as np, and scipy, already loaded; import lines are "
+        "removed before your code runs, so always write full names such as "
+        "scipy.stats.ttest_ind or scipy.stats.chi2_contingency, never stats.* "
+        "or a bare function name; statsmodels and sklearn are not available"
     )
 
     name = "open_ds_star"
