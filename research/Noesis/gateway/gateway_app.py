@@ -53,7 +53,8 @@ def create_app(
     On shutdown: close the pool and the provider.
 
     :param settings: gateway configuration
-    :param provider: real (`OpenRouterProvider`) or fake provider
+    :param provider: real (`OpenRouterProvider`) or fake provider; `None`
+        for the standalone order API
     :param environ: where seed API-key env vars are read
         - Default: `research/Noesis/.env` overlaid with `os.environ`
     :return: the app, ready for `uvicorn`
@@ -120,12 +121,20 @@ def create_app(
 
 
 def build_order_app() -> fastapi.FastAPI:
-    """Serve order submission after the gateway initializes the shared schema."""
+    """
+    Serve order submission after the gateway initializes the shared schema.
+
+    :return: the standalone order API
+    """
     return create_app(rnonoset.load_settings(), None)
 
 
 def build_demo_gateway() -> fastapi.FastAPI:
-    """Run the local Compose demo with a scripted Groq endpoint."""
+    """
+    Run the local Compose demo with a scripted Groq endpoint.
+
+    :return: the gateway app using a fake provider
+    """
     from research.Noesis.gateway.gateway_fake_provider import (
         FakeBehavior,
         FakeProvider,
