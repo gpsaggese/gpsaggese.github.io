@@ -36,7 +36,7 @@
   | Dir                | May import                                        |
   | :----------------- | :------------------------------------------------ |
   | `common/`, `market/` | nothing in `research.Noesis`                    |
-  | `gateway/`         | `common/`, `noesis_platform/market_view.py`, `noesis_platform/order_api.py` |
+  | `gateway/`         | `common/`, `noesis_platform/market_page.py`, `noesis_platform/market_view.py`, `noesis_platform/order_api.py` |
   | `monitor/`         | `checker/`, `common/`, provider modules in `gateway/` |
   | `checker/`         | `common/`, `gateway/gateway_providers.py`         |
   | `noesis_platform/` | `market/`, `gateway/passthrough_proxy.py`, `gateway/gateway_routing.py` |

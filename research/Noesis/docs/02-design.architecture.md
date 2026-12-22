@@ -119,8 +119,8 @@ C4Context
 - Describes the components (one dir each) of `research/Noesis`, their modules, and
   the dependencies between them
 - Allowed imports between components, checked by `test/test_component_imports.py`:
-  `gateway/` imports `common/`, `noesis_platform/market_view.py`, and
-  `noesis_platform/order_api.py`; `checker/` imports `common/` and
+  `gateway/` imports `common/`, `noesis_platform/market_page.py`,
+  `noesis_platform/market_view.py`, and `noesis_platform/order_api.py`; `checker/` imports `common/` and
   `gateway/gateway_providers.py`; `prober/` coordinates `checker/`, `common/`, and
   `gateway/`; `monitor/` coordinates `checker/`, `common/`, and the provider
   modules in `gateway/`; `noesis_platform/` imports `market/`,
