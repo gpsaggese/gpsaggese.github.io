@@ -40,7 +40,7 @@ _LOG = logging.getLogger(__name__)
 
 def create_app(
     settings: rnonoset.Settings,
-    provider: rnogapro.Provider,
+    provider: Optional[rnogapro.Provider],
     *,
     environ: Optional[Mapping[str, str]] = None,
 ) -> fastapi.FastAPI:
@@ -64,9 +64,10 @@ def create_app(
     async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
         pool = await rnonodb.connect(settings.database_url)
         try:
-            applied = await rnonodb.apply_migrations(pool)
-            seeded = await rnonosee.load_seed(pool, settings, environ)
-            _LOG.info("Startup: migrations=%s seed=%s", applied, seeded)
+            if provider is not None:
+                applied = await rnonodb.apply_migrations(pool)
+                seeded = await rnonosee.load_seed(pool, settings, environ)
+                _LOG.info("Startup: migrations=%s seed=%s", applied, seeded)
             app.state.pool = pool
             app.state.provider = provider
             app.state.settings = settings
@@ -78,7 +79,8 @@ def create_app(
             if aclose is not None:
                 await aclose()
 
-    app = fastapi.FastAPI(title="Noesis gateway", lifespan=lifespan)
+    title = "Noesis gateway" if provider is not None else "Noesis order API"
+    app = fastapi.FastAPI(title=title, lifespan=lifespan)
     # Demo fault switches (in memory; off until an operator sets one).
     app.state.faults = rnogafau.FaultRegistry()
 
@@ -105,9 +107,28 @@ def create_app(
             f"{where}: {first.get('msg', 'invalid request')}",
         )
 
-    app.include_router(rnogaapi.build_router())
+    app.include_router(rnogaapi.build_health_router())
+    if provider is not None:
+        app.include_router(rnogaapi.build_router())
     app.include_router(rnorder.build_router())
     return app
+
+
+def build_order_app() -> fastapi.FastAPI:
+    """Serve order submission after the gateway initializes the shared schema."""
+    return create_app(rnonoset.load_settings(), None)
+
+
+def build_demo_gateway() -> fastapi.FastAPI:
+    """Run the local Compose demo with a scripted Groq endpoint."""
+    from research.Noesis.gateway.gateway_fake_provider import (
+        FakeBehavior,
+        FakeProvider,
+    )
+
+    return create_app(
+        rnonoset.load_settings(), FakeProvider({"groq": FakeBehavior("Groq")})
+    )
 
 
 def build_default_app() -> fastapi.FastAPI:

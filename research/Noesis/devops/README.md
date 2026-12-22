@@ -5,11 +5,51 @@
 - Most files are symlinks to `helpers_root/devops/`; the Noesis-specific ones are
   listed below
 
+## Run the order API, gateway, and PostgreSQL
+
+Use Docker with Compose v2 or later. From the repository root, initialize the
+helpers submodule and enter the Compose directory:
+
+```bash
+git submodule update --init helpers_root
+cd research/Noesis/devops/compose
+```
+
+On first setup, create a private configuration file in this directory. Keep it
+for subsequent starts so the database password and client credentials persist.
+
+```bash
+(set -C; umask 077; for key in POSTGRES_PASSWORD NOESIS_BUYER_1_KEY NOESIS_OPERATOR_KEY; do
+  printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+done > .env)
+docker compose -f docker-compose.noesis.yml up -d --build --wait
+```
+
+Open the order API at `http://localhost:8000/docs` and the gateway at
+`http://localhost:8001/docs`. Buyers submit bids and the operator submits asks
+for seeded sellers. Both processes use the same database. The gateway initializes
+its schema before the order API starts. The default demo gateway uses a scripted
+Groq provider. For live requests, set `NOESIS_GATEWAY_FACTORY=build_default_app`
+and `OPENROUTER_API_KEY` in the Compose environment and run the same up command.
+
+```bash
+curl -fsS http://localhost:8000/health
+curl -fsS http://localhost:8001/health
+docker compose -f docker-compose.noesis.yml ps
+docker compose -f docker-compose.noesis.yml down
+```
+
+The named volume retains orders across stops and starts. On a single Linux
+server, check out the same revision, generate credentials there, and run the
+same commands. Both HTTP ports bind to loopback. To access them remotely, use
+`ssh -L 8000:localhost:8000 -L 8001:localhost:8001 user@server`.
+Set `NOESIS_API_PORT` and `NOESIS_GATEWAY_PORT` to choose other host ports.
+
 ## Structure of the Dir
 
 | Dir             | Description                                                      |
 | :-------------- | :--------------------------------------------------------------- |
-| `compose/`      | Docker Compose override: `noesis_api` plus a `noesis_postgres` sidecar |
+| `compose/`      | Standalone three-service stack and legacy platform override |
 | `docker_build/` | Dockerfiles and install scripts; `pyproject.toml` and `poetry.lock` are local |
 | `docker_run/`   | Container entrypoint and run scripts                             |
 
@@ -17,7 +57,8 @@
 
 | File                                     | Description                                                   |
 | :--------------------------------------- | :------------------------------------------------------------ |
-| `compose/docker-compose.noesis.yml`      | Serves `research.Noesis.noesis_platform.main:app` on port 8000 with Postgres |
+| `compose/docker-compose.noesis.yml`      | Runs the order API, inference gateway, and PostgreSQL |
+| `compose/docker-compose.noesis.legacy.yml` | Platform override used by the existing image-based launcher |
 | `docker_build/pyproject.toml`            | Python dependencies of the image (`poetry`)                   |
 | `docker_build/poetry.lock`               | Locked dependency versions                                    |
 | `docker_run/run_docker_noesis.sh`        | Start `noesis_api` and its Postgres, tail logs, stop on `Ctrl-C` |

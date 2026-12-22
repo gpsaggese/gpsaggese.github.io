@@ -1,10 +1,15 @@
 """Exercise order submission through the gateway against PostgreSQL."""
 
 import datetime
+import os
+import unittest.mock as umock
+
+import httpx
 
 import helpers.hunit_test as hunitest
 
 import research.Noesis.common.test.noesis_test_utils as db
+import research.Noesis.gateway.gateway_app as rnogaapp
 import research.Noesis.gateway.test.gateway_test_utils as gateway
 
 _BID = {
@@ -83,6 +88,9 @@ class TestOrderApi(hunitest.TestCase):
                         400,
                     ),
                     ("/bids", dict(_BID, n_tasks=0), _BUYER, 400),
+                    ("/bids", dict(_BID, c_level_min=" "), _BUYER, 400),
+                    ("/bids", dict(_BID, c_level_min="a\0b"), _BUYER, 400),
+                    ("/asks", dict(_ASK, seller_id="\0"), _OPERATOR, 400),
                     ("/asks", dict(_ASK, seller_id="missing"), _OPERATOR, 404),
                 ):
                     response = await gw.http.post(
@@ -90,5 +98,37 @@ class TestOrderApi(hunitest.TestCase):
                     )
                     self.assertEqual(response.status_code, status, response.text)
                 self.assertEqual(await db.fetch_all(pool, counts), before)
+
+        db.run_with_clean_db(self, check)
+
+    def test3(self) -> None:
+        """The Compose order API shares the gateway database and serves orders only."""
+
+        async def check(pool):
+            environ = {
+                "NOESIS_DATABASE_URL": db.TEST_DB_URL,
+                "NOESIS_BUYER_1_KEY": db.BUYER_KEY,
+                "NOESIS_OPERATOR_KEY": db.OPERATOR_KEY,
+            }
+            with umock.patch.dict(os.environ, environ):
+                demo = rnogaapp.build_demo_gateway()
+                orders = rnogaapp.build_order_app()
+                # Same order as in Compose: the gateway seeds, then orders start.
+                async with (
+                    demo.router.lifespan_context(demo),
+                    orders.router.lifespan_context(orders),
+                    httpx.AsyncClient(
+                        transport=httpx.ASGITransport(app=orders),
+                        base_url="http://test",
+                    ) as http,
+                ):
+                    health = await http.get("/health")
+                    bid = await http.post("/bids", json=_BID, headers=_BUYER)
+                    models = await http.get("/v1/models", headers=_BUYER)
+            self.assertEqual(health.json(), {"status": "ok", "db": "ok"})
+            self.assertEqual(bid.status_code, 201, bid.text)
+            self.assertEqual(models.status_code, 404)
+            rows = await db.fetch_all(pool, "SELECT order_id FROM bids")
+            self.assertEqual(rows, [(bid.json()["order_id"],)])
 
         db.run_with_clean_db(self, check)

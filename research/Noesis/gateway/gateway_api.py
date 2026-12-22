@@ -127,7 +127,9 @@ def error_response(
     error_type = "invalid_request_error" if http_status < 500 else "api_error"
     response = JSONResponse(
         status_code=http_status,
-        content={"error": {"message": message, "type": error_type, "code": code}},
+        content={
+            "error": {"message": message, "type": error_type, "code": code}
+        },
         headers=headers,
     )
     return response
@@ -213,6 +215,30 @@ async def _require_seller(request: fastapi.Request, seller_id: str) -> None:
 # #############################################################################
 # Router
 # #############################################################################
+
+
+def build_health_router() -> fastapi.APIRouter:
+    """
+    Build the unauthenticated `GET /health` route shared by every app that opens
+    the database pool.
+    """
+    router = fastapi.APIRouter()
+
+    @router.get("/health")
+    async def health(request: fastapi.Request) -> JSONResponse:
+        # An unreachable DB is the condition this endpoint reports, so it is
+        # caught and turned into a 503 rather than propagated.
+        try:
+            async with request.app.state.pool.connection() as conn:
+                await conn.execute("SELECT 1")
+        except (psycopg.Error, psycopg_pool.PoolTimeout) as e:
+            _LOG.warning("Health check failed: '%s'", e)
+            return JSONResponse(
+                status_code=503, content={"status": "error", "db": "down"}
+            )
+        return JSONResponse(content={"status": "ok", "db": "ok"})
+
+    return router
 
 
 def build_router() -> fastapi.APIRouter:
@@ -316,20 +342,6 @@ def build_router() -> fastapi.APIRouter:
         }
         return JSONResponse(content={"object": "list", "data": [model]})
 
-    @router.get("/health")
-    async def health(request: fastapi.Request) -> JSONResponse:
-        # An unreachable DB is the condition this endpoint reports, so it is
-        # caught and turned into a 503 rather than propagated.
-        try:
-            async with request.app.state.pool.connection() as conn:
-                await conn.execute("SELECT 1")
-        except (psycopg.Error, psycopg_pool.PoolTimeout) as e:
-            _LOG.warning("Health check failed: '%s'", e)
-            return JSONResponse(
-                status_code=503, content={"status": "error", "db": "down"}
-            )
-        return JSONResponse(content={"status": "ok", "db": "ok"})
-
     @router.post("/admin/dev-contract", status_code=201)
     async def dev_contract(
         body: DevContractRequest,
@@ -346,7 +358,9 @@ def build_router() -> fastapi.APIRouter:
             r_min=body.r_min,
             price=body.price,
         )
-        return JSONResponse(status_code=201, content=dataclasses.asdict(contract))
+        return JSONResponse(
+            status_code=201, content=dataclasses.asdict(contract)
+        )
 
     @router.get("/admin/faults")
     async def list_faults(
