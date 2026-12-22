@@ -39,7 +39,13 @@ _README_DIRS = _COMPONENTS + ["devops", "docs", "scripts"]
 _ALLOWED: Dict[str, List[str]] = {
     "common": [],
     "market": [],
-    "gateway": ["common"],
+    "gateway": [
+        "common",
+        # The gateway app mounts the routes of the market on its own database.
+        "noesis_platform.market_page",
+        "noesis_platform.market_view",
+        "noesis_platform.order_api",
+    ],
     "checker": ["common", "gateway.gateway_providers"],
     "monitor": [
         "checker",
@@ -47,7 +53,11 @@ _ALLOWED: Dict[str, List[str]] = {
         "gateway.gateway_openrouter",
         "gateway.gateway_providers",
     ],
-    "noesis_platform": ["market", "gateway.passthrough_proxy"],
+    "noesis_platform": [
+        "market",
+        "gateway.gateway_routing",
+        "gateway.passthrough_proxy",
+    ],
     "prober": ["checker", "common", "gateway"],
 }
 

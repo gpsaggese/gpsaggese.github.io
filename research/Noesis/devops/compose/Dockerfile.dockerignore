@@ -1,0 +1,13 @@
+**
+!helpers_root/helpers/__init__.py
+!helpers_root/helpers/hdbg.py
+!helpers_root/helpers/hwarnings.py
+!helpers_root/helpers/hprint.py
+!research/Noesis/common/*.py
+!research/Noesis/common/seed.yaml
+!research/Noesis/common/migrations/*.sql
+!research/Noesis/gateway/*.py
+!research/Noesis/noesis_platform/market_page.py
+!research/Noesis/noesis_platform/market_page/*
+!research/Noesis/noesis_platform/market_view.py
+!research/Noesis/noesis_platform/order_api.py

@@ -34,7 +34,8 @@
 # 1. Check the Blog Is Live
 
 - The LinkedIn post links to the blog, so make sure the blog is online first
-  - The blog on https://gpsaggese.github.io/blog/ (GP deploys it weekly)
+  - The blog on https://gpsaggese.github.io/blog/ (deployed when the
+    publish PR is merged)
   - The Substack post (see
     [`blog_to_substack.how_to_guide.md`](blog_to_substack.how_to_guide.md))
 - Open both links and check that they load
