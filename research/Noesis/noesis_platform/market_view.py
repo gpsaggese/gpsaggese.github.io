@@ -73,6 +73,7 @@ class AskView(pydantic.BaseModel):
     p_min: float
     submitted_at: datetime.datetime
     standing: bool
+    remaining_n_tasks: int
 
 
 class RoundView(pydantic.BaseModel):
@@ -185,9 +186,13 @@ async def read_market(
         asks = await _fetch(
             conn,
             AskView,
-            "SELECT order_id, seller_id, n_tasks, c_level, l_typical,"
-            " r_typical, p_min, submitted_at, standing FROM asks"
-            " ORDER BY order_id DESC LIMIT %s",
+            "SELECT a.order_id, a.seller_id, a.n_tasks, a.c_level, a.l_typical,"
+            " a.r_typical, a.p_min, a.submitted_at, a.standing,"
+            " CASE WHEN a.standing THEN a.n_tasks - COALESCE(("
+            " SELECT SUM(c.n_tasks) FROM contracts c"
+            " WHERE c.ask_order_id = a.order_id), 0) ELSE 0 END"
+            " AS remaining_n_tasks FROM asks a"
+            " ORDER BY a.order_id DESC LIMIT %s",
             _MAX_ROWS,
         )
         cursor = await conn.execute(

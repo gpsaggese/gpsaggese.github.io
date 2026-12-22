@@ -42,7 +42,9 @@ services:
   noesis_api:
     <<: *service
     command: uvicorn research.Noesis.gateway.gateway_app:build_order_app --factory --host 0.0.0.0 --port 8000
-    environment: *db-client
+    environment:
+      <<: *db-client
+      NOESIS_AUCTION_INTERVAL_SECONDS: ${NOESIS_AUCTION_INTERVAL_SECONDS:-10}
     ports: ["127.0.0.1:${NOESIS_API_PORT:-8000}:8000"]
     depends_on:
       noesis_gateway: {condition: service_healthy}

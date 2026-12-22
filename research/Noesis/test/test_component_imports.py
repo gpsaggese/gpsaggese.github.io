@@ -45,6 +45,7 @@ _ALLOWED: Dict[str, List[str]] = {
         "noesis_platform.market_page",
         "noesis_platform.market_view",
         "noesis_platform.order_api",
+        "noesis_platform.auction_service",
     ],
     "checker": ["common", "gateway.gateway_providers"],
     "monitor": [
