@@ -419,14 +419,16 @@ def compute_winner_probability(
     court: racket_params.CourtGeometry,
     n_samples: int,
     rng: np.random.Generator,
+    *,
+    player1_xy: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, float]:
     """
     Estimate the probability that player 2's return is a winner.
 
     Player 2 hits from the serve landing point `serve_xy = (x1, y1)` and aims
-    at `target_xy = (x2, y2)`; player 1 waits at `get_player1_xy()`. Each of
-    the `n_samples` Gaussian landing points of `sample_landings()` is checked
-    for 2 things, on the same sample:
+    at `target_xy = (x2, y2)`; player 1 waits at `player1_xy`. Each of the
+    `n_samples` Gaussian landing points of `sample_landings()` is checked for 2
+    things, on the same sample:
     - In: it lands on player 1's half, `get_striker_half_region()`
     - Reached: player 1 gets there in time, `compute_is_reached()`, with the
       sample's own flight time from `compute_flight_time()`
@@ -453,6 +455,10 @@ def compute_winner_probability(
     :param n_samples: number of Monte Carlo landing points, e.g., 10000
     :param rng: random generator, e.g., `np.random.default_rng(1)`; the same
         seed gives the same samples, so the same result
+    :param player1_xy: where player 1 waits, in meters, on their half
+        (`y <= 0`), e.g., `(1.8, -6.7)`
+        - Default: the center of the baseline, `get_player1_xy()`, as agreed
+          with GP in #624; any other position is an extension (#1233)
     :return: probabilities estimated from the same samples:
         - "p_winner": fraction of samples that land in and are not reached
         - "p_winner_se": standard error of "p_winner",
@@ -466,7 +472,7 @@ def compute_winner_probability(
     _LOG.debug(
         hprint.to_str(
             "serve_xy target_xy std_xy ball_speed_mps reaction_time_s "
-            "move_speed_mps n_samples"
+            "move_speed_mps n_samples player1_xy"
         )
     )
     # Player 2 hits from their own half; the other serve rules are checked by
@@ -487,7 +493,12 @@ def compute_winner_probability(
     is_in = region.contains(x, y)
     # Event 2, per sample: player 1 reaches the landing point before the ball
     # lands. The reach rule lives only in `compute_is_reached()`.
-    player1_xy = get_player1_xy(court)
+    if player1_xy is None:
+        player1_xy = get_player1_xy(court)
+    _dassert_point(player1_xy, "player1_xy")
+    hdbg.dassert_lte(
+        player1_xy[1], 0, "Player 1 must wait on their own half (y <= 0)"
+    )
     flight_time_s = compute_flight_time(serve_xy, x, y, ball_speed_mps)
     is_reached = compute_is_reached(
         player1_xy, x, y, flight_time_s, reaction_time_s, move_speed_mps
@@ -537,6 +548,8 @@ def compute_winner_heatmap(
     n_y: int,
     n_samples: int,
     seed: int,
+    *,
+    player1_xy: Optional[Tuple[float, float]] = None,
 ) -> pd.DataFrame:
     """
     Compute the probability of a winner for every target of a grid over player
@@ -564,12 +577,17 @@ def compute_winner_heatmap(
     :param n_samples: Monte Carlo samples per target, e.g., 5000; more than
         1,000 keeps each target fast (see `HEATMAP_N_SAMPLES`)
     :param seed: seed of the generator, the same for every target, e.g., 1
+    :param player1_xy: where player 1 waits, as in
+        `compute_winner_probability()`
+        - Default: the center of the baseline, `get_player1_xy()`
     :return: one row per target, in the grid order of `make_target_grid()`
         (`y` outer from the baseline, `x` inner), with the columns `cell_id`,
         `x_m`, `y_m` (the target), `x_min`, `x_max`, `y_min`, `y_max` (the
         cell), and `p_winner`, `p_winner_se`, `p_in`, `p_reached`
     """
-    _LOG.debug(hprint.to_str("serve_xy std_xy n_x n_y n_samples seed"))
+    _LOG.debug(
+        hprint.to_str("serve_xy std_xy n_x n_y n_samples seed player1_xy")
+    )
     # `make_target_grid()` checks only that the sizes are positive, and
     # `default_rng()` also accepts arrays and `None` as a seed.
     hdbg.dassert_isinstance(n_x, (int, np.integer), "n_x must be an integer")
@@ -593,6 +611,7 @@ def compute_winner_heatmap(
             court,
             n_samples,
             rng,
+            player1_xy=player1_xy,
         )
         rows.append(result)
     # Same row order as `grid`, so the columns line up target by target.

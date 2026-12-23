@@ -1398,6 +1398,73 @@ class Test_compute_winner_probability(hunitest.TestCase):
                     )
                 self.assertIn(expected, str(cm.exception))
 
+    def test11(self) -> None:
+        """
+        Test that player 1 reaches a ball landing at `player1_xy`, and not one
+        landing at the center of the baseline that they left.
+        """
+        # Prepare inputs.
+        # A tiny spread, so every sample lands at the aim point.
+        serve_xy = (-2.1, 3.2)
+        std_xy = (1e-6, 1e-6)
+        ball_speed_mps = 25.0
+        reaction_time_s = 0.2
+        move_speed_mps = 1.5
+        court = racket_params.TENNIS.court
+        n_samples = 100
+        player1_xy = (3.0, -6.0)
+        # Just inside the baseline, so the samples are in.
+        center_xy = (0.0, -11.8)
+        # Prepare outputs.
+        expected = "[0.0, 1.0]"
+        # Run test.
+        actual = []
+        for target_xy in (player1_xy, center_xy):
+            rng = np.random.default_rng(1)
+            result = racket_sports_01_shot_probability_utils.compute_winner_probability(
+                serve_xy,
+                target_xy,
+                std_xy,
+                ball_speed_mps,
+                reaction_time_s,
+                move_speed_mps,
+                court,
+                n_samples,
+                rng,
+                player1_xy=player1_xy,
+            )
+            actual.append(result["p_winner"])
+        # Check outputs.
+        self.assert_equal(str(actual), expected)
+
+    def test12(self) -> None:
+        """
+        Test that a position of player 1 that is not on their half raises a
+        clear error.
+        """
+        # Prepare inputs.
+        bad_inputs = [
+            ((0.0, 1.0), "Player 1 must wait on their own half"),
+            ((0.0, float("nan")), "must be finite"),
+        ]
+        # Run test and check outputs.
+        for player1_xy, expected in bad_inputs:
+            with self.subTest(player1_xy=player1_xy):
+                with self.assertRaises(AssertionError) as cm:
+                    racket_sports_01_shot_probability_utils.compute_winner_probability(
+                        (-2.1, 3.2),
+                        (2.1, -10.4),
+                        (0.5, 1.0),
+                        25.0,
+                        0.2,
+                        1.5,
+                        racket_params.TENNIS.court,
+                        100,
+                        np.random.default_rng(1),
+                        player1_xy=player1_xy,
+                    )
+                self.assertIn(expected, str(cm.exception))
+
 
 # #############################################################################
 # Test_compute_winner_heatmap
@@ -1449,6 +1516,43 @@ class Test_compute_winner_heatmap(hunitest.TestCase):
             )
         )
         return heatmap
+
+    def helper2(
+        self,
+        sport: racket_params.SportParams,
+        serve_xy: Tuple[float, float],
+        expected: Dict[str, List[float]],
+    ) -> None:
+        """
+        Check a map with `player1_xy` omitted against frozen values, and against
+        the same map with player 1 put at the center of the baseline.
+
+        The frozen values come from the code before `player1_xy` was added
+        (commit 8b791bbe), with the same seed, so the equality is exact.
+
+        :param sport: sport to run
+        :param serve_xy: where player 2 hits from
+        :param expected: frozen `p_winner`, `p_in`, and `p_reached` of each cell
+        """
+        # Prepare inputs.
+        # A fast player 1 and a slow ball, so that their position matters.
+        args = (serve_xy, (0.5, 1.0), 12.0, 0.2, 6.0, sport.court, 3, 4, 2000, 1)
+        player1_xy = racket_sports_01_shot_probability_utils.get_player1_xy(
+            sport.court
+        )
+        # Run test.
+        omitted = racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+            *args
+        )
+        centered = (
+            racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+                *args, player1_xy=player1_xy
+            )
+        )
+        # Check outputs.
+        actual = {name: omitted[name].tolist() for name in expected}
+        self.assertEqual(actual, expected)
+        pd.testing.assert_frame_equal(omitted, centered, check_exact=True)
 
     def test1(self) -> None:
         """
@@ -1649,6 +1753,83 @@ class Test_compute_winner_heatmap(hunitest.TestCase):
                 with self.assertRaises(AssertionError) as cm:
                     self.helper(*kwargs.values())
                 self.assertIn(expected, str(cm.exception))
+
+    def test8(self) -> None:
+        """
+        Test that omitting `player1_xy` keeps the tennis map unchanged.
+        """
+        # Prepare inputs.
+        sport = racket_params.TENNIS
+        serve_xy = (-2.1, 3.2)
+        # Prepare outputs.
+        # fmt: off
+        expected = {
+            "p_winner": [
+                0.0185, 0.0035, 0.007, 0.8005, 0.566, 0.679,
+                0.9975, 0.999, 0.9965, 0.9325, 0.935, 0.9315,
+            ],
+            "p_in": [
+                0.9255, 0.928, 0.925, 0.9975, 1.0, 0.9965,
+                0.9975, 1.0, 0.9965, 0.9325, 0.935, 0.9315,
+            ],
+            "p_reached": [
+                0.9815, 0.9965, 0.993, 0.197, 0.434, 0.3185,
+                0.0, 0.001, 0.0, 0.0, 0.0, 0.0,
+            ],
+        }
+        # fmt: on
+        # Run test and check outputs.
+        self.helper2(sport, serve_xy, expected)
+
+    def test9(self) -> None:
+        """
+        Test that omitting `player1_xy` keeps the pickleball map unchanged.
+        """
+        # Prepare inputs.
+        sport = racket_params.PICKLEBALL
+        serve_xy = (-1.5, 4.4)
+        # Prepare outputs.
+        # fmt: off
+        expected = {
+            "p_winner": [
+                0.0625, 0.0175, 0.031, 0.5265, 0.3385, 0.4215,
+                0.931, 0.8865, 0.8975, 0.784, 0.799, 0.781,
+            ],
+            "p_in": [
+                0.791, 0.8075, 0.787, 0.972, 0.993, 0.9695,
+                0.9715, 0.9925, 0.9695, 0.784, 0.801, 0.7815,
+            ],
+            "p_reached": [
+                0.934, 0.9825, 0.9665, 0.455, 0.6615, 0.5625,
+                0.0405, 0.106, 0.072, 0.0, 0.002, 0.0005,
+            ],
+        }
+        # fmt: on
+        # Run test and check outputs.
+        self.helper2(sport, serve_xy, expected)
+
+    def test10(self) -> None:
+        """
+        Test that moving player 1 to one side lowers `P(winner)` on that side
+        and raises it on the other.
+        """
+        # Prepare inputs.
+        # Player 2 hits from the center, so only player 1 breaks the symmetry.
+        args = (
+            (0.0, 3.2), (0.5, 1.0), 12.0, 0.2, 6.0,
+            racket_params.TENNIS.court, 2, 1, 2000, 1,
+        )  # fmt: skip
+        # Run test.
+        center = racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+            *args
+        )
+        right = racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+            *args, player1_xy=(2.5, -11.885)
+        )
+        # Check outputs.
+        diff = (right["p_winner"] - center["p_winner"]).tolist()
+        self.assertGreater(diff[0], 0)
+        self.assertLess(diff[1], 0)
 
 
 # #############################################################################
