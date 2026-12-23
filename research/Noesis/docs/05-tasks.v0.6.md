@@ -335,7 +335,7 @@
 - Scripted provider only; zero paid calls. The existing dashboard can consume
   the durable event log in future work.
 
-# [ ] Automated buyer simulator (T4.1, #1224)
+# [x] Automated buyer simulator (T4.1, #1224)
 
 ## Overview
 
@@ -356,8 +356,9 @@
 
 ### Solution
 
-- [ ] T4.1: Generate demand and fulfill awarded contracts through HTTP
+- [x] T4.1: Generate demand and fulfill awarded contracts through HTTP
   - Depends on PR_M3 (#1217), PR_S4 and PR_M8.
+  - PR #1225 open in stack #1214; regression and Compose acceptance checks passed.
 
 ## T4.1: Automated Buyer Simulator
 
@@ -439,4 +440,13 @@
   two seeded buyers serving 40 calls through the gateway, preserving an
   unrelated contract, and clearing a scheduled slowdown.
 - Compose images build and the three base services pass health checks.
-- The ten-minute scripted acceptance run is in progress. No paid calls.
+- Ten-minute isolated Compose acceptance run completed (scripted Groq only):
+  59 bids, 49 contracts, 1,552 buyer calls, 1,552 successful HTTP responses,
+  425 canary calls, 430 fault-affected requests (buyer and canary combined).
+  The scheduled slowdown was injected and cleared. Zero paid calls.
+- At the end of buyer traffic: 18 PASSED, 14 FAILED, 17 still ACTIVE; 33
+  reputation events (32 contract updates plus a cooldown transition). Groq
+  was blocked with score 0.084. The checker caught up after the slowdown cleared.
+- Under the planted three-second fault, serial canary processing delayed some
+  verdicts beyond their 300-second contract windows. This requires load testing
+  before the multi-provider paid rehearsal; the simulator run itself completed.
