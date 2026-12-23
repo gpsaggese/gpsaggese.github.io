@@ -10,7 +10,7 @@ import asyncio
 import dataclasses
 import logging
 from datetime import UTC, datetime
-from typing import Callable
+from typing import Callable, Optional
 
 import psycopg_pool
 
@@ -61,9 +61,10 @@ async def run_probe_cycle(
     sink: rnochsink.VerdictSink,
     checker_policy: rnochmod.WindowPolicy = _DEFAULT_CHECKER_POLICY,
     checker_version: str = "m2-v1",
+    max_probes: Optional[int] = None,
 ) -> ProbeCheckerCycleResult:
     """
-    Run due probes before evaluating contract windows at the same timestamp.
+    Run due probes before evaluating ready contract windows at the same timestamp.
     """
     probes = await rnoprrun.run_due_probes(
         pool,
@@ -72,6 +73,7 @@ async def run_probe_cycle(
         policy,
         schedule_secret,
         now,
+        max_probes=max_probes,
     )
     checker = await rnochrun.run_checker_pass(
         pool,
@@ -80,6 +82,7 @@ async def run_probe_cycle(
         now,
         checker_version=checker_version,
         bank_version=policy.bank_version,
+        deferred_contract_ids=probes.deferred_contract_ids,
     )
     return ProbeCheckerCycleResult(probes, checker)
 
@@ -113,6 +116,7 @@ async def run_probe_worker(
     """
     Run probe cycles until `stop_event` is set.
 
+    A worker pass runs one bounded batch before checking other ready contracts.
     A failed database-level cycle is logged and retried. Per-probe and
     per-contract failures are isolated inside the combined cycle.
     """
@@ -140,6 +144,7 @@ async def run_probe_worker(
                 sink=sink,
                 checker_policy=checker_policy,
                 checker_version=checker_version,
+                max_probes=policy.max_concurrency,
             )
             execution_count += len(result.probes.executions)
             cycle_finalized = sum(
@@ -153,16 +158,22 @@ async def run_probe_worker(
                 result.probes.executions
                 or result.checker.evaluations
                 or cycle_errors
+                or result.probes.deferred_contract_ids
             ):
                 _LOG.info(
                     "Probe cycle %s: executions=%s finalized=%s"
-                    " published=%s errors=%s",
+                    " published=%s errors=%s deferred_contracts=%s",
                     cycles,
                     len(result.probes.executions),
                     cycle_finalized,
                     len(result.checker.published_reports),
                     cycle_errors,
+                    len(result.probes.deferred_contract_ids),
                 )
+            if result.probes.deferred_contract_ids:
+                # Work is already due. Continue with the next bounded batch
+                # and evaluate other contracts again before the next wait.
+                continue
         except Exception:  # noqa: BLE001
             # Keep the worker alive: log the failed cycle and retry.
             error_count += 1

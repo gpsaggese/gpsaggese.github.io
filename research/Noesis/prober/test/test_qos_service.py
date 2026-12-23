@@ -49,6 +49,30 @@ class Test_load_qos_config(hunitest.TestCase):
             with self.assertRaises(ValueError):
                 rnoprqose.load_qos_config(settings, fake, environ)
 
+    def test_concurrency(self) -> None:
+        """
+        Check the runtime bound before allowing provider work.
+        """
+        settings = rnctnteut.get_test_settings()
+        fake = rnogafapr.FakeProvider({})
+        environ = {
+            "NOESIS_QOS_MODE": "demo",
+            "NOESIS_CANARY_SCHEDULE_SECRET": "fixture",
+        }
+        config = rnoprqose.load_qos_config(settings, fake, environ)
+        self.assertEqual(config.policy.max_concurrency, 8)
+        config = rnoprqose.load_qos_config(
+            settings, fake, {**environ, "NOESIS_QOS_MAX_CONCURRENT_PROBES": "4"}
+        )
+        self.assertEqual(config.policy.max_concurrency, 4)
+        for value in ("0", "33", "2.5"):
+            with self.assertRaises(ValueError):
+                rnoprqose.load_qos_config(
+                    settings,
+                    fake,
+                    {**environ, "NOESIS_QOS_MAX_CONCURRENT_PROBES": value},
+                )
+
     def test2(self) -> None:
         """
         Reject uncalibrated live banks and accept one completed fixture run.

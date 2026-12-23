@@ -102,6 +102,9 @@ def load_qos_config(
         model_id=settings.model_id,
         max_tokens=min(64, settings.max_tokens_cap),
         timeout_multiplier=settings.timeout_multiplier,
+        max_concurrency=int(
+            environ.get("NOESIS_QOS_MAX_CONCURRENT_PROBES", "8")
+        ),
     )
     return QoSConfig(mode, policy, secret, interval)
 
