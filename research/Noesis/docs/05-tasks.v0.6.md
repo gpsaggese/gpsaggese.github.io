@@ -581,7 +581,7 @@
   combined at the sampled midpoint. The paid multi-provider workload remains
   to be validated.
 
-# [ ] Operator seller reputation visualization (T4.2, #1228)
+# [x] Operator seller reputation visualization (T4.2, #1228)
 
 ## Overview
 
@@ -602,8 +602,9 @@
 
 ### Solution
 
-- [ ] T4.2: Visualize seller reputation and recovery in the market frontend
+- [x] T4.2: Visualize seller reputation and recovery in the market frontend
   - Depends on PR_M3 (#1217) and PR #1227.
+  - PR #1229 open in stack #1214; API, regression and browser checks passed.
 
 ## T4.2: Reputation Visualization
 
