@@ -65,3 +65,7 @@
 - A database-level cycle failure is logged and retried by the worker.
 - PostgreSQL's unique `(contract_id, probe_slot)` constraint prevents two
   workers from executing the same scheduled slot.
+
+- Set `NOESIS_QOS_MAX_CONCURRENT_PROBES` or pass `probe --max-concurrent-probes 8`
+  to bound the asynchronous provider calls (one scheduled batch per worker pass).
+  `probe --once` drains due slots in bounded waves before evaluating windows.

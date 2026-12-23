@@ -70,6 +70,9 @@ rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
     requires separate approval and the CLI's explicit `--execute` flag
 - Set `NOESIS_QOS_POLL_INTERVAL_SECONDS` to change the worker's default 1-second
   polling delay
+- `NOESIS_QOS_MAX_CONCURRENT_PROBES` controls the concurrent provider calls
+  and maximum slots per scheduled pass (default 8, range 1–32). The checker
+  evaluates other ready contracts between batches.
 - Do not run the standalone probe CLI concurrently with the embedded worker
 - The market page displays measured reliability, canary accuracy, sample counts,
   bank version and final verdict. Scripted demo verdicts are explicitly labeled

@@ -20,6 +20,9 @@
   - `noesis_platform/buyer_simulator.py`: optional HTTP client for scheduled
     buyer bids, contract-bound inference, and operator fault schedules. It
     exercises the shared PostgreSQL market and gateway through their APIs.
+  - The embedded `prober_worker.py` executes oldest-due canaries in bounded
+    asynchronous batches. Between batches the checker evaluates contracts
+    whose due slots are complete, excluding only contracts with queued probes.
 - The HTTP surface
   - `batch_call_auction.py` and `contract_dispatch.py`: a call-auction that matches
     buyer/seller orders for LLM inference capacity and dispatches cleared contracts

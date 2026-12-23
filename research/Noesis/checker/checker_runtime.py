@@ -144,9 +144,10 @@ async def run_checker_pass(
     *,
     checker_version: str,
     bank_version: str,
+    deferred_contract_ids: Tuple[int, ...] = (),
 ) -> CheckerPassResult:
     """
-    Evaluate every active contract once without sleeping or polling.
+    Evaluate active contracts whose due probes completed without sleeping or polling.
 
     Evaluation and sink failures are isolated per contract. Failure to list the
     active contracts remains a pass-level error for the worker to retry.
@@ -155,8 +156,11 @@ async def run_checker_pass(
     evaluations: List[rnochmod.ContractEvaluation] = []
     published_reports: List[rnochmod.VerdictReport] = []
     errors = []
+    deferred = set(deferred_contract_ids)
     for contract in contracts:
         contract_id = contract.terms.contract_id
+        if contract_id in deferred:
+            continue
         try:
             evaluation = await evaluate_contract(
                 pool,

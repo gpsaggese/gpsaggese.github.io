@@ -450,3 +450,121 @@
 - Under the planted three-second fault, serial canary processing delayed some
   verdicts beyond their 300-second contract windows. This requires load testing
   before the multi-provider paid rehearsal; the simulator run itself completed.
+
+# [ ] Bound concurrent canary probing and checker backlog (#1226)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- PR #1225's ten-minute scripted run revealed that sequential provider calls
+  in `run_due_probes()` delayed unrelated contract verdicts during a slowdown.
+
+### Info
+
+- **Type**: performance and correctness (T2.3, T2.4 / T4.4)
+- **Verification**: bounded overlap, atomic claims, checker fairness, and the
+  same ten-minute scripted Compose workload used for T4.1.
+
+### Solution
+
+- [ ] PR1: Execute due canaries concurrently in bounded worker passes
+  - Depends on PR #1225 and the combined probe/checker worker (#748).
+
+## PR1: Concurrent Canaries and Bounded Checker Passes
+
+### PR1: Scope
+
+- Fix the identified head-of-line blocking in the existing deployed worker.
+
+### PR1: Changes
+
+- Add a validated `ProbePolicy.max_concurrency` (default eight, range 1–32).
+- Schedule due items oldest first across contracts, execute bounded batches,
+  and expose the remaining contract IDs to the checker during a worker pass.
+- Provide gateway environment and standalone CLI settings for the limit.
+
+### PR1: Design Decisions
+
+- ARCH1.1: keep scheduling, execution and evaluation in the combined worker.
+- Use asynchronous I/O concurrency, with a maximum of one configured batch of
+  tasks in flight; no new Python processes, queues or database tables.
+- Claim each slot before execution; the existing database uniqueness constraint
+  and short transactions prevent duplicate probes. No connection is held during
+  provider I/O. Collect results in schedule order and isolate execution failures.
+- Worker passes execute at most one batch; one-shot probing retains full drain
+  semantics using bounded waves. After a worker batch the checker skips only
+  contracts with still-unprocessed due items from that snapshot. This preserves
+  due-probe-before-checker ordering for each contract while allowing unrelated
+  verdicts to finalize. Both phases use the existing shared snapshot timestamp.
+  If due work remains, the worker proceeds to another bounded pass without an
+  idle polling delay.
+
+### PR1: Trade-off and Alternative Design
+
+- Unbounded `gather()` could overload the gateway connection pool or provider.
+- Draining all due probes before every periodic checker pass would retain a
+  head-of-line delay under sustained overload even with concurrent waves.
+- Independent background checker/prober loops require new synchronization to
+  prevent evaluating windows with in-flight probes. Bounded passes preserve
+  the existing lifecycle, shutdown and retry boundary.
+
+### PR1: Current State
+
+- `prober_runtime.run_due_probes()` iterates active contracts and awaits each
+  provider request serially. `prober_worker.run_probe_cycle()` awaits that pass
+  before evaluating all contracts at the same timestamp.
+
+### PR1: Implementation
+
+- `checker_models.py`: concurrency policy; `prober_runtime.py`: collect, sort,
+  and execute batches; `prober_worker.py`, `checker_runtime.py`: defer only
+  contracts whose due slots did not fit within the current batch.
+- `qos_service.py`, `prober_cli.py`, Compose and docs: configure the bound.
+
+### PR1: Interaction with Existing Code
+
+- Keep checker thresholds, deterministic schedules, request attribution,
+  reputation feedback, and database schema unchanged.
+- Graceful shutdown finishes the current batch; claim-level failures drain the
+  current in-flight tasks before the existing pass retry boundary runs.
+
+### PR1: Configuration and Secrets
+
+- `NOESIS_QOS_MAX_CONCURRENT_PROBES` (default 8); standalone `probe`
+  accepts `--max-concurrent-probes`, with the environment value as default.
+- No new secrets; provider concurrency increases only within the existing
+  scheduled probe count and configured limit.
+
+### PR1: Unit Test Plan
+
+- Verify actual overlapping provider calls, maximum in-flight count, globally
+  chronological selection, and no duplicate slot consumption across passes.
+- Verify checker receives deferred contract IDs and evaluates other ready
+  contracts. Validate concurrency settings and errors/shutdown.
+- Run sequential regressions and the scripted Compose acceptance workload;
+  compare finalization delay to PR #1225.
+
+### PR1: Risks and Limitations
+
+- Sustained overload can still create a backlog; missed work is prioritized by
+  due time and contracts await their due evidence before a verdict. Tune the
+  bound and workload before paid runs. A process kill may leave claimed slots
+  unfinished, as before. This change does not add a distributed scheduler.
+
+### PR1: Result
+
+- 951 regression tests passed, 10 skipped. The PostgreSQL overlap test checks
+  two simultaneous requests, chronological batches, checker progress for ready
+  contracts, and five unique slot executions across repeated passes.
+- Repository pre-commit, Python compilation, Ruff and gitleaks passed. The
+  Compose image builds and all base services are healthy.
+- Baseline read from the retained serial rehearsal database after shutdown:
+  443 started canaries, p95 scheduling delay 94.51 s (max 120.24 s), 34 verdicts
+  with 6 computed after their contract deadline (max overrun 54.68 s).
+- The same scripted ten-minute workload is running with concurrency eight;
+  measured comparison is pending. No paid calls.

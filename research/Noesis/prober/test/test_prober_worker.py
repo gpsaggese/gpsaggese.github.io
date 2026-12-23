@@ -75,9 +75,9 @@ class Test_run_probe_cycle(hunitest.TestCase):
 
         async def _run_due(*args, **kwargs):
             self.assertEqual(args[-1], _NOW)
-            self.assertEqual(kwargs, {})
+            self.assertEqual(kwargs, {"max_probes": None})
             events.append("probes")
-            return rnoprrun.ProbeCycleResult((), ())
+            return rnoprrun.ProbeCycleResult((), (), (42,))
 
         async def _run_checker(pool, sink_arg, checker_policy, now, **kwargs):
             _ = (pool, checker_policy)
@@ -85,6 +85,7 @@ class Test_run_probe_cycle(hunitest.TestCase):
             self.assertEqual(now, _NOW)
             self.assertEqual(kwargs["checker_version"], "m2-v1")
             self.assertEqual(kwargs["bank_version"], "v1")
+            self.assertEqual(kwargs["deferred_contract_ids"], (42,))
             events.append("checker")
             await sink_arg.publish(report)
             return rnochrun.CheckerPassResult(
@@ -152,7 +153,7 @@ class Test_run_probe_worker(hunitest.TestCase):
             stop_event = asyncio.Event()
 
             async def _run_due(*args, **kwargs):
-                _ = (args, kwargs)
+                self.assertEqual(kwargs["max_probes"], 8)
                 result = results[_run_due.call_count]
                 _run_due.call_count += 1
                 if _run_due.call_count == len(results):
