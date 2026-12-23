@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racket Sports Puzzles</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1c2126;
+    --ink-soft: #5a646e;
+    --line: #d5dade;
+    --page: #f4f6f7;
+    --card: #ffffff;
+    --surface: #e4ebef;
+    --accent: #1f5f8b;
+    --right: #136c3a;
+    --wrong: #a3211b;
+    /* The colors of the players in the notebooks. */
+    --player1: #1f77b4;
+    --player2: #ff7f0e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 32px; }
+  h1 { font-size: 1.4rem; line-height: 1.25; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  p { margin: 0; }
+  .top {
+    display: flex; flex-wrap: wrap; gap: 12px 24px;
+    align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  .filter { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .filter label { cursor: pointer; }
+  .filter input { position: absolute; opacity: 0; }
+  .filter span { display: block; padding: 8px 14px; }
+  .filter input:checked + span { background: var(--accent); color: #fff; }
+  .filter input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .court-card { display: flex; flex-direction: column; align-items: center; padding: 8px; }
+  #court { display: block; height: clamp(560px, 80vh, 860px); max-width: 100%; }
+  .side { display: grid; gap: 16px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0 0; }
+  dt { color: var(--ink-soft); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  button {
+    font: inherit; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  button:hover:enabled { background: var(--accent); color: #fff; }
+  button:disabled { border-color: var(--line); color: var(--ink-soft); cursor: default; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  /* Stays on the screen while any part of the court is, so that the verdict shows
+     where the guess is made, without moving the page. */
+  .bar {
+    position: sticky; bottom: 0; width: 100%; padding: 10px 8px;
+    display: flex; align-items: center; gap: 8px 16px;
+    background: var(--card); border-top: 1px solid var(--line);
+  }
+  .bar-text { flex: 1; min-width: 0; }
+  #confirm { min-height: 44px; }
+  #confirm:enabled { background: var(--accent); color: #fff; }
+  #verdict { font-size: 1.1rem; font-weight: 700; }
+  #score { margin-top: 0; }
+  #verdict.right { color: var(--right); }
+  #verdict.wrong { color: var(--wrong); }
+  .legend { margin-top: 16px; display: grid; gap: 8px; font-size: 0.875rem; color: var(--ink-soft); }
+  .scale { display: flex; align-items: center; gap: 8px; }
+  #scale-bar { flex: 1; height: 12px; border-radius: 3px; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .keys span { display: inline-flex; align-items: center; gap: 6px; }
+  .note { font-size: 0.875rem; color: var(--ink-soft); }
+  .prototype {
+    margin-bottom: 16px; padding: 8px 14px; border-radius: 8px; font-weight: 600;
+    background: #fff3d6; border: 1px solid #d9a93a;
+  }
+  /* Keep the room of 2 lines, so that the bar does not jump under the pointer. */
+  #readout { min-height: 3em; }
+  #error { border-color: var(--wrong); margin-bottom: 16px; }
+  code { background: var(--page); padding: 1px 5px; border-radius: 4px; }
+  [hidden] { display: none !important; }
+  /* Court: the units are centimeters. */
+  .surface { fill: var(--surface); }
+  .court-line { stroke: var(--ink); fill: none; stroke-width: 5; }
+  .court-line.minor { stroke-width: 3; stroke-dasharray: 18 12; }
+  .court-line.net { stroke-width: 9; }
+  .cell { fill: #fff; fill-opacity: 0.55; stroke: #b9c4cb; stroke-width: 1.5; cursor: crosshair; }
+  .cell.aim { fill: var(--accent); fill-opacity: 0.35; }
+  .cell.target { fill: var(--accent); fill-opacity: 1; }
+  .solved .cell { fill-opacity: 1; stroke: none; cursor: default; }
+  .solved .cell.aim { stroke: var(--ink); stroke-width: 4; }
+  #targets:focus { outline: none; }
+  #targets:focus-visible .focus-ring { stroke: var(--accent); stroke-width: 10; }
+  .focus-ring { fill: none; stroke: none; }
+  .overlay { pointer-events: none; }
+  .region { stroke: #000; stroke-width: 9; stroke-linecap: square; fill: none; }
+  .star { fill: #000; stroke: #fff; stroke-width: 4; }
+  .guess-back { fill: none; stroke: #fff; stroke-width: 17; }
+  .guess { fill: none; stroke: #000; stroke-width: 8; }
+  .player { stroke: #fff; stroke-width: 5; }
+  .ball { fill: #d8ee3a; stroke: #000; stroke-width: 3; }
+  .label { font-weight: 700; fill: var(--ink); stroke: #fff; stroke-width: 10; paint-order: stroke; text-anchor: middle; }
+  @media (max-width: 800px) {
+    /* One column: the settings, the court, and then the result. */
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .side { display: contents; }
+    .court-card { order: 1; }
+    #result, .side > .note { order: 2; }
+    #court { height: auto; width: min(100%, 420px); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Where do you aim the return?</h1>
+    <div class="filter" role="radiogroup" aria-label="Sport">
+      <label><input type="radio" name="sport" value="" checked><span>All</span></label>
+      <label><input type="radio" name="sport" value="Tennis"><span>Tennis</span></label>
+      <label><input type="radio" name="sport" value="Pickleball"><span>Pickleball</span></label>
+    </div>
+  </div>
+  <p class="prototype">Prototype: the model ignores the bounce and the net</p>
+  <p id="error" class="card" role="alert" hidden></p>
+  <div id="app" class="layout" hidden>
+    <div class="card court-card">
+      <svg id="court" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="bar">
+        <div class="bar-text" aria-live="polite">
+          <p id="verdict" hidden></p>
+          <p id="readout" class="note"></p>
+        </div>
+        <button id="confirm" type="button">Confirm</button>
+      </div>
+    </div>
+    <div class="side">
+      <nav class="nav" aria-label="Puzzles">
+        <button id="previous" type="button">Previous</button>
+        <span id="position"></span>
+        <button id="next" type="button">Next</button>
+      </nav>
+      <section class="card">
+        <h2 id="scenario-title"></h2>
+        <p id="prompt"></p>
+        <dl id="scenario"></dl>
+      </section>
+      <section class="card" id="result" hidden>
+        <dl id="score"></dl>
+        <div class="legend">
+          <div class="scale"><span>P(winner) 0</span><span id="scale-bar"></span><span>1</span></div>
+          <div class="keys">
+            <span><svg width="18" height="14" aria-hidden="true"><rect x="2" y="2" width="14" height="10" fill="none" stroke="#000" stroke-width="2.5"/></svg>best region</span>
+            <span><svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><path id="legend-star"/></svg>its middle</span>
+            <span><svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6.5" fill="none" stroke="#000" stroke-width="2.5"/></svg>your target</span>
+          </div>
+          <p>Point at a cell to read its numbers.</p>
+        </div>
+      </section>
+      <p class="note">The model knows where the ball lands and whether player 1 gets there first.</p>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+
+// The puzzles come from `export_puzzles.py`; the format is in `README.md`.
+// The model frame is in meters from the center of the net: player 1 at y < 0,
+// player 2 (the user) at y > 0. The page rotates it by 180 degrees, so that the
+// user is at the bottom: x flips sign, and y grows downward as in SVG.
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const CM = 100;
+// The `RdYlGn` colormap of the notebooks, from 0 (red) to 1 (green).
+const COLORS = [
+  [165, 0, 38], [215, 48, 39], [244, 109, 67], [253, 174, 97],
+  [254, 224, 139], [255, 255, 191], [217, 239, 139], [166, 217, 106],
+  [102, 189, 99], [26, 152, 80], [0, 104, 55],
+];
+
+// A target this close to the best cell is right too, even outside the best region:
+// 1 point of P(winner) is too little for a player to tell.
+const MAX_RIGHT_GAP = 0.01;
+const STORAGE_KEY = "racket-puzzles";
+
+const state = {
+  data: null,
+  // Fingerprint of `puzzles.json`, to drop the progress made on other puzzles.
+  version: 0,
+  // Sport filter ("" for all), its puzzles, and the position in that list.
+  sport: "",
+  puzzles: [],
+  index: 0,
+  // Cell under the pointer, -1 for none.
+  aim: -1,
+  // Cell picked but not confirmed yet, -1 for none.
+  target: -1,
+  // Confirmed cell of each puzzle, by puzzle id; kept until the tab is closed.
+  guesses: new Map(),
+};
+
+const byId = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------------------
+// Puzzle data
+// ---------------------------------------------------------------------------
+
+function getPuzzle() {
+  return state.puzzles[state.index];
+}
+
+// The shot to solve. A puzzle has 1 turn in v1.0; multi-turn puzzles (#1232)
+// will need the turn being played here.
+function getTurn(puzzle) {
+  return puzzle.turns[0];
+}
+
+// Center and size of a cell, in the model frame. Cells go along x first, from
+// (-width / 2, -length / 2), the baseline of player 1.
+function getCell(sport, cell) {
+  const { court, grid } = sport;
+  const width = court.width_m / grid.n_x;
+  const height = court.length_m / 2 / grid.n_y;
+  const ix = cell % grid.n_x;
+  const iy = Math.floor(cell / grid.n_x);
+  return {
+    ix, iy, width, height,
+    x: (ix + 0.5) * width - court.width_m / 2,
+    y: (iy + 0.5) * height - court.length_m / 2,
+  };
+}
+
+// Round as the data, to 3 decimals.
+function round(value) {
+  return Math.round(value * 1000) / 1000;
+}
+
+// Split what goes wrong at a cell: every shot is a winner, lands out, or lands
+// in and is reached by player 1.
+function getOutcome(turn, cell) {
+  return {
+    winner: turn.p_winner[cell],
+    out: round(1 - turn.p_in[cell]),
+    reached: round(turn.p_in[cell] - turn.p_winner[cell]),
+  };
+}
+
+// 1 for the highest P(winner); equal cells share a rank.
+function getRank(turn, cell) {
+  return 1 + turn.p_winner.filter((p) => p > turn.p_winner[cell]).length;
+}
+
+function isRight(turn, cell) {
+  return turn.best_region.includes(cell) ||
+    round(turn.p_winner[turn.best_cell] - turn.p_winner[cell]) <= MAX_RIGHT_GAP;
+}
+
+function formatPercent(value) {
+  const percent = value * 100;
+  const digits = percent === 0 || percent >= 10 ? 0 : 1;
+  return percent.toFixed(digits) + "%";
+}
+
+// The line that most of the shots that land out cross: the closest one,
+// counted in standard deviations of the spread.
+function describeMiss(puzzle, sport, cell) {
+  const { x, y } = getCell(sport, cell);
+  const [stdX, stdY] = puzzle.std_xy;
+  const misses = [
+    ["wide", (sport.court.width_m / 2 - Math.abs(x)) / stdX],
+    ["long, past the baseline", (sport.court.length_m / 2 + y) / stdY],
+    ["short, on your side of the net", -y / stdY],
+  ];
+  misses.sort((a, b) => a[1] - b[1]);
+  return misses[0][0];
+}
+
+// One line on why the guess is right or wrong. For a wrong guess it names what
+// costs the most compared with the best cell.
+function explainGuess(puzzle, sport, cell) {
+  const turn = getTurn(puzzle);
+  const guess = getOutcome(turn, cell);
+  const best = getOutcome(turn, turn.best_cell);
+  if (isRight(turn, cell)) {
+    return `Aimed here, ${formatPercent(guess.out)} of shots land out and player 1 ` +
+      `reaches ${formatPercent(guess.reached)} in time. ` + (turn.best_region.includes(cell)
+      ? "No cell is clearly better."
+      : `P(winner) is ${guess.winner.toFixed(3)}, against ${best.winner.toFixed(3)} at the best cell.`);
+  }
+  if (guess.out - best.out >= guess.reached - best.reached) {
+    return `${formatPercent(guess.out)} of shots aimed here land out, mostly ` +
+      `${describeMiss(puzzle, sport, cell)} (${formatPercent(best.out)} at the best cell).`;
+  }
+  return `Player 1 reaches ${formatPercent(guess.reached)} of shots aimed here in time ` +
+    `(${formatPercent(best.reached)} at the best cell).`;
+}
+
+// ---------------------------------------------------------------------------
+// Court
+// ---------------------------------------------------------------------------
+
+function getColor(p) {
+  const position = Math.min(Math.max(p, 0), 1) * (COLORS.length - 1);
+  const i = Math.min(Math.floor(position), COLORS.length - 2);
+  const mix = COLORS[i].map((c, k) => Math.round(c + (COLORS[i + 1][k] - c) * (position - i)));
+  return `rgb(${mix.join(",")})`;
+}
+
+function addShape(parent, name, attributes, text) {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+// Model meters to SVG centimeters, rotated by 180 degrees.
+function toSvg(x, y) {
+  return [-x * CM, y * CM];
+}
+
+function addLine(parent, x1, y1, x2, y2, className) {
+  const [sx1, sy1] = toSvg(x1, y1);
+  const [sx2, sy2] = toSvg(x2, y2);
+  addShape(parent, "line", { x1: sx1, y1: sy1, x2: sx2, y2: sy2, class: className });
+}
+
+function getStarPath(radius) {
+  const points = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? radius : radius * 0.42;
+    const angle = (Math.PI * i) / 5 - Math.PI / 2;
+    points.push(`${(r * Math.cos(angle)).toFixed(2)},${(r * Math.sin(angle)).toFixed(2)}`);
+  }
+  return `M${points.join("L")}Z`;
+}
+
+function drawCells(svg, sport, turn, isSolved) {
+  const { court, grid } = sport;
+  const targets = addShape(svg, "g", {
+    id: "targets", tabindex: 0, role: "application",
+    "aria-label": "Targets on player 1's half: arrow keys to pick, Enter to confirm",
+  });
+  for (let cell = 0; cell < grid.n_x * grid.n_y; cell++) {
+    const { x, y, width, height } = getCell(sport, cell);
+    const [sx, sy] = toSvg(x + width / 2, y - height / 2);
+    const rect = addShape(targets, "rect", {
+      x: sx, y: sy, width: width * CM, height: height * CM,
+      class: "cell", "data-cell": cell,
+    });
+    if (isSolved) rect.style.fill = getColor(turn.p_winner[cell]);
+  }
+  addShape(targets, "rect", {
+    x: -court.width_m / 2 * CM, y: -court.length_m / 2 * CM,
+    width: court.width_m * CM, height: court.length_m / 2 * CM, class: "focus-ring overlay",
+  });
+}
+
+function drawLines(svg, court) {
+  const w = court.width_m / 2;
+  const l = court.length_m / 2;
+  const kitchen = court.non_volley_zone_m;
+  const service = Math.min(court.service_line_m, l);
+  const lines = addShape(svg, "g", { class: "overlay" });
+  addShape(lines, "rect", {
+    x: -w * CM, y: -l * CM, width: 2 * w * CM, height: 2 * l * CM, class: "court-line",
+  });
+  for (const sign of [-1, 1]) {
+    // In pickleball the service line is the baseline, drawn above.
+    if (service < l) addLine(lines, -w, sign * service, w, sign * service, "court-line minor");
+    if (kitchen > 0) addLine(lines, -w, sign * kitchen, w, sign * kitchen, "court-line minor");
+    addLine(lines, 0, sign * kitchen, 0, sign * service, "court-line minor");
+  }
+  addLine(lines, -w - 0.3, 0, w + 0.3, 0, "court-line net");
+}
+
+function drawAnswer(svg, sport, turn, guess) {
+  const answer = addShape(svg, "g", { class: "overlay" });
+  // The sides of the cells of the best region that face another region.
+  const { n_x: nX, n_y: nY } = sport.grid;
+  const region = new Set(turn.best_region);
+  const isIn = (ix, iy) => ix >= 0 && ix < nX && iy >= 0 && iy < nY && region.has(iy * nX + ix);
+  for (const cell of turn.best_region) {
+    const { ix, iy, x, y, width, height } = getCell(sport, cell);
+    const [x0, x1, y0, y1] = [x - width / 2, x + width / 2, y - height / 2, y + height / 2];
+    if (!isIn(ix - 1, iy)) addLine(answer, x0, y0, x0, y1, "region");
+    if (!isIn(ix + 1, iy)) addLine(answer, x1, y0, x1, y1, "region");
+    if (!isIn(ix, iy - 1)) addLine(answer, x0, y0, x1, y0, "region");
+    if (!isIn(ix, iy + 1)) addLine(answer, x0, y1, x1, y1, "region");
+  }
+  const middle = getCell(sport, turn.region_middle_cell);
+  const size = Math.min(middle.width, middle.height) * CM;
+  const [mx, my] = toSvg(middle.x, middle.y);
+  addShape(answer, "path", {
+    d: getStarPath(size * 0.36), transform: `translate(${mx} ${my})`, class: "star",
+  });
+  const target = getCell(sport, guess);
+  const [gx, gy] = toSvg(target.x, target.y);
+  for (const className of ["guess-back", "guess"]) {
+    addShape(answer, "circle", { cx: gx, cy: gy, r: size * 0.42, class: className });
+  }
+}
+
+function drawPlayers(svg, court, turn) {
+  const players = addShape(svg, "g", { class: "overlay" });
+  const radius = court.length_m * CM * 0.014;
+  const fontSize = court.length_m * CM * 0.026;
+  const labels = { player1: "Player 1", player2: "You" };
+  for (const name of ["player1", "player2"]) {
+    const [sx, sy] = toSvg(...turn[`${name}_xy`]);
+    const circle = addShape(players, "circle", { cx: sx, cy: sy, r: radius, class: "player" });
+    circle.style.fill = `var(--${name})`;
+    // Above player 1 and below the user, so that no label is over the target.
+    const labelY = name === "player1" ? sy - radius * 1.6 : sy + radius * 1.6 + fontSize * 0.7;
+    addShape(players, "text", {
+      x: sx, y: labelY, class: "label", "font-size": fontSize,
+    }, labels[name]);
+    if (turn.hitter === name) {
+      addShape(players, "circle", {
+        cx: sx + radius, cy: sy - radius, r: radius * 0.55, class: "ball",
+      });
+    }
+  }
+}
+
+function drawCourt() {
+  const puzzle = getPuzzle();
+  const sport = state.data.sports[puzzle.sport];
+  const turn = getTurn(puzzle);
+  const { court } = sport;
+  const guess = state.guesses.get(puzzle.id);
+  const isSolved = guess !== undefined;
+  const svg = byId("court");
+  svg.replaceChildren();
+  // Room for the players and the labels around the court.
+  const margin = court.length_m * 0.055;
+  const width = (court.width_m + 2 * margin) * CM;
+  const height = (court.length_m + 2 * margin) * CM;
+  svg.setAttribute("viewBox", `${-width / 2} ${-height / 2} ${width} ${height}`);
+  svg.classList.toggle("solved", isSolved);
+  addShape(svg, "rect", {
+    x: -court.width_m / 2 * CM, y: -court.length_m / 2 * CM,
+    width: court.width_m * CM, height: court.length_m * CM, class: "surface",
+  });
+  drawCells(svg, sport, turn, isSolved);
+  drawLines(svg, court);
+  if (isSolved) drawAnswer(svg, sport, turn, guess);
+  drawPlayers(svg, court, turn);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel
+// ---------------------------------------------------------------------------
+
+function fillList(id, rows) {
+  const nodes = [];
+  for (const [term, value] of rows) {
+    const dt = document.createElement("dt");
+    dt.textContent = term;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    nodes.push(dt, dd);
+  }
+  byId(id).replaceChildren(...nodes);
+}
+
+function showScenario() {
+  const puzzle = getPuzzle();
+  const [stdX, stdY] = puzzle.std_xy;
+  byId("position").textContent = `Puzzle ${state.index + 1} of ${state.puzzles.length}`;
+  byId("previous").disabled = state.index === 0;
+  byId("next").disabled = state.index === state.puzzles.length - 1;
+  byId("scenario-title").textContent = puzzle.sport;
+  byId("prompt").textContent =
+    `Player 1 served to your ${puzzle.serve_side} side and you have the ball. ` +
+    "Pick the target on their half that is most likely to give you a winner, then confirm.";
+  fillList("scenario", [
+    ["Serve side", puzzle.serve_side],
+    ["Your ball speed", `${puzzle.ball_speed_mps} m/s`],
+    ["Your spread, sideways", `${stdX} m (1 SD)`],
+    ["Your spread, in depth", `${stdY} m (1 SD)`],
+    ["Player 1 runs at", `${puzzle.player1_speed_mps} m/s`],
+    ["Player 1 reacts in", `${state.data.model.reaction_time_s} s`],
+  ]);
+}
+
+function showResult() {
+  const puzzle = getPuzzle();
+  const turn = getTurn(puzzle);
+  const guess = state.guesses.get(puzzle.id);
+  const isSolved = guess !== undefined;
+  const verdict = byId("verdict");
+  verdict.hidden = !isSolved;
+  byId("result").hidden = !isSolved;
+  byId("confirm").hidden = isSolved;
+  if (!isSolved) return;
+  verdict.className = isRight(turn, guess) ? "right" : "wrong";
+  if (turn.best_region.includes(guess)) {
+    verdict.textContent = "Right: in the best region";
+  } else if (isRight(turn, guess)) {
+    verdict.textContent = "Right: within 1 point of the best";
+  } else {
+    verdict.textContent = "Wrong: outside the best region";
+  }
+  fillList("score", [
+    ["Your target ranks", `${getRank(turn, guess)} of ${turn.p_winner.length}`],
+    ["Your P(winner)", turn.p_winner[guess].toFixed(3)],
+    ["Best P(winner)", turn.p_winner[turn.best_cell].toFixed(3)],
+  ]);
+}
+
+function describePlace(sport, cell) {
+  const { x, y } = getCell(sport, cell);
+  const side = Math.abs(x) < 0.01 ? "on the center line" : `${Math.abs(x).toFixed(1)} m ${x > 0 ? "left" : "right"} of center`;
+  return `${(-y).toFixed(1)} m past the net, ${side}.`;
+}
+
+// Before the guess: the place of the picked target, or of the cell under the
+// pointer. After it: the numbers of the cell under the pointer, or else why the
+// guess is right or wrong.
+function showReadout() {
+  const puzzle = getPuzzle();
+  const sport = state.data.sports[puzzle.sport];
+  const guess = state.guesses.get(puzzle.id);
+  byId("confirm").disabled = state.target < 0;
+  let text;
+  if (guess === undefined) {
+    const cell = state.target >= 0 ? state.target : state.aim;
+    text = cell >= 0 ? `Target: ${describePlace(sport, cell)}` : "Pick a target.";
+  } else if (state.aim >= 0) {
+    const outcome = getOutcome(getTurn(puzzle), state.aim);
+    text = `This cell: ${describePlace(sport, state.aim)} P(winner) ${outcome.winner.toFixed(3)}, ` +
+      `lands out ${formatPercent(outcome.out)}, reached ${formatPercent(outcome.reached)}.`;
+  } else {
+    text = explainGuess(puzzle, sport, guess);
+  }
+  byId("readout").textContent = text;
+}
+
+// ---------------------------------------------------------------------------
+// Progress
+// ---------------------------------------------------------------------------
+
+function hashText(text) {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = (hash * 33 ^ text.charCodeAt(i)) >>> 0;
+  return hash;
+}
+
+// Keep the progress in this tab: a reload or Back restores it, a new tab starts
+// over. A browser can block the storage: the page then works without it.
+function saveProgress() {
+  const { version, sport } = state;
+  const progress = { version, sport, puzzleId: getPuzzle().id, guesses: [...state.guesses] };
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (error) {
+    console.warn("Progress is not saved:", error);
+  }
+}
+
+function loadProgress() {
+  let progress = null;
+  try {
+    progress = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+  } catch (error) {
+    console.warn("Progress is not loaded:", error);
+  }
+  if (progress === null || progress.version !== state.version) return;
+  state.guesses = new Map(progress.guesses);
+  filterPuzzles(progress.sport, progress.puzzleId);
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+function render() {
+  state.aim = -1;
+  state.target = -1;
+  // A browser can restore an old choice of the filter after Back.
+  document.querySelector(`input[name=sport][value="${state.sport}"]`).checked = true;
+  drawCourt();
+  showScenario();
+  showResult();
+  showReadout();
+  saveProgress();
+}
+
+function markCell(className, cell) {
+  for (const node of document.querySelectorAll(`.cell.${className}`)) node.classList.remove(className);
+  if (cell >= 0) document.querySelector(`[data-cell="${cell}"]`).classList.add(className);
+  showReadout();
+}
+
+function setAim(cell) {
+  state.aim = cell;
+  markCell("aim", cell);
+}
+
+function setTarget(cell) {
+  state.target = cell;
+  markCell("target", cell);
+}
+
+// Pick a target, or read the numbers of a cell if the puzzle is solved.
+function pickCell(cell) {
+  if (state.guesses.has(getPuzzle().id)) setAim(cell);
+  else setTarget(cell);
+}
+
+// Make the picked target the guess. One guess per puzzle: the answer is on the
+// court after it.
+function confirmTarget() {
+  if (state.target < 0) return;
+  // The court is drawn again and the button is hidden: keep the keyboard focus,
+  // without scrolling to it.
+  const hadFocus = [byId("targets"), byId("confirm")].includes(document.activeElement);
+  state.guesses.set(getPuzzle().id, state.target);
+  render();
+  if (hadFocus) byId("targets").focus({ preventScroll: true });
+}
+
+function move(step) {
+  const index = state.index + step;
+  if (index < 0 || index >= state.puzzles.length) return;
+  state.index = index;
+  render();
+}
+
+// Show the puzzles of a sport, at the given puzzle if it is one of them, or else
+// at the first one.
+function filterPuzzles(sport, puzzleId) {
+  state.sport = sport;
+  state.puzzles = state.data.puzzles.filter((p) => sport === "" || p.sport === sport);
+  state.index = Math.max(0, state.puzzles.findIndex((p) => p.id === puzzleId));
+}
+
+function handleKey(event) {
+  if (event.target.id !== "targets") return;
+  const sport = state.data.sports[getPuzzle().sport];
+  const { n_x: nX, n_y: nY } = sport.grid;
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    confirmTarget();
+    return;
+  }
+  // The court is rotated: moving right on the screen lowers x.
+  const steps = { ArrowRight: [-1, 0], ArrowLeft: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const step = steps[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const cell = state.guesses.has(getPuzzle().id) ? state.aim : state.target;
+  if (cell < 0) {
+    pickCell(Math.floor(nY / 2) * nX + Math.floor(nX / 2));
+    return;
+  }
+  const { ix, iy } = getCell(sport, cell);
+  const newX = Math.min(Math.max(ix + step[0], 0), nX - 1);
+  const newY = Math.min(Math.max(iy + step[1], 0), nY - 1);
+  pickCell(newY * nX + newX);
+}
+
+function addListeners() {
+  const court = byId("court");
+  const getEventCell = (event) => Number(event.target.dataset.cell ?? -1);
+  court.addEventListener("click", (event) => {
+    const cell = getEventCell(event);
+    if (cell >= 0) pickCell(cell);
+  });
+  court.addEventListener("pointerover", (event) => setAim(getEventCell(event)));
+  court.addEventListener("pointerleave", () => setAim(-1));
+  court.addEventListener("keydown", handleKey);
+  byId("confirm").addEventListener("click", confirmTarget);
+  byId("previous").addEventListener("click", () => move(-1));
+  byId("next").addEventListener("click", () => move(1));
+  for (const input of document.querySelectorAll("input[name=sport]")) {
+    input.addEventListener("change", () => {
+      filterPuzzles(input.value, getPuzzle().id);
+      render();
+    });
+  }
+}
+
+function showError(error) {
+  const node = byId("error");
+  node.textContent = "Could not load puzzles.json. Run \"python3 -m http.server\" in the " +
+    "app directory and open http://localhost:8000: a browser does not load the file from " +
+    `a page opened from disk. (${error.message})`;
+  node.hidden = false;
+}
+
+async function main() {
+  const response = await fetch("puzzles.json");
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const text = await response.text();
+  const data = JSON.parse(text);
+  // This page plays one shot per puzzle: skip the multi-turn ones (#1232).
+  data.puzzles = data.puzzles.filter((puzzle) => puzzle.turns.length === 1);
+  state.data = data;
+  state.version = hashText(text);
+  state.puzzles = data.puzzles;
+  loadProgress();
+  const stops = COLORS.map((color) => `rgb(${color.join(",")})`);
+  byId("scale-bar").style.background = `linear-gradient(to right, ${stops.join(",")})`;
+  byId("legend-star").setAttribute("d", getStarPath(8));
+  byId("app").hidden = false;
+  addListeners();
+  render();
+}
+
+main().catch(showError);
+</script>
+</body>
+</html>
