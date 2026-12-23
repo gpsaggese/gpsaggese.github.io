@@ -22,8 +22,6 @@ import openai
 import pydantic
 import yaml
 
-import research.Noesis.common.noesis_settings as rnonoset
-import research.Noesis.gateway.gateway_api as rnogaa
 import research.Noesis.noesis_platform.order_api as rnnporap
 
 _LOG = logging.getLogger(__name__)
@@ -52,7 +50,7 @@ class BuyerProfile(pydantic.BaseModel):
         return self
 
 
-class ScheduledFault(rnogaa.FaultRequest):
+class ScheduledFault(pydantic.BaseModel):
     """
     A temporary slowdown or model substitution for one seller.
     """
@@ -61,6 +59,10 @@ class ScheduledFault(rnogaa.FaultRequest):
     seller_id: str = pydantic.Field(min_length=1)
     start_seconds: float = pydantic.Field(ge=0)
     duration_seconds: float = pydantic.Field(gt=0)
+    # Client-side fields of the public operator fault API.
+    extra_latency_s: float = pydantic.Field(default=0.0, ge=0)
+    model_override: str = ""
+    slug_override: str = ""
 
     @property
     def end_seconds(self) -> float:
@@ -88,7 +90,8 @@ class SimulatorConfig(pydantic.BaseModel):
     max_buyer_calls: int = pydantic.Field(default=1200, gt=0)
     max_concurrency: int = pydantic.Field(default=8, gt=0, le=32)
     seed: int = 0
-    model_id: str = rnonoset.DEFAULT_MODEL_ID
+    # Match the gateway default without importing server settings.
+    model_id: str = "meta-llama/llama-3.3-70b-instruct"
     buyers: List[BuyerProfile] = pydantic.Field(min_length=1)
     prompts: List[str] = pydantic.Field(min_length=1)
     operator_key_env: str = "NOESIS_OPERATOR_KEY"

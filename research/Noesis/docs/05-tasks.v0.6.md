@@ -696,3 +696,170 @@
   chart, mobile overview without horizontal overflow, buyer nav restriction,
   zero browser errors. The source benchmark database was untouched.
 - No paid calls or external frontend dependencies.
+
+
+# [.] Merged-master validation and simulator boundary fix (#1224)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- All nine tracer-bullet stack PRs are merged. The component-import test on
+  merged master exposes simulator dependencies on gateway HTTP internals and
+  server settings, even though the simulator is an HTTP client.
+
+### Info
+
+- **Type**: validation and small compatibility fix
+- **Verification**: run all core component, script and import tests against a
+  new UTF-8 PostgreSQL database; smoke-test the actual Compose services with
+  QoS off, restart a partially fulfilled contract, then run the scripted
+  QoS/reputation workload with the boundary fix.
+
+### Solution
+
+- [.] PR2: Keep the simulator independent of server-side components
+  - Depends on merged PR #1225; preserve the HTTP payload and model default.
+  - Use the existing gateway fault HTTP contract as the client-side schema.
+  - Retest the full suite and record deployment smoke results here.
+
+## PR2: Fix the Simulator Component Boundary
+
+- `noesis_platform/buyer_simulator.py`: keep the fault schedule configuration
+  local to the client and remove imports of `gateway.gateway_api` and
+  `common.noesis_settings`. Preserve the default served model and validation.
+- No new API, database schema, provider calls, or runtime changes.
+- Baseline at master `8b791bb`: 968 passed, 10 skipped, one import-boundary
+  failure (the corrected UTF-8 database matches the Compose deployment).
+- Unmodified master Compose, UTF-8 database, QoS off: all seven migrations,
+  8 bids/contracts, 212 successful buyer requests, no attribution mismatches,
+  missing provider/contract IDs, or canary/verdict/reputation events. Two of four
+  admitted requests survived a full database/API/gateway restart; the next two
+  served and the fifth was rejected with HTTP 409. An exhausted contract stays
+  ACTIVE without QoS, motivating the separate fulfillment completion spec below.
+- Fixed component suite (including scripts and import boundaries): 969 passed,
+  10 skipped. Calibration CLI dry-run inside Compose planned 2,700 calls and
+  executed none. Ten-minute QoS-enabled scripted workload running.
+
+# [ ] GP buyer pilot rollout (2026-12-23)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- The tested tracer bullet uses seeded demo sellers and a simulator. It needs
+  automatically maintained real supply, safe individually authenticated buyers,
+  and operational visibility before students can use the live marketplace.
+
+### Info
+
+- **Priority**: GP's Slack feedback, 2026-12-23. End-to-end fulfillment comes
+  first, even with QoS/reputation disabled. Reuse the existing static UI and
+  single-machine/PostgreSQL/Compose architecture rather than introducing a new
+  framework or cloud service.
+- **Acceptance**: a human buyer can submit a bid, receive a contract, call the
+  pinned real provider, verify completion and cost, and see the outcome in the
+  UI. The operator can trace the exchange while enforcing the spend limit. No
+  manual seller ask or canary calibration is required for this pilot.
+
+### Solution
+
+- [ ] PR_S9b: Connect the OpenRouter supply adapter to the shared order service.
+- [ ] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path.
+- [ ] PR_S1b: Add structured operational logs and enforce pilot spend limits.
+- [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
+- [ ] PR_P2: Deploy the approved Compose revision to DigitalOcean and validate.
+- [ ] T4.4: Run a budgeted live OpenRouter buyer pilot, then calibrate QoS and
+  repeat under measured-delivery conditions.
+
+## PR_S9b: OpenRouter Liquidity in the Shared Order Book
+
+- **Current state**: `noesis_platform/supply_feed.py` can fetch the OpenRouter
+  endpoint catalog and generate asks for the legacy in-memory order book.
+  `auction_service.py` clears the separate shared PostgreSQL book. The gateway
+  already pins the contracted provider through `OpenRouterProvider` (#597).
+- **Changes**: reuse the catalog parser and quote calculation. Refresh eligible
+  configured providers' availability and price before auctions on a configurable
+  cadence. Write or replace only the adapter's own standing offers in the shared
+  PostgreSQL book; keep previously allocated capacity and historical order IDs.
+  Handle missing endpoints, stale quotes and feed failures without duplicate
+  supply or invalid fills. Keep catalog I/O outside the clearing transaction.
+- **Policy**: the catalog does not promise capacity or measured QoS. Start with
+  bounded pilot offer sizes and existing measured latency/reliability estimates;
+  update using reviewed probe measurements (#721). A failed refresh cannot
+  silently advertise newly available supply.
+- **Test**: scripted catalog refresh, price changes, unavailable seller, retry,
+  residual quantities, and auto-created asks matched without an operator post.
+
+## PR_P7: End-to-End Student Buyer Experience
+
+- **Depends on**: PR_S9b. Use the existing static order page and OpenAI SDK gateway.
+- **Changes**: provision an individual buyer account/key per pilot participant;
+  no shared operator key. Provide bid submission, matched contract lookup,
+  useful fulfillment progress, and clear instructions/examples for requests.
+  Separate consumed capacity and provider-call success from the checker verdict
+  so completed fulfillment remains visible and can close with QoS disabled.
+  Preserve the existing admission reservation and ownership checks.
+- **Test**: one seeded buyer gets a real-shaped response for every admitted
+  request; a second buyer cannot consume the contract. Capacity is enforced and
+  restart does not duplicate orders or admission. QoS disabled is a supported
+  path, with no phantom verdict or reputation updates.
+
+## PR_S1b: Logging, Attribution and Pilot Spend
+
+- **Current state**: persisted requests already contain provider pin, actual
+  provider, contract, status, latency, tokens, cost and fault attribution. The
+  database has bids/asks/rounds, verdict evidence and reputation transitions.
+- **Changes**: add structured lifecycle events with request/order/round/contract
+  correlation, times, error classes, startup/restart and health; expose useful
+  aggregates from durable records, including unmatched or failed operations.
+  Define concurrent-safe buyer/global request and cost limits with conservative
+  reservations, and reconcile actual provider usage. Stop paid work when the
+  approved cap is reached. Do not log keys or tokens used for authentication;
+  apply an agreed content retention/consent policy before real student traffic.
+- **Test**: success, timeout, error, rejected admission, attribution mismatch,
+  restart and budget exhaustion each yield the expected protected log records.
+
+## T4.2b: Operational Dashboard
+
+- **Depends on**: PR_S1b and the merged static market/reputation UI.
+- **Changes**: show last clear/time, demand/supply/matched volume, contract and
+  request status, provider-level success and latency, missing/mismatched
+  attribution, accumulated actual spend/reserved budget and health/refresh
+  warnings. Show calibrated bank/version when monitoring is enabled and a clear
+  off/pending status otherwise. Use the existing authorized market snapshot;
+  buyers see only their own data and operators can inspect aggregate events.
+- **Test**: recorded fixture/restart data matches displayed counts; no sensitive
+  keys, canary contents or other buyers' private logs are exposed. Demonstrate
+  the buy-to-response trace with the existing static page on desktop and mobile.
+
+## PR_P2: Single-Server DigitalOcean Staging
+
+- **Depends on**: access to GP's funded account and the approved merged revision.
+- **Changes**: use the same Docker Compose image and named PostgreSQL volume,
+  private per-account secrets, health checks, TLS-protected access, and a backup
+  and restore procedure. Provide a reproducible one-command launch/runbook.
+  Deploy a private scripted smoke first; enable the real gateway only after
+  route, access, budget and content policy checks pass.
+- **Test**: clean startup, authorized remote buyer call through the gateway,
+  auction scheduler, order persistence over restart, and operator dashboard.
+
+## T4.4: Live Validation and Product Demonstration
+
+- Start with a separately approved small OpenRouter smoke using live automatic
+  supply and QoS off. Confirm model/provider attribution, real costs, and one
+  buyer's full contract path. Expand to an invited student pilot when approved.
+- After the functional pilot, run the reviewed paid canary calibration and
+  activate a qualifying bank (at least 150 surviving canaries). Run the
+  three-provider 60-minute measured-delivery rehearsal per `04-plan.md` with
+  scheduled slowdown, model-substitution and recovery checks under budget.
+- Export the evidence and record the live product demo. Keep the product
+  prototype/animated presentation for the investor narrative.
