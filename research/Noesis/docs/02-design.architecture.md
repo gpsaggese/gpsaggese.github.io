@@ -23,6 +23,9 @@
   - The embedded `prober_worker.py` executes oldest-due canaries in bounded
     asynchronous batches. Between batches the checker evaluates contracts
     whose due slots are complete, excluding only contracts with queued probes.
+  - The static operator market page reads current seller scores and recent
+    reputation events from the authenticated, consistent market snapshot.
+    It displays cooldown/probation and a selected-seller timeline.
 - The HTTP surface
   - `batch_call_auction.py` and `contract_dispatch.py`: a call-auction that matches
     buyer/seller orders for LLM inference capacity and dispatches cleared contracts

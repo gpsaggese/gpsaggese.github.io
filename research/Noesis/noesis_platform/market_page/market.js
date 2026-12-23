@@ -3,6 +3,7 @@
 // The key lives only in this variable: it is gone when the tab reloads.
 let apiKey = "";
 let refreshTimer = null;
+let activeReputation = null;
 
 const REFRESH_MS = 5000;
 const byId = (id) => document.getElementById(id);
@@ -112,7 +113,9 @@ function renderTable(target, columns, rows, emptyText) {
     const line = body.insertRow();
     for (const [, getText, isNumber] of columns) {
       const cell = line.insertCell();
-      cell.textContent = getText(row);
+      const value = getText(row);
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value;
       cell.classList.toggle("number", Boolean(isNumber));
     }
   }
@@ -171,6 +174,194 @@ function renderClearingScreen(view) {
   );
 }
 
+// ############################################################################
+// Seller reputation
+// ############################################################################
+
+const STATE_LABELS = { eligible: "Eligible", probation: "Probation", blocked: "Blocked" };
+const formatState = (state) => Object.hasOwn(STATE_LABELS, state) ? STATE_LABELS[state] : state;
+const formatScore = (score) => score.toFixed(3);
+const formatOptionalId = (id) => id === null ? "—" : formatCount(id);
+const formatEventTime = (value) => new Date(value).toLocaleString("en-US", {
+  month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit",
+});
+
+function stateLabel(state) {
+  const label = document.createElement("span");
+  label.className = "state-label";
+  if (Object.hasOwn(STATE_LABELS, state)) label.classList.add(`is-${state}`);
+  label.textContent = formatState(state);
+  return label;
+}
+
+function scoreMeter(seller, threshold) {
+  const score = document.createElement("span");
+  score.className = "score-meter";
+  const meter = document.createElement("meter");
+  meter.min = 0;
+  meter.max = 1;
+  meter.low = threshold;
+  meter.high = 1;
+  meter.optimum = 1;
+  meter.value = seller.score;
+  meter.classList.add(`is-${seller.state}`);
+  // The visible numeric score conveys the same information to assistive tech.
+  meter.setAttribute("aria-hidden", "true");
+  const value = document.createElement("strong");
+  value.textContent = formatScore(seller.score);
+  score.append(meter, value);
+  return score;
+}
+
+function recoveryStatus(seller, policy) {
+  if (seller.state === "blocked") {
+    if (seller.cooldown_ticks_remaining === null) return "No scheduled return";
+    const ticks = seller.cooldown_ticks_remaining;
+    return ticks === 0 ? "Recovery on next auction" : `Probation in ${formatCount(ticks)} ${ticks === 1 ? "tick" : "ticks"}`;
+  }
+  if (seller.state === "probation") {
+    return `${seller.probation_passes} of ${policy.probation_passes_required} passes · 1 contract/tick`;
+  }
+  return "Full eligibility";
+}
+
+function eventOutcome(event) {
+  if (event.verdict === "PASSED") return "Passed";
+  if (event.verdict === "FAILED") return "Failed";
+  if (event.contract_id !== null) return "Contract update";
+  return event.state_before === "blocked" && event.state_after === "probation"
+    ? "Cooldown complete" : "State update";
+}
+
+const REPUTATION_EVENT_COLUMNS = [
+  ["Time", (row) => formatEventTime(row.created_at)],
+  ["Auction tick", (row) => formatOptionalId(row.auction_tick), true],
+  ["Outcome", eventOutcome],
+  ["Contract", (row) => formatOptionalId(row.contract_id), true],
+  ["Score change", (row) => `${formatScore(row.rho_before)} → ${formatScore(row.rho_after)}`, true],
+  ["Eligibility", (row) => row.state_before === row.state_after
+    ? stateLabel(row.state_after)
+    : `${formatState(row.state_before)} → ${formatState(row.state_after)}`],
+];
+
+function renderReputation(policy) {
+  activeReputation = policy;
+  const counts = { eligible: 0, probation: 0, blocked: 0 };
+  for (const seller of policy.sellers) counts[seller.state] += 1;
+  byId("reputation-overview").textContent =
+    `Tick ${formatCount(policy.auction_tick)} · ${counts.eligible} eligible · ${counts.probation} probation · ${counts.blocked} blocked`;
+  byId("reputation-rules").textContent =
+    `Below ${formatScore(policy.threshold)}, sellers are blocked for ${policy.cooldown_ticks} auction ticks. After cooldown, ${policy.probation_passes_required} consecutive passes restore full eligibility.`;
+  renderTable(byId("seller-reputations"), [
+    ["Provider", (row) => row.provider_name],
+    ["Score (0–1)", (row) => scoreMeter(row, policy.threshold)],
+    ["Eligibility", (row) => stateLabel(row.state)],
+    ["Next step", (row) => recoveryStatus(row, policy)],
+  ], policy.sellers, "No sellers have been registered.");
+
+  const select = byId("reputation-seller");
+  const selected = select.value;
+  const options = policy.sellers.map((seller) => [seller.seller_id, seller.provider_name]);
+  // Do not recreate a focused selector or reset a choice during a refresh.
+  if (JSON.stringify([...select.options].map((option) => [option.value, option.text])) !== JSON.stringify(options)) {
+    select.replaceChildren(...options.map(([id, name]) => new Option(name, id)));
+    const saved = policy.sellers.find((seller) => seller.seller_id === selected);
+    const defaultSeller = policy.sellers.find((seller) => seller.history.length > 0) ?? policy.sellers[0];
+    select.value = (saved ?? defaultSeller)?.seller_id ?? "";
+  }
+  select.disabled = options.length === 0;
+  renderReputationHistory();
+}
+
+function selectedReputationSeller() {
+  return activeReputation?.sellers.find((seller) => seller.seller_id === byId("reputation-seller").value);
+}
+
+function renderReputationHistory() {
+  if (!activeReputation) return;
+  const seller = selectedReputationSeller();
+  const history = seller?.history ?? [];
+  const canvas = byId("reputation-chart");
+  byId("reputation-threshold").textContent = `Blocking threshold ${formatScore(activeReputation.threshold)}`;
+  byId("reputation-current-score").textContent = seller ? `Current score ${formatScore(seller.score)}` : "";
+  byId("reputation-chart-label").textContent = seller ? `${seller.provider_name} · score history` : "Score history";
+  canvas.hidden = history.length === 0;
+  const empty = byId("reputation-chart-empty");
+  empty.hidden = history.length > 0;
+  empty.textContent = seller ? "No reputation updates recorded for this seller yet." : "No sellers have been registered.";
+  byId("reputation-chart-note").textContent = history.length > 0
+    ? "Events are spaced in recorded order. Exact times and auction ticks are in the table below."
+    : "";
+  renderTable(byId("reputation-events"), REPUTATION_EVENT_COLUMNS, history, "Completed verdicts and cooldown transitions will appear here.");
+  byId("reputation-history-note").textContent = seller?.history_truncated
+    ? `Showing the latest ${activeReputation.history_limit} reputation events for this seller.`
+    : history.length ? `${formatCount(history.length)} recorded ${history.length === 1 ? "event" : "events"}. Newest first.` : "";
+  drawReputationChart();
+}
+
+function drawReputationChart() {
+  const seller = selectedReputationSeller();
+  if (!seller || seller.history.length === 0) return;
+  const canvas = byId("reputation-chart");
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+  const style = getComputedStyle(canvas);
+  const color = (name) => style.getPropertyValue(name).trim();
+  const colors = { eligible: color("--reputation-eligible"), probation: color("--reputation-probation"), blocked: color("--breach") };
+  const margin = { top: 14, right: 16, bottom: 28, left: 46 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  if (plotWidth <= 0 || plotHeight <= 0) return;
+  const history = [...seller.history].reverse();
+  const first = history[0];
+  const points = [
+    { score: first.rho_before, state: first.state_before },
+    ...history.map((event) => ({ score: event.rho_after, state: event.state_after })),
+  ];
+  const x = (index) => margin.left + index * plotWidth / (points.length - 1);
+  const y = (score) => margin.top + (1 - score) * plotHeight;
+  ctx.font = '12px "Plus Jakarta Sans", sans-serif';
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right";
+  const grid = [0, 0.25, 0.5, 0.75, 1];
+  for (const tick of grid) {
+    ctx.strokeStyle = color("--hairline");
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(margin.left, y(tick)); ctx.lineTo(width - margin.right, y(tick)); ctx.stroke();
+    ctx.fillStyle = color("--muted");
+    ctx.fillText(tick.toFixed(2), margin.left - 10, y(tick));
+  }
+  ctx.strokeStyle = color("--reputation-threshold");
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(margin.left, y(activeReputation.threshold)); ctx.lineTo(width - margin.right, y(activeReputation.threshold)); ctx.stroke();
+  ctx.setLineDash([]);
+  // A step line holds the score until a new reputation event is recorded.
+  ctx.strokeStyle = color("--seller");
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x(0), y(points[0].score));
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(x(i), y(points[i - 1].score));
+    ctx.lineTo(x(i), y(points[i].score));
+  }
+  ctx.stroke();
+  points.forEach((point, i) => {
+    ctx.fillStyle = colors[point.state] ?? color("--ink");
+    ctx.beginPath(); ctx.arc(x(i), y(point.score), i === points.length - 1 ? 5 : 3.5, 0, 2 * Math.PI); ctx.fill();
+  });
+  ctx.fillStyle = color("--muted");
+  ctx.textAlign = "left";
+  ctx.fillText("Earlier", margin.left, height - 10);
+  ctx.textAlign = "right";
+  ctx.fillText("Latest", width - margin.right, height - 10);
+  canvas.setAttribute("aria-label", `${seller.provider_name} reputation across ${history.length} events, from ${formatScore(first.rho_before)} to ${formatScore(points.at(-1).score)}. Current state ${formatState(seller.state)}. See the event table for exact values.`);
+}
+
 function renderMarket(view) {
   const isOperator = view.account.kind === "operator";
   byId("account-name").textContent = view.account.account_id;
@@ -184,6 +375,7 @@ function renderMarket(view) {
   }
   if (isOperator) {
     renderSellScreen(view);
+    if (view.reputation) renderReputation(view.reputation);
   } else {
     renderTable(
       byId("own-bids"),
@@ -219,6 +411,19 @@ function showScreen() {
     screen.hidden = `#${screen.dataset.screen}` !== current.hash;
   }
   window.scrollTo(0, 0);
+  revealCurrentNavLink();
+  if (current.hash === "#reputation") drawReputationChart();
+}
+
+// Keep the selected step visible in the horizontal mobile navigation.
+function revealCurrentNavLink() {
+  const nav = document.querySelector(".rail nav");
+  const link = nav.querySelector("a[aria-current]");
+  if (!link || nav.scrollWidth <= nav.clientWidth) return;
+  const bounds = nav.getBoundingClientRect();
+  const active = link.getBoundingClientRect();
+  if (active.right > bounds.right) nav.scrollLeft += active.right - bounds.right;
+  else if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left;
 }
 
 // Say the bid back in plain words while the buyer types it.
@@ -366,10 +571,13 @@ function connectSignIn() {
   byId("sign-out").addEventListener("click", () => location.reload());
 }
 
+byId("reputation-seller").addEventListener("change", renderReputationHistory);
+new ResizeObserver(drawReputationChart).observe(byId("reputation-chart"));
 connectSignIn();
 connectOrderForm(byId("bid-form"), "/bids", "Buy order", readBid);
 connectOrderForm(byId("ask-form"), "/asks", "Sell offer", readAsk);
 byId("bid-form").addEventListener("input", renderPreview);
+window.addEventListener("resize", revealCurrentNavLink);
 window.addEventListener("hashchange", () => {
   if (apiKey !== "") showScreen();
 });

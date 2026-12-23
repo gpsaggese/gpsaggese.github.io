@@ -22,6 +22,7 @@ import pydantic
 import helpers.hprint as hprint
 
 import research.Noesis.gateway.gateway_routing as rnogarou
+import research.Noesis.market.reputation_feedback as rnmrefe
 
 _LOG = logging.getLogger(__name__)
 
@@ -117,11 +118,58 @@ class ContractView(pydantic.BaseModel):
     qos_reason: Optional[str]
 
 
+class ReputationEventView(pydantic.BaseModel):
+    """
+    One persisted seller reputation update, optionally tied to a verdict.
+    """
+
+    id: int
+    seller_id: str
+    contract_id: Optional[int]
+    round_id: Optional[int]
+    auction_tick: Optional[int]
+    rho_before: float
+    rho_after: float
+    state_before: str
+    state_after: str
+    created_at: datetime.datetime
+    verdict: Optional[str]
+
+
+class SellerReputationView(pydantic.BaseModel):
+    """
+    Seller eligibility and bounded recent history at the market clock snapshot.
+    """
+
+    seller_id: str
+    provider_name: str
+    score: float
+    state: str
+    blocked_until_tick: Optional[int]
+    cooldown_ticks_remaining: Optional[int]
+    probation_passes: int
+    history: List[ReputationEventView] = pydantic.Field(default_factory=list)
+    history_truncated: bool = False
+
+
+class ReputationView(pydantic.BaseModel):
+    """
+    Operator-only seller reputation and the actual market policy.
+    """
+
+    auction_tick: int
+    threshold: float = rnmrefe.MIN_REPUTATION
+    cooldown_ticks: int = rnmrefe.COOLDOWN_TICKS
+    probation_passes_required: int = rnmrefe.PROBATION_PASSES_REQUIRED
+    history_limit: int = _MAX_ROWS
+    sellers: List[SellerReputationView]
+
+
 class MarketView(pydantic.BaseModel):
     """
     What one caller sees of the market.
 
-    `asks` and `seller_ids` are `None` for a buyer: hidden, not empty.
+    `asks`, `seller_ids`, and `reputation` are `None` for a buyer: hidden, not empty.
     """
 
     account: AccountView
@@ -130,6 +178,7 @@ class MarketView(pydantic.BaseModel):
     seller_ids: Optional[List[str]]
     rounds: List[RoundView]
     contracts: List[ContractView]
+    reputation: Optional[ReputationView] = None
     # Longest a table can be: one with this many rows may have been cut.
     max_rows: int = _MAX_ROWS
 
@@ -149,6 +198,46 @@ async def _fetch(
         await cursor.execute(query, params)
         rows = await cursor.fetchall()
     return rows
+
+
+async def _read_reputation(conn: psycopg.AsyncConnection) -> ReputationView:
+    """
+    Load current eligibility and latest events for each seller in one snapshot.
+    """
+    cursor = await conn.execute("SELECT tick FROM market_clock")
+    (tick,) = await cursor.fetchone()
+    sellers = await _fetch(
+        conn,
+        SellerReputationView,
+        "SELECT seller_id, provider_name, reputation AS score, state,"
+        " blocked_until_round AS blocked_until_tick, probation_passes,"
+        " CASE WHEN state = 'blocked' AND blocked_until_round IS NOT NULL"
+        " THEN GREATEST(0, blocked_until_round - %s) END AS cooldown_ticks_remaining"
+        " FROM sellers ORDER BY seller_id",
+        tick,
+    )
+    # Fetch one extra event per seller to detect truncation. The lateral index
+    # lookup avoids scanning and returning all historical events on each refresh.
+    events = await _fetch(
+        conn,
+        ReputationEventView,
+        "SELECT e.id, e.seller_id, e.contract_id, e.round_id, e.auction_tick,"
+        " e.rho_before, e.rho_after, e.state_before, e.state_after, e.created_at,"
+        " v.verdict FROM sellers s CROSS JOIN LATERAL ("
+        " SELECT * FROM reputation_events WHERE seller_id = s.seller_id"
+        " ORDER BY id DESC LIMIT %s) e"
+        " LEFT JOIN contract_verdicts v ON v.contract_id = e.contract_id"
+        " ORDER BY e.seller_id, e.id DESC",
+        _MAX_ROWS + 1,
+    )
+    by_id = {seller.seller_id: seller for seller in sellers}
+    for event in events:
+        seller = by_id[event.seller_id]
+        if len(seller.history) == _MAX_ROWS:
+            seller.history_truncated = True
+        else:
+            seller.history.append(event)
+    return ReputationView(auction_tick=tick, sellers=sellers)
 
 
 async def read_market(
@@ -198,6 +287,7 @@ async def read_market(
     )
     asks = None
     seller_ids = None
+    reputation = None
     if is_operator:
         asks = await _fetch(
             conn,
@@ -211,10 +301,8 @@ async def read_market(
             " ORDER BY a.order_id DESC LIMIT %s",
             _MAX_ROWS,
         )
-        cursor = await conn.execute(
-            "SELECT seller_id FROM sellers ORDER BY seller_id"
-        )
-        seller_ids = [row[0] for row in await cursor.fetchall()]
+        reputation = await _read_reputation(conn)
+        seller_ids = [seller.seller_id for seller in reputation.sellers]
     view = MarketView(
         account=AccountView(account_id=account.account_id, kind=account.kind),
         bids=bids,
@@ -222,6 +310,7 @@ async def read_market(
         seller_ids=seller_ids,
         rounds=rounds,
         contracts=contracts,
+        reputation=reputation,
     )
     return view
 
