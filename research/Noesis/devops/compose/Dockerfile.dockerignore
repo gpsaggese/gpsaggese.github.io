@@ -11,3 +11,6 @@
 !research/Noesis/noesis_platform/market_page/*
 !research/Noesis/noesis_platform/market_view.py
 !research/Noesis/noesis_platform/order_api.py
+!research/Noesis/noesis_platform/auction_service.py
+!research/Noesis/market/batch_call_auction.py
+!research/Noesis/market/compatible_auction.py

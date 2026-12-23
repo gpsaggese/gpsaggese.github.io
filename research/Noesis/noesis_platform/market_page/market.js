@@ -48,6 +48,7 @@ const ASK_COLUMNS = [
   ["Offer", (row) => row.order_id],
   ["Provider", (row) => row.seller_id],
   ["Tasks", (row) => formatCount(row.n_tasks), true],
+  ["Remaining", (row) => formatCount(row.remaining_n_tasks), true],
   ["Tier", (row) => row.c_level],
   ["Typical latency", (row) => formatSeconds(row.l_typical), true],
   ["Typical reliability", (row) => formatShare(row.r_typical), true],

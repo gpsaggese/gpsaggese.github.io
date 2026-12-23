@@ -13,6 +13,7 @@ Import as:
 import research.Noesis.gateway.gateway_app as rnogaapp
 """
 
+import asyncio
 import contextlib
 import logging
 import os
@@ -33,6 +34,7 @@ import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
+import research.Noesis.noesis_platform.auction_service as rnnpauser
 import research.Noesis.noesis_platform.market_page as rnnpmapa
 import research.Noesis.noesis_platform.market_view as rnnpmavi
 import research.Noesis.noesis_platform.order_api as rnorder
@@ -66,6 +68,7 @@ def create_app(
     @contextlib.asynccontextmanager
     async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
         pool = await rnonodb.connect(settings.database_url)
+        scheduler = None
         try:
             if provider is not None:
                 applied = await rnonodb.apply_migrations(pool)
@@ -74,8 +77,20 @@ def create_app(
             app.state.pool = pool
             app.state.provider = provider
             app.state.settings = settings
+            # Only the order service owns the auction clock.
+            if provider is None:
+                scheduler = asyncio.create_task(
+                    rnnpauser.run_scheduler(
+                        pool, settings.auction_interval_seconds
+                    )
+                )
             yield
         finally:
+            # Finish cancelling the scheduler before closing its pool.
+            if scheduler is not None:
+                scheduler.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await scheduler
             # Release the DB and HTTP connections even if startup failed.
             await pool.close()
             aclose = getattr(provider, "aclose", None)

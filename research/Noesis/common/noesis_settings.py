@@ -67,6 +67,8 @@ class Settings:
     # Per-request timeout = `timeout_multiplier` * contract `l_max` (PRD G6).
     timeout_multiplier: float
     seed_path: str
+    # Delay between auction attempts, in seconds.
+    auction_interval_seconds: float = 10.0
 
 
 # #############################################################################
@@ -153,5 +155,8 @@ def load_settings(
             env, "NOESIS_TIMEOUT_MULTIPLIER", "2.0"
         ),
         seed_path=env.get("NOESIS_SEED_PATH", DEFAULT_SEED_PATH),
+        auction_interval_seconds=_get_positive(
+            env, "NOESIS_AUCTION_INTERVAL_SECONDS", "10"
+        ),
     )
     return settings
