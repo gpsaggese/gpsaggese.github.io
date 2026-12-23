@@ -230,7 +230,7 @@
   planned 2,700 calls, zero executed
 - Paid calibration and paid monitoring remain pending approval
 
-# [ ] Reputation feedback for live contracts (#643)
+# [x] Reputation feedback for live contracts (#643)
 
 ## Overview
 
@@ -251,8 +251,9 @@
 
 ### Solution
 
-- [ ] PR_M3: Apply reputation feedback before clearing the next auction
+- [x] PR_M3: Apply reputation feedback before clearing the next auction
   - Depends on PR_S4 (#1216)
+  - PR #1217 open in stack #1214; regression and pre-commit checks passed
 
 ## PR_M3: Reputation Feedback
 
