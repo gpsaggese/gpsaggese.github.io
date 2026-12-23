@@ -81,6 +81,16 @@ def latest_runs(path: str) -> List[Dict]:
     return list(latest.values())
 
 
+def drop_excluded(rows: List[Dict]) -> List[Dict]:
+    """
+    Drop the runs of tasks in `EXCLUDED_TASKS`.
+
+    Their rows stay in the runs file but no longer count for any agent.
+    """
+    excluded = radsbben.EXCLUDED_TASKS
+    return [r for r in rows if r["task_id"] not in excluded.get(r["benchmark"], ())]
+
+
 def done_runs(path: str, retry_errors: bool = False) -> Set[Tuple[str, str, str]]:
     """
     Return the (agent, benchmark, task_id) triples that need no new run.
@@ -260,7 +270,7 @@ def summarize(
     Aggregate the runs file into one row per (agent, benchmark).
     """
     prices = load_prices(prices_file)
-    rows = latest_runs(runs_file)
+    rows = drop_excluded(latest_runs(runs_file))
     groups: Dict[Tuple[str, str], List[Dict]] = {}
     for r in rows:
         groups.setdefault((r["agent"], r["benchmark"]), []).append(r)
