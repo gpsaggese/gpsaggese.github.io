@@ -97,6 +97,7 @@ class ContractView(pydantic.BaseModel):
     """
 
     contract_id: int
+    bid_order_id: int
     round_id: int
     buyer_account_id: str
     seller_id: str
@@ -175,7 +176,7 @@ async def read_market(
     contracts = await _fetch(
         conn,
         ContractView,
-        "SELECT c.contract_id, c.round_id, c.buyer_account_id, c.seller_id,"
+        "SELECT c.contract_id, c.bid_order_id, c.round_id, c.buyer_account_id, c.seller_id,"
         " c.n_tasks, c.c_level, c.l_max, c.r_min, c.price, c.state,"
         " c.buyer_tasks_started, v.verdict AS qos_verdict,"
         " v.r_lat AS qos_latency_rate, v.q AS qos_quality_rate,"

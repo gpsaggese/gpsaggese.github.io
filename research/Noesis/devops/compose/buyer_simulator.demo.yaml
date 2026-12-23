@@ -1,0 +1,34 @@
+# Scripted Groq provider only. Keep the gateway in demo mode for an offline run.
+duration_seconds: 600
+bid_interval_seconds: 10
+poll_interval_seconds: 0.5
+request_interval_seconds: 0.1
+max_buyer_calls: 2400
+max_concurrency: 8
+seed: 42
+buyers:
+  - account_id: buyer_1
+    key_env: NOESIS_BUYER_1_KEY
+    min_tasks: 20
+    max_tasks: 40
+    min_price: 0.01
+    max_price: 0.02
+    l_max: 2
+    r_min: 0.9
+asks:
+  - seller_id: groq
+    n_tasks: 3000
+    c_level: standard
+    l_typical: 1
+    r_typical: 0.95
+    p_min: 0.005
+prompts:
+  - Explain why the sky appears blue in two sentences.
+  - Write a short Python function that returns the largest number in a list.
+  - Summarize the benefits of using a database index.
+  - Translate good morning into Spanish.
+faults:
+  - seller_id: groq
+    start_seconds: 180
+    duration_seconds: 180
+    extra_latency_s: 3

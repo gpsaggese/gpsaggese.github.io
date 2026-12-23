@@ -58,5 +58,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  noesis_simulator:
+    <<: *service
+    profiles: ["simulator"]
+    restart: "no"
+    command: python -m research.Noesis.noesis_platform.buyer_simulator --config /app/research/Noesis/devops/compose/buyer_simulator.demo.yaml --api-url http://noesis_api:8000 --gateway-url http://noesis_gateway:8000
+    environment:
+      NOESIS_BUYER_1_KEY: ${NOESIS_BUYER_1_KEY:?set buyer key}
+      NOESIS_OPERATOR_KEY: ${NOESIS_OPERATOR_KEY:?set operator key}
+    depends_on:
+      noesis_api: {condition: service_healthy}
+      noesis_gateway: {condition: service_healthy}
 volumes:
   data:

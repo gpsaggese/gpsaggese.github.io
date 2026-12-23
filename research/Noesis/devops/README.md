@@ -119,3 +119,40 @@ Set `NOESIS_API_PORT` and `NOESIS_GATEWAY_PORT` to choose other host ports.
   ```bash
   > devops/docker_run/run_docker_noesis.sh 1.0.0
   ```
+
+## Automated buyer simulator (T4.1)
+
+Run against a dedicated, fresh demo database with `NOESIS_QOS_MODE=demo`, a
+private `NOESIS_CANARY_SCHEDULE_SECRET`, and the default fake gateway factory.
+The optional simulator service does not start during the ordinary Compose up.
+
+```bash
+cd research/Noesis/devops/compose
+docker compose -f docker-compose.noesis.yml up -d --build --wait
+docker compose -f docker-compose.noesis.yml --profile simulator run --rm noesis_simulator
+```
+
+The example runs for up to ten minutes with a scripted Groq seller, recurring
+bids, ordinary prompts, and a three-second slowdown injected at minute three
+and cleared at minute six. The simulator prints counts of submitted orders,
+discovered contracts, attempted calls, successful responses and failures. Contract
+verdicts and reputation are stored by the existing gateway and auction services.
+The attempt budget is for buyer requests only; scheduled canaries are separate.
+
+For custom runs, copy `buyer_simulator.demo.yaml`, set buyer profiles to existing
+seeded accounts, and provide their key environment variables. The default seed
+has one buyer; additional accounts can be configured in a custom seed file
+when starting the gateway. Use the client module from a Python environment
+with the OpenAI SDK installed:
+
+```bash
+python -m research.Noesis.noesis_platform.buyer_simulator \
+    --config research/Noesis/devops/compose/buyer_simulator.demo.yaml
+```
+
+The simulator serves contracts from its own bids and manages configured standing
+asks only when a seller has none. It clears its scheduled faults when it exits
+normally or on a handled exception. After an ungraceful process kill, verify
+and clear any remaining faults through the operator API before restarting.
+For live-provider runs, use reviewed calibration, actual provider terms, a
+separately approved request/spend budget, and a dedicated staging instance.
