@@ -8,13 +8,14 @@ import research.Noesis.noesis_platform.auction_service as rnnpauser
 
 import asyncio
 import logging
-from typing import Dict, List
+from typing import Dict, List, Set, Tuple
 
 import psycopg
 import psycopg_pool
 
 import research.Noesis.market.batch_call_auction as rnbacaau
 import research.Noesis.market.compatible_auction as rnmcoau
+import research.Noesis.market.reputation_feedback as rnmrefe
 
 _LOG = logging.getLogger(__name__)
 
@@ -43,6 +44,12 @@ async def clear_round(pool: psycopg_pool.AsyncConnectionPool) -> List[int]:
         )
         if not (await cursor.fetchone())[0]:
             return round_ids
+        tick = await rnmrefe.advance_reputation(conn)
+        cursor = await conn.execute(
+            "SELECT seller_id FROM sellers WHERE state = 'probation'"
+        )
+        probation = {row[0] for row in await cursor.fetchall()}
+        used_probation: Set[str] = set()
         # Load the exact order identities and original buyer terms.
         cursor = await conn.execute(
             "SELECT order_id, account_id, n_tasks, c_level_min, l_max,"
@@ -76,9 +83,14 @@ async def clear_round(pool: psycopg_pool.AsyncConnectionPool) -> List[int]:
                 key: bid for key, bid in bids.items() if bid.c_level_min == tier
             }
             tier_asks = {
-                key: ask for key, ask in asks.items() if ask.c_level == tier
+                key: ask
+                for key, ask in asks.items()
+                if ask.c_level == tier and ask.seller_id not in used_probation
             }
-            round_id = await _store_tier(conn, tier, tier_bids, tier_asks)
+            round_id, filled_probation = await _store_tier(
+                conn, tier, tier_bids, tier_asks, tick, probation
+            )
+            used_probation.update(filled_probation)
             round_ids.append(round_id)
     _LOG.debug("return=%s", round_ids)
     return round_ids
@@ -89,20 +101,23 @@ async def _store_tier(
     tier: str,
     bids: Dict[int, rnbacaau.Bid],
     asks: Dict[int, rnbacaau.Ask],
-) -> int:
+    tick: int,
+    probation: Set[str],
+) -> Tuple[int, Set[str]]:
     """
     Persist the clearing of one tier within the caller's transaction.
 
-    :return: new round id
+    :return: new round id and matched probation sellers
     """
-    clearing = rnmcoau.clear_tier(bids, asks)
+    clearing = rnmcoau.clear_tier(bids, asks, probation)
     matched = sum(fill.n_tasks for fill in clearing.fills)
     cursor = await conn.execute(
-        "INSERT INTO rounds (tier, cleared_at, clearing_price,"
+        "INSERT INTO rounds (tier, auction_tick, cleared_at, clearing_price,"
         " matched_n_tasks, unfilled_bid_n_tasks, unfilled_ask_n_tasks)"
-        " VALUES (%s, now(), %s, %s, %s, %s) RETURNING round_id",
+        " VALUES (%s, %s, now(), %s, %s, %s, %s) RETURNING round_id",
         (
             tier,
+            tick,
             clearing.price,
             matched,
             sum(bid.n_tasks for bid in bids.values()) - matched,
@@ -144,7 +159,9 @@ async def _store_tier(
         "UPDATE asks SET standing = FALSE WHERE order_id = ANY(%s)",
         (exhausted,),
     )
-    return round_id
+    return round_id, {
+        asks[fill.ask_id].seller_id for fill in clearing.fills
+    } & probation
 
 
 # #############################################################################
