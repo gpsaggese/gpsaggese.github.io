@@ -31,6 +31,9 @@
   --seller-wash: #e8eef6;
   --success: #61cd84;
   --breach: #b23f2f;
+  --reputation-eligible: #237743;
+  --reputation-probation: #805606;
+  --reputation-threshold: #9a7963;
   --display: "Bodoni Moda", serif;
 }
 
@@ -340,4 +343,78 @@ th.number, td.number { text-align: right; }
 
 @media (max-width: 480px) {
   .pair { grid-template-columns: 1fr; }
+}
+
+/* Reputation: use the existing market palette and reserve color for state. */
+.reputation-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 14px;
+}
+.reputation-heading h2 { margin: 0; font-size: 20px; }
+.reputation-meta { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.reputation-rules { margin-top: 12px; }
+.history-heading { margin-top: 36px; align-items: end; scroll-margin-top: 84px; }
+.reputation-filter { width: min(240px, 100%); }
+.reputation-filter select { height: 40px; }
+.score-meter {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.score-meter strong { min-width: 42px; font-size: 14px; }
+.score-meter meter { appearance: none; width: 90px; height: 10px; display: block; }
+.score-meter meter::-webkit-meter-bar { background: var(--hairline); border: 0; border-radius: 2px; box-shadow: none; }
+.score-meter meter::-webkit-meter-optimum-value,
+.score-meter meter::-webkit-meter-suboptimum-value,
+.score-meter meter::-webkit-meter-even-less-good-value { background: var(--seller); border-radius: 2px; }
+.score-meter meter.is-eligible::-webkit-meter-optimum-value,
+.score-meter meter.is-eligible::-webkit-meter-suboptimum-value { background: var(--reputation-eligible); }
+.score-meter meter.is-probation::-webkit-meter-optimum-value,
+.score-meter meter.is-probation::-webkit-meter-suboptimum-value { background: var(--reputation-probation); }
+.score-meter meter.is-blocked::-webkit-meter-optimum-value,
+.score-meter meter.is-blocked::-webkit-meter-suboptimum-value,
+.score-meter meter.is-blocked::-webkit-meter-even-less-good-value { background: var(--breach); }
+.state-label { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+.state-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.state-label.is-eligible { color: var(--reputation-eligible); }
+.state-label.is-probation { color: var(--reputation-probation); }
+.state-label.is-blocked { color: var(--breach); }
+.reputation-figure { margin: 0; min-width: 0; padding: 20px 26px 18px; }
+.reputation-chart-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; font-weight: 750; }
+.reputation-chart-title strong { color: var(--seller); font-size: 15px; font-variant-numeric: tabular-nums; }
+.reputation-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 12px; margin: 14px 0 10px; }
+.threshold-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-weight: 650; }
+.threshold-label::before { content: ""; width: 18px; border-top: 2px dashed var(--reputation-threshold); }
+#reputation-chart { display: block; width: 100%; height: 240px; }
+#reputation-chart-empty { padding: 30px 0 22px; }
+.chart-note { margin-top: 5px; }
+.reputation-events-title { margin-top: 30px; }
+
+@media (max-width: 820px) {
+  .reputation-heading { flex-wrap: wrap; align-items: start; gap: 8px; }
+  .reputation-figure { padding: 18px; }
+  .history-heading { margin-top: 28px; }
+  #reputation-chart { height: 215px; }
+}
+
+@media (max-width: 480px) {
+  #seller-reputations table { table-layout: fixed; white-space: normal; font-size: 12px; }
+  #seller-reputations th { font-size: 10px; }
+  #seller-reputations th:nth-child(1) { width: 26%; }
+  #seller-reputations th:nth-child(2) { width: 19%; }
+  #seller-reputations th:nth-child(3) { width: 24%; }
+  #seller-reputations th:nth-child(4) { width: 31%; }
+  #seller-reputations th, #seller-reputations td { padding: 10px 6px; }
+  #seller-reputations td:first-child { overflow-wrap: anywhere; }
+  #seller-reputations th:first-child, #seller-reputations td:first-child,
+  #seller-reputations th:last-child, #seller-reputations td:last-child { padding-inline: 10px; }
+  #seller-reputations .score-meter { display: grid; gap: 3px; }
+  #seller-reputations .score-meter meter { width: 50px; max-width: 100%; height: 8px; }
+  #seller-reputations .score-meter strong { min-width: 0; font-size: 12px; }
+  #seller-reputations .state-label { gap: 4px; white-space: nowrap; }
+  #seller-reputations .state-label::before { width: 6px; height: 6px; }
 }

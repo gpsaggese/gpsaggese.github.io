@@ -580,3 +580,119 @@
   Groq was blocked at 0.084. The four demo containers used about 299 MiB
   combined at the sampled midpoint. The paid multi-provider workload remains
   to be validated.
+
+# [x] Operator seller reputation visualization (T4.2, #1228)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- The auction applies durable reputation feedback, but the operator cannot see
+  seller eligibility or reputation changes through the existing market page.
+
+### Info
+
+- **Type**: feature (reputation portion of T4.2)
+- **Verification**: PostgreSQL-backed API tests and browser verification of the
+  operator/buyer views on desktop and narrow screens.
+
+### Solution
+
+- [x] T4.2: Visualize seller reputation and recovery in the market frontend
+  - Depends on PR_M3 (#1217) and PR #1227.
+  - PR #1229 open in stack #1214; API, regression and browser checks passed.
+
+## T4.2: Reputation Visualization
+
+### T4.2: Scope
+
+- Add a reputation screen to the existing static, authenticated operator page.
+- Show actual scores, current state, cooldown ticks, probation progress, and
+  recent history with verdicts and state transitions.
+
+### T4.2: Changes
+
+- Extend `GET /market` with an operator-only reputation snapshot: current
+  logical auction tick, policy constants, sellers, and their latest 50 events.
+- Use an indexed per-seller history limit with an explicit truncation flag. Include
+  contract IDs and verdicts where an event has associated checker evidence.
+- Add a filterable step chart and event table, following the market page's
+  existing typography, color scheme and navigation.
+
+### T4.2: Design Decisions
+
+- ARCH1.1: the browser reads the existing authenticated same-origin API. All
+  seller history is authorized in SQL server-side and returned only to operators.
+- Expose the same blocking threshold, cooldown and probation policy used by
+  the reputation engine. Derive remaining ticks from the persisted market clock
+  in the same snapshot, including empty auction ticks.
+- Plot event sequence in recorded order, including the score before the first
+  retained event. Mark block/probation/eligible states and the threshold; show
+  timestamp and logical tick in the text history. Do not fabricate observations.
+- Preserve the selected seller through the existing five-second refresh cycle;
+  retain the operator-only nav and responsive page. Use native controls and
+  Canvas with a textual history table for accessibility.
+
+### T4.2: Trade-off and Alternative Design
+
+- A separate dashboard framework would duplicate the existing market and auth
+  surfaces. The static UI is sufficient for the scoped MVP.
+- A global latest-N event limit could starve one seller's history. Per-seller
+  limits preserve useful history for every configured provider.
+
+### T4.2: Current State
+
+- `market_view.py` already reads orders and contract verdicts in one repeatable
+  read transaction. `market.js` renders snapshots with an authenticated key.
+- `sellers`, `market_clock`, and `reputation_events` persist feedback from PR_M3.
+
+### T4.2: Implementation
+
+- `market/reputation_feedback.py`: expose the existing policy constants.
+- `common/migrations/007_reputation_history.sql`: index seller event history.
+- `noesis_platform/market_view.py`: read current seller scores and per-seller
+  event history with the associated verdicts; return null to buyers.
+- `market_page/index.html`, `market.js`, `market.css`: add operator nav, score
+  meters and eligibility status, selected-seller chart and history table.
+
+### T4.2: Interaction with Existing Code
+
+- Existing bids/asks, rounds, order forms and contract screen retain their
+  current behavior. Reputation is a read-only snapshot, refreshed with them.
+- Seller scores and transitions remain the auction's responsibility.
+
+### T4.2: Configuration and Secrets
+
+- No new dependencies, credentials, service, or configuration.
+
+### T4.2: Unit Test Plan
+
+- Verify operator gets current scores, correct blocked/probation ticks, joined
+  verdicts and ordered capped histories. Buyers cannot obtain reputation data.
+- Verify real browser selection, refresh behavior, state legend, responsive
+  layout, empty histories, and nav access using a private scripted fixture.
+
+### T4.2: Risks and Limitations
+
+- Only the requested reputation view is covered; attribution, spend and
+  calibration visualization are separate MVP demo work.
+- History is bounded to recent events per seller and event spacing represents
+  sequence rather than elapsed time; persisted timestamps are in the table.
+
+### T4.2: Result
+
+- 952 sequential regression tests passed, 10 skipped; nine focused tests passed.
+- API tests verified buyer isolation, current clock, blocked/probation states,
+  joined contract verdicts and the 50-event per-seller history limit.
+- Isolated Compose browser verification used a copy of the scripted #1227
+  benchmark: Groq showed 0.084, blocked, and all 33 reputation events with the
+  observed eligibility transitions. Selection persisted across five-second
+  refreshes; an isolated probation fixture rendered the progress correctly.
+- Chrome desktop (1440 px) and mobile (390 px) checks passed: visible score
+  chart, mobile overview without horizontal overflow, buyer nav restriction,
+  zero browser errors. The source benchmark database was untouched.
+- No paid calls or external frontend dependencies.

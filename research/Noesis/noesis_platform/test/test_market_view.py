@@ -71,6 +71,8 @@ class Test_get_market(hunitest.TestCase):
                 # Hidden from buyers, as opposed to empty.
                 self.assertIsNone(view["asks"])
                 self.assertIsNone(view["seller_ids"])
+                self.assertIsNone(view["reputation"])
+                self.assertIsNone(other_view["reputation"])
 
         rnctnteut.run_with_clean_db(self, check)
 
@@ -137,5 +139,107 @@ class Test_get_market(hunitest.TestCase):
                     response = await gw.http.get("/market", headers=headers)
                     # Check outputs.
                     self.assertEqual(response.status_code, http_status)
+
+        rnctnteut.run_with_clean_db(self, check)
+
+    def test4(self) -> None:
+        """
+        Test operator-only reputation, state recovery and per-seller history limits.
+        """
+
+        async def check(pool: Any) -> None:
+            async with rnteteut.running_gateway({}) as gw:
+                # Persist representative states and events in the existing schema.
+                async with pool.connection() as conn:
+                    cursor = await conn.execute(
+                        "UPDATE market_clock SET tick=tick+20 RETURNING tick"
+                    )
+                    (tick,) = await cursor.fetchone()
+                    await conn.execute(
+                        "UPDATE sellers SET reputation=0.392,state='blocked',"
+                        " blocked_until_round=%s WHERE seller_id='groq'",
+                        (tick + 4,),
+                    )
+                    await conn.execute(
+                        "UPDATE sellers SET reputation=0.755,state='probation',"
+                        " probation_passes=2,probation_started_tick=%s WHERE seller_id='together'",
+                        (tick - 2,),
+                    )
+                    await conn.execute(
+                        "INSERT INTO reputation_events (seller_id,rho_before,rho_after,state_before,state_after,auction_tick)"
+                        " SELECT 'groq',0.8,0.8,'eligible','eligible',%s FROM generate_series(1,51)",
+                        (tick - 3,),
+                    )
+                    await conn.execute(
+                        "INSERT INTO contract_verdicts (contract_id,n,n_canary,verdict,reason)"
+                        " VALUES (%s,20,10,'FAILED','fixture')",
+                        (gw.contract_id,),
+                    )
+                    await conn.execute(
+                        "INSERT INTO reputation_events (seller_id,contract_id,round_id,rho_before,rho_after,"
+                        " state_before,state_after,auction_tick) SELECT 'groq',contract_id,round_id,"
+                        " 0.56,0.392,'eligible','blocked',%s FROM contracts WHERE contract_id=%s",
+                        (tick - 2, gw.contract_id),
+                    )
+                    await conn.execute(
+                        "INSERT INTO reputation_events (seller_id,rho_before,rho_after,state_before,state_after,auction_tick)"
+                        " VALUES ('together',0.392,0.5,'blocked','probation',%s)",
+                        (tick - 2,),
+                    )
+                view = await self.helper(gw.http, rnctnteut.OPERATOR_KEY)
+                reputation = view["reputation"]
+                self.assertEqual(reputation["auction_tick"], tick)
+                self.assertEqual(reputation["threshold"], 0.5)
+                self.assertEqual(reputation["cooldown_ticks"], 6)
+                self.assertEqual(reputation["probation_passes_required"], 3)
+                sellers = {
+                    seller["seller_id"]: seller
+                    for seller in reputation["sellers"]
+                }
+                groq = sellers["groq"]
+                self.assertEqual(
+                    (
+                        groq["score"],
+                        groq["state"],
+                        groq["cooldown_ticks_remaining"],
+                    ),
+                    (0.392, "blocked", 4),
+                )
+                self.assertEqual(groq["blocked_until_tick"], tick + 4)
+                self.assertTrue(groq["history_truncated"])
+                self.assertEqual(
+                    len(groq["history"]), reputation["history_limit"]
+                )
+                events = groq["history"]
+                self.assertEqual(
+                    [event["id"] for event in events],
+                    sorted((event["id"] for event in events), reverse=True),
+                )
+                self.assertEqual(
+                    (
+                        events[0]["contract_id"],
+                        events[0]["verdict"],
+                        events[0]["state_after"],
+                    ),
+                    (gw.contract_id, "FAILED", "blocked"),
+                )
+                together = sellers["together"]
+                self.assertEqual(
+                    (
+                        together["state"],
+                        together["probation_passes"],
+                        together["cooldown_ticks_remaining"],
+                    ),
+                    ("probation", 2, None),
+                )
+                self.assertEqual(len(together["history"]), 1)
+                self.assertFalse(together["history_truncated"])
+                self.assertIsNone(together["history"][0]["contract_id"])
+                self.assertEqual(sellers["novita"]["history"], [])
+                self.assertIsNone(
+                    (await self.helper(gw.http, rnctnteut.BUYER_KEY))[
+                        "reputation"
+                    ]
+                )
 
         rnctnteut.run_with_clean_db(self, check)

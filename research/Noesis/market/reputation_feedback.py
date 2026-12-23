@@ -9,9 +9,9 @@ import research.Noesis.market.reputation_feedback as rnmrefe
 import psycopg
 
 _DECAY = 0.3
-_THRESHOLD = 0.5
-_COOLDOWN = 6
-_PROBATION_PASSES = 3
+MIN_REPUTATION = 0.5
+COOLDOWN_TICKS = 6
+PROBATION_PASSES_REQUIRED = 3
 
 
 async def advance_reputation(conn: psycopg.AsyncConnection) -> int:
@@ -56,14 +56,14 @@ async def advance_reputation(conn: psycopg.AsyncConnection) -> int:
         passed = verdict == "PASSED"
         score = (1 - _DECAY) * before + _DECAY * int(passed)
         state = previous_state
-        if state != "blocked" and score < _THRESHOLD:
+        if state != "blocked" and score < MIN_REPUTATION:
             state = "blocked"
-            blocked_until = tick + _COOLDOWN
+            blocked_until = tick + COOLDOWN_TICKS
             passes = 0
             probation_start = None
         elif state == "probation" and match_tick >= probation_start:
             passes = passes + 1 if passed else 0
-            if passes >= _PROBATION_PASSES:
+            if passes >= PROBATION_PASSES_REQUIRED:
                 state = "eligible"
                 passes = 0
                 probation_start = None
@@ -100,12 +100,12 @@ async def advance_reputation(conn: psycopg.AsyncConnection) -> int:
             "UPDATE sellers SET reputation = %s, state = 'probation',"
             " blocked_until_round = NULL, probation_passes = 0,"
             " probation_started_tick = %s WHERE seller_id = %s",
-            (_THRESHOLD, tick, seller_id),
+            (MIN_REPUTATION, tick, seller_id),
         )
         await conn.execute(
             "INSERT INTO reputation_events (seller_id, rho_before, rho_after,"
             " state_before, state_after, auction_tick)"
             " VALUES (%s, %s, %s, 'blocked', 'probation', %s)",
-            (seller_id, before, _THRESHOLD, tick),
+            (seller_id, before, MIN_REPUTATION, tick),
         )
     return tick

@@ -49,6 +49,7 @@
       <a href="#sell" data-for="operator" class="seller"><span class="chip"></span><span><strong>Offer capacity</strong><small>Provider</small></span></a>
       <a href="#clearing" class="noesis"><span class="chip"></span><span><strong>Market clears</strong><small>Noesis</small></span></a>
       <a href="#contracts" class="noesis"><span class="chip"></span><span><strong>Contracts</strong><small>Noesis</small></span></a>
+      <a href="#reputation" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Seller reputation</strong><small>Noesis</small></span></a>
     </nav>
     <p class="tagline">Buy verified AI inference.</p>
   </aside>
@@ -180,6 +181,42 @@
       <h1 id="contracts-title">Your contracts.</h1>
       <p class="summary">Each match becomes one contract with one provider at the clearing price.</p>
       <div id="contracts" class="surface table"></div>
+    </section>
+
+    <section data-screen="reputation" hidden>
+      <h1>Seller reputation.</h1>
+      <p class="summary">Verified delivery determines which sellers can compete in the next auction.</p>
+      <div class="reputation-heading">
+        <h2>Current eligibility</h2>
+        <p id="reputation-overview" class="reputation-meta"></p>
+      </div>
+      <div id="seller-reputations" class="surface table"></div>
+      <p id="reputation-rules" class="reputation-meta reputation-rules"></p>
+
+      <div class="reputation-heading history-heading">
+        <h2>Reputation history</h2>
+        <label class="field reputation-filter"><span>Seller</span>
+          <select id="reputation-seller" disabled></select>
+        </label>
+      </div>
+      <figure class="surface reputation-figure">
+        <figcaption class="reputation-chart-title">
+          <span id="reputation-chart-label">Score over recent reputation events</span>
+          <strong id="reputation-current-score"></strong>
+        </figcaption>
+        <div class="reputation-legend" aria-label="Chart legend">
+          <span class="state-label is-eligible">Eligible</span>
+          <span class="state-label is-probation">Probation</span>
+          <span class="state-label is-blocked">Blocked</span>
+          <span class="threshold-label" id="reputation-threshold"></span>
+        </div>
+        <canvas id="reputation-chart" role="img" aria-label="Seller reputation history" hidden></canvas>
+        <p id="reputation-chart-empty" class="empty">Select a seller to view its history.</p>
+        <p id="reputation-chart-note" class="reputation-meta chart-note"></p>
+      </figure>
+      <h2 class="table-title reputation-events-title">Recent reputation events</h2>
+      <div id="reputation-events" class="surface table"></div>
+      <p id="reputation-history-note" class="reputation-meta reputation-rules"></p>
     </section>
   </main>
 </div>
