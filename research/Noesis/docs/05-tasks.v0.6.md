@@ -334,3 +334,109 @@
   results; the auction applied scores of 0.86, 0.56 and 0.8 respectively.
 - Scripted provider only; zero paid calls. The existing dashboard can consume
   the durable event log in future work.
+
+# [ ] Automated buyer simulator (T4.1, #1224)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- Buyers manually submit bids and serve contracts; reproducing an integrated
+  market run requires automated demand and controlled fault schedules.
+
+### Info
+
+- **Type**: feature
+- **Verification**: exercise the real market, gateway and checker with a fake
+  provider and a bounded simulator run.
+
+### Solution
+
+- [ ] T4.1: Generate demand and fulfill awarded contracts through HTTP
+  - Depends on PR_M3 (#1217), PR_S4 and PR_M8.
+
+## T4.1: Automated Buyer Simulator
+
+### T4.1: Scope
+
+- YAML buyer profiles, prompt pool, optional standing asks, and timed faults.
+- Implement a bounded client runnable locally or in the optional Compose profile.
+
+### T4.1: Changes
+
+- Add `noesis_platform/buyer_simulator.py` and a checked-in demo configuration.
+- Expose source bid IDs in authorized contract views so the client only serves
+  contracts awarded to bids submitted during its run.
+- Add an optional Compose service and OpenAI SDK dependency for the client.
+- Include the new client, example configuration and reputation module in the
+  existing Docker build-context allowlist.
+
+### T4.1: Design Decisions
+
+- ARCH1.1: operate through the public order/market APIs and OpenAI-compatible
+  gateway; the simulator has no database credentials.
+- Seed bid sizes and prices from a local PRNG. Each buyer uses its own existing
+  account and API key. Submit demand at configured intervals.
+- Discover PENDING and ACTIVE awards, serve each once up to remaining capacity,
+  and bound in-flight requests, total attempts, and run duration. Disable SDK
+  retries because admission can commit before a response is lost.
+- Use the operator API for optional standing supply and scheduled faults; clear
+  injected faults on exit. Existing standing asks are retained.
+
+### T4.1: Trade-off and Alternative Design
+
+- SQL-driven simulation would be faster but bypasses authorization, admission,
+  provider routing and normal deployment boundaries.
+- The capped market view is suitable for small MVP runs; pagination and a
+  durable simulator recovery journal belong in larger workload testing.
+
+### T4.1: Current State
+
+- `auction_service.py` clears bids at a configured cadence and persists contracts.
+- `market_view.py` exposes owned contracts and `buyer_tasks_started`.
+- `gateway_api.py` accepts contract-bound completions and operator fault commands.
+
+### T4.1: Implementation
+
+- Validate configuration before making requests. Bind account IDs to their keys
+  using `/market`. Submit bids, poll awards, and dispatch asynchronous fulfillment.
+- Use `AsyncOpenAI` with the gateway URL and contract header. Count attempted
+  requests, successes and upstream failures without emitting prompt contents.
+- Run the optional simulator Compose profile against healthy services; keep it
+  opt-in and provide a small scripted-provider config.
+
+### T4.1: Interaction with Existing Code
+
+- The auction, probe worker, checker, and reputation logic stay responsible for
+  their own lifecycle; the simulator observes and drives ordinary buyer traffic.
+
+### T4.1: Configuration and Secrets
+
+- Buyer and operator key names are in YAML; values come from the private
+  environment. No paid provider credentials are required by the client.
+- Live rehearsals use a reviewed configuration, calibrated bank and spend cap.
+
+### T4.1: Unit Test Plan
+
+- Validate configuration, authentication and request limits.
+- Verify multiple independent buyer profiles, actual contract activation,
+  budget limits, fault scheduling/cleanup, and no consumption of unrelated awards.
+
+### T4.1: Risks and Limitations
+
+- A stopped client may leave unfulfilled awards; a new run submits new bids.
+- Provider timeouts count as attempts and the gateway determines admission.
+- The buyer request limit excludes checker-generated probes and is not a dollar
+  spend cap. Full three-provider paid rehearsal is a later acceptance task.
+
+### T4.1: Result
+
+- 948 regression tests passed, 10 skipped. Five focused tests passed, including
+  two seeded buyers serving 40 calls through the gateway, preserving an
+  unrelated contract, and clearing a scheduled slowdown.
+- Compose images build and the three base services pass health checks.
+- The ten-minute scripted acceptance run is in progress. No paid calls.

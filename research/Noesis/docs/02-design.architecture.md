@@ -17,6 +17,9 @@
   - A thin HTTP surface over the market and the proxy (`noesis_platform/`,
     `NoesisPlatform` section)
   - A runnable deployment around that HTTP surface
+  - `noesis_platform/buyer_simulator.py`: optional HTTP client for scheduled
+    buyer bids, contract-bound inference, and operator fault schedules. It
+    exercises the shared PostgreSQL market and gateway through their APIs.
 - The HTTP surface
   - `batch_call_auction.py` and `contract_dispatch.py`: a call-auction that matches
     buyer/seller orders for LLM inference capacity and dispatches cleared contracts

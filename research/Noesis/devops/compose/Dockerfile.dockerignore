@@ -17,3 +17,6 @@
 !research/Noesis/prober/*.py
 !research/Noesis/checker/*.py
 !research/Noesis/data/canaries/*.jsonl
+!research/Noesis/market/reputation_feedback.py
+!research/Noesis/noesis_platform/buyer_simulator.py
+!research/Noesis/devops/compose/buyer_simulator.demo.yaml
