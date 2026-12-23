@@ -31,6 +31,21 @@ Open the market page at `http://localhost:8000` and sign in with
 rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
 `.env` before starting the service to change the interval.
 
+- To serve a cleared contract, retrieve its id from the buyer's market page.
+  Send a request to the gateway at port 8001, using the same buyer key and id:
+
+  ```bash
+  curl -fsS http://localhost:8001/v1/chat/completions \
+    -H "Authorization: Bearer ${NOESIS_BUYER_1_KEY}" \
+    -H "X-Noesis-Contract: ${CONTRACT_ID}" \
+    -H "Content-Type: application/json" \
+    -d '{"model":"meta-llama/llama-3.3-70b-instruct","messages":[{"role":"user","content":"What is 17 * 23?"}]}'
+  ```
+
+- Set `NOESIS_BUYER_1_KEY` from the private configuration and `CONTRACT_ID`
+  from the market page before running the command. The first valid request
+  activates the contract; each admitted request consumes one task.
+
 Open the order API at `http://localhost:8000/docs` and the gateway at
 `http://localhost:8001/docs`. Buyers submit bids and the operator submits asks
 for seeded sellers. Both processes use the same database. The gateway initializes

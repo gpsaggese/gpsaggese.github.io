@@ -349,6 +349,20 @@
 - **Alternatives**: the `random() < 0.9` coin flip of `mock_fulfill()`
 - **Status**: planned as `04-plan.md` T3.3 (`PR_M8`, redesigned); not built yet
 
+### `D38` (Reserve a buyer task before provider I/O)
+
+- **Decision**: the first admitted buyer request activates a PENDING contract and
+  initializes its measurement window. Each admitted attempt increments
+  `buyer_tasks_started` atomically, including provider failures. Internal canaries
+  use a separate path.
+- **Why**: completed-request counts cannot prevent simultaneous requests from
+  exceeding contracted capacity. The database commits admission before provider
+  I/O, so no lock is held across a network request.
+- **Alternatives**: count only successful calls or lock the contract for the entire
+  provider call.
+- **Status**: proposed for MVP review. Refund and crash reconciliation remain
+  separate policy decisions.
+
 ## OpenRouter Supply Adapter (PR_S9)
 
 ### `D25` (Price an Ask at the Worst-Case Task Cost With Zero Margin)

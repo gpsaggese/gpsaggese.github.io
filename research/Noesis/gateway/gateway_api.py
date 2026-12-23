@@ -266,7 +266,7 @@ def build_router() -> fastapi.APIRouter:
         contract_id = rnogarou.parse_contract_id(x_noesis_contract)
         buyer = await rnogarou.authenticate(state.pool, api_key, "buyer")
         route = await rnogarou.resolve_route(
-            state.pool, buyer.account_id, contract_id
+            state.pool, buyer.account_id, contract_id, allow_pending=True
         )
         if body.stream:
             return error_response(
@@ -298,6 +298,11 @@ def build_router() -> fastapi.APIRouter:
             max_tokens=max_tokens,
             timeout_s=settings.timeout_multiplier * route.l_max,
             temperature=body.temperature,
+        )
+        # Reserve capacity only after validating the buyer's request. The
+        # first admitted attempt starts the contract's measurement window.
+        await rnogarou.admit_buyer_task(
+            state.pool, buyer.account_id, contract_id
         )
         # Serve, applying any demo fault for this seller.
         fault = state.faults.get(route.seller_id)
