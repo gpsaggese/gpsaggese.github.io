@@ -451,7 +451,7 @@
   verdicts beyond their 300-second contract windows. This requires load testing
   before the multi-provider paid rehearsal; the simulator run itself completed.
 
-# [ ] Bound concurrent canary probing and checker backlog (#1226)
+# [x] Bound concurrent canary probing and checker backlog (#1226)
 
 ## Overview
 
@@ -472,8 +472,9 @@
 
 ### Solution
 
-- [ ] PR1: Execute due canaries concurrently in bounded worker passes
+- [x] PR1: Execute due canaries concurrently in bounded worker passes
   - Depends on PR #1225 and the combined probe/checker worker (#748).
+  - PR #1227 open in stack #1214; regression and Compose comparison passed.
 
 ## PR1: Concurrent Canaries and Bounded Checker Passes
 
@@ -566,5 +567,16 @@
 - Baseline read from the retained serial rehearsal database after shutdown:
   443 started canaries, p95 scheduling delay 94.51 s (max 120.24 s), 34 verdicts
   with 6 computed after their contract deadline (max overrun 54.68 s).
-- The same scripted ten-minute workload is running with concurrency eight;
-  measured comparison is pending. No paid calls.
+- Same ten-minute scripted Groq workload and schedule secret, concurrency eight:
+  59 bids, 49 contracts, 1,547/1,547 successful buyer HTTP responses, 427
+  completed canaries, 534 fault-affected requests. The simulator injected and
+  cleared the slowdown as planned. No paid calls.
+- Post-shutdown comparison: p95 scheduling delay 3.32 s (96.5% lower), maximum
+  4.07 s; 0 of 32 verdicts computed after deadline (maximum overrun 0 s).
+  Observed peak was 7 simultaneous probes, no duplicate slots, no unfinished
+  claimed probes. The serial and concurrent paths use the same workload config;
+  adjudication timing changes the exact awarded demand and evidence counts.
+- At end of traffic: 17 PASSED, 15 FAILED, 17 still ACTIVE, 33 reputation events.
+  Groq was blocked at 0.084. The four demo containers used about 299 MiB
+  combined at the sampled midpoint. The paid multi-provider workload remains
+  to be validated.
