@@ -38,6 +38,7 @@ import research.Noesis.noesis_platform.auction_service as rnnpauser
 import research.Noesis.noesis_platform.market_page as rnnpmapa
 import research.Noesis.noesis_platform.market_view as rnnpmavi
 import research.Noesis.noesis_platform.order_api as rnorder
+import research.Noesis.prober.qos_service as rnoprqose
 
 _LOG = logging.getLogger(__name__)
 
@@ -69,11 +70,28 @@ def create_app(
     async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
         pool = await rnonodb.connect(settings.database_url)
         scheduler = None
+        qos_task = None
+        qos_stop = asyncio.Event()
         try:
             if provider is not None:
                 applied = await rnonodb.apply_migrations(pool)
                 seeded = await rnonosee.load_seed(pool, settings, environ)
                 _LOG.info("Startup: migrations=%s seed=%s", applied, seeded)
+                # Validate the selected bank before admitting live traffic.
+                qos_config = rnoprqose.load_qos_config(
+                    settings, provider, environ
+                )
+                if qos_config is not None:
+                    await rnoprqose.prepare_bank(pool, qos_config)
+                    qos_task = asyncio.create_task(
+                        rnoprqose.run_qos_service(
+                            pool,
+                            provider,
+                            app.state.faults,
+                            qos_config,
+                            qos_stop,
+                        )
+                    )
             app.state.pool = pool
             app.state.provider = provider
             app.state.settings = settings
@@ -86,6 +104,10 @@ def create_app(
                 )
             yield
         finally:
+            # Allow the current probe/checker cycle to finish before closing I/O.
+            if qos_task is not None:
+                qos_stop.set()
+                await qos_task
             # Finish cancelling the scheduler before closing its pool.
             if scheduler is not None:
                 scheduler.cancel()

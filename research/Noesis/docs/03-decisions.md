@@ -363,6 +363,18 @@
 - **Status**: proposed for MVP review. Refund and crash reconciliation remain
   separate policy decisions.
 
+### `D39` (Enable Contract QoS Explicitly)
+
+- **Decision**: run the probe/checker worker inside the gateway only when
+  monitoring mode is enabled. Demo mode uses the fake provider and a dedicated
+  scripted bank. Live mode requires one completed calibration with at least 150
+  active canaries for the configured model.
+- **Why**: reuse one provider and fault registry and avoid unapproved paid
+  probing or interpreting scripted evidence as calibrated model quality.
+- **Alternatives**: a separate worker process with independent fault state;
+  automatic probing on every gateway start.
+- **Status**: proposed for MVP review; paid calibration remains pending.
+
 ## OpenRouter Supply Adapter (PR_S9)
 
 ### `D25` (Price an Ask at the Worst-Case Task Cost With Zero Margin)

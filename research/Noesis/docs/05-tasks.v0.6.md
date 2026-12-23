@@ -114,3 +114,118 @@
 - Compose smoke test: auction allocated two tasks; both served by the fake
   Groq provider; the third attempt rejected with 409; both requests logged
 - No paid provider calls made
+
+# [ ] Integrate QoS With Live Contracts (#640)
+
+## Overview
+
+### Repo
+
+- [x] umd_classes (https://github.com/gpsaggese/gpsaggese.github.io)
+- [ ] helpers (https://github.com/gpsaggese/helpers)
+
+### Problem
+
+- Auction contracts activate and collect buyer evidence, but the deployed
+  gateway does not run the merged probe/checker worker
+
+### Info
+
+- **Type**: feature
+- **Reason of the problem**: service lifecycle and calibration gate missing
+- **Confidence in the fix**: high
+- **Fix complexity**: medium
+- **Verification plan**:
+  - Run the real worker and database with scripted providers and assert persisted
+    verdicts for healthy, failing and insufficient windows
+
+### Solution
+
+- [x] PR_S4: Start and stop contract monitoring in the gateway
+  - Depends on: PR_M8 (#1215), existing checker and prober runtime
+  - PR #1216 open; regression, Compose and calibration dry-run checks passed
+
+## PR_S4: Start and Stop Contract Monitoring in the Gateway
+
+### PR_S4: Scope
+
+- Tracer-bullet step 6 and issue #640; reuse Noesis Server Evaluation paper
+  calibration, probe scheduling and verdict rules
+- This specification covers deployment and evidence presentation
+
+### PR_S4: Changes
+
+- Add opt-in monitoring configuration and a calibration gate
+- Start the existing worker in the gateway lifespan, sharing provider and faults
+- Expose persisted verdict aggregates to the existing authorized market view
+
+### PR_S4: Design Decisions
+
+- ARCH1.1: compose the prober and checker at the gateway application boundary
+- Default off; demo mode uses a dedicated scripted bank and fake provider
+- Live mode requires the real provider, schedule secret and at least 150 active
+  canaries from a completed calibration of the configured model
+- Reuse `WindowPolicy` defaults and existing contract window durations
+- Persist verdicts in PostgreSQL; log actionable reports until PR_M3
+
+### PR_S4: Trade-off and Alternative Design
+
+- A separate worker container would not share the gateway's in-memory demo faults
+- Running the worker in the gateway keeps one provider and fault registry
+- A single gateway process is the supported MVP topology
+
+### PR_S4: Out of Scope
+
+- Paid calibration execution (T2.2), budget decisions and seller reputation (PR_M3)
+- Changes to statistical thresholds, drift detectors, and probe grading
+
+### PR_S4: Current State
+
+- `prober_worker.run_probe_worker()` schedules probes and evaluates windows
+- `checker_store.finalize_contract()` stores verdicts atomically
+- `gateway_app.create_app()` manages the pool, provider and fault registry
+
+### PR_S4: Implementation
+
+- `prober/qos_service.py`: validate modes, load the bank and start the worker
+- `gateway_app.py`: start monitoring only on gateway instances and await shutdown
+- Compose: include checker and prober modules, pass monitoring settings
+- `market_view.py`: read verdict aggregates alongside contracts
+
+### PR_S4: Interaction with Existing Code
+
+- Existing manual prober CLI and order API remain available
+- Internal canaries continue to bypass buyer admission
+- Market view preserves caller scope; only aggregate verdict data is exposed
+
+### PR_S4: Configuration and Secrets
+
+- `NOESIS_QOS_MODE`: off (default), demo, or live
+- `NOESIS_QOS_POLL_INTERVAL_SECONDS`: 1 by default
+- `NOESIS_CANARY_SCHEDULE_SECRET`: required when enabled
+- `NOESIS_QOS_BANK_VERSION`: v1 in live mode; demo mode uses demo-v1
+
+### PR_S4: Unit Test Plan
+
+- Reject live mode on a fake provider or without a calibrated bank
+- Start the worker and close real auction contracts with fixture evidence
+- Verify PASSED, FAILED and INSUFFICIENT outcomes
+- Verify the market view reports counts, rates and verdict without hidden probes
+
+### PR_S4: Risks and Limitations to Call Out
+
+- Demo results are scripted evidence, not live model-quality measurements
+- Live mode requires reviewed paid calibration and an operator's cost approval
+- A process crash during a probe may leave a claimed slot unfinished
+- Do not run the standalone prober CLI alongside the embedded worker
+
+### PR_S4: Result
+
+- Implemented and verified: 913 local tests passed across gateway, market,
+  checker, prober, database and component boundaries
+- Integrated fixture tests persisted PASSED, FAILED and INSUFFICIENT verdicts
+- Compose smoke: 20 buyer calls, 10 scripted canaries, PASSED with no buyer
+  capacity consumed by canaries
+- Container calibration dry run: 300 candidates, 3 targets, 3 repetitions;
+  planned 2,700 calls, zero executed
+- Paid calibration and paid monitoring remain pending approval

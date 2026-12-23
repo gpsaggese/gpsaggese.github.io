@@ -14,3 +14,6 @@
 !research/Noesis/noesis_platform/auction_service.py
 !research/Noesis/market/batch_call_auction.py
 !research/Noesis/market/compatible_auction.py
+!research/Noesis/prober/*.py
+!research/Noesis/checker/*.py
+!research/Noesis/data/canaries/*.jsonl

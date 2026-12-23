@@ -31,6 +31,11 @@ services:
       NOESIS_BUYER_1_KEY: ${NOESIS_BUYER_1_KEY:?set buyer key}
       NOESIS_OPERATOR_KEY: ${NOESIS_OPERATOR_KEY:?set operator key}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      NOESIS_QOS_MODE: ${NOESIS_QOS_MODE:-off}
+      NOESIS_QOS_BANK_VERSION: ${NOESIS_QOS_BANK_VERSION:-v1}
+      NOESIS_QOS_POLL_INTERVAL_SECONDS: ${NOESIS_QOS_POLL_INTERVAL_SECONDS:-1}
+      NOESIS_CANARY_SCHEDULE_SECRET: ${NOESIS_CANARY_SCHEDULE_SECRET:-}
+    stop_grace_period: 30s
     ports: ["127.0.0.1:${NOESIS_GATEWAY_PORT:-8001}:8000"]
     depends_on:
       noesis_postgres: {condition: service_healthy}

@@ -46,6 +46,8 @@ _ALLOWED: Dict[str, List[str]] = {
         "noesis_platform.market_view",
         "noesis_platform.order_api",
         "noesis_platform.auction_service",
+        # The gateway application composes the long-running QoS service.
+        "prober.qos_service",
     ],
     "checker": ["common", "gateway.gateway_providers"],
     "monitor": [
