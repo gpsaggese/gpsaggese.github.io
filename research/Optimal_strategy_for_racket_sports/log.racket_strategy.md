@@ -30,6 +30,37 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2026-12-23: Best Target over Several Shots (#1232)
+
+- **Issue**: [#1232](https://github.com/gpsaggese/gpsaggese.github.io/issues/1232),
+  from GP's meeting of 2026-12-17: the best target over several shots, since a
+  target that wins the most now can open the court for the opponent
+- **What was done**:
+  - `notebooks/racket_sports_08_multi_turn_utils.py`: a rally of at most `H` shots
+    on the Milestone 2 model, solved exactly by backward induction; the landing
+    points, the flight times, and the reach are the functions of notebook 01
+    - `V_0 = 1`: a ball reached after the last shot is lost by its hitter, so `H =
+      1` is the Milestone 2 map, checked to 1e-12 in both sports
+    - An odd `H` gives a lower bound and an even `H` an upper bound of the rally
+      with no limit on the shots, so it stops when the 2 are within 0.01 in every
+      state, or at `H = 20`
+    - A target is robustly best if it is in the best region under both bounds
+    - The reach rule is a function that can be swapped, `ReachRule`; the only one so
+      far is `NO_BOUNCE_RULE`, the rule of Milestone 2
+  - `notebooks/racket_sports_08_multi_turn.ipynb`: the checks, the solution, the
+    best targets of one shot and of the rally on the same court, and the maps of
+    what the one-shot target loses, for the defaults and for the slow ball corner of
+    notebook 05, a corner case and not a realistic setting
+  - The design of the multi-step RL env, the check of P10, as a note in the
+    notebook; the env is not built
+- **No-bounce model**: all the current results end the point at the first bounce,
+  so with the defaults almost no rally gets to a second shot; they do not say
+  whether planning ahead matters there
+- **Assumption for GP**: after a shot the hitter runs to the center of their
+  baseline at `v_p`, with no reaction delay
+- **Next**: a reach rule for the ball after the bounce, with GP; then the results for
+  the Gdoc, Experiment 7, and the RL env
+
 ## 2026-11-21: Threshold of `a` for Speed vs Accuracy (#984)
 
 - **Issue**: [#984](https://github.com/gpsaggese/gpsaggese.github.io/issues/984),

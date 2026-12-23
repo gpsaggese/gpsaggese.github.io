@@ -440,6 +440,21 @@
         [Experiment 6](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0#heading=h.kntokyu5w697),
         and its open questions under
         [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.l217ky1fe8b4)
+  - [-] [#1232](https://github.com/gpsaggese/gpsaggese.github.io/issues/1232):
+        the best target over several shots (GP, meeting of 2026-12-17), solved
+        exactly by backward induction on the Milestone 2 model, in notebook 08,
+        `notebooks/racket_sports_08_multi_turn.ipynb`; the multi-step RL env that
+        must find the same targets (P10) comes after GP sees the exact results
+    - Decision (2026-12-23): `V_0 = 1`, so that `H = 1` is Milestone 2; an odd `H`
+      is then a lower bound and an even `H` an upper bound, and the induction
+      stops when they are within 0.01 in every state, or at `H = 20`
+    - Decision (2026-12-23): a target is robustly best only if it is in the best
+      region under both bounds
+    - Decision (2026-12-23): the reach rule can be swapped, and the current results
+      are labelled "no-bounce model": the point ends at the first bounce, so with
+      the defaults almost no rally gets to a second shot
+    - Assumption for GP: the hitter recovers to the center of their baseline at
+      `v_p`, with no reaction delay
   - [-] [#921](https://github.com/gpsaggese/gpsaggese.github.io/issues/921):
         formalize the research in the paper (GP, 2026-11-12): the 2D model as
         the main method, Section VIII on the RL env of #713, and an index that
