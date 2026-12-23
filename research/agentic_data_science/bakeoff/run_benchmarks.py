@@ -213,6 +213,31 @@ def _paid_model_id(model: Optional[str]) -> Optional[str]:
     return model[len("openrouter/"):-len(":free")]
 
 
+def _openrouter_id(model: Optional[str]) -> Optional[str]:
+    """
+    Return the OpenRouter id of the paid model behind a run, or None.
+
+    E.g. `openrouter/nvidia/nemotron-x` and `openrouter/nvidia/nemotron-x:free`
+    -> `nvidia/nemotron-x`.
+    """
+    if not model or not model.startswith("openrouter/"):
+        return None
+    model = model[len("openrouter/"):]
+    return model[: -len(":free")] if model.endswith(":free") else model
+
+
+def _needs_price(row: Dict) -> Optional[str]:
+    """
+    Return the OpenRouter id to price a run from its tokens, or None.
+
+    Free runs are priced at the paid rate; paid runs only when the agent did not
+    record a cost (OpenDsStar does not).
+    """
+    if _paid_model_id(row.get("model")) is None and row.get("cost_usd") is not None:
+        return None
+    return _openrouter_id(row.get("model"))
+
+
 def load_prices(prices_file: str = PRICES_FILE) -> Dict[str, Tuple[float, float]]:
     """
     Load the dollars per input and output token by OpenRouter model id.
@@ -227,11 +252,11 @@ def update_prices(
     runs_file: str = RUNS_FILE, prices_file: str = PRICES_FILE
 ) -> Dict[str, Tuple[float, float]]:
     """
-    Download from OpenRouter the paid rates of the free models in the runs file.
+    Download from OpenRouter the paid rates of the models that need them.
 
     :return: the prices written, by model id
     """
-    wanted = {_paid_model_id(r.get("model")) for r in latest_runs(runs_file)} - {None}
+    wanted = {_needs_price(r) for r in latest_runs(runs_file)} - {None}
     with urllib.request.urlopen(_OPENROUTER_MODELS_URL, timeout=30) as resp:
         models = json.load(resp)["data"]
     prices = load_prices(prices_file)
@@ -254,13 +279,13 @@ def run_cost(row: Dict, prices: Dict[str, Tuple[float, float]]) -> Optional[floa
 
     :return: None if the cost is unknown
     """
-    paid = _paid_model_id(row.get("model"))
-    if paid is not None:
-        if paid not in prices:
-            return None
-        p_in, p_out = prices[paid]
-        return (row.get("tokens_in") or 0) * p_in + (row.get("tokens_out") or 0) * p_out
-    return row.get("cost_usd")
+    model_id = _needs_price(row)
+    if model_id is None:
+        return row.get("cost_usd")
+    if model_id not in prices:
+        return None
+    p_in, p_out = prices[model_id]
+    return (row.get("tokens_in") or 0) * p_in + (row.get("tokens_out") or 0) * p_out
 
 
 def summarize(
