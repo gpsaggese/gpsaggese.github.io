@@ -698,7 +698,7 @@
 - No paid calls or external frontend dependencies.
 
 
-# [.] Merged-master validation and simulator boundary fix (#1224)
+# [x] Merged-master validation and simulator boundary fix (#1224)
 
 ## Overview
 
@@ -722,8 +722,9 @@
 
 ### Solution
 
-- [.] PR2: Keep the simulator independent of server-side components
+- [x] PR2: Keep the simulator independent of server-side components
   - Depends on merged PR #1225; preserve the HTTP payload and model default.
+  - PR #1234 open against master; regression and Compose acceptance passed.
   - Use the existing gateway fault HTTP contract as the client-side schema.
   - Retest the full suite and record deployment smoke results here.
 
@@ -743,7 +744,18 @@
   ACTIVE without QoS, motivating the separate fulfillment completion spec below.
 - Fixed component suite (including scripts and import boundaries): 969 passed,
   10 skipped. Calibration CLI dry-run inside Compose planned 2,700 calls and
-  executed none. Ten-minute QoS-enabled scripted workload running.
+  executed none.
+- Ten-minute QoS-enabled Compose run: 59 bids, 48 contracts, 1,502 successful
+  buyer responses, 423 completed canary calls, 538 fault-affected requests.
+  At end of traffic: 17 PASSED, 15 FAILED, 16 ACTIVE, 33 reputation events.
+  All 32 completed verdicts met their deadlines. p95/max scheduling delay
+  3.47/4.04 s. Zero attribution mismatches or missing provider/contract IDs.
+  Groq was blocked (0.041); cooldown and probation transitions were recorded.
+- Browser snapshot after the run displayed 36 actual reputation events;
+  selection/refresh, 1440-pixel desktop, 390-pixel mobile, buyer restrictions
+  and zero browser errors verified. Both isolated Compose projects shut down.
+- No paid requests. All pre-commit, Ruff, compile and gitleaks checks passed.
+  Live OpenRouter and paid calibration remain independent pending tasks.
 
 # [ ] GP buyer pilot rollout (2026-12-23)
 
