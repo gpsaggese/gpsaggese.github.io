@@ -254,10 +254,14 @@ the content
 
 ## Pick the Backend and the Width
 
-- `--backend mdformat` or `--backend flowmark` replaces `prettier`, together
-  with `--mode` for how it runs, e.g., `--backend mdformat --mode uvx` runs it
-  with [`uvx`](in_30_mins.uv.md)
-    - Without `--mode`, `lint_text.py` still uses `prettier`
+- `--backend` picks the formatter and `--mode` how it runs: with `--backend`
+  alone, `lint_text.py` still uses `prettier`
+    - `prettier`: `dockerized` (the default), `global`
+    - `mdformat`: `library`, `uvx`, `global`
+    - `flowmark`: `library`, `uvx`, `uvx-rs`, `global`, `global-rs`
+- `library` uses the installed Python package, `uvx` runs it with
+  [`uvx`](in_30_mins.uv.md) without installing it, and `global` uses the command
+  on the `PATH`
 - `-w` sets the line width (default: 85)
 
 # Comparison with Alternatives
@@ -285,8 +289,10 @@ the content
 - In this run:
     - The three outputs have the same size
     - The first row is mostly start-up time
-    - The container adds up to about 1 second per run
+    - The container adds 0.4 to 0.9 seconds per run
     - `flowmark` failed with `Error: Empty backup_suffix`
+- To pick a backend: use `mdformat` or a local `prettier` for speed; the Docker
+  default needs no `prettier` install
 - [`cc_lint.py`](in_30_mins.helpers_cc_lint.md): applies the written rules with
   an LLM, for the rules that need judgment
 
