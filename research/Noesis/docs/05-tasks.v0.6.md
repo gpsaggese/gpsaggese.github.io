@@ -229,3 +229,108 @@
 - Container calibration dry run: 300 candidates, 3 targets, 3 repetitions;
   planned 2,700 calls, zero executed
 - Paid calibration and paid monitoring remain pending approval
+
+# [x] Reputation feedback for live contracts (#643)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- Checker verdicts are durable, but the auction does not apply them to seller
+  reputation or enforce probation.
+
+### Info
+
+- **Type**: feature (tracer-bullet step 7, T3.4 and D23)
+- **Verification plan**: exercise the checker-to-auction boundary on PostgreSQL
+  and verify score decay, exclusion, cooldown, recovery and replay.
+
+### Solution
+
+- [x] PR_M3: Apply reputation feedback before clearing the next auction
+  - Depends on PR_S4 (#1216)
+  - PR #1217 open in stack #1214; regression and pre-commit checks passed
+
+## PR_M3: Reputation Feedback
+
+### PR_M3: Scope
+
+- Implement D23 and the MVP reputation rules in `04-plan.md`.
+
+### PR_M3: Design Decisions
+
+- Consume persisted VALID PASSED/FAILED verdicts in the auction transaction and
+  record one event per contract. This survives a checker or auction restart.
+- Increment a durable logical auction tick even on an empty book. All tier
+  clearings in one tick share the clock; cooldown is six successful ticks.
+- Reset to 0.5 after cooldown; limit probation sellers to one fill across all
+  tiers per tick. Three consecutive passes on contracts allocated during the
+  current probation restore eligibility.
+- Only rounds created by the automated auction after migration are marked for
+  feedback. Historical and manually created development contracts lack reliable
+  market provenance and require explicit reconciliation before crediting them.
+
+### PR_M3: Trade-off and Alternative Design
+
+- A callback from the checker to a reputation sink could lose an update after
+  verdict commit or duplicate it on retry. Reading persisted verdicts in the
+  auction avoids a separate queue and makes matching and feedback atomic.
+- Using per-tier round IDs would shorten cooldowns in multi-tier auctions and
+  prevent recovery when the book is empty.
+
+### PR_M3: Current State
+
+- `checker_store.finalize_contract()` persists verdicts and evidence.
+- `auction_service.clear_round()` excludes blocked sellers and clears each tier.
+- `sellers` and `reputation_events` already hold the score and transition log.
+
+### PR_M3: Implementation
+
+- `006_reputation.sql`: clock, round provenance, probation epoch, unique verdict
+  consumption and event tick.
+- `market/reputation_feedback.py`: apply score decay, transitions and recovery.
+- `auction_service.py`: run feedback before reading the order book under the
+  same advisory lock and transaction; persist the common tick on tier rounds.
+- `compatible_auction.py`: enforce the probation fill limit while preserving
+  the price interval and priority rules.
+
+### PR_M3: Interaction with Existing Code
+
+- Keep the checker sink and gateway lifecycle unchanged. The auction reads the
+  committed verdict on the next tick. Accepted buyer contracts continue to run.
+- Keep eligibility filtering before compatible matching; existing price logic
+  and order identities remain intact.
+
+### PR_M3: Configuration and Secrets
+
+- Reuse the configured auction interval. The MVP policy values are fixed by D23
+  and the market reputation rules; no new secrets or provider calls.
+
+### PR_M3: Unit Test Plan
+
+- Two failed contracts block; one failure among passes survives; invalid and
+  insufficient verdicts are ignored; repeated ticks do not apply a verdict twice.
+- Six ticks exclude the seller, including empty ticks; then probation allows
+  one contract across tiers. Three valid passes restore eligibility.
+- Failure during clearing rolls back feedback and the clock as well as orders.
+
+### PR_M3: Risks and Limitations
+
+- The score is per seller, as specified by the MVP. Pricing adjustments, tier
+  downgrades, dashboard visualization and paid calibration are out of scope.
+- Feedback is visible by the next successful auction tick. A stopped scheduler
+  pauses cooldown; no elapsed-wall-time credit is granted.
+
+### PR_M3: Result
+
+- Implemented and verified on local PostgreSQL: 946 regression tests passed,
+  10 skipped. The focused suite also passed all 6 tests after expanding coverage
+  to manual contracts and a failure among passes.
+- The gateway's actual checker worker produced PASSED, FAILED and INSUFFICIENT
+  results; the auction applied scores of 0.86, 0.56 and 0.8 respectively.
+- Scripted provider only; zero paid calls. The existing dashboard can consume
+  the durable event log in future work.

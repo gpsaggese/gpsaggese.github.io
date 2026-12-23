@@ -210,6 +210,25 @@ class Test_qos_service(hunitest.TestCase):
                     contract_id,
                 )
                 self.assertEqual(rows, [(1,)])
+                # The next auction consumes the actual checker verdict.
+                await rnnpauser.clear_round(pool)
+                rows = await rnctnteut.fetch_all(
+                    pool,
+                    "SELECT reputation, state FROM sellers WHERE seller_id='groq'",
+                )
+                expected_score = {
+                    "PASSED": 0.86,
+                    "FAILED": 0.56,
+                    "INSUFFICIENT": 0.8,
+                }
+                self.assertAlmostEqual(rows[0][0], expected_score[expected])
+                self.assertEqual(rows[0][1], "eligible")
+                events = await rnctnteut.fetch_all(
+                    pool,
+                    "SELECT count(*) FROM reputation_events WHERE contract_id=%s",
+                    contract_id,
+                )
+                self.assertEqual(events, [(int(expected != "INSUFFICIENT"),)])
 
         rnctnteut.run_with_clean_db(self, check)
 
