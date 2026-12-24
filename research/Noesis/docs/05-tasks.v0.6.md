@@ -784,7 +784,7 @@
 
 ### Solution
 
-- [ ] PR_S9b: Connect the OpenRouter supply adapter to the shared order service.
+- [x] PR_S9b: Connect the OpenRouter supply adapter to the shared order service (#1241).
 - [ ] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path.
 - [ ] PR_S1b: Add structured operational logs and enforce pilot spend limits.
 - [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
@@ -876,7 +876,7 @@
 - Export the evidence and record the live product demo. Keep the product
   prototype/animated presentation for the investor narrative.
 
-# [.] PR_S9b: Automatic OpenRouter supply (#1240)
+# [x] PR_S9b: Automatic OpenRouter supply (#1240)
 
 ## Overview
 
@@ -897,7 +897,8 @@
 
 ### Solution
 
-- [.] PR_S9b: Publish and refresh managed standing asks
+- [x] PR_S9b: Publish and refresh managed standing asks
+  - PR #1241 open in stack #1242. Scripted tests and Compose smoke passed.
   - Depends on the buyer pilot plan in #1234 and the pricing adapter in #638.
 
 ## PR_S9b: Implementation and Verification
