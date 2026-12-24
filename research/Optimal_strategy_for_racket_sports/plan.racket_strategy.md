@@ -435,7 +435,9 @@
     - Decision (2026-12-23): the headline uses the time to the second bounce of
       each sample, an upper bound on player 1's reach, and half of it; the sweep
       of a fixed time is the sensitivity analysis
-    - Open: whether the bounce goes into the default model is a decision for GP
+    - Open, for GP, listed in the issue: whether the bounce goes into the model, the
+      default `v_p`, whether player 2 hits from behind the bounce of the serve, and
+      whether the paper (#1058) holds the "aim for the middle" claim
   - [ ] [#786](https://github.com/gpsaggese/gpsaggese.github.io/issues/786):
         model the spread as a function of player 2's movement
   - [x] [#714](https://github.com/gpsaggese/gpsaggese.github.io/issues/714):

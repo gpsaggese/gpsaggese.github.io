@@ -37,7 +37,7 @@ class Test_notebook(hunitest.TestCase):
     @pytest.mark.superslow
     def test1(self) -> None:
         """
-        Test that the notebook runs top to bottom, in 1 to 2 minutes.
+        Test that the notebook runs top to bottom, in 1 to 4 minutes.
         """
         # Prepare inputs.
         notebook_dir = os.path.join(

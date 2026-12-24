@@ -650,6 +650,15 @@ CASES: Dict[str, Tuple[bool, float]] = {
     "both_half": (True, 0.5),
     "both_full": (True, 1.0),
 }
+# The names of the cases in the tables and the plots.
+_CASE_TITLES = {
+    "today": "today: no bounce,\nhit at the serve landing",
+    "contact": "contact alone:\nhit behind the baseline",
+    "bounce_half": "bounce alone,\nhalf of the time",
+    "bounce_full": "bounce alone,\nup to the second bounce",
+    "both_half": "both, half of the time\nto the second bounce",
+    "both_full": "both, up to\nthe second bounce",
+}
 
 
 def run_cases(
@@ -753,6 +762,31 @@ def summarize_cases(cases: pd.DataFrame) -> pd.DataFrame:
         .reset_index(drop=True)
     )
     return summary
+
+
+def make_center_best_table(summary: pd.DataFrame, v_p: float) -> pd.DataFrame:
+    """
+    Compare the center with the best target, for one speed of player 1.
+
+    :param summary: the rows of `summarize_cases()`
+    :param v_p: the speed of player 1, e.g., 3.0
+    :return: one row per case, and for each sport the median `P(winner)` over
+        the serves of the exact center and of the highest cell of the grid
+    """
+    _LOG.debug(hprint.to_str("v_p"))
+    rows = summary[summary["v_p"] == v_p]
+    hdbg.dassert_lt(0, len(rows), "No case with v_p=%s", v_p)
+    tables = {
+        sport_name: grp.set_index("case")[["center_p", "best_p"]]
+        for sport_name, grp in rows.groupby("sport", sort=False)
+    }
+    table = pd.concat(tables, axis=1)
+    table = table.rename(columns={"center_p": "center", "best_p": "best"})
+    table = table.rename(
+        index={name: " ".join(_CASE_TITLES[name].split()) for name in CASES}
+    )
+    table.index.name = f"v_p = {v_p:g} m/s"
+    return table
 
 
 def summarize_best_targets(cases: pd.DataFrame) -> pd.DataFrame:
@@ -1112,14 +1146,6 @@ def summarize_thresholds(
 
 # Player 1's speed is ordered, so its colors are 3 steps of one blue ramp.
 _V_P_COLORS = {1.5: "#84b9f3", 3.0: "#257de0", 5.0: "#0e3d7e"}
-_CASE_TITLES = {
-    "today": "today: no bounce,\nhit at the serve landing",
-    "contact": "contact alone:\nhit behind the baseline",
-    "bounce_half": "bounce alone,\nhalf of the time",
-    "bounce_full": "bounce alone,\nup to the second bounce",
-    "both_half": "both, half of the time\nto the second bounce",
-    "both_full": "both, up to\nthe second bounce",
-}
 
 
 def _draw_bounce_map(

@@ -136,14 +136,15 @@ display(checks)
 #     ([ATP 2023](https://www.atptour.com/en/news/physicality-index-detailed-explainer-2023))
 #   - An average is below the peak, so 5 m/s is a very fast player 1
 # - **Two-bounce rule in pickleball**
-#   - As we understand it, the serving side must let the return bounce, so there the
-#     bounce is required and not an option
-#   - Not confirmed: the official
-#     [rules summary](https://usapickleball.org/what-is-pickleball/official-rules/rules-summary/)
-#     could not be opened (page not found, 2026-12-23); a
-#     [help page of pickleball.com](https://pickleball.com/docs/en/article/what-is-the-two-bounce-rule-in-pickleball),
-#     not official, says the same
-#   - No number of this notebook depends on it
+#   - After the serve and its return, "the serving side must allow the ball to bounce
+#     before making their first return":
+#     [2026 USA Pickleball Official Rulebook](https://pickleballcanada.org/wp-content/uploads/2026/11/2026-Official-Rulebook-EN-1.pdf),
+#     "Unique Features", page 1, and Rule 10.A.2, page 26
+#   - So in pickleball the bounce is required and not an option: player 1 can only play
+#     the return after it
+#   - Rule 10.B sets the limit on $t_b$: "a player must return the ball before a second
+#     bounce"
+#   - Both sports have the same model here, so no number depends on the two-bounce rule
 
 # %% [markdown]
 # # Part 2: Results at Realistic Values
@@ -248,7 +249,48 @@ display(summary.drop(columns="n_serves").round(3))
 #   - The counts of 3 and 9 there are those ties, not a return of the middle
 
 # %% [markdown]
-# ## Cell 2.4: Which Addition Matters More
+# ## Cell 2.4: The Center Against the Best Target at Each Speed
+#
+# **Goal**
+# - Check that the result does not come from a slow player 1
+
+# %% [markdown]
+# **Description**
+# - Median `P(winner)` over the 9 serves, of the exact center and of the highest cell of
+#   the grid, from the table above
+# - One table per speed of player 1
+
+# %%
+# Show the default speed of the model.
+display(utils.make_center_best_table(summary, 1.5).round(2))
+# Outcome: the best target wins almost always, in every case.
+
+# %%
+# Show the same at 3 m/s.
+display(utils.make_center_best_table(summary, 3.0).round(2))
+# Outcome: the center has about 0.04 in both sports, with half of the time.
+
+# %%
+# Show the same at 5 m/s.
+display(utils.make_center_best_table(summary, 5.0).round(2))
+# Outcome: the center is at about 0, and in pickleball so is the best target.
+
+# %% [markdown]
+# **Reading the output**
+# - **1.5 m/s is not realistic**: the best target wins almost always, with 0.97 to 1.00
+#   in every case
+#   - It is about walking pace, so player 1 hardly defends
+#   - Read that table as the gap between the center and the best target, not as the
+#     share of the points that player 2 wins
+# - The result does not come from the slow player 1: at 3 and 5 m/s the center falls
+#   further
+# - A faster player 1 brings down the best target in pickleball only: with both additions
+#   and half of the time, to 0.80 at 3 m/s and 0.37 at 5 m/s
+#   - In tennis it still has 0.92 or more at 5 m/s, so the speed alone does not make
+#     tennis realistic; the other limits that favor player 2 are in Cell 4.1
+
+# %% [markdown]
+# ## Cell 2.5: Which Addition Matters More
 #
 # **Goal**
 # - Split the change of `P(winner)` into the contact point alone, the bounce alone,
@@ -284,7 +326,7 @@ display(utils.summarize_effects(cases, "full").round(1))
 #     center is already close to 0 with the bounce alone
 
 # %% [markdown]
-# ## Cell 2.5: Where to Aim Instead
+# ## Cell 2.6: Where to Aim Instead
 #
 # **Goal**
 # - Find the best target once the cells within 3 m of the net are left out
@@ -309,7 +351,7 @@ display(utils.summarize_best_targets(cases).round(2))
 #   without a net shorter always looks better
 
 # %% [markdown]
-# ## Cell 2.6: One Assumption at a Time
+# ## Cell 2.7: One Assumption at a Time
 #
 # **Goal**
 # - See whether the result depends on the values without a source
@@ -520,19 +562,22 @@ print("largest move in s=", round(moves_s.max(), 2))
 # for any of the 9 serves, except where every target ties at about 0 (pickleball,
 # player 1 at 5 m/s, all of the time to the second bounce). In tennis, with player 2
 # hitting from 1 m behind the baseline and player 1 at 1.5 m/s, `P(winner)` at the
-# center of the half is 0.45 if player 1 can use half of the time to the second bounce
-# (0.22 to 0.86, depending on the serve), and 0.32 if they can use all of it, which is
-# an upper bound on their reach; the best target still has 1.00. In pickleball the
-# same numbers are 0.31 and 0.05, against 0.97, and at 3 m/s the middle is not the
-# best target even in today's model. The bounce is what breaks the result: in tennis,
-# at 1.5 m/s with half of the time, the contact point alone costs the center nothing,
-# the bounce alone 0.15, and both together 0.55, because the longer flight gives
-# player 1 the time to reach the path of the ball. The better advice is to aim
-# cross-court, away from player 1, and inside the sideline: in tennis about half way
-# between the center line and the sideline (2.1 m from the center line, and up to 2.9
-# m against a faster player 1), and in pickleball about 1 m inside the sideline (2.0 m
-# from the center line, and closer to the sideline against a faster player 1). So "not
-# at the lines" survives in tennis, and "the middle" does not. How deep to aim stays
-# open, because the model has no net, and against a very fast player 1 in pickleball
-# (5 m/s) almost no return wins outright, so only a multi-shot model can rank the
-# targets there.
+# center of the half is 0.45 if player 1 can use half of the time to the second
+# bounce (0.22 to 0.86, depending on the serve), and 0.32 if they can use all of it,
+# which is an upper bound on their reach; the best target still has 1.00. In
+# pickleball the same numbers are 0.31 and 0.05, against 0.97, and at 3 m/s the
+# middle is not the best target even in today's model. At 1.5 m/s, about walking
+# pace, the best target wins almost always, which is not realistic, but a faster
+# player 1 only makes the center worse: at 3 m/s with half of the time it has about
+# 0.04 in both sports, against 1.00 and 0.80 for the best target. The bounce is what
+# breaks the result: in tennis, at 1.5 m/s with half of the time, the contact point
+# alone costs the center nothing, the bounce alone 0.15, and both together 0.55,
+# because the longer flight gives player 1 the time to reach the path of the ball.
+# The better advice is to aim cross-court, away from player 1, and inside the
+# sideline: in tennis about half way between the center line and the sideline (2.1 m
+# from the center line, and up to 2.9 m against a faster player 1), and in
+# pickleball about 1 m inside the sideline (2.0 m from the center line, and closer
+# to the sideline against a faster player 1). So "not at the lines" survives in
+# tennis, and "the middle" does not. How deep to aim stays open, because the model
+# has no net, and against a very fast player 1 in pickleball (5 m/s) almost no
+# return wins outright, so only a multi-shot model can rank the targets there.

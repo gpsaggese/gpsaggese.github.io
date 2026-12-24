@@ -47,12 +47,14 @@
   - With half of the time to the second bounce, `v_p` = 1.5 m/s, and both
     additions, the center has a median `P(winner)` of 0.45 in tennis and 0.31 in
     pickleball, against 1.00 and 0.97 for the best target
+  - At 1.5 m/s the best target wins almost always, which is not realistic; at 3 and 5
+    m/s the center falls further, so the result does not come from the slow player 1
   - The best target is cross-court: about half way to the sideline in tennis,
     about 1 m inside it in pickleball
   - The bounce matters more than the contact point, which alone changes tennis very
     little, but the 2 reinforce each other
-- **Next**: GP decides whether the bounce goes into the default model; the
-  multi-shot model (#1232) waits for that
+- **Next**: the 4 decisions for GP in the issue, first of all whether the bounce goes
+  into the default model; the multi-shot model (#1232) waits for that
 
 ## 2026-11-21: Threshold of `a` for Speed vs Accuracy (#984)
 

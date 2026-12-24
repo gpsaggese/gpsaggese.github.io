@@ -1093,6 +1093,74 @@ class Test_run_cases(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_make_center_best_table
+# #############################################################################
+
+
+class Test_make_center_best_table(hunitest.TestCase):
+    """
+    Test the table of the center against the best target.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the values of one speed, with 2 sports and 2 speeds.
+        """
+        # Prepare inputs: pickleball has half of the values of tennis, and 3
+        # m/s a tenth of those at 1.5 m/s.
+        tennis = _make_cases()
+        pickleball = tennis.assign(
+            sport="Pickleball",
+            center_p=tennis["center_p"] / 2,
+            best_p=tennis["best_p"] / 2,
+        )
+        slow = pd.concat([tennis, pickleball])
+        fast = slow.assign(
+            v_p=3.0, center_p=slow["center_p"] / 10, best_p=slow["best_p"] / 10
+        )
+        summary = racket_sports_09_bounce_sensitivity_utils.summarize_cases(
+            pd.concat([slow, fast])
+        )
+        # Run test.
+        table = racket_sports_09_bounce_sensitivity_utils.make_center_best_table(
+            summary, 3.0
+        )
+        # Check outputs: the medians of the center are 0.9, 0.9, 0.7, 0.5, 0.4,
+        # and 0.1 in the order of the cases, and the best target has 1.
+        self.assertEqual(table.index.name, "v_p = 3 m/s")
+        self.assertEqual(
+            table.index.tolist(),
+            [
+                "today: no bounce, hit at the serve landing",
+                "contact alone: hit behind the baseline",
+                "bounce alone, half of the time",
+                "bounce alone, up to the second bounce",
+                "both, half of the time to the second bounce",
+                "both, up to the second bounce",
+            ],
+        )
+        center = np.array([0.9, 0.9, 0.7, 0.5, 0.4, 0.1])
+        for sport_name, factor in (("Tennis", 0.1), ("Pickleball", 0.05)):
+            np.testing.assert_allclose(
+                table[(sport_name, "center")], factor * center
+            )
+            np.testing.assert_allclose(table[(sport_name, "best")], factor)
+
+    def test2(self) -> None:
+        """
+        Test a speed that was not run.
+        """
+        summary = racket_sports_09_bounce_sensitivity_utils.summarize_cases(
+            _make_cases()
+        )
+        with self.assertRaises(AssertionError) as cm:
+            racket_sports_09_bounce_sensitivity_utils.make_center_best_table(
+                summary, 3.0
+            )
+        self.assertIn("No case with v_p=3.0", str(cm.exception))
+
+
+# #############################################################################
 # Test_run_variants
 # #############################################################################
 
