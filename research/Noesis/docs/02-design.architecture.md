@@ -286,7 +286,10 @@ flowchart LR
 
 ### Supply refresh flow (PR_S9)
 
-- Before a round, `supply_feed.refresh_market_supply()` turns the OpenRouter
+- The shared PostgreSQL order service can poll OpenRouter independently of
+  clearing. It reconciles expiring managed asks under the auction lock.
+  The gateway uses the same configured model and pinned seller tags.
+- In the legacy book, `supply_feed.refresh_market_supply()` turns the OpenRouter
   endpoint catalog into one `Ask` per seller of `common/seed.yaml`:
   `parse_endpoint_quotes()` reads the per-token prices, `build_asks()` matches
   sellers to endpoints by tag and prices each ask at the worst-case D1 task cost,
@@ -294,8 +297,8 @@ flowchart LR
   already have a pending ask in the round
 - `market/supply_adapter.py` is pure; the HTTP fetch and the seed file live in
   `noesis_platform/supply_feed.py`, so `market/` keeps importing nothing else
-- `clear_round()` drops every order, so the refresh is re-run each round; the
-  scheduler (`PR_M7`) owns catch-and-retry when OpenRouter is unavailable
+- The legacy book drops processed orders each round. The PostgreSQL worker
+  retries failed refreshes independently and the auction excludes expired asks.
 
 ```mermaid
 flowchart LR

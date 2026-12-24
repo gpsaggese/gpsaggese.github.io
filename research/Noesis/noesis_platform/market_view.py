@@ -297,7 +297,10 @@ async def read_market(
             " CASE WHEN a.standing THEN a.n_tasks - COALESCE(("
             " SELECT SUM(c.n_tasks) FROM contracts c"
             " WHERE c.ask_order_id = a.order_id), 0) ELSE 0 END"
-            " AS remaining_n_tasks FROM asks a"
+            " AS remaining_n_tasks FROM (SELECT order_id, seller_id, n_tasks,"
+            " c_level, l_typical, r_typical, p_min, submitted_at,"
+            " standing AND (supply_expires_at IS NULL OR supply_expires_at > now())"
+            " AS standing FROM asks) a"
             " ORDER BY a.order_id DESC LIMIT %s",
             _MAX_ROWS,
         )

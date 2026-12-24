@@ -15,10 +15,12 @@ import research.Noesis.market.supply_adapter as rnmasuad
 
 import dataclasses
 import logging
+import math
 from typing import Any, Dict, List, Mapping, Sequence
 
 import helpers.hdbg as hdbg
 import helpers.hprint as hprint
+
 import research.Noesis.market.batch_call_auction as rnbacaau
 
 _LOG = logging.getLogger(__name__)
@@ -113,6 +115,9 @@ def parse_endpoint_quotes(catalog: Mapping[str, Any]) -> List[EndpointQuote]:
     _LOG.debug("num_endpoints=%s", num_endpoints)
     quotes: List[EndpointQuote] = []
     for endpoint in endpoints:
+        # A nonzero endpoint status is not an affirmative availability signal.
+        if endpoint.get("status", 0) != 0:
+            continue
         # OpenRouter reports prices as decimal strings.
         tag = endpoint.get("tag", "")
         pricing = endpoint.get("pricing") or {}
@@ -121,9 +126,13 @@ def parse_endpoint_quotes(catalog: Mapping[str, Any]) -> List[EndpointQuote]:
         if not tag or prompt_price is None or completion_price is None:
             _LOG.debug("Skipping endpoint without tag or prices: '%s'", tag)
             continue
-        quotes.append(
-            EndpointQuote(tag, float(prompt_price), float(completion_price))
-        )
+        try:
+            prices = (float(prompt_price), float(completion_price))
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not all(math.isfinite(price) and price >= 0 for price in prices):
+            continue
+        quotes.append(EndpointQuote(tag, *prices))
     _LOG.debug("return=%s", quotes)
     return quotes
 

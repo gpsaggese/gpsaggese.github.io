@@ -10,12 +10,15 @@ import asyncio
 import logging
 from typing import Dict, List, Set, Tuple
 
+import httpx
 import psycopg
 import psycopg_pool
 
 import research.Noesis.market.batch_call_auction as rnbacaau
 import research.Noesis.market.compatible_auction as rnmcoau
 import research.Noesis.market.reputation_feedback as rnmrefe
+import research.Noesis.market.supply_adapter as rnmasuad
+import research.Noesis.noesis_platform.supply_feed as rnplsufe
 
 _LOG = logging.getLogger(__name__)
 
@@ -44,6 +47,11 @@ async def clear_round(pool: psycopg_pool.AsyncConnectionPool) -> List[int]:
         )
         if not (await cursor.fetchone())[0]:
             return round_ids
+        # A stopped or failing feed cannot leave stale supply tradeable.
+        await conn.execute(
+            "UPDATE asks SET standing = FALSE"
+            " WHERE standing AND supply_expires_at <= now()"
+        )
         tick = await rnmrefe.advance_reputation(conn)
         cursor = await conn.execute(
             "SELECT seller_id FROM sellers WHERE state = 'probation'"
@@ -162,6 +170,135 @@ async def _store_tier(
     return round_id, {
         asks[fill.ask_id].seller_id for fill in clearing.fills
     } & probation
+
+
+# #############################################################################
+# OpenRouter supply
+# #############################################################################
+
+
+async def refresh_supply(
+    pool: psycopg_pool.AsyncConnectionPool,
+    http: httpx.AsyncClient,
+    model_id: str,
+    sellers: List[rnmasuad.SellerSupply],
+    ttl_seconds: float,
+) -> None:
+    """
+    Reconcile one public catalog snapshot with the shared order book.
+
+    Fetch before taking the clearing lock. An invalid response leaves the
+    existing expiry untouched, while a valid empty catalog withdraws supply.
+    """
+    catalog = await rnplsufe.fetch_public_catalog(http, model_id)
+    quotes = rnmasuad.parse_endpoint_quotes(catalog)
+    offers = rnmasuad.build_asks(
+        quotes,
+        sellers,
+        n_tasks=rnplsufe.DEFAULT_N_TASKS,
+        c_level=rnplsufe.DEFAULT_C_LEVEL,
+    )
+    async with pool.connection() as conn, conn.transaction():
+        await conn.execute("SELECT pg_advisory_xact_lock(%s)", (_AUCTION_LOCK,))
+        cursor = await conn.execute(
+            "SELECT seller_id, provider_slug FROM sellers WHERE model_id = %s",
+            (model_id,),
+        )
+        routes = dict(await cursor.fetchall())
+        configured = {
+            seller.seller_id: seller.provider_slug for seller in sellers
+        }
+        desired = {
+            ask.seller_id: ask
+            for ask in offers
+            if routes.get(ask.seller_id) == configured[ask.seller_id]
+        }
+        cursor = await conn.execute(
+            "SELECT a.seller_id, a.order_id, a.c_level, a.l_typical, a.r_typical,"
+            " a.p_min, a.n_tasks - COALESCE(SUM(c.n_tasks), 0)"
+            " FROM asks a LEFT JOIN contracts c ON c.ask_order_id = a.order_id"
+            " WHERE a.standing AND a.supply_expires_at IS NOT NULL"
+            " GROUP BY a.order_id"
+        )
+        for (
+            seller_id,
+            order_id,
+            tier,
+            latency,
+            reliability,
+            price,
+            remaining,
+        ) in await cursor.fetchall():
+            ask = desired.get(seller_id)
+            if ask and (tier, latency, reliability, price) == (
+                ask.c_level,
+                ask.l_typical,
+                ask.r_typical,
+                ask.p_min,
+            ):
+                await conn.execute(
+                    "UPDATE asks SET supply_expires_at = now() + make_interval(secs => %s)"
+                    " WHERE order_id = %s",
+                    (ttl_seconds, order_id),
+                )
+                del desired[seller_id]
+                continue
+            await conn.execute(
+                "UPDATE asks SET standing = FALSE WHERE order_id = %s",
+                (order_id,),
+            )
+            if ask:
+                # An old contract keeps its original ask and price. Only the
+                # unallocated part of this lot moves to the replacement.
+                ask.n_tasks = remaining
+        for ask in desired.values():
+            if ask.n_tasks <= 0:
+                continue
+            await conn.execute(
+                "INSERT INTO asks (seller_id, n_tasks, c_level, l_typical,"
+                " r_typical, p_min, supply_expires_at)"
+                " VALUES (%s, %s, %s, %s, %s, %s, now() + make_interval(secs => %s))",
+                (
+                    ask.seller_id,
+                    ask.n_tasks,
+                    ask.c_level,
+                    ask.l_typical,
+                    ask.r_typical,
+                    ask.p_min,
+                    ttl_seconds,
+                ),
+            )
+
+
+async def run_supply(
+    pool: psycopg_pool.AsyncConnectionPool,
+    model_id: str,
+    seed_path: str,
+    interval_seconds: float,
+) -> None:
+    """
+    Refresh independently of the auction clock and retry on the next interval.
+    """
+    sellers = rnplsufe.load_seller_supply(seed_path)
+    async with httpx.AsyncClient(timeout=5.0) as http:
+        while True:
+            try:
+                await refresh_supply(
+                    pool, http, model_id, sellers, 3 * interval_seconds
+                )
+            except (
+                httpx.HTTPError,
+                ValueError,
+                TypeError,
+                AttributeError,
+                AssertionError,
+                psycopg.Error,
+                psycopg_pool.PoolTimeout,
+            ):
+                _LOG.exception(
+                    "Supply refresh failed; retrying at the next interval"
+                )
+            await asyncio.sleep(interval_seconds)
 
 
 # #############################################################################
