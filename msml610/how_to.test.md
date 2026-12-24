@@ -44,26 +44,26 @@ msml610/tutorials/L10_causal_discovery/test/test_docker_all.py::Test_docker::tes
 msml610/tutorials/L12_reinforcement_learning/test/test_docker_all.py::Test_docker::test_docker_build
 ```
 
-## `make docker_build_all`
+## `invoke docker_build_all`
 
 Batch build utility for all tutorial Docker images.
 
 - **Purpose**: Iterates through all tutorial directories under
   `msml610/tutorials/` and builds each one's Docker image by executing its
   `docker_build.sh` script.
-- **Resilient failure handling**: If one tutorial's build fails, the target
+- **Resilient failure handling**: If one tutorial's build fails, the task
   continues building the rest instead of stopping. A pass/fail summary is
   printed at the end showing which tutorials succeeded and which failed.
-- **Argument forwarding**: The options in `ARGS` (e.g., `--no-cache`, `-v`) are
+- **Argument forwarding**: The options in `--args` (e.g., `--no-cache`, `-v`) are
   forwarded to each individual `docker_build.sh` call.
 
 **Usage**:
 ```bash
-> make -C msml610 docker_build_all
-> make -C msml610 docker_build_all ARGS=--no-cache
+> invoke -r msml610 docker_build_all
+> invoke -r msml610 docker_build_all --args=--no-cache
 ```
 
-## `make check_containers`
+## `invoke check_containers`
 
 Diagnostic utility for verifying Docker image and container status.
 
@@ -79,15 +79,15 @@ Diagnostic utility for verifying Docker image and container status.
   - `DOCKER_RUN`: Whether a container from that image is running (Docker)
 - **Isolated variable sourcing**: Uses subshell when sourcing `docker_name.sh`
   to avoid variable leakage across iterations.
-- **Other courses and books**: The same targets exist in every dir that includes
-  `class_scripts/makefiles/tutorials.mk`.
+- **Other courses and books**: The same tasks exist in every dir whose
+  `tasks.py` uses `TUTORIALS_TASKS`.
 - **Dual-runtime support**: Detects images/containers in both Apple's native
   container tooling and Docker, allowing inspection of tutorial containers
   across different container runtimes.
 
 **Usage**:
 ```bash
-> make -C msml610 check_containers
+> invoke -r msml610 check_containers
 ```
 
 **Example output**:

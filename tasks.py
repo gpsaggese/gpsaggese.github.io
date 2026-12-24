@@ -6,7 +6,7 @@ import helpers.repo_config_utils as hrecouti
 
 # Expose the pytest targets.
 # Extract with:
-# > i print_tasks --as-code
+# > invoke print_tasks --as-code
 from helpers.lib_tasks import (  # This is not an invoke target.
     parse_command_line,
     set_default_params,

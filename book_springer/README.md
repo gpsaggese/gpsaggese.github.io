@@ -3,21 +3,21 @@
   > vi book_springer/lectures_source/Lesson02.1*.smd book_springer/book/Lesson02.1*.tex
   ```
 
-- Run `make help` in `book_springer/` to list all the targets
+- Run `invoke -r book_springer --list` to list all the tasks
 
-- Each step below shows the `make` command and the command that it runs
+- Each step below shows the `invoke` command and the command that it runs
   - Run both from the root of the repo
 
 - Render one set of slides, rebuilding on every save
   ```bash
-  > make -C book_springer slides_watch LID=02.1
+  > invoke -r book_springer slides_watch --lid 02.1
 
   > gen_slides.py -i book_springer/02.1 --daemon
   ```
 
 - Render and publish all the slides
   ```bash
-  > make -C book_springer release_slides_all
+  > invoke -r book_springer release_slides_all
 
   > gen_slides.py \
       --files "$(ls book_springer/lectures_source/Lesson*.smd)" \
@@ -28,14 +28,14 @@
 
 - Render the entire book
   ```bash
-  > make -C book_springer book
+  > invoke -r book_springer book
 
   > run_latex.py -i book_springer/book/book.tex --num_passes 3
   ```
 
 - Render the entire book, rebuilding on every save
   ```bash
-  > make -C book_springer book_watch
+  > invoke -r book_springer book_watch
 
   > run_latex.py -i book_springer/book/book.tex --daemon
   ```

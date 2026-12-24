@@ -1,16 +1,19 @@
 import logging
 import os
+import sys
 from typing import Any
 
 import helpers.repo_config_utils as hrecouti
 
 # Expose the pytest targets.
 # Extract with:
-# > i print_tasks --as-code
+# > invoke print_tasks --as-code
 from helpers.lib_tasks import (  # This is not an invoke target.
     parse_command_line,
     set_default_params,
 )
+
+import class_scripts.lib_tasks_class as cslitacl
 
 from helpers.lib_tasks import (  # isort: skip # noqa: F401  # pylint: disable=unused-import
     docker_bash,
@@ -200,3 +203,23 @@ default_params = {
 
 set_default_params(default_params)
 parse_command_line()
+
+
+# #############################################################################
+# Course tasks.
+# #############################################################################
+
+
+ns = cslitacl.build_namespace(
+    __file__,
+    [
+        cslitacl.GENERAL_TASKS,
+        cslitacl.LECTURES_TASKS,
+        cslitacl.TYPST_BOOK_TASKS,
+        cslitacl.TUTORIALS_TASKS,
+        cslitacl.JUPYTER_BOOK_TASKS,
+        [cslitacl.release, cslitacl.sync_figs, cslitacl.run_class_tests],
+    ],
+    # Keep also the tasks imported above, e.g., `docker_bash`.
+    module=sys.modules[__name__],
+)

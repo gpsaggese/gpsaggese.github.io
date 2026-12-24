@@ -6,29 +6,30 @@ deploying course materials
 
 # Commands
 
-- Run `make help` in this dir to list all the targets
-- The variables and more examples are in
-  [`class_scripts/makefiles/README.md`](/class_scripts/makefiles/README.md)
+- Run `invoke --list` in this dir to list all the tasks
+- From the root of the repo, use `invoke -r msml610 <task>`
+- The options and more examples are in
+  [`lib_tasks_class.README.md`](/class_scripts/lib_tasks_class.README.md)
 
-| Command                                 | Purpose                                              |
-| :-------------------------------------- | :--------------------------------------------------- |
-| `make slides_watch LID=08.1`            | Rebuild the slides of one lecture on every save      |
-| `make release_slides LID=08.1`          | Build and publish the slides of one lecture          |
-| `make slides_all`                       | Build all the slides, without publishing             |
-| `make release_slides_all`               | Publish all the slides, including unreleased ones    |
-| `make gen_chapter LID=02.5`             | Generate a book chapter with an LLM (overwrites it)  |
-| `make chapter_watch LID=02.5`           | Rebuild a chapter on every save                      |
-| `make chapters_all`                     | Compile all the book chapters                        |
-| `make book_pdf`                         | Merge the chapter PDFs into one                      |
-| `make release`                          | Publish the chapters from 01.2 to 02.x               |
-| `make commentary LID=01.1`              | Generate the slide commentary of one lecture         |
-| `make toc`                              | Update `all_tocs.md`                                 |
-| `make sync_figs`                        | Copy the tutorial figures to the lectures            |
-| `make docker_build_all`                 | Build all the tutorial images                        |
-| `make check_containers`                 | Show which tutorial images are built and running     |
-| `make test`, `make test_tutorials`      | Run the tests                                        |
-| `make jupyter_book_serve`               | Preview the Jupyter Book                             |
-| `make deploy_jupyter_book`              | Deploy the Jupyter Book to the public website        |
+| Command                                | Purpose                                             |
+| :------------------------------------- | :-------------------------------------------------- |
+| `invoke slides_watch --lid 08.1`       | Rebuild the slides of one lecture on every save     |
+| `invoke release_slides --lid 08.1`     | Build and publish the slides of one lecture         |
+| `invoke slides_all`                    | Build all the slides, without publishing            |
+| `invoke release_slides_all`            | Publish all the slides, including unreleased ones   |
+| `invoke gen_chapter --lid 02.5`        | Generate a book chapter with an LLM (overwrites it) |
+| `invoke chapter_watch --lid 02.5`      | Rebuild a chapter on every save                     |
+| `invoke chapters_all`                  | Compile all the book chapters                       |
+| `invoke book_pdf`                      | Merge the chapter PDFs into one                     |
+| `invoke release`                       | Publish the chapters from 01.2 to 02.x              |
+| `invoke commentary --lid 01.1`         | Generate the slide commentary of one lecture        |
+| `invoke toc`                           | Update `all_tocs.md`                                |
+| `invoke sync_figs`                     | Copy the tutorial figures to the lectures           |
+| `invoke docker_build_all`              | Build all the tutorial images                       |
+| `invoke check_containers`              | Show which tutorial images are built and running    |
+| `invoke test`, `invoke test_tutorials` | Run the tests                                       |
+| `invoke jupyter_book_serve`            | Preview the Jupyter Book                            |
+| `invoke deploy_jupyter_book`           | Deploy the Jupyter Book to the public website       |
 
 # Directory Structure
 
