@@ -18,6 +18,7 @@ import helpers.hunit_test as hunitest
 
 import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.test.noesis_test_utils as rnctnteut
+import research.Noesis.gateway.gateway_app as rnogaapp
 import research.Noesis.gateway.gateway_fake_provider as rnogafapr
 import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_routing as rnogarou
@@ -403,5 +404,110 @@ class Test_gateway_pilot(hunitest.TestCase):
                     {"bid", "ask", "round", "contract", "request"}
                     <= {e["event"] for e in report["events"]}
                 )
+
+        rnctnteut.run_with_clean_db(self, check)
+
+    def test9(self) -> None:
+        """
+        Test the dashboard totals, provider delivery and one contract's trace.
+        """
+        script = {
+            "groq": rnogafapr.FakeBehavior(
+                "Groq", answer=lambda _: "SECRET-COMPLETION"
+            ),
+            "deepinfra/turbo": rnogafapr.FakeBehavior("SomeoneElse"),
+        }
+
+        async def check(pool: Any) -> None:
+            async with rnteteut.running_gateway(script) as gw:
+                # Prepare inputs: a cleared contract with one answer, and a
+                # contract whose answer came from another provider.
+                contract = await rnttgaful._clear_contract(gw, 2)
+                wrong = await rnctnteut.add_contract(
+                    pool, "buyer_1", "deepinfra"
+                )
+                for contract_id in (contract, wrong):
+                    await gw.http.post(
+                        _PATH,
+                        headers=rnttgaful._headers(contract_id),
+                        json={
+                            **rnttgaful._BODY,
+                            "messages": [
+                                {"role": "user", "content": "SECRET-PROMPT"}
+                            ],
+                        },
+                    )
+                # Run test.
+                response = await gw.http.get(
+                    f"/admin/pilot?contract_id={contract}", headers=_OPERATOR
+                )
+                empty = await gw.http.get("/admin/pilot", headers=_OPERATOR)
+            # Check outputs.
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+            self.assertNotIn("SECRET", response.text)
+            self.assertNotIn(rnctnteut.BUYER_KEY, response.text)
+            view = response.json()
+            self.assertGreaterEqual(view["market"]["demand_n_tasks"], 2)
+            self.assertEqual(view["market"]["last_matched_n_tasks"], 2)
+            self.assertEqual(view["market"]["supply_n_tasks"], 0)
+            providers = {p["seller_id"]: p for p in view["providers"]}
+            self.assertEqual(providers["groq"]["succeeded"], 1)
+            self.assertEqual(providers["groq"]["mismatched_attribution"], 0)
+            self.assertEqual(providers["deepinfra"]["mismatched_attribution"], 1)
+            self.assertEqual(providers["coreweave"]["calls"], 0)
+            self.assertIsNone(providers["coreweave"]["median_latency_ms"])
+            # The trace runs from the orders to the answer of this contract.
+            self.assertEqual(
+                [(e["event"], e["status"]) for e in view["trace"]],
+                [
+                    ("bid", "submitted"),
+                    ("ask", "submitted"),
+                    ("round", "cleared"),
+                    ("contract", "PENDING"),
+                    ("contract", "ACTIVE"),
+                    ("request", "ok"),
+                ],
+            )
+            answer = view["trace"][5]
+            self.assertEqual(answer["contract_id"], contract)
+            self.assertEqual(answer["actual_provider"], "Groq")
+            self.assertIsNotNone(answer["actual_usd"])
+            self.assertEqual(empty.json()["trace"], [])
+
+        rnctnteut.run_with_clean_db(self, check)
+
+    def test10(self) -> None:
+        """
+        Test that the order API serves the report to the operator alone.
+        """
+
+        async def check(pool: Any) -> None:
+            async with rnteteut.running_gateway(_SCRIPT):
+                # The gateway has prepared the schema and the policy.
+                app = rnogaapp.create_app(
+                    rnctnteut.get_test_settings(),
+                    None,
+                    environ=rnctnteut.SEED_ENV,
+                )
+                async with (
+                    app.router.lifespan_context(app),
+                    httpx.AsyncClient(
+                        transport=httpx.ASGITransport(app=app),
+                        base_url="http://test",
+                    ) as http,
+                ):
+                    for headers, expected in (
+                        (_OPERATOR, 200),
+                        (rnttgaful._BUYER, 403),
+                        ({}, 401),
+                    ):
+                        # Run test.
+                        response = await http.get(
+                            "/admin/pilot", headers=headers
+                        )
+                        # Check outputs.
+                        self.assertEqual(response.status_code, expected)
+                        if expected != 200:
+                            self.assertEqual(list(response.json()), ["error"])
 
         rnctnteut.run_with_clean_db(self, check)

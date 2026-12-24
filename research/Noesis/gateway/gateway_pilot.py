@@ -219,11 +219,79 @@ async def settle(
         raise RuntimeError("Missing or already settled pilot reservation")
 
 
-async def report(pool: psycopg_pool.AsyncConnectionPool) -> Dict[str, Any]:
+# Auction totals. Every row of `rounds` counts, so idle rounds add nothing.
+_MARKET_QUERY = """
+SELECT (SELECT max(cleared_at) FROM rounds) AS last_cleared_at,
+    last.round_id AS last_trade_round_id, last.cleared_at AS last_trade_at,
+    last.clearing_price AS last_price, last.matched_n_tasks AS last_matched_n_tasks,
+    (SELECT coalesce(sum(matched_n_tasks), 0)::bigint FROM rounds)
+        AS matched_n_tasks,
+    (SELECT coalesce(sum(n_tasks), 0)::bigint FROM bids) AS demand_n_tasks,
+    (SELECT coalesce(sum(n_tasks), 0)::bigint FROM bids WHERE round_id IS NULL)
+        AS waiting_n_tasks,
+    (SELECT coalesce(sum(a.n_tasks - coalesce(c.sold, 0)), 0)::bigint
+        FROM asks a LEFT JOIN (
+            SELECT ask_order_id, sum(n_tasks) AS sold FROM contracts
+            GROUP BY ask_order_id) c ON c.ask_order_id = a.order_id
+        WHERE a.standing
+            AND (a.supply_expires_at IS NULL OR a.supply_expires_at > now()))
+        AS supply_n_tasks
+FROM (SELECT 1) one LEFT JOIN LATERAL (
+    SELECT * FROM rounds WHERE matched_n_tasks > 0
+    ORDER BY round_id DESC LIMIT 1) last ON TRUE
+"""
+
+# Delivery per seller, buyer calls and canaries together. Failures of the
+# gateway or of the buyer's request are kept apart (blame rules).
+_PROVIDER_QUERY = """
+SELECT s.seller_id, s.provider_name, count(r.request_id) AS calls,
+    count(*) FILTER (WHERE r.status = 'ok') AS succeeded,
+    count(*) FILTER (WHERE r.status = 'timeout') AS timeouts,
+    count(*) FILTER (WHERE r.status = 'upstream_error') AS provider_errors,
+    count(*) FILTER (WHERE r.status IN
+        ('gateway_error', 'buyer_error', 'refused_cap')) AS other_errors,
+    percentile_cont(0.5) WITHIN GROUP (ORDER BY r.latency_ms)
+        FILTER (WHERE r.status = 'ok') AS median_latency_ms,
+    count(*) FILTER (WHERE r.status = 'ok' AND r.actual_provider IS NULL)
+        AS missing_attribution,
+    count(*) FILTER (WHERE r.attribution_mismatch
+        AND r.actual_provider IS NOT NULL) AS mismatched_attribution,
+    max(r.completed_at) AS last_call_at
+FROM sellers s LEFT JOIN requests r ON r.seller_id = s.seller_id
+GROUP BY s.seller_id ORDER BY calls DESC, s.seller_id
+"""
+
+# One contract from its orders to its responses, without request text. The
+# orders and the round always fit; the newest calls fill the rest.
+_TRACE_QUERY = """
+SELECT * FROM (
+    SELECT e.event_id, e.created_at, e.completed_at, e.event, e.status,
+        e.buyer_id, e.bid_order_id, e.ask_order_id, e.round_id, e.contract_id,
+        e.request_id, e.probe_id, e.reserved_usd::text, e.actual_usd::text,
+        r.pinned_provider, r.actual_provider, r.latency_ms
+    FROM contracts c JOIN pilot_events e ON e.contract_id = c.contract_id
+        OR (e.event = 'bid' AND e.bid_order_id = c.bid_order_id)
+        OR (e.event = 'ask' AND e.ask_order_id = c.ask_order_id)
+        OR (e.event = 'round' AND e.round_id = c.round_id)
+    LEFT JOIN requests r ON r.request_id = e.request_id
+    WHERE c.contract_id = %s
+    ORDER BY e.event IN ('request', 'rejected'), e.event_id DESC LIMIT 100
+) newest ORDER BY event_id
+"""
+
+
+async def report(
+    pool: psycopg_pool.AsyncConnectionPool,
+    *,
+    contract_id: Optional[int] = None,
+) -> Dict[str, Any]:
     """
     Read one consistent snapshot.
 
     Return exact decimal dollars as strings.
+
+    :param pool: open pool
+    :param contract_id: contract to trace; `None` leaves the trace empty
     """
 
     async with pool.connection() as conn, conn.transaction():
@@ -240,6 +308,9 @@ async def report(pool: psycopg_pool.AsyncConnectionPool) -> Dict[str, Any]:
                 "SELECT buyer_id, count(*) AS requests,"
                 " coalesce(sum(actual_usd), 0)::text AS actual_usd,"
                 " coalesce(sum(reserved_usd) FILTER (WHERE actual_usd IS NULL), 0)::text AS held_usd,"
+                " count(*) FILTER (WHERE actual_usd IS NULL AND (completed_at IS"
+                " NOT NULL OR created_at < now() - interval '5 minutes'))"
+                " AS unknown_charges,"
                 " count(*) FILTER (WHERE attribution_mismatch) AS mismatches,"
                 " coalesce(bool_or(actual_usd > reserved_usd), false) AS overrun,"
                 " grouping(buyer_id) AS is_total"
@@ -268,10 +339,37 @@ async def report(pool: psycopg_pool.AsyncConnectionPool) -> Dict[str, Any]:
                 " ORDER BY event_id DESC LIMIT 50"
             )
             events = await cursor.fetchall()
+            await cursor.execute(_MARKET_QUERY)
+            market = await cursor.fetchone()
+            await cursor.execute(
+                "SELECT state, count(*) AS count FROM contracts"
+                " GROUP BY state ORDER BY state"
+            )
+            contracts = await cursor.fetchall()
+            await cursor.execute(_PROVIDER_QUERY)
+            providers = await cursor.fetchall()
+            await cursor.execute(
+                "SELECT bank_version, count(*) AS canaries FROM canaries"
+                " WHERE status = 'ACTIVE' GROUP BY bank_version"
+                " ORDER BY bank_version"
+            )
+            banks = await cursor.fetchall()
+            trace = []
+            if contract_id is not None:
+                await cursor.execute(_TRACE_QUERY, (contract_id,))
+                trace = await cursor.fetchall()
+            await cursor.execute("SELECT now() AS now")
+            now = (await cursor.fetchone())["now"]
     return {
+        "now": now,
         "limits": limits,
         "usage": usage,
         "counts": counts,
         "health": health,
         "events": events,
+        "market": market,
+        "contracts": contracts,
+        "providers": providers,
+        "banks": banks,
+        "trace": trace,
     }

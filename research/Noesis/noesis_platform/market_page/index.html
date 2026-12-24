@@ -50,6 +50,7 @@
       <a href="#clearing" class="noesis"><span class="chip"></span><span><strong>Market clears</strong><small>Noesis</small></span></a>
       <a href="#contracts" class="noesis"><span class="chip"></span><span><strong>Contracts</strong><small>Noesis</small></span></a>
       <a href="#reputation" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Seller reputation</strong><small>Noesis</small></span></a>
+      <a href="#operations" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Operations</strong><small>Noesis</small></span></a>
     </nav>
     <p class="tagline">Buy verified AI inference.</p>
   </aside>
@@ -230,6 +231,53 @@
       <h2 class="table-title reputation-events-title">Recent reputation events</h2>
       <div id="reputation-events" class="surface table"></div>
       <p id="reputation-history-note" class="reputation-meta reputation-rules"></p>
+    </section>
+
+    <section data-screen="operations" hidden>
+      <h1>Operations.</h1>
+      <p class="summary">Market volume, provider delivery, and spend from the shared ledger.</p>
+      <ul id="ops-warnings" class="ops-warnings" role="status"></ul>
+      <div class="ops-panels">
+        <aside class="proof">
+          <h2>Auction</h2>
+          <strong id="ops-matched" class="figure"></strong>
+          <p>tasks matched so far.</p>
+          <dl class="facts">
+            <div><dt>Tasks requested</dt><dd id="ops-demand"></dd></div>
+            <div><dt>Tasks waiting</dt><dd id="ops-waiting"></dd></div>
+            <div><dt>Tasks offered now</dt><dd id="ops-supply"></dd></div>
+            <div><dt>Last round</dt><dd id="ops-last-round"></dd></div>
+            <div><dt>Last trade</dt><dd id="ops-last-trade"></dd></div>
+            <div><dt>Contracts</dt><dd id="ops-contracts"></dd></div>
+          </dl>
+        </aside>
+        <aside class="proof seller">
+          <h2>Spend</h2>
+          <strong id="ops-committed" class="figure"></strong>
+          <p id="ops-cap"></p>
+          <meter id="ops-spend-meter" min="0" aria-hidden="true"></meter>
+          <dl class="facts">
+            <div><dt>Actual</dt><dd id="ops-actual"></dd></div>
+            <div><dt>Held</dt><dd id="ops-held"></dd></div>
+            <div><dt>Requests</dt><dd id="ops-requests"></dd></div>
+            <div><dt>Traffic</dt><dd id="ops-traffic"></dd></div>
+            <div><dt>Monitoring</dt><dd id="ops-monitoring"></dd></div>
+          </dl>
+        </aside>
+      </div>
+      <h2 class="table-title">Provider delivery</h2>
+      <div id="ops-providers" class="surface table"></div>
+      <h2 class="table-title">Contract trace</h2>
+      <label class="field ops-filter"><span>Contract</span>
+        <select id="ops-contract" disabled></select>
+      </label>
+      <div id="ops-trace" class="surface table"></div>
+      <h2 class="table-title">Spend by buyer</h2>
+      <div id="ops-usage" class="surface table"></div>
+      <h2 class="table-title">Services</h2>
+      <div id="ops-health" class="surface table"></div>
+      <h2 class="table-title">Recent events</h2>
+      <div id="ops-events" class="surface table"></div>
     </section>
   </main>
 </div>

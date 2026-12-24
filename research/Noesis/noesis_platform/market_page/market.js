@@ -367,6 +367,183 @@ function drawReputationChart() {
   canvas.setAttribute("aria-label", `${seller.provider_name} reputation across ${history.length} events, from ${formatScore(first.rho_before)} to ${formatScore(points.at(-1).score)}. Current state ${formatState(seller.state)}. See the event table for exact values.`);
 }
 
+// ############################################################################
+// Operations
+// ############################################################################
+
+// A service is late after missing several of its 5-second health checks.
+const STALE_HEALTH_MS = 30000;
+const SERVICE_LABELS = { gateway: "Gateway", order_api: "Order API" };
+const formatLatency = (value) =>
+  value === null ? "—" : `${formatCount(Math.round(value))} ms`;
+// Dollars arrive as exact decimal strings.
+const formatDollars = (value) => value === null ? "—" : `$${priceFormat.format(Number(value))}`;
+const formatOptionalTime = (value) => value === null ? "Never" : formatEventTime(value);
+const formatStatus = (value) => value.toLowerCase().replaceAll("_", " ");
+
+const PROVIDER_COLUMNS = [
+  ["Provider", (row) => row.provider_name],
+  ["Calls", (row) => formatCount(row.calls), true],
+  // Only the provider's own failures count against it.
+  ["Success", (row) => {
+    const graded = row.succeeded + row.timeouts + row.provider_errors;
+    return graded === 0 ? "—" : `${Number((100 * row.succeeded / graded).toFixed(1))}%`;
+  }, true],
+  ["Median latency", (row) => formatLatency(row.median_latency_ms), true],
+  ["Timeouts", (row) => formatCount(row.timeouts), true],
+  ["Provider errors", (row) => formatCount(row.provider_errors), true],
+  ["Other errors", (row) => formatCount(row.other_errors), true],
+  ["Wrong provider", (row) => formatCount(row.mismatched_attribution), true],
+  ["Unnamed provider", (row) => formatCount(row.missing_attribution), true],
+  ["Last call", (row) => formatOptionalTime(row.last_call_at)],
+];
+const USAGE_COLUMNS = [
+  ["Buyer", (row) => row.buyer_id ?? "Monitoring canaries"],
+  ["Requests", (row) => formatCount(row.requests), true],
+  ["Actual", (row) => formatDollars(row.actual_usd), true],
+  ["Held", (row) => formatDollars(row.held_usd), true],
+  ["Unknown charges", (row) => formatCount(row.unknown_charges), true],
+];
+const EVENT_COLUMNS = [
+  ["Time", (row) => formatEventTime(row.created_at)],
+  ["Event", (row) => {
+    // The page calls an ask a sell offer everywhere.
+    const name = row.event === "ask" ? "offer" : formatStatus(row.event);
+    return row.probe_id === null ? name : `canary ${name}`;
+  }],
+  ["Status", (row) => formatStatus(row.status)],
+  ["Buyer", (row) => row.buyer_id ?? "—"],
+  ["Bid", (row) => row.bid_order_id ?? "—"],
+  ["Offer", (row) => row.ask_order_id ?? "—"],
+  ["Round", (row) => row.round_id ?? "—"],
+  ["Contract", (row) => row.contract_id ?? "—"],
+  ["Request", (row) => row.request_id ?? "—"],
+  ["Held", (row) => formatDollars(row.reserved_usd), true],
+  ["Charged", (row) => formatDollars(row.actual_usd), true],
+];
+const TRACE_COLUMNS = [
+  ...EVENT_COLUMNS.slice(0, 3),
+  ["Reference", (row) => {
+    if (row.event === "bid") return `Bid ${row.bid_order_id}`;
+    if (row.event === "ask") return `Offer ${row.ask_order_id}`;
+    if (row.event === "round") return `Round ${row.round_id}`;
+    if (row.request_id !== null) return `Request ${row.request_id}`;
+    return `Contract ${row.contract_id}`;
+  }],
+  ["Contracted provider", (row) => row.pinned_provider ?? "—"],
+  ["Served by", (row) => row.actual_provider ?? "—"],
+  ["Latency", (row) => formatLatency(row.latency_ms), true],
+  ...EVENT_COLUMNS.slice(-2),
+];
+
+function findWarnings(pilot, total, committed) {
+  const warnings = [];
+  const { limits } = pilot;
+  if (total.overrun) {
+    warnings.push("A charge exceeded its per-call cap. New requests are stopped.");
+  } else if (total.requests >= limits.global_requests) {
+    warnings.push("The global request limit is reached. New requests are stopped.");
+  } else if (committed + Number(limits.call_usd) > Number(limits.global_usd)) {
+    warnings.push("The global spend cap is reached. New requests are stopped.");
+  } else if (committed >= 0.8 * Number(limits.global_usd)) {
+    warnings.push("At least 80% of the global spend cap is used or held.");
+  }
+  if (total.unknown_charges > 0) {
+    warnings.push(`Calls with no reported charge, held at the full per-call cap: ${formatCount(total.unknown_charges)}.`);
+  }
+  if (total.mismatches > 0) {
+    warnings.push(`Calls that did not confirm the contracted provider: ${formatCount(total.mismatches)}.`);
+  }
+  for (const service of Object.keys(SERVICE_LABELS)) {
+    const row = pilot.health.find((item) => item.service === service);
+    if (row === undefined || new Date(pilot.now) - new Date(row.last_ok_at) > STALE_HEALTH_MS) {
+      warnings.push(`${SERVICE_LABELS[service]} has no recent health check.`);
+    }
+  }
+  return warnings;
+}
+
+function renderWarnings(warnings) {
+  const target = byId("ops-warnings");
+  const texts = warnings.length ? warnings : ["No operational warnings."];
+  // Rewrite only on a change, so screen readers do not repeat the list.
+  if (JSON.stringify([...target.children].map((item) => item.textContent)) === JSON.stringify(texts)) return;
+  target.replaceChildren(...texts.map((text) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    item.classList.toggle("clear", warnings.length === 0);
+    return item;
+  }));
+}
+
+function renderTraceOptions(view) {
+  const select = byId("ops-contract");
+  const selected = select.value;
+  const options = view.contracts.map((row) => [
+    String(row.contract_id), `Contract ${row.contract_id} · ${row.buyer_account_id} · ${row.seller_id}`,
+  ]);
+  if (JSON.stringify([...select.options].map((option) => [option.value, option.text])) !== JSON.stringify(options)) {
+    select.replaceChildren(...options.map(([id, name]) => new Option(name, id)));
+    select.value = options.some(([id]) => id === selected) ? selected : (options[0]?.[0] ?? "");
+  }
+  select.disabled = options.length === 0;
+}
+
+function renderTrace(pilot) {
+  renderTable(byId("ops-trace"), TRACE_COLUMNS, pilot.trace,
+    "Select a contract to follow it from bid to response.");
+}
+
+function renderOperations(view, pilot) {
+  const { limits, market } = pilot;
+  const total = pilot.usage.find((row) => row.is_total === 1);
+  const committed = Number(total.actual_usd) + Number(total.held_usd);
+  renderWarnings(findWarnings(pilot, total, committed));
+  const texts = {
+    "ops-matched": formatCount(market.matched_n_tasks),
+    "ops-demand": formatCount(market.demand_n_tasks),
+    "ops-waiting": formatCount(market.waiting_n_tasks),
+    "ops-supply": formatCount(market.supply_n_tasks),
+    "ops-last-round": formatOptionalTime(market.last_cleared_at),
+    "ops-last-trade": market.last_trade_round_id === null ? "None"
+      : `${formatCount(market.last_matched_n_tasks)} tasks at ${formatPrice(market.last_price)}`,
+    "ops-contracts": pilot.contracts.length === 0 ? "None"
+      : pilot.contracts.map((row) => `${formatCount(row.count)} ${formatStatus(row.state)}`).join(" · "),
+    "ops-committed": formatDollars(committed),
+    "ops-cap": `used or held of the ${formatDollars(limits.global_usd)} cap.`,
+    "ops-actual": formatDollars(total.actual_usd),
+    "ops-held": formatDollars(total.held_usd),
+    "ops-requests": `${formatCount(total.requests)} of ${formatCount(limits.global_requests)}`,
+    "ops-traffic": limits.paid ? "Paid OpenRouter" : "Scripted, no real charges",
+    "ops-monitoring": !view.qos_enabled ? "Off"
+      : pilot.banks.length === 0 ? "On, no active canary bank"
+      : pilot.banks.map((row) => `Bank ${row.bank_version} (${formatCount(row.canaries)} canaries)`).join(" · "),
+  };
+  for (const [id, text] of Object.entries(texts)) byId(id).textContent = text;
+  const meter = byId("ops-spend-meter");
+  meter.max = Number(limits.global_usd);
+  meter.value = committed;
+  renderTable(byId("ops-providers"), PROVIDER_COLUMNS, pilot.providers, "No sellers have been registered.");
+  renderTable(byId("ops-usage"), USAGE_COLUMNS,
+    pilot.usage.filter((row) => row.is_total === 0), "No requests yet.");
+  renderTable(byId("ops-health"), [
+    ["Service", (row) => SERVICE_LABELS[row.service] ?? row.service],
+    ["Last successful check", (row) => formatEventTime(row.last_ok_at)],
+  ], pilot.health, "No service has reported a health check.");
+  renderTable(byId("ops-events"), EVENT_COLUMNS, pilot.events, "No events yet.");
+  renderTrace(pilot);
+}
+
+// Operators only: a buyer's page never asks for the ledger.
+async function refreshOperations(view, key) {
+  renderTraceOptions(view);
+  const contract = byId("ops-contract").value;
+  const pilot = await callApi(`/admin/pilot${contract ? `?contract_id=${contract}` : ""}`, key);
+  // Drop an answer for a signed-out key or a contract no longer selected.
+  if (key !== apiKey || contract !== byId("ops-contract").value) return;
+  renderOperations(view, pilot);
+}
+
 function canSend(contract) {
   return ["PENDING", "ACTIVE"].includes(contract.state) &&
     contract.buyer_tasks_started < contract.n_tasks;
@@ -536,6 +713,8 @@ async function refresh() {
     // Drop an answer that arrives after signing out.
     if (key !== apiKey) return;
     renderMarket(view);
+    if (view.account.kind === "operator") await refreshOperations(view, key);
+    if (key !== apiKey) return;
   } catch (error) {
     if (key !== apiKey) return;
     message = `Not up to date: ${error.message} Trying again.`;
@@ -625,7 +804,7 @@ function connectSignIn() {
     byId("market").hidden = false;
     byId("session").hidden = false;
     showScreen();
-    refreshTimer = setTimeout(refresh, REFRESH_MS);
+    refresh();
   });
   // Loading the page again drops the key and everything shown with it.
   byId("buyer-contract").addEventListener("change", renderBuyerRequest);
@@ -641,6 +820,7 @@ function connectSignIn() {
 }
 
 byId("reputation-seller").addEventListener("change", renderReputationHistory);
+byId("ops-contract").addEventListener("change", refresh);
 new ResizeObserver(drawReputationChart).observe(byId("reputation-chart"));
 connectSignIn();
 connectOrderForm(byId("bid-form"), "/bids", "Buy order", readBid);

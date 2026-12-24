@@ -208,6 +208,7 @@ def create_app(
         )
 
     app.include_router(rnogaapi.build_health_router())
+    app.include_router(rnogaapi.build_pilot_router())
     if provider is not None:
         app.include_router(rnogaapi.build_router())
     else:
