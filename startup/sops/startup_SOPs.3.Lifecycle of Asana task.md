@@ -80,7 +80,7 @@
 
 ## Sources
 
-- [`all.asana_process.how_to_guide.md`](/docs/work_organization/all.asana_process.how_to_guide.md):
+- [`all.asana_process.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.asana_process.how_to_guide.md):
   task titles, due dates, status reports, and milestones
-- [`asana.rules.md`](/.claude/skills/asana.rules.md): rules that agents use for task
+- [`asana.rules.md`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/asana.rules.md): rules that agents use for task
   names, status, and due dates

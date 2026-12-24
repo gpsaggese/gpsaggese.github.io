@@ -1,4 +1,4 @@
-# How to Send TODO Email
+ How to Send TODO Email
 
 ## Checklist (daily)
 
@@ -52,5 +52,5 @@ Alex
 
 ## Sources
 
-- [`all.todo_email.how_to_guide.md`](/docs/work_organization/all.todo_email.how_to_guide.md):
+- [`all.todo_email.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.todo_email.how_to_guide.md):
   when to send, ETAs, and examples

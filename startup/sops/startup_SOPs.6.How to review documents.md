@@ -17,5 +17,5 @@ tasks
 
 ## Sources
 
-- [`all.writing_docs.how_to_guide.md`](/docs/documentation_meta/all.writing_docs.how_to_guide.md):
+- [`all.writing_docs.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/documentation_meta/all.writing_docs.how_to_guide.md):
   how to write docs

@@ -11,8 +11,8 @@
 
 ## Sources
 
-- [`all.team_collaboration.how_to_guide.md`](/docs/work_organization/all.team_collaboration.how_to_guide.md#acknowledge-a-request-with-a-link):
+- [`all.team_collaboration.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.team_collaboration.how_to_guide.md#acknowledge-a-request-with-a-link):
   how to acknowledge a request with a link
-- [`all.organize_email.how_to_guide.md`](/docs/onboarding/all.organize_email.how_to_guide.md):
+- [`all.organize_email.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/onboarding/all.organize_email.how_to_guide.md):
   how to organize and filter email
-- [`asana.rules.md`](/.claude/skills/asana.rules.md): how agents draft the ack email
+- [`asana.rules.md`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/asana.rules.md): how agents draft the ack email

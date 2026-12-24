@@ -66,5 +66,5 @@ Thank you\!
 
 ## Sources
 
-- [`all.team_collaboration.how_to_guide.md`](/docs/work_organization/all.team_collaboration.how_to_guide.md#sync-ups):
+- [`all.team_collaboration.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.team_collaboration.how_to_guide.md#sync-ups):
   types of sync-ups

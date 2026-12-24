@@ -71,8 +71,8 @@ from planning to implementation, publication, and production
 
 ## Sources
 
-- [`all.use_github.how_to_guide.md`](/docs/work_organization/all.use_github.how_to_guide.md):
+- [`all.use_github.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.use_github.how_to_guide.md):
   issue and PR workflows
-- [`all.create_pr_with_claude_code.how_to_guide.md`](/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md):
+- [`all.create_pr_with_claude_code.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/tools/ai/all.create_pr_with_claude_code.how_to_guide.md):
   steps to create a PR with Claude Code
-- [`github.rules.md`](/.claude/skills/github.rules.md): GitHub rules for agents
+- [`github.rules.md`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/github.rules.md): GitHub rules for agents

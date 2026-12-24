@@ -19,5 +19,5 @@ tasks
 
 ## Sources
 
-- [`all.gdocs.how_to_guide.md`](/docs/documentation_meta/all.gdocs.how_to_guide.md):
+- [`all.gdocs.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/documentation_meta/all.gdocs.how_to_guide.md):
   conversion between Google Docs and markdown

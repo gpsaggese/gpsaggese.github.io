@@ -20,11 +20,11 @@ Status: incomplete
 
 ## Sources
 
-- [`asana.update_from_email`](/.claude/skills/asana.update_from_email/SKILL.md): read
+- [`asana.update_from_email`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/asana.update_from_email/SKILL.md): read
   the emails since the last update and plan the changes to the Asana tasks
-- [`asana.apply_tasks`](/.claude/skills/asana.apply_tasks/SKILL.md): apply an Asana
+- [`asana.apply_tasks`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/asana.apply_tasks/SKILL.md): apply an Asana
   plan one task at a time
-- [`email.reply`](/.claude/skills/email.reply/SKILL.md): reply to an email
-- [`email.prepare_draft`](/.claude/skills/email.prepare_draft/SKILL.md): prepare an
+- [`email.reply`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/email.reply/SKILL.md): reply to an email
+- [`email.prepare_draft`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/email.prepare_draft/SKILL.md): prepare an
   email draft
-- [`gws.use`](/.claude/skills/gws.use/SKILL.md): use the Google Workspace CLI
+- [`gws.use`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/gws.use/SKILL.md): use the Google Workspace CLI

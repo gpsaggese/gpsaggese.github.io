@@ -21,8 +21,8 @@ tasks
 
 ## Sources
 
-- [`all.asana_process.how_to_guide.md`](/docs/work_organization/all.asana_process.how_to_guide.md#track-leads):
+- [`all.asana_process.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.asana_process.how_to_guide.md#track-leads):
   how to post the emails of a lead
-- [`asana.update_from_email`](/.claude/skills/asana.update_from_email/SKILL.md):
+- [`asana.update_from_email`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/asana.update_from_email/SKILL.md):
   skill that plans the lead tasks from one email (`--email`) or from the intro
   emails (`--intro`)

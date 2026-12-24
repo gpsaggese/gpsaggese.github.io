@@ -36,7 +36,7 @@ Status: work in progress
 
 ## Sources
 
-- [`all.asana_process.how_to_guide.md`](/docs/work_organization/all.asana_process.how_to_guide.md#track-leads):
+- [`all.asana_process.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.asana_process.how_to_guide.md#track-leads):
   how to track a lead in Asana
-- [`all.send_emails_to_external_people.how_to_guide.md`](/docs/work_organization/all.send_emails_to_external_people.how_to_guide.md):
+- [`all.send_emails_to_external_people.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.send_emails_to_external_people.how_to_guide.md):
   how to send emails to external people

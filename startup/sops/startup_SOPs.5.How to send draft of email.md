@@ -33,8 +33,8 @@ Thank you\!
 
 ## Sources
 
-- [`all.send_emails_to_external_people.how_to_guide.md`](/docs/work_organization/all.send_emails_to_external_people.how_to_guide.md):
+- [`all.send_emails_to_external_people.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.send_emails_to_external_people.how_to_guide.md):
   how to get a draft reviewed before you send it
-- [`email.rules.md`](/.claude/skills/email.rules.md): email rules for agents
-- [`email.prepare_draft`](/.claude/skills/email.prepare_draft/SKILL.md): skill that
+- [`email.rules.md`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/email.rules.md): email rules for agents
+- [`email.prepare_draft`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/email.prepare_draft/SKILL.md): skill that
   prepares a draft
