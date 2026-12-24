@@ -13,8 +13,7 @@ import glob
 import logging
 import os
 import shlex
-import types
-from typing import List, Optional
+from typing import List
 
 import invoke
 
@@ -763,7 +762,6 @@ def build_namespace(
     tasks_file: str,
     task_lists: List[List[invoke.Task]],
     *,
-    module: Optional[types.ModuleType] = None,
     chapter_mode: str = "typst_aima",
 ) -> invoke.Collection:
     """
@@ -771,16 +769,12 @@ def build_namespace(
 
     :param tasks_file: path of the `tasks.py` of the dir
     :param task_lists: lists of tasks to expose, e.g., `[GENERAL_TASKS]`
-    :param module: module whose own tasks are kept in the namespace
     :param chapter_mode: default format of `gen_chapter`
     :return: namespace for `invoke`
     """
     _LOG.debug("tasks_file='%s'", tasks_file)
     # The `invoke.yaml` of each dir keeps the underscores in the task names.
-    if module is None:
-        namespace = invoke.Collection()
-    else:
-        namespace = invoke.Collection.from_module(module)
+    namespace = invoke.Collection()
     for tasks in task_lists:
         for curr_task in tasks:
             namespace.add_task(curr_task)

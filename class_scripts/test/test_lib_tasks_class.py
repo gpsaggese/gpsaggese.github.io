@@ -1,3 +1,4 @@
+import json
 import os
 
 import invoke
@@ -167,7 +168,7 @@ class Test_lib_tasks_class(hunitest.TestCase):
 
     def test7(self) -> None:
         """
-        Test that all the dirs with a `tasks.py` list their tasks.
+        Test that all the dirs with a `tasks.py` list only the course tasks.
         """
         # Prepare inputs.
         root_dir = hgit.get_client_root(super_module=True)
@@ -177,9 +178,16 @@ class Test_lib_tasks_class(hunitest.TestCase):
             if name.startswith(("book_", "data605", "msml610"))
             and os.path.exists(os.path.join(root_dir, name, "tasks.py"))
         ]
+        course_tasks = {
+            obj.name
+            for obj in vars(cslitacl).values()
+            if isinstance(obj, invoke.Task)
+        }
         # Run test and check outputs.
         self.assertEqual(len(dirs), 11)
         for dir_ in dirs:
-            cmd = f"cd {root_dir} && invoke -r {dir_} --list"
-            _, actual = hsystem.system_to_string(cmd)
+            cmd = f"cd {root_dir} && invoke -r {dir_} --list -F json"
+            _, output = hsystem.system_to_string(cmd)
+            actual = {task["name"] for task in json.loads(output)["tasks"]}
             self.assertIn("lint_md", actual)
+            self.assertEqual(actual - course_tasks, set())

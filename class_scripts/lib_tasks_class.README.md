@@ -30,7 +30,7 @@
   > invoke -R release_slides_all
   ```
 
-- In a dir other than `msml610`, `invoke` sees only the tasks of the dir
+- In a course or book dir, `invoke` sees only the tasks of the dir
   - Run the general tasks of the repo (e.g., `git_branch_create`) from the root
 
 ## Task Lists
