@@ -1,0 +1,7 @@
+# Run `make help` in this dir, or `make -C book_Agentic_AI help` from the root.
+
+GIT_ROOT := $(shell git rev-parse --show-toplevel)
+MK_DIR = $(GIT_ROOT)/class_scripts/makefiles
+
+include $(MK_DIR)/base.mk
+include $(MK_DIR)/lectures.mk

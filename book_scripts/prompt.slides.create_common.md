@@ -122,7 +122,7 @@
 - Run the notebook so that all the PNG files exist
   - The PNG files are saved in `figures/` of the notebook working directory
   - Copy them to `<DIR>/<BOOK>/lectures_source/figures/`, as
-    `msml610/tutorials/sync_figs.sh` does
+    `make -C msml610 sync_figs` does
 
 - Add the figures to the slides
   - Paste the markdown reference printed by `hmatplo.save_fig()`, a path

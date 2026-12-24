@@ -44,34 +44,33 @@ msml610/tutorials/L10_causal_discovery/test/test_docker_all.py::Test_docker::tes
 msml610/tutorials/L12_reinforcement_learning/test/test_docker_all.py::Test_docker::test_docker_build
 ```
 
-## docker_build_all.sh
+## `make docker_build_all`
 
 Batch build utility for all tutorial Docker images.
 
 - **Purpose**: Iterates through all tutorial directories under
   `msml610/tutorials/` and builds each one's Docker image by executing its
   `docker_build.sh` script.
-- **Resilient failure handling**: If one tutorial's build fails, the script
+- **Resilient failure handling**: If one tutorial's build fails, the target
   continues building the rest instead of stopping. A pass/fail summary is
   printed at the end showing which tutorials succeeded and which failed.
-- **Argument forwarding**: Any command-line arguments passed to this script
-  (e.g., `--no-cache`, `-v`) are forwarded to each individual `docker_build.sh`
-  call.
+- **Argument forwarding**: The options in `ARGS` (e.g., `--no-cache`, `-v`) are
+  forwarded to each individual `docker_build.sh` call.
 
 **Usage**:
 ```bash
-msml610/tutorials/docker_build_all.sh
-msml610/tutorials/docker_build_all.sh --no-cache
+> make -C msml610 docker_build_all
+> make -C msml610 docker_build_all ARGS=--no-cache
 ```
 
-## check_containers.sh
+## `make check_containers`
 
 Diagnostic utility for verifying Docker image and container status.
 
 - **Purpose**: Inspects each tutorial directory and reports on container status
   for both Apple `container` (native container runtime) and Docker.
 - **Output format**: Prints a table with columns:
-  - `TUTORIAL`: Tutorial directory name
+  - `TUTORIAL`: Tutorial directory path
   - `IMAGE`: Full Docker image name (sourced from each tutorial's
     `docker_name.sh`)
   - `APPLE_BUILT`: Whether image exists in Apple container storage
@@ -80,18 +79,19 @@ Diagnostic utility for verifying Docker image and container status.
   - `DOCKER_RUN`: Whether a container from that image is running (Docker)
 - **Isolated variable sourcing**: Uses subshell when sourcing `docker_name.sh`
   to avoid variable leakage across iterations.
+- **Other courses and books**: The same targets exist in every dir that includes
+  `class_scripts/makefiles/tutorials.mk`.
 - **Dual-runtime support**: Detects images/containers in both Apple's native
   container tooling and Docker, allowing inspection of tutorial containers
   across different container runtimes.
 
 **Usage**:
 ```bash
-msml610/tutorials/check_containers.sh
+> make -C msml610 check_containers
 ```
 
 **Example output**:
-```
-TUTORIAL                       IMAGE                                        APPLE_BUILT  APPLE_RUN    DOCKER_BUILT DOCKER_RUN
-L03_knowledge_representation   umd_classes2/msml610:L03_knowledge_representation  yes          no           yes          no
-L06_bayesian_networks          umd_classes2/msml610:L06_bayesian_networks   yes          no           yes          yes
+```text
+TUTORIAL                                        IMAGE                                   APPLE_BUILT  APPLE_RUN  DOCKER_BUILT  DOCKER_RUN
+msml610/tutorials/L06_bayesian_networks         gpsaggese/msml610_l06_bayesian_networks yes          no         yes           yes
 ```

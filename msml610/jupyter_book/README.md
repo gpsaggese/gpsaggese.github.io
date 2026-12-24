@@ -11,7 +11,7 @@
 
 - Create the dedicated virtual environment and install `jupyter-book` v2:
   ```bash
-  > ./create_venv.sh
+  > make -C .. jupyter_book_venv
   ```
 
 - Activate it in a new shell:

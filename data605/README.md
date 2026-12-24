@@ -70,6 +70,24 @@ deploying course materials
 - `lectures_Spring2025/`: Archived lecture PDFs from Spring 2025 semester
   - Historical reference materials
 
+# Commands
+
+- Run `make help` in this dir to list all the targets
+- The variables and more examples are in
+  [`class_scripts/makefiles/README.md`](/class_scripts/makefiles/README.md)
+
+| Command                            | Purpose                                           |
+| :--------------------------------- | :------------------------------------------------ |
+| `make slides_watch LID=01.1`       | Rebuild the slides of one lecture on every save   |
+| `make release_slides LID=01.1`     | Build and publish the slides of one lecture       |
+| `make release_slides_all`          | Publish all the slides, including unreleased ones |
+| `make commentary LID=01.1`         | Generate the slide commentary of one lecture      |
+| `make quizzes LECTURES='01*'`      | Generate the quizzes                              |
+| `make toc`                         | Update `all_tocs.md`                              |
+| `make docker_build_all`            | Build all the tutorial images                     |
+| `make test`, `make test_tutorials` | Run the tests                                     |
+| `make jupyter_book_serve`          | Preview the Jupyter Book                          |
+
 # Generating Course Syllabus and Table of Contents
 
 ## Overview
