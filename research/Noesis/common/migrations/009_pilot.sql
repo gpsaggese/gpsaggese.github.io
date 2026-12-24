@@ -63,5 +63,9 @@ CREATE TRIGGER pilot_ask AFTER INSERT ON asks
     FOR EACH ROW EXECUTE FUNCTION record_pilot_market_event();
 CREATE TRIGGER pilot_round AFTER INSERT ON rounds
     FOR EACH ROW EXECUTE FUNCTION record_pilot_market_event();
-CREATE TRIGGER pilot_contract AFTER INSERT OR UPDATE OF state ON contracts
+CREATE TRIGGER pilot_contract AFTER INSERT ON contracts
     FOR EACH ROW EXECUTE FUNCTION record_pilot_market_event();
+-- Every admission rewrites the state, so record only actual transitions.
+CREATE TRIGGER pilot_contract_state AFTER UPDATE OF state ON contracts
+    FOR EACH ROW WHEN (OLD.state IS DISTINCT FROM NEW.state)
+    EXECUTE FUNCTION record_pilot_market_event();

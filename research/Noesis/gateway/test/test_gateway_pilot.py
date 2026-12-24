@@ -370,12 +370,13 @@ class Test_gateway_pilot(hunitest.TestCase):
 
         async def check(pool: Any) -> None:
             async with rnteteut.running_gateway(_SCRIPT) as gw:
-                contract = await rnttgaful._clear_contract(gw, 1)
-                await gw.http.post(
-                    _PATH,
-                    headers=rnttgaful._headers(contract),
-                    json=rnttgaful._BODY,
-                )
+                contract = await rnttgaful._clear_contract(gw, 3)
+                for _ in range(2):
+                    await gw.http.post(
+                        _PATH,
+                        headers=rnttgaful._headers(contract),
+                        json=rnttgaful._BODY,
+                    )
                 for _ in range(60):
                     await gw.http.get("/health")
                     await rnogapil.record_event(pool, "round", "unmatched")
@@ -391,6 +392,13 @@ class Test_gateway_pilot(hunitest.TestCase):
                 }
                 self.assertEqual(counts["health", "gateway"], 1)
                 self.assertGreaterEqual(counts["round", "unmatched"], 60)
+                # Two admissions, one transition to ACTIVE.
+                states = [
+                    e["status"]
+                    for e in report["events"]
+                    if e["event"] == "contract" and e["contract_id"] == contract
+                ]
+                self.assertEqual(states, ["ACTIVE", "PENDING"])
                 self.assertTrue(
                     {"bid", "ask", "round", "contract", "request"}
                     <= {e["event"] for e in report["events"]}
