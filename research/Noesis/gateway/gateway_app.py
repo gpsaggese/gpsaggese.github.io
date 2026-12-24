@@ -33,6 +33,7 @@ import research.Noesis.common.noesis_settings as rnonoset
 import research.Noesis.gateway.gateway_api as rnogaapi
 import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
 import research.Noesis.noesis_platform.auction_service as rnnpauser
@@ -79,6 +80,12 @@ def create_app(
                 applied = await rnonodb.apply_migrations(pool)
                 seeded = await rnonosee.load_seed(pool, settings, environ)
                 _LOG.info("Startup: migrations=%s seed=%s", applied, seeded)
+                paid = isinstance(provider, rnogaope.OpenRouterProvider)
+                call_cap = await rnogapil.configure(
+                    pool, environ, settings.spend_cap_usd, paid=paid
+                )
+                if paid:
+                    provider.set_pilot_cap(call_cap)
                 # Validate the selected bank before admitting live traffic.
                 qos_config = rnoprqose.load_qos_config(
                     settings, provider, environ
@@ -143,6 +150,8 @@ def create_app(
                         pool, settings.auction_interval_seconds
                     )
                 )
+            service = "gateway" if provider is not None else "order_api"
+            await rnogapil.record_event(pool, service, "started")
             yield
         finally:
             # Allow the current probe/checker cycle to finish before closing I/O.
@@ -172,7 +181,14 @@ def create_app(
     ) -> JSONResponse:
         # One place turns auth/contract/admin errors into OpenAI-style errors,
         # like `platform_api.create_app()` does for `AssertionError`.
-        _ = request
+        if exc.code not in ("pilot_limit_exceeded", "buyer_limit_exceeded"):
+            await rnogapil.record_event(
+                request.app.state.pool,
+                "rejected",
+                exc.code,
+                buyer_id=getattr(request.state, "buyer_id", None),
+                contract_id=getattr(request.state, "contract_id", None),
+            )
         return rnogaapi.error_response(exc.http_status, exc.code, exc.message)
 
     @app.exception_handler(RequestValidationError)
@@ -180,7 +196,9 @@ def create_app(
         request: fastapi.Request, exc: RequestValidationError
     ) -> JSONResponse:
         # OpenAI-style 400 instead of FastAPI's default 422.
-        _ = request
+        await rnogapil.record_event(
+            request.app.state.pool, "rejected", "invalid_request"
+        )
         first = exc.errors()[0] if exc.errors() else {}
         where = ".".join(str(p) for p in first.get("loc", []) if p != "body")
         return rnogaapi.error_response(
@@ -220,7 +238,14 @@ def build_demo_gateway() -> fastapi.FastAPI:
     )
 
     return create_app(
-        rnonoset.load_settings(), FakeProvider({"groq": FakeBehavior("Groq")})
+        rnonoset.load_settings(
+            environ={
+                k: v
+                for k, v in os.environ.items()
+                if k != "NOESIS_SPEND_CAP_USD" or v
+            }
+        ),
+        FakeProvider({"groq": FakeBehavior("Groq")}),
     )
 
 

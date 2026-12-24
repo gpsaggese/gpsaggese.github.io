@@ -15,6 +15,7 @@ import research.Noesis.checker.checker_store as rnochsto
 import research.Noesis.common.test.noesis_test_utils as rnctnteut
 import research.Noesis.gateway.gateway_fake_provider as rnogafapr
 import research.Noesis.gateway.gateway_faults as rnogafau
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_request_log as rnogarelo
 import research.Noesis.gateway.gateway_routing as rnogarou
 import research.Noesis.prober.prober_runtime as rnoprrun
@@ -97,6 +98,9 @@ class Test_execute_probe(hunitest.TestCase):
                     new=mock.AsyncMock(return_value=_route()),
                 ),
                 mock.patch.object(
+                    rnogapil, "reserve", new=mock.AsyncMock(return_value=1)
+                ),
+                mock.patch.object(
                     rnogarelo,
                     "log_request",
                     new=mock.AsyncMock(return_value=101),
@@ -162,6 +166,9 @@ class Test_execute_probe(hunitest.TestCase):
                     rnogarou,
                     "resolve_internal_route",
                     new=mock.AsyncMock(return_value=_route()),
+                ),
+                mock.patch.object(
+                    rnogapil, "reserve", new=mock.AsyncMock(return_value=1)
                 ),
                 mock.patch.object(
                     rnogarelo,
@@ -256,7 +263,7 @@ class Test_run_due_probes(hunitest.TestCase):
 
         cycle = asyncio.run(_body())
         self.assertEqual(cycle.executions, (successful,))
-        self.assertEqual(cycle.errors, ("probe 7: boom",))
+        self.assertEqual(cycle.errors, ("probe 7: RuntimeError",))
 
     def test2(self) -> None:
         """
@@ -264,6 +271,7 @@ class Test_run_due_probes(hunitest.TestCase):
         """
 
         async def _body(pool) -> None:
+            await rnogapil.configure(pool, {}, 50, paid=False)
             await rnctnteut.add_account(pool, "buyer_1", "buyer", "buyer-key")
             await rnctnteut.add_seller(pool, "seller_1", "groq", "Groq")
             contract_id = await rnctnteut.add_contract(
@@ -331,6 +339,7 @@ class Test_run_due_probes(hunitest.TestCase):
         """
 
         async def _body(pool) -> None:
+            await rnogapil.configure(pool, {}, 50, paid=False)
             await rnctnteut.add_account(pool, "buyer_1", "buyer", "buyer-key")
             await rnctnteut.add_seller(pool, "seller_1", "groq", "Groq")
             # Newest IDs have the oldest due times, ensuring global order is

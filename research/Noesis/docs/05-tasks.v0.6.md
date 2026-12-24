@@ -786,7 +786,7 @@
 
 - [x] PR_S9b: Connect the OpenRouter supply adapter to the shared order service (#1241).
 - [x] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path (#1244).
-- [ ] PR_S1b: Add structured operational logs and enforce pilot spend limits.
+- [x] PR_S1b: Add structured operational logs and enforce pilot spend limits (#1245).
 - [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
 - [ ] PR_P2: Deploy the approved Compose revision to DigitalOcean and validate.
 - [ ] T4.4: Run a budgeted live OpenRouter buyer pilot, then calibrate QoS and
@@ -851,6 +851,19 @@
   reservations, and reconcile actual provider usage. Stop paid work when the
   approved cap is reached. Do not log keys or tokens used for authentication;
   apply an agreed content retention/consent policy before real student traffic.
+- **Implementation (#1245)**: use a single PostgreSQL pilot policy and a
+  durable event ledger. Lock the policy row during reservation, checking the
+  global and buyer limits in the same transaction as contract admission.
+  Canaries use global limits only. Release the lock before provider I/O.
+  Reconcile reported usage in the request-log transaction. Keep the full
+  reservation for missing charges or interrupted work. Stop if a reported
+  charge exceeds the approved per-call bound.
+- **Observability**: record order, auction and contract transitions with
+  database triggers, plus service health, rejection and provider outcomes.
+  Expose aggregate counts and committed spend to operators. Keep raw content
+  out of lifecycle events and omit buyer text from new request records.
+  Keep one health row per service and leave unmatched idle rounds out of the
+  recent-event feed, so polling cannot bury a trade.
 - **Test**: success, timeout, error, rejected admission, attribution mismatch,
   restart and budget exhaustion each yield the expected protected log records.
 

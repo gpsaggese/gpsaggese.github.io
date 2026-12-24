@@ -21,6 +21,7 @@ import psycopg
 import psycopg_pool
 
 import helpers.hunit_test as hunitest
+
 import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.noesis_seed as rnonosee
 import research.Noesis.common.noesis_settings as rnonoset
@@ -78,7 +79,7 @@ def run_with_clean_db(
             await rnonodb.apply_migrations(pool)
             async with pool.connection() as conn:
                 await conn.execute(
-                    "TRUNCATE accounts, sellers, rounds, canaries,"
+                    "TRUNCATE pilot_events, pilot_policy, accounts, sellers, rounds, canaries,"
                     " canary_calibration_runs, monitoring_runs CASCADE"
                 )
             return await body(pool)
@@ -94,6 +95,7 @@ async def fetch_all(
     """
     Run `query` and return all rows.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(query, params or None)
         rows = await cursor.fetchall()
@@ -109,6 +111,7 @@ async def add_account(
     """
     Insert an account whose key is `api_key`.
     """
+
     async with pool.connection() as conn:
         await conn.execute(
             "INSERT INTO accounts (account_id, kind, api_key_hash) "
@@ -151,6 +154,7 @@ async def add_contract(
 
     :return: the new `contract_id`
     """
+
     async with pool.connection() as conn, conn.transaction():
         cursor = await conn.execute(
             "INSERT INTO rounds (tier) VALUES ('standard') RETURNING round_id"

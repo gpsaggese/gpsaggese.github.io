@@ -75,6 +75,36 @@ With `NOESIS_QOS_MODE=off`, the last recorded outcome closes a fully consumed
 auction contract. An outstanding request keeps it active. With monitoring
 enabled, the checker controls closure and records its own verdict.
 
+## Pilot limits
+
+The gateway enforces request and spend limits shared by all its workers and
+kept across restarts. Scripted runs have defaults. With
+`NOESIS_GATEWAY_FACTORY=build_default_app` the gateway refuses to start until
+the private `.env` sets all five:
+
+| Variable | Limits |
+| :-- | :-- |
+| `NOESIS_SPEND_CAP_USD` | Total provider spend |
+| `NOESIS_PILOT_MAX_REQUESTS` | Total requests, canaries included |
+| `NOESIS_PILOT_BUYER_CAP_USD` | Spend per buyer |
+| `NOESIS_PILOT_BUYER_MAX_REQUESTS` | Requests per buyer |
+| `NOESIS_PILOT_CALL_CAP_USD` | Amount held for each call until its charge is known |
+
+- The first start stores the limits. A later start with different values fails;
+  use a fresh Compose project for a new pilot
+- A call whose charge is never reported keeps its full hold. Compare it with the
+  OpenRouter activity page; do not edit the ledger
+- The per-call cap also limits which providers OpenRouter may use. If every call
+  fails with no eligible provider, the cap is below their list price
+- The calibration CLI does not use these limits
+
+Read the limits, held and actual spend, and recent events as the operator:
+
+```bash
+curl -fsS http://localhost:8001/admin/pilot \
+  -H "Authorization: Bearer ${NOESIS_OPERATOR_KEY}"
+```
+
 ## Automatic OpenRouter supply
 
 The order service defaults to manual offers. For automatic supply, set

@@ -23,6 +23,7 @@
 | `gateway_fake_provider.py` | `FakeProvider`: scripted latency, failures, and answers for tests    | Providers |
 | `gateway_faults.py`        | Demo fault injection: per-seller slowdown and model swap             | Faults    |
 | `gateway_openrouter.py`    | `OpenRouterProvider`: pinned upstream, no fallbacks, real cost; blame rules | Providers |
+| `gateway_pilot.py`         | Pilot request and spend limits, charge reservations, event ledger    | Limits    |
 | `gateway_providers.py`     | `Provider` interface, `ProviderCall` / `ProviderResult`, statuses    | Providers |
 | `gateway_request_log.py`   | One `requests` row per provider call; attribution check              | Logging   |
 | `gateway_routing.py`       | API key -> account; contract -> seller -> provider                   | Routing   |
@@ -45,9 +46,11 @@
 flowchart LR
     app[gateway_app] --> api[gateway_api]
     app --> db[common/noesis_db] & seed[common/noesis_seed] & settings[common/noesis_settings] & openrouter[gateway_openrouter]
-    api --> routing[gateway_routing] & request_log[gateway_request_log] & faults[gateway_faults] & admin[gateway_admin]
+    api --> routing[gateway_routing] & request_log[gateway_request_log] & faults[gateway_faults] & admin[gateway_admin] & pilot[gateway_pilot]
+    app --> pilot
     routing --> seed
-    request_log --> routing & providers[gateway_providers]
+    request_log --> routing & providers[gateway_providers] & pilot
+    pilot --> routing
     faults --> providers
     openrouter --> providers
     fake[gateway_fake_provider] --> providers
