@@ -785,7 +785,7 @@
 ### Solution
 
 - [x] PR_S9b: Connect the OpenRouter supply adapter to the shared order service (#1241).
-- [ ] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path.
+- [x] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path (#1244).
 - [ ] PR_S1b: Add structured operational logs and enforce pilot spend limits.
 - [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
 - [ ] PR_P2: Deploy the approved Compose revision to DigitalOcean and validate.
@@ -830,6 +830,14 @@
   request; a second buyer cannot consume the contract. Capacity is enforced and
   restart does not duplicate orders or admission. QoS disabled is a supported
   path, with no phantom verdict or reputation updates.
+
+- **Result**: PR #1244 is open in stack #1242. With QoS off, the local Compose
+  pilot admitted four scripted completions, including the browser-generated
+  SDK example. Restart after two preserved the original bid and capacity.
+  A second buyer received HTTP 404 and the fifth request received HTTP 409.
+  The contract closed with four successes, no verdict and no score change.
+  PostgreSQL tests covered failed outcomes and delayed responses. The full
+  suite passed 973 tests with 10 skipped. No paid requests were made.
 
 ## PR_S1b: Logging, Attribution and Pilot Spend
 
