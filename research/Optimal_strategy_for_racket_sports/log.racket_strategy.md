@@ -30,6 +30,30 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2026-12-24: Sensitivity to the Bounce (#1235)
+
+- **Issue**: [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235),
+  whether "aim for the middle" survives if player 1 can play the return after its
+  bounce, and if player 2 hits it from near the baseline
+- **What was done**:
+  - `notebooks/racket_sports_09_bounce_sensitivity.ipynb`, its paired `.py`, and
+    its utils, with tests; the default model and notebooks 01 to 07 do not change,
+    and without the bounce the maps are exactly those of notebook 01
+  - The sources of the realistic values, and what is an assumption, are in Cell
+    1.3 of the notebook
+- **Result**: at realistic values the middle is not among the best targets in
+  either sport, for any of the 9 deuce serves, except where every target ties at
+  about 0 (pickleball, `v_p` = 5 m/s, all of the time to the second bounce)
+  - With half of the time to the second bounce, `v_p` = 1.5 m/s, and both
+    additions, the center has a median `P(winner)` of 0.45 in tennis and 0.31 in
+    pickleball, against 1.00 and 0.97 for the best target
+  - The best target is cross-court: about half way to the sideline in tennis,
+    about 1 m inside it in pickleball
+  - The bounce matters more than the contact point, which alone changes tennis very
+    little, but the 2 reinforce each other
+- **Next**: GP decides whether the bounce goes into the default model; the
+  multi-shot model (#1232) waits for that
+
 ## 2026-11-21: Threshold of `a` for Speed vs Accuracy (#984)
 
 - **Issue**: [#984](https://github.com/gpsaggese/gpsaggese.github.io/issues/984),

@@ -425,6 +425,17 @@
     - Decision (2026-11-21): the seeds run only for the tennis maps of the 4
       shapes (6,656 maps); the variants of the base (the spread at `v0` and
       `v_p`) keep the bound of the cells in tennis
+  - [-] [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235):
+        sensitivity study of the bounce: whether "aim for the middle" survives if
+        player 1 can play the return after its bounce, and if player 2 hits it
+        from near the baseline; notebook 09, the default model does not change
+    - Decision (2026-12-23): "the middle" is the 2 grid cells that touch the
+      center of the half, reported next to the exact center and to the best
+      target on the center line at any depth
+    - Decision (2026-12-23): the headline uses the time to the second bounce of
+      each sample, an upper bound on player 1's reach, and half of it; the sweep
+      of a fixed time is the sensitivity analysis
+    - Open: whether the bounce goes into the default model is a decision for GP
   - [ ] [#786](https://github.com/gpsaggese/gpsaggese.github.io/issues/786):
         model the spread as a function of player 2's movement
   - [x] [#714](https://github.com/gpsaggese/gpsaggese.github.io/issues/714):
