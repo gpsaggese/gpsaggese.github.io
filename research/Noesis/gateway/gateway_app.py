@@ -83,6 +83,7 @@ def create_app(
                 qos_config = rnoprqose.load_qos_config(
                     settings, provider, environ
                 )
+                app.state.close_on_fulfillment = qos_config is None
                 if qos_config is not None:
                     await rnoprqose.prepare_bank(pool, qos_config)
                     qos_task = asyncio.create_task(
@@ -97,6 +98,12 @@ def create_app(
             app.state.pool = pool
             app.state.provider = provider
             app.state.settings = settings
+            app.state.gateway_url = environ.get(
+                "NOESIS_GATEWAY_URL", "http://127.0.0.1:8001/v1"
+            )
+            app.state.qos_enabled = (
+                environ.get("NOESIS_QOS_MODE", "off") != "off"
+            )
             # Only the order service owns the auction clock.
             if provider is None:
                 mode = environ.get("NOESIS_SUPPLY_MODE", "off")

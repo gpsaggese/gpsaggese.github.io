@@ -17,6 +17,7 @@ import research.Noesis.gateway.gateway_api as rnogaapi
 import dataclasses
 import logging
 import math
+import secrets
 import time
 from typing import Any, Dict, List, Optional
 
@@ -27,6 +28,7 @@ import pydantic
 from fastapi import Header
 from fastapi.responses import JSONResponse
 
+import research.Noesis.common.noesis_seed as rnonosee
 import research.Noesis.gateway.gateway_admin as rnogaadm
 import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_providers as rnogapro
@@ -78,6 +80,13 @@ class ChatCompletionRequest(pydantic.BaseModel):
     max_tokens: Optional[int] = pydantic.Field(default=None, gt=0)
     temperature: Optional[float] = pydantic.Field(default=None, ge=0, le=2)
     stream: bool = False
+
+
+class BuyerAccountRequest(pydantic.BaseModel):
+    """A distinct account for one pilot participant."""
+
+    model_config = pydantic.ConfigDict(extra="forbid")
+    account_id: str = pydantic.Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 
 
 class DevContractRequest(pydantic.BaseModel):
@@ -311,7 +320,12 @@ def build_router() -> fastapi.APIRouter:
         )
         # Log every call, success or failure: the checker grades from these.
         request_id = await rnogarelo.log_request(
-            state.pool, route, call, result, fault_injected=injected
+            state.pool,
+            route,
+            call,
+            result,
+            fault_injected=injected,
+            close_on_fulfillment=state.close_on_fulfillment,
         )
         headers = {
             "X-Noesis-Request-Id": str(request_id),
@@ -346,6 +360,32 @@ def build_router() -> fastapi.APIRouter:
             "owned_by": "noesis",
         }
         return JSONResponse(content={"object": "list", "data": [model]})
+
+    @router.post("/admin/buyers", status_code=201)
+    async def create_buyer(
+        request: fastapi.Request,
+        body: BuyerAccountRequest,
+        authorization: Optional[str] = Header(None),
+    ) -> JSONResponse:
+        """Issue a buyer key once, without replacing an existing account."""
+        await _require_operator(request, authorization)
+        key = secrets.token_urlsafe(32)
+        async with request.app.state.pool.connection() as conn:
+            cursor = await conn.execute(
+                "INSERT INTO accounts (account_id, kind, api_key_hash)"
+                " VALUES (%s, 'buyer', %s) ON CONFLICT (account_id) DO NOTHING"
+                " RETURNING account_id",
+                (body.account_id, rnonosee.hash_api_key(key)),
+            )
+            if await cursor.fetchone() is None:
+                return error_response(
+                    409, "account_exists", "Account already exists"
+                )
+        return JSONResponse(
+            {"account_id": body.account_id, "api_key": key},
+            status_code=201,
+            headers={"Cache-Control": "no-store"},
+        )
 
     @router.post("/admin/dev-contract", status_code=201)
     async def dev_contract(

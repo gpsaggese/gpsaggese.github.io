@@ -104,6 +104,9 @@ class ContractView(pydantic.BaseModel):
     seller_id: str
     n_tasks: int
     buyer_tasks_started: int
+    buyer_tasks_finished: int
+    buyer_tasks_succeeded: int
+    model_id: str
     c_level: str
     l_max: float
     r_min: float
@@ -178,6 +181,8 @@ class MarketView(pydantic.BaseModel):
     seller_ids: Optional[List[str]]
     rounds: List[RoundView]
     contracts: List[ContractView]
+    gateway_url: str
+    qos_enabled: bool
     reputation: Optional[ReputationView] = None
     # Longest a table can be: one with this many rows may have been cut.
     max_rows: int = _MAX_ROWS
@@ -241,13 +246,19 @@ async def _read_reputation(conn: psycopg.AsyncConnection) -> ReputationView:
 
 
 async def read_market(
-    conn: psycopg.AsyncConnection, account: rnogarou.Account
+    conn: psycopg.AsyncConnection,
+    account: rnogarou.Account,
+    *,
+    gateway_url: str,
+    qos_enabled: bool,
 ) -> MarketView:
     """
     Read the newest orders, rounds, and contracts that `account` may see.
 
     :param conn: open connection
     :param account: authenticated buyer or operator
+    :param gateway_url: public SDK base URL
+    :param qos_enabled: whether the gateway is configured for monitoring
     :return: the caller's view, each table newest first
     """
     _LOG.debug(hprint.to_str("account"))
@@ -267,11 +278,16 @@ async def read_market(
         ContractView,
         "SELECT c.contract_id, c.bid_order_id, c.round_id, c.buyer_account_id, c.seller_id,"
         " c.n_tasks, c.c_level, c.l_max, c.r_min, c.price, c.state,"
-        " c.buyer_tasks_started, v.verdict AS qos_verdict,"
+        " c.buyer_tasks_started, s.model_id, delivery.finished AS buyer_tasks_finished,"
+        " delivery.succeeded AS buyer_tasks_succeeded, v.verdict AS qos_verdict,"
         " v.r_lat AS qos_latency_rate, v.q AS qos_quality_rate,"
         " v.n AS qos_n_requests, v.n_canary AS qos_n_canaries,"
         " v.bank_version AS qos_bank_version, v.reason AS qos_reason"
-        " FROM contracts c LEFT JOIN contract_verdicts v"
+        " FROM contracts c JOIN sellers s ON s.seller_id = c.seller_id"
+        " CROSS JOIN LATERAL (SELECT count(*) AS finished,"
+        " count(*) FILTER (WHERE status = 'ok') AS succeeded"
+        " FROM requests WHERE contract_id = c.contract_id AND NOT is_canary) delivery"
+        " LEFT JOIN contract_verdicts v"
         " ON c.contract_id = v.contract_id"
         " WHERE %s OR c.buyer_account_id = %s"
         " ORDER BY c.contract_id DESC LIMIT %s",
@@ -313,6 +329,8 @@ async def read_market(
         seller_ids=seller_ids,
         rounds=rounds,
         contracts=contracts,
+        gateway_url=gateway_url,
+        qos_enabled=qos_enabled,
         reputation=reputation,
     )
     return view
@@ -354,7 +372,12 @@ def build_router() -> fastapi.APIRouter:
             await conn.execute(
                 "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
             )
-            view = await read_market(conn, account)
+            view = await read_market(
+                conn,
+                account,
+                gateway_url=request.app.state.gateway_url,
+                qos_enabled=request.app.state.qos_enabled,
+            )
         return view
 
     return router

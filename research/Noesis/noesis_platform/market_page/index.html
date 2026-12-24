@@ -180,6 +180,19 @@
     <section data-screen="contracts" hidden>
       <h1 id="contracts-title">Your contracts.</h1>
       <p class="summary">Each match becomes one contract with one provider at the clearing price.</p>
+      <div id="buyer-delivery" class="surface padded" hidden>
+        <label class="field">
+          <span>Contract</span>
+          <select id="buyer-contract"></select>
+        </label>
+        <p id="delivery-progress"></p>
+        <div id="buyer-example">
+          <p>Install the OpenAI Python package and set <code>NOESIS_BUYER_KEY</code> in your environment. Each request uses one task, even if the provider fails.</p>
+          <pre id="buyer-code" tabindex="0" aria-label="Python request example"></pre>
+          <button type="button" class="primary" id="copy-request">Copy Python example</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+      </div>
       <div id="contracts" class="surface table"></div>
     </section>
 

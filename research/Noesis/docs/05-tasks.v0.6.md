@@ -820,6 +820,12 @@
   Separate consumed capacity and provider-call success from the checker verdict
   so completed fulfillment remains visible and can close with QoS disabled.
   Preserve the existing admission reservation and ownership checks.
+- **Implementation (#1243)**: the gateway issues a one-time key for each new
+  buyer. The market page shows the bid that matched, remaining tasks and
+  recorded outcomes, with a contract-specific SDK example. With QoS off, the
+  final request log transaction closes a fully accounted auction contract.
+  With QoS enabled, the checker owns closure. A failed provider call consumes
+  its reservation. An unrecorded outcome stays visible as outstanding.
 - **Test**: one seeded buyer gets a real-shaped response for every admitted
   request; a second buyer cannot consume the contract. Capacity is enforced and
   restart does not duplicate orders or admission. QoS disabled is a supported
