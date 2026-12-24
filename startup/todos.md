@@ -26,10 +26,14 @@ to_github.py -i /.claude/skills/asana.update_from_email/SKILL.md
 TypeError: 'str' object is not callable
 ```
 
-### Use the index on 2-3 digits
+### [ ] Use the index on 2-3 digits
 
 "startup/sops/startup_SOPs.0.How to send TODO email.md"
 
 ->
 
 "startup/sops/startup_SOPs.00.How to send TODO email.md"
+
+### [ ] --upload should not need --no_confirm
+
+sync_startup_SOPs.sh --action "upload" --no_confirm

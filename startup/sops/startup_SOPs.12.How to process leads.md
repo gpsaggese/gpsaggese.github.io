@@ -23,6 +23,7 @@ Status: work in progress
   - The ideas to collaborate
   - The agenda of the next meeting
   - A scheduling link
+- Format the email as in the tab _"How to send draft of email"_
 
 ## Task Tracking
 

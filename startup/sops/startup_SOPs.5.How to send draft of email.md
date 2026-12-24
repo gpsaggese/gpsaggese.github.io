@@ -20,6 +20,53 @@ Thank you\!
   4. Long-term moat
   5. Attachments
 
+## Follow-up After a Conversation
+
+- When you send an email after a meeting or a call, use this format
+- [ ] Format the draft with this Claude prompt
+```
+Format my draft as a follow-up email, with these parts in this order:
+- Greeting, then thanks and why the conversation helped
+- `Key Takeaways`: one line per point, as `<Topic>: <takeaway>`
+- `Next Steps on Our Side`: what we will do
+- `Next Steps from Your Side`: what we ask of them
+- Short thanks and sign-off
+Use only the facts in my draft. If a part has no content, ask me.
+
+Draft:
+<draft or meeting notes>
+```
+
+- Example
+```
+Hi <Name>,
+
+Thank you for taking the time to talk with us on Friday. It was really helpful to hear how instructors work with teams and where teams get stuck.
+
+**Key Takeaways**
+- Finding people: Teams do all of the finding themselves, mostly on LinkedIn, while
+  instructors focus on bias, value proposition and customer segment.
+- Volume: Getting about 20 interviews means reaching out to many times that number of
+  people, which is where teams struggle most.
+- Automated outreach: Your question about whether people notice automated outreach
+  and decline is a fair one. We don't have results yet.
+
+**Next Steps on Our Side**
+- We've reached out to <Contact> and will talk with them about their customer
+  discovery process.
+- We'll onboard any April teams you connect us with before the program starts.
+
+**Next Steps from Your Side**
+- Introductions to a few April cohort teams who are interested in trying <Product>.
+- Introductions to past I-Corps teams who would be willing to talk with us about
+  their experience, like <Contact>.
+
+Thanks again for your help, and happy holidays!
+
+Best regards,
+<Your name>
+```
+
 ## Send
 
 - [ ] CC the team before you send, unless permitted otherwise
