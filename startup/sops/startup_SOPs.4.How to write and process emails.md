@@ -1,4 +1,4 @@
-# How to Send Draft of Email
+# How to Write and Process Emails
 
 ## Write
 
@@ -72,11 +72,20 @@ Best regards,
 - [ ] CC the team before you send, unless permitted otherwise
 - [ ] Check the addresses, the salutation, and the Google Drive permissions
 - [ ] After you send, add the Asana task (see the tab
-      _"Lifecycle of Asana task"_)
+      _"How to manage an Asana task"_)
 - In a reply to an intro, thank the introducer and move them to Bcc
 - For outreach to your own network:
   - Set a goal for each intro
   - Get a team review of the text
+
+## Process an Email
+
+- [ ] File or update the Asana task
+- [ ] Create the follow-up tasks
+- [ ] Send the Asana task link to the team only (e.g., "Filed: \<link\>"). Do not
+      send it to external people
+- [ ] For a new contact or link, write in the task what it gives (e.g., funding,
+      network) and whom to contact
 
 ## Sources
 
@@ -85,3 +94,8 @@ Best regards,
 - [`email.rules.md`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/email.rules.md): email rules for agents
 - [`email.prepare_draft`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/email.prepare_draft/SKILL.md): skill that
   prepares a draft
+- [`all.team_collaboration.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.team_collaboration.how_to_guide.md#acknowledge-a-request-with-a-link):
+  how to acknowledge a request with a link
+- [`all.organize_email.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/onboarding/all.organize_email.how_to_guide.md):
+  how to organize and filter email
+- [`asana.rules.md`](https://github.com/gpsaggese/helpers/blob/master/.claude/skills/asana.rules.md): how agents draft the ack email

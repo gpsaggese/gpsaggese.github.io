@@ -1,4 +1,4 @@
-# Lifecycle of Asana Task
+# How to Manage an Asana Task
 
 ## Principles
 
@@ -25,7 +25,8 @@
 
 ## Email Tasks (inbound and Outbound)
 
-- Outbound email: always CC the team before you send, unless permitted otherwise
+- Outbound email: follow "Send" in the tab
+  _"How to write and process emails"_
 - [ ] Add an Asana task (for outbound email, after you send it)
 - [ ] Name the task with the rule in "Create a Task"
 - [ ] Several entities: create one task for each lead

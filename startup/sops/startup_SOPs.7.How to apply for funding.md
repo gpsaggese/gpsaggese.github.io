@@ -1,8 +1,10 @@
-# How to Apply for Grants
+# How to Apply for Funding
 
 Status: incomplete. The team has to discuss this procedure in a sync, including a
 low-code way to automate it
 Goal: rank → select → apply → win
+
+- Use this procedure for grants, credits, and accelerators
 
 ## Checklist
 
@@ -20,6 +22,17 @@ Goal: rank → select → apply → win
 - [ ] Get a review of the application from a senior team member
 - [ ] Apply
 - [ ] Set the status and the date in the tracker
+
+## Credits
+
+- [ ] Follow "Checklist", with the credits list
+- E.g., AWS Activate, Microsoft for Startups, NVIDIA Inception
+
+## Accelerators
+
+- [ ] Follow "Checklist"
+- [ ] Check the dates of the cohorts
+- [ ] Compare the dilutive and the non-dilutive options
 
 ## Targets and Tracking
 

@@ -12,12 +12,10 @@
 - [ ] Move the due date of the Asana task to the meeting date
 - Keep the link to the Google Doc, so that everything is in one place
 
-## Invitation Email (3 Lines)
+## Invitation Email
 
-Great to meet you
-I want to talk to you about \<this\>. It's important for you because of \<...\>
-Here is my link
-Thank you\!
+- Send the 3-line email in the tab
+  _"How to write and process emails"_
 
 ## Meeting Tracker
 
@@ -55,16 +53,6 @@ Thank you\!
 - [ ] File the follow-up tasks
 - [ ] Close the task
 
-## Team Sync
-
-- Hold 2 syncs per week, of 30-45 minutes
-- Skip a sync if there is no topic
-
 ## Open Items
 
 - [ ] Create the team Calendly. Open question: is a paid license necessary?
-
-## Sources
-
-- [`all.team_collaboration.how_to_guide.md`](https://github.com/gpsaggese/helpers/blob/master/docs/work_organization/all.team_collaboration.how_to_guide.md#sync-ups):
-  types of sync-ups

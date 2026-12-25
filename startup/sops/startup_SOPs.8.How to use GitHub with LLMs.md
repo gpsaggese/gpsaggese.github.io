@@ -1,4 +1,4 @@
-# Access GitHub with LLMs
+# How to Use GitHub with LLMs
 
 Access is not authorization. Agents start read-only. Humans approve every transition
 from planning to implementation, publication, and production
