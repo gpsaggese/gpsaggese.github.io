@@ -255,6 +255,34 @@ def build_health_router() -> fastapi.APIRouter:
     return router
 
 
+def build_pilot_router() -> fastapi.APIRouter:
+    """
+    Build the operator-only `GET /admin/pilot` route.
+
+    Both apps serve it: the market page can only call its own server.
+    """
+    router = fastapi.APIRouter()
+
+    @router.get("/admin/pilot")
+    async def pilot_report(
+        request: fastapi.Request,
+        response: fastapi.Response,
+        contract_id: Optional[int] = fastapi.Query(None, ge=1, le=2**63 - 1),
+        authorization: Optional[str] = Header(None),
+    ) -> Dict[str, Any]:
+        """
+        Return protected market totals, spend, provider delivery and the trace
+        of one contract.
+        """
+        await _require_operator(request, authorization)
+        response.headers["Cache-Control"] = "no-store"
+        return await rnogapil.report(
+            request.app.state.pool, contract_id=contract_id
+        )
+
+    return router
+
+
 def build_router() -> fastapi.APIRouter:
     """
     Build the gateway's routes.
@@ -387,19 +415,6 @@ def build_router() -> fastapi.APIRouter:
             "owned_by": "noesis",
         }
         return JSONResponse(content={"object": "list", "data": [model]})
-
-    @router.get("/admin/pilot")
-    async def pilot_report(
-        request: fastapi.Request,
-        response: fastapi.Response,
-        authorization: Optional[str] = Header(None),
-    ) -> Dict[str, Any]:
-        """
-        Return protected operational counts, spend and recent event IDs.
-        """
-        await _require_operator(request, authorization)
-        response.headers["Cache-Control"] = "no-store"
-        return await rnogapil.report(request.app.state.pool)
 
     @router.post("/admin/buyers", status_code=201)
     async def create_buyer(

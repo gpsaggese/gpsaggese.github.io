@@ -98,7 +98,8 @@ the private `.env` sets all five:
   fails with no eligible provider, the cap is below their list price
 - The calibration CLI does not use these limits
 
-Read the limits, held and actual spend, and recent events as the operator:
+Sign in to the market page as the operator and open **Operations**, or read the
+same data directly:
 
 ```bash
 curl -fsS http://localhost:8001/admin/pilot \

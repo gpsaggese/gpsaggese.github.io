@@ -787,7 +787,7 @@
 - [x] PR_S9b: Connect the OpenRouter supply adapter to the shared order service (#1241).
 - [x] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path (#1244).
 - [x] PR_S1b: Add structured operational logs and enforce pilot spend limits (#1246).
-- [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
+- [x] T4.2b: Extend the operator dashboard with market/gateway health metrics (#1248).
 - [ ] PR_P2: Deploy the approved Compose revision to DigitalOcean and validate.
 - [ ] T4.4: Run a budgeted live OpenRouter buyer pilot, then calibrate QoS and
   repeat under measured-delivery conditions.
