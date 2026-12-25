@@ -7,7 +7,12 @@ deploying course materials
 # Commands
 
 - Run `invoke --list` in this dir to list all the tasks
-- From the root of the repo, use `invoke -r msml610 <task>`
+- From the root of the repo, use `invoke -r msml610 <task>`, where `-r` selects
+  the dir whose `tasks.py` to load
+  ```bash
+  > invoke -r msml610 --list
+  > invoke -r msml610 slides_watch --lid 08.1
+  ```
 - The options and more examples are in
   [`lib_tasks_class.README.md`](/class_scripts/lib_tasks_class.README.md)
 
