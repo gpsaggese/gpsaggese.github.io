@@ -785,7 +785,7 @@
 ### Solution
 
 - [x] PR_S9b: Connect the OpenRouter supply adapter to the shared order service (#1241).
-- [ ] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path.
+- [x] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path (#1244).
 - [ ] PR_S1b: Add structured operational logs and enforce pilot spend limits.
 - [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
 - [ ] PR_P2: Deploy the approved Compose revision to DigitalOcean and validate.
@@ -820,10 +820,24 @@
   Separate consumed capacity and provider-call success from the checker verdict
   so completed fulfillment remains visible and can close with QoS disabled.
   Preserve the existing admission reservation and ownership checks.
+- **Implementation (#1243)**: the gateway issues a one-time key for each new
+  buyer. The market page shows the bid that matched, remaining tasks and
+  recorded outcomes, with a contract-specific SDK example. With QoS off, the
+  final request log transaction closes a fully accounted auction contract.
+  With QoS enabled, the checker owns closure. A failed provider call consumes
+  its reservation. An unrecorded outcome stays visible as outstanding.
 - **Test**: one seeded buyer gets a real-shaped response for every admitted
   request; a second buyer cannot consume the contract. Capacity is enforced and
   restart does not duplicate orders or admission. QoS disabled is a supported
   path, with no phantom verdict or reputation updates.
+
+- **Result**: PR #1244 is open in stack #1242. With QoS off, the local Compose
+  pilot admitted four scripted completions, including the browser-generated
+  SDK example. Restart after two preserved the original bid and capacity.
+  A second buyer received HTTP 404 and the fifth request received HTTP 409.
+  The contract closed with four successes, no verdict and no score change.
+  PostgreSQL tests covered failed outcomes and delayed responses. The full
+  suite passed 973 tests with 10 skipped. No paid requests were made.
 
 ## PR_S1b: Logging, Attribution and Pilot Spend
 

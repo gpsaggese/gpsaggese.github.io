@@ -418,3 +418,16 @@ th.number, td.number { text-align: right; }
   #seller-reputations .state-label { gap: 4px; white-space: nowrap; }
   #seller-reputations .state-label::before { width: 6px; height: 6px; }
 }
+
+/* Buyer fulfillment */
+#buyer-delivery { margin-bottom: 24px; }
+#buyer-code {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#copy-status { display: inline-block; margin: 8px; }

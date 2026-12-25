@@ -4,6 +4,7 @@
 let apiKey = "";
 let refreshTimer = null;
 let activeReputation = null;
+let buyerMarket = null;
 
 const REFRESH_MS = 5000;
 const byId = (id) => document.getElementById(id);
@@ -74,14 +75,18 @@ const CONTRACT_COLUMNS = [
   ["Provider", (row) => row.seller_id],
   ["Tasks", (row) => formatCount(row.n_tasks), true],
   ["Started", (row) => formatCount(row.buyer_tasks_started), true],
+  ["Succeeded", (row) => formatCount(row.buyer_tasks_succeeded), true],
+  ["Failed", (row) => formatCount(row.buyer_tasks_finished - row.buyer_tasks_succeeded), true],
   ["Tier", (row) => row.c_level],
   ["Latency limit", (row) => formatSeconds(row.l_max), true],
   ["Reliability", (row) => formatShare(row.r_min), true],
   ["Price", (row) => formatPrice(row.price), true],
   ["State", (row) => row.state.toLowerCase()],
+];
+const QOS_COLUMNS = [
   ["Measured reliability", (row) => formatMeasuredShare(row.qos_latency_rate, row.qos_n_requests), true],
   ["Canary accuracy", (row) => formatMeasuredShare(row.qos_quality_rate, row.qos_n_canaries), true],
-  ["Verdict", (row) => row.qos_verdict ?? "Pending evidence"],
+  ["Verdict", (row) => row.qos_verdict ?? "No verdict"],
   ["Bank", (row) => row.qos_bank_version === "demo-v1" ? "Scripted demo" : (row.qos_bank_version ?? "—")],
 ];
 
@@ -362,6 +367,60 @@ function drawReputationChart() {
   canvas.setAttribute("aria-label", `${seller.provider_name} reputation across ${history.length} events, from ${formatScore(first.rho_before)} to ${formatScore(points.at(-1).score)}. Current state ${formatState(seller.state)}. See the event table for exact values.`);
 }
 
+function canSend(contract) {
+  return ["PENDING", "ACTIVE"].includes(contract.state) &&
+    contract.buyer_tasks_started < contract.n_tasks;
+}
+
+function renderBuyerDelivery(view) {
+  buyerMarket = view;
+  byId("buyer-delivery").hidden = !view || view.contracts.length === 0;
+  if (byId("buyer-delivery").hidden) return;
+  const select = byId("buyer-contract");
+  const selected = select.value;
+  const options = view.contracts.map((row) => [
+    String(row.contract_id), `Contract ${row.contract_id} · Bid ${row.bid_order_id} · ${row.seller_id}`,
+  ]);
+  if (JSON.stringify([...select.options].map((option) => [option.value, option.text])) !== JSON.stringify(options)) {
+    select.replaceChildren(...options.map(([id, name]) => new Option(name, id)));
+    const saved = view.contracts.find((row) => String(row.contract_id) === selected);
+    select.value = (saved ?? view.contracts.find(canSend) ?? view.contracts[0]).contract_id;
+  }
+  renderBuyerRequest();
+}
+
+function renderBuyerRequest() {
+  const id = byId("buyer-contract").value;
+  const row = buyerMarket.contracts.find((contract) => String(contract.contract_id) === id);
+  const remaining = row.n_tasks - row.buyer_tasks_started;
+  const outstanding = row.buyer_tasks_started - row.buyer_tasks_finished;
+  byId("delivery-progress").textContent = [
+    `${remaining} of ${row.n_tasks} tasks remaining`,
+    `${row.buyer_tasks_succeeded} succeeded`,
+    `${row.buyer_tasks_finished - row.buyer_tasks_succeeded} failed`,
+    `${outstanding} awaiting results`,
+  ].join(" · ");
+  byId("buyer-example").hidden = !canSend(row);
+  const code = canSend(row) ? `import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url=${JSON.stringify(buyerMarket.gateway_url)},
+    api_key=os.environ["NOESIS_BUYER_KEY"],
+    max_retries=0,
+)
+response = client.chat.completions.create(
+    model=${JSON.stringify(row.model_id)},
+    messages=[{"role": "user", "content": "Explain binary search."}],
+    extra_headers={"X-Noesis-Contract": "${id}"},
+)
+print(response.choices[0].message.content)` : "";
+  if (byId("buyer-code").textContent !== code) {
+    byId("buyer-code").textContent = code;
+    byId("copy-status").textContent = "";
+  }
+}
+
 function renderMarket(view) {
   const isOperator = view.account.kind === "operator";
   byId("account-name").textContent = view.account.account_id;
@@ -385,14 +444,15 @@ function renderMarket(view) {
     );
   }
   renderClearingScreen(view);
+  renderBuyerDelivery(isOperator ? null : view);
   byId("contracts-title").textContent = isOperator
     ? "Every contract."
     : "Your contracts.";
+  const showQoS = view.qos_enabled || view.contracts.some((row) => row.qos_verdict !== null);
+  const columns = showQoS ? [...CONTRACT_COLUMNS, ...QOS_COLUMNS] : CONTRACT_COLUMNS;
   renderTable(
     byId("contracts"),
-    isOperator
-      ? withBuyer(CONTRACT_COLUMNS, "buyer_account_id")
-      : CONTRACT_COLUMNS,
+    isOperator ? withBuyer(columns, "buyer_account_id") : columns,
     view.contracts,
     "No contracts yet. A round creates one for each match.",
   );
@@ -568,6 +628,15 @@ function connectSignIn() {
     refreshTimer = setTimeout(refresh, REFRESH_MS);
   });
   // Loading the page again drops the key and everything shown with it.
+  byId("buyer-contract").addEventListener("change", renderBuyerRequest);
+  byId("copy-request").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(byId("buyer-code").textContent);
+      byId("copy-status").textContent = "Copied";
+    } catch {
+      byId("copy-status").textContent = "Select the code and copy it manually.";
+    }
+  });
   byId("sign-out").addEventListener("click", () => location.reload());
 }
 

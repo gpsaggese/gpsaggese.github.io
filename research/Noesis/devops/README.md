@@ -46,6 +46,35 @@ rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
   from the market page before running the command. The first valid request
   activates the contract; each admitted request consumes one task.
 
+## Student buyers
+
+From a private operator shell with the Compose credentials loaded, issue one
+key per student. Use an opaque participant ID and a new file for each key.
+
+```bash
+(set -C; umask 077
+curl -fsS http://127.0.0.1:8001/admin/buyers \
+  -H "Authorization: Bearer ${NOESIS_OPERATOR_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"account_id":"student_01"}' > student_01.json)
+```
+
+Keep the response outside the repository and transfer only the buyer key
+privately. The database stores its hash. Reusing an account ID returns HTTP
+409 and preserves the original key. The operator credential stays with the
+operator.
+
+Students sign in at the order page with their key, submit a bid, then select
+the matching bid under **Contracts**. Install the Python `openai` package,
+set `NOESIS_BUYER_KEY` privately and run the generated example. For a remote
+pilot, set `NOESIS_GATEWAY_URL` to the trusted HTTPS gateway base ending in
+`/v1` before starting Compose. The example disables automatic retries because
+each admission uses one task. A failed provider response also uses a task.
+
+With `NOESIS_QOS_MODE=off`, the last recorded outcome closes a fully consumed
+auction contract. An outstanding request keeps it active. With monitoring
+enabled, the checker controls closure and records its own verdict.
+
 ## Automatic OpenRouter supply
 
 The order service defaults to manual offers. For automatic supply, set

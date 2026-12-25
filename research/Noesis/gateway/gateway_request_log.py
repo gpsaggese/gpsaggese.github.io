@@ -17,6 +17,7 @@ from typing import Optional
 import psycopg_pool
 
 import helpers.hprint as hprint
+
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
 
@@ -56,6 +57,7 @@ async def log_request(
     canary_correct: Optional[bool] = None,
     grader_version: Optional[str] = None,
     fault_injected: bool = False,
+    close_on_fulfillment: bool = False,
 ) -> int:
     """
     Insert one `requests` row.
@@ -68,10 +70,19 @@ async def log_request(
         `canary_id` and `canary_correct`
     :param grader_version: deterministic grader version for a canary
     :param fault_injected: set when a demo fault altered this call
+    :param close_on_fulfillment: close fully recorded auction contracts without QoS
     :return: the new `request_id`
     """
     _LOG.debug(hprint.to_str("route is_canary fault_injected"))
-    async with pool.connection() as conn:
+    close_when_complete = close_on_fulfillment and not is_canary
+    async with pool.connection() as conn, conn.transaction():
+        if close_when_complete:
+            # Serialize final outcomes before counting them. The provider call
+            # has already returned, so no network I/O holds this lock.
+            await conn.execute(
+                "SELECT contract_id FROM contracts WHERE contract_id = %s FOR UPDATE",
+                (route.contract_id,),
+            )
         cursor = await conn.execute(
             "INSERT INTO requests ("
             " contract_id, seller_id, pinned_provider, actual_provider,"
@@ -105,5 +116,16 @@ async def log_request(
             ),
         )
         (request_id,) = await cursor.fetchone()
+        if close_when_complete:
+            await conn.execute(
+                "UPDATE contracts c SET state = 'CLOSED', window_end = now()"
+                " WHERE c.contract_id = %s AND c.state = 'ACTIVE'"
+                " AND c.buyer_tasks_started = c.n_tasks"
+                " AND c.n_tasks = (SELECT count(*) FROM requests"
+                " WHERE contract_id = c.contract_id AND NOT is_canary)"
+                " AND EXISTS (SELECT 1 FROM rounds r WHERE r.round_id = c.round_id"
+                " AND r.auction_tick IS NOT NULL)",
+                (route.contract_id,),
+            )
     _LOG.debug("return=%s", request_id)
     return request_id

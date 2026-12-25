@@ -23,6 +23,10 @@
   - The embedded `prober_worker.py` executes oldest-due canaries in bounded
     asynchronous batches. Between batches the checker evaluates contracts
     whose due slots are complete, excluding only contracts with queued probes.
+  - The gateway provisions individual buyer accounts. The buyer market page
+    links each match to its bid and derives delivery progress from admissions
+    and recorded provider outcomes. With QoS off, recording the last outcome
+    closes the fully used auction contract without a verdict or score change.
   - The static operator market page reads current seller scores and recent
     reputation events from the authenticated, consistent market snapshot.
     It displays cooldown/probation and a selected-seller timeline.
