@@ -89,6 +89,11 @@
   [hidden] { display: none !important; }
   /* Court: the units are centimeters. */
   .surface { fill: var(--surface); }
+  /* Not a color of the P(winner) scale. Darker on player 1's side, since the half
+     white targets are above it, so that both sides look alike. */
+  .kitchen { fill: #c9deed; }
+  .kitchen.far { fill: #b3cfe4; }
+  .kitchen-label { font-weight: 600; fill: var(--ink); text-anchor: middle; }
   .court-line { stroke: var(--ink); fill: none; stroke-width: 5; }
   .court-line.minor { stroke-width: 3; stroke-dasharray: 18 12; }
   .court-line.net { stroke-width: 9; }
@@ -363,6 +368,43 @@ function drawCells(svg, sport, turn, isSolved) {
   });
 }
 
+// Shade the no-volley zone of pickleball. The cells of a solved puzzle blend with
+// what is below them at their edges, so leave their half out: no tint may change the
+// colors of the answer.
+function drawKitchen(svg, court, isSolved) {
+  const kitchen = court.non_volley_zone_m;
+  if (kitchen === 0) return;
+  for (const top of isSolved ? [0] : [-kitchen, 0]) {
+    addShape(svg, "rect", {
+      x: -court.width_m / 2 * CM, y: top * CM,
+      width: court.width_m * CM, height: kitchen * CM,
+      class: top < 0 ? "kitchen far" : "kitchen",
+    });
+  }
+}
+
+// Name the kitchen on the user's side only, where there are no targets: in the
+// middle, or else on a side. Leave the name out if the players are in the way.
+function drawKitchenLabel(svg, court) {
+  const kitchen = court.non_volley_zone_m;
+  if (kitchen === 0) return;
+  const fontSize = court.length_m * CM * 0.022;
+  const label = addShape(svg, "text", {
+    y: kitchen / 2 * CM + fontSize * 0.35, class: "kitchen-label overlay", "font-size": fontSize,
+  }, "Kitchen");
+  const obstacles = [...svg.querySelectorAll(".player, .ball, .label")].map((node) => node.getBBox());
+  // Boxes do not count the strokes: keep a gap, in centimeters.
+  const gap = 10;
+  const isFree = (box) => obstacles.every((other) =>
+    box.x > other.x + other.width + gap || box.x + box.width + gap < other.x ||
+    box.y > other.y + other.height + gap || box.y + box.height + gap < other.y);
+  for (const x of [0, -court.width_m / 4, court.width_m / 4]) {
+    label.setAttribute("x", x * CM);
+    if (isFree(label.getBBox())) return;
+  }
+  label.remove();
+}
+
 function drawLines(svg, court) {
   const w = court.width_m / 2;
   const l = court.length_m / 2;
@@ -372,11 +414,13 @@ function drawLines(svg, court) {
   addShape(lines, "rect", {
     x: -w * CM, y: -l * CM, width: 2 * w * CM, height: 2 * l * CM, class: "court-line",
   });
+  // The lines of the kitchen are solid, as on a pickleball court.
+  const centerClass = kitchen > 0 ? "court-line" : "court-line minor";
   for (const sign of [-1, 1]) {
     // In pickleball the service line is the baseline, drawn above.
     if (service < l) addLine(lines, -w, sign * service, w, sign * service, "court-line minor");
-    if (kitchen > 0) addLine(lines, -w, sign * kitchen, w, sign * kitchen, "court-line minor");
-    addLine(lines, 0, sign * kitchen, 0, sign * service, "court-line minor");
+    if (kitchen > 0) addLine(lines, -w, sign * kitchen, w, sign * kitchen, "court-line");
+    addLine(lines, 0, sign * kitchen, 0, sign * service, centerClass);
   }
   addLine(lines, -w - 0.3, 0, w + 0.3, 0, "court-line net");
 }
@@ -449,10 +493,12 @@ function drawCourt() {
     x: -court.width_m / 2 * CM, y: -court.length_m / 2 * CM,
     width: court.width_m * CM, height: court.length_m * CM, class: "surface",
   });
+  drawKitchen(svg, court, isSolved);
   drawCells(svg, sport, turn, isSolved);
   drawLines(svg, court);
   if (isSolved) drawAnswer(svg, sport, turn, guess);
   drawPlayers(svg, court, turn);
+  drawKitchenLabel(svg, court);
 }
 
 // ---------------------------------------------------------------------------

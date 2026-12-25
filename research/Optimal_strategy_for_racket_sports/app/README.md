@@ -167,7 +167,7 @@
 | Read | File | Kind | Lines | Mins | Changed | Docs | Tests |
 | :--- | :--- | :--- | ----: | ---: | :------ | :--- | :---- |
 | [ ] | [`export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/app/export_puzzles.py) | code | 383 | 20 | yes | This file | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) |
-| [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 722 | 37 | yes | This file | None |
+| [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 768 | 39 | yes | This file | None |
 | [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 176 | 5 | yes | | |
 | [ ] | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) | test | 278 | 7 | yes | | |
 
