@@ -11,6 +11,7 @@ import logging
 import os
 from typing import Any, Dict
 
+import helpers.hio as hio
 import helpers.hunit_test as hunitest
 import matplotlib
 import matplotlib.patches as mpatches
@@ -233,6 +234,67 @@ class Test_get_default_settings(hunitest.TestCase):
             racket_sports_05_variable_sensitivity_utils.get_default_settings(
                 "Squash"
             )
+
+
+# #############################################################################
+# Test_compute_winner_heatmap_defaults
+# #############################################################################
+
+
+class Test_compute_winner_heatmap_defaults(hunitest.TestCase):
+    """
+    Test `compute_winner_heatmap()` at the settings of `get_default_settings()`.
+
+    The expected maps are the output of the code before the parameters moved to
+    one config file (#1250), written with `DataFrame.to_csv(index=False)`. That
+    format keeps every digit of a float, so equal text means equal numbers.
+    """
+
+    def helper(self, sport: racket_params.SportParams) -> None:
+        """
+        Test helper that compares the default map of a sport with the saved one.
+
+        :param sport: sport of the map
+        """
+        # Prepare inputs.
+        settings = (
+            racket_sports_05_variable_sensitivity_utils.get_default_settings(
+                sport.name
+            )
+        )
+        # Prepare outputs.
+        file_name = os.path.join(self.get_input_dir(), "heatmap.csv")
+        expected = hio.from_file(file_name)
+        # Run test.
+        heatmap = racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+            (settings["x1"], settings["y1"]),
+            (settings["std_x2"], settings["std_y2"]),
+            settings["ball_speed"],
+            settings["t_r"],
+            settings["v_p"],
+            sport.court,
+            settings["n_x"],
+            settings["n_y"],
+            settings["n_samples"],
+            settings["seed"],
+        )
+        actual = heatmap.to_csv(index=False)
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that the default tennis map is exactly the saved one.
+        """
+        # Run test and check outputs.
+        self.helper(racket_params.TENNIS)
+
+    def test2(self) -> None:
+        """
+        Test that the default pickleball map is exactly the saved one.
+        """
+        # Run test and check outputs.
+        self.helper(racket_params.PICKLEBALL)
 
 
 # #############################################################################
