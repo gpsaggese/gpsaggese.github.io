@@ -48,6 +48,12 @@ The notebooks are in `notebooks/`, numbered in their logical order.
 | `racket_sports_06_rl_return.ipynb` | A one-shot RL env for the return of serve: the brute force through the env, Milestone 2 recomputed, and PPO learning the target; a reduced run by default (about 10 minutes), `RUN_FULL_SIMS` for the full run (about 1 hour); its pip cell installs `gymnasium`, `stable-baselines3`, and the CPU `torch` |
 | `racket_sports_07_speed_vs_accuracy.ipynb` | Speed vs accuracy: a spread that grows with the ball speed, the best ball speed as a band of tied speeds, what it is robust to, Proposition 1 with this spread, and the threshold `a*` above which hitting as hard as possible stops paying; a reduced run by default (about a minute and a half), `RUN_FULL_SIMS` for the full run of the paper and of the threshold (about 55 minutes) |
 
+## Puzzle App
+
+- [`app/`](/research/Optimal_strategy_for_racket_sports/app/README.md): a page with
+  tennis and pickleball puzzles, where you guess the best target of a return and see
+  the `P(winner)` map
+
 ## Development
 
 Requirements are in `requirements.txt`. Add scipy for optimization and numerical integration.

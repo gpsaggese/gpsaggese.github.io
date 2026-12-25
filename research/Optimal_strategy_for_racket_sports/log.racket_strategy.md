@@ -30,6 +30,34 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2026-12-23: Puzzle App v1.0 for Tennis and Pickleball (#1233)
+
+- **Issue**: [#1233](https://github.com/gpsaggese/gpsaggese.github.io/issues/1233),
+  from GP's meeting of 2026-12-17: an app like chess puzzles, where the user guesses
+  the best shot
+- **What was done**:
+  - `app/export_puzzles.py` writes 20 tennis and 20 pickleball puzzles to
+    `app/puzzles.json`, with the `P(winner)` maps and the best regions of notebook
+    01, and with tests
+  - `app/index.html`: the page, with no server code; `app/README.md` says how to run
+    it
+  - `player1_xy`, an optional argument of `compute_winner_probability()` and
+    `compute_winner_heatmap()`, so that player 1 can wait off the center of the
+    baseline; the default gives the same maps as before, exactly
+- **Extension beyond #624, pending GP**: half of the puzzles use `player1_xy`, while
+  #624 agreed on the center of the baseline
+- **Known limits**:
+  - `P(winner)` has no net, so the scenarios with a best region less than 3 m from the
+    net are left out
+  - `P(winner)` ignores the bounce, so in 28 of the 40 puzzles the best target is a
+    short ball that looks wrong to a player; the page says that it is a prototype, and
+    how to model the bounce is pending GP
+- **Right answer**: the best region of the paper, or at most 1 point of `P(winner)`
+  below the best cell, since players cannot tell a smaller gap
+- **Next**: the net and the trajectory in `P(winner)` for v1.1, and the multi-turn
+  puzzles of [#1232](https://github.com/gpsaggese/gpsaggese.github.io/issues/1232),
+  which go in the `turns` list of the JSON
+
 ## 2026-11-21: Threshold of `a` for Speed vs Accuracy (#984)
 
 - **Issue**: [#984](https://github.com/gpsaggese/gpsaggese.github.io/issues/984),
