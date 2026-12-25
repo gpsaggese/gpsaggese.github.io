@@ -1,0 +1,724 @@
+"""
+Parameters of the racket sports models and of the notebooks, from one file.
+
+- `racket_config.yaml` has the values, with their units and sources
+- The frozen dataclasses below say which parameters exist, their types, and
+  which values make sense
+- `racket_config_loader.py` reads the file; only `load_racket_config()` calls it
+
+Import as:
+
+import research.Optimal_strategy_for_racket_sports.racket_config as rosfrsrco
+"""
+
+import dataclasses
+import logging
+import os
+from typing import Any, Optional, Sequence, Tuple
+
+import helpers.hdbg as hdbg
+import helpers.hprint as hprint
+
+from research.Optimal_strategy_for_racket_sports import racket_config_loader
+
+_LOG = logging.getLogger(__name__)
+
+# A section `reduced` of the file lists only what differs from `full`.
+_REDUCED = {racket_config_loader.OVERRIDE_OF: "full"}
+
+# Parts of the name of a serve, e.g., "body-mid": across and along the court.
+_SERVE_X_NAMES = ("wide", "body", "T")
+_SERVE_Y_NAMES = ("short", "mid", "deep")
+_SIDES = ("deuce", "ad")
+# Shapes of the spread as a function of the ball speed.
+_SHAPES = ("linear", "knee", "parabola", "one_sided_parabola")
+
+
+# #############################################################################
+# Checks
+# #############################################################################
+
+
+def _dassert_positive(config: Any, *names: str) -> None:
+    """
+    Check that fields are positive.
+
+    :param config: dataclass with the fields
+    :param names: names of the fields
+    """
+    for name in names:
+        hdbg.dassert_lt(0, getattr(config, name), "%s must be positive", name)
+
+
+def _dassert_non_negative(config: Any, *names: str) -> None:
+    """
+    Check that fields are not negative.
+
+    :param config: dataclass with the fields
+    :param names: names of the fields
+    """
+    for name in names:
+        hdbg.dassert_lte(
+            0, getattr(config, name), "%s must not be negative", name
+        )
+
+
+def _dassert_increasing(config: Any, *names: str) -> None:
+    """
+    Check that fields have at least 1 value, each larger than the one before.
+
+    :param config: dataclass with the fields
+    :param names: names of the fields
+    """
+    for name in names:
+        values = getattr(config, name)
+        hdbg.dassert_lte(1, len(values), "%s must not be empty", name)
+        hdbg.dassert_eq(
+            list(values), sorted(set(values)), "%s must increase", name
+        )
+
+
+def _dassert_known(
+    names: Sequence[str], known: Sequence[str], what: str
+) -> None:
+    """
+    Check that names exist and that none is repeated.
+
+    :param names: names to check
+    :param known: names that exist
+    :param what: what the names are, for the error message, e.g., "sports"
+    """
+    hdbg.dassert_eq(len(names), len(set(names)), "Repeated %s", what)
+    hdbg.dassert_is_subset(names, known, "Unknown %s", what)
+
+
+# #############################################################################
+# SportConfig
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class CourtConfig:
+    """
+    Size of the court and of the net.
+    """
+
+    length_m: float
+    width_m: float
+    # Distances from the net.
+    service_line_m: float
+    non_volley_zone_m: float
+    net_height_center_m: float
+    net_height_post_m: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(
+            self,
+            "length_m",
+            "width_m",
+            "service_line_m",
+            "net_height_center_m",
+            "net_height_post_m",
+        )
+        _dassert_non_negative(self, "non_volley_zone_m")
+        hdbg.dassert_lt(self.non_volley_zone_m, self.service_line_m)
+
+
+@dataclasses.dataclass(frozen=True)
+class ServeConfig:
+    """
+    Where the named serves land in the deuce box; the ad side is the mirror.
+    """
+
+    x_wide_m: float
+    x_body_m: float
+    x_t_m: float
+    y_short_m: float
+    y_mid_m: float
+    y_deep_m: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values: the deuce box is at `x < 0` and `y > 0`.
+        """
+        hdbg.dassert_lt(self.x_wide_m, self.x_body_m)
+        hdbg.dassert_lt(self.x_body_m, self.x_t_m)
+        hdbg.dassert_lt(self.x_t_m, 0)
+        hdbg.dassert_lt(0, self.y_short_m)
+        hdbg.dassert_lt(self.y_short_m, self.y_mid_m)
+        hdbg.dassert_lt(self.y_mid_m, self.y_deep_m)
+
+
+@dataclasses.dataclass(frozen=True)
+class SportConfig:
+    """
+    Everything that depends on the sport.
+    """
+
+    name: str
+    court: CourtConfig
+    max_ball_speed_mps: float
+    # Default ball speed of the return.
+    ball_speed_mps: float
+    # Height of the ball at the serve, for the trajectory model.
+    serve_contact_height_m: float
+    serve: ServeConfig
+    # Cells of the `P(winner)` map, across and along player 1's half.
+    grid_n_x: int
+    grid_n_y: int
+    # Size of the cells of the environment of notebook 06.
+    rl_grid_step_m: float
+    # Ball speeds of the sweeps of notebook 05.
+    sweep_ball_speed_mps: Tuple[float, ...]
+    # Wide and short serve of the speed scaling check of notebook 05.
+    ratio_check_serve_x_m: float
+    ratio_check_serve_y_m: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(
+            self,
+            "max_ball_speed_mps",
+            "ball_speed_mps",
+            "serve_contact_height_m",
+            "grid_n_x",
+            "grid_n_y",
+            "rl_grid_step_m",
+        )
+        hdbg.dassert_lte(self.ball_speed_mps, self.max_ball_speed_mps)
+        _dassert_increasing(self, "sweep_ball_speed_mps")
+        hdbg.dassert_lte(self.sweep_ball_speed_mps[-1], self.max_ball_speed_mps)
+
+
+# #############################################################################
+# Model
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class PlayerConfig:
+    """
+    How player 1 moves, and where a player hits the ball.
+    """
+
+    reaction_time_s: float
+    move_speed_mps: float
+    contact_height_m: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_non_negative(self, "reaction_time_s")
+        _dassert_positive(self, "move_speed_mps", "contact_height_m")
+
+
+@dataclasses.dataclass(frozen=True)
+class ShotErrorConfig:
+    """
+    Errors of a shot in the trajectory model of notebooks 02 to 04.
+    """
+
+    sigma_theta_deg: float
+    sigma_v_frac: float
+    sigma_phi_deg: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_non_negative(
+            self, "sigma_theta_deg", "sigma_v_frac", "sigma_phi_deg"
+        )
+
+
+@dataclasses.dataclass(frozen=True)
+class MapDefaultsConfig:
+    """
+    Defaults of the `P(winner)` map that are the same for every sport.
+    """
+
+    side: str
+    serve_name: str
+    std_x2_m: float
+    std_y2_m: float
+    seed: int
+    n_samples: int
+    # A target is in the best region if it is within this many standard errors
+    # of the highest `P(winner)`.
+    best_region_n_se: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        hdbg.dassert_in(self.side, _SIDES)
+        _dassert_positive(
+            self, "std_x2_m", "std_y2_m", "n_samples", "best_region_n_se"
+        )
+        _dassert_non_negative(self, "seed")
+
+
+# #############################################################################
+# Notebook 01
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class WidgetConfig:
+    """
+    Ranges of the controls of notebook 01, and what only its Cell 1.1 uses.
+    """
+
+    # Ranges of the model, which notebook 05 also uses. The highest ball speed
+    # is the one of the sport.
+    ball_speed_min_mps: float
+    v_p_min_mps: float
+    v_p_max_mps: float
+    t_r_min_s: float
+    t_r_max_s: float
+    std_min_m: float
+    std_max_m: float
+    seed_min: int
+    seed_max: int
+    y1_min_m: float
+    # How far outside the lines the target can be.
+    target_margin_m: float
+    # Cell 1.1: samples, and where the target starts.
+    shot_n_samples: int
+    shot_target_x_frac: float
+    shot_target_inset_m: float
+    # Where the server is drawn: from the center line, and behind the baseline.
+    server_x_m: float
+    server_behind_m: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(
+            self,
+            "ball_speed_min_mps",
+            "std_min_m",
+            "y1_min_m",
+            "shot_n_samples",
+            "shot_target_x_frac",
+        )
+        _dassert_non_negative(
+            self,
+            "v_p_min_mps",
+            "t_r_min_s",
+            "seed_min",
+            "target_margin_m",
+            "shot_target_inset_m",
+            "server_x_m",
+            "server_behind_m",
+        )
+        hdbg.dassert_lt(self.v_p_min_mps, self.v_p_max_mps)
+        hdbg.dassert_lt(self.t_r_min_s, self.t_r_max_s)
+        hdbg.dassert_lt(self.std_min_m, self.std_max_m)
+        hdbg.dassert_lt(self.seed_min, self.seed_max)
+
+
+# #############################################################################
+# Notebook 05
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class SettingsConfig:
+    """
+    Named settings of a map: only what differs from the defaults.
+    """
+
+    name: str
+    serve_name: Optional[str] = None
+    v_p_mps: Optional[float] = None
+    ball_speed_mps: Optional[float] = None
+    std_x2_m: Optional[float] = None
+    std_y2_m: Optional[float] = None
+    seed: Optional[int] = None
+
+
+@dataclasses.dataclass(frozen=True)
+class RandomCheckConfig:
+    """
+    Random settings of the speed scaling check.
+
+    The ranges that are not here are those of `WidgetConfig`.
+    """
+
+    # Seed of the generator that draws the settings.
+    rng_seed: int
+    n_samples: int
+    n_x: int
+    n_y: int
+    # Unlike the widget, player 1 always moves.
+    v_p_min_mps: float
+    # Range of the factor of the two speeds.
+    k_min: float
+    k_max: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_non_negative(self, "rng_seed")
+        _dassert_positive(
+            self, "n_samples", "n_x", "n_y", "v_p_min_mps", "k_min"
+        )
+        hdbg.dassert_lt(self.k_min, self.k_max)
+
+
+@dataclasses.dataclass(frozen=True)
+class SensitivityRunConfig:
+    """
+    How much of notebook 05 to run.
+    """
+
+    sports: Tuple[str, ...]
+    n_samples: int
+    # Sides and named serves of the corners.
+    sides: Tuple[str, ...]
+    serve_names: Tuple[str, ...]
+    # Keep every `*_step`-th value of a sweep, and point of the serve grid.
+    sweep_step: int
+    serve_map_step: int
+    serve_map_names: Tuple[str, ...]
+    # Factors and random settings of the speed scaling check.
+    ks: Tuple[float, ...]
+    n_random: int
+    # Ratios `v_p / v_b` of the speed grid.
+    r_values: Tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(self, "n_samples", "sweep_step", "serve_map_step")
+        _dassert_non_negative(self, "n_random")
+        _dassert_known(self.sides, _SIDES, "sides")
+        _dassert_increasing(self, "ks", "r_values")
+
+
+@dataclasses.dataclass(frozen=True)
+class SensitivityConfig:
+    """
+    Notebook 05: how `P(winner)` depends on each variable.
+    """
+
+    # Sweeps; the ball speeds depend on the sport.
+    sweep_v_p_mps: Tuple[float, ...]
+    sweep_t_r_s: Tuple[float, ...]
+    sweep_std_m: Tuple[float, ...]
+    # Grid of serves: its step, and its distance from the near edge of the box.
+    serve_map_step_m: float
+    serve_map_margin_m: float
+    serve_map_settings: Tuple[SettingsConfig, ...]
+    # Speed scaling check.
+    ratio_check_t_r_s: float
+    ratio_check_settings: Tuple[SettingsConfig, ...]
+    random_check: RandomCheckConfig
+    # Speed grid, next to the ratios of the run.
+    speed_grid_v_p_mps: Tuple[float, ...]
+    speed_grid_t_r_s: Tuple[float, ...]
+    full: SensitivityRunConfig
+    reduced: SensitivityRunConfig = dataclasses.field(metadata=_REDUCED)
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_increasing(
+            self,
+            "sweep_v_p_mps",
+            "sweep_t_r_s",
+            "sweep_std_m",
+            "speed_grid_v_p_mps",
+            "speed_grid_t_r_s",
+        )
+        _dassert_positive(self, "serve_map_step_m")
+        _dassert_non_negative(self, "serve_map_margin_m", "ratio_check_t_r_s")
+        known = [settings.name for settings in self.serve_map_settings]
+        for run in (self.full, self.reduced):
+            _dassert_known(run.serve_map_names, known, "serve maps")
+
+
+# #############################################################################
+# Notebook 06
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class RlRunConfig:
+    """
+    How much of notebook 06 to run.
+    """
+
+    # Serves per side of a grid over the deuce box: 1 is the middle serve.
+    n_serves_per_side: int
+    # Points per target of the brute force, and its first reset seed.
+    n_samples: int
+    env_seed: int
+    # Samples per target of the Monte Carlo map, and its seed.
+    m2_n_samples: int
+    m2_seed: int
+    # PPO steps per run, and one run per seed.
+    total_timesteps: int
+    seeds: Tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(
+            self,
+            "n_serves_per_side",
+            "n_samples",
+            "m2_n_samples",
+            "total_timesteps",
+        )
+        _dassert_non_negative(self, "env_seed", "m2_seed")
+        _dassert_increasing(self, "seeds")
+
+
+@dataclasses.dataclass(frozen=True)
+class RlConfig:
+    """
+    Notebook 06: the return as a Gymnasium environment, solved with PPO.
+    """
+
+    # Arguments of `stable_baselines3.PPO()`.
+    policy: str
+    device: str
+    # Points of `P(winner)` a run can lose and still pass with a tolerance.
+    tolerance_points: float
+    full: RlRunConfig
+    reduced: RlRunConfig = dataclasses.field(metadata=_REDUCED)
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_non_negative(self, "tolerance_points")
+
+
+# #############################################################################
+# Notebook 07
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class VariantConfig:
+    """
+    Variant of the speed sweeps: only what differs from the base.
+    """
+
+    name: str
+    shape: Optional[str] = None
+    # `a_x / a`: how much the width depends on the ball speed.
+    a_x_frac: Optional[float] = None
+    # Spread at the default ball speed.
+    std0_x_m: Optional[float] = None
+    std0_y_m: Optional[float] = None
+    v_p_mps: Optional[float] = None
+    serve_name: Optional[str] = None
+    seed: Optional[int] = None
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        if self.shape is not None:
+            hdbg.dassert_in(self.shape, _SHAPES)
+
+
+@dataclasses.dataclass(frozen=True)
+class VariantRunConfig:
+    """
+    Values of the coefficient `a` that a run uses for one variant.
+    """
+
+    name: str
+    a_values: Tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_increasing(self, "a_values")
+        hdbg.dassert_lte(0, self.a_values[0], "a must not be negative")
+
+
+@dataclasses.dataclass(frozen=True)
+class SpeedRunConfig:
+    """
+    How much of the speed sweeps of notebook 07 to run.
+    """
+
+    sports: Tuple[str, ...]
+    n_samples: int
+    # Ball speeds over the default ball speed.
+    speed_ratios: Tuple[float, ...]
+    # A variant that is not listed is not run.
+    variants: Tuple[VariantRunConfig, ...]
+    # Values of `a` of the speed scaling check; none to skip it.
+    scaling_a_values: Tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(self, "n_samples")
+        _dassert_increasing(self, "speed_ratios")
+        hdbg.dassert_lt(0, self.speed_ratios[0])
+
+
+@dataclasses.dataclass(frozen=True)
+class ThresholdRunConfig:
+    """
+    How much of the threshold run of notebook 07 to run.
+    """
+
+    sweeps: SpeedRunConfig
+    # Seeds of the extra runs, besides the default one.
+    extra_seeds: Tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_increasing(self, "extra_seeds")
+
+
+@dataclasses.dataclass(frozen=True)
+class ThresholdConfig:
+    """
+    Threshold of `a` in notebook 07.
+    """
+
+    # Sport and variants whose maps run again with other seeds.
+    seed_sport: str
+    seed_variants: Tuple[str, ...]
+    full: ThresholdRunConfig
+    reduced: ThresholdRunConfig = dataclasses.field(metadata=_REDUCED)
+
+
+@dataclasses.dataclass(frozen=True)
+class SpeedConfig:
+    """
+    Notebook 07: the spread grows with the ball speed.
+    """
+
+    # The base: the other settings are the defaults of the map.
+    base_shape: str
+    base_a_x_frac: float
+    variants: Tuple[VariantConfig, ...]
+    # The variants of the paper's figure.
+    figure_variants: Tuple[str, ...]
+    # Speed scaling check.
+    scaling_k: float
+    scaling_speed_ratio: float
+    scaling_t_r_s: float
+    full: SpeedRunConfig
+    reduced: SpeedRunConfig = dataclasses.field(metadata=_REDUCED)
+    threshold: ThresholdConfig
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        hdbg.dassert_in(self.base_shape, _SHAPES)
+        _dassert_non_negative(self, "base_a_x_frac", "scaling_t_r_s")
+        _dassert_positive(self, "scaling_k", "scaling_speed_ratio")
+        known = [variant.name for variant in self.variants]
+        _dassert_known(self.figure_variants, known, "variants")
+        _dassert_known(self.threshold.seed_variants, known, "variants")
+        for run in self.get_runs():
+            names = [variant.name for variant in run.variants]
+            _dassert_known(names, known, "variants")
+
+    def get_runs(self) -> Tuple[SpeedRunConfig, ...]:
+        """
+        Get the 4 runs of sweeps.
+
+        :return: the full and the reduced run, then those of the threshold
+        """
+        runs = (
+            self.full,
+            self.reduced,
+            self.threshold.full.sweeps,
+            self.threshold.reduced.sweeps,
+        )
+        return runs
+
+
+# #############################################################################
+# RacketConfig
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class RacketConfig:
+    """
+    All the parameters.
+    """
+
+    gravity_mps2: float
+    sports: Tuple[SportConfig, ...]
+    player: PlayerConfig
+    shot_error: ShotErrorConfig
+    map_defaults: MapDefaultsConfig
+    notebook_01: WidgetConfig
+    notebook_05: SensitivityConfig
+    notebook_06: RlConfig
+    notebook_07: SpeedConfig
+
+    def __post_init__(self) -> None:
+        """
+        Validate the names that one section uses and another one defines.
+        """
+        _dassert_positive(self, "gravity_mps2")
+        sports = [sport.name for sport in self.sports]
+        threshold = self.notebook_07.threshold
+        hdbg.dassert_in(threshold.seed_sport, sports)
+        runs_05 = (self.notebook_05.full, self.notebook_05.reduced)
+        for run in runs_05 + self.notebook_07.get_runs():
+            _dassert_known(run.sports, sports, "sports")
+        serve_names = [
+            f"{x}-{y}" for x in _SERVE_X_NAMES for y in _SERVE_Y_NAMES
+        ]
+        for run_05 in runs_05:
+            _dassert_known(run_05.serve_names, serve_names, "serves")
+        settings = (
+            (self.map_defaults,)
+            + self.notebook_05.serve_map_settings
+            + self.notebook_05.ratio_check_settings
+            + self.notebook_07.variants
+        )
+        for one_settings in settings:
+            if one_settings.serve_name is not None:
+                hdbg.dassert_in(one_settings.serve_name, serve_names)
+
+
+def load_racket_config(*, file_name: str = "") -> RacketConfig:
+    """
+    Read the parameters, and check all of them.
+
+    :param file_name: path of the YAML file; empty for `racket_config.yaml`
+        next to this module
+    :return: the parameters
+    """
+    _LOG.debug(hprint.to_str("file_name"))
+    if not file_name:
+        dir_name = os.path.dirname(os.path.abspath(__file__))
+        file_name = os.path.join(dir_name, "racket_config.yaml")
+    config: RacketConfig = racket_config_loader.load_config(
+        file_name, RacketConfig
+    )
+    return config

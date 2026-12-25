@@ -1,0 +1,455 @@
+# Parameters of the racket sports models and notebooks.
+#
+# - Each parameter has a value, a unit, and a source, from the lists below
+# - The type counts: write 5.0 for a real number and 5 for an integer
+# - `&name` marks a parameter and `*name` uses the same one again, so a number
+#   that several places share is written once
+# - A section `reduced` lists only what differs from `full`
+# - `racket_config.py` says what each parameter means, and rejects a file with
+#   an unknown, missing, or repeated key, a wrong type, or a bad value
+
+units:
+  m: meters
+  m/s: meters per second
+  m/s^2: meters per second squared
+  s: seconds
+  deg: degrees
+  points: percentage points of P(winner)
+  count: number of things, e.g., samples, cells, or steps
+  none: no unit, e.g., a ratio, a seed, or a name
+
+sources:
+  choice: how we decided to run or show the model; not a claim about the sport
+  assumption: a guess about a player, a ball, or a shot; not measured
+  standard_gravity: standard gravity, 9.80665 m/s^2, rounded
+  # The names below are the entries of `references.bib` of the paper.
+  itf2024rules: ITF Rules of Tennis, 2024
+  usap2025rulebook: USA Pickleball Official Rulebook, 2025
+  guinness2012serve: Guinness World Records, fastest serve, 263 km/h, 2012
+  woods2015reaction: Woods et al., 2015, reaction time of 190 to 250 ms
+  filipcic2017splitstep: Filipcic et al., 2017, movement at 0.55 to 1.9 m/s
+
+# #############################################################################
+# Model
+# #############################################################################
+
+# Only the trajectory model of notebooks 02 to 04 uses it.
+gravity_mps2: {value: 9.81, unit: m/s^2, source: standard_gravity}
+
+sports:
+  Tennis:
+    court:
+      length_m: {value: 23.77, unit: m, source: itf2024rules}
+      width_m: {value: 8.23, unit: m, source: itf2024rules}
+      service_line_m: {value: 6.40, unit: m, source: itf2024rules}
+      # Tennis has no kitchen.
+      non_volley_zone_m: {value: 0.0, unit: m, source: itf2024rules}
+      # Only the trajectory model uses the net.
+      net_height_center_m: {value: 0.914, unit: m, source: itf2024rules}
+      net_height_post_m: {value: 1.07, unit: m, source: itf2024rules}
+    # Within 0.1 m/s of the record of 263 km/h.
+    max_ball_speed_mps: {value: 73.14, unit: m/s, source: guinness2012serve}
+    ball_speed_mps: {value: 25.0, unit: m/s, source: assumption}
+    # Only the trajectory model uses it.
+    serve_contact_height_m: {value: 2.7, unit: m, source: assumption}
+    # The default serve is body-mid, the middle of the box rounded to 0.1 m.
+    # Notebook 06 computes the exact middle instead, (-2.0575, 3.2).
+    serve:
+      x_wide_m: {value: -3.8, unit: m, source: choice}
+      x_body_m: {value: -2.1, unit: m, source: choice}
+      x_t_m: {value: -0.3, unit: m, source: choice}
+      y_short_m: {value: 1.3, unit: m, source: choice}
+      y_mid_m: {value: 3.2, unit: m, source: choice}
+      y_deep_m: {value: 6.1, unit: m, source: choice}
+    # The grid of cells and the size of a cell describe the same grid.
+    grid_n_x: {value: 10, unit: count, source: choice}
+    grid_n_y: {value: 15, unit: count, source: choice}
+    rl_grid_step_m: {value: 0.8, unit: m, source: choice}
+    # The last value is `max_ball_speed_mps`.
+    sweep_ball_speed_mps:
+      value: [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 73.14]
+      unit: m/s
+      source: choice
+    ratio_check_serve_x_m: {value: -3.8, unit: m, source: choice}
+    ratio_check_serve_y_m: {value: 1.3, unit: m, source: choice}
+
+  Pickleball:
+    court:
+      length_m: {value: 13.41, unit: m, source: usap2025rulebook}
+      width_m: {value: 6.10, unit: m, source: usap2025rulebook}
+      # The box ends at the baseline. Half of `length_m` is 6.705 m, so the
+      # serve check and the environment stop the box there.
+      service_line_m: {value: 6.71, unit: m, source: usap2025rulebook}
+      non_volley_zone_m: {value: 2.13, unit: m, source: usap2025rulebook}
+      # A flat net. The rulebook has 0.86 m at the center and 0.91 m at the
+      # posts, as in Table I of the paper. Only the trajectory model uses it.
+      net_height_center_m: {value: 0.867, unit: m, source: assumption}
+      net_height_post_m: {value: 0.867, unit: m, source: assumption}
+    # Top of the sliders and of the sweeps, below the record of 27.7 m/s: the
+    # section of the paper on the sweeps explains why this is enough.
+    max_ball_speed_mps: {value: 24.59, unit: m/s, source: choice}
+    ball_speed_mps: {value: 12.0, unit: m/s, source: assumption}
+    serve_contact_height_m: {value: 0.7, unit: m, source: assumption}
+    # The exact middle of the box, in notebook 06, is (-1.525, 4.4175).
+    serve:
+      # Not the same as `ratio_check_serve_x_m` below, which is -2.7.
+      x_wide_m: {value: -2.8, unit: m, source: choice}
+      x_body_m: {value: -1.5, unit: m, source: choice}
+      x_t_m: {value: -0.3, unit: m, source: choice}
+      y_short_m: {value: 3.0, unit: m, source: choice}
+      y_mid_m: {value: 4.4, unit: m, source: choice}
+      y_deep_m: {value: 6.4, unit: m, source: choice}
+    grid_n_x: {value: 9, unit: count, source: choice}
+    grid_n_y: {value: 10, unit: count, source: choice}
+    rl_grid_step_m: {value: 0.67, unit: m, source: choice}
+    sweep_ball_speed_mps:
+      value: [5.0, 7.0, 9.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.59]
+      unit: m/s
+      source: choice
+    # Not the same as `x_wide_m` above, which is -2.8. Both stay, since the
+    # saved results use both.
+    ratio_check_serve_x_m: {value: -2.7, unit: m, source: choice}
+    ratio_check_serve_y_m: {value: 3.0, unit: m, source: choice}
+
+player:
+  # A round value in the range of the reference.
+  reaction_time_s: {value: 0.2, unit: s, source: woods2015reaction}
+  # Inside the range of `filipcic2017splitstep`, but not taken from it.
+  move_speed_mps: {value: 1.5, unit: m/s, source: assumption}
+  # Only the trajectory model uses it.
+  contact_height_m: {value: 1.0, unit: m, source: assumption}
+
+# Only the trajectory model uses these.
+shot_error:
+  sigma_theta_deg: {value: 1.5, unit: deg, source: assumption}
+  sigma_v_frac: {value: 0.05, unit: none, source: assumption}
+  sigma_phi_deg: {value: 1.5, unit: deg, source: assumption}
+
+map_defaults:
+  side: {value: deuce, unit: none, source: choice}
+  serve_name: {value: body-mid, unit: none, source: choice}
+  std_x2_m: {value: 0.5, unit: m, source: assumption}
+  std_y2_m: {value: 1.0, unit: m, source: assumption}
+  seed: {value: 1, unit: none, source: choice}
+  n_samples: &n_samples_full {value: 5000, unit: count, source: choice}
+  best_region_n_se: {value: 2.0, unit: none, source: choice}
+
+# #############################################################################
+# Notebooks
+# #############################################################################
+
+# Widgets. The first 10 parameters are the ranges of the model; notebook 05 uses
+# them too, except those of `t_r`.
+notebook_01:
+  ball_speed_min_mps: &ball_speed_min {value: 5.0, unit: m/s, source: choice}
+  v_p_min_mps: {value: 0.0, unit: m/s, source: choice}
+  v_p_max_mps: &v_p_max {value: 6.0, unit: m/s, source: choice}
+  t_r_min_s: {value: 0.0, unit: s, source: choice}
+  t_r_max_s: {value: 1.0, unit: s, source: choice}
+  std_min_m: {value: 0.1, unit: m, source: choice}
+  std_max_m: {value: 3.0, unit: m, source: choice}
+  seed_min: {value: 0, unit: none, source: choice}
+  seed_max: {value: 100, unit: none, source: choice}
+  y1_min_m: {value: 0.1, unit: m, source: choice}
+  target_margin_m: {value: 2.0, unit: m, source: choice}
+  # Cell 1.1: the target starts half way from the center to the sideline, and
+  # 1.5 m inside the baseline.
+  shot_n_samples: {value: 1000, unit: count, source: choice}
+  shot_target_x_frac: {value: 0.5, unit: none, source: choice}
+  shot_target_inset_m: {value: 1.5, unit: m, source: choice}
+  # Only the drawings use where the server stands.
+  server_x_m: {value: 0.5, unit: m, source: assumption}
+  server_behind_m: {value: 0.3, unit: m, source: assumption}
+
+# Variable sensitivity.
+notebook_05:
+  sweep_v_p_mps:
+    value: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]
+    unit: m/s
+    source: choice
+  sweep_t_r_s:
+    value: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
+    unit: s
+    source: choice
+  # For `std_x2` and for `std_y2`.
+  sweep_std_m:
+    value: [0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0]
+    unit: m
+    source: choice
+  serve_map_step_m: {value: 0.5, unit: m, source: choice}
+  serve_map_margin_m: {value: 0.2, unit: m, source: choice}
+  # What each map changes from the defaults.
+  serve_map_settings:
+    defaults: {}
+    fast_p1:
+      v_p_mps: *v_p_max
+    fast_p1_slow_ball:
+      v_p_mps: *v_p_max
+      ball_speed_mps: *ball_speed_min
+  # The ratio of the speeds decides the result only with no reaction time.
+  ratio_check_t_r_s: {value: 0.0, unit: s, source: choice}
+  ratio_check_settings:
+    defaults: {}
+    v_p_6:
+      v_p_mps: *v_p_max
+    slow_ball_fast_p1:
+      v_p_mps: *v_p_max
+      ball_speed_mps: *ball_speed_min
+    T_deep_mid:
+      serve_name: {value: T-deep, unit: none, source: choice}
+      v_p_mps: {value: 3.0, unit: m/s, source: choice}
+      ball_speed_mps: {value: 10.0, unit: m/s, source: choice}
+      std_x2_m: {value: 1.0, unit: m, source: choice}
+      std_y2_m: {value: 2.0, unit: m, source: choice}
+      seed: {value: 7, unit: none, source: choice}
+    # Its serve is `ratio_check_serve_x_m` and `ratio_check_serve_y_m` of the
+    # sport, not a named one.
+    wide_short_slow:
+      v_p_mps: {value: 4.5, unit: m/s, source: choice}
+      ball_speed_mps: {value: 7.5, unit: m/s, source: choice}
+      std_x2_m: {value: 0.3, unit: m, source: choice}
+      std_y2_m: {value: 0.7, unit: m, source: choice}
+      seed: {value: 3, unit: none, source: choice}
+  random_check:
+    rng_seed: {value: 789, unit: none, source: choice}
+    n_samples: {value: 2000, unit: count, source: choice}
+    n_x: {value: 4, unit: count, source: choice}
+    n_y: {value: 5, unit: count, source: choice}
+    v_p_min_mps: {value: 0.1, unit: m/s, source: choice}
+    k_min: {value: 0.1, unit: none, source: choice}
+    k_max: {value: 10.0, unit: none, source: choice}
+  speed_grid_v_p_mps: {value: [1.5, 3.0, 6.0], unit: m/s, source: choice}
+  # No reaction time, and two values in the range of the reference.
+  speed_grid_t_r_s: {value: [0.0, 0.2, 0.25], unit: s, source: woods2015reaction}
+  full:
+    sports: &both_sports
+      value: [Tennis, Pickleball]
+      unit: none
+      source: choice
+    n_samples: *n_samples_full
+    sides: {value: [deuce, ad], unit: none, source: choice}
+    serve_names:
+      value:
+        - wide-short
+        - wide-mid
+        - wide-deep
+        - body-short
+        - body-mid
+        - body-deep
+        - T-short
+        - T-mid
+        - T-deep
+      unit: none
+      source: choice
+    sweep_step: {value: 1, unit: none, source: choice}
+    serve_map_step: {value: 1, unit: none, source: choice}
+    serve_map_names:
+      value: [defaults, fast_p1, fast_p1_slow_ball]
+      unit: none
+      source: choice
+    ks: {value: [0.5, 2.0, 4.0], unit: none, source: choice}
+    n_random: {value: 500, unit: count, source: choice}
+    r_values:
+      value: [0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.2]
+      unit: none
+      source: choice
+  reduced:
+    n_samples: &n_samples_reduced {value: 2000, unit: count, source: choice}
+    sides: {value: [deuce], unit: none, source: choice}
+    sweep_step: {value: 2, unit: none, source: choice}
+    serve_map_step: {value: 2, unit: none, source: choice}
+    serve_map_names: {value: [fast_p1_slow_ball], unit: none, source: choice}
+    ks: {value: [2.0], unit: none, source: choice}
+    n_random: {value: 30, unit: count, source: choice}
+    r_values: {value: [0.03, 0.1, 0.3, 0.6, 1.2], unit: none, source: choice}
+
+# Return as a Gymnasium environment, solved with PPO.
+notebook_06:
+  # Every other setting of PPO is the default of stable-baselines3 2.9.2, which
+  # the notebook installs with gymnasium 1.3.0: learning rate 3e-4, rollouts of
+  # 2048 steps, 10 epochs, minibatches of 64, clipping range 0.2, value loss
+  # coefficient 0.5, gradient norm up to 0.5, no entropy bonus, discount 0.99,
+  # and lambda 0.95.
+  policy: {value: MlpPolicy, unit: none, source: choice}
+  device: {value: cpu, unit: none, source: choice}
+  tolerance_points: {value: 1.0, unit: points, source: choice}
+  # Issue #713 decided the size of both runs.
+  full:
+    n_serves_per_side: {value: 3, unit: count, source: choice}
+    n_samples: {value: 1000, unit: count, source: choice}
+    env_seed: {value: 1000, unit: none, source: choice}
+    m2_n_samples: *n_samples_full
+    # Not the default seed, so the draws of this map are new.
+    m2_seed: {value: 2, unit: none, source: choice}
+    total_timesteps: {value: 75000, unit: count, source: choice}
+    seeds: {value: [3, 4, 5], unit: none, source: choice}
+  reduced:
+    n_serves_per_side: {value: 1, unit: count, source: choice}
+    total_timesteps: {value: 50000, unit: count, source: choice}
+    seeds: {value: [0], unit: none, source: choice}
+
+# Speed vs accuracy: the spread grows with the ball speed, by the coefficient
+# `a`. No study gives a value of `a`.
+notebook_07:
+  base_shape: {value: linear, unit: none, source: assumption}
+  base_a_x_frac: {value: 0.5, unit: none, source: assumption}
+  # What each variant changes from the base.
+  variants:
+    base: {}
+    knee:
+      shape: {value: knee, unit: none, source: assumption}
+    parabola:
+      shape: {value: parabola, unit: none, source: assumption}
+    one_sided_parabola:
+      shape: {value: one_sided_parabola, unit: none, source: assumption}
+    a_x_eq_a_y:
+      a_x_frac: {value: 1.0, unit: none, source: assumption}
+    std0_half:
+      std0_x_m: {value: 0.25, unit: m, source: assumption}
+      std0_y_m: {value: 0.5, unit: m, source: assumption}
+    std0_double:
+      std0_x_m: {value: 1.0, unit: m, source: assumption}
+      std0_y_m: {value: 2.0, unit: m, source: assumption}
+    # Top of the range of the reference.
+    v_p_1.9:
+      v_p_mps: {value: 1.9, unit: m/s, source: filipcic2017splitstep}
+    v_p_3.0:
+      v_p_mps: {value: 3.0, unit: m/s, source: assumption}
+    serve_T_deep:
+      serve_name: {value: T-deep, unit: none, source: choice}
+    seed_2:
+      seed: {value: 2, unit: none, source: choice}
+  figure_variants: &shape_variants
+    value: [base, knee, parabola, one_sided_parabola]
+    unit: none
+    source: choice
+  scaling_k: {value: 2.0, unit: none, source: choice}
+  scaling_speed_ratio: {value: 1.0, unit: none, source: choice}
+  scaling_t_r_s: {value: 0.0, unit: s, source: choice}
+  full:
+    sports: *both_sports
+    n_samples: *n_samples_full
+    speed_ratios: &speed_ratios_full
+      value:
+        [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8,
+         1.9, 2.0]
+      unit: none
+      source: choice
+    variants:
+      base:
+        a_values: &a_quarters
+          value: [0.0, 0.25, 0.5, 0.75, 1.0]
+          unit: none
+          source: assumption
+      knee:
+        a_values: &a_half_and_one
+          value: [0.5, 1.0]
+          unit: none
+          source: assumption
+      parabola:
+        a_values: *a_half_and_one
+      one_sided_parabola:
+        a_values: *a_half_and_one
+      a_x_eq_a_y:
+        a_values: *a_half_and_one
+      std0_half:
+        a_values: *a_half_and_one
+      std0_double:
+        a_values: *a_half_and_one
+      v_p_1.9:
+        a_values: *a_half_and_one
+      v_p_3.0:
+        a_values: *a_half_and_one
+      serve_T_deep:
+        a_values: *a_half_and_one
+      seed_2:
+        a_values: &a_one {value: [1.0], unit: none, source: assumption}
+    scaling_a_values: &a_halves
+      value: [0.0, 0.5, 1.0]
+      unit: none
+      source: assumption
+  reduced:
+    n_samples: *n_samples_reduced
+    speed_ratios:
+      value: [0.5, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0]
+      unit: none
+      source: choice
+    variants:
+      base:
+        a_values: *a_halves
+      knee:
+        a_values: *a_one
+      parabola:
+        a_values: *a_one
+      one_sided_parabola:
+        a_values: *a_one
+      a_x_eq_a_y:
+        a_values: *a_one
+      std0_half:
+        a_values: *a_one
+      std0_double:
+        a_values: *a_one
+      v_p_3.0:
+        a_values: *a_one
+  threshold:
+    seed_sport: {value: Tennis, unit: none, source: choice}
+    seed_variants: *shape_variants
+    full:
+      sweeps:
+        sports: *both_sports
+        n_samples: *n_samples_full
+        speed_ratios: *speed_ratios_full
+        variants:
+          base:
+            a_values: &a_up_to_one
+              value:
+                [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225,
+                 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475,
+                 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725,
+                 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975,
+                 1.0]
+              unit: none
+              source: assumption
+          knee:
+            a_values: &a_up_to_half
+              value:
+                [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225,
+                 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475,
+                 0.5]
+              unit: none
+              source: assumption
+          parabola:
+            a_values: *a_up_to_half
+          one_sided_parabola:
+            a_values: *a_up_to_half
+          std0_half:
+            a_values: *a_up_to_one
+          std0_double:
+            a_values: *a_up_to_one
+          v_p_1.9:
+            a_values: *a_up_to_one
+          v_p_3.0:
+            a_values: *a_up_to_one
+        # The sweeps above already run the speed scaling check.
+        scaling_a_values: {value: [], unit: none, source: choice}
+      extra_seeds: {value: [2, 3, 4, 5], unit: none, source: choice}
+    reduced:
+      sweeps:
+        n_samples: *n_samples_reduced
+        speed_ratios:
+          value: [0.5, 0.8, 1.0, 1.5, 2.0]
+          unit: none
+          source: choice
+        variants:
+          base:
+            a_values: *a_quarters
+          knee:
+            a_values: &a_quarters_up_to_half
+              value: [0.0, 0.25, 0.5]
+              unit: none
+              source: assumption
+          parabola:
+            a_values: *a_quarters_up_to_half
+          one_sided_parabola:
+            a_values: *a_quarters_up_to_half
+      extra_seeds: {value: [2, 3], unit: none, source: choice}
