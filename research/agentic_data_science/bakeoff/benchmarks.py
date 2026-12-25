@@ -42,6 +42,11 @@ _LOG = logging.getLogger(__name__)
 BENCHMARK_DIR = os.path.join(os.path.dirname(__file__), "data", "benchmarks")
 SAMPLE_FILE = os.path.join(os.path.dirname(__file__), "benchmark_sample.json")
 
+# Tasks that ship without their data (the folder has only a README.md), so no
+# agent can answer them from the files. They are left out of the sample and of
+# every score.
+EXCLUDED_TASKS: Dict[str, set] = {"dacode": {"di-text-026", "data-sa-061"}}
+
 
 @dataclass
 class Task:
