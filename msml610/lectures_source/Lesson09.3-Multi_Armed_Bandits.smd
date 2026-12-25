@@ -201,8 +201,8 @@ digraph ExploitationExploration {
   - If we knew $\mu_1, \ldots, \mu_K$, we would always pull arm $i^*$
 
 - @Definition@: The **instantaneous regret** at time $t$ is the difference
-  between optimal mean and mean of chosen arm
-  $$\ell_t = \mu^* - \mu_{A_t} \geq 0$$
+  between optimal mean and mean of chosen arm,
+  $\ell_t = \mu^* - \mu_{A_t} \geq 0$
   - _Intuition_: How much expected reward we "lose" by not playing $i^*$
 
 - @Definition@: The **cumulative pseudo-regret** over $T$ rounds:
@@ -345,11 +345,8 @@ digraph ExploitationExploration {
   $\epsilon$, otherwise exploits
 
 - @Algorithm@: at each time $t$:
-    1. Compute empirical means:
-       $$
-       \hat{\mu}_i(t)
-       = \frac{1}{N_i(t)} \sum_{\tau < t: A_\tau = i} R_\tau
-       $$
+    1. Compute empirical means
+       $\hat{\mu}_i(t) = \frac{1}{N_i(t)} \sum_{\tau < t: A_\tau = i} R_\tau$
     2. With probability $\epsilon$: Choose arm uniformly at random (explore)
     3. With probability $1 - \epsilon$: Choose arm $\argmax_i \hat{\mu}_i(t)$
        (exploit)
@@ -464,9 +461,7 @@ digraph ExploitationExploration {
     families
 
 - @Corollary@: simplified version for bounded rewards:
-  $$
-  \EE[L_T] = \Omega\left( \sum_{i: \Delta_i > 0} \frac{\log T}{\Delta_i} \right)
-  $$
+  $\EE[L_T] = \Omega\left( \sum_{i: \Delta_i > 0} \frac{\log T}{\Delta_i} \right)$
   - Regret must grow at least logarithmically with $T$ ($\Omega$ is a lower
     bound)
 
@@ -775,7 +770,7 @@ digraph OptimismConcept {
 - @Posterior Update@: After observing rewards from arm $i$
   - Suppose arm $i$ has been pulled $n$ times, with $s$ successes, $f$ failures
   - Posterior (for Bernoulli arm with Beta prior):
-    $$p(\mu_i | \mathcal{D}) = Beta(\alpha + s, \beta + f)$$
+    $p(\mu_i | \mathcal{D}) = Beta(\alpha + s, \beta + f)$
   - Conjugate prior: Posterior has same form as prior (easy to update)
 
 - @Bayesian Inference@: Posterior encodes all information about $\mu_i$

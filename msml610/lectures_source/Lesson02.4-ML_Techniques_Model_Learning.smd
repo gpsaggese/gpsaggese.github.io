@@ -139,7 +139,7 @@
 
 ![Contour plot of gradient descent](msml610/lectures_source/figures/L02.4.Gradient_descent_contour.jpg)
 
-![2D gradient descent visualization](msml610/lectures_source/figures/L02.4.Gradient_descent_2D.png)
+![2D gradient descent visualization](msml610/lectures_source/figures/L02.4.Gradient_descent_2D.png){width=70%}
 
 ::::
 :::
@@ -236,6 +236,9 @@
 
 * Feature Scaling in Gradient Descent
 
+::: columns
+:::: {.column width=65%}
+
 - @Problem@
   - Unscaled features make the level sets of $E_{in}(\vw)$ elongated ellipses
     - E.g., a feature ranging from 1 to 1000 vs. one ranging from 0.01 to 1 causes
@@ -248,7 +251,13 @@
   - E.g., min-max scaling, standardization
   - Makes the level sets closer to circular
 
-![Feature scaling impact on gradient descent convergence](msml610/lectures_source/figures/L02.4.Feature_scaling_gradient.png){width=50%}
+::::
+:::: {.column width=35%}
+
+![Feature scaling impact on gradient descent convergence](msml610/lectures_source/figures/L02.4.Feature_scaling_gradient.png)
+
+::::
+:::
 
 # Scaling to Large Datasets
 
@@ -451,6 +460,9 @@ digraph BayesianFlow {
 
 * Coordinate Descent
 
+::: columns
+:::: {.column width=65%}
+
 - @Idea@: Minimize $J(x_0, ..., x_n)$ by optimizing along one direction $x_i$ at a
   time, instead of computing all derivatives
 
@@ -464,7 +476,13 @@ digraph BayesianFlow {
     coordinates
   - The minimum is local
 
-![Coordinate descent optimization path](msml610/lectures_source/figures/L02.4.Coordinate_descent.png){width=50%}
+::::
+:::: {.column width=35%}
+
+![Coordinate descent optimization path](msml610/lectures_source/figures/L02.4.Coordinate_descent.png)
+
+::::
+:::
 
 * Gradient Descent vs Pseudo-Inverse
 
