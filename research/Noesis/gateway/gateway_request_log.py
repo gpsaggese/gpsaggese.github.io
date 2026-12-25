@@ -12,12 +12,14 @@ import research.Noesis.gateway.gateway_request_log as rnogarelo
 
 import json
 import logging
+from decimal import Decimal
 from typing import Optional
 
 import psycopg_pool
 
 import helpers.hprint as hprint
 
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
 
@@ -58,6 +60,7 @@ async def log_request(
     grader_version: Optional[str] = None,
     fault_injected: bool = False,
     close_on_fulfillment: bool = False,
+    event_id: Optional[int] = None,
 ) -> int:
     """
     Insert one `requests` row.
@@ -71,6 +74,7 @@ async def log_request(
     :param grader_version: deterministic grader version for a canary
     :param fault_injected: set when a demo fault altered this call
     :param close_on_fulfillment: close fully recorded auction contracts without QoS
+    :param event_id: pilot reservation to settle with the outcome
     :return: the new `request_id`
     """
     _LOG.debug(hprint.to_str("route is_canary fault_injected"))
@@ -105,8 +109,10 @@ async def log_request(
                 canary_id,
                 canary_correct,
                 grader_version,
-                json.dumps(call.messages),
-                result.text,
+                json.dumps(call.messages)
+                if is_canary or event_id is None
+                else "[]",
+                result.text if is_canary or event_id is None else None,
                 result.prompt_tokens,
                 result.completion_tokens,
                 result.latency_s * 1000.0,
@@ -116,6 +122,20 @@ async def log_request(
             ),
         )
         (request_id,) = await cursor.fetchone()
+        if event_id is not None:
+            actual = (
+                Decimal(str(result.cost_usd)) if result.cost_reported else None
+            )
+            if actual is not None and (not actual.is_finite() or actual < 0):
+                actual = None
+            await rnogapil.settle(
+                conn,
+                event_id,
+                request_id,
+                result.status,
+                actual,
+                is_attribution_mismatch(route, result),
+            )
         if close_when_complete:
             await conn.execute(
                 "UPDATE contracts c SET state = 'CLOSED', window_end = now()"

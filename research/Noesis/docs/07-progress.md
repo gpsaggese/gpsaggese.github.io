@@ -9,7 +9,7 @@
 | Milestone | Target | Status |
 |---|---|---|
 | M0 Setup | 10/9 | ✅ 9/30 |
-| M1 Gateway | 10/30 | ✅ PR #597 merged 10/10 (spend cap deferred, `03-decisions.md` D9) |
+| M1 Gateway | 10/30 | ✅ PR #597 merged 10/10 (spend cap added in #1245, `03-decisions.md` D40) |
 | M2 Checker | 11/20 | 🟨 foundation, candidate bank, calibration runtime, probing, window closing (PRs #744, #747, #749), and offline replay (PR #832) merged; the reviewed paid calibration remains |
 | M3 Market loop | 11/20 | 🟨 round runner, scenarios, report helpers, in-memory notebook, supply asks, and credit ledger merged; order ids, compatibility filter, contract lifecycle, reputation, scheduler, and real fulfillment remain |
 | M4 Demo | 12/11 | Not started |

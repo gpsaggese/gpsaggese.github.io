@@ -13,13 +13,16 @@ import research.Noesis.gateway.gateway_openrouter as rnogaope
 """
 
 import logging
+import math
 import time
-from typing import Any, Callable, Dict, Optional
+from decimal import Decimal
+from typing import Any, Callable, Dict, List, Optional
 
 import httpx
 
 import helpers.hdbg as hdbg
 import helpers.hprint as hprint
+
 import research.Noesis.gateway.gateway_providers as rnogapro
 
 _LOG = logging.getLogger(__name__)
@@ -28,6 +31,9 @@ DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 
 # OpenRouter's message when the upstream provider (not OpenRouter) failed.
 _PROVIDER_ERROR_MESSAGE = "Provider returned error"
+# Upper bound on the chat-template tokens a provider bills per message. Sellers
+# bill up to about 40 (`docs/03-decisions.md` D36).
+_TEMPLATE_TOKENS_PER_MESSAGE = 64
 # The request itself was invalid.
 _BUYER_HTTP_CODES = [400, 413, 422]
 
@@ -71,6 +77,32 @@ def classify_error(http_status: int, body: Any) -> str:
     return status
 
 
+def _max_prompt_tokens(messages: List[Dict[str, str]]) -> int:
+    """
+    Bound the billable prompt tokens from above, without a tokenizer.
+
+    A byte-level tokenizer never emits more tokens than UTF-8 bytes. Unlike
+    `gateway_api.estimate_prompt_tokens()`, this must never underestimate.
+    """
+    n_bytes = sum(
+        len(text.encode()) for message in messages for text in message.values()
+    )
+    return n_bytes + _TEMPLATE_TOKENS_PER_MESSAGE * len(messages)
+
+
+def _parse_json(resp: httpx.Response) -> Any:
+    """
+    Return the JSON body, or `None` if the body isn't JSON.
+    """
+    # A provider can return HTML or plain text on failure; that's an outcome to
+    # classify, not a crash.
+    try:
+        data = resp.json()
+    except ValueError:
+        data = None
+    return data
+
+
 # #############################################################################
 # OpenRouterProvider
 # #############################################################################
@@ -106,6 +138,13 @@ class OpenRouterProvider:
         self._http = http or httpx.AsyncClient()
         self._owns_http = http is None
         self._clock_func = clock_func
+        self._pilot_cap: Optional[Decimal] = None
+
+    def set_pilot_cap(self, cap: Decimal) -> None:
+        """
+        Bound routing prices for an explicitly approved pilot.
+        """
+        self._pilot_cap = cap
 
     async def aclose(self) -> None:
         """
@@ -113,6 +152,40 @@ class OpenRouterProvider:
         """
         if self._owns_http:
             await self._http.aclose()
+
+    def _failure(
+        self,
+        slug: str,
+        status: str,
+        start: float,
+        http_status: Optional[int],
+        error: str,
+        *,
+        latency_s: float = -1.0,
+        served_by: Optional[str] = None,
+    ) -> rnogapro.ProviderResult:
+        """
+        Build a failure result with no answer and zero cost.
+
+        :param latency_s: measured latency; -1.0 means "measure now"
+        """
+        if latency_s < 0:
+            latency_s = self._clock_func() - start
+        _LOG.info("Call via %s failed: %s", slug, status)
+        result = rnogapro.ProviderResult(
+            status=status,
+            text=None,
+            served_by=served_by,
+            model_served=None,
+            prompt_tokens=None,
+            completion_tokens=None,
+            cost_usd=0.0,
+            cost_reported=False,
+            latency_s=latency_s,
+            http_status=http_status,
+            error=error,
+        )
+        return result
 
     async def call(
         self, slug: str, request: rnogapro.ProviderCall
@@ -134,6 +207,15 @@ class OpenRouterProvider:
             # Ask OpenRouter to report the real cost.
             "usage": {"include": True},
         }
+        if self._pilot_cap is not None:
+            # Split the envelope between the largest possible prompt and the
+            # requested output maximum. Prices are dollars per million tokens.
+            half = self._pilot_cap / 2 * 1_000_000
+            body["provider"]["max_price"] = {
+                "prompt": float(half / _max_prompt_tokens(request.messages)),
+                "completion": float(half / request.max_tokens),
+                "request": 0,
+            }
         if request.temperature is not None:
             body["temperature"] = request.temperature
         start = self._clock_func()
@@ -202,7 +284,16 @@ class OpenRouterProvider:
                 latency_s=latency_s,
                 served_by=data.get("provider"),
             )
-        usage = data.get("usage") or {}
+        usage = data.get("usage")
+        if not isinstance(usage, dict):
+            usage = {}
+        charge = usage.get("cost")
+        reported = (
+            isinstance(charge, (int, float))
+            and not isinstance(charge, bool)
+            and math.isfinite(charge)
+            and charge >= 0
+        )
         result = rnogapro.ProviderResult(
             status=rnogapro.OK,
             text=content,
@@ -210,56 +301,11 @@ class OpenRouterProvider:
             model_served=data.get("model"),
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
-            cost_usd=float(usage.get("cost") or 0.0),
+            cost_usd=float(charge) if reported else 0.0,
+            cost_reported=reported,
             latency_s=latency_s,
             http_status=200,
             error=None,
         )
-        _LOG.debug("return=%s", result)
+        _LOG.debug("Provider result: %s", result.status)
         return result
-
-    def _failure(
-        self,
-        slug: str,
-        status: str,
-        start: float,
-        http_status: Optional[int],
-        error: str,
-        *,
-        latency_s: float = -1.0,
-        served_by: Optional[str] = None,
-    ) -> rnogapro.ProviderResult:
-        """
-        Build a failure result with no answer and zero cost.
-
-        :param latency_s: measured latency; -1.0 means "measure now"
-        """
-        if latency_s < 0:
-            latency_s = self._clock_func() - start
-        _LOG.info("Call '%s' via '%s': '%s'", status, slug, error[:200])
-        result = rnogapro.ProviderResult(
-            status=status,
-            text=None,
-            served_by=served_by,
-            model_served=None,
-            prompt_tokens=None,
-            completion_tokens=None,
-            cost_usd=0.0,
-            latency_s=latency_s,
-            http_status=http_status,
-            error=error,
-        )
-        return result
-
-
-def _parse_json(resp: httpx.Response) -> Any:
-    """
-    Return the JSON body, or `None` if the body isn't JSON.
-    """
-    # A provider can return HTML or plain text on failure; that's an outcome to
-    # classify, not a crash.
-    try:
-        data = resp.json()
-    except ValueError:
-        data = None
-    return data

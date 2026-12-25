@@ -129,6 +129,7 @@
 
 ### `D9` (Spend cap deferred)
 
+- **Status**: replaced by D40 for pilot traffic
 - **Decision**: no gateway-side spend cap yet; the OpenRouter key's credit limit is
   the cap
 - **Why**: costs are tiny (220-call spike: $0.0026); the key limit is a hard stop
@@ -374,6 +375,30 @@
 - **Alternatives**: a separate worker process with independent fault state;
   automatic probing on every gateway start.
 - **Status**: proposed for MVP review; paid calibration remains pending.
+
+### `D40` (Reserve pilot spend before the provider call)
+
+- **Decision**: one PostgreSQL policy row holds the global, buyer and per-call
+  limits. Admission locks it, counts prior requests and holds the full per-call
+  cap. The request-log transaction replaces the hold with the reported charge
+  - A missing charge or interrupted call keeps its full hold
+  - A charge above the per-call cap stops all further admission
+  - Canaries count against the global limits only
+  - The gateway sends OpenRouter a price ceiling: half the per-call cap covers
+    the largest possible prompt (one token per UTF-8 byte plus template
+    overhead), half the completion maximum
+  - Buyer text is not stored
+- **Why**: concurrent requests and restarts cannot overspend, and an unknown
+  charge is never treated as free
+- **Alternatives**:
+  - Rely on the OpenRouter key's credit limit (D9): no per-buyer limit, and one
+    student could use the whole budget. It remains the outer hard stop
+  - Counters in memory: lost on restart and wrong with two workers
+  - Reserve the estimated charge: the estimate can be low (D36)
+- **Consequences**: a per-call cap that is too small makes OpenRouter find no
+  eligible provider. For a 1,900-character English prompt and 256 output tokens,
+  $0.01 admitted Groq's list price on 2026-12-24; $0.001 did not
+- **Status**: proposed for MVP review; replaces D9 for pilot traffic
 
 ## OpenRouter Supply Adapter (PR_S9)
 

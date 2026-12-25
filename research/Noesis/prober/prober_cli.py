@@ -34,6 +34,7 @@ import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.noesis_settings as rnonoset
 import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.prober.prober_worker as rnoprwor
 
 _LOG = logging.getLogger(__name__)
@@ -176,6 +177,10 @@ async def _run_probe(args: argparse.Namespace) -> int:
         pool = await rnonodb.connect(settings.database_url)
         try:
             await rnonodb.apply_migrations(pool)
+            call_cap = await rnogapil.configure(
+                pool, environment, settings.spend_cap_usd, paid=True
+            )
+            provider.set_pilot_cap(call_cap)
             if args.once:
                 result = await rnoprwor.run_probe_cycle(
                     pool,
