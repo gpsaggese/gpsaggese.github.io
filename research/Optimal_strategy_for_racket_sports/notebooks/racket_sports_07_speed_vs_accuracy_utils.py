@@ -37,8 +37,12 @@ from tqdm.autonotebook import tqdm
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_05_variable_sensitivity_utils as rosfrsnrs0vsu
+from research.Optimal_strategy_for_racket_sports import racket_config
 
 _LOG = logging.getLogger(__name__)
+
+# The parameters of `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -63,7 +67,7 @@ def init_loggers(notebook_log: logging.Logger) -> None:
 # - "parabola": `1 + a * u^2`; `v0` is the most accurate speed
 # - "one_sided_parabola": `1 + a * max(0, u)^2`
 # All 4 give `f = 1` at `v_b = v0` or `a = 0`, and `f = 1 + a` at `v_b = 2 v0`.
-SPREAD_SHAPES = ("linear", "knee", "parabola", "one_sided_parabola")
+SPREAD_SHAPES = racket_config.SPREAD_SHAPES
 
 
 def compute_speed_factor(
@@ -229,30 +233,18 @@ _BASE_VARIANT = "base"
 # principle P3). The values are set to something reasonable and then perturbed,
 # to see how stable the best ball speed is (GP, Q4):
 # - `shape`: the shape of the factor; the base is "linear"
-# - `a_x_fraction`: `a_x / a`; the base is 0.5, our assumption, between a width
+# - `a_x_frac`: `a_x / a`; the base is 0.5, our assumption, between a width
 #   that does not depend on the ball speed (0) and a width as sensitive as the
 #   depth (1)
-# - `std0_x`, `std0_y`: the spread at `v0`, in meters; the base is the default
+# - `std0_x_m`, `std0_y_m`: the spread at `v0`, in meters; the base is the default
 #   spread of notebook 05, `(0.5, 1.0)`, and the 2 variants halve and double it
-# - `v_p`: the speed of player 1, in m/s; the base is the default, 1.5; 1.9 is
+# - `v_p_mps`: the speed of player 1, in m/s; the base is the default, 1.5; 1.9 is
 #   the top of the split-step speeds in the paper's references, and 3.0 is an
 #   assumption
 # - `serve_name`: a named serve of notebook 05; the base is "body-mid", the
 #   default serve, and "T-deep" helped player 1 most in its corner runs
 # - `seed`: the base is the default, 1
-_VARIANTS: Dict[str, Dict[str, Any]] = {
-    _BASE_VARIANT: {},
-    "knee": {"shape": "knee"},
-    "parabola": {"shape": "parabola"},
-    "one_sided_parabola": {"shape": "one_sided_parabola"},
-    "a_x_eq_a_y": {"a_x_fraction": 1.0},
-    "std0_half": {"std0_x": 0.25, "std0_y": 0.5},
-    "std0_double": {"std0_x": 1.0, "std0_y": 2.0},
-    "v_p_1.9": {"v_p": 1.9},
-    "v_p_3.0": {"v_p": 3.0},
-    "serve_T_deep": {"serve_name": "T-deep"},
-    "seed_2": {"seed": 2},
-}
+_VARIANTS = {variant.name: variant for variant in _CONFIG.notebook_07.variants}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -279,55 +271,39 @@ class ExperimentConfig:
     scaling_a_values: Tuple[float, ...]
 
 
-# 786 maps: 768 for the sweeps and 18 for the speed scaling check. The range of
-# `a`, from 0 (the Milestone 2 model) to 1, is our assumption: no study gives a
-# value. The variants run at `a` = 0.5 and 1, and the second seed only at
-# `a = 1`.
-_FULL_CONFIG = ExperimentConfig(
-    sports=("Tennis", "Pickleball"),
-    grid_size=rosfrsnrs0spu.HEATMAP_GRID_SIZE,
-    n_samples=rosfrsnrs0spu.HEATMAP_N_SAMPLES,
-    # From `v0 / 2` to `2 v0` in steps of `v0 / 10`.
-    speed_ratios=tuple(tenth / 10 for tenth in range(5, 21)),
-    a_values={
-        _BASE_VARIANT: (0.0, 0.25, 0.5, 0.75, 1.0),
-        "knee": (0.5, 1.0),
-        "parabola": (0.5, 1.0),
-        "one_sided_parabola": (0.5, 1.0),
-        "a_x_eq_a_y": (0.5, 1.0),
-        "std0_half": (0.5, 1.0),
-        "std0_double": (0.5, 1.0),
-        "v_p_1.9": (0.5, 1.0),
-        "v_p_3.0": (0.5, 1.0),
-        "serve_T_deep": (0.5, 1.0),
-        "seed_2": (1.0,),
-    },
-    scaling_a_values=(0.0, 0.5, 1.0),
-)
-# 198 maps: 180 for the sweeps and the same 18 for the speed scaling check. The
-# speeds keep both ends and `v0`, so the loss of the fastest ball and the map of
-# the Milestone 2 defaults are still in the run. Every kind of variant runs at
-# `a = 1`: a shape, the direction, a spread at `v0`, and `v_p`.
-_REDUCED_CONFIG = dataclasses.replace(
-    _FULL_CONFIG,
-    n_samples=2000,
-    speed_ratios=(0.5, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0),
-    a_values={
-        _BASE_VARIANT: (0.0, 0.5, 1.0),
-        "knee": (1.0,),
-        "parabola": (1.0,),
-        "one_sided_parabola": (1.0,),
-        "a_x_eq_a_y": (1.0,),
-        "std0_half": (1.0,),
-        "std0_double": (1.0,),
-        "v_p_3.0": (1.0,),
-    },
-)
+def _build_experiment_config(
+    run: racket_config.SpeedRunConfig,
+) -> ExperimentConfig:
+    """
+    Build the configuration of a run from its parameters.
+
+    :param run: the parameters of `racket_config.yaml`
+    :return: the configuration, with the grid of each sport
+    """
+    config = ExperimentConfig(
+        sports=run.sports,
+        grid_size=rosfrsnrs0spu.HEATMAP_GRID_SIZE,
+        n_samples=run.n_samples,
+        speed_ratios=run.speed_ratios,
+        a_values={variant.name: variant.a_values for variant in run.variants},
+        scaling_a_values=run.scaling_a_values,
+    )
+    return config
 
 
 def get_experiment_config(run_full: bool) -> ExperimentConfig:
     """
     Get how much of the speed sweeps to run.
+
+    - Full: 786 maps, 768 for the sweeps and 18 for the speed scaling check.
+      The range of `a`, from 0 (the Milestone 2 model) to 1, is our
+      assumption: no study gives a value. The variants run at `a` = 0.5 and 1,
+      and the second seed only at `a = 1`
+    - Reduced: 198 maps, 180 for the sweeps and the same 18 for the check. The
+      speeds keep both ends and `v0`, so the loss of the fastest ball and the
+      map of the Milestone 2 defaults are still in the run. Every kind of
+      variant runs at `a = 1`: a shape, the direction, a spread at `v0`, and
+      `v_p`
 
     :param run_full: True for the full runs used in the paper, False for the
         reduced runs that take about a minute
@@ -335,7 +311,10 @@ def get_experiment_config(run_full: bool) -> ExperimentConfig:
     """
     _LOG.debug(hprint.to_str("run_full"))
     hdbg.dassert_isinstance(run_full, bool, "run_full must be a bool")
-    config = _FULL_CONFIG if run_full else _REDUCED_CONFIG
+    speed_config = _CONFIG.notebook_07
+    config = _build_experiment_config(
+        speed_config.full if run_full else speed_config.reduced
+    )
     return config
 
 
@@ -379,47 +358,53 @@ def build_sweep_spec(
     :param sport_name: "Tennis" or "Pickleball"
     :param variant: a name of `_VARIANTS`, e.g., "base" or "knee"
     :param a: coefficient of the depth factor, at least 0; the width gets
-        `a_x_fraction * a`
+        `a_x_frac * a`
     :param speed_ratio: ball speed as `v_b / v0`, e.g., 1.5
     :param config: how much to run, for the grid and the samples
-    :return: the builder inputs and `settings`, the settings of the map, e.g.,
-        `{"variant": "base", "shape": "linear", "a": 1.0, "a_x": 0.5, "a_y":
-        1.0, "v0": 25.0, "std0_x": 0.5, "std0_y": 1.0, "speed_ratio": 1.5,
-        "settings": {"sport": "Tennis", ..., "std_x2": 0.625, "std_y2": 1.5,
-        "ball_speed": 37.5, ...}}`
+    :return: the builder inputs and `map_config`, the settings of the map,
+        e.g., `{"variant": "base", "shape": "linear", "a": 1.0, "a_x": 0.5,
+        "a_y": 1.0, "v0": 25.0, "std0_x": 0.5, "std0_y": 1.0, "speed_ratio":
+        1.5, "map_config": MapConfig(sport="Tennis", ..., std_x2=0.625,
+        std_y2=1.5, ball_speed=37.5, ...)}`
     """
     _LOG.debug(hprint.to_str("sport_name variant a speed_ratio"))
     hdbg.dassert_in(variant, _VARIANTS, "Unknown variant")
     hdbg.dassert_in(sport_name, config.grid_size, "No grid for the sport")
     # The defaults of notebook 05 on the grid of `config`: their ball speed is
     # `v0`, and their spread is the spread at `v0`.
-    settings = rosfrsnrs0vsu.get_default_settings(
-        sport_name, n_samples=config.n_samples
-    )
     n_x, n_y = config.grid_size[sport_name]
-    settings.update(n_x=n_x, n_y=n_y)
-    v0 = settings["ball_speed"]
+    map_config = dataclasses.replace(
+        rosfrsnrs0vsu.get_default_map_config(
+            sport_name, n_samples=config.n_samples
+        ),
+        n_x=n_x,
+        n_y=n_y,
+    )
+    v0 = map_config.ball_speed
     # The base values of what a variant can change, then the variant.
     inputs: Dict[str, Any] = {
-        "shape": "linear",
-        "a_x_fraction": 0.5,
-        "std0_x": settings["std_x2"],
-        "std0_y": settings["std_y2"],
-        "v_p": settings["v_p"],
-        "serve_name": "body-mid",
-        "seed": settings["seed"],
+        "shape": _CONFIG.notebook_07.base_shape,
+        "a_x_frac": _CONFIG.notebook_07.base_a_x_frac,
+        "std0_x_m": map_config.std_x2,
+        "std0_y_m": map_config.std_y2,
+        "v_p_mps": map_config.v_p,
+        "serve_name": _CONFIG.map_defaults.serve_name,
+        "seed": map_config.seed,
     }
-    inputs.update(_VARIANTS[variant])
+    for name in inputs:
+        value = getattr(_VARIANTS[variant], name)
+        if value is not None:
+            inputs[name] = value
     # Rounding to 1e-6 m/s keeps the settings string readable, e.g., 8.4 m/s
     # for `0.7 * 12` and not 8.399999999999999.
     ball_speed = round(speed_ratio * v0, 6)
     # The builder turns the ball speed into the 2 spreads of this map.
-    a_x = inputs["a_x_fraction"] * a
+    a_x = inputs["a_x_frac"] * a
     a_y = a
     std_x2, std_y2 = build_spread_from_ball_speed(
         ball_speed,
-        inputs["std0_x"],
-        inputs["std0_y"],
+        inputs["std0_x_m"],
+        inputs["std0_y_m"],
         v0,
         a_x,
         a_y,
@@ -427,15 +412,16 @@ def build_sweep_spec(
     )
     # The serve comes from notebook 05 by name, on the default side.
     ((_, x1, y1),) = rosfrsnrs0vsu.get_serves(
-        sport_name, settings["side"], (inputs["serve_name"],)
+        sport_name, map_config.side, (inputs["serve_name"],)
     )
-    settings.update(
+    map_config = dataclasses.replace(
+        map_config,
         x1=x1,
         y1=y1,
         std_x2=std_x2,
         std_y2=std_y2,
         ball_speed=ball_speed,
-        v_p=inputs["v_p"],
+        v_p=inputs["v_p_mps"],
         seed=inputs["seed"],
     )
     spec: Dict[str, Any] = {
@@ -445,10 +431,10 @@ def build_sweep_spec(
         "a_x": a_x,
         "a_y": a_y,
         "v0": v0,
-        "std0_x": inputs["std0_x"],
-        "std0_y": inputs["std0_y"],
+        "std0_x": inputs["std0_x_m"],
+        "std0_y": inputs["std0_y_m"],
         "speed_ratio": speed_ratio,
-        "settings": settings,
+        "map_config": map_config,
     }
     return spec
 
@@ -482,10 +468,11 @@ def run_speed_sweeps(config: ExperimentConfig) -> pd.DataFrame:
     ]
     rows = []
     for spec in tqdm(specs, desc="speed sweeps"):
-        summary, heatmap = rosfrsnrs0vsu.compute_run(spec["settings"])
-        # The settings string of the summary takes the place of the settings.
-        row = {name: value for name, value in spec.items() if name != "settings"}
-        row.update(spec["settings"])
+        summary, heatmap = rosfrsnrs0vsu.compute_run(spec["map_config"])
+        row = {
+            name: value for name, value in spec.items() if name != "map_config"
+        }
+        row.update(dataclasses.asdict(spec["map_config"]))
         row.update(summary)
         # The standard deviation of a mean is at most the mean of the standard
         # deviations, whatever the correlation of the cells, which share their
@@ -522,18 +509,18 @@ def plot_sweep_maps(
         build_sweep_spec(sport_name, variant, a, speed_ratio, config)
         for speed_ratio in speed_ratios
     ]
-    settings_list = [spec["settings"] for spec in specs]
+    map_configs = [spec["map_config"] for spec in specs]
     titles = [
-        f"v_b = {spec['speed_ratio']:g} v0 = {spec['settings']['ball_speed']:g}"
-        f" m/s\nspread ({spec['settings']['std_x2']:.2f},"
-        f" {spec['settings']['std_y2']:.2f}) m"
-        for spec in specs
+        f"v_b = {speed_ratio:g} v0 = {map_config.ball_speed:g}"
+        f" m/s\nspread ({map_config.std_x2:.2f},"
+        f" {map_config.std_y2:.2f}) m"
+        for speed_ratio, map_config in zip(speed_ratios, map_configs)
     ]
     suptitle = (
         f"{sport_name}: {variant} at a = {a:g}, the spread from the ball speed,"
         " other settings at the defaults"
     )
-    fig: Figure = rosfrsnrs0vsu.plot_montage(settings_list, titles, suptitle)
+    fig: Figure = rosfrsnrs0vsu.plot_montage(map_configs, titles, suptitle)
     return fig
 
 
@@ -788,7 +775,7 @@ def plot_speed_sweeps(
 
 
 # The variants of the paper's figure: the base and the 3 other shapes.
-_FIGURE_VARIANTS = (_BASE_VARIANT, "knee", "parabola", "one_sided_parabola")
+_FIGURE_VARIANTS = _CONFIG.notebook_07.figure_variants
 
 
 def plot_best_speeds(best_speeds: pd.DataFrame) -> Figure:
@@ -879,8 +866,8 @@ def _compute_scaled_map(
     :param k_v0: factor of the reference ball speed `v0`
     :return: the map of `compute_run()`
     """
-    settings = spec["settings"]
-    ball_speed = settings["ball_speed"] * k_speeds
+    map_config = spec["map_config"]
+    ball_speed = map_config.ball_speed * k_speeds
     std_x2, std_y2 = build_spread_from_ball_speed(
         ball_speed,
         spec["std0_x"],
@@ -890,10 +877,10 @@ def _compute_scaled_map(
         spec["a_y"],
         spec["shape"],
     )
-    scaled = dict(
-        settings,
+    scaled = dataclasses.replace(
+        map_config,
         ball_speed=ball_speed,
-        v_p=settings["v_p"] * k_speeds,
+        v_p=map_config.v_p * k_speeds,
         std_x2=std_x2,
         std_y2=std_y2,
     )
@@ -927,7 +914,7 @@ def check_speed_scaling(spec: Dict[str, Any], k: float) -> Dict[str, Any]:
     hdbg.dassert(np.isfinite(k), "k=%s must be finite", k)
     hdbg.dassert_lt(0, k, "k must be positive")
     # Same seed and same grid: the 3 maps line up cell by cell.
-    summary, heatmap = rosfrsnrs0vsu.compute_run(spec["settings"])
+    summary, heatmap = rosfrsnrs0vsu.compute_run(spec["map_config"])
     scaled_maps = {
         "speeds": _compute_scaled_map(spec, k, 1.0),
         "speeds_and_v0": _compute_scaled_map(spec, k, k),
@@ -954,13 +941,22 @@ def run_scaling_checks(config: ExperimentConfig) -> pd.DataFrame:
         `check_speed_scaling()`
     """
     _LOG.debug(hprint.to_str("config"))
+    speed_config = _CONFIG.notebook_07
     rows = []
     for sport_name in config.sports:
         for a in config.scaling_a_values:
-            spec = build_sweep_spec(sport_name, _BASE_VARIANT, a, 1.0, config)
-            spec["settings"]["t_r"] = 0.0
+            spec = build_sweep_spec(
+                sport_name,
+                _BASE_VARIANT,
+                a,
+                speed_config.scaling_speed_ratio,
+                config,
+            )
+            spec["map_config"] = dataclasses.replace(
+                spec["map_config"], t_r=speed_config.scaling_t_r_s
+            )
             row = {"sport": sport_name, "a": a}
-            row.update(check_speed_scaling(spec, 2.0))
+            row.update(check_speed_scaling(spec, speed_config.scaling_k))
             rows.append(row)
     scaling_checks = pd.DataFrame(rows)
     return scaling_checks
@@ -989,61 +985,20 @@ class ThresholdConfig:
     extra_seeds: Tuple[int, ...]
 
 
-# The fine grid of `a`, in steps of 0.025: up to 0.5 for every shape, and up to
-# 1 for the sweeps of the linear shape, where `v0` itself leaves the band of the
-# best speed only above 0.5 in pickleball.
-_A_UP_TO_HALF = tuple(step / 40 for step in range(21))
-_A_UP_TO_ONE = tuple(step / 40 for step in range(41))
-# The 4 shapes, whose tennis maps run with the extra seeds.
-_SHAPE_VARIANTS = (_BASE_VARIANT, "knee", "parabola", "one_sided_parabola")
-# 15,232 maps: 8,576 for the sweeps, the 4 shapes up to `a = 0.5` and the base
-# with its 4 variants of the spread at `v0` and `v_p` up to `a = 1`, on the 16
-# ball speeds of the full run; then 6,656 for the tennis maps of the 4 shapes
-# with seeds 2 to 5.
-_THRESHOLD_FULL_CONFIG = ThresholdConfig(
-    sweeps=dataclasses.replace(
-        _FULL_CONFIG,
-        a_values={
-            _BASE_VARIANT: _A_UP_TO_ONE,
-            "knee": _A_UP_TO_HALF,
-            "parabola": _A_UP_TO_HALF,
-            "one_sided_parabola": _A_UP_TO_HALF,
-            "std0_half": _A_UP_TO_ONE,
-            "std0_double": _A_UP_TO_ONE,
-            "v_p_1.9": _A_UP_TO_ONE,
-            "v_p_3.0": _A_UP_TO_ONE,
-        },
-        scaling_a_values=(),
-    ),
-    seed_sport="Tennis",
-    seed_variants=_SHAPE_VARIANTS,
-    extra_seeds=(2, 3, 4, 5),
-)
-# 280 maps: 140 for the sweeps of the 4 shapes, on 5 ball speeds with `v0` and
-# both ends, in steps of 0.25 of `a` and with the base up to `a = 1`; then 140
-# for the tennis maps with seeds 2 and 3. The variants of the base run only in
-# the full run.
-_THRESHOLD_REDUCED_CONFIG = ThresholdConfig(
-    sweeps=dataclasses.replace(
-        _REDUCED_CONFIG,
-        speed_ratios=(0.5, 0.8, 1.0, 1.5, 2.0),
-        a_values={
-            _BASE_VARIANT: (0.0, 0.25, 0.5, 0.75, 1.0),
-            "knee": (0.0, 0.25, 0.5),
-            "parabola": (0.0, 0.25, 0.5),
-            "one_sided_parabola": (0.0, 0.25, 0.5),
-        },
-        scaling_a_values=(),
-    ),
-    seed_sport="Tennis",
-    seed_variants=_SHAPE_VARIANTS,
-    extra_seeds=(2, 3),
-)
-
-
 def get_threshold_config(run_full: bool) -> ThresholdConfig:
     """
     Get how much of the threshold run to run.
+
+    - Full: 15,232 maps. 8,576 for the sweeps, the 4 shapes up to `a = 0.5` and
+      the base with its 4 variants of the spread at `v0` and `v_p` up to
+      `a = 1`, on the 16 ball speeds of the full run; then 6,656 for the tennis
+      maps of the 4 shapes with seeds 2 to 5. The grid of `a` has steps of
+      0.025; `v0` itself leaves the band of the best speed only above 0.5 in
+      pickleball, and only the linear shape goes up to 1
+    - Reduced: 280 maps. 140 for the sweeps of the 4 shapes, on 5 ball speeds
+      with `v0` and both ends, in steps of 0.25 of `a` and with the base up to
+      `a = 1`; then 140 for the tennis maps with seeds 2 and 3. The variants of
+      the base run only in the full run
 
     :param run_full: True for the full run of the threshold table, False for
         the reduced run that takes about a minute
@@ -1051,7 +1006,14 @@ def get_threshold_config(run_full: bool) -> ThresholdConfig:
     """
     _LOG.debug(hprint.to_str("run_full"))
     hdbg.dassert_isinstance(run_full, bool, "run_full must be a bool")
-    config = _THRESHOLD_FULL_CONFIG if run_full else _THRESHOLD_REDUCED_CONFIG
+    threshold = _CONFIG.notebook_07.threshold
+    run = threshold.full if run_full else threshold.reduced
+    config = ThresholdConfig(
+        sweeps=_build_experiment_config(run.sweeps),
+        seed_sport=threshold.seed_sport,
+        seed_variants=threshold.seed_variants,
+        extra_seeds=run.extra_seeds,
+    )
     return config
 
 
@@ -1110,15 +1072,17 @@ def add_seed_mean_se(
     ):
         # The settings string rebuilds the map exactly, and only the seed
         # changes.
-        settings = rosfrsnrs0vsu.parse_settings_string(row["settings"])
+        map_config = rosfrsnrs0vsu.parse_settings_string(row["settings"])
         hdbg.dassert_not_in(
-            settings["seed"],
+            map_config.seed,
             config.extra_seeds,
             "The seed of a map must not be an extra seed",
         )
         means = [row["mean_p_winner"]]
         for seed in config.extra_seeds:
-            summary, _ = rosfrsnrs0vsu.compute_run(dict(settings, seed=seed))
+            summary, _ = rosfrsnrs0vsu.compute_run(
+                dataclasses.replace(map_config, seed=seed)
+            )
             means.append(summary["mean_p_winner"])
         estimates.append(means)
     # One row per map, one column per seed.

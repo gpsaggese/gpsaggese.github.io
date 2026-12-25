@@ -695,9 +695,9 @@ class Test_build_sweep_spec(hunitest.TestCase):
             sport_name, variant, a, speed_ratio, config
         )
         flat_spec = {
-            name: value for name, value in spec.items() if name != "settings"
+            name: value for name, value in spec.items() if name != "map_config"
         }
-        flat_spec.update(spec["settings"])
+        flat_spec.update(dataclasses.asdict(spec["map_config"]))
         return flat_spec
 
     def test1(self) -> None:
@@ -852,7 +852,7 @@ class Test_build_sweep_spec(hunitest.TestCase):
             sport_name, variant, a, speed_ratio, config
         )
         text = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            spec["settings"]
+            spec["map_config"]
         )
         actual = (
             racket_sports_05_variable_sensitivity_utils.parse_settings_string(
@@ -860,7 +860,7 @@ class Test_build_sweep_spec(hunitest.TestCase):
             )
         )
         # Check outputs.
-        self.assert_equal(str(actual), str(spec["settings"]))
+        self.assertEqual(actual, spec["map_config"])
 
     def test6(self) -> None:
         """
@@ -936,18 +936,19 @@ class Test_run_speed_sweeps(hunitest.TestCase):
         default spread.
         """
         # Prepare inputs.
-        settings = (
-            racket_sports_05_variable_sensitivity_utils.get_default_settings(
+        map_config = dataclasses.replace(
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
                 "Pickleball", n_samples=1100
-            )
+            ),
+            n_x=3,
+            n_y=4,
         )
-        settings.update(n_x=3, n_y=4)
         ball_speeds = [6.0, 12.0, 24.0]
         # Prepare outputs.
         expected = pd.DataFrame(
             [
                 racket_sports_05_variable_sensitivity_utils.compute_run(
-                    dict(settings, ball_speed=ball_speed)
+                    dataclasses.replace(map_config, ball_speed=ball_speed)
                 )[0]
                 for ball_speed in ball_speeds
             ]
@@ -999,13 +1000,13 @@ class Test_run_speed_sweeps(hunitest.TestCase):
         actual = self.helper()
         # Check outputs.
         row = actual.iloc[5]
-        settings = (
+        map_config = (
             racket_sports_05_variable_sensitivity_utils.parse_settings_string(
                 row["settings"]
             )
         )
         expected, _ = racket_sports_05_variable_sensitivity_utils.compute_run(
-            settings
+            map_config
         )
         actual_summary = row[list(expected)].to_dict()
         self.assert_equal(str(actual_summary), str(expected))
@@ -1033,13 +1034,13 @@ class Test_run_speed_sweeps(hunitest.TestCase):
         actual = self.helper()
         # Check outputs.
         row = actual.iloc[5]
-        settings = (
+        map_config = (
             racket_sports_05_variable_sensitivity_utils.parse_settings_string(
                 row["settings"]
             )
         )
         _, heatmap = racket_sports_05_variable_sensitivity_utils.compute_run(
-            settings
+            map_config
         )
         expected = float(heatmap["p_winner_se"].mean())
         self.assertGreater(expected, 0.0)
@@ -1550,7 +1551,9 @@ class Test_check_speed_scaling(hunitest.TestCase):
         spec = racket_sports_07_speed_vs_accuracy_utils.build_sweep_spec(
             "Pickleball", variant, a, 1.0, config
         )
-        spec["settings"].update(v_p=6.0, t_r=t_r)
+        spec["map_config"] = dataclasses.replace(
+            spec["map_config"], v_p=6.0, t_r=t_r
+        )
         actual: Dict[str, Any] = (
             racket_sports_07_speed_vs_accuracy_utils.check_speed_scaling(spec, k)
         )
@@ -1872,14 +1875,14 @@ class Test_add_seed_mean_se(hunitest.TestCase):
         config = _get_tiny_threshold_config()
         sweeps = self.helper()
         # Prepare outputs: the first map, a tennis one, with each seed.
-        settings = (
+        map_config = (
             racket_sports_05_variable_sensitivity_utils.parse_settings_string(
                 sweeps.loc[0, "settings"]
             )
         )
         means = [
             racket_sports_05_variable_sensitivity_utils.compute_run(
-                dict(settings, seed=seed)
+                dataclasses.replace(map_config, seed=seed)
             )[0]["mean_p_winner"]
             for seed in (1, 2, 3)
         ]

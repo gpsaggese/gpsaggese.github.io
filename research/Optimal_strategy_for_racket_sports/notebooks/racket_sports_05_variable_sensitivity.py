@@ -30,9 +30,11 @@
 # %load_ext autoreload
 # %autoreload 2
 
+import dataclasses
 import logging
 
-# Outcome: edited modules reload on the next run, and `logging` is imported.
+# Outcome: edited modules reload on the next run, and `dataclasses` and `logging`
+# are imported.
 # %%
 import helpers.hnotebook as hnotebook
 
@@ -159,10 +161,12 @@ _ = utils.plot_sweeps(sweeps, "sweep_fast_p1")
 # %%
 # Plot the maps along the `v_p` sweep, for each sport.
 for sport_name in config.sports:
-    settings = utils.get_default_settings(sport_name, n_samples=config.n_samples)
+    map_config = utils.get_default_map_config(
+        sport_name, n_samples=config.n_samples
+    )
     v_ps = [0.0, 1.5, 3.0, 4.0, 6.0]
     _ = utils.plot_montage(
-        [dict(settings, v_p=v_p) for v_p in v_ps],
+        [dataclasses.replace(map_config, v_p=v_p) for v_p in v_ps],
         [f"v_p = {v_p:g}" for v_p in v_ps],
         f"{sport_name}: v_p sweep, other settings at the defaults",
     )
@@ -181,12 +185,14 @@ for sport_name in config.sports:
 # %%
 # Plot the maps along the ball speed sweep, for each sport.
 for sport_name in config.sports:
-    settings = utils.get_default_settings(sport_name, n_samples=config.n_samples)
-    settings["v_p"] = utils.V_P_MAX_MPS
+    map_config = dataclasses.replace(
+        utils.get_default_map_config(sport_name, n_samples=config.n_samples),
+        v_p=utils.V_P_MAX_MPS,
+    )
     values = utils.get_sweep_values(sport_name)["ball_speed"]
     balls = [values[0], values[2], values[4], values[-3], values[-1]]
     _ = utils.plot_montage(
-        [dict(settings, ball_speed=ball) for ball in balls],
+        [dataclasses.replace(map_config, ball_speed=ball) for ball in balls],
         [f"ball = {ball:g} m/s" for ball in balls],
         f"{sport_name}: ball speed sweep, v_p = 6 m/s, other settings at the"
         " defaults",

@@ -60,7 +60,9 @@ def _get_tiny_config(
     return config
 
 
-def _get_tiny_settings(sport_name: str, **update: Any) -> Dict[str, Any]:
+def _get_tiny_map_config(
+    sport_name: str, **update: Any
+) -> racket_sports_05_variable_sensitivity_utils.MapConfig:
     """
     Get the default settings of a sport, on a tiny map.
 
@@ -68,14 +70,14 @@ def _get_tiny_settings(sport_name: str, **update: Any) -> Dict[str, Any]:
     :param update: settings to change
     :return: the settings
     """
-    settings: Dict[str, Any] = (
-        racket_sports_05_variable_sensitivity_utils.get_default_settings(
+    map_config = (
+        racket_sports_05_variable_sensitivity_utils.get_default_map_config(
             sport_name, n_samples=1100
         )
     )
-    settings.update(n_x=3, n_y=4)
-    settings.update(update)
-    return settings
+    map_config = dataclasses.replace(map_config, n_x=3, n_y=4)
+    map_config = dataclasses.replace(map_config, **update)
+    return map_config
 
 
 def _make_sweep_rows() -> pd.DataFrame:
@@ -171,30 +173,60 @@ class Test_get_experiment_config(hunitest.TestCase):
 
 
 # #############################################################################
-# Test_get_default_settings
+# TestMapConfig
 # #############################################################################
 
 
-class Test_get_default_settings(hunitest.TestCase):
+class TestMapConfig(hunitest.TestCase):
     """
-    Test `get_default_settings()`.
+    Test `MapConfig`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that settings cannot change: a sweep needs a new one per map.
+        """
+        # Prepare inputs.
+        map_config = _get_tiny_map_config("Tennis")
+        # Run test and check outputs.
+        with self.assertRaises(dataclasses.FrozenInstanceError):
+            map_config.v_p = 6.0
+
+    def test2(self) -> None:
+        """
+        Test that an unknown sport and an unknown side are rejected.
+        """
+        # Run test and check outputs.
+        for update in ({"sport": "Squash"}, {"side": "left"}):
+            with self.subTest(update=update), self.assertRaises(AssertionError):
+                _get_tiny_map_config("Tennis", **update)
+
+
+# #############################################################################
+# Test_get_default_map_config
+# #############################################################################
+
+
+class Test_get_default_map_config(hunitest.TestCase):
+    """
+    Test `get_default_map_config()`.
     """
 
     def helper(self, sport_name: str, expected: str) -> None:
         """
-        Test helper for `get_default_settings()`.
+        Test helper for `get_default_map_config()`.
 
         :param sport_name: name of the sport
         :param expected: expected settings string
         """
         # Run test.
-        settings = (
-            racket_sports_05_variable_sensitivity_utils.get_default_settings(
+        map_config = (
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
                 sport_name
             )
         )
         actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            settings
+            map_config
         )
         # Check outputs.
         self.assert_equal(actual, expected)
@@ -231,9 +263,38 @@ class Test_get_default_settings(hunitest.TestCase):
         """
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.get_default_settings(
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
                 "Squash"
             )
+
+
+# #############################################################################
+# Test_get_default_settings
+# #############################################################################
+
+
+class Test_get_default_settings(hunitest.TestCase):
+    """
+    Test `get_default_settings()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that the dictionary has the default settings, and that a change of
+        it does not change the next one.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        # Run test.
+        actual = module.get_default_settings("Tennis", n_samples=1100)
+        actual_copy = module.get_default_settings("Tennis", n_samples=1100)
+        actual_copy.update(v_p=6.0)
+        # Check outputs.
+        expected = module.get_default_map_config("Tennis", n_samples=1100)
+        self.assertEqual(module.MapConfig(**actual), expected)
+        self.assertEqual(
+            module.get_default_settings("Tennis", n_samples=1100), actual
+        )
 
 
 # #############################################################################
@@ -312,7 +373,7 @@ class Test_settings_to_string(hunitest.TestCase):
         Test that the settings of a run are listed in the widget's order.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Pickleball", v_p=6.0)
+        map_config = _get_tiny_map_config("Pickleball", v_p=6.0)
         # Prepare outputs.
         expected = (
             "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
@@ -321,23 +382,10 @@ class Test_settings_to_string(hunitest.TestCase):
         )
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            settings
+            map_config
         )
         # Check outputs.
         self.assert_equal(actual, expected)
-
-    def test2(self) -> None:
-        """
-        Test that missing settings are rejected.
-        """
-        # Prepare inputs.
-        settings = _get_tiny_settings("Pickleball")
-        del settings["seed"]
-        # Run test and check outputs.
-        with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.settings_to_string(
-                settings
-            )
 
 
 # #############################################################################
@@ -355,9 +403,9 @@ class Test_parse_settings_string(hunitest.TestCase):
         Test that a settings string parses back to the same settings.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", x1=-0.3, ball_speed=73.14)
+        map_config = _get_tiny_map_config("Tennis", x1=-0.3, ball_speed=73.14)
         text = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            settings
+            map_config
         )
         # Run test.
         actual = (
@@ -366,7 +414,22 @@ class Test_parse_settings_string(hunitest.TestCase):
             )
         )
         # Check outputs.
-        self.assertEqual(actual, settings)
+        self.assertEqual(actual, map_config)
+
+    def test2(self) -> None:
+        """
+        Test that a missing and an unknown setting are rejected.
+        """
+        # Prepare inputs.
+        text = racket_sports_05_variable_sensitivity_utils.settings_to_string(
+            _get_tiny_map_config("Tennis")
+        )
+        # Run test and check outputs.
+        for bad_text in (text.replace(" seed=1", ""), text + " v_x=1.0"):
+            with self.subTest(text=bad_text), self.assertRaises(AssertionError):
+                racket_sports_05_variable_sensitivity_utils.parse_settings_string(
+                    bad_text
+                )
 
 
 # #############################################################################
@@ -385,10 +448,10 @@ class Test_compute_run(hunitest.TestCase):
         target is not the highest cell.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", v_p=6.0, ball_speed=5.0)
+        map_config = _get_tiny_map_config("Tennis", v_p=6.0, ball_speed=5.0)
         # Run test.
         summary, heatmap = (
-            racket_sports_05_variable_sensitivity_utils.compute_run(settings)
+            racket_sports_05_variable_sensitivity_utils.compute_run(map_config)
         )
         # Check outputs.
         self.assertEqual(summary["n_cells"], 12)
@@ -404,10 +467,10 @@ class Test_compute_run(hunitest.TestCase):
         samples.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", v_p=0.0)
+        map_config = _get_tiny_map_config("Tennis", v_p=0.0)
         # Run test.
         _, heatmap = racket_sports_05_variable_sensitivity_utils.compute_run(
-            settings
+            map_config
         )
         # Check outputs.
         np.testing.assert_array_equal(heatmap["p_winner"], heatmap["p_in"])
@@ -417,10 +480,10 @@ class Test_compute_run(hunitest.TestCase):
         Test that a fault is rejected: this serve lands past the service line.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", y1=8.0)
+        map_config = _get_tiny_map_config("Tennis", y1=8.0)
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.compute_run(settings)
+            racket_sports_05_variable_sensitivity_utils.compute_run(map_config)
 
 
 # #############################################################################
@@ -487,10 +550,10 @@ class Test_run_sweep(hunitest.TestCase):
         since they reach a superset of the same samples.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Pickleball", ball_speed=5.0)
+        map_config = _get_tiny_map_config("Pickleball", ball_speed=5.0)
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.run_sweep(
-            settings, "v_p", [0.0, 3.0, 6.0], "defaults"
+            map_config, "v_p", [0.0, 3.0, 6.0], "defaults"
         )
         # Check outputs.
         self.assertEqual(
@@ -511,10 +574,10 @@ class Test_run_sweep(hunitest.TestCase):
         settings do not move.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis")
+        map_config = _get_tiny_map_config("Tennis")
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.run_sweep(
-            settings, "std_x2", [0.2, 2.0], "fast_p1"
+            map_config, "std_x2", [0.2, 2.0], "fast_p1"
         )
         # Check outputs.
         self.assertEqual(actual["std_x2"].tolist(), [0.2, 2.0])
@@ -528,11 +591,11 @@ class Test_run_sweep(hunitest.TestCase):
         Test that an unknown setting is rejected.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis")
+        map_config = _get_tiny_map_config("Tennis")
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.run_sweep(
-                settings, "v_x", [1.0], "defaults"
+                map_config, "v_x", [1.0], "defaults"
             )
 
 
@@ -798,12 +861,12 @@ class Test_check_ratio_invariance(hunitest.TestCase):
         :param update: settings to change
         :return: the output of `check_ratio_invariance()`
         """
-        settings = _get_tiny_settings(
+        map_config = _get_tiny_map_config(
             sport_name, v_p=6.0, ball_speed=5.0, **update
         )
         actual: Dict[str, Any] = (
             racket_sports_05_variable_sensitivity_utils.check_ratio_invariance(
-                settings, k
+                map_config, k
             )
         )
         return actual
@@ -846,12 +909,12 @@ class Test_check_ratio_invariance(hunitest.TestCase):
         Test that a factor that is not positive is rejected.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", t_r=0.0)
+        map_config = _get_tiny_map_config("Tennis", t_r=0.0)
         # Run test and check outputs.
         for k in (0.0, -1.0, float("nan")):
             with self.subTest(k=k), self.assertRaises(AssertionError):
                 racket_sports_05_variable_sensitivity_utils.check_ratio_invariance(
-                    settings, k
+                    map_config, k
                 )
 
 
@@ -1199,11 +1262,11 @@ class Test_plot_sweeps(hunitest.TestCase):
         """
         # Prepare inputs.
         module = racket_sports_05_variable_sensitivity_utils
-        settings = _get_tiny_settings("Pickleball")
+        map_config = _get_tiny_map_config("Pickleball")
         sweeps = pd.concat(
             [
-                module.run_sweep(settings, "v_p", [0.0, 6.0], "defaults"),
-                module.run_sweep(settings, "t_r", [0.0, 1.0], "defaults"),
+                module.run_sweep(map_config, "v_p", [0.0, 6.0], "defaults"),
+                module.run_sweep(map_config, "t_r", [0.0, 1.0], "defaults"),
             ]
         )
         # Run test.
@@ -1242,13 +1305,13 @@ class Test_plot_montage(hunitest.TestCase):
         Test one map and one colorbar per panel, cropped to player 1's half.
         """
         # Prepare inputs.
-        settings_list = [
-            _get_tiny_settings("Pickleball", v_p=0.0),
-            _get_tiny_settings("Pickleball", v_p=6.0),
+        map_configs = [
+            _get_tiny_map_config("Pickleball", v_p=0.0),
+            _get_tiny_map_config("Pickleball", v_p=6.0),
         ]
         # Run test.
         fig = racket_sports_05_variable_sensitivity_utils.plot_montage(
-            settings_list, ["v_p = 0", "v_p = 6"], "v_p sweep"
+            map_configs, ["v_p = 0", "v_p = 6"], "v_p sweep"
         )
         # Check outputs.
         self.assertEqual(len(fig.axes), 2 + 2)
@@ -1261,11 +1324,11 @@ class Test_plot_montage(hunitest.TestCase):
         Test that a missing title is rejected.
         """
         # Prepare inputs.
-        settings_list = [_get_tiny_settings("Tennis")] * 2
+        map_configs = [_get_tiny_map_config("Tennis")] * 2
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.plot_montage(
-                settings_list, ["one"], "title"
+                map_configs, ["one"], "title"
             )
 
 

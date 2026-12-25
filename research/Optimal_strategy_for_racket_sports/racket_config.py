@@ -5,6 +5,7 @@ Parameters of the racket sports models and of the notebooks, from one file.
 - The frozen dataclasses below say which parameters exist, their types, and
   which values make sense
 - `racket_config_loader.py` reads the file; only `load_racket_config()` calls it
+- The rest of the code gets the parameters from `get_racket_config()`
 
 Import as:
 
@@ -12,6 +13,7 @@ import research.Optimal_strategy_for_racket_sports.racket_config as rosfrsrco
 """
 
 import dataclasses
+import functools
 import logging
 import os
 from typing import Any, Optional, Sequence, Tuple
@@ -23,15 +25,21 @@ from research.Optimal_strategy_for_racket_sports import racket_config_loader
 
 _LOG = logging.getLogger(__name__)
 
-# A section `reduced` of the file lists only what differs from `full`.
+# A section `reduced` of the file lists only what differs from `full`; what it
+# lists replaces the whole value of `full`.
 _REDUCED = {racket_config_loader.OVERRIDE_OF: "full"}
 
 # Parts of the name of a serve, e.g., "body-mid": across and along the court.
 _SERVE_X_NAMES = ("wide", "body", "T")
 _SERVE_Y_NAMES = ("short", "mid", "deep")
+SERVE_NAMES = tuple(f"{x}-{y}" for x in _SERVE_X_NAMES for y in _SERVE_Y_NAMES)
 _SIDES = ("deuce", "ad")
-# Shapes of the spread as a function of the ball speed.
-_SHAPES = ("linear", "knee", "parabola", "one_sided_parabola")
+# Shapes of the spread as a function of the ball speed, for notebook 07.
+SPREAD_SHAPES = ("linear", "knee", "parabola", "one_sided_parabola")
+
+# Settings of the speed scaling check of notebook 05 whose serve is
+# `ratio_check_serve_x_m` and `ratio_check_serve_y_m` of the sport.
+WIDE_SHORT_SETTINGS = "wide_short_slow"
 
 
 # #############################################################################
@@ -90,6 +98,19 @@ def _dassert_known(
     """
     hdbg.dassert_eq(len(names), len(set(names)), "Repeated %s", what)
     hdbg.dassert_is_subset(names, known, "Unknown %s", what)
+
+
+def _dassert_has_default(config: Any, name: str, default: float) -> None:
+    """
+    Check that a sweep has the default value among its values.
+
+    :param config: dataclass with the sweep
+    :param name: name of the field with the sweep
+    :param default: the default value
+    """
+    hdbg.dassert_in(
+        default, getattr(config, name), "%s must have the default value", name
+    )
 
 
 # #############################################################################
@@ -151,6 +172,34 @@ class ServeConfig:
         hdbg.dassert_lt(self.y_short_m, self.y_mid_m)
         hdbg.dassert_lt(self.y_mid_m, self.y_deep_m)
 
+    def get_xy(self, serve_name: str, side: str) -> Tuple[float, float]:
+        """
+        Get where a named serve lands.
+
+        :param serve_name: name of the serve, e.g., "body-mid"
+        :param side: "deuce" or "ad"
+        :return: `(x1, y1)`, e.g., `(-2.1, 3.2)` in tennis from the deuce side
+        """
+        _LOG.debug(hprint.to_str("serve_name side"))
+        # Any other side would be read as the ad side, and mirror the serve.
+        hdbg.dassert_in(side, _SIDES, "Unknown side")
+        x_values = {
+            "wide": self.x_wide_m,
+            "body": self.x_body_m,
+            "T": self.x_t_m,
+        }
+        y_values = {
+            "short": self.y_short_m,
+            "mid": self.y_mid_m,
+            "deep": self.y_deep_m,
+        }
+        hdbg.dassert_in(serve_name, SERVE_NAMES, "Unknown serve")
+        x_name, y_name = serve_name.split("-")
+        sign = 1.0 if side == "deuce" else -1.0
+        # Adding 0.0 avoids a -0.0 in the settings string.
+        serve_xy = (sign * x_values[x_name] + 0.0, y_values[y_name])
+        return serve_xy
+
 
 @dataclasses.dataclass(frozen=True)
 class SportConfig:
@@ -190,9 +239,24 @@ class SportConfig:
             "grid_n_y",
             "rl_grid_step_m",
         )
-        hdbg.dassert_lte(self.ball_speed_mps, self.max_ball_speed_mps)
         _dassert_increasing(self, "sweep_ball_speed_mps")
-        hdbg.dassert_lte(self.sweep_ball_speed_mps[-1], self.max_ball_speed_mps)
+        hdbg.dassert_eq(
+            self.sweep_ball_speed_mps[-1],
+            self.max_ball_speed_mps,
+            "The last ball speed of the sweep must be `max_ball_speed_mps`",
+        )
+        _dassert_has_default(self, "sweep_ball_speed_mps", self.ball_speed_mps)
+        # Same rule as `ReturnEnv` of notebook 06: the whole number of cells
+        # closest to each side of player 1's half over the step.
+        n_cells = (
+            round(self.court.width_m / self.rl_grid_step_m),
+            round(self.court.length_m / 2 / self.rl_grid_step_m),
+        )
+        hdbg.dassert_eq(
+            n_cells,
+            (self.grid_n_x, self.grid_n_y),
+            "`rl_grid_step_m` must give `grid_n_x` by `grid_n_y` cells",
+        )
 
 
 # #############################################################################
@@ -447,6 +511,9 @@ class SensitivityConfig:
         known = [settings.name for settings in self.serve_map_settings]
         for run in (self.full, self.reduced):
             _dassert_known(run.serve_map_names, known, "serve maps")
+        # Without this name, its own serve would be ignored.
+        ratio_names = [settings.name for settings in self.ratio_check_settings]
+        hdbg.dassert_in(WIDE_SHORT_SETTINGS, ratio_names)
 
 
 # #############################################################################
@@ -535,7 +602,7 @@ class VariantConfig:
         Validate the values.
         """
         if self.shape is not None:
-            hdbg.dassert_in(self.shape, _SHAPES)
+            hdbg.dassert_in(self.shape, SPREAD_SHAPES)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -633,7 +700,7 @@ class SpeedConfig:
         """
         Validate the values.
         """
-        hdbg.dassert_in(self.base_shape, _SHAPES)
+        hdbg.dassert_in(self.base_shape, SPREAD_SHAPES)
         _dassert_non_negative(self, "base_a_x_frac", "scaling_t_r_s")
         _dassert_positive(self, "scaling_k", "scaling_speed_ratio")
         known = [variant.name for variant in self.variants]
@@ -681,7 +748,7 @@ class RacketConfig:
 
     def __post_init__(self) -> None:
         """
-        Validate the names that one section uses and another one defines.
+        Validate what one section uses and another one defines.
         """
         _dassert_positive(self, "gravity_mps2")
         sports = [sport.name for sport in self.sports]
@@ -690,11 +757,8 @@ class RacketConfig:
         runs_05 = (self.notebook_05.full, self.notebook_05.reduced)
         for run in runs_05 + self.notebook_07.get_runs():
             _dassert_known(run.sports, sports, "sports")
-        serve_names = [
-            f"{x}-{y}" for x in _SERVE_X_NAMES for y in _SERVE_Y_NAMES
-        ]
         for run_05 in runs_05:
-            _dassert_known(run_05.serve_names, serve_names, "serves")
+            _dassert_known(run_05.serve_names, SERVE_NAMES, "serves")
         settings = (
             (self.map_defaults,)
             + self.notebook_05.serve_map_settings
@@ -703,7 +767,31 @@ class RacketConfig:
         )
         for one_settings in settings:
             if one_settings.serve_name is not None:
-                hdbg.dassert_in(one_settings.serve_name, serve_names)
+                hdbg.dassert_in(one_settings.serve_name, SERVE_NAMES)
+        for sport in self.sports:
+            hdbg.dassert_eq(
+                sport.sweep_ball_speed_mps[0],
+                self.notebook_01.ball_speed_min_mps,
+                "The first ball speed of the sweep must be `ball_speed_min_mps`",
+            )
+        defaults = self.map_defaults
+        sweeps = self.notebook_05
+        _dassert_has_default(sweeps, "sweep_v_p_mps", self.player.move_speed_mps)
+        _dassert_has_default(sweeps, "sweep_t_r_s", self.player.reaction_time_s)
+        _dassert_has_default(sweeps, "sweep_std_m", defaults.std_x2_m)
+        _dassert_has_default(sweeps, "sweep_std_m", defaults.std_y2_m)
+
+    def get_sport(self, name: str) -> SportConfig:
+        """
+        Get the parameters of a sport.
+
+        :param name: "Tennis" or "Pickleball"
+        :return: the parameters
+        """
+        _LOG.debug(hprint.to_str("name"))
+        sports = {sport.name: sport for sport in self.sports}
+        hdbg.dassert_in(name, sports, "Unknown sport")
+        return sports[name]
 
 
 def load_racket_config(*, file_name: str = "") -> RacketConfig:
@@ -721,4 +809,18 @@ def load_racket_config(*, file_name: str = "") -> RacketConfig:
     config: RacketConfig = racket_config_loader.load_config(
         file_name, RacketConfig
     )
+    return config
+
+
+@functools.lru_cache(maxsize=None)
+def get_racket_config() -> RacketConfig:
+    """
+    Get the parameters of `racket_config.yaml`.
+
+    The file is read once per process, so restart the kernel of a notebook
+    after a change of the file.
+
+    :return: the parameters
+    """
+    config = load_racket_config()
     return config

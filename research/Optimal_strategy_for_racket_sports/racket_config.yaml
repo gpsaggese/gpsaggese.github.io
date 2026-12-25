@@ -4,7 +4,9 @@
 # - The type counts: write 5.0 for a real number and 5 for an integer
 # - `&name` marks a parameter and `*name` uses the same one again, so a number
 #   that several places share is written once
-# - A section `reduced` lists only what differs from `full`
+# - A section `reduced` lists only what differs from `full`. A key in `reduced`
+#   replaces the whole value of `full`, so `variants` in `reduced` lists every
+#   variant that runs
 # - `racket_config.py` says what each parameter means, and rejects a file with
 #   an unknown, missing, or repeated key, a wrong type, or a bad value
 
@@ -61,11 +63,13 @@ sports:
       y_short_m: {value: 1.3, unit: m, source: choice}
       y_mid_m: {value: 3.2, unit: m, source: choice}
       y_deep_m: {value: 6.1, unit: m, source: choice}
-    # The grid of cells and the size of a cell describe the same grid.
+    # The same grid twice: its cells, and their size for notebook 06, whose
+    # environment takes the closest whole number of cells. The loader checks it.
     grid_n_x: {value: 10, unit: count, source: choice}
     grid_n_y: {value: 15, unit: count, source: choice}
     rl_grid_step_m: {value: 0.8, unit: m, source: choice}
-    # The last value is `max_ball_speed_mps`.
+    # From `ball_speed_min_mps` of notebook 01 to `max_ball_speed_mps`, with
+    # `ball_speed_mps` among the values. The loader checks it.
     sweep_ball_speed_mps:
       value: [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 73.14]
       unit: m/s
@@ -141,8 +145,12 @@ map_defaults:
 # Widgets. The first 10 parameters are the ranges of the model; notebook 05 uses
 # them too, except those of `t_r`.
 notebook_01:
+  # Not only a slider: notebook 05 runs its corners, its slow ball maps, and its
+  # random checks with this value, so changing it changes results.
   ball_speed_min_mps: &ball_speed_min {value: 5.0, unit: m/s, source: choice}
   v_p_min_mps: {value: 0.0, unit: m/s, source: choice}
+  # Not only a slider: the fast player 1 of notebook 05 moves at this speed, in
+  # its sweeps, corners, maps, and checks, so changing it changes results.
   v_p_max_mps: &v_p_max {value: 6.0, unit: m/s, source: choice}
   t_r_min_s: {value: 0.0, unit: s, source: choice}
   t_r_max_s: {value: 1.0, unit: s, source: choice}
@@ -171,7 +179,8 @@ notebook_05:
     value: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
     unit: s
     source: choice
-  # For `std_x2` and for `std_y2`.
+  # For `std_x2` and for `std_y2`. The loader checks that these 3 sweeps have the
+  # default value among theirs.
   sweep_std_m:
     value: [0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0]
     unit: m

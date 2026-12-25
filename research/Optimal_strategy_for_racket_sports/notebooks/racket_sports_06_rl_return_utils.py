@@ -27,11 +27,15 @@ from tqdm.autonotebook import tqdm
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
 from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
     racket_params,
     racket_scoring,
 )
 
 _LOG = logging.getLogger(__name__)
+
+# The parameters of `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -52,11 +56,16 @@ def init_loggers(notebook_log: logging.Logger) -> None:
 # Grid step per sport in meters: the nearest whole number of cells gives the
 # Milestone 2 grids of `HEATMAP_GRID_SIZE`, 10 x 15 cells in tennis and 9 x 10
 # in pickleball.
-GRID_STEP_M = {"Tennis": 0.8, "Pickleball": 0.67}
+GRID_STEP_M = {sport.name: sport.rl_grid_step_m for sport in _CONFIG.sports}
 
 # Default spread of the return in meters, the slider default of Cells 1.1 and
 # 2.1 of notebook 01.
-_STD_DEFAULT_M = (0.5, 1.0)
+_STD_DEFAULT_M = (_CONFIG.map_defaults.std_x2_m, _CONFIG.map_defaults.std_y2_m)
+
+# Policy network of PPO, and where it trains. Every other setting of PPO is the
+# default of stable-baselines3 (see `racket_config.yaml`).
+PPO_POLICY = _CONFIG.notebook_06.policy
+PPO_DEVICE = _CONFIG.notebook_06.device
 
 
 # #############################################################################
@@ -97,26 +106,17 @@ def get_experiment_config(run_full: bool) -> ExperimentConfig:
     :return: the configuration
     """
     _LOG.debug(hprint.to_str("run_full"))
-    if run_full:
-        config = ExperimentConfig(
-            n_serves_per_side=3,
-            n_samples=1000,
-            env_seed=1000,
-            m2_n_samples=5000,
-            m2_seed=2,
-            total_timesteps=75_000,
-            seeds=(3, 4, 5),
-        )
-    else:
-        config = ExperimentConfig(
-            n_serves_per_side=1,
-            n_samples=1000,
-            env_seed=1000,
-            m2_n_samples=5000,
-            m2_seed=2,
-            total_timesteps=50_000,
-            seeds=(0,),
-        )
+    # The parameters of both runs are in `racket_config.yaml`.
+    run = _CONFIG.notebook_06.full if run_full else _CONFIG.notebook_06.reduced
+    config = ExperimentConfig(
+        n_serves_per_side=run.n_serves_per_side,
+        n_samples=run.n_samples,
+        env_seed=run.env_seed,
+        m2_n_samples=run.m2_n_samples,
+        m2_seed=run.m2_seed,
+        total_timesteps=run.total_timesteps,
+        seeds=run.seeds,
+    )
     _LOG.debug("return=%s", config)
     return config
 
@@ -592,7 +592,7 @@ def evaluate_policy(
 
 # Greedy regret in points up to which a run passes with a tolerance; reported
 # next to the strict rule, not a pass condition.
-_TOLERANCE_POINTS = 1.0
+_TOLERANCE_POINTS = _CONFIG.notebook_06.tolerance_points
 
 
 def summarize_pass_rule(results: pd.DataFrame) -> pd.DataFrame:
