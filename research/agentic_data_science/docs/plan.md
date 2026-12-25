@@ -20,9 +20,25 @@
   - SOTA: `../RL_for_auto_EDA_sota_review.md`,
     `../RL_for_auto_EDA_benchmark_scoping.md`, `../sota_eda.md`
 
+## Research Outputs
+
+What the project delivers, agreed with GP on 2026-12-12:
+
+1. **A benchmark and a method for evaluating data-science agents**: one runner
+   and one scorecard over known-answer, prediction and causal tasks, with
+   confidence intervals and a fixed task sample (the Bake-off)
+2. **A scorecard of the main agents and models**: accuracy, cost per task,
+   cost per correct answer, and time, for each agent on the same model and
+   across models
+3. **What data-science agents lack**: a failure analysis of where and why they
+   fail, so that we know what to improve (and what our own agent should fix)
+
+Every run and PR is logged as it happens in `progress.md` (findings, history)
+and in the project Gdoc, so the docs stay a running record of the work.
+
 ## Horizons
 
-- **Short term, to 2026-12-10**: finish Milestone 1 (`v0.2`)
+- **Short term, to 2026-12-19**: finish Milestone 1 (`v0.2`)
   - Merge the runner and the two new agents, run all four agents on the 160
     tasks, and finish the paper
   - Report what each agent costs, not only how accurate it is: tokens and
@@ -36,6 +52,13 @@
   - Task group 3: causal structure, using Tukey's environment (`v0.4`)
   - Then: quality of open-ended analyses (`v0.5`) and the Bake-off paper across
     the three groups (`v1.0`)
+- How each output grows:
+  - Output 1: task group 1 now; task groups 2 and 3 add prediction and causal
+    tasks
+  - Output 2: three agents on one free model now; next one paid model, then
+    more models and agents (AutoML, CrewAI, Tukey)
+  - Output 3: failures read from the logs now; next counted by category on the
+    full sample (`PR_M5`, #1006)
 - Who works on what, the class teams, and the meeting notes are in the
   [project Gdoc](https://docs.google.com/document/d/12W5HbAlpj_r0DE7mwtEkDFExL_ufapGzECJJ9MJ4axM);
   each PR below names its owner
