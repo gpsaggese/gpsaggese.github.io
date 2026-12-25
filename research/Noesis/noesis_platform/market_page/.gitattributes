@@ -1,0 +1,3 @@
+# The API serves this page: keep it in git, not in LFS, so that a clone without LFS
+# (e.g., on a server) gets the page and not an LFS pointer.
+*.html !filter !diff !merge text

@@ -13,6 +13,7 @@ Import as:
 import research.Noesis.gateway.gateway_app as rnogaapp
 """
 
+import asyncio
 import contextlib
 import logging
 import os
@@ -24,6 +25,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 import helpers.hdbg as hdbg
+
 import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.noesis_seed as rnonosee
 import research.Noesis.common.noesis_settings as rnonoset
@@ -32,13 +34,18 @@ import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_routing as rnogarou
+import research.Noesis.noesis_platform.auction_service as rnnpauser
+import research.Noesis.noesis_platform.market_page as rnnpmapa
+import research.Noesis.noesis_platform.market_view as rnnpmavi
+import research.Noesis.noesis_platform.order_api as rnorder
+import research.Noesis.prober.qos_service as rnoprqose
 
 _LOG = logging.getLogger(__name__)
 
 
 def create_app(
     settings: rnonoset.Settings,
-    provider: rnogapro.Provider,
+    provider: Optional[rnogapro.Provider],
     *,
     environ: Optional[Mapping[str, str]] = None,
 ) -> fastapi.FastAPI:
@@ -49,7 +56,8 @@ def create_app(
     On shutdown: close the pool and the provider.
 
     :param settings: gateway configuration
-    :param provider: real (`OpenRouterProvider`) or fake provider
+    :param provider: real (`OpenRouterProvider`) or fake provider; `None`
+        for the standalone order API
     :param environ: where seed API-key env vars are read
         - Default: `research/Noesis/.env` overlaid with `os.environ`
     :return: the app, ready for `uvicorn`
@@ -61,22 +69,58 @@ def create_app(
     @contextlib.asynccontextmanager
     async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
         pool = await rnonodb.connect(settings.database_url)
+        scheduler = None
+        qos_task = None
+        qos_stop = asyncio.Event()
         try:
-            applied = await rnonodb.apply_migrations(pool)
-            seeded = await rnonosee.load_seed(pool, settings, environ)
-            _LOG.info("Startup: migrations=%s seed=%s", applied, seeded)
+            if provider is not None:
+                applied = await rnonodb.apply_migrations(pool)
+                seeded = await rnonosee.load_seed(pool, settings, environ)
+                _LOG.info("Startup: migrations=%s seed=%s", applied, seeded)
+                # Validate the selected bank before admitting live traffic.
+                qos_config = rnoprqose.load_qos_config(
+                    settings, provider, environ
+                )
+                if qos_config is not None:
+                    await rnoprqose.prepare_bank(pool, qos_config)
+                    qos_task = asyncio.create_task(
+                        rnoprqose.run_qos_service(
+                            pool,
+                            provider,
+                            app.state.faults,
+                            qos_config,
+                            qos_stop,
+                        )
+                    )
             app.state.pool = pool
             app.state.provider = provider
             app.state.settings = settings
+            # Only the order service owns the auction clock.
+            if provider is None:
+                scheduler = asyncio.create_task(
+                    rnnpauser.run_scheduler(
+                        pool, settings.auction_interval_seconds
+                    )
+                )
             yield
         finally:
+            # Allow the current probe/checker cycle to finish before closing I/O.
+            if qos_task is not None:
+                qos_stop.set()
+                await qos_task
+            # Finish cancelling the scheduler before closing its pool.
+            if scheduler is not None:
+                scheduler.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await scheduler
             # Release the DB and HTTP connections even if startup failed.
             await pool.close()
             aclose = getattr(provider, "aclose", None)
             if aclose is not None:
                 await aclose()
 
-    app = fastapi.FastAPI(title="Noesis gateway", lifespan=lifespan)
+    title = "Noesis gateway" if provider is not None else "Noesis order API"
+    app = fastapi.FastAPI(title=title, lifespan=lifespan)
     # Demo fault switches (in memory; off until an operator sets one).
     app.state.faults = rnogafau.FaultRegistry()
 
@@ -103,8 +147,39 @@ def create_app(
             f"{where}: {first.get('msg', 'invalid request')}",
         )
 
-    app.include_router(rnogaapi.build_router())
+    app.include_router(rnogaapi.build_health_router())
+    if provider is not None:
+        app.include_router(rnogaapi.build_router())
+    else:
+        app.include_router(rnnpmapa.build_router())
+    app.include_router(rnorder.build_router())
+    app.include_router(rnnpmavi.build_router())
     return app
+
+
+def build_order_app() -> fastapi.FastAPI:
+    """
+    Serve order submission after the gateway initializes the shared schema.
+
+    :return: the standalone order API
+    """
+    return create_app(rnonoset.load_settings(), None)
+
+
+def build_demo_gateway() -> fastapi.FastAPI:
+    """
+    Run the local Compose demo with a scripted Groq endpoint.
+
+    :return: the gateway app using a fake provider
+    """
+    from research.Noesis.gateway.gateway_fake_provider import (
+        FakeBehavior,
+        FakeProvider,
+    )
+
+    return create_app(
+        rnonoset.load_settings(), FakeProvider({"groq": FakeBehavior("Groq")})
+    )
 
 
 def build_default_app() -> fastapi.FastAPI:

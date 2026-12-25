@@ -6,7 +6,7 @@ export IMAGE="noesis_platform:local-${USER}-${VERSION}"
 echo "Using IMAGE=${IMAGE}"
 
 COMPOSE_BASE="devops/compose/tmp.docker-compose.yml"
-COMPOSE_OVERRIDE="devops/compose/docker-compose.noesis.yml"
+COMPOSE_OVERRIDE="devops/compose/docker-compose.noesis.legacy.yml"
 ENV_FILE="devops/env/default.env"
 
 [[ -f ${COMPOSE_BASE} ]] || { echo "Error:  ${COMPOSE_BASE} missing"; exit 1; }

@@ -37,7 +37,9 @@
 
 ## Description of Architecture
 
-- `gateway/` imports `common/` only (`noesis_settings`, `noesis_db`, `noesis_seed`)
+- `gateway/` imports `common/` (`noesis_settings`, `noesis_db`, `noesis_seed`) and the
+  market routes that `gateway_app.py` mounts (`market_page.py`, `market_view.py`, and
+  `order_api.py` in `noesis_platform/`)
 
 ```mermaid
 flowchart LR

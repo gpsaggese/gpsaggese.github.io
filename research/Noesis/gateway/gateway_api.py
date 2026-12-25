@@ -127,7 +127,9 @@ def error_response(
     error_type = "invalid_request_error" if http_status < 500 else "api_error"
     response = JSONResponse(
         status_code=http_status,
-        content={"error": {"message": message, "type": error_type, "code": code}},
+        content={
+            "error": {"message": message, "type": error_type, "code": code}
+        },
         headers=headers,
     )
     return response
@@ -215,6 +217,30 @@ async def _require_seller(request: fastapi.Request, seller_id: str) -> None:
 # #############################################################################
 
 
+def build_health_router() -> fastapi.APIRouter:
+    """
+    Build the unauthenticated `GET /health` route shared by every app that opens
+    the database pool.
+    """
+    router = fastapi.APIRouter()
+
+    @router.get("/health")
+    async def health(request: fastapi.Request) -> JSONResponse:
+        # An unreachable DB is the condition this endpoint reports, so it is
+        # caught and turned into a 503 rather than propagated.
+        try:
+            async with request.app.state.pool.connection() as conn:
+                await conn.execute("SELECT 1")
+        except (psycopg.Error, psycopg_pool.PoolTimeout) as e:
+            _LOG.warning("Health check failed: '%s'", e)
+            return JSONResponse(
+                status_code=503, content={"status": "error", "db": "down"}
+            )
+        return JSONResponse(content={"status": "ok", "db": "ok"})
+
+    return router
+
+
 def build_router() -> fastapi.APIRouter:
     """
     Build the gateway's routes.
@@ -240,7 +266,7 @@ def build_router() -> fastapi.APIRouter:
         contract_id = rnogarou.parse_contract_id(x_noesis_contract)
         buyer = await rnogarou.authenticate(state.pool, api_key, "buyer")
         route = await rnogarou.resolve_route(
-            state.pool, buyer.account_id, contract_id
+            state.pool, buyer.account_id, contract_id, allow_pending=True
         )
         if body.stream:
             return error_response(
@@ -272,6 +298,11 @@ def build_router() -> fastapi.APIRouter:
             max_tokens=max_tokens,
             timeout_s=settings.timeout_multiplier * route.l_max,
             temperature=body.temperature,
+        )
+        # Reserve capacity only after validating the buyer's request. The
+        # first admitted attempt starts the contract's measurement window.
+        await rnogarou.admit_buyer_task(
+            state.pool, buyer.account_id, contract_id
         )
         # Serve, applying any demo fault for this seller.
         fault = state.faults.get(route.seller_id)
@@ -316,20 +347,6 @@ def build_router() -> fastapi.APIRouter:
         }
         return JSONResponse(content={"object": "list", "data": [model]})
 
-    @router.get("/health")
-    async def health(request: fastapi.Request) -> JSONResponse:
-        # An unreachable DB is the condition this endpoint reports, so it is
-        # caught and turned into a 503 rather than propagated.
-        try:
-            async with request.app.state.pool.connection() as conn:
-                await conn.execute("SELECT 1")
-        except (psycopg.Error, psycopg_pool.PoolTimeout) as e:
-            _LOG.warning("Health check failed: '%s'", e)
-            return JSONResponse(
-                status_code=503, content={"status": "error", "db": "down"}
-            )
-        return JSONResponse(content={"status": "ok", "db": "ok"})
-
     @router.post("/admin/dev-contract", status_code=201)
     async def dev_contract(
         body: DevContractRequest,
@@ -346,7 +363,9 @@ def build_router() -> fastapi.APIRouter:
             r_min=body.r_min,
             price=body.price,
         )
-        return JSONResponse(status_code=201, content=dataclasses.asdict(contract))
+        return JSONResponse(
+            status_code=201, content=dataclasses.asdict(contract)
+        )
 
     @router.get("/admin/faults")
     async def list_faults(

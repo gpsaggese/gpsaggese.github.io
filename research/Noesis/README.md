@@ -36,10 +36,10 @@
   | Dir                | May import                                        |
   | :----------------- | :------------------------------------------------ |
   | `common/`, `market/` | nothing in `research.Noesis`                    |
-  | `gateway/`         | `common/`                                         |
+  | `gateway/`         | `common/`, `noesis_platform/market_page.py`, `noesis_platform/market_view.py`, `noesis_platform/order_api.py` |
   | `monitor/`         | `checker/`, `common/`, provider modules in `gateway/` |
   | `checker/`         | `common/`, `gateway/gateway_providers.py`         |
-  | `noesis_platform/` | `market/`, `gateway/passthrough_proxy.py`         |
+  | `noesis_platform/` | `market/`, `gateway/passthrough_proxy.py`, `gateway/gateway_routing.py` |
   | `prober/`          | `checker/`, `common/`, `gateway/`                 |
 
 ## Description of Files
@@ -85,7 +85,10 @@
 - Containerized dev loop with a persistent backend
   - `devops/docker_run/run_docker_noesis.sh` brings up `noesis_api` next to a
     `noesis_postgres` sidecar, wired through `NOESIS_DB_BACKEND` and `POSTGRES_*` in
-    `devops/compose/docker-compose.noesis.yml`
+    `devops/compose/docker-compose.noesis.legacy.yml`
+- Order API, gateway, and Postgres in one stack
+  - `devops/compose/docker-compose.noesis.yml` runs all three on a laptop or on one
+    server; see `devops/README.md`
 - Order-to-contract flow (C3 diagram in `docs/02-design.architecture.md`)
   - `OrderBook.submit_bid()` / `submit_ask()` queue orders in the `OrderBookStore`
   - `OrderBook.clear_round()` buckets orders by tier and clears each one

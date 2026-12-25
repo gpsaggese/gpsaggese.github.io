@@ -73,7 +73,9 @@ public benchmarks with known answers, using each benchmark's own scoring rules
 
 Every agent runs on the same 50 tasks per benchmark, listed in
 `benchmark_sample.json` (seed 0). DABstep has only 10 tasks with public answers,
-so all 10 are used.
+so all 10 are used. Two DA-Code tasks (`di-text-026`, `data-sa-061`) were removed from the
+sample because their folders ship only a `README.md` and no data, so DA-Code
+has 48 tasks; the summary counts only tasks in the sample.
 
 ```bash
 pip install -U gdown huggingface_hub brotli

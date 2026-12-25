@@ -1,6 +1,7 @@
 # Counterfactual Attribution of Agent Failures
 
 - Issue: [#677](https://github.com/gpsaggese/gpsaggese.github.io/issues/677)
+- Final paper: [M1 to M4 course report](paper/README.md)
 - Documentation: [`docs/README.md`](docs/README.md) indexes every doc and says
   where to start. New here: [`docs/09-onboarding.md`](docs/09-onboarding.md)
 - Status: Milestones 1 to 4 are done and merged

@@ -17,6 +17,15 @@
   - A thin HTTP surface over the market and the proxy (`noesis_platform/`,
     `NoesisPlatform` section)
   - A runnable deployment around that HTTP surface
+  - `noesis_platform/buyer_simulator.py`: optional HTTP client for scheduled
+    buyer bids, contract-bound inference, and operator fault schedules. It
+    exercises the shared PostgreSQL market and gateway through their APIs.
+  - The embedded `prober_worker.py` executes oldest-due canaries in bounded
+    asynchronous batches. Between batches the checker evaluates contracts
+    whose due slots are complete, excluding only contracts with queued probes.
+  - The static operator market page reads current seller scores and recent
+    reputation events from the authenticated, consistent market snapshot.
+    It displays cooldown/probation and a selected-seller timeline.
 - The HTTP surface
   - `batch_call_auction.py` and `contract_dispatch.py`: a call-auction that matches
     buyer/seller orders for LLM inference capacity and dispatches cleared contracts
@@ -119,11 +128,12 @@ C4Context
 - Describes the components (one dir each) of `research/Noesis`, their modules, and
   the dependencies between them
 - Allowed imports between components, checked by `test/test_component_imports.py`:
-  `gateway/` imports `common/`; `checker/` imports `common/` and
+  `gateway/` imports `common/`, `noesis_platform/market_page.py`,
+  `noesis_platform/market_view.py`, and `noesis_platform/order_api.py`; `checker/` imports `common/` and
   `gateway/gateway_providers.py`; `prober/` coordinates `checker/`, `common/`, and
   `gateway/`; `monitor/` coordinates `checker/`, `common/`, and the provider
-  modules in `gateway/`; `noesis_platform/` imports `market/` and
-  `gateway/passthrough_proxy.py`; `common/` and `market/` import no other component
+  modules in `gateway/`; `noesis_platform/` imports `market/`,
+  `gateway/passthrough_proxy.py`, and `gateway/gateway_routing.py`; `common/` and `market/` import no other component
 
 ```mermaid
 %%{init: {"c4": {"c4ShapeMargin": 90, "c4ShapePadding": 20, "diagramMarginX": 40, "diagramMarginY": 50, "personFontSize": 16, "personFontWeight": "bold", "systemFontSize": 16, "external_systemFontSize": 16, "containerFontSize": 16, "containerFontWeight": "bold", "boundaryFontSize": 16, "messageFontSize": 15}}}%%

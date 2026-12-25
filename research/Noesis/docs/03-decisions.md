@@ -238,6 +238,18 @@
 - **Why**: Streamlit is the fastest path to a dashboard; replace it later
 - **Status**: proposed
 
+### `D37` (A static market page served by the order API)
+
+- **Decision**: the market page is plain HTML, CSS, and JavaScript served by the
+  order API, with no build step and no framework
+- **Why**: it adds no dependency and no container to the Compose stack, and the
+  browser calls the same API as any other client
+- **Alternatives**: Streamlit
+  ([`D21`](#d21-stack-python-311-fastapi-postgres-streamlit-formerly-prd-d12)): a
+  fourth service and a new dependency, and forms that rerun the whole script; it
+  stays an option for the operator dashboard
+- **Status**: proposed to GP (question 2 of `idea.md`)
+
 ## Market Scenario Families (PR_M11)
 
 ### `D15` (Seeded Named Families With Guaranteed Regimes)
@@ -336,6 +348,32 @@
   which doesn't fit
 - **Alternatives**: the `random() < 0.9` coin flip of `mock_fulfill()`
 - **Status**: planned as `04-plan.md` T3.3 (`PR_M8`, redesigned); not built yet
+
+### `D38` (Reserve a buyer task before provider I/O)
+
+- **Decision**: the first admitted buyer request activates a PENDING contract and
+  initializes its measurement window. Each admitted attempt increments
+  `buyer_tasks_started` atomically, including provider failures. Internal canaries
+  use a separate path.
+- **Why**: completed-request counts cannot prevent simultaneous requests from
+  exceeding contracted capacity. The database commits admission before provider
+  I/O, so no lock is held across a network request.
+- **Alternatives**: count only successful calls or lock the contract for the entire
+  provider call.
+- **Status**: proposed for MVP review. Refund and crash reconciliation remain
+  separate policy decisions.
+
+### `D39` (Enable Contract QoS Explicitly)
+
+- **Decision**: run the probe/checker worker inside the gateway only when
+  monitoring mode is enabled. Demo mode uses the fake provider and a dedicated
+  scripted bank. Live mode requires one completed calibration with at least 150
+  active canaries for the configured model.
+- **Why**: reuse one provider and fault registry and avoid unapproved paid
+  probing or interpreting scripted evidence as calibrated model quality.
+- **Alternatives**: a separate worker process with independent fault state;
+  automatic probing on every gateway start.
+- **Status**: proposed for MVP review; paid calibration remains pending.
 
 ## OpenRouter Supply Adapter (PR_S9)
 

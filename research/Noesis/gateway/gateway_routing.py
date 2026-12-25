@@ -17,6 +17,7 @@ from typing import Optional
 import psycopg_pool
 
 import helpers.hprint as hprint
+
 import research.Noesis.common.noesis_seed as rnonosee
 
 _LOG = logging.getLogger(__name__)
@@ -142,6 +143,29 @@ def parse_contract_id(header: Optional[str]) -> int:
 # #############################################################################
 
 
+async def identify(
+    pool: psycopg_pool.AsyncConnectionPool, api_key: str
+) -> Account:
+    """
+    Look up the account by the hash of its key, whatever its kind.
+
+    :param pool: open connection pool
+    :param api_key: raw key from the request
+    :return: the account; raises `RoutingError` 401 if the key is unknown
+    """
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT account_id, kind FROM accounts WHERE api_key_hash = %s",
+            (rnonosee.hash_api_key(api_key),),
+        )
+        row = await cursor.fetchone()
+    if row is None:
+        raise RoutingError(401, "invalid_api_key", "Invalid API key")
+    account = Account(account_id=row[0], kind=row[1])
+    _LOG.debug("return=%s", account)
+    return account
+
+
 async def authenticate(
     pool: psycopg_pool.AsyncConnectionPool, api_key: str, kind: str
 ) -> Account:
@@ -155,15 +179,7 @@ async def authenticate(
         (wrong kind)
     """
     _LOG.debug(hprint.to_str("kind"))
-    async with pool.connection() as conn:
-        cursor = await conn.execute(
-            "SELECT account_id, kind FROM accounts WHERE api_key_hash = %s",
-            (rnonosee.hash_api_key(api_key),),
-        )
-        row = await cursor.fetchone()
-    if row is None:
-        raise RoutingError(401, "invalid_api_key", "Invalid API key")
-    account = Account(account_id=row[0], kind=row[1])
+    account = await identify(pool, api_key)
     if account.kind != kind:
         raise RoutingError(
             403, "wrong_account_kind", f"This endpoint needs a {kind} key"
@@ -173,10 +189,14 @@ async def authenticate(
 
 
 async def resolve_route(
-    pool: psycopg_pool.AsyncConnectionPool, buyer_id: str, contract_id: int
+    pool: psycopg_pool.AsyncConnectionPool,
+    buyer_id: str,
+    contract_id: int,
+    *,
+    allow_pending: bool = False,
 ) -> Route:
     """
-    Resolve contract -> seller -> provider, checking it's this buyer's and ACTIVE.
+    Resolve contract -> seller -> provider and check buyer ownership and state.
 
     Someone else's contract returns 404 (same as a missing one), so callers
     can't discover which contract ids exist.
@@ -184,6 +204,7 @@ async def resolve_route(
     :param pool: open connection pool
     :param buyer_id: authenticated buyer
     :param contract_id: from `X-Noesis-Contract`
+    :param allow_pending: allow lookup before the first buyer task is admitted
     :return: the route; raises `RoutingError` 404 (unknown / not yours) or
         409 (not ACTIVE)
     """
@@ -202,7 +223,7 @@ async def resolve_route(
             404, "contract_not_found", f"Contract {contract_id} not found"
         )
     _, state, l_max, seller_id, slug, name = row
-    if state != ACTIVE:
+    if state != ACTIVE and not (allow_pending and state == "PENDING"):
         raise RoutingError(
             409,
             "contract_not_active",
@@ -218,6 +239,40 @@ async def resolve_route(
     )
     _LOG.debug("return=%s", route)
     return route
+
+
+async def admit_buyer_task(
+    pool: psycopg_pool.AsyncConnectionPool, buyer_id: str, contract_id: int
+) -> None:
+    """
+    Activate a pending contract and reserve one buyer attempt atomically.
+
+    :param pool: open connection pool
+    :param buyer_id: authenticated buyer
+    :param contract_id: contract under which the buyer is requesting inference
+    """
+    _LOG.debug(hprint.to_str("buyer_id contract_id"))
+    # Recheck ownership and capacity under the row lock acquired by UPDATE.
+    # Autocommit releases the lock before any upstream provider call.
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "UPDATE contracts SET state = 'ACTIVE',"
+            " window_start = COALESCE(window_start, now()),"
+            " buyer_tasks_started = buyer_tasks_started + 1"
+            " WHERE contract_id = %s AND buyer_account_id = %s"
+            " AND state IN ('PENDING', 'ACTIVE')"
+            " AND buyer_tasks_started < n_tasks RETURNING contract_id",
+            (contract_id, buyer_id),
+        )
+        admitted = await cursor.fetchone()
+    if admitted is None:
+        # Resolve again to distinguish a missing or closed contract from capacity.
+        await resolve_route(pool, buyer_id, contract_id, allow_pending=True)
+        raise RoutingError(
+            409,
+            "contract_capacity_exhausted",
+            f"Contract {contract_id} has no remaining buyer tasks",
+        )
 
 
 async def resolve_internal_route(
