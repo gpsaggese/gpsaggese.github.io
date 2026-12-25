@@ -1,4 +1,9 @@
-# IN PROGRESS
+# BACKLOG
+
+### [ ] Add new class projects
+- Book chapters
+- Finish blogs website/docs/blog/posts
+- Continue research projects from this year or redo ones that were not well done
 
 ### [ ] Update UMD classes
 
@@ -18,7 +23,5 @@ The output should be a blog in the right format
 
 The output includes a paper in the format of ...
 E.g., use the papers in research/... as reference
-
-# BACKLOG
 
 # DONE

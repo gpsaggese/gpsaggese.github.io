@@ -1,0 +1,2 @@
+[NbConvertApp] Converting notebook clip.API.ipynb to notebook
+[NbConvertApp] Writing 34091 bytes to clip.API.ipynb
