@@ -46,6 +46,25 @@ rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
   from the market page before running the command. The first valid request
   activates the contract; each admitted request consumes one task.
 
+## Automatic OpenRouter supply
+
+The order service defaults to manual offers. For automatic supply, set
+`NOESIS_GATEWAY_FACTORY=build_default_app` and `NOESIS_SUPPLY_MODE=openrouter`
+in the private Compose environment. The gateway needs its own OpenRouter key.
+The order service reads public quotes for the same model without that key.
+Monitoring can stay off.
+
+The worker fetches a catalog at startup and every 30 seconds by default.
+`NOESIS_SUPPLY_REFRESH_SECONDS` changes this interval. Each configured, priced
+endpoint gets a standing offer of up to 60 tasks. The lot size is a pilot
+assumption. Prices use the existing 1,000 prompt and 256 completion token
+allowances. A refresh preserves partial allocations and replaces changed
+prices only for the remaining quantity. Exhausted lots can renew on the next
+refresh. A missing endpoint withdraws its managed offer immediately. Failed
+refreshes leave offers valid for at most three intervals after the last success.
+Manual offers stay independent. Use the operator market page to inspect supply
+before submitting a bid. The scripted simulator has its own supply configuration.
+
 ## Contract QoS
 
 - The gateway can run the existing prober and checker on activated contracts

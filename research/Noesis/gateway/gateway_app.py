@@ -16,6 +16,7 @@ import research.Noesis.gateway.gateway_app as rnogaapp
 import asyncio
 import contextlib
 import logging
+import math
 import os
 from collections.abc import AsyncIterator, Mapping
 from typing import Optional
@@ -70,6 +71,7 @@ def create_app(
     async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
         pool = await rnonodb.connect(settings.database_url)
         scheduler = None
+        supply_task = None
         qos_task = None
         qos_stop = asyncio.Event()
         try:
@@ -97,6 +99,38 @@ def create_app(
             app.state.settings = settings
             # Only the order service owns the auction clock.
             if provider is None:
+                mode = environ.get("NOESIS_SUPPLY_MODE", "off")
+                if mode == "openrouter":
+                    if (
+                        environ.get("NOESIS_GATEWAY_FACTORY")
+                        != "build_default_app"
+                    ):
+                        raise ValueError(
+                            "OpenRouter supply requires build_default_app"
+                        )
+                    interval = float(
+                        environ.get("NOESIS_SUPPLY_REFRESH_SECONDS", "30")
+                    )
+                    if not math.isfinite(interval) or interval <= 0:
+                        raise ValueError(
+                            "Supply refresh interval must be finite and positive"
+                        )
+                    supply_task = asyncio.create_task(
+                        rnnpauser.run_supply(
+                            pool, settings.model_id, settings.seed_path, interval
+                        )
+                    )
+                elif mode == "off":
+                    # Do not advertise live offers when switching to a demo.
+                    async with pool.connection() as conn:
+                        await conn.execute(
+                            "UPDATE asks SET standing = FALSE"
+                            " WHERE standing AND supply_expires_at IS NOT NULL"
+                        )
+                else:
+                    raise ValueError(
+                        "NOESIS_SUPPLY_MODE must be off or openrouter"
+                    )
                 scheduler = asyncio.create_task(
                     rnnpauser.run_scheduler(
                         pool, settings.auction_interval_seconds
@@ -108,11 +142,12 @@ def create_app(
             if qos_task is not None:
                 qos_stop.set()
                 await qos_task
-            # Finish cancelling the scheduler before closing its pool.
-            if scheduler is not None:
-                scheduler.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await scheduler
+            # Finish cancelling background tasks before closing their pool.
+            for task in (scheduler, supply_task):
+                if task is not None:
+                    task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await task
             # Release the DB and HTTP connections even if startup failed.
             await pool.close()
             aclose = getattr(provider, "aclose", None)

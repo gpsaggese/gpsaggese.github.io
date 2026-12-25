@@ -784,7 +784,7 @@
 
 ### Solution
 
-- [ ] PR_S9b: Connect the OpenRouter supply adapter to the shared order service.
+- [x] PR_S9b: Connect the OpenRouter supply adapter to the shared order service (#1241).
 - [ ] PR_P7: Complete the buyer-facing fulfillment and account-onboarding path.
 - [ ] PR_S1b: Add structured operational logs and enforce pilot spend limits.
 - [ ] T4.2b: Extend the operator dashboard with market/gateway health metrics.
@@ -875,3 +875,97 @@
   scheduled slowdown, model-substitution and recovery checks under budget.
 - Export the evidence and record the live product demo. Keep the product
   prototype/animated presentation for the investor narrative.
+
+# [x] PR_S9b: Automatic OpenRouter supply (#1240)
+
+## Overview
+
+### Repo
+
+- [x] gpsaggese.github.io (https://github.com/gpsaggese/gpsaggese.github.io)
+
+### Problem
+
+- The existing catalog adapter queues in-memory asks. The scheduled auction
+  needs durable offers in the shared PostgreSQL book.
+
+### Info
+
+- **Type**: feature
+- **Verification**: scripted endpoint catalog, PostgreSQL, buyer API and
+  automatic clearing with QoS off.
+
+### Solution
+
+- [x] PR_S9b: Publish and refresh managed standing asks
+  - PR #1241 open in stack #1242. Scripted tests and Compose smoke passed.
+  - Depends on the buyer pilot plan in #1234 and the pricing adapter in #638.
+
+## PR_S9b: Implementation and Verification
+
+### PR_S9b: Scope
+
+- Match configured seller tags and model IDs to priced endpoints. Use the
+  existing per-task price formula and seeded reliability and latency estimates.
+
+### PR_S9b: Changes
+
+- Add a nullable expiry to identify managed asks. Keep manual offers separate.
+- Start one optional refresh loop in the order service. Refresh immediately
+  and periodically, with network I/O outside the auction transaction.
+
+### PR_S9b: Design Decisions
+
+- Use the auction advisory lock when reconciling a catalog snapshot. Preserve
+  order identity and residual capacity for unchanged quotes. Replace repriced
+  offers with the remainder only. New or exhausted offers get a bounded lot.
+- Withdraw missing endpoints immediately on a successful refresh. A failed
+  fetch leaves the previous quote valid only until its expiry. Filter expired
+  quotes in the market view and clearing path.
+- Default off. Enable only with the OpenRouter gateway. A catalog quote
+  signals availability. The 60-task pilot lot is a local sizing assumption.
+
+### PR_S9b: Trade-off and Alternative Design
+
+- Fetching during clearing would delay unrelated bids on a slow network.
+  Independent polling keeps the auction clock running through outages.
+
+### PR_S9b: Current State
+
+- The legacy supply feed uses an in-memory order book. PostgreSQL auctions
+  already track allocations by original ask ID.
+
+### PR_S9b: Implementation
+
+- Add migration 008, supply reconciliation, worker lifecycle and Compose wiring.
+- Reuse the pricing adapter and the existing auction lock.
+
+### PR_S9b: Interaction with Existing Code
+
+- Keep manual offers, contract history and the existing clearing algorithm.
+  The gateway retains the provider key. The order service reads public prices.
+
+### PR_S9b: Configuration and Secrets
+
+- NOESIS_SUPPLY_MODE=off or openrouter. Refresh every 30 seconds by default.
+  Quotes expire after three intervals. No new credentials.
+
+### PR_S9b: Unit Test Plan
+
+- Verify automatic matching, refresh idempotency, repricing, disappearance,
+  failure/expiry, recovery, manual isolation and startup/shutdown.
+
+### PR_S9b: Risks and Limitations
+
+- Catalog prices do not reserve provider capacity. No paid inference is
+  required for the scripted check.
+
+### PR_S9b: Result
+
+- The scripted catalog, order API and automatic auction matched a 20-task bid
+  against a 60-task offer at a minimum price of $0.00079224. The Compose smoke
+  returned HTTP 200 from the scripted Groq gateway and retained 40 tasks.
+- Verified concurrent refreshes, repricing without replenishing partial lots,
+  missing and unavailable endpoints, wrong model, HTTP 503, expiry and recovery.
+  Manual offers remained independent.
+- 971 regression tests passed, 10 skipped. No paid calls or live catalog traffic.
