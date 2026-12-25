@@ -71,3 +71,24 @@
   `/sw_project.write_design`)
 - Write the versions in `04-plan.md` and the PRs of the first version in
   `05-tasks.v<X.Y>.md`
+
+
+## GP Follow-up: Buyer Pilot (2026-12-23)
+
+- The tracer-bullet implementation is merged through PR #1229, including the
+  scheduled auction, contract gateway, QoS worker, reputation feedback, automated
+  buyers, and operator reputation page. DigitalOcean deployment remains pending.
+- GP's immediate priority is a usable end-to-end inference marketplace. Use
+  OpenRouter to supply liquidity and invite the research group's students as
+  buyers. Real requests must work with QoS monitoring switched off; calibration
+  and reputation are later increments to an already functioning market.
+- Record the operational lifecycle from orders and matching through provider
+  responses, costs, errors, and service health. Extend the existing operator
+  dashboard to make those records readable. Use separate keys per buyer and
+  agree on prompt-retention/privacy and spend limits before onboarding students.
+- Keep the product prototype and video as an animated presentation alongside
+  the actual running product. Record the live product once the buyer flow works.
+- The ordered implementation specs and acceptance tests for the buyer pilot are
+  in `05-tasks.v0.6.md`, section "GP buyer pilot rollout". The previously planned
+  calibrated, multi-provider QoS rehearsal remains the verification goal for
+  measured delivery (`04-plan.md`, T4.4–T4.6).
