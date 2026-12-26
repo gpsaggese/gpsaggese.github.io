@@ -66,6 +66,7 @@ def _failure(
     http_status: Optional[int] = None,
     served_by: Optional[str] = None,
     error: str = "",
+    known_free: bool = False,
 ) -> rnogapro.ProviderResult:
     """
     Build a failure result with no answer and zero cost.
@@ -78,7 +79,7 @@ def _failure(
         prompt_tokens=None,
         completion_tokens=None,
         cost_usd=0.0,
-        cost_reported=False,
+        cost_reported=known_free,
         latency_s=latency_s,
         http_status=http_status,
         error=error,
@@ -140,6 +141,7 @@ class FakeProvider:
                 0.0,
                 http_status=404,
                 error=f"unknown slug '{slug}'",
+                known_free=True,
             )
         hdbg.dassert_lte(0.0, behavior.fail_rate, "fail_rate must be in [0, 1]")
         latency_s = min(behavior.latency_s, request.timeout_s)

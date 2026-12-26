@@ -94,6 +94,8 @@ the private `.env` sets all five:
   use a fresh Compose project for a new pilot
 - A call whose charge is never reported keeps its full hold. Compare it with the
   OpenRouter activity page; do not edit the ledger
+- A call OpenRouter refuses before reaching a provider costs $0 and releases its
+  hold. It still uses one request from the limits
 - The per-call cap also limits which providers OpenRouter may use. If every call
   fails with no eligible provider, the cap is below their list price
 - The calibration CLI does not use these limits
