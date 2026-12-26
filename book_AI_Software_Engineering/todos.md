@@ -203,3 +203,19 @@ From book_scripts/README.md
   example to book_AI_Software_Engineering/book_map.md
 - Update Lesson12.01_Planning_Software.smd with book_AI_Software_Engineering/running_example.md
   instead of the pipeline to download and process papers
+
+### [x] Merge Chapters
+
+Why there are two chapters that seem to be overlapping
+
+- 10: Reviewing Existing Code
+
+- 16, Reviewing Pull Requests
+
+Should they merged?
+
+- **Notes**:
+  - Decision: keep both chapters, since 10 is about understanding code and 16 is
+    about gating a PR
+  - Renamed chapter 10 to "Understanding Existing Code" in `book_map.md`
+  - No renumbering and no file renames, since chapter 10 has no deck

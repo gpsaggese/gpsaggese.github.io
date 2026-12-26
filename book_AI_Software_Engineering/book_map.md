@@ -39,7 +39,7 @@
   - 08, Documenting Code
   - 09, Debugging with AI
 - Understanding, Planning, and Design
-  - 10, Reviewing Existing Code
+  - 10, Understanding Existing Code
   - 11, Planning Software
   - 12, Software Architecture Guidelines
   - 13, Principles of Good Software Design
@@ -50,6 +50,8 @@
   - 17, Releasing and Docker
   - 18, Setting CI/CD for AI
   - 19, Foundations of Robust Software
+
+// TODO(ai_gp): Add a chapter about testing
 
 ## All Lesson Materials
 
@@ -95,7 +97,7 @@
 | 08: Documenting Code                              | Lesson08.01_Documenting_Code.smd                   |          |           |          |      |
 | 09: Debugging with AI                             |                                                    |          |           |          |      |
 | **Part III: Understanding, Planning, and Design** |                                                    |          |           |          |      |
-| 10: Reviewing Existing Code                       |                                                    |          |           |          |      |
+| 10: Understanding Existing Code                   |                                                    |          |           |          |      |
 | 11: Planning Software                             | Lesson11.01_Planning_Software.smd                  |          |           |          |      |
 | 12: Software Architecture Guidelines              | Lesson12.01_Software_Architecture_Guidelines.smd   |          |           |          |      |
 | 13: Principles of Good Software Design            | Lesson13.01_Principles_of_Good_Software_Design.smd |          |           |          |      |
@@ -822,7 +824,7 @@
 - Part III covers reading existing code, planning the work, designing the structure,
   and tending the code over time
 
-## 10: Reviewing Existing Code
+## 10: Understanding Existing Code
 
 ### Goals
 
