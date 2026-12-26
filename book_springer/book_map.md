@@ -41,7 +41,7 @@
   - 16: Trust, Explainability, Fairness, and Governance
 
 ## All Lesson Materials
-// From ./generate_all_tocs.sh
+// From `invoke toc`
 
 - `data605/all_tocs.md`
 - `data605/lectures_source/*.smd`

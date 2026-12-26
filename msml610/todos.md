@@ -157,4 +157,17 @@ Unclear which one is best
   - [ ] Convert it per `book_map.rules.md`, or rename it (e.g., `progress.md`)
   - [ ] Reconcile its two deck lists
 
+### [ ] Fix spilled slides and wrong greedy claim in Lesson09.3
+
+- **Type**: bug
+- **Importance**: medium
+- **Fix complexity**: low
+- **Ready**: yes
+- **Description**:
+  - Builds broke on images never committed (fixed). Lesson09.3 still spills 12 slides
+    and says greedy is worse than fixed-`$\epsilon$`: simulation shows the reverse
+- **Solution**:
+  - Say both have linear regret. Run `/slides.fix_rendered_pdf` on the `.smd` file
+  - Verify with `notes_to_pdf.py`: every slide after the cover has a title
+
 # DONE

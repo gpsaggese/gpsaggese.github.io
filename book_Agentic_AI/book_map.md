@@ -66,7 +66,7 @@
     - 26: Open Problems and the Road Ahead
 
 ## All Lesson Materials
-// From ./generate_all_tocs.sh
+// From `invoke toc`
 
 - `book_Agentic_AI/all_tocs.md`
 - `book_Agentic_AI/lectures_source/*.smd`

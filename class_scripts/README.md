@@ -76,6 +76,7 @@ automated LLM-powered transformations
 | Utility       | `common_utils.py`                   | Argument validation, file finding, directory management                      |
 | Utility       | `get_lecture_file.py`               | Find and print path to lecture source file                                   |
 | Utility       | `slides_utils.py`                   | Extract and process slide content                                            |
+| Utility       | `vilec.py`                          | Open lecture source files in `vi`                                            |
 | Orchestration | `for_loop_lessons.py`               | Main orchestrator for processing a set of lectures                           |
 | Orchestration | `for_loop_slides.py`                | Transform slides of a lectures using LLM                                     |
 
@@ -131,6 +132,7 @@ automated LLM-powered transformations
   - `count_lecture_slides.py`
   - `count_words.py`
   - `get_lecture_file.py`
+  - `vilec.py`
   - `extract_png_from_pdf.py`
   - `generate_class_images.py`
   - `fix_bold_in_slides.sh`
@@ -800,12 +802,45 @@ automated LLM-powered transformations
 
 ### Examples
 
+- Select the lectures like in `gen_slides.py`: `-i/--input` for one lecture, or
+  `-f/--files` for a space-separated list
+
 - Find lecture file:
 
   ```bash
-  > get_lecture_file.py data605/01.1
-  > get_lecture_file.py msml610/02.3
-  Lecture file: data605/lectures_source/Lesson01.1-Intro.txt
+  > get_lecture_file.py -i data605/01.1
+  Lecture file: data605/lectures_source/Lesson01.1-Intro.smd
+  > get_lecture_file.py -i book_AI_Software_Engineering/13.01
+  > get_lecture_file.py --files "msml610/02.3 msml610/02.4"
+  ```
+
+## `vilec.py`
+
+### What It Does
+
+- Opens the source file of one or more lectures in `vi`, selecting the lectures
+  like `gen_slides.py` does
+- Opens all the files in a single `vi` session
+- Also available as `vilec` (symlink)
+
+### Examples
+
+- Open the lecture 13.01 of the AI Software Engineering book:
+
+  ```bash
+  > vilec -i book_AI_Software_Engineering/13.01
+  ```
+
+- Open multiple lectures in one session:
+
+  ```bash
+  > vilec --files "msml610/08.1 msml610/08.2"
+  ```
+
+- Print the command without running it:
+
+  ```bash
+  > vilec -i data605/01.1 --dry_run
   ```
 
 # Orchestration Scripts

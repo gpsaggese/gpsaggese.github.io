@@ -70,6 +70,25 @@ deploying course materials
 - `lectures_Spring2025/`: Archived lecture PDFs from Spring 2025 semester
   - Historical reference materials
 
+# Commands
+
+- Run `invoke --list` in this dir to list all the tasks
+- From the root of the repo, use `invoke -r data605 <task>`
+- The options and more examples are in
+  [`lib_tasks_class.README.md`](/class_scripts/lib_tasks_class.README.md)
+
+| Command                                | Purpose                                           |
+| :------------------------------------- | :------------------------------------------------ |
+| `invoke slides_watch --lid 01.1`       | Rebuild the slides of one lecture on every save   |
+| `invoke release_slides --lid 01.1`     | Build and publish the slides of one lecture       |
+| `invoke release_slides_all`            | Publish all the slides, including unreleased ones |
+| `invoke commentary --lid 01.1`         | Generate the slide commentary of one lecture      |
+| `invoke quizzes --lectures '01*'`      | Generate the quizzes                              |
+| `invoke toc`                           | Update `all_tocs.md`                              |
+| `invoke docker_build_all`              | Build all the tutorial images                     |
+| `invoke test`, `invoke test_tutorials` | Run the tests                                     |
+| `invoke jupyter_book_serve`            | Preview the Jupyter Book                          |
+
 # Generating Course Syllabus and Table of Contents
 
 ## Overview

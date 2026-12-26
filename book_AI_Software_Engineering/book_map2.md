@@ -93,8 +93,7 @@
     - 15: Ethics, IP, and Security of AI-Generated Software
 
 ## All Lesson Materials
-// No `generate_all_tocs.sh` exists yet for this book (see TODOs): list is
-// hand-maintained until one is added
+// This list is hand-maintained; `invoke toc` generates `all_tocs.md`
 
 - `book_AI_Software_Engineering/lectures_notes/*.smd`
 
