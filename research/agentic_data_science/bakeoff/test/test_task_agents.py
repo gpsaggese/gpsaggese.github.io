@@ -15,6 +15,19 @@ def _task(task_id: str = "1", gold: str = "0.5") -> radsbben.Task:
     )
 
 
+class _TracedAgent(radsbtaag.TaskAgent):
+    """
+    Answer with a two-step trace.
+    """
+
+    name = "traced"
+
+    def answer(self, task, workdir):
+        trace = [radsbtaag.trace_step("code", code="x = 1"),
+                 radsbtaag.trace_step("code", code="x / 0", error="ZeroDivisionError")]
+        return radsbtaag.TaskResult(answer="FINAL 0.5", trace=trace)
+
+
 class _FixedAgent(radsbtaag.TaskAgent):
     """
     Answer every task with the same text; crash on task id "boom".
@@ -87,6 +100,12 @@ class Test_agents(hunitest.TestCase):
 
         async def fake_query(prompt, options):
             self.assertEqual(options.setting_sources, [])
+            yield cas.AssistantMessage(
+                content=[cas.TextBlock(text="Reading the data."),
+                         cas.ToolUseBlock(id="t1", name="Bash", input={"command": "ls"})],
+                model="claude-test",
+            )
+            yield cas.UserMessage(content=[cas.ToolResultBlock(tool_use_id="t1", content="data.csv")])
             yield result
 
         with umock.patch.object(cas, "query", fake_query):
@@ -96,6 +115,9 @@ class Test_agents(hunitest.TestCase):
         self.assertEqual(res.tokens_in, 150)
         self.assertEqual(res.tokens_out, 20)
         self.assertIsNone(res.error)
+        self.assertEqual([s["kind"] for s in res.trace], ["text", "tool_call", "tool_result"])
+        self.assertIn("ls", res.trace[1]["input"])
+        self.assertEqual(res.trace[2]["output"], "data.csv")
 
     def test_smolagents_needs_model(self) -> None:
         with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: ""}):
@@ -279,3 +301,47 @@ class Test_build_prompt(hunitest.TestCase):
         prompt = radsbtaag.build_prompt(task, workdir, libraries="pandas only")
         self.assertIn("(pandas only)", prompt)
         self.assertNotIn("statsmodels", prompt)
+
+
+# #############################################################################
+# Test_trace
+# #############################################################################
+
+
+class Test_trace(hunitest.TestCase):
+    def test_trace_step_clips_and_drops_empty(self) -> None:
+        """
+        A trace step keeps non-empty fields as text and cuts long ones in the middle.
+        """
+        step = radsbtaag.trace_step("code", code="a" * 5000, output="", error=None,
+                                    input={"command": "ls"})
+        self.assertEqual(set(step), {"kind", "code", "input"})
+        self.assertLess(len(step["code"]), 4100)
+        self.assertIn("chars cut", step["code"])
+        self.assertTrue(step["code"].startswith("a") and step["code"].endswith("a"))
+        self.assertEqual(step["input"], '{"command": "ls"}')
+
+    def test_cap_trace_keeps_both_ends(self) -> None:
+        trace = [radsbtaag.trace_step("code", code=str(i)) for i in range(150)]
+        capped = radsbtaag.cap_trace(trace, max_steps=10)
+        self.assertEqual(len(capped), 11)
+        self.assertEqual(capped[0]["code"], "0")
+        self.assertEqual(capped[5]["kind"], "cut")
+        self.assertEqual(capped[-1]["code"], "149")
+
+    def test_runner_writes_trace_file(self) -> None:
+        """
+        The runner writes each trace to its own file and keeps it out of the runs file.
+        """
+        runs = os.path.join(self.get_scratch_space(), "runs.jsonl")
+        with umock.patch.object(
+            radsbtaag, "get_task_agent", return_value=_TracedAgent()
+        ), umock.patch.object(radsbben, "load_sample", return_value=[_task("a/1")]):
+            radsbrube.run(["traced"], ["qrdata"], runs_file=runs)
+        with open(runs, encoding="utf-8") as f:
+            row = json.loads(f.readline())
+        self.assertNotIn("trace", row)
+        self.assertEqual(row["trace_file"], os.path.join("traces", "traced", "qrdata", "a_1.json"))
+        with open(os.path.join(os.path.dirname(runs), row["trace_file"]), encoding="utf-8") as f:
+            trace = json.load(f)
+        self.assertEqual(trace[1]["error"], "ZeroDivisionError")

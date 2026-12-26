@@ -133,7 +133,9 @@ bootstrap confidence interval, tokens and dollars per task, and dollars per
 correct answer. Runs on a free OpenRouter model (`...:free`) are priced at the
 paid rate of the same model, so agents can be compared on cost; get the rates
 once with `run_benchmarks.py --update-prices`. Agents work in `results/work/`, on copies of the
-data files.
+data files. The steps of each run (code, tool calls, outputs and errors, with long
+fields cut in the middle) go to `results/traces/<agent>/<benchmark>/<task_id>.json`,
+named in the run's `trace_file`, for failure analysis.
 
 A run records an `error` only when something on our side failed, such as the
 model API (a wrong key, an outage). An agent that gives up, runs out of steps,
