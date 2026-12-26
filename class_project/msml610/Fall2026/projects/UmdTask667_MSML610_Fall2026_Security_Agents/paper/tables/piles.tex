@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrr}
+\toprule
+Agent & Seeded (20) & CVE before (12) & Secure (18) & CVE after (12) \\
+\midrule
+Bandit & 0.50 & 0.17 & 0.28 & 0.17 \\
+Semgrep & 0.45 & 0.00 & 0.11 & 0.00 \\
+Cisco quick & 0.65 & 0.17 & 0.22 & 0.17 \\
+gpt-oss-120b (plain prompt) & 1.00 & 0.58 & 0.61 & 0.42 \\
+Vulnhuntr & 0.65 & 0.17 & 0.22 & 0.17 \\
+VulnLLM-R & 0.45 & 0.17 & 0.17 & 0.00 \\
+VulnLLM-R +line & 0.55 & 0.25 & 0.06 & 0.08 \\
+Qwen3.5-4B (single call) & 0.85 & 0.00 & 0.33 & 0.00 \\
+Qwen3.5-9B (single call) & 0.90 & 0.92 & 0.89 & 1.00 \\
+LangGraph Qwen3.5-4B (CoT+FS) & 0.85 & 0.50 & 0.22 & 0.17 \\
+LangGraph Qwen3.5-9B (CoT) & 0.85 & 0.27 & 0.28 & 0.00 \\
+RepoAudit & 0.00 & 0.33 & 0.00 & 0.33 \\
+\bottomrule
+\end{tabular}

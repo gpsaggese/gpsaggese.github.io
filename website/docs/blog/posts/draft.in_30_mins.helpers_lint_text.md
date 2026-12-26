@@ -27,12 +27,14 @@ the content
 - Markdown written by many people, or by an agent, drifts: `*` and `-` bullets,
   lowercase headers, curly quotes, em-dashes, lines of any length
 - [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
-  fixes the format with code, not with an LLM
+  fixes the format with code, not with an
+  [LLM](https://en.wikipedia.org/wiki/Large_language_model)
 - It runs a list of actions on the file, e.g., `beautify` (wrap with
   `prettier`), `capitalize_header`, `convert_asterisk_bullets_to_dashes`,
   `remove_trailing_periods`
-- It handles markdown (`.md`), slide markdown (`--type smd`), LaTeX (`.tex`),
-  text (`.txt`), and Typst (`.typ`)
+- It handles markdown (`.md`), slide markdown (`--type smd`),
+  [LaTeX](https://www.latex-project.org/) (`.tex`), text (`.txt`), and
+  [Typst](https://typst.app/) (`.typ`)
 - Code blocks and comments are protected from the formatting
 
 ## When to Use `lint_text.py`
@@ -73,8 +75,9 @@ the content
 
 ## Content Check
 
-- `--check` runs `pandoc` on the text before and after, and fails if the content
-  changed, e.g., a lost word, a changed code block, or a changed link
+- `--check` runs [`pandoc`](https://pandoc.org/) on the text before and after,
+  and fails if the content changed, e.g., a lost word, a changed code block, or
+  a changed link
 - It ignores the changes made on purpose: wrapping, letter case, `.`, `:`, `—`,
   bullet markers
 - The file is already written when the check fails, so the next step is
@@ -82,26 +85,222 @@ the content
 
 # Real-World Scenarios
 
+- `lint_text.py` calls no LLM, so every run below is free
+- All the runs use this messy file, `messy.md` (the code block at the end is
+  left out here):
+
+    ```markdown
+    # setup notes for the new repo
+
+    ## why we need it
+
+    Our docs were written by 5 people, so the style drifts.
+
+    - Use the `helpers` repo — it has the tools.
+    - Read the “rules” file first.
+        - Fast tests first.
+
+    * Ask in the channel if something breaks…
+
+    ## steps to install
+
+    1. Clone the repo.
+    2. Create the venv. This is a very long line that goes well past the eighty
+       character limit of the repo and should be wrapped by the formatter.
+    ```
+
 ## Setup
+
+- Clone [`helpers`](https://github.com/causify-ai/helpers) and run the commands
+  from the repo root, with the repo on the path:
+    ```bash
+    > export PYTHONPATH=$(pwd)
+    ```
+- Start [Docker](https://docs.docker.com/get-started/), since `prettier` runs in
+  a container by default
+    - On macOS, also set `CSFY_DOCKER_ENGINE=docker`
+    - Without Docker, add `--no_use_dockerized_prettier` and install `prettier`
+- The examples call `lint_text.py`: from the repo root, it is
+  `python dev_scripts_helpers/documentation/lint_text.py`
 
 ## Scenario 1: Format a Markdown File
 
+- Run the default actions:
+    ```bash
+    > lint_text.py -i messy.md
+    ```
+- The first run took 13 seconds, since it builds the `prettier` container; every
+  later run took less than 3 seconds
+- The result:
+
+    ```markdown
+    # Setup Notes for the New Repo
+
+    ## Why We Need It
+
+    Our docs were written by 5 people, so the style drifts
+
+    - Use the `helpers` repo: it has the tools
+    - Read the "rules" file first
+        - Fast tests first
+    - Ask in the channel if something breaks
+
+    ## Steps to Install
+
+    1. Clone the repo
+    2. Create the venv. This is a very long line that goes well past the eighty
+       character limit of the repo and should be wrapped by the formatter
+    ```
+
+- The run fixes the headers, bullets, quotes, the em-dash, and the trailing
+  periods, and it leaves the code block unchanged
+- Two surprises:
+    - The `…` after "breaks" is gone: `preprocess` turns it into `...`, then
+      `remove_trailing_periods` removes the dots
+    - The long line joined item 2: in markdown, a line right after a list item
+      without a blank line belongs to that item
+
 ## Scenario 2: Catch Lost Content with `--check`
+
+- Run the same formatting with the content check:
+    ```bash
+    > lint_text.py -i messy.md --check
+    ```
+- In 2.7 seconds, it writes the file and then fails:
+    ```bash
+    ERROR ... Check failed for 'messy.md': the processing changed the content, use `--revert` to restore the backup
+    --- before
+    +++ after
+    ...
+    -breaks…
+    +breaks
+    ```
+- The check caught the lost `…` from Scenario 1
+- It also flagged two changes that are not content:
+    - The `*` bullets, since `pandoc` reads a list with no blank line before it
+      as text
+    - The curly quotes
+- The file is already written when the check fails, so the next step is
+  `--revert` or a fix by hand
 
 ## Scenario 3: Run Only One Action
 
+- Run only `capitalize_header`:
+    ```bash
+    > lint_text.py -i messy.md --only_action capitalize_header
+    ```
+- In less than a second, the headers change, and nothing else is formatted:
+
+    ```markdown
+    # Setup Notes for the New Repo
+
+    ## Why We Need It
+
+    ## Steps to Install
+    ```
+
+- Use `--only_action`, not `--action`
+    - `--action X` adds `X` to the default actions, so all of them run
+    - `--skip_action X` removes `X`
+- The two `*` bullets were title-cased too, e.g.,
+  `* Read the “rules” File First.`
+    - A line starting with `* ` is a slide title for this action, so convert the
+      bullets to `-` first
+
 ## Scenario 4: Undo with `--revert`
 
+- Put back the original from the backup:
+    ```bash
+    > lint_text.py -i messy.md --revert
+    ```
+- In less than a second, the file is back: `diff` against the original shows no
+  difference
+
 ## Scenario 5: Format the Slides of a Lesson
+
+- Run it on the 1,225-line source of a lesson of the companion book, with the
+  check:
+    ```bash
+    > lint_text.py -i Lesson07.01_Code_Cosmetics.smd --type smd --check
+    ```
+- It took 2.6 seconds, and `smd_format` applied the slide rules, e.g.:
+    ```bash
+    - @Problem@: an agent writes a diff in minutes, ...
+    + @Problem@: An agent writes a diff in minutes, ...
+    ```
+- The check failed, and the diff shows the two changes it flagged:
+    - The slide rule that capitalizes after `: ` also applies inside inline
+      code: `` `file:line: message [action]` `` became
+      `` `file:line: Message [action]` ``
+    - The `label=` and `caption=` lines under each figure were joined into one
+      paragraph, which breaks the figure captions
+- `--check` stops before these go into a commit, so you can decide which to
+  keep, `--revert`, or fix by hand
 
 # Advanced Features
 
 ## Pick the Files
 
+- `-i` for one file, `--files` for a list, `--from_file` for a file with one
+  path per line
+- `--modified` for the files changed in the client, `--branch` for the files
+  changed since the branch point (the default), `--last_commit`, `--all_files`
+
 ## Pick the Actions
+
+- `--only_action X` runs only `X`, `--action X` adds `X` to the defaults, and
+  `--skip_action X` removes it
+- `--all_actions` starts from every action, `--clear_actions` from none
 
 ## Pick the Backend and the Width
 
+- `--backend` picks the formatter and `--mode` how it runs: with `--backend`
+  alone, `lint_text.py` still uses `prettier`
+    - `prettier`: `dockerized` (the default), `global`
+    - `mdformat`: `library`, `uvx`, `global`
+    - `flowmark`: `library`, `uvx`, `uvx-rs`, `global`, `global-rs`
+- `library` uses the installed Python package, `uvx` runs it with
+  [`uvx`](in_30_mins.uv.md) without installing it, and `global` uses the command
+  on the `PATH`
+- `-w` sets the line width (default: 85)
+
 # Comparison with Alternatives
 
+- [`prettier`](https://prettier.io/),
+  [`mdformat`](https://github.com/hukkin/mdformat), and
+  [`flowmark`](https://github.com/jlevy/flowmark) format markdown, and
+  `lint_text.py` uses them as backends
+    - They do not apply the house rules, e.g., title case, no em-dash, no
+      trailing period, the slide rules
+- The test `Test_format_md_comparison_and_performance` times the backends on the
+  same file, repeated up to 10,000 times:
+    ```bash
+    > pytest helpers/test/test_hmarkdown_formatting.py::Test_format_md_comparison_and_performance -s
+    ```
+- One run on a laptop (Dec 2026), at 80 characters:
+
+| File size | `mdformat` (`uvx`) | `prettier` (local) | `prettier` (Docker) |
+| --------- | ------------------ | ------------------ | ------------------- |
+| 0.6 KB    | 1.50 s             | 1.30 s             | 1.94 s              |
+| 58 KB     | 0.13 s             | 0.16 s             | 0.56 s              |
+| 577 KB    | 0.19 s             | 0.23 s             | 1.12 s              |
+| 5.8 MB    | 1.03 s             | 1.38 s             | 1.89 s              |
+
+- In this run:
+    - The three outputs have the same size
+    - The first row is mostly start-up time
+    - The container adds 0.4 to 0.9 seconds per run
+    - `flowmark` failed with `Error: Empty backup_suffix`
+- To pick a backend: use `mdformat` or a local `prettier` for speed; the Docker
+  default needs no `prettier` install
+- [`cc_lint.py`](in_30_mins.helpers_cc_lint.md): applies the written rules with
+  an LLM, for the rules that need judgment
+
 # References
+
+- [`dev_scripts_helpers/documentation/lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.py)
+- [`dev_scripts_helpers/documentation/lint_text.README.md`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lint_text.README.md)
+- [`dev_scripts_helpers/documentation/lib_lint_text.py`](https://github.com/causify-ai/helpers/blob/master/dev_scripts_helpers/documentation/lib_lint_text.py)
+- [`helpers/hselect_action.py`](https://github.com/causify-ai/helpers/blob/master/helpers/hselect_action.py)
+- [`helpers/test/test_hmarkdown_formatting.py`](https://github.com/causify-ai/helpers/blob/master/helpers/test/test_hmarkdown_formatting.py)
+- [`.claude/skills/markdown.rules.md`](https://github.com/causify-ai/helpers/blob/master/.claude/skills/markdown.rules.md)

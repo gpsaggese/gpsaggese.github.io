@@ -1,15 +1,8 @@
-"""Shared synthetic fixtures and imports for the existing script modules."""
-
-from pathlib import Path
-import sys
+"""Shared synthetic fixtures for project modules."""
 
 import numpy as np
 import pandas as pd
 import pytest
-
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 
 @pytest.fixture
@@ -48,7 +41,7 @@ def multi_show_df(clean_show):
 @pytest.fixture
 def RAW_ROUND_FIXTURE():
     """Raw eliminations, kept separate from reconstructed-board fixtures."""
-    from build_dataset import CASE_COLUMNS
+    from src.build_dataset import CASE_COLUMNS
 
     df = pd.DataFrame({
         "show_id": [1, 1], "series_id": [2.0, 2.0], "round": [1, 2],

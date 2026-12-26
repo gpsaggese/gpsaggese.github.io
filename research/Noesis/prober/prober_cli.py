@@ -34,6 +34,7 @@ import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.noesis_settings as rnonoset
 import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_openrouter as rnogaope
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.prober.prober_worker as rnoprwor
 
 _LOG = logging.getLogger(__name__)
@@ -162,6 +163,11 @@ async def _run_probe(args: argparse.Namespace) -> int:
         model_id=settings.model_id,
         max_tokens=min(args.max_tokens, settings.max_tokens_cap),
         timeout_multiplier=settings.timeout_multiplier,
+        max_concurrency=(
+            args.max_concurrent_probes
+            if args.max_concurrent_probes is not None
+            else int(environment.get("NOESIS_QOS_MAX_CONCURRENT_PROBES", "8"))
+        ),
     )
     checker_policy = rnochmod.WindowPolicy()
     sink = rnochsink.RecordingVerdictSink()
@@ -171,6 +177,10 @@ async def _run_probe(args: argparse.Namespace) -> int:
         pool = await rnonodb.connect(settings.database_url)
         try:
             await rnonodb.apply_migrations(pool)
+            call_cap = await rnogapil.configure(
+                pool, environment, settings.spend_cap_usd, paid=True
+            )
+            provider.set_pilot_cap(call_cap)
             if args.once:
                 result = await rnoprwor.run_probe_cycle(
                     pool,
@@ -269,6 +279,12 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     probe.add_argument("--bank-version", default=DEFAULT_BANK_VERSION)
     probe.add_argument("--max-tokens", type=int, default=64)
     probe.add_argument("--poll-interval", type=float, default=1.0)
+    probe.add_argument(
+        "--max-concurrent-probes",
+        type=int,
+        default=None,
+        help="maximum simultaneous probes (default env NOESIS_QOS_MAX_CONCURRENT_PROBES or 8)",
+    )
     probe.add_argument(
         "--once", action="store_true", help="run one cycle and exit"
     )

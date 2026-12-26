@@ -1,5 +1,5 @@
 // The record's Markdown, line by line, coloured by section and with optional marks on names inside it.
-import { el } from "./dom.js";
+import { el, scrollToElement } from "./dom.js";
 
 function fieldOfLines(count, sections) {
   const firstH2 = sections.find((s) => s.level === 2);
@@ -16,7 +16,7 @@ export function renderRecordText({ lines, sections, marks }, { onMark } = {}) {
   const fields = fieldOfLines(lines.length, sections);
   const byLine = new Map();
   for (const m of marks) (byLine.get(m.line) || byLine.set(m.line, []).get(m.line)).push(m);
-  const root = el("div", { class: "textview" });
+  const root = el("div", { class: "textview", tabindex: 0, role: "region", "aria-label": "Decision record text" });
   const lineEls = [], markEls = [];
   lines.forEach((text, n) => {
     const row = el("div", { class: `tline f-${fields[n]}` + (/^#{1,6} /.test(text) ? " heading" : "") });
@@ -28,7 +28,7 @@ export function renderRecordText({ lines, sections, marks }, { onMark } = {}) {
       // A span, not a button: buttons can't wrap across lines, which breaks long paths in the text.
       const node = el("span", {
         class: `mark k-${m.kind} s-${m.status}` + (m.stays ? " stays" : ""), role: "button", tabindex: "0",
-        title: markTitle(m), text: text.slice(m.start, m.end),
+        title: markTitle(m), "aria-label": markTitle(m), text: text.slice(m.start, m.end),
         onclick: () => onMark && onMark(m, node),
         onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onMark && onMark(m, node); } }});
       node.dataset.token = m.token;
@@ -37,7 +37,7 @@ export function renderRecordText({ lines, sections, marks }, { onMark } = {}) {
       pos = m.end;
     }
     parts.push(text.slice(pos) || " ");
-    row.append(...parts);
+    row.append(el("span", { class: "line-no", "aria-hidden": "true", text: String(n + 1) }), el("span", { class: "line-content" }, ...parts));
     lineEls.push(row);
     root.append(row);
   });
@@ -51,7 +51,7 @@ function markTitle(m) {
 }
 
 export function flash(node) {
-  node.scrollIntoView({ block: "center", behavior: "smooth" });
+  scrollToElement(node, "center");
   node.classList.add("flash");
   setTimeout(() => node.classList.remove("flash"), 1400);
 }

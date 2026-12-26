@@ -1,0 +1,78 @@
+# Self-contained image for the decision-aware QA prototype (adrqa).
+#
+# Build:  docker build -f Dockerfile.adrqa -t adrqa .
+# Run:    docker run --rm -p 8610:8610 adrqa      then open http://localhost:8610
+#
+# The build needs internet (PyPI, the PyTorch CPU index, GitHub, Hugging Face) but NO OpenAI key:
+# the relation extraction and the embeddings are replayed from recorded caches (see docker/fetch_seed.sh),
+# and the offline pipeline (parse, link, graph, staleness, index) is rebuilt from the pinned EDC commit.
+# Because the cache is keyed by model name, the two models below must stay what they were recorded with.
+#
+# At run time the image works offline: the recorded questions answer from the cache. A new question
+# needs your own key:  docker run --rm -p 8610:8610 -e OPENAI_API_KEY=sk-... adrqa
+
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    ANONYMIZED_TELEMETRY=False \
+    HF_HOME=/hf-cache
+
+# git: the pipeline reads the pinned EDC clone with git commands; curl: fetches the seed caches.
+RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# CPU-only torch first: the default wheel drags in several GB of CUDA libraries. The NLI verifier
+# (configuration B4) is the only user of torch and transformers.
+RUN pip install --upgrade pip && \
+    pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+
+# The other dependencies, pinned (see requirements.lock.txt).
+COPY requirements.lock.txt .
+RUN pip install -r requirements.lock.txt
+
+# Editable install keeps ROOT (src/adrqa/config.py) at /app, next to data/ and .cache/.
+COPY pyproject.toml ./
+COPY src ./src
+RUN pip install --no-deps -e .
+
+# The NLI verifier model, downloaded once so the finished image needs no internet.
+RUN python -c "from transformers import AutoTokenizer, AutoModelForSequenceClassification as M; \
+n='cross-encoder/nli-MiniLM2-L6-H768'; AutoTokenizer.from_pretrained(n); M.from_pretrained(n)"
+
+# The recorded OpenAI answers and embeddings (see docker/fetch_seed.sh). Line endings are normalised
+# because a Windows checkout can turn the script into CRLF, which Linux cannot run.
+ARG SEED_URL=""
+ARG SEED_SHA256=""
+COPY docker /docker
+RUN sed -i 's/\r$//' /docker/fetch_seed.sh && sh /docker/fetch_seed.sh
+
+# Rebuild the offline artefacts from the pinned eclipse-edc/Connector commit. The models must match the
+# ones recorded in the cache. The placeholder key only switches the replay on; the base URL points at
+# nothing, so a cache miss fails the build instead of calling OpenAI.
+COPY specs ./specs
+COPY eval ./eval
+RUN OPENAI_API_KEY=replay-only \
+    OPENAI_BASE_URL=http://127.0.0.1:9/v1 \
+    OPENAI_CHAT_MODEL=gpt-5.6-terra \
+    OPENAI_EMBEDDING_MODEL=text-embedding-3-large \
+    python -m adrqa build
+
+# Run time. The placeholder key makes the recorded questions answer from the cache; pass a real key
+# with -e OPENAI_API_KEY=... for new ones. Everything else is already on disk.
+ENV OPENAI_API_KEY=replay-only \
+    OPENAI_CHAT_MODEL=gpt-5.6-terra \
+    OPENAI_EMBEDDING_MODEL=text-embedding-3-large \
+    HF_HUB_OFFLINE=1 \
+    ADRQA_UI_HOST=0.0.0.0
+
+EXPOSE 8610
+
+# Publish the same port number on the host (-p 8610:8610): the server only accepts the Host headers
+# localhost:8610 and 127.0.0.1:8610.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
+    CMD curl -fs http://127.0.0.1:8610/api/meta > /dev/null || exit 1
+
+CMD ["python", "-m", "adrqa", "ui", "--no-browser", "--port", "8610"]

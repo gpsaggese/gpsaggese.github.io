@@ -1,0 +1,45 @@
+===== CORE ML TESTS =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /project
+configfile: ../dev/null
+plugins: platformdirs-4.16.0, anyio-4.16.0
+collecting ... collected 18 items
+
+test/test_clip_features.py::test_daily_pooling_and_similarity PASSED     [  5%]
+test/test_clip_features.py::test_bad_vector_shape_rejected PASSED        [ 11%]
+test/test_clip_utils.py::test_cosine_similarity PASSED                   [ 16%]
+test/test_clip_utils.py::test_public_forecasting_pipeline PASSED         [ 22%]
+test/test_forecast_utils.py::test_lag_and_target_use_correct_dates PASSED [ 27%]
+test/test_forecast_utils.py::test_negative_price_invalidates_both_adjacent_returns PASSED [ 33%]
+test/test_forecast_utils.py::test_5_row_gap_and_order PASSED             [ 38%]
+test/test_forecast_utils.py::test_date_only_news_not_used_on_publication_date PASSED [ 44%]
+test/test_forecast_utils.py::test_news_coverage_fills_missing_days_without_dropping_prices PASSED [ 50%]
+test/test_forecast_utils.py::test_expanding_cv_ridge_and_training_only_pca PASSED [ 55%]
+test/test_forecast_utils.py::test_metrics_and_block_bootstrap PASSED     [ 61%]
+test/test_forecast_utils.py::test_keyword_filter PASSED                  [ 66%]
+test/test_forecast_utils.py::test_missing_quote_days_do_not_reset_volatility_or_shift_target_to_nan PASSED [ 72%]
+test/test_forecast_utils.py::test_nonpositive_quote_still_blocks_adjacent_returns_with_missing_holidays PASSED [ 77%]
+test/test_news_fusion.py::test_prepare_preserves_direct_flags_and_deduplicates PASSED [ 83%]
+test/test_news_fusion.py::test_news_strictly_after_publication_and_price_lags PASSED [ 88%]
+test/test_news_fusion.py::test_end_to_end_synthetic_does_not_require_model_downloads PASSED [ 94%]
+test/test_news_fusion.py::test_encoder_stub_real_shapes PASSED           [100%]
+
+============================= 18 passed in 13.55s ==============================
+===== NUMERICAL AND TRANSFORMER TESTS =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /project/price_only_benchmarks
+configfile: ../../dev/null
+plugins: platformdirs-4.16.0, anyio-4.16.0
+collecting ... collected 6 items
+
+test/test_benchmark_models.py::test_target_and_features_come_from_previous_observations PASSED [ 16%]
+test/test_benchmark_models.py::test_negative_wti_gap_not_bridged PASSED  [ 33%]
+test/test_benchmark_models.py::test_metrics_and_models PASSED            [ 50%]
+test/test_patchtst.py::test_patchtst_forward_and_backward PASSED         [ 66%]
+test/test_patchtst.py::test_patchtst_rejects_bad_shapes PASSED           [ 83%]
+test/test_patchtst.py::test_patchtst_quick_real_pipeline_synthetic PASSED [100%]
+
+============================== 6 passed in 9.70s ===============================
+===== ALL ML TEST SUITES PASSED =====

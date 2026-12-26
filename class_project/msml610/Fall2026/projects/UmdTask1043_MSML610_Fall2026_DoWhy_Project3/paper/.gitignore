@@ -1,0 +1,11 @@
+# LaTeX build artifacts (the PDF is produced by the build, not tracked).
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+paper.pdf
+
+/build/

@@ -213,7 +213,7 @@ tokenizer. Sizes are named by non-embedding parameters.
 
 Fig. 1 shows the pipeline.
 
-![Data flows into pretraining, then SFT with fixes, RFT and GRPO; every stage is evaluated on the same test sets.](figures/fig0_pipeline.png)
+![Data flows into pretraining, then SFT with fixes, RFT and GRPO; every stage is evaluated on the same test sets.](../reports/figures/fig0_pipeline.png)
 
 **Pretraining.** Next-token prediction on the mixture above. Training blocks
 are a deterministic function of the seed and the block index, so every size
@@ -289,7 +289,7 @@ choice.
 | 358M | 42.3 | 57.0 | 17.8 | 67.5 |
 | 1.31B | 46.3 | 57.3 | 20.0 | 66.0 |
 
-![Validation loss and GSM8K accuracy against model size. Loss falls steadily; GSM8K rises but flattens at the top, and post-training barely moves it.](figures/fig1_scaling.png)
+![Validation loss and GSM8K accuracy against model size. Loss falls steadily; GSM8K rises but flattens at the top, and post-training barely moves it.](../reports/figures/fig1_scaling.png)
 
 **A fitted scaling law.** The project idea lists scaling laws for narrow-domain
 models as a research topic, so we fitted a power law, loss proportional to N to
@@ -346,7 +346,7 @@ with GRPO changing GSM8K only at small sizes (Section V-C). The curves of all
 sizes bump at the same step, around 630, because every size sees the same
 problems in the same order: a bump is an easy batch, not learning.
 
-![Left: validation loss against tokens for the six pretraining runs; the dashed line and the dots mark 0.5B tokens. Right: share of correct answers in the GRPO training batches (32 problems with 8 answers each per step), raw (faint) and as a moving average of 9 logged points.](figures/fig10_training_curves.png)
+![Left: validation loss against tokens for the six pretraining runs; the dashed line and the dots mark 0.5B tokens. Right: share of correct answers in the GRPO training batches (32 problems with 8 answers each per step), raw (faint) and as a moving average of 9 logged points.](../reports/figures/fig10_training_curves.png)
 
 ## Minimum Size for Multi-Step Reasoning (Q1)
 
@@ -362,7 +362,7 @@ thresholds are bracketed, not pinned: the next size below, 10M, is a factor of
 five smaller, and it also saw half the tokens of the 50M model (1B against 2B),
 so part of the gap may be data (Section VII).
 
-![Arithmetic accuracy by number of operations and size. Training covered 1-4 operations; 5-8 test extrapolation.](figures/fig2_arithmetic_by_steps.png)
+![Arithmetic accuracy by number of operations and size. Training covered 1-4 operations; 5-8 test extrapolation.](../reports/figures/fig2_arithmetic_by_steps.png)
 
 The rise is steep between 1M and 10M and saturates after 50M. With only 1M,
 10M and 50M at the small end, we cannot tell whether the climb between 1M and
@@ -405,7 +405,7 @@ format (95-99% of their answers end with a final line at 119M and above).
 | 358M | 43.0 | 41.3 | 41.4 | 42.3 |
 | 1.31B | 47.5 | 46.4 | 45.9 | 46.3 |
 
-![Paired change in accuracy between consecutive stages, in points. Blue: the 95% interval excludes 0.](figures/fig4_stage_effects.png)
+![Paired change in accuracy between consecutive stages, in points. Blue: the 95% interval excludes 0.](../reports/figures/fig4_stage_effects.png)
 
 The fixes are where post-training matters (Fig. 5). SFT with fixes raises
 ProofWriter by 45 to 62 points at every size and 5-8-operation arithmetic by 15
@@ -422,7 +422,7 @@ answer at all (4% to 59% did, depending on size), because the pretraining
 logic data used template English and ProofWriter's phrasing was new. Adding
 60k ProofWriter proofs to SFT brought every size to 51-64% (Fig. 6).
 
-![ProofWriter accuracy before and after SFT with fixes, and by proof depth after GRPO.](figures/fig3_proofwriter.png)
+![ProofWriter accuracy before and after SFT with fixes, and by proof depth after GRPO.](../reports/figures/fig3_proofwriter.png)
 
 The label mix changes with depth: "unknown" is 70% of depth-0 problems and 2%
 of depth-5 problems, so guessing the most frequent label of each depth would
@@ -463,7 +463,7 @@ is yes, with that caveat. The project idea asks about supervised pretraining
 at matched compute; our control is supervised fine-tuning, the cheaper
 comparison.
 
-![Greedy accuracy of the RFT starting point, the supervised control and GRPO at two sizes, with 95% intervals.](figures/fig5_grpo_vs_supervised.png)
+![Greedy accuracy of the RFT starting point, the supervised control and GRPO at two sizes, with 95% intervals.](../reports/figures/fig5_grpo_vs_supervised.png)
 
 ## Generalization
 
@@ -492,7 +492,7 @@ points (Section V-C), but the step checker cannot read those completions, so
 Fig. 8 shows only the pretrained models. We did not test state tracking on word
 problems.
 
-![Pretrained models: problems with every arithmetic step correct (orange) against problems with the right final answer (blue), by number of operations. The shaded gap is steps right, answer wrong; the dashed line ends the training range (1-4 operations).](figures/fig11_failure_mode.png)
+![Pretrained models: problems with every arithmetic step correct (orange) against problems with the right final answer (blue), by number of operations. The shaded gap is steps right, answer wrong; the dashed line ends the training range (1-4 operations).](../reports/figures/fig11_failure_mode.png)
 
 ## Real Against Generated Data
 
@@ -506,7 +506,7 @@ difference explains a score near zero.
 
 ## Logic Transfer and Curriculum (Q2)
 
-![Curriculum and no-logic pretraining variants at 10M and 50M, with the same token count; 95% intervals.](figures/fig7_ablations.png)
+![Curriculum and no-logic pretraining variants at 10M and 50M, with the same token count; 95% intervals.](../reports/figures/fig7_ablations.png)
 
 At 10M and 50M we pretrained two variants with the same token count: one
 without the logic data (its 5% of tokens went to math), and one that orders the
@@ -530,7 +530,7 @@ or data: ours are fine-tuned on this format and the open models are not, and
 they were trained on trillions of tokens against our 0.5-12B. ProofWriter
 favors our models, which saw its training split.
 
-![GSM8K, SVAMP and ProofWriter accuracy against total parameters, for our final models and open models prompted with a few examples.](figures/fig8_open_models.png)
+![GSM8K, SVAMP and ProofWriter accuracy against total parameters, for our final models and open models prompted with a few examples.](../reports/figures/fig8_open_models.png)
 
 ## Typical Errors
 

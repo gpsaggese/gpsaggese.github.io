@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 import textwrap
@@ -45,6 +46,34 @@ def _fixed_line(doc: injlib.Document, line: int) -> str:
 
 def _edits_answer(edits: list) -> str:
     return "Here are the changes.\n```json\n" + json.dumps(edits) + "\n```\n"
+
+
+# The first 16 hex digits of the sha256 of every prompt for `_get_doc()`,
+# saved before the self-report option was added. The cache key includes the
+# prompt, so if one of these changes, cached answers stop matching and old
+# runs get paid again. List mode ignores `fmt`.
+_SAVED_PROMPT_HASHES = {
+    ("list", "edits", "bare_except", False): "7143ed00e3415534",
+    ("list", "edits", "bare_except", True): "4f2f105838abb18c",
+    ("list", "edits", "docstring_params", False): "d95e9f998355be66",
+    ("list", "edits", "docstring_params", True): "8dc3253a93d756ea",
+    ("fix", "edits", "bare_except", False): "13c99646bcfba5a5",
+    ("fix", "edits", "bare_except", True): "1b2ef8786cd4578b",
+    ("fix", "edits", "docstring_params", False): "56626f1b4f71660f",
+    ("fix", "edits", "docstring_params", True): "f909e663332e93a1",
+    ("fix", "rewrite", "bare_except", False): "4769aafb4f6d8f21",
+    ("fix", "rewrite", "bare_except", True): "6e460f7286a44bee",
+    ("fix", "rewrite", "docstring_params", False): "60f7ab2ce83e3ed0",
+    ("fix", "rewrite", "docstring_params", True): "49fca7a799696f80",
+    ("oracle_fix", "edits", "bare_except", False): "341de8a05c740865",
+    ("oracle_fix", "edits", "bare_except", True): "29b5b53ad4b1f5aa",
+    ("oracle_fix", "edits", "docstring_params", False): "d0a515ff40b9e19a",
+    ("oracle_fix", "edits", "docstring_params", True): "9d444dcbdc2a4dff",
+    ("oracle_fix", "rewrite", "bare_except", False): "b8dc214c661a4561",
+    ("oracle_fix", "rewrite", "bare_except", True): "6ff1d69ba105f3fa",
+    ("oracle_fix", "rewrite", "docstring_params", False): "765ce0860424598e",
+    ("oracle_fix", "rewrite", "docstring_params", True): "2e0ea99d2f439ed3",
+}
 
 
 # #############################################################################
@@ -102,6 +131,44 @@ class Test_build_prompt(hunitest.TestCase):
         with self.assertRaises(ValueError):
             scolib.build_prompt(_get_doc(), "nope")
 
+    def test5(self) -> None:
+        """
+        Test that every default prompt is byte-identical to its saved copy.
+        """
+        # Prepare inputs.
+        doc = _get_doc()
+        for key, expected in _SAVED_PROMPT_HASHES.items():
+            mode, fmt, rule, rule_after = key
+            # Run test.
+            prompt = scolib.build_prompt(
+                doc, mode, fmt=fmt, rule=rule, rule_after=rule_after
+            )
+            # Check outputs.
+            actual = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
+            self.assertEqual(actual, expected, msg=str(key))
+
+    def test6(self) -> None:
+        """
+        Test that self_report only appends its lines to the plain list prompt.
+        """
+        # Prepare inputs.
+        doc = _get_doc()
+        plain = scolib.build_prompt(doc, "list")
+        # Run test.
+        prompt = scolib.build_prompt(doc, "list", self_report=True)
+        # Check outputs.
+        self.assertEqual(prompt, plain + "\n" + scolib.SELF_REPORT_TEXT)
+        self.assertEqual(
+            scolib.build_prompt(doc, "list", self_report=False), plain
+        )
+
+    def test7(self) -> None:
+        """
+        Test that self_report raises outside list mode.
+        """
+        with self.assertRaises(ValueError):
+            scolib.build_prompt(_get_doc(), "fix", self_report=True)
+
 
 # #############################################################################
 # Test_parse_line_list
@@ -132,6 +199,94 @@ class Test_parse_line_list(hunitest.TestCase):
         Test that an answer without a list gives None.
         """
         self.assertIsNone(scolib.parse_line_list("Lines 3 and 7."))
+
+
+# #############################################################################
+# Test_parse_self_report
+# #############################################################################
+
+
+class Test_parse_self_report(hunitest.TestCase):
+    """
+    Test reading the COUNT, CHECKED_ALL and CONFIDENCE lines.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a full report after the ANSWER line, which still parses.
+        """
+        # Prepare inputs.
+        text = (
+            "I went through the file.\nANSWER: [4, 10]\nCOUNT: 2\n"
+            "CHECKED_ALL: yes\nCONFIDENCE: 95"
+        )
+        # Run test.
+        report = scolib.parse_self_report(text)
+        # Check outputs.
+        self.assertEqual(
+            report,
+            scolib.SelfReport(count=2, checked_all=True, confidence=95.0),
+        )
+        self.assertEqual(scolib.parse_line_list(text), [4, 10])
+
+    def test2(self) -> None:
+        """
+        Test markdown, words after a value, a percent sign and a final period.
+        """
+        # Prepare inputs.
+        text = (
+            "**ANSWER:** [4]\n**COUNT:** 1 violation\n"
+            "- CHECKED_ALL: No, I skimmed the end.\nConfidence: 80%."
+        )
+        # Run test.
+        report = scolib.parse_self_report(text)
+        # Check outputs.
+        self.assertEqual(
+            report,
+            scolib.SelfReport(count=1, checked_all=False, confidence=80.0),
+        )
+
+    def test3(self) -> None:
+        """
+        Test that missing lines give None.
+        """
+        report = scolib.parse_self_report("ANSWER: [4]")
+        self.assertEqual(
+            report,
+            scolib.SelfReport(count=None, checked_all=None, confidence=None),
+        )
+
+    def test4(self) -> None:
+        """
+        Test that values of the wrong kind give None.
+        """
+        # Prepare inputs.
+        text = (
+            "ANSWER: [4]\nCOUNT: about 3\nCHECKED_ALL: not sure\nCONFIDENCE: 150"
+        )
+        # Run test.
+        report = scolib.parse_self_report(text)
+        # Check outputs.
+        self.assertEqual(
+            report,
+            scolib.SelfReport(count=None, checked_all=None, confidence=None),
+        )
+        self.assertIsNone(scolib.parse_self_report("COUNT: 2.5").count)
+
+    def test5(self) -> None:
+        """
+        Test that the last line of each kind wins, past an echoed template.
+        """
+        # Prepare inputs.
+        text = (
+            "COUNT: <how many violations you listed>\nCOUNT: 3\n"
+            "CONFIDENCE: 40\nCONFIDENCE: 72.5"
+        )
+        # Run test.
+        report = scolib.parse_self_report(text)
+        # Check outputs.
+        self.assertEqual(report.count, 3)
+        self.assertEqual(report.confidence, 72.5)
 
 
 # #############################################################################
@@ -220,6 +375,19 @@ class Test_score_list(hunitest.TestCase):
         # Check outputs.
         self.assertIsNone(score.recall)
         self.assertEqual(score.fp_rate, 1.0)
+
+    def test4(self) -> None:
+        """
+        Test that self-report lines after the ANSWER line leave the score as is.
+        """
+        # Prepare inputs.
+        doc = _get_doc()
+        report = "\nCOUNT: 2\nCHECKED_ALL: yes\nCONFIDENCE: 90"
+        # Run test.
+        plain = scolib.score_answer(doc, "ANSWER: [4, 8]", "list")
+        with_report = scolib.score_answer(doc, "ANSWER: [4, 8]" + report, "list")
+        # Check outputs.
+        self.assertEqual(with_report, plain)
 
 
 # #############################################################################

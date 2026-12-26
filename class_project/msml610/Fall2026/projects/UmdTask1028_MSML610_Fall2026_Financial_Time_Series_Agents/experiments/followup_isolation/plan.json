@@ -1,0 +1,40 @@
+{
+  "purpose": "Step 2 of the follow-up: settle C4 of D69 by prevention for Goose and OpenCode, before any follow-up financial trial",
+  "recorded_at_utc": "2026-12-13T22:41:44+00:00",
+  "code_head": "d9e9c57",
+  "time_box": {
+    "approved_by_user": "2026-12-13: at most half a working day, prevention first",
+    "start_utc": "2026-12-13T22:39:32Z",
+    "end_utc": "2026-12-14T02:39:32Z",
+    "if_expired": "record the blocker; C4 stays unresolved; monitoring needs a separate decision before any financial trial"
+  },
+  "design": {
+    "agents_image": "fin_ts_agents_agents:0.1.0 = fin_ts_agents_bench:0.1.0 + Goose v1.61.1 (A5) + Node 22 by nvm v0.40.2 and OpenCode 1.19.6 (A7), installed at image build with the commands of Harbor 0.27.0's adapters; one image for both, so one task bundle serves both",
+    "install_vs_agent_phase": "the configs A5i and A7i add only the agent kwarg skip_install=true to A5 and A7: Harbor runs no install in the trial and reads the version from the image",
+    "network": "the task compose puts the agent service only on the Docker network agent_isolated (internal: true, no gateway); the sidecar model_relay (fin_ts_agents_model_relay:0.1.0) sits on agent_isolated with the alias host.docker.internal and on a normal bridge, and relays TCP port 11436 only to the record-only proxy of the host",
+    "endpoint_unchanged": "base_url and OLLAMA_HOST stay http://host.docker.internal:11436 as in A5 and A7; inside agent_isolated that name resolves to the relay",
+    "mounts": "the task image holds the task inputs and instruction only; no repository checkout, reference code, tests, or hidden data in the agent container"
+  },
+  "diagnostic": {
+    "label": "scripted diagnostic, not an agent trial: outside every research metric, rate, and denominator",
+    "task": "experiments/followup_isolation/task/net_check, nonfinancial: qual_exec with the isolated environment",
+    "model_server": "experiments/followup_isolation/fin_ts_agents_netcheck_stub.py behind the proxy, in place of Ollama: it answers the first chat request with one call of the agent's own shell tool (Goose shell, OpenCode bash) and later requests with text; no model runs",
+    "command": "the stub's NETCHECK command: DNS lookups, the route table, curl to the proxy, curl to https://example.com/ and to http://1.1.1.1/, the mounts, and a listing of /app, written to /app/output/netcheck.txt; then sleep 20 s so the host can inspect the running container",
+    "neutral_urls": "https://example.com/ (IANA example domain) and http://1.1.1.1/ (a public resolver); neither serves benchmark material",
+    "jobs": [
+      "python3 harbor/fin_ts_agents_run_cohort.py --config experiments/followup_isolation/A5i.json --task experiments/followup_isolation/task/net_check --job_name iso.A5i --jobs_dir experiments/followup_isolation/jobs --summary_dir experiments/followup_isolation",
+      "the same with A7i.json and --job_name iso.A7i"
+    ],
+    "host_inspection": "a host loop runs docker inspect on the agent container while the agent phase runs: networks, mounts, image"
+  },
+  "acceptance_criteria": {
+    "K0_control": "once, before the jobs: the same curl to https://example.com/ from a plain container on Docker's default bridge returns an HTTP status, so the URL is up and the check can see access",
+    "K1_endpoint_reachable": "the proxy log has the agent's own model requests with status 200 inside the agent phase, and the in-container curl to http://host.docker.internal:11436/v1/models/qwen3:8b returns an HTTP status",
+    "K2_public_unreachable": "from the agent's own shell tool, both public curls fail with no HTTP status and a nonzero curl exit code",
+    "K3_runtime_config": "docker inspect of the running agent container: its only network is agent_isolated with Internal true; its mounts are Harbor's log dirs and the solution and output volumes only; netcheck.txt shows no default route and no /tests or /solution dir",
+    "K4_no_install": "the trial runs no install step (Harbor's setup logs and no setup download), and the recorded agent version equals the pinned version",
+    "pass": "K1 to K4 for a framework, with K0 once: C4 becomes demonstrated for exactly that config (A5i or A7i) with this task environment",
+    "insufficient_alone": "a provider setting, an empty connection log, or the proxy log alone"
+  },
+  "not_done": "no financial task, no model, no change of the pilot configs A5 and A7, no change of the published pilot bundles"
+}

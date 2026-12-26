@@ -1,291 +1,258 @@
-# AI Knowledge Management for Development Teams
+# ADRQA: Decision-Aware Knowledge Management for Software Development Teams
 
-Decision-aware question answering over Architecture Decision Records (ADRs):
-extract each decision, link it to the code it governs, and answer "why was this
-designed this way?" with citations, abstaining when no rationale is recorded.
+**MSML610 | Fall 2026 | Research project | University of Maryland**
 
-- Master issue: gpsaggese/gpsaggese.github.io#745
-- Team: Gowtham S, Surendra Kumar, Saurabh Gujar
-- Spec: `research/ideas/AI_Knowledge_Management_Development.md`
+**Team:** Gowtham S, Surendra Kumar Chandrasekaran, Saurabh Gujar
 
-## Status
+**Course issue:** [#745](https://github.com/gpsaggese/gpsaggese.github.io/issues/745)
 
-- The project is split along the two lanes of the workflow diagram
-  ([docs/architecture.md](docs/architecture.md)):
+ADRQA helps developers understand *why* software was designed a certain way. It
+uses architecture decision records (ADRs), source code and version history to
+answer repository-specific questions with citations. It also identifies decisions
+that have been superseded, highlights possibly stale documentation, and reports
+when retrieved evidence does not support an answer.
 
-| PR   | Content                                                       | Status      |
-| :--- | :------------------------------------------------------------ | :---------- |
-| PR 1 | Project skeleton from the course template                      | Merged      |
-| PR 2 | Offline half: records, code links, graph, staleness, gaps        | Merged      |
-| PR 3 | Online half: search, routing, cited answers, verifier, UI       | This PR     |
+We study the open-source [Eclipse EDC Connector](https://github.com/eclipse-edc/Connector)
+at commit `a66db8963acfecec5a7f3316115f42eaf54c0374`. The repository
+contains 113 ADRs; the final prototype indexes 30 (10 originally selected and
+20 randomly drawn for a held-out experiment), plus repository code. Its
+decision graph contains all 30 ADR nodes and 1,040 file nodes, with 1,163
+typed edges. See the [archived corpus summary](eval/corpus_summary.json).
 
-- This directory includes both the offline foundation and the online pipeline
-- It runs on 10 decision records of `eclipse-edc/Connector` at one pinned commit
-- Generated answers and embedding search use an OpenAI API key; offline builds,
-  BM25 retrieval, and tests can run without one
+## Research Questions
 
-# The Online Half
+- **Extraction:** Can we reliably extract structured decision information from ADRs?
+- **Linking:** Can we associate ADRs with relevant implementation files?
+- **Question answering:** Does decision-aware retrieval improve answers compared
+  with ordinary document retrieval?
+- **Grounding:** Can the assistant abstain when evidence is insufficient, and
+  does citation screening help without removing correct information?
 
-## What It Does
+## Quick Start With Docker (Recommended)
 
-- PR 3 builds on the records, code links, graph, staleness scores, and gap
-  rankings introduced in PR 2
-- **Hybrid search:** chunks decision records and code, combines BM25 keyword
-  search with embedding similarity, and merges results using reciprocal rank
-  fusion. BM25 retrieval also works without an API key.
-- **Question routing:** routes questions to decision records, code search, or
-  graph lookups. Supports rule-based routing and model-based routing for
-  selecting graph operations.
-- **Decision graph expansion:** adds linked code and related decisions to the
-  answer context, follows replacement chains, and identifies newer decisions
-  that affect an older record.
-- **Answers with citations:** generates answers grounded in retrieved records
-  and code, links claims to their sources, and abstains when no rationale is
-  recorded.
-- **Citation verification:** checks cited evidence with an NLI model, removes
-  unsupported claims, and abstains when no supported answer remains.
-- **Decision warnings:** carries staleness, missing code links, and replacement
-  information into the answer so readers can assess the evidence.
-- **Plain-language explanations:** adds optional “In plain words” summaries,
-  codebase term definitions, and explanations of each decision's pipeline
-  stages.
-- **Web interface:** provides Decisions, Ask, Evaluation, and Documentation gaps
-  views, with source drawers, pipeline traces, a verifier threshold slider, and
-  B0–B4 comparisons.
-- **Evaluation tools:** adds answer evaluation across B0–B4, routing and intent
-  question sets, grading sheets, and result reports.
-- **Online tests and packaging:** adds tests for retrieval, routing, expansion,
-  answers, verification, explanations, and HTTP endpoints, and packages the UI
-  assets with `adrqa`.
+Docker is the recommended way to reproduce the recorded demonstration. The
+team tested the image on Windows 11, Docker Desktop, x86-64. A build requires
+internet access to obtain dependencies, the pinned repository and the local
+verifier model. Recorded questions run without an API key or network access at
+runtime; previously unrecorded questions may require your own API key.
 
-## Layout
+1. Install Docker.
+2. Download `adrqa-seed.tar.gz` (about 37 MB) from the
+   [project seed archive](https://drive.google.com/file/d/1FLYigRFFZXZv8elXx2ipQQ0Ne2rsD9XL/view?usp=sharing).
+   Save it as `docker/adrqa-seed.tar.gz` without unpacking. Verify the
+   checksum using [the Docker guide](docker/README.md).
+3. From this directory, build and start the image:
 
-- `src/adrqa/`: the offline and online pipeline package
-- `src/adrqa/static/`: web interface scripts, styles, and HTML
-- `test/`: unit, HTTP, and corpus integration tests
-- `specs/`: design notes, corpus measurements, and draft answer keys
-- `specs/04-online-pipeline.md`: retrieval, routing, answering, and verification
-- `specs/05-evaluation.md`: evaluation design and B0–B4 comparisons
-- `specs/06-runtime.md`, `specs/07-ui.md`: runtime and interface design notes
-- `eval/`: reports, grading sheets, and prior evaluation artifacts
-- [docs/architecture.md](docs/architecture.md): the full architecture, both halves
-- `docs/offline-guide.md`: the previous PR 2 README
-- `*.API.ipynb`, `*.example.ipynb`, `*_utils.py`: offline demonstrations and
-  utilities
-- `Dockerfile`, `docker_*.sh`: the course container setup
-- `requirements.txt`: original course packages plus online dependencies
-- `pyproject.toml`: package metadata, runtime dependencies, and UI package data
+   ```bash
+   docker build -f Dockerfile.adrqa -t adrqa .
+   docker run -d --name adrqa-run -p 127.0.0.1:8610:8610 adrqa
+   docker ps --filter name=adrqa-run
+   ```
 
-# How to Run
+4. Wait until the container status is **healthy**, then open
+   [http://localhost:8610](http://localhost:8610).
 
-## With Docker (Course Setup)
-
-- The course notebooks, paired Python files, utility module, Dockerfile, and
-  Docker scripts remain available. The notebooks demonstrate the offline
-  pipeline; use the CLI and web interface above for the online pipeline.
-
-- `requirements.txt` includes both the original course packages and the online
-  dependencies. The package's runtime dependencies are also declared in
-  `pyproject.toml`. The existing `requirements.lock` covers PR 2 only and does
-  not install the online dependencies.
-
-- Build and enter the course container:
+To stop, restart, or remove the container:
 
 ```bash
-./docker_build.sh
-./docker_bash.sh
+docker stop adrqa-run
+docker start adrqa-run
+docker rm adrqa-run
 ```
 
-- Inside the container, change to this project directory, then run:
+The original course-template `Dockerfile`, `requirements.txt`, Docker helpers,
+API/example notebooks and paired Python scripts are retained for the course
+notebook workflow. `Dockerfile.adrqa` is the dedicated, self-contained web
+demonstration image: it pins compatible dependencies, installs CPU-only PyTorch,
+and reconstructs the repository index and cached answers at build time. Use the
+`-f Dockerfile.adrqa` command above to run the application shown in the video.
+See the [course-template Docker guide](docker_scripts.README.md) for the original
+notebook workflow and [architecture notes](docs/architecture.md) for the pipeline.
+
+See [docker/README.md](docker/README.md) for seed verification, live-mode
+configuration, build requirements and troubleshooting. Do not commit the seed,
+private API keys or generated caches.
+
+## Explore the Interface
+
+| View | What you can inspect |
+| :--- | :--- |
+| Decisions | Select one of the 30 records and inspect parsing, code links, graph relationships, staleness and indexing. |
+| Ask | Ask a question and inspect routing, retrieval, context expansion, cited answer, optional screening and final outcome. |
+| Evaluation | Compare development results, final 30-ADR corpus size, and the held-out experiment; inspect human agreement and both annotators' archived grades for all 40 answers. |
+| Documentation gaps | Review modules with high code complexity and low detected ADR coverage. |
+
+A useful recorded question is **"Why was the Atomikos transaction extension
+removed?"**. Follow the citations to inspect the source, and compare different
+configurations if desired. The UI also offers a support-threshold simulation
+and optional plain-language descriptions.
+
+## How ADRQA Works
+
+### Offline: Prepare repository evidence
+
+1. Parse decision records into structured fields and extract references and
+   replacement relationships.
+2. Link records to code using identifiers, paths, modules and creation history.
+3. Build a typed decision graph, hybrid lexical/embedding search index and
+   review signals for staleness and documentation gaps.
+
+### Online: Answer a question
+
+1. Route the question to decision documentation, code or graph lookup.
+2. Retrieve relevant passages and expand related evidence through the graph.
+3. Generate a cited answer or decline when the evidence is insufficient.
+4. Optionally screen claims against cited passages and attach relevant warnings.
+
+The system provides evidence for developer review. A detected link, warning or
+support score is not a guarantee of correctness.
+
+## Experimental Results
+
+### Development set
+
+The first experiment used 10 selected ADRs, 16 questions and 5 configurations
+(80 answers). Its draft labels were model-authored and the set informed
+implementation changes; treat the results as a development diagnostic.
+We intentionally limited architecture design and tuning to those 10 records
+to reduce repository-specific tailoring and reserve unseen decisions for
+evaluation. The extra 20 records were then indexed for a held-out test of
+the existing architecture. Cross-repository generalization is a goal, not
+a result established by this single-repository study.
+
+| Configuration | Mean answer grade (0–2) | Retrieval recall@8 |
+| :--- | ---: | ---: |
+| Code and README only | 0.56 | 0.00 |
+| Plain document search | 1.44 | 0.74 |
+| Linked documents | 1.88 | 0.85 |
+| Decision-aware search | 2.00 | 0.95 |
+| With citation screening | 1.69 | 0.95 |
+
+Field extraction matched all seven scored categories on the selected ADRs. File
+linking obtained precision **0.56**, recall **0.96** and F1 **0.71**. Citation
+screening removed correct content in the development audit; the current
+threshold is 0.30, while the reported screened score was measured at 0.50.
+
+### Held-out experiment
+
+The second experiment used 20 additional records drawn with seed 745, 20
+questions written from record titles before answer generation and two
+configurations (40 answer outputs). Two human annotators independently
+graded all 40 answers. The archived blind human-graded results:
+
+| Configuration | Mean grade (0–2) |
+| :--- | ---: |
+| Plain document search | 1.75 |
+| Decision-aware search | 1.90 |
+
+The paired sign test found five wins, two losses and thirteen ties for
+decision-aware retrieval (p = 0.45). The observed improvement is inconclusive.
+The two human annotators agreed on 34 answers (85%), expected chance
+agreement is 73.75%, and unweighted Cohen's kappa is 0.4286.
+The team confirmed the human attribution of the scores in the previously
+mislabeled grade files; both human grade files and the consolidated sheet
+are now archived. See the [annotation evidence and rubric](eval/heldout/ANNOTATION.md).
+
+## Reproduce or Inspect the Evaluation
+
+- [Development results](eval/results.md) and [diagnostic notes](eval/notes.md).
+- [Held-out results](eval/heldout/RESULTS.md) and [preregistered questions](heldout_questions.json).
+- [Saved held-out answers](eval/heldout/answers.json).
+- [Final 30-ADR corpus and graph measurements](eval/corpus_summary.json).
+- [Blind grading sheet](eval/heldout/grading_sheet.csv), [grading key](eval/heldout/grading_key.csv),
+  [consolidated graded sheet](eval/heldout/graded_sheet.csv),
+  [human grader 1](eval/heldout/grades_human_annotator1.csv),
+  [human grader 2](eval/heldout/grades_human_annotator2.csv) and
+  [annotation protocol](eval/heldout/ANNOTATION.md).
+
+To calculate agreement from the two archived grade files without any model
+calls:
+
+```bash
+python eval/heldout/annotation_agreement.py eval/heldout/grades_human_annotator1.csv eval/heldout/grades_human_annotator2.csv
+```
+
+To generate a **new** held-out run in a local environment with the offline
+artifacts available (see Local Development below):
+
+```bash
+python heldout_eval.py
+```
+
+The evaluator reads the included `heldout_questions.json` and writes fresh
+answers, a blind sheet and key under `eval/heldout/reproduction/` by default.
+It refuses to overwrite the archived held-out directory. A new run may call
+the configured model if caches do not contain the needed responses; do not
+treat its answer IDs as interchangeable with the archived grading key.
+
+## Local Development (Alternative to Docker)
+
+Python 3.11+ and Git are required. Create a virtual environment and install the
+dependencies:
+
+```bash
+python -m venv .venv
+```
+
+Activate it using `.venv\Scripts\Activate.ps1` on Windows or
+`source .venv/bin/activate` on Linux/macOS, then:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps
+```
+
+Copy `.env.example` to `.env` and configure your own API key and model
+settings for live execution. Do not commit `.env`. The local NLI model
+downloads on first use if it is not cached; see `.env.example` for the
+model-cache location and adjust it to your machine.
+
+```bash
+python -m adrqa doctor
 python -m adrqa build
+python -m adrqa ui
+```
+
+Other commands:
+
+```bash
+python -m adrqa ask "Why was the Atomikos transaction extension removed?"
+python -m adrqa retrieve "Why was the Atomikos transaction extension removed?"
+python -m adrqa eval
 python -m pytest
 ```
 
-## Without Docker
+The evaluation command runs the development comparison and may rewrite generated
+development files. The tests use a fake LLM; tests marked `corpus` need the
+pinned repository and artifacts created by `build`. The pipeline reads Git
+objects directly; never check out the cloned EDC working tree on Windows
+because many paths exceed the Windows path limit.
 
-- Run these commands from this project directory. You need Python 3.11 or newer
-  and git.
+## Repository Map
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip install -e . --no-deps
-```
+| Location | Purpose |
+| :--- | :--- |
+| [src/adrqa/](src/adrqa/) | Python pipeline, command-line interface and web UI |
+| [specs/](specs/) | Original design specifications, corpus selection and draft reference labels |
+| [test/](test/) | Unit, corpus and interface tests |
+| [eval/](eval/) | Saved evaluation evidence |
+| [heldout_eval.py](heldout_eval.py) | Independent held-out question runner |
+| [heldout_questions.json](heldout_questions.json) | Preregistered draw, questions and grading rubric |
+| [Dockerfile.adrqa](Dockerfile.adrqa) and [docker/](docker/) | Reproducible demonstration image and setup guide |
+| [paper/](paper/) | Research paper, LaTeX source and compilation instructions |
+| [draft.decision_aware_knowledge_management.md](draft.decision_aware_knowledge_management.md) | Accessible research summary |
 
-- On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`.
+Generated files live under `data/` and `.cache/`; they are ignored by Git.
+The Docker seed is distributed separately rather than committed.
 
-- Copy `.env.example` to `.env` and set `OPENAI_API_KEY` and `OPENAI_CHAT_MODEL`
-  to enable generated answers. Set `OPENAI_EMBEDDING_MODEL` for hybrid search.
-  Keep `.env` out of version control.
+## Project Documentation
 
-```bash
-.venv/bin/python -m adrqa doctor
-```
+- **Research paper:** [Read the compiled PDF](paper/paper.pdf).
+  [LaTeX source](paper/paper.tex) and [compilation instructions](paper/README.md).
+- **Blog:** [Beyond Code Search](draft.decision_aware_knowledge_management.md).
+- **Reproducibility:** [Docker guide](docker/README.md) and
+  [held-out results](eval/heldout/RESULTS.md).
 
-- `doctor` checks configuration and lists the chat models available to your key.
-  Before the first build, it also reports the clone and offline data as missing.
-  Run `build`, then run `doctor` again.
-
-- Hugging Face uses its default cache directory unless you set `HF_HOME`. B4
-  verification downloads its NLI model on first use.
-
-## Build and Ask Questions
-
-- Build the offline knowledge base, search index, and decision explanations:
-
-```bash
-.venv/bin/python -m adrqa build
-```
-
-- Without an API key, the build produces offline data, search chunks, and
-  template explanations. Embedding generation requires a key; generated answers
-  require a key and a chat model.
-
-- Inspect retrieved evidence:
-
-```bash
-.venv/bin/python -m adrqa retrieve "Why was the Atomikos transaction extension removed?"
-```
-
-- Generate an answer, optionally with a plain-language summary:
-
-```bash
-.venv/bin/python -m adrqa ask "Why was the Atomikos transaction extension removed?" --config B4
-.venv/bin/python -m adrqa ask "Why was the Atomikos transaction extension removed?" --config B4 --plain
-```
-
-- The `--config` option selects which features participate:
-
-| Configuration | Features |
-| --- | --- |
-| B0 | Code-only retrieval and answers |
-| B1 | Adds decision records |
-| B2 | Adds code links and routing |
-| B3 | Adds decision-aware context expansion |
-| B4 | Adds citation verification; the full pipeline |
-
-## Web Interface
-
-```bash
-.venv/bin/python -m adrqa ui
-```
-
-- Open `http://localhost:8610`. The server listens on the local machine; press
-  Ctrl+C to stop it.
-
-- **Decisions:** inspect each record through Parse, Link to code, Graph,
-  Staleness, and Index, with explanations of the pipeline output.
-- **Ask:** view answers and their routing, retrieval, expansion, generation,
-  verification, and outcome stages. Compare B0–B4 and inspect how the verifier
-  threshold affects the result.
-- **Evaluation:** compare answers to the evaluation questions across
-  configurations.
-- **Documentation gaps:** inspect complex modules with limited decision
-  coverage.
-
-- Citations and file names open source excerpts in a side drawer. Answers can
-  include plain-language summaries and definitions of codebase terms. API
-  responses and embeddings are cached in `.cache/`; new questions and changed
-  models or prompts can incur API usage.
-
-- To regenerate decision explanations:
-
-```bash
-.venv/bin/python -m adrqa explain
-```
-
-## Tests
-
-```bash
-.venv/bin/python -m pytest
-```
-
-- The tests use fake model responses and do not require an API key. Tests marked
-  `corpus` require the generated build artifacts and are skipped until those
-  artifacts exist. The tokenizer may download its encoding data on first use.
-
-# Results
-
-## Evaluation
-
-- Run the answer comparison and write `eval/results.md`:
-
-```bash
-.venv/bin/python -m adrqa eval
-```
-
-- Grade answers using `eval/grading_sheet.csv`, save the completed grades as
-  `eval/grades.csv`, and rerun the evaluation to incorporate them. Unchanged
-  model requests reuse cached responses.
-
-- Run routing and intent evaluations:
-
-```bash
-.venv/bin/python -m adrqa eval-routing --set routing
-.venv/bin/python -m adrqa eval-routing --set routing_general
-.venv/bin/python -m adrqa eval-intent
-```
-
-- `eval/` includes existing evaluation artifacts, the historical
-  `before_verifier_fix/` snapshot, and PR 2's `offline_results.md`. These are
-  results from prior runs. Running evaluation writes new reports into this
-  directory. The answer keys in `specs/gold/` are drafts awaiting a second
-  reviewer.
-
-# Design Choices and Tuning Knobs
-
-## Design Choices
-
-- **Pinned commit**: records and code are read at one SHA for reproducible
-  inputs
-- **No checkout**: `GitStore` reads git objects directly, avoiding Windows path
-  limits
-- **Hybrid retrieval**: keyword and embedding ranks are combined using
-  reciprocal rank fusion
-- **Decision-aware context**: linked code and replacement records help explain
-  how decisions evolved
-- **Verified answers**: B4 checks cited evidence and removes unsupported claims
-  before returning an answer
-- **Caching**: embeddings and model responses are reused when their inputs and
-  models are unchanged
-- **Offline continuity**: `lizard==1.25.0` preserves PR 2's complexity
-  measurements
-
-## Tuning Knobs
-
-| Knob                    | Setting                            | Where                      |
-| :---------------------- | :--------------------------------- | :------------------------- |
-| Chat model              | A model available to your key      | `OPENAI_CHAT_MODEL`        |
-| Embedding model         | Model used for vector search       | `OPENAI_EMBEDDING_MODEL`   |
-| Router                  | Model-based or rule-based routing  | `ROUTER`                   |
-| Pipeline configuration  | B0 through B4                      | `--config`                 |
-| Stale warning threshold | 15 by default                      | `STALE_WARN_THRESHOLD`     |
-| Verification threshold  | 0.5 by default                     | `NLI_THRESHOLD`            |
-| Model cache directory   | Hugging Face default               | `HF_HOME`                  |
-
-# Known Limits and Next Steps
-
-## Known Limits
-
-- **Corpus coverage**: answers use the 10 selected records and their linked code
-- **Linking precision**: name-based links can include unrelated files, affecting
-  retrieved context
-- **Staleness**: commit counts are a warning signal; they include implementation
-  commits
-- **Verification**: NLI scores estimate support from cited text and depend on
-  the chosen threshold
-- **Answer keys**: the labels in `specs/gold/` are drafts awaiting a second
-  reviewer
-- **Dependency lock**: `requirements.lock` covers PR 2 only; use
-  `requirements.txt` for the online pipeline
-
-## Next Steps
-
-- Review the answer keys with a second teammate
-- Run the corpus tests after building the knowledge base
-- Rerun the online evaluations with the selected chat and embedding models
-- Update the graph for new commits instead of rebuilding at one pinned SHA
+The study is limited to one repository and a small held-out sample. The
+staleness and gap rankings are review aids, and neither the verifier benefit
+nor developer productivity improvement has been established.

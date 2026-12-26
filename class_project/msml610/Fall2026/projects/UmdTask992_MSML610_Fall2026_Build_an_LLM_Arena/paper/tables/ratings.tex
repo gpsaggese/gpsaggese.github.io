@@ -1,0 +1,33 @@
+
+\begin{table*}[!htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{l|ccc|ccc}
+\toprule
+& \multicolumn{3}{c|}{\textbf{Turn 1}} & \multicolumn{3}{c}{\textbf{Turn 2}} \\
+\textbf{Setting} & \textbf{Rating} & \textbf{95\% interval} & \textbf{Ranks} & \textbf{Rating} & \textbf{95\% interval} & \textbf{Ranks} \\
+\midrule
+Greedy & 1077 & 1049 to 1107 & 2 to 10 & 1067 & 1037 to 1099 & 3 to 11 \\
+\midrule
+No truncation, $T = 0.6$ & 1077 & 1040 to 1117 & 1 to 10 & 1070 & 1041 to 1097 & 3 to 11 \\
+No truncation, $T = 1.0$ & 1042 & 1003 to 1079 & 5 to 12 & 1073 & 1038 to 1107 & 2 to 11 \\
+No truncation, $T = 1.4$ & 770 & 717 to 819 & 14 to 16 & 730 & 677 to 777 & 14 to 15 \\
+No truncation, $T = 1.8$ & 738 & 692 to 782 & 14 to 16 & 682 & 635 to 730 & 14 to 16 \\
+No truncation, $T = 2.2$ & 721 & 676 to 764 & 14 to 16 & 666 & 621 to 708 & 15 to 16 \\
+\midrule
+\topp~0.9, $T = 0.6$ & 1088 & 1055 to 1123 & 1 to 9 & 1092 & 1065 to 1119 & 1 to 9 \\
+\topp~0.9, $T = 1.0$ & 1105 & 1073 to 1140 & 1 to 6 & 1095 & 1067 to 1125 & 1 to 9 \\
+\topp~0.9, $T = 1.4$ & 1031 & 997 to 1064 & 8 to 12 & 1042 & 1010 to 1074 & 7 to 12 \\
+\topp~0.9, $T = 1.8$ & 1002 & 961 to 1041 & 10 to 13 & 1029 & 994 to 1064 & 9 to 13 \\
+\topp~0.9, $T = 2.2$ & 950 & 898 to 997 & 12 to 13 & 993 & 946 to 1037 & 11 to 13 \\
+\midrule
+\minp~0.1, $T = 0.6$ & 1088 & 1060 to 1120 & 1 to 9 & 1092 & 1063 to 1122 & 1 to 9 \\
+\minp~0.1, $T = 1.0$ & 1058 & 1020 to 1098 & 3 to 11 & 1070 & 1036 to 1105 & 3 to 11 \\
+\minp~0.1, $T = 1.4$ & 1080 & 1043 to 1118 & 1 to 10 & 1092 & 1057 to 1128 & 1 to 10 \\
+\minp~0.1, $T = 1.8$ & 1069 & 1038 to 1103 & 2 to 10 & 1103 & 1070 to 1138 & 1 to 9 \\
+\minp~0.1, $T = 2.2$ & 1102 & 1071 to 1134 & 1 to 7 & 1106 & 1067 to 1145 & 1 to 8 \\
+\bottomrule
+\end{tabular}}
+\caption{Bradley-Terry ratings of the 16 main settings on each turn, with 95\% bootstrap intervals that resample questions and the range of ranks covered by 95\% of the bootstrap replicates.}
+\label{tab:ratings}
+\end{table*}

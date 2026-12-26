@@ -1,0 +1,2 @@
+/fts-01a__crunvds__env-main-1: image=fts-01a__crunvds__env-main network=fts-01a__crunvds__env_default nanocpus=2000000000 memory=2147483648 memory_swap=4294967296 pids=<no value> mounts=0 privileged=false cap_add=<no value> user=
+/fts-01a__crunvds__verifier__trial-main-1: image=fts-01a__crunvds__verifier__trial-main network=none nanocpus=2000000000 memory=2147483648 memory_swap=2147483648 pids=256 mounts=0 privileged=false cap_add=[CAP_SYS_RESOURCE] user=root

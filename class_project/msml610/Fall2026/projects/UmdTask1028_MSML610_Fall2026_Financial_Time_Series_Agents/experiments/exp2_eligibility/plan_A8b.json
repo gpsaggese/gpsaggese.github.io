@@ -1,0 +1,19 @@
+{
+ "purpose": "Experiment 2 overnight Phase 4A: requalification of OpenHands SDK 1.69.0 + qwen3:8b as A8b (thinking off, 16384 context, 4096 output tokens) against C1 to C4 of D69, recorded before the job",
+ "recorded_at_utc": "2026-12-17T08:17:55Z",
+ "code_head": "e012b9f70ae1a583ab76f9a2a797eb0fbb5cbac9",
+ "label": "qualification job: outside every research metric, rate, and denominator; no financial task",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso_v2 (agent image fin_ts_agents_agents:0.2.0), the task of A8",
+ "jobs_allowed": "one genuine qualification job, authorized by the user on 2026-12-17; offline measurements before it (private qual/A8_offline_measure.json)",
+ "criteria": "C1 to C4 exactly as in experiments/exp2_eligibility/plan.json",
+ "additional_checks": {
+  "thinking": "every model request carries reasoning_effort none and every response has 0 reasoning chars",
+  "instruction_delivery": "the first request holds the whole instruction: its prompt tokens exceed the OpenHands overhead plus the instruction tokens and stay below 16384",
+  "output_limit": "every request sends max_completion_tokens 4096",
+  "destination": "every request goes to the proxy on 11436 and names qwen3:8b",
+  "memory": "ollama ps size and host memory sampled by the runner"
+ },
+ "verdict_rule": "eligible only if C1 to C4 are all demonstrated; the extra checks are recorded, and a failed thinking or delivery check is reported as a configuration limitation, not as a financial result",
+ "not_allowed": "tuning any setting on a financial task outcome; a second job",
+ "config": "experiments/exp2_eligibility/A8b.json"
+}

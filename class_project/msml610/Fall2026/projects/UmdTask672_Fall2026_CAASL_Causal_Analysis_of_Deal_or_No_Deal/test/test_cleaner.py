@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 import pytest
 
-from cleaner import clean
+from src.cleaner import clean
 
 
 def test_series_filter_excludes_210(clean_show):

@@ -1,8 +1,10 @@
-path,is_group,group_id
-class_project/project_descriptions/DATA605/AutoKeras_Project_Description.md ,False,5
-class_project/project_descriptions/DATA605/Luigi_Project_Description.md ,False,1
-class_project/project_descriptions/DATA605/NetworkX_Project_Description.md ,False,6
-class_project/project_descriptions/DATA605/Snorkel_Project_Description.md ,False,4
-class_project/project_descriptions/DATA605/TinyDB_Project_Description.md ,False,2
-research/ideas/Measure_ability_to_predict_events.md ,False,7
-class_project/project_descriptions/DATA605/DuckDB_Project_Description.md ,False,3
+path,is_group,group_id,code,paper,blog,video,status
+class_project/project_descriptions/DATA605/AutoKeras_Project_Description.md ,False,5,yes,n/a,yes,no,in_progress
+class_project/project_descriptions/DATA605/Luigi_Project_Description.md ,False,1,yes,no,no,no,in_progress
+class_project/project_descriptions/DATA605/NetworkX_Project_Description.md ,False,6,no,n/a,no,no,in_progress
+class_project/project_descriptions/DATA605/Snorkel_Project_Description.md ,False,4,yes,yes,yes,yes,complete
+class_project/project_descriptions/DATA605/TinyDB_Project_Description.md ,False,2,no,n/a,no,no,in_progress
+research/ideas/Measure_ability_to_predict_events.md ,False,7,yes,no,no,yes,in_progress
+class_project/project_descriptions/DATA605/DuckDB_Project_Description.md ,False,3,yes,n/a,yes,yes,complete
+class_project/project_descriptions/DATA605/River_Project_Description.md ,False,8,yes,n/a,yes,yes,complete
+class_project/project_descriptions/DATA605/igraph_Project_Description.md ,False,9,yes,n/a,no,no,in_progress

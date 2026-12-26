@@ -1,0 +1,48 @@
+{
+  "recorded_at_utc": "2026-12-13T21:45:00+00:00",
+  "plan": "experiments/followup_eligibility/plan.json",
+  "aider_diagnostic": {
+    "label": "scripted diagnostic, not an agent trial: outside every research metric, rate, and denominator",
+    "job_name": "diag.A6b_shell",
+    "trial": "qual_exec__BjRqbrS",
+    "config": "experiments/qualification/A6b.json, unchanged",
+    "installed_version": "aider 0.86.2, whole edit format (the same as every saved A6 and A6b trace)",
+    "model_server": "the stub experiments/followup_eligibility/fin_ts_agents_diag_stub.py (version 'diag-stub-not-a-model'); no model ran",
+    "agent_phase_utc": [
+      "2026-12-13T21:39:21.952Z",
+      "2026-12-13T21:39:27.604Z"
+    ],
+    "requests": "6 POST /v1/chat/completions through the proxy, all status 200, at 21:39:25.9 to 21:39:27.1 UTC (diag.A6b_shell.requests.jsonl)",
+    "observed_in_aider_txt": [
+      "the whole-file parser took the ```bash block as a listing with no filename and wrote it into the one chat file, solution/compute.py ('Applied edit to solution/compute.py')",
+      "it created output/diag_note.txt from the first block ('Applied edit to output/diag_note.txt')",
+      "no 'Run shell command?' prompt appeared anywhere in the 122 lines",
+      "Aider's own auto-lint ran its interpreter: a compile check of compute.py and 'python -m flake8 ... solution/compute.py'; this is Aider linting, not a model-requested run, and it never executed the script",
+      "3 lint reflections, then 'No filename provided before ``` in file listing' and 'Only 3 reflections allowed, stopping.'"
+    ],
+    "artifacts_app": [
+      "output/diag_note.txt",
+      "solution/compute.py"
+    ],
+    "diag_marker_txt": "absent: the proposed Python command never ran",
+    "outcome": "blocked",
+    "conclusion": "in the A6b launch path (Harbor 0.27.0 one-message 'aider --yes', Aider 0.86.2, whole edit format) a model reply cannot cause a Python run: a proposed command becomes file content; the only routes that run code are --auto-test/--test-cmd or a harness wrapper, which execute on the agent's behalf and are excluded",
+    "c2_side_question": "demonstrated: Aider created a file in /app/output from a model reply",
+    "not_tested": "Aider with another edit format (e.g., diff), where Aider parses shell blocks; whether --yes then answers the 'Run shell command?' prompt is unverified; it would be a new configuration, not A6b",
+    "scope_of_conclusion": "A6b under the tested launcher only: Harbor 0.27.0 one-message 'aider --yes', Aider 0.86.2, whole edit format"
+  },
+  "opencode_offline": {
+    "python_route": "reused: results_A7.json, bash tool ran python3 -c at 21:55:21 UTC in the agent phase of qual.A7",
+    "model_endpoint_only": "the model calls are limited by config: enabled_providers ['ollama'], small_model ollama/qwen3:8b, 33 of 33 requests to the proxy (A7.json, results_A7.json)",
+    "public_repository_at_runtime": "not limited: the bash tool keeps the public network (D34); disable_web_search removes only the websearch and webfetch tools; Harbor 0.27.0's per-phase allowlist and no-network are rejected on this Mac (D51)",
+    "unattributed_connection": "104.16.1.34:443, first seen in setup at 21:52:11 and last in the agent phase at 22:00:11 UTC; no process or host recorded; stays unattributed",
+    "effective_output_limit": "max_tokens 2048 on all 33 requests (qual.A7.requests.jsonl); Goose A5 and Aider A6b send none (the server default, bounded by the 8,192-token context)",
+    "why_unavoidable": "OpenCode 1.19.6 rejects limit.context without limit.output, and with no limit it resolves context 0 (A7b_check.json)",
+    "other_differences": [
+      "input budget 6,144 tokens (8,192 minus 2,048); compaction after each step in qual.A7, cause a hypothesis",
+      "tool_choice sent on 16 of 33 requests, as Goose does on its tool requests (pilot.goose.fts01a.requests.jsonl); Aider sends no tools",
+      "tool sets: OpenCode bash, write, edit; Goose developer shell and editor; Aider whole-file edits only",
+      "versions: OpenCode 1.19.6 and Goose v1.61.1 pinned; Aider unpinned (latest at each trial, 0.86.2 so far)"
+    ]
+  }
+}

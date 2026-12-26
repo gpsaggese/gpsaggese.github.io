@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.0
+#       jupytext_version: 1.19.3
 #   kernelspec:
 #     display_name: Python 3 (ipykernel)
 #     language: python
@@ -25,30 +25,36 @@
 #   - Scoring: findings are matched to labels and turned into metrics
 #   - LLM wrapper: the fixed prompt and the parser of the model answer
 #   - VulnLLM-R wrapper: the prompt and parser of a fine-tuned security model
+#   - Qwen agent: a LangGraph graph that analyzes, verifies, and emits findings
 
 # %%
 # %load_ext autoreload
 # %autoreload 2
 
 # %%
-# Install the package imported by `llm_lib.py`; the other packages are in the
-# Docker image.
-# !pip install -q openai==3.40.0
+# Install the packages imported by `llm_lib.py` and `qwen_agent_lib.py`; the other
+# packages are in the Docker image.
+# !pip install -q openai==3.40.0 langgraph==1.2.25
+
+from importlib.metadata import version
 
 import openai
 
 print("openai version: ", openai.__version__)
+print("langgraph version: ", version("langgraph"))
 
 # %%
+import json
 import logging
 
 import pandas as pd
 
-import benchmark_lib as benlib
-import findings_lib as finlib
-import llm_lib as llmlib
-import scoring_lib as scolib
-import vulnllm_lib as vulllib
+from lib import benchmark_lib as benlib
+from lib import findings_lib as finlib
+from lib import llm_lib as llmlib
+from lib import qwen_agent_lib as qwenlib
+from lib import scoring_lib as scolib
+from lib import vulnllm_lib as vulllib
 
 # %%
 import helpers.hnotebook as hnotebook
@@ -84,6 +90,7 @@ except ImportError:
 # | `scolib.compute_metrics()` | Matches to metrics | Precision, recall, MCC |
 # | `llmlib.build_messages()` | Fixed prompt of the plain LLM | No API call here |
 # | `vulllib.build_messages()` | Prompt of VulnLLM-R | No model call here |
+# | `qwenlib.build_graph()` | LangGraph agent: analyze, verify, emit | Fake model here |
 #
 # - **Key modules**:
 #   - `benchmark_lib`: parse, validate, and anonymize snippets
@@ -91,6 +98,7 @@ except ImportError:
 #   - `scoring_lib`: scoring and metrics
 #   - `llm_lib`: prompt, cached model call, and answer parsing
 #   - `vulnllm_lib`: prompt and answer parsing of VulnLLM-R
+#   - `qwen_agent_lib`: the LangGraph agent and its prompts and optional steps
 
 # %% [markdown]
 # # Part 1: Snippets and Labels
@@ -315,6 +323,102 @@ print("safe=", safe)
 print("cut=", cut)
 
 # %% [markdown]
+# # Part 6: The Qwen Agent
+
+# %% [markdown]
+# ## Cell 6.1: A graph of model calls
+#
+# - The agent is a LangGraph graph: `analyze` lists candidate bugs, `verify` keeps
+#   the real ones, and `emit` writes findings in the normalized format
+# - The graph calls `client.chat.completions.create()` once per step, so a stand-in
+#   client that replays canned answers lets us run it with no model
+# - In the study the client is a local Ollama server running Qwen3.5-4B or 9B
+
+# %%
+# Replay one candidate from `analyze` and a verdict from `verify`.
+analyze_answer = json.dumps(
+    {
+        "findings": [
+            {
+                "line": 21,
+                "cwe": 89,
+                "severity": "high",
+                "explanation": "The query is built from a request parameter.",
+            }
+        ]
+    }
+)
+real = json.dumps({"verdicts": [{"id": 0, "real": True, "reason": "No binding."}]})
+
+client = utils.make_fake_client([analyze_answer, real])
+graph = qwenlib.build_graph(client, "fake-model")
+state = graph.invoke({"code": code, "case_file": "case_demo.py"})
+
+print("status=", state["status"])
+print("stages=", [step["stage"] for step in state["trace"]])
+display(pd.DataFrame(state["findings"])[["case_file", "line", "cwe", "severity"]])
+
+# %% [markdown]
+# ## Cell 6.2: The verify step removes a false alarm
+#
+# - A single call reports every candidate; the graph asks the model a second time
+#   whether each one is real
+# - This is why the graph cut the Qwen-9B false positive rate from 0.93 to 0.10 in
+#   the study, at the cost of recall
+
+# %%
+# Replay a verdict that rejects the candidate.
+rejected = json.dumps(
+    {"verdicts": [{"id": 0, "real": False, "reason": "The value is validated."}]}
+)
+
+client = utils.make_fake_client([analyze_answer, rejected])
+graph = qwenlib.build_graph(client, "fake-model")
+state = graph.invoke({"code": code, "case_file": "case_demo.py"})
+
+print("n_candidates=", len(state["candidates"]))
+print("n_findings=", len(state["findings"]))
+
+# %% [markdown]
+# ## Cell 6.3: Optional steps and prompts
+#
+# - The study varies two things:
+#   - The prompt: chain of thought (`cot=True`), few-shot examples
+#     (`fewshot=True`), or both
+#   - The graph: `sweep=True` (A1) adds one narrow check per weakness category,
+#     and `localize=True` (A2) adds a step that re-pins the line and CWE
+# - A2 does not change which snippets are flagged, only where the finding points
+
+# %%
+# Add the localize step: one more model call, with a new line and class.
+localized = json.dumps({"line": 22, "cwe": 89})
+
+client = utils.make_fake_client([analyze_answer, real, localized])
+graph = qwenlib.build_graph(client, "fake-model", localize=True)
+state = graph.invoke({"code": code, "case_file": "case_demo.py"})
+
+print("n_sweep_checks=", len(qwenlib.SWEEP_CHECKS))
+print("stages=", [step["stage"] for step in state["trace"]])
+print("line=", state["findings"][0]["line"], "orig_line=", 21)
+
+# %% [markdown]
+# ## Cell 6.4: A bad answer is not a safe snippet
+#
+# - Each model step retries once on an answer that is not valid JSON
+# - After a second bad answer the snippet gets `parse_error` and no findings: the
+#   runner leaves it out of the scoring, as for VulnLLM-R
+
+# %%
+# Replay two answers that are not JSON.
+client = utils.make_fake_client(["not json", "still not json"])
+graph = qwenlib.build_graph(client, "fake-model")
+state = graph.invoke({"code": code, "case_file": "case_demo.py"})
+
+print("status=", state["status"])
+print("n_retries=", state["n_retries"])
+print("n_findings=", len(state["findings"]))
+
+# %% [markdown]
 # ## Summary: The Mental Model
 #
 # - The header of each snippet is the label, and `labels.csv` is generated from it
@@ -324,3 +428,5 @@ print("cut=", cut)
 # - Pairs of a vulnerable snippet and its safe twin penalize agents that flag
 #   everything
 # - An answer without a verdict is left out of the scoring, never counted as safe
+# - The Qwen agent is a graph of model calls: a verify step trades recall for fewer
+#   false alarms, and optional steps change the prompt or the localization

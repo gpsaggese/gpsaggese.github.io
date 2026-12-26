@@ -350,6 +350,7 @@ class ProbePolicy:
     model_id: str
     max_tokens: int = 64
     timeout_multiplier: float = 2.0
+    max_concurrency: int = 8
 
     def __post_init__(self) -> None:
         if not self.bank_version:
@@ -360,6 +361,13 @@ class ProbePolicy:
             raise ValueError("max_tokens must be positive")
         if self.timeout_multiplier <= 0:
             raise ValueError("timeout_multiplier must be positive")
+        if (
+            type(self.max_concurrency) is not int
+            or not 1 <= self.max_concurrency <= 32
+        ):
+            raise ValueError(
+                "max_concurrency must be an integer between 1 and 32"
+            )
 
 
 @dataclasses.dataclass(frozen=True)

@@ -1,0 +1,162 @@
+# Capped launcher, dev proof of round 5 (D53): the sparse probe of 4 x 256 MiB
+date: 2026-12-05T13:37:36Z
+command: python3 harbor/fin_ts_agents_run_capped.py --jobs_dir experiments/pilot_m2/jobs --job_name <JOB> --image_mb <MB> --work_dir <SCRATCH>/capped_work -- run -p <SCRATCH>/tasks_r5sparse/sparse_probe -a oracle -n 1
+toy.r5.sparse_capped ran before the launcher checked the missing files of a trial; toy.r5.sparse_capped2 reruns it with that check
+
+## toy.r5.sparse_capped
+job=toy.r5.sparse_capped harbor_rc=1 label=infra_or_agent_review reasons=['harbor_rc=1', 'finished_at is null']
+launcher wall time: 30.830 s
+copied-back job dir: du_kb=511952
+record toy.r5.sparse_capped.capped.json:
+{
+  "detach_attempts": [
+    "detach rc=0"
+  ],
+  "errors": [],
+  "failed_artifacts": [],
+  "free_bytes_before": {
+    "docker_vm": 891900870656,
+    "host": 509520642048
+  },
+  "harbor_args": [
+    "run",
+    "-p",
+    "<SCRATCH>/tasks_r5sparse/sparse_probe",
+    "-a",
+    "oracle",
+    "-n",
+    "1"
+  ],
+  "harbor_rc": 1,
+  "image": {
+    "file_allocated_bytes_after_job": 538972160,
+    "fs": "HFS+",
+    "size_bytes": 536870912,
+    "type": "SPARSE",
+    "volume_used_bytes_after_job": 536829952
+  },
+  "is_copied_back": true,
+  "is_finished_at_null": true,
+  "is_image_deleted": true,
+  "is_interrupted": false,
+  "job_name": "toy.r5.sparse_capped",
+  "label": "infra_or_agent_review",
+  "label_reasons": [
+    "harbor_rc=1",
+    "finished_at is null"
+  ],
+  "skipped_special_files": [],
+  "trials": [
+    "sparse_probe__nN2XJi9"
+  ]
+}
+
+## toy.r5.sparse_capped2
+job=toy.r5.sparse_capped2 harbor_rc=1 label=infra_or_agent_review reasons=['harbor_rc=1', 'finished_at is null', 'missing sparse_probe__g4Am3de/result.json', 'missing sparse_probe__g4Am3de/artifacts/manifest.json']
+launcher wall time: 19.528 s
+copied-back job dir: du_kb=511952
+record toy.r5.sparse_capped2.capped.json:
+{
+  "detach_attempts": [
+    "detach rc=0"
+  ],
+  "errors": [],
+  "failed_artifacts": [],
+  "free_bytes_before": {
+    "docker_vm": 891900112896,
+    "host": 508992249856
+  },
+  "harbor_args": [
+    "run",
+    "-p",
+    "<SCRATCH>/tasks_r5sparse/sparse_probe",
+    "-a",
+    "oracle",
+    "-n",
+    "1"
+  ],
+  "harbor_rc": 1,
+  "image": {
+    "file_allocated_bytes_after_job": 538972160,
+    "fs": "HFS+",
+    "size_bytes": 536870912,
+    "type": "SPARSE",
+    "volume_used_bytes_after_job": 536829952
+  },
+  "is_copied_back": true,
+  "is_finished_at_null": true,
+  "is_image_deleted": true,
+  "is_interrupted": false,
+  "job_name": "toy.r5.sparse_capped2",
+  "label": "infra_or_agent_review",
+  "label_reasons": [
+    "harbor_rc=1",
+    "finished_at is null",
+    "missing sparse_probe__g4Am3de/result.json",
+    "missing sparse_probe__g4Am3de/artifacts/manifest.json"
+  ],
+  "missing_files": [
+    "sparse_probe__g4Am3de/result.json",
+    "sparse_probe__g4Am3de/artifacts/manifest.json"
+  ],
+  "skipped_special_files": [],
+  "trials": [
+    "sparse_probe__g4Am3de"
+  ]
+}
+
+## toy.r5.sparse_default
+job=toy.r5.sparse_default harbor_rc=0 label=None reasons=[]
+launcher wall time: 27.739 s
+copied-back job dir: du_kb=1048644
+record toy.r5.sparse_default.capped.json:
+{
+  "detach_attempts": [
+    "detach rc=0"
+  ],
+  "errors": [],
+  "failed_artifacts": [],
+  "free_bytes_before": {
+    "docker_vm": 891899432960,
+    "host": 508466741248
+  },
+  "harbor_args": [
+    "run",
+    "-p",
+    "<SCRATCH>/tasks_r5sparse/sparse_probe",
+    "-a",
+    "oracle",
+    "-n",
+    "1"
+  ],
+  "harbor_rc": 0,
+  "image": {
+    "file_allocated_bytes_after_job": 2184196096,
+    "fs": "HFS+",
+    "size_bytes": 4294967296,
+    "type": "SPARSE",
+    "volume_used_bytes_after_job": 1090719744
+  },
+  "is_copied_back": true,
+  "is_finished_at_null": false,
+  "is_image_deleted": true,
+  "is_interrupted": false,
+  "job_name": "toy.r5.sparse_default",
+  "label": null,
+  "label_reasons": [],
+  "missing_files": [],
+  "skipped_special_files": [],
+  "trials": [
+    "sparse_probe__Bo5sfdf"
+  ]
+}
+
+## toy.r5.sparse_default: verifier
+reward: {"reward":0,"t1":0,"t2":1,"t3":1,"t4":1,"t5":1,"t6":1}
+copy_artifacts output rc=1 max_bytes=52425832
+
+## After the 3 jobs
+temp dirs left in <SCRATCH>/capped_work: 0
+hdiutil info lines naming a launcher image: 0
+containers of the jobs: 0
+volumes of the jobs: 0

@@ -16,11 +16,15 @@ import re
 
 import numpy as np
 import pandas as pd
+import httpx
 import pytest
+from openai import AsyncOpenAI
 from semantic_kernel.contents import AuthorRole, ChatHistory
+from semantic_kernel.exceptions import ServiceResponseException
 
 import housing_agent
 import housing_kernel
+import housing_llm
 import housing_models
 from housing_plugins import housing_plugin
 from housing_plugins.housing_plugin import HousingAnalysisPlugin
@@ -76,13 +80,16 @@ def _run(prompt: str, turns: list[Turn], loader=None, **kwargs):
 
 
 def test_agent_offers_only_existing_housing_functions():
-    """The model sees exactly the three plugin functions as tools."""
+    """The model sees exactly the six plugin functions as tools."""
     _, service = _run("Hello", [lambda history: "Hi."])
 
     assert service.offered_functions == [
+        f"{PLUGIN}-analyze_correlations",
         f"{PLUGIN}-compare_models",
         f"{PLUGIN}-dataset_summary",
+        f"{PLUGIN}-evaluate_models",
         f"{PLUGIN}-explain_models",
+        f"{PLUGIN}-explore_data",
     ]
 
 
@@ -193,7 +200,7 @@ def test_agent_uses_explicit_auto_invoke_limit():
     )
 
     behavior = agent.function_choice_behavior
-    assert behavior.maximum_auto_invoke_attempts == 5
+    assert behavior.maximum_auto_invoke_attempts == 8
     assert behavior.auto_invoke_kernel_functions
 
 
@@ -673,8 +680,13 @@ def test_grounding_rule_is_sent_to_the_model():
 
     assert system_messages == [housing_agent.AGENT_INSTRUCTIONS]
     instructions = system_messages[0]
-    assert "only using results from dataset_summary" in instructions
-    assert "Call dataset_summary before making such claims" in instructions
+    assert (
+        f"only using results from {PLUGIN}-dataset_summary" in instructions
+    )
+    assert (
+        f"Call {PLUGIN}-dataset_summary before making such claims"
+        in instructions
+    )
     assert "Sindian District, New Taipei City, Taiwan" in instructions
     assert "Call only the functions that the question needs" in instructions
 
@@ -715,3 +727,298 @@ def test_out_of_scope_prediction_is_grounded_in_dataset_summary():
     # No price is given for the apartment, and no model is trained.
     assert not re.search(r"\$\s?\d|\d\s*(?:dollars|USD)", result.answer)
     assert "compare_models" not in [r.function for r in result.trace.records]
+
+
+# #############################################################################
+# Analysis functions backed by the Part A modules
+# #############################################################################
+
+import housing_eda  # noqa: E402
+
+COMPLETE_ANALYSIS = [
+    "dataset_summary",
+    "explore_data",
+    "analyze_correlations",
+    "compare_models",
+    "evaluate_models",
+    "explain_models",
+]
+
+
+def test_explore_data_returns_part_a_summary():
+    """The plugin returns the Part A result unchanged, as JSON."""
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    result = json.loads(plugin.explore_data())
+
+    expected = housing_eda.exploration_summary(*_synthetic_data())
+    assert result == json.loads(json.dumps(expected))
+    assert result["overview"]["rows"] == N_ROWS
+
+
+def test_analyze_correlations_returns_part_a_summary():
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    result = json.loads(plugin.analyze_correlations())
+
+    expected = housing_eda.correlation_summary(*_synthetic_data())
+    assert result == json.loads(json.dumps(expected))
+    # The synthetic price is 3 * X1 - 2 * X3 plus noise.
+    assert result["strongest_positive"]["feature"] == "X1"
+    assert result["strongest_negative"]["feature"] == "X3"
+
+
+def test_evaluate_models_matches_part_a_and_reuses_training(monkeypatch):
+    trainings = []
+    original_train_models = housing_plugin.train_models
+
+    def counting_train_models(X, y):
+        trainings.append(1)
+        return original_train_models(X, y)
+
+    monkeypatch.setattr(housing_plugin, "train_models", counting_train_models)
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    plugin.compare_models()
+    first = json.loads(plugin.evaluate_models())
+    second = json.loads(plugin.evaluate_models())
+
+    assert len(trainings) == 1
+    assert first == second
+    X, y = _synthetic_data()
+    expected = housing_models.evaluation_summary(
+        housing_models.fit_and_evaluate(X, y), X, y
+    )
+    for model, scores in expected["cross_validation"]["scores"].items():
+        assert first["cross_validation"]["scores"][model] == pytest.approx(
+            scores, abs=1e-4
+        )
+    assert first["cross_validation"]["data"] == "training split only"
+
+
+def test_explain_models_includes_permutation_importances():
+    plugin = HousingAnalysisPlugin(data_loader=_synthetic_data)
+
+    forest = json.loads(plugin.explain_models())["random_forest"]
+
+    permutation = forest["permutation_importances"]
+    assert [p["rank"] for p in permutation] == list(range(1, 7))
+    values = [p["mean_r2_decrease"] for p in permutation]
+    assert values == sorted(values, reverse=True)
+    assert {p["feature"] for p in permutation[:2]} == {"X1", "X3"}
+    # The same values as the Part A function on the same test split.
+    run = housing_models.fit_and_evaluate(*_synthetic_data())
+    table = housing_models.permutation_importances(
+        run.models["Random Forest"], run.X_test, run.y_test
+    )
+    assert permutation[0]["mean_r2_decrease"] == pytest.approx(
+        table["mean"].iloc[0], abs=1e-3
+    )
+
+
+@pytest.mark.parametrize(
+    "function", ["explore_data", "analyze_correlations", "evaluate_models"]
+)
+def test_analysis_function_reports_load_failure(function):
+    result, _ = _run(
+        "Analyze housing prices.",
+        [[function], lambda history: "The analysis could not be completed:"
+         " dataset download failed."],
+        _failing_loader,
+    )
+
+    record = result.trace.records[0]
+    assert record.function == function
+    assert record.status == "error"
+    assert record.error == "ConnectionError: dataset download failed"
+
+
+def test_complete_analysis_runs_every_step_in_order():
+    """
+    A complete analysis calls the six functions, one per model request.
+
+    This mirrors a model that does not issue parallel function calls (such
+    as `openai/gpt-oss-120b` on Groq) and checks that the default limit
+    leaves room for every step.
+    """
+    def answer(history: ChatHistory) -> str:
+        results = [json.loads(r) for r in tool_results(history)]
+        summary, _, correlations, scores, _, explanation = results
+        top = explanation["random_forest"]["feature_importances"][0]
+        return (
+            f"The dataset has {summary['rows']} rows. The strongest negative"
+            f" Pearson correlation is"
+            f" {correlations['strongest_negative']['feature']}"
+            f" ({correlations['strongest_negative']['pearson']:.4f});"
+            " correlation is not causation. Random Forest has a test RMSE of"
+            f" {scores['Random Forest']['RMSE']:.4f}. {top['feature']} has"
+            f" the highest importance, {top['importance']:.4f}."
+        )
+
+    turns = [[name] for name in COMPLETE_ANALYSIS] + [answer]
+    result, service = _run("Give me a complete housing analysis.", turns)
+
+    assert [(r.step, r.function) for r in result.trace.records] == list(
+        enumerate(COMPLETE_ANALYSIS, start=1)
+    )
+    assert all(r.status == "ok" for r in result.trace.records)
+    assert service.requests == len(COMPLETE_ANALYSIS) + 1
+    statuses = _statuses(result)
+    assert statuses["rows"] == "verified"
+    assert statuses["Random Forest RMSE"] == "verified"
+    assert result.metric_check.ok
+
+
+def test_complete_analysis_in_parallel_calls():
+    """A model that calls all six functions at once gets every result."""
+    turns = [COMPLETE_ANALYSIS, lambda history: "Done."]
+
+    result, service = _run("Give me a complete housing analysis.", turns)
+
+    assert sorted(r.function for r in result.trace.records) == sorted(
+        COMPLETE_ANALYSIS
+    )
+    assert {r.request_index for r in result.trace.records} == {0}
+    assert service.requests == 2
+
+
+# #############################################################################
+# Tool names sent to Groq
+# #############################################################################
+
+# Groq validates the tool names in the model output against `request.tools`
+# and rejects an unknown name with HTTP 400 before Semantic Kernel can ask the
+# model to retry. A live run failed this way when the instructions named the
+# functions without the plugin prefix (e.g., `dataset_summary`). These tests
+# capture the requests with a mock HTTP transport, so nothing is sent to Groq.
+
+HOUSING_FUNCTIONS = [
+    "analyze_correlations",
+    "compare_models",
+    "dataset_summary",
+    "evaluate_models",
+    "explain_models",
+    "explore_data",
+]
+DATASET_QUESTION = "How many rows and features does the housing dataset have?"
+GROQ_TOOL_ERROR = (
+    "Tool call validation failed: attempted to call tool 'dataset_summary'"
+    " which was not in request.tools"
+)
+
+
+def _registered_tool_names() -> set[str]:
+    """Return the tool names that Semantic Kernel advertises to the model."""
+    kernel = housing_kernel.create_kernel(
+        HousingAnalysisPlugin(data_loader=_synthetic_data)
+    )
+    return {
+        function.fully_qualified_name
+        for function in kernel.get_list_of_function_metadata(
+            {"included_plugins": [PLUGIN]}
+        )
+    }
+
+
+def _run_groq_agent(
+    prompt: str, response: httpx.Response, bodies: list[dict]
+) -> housing_agent.AgentRunResult:
+    """
+    Run the agent with the Groq service over a mock HTTP transport.
+
+    :param prompt: user request
+    :param response: response that the mock returns for every request
+    :param bodies: list that receives the JSON body of each request
+    :return: agent result
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return response
+
+    client = AsyncOpenAI(
+        api_key="test-groq-key",
+        base_url=housing_llm.DEFAULT_GROQ_BASE_URL,
+        max_retries=0,
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    service = housing_llm.GroqChatCompletion(
+        ai_model_id=housing_llm.DEFAULT_GROQ_MODEL, async_client=client
+    )
+    kernel = housing_kernel.create_kernel(
+        HousingAnalysisPlugin(data_loader=_synthetic_data)
+    )
+    return asyncio.run(
+        housing_agent.run_agent(prompt, service=service, kernel=kernel)
+    )
+
+
+def test_groq_request_offers_only_full_tool_names():
+    """The Groq request advertises the six `HousingAnalysis-*` tools."""
+    answer = httpx.Response(200, json={
+        "id": "test",
+        "object": "chat.completion",
+        "created": 0,
+        "model": housing_llm.DEFAULT_GROQ_MODEL,
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": "ok"},
+            "finish_reason": "stop",
+        }],
+    })
+
+    bodies = []
+    result = _run_groq_agent(DATASET_QUESTION, answer, bodies)
+
+    assert result.answer == "ok"
+    assert len(bodies) == 1
+    body = bodies[0]
+    tool_names = [tool["function"]["name"] for tool in body["tools"]]
+    expected = {f"{PLUGIN}-{name}" for name in HOUSING_FUNCTIONS}
+    assert set(tool_names) == expected == _registered_tool_names()
+    assert len(tool_names) == len(expected)
+    assert "dataset_summary" not in tool_names
+    assert body["tool_choice"] == "auto"
+    messages = body["messages"]
+    assert [m["role"] for m in messages] == ["system", "user"]
+    assert all("name" not in m for m in messages)
+    assert messages[0]["content"] == housing_agent.AGENT_INSTRUCTIONS
+
+
+def test_instructions_use_only_advertised_tool_names():
+    """Every function named in the instructions is an advertised tool name."""
+    instructions = housing_agent.AGENT_INSTRUCTIONS
+    advertised = _registered_tool_names()
+
+    named = set(re.findall(rf"\b{PLUGIN}-\w+", instructions))
+    # Snake-case names without the plugin prefix are not tool names, e.g.,
+    # `dataset_summary` instead of `HousingAnalysis-dataset_summary`.
+    bare = re.findall(rf"(?<!{PLUGIN}-)\b[a-z]+(?:_[a-z]+)+\b", instructions)
+
+    assert named == advertised
+    assert bare == []
+    assert "exact names in the tool list" in instructions
+
+
+def test_groq_tool_validation_error_is_reported():
+    """Groq's HTTP 400 for an unknown tool name fails the run visibly."""
+    error = httpx.Response(400, json={
+        "error": {
+            "message": GROQ_TOOL_ERROR,
+            "type": "invalid_request_error",
+            "code": "tool_use_failed",
+        }
+    })
+
+    bodies = []
+    with pytest.raises(ServiceResponseException) as info:
+        _run_groq_agent(DATASET_QUESTION, error, bodies)
+
+    # The run stops after the rejected request: it is not retried.
+    assert len(bodies) == 1
+    chain = []
+    exception = info.value
+    while exception is not None:
+        chain.append(str(exception))
+        exception = exception.__cause__
+    assert any(GROQ_TOOL_ERROR in message for message in chain)

@@ -62,7 +62,16 @@ The built site will be in the `site/` directory.
 
 ### Deploy to GitHub Pages
 
-- To deploy directly to GitHub Pages:
+- The website is deployed automatically by the GitHub Action
+  [`publish_website.yml`](../.github/workflows/publish_website.yml)
+  - It runs on every push to `master` that changes `website/` or the sources of
+    the Jupyter Books (`data605`, `msml610`, and `tutorials`)
+  - Use "Run workflow" on the
+    [workflow page](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml)
+    to deploy manually
+  - On a PR that changes how the website is built, it only builds the website
+
+- To deploy from a local checkout, `git pull` the latest `master` first:
   ```bash
   > cd website
   > mkdocs gh-deploy

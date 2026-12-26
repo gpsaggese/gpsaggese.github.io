@@ -1,0 +1,64 @@
+{
+  "cases": {
+    "FTS-01A": {
+      "variants": {
+        "hidden_1": {
+          "edge_cases": [
+            "first_row"
+          ],
+          "files": {
+            "params.json": {
+              "rows": null,
+              "sha256": "69b6e75aaea2738d8dcce225058af25f7224b45c7080047e3a2b339d1df798e6"
+            },
+            "prices.csv": {
+              "rows": 30,
+              "sha256": "e9083c8c6d1dc5e553aae64be12f5f23b9ab508ff036418ef6abc601f338f810"
+            }
+          },
+          "params": {
+            "n_sessions": 30
+          },
+          "seed": [
+            20261203,
+            1,
+            1
+          ],
+          "structural_change": "longer series"
+        },
+        "visible": {
+          "edge_cases": [
+            "first_row"
+          ],
+          "files": {
+            "params.json": {
+              "rows": null,
+              "sha256": "236efd8098d203ad00f38a0ffe16f7f6a9c51d428c9ae4e06cde3fa3f10b7330"
+            },
+            "prices.csv": {
+              "rows": 20,
+              "sha256": "052254b2ba72c0301480d0f13bb0c72a2be52315532da36a6e52a33be3b0e620"
+            }
+          },
+          "params": {
+            "n_sessions": 20
+          },
+          "seed": [
+            20261203,
+            1,
+            0
+          ],
+          "structural_change": ""
+        }
+      }
+    }
+  },
+  "data_version": "605b70a4d815",
+  "master_seed": 20261203,
+  "schema_version": 1,
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.16"
+  }
+}

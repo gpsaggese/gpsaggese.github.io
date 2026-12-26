@@ -124,8 +124,10 @@ async def build_report() -> str:
         policy,
         schedule_secret,
         now,
+        *,
+        max_probes=None,
     ) -> rnoprrun.ProbeCycleResult:
-        _ = (pool, provider, faults, policy, schedule_secret, now)
+        _ = (pool, provider, faults, policy, schedule_secret, now, max_probes)
         results = []
         correctness = {
             1: (True, True),

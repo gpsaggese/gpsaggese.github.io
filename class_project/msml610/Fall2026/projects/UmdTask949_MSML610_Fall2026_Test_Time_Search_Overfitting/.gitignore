@@ -1,0 +1,18 @@
+# Logs written by `hdbg.init_logger()` when a script runs.
+*.py.log
+# Temporary files.
+tmp.*
+# Written by `docker_build.sh` on every build.
+docker_build.version.log
+# Weaver scores downloaded by `python -m tailcofool.data.weaver --download`
+# (about 1 GB). Anchored, so that the package `tailcofool/data/` is kept.
+/data/
+# Outputs of the experiment scripts (tables, figures, bootstrap draws).
+/results/
+# Outputs of the generation harness.
+/runs/
+# Caches.
+.pytest_cache/
+__pycache__/
+# HTML renderings written by the Docker test of the notebooks.
+/tailcofool.*.html

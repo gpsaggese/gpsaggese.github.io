@@ -16,12 +16,13 @@
 # %% [markdown]
 # # Description
 #
-# - Train a DQN agent with RLlib to sell 100,000 SPY shares in 20 steps
+# - Train DQN and PPO agents with RLlib to sell 100,000 SPY shares in 20 steps
 #   within one trading day, minimizing the implementation shortfall (bps)
 #   versus the arrival price
 # - Calibrate the simulated market on NYSE TAQ 2015-2019 and test on paths
 #   calibrated on 2020-2024, split by calm and stressed VIX regimes
-# - Compare the agent with TWAP and with selling everything at once
+# - Compare the agents with TWAP, with selling everything at once, and with
+#   the Almgren-Chriss schedule
 #
 # - References:
 #   - Spec: `RLlib_Project_Description.md`, Project 1
@@ -194,15 +195,17 @@ def train_and_evaluate(
     seeds: Tuple[int, ...] = (0, 1, 2),
     *,
     risk_aversion: Optional[float] = None,
+    train: Callable = rlutils.train_dqn,
 ) -> Tuple[pd.DataFrame, np.ndarray, Dict[str, pd.DataFrame]]:
     """
-    Train one DQN agent per seed and evaluate each one on the test paths.
+    Train one agent per seed and evaluate each one on the test paths.
 
     :param name: name of the agent in the summary
     :param env_config: training environment config
     :param regime_configs: regime name to test environment config
     :param seeds: training seeds
     :param risk_aversion: as in `rlutils.summarize_episodes()`
+    :param train: `rlutils.train_dqn()` or `rlutils.train_ppo()`
     :return: summary rows of the agent averaged over the seeds, with the std
         across seeds of the expected cost, or of the risk-adjusted cost if
         `risk_aversion` is set; inventory paths of all the seeds; learning
@@ -212,7 +215,7 @@ def train_and_evaluate(
     paths = []
     curves = {}
     for seed in seeds:
-        algo, curves[f"seed {seed}"] = rlutils.train_dqn(env_config, seed=seed)
+        algo, curves[f"seed {seed}"] = train(env_config, seed=seed)
         policy = rlutils.get_greedy_policy(algo.get_module())
         summary, inventory = evaluate(
             {**baselines, name: policy},
@@ -374,6 +377,68 @@ for risk_aversion, inventory_risk in ac_inventory.items():
     print("risk aversion:", risk_aversion)
     rlutils.plot_inventory(inventory_risk)
 
+# %% [markdown]
+# ## Bonus: PPO vs DQN
+#
+# - `rlutils.train_ppo()` configures `PPOConfig` with the env step budget of
+#   DQN: 2 env runners, 60 iterations of 1,000 env steps
+#   - PPO is on-policy: each iteration samples 50 fresh episodes with the
+#     current policy and fits them in 10 clipped epochs, while DQN replays
+#     old episodes from its buffer
+#   - Its policy is a distribution over the TWAP multiples; the evaluation
+#     takes the most likely action, as it takes the greedy action of DQN
+# - Without the risk penalty: the `expected_cost` reward and the M3 actions,
+#   next to the M3 agents on the same test paths
+# - With the risk penalty: both risk aversions, next to the risk-averse DQN
+#   agent and the analytic schedule
+# - 3 training seeds each, as for DQN
+
+# %%
+name = "PPO (expected_cost)"
+env_config = {**train_config, "reward": "expected_cost"}
+rows, inventory[name], curves[name] = train_and_evaluate(
+    name, env_config, test_configs, train=rlutils.train_ppo
+)
+ppo_summary = pd.concat([baseline_summary] + agent_rows + [rows]).loc[regimes]
+display(ppo_summary.round(3))
+
+# %% [markdown]
+# - Learning curve of PPO, one line per seed, and the inventory left at each
+#   step next to the M3 agents
+
+# %%
+rlutils.plot_learning_curves(curves[name])
+rlutils.plot_inventory(inventory)
+
+# %% [markdown]
+# - With the risk penalty, on the same test paths as the Almgren-Chriss
+#   bonus
+
+# %%
+rows = {}
+name = "PPO (risk-averse)"
+for risk_aversion in (1e-5, 1e-4):
+    risk = {"risk_aversion": risk_aversion, "twap_multiples": ac_multiples}
+    env_config = {**train_config, "reward": "expected_cost", **risk}
+    configs = {k: {**v, **risk} for k, v in test_configs.items()}
+    summary_agent, inventory_agent, _ = train_and_evaluate(
+        name,
+        env_config,
+        configs,
+        risk_aversion=risk_aversion,
+        train=rlutils.train_ppo,
+    )
+    label = f"{risk_aversion:g}"
+    rows[label] = pd.concat([risk_summary.loc[label], summary_agent.loc["all"]])
+    ac_inventory[label][name] = inventory_agent
+ppo_risk_summary = pd.concat(rows, names=["risk aversion", "policy"])
+display(ppo_risk_summary[columns].round(3))
+
+# %%
+for risk_aversion, inventory_risk in ac_inventory.items():
+    print("risk aversion:", risk_aversion)
+    rlutils.plot_inventory(inventory_risk)
+
 # %%
 ray.shutdown()
 
@@ -391,3 +456,7 @@ ray.shutdown()
 #   - DQN beats TWAP at the higher risk aversion but stays far from the
 #     analytic schedule, and learns about the same schedule at both risk
 #     aversions
+# - PPO with the same env step budget lands between the two DQN agents
+#   without the risk penalty, and with the penalty at `1e-4` it follows the
+#   Almgren-Chriss schedule almost exactly (0.309 vs 0.291 risk-adjusted,
+#   DQN 0.409)

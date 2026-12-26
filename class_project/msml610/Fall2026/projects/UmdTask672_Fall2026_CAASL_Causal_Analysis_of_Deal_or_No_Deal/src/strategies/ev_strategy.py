@@ -1,29 +1,53 @@
 
 """Simple expected-value benchmark for Deal or No Deal."""
 
+import numpy as np
 import pandas as pd
 
 
-def apply_ev_strategy(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Recommend accepting the banker's offer when it is
-    greater than or equal to the remaining board's EV.
+BANK_OFFER = "bank_offer"
+BOARD_EV = "board_ev"
+EV_STRATEGY = "ev_strategy"
+TOL = 1e-6
 
-    Returns a copy of the dataset with strategy recommendations.
-    """
-    required_columns = {"bank_offer", "board_ev"}
+
+def validate_tolerance(tol: float) -> None:
+    """Require a finite nonnegative absolute tolerance in currency units."""
+    if (isinstance(tol, bool) or not isinstance(tol, (int, float))
+            or not np.isfinite(tol) or tol < 0):
+        raise ValueError("tol must be a finite nonnegative number")
+
+
+def apply_ev_strategy(df: pd.DataFrame, *, tol: float = TOL) -> pd.DataFrame:
+    """Recommend Deal when offer >= EV or within absolute tol below EV."""
+    validate_tolerance(tol)
+    required_columns = {BANK_OFFER, BOARD_EV}
     missing = required_columns - set(df.columns)
 
     if missing:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
 
-    if df[["bank_offer", "board_ev"]].isna().any().any():
-        raise ValueError("Bank offers and board EV must not be missing.")
+    for column in (BANK_OFFER, BOARD_EV):
+        values = df[column]
+        if (not pd.api.types.is_numeric_dtype(values.dtype)
+                or pd.api.types.is_bool_dtype(values.dtype)
+                or pd.api.types.is_complex_dtype(values.dtype)):
+            raise ValueError(
+                f"{column}: expected a real numeric dtype, got {values.dtype} "
+                f"({len(values)} rows)"
+            )
+        invalid = values.isna() | ~np.isfinite(values) | values.lt(0)
+        if invalid.any():
+            raise ValueError(
+                f"{column}: {int(invalid.sum())} rows must have finite, "
+                "nonnegative values with no missing values"
+            )
 
     results = df.copy()
 
-    results["ev_strategy"] = (
-        results["bank_offer"] >= results["board_ev"]
+    results[EV_STRATEGY] = (
+        (results[BANK_OFFER] >= results[BOARD_EV])
+        | np.isclose(results[BANK_OFFER], results[BOARD_EV], atol=tol, rtol=0)
     ).astype(int)
 
     return results

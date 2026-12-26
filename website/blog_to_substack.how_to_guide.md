@@ -65,7 +65,7 @@
 
 - Substack downloads images from their link when you paste, so the post and its
   images must be on https://gpsaggese.github.io/blog/ first
-  - GP deploys the website with `website/publish_website.sh`
+  - The website is deployed automatically when the publish PR is merged
 - The script checks this and prints a `WARNING` for anything that is not online
 - Open the live post and skim it: if it renders badly there, fix the Markdown
   first

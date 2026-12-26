@@ -1,0 +1,73 @@
+\input{papers/template/style.tex}
+
+% ##############################################################################
+% Paper-specific setup.
+% ##############################################################################
+
+% T1 encoding and vector fonts, for the accented author names in the
+% references.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% Keep links clickable, without boxes around references and contents entries.
+\hypersetup{hidelinks}
+
+% Long file and function names: allow looser lines and URL breaks at
+% underscores.
+\sloppy
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+
+\begin{document}
+  \title{Do Agent Benchmarks Agree? A Meta-Analysis of Published SWE-bench,
+  GAIA, MLE-bench and DSBench Results, with a Free-Tier GAIA Audit}
+
+  \author{Rahul Chithra Shiva, Yaswanth Kottana, Anantha Aksshaj Erigisetty,
+  and Giacinto Paolo Saggese}
+
+  \address{University of Maryland, College Park, MD, USA}
+
+  \date{\today}
+
+  \begin{abstract}
+  Leaderboards for AI agents are scattered across sites, use different metrics
+  and name the same model in different ways, so it is unclear whether a model
+  that ranks well on one benchmark ranks well on another. This study collects
+  the published results of SWE-bench, GAIA, MLE-bench and DSBench into one
+  validated table of 17,735 rows, in which every row keeps its source and
+  retrieval date, and maps model names to canonical names with a
+  benchmark-scoped alias map. Across the 26 models scored on at least two of
+  the selected benchmark splits, SWE-bench and GAIA rankings agree moderately
+  (Spearman $\rho = 0.46$, 95\% bootstrap interval $[0.03, 0.74]$, $n = 21$
+  models); the other estimable pairs share only 5 to 7 models and have wide
+  intervals that include zero. Within a benchmark, rankings are stable across
+  difficulty levels ($\rho$ between 0.89 and 0.98). A published GAIA result is
+  also audited with free resources: \texttt{gpt-oss-120b} in a
+  \texttt{smolagents} code agent answers 2 of 20 level-1 validation questions
+  (10.0\%, Wilson interval $[2.8\%, 30.1\%]$), against a published 30.2\% for a
+  2024 Llama-3-70B agent. Since the model, framework and tools all differ, the
+  run is reported as an adapted audit, not as a replication.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/01_introduction.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/02_related_work.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/03_data.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/04_method.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/05_results.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/06_limitations.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/07_conclusion.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/08_code_and_data.tex}
+
+  \input{class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/paper/reference.tex}
+\end{document}

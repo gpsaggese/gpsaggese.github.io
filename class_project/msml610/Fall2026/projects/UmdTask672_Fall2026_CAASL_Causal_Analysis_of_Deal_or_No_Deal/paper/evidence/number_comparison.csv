@@ -1,0 +1,236 @@
+claim,paper_value,reproduced_value,reproduced_display,matches
+"03_data.tex: tab:sample_flow, row 1, column 1","4,664",4664.0,4664,True
+"03_data.tex: tab:sample_flow, row 1, column 2",424,424.0,424,True
+"03_data.tex: tab:sample_flow, row 2, column 1","3,905",3905.0,3905,True
+"03_data.tex: tab:sample_flow, row 2, column 2",355,355.0,355,True
+"03_data.tex: tab:sample_flow, row 3, column 1","3,421",3421.0,3421,True
+"03_data.tex: tab:sample_flow, row 3, column 2",311,311.0,311,True
+"03_data.tex: tab:sample_flow, row 4, column 1","3,410",3410.0,3410,True
+"03_data.tex: tab:sample_flow, row 4, column 2",310,310.0,310,True
+"03_data.tex: tab:sample_flow, row 5, column 1","2,136",2136.0,2136,True
+"03_data.tex: tab:sample_flow, row 5, column 2",291,291.0,291,True
+"05_results.tex: tab:decisions, row 1, column 1",72,72.0,72,True
+"05_results.tex: tab:decisions, row 1, column 2",3.37,3.3707865168539324,3.37,True
+"05_results.tex: tab:decisions, row 2, column 1","1,780",1780.0,1780,True
+"05_results.tex: tab:decisions, row 2, column 2",83.33,83.33333333333333,83.33,True
+"05_results.tex: tab:decisions, row 3, column 1",169,169.0,169,True
+"05_results.tex: tab:decisions, row 3, column 2",7.91,7.911985018726591,7.91,True
+"05_results.tex: tab:decisions, row 4, column 1",115,115.0,115,True
+"05_results.tex: tab:decisions, row 4, column 2",5.38,5.383895131086143,5.38,True
+"05_results.tex: tab:decisions, row 5, column 1","2,136",2136.0,2136,True
+"05_results.tex: tab:decisions, row 5, column 2",100.00,100.0,100.00,True
+"05_results.tex: tab:gap_intervals, row 1, column 1",13.30,13.295880149812733,13.30,True
+"05_results.tex: tab:gap_intervals, row 1, column 2",12.25,12.253447599751642,12.25,True
+"05_results.tex: tab:gap_intervals, row 1, column 3",14.37,14.374841055522792,14.37,True
+"05_results.tex: tab:gap_intervals, row 2, column 1",13.97,13.97029945999018,13.97,True
+"05_results.tex: tab:gap_intervals, row 2, column 2",12.97,12.966314160257458,12.97,True
+"05_results.tex: tab:gap_intervals, row 2, column 3",15.00,14.998438607974688,15.00,True
+"05_results.tex: tab:gap_intervals, row 3, column 1","4,975.11",4975.105680246447,4975.11,True
+"05_results.tex: tab:gap_intervals, row 3, column 2","4,154.94",4154.939767075475,4154.94,True
+"05_results.tex: tab:gap_intervals, row 3, column 3","5,833.90",5833.898351300004,5833.90,True
+"05_results.tex: tab:gap_intervals, row 4, column 1","2,922.00",2922.0,2922.00,True
+"05_results.tex: tab:gap_intervals, row 4, column 2","1,433.00",1433.0,1433.00,True
+"05_results.tex: tab:gap_intervals, row 4, column 3","3,775.25",3775.25,3775.25,True
+"05_results.tex: tab:gap_intervals, row 5, column 1",70.12,70.12448132780082,70.12,True
+"05_results.tex: tab:gap_intervals, row 5, column 2",64.08,64.08163265306122,64.08,True
+"05_results.tex: tab:gap_intervals, row 5, column 3",75.79,75.79464285714285,75.79,True
+"05_results.tex: tab:sensitivity, row 1, column 1",291,291.0,291,True
+"05_results.tex: tab:sensitivity, row 1, column 2",290,290.0,290,True
+"05_results.tex: tab:sensitivity, row 2, column 1",241,241.0,241,True
+"05_results.tex: tab:sensitivity, row 2, column 2",240,240.0,240,True
+"05_results.tex: tab:sensitivity, row 3, column 1","4,975.11",4975.105680246448,4975.11,True
+"05_results.tex: tab:sensitivity, row 3, column 2","4,997.45",4997.445703914142,4997.45,True
+"05_results.tex: tab:sensitivity, row 4, column 1","2,922",2922.0,2922,True
+"05_results.tex: tab:sensitivity, row 4, column 2","2,946",2946.0,2946,True
+"05_results.tex: tab:sensitivity, row 5, column 1",70.12,70.12448132780082,70.12,True
+"05_results.tex: tab:sensitivity, row 5, column 2",70.42,70.41666666666667,70.42,True
+"05_results.tex: tab:risk, row 1, column 1",85.84,85.84474885844749,85.84,True
+"05_results.tex: tab:risk, row 1, column 2",63.87,63.86709736963544,63.87,True
+"05_results.tex: tab:risk, row 1, column 3",34.04,34.04255319148936,34.04,True
+"05_results.tex: tab:risk, row 2, column 1",77.63,77.6255707762557,77.63,True
+"05_results.tex: tab:risk, row 2, column 2",76.80,76.79587755729888,76.80,True
+"05_results.tex: tab:risk, row 2, column 3",40.49,40.48582995951417,40.49,True
+"05_results.tex: tab:risk, row 3, column 1",77.78,77.77777777777779,77.78,True
+"05_results.tex: tab:risk, row 3, column 2",76.21,76.20750653745579,76.21,True
+"05_results.tex: tab:risk, row 3, column 3",40.16,40.16393442622951,40.16,True
+"05_results.tex: tab:prediction, row 1, column 1",88.34,88.34355828220859,88.34,True
+"05_results.tex: tab:prediction, row 1, column 2",57.71,57.7050239888632,57.71,True
+"05_results.tex: tab:prediction, row 1, column 3",25.49,25.49019607843137,25.49,True
+"05_results.tex: tab:prediction, row 1, column 4",0.854,0.8536555050090735,0.854,True
+"05_results.tex: tab:prediction, row 2, column 1",88.80,88.8036809815951,88.80,True
+"05_results.tex: tab:prediction, row 2, column 2",56.68,56.68456509309667,56.68,True
+"05_results.tex: tab:prediction, row 2, column 3",23.16,23.157894736842106,23.16,True
+"05_results.tex: tab:prediction, row 2, column 4",0.862,0.8623561289681061,0.862,True
+"05_results.tex: tab:prediction, row 3, column 1",89.11,89.11042944785275,89.11,True
+"05_results.tex: tab:prediction, row 3, column 2",58.13,58.13384045541552,58.13,True
+"05_results.tex: tab:prediction, row 3, column 3",26.80,26.804123711340207,26.80,True
+"05_results.tex: tab:prediction, row 3, column 4",0.863,0.8627041539264674,0.863,True
+"tab:risk_offsets: 100 risk_neutral, value 1",100,100.0,100,True
+"tab:risk_offsets: 100 risk_neutral, value 2",0,0.0,0,True
+"tab:risk_offsets: 100 risk_neutral, value 3",0,0.0,0,True
+"tab:risk_offsets: 100 risk_neutral, value 4",63.87,63.86709736963544,63.87,True
+"tab:risk_offsets: 100 risk_neutral, value 5",34.04,34.04255319148936,34.04,True
+"tab:risk_offsets: 100 fixed_gamma, value 1",100,100.0,100,True
+"tab:risk_offsets: 100 fixed_gamma, value 2",0.30,0.3,0.30,True
+"tab:risk_offsets: 100 fixed_gamma, value 3",0,0.0,0,True
+"tab:risk_offsets: 100 fixed_gamma, value 4",78.47,78.46869712351946,78.47,True
+"tab:risk_offsets: 100 fixed_gamma, value 5",39.71,39.71119133574007,39.71,True
+"tab:risk_offsets: 100 smooth_round_gamma, value 1",100,100.0,100,True
+"tab:risk_offsets: 100 smooth_round_gamma, value 2",0.05,0.05,0.05,True
+"tab:risk_offsets: 100 smooth_round_gamma, value 3",0.45,0.45,0.45,True
+"tab:risk_offsets: 100 smooth_round_gamma, value 4",77.55,77.54576219043223,77.55,True
+"tab:risk_offsets: 100 smooth_round_gamma, value 5",39.55,39.55223880597015,39.55,True
+"tab:risk_offsets: 1000 risk_neutral, value 1","1,000",1000.0,1000,True
+"tab:risk_offsets: 1000 risk_neutral, value 2",0,0.0,0,True
+"tab:risk_offsets: 1000 risk_neutral, value 3",0,0.0,0,True
+"tab:risk_offsets: 1000 risk_neutral, value 4",63.87,63.86709736963544,63.87,True
+"tab:risk_offsets: 1000 risk_neutral, value 5",34.04,34.04255319148936,34.04,True
+"tab:risk_offsets: 1000 fixed_gamma, value 1","1,000",1000.0,1000,True
+"tab:risk_offsets: 1000 fixed_gamma, value 2",0.30,0.3,0.30,True
+"tab:risk_offsets: 1000 fixed_gamma, value 3",0,0.0,0,True
+"tab:risk_offsets: 1000 fixed_gamma, value 4",76.80,76.79587755729888,76.80,True
+"tab:risk_offsets: 1000 fixed_gamma, value 5",40.49,40.48582995951417,40.49,True
+"tab:risk_offsets: 1000 smooth_round_gamma, value 1","1,000",1000.0,1000,True
+"tab:risk_offsets: 1000 smooth_round_gamma, value 2",0.25,0.25,0.25,True
+"tab:risk_offsets: 1000 smooth_round_gamma, value 3",0.05,0.05,0.05,True
+"tab:risk_offsets: 1000 smooth_round_gamma, value 4",76.21,76.20750653745579,76.21,True
+"tab:risk_offsets: 1000 smooth_round_gamma, value 5",40.16,40.16393442622951,40.16,True
+"tab:risk_offsets: 10000 risk_neutral, value 1","10,000",10000.0,10000,True
+"tab:risk_offsets: 10000 risk_neutral, value 2",0,0.0,0,True
+"tab:risk_offsets: 10000 risk_neutral, value 3",0,0.0,0,True
+"tab:risk_offsets: 10000 risk_neutral, value 4",63.87,63.86709736963544,63.87,True
+"tab:risk_offsets: 10000 risk_neutral, value 5",34.04,34.04255319148936,34.04,True
+"tab:risk_offsets: 10000 fixed_gamma, value 1","10,000",10000.0,10000,True
+"tab:risk_offsets: 10000 fixed_gamma, value 2",0.30,0.3,0.30,True
+"tab:risk_offsets: 10000 fixed_gamma, value 3",0,0.0,0,True
+"tab:risk_offsets: 10000 fixed_gamma, value 4",71.01,71.01215197661898,71.01,True
+"tab:risk_offsets: 10000 fixed_gamma, value 5",40.91,40.909090909090914,40.91,True
+"tab:risk_offsets: 10000 smooth_round_gamma, value 1","10,000",10000.0,10000,True
+"tab:risk_offsets: 10000 smooth_round_gamma, value 2",0.30,0.3,0.30,True
+"tab:risk_offsets: 10000 smooth_round_gamma, value 3",0,0.0,0,True
+"tab:risk_offsets: 10000 smooth_round_gamma, value 4",71.01,71.01215197661898,71.01,True
+"tab:risk_offsets: 10000 smooth_round_gamma, value 5",40.91,40.909090909090914,40.91,True
+03_data.tex: Whole-show exclusions total (\d+) [1],133,133.0,133,True
+"03_data.tex: Of the ([\d,]+) eligible offers, the ([\d,]+) first offers.*?leaving ( [1]","2,136",2136.0,2136,True
+"03_data.tex: Of the ([\d,]+) eligible offers, the ([\d,]+) first offers.*?leaving ( [2]",291,291.0,291,True
+"03_data.tex: Of the ([\d,]+) eligible offers, the ([\d,]+) first offers.*?leaving ( [3]","1,845",1845.0,1845,True
+"03_data.tex: show (\d+), round (\d+), offer (\d+), board \$\[(\d+),(\d+)\]\$, and E [1]",4,4.0,4,True
+"03_data.tex: show (\d+), round (\d+), offer (\d+), board \$\[(\d+),(\d+)\]\$, and E [2]",9,9.0,9,True
+"03_data.tex: show (\d+), round (\d+), offer (\d+), board \$\[(\d+),(\d+)\]\$, and E [3]",400,400.0,400,True
+"03_data.tex: show (\d+), round (\d+), offer (\d+), board \$\[(\d+),(\d+)\]\$, and E [4]",2,2.0,2,True
+"03_data.tex: show (\d+), round (\d+), offer (\d+), board \$\[(\d+),(\d+)\]\$, and E [5]",25,25.0,25,True
+"03_data.tex: show (\d+), round (\d+), offer (\d+), board \$\[(\d+),(\d+)\]\$, and E [6]",13.5,13.5,13.5,True
+"05_results.tex: Across ([\d,]+) eligible offers in (\d+) shows, contestants agree.*?in [1]","2,136",2136.0,2136,True
+"05_results.tex: Across ([\d,]+) eligible offers in (\d+) shows, contestants agree.*?in [2]",291,291.0,291,True
+"05_results.tex: Across ([\d,]+) eligible offers in (\d+) shows, contestants agree.*?in [3]","1,852",1852.0,1852,True
+"05_results.tex: Across ([\d,]+) eligible offers in (\d+) shows, contestants agree.*?in [4]",86.70,86.70411985018727,86.70,True
+"05_results.tex: overall disagreement rate is ([\d.]+)\\%, with a 95\\% show-bootstrap  [1]",13.30,13.295880149812733,13.30,True
+"05_results.tex: overall disagreement rate is ([\d.]+)\\%, with a 95\\% show-bootstrap  [2]",12.25,12.253447599751642,12.25,True
+"05_results.tex: overall disagreement rate is ([\d.]+)\\%, with a 95\\% show-bootstrap  [3]",14.37,14.374841055522792,14.37,True
+05_results.tex: always-No-Deal comparator agrees.*?on ([\d.]+)\\% [1],88.72,88.71722846441948,88.72,True
+exact ties,8,8.0,8,True
+ties accepted,3,3.0,3,True
+ties rejected,5,5.0,5,True
+"05_results.tex: Of (\d+) eligible shows, (\d+) contain an accepted offer and (\d+) nev [1]",291,291.0,291,True
+"05_results.tex: Of (\d+) eligible shows, (\d+) contain an accepted offer and (\d+) nev [2]",241,241.0,241,True
+"05_results.tex: Of (\d+) eligible shows, (\d+) contain an accepted offer and (\d+) nev [3]",50,50.0,50,True
+05_results.tex: (\d+) of (\d+) \(([\d.]+)\\%\) accept below [1],169,169.0,169,True
+05_results.tex: (\d+) of (\d+) \(([\d.]+)\\%\) accept below [2],241,241.0,241,True
+05_results.tex: (\d+) of (\d+) \(([\d.]+)\\%\) accept below [3],70.12,70.12448132780082,70.12,True
+"05_results.tex: mean signed gap.*?is ([\d,.]+).*?median is ([\d,]+).*?standard deviati [1]","4,975.11",4975.105680246448,4975.11,True
+"05_results.tex: mean signed gap.*?is ([\d,.]+).*?median is ([\d,]+).*?standard deviati [2]","2,922,",2922.0,2922,True
+"05_results.tex: mean signed gap.*?is ([\d,.]+).*?median is ([\d,]+).*?standard deviati [3]","6,695.66",6695.661117382816,6695.66,True
+"05_results.tex: show (\d+), whose flagged acceptance occurs at round (\d+), leaves (\d [1]",4,4.0,4,True
+"05_results.tex: show (\d+), whose flagged acceptance occurs at round (\d+), leaves (\d [2]",9,9.0,9,True
+"05_results.tex: show (\d+), whose flagged acceptance occurs at round (\d+), leaves (\d [3]",290,290.0,290,True
+"05_results.tex: show (\d+), whose flagged acceptance occurs at round (\d+), leaves (\d [4]",240,240.0,240,True
+"05_results.tex: show (\d+), whose flagged acceptance occurs at round (\d+), leaves (\d [5]","4,975.11",4975.105680246448,4975.11,True
+"05_results.tex: show (\d+), whose flagged acceptance occurs at round (\d+), leaves (\d [6]","4,997.45",4997.445703914142,4997.45,True
+"05_results.tex: median changes from ([\d,]+) to ([\d,]+).*?from ([\d.]+)\\% to ([\d.]+ [1]","2,922",2922.0,2922,True
+"05_results.tex: median changes from ([\d,]+) to ([\d,]+).*?from ([\d.]+)\\% to ([\d.]+ [2]","2,946,",2946.0,2946,True
+"05_results.tex: median changes from ([\d,]+) to ([\d,]+).*?from ([\d.]+)\\% to ([\d.]+ [3]",70.12,70.12448132780082,70.12,True
+"05_results.tex: median changes from ([\d,]+) to ([\d,]+).*?from ([\d.]+)\\% to ([\d.]+ [4]",70.42,70.41666666666667,70.42,True
+acceptances in round 3,3,3.0,3,True
+acceptances in round 4,14,14.0,14,True
+acceptances in round 5,24,24.0,24,True
+acceptances in round 6,40,40.0,40,True
+acceptances in round 7,60,60.0,60,True
+acceptances in round 8,59,59.0,59,True
+acceptances in round 9,41,41.0,41,True
+"05_results.tex: evaluation on (\d+) held-out decisions, including (\d+) Deals [1]",657,657.0,657,True
+"05_results.tex: evaluation on (\d+) held-out decisions, including (\d+) Deals [2]",66,66.0,66,True
+05_results.tex: selects \$a=([\d.]+)\$ and \$b=([\d.]+)\$ [1],0.25,0.25,0.25,True
+05_results.tex: selects \$a=([\d.]+)\$ and \$b=([\d.]+)\$ [2],0.05,0.05,0.05,True
+05_results.tex: (\d+) of (\d+) shows have multiple equally best-fitting [1],257,257.0,257,True
+05_results.tex: (\d+) of (\d+) shows have multiple equally best-fitting [2],291,291.0,291,True
+05_results.tex: Model B estimates an odds ratio of ([\d.]+) \(95\\% CI ([\d.]+) to ([\ [1],1.091,1.0905696933652753,1.091,True
+05_results.tex: Model B estimates an odds ratio of ([\d.]+) \(95\\% CI ([\d.]+) to ([\ [2],1.048,1.0477037461529448,1.048,True
+05_results.tex: Model B estimates an odds ratio of ([\d.]+) \(95\\% CI ([\d.]+) to ([\ [3],1.135,1.1351894659668509,1.135,True
+"05_results.tex: Model C estimates ([\d.]+) \(([\d.]+) to ([\d.]+), \$p=([\d.]+)\$\) [1]",1.095,1.094994910443345,1.095,True
+"05_results.tex: Model C estimates ([\d.]+) \(([\d.]+) to ([\d.]+), \$p=([\d.]+)\$\) [2]",1.036,1.0363249659686558,1.036,True
+"05_results.tex: Model C estimates ([\d.]+) \(([\d.]+) to ([\d.]+), \$p=([\d.]+)\$\) [3]",1.157,1.1569863636124096,1.157,True
+"05_results.tex: Model C estimates ([\d.]+) \(([\d.]+) to ([\d.]+), \$p=([\d.]+)\$\) [4]",0.0012,0.0012384152997227133,0.0012,True
+05_results.tex: negative streak.*?\(\$p=([\d.]+)\$\) [1],0.075,0.07516110926848327,0.075,True
+05_results.tex: at round (\d+) and an offer ratio of ([\d.]+).*?probabilities of ([\d. [1],5,5.0,5,True
+05_results.tex: at round (\d+) and an offer ratio of ([\d.]+).*?probabilities of ([\d. [2],0.553,0.5534068786502271,0.553,True
+05_results.tex: at round (\d+) and an offer ratio of ([\d.]+).*?probabilities of ([\d. [3],4.97,4.971335659187757,4.97,True
+05_results.tex: at round (\d+) and an offer ratio of ([\d.]+).*?probabilities of ([\d. [4],5.90,5.902305007364542,5.90,True
+05_results.tex: at round (\d+) and an offer ratio of ([\d.]+).*?probabilities of ([\d. [5],6.99,6.994781934614972,6.99,True
+05_results.tex: odds ratio to ([\d.]+) \(([\d.]+) to ([\d.]+)\) [1],1.118,1.1179140284765365,1.118,True
+05_results.tex: odds ratio to ([\d.]+) \(([\d.]+) to ([\d.]+)\) [2],1.071,1.0711651319692221,1.071,True
+05_results.tex: odds ratio to ([\d.]+) \(([\d.]+) to ([\d.]+)\) [3],1.167,1.1667031886737582,1.167,True
+"05_results.tex: OR ([\d.]+), 95\\% CI ([\d.]+) to ([\d.]+), \$p=([\d.]+)\$ [1]",0.601,0.6005128310311735,0.601,True
+"05_results.tex: OR ([\d.]+), 95\\% CI ([\d.]+) to ([\d.]+), \$p=([\d.]+)\$ [2]",0.424,0.4238117436884728,0.424,True
+"05_results.tex: OR ([\d.]+), 95\\% CI ([\d.]+) to ([\d.]+), \$p=([\d.]+)\$ [3]",0.851,0.8508864268238611,0.851,True
+"05_results.tex: OR ([\d.]+), 95\\% CI ([\d.]+) to ([\d.]+), \$p=([\d.]+)\$ [4]",0.0041,0.004129157414319823,0.0041,True
+"05_results.tex: prediction on (\d+) decisions from (\d+) shows, including (\d+) Deals [1]",652,652.0,652,True
+"05_results.tex: prediction on (\d+) decisions from (\d+) shows, including (\d+) Deals [2]",88,88.0,88,True
+"05_results.tex: prediction on (\d+) decisions from (\d+) shows, including (\d+) Deals [3]",69,69.0,69,True
+05_results.tex: Always predicting No Deal yields ([\d.]+)\\% agreement but (\d+)\\% ba [1],89.42,89.41717791411043,89.42,True
+05_results.tex: Always predicting No Deal yields ([\d.]+)\\% agreement but (\d+)\\% ba [2],50,50.0,50,True
+05_results.tex: by only ([\d.]+) percentage points [1],0.43,0.42881646655231753,0.43,True
+05_results.tex: spans \$(-?[\d.]+)\$ to \$([\d.]+)\$ percentage points [1],-2.86,-2.861305535049774,-2.86,True
+05_results.tex: spans \$(-?[\d.]+)\$ to \$([\d.]+)\$ percentage points [2],3.10,3.101495806499931,3.10,True
+05_results.tex: AIC falls from ([\d.]+) to ([\d.]+) [1],1106.61,1106.6133451289634,1106.61,True
+05_results.tex: AIC falls from ([\d.]+) to ([\d.]+) [2],1080.42,1080.422976615524,1080.42,True
+"05_results.tex: retains (\d+) pairs from ([\d,]+) eligible decisions, covering ([\d.]+ [1]",414,414.0,414,True
+"05_results.tex: retains (\d+) pairs from ([\d,]+) eligible decisions, covering ([\d.]+ [2]","1,845",1845.0,1845,True
+"05_results.tex: retains (\d+) pairs from ([\d,]+) eligible decisions, covering ([\d.]+ [3]",64.6,64.58658346333853,64.6,True
+"05_results.tex: retains (\d+) pairs from ([\d,]+) eligible decisions, covering ([\d.]+ [4]",34.4,34.38538205980066,34.4,True
+"05_results.tex: are ([\d.]+) for offer attractiveness, ([\d.]+) for board EV and ([\d. [1]",0.022,0.02210415487920352,0.022,True
+"05_results.tex: are ([\d.]+) for offer attractiveness, ([\d.]+) for board EV and ([\d. [2]",0.050,0.05041845264004311,0.050,True
+"05_results.tex: are ([\d.]+) for offer attractiveness, ([\d.]+) for board EV and ([\d. [3]",0.010,0.009571183993367748,0.010,True
+"05_results.tex: rates are ([\d.]+)\\% after a loss and ([\d.]+)\\% otherwise, a differ [1]",13.29,13.285024154589372,13.29,True
+"05_results.tex: rates are ([\d.]+)\\% after a loss and ([\d.]+)\\% otherwise, a differ [2]",12.56,12.560386473429952,12.56,True
+"05_results.tex: rates are ([\d.]+)\\% after a loss and ([\d.]+)\\% otherwise, a differ [3]",0.72,0.7246376811594203,0.72,True
+"05_results.tex: rates are ([\d.]+)\\% after a loss and ([\d.]+)\\% otherwise, a differ [4]",-5.23,-5.225636523266022,-5.23,True
+"05_results.tex: rates are ([\d.]+)\\% after a loss and ([\d.]+)\\% otherwise, a differ [5]",6.80,6.799052252198805,6.80,True
+"03_data.tex: fixes included series to ([\d.]+), ([\d.]+), and ([\d.]+) [1]",2.0,2.0,2.0,True
+"03_data.tex: fixes included series to ([\d.]+), ([\d.]+), and ([\d.]+) [2]",3.0,3.0,3.0,True
+"03_data.tex: fixes included series to ([\d.]+), ([\d.]+), and ([\d.]+) [3]",3.1,3.1,3.1,True
+"03_data.tex: excludes special-show flags (\d+) .*?, (\d+) .*?, and (\d+) [1]",1,1.0,1,True
+"03_data.tex: excludes special-show flags (\d+) .*?, (\d+) .*?, and (\d+) [2]",2,2.0,2,True
+"03_data.tex: excludes special-show flags (\d+) .*?, (\d+) .*?, and (\d+) [3]",3,3.0,3,True
+"04_methodology.tex: bootstrap with ([\d,]+) replicates and seed (\d+) [1]","2,000",2000.0,2000,True
+"04_methodology.tex: bootstrap with ([\d,]+) replicates and seed (\d+) [2]",42,42.0,42,True
+04_methodology.tex: where \$w=(\d+)\$ [1],1000,1000.0,1000,True
+04_methodology.tex: grid ranges from \$(-?[\d.]+)\$ to \$([\d.]+)\$ in increments of \$([\ [1],-0.30,-0.3,-0.30,True
+04_methodology.tex: grid ranges from \$(-?[\d.]+)\$ to \$([\d.]+)\$ in increments of \$([\ [2],0.30,0.3,0.30,True
+04_methodology.tex: grid ranges from \$(-?[\d.]+)\$ to \$([\d.]+)\$ in increments of \$([\ [3],0.05,0.05000000000000001,0.05,True
+04_methodology.tex: on (\d+) training shows and evaluated on (\d+) held-out shows [1],204,204.0,204,True
+04_methodology.tex: on (\d+) training shows and evaluated on (\d+) held-out shows [2],87,87.0,87,True
+"04_methodology.tex: same ([\d,]+) complete decisions [1]","1,845",1845.0,1845,True
+"04_methodology.tex: predictive experiment retains all ([\d,]+) eligible rows [1]","2,136",2136.0,2136,True
+04_methodology.tex: split into (\d+) training and (\d+) test shows;.*?risk split of (\d+)  [1],203,203.0,203,True
+04_methodology.tex: split into (\d+) training and (\d+) test shows;.*?risk split of (\d+)  [2],88,88.0,88,True
+04_methodology.tex: split into (\d+) training and (\d+) test shows;.*?risk split of (\d+)  [3],204,204.0,204,True
+04_methodology.tex: split into (\d+) training and (\d+) test shows;.*?risk split of (\d+)  [4],87,87.0,87,True
+04_methodology.tex: classification threshold is ([\d.]+)\. [1],0.5,0.5,0.5,True
+04_methodology.tex: using (\d+) replicates and seed (\d+)\. [1],500,500.0,500,True
+04_methodology.tex: using (\d+) replicates and seed (\d+)\. [2],42,42.0,42,True
+04_methodology.tex: caliper of ([\d.]+)\. [1],0.75,0.75,0.75,True
+"04_methodology.tex: uses ([\d,]+) show-resampling replicates [1]","1,000",1000.0,1000,True
+"05_results.tex: same training shows, (\d+) held-out decisions [1]",657,657.0,657,True
+requested first-offer exclusions,291,291.0,291,True
+requested always-No-Deal numerator,1895,1895.0,1895,True
+requested always-No-Deal denominator,2136,2136.0,2136,True

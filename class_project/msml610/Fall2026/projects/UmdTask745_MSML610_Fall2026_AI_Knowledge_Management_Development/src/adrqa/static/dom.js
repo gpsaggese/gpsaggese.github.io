@@ -10,8 +10,17 @@ export function el(tag, props = {}, ...kids) {
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else n.setAttribute(k, v === true ? "" : v);
   }
-  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) n.append(kid);
+  for (const kid of contentNodes(kids)) n.append(kid);
   return n;
+}
+
+// Native replaceChildren converts null and arrays into strings. Match el()'s
+// optional/nested child semantics when replacing dynamic evidence panels.
+function contentNodes(kids) {
+  return kids.flat(Infinity).filter((kid) => kid !== null && kid !== undefined && kid !== false);
+}
+export function replaceContent(target, ...kids) {
+  target.replaceChildren(...contentNodes(kids));
 }
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -30,8 +39,9 @@ export function svg(tag, props = {}, ...kids) {
 
 export async function api(path, body) {
   const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || res.statusText);
+  let data;
+  try { data = await res.json(); } catch { throw new Error(`Unexpected server response (${res.status}). Try again.`); }
+  if (!res.ok) throw new Error(data?.error || res.statusText);
   return data;
 }
 
@@ -39,14 +49,29 @@ export const short = (id) => (id.includes("/") ? id.split("/").pop() : id);
 export const plural = (n, word, many) => `${n} ${n === 1 ? word : many || word + "s"}`;
 export const num = (n) => n.toLocaleString("en-US");
 export const pct = (x) => (x === null || x === undefined ? "–" : Math.round(x * 100) + "%");
-export const truncate = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+export const truncate = (s, n) => { const t = s == null ? "" : String(s); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+// A record whose Markdown has no H1 has a null title. Fall back to its folder name rather than
+// rendering an empty label or throwing.
+export const recordTitle = (id, title) => title || String(id || "").slice(11).replace(/[-_]/g, " ") || String(id || "");
 export const isRecordId = (id) => /^\d{4}-\d{2}-\d{2}-/.test(id);
 
 export function spinner(text) {
-  return el("div", { class: "card" }, el("span", { class: "spin" }), text);
+  return el("div", { class: "card", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), text);
 }
-export function errorBox(message) {
-  return el("div", { class: "err", text: message });
+export function errorBox(message, retry) {
+  return el("div", { class: "err", role: "alert" }, message,
+    retry ? el("div", {}, el("button", { class: "btn small ghost", text: "Try again", onclick: retry })) : null);
+}
+export function announce(message) {
+  const region = document.getElementById("announcement");
+  if (region) region.textContent = message;
+}
+export function scrollToElement(node, block = "start") {
+  node.scrollIntoView({ block, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+export function latestRequest() {
+  let version = 0;
+  return () => { const current = ++version; return () => current === version; };
 }
 export function badge(text, kind = "plain", title) {
   return el("span", { class: "badge " + kind, text, title });
@@ -76,32 +101,47 @@ export const titleOf = (id) => titles.get(id);
 export function chip(id, { find = "", known = true, label } = {}) {
   const text = label || (isRecordId(id) && titles.get(id)) || short(id);
   if (!known) return el("span", { class: "chip bad", title: "Cited, but not in the context the model was given", text });
-  return el("button", { class: "chip " + (isRecordId(id) ? "rec" : "file"), title: id, text, onclick: () => openSource(id, find) });
+  return el("button", { class: "chip " + (isRecordId(id) ? "rec" : "file"), title: id, "aria-label": `Open source: ${id}`, text, onclick: () => openSource(id, find) });
 }
 
 // ---- side drawer ----------------------------------------------------------------------------------------
 let drawer;
+let sourceVersion = 0;
+let drawerOpener;
 export function initDrawer() {
   drawer = { root: document.getElementById("drawer"), title: document.getElementById("dtitle"), body: document.getElementById("dbody") };
   document.getElementById("dclose").addEventListener("click", closeDrawer);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+  drawer.root.addEventListener("cancel", (event) => { event.preventDefault(); closeDrawer(); });
 }
-export function closeDrawer() { drawer.root.hidden = true; }
+export function closeDrawer() {
+  if (!drawer.root.open) return;
+  ++sourceVersion;
+  drawer.root.close();
+  if (drawerOpener?.isConnected) drawerOpener.focus({ preventScroll: true });
+  else document.getElementById("view")?.focus({ preventScroll: true });
+  drawerOpener = null;
+}
 
 function codeBlock(text, startLine, highlight) {
-  return el("div", { class: "code" }, text.split("\n").map((line, i) =>
+  return el("div", { class: "code", tabindex: 0, role: "region", "aria-label": "Source code" }, text.split("\n").map((line, i) =>
     el("div", { class: "cl" + (highlight && highlight(line) ? " hit" : "") }, el("span", { class: "ln", text: startLine + i }), el("span", { text: line }))));
 }
 
 export async function openSource(id, find = "") {
-  drawer.root.hidden = false;
+  const token = ++sourceVersion;
+  const opening = !drawer.root.open;
+  if (opening) drawerOpener = document.activeElement;
   drawer.title.textContent = short(id);
+  drawer.root.scrollTop = 0;
   drawer.body.replaceChildren(spinner("Loading…"));
   try {
+    if (opening) drawer.root.showModal();
+    document.getElementById("dclose").focus();
     const s = await api("/api/source?id=" + encodeURIComponent(id) + (find ? "&find=" + encodeURIComponent(find) : ""));
+    if (token !== sourceVersion || !drawer.root.open) return;
     if (s.type === "record") {
       const score = s.score.stale === null ? "no linked code, so no staleness score" : `staleness ${s.score.stale}`;
-      drawer.title.textContent = s.title;
+      drawer.title.textContent = recordTitle(s.id, s.title);
       drawer.body.replaceChildren(
         el("p", { class: "note", text: `${s.id} · ${s.date} · ${score}` }),
         el("button", { class: "btn small", text: "Open in the Decisions view", onclick: () => { closeDrawer(); goto(`#/decisions/${s.id}/parse`); } }),
@@ -123,8 +163,10 @@ export async function openSource(id, find = "") {
       drawer.body.replaceChildren(...body);
     }
   } catch (e) {
-    drawer.body.replaceChildren(errorBox(e.message));
+    if (token !== sourceVersion || !drawer.root.open) return;
+    drawer.body.replaceChildren(errorBox(e.message, () => openSource(id, find)));
+    return;
   }
   drawer.root.scrollTop = 0;
-  document.getElementById("dclose").focus();
+  announce(`Source loaded: ${id}`);
 }

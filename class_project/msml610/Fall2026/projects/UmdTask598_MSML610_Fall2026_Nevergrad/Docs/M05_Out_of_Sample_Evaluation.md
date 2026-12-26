@@ -35,9 +35,9 @@
 - The selection rule documented once and reused.
 
 **Definition of Done**
-- [ ] Exactly one front point selected per fold by the stated training-Sharpe rule.
-- [ ] Selected weights + frequency applied to test-year data only (no leakage).
-- [ ] A realized net-return series produced per fold.
+- [x] Exactly one front point selected per fold by the stated training-Sharpe rule.
+- [x] Selected weights + frequency applied to test-year data only (no leakage).
+- [x] A realized net-return series produced per fold.
 
 ---
 
@@ -57,9 +57,9 @@
 - Metric helpers added to `nevergrad_utils.py` (no duplicated math).
 
 **Definition of Done**
-- [ ] All four metrics computed on test-year data only, for the portfolio and both baselines.
-- [ ] Per-fold and aggregate tables populated for every test year.
-- [ ] The comparison against baselines is explicit; where Nevergrad wins/loses is stated.
+- [x] All four metrics computed on test-year data only, for the portfolio and both baselines.
+- [x] Per-fold and aggregate tables populated for every test year.
+- [x] The comparison against baselines is explicit; where Nevergrad wins/loses is stated.
 
 ---
 
@@ -79,9 +79,9 @@
 - Plotting helpers in `nevergrad_utils.py`; figures regenerate from the cache with fixed seeds.
 
 **Definition of Done**
-- [ ] Both figures generated reproducibly from cached data.
-- [ ] The front figure shows NGOpt vs RandomSearch; the return figure shows portfolio vs both baselines.
-- [ ] Figures are labeled/captioned and ready for the report and video.
+- [x] Both figures generated reproducibly from cached data.
+- [x] The front figure shows NGOpt vs RandomSearch; the return figure shows portfolio vs both baselines.
+- [x] Figures are labeled/captioned and ready for the report and video.
 
 ---
 
@@ -101,6 +101,6 @@
 - A one-line note on why a passive reference is informative alongside equal-weight and min-variance.
 
 **Definition of Done**
-- [ ] Benchmark computed from cached basket data (no new fetch) over the same test years.
-- [ ] Its metrics placed in the OOS comparison with the in-sample/estimation caveats stated.
-- [ ] Clearly gated as stretch — core M5 does not depend on it.
+- [x] Benchmark computed from cached basket data (no new fetch) over the same test years.
+- [x] Its metrics placed in the OOS comparison with the in-sample/estimation caveats stated.
+- [x] Clearly gated as stretch — core M5 does not depend on it.

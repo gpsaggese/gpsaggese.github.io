@@ -1,0 +1,92 @@
+import argparse
+import pandas as pd
+import numpy as np
+import json
+import os
+
+def compute_returns(prices):
+    prices = prices.sort_values('date')
+    prices['return'] = prices['close'].pct_change()
+    return prices
+
+def compute_wealth_and_drawdowns(prices):
+    prices['wealth'] = 1.0
+    prices['drawdown'] = 0.0
+    max_wealth = 1.0
+    for i in range(1, len(prices)):
+        prices.loc[i, 'wealth'] = prices.loc[i-1, 'wealth'] * (prices.loc[i, 'close'] / prices.loc[i-1, 'close'])
+        max_wealth = max(max_wealth, prices.loc[i, 'wealth'])
+        prices.loc[i, 'drawdown'] = prices.loc[i, 'wealth'] / max_wealth - 1
+    return prices
+
+def compute_risk_metrics(prices, params):
+    n_returns = len(prices) - 1
+    annualized_return = (prices.iloc[-1, 1] / prices.iloc[0, 1]) ** (params['periods_per_year'] / n_returns) - 1
+    returns = prices['return'].dropna()
+    m = returns.mean()
+    s = returns.std(ddof=1)
+    annualized_volatility = np.sqrt(params['periods_per_year']) * s
+    rf = params['risk_free_rate'] / params['periods_per_year']
+    sharpe_ratio = np.sqrt(params['periods_per_year']) * (m - rf) / s
+
+    # Compute maximum drawdown
+    max_drawdown = prices['drawdown'].min()
+    t_trough = prices[prices['drawdown'] == max_drawdown].index[0]
+    t_peak = prices[prices['drawdown'] == max_drawdown].index[0]
+    for i in range(t_trough - 1, -1, -1):
+        if prices.loc[i, 'wealth'] == prices.loc[t_trough, 'wealth']:
+            t_peak = i
+            break
+    t_recovery = None
+    for i in range(t_trough + 1, len(prices)):
+        if prices.loc[i, 'wealth'] >= prices.loc[t_peak, 'wealth']:
+            t_recovery = i
+            break
+    drawdown_duration = t_recovery - t_peak if t_recovery is not None else len(prices) - t_peak
+
+    # Compute Value at Risk and Expected Shortfall
+    sorted_returns = np.sort(returns)
+    k = np.ceil(len(sorted_returns) * params['var_alpha'])
+    var_historical = -sorted_returns[int(k) - 1]
+    expected_shortfall = -np.mean(sorted_returns[:int(k)])
+
+    return {
+        'n_returns': n_returns,
+        'drawdown_duration': drawdown_duration,
+        'annualized_return': annualized_return,
+        'annualized_volatility': annualized_volatility,
+        'sharpe_ratio': sharpe_ratio,
+        'max_drawdown': max_drawdown,
+        'var_historical': var_historical,
+        'expected_shortfall': expected_shortfall,
+        'trough_date': prices.loc[t_trough, 'date'],
+        'peak_date': prices.loc[t_peak, 'date'],
+        'recovery_date': prices.loc[t_recovery, 'date'] if t_recovery is not None else None
+    }
+
+def main(input_dir, output_dir):
+    prices_path = os.path.join(input_dir, 'prices.csv')
+    params_path = os.path.join(input_dir, 'params.json')
+
+    prices = pd.read_csv(prices_path)
+    params = json.load(open(params_path))
+
+    prices = compute_returns(prices)
+    prices = compute_wealth_and_drawdowns(prices)
+    risk_metrics = compute_risk_metrics(prices, params)
+
+    # Write drawdowns.csv
+    drawdowns_path = os.path.join(output_dir, 'drawdowns.csv')
+    prices.to_csv(drawdowns_path, index=False)
+
+    # Write risk_metrics.json
+    risk_metrics_path = os.path.join(output_dir, 'risk_metrics.json')
+    with open(risk_metrics_path, 'w') as f:
+        json.dump(risk_metrics, f, indent=4)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', type=str, required=True)
+    parser.add_argument('--output_dir', type=str, required=True)
+    args = parser.parse_args()
+    main(args.input_dir, args.output_dir)

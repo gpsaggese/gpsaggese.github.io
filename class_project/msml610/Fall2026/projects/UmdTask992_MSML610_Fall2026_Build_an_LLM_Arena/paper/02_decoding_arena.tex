@@ -1,0 +1,55 @@
+\section{Decoding Arena}
+\label{sec:decoding_arena}
+
+\Arena measures how well a pairwise arena separates contestants that come from
+one model and differ only in how their answers are sampled
+(Figure~\ref{fig:setup}). Appendix~\ref{sec:appendix_setup} gives the remaining
+details and an example match.
+
+\paragraph{Contestants.} All contestants are decoding settings of \Llama
+Instruct, served by Ollama \citep{ollama} with 8-bit weights, a cap of 1{,}024
+new tokens, and seed 0. The 16 main settings are greedy decoding and the
+combinations of five temperatures, $T \in \{0.6, 1.0, 1.4, 1.8, 2.2\}$, with
+three truncation rules: no truncation; \topp~0.9, which keeps the smallest set
+of tokens whose probabilities sum to 0.9 \citep{holtzman2020curious}; and
+\minp~0.1, which keeps the tokens at least 0.1 times as likely as the most
+likely one \citep{nguyen2025turning}. Top-$k$ is 0 and the repetition penalty
+1.0, so that no server default adds a hidden truncation. A placebo twin repeats
+\topp~0.9 at $T = 0.6$ under seed 1 and meets only its twin, so any gap between
+the two comes from sampling noise and from the judge. The questions are the 80
+two-turn MT-Bench questions, ten per category in eight categories
+\citep{zheng2023judging}. The arena holds 2{,}720 answers, of which 552 reached
+the token cap.
+
+\paragraph{LLM judge.} The LLM judge is \Qwen Instruct with 4-bit weights and
+greedy decoding, using the pairwise prompts of MT-Bench, with the GPT-4
+reference answer for math, reasoning, and coding \citep{zheng2023judging}. It
+sees two answers labeled \emph{Assistant A} and \emph{Assistant B} and returns
+A, B, or a tie. Every match is judged in both orders, and a setting wins only if
+it is picked in both; any disagreement is a tie. Each of the 120 pairs of main
+settings meets on eight questions, one per category, and the placebo pair on
+all 80, giving 2{,}080 judge calls per turn.
+
+\paragraph{Auditing the LLM judge.} Two references audit the LLM judge:
+
+\begin{itemize}
+  \item \textbf{Human experts}: the LLM judge was run on 300 MT-Bench items with
+  released expert votes \citep{zheng2023judging}, which also carry the votes of
+  the GPT-4 judge of MT-Bench.
+  \item \textbf{Stronger LLM judge}: \Claude judged 200 first-turn matches in
+  both orders: 140 \emph{close calls}, in which both answers ended before the
+  cap, 30 \emph{one-cut} matches, in which one answer hit the cap, and 30
+  placebo matches.
+\end{itemize}
+
+\paragraph{Ratings and uncertainty.} Bradley-Terry ratings are fitted to the
+merged votes of each turn \citep{hunter2004mm}, with a tie as half a win and
+one virtual tie per pair, on the scale $1000 + 400 \log_{10} p_s$, where a gap
+of 100 points means a win probability of about 64\%. Intervals come from a
+bootstrap that resamples whole questions ($B = 2{,}000$), because the votes on a
+question reuse the same answers \citep{miller2024adding}. The contrasts are the
+\emph{gap} of a setting to greedy decoding and the \emph{slope} of the rating
+against temperature within a truncation rule, in points per $+1.0$ of
+temperature. P-values are Holm-adjusted \citep{holm1979simple} within the 15
+gaps and within the six slope contrasts of each turn.
+

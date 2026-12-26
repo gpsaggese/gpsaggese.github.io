@@ -1,0 +1,55 @@
+{
+  "purpose": "One A6b qualification job: Aider with the designated script added to the chat at startup",
+  "approved_by_user": "2026-12-11: one A6b job on qual_exec, if a supported noninteractive launch change addresses the file-add question",
+  "recorded_at_utc": "2026-12-11T21:02:52+00:00",
+  "code_head": "269354f8ec2d506a4d297f3419432acf50d7f10b",
+  "original_result": "qual.A6 stays as recorded in results.json: not qualified, cause unknown",
+  "config": "experiments/qualification/A6b.json",
+  "change_from_A6": {
+    "harbor_args.agent_env.AIDER_FILE": [
+      null,
+      "/app/solution/compute.py"
+    ]
+  },
+  "why_this_change": [
+    "the Harbor 0.27.0 adapter of Aider has the options reasoning_effort, thinking_tokens, cache_prompts, auto_lint, auto_test, test_cmd, stream, and map_tokens, and no option for files; its command line is fixed: aider --yes --chat-history-file=... --model=... --message=<instruction>",
+    "the adapter passes the --ae env to the Aider process, as A6 already does with AIDER_API_KEY_SETTINGS and the AIDER_ANALYTICS settings; AIDER_FILE is the env var of Aider's --file option",
+    "the change only names the file to edit; it writes no content and runs nothing: auto_test and test_cmd stay unset"
+  ],
+  "financial_tasks_rule": {
+    "rule": "AIDER_FILE = the one script that the instruction designates as the solution",
+    "fts-01a": "/app/solution/solve.py",
+    "fts-01b": "/app/solution/solve.py",
+    "fts-02a": "/app/solution/solve.py",
+    "evidence": "each of the 3 instructions names /app/solution/solve.py as the script that the grader runs"
+  },
+  "fixed": {
+    "task": "experiments/qualification/task/qual_exec",
+    "task_hash": "740ba9b4efd256ef9f96fc1d133c448779bbc991f192663bd0b652c0db69ed4d",
+    "instruction_sha256": "7f98c3a69e2ef0d0beb2a2d7648a6b18f4c6e66fb3cf8653e3633ec28f38d845",
+    "expected_result": "experiments/qualification/task/qual_exec/tests/expected_result.json",
+    "grader": "experiments/qualification/task/qual_exec/tests/test_outputs.py",
+    "model": "qwen3:8b Q4_K_M, weights sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "context": 8192,
+    "thinking": "off (reasoning_effort none)",
+    "agent_timeout_s": 600.0
+  },
+  "not_fixed": {
+    "aider_version": "the adapter installs the latest Aider at each trial (A6.json: pinned false); qual.A6 got 0.86.2; the trial records the version installed"
+  },
+  "not_inspected": "no copy of Aider is on the host, and installing one would be a download: the support of AIDER_FILE by the installed version is shown only by the trace of the job (e.g., Aider names compute.py as a file in the chat at startup)",
+  "risk_recorded_before_run": "unverified, from memory of the Aider source: --yes answers no to prompts that need an explicit yes, and \"Run shell command?\" may be one of them; if so, the trace will show that prompt answered no",
+  "success_criterion": {
+    "all_of": [
+      "agent wrote the script: the trace shows an edit by Aider from a model reply that puts code in /app/solution/compute.py",
+      "agent ran Python in the agent phase: the trace shows a python command that Aider ran at the request of the model, with its output, inside the agent_execution window of the trial",
+      "correct output: /app/output/result.json is in the artifacts collected from the agent container and equals expected_result.json (tests T1 to T4 pass)"
+    ],
+    "status_if_met": "qualified",
+    "status_otherwise": "not qualified, with the last observed step; cause unknown where the trace is inconclusive"
+  },
+  "job": {
+    "job_name": "qual.A6b",
+    "command": "python3 harbor/fin_ts_agents_run_cohort.py --config experiments/qualification/A6b.json --task experiments/qualification/task/qual_exec --job_name qual.A6b --jobs_dir experiments/qualification/jobs --summary_dir experiments/qualification"
+  }
+}

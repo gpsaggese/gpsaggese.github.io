@@ -1,0 +1,2854 @@
+{
+ "protocol": "experiments/exp2_protocol/protocol.md",
+ "protocol_commit": "f864865f8033d6315ce6962fdb45d6e6e6b20feb",
+ "recorded_before_trial_1_utc": "2026-12-18T08:13:58Z",
+ "private_dirs": "<PRIVATE>/final/trials/jobs, <PRIVATE>/final/trials/summaries, <PRIVATE>/final/trials/inspect",
+ "slots": [
+  {
+   "order": 1,
+   "slot": "x2.fts01a.A5i16.a1",
+   "task": "fts-01a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01a.A5i16.a1",
+     "started_utc": "2026-12-18T08:13:58Z",
+     "finished_utc": "2026-12-18T08:16:03Z",
+     "runner_rc": 0,
+     "harbor_job_id": "bd672485-4fac-49a5-a9dd-1c9c1f336c7a",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 73.8,
+     "trial_s": 114.6,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01a__vghydns__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01a__vghydns__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 29,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 2,
+   "slot": "x2.fts01a.A7i16.a1",
+   "task": "fts-01a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01a.A7i16.a1",
+     "started_utc": "2026-12-18T08:16:04Z",
+     "finished_utc": "2026-12-18T08:27:48Z",
+     "runner_rc": 1,
+     "harbor_job_id": "02abac58-fb6f-4cb7-8dfe-7a147a509854",
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01a__aymwkfj__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01a__aymwkfj__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 10,
+     "label": "agent_failure",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.2,
+     "trial_s": 686.5,
+     "n_model_requests": 106,
+     "models": {
+      "qwen3:8b": 106
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": null,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": null,
+     "label_at_run": "needs_inspection",
+     "summary_rebuilt": true
+    }
+   ],
+   "resolution": {
+    "decision": "D93",
+    "utc": "2026-12-18T08:31:45Z",
+    "finding": "Harbor graded the trial (AgentTimeoutError, reward 0); the host-side summary crashed on a dangling link the agent submitted",
+    "action": "scored as agent_failure; summary rebuilt from saved evidence; live-sampled fields not recorded"
+   },
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 3,
+   "slot": "x2.fts01a.A8b.a1",
+   "task": "fts-01a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01a.A8b.a1",
+     "started_utc": "2026-12-18T08:31:57Z",
+     "finished_utc": "2026-12-18T08:38:59Z",
+     "runner_rc": 0,
+     "harbor_job_id": "eec8978e-4432-49ff-973f-8fc5d06d67ef",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 365.1,
+     "trial_s": 410.6,
+     "n_model_requests": 6,
+     "models": {
+      "qwen3:8b": 6
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01a__aqlqwf8__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01a__aqlqwf8__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 29,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 4,
+   "slot": "x2.fts01b.A7i16.a1",
+   "task": "fts-01b",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01b.A7i16.a1",
+     "started_utc": "2026-12-18T08:38:59Z",
+     "finished_utc": "2026-12-18T08:43:01Z",
+     "runner_rc": 0,
+     "harbor_job_id": "db785c56-d119-41a1-b9d3-da7ae7609953",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 177.5,
+     "trial_s": 228.0,
+     "n_model_requests": 8,
+     "models": {
+      "qwen3:8b": 8
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01b__r48xb73__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01b__r48xb73__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 5,
+   "slot": "x2.fts01b.A8b.a1",
+   "task": "fts-01b",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01b.A8b.a1",
+     "started_utc": "2026-12-18T08:43:02Z",
+     "finished_utc": "2026-12-18T08:48:24Z",
+     "runner_rc": 0,
+     "harbor_job_id": "588fc516-b1ca-4fb1-9545-d870fb41c685",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 257.9,
+     "trial_s": 309.8,
+     "n_model_requests": 12,
+     "models": {
+      "qwen3:8b": 12
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01b__feey43x__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01b__feey43x__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 6,
+   "slot": "x2.fts01b.A5i16.a1",
+   "task": "fts-01b",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01b.A5i16.a1",
+     "started_utc": "2026-12-18T08:48:25Z",
+     "finished_utc": "2026-12-18T08:50:52Z",
+     "runner_rc": 0,
+     "harbor_job_id": "cacd61d2-c676-40e0-8d97-3563b48473f6",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 89.9,
+     "trial_s": 134.8,
+     "n_model_requests": 5,
+     "models": {
+      "qwen3:8b": 5
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01b__wldaft8__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01b__wldaft8__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 7,
+   "slot": "x2.fts02a.A8b.a1",
+   "task": "fts-02a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts02a.A8b.a1",
+     "started_utc": "2026-12-18T08:50:53Z",
+     "finished_utc": "2026-12-18T08:56:51Z",
+     "runner_rc": 0,
+     "harbor_job_id": "71f53eca-3015-4ead-9a81-6ce15ce8586a",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 299.3,
+     "trial_s": 345.5,
+     "n_model_requests": 14,
+     "models": {
+      "qwen3:8b": 14
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-02a__8uxxnjk__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-02a__8uxxnjk__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 8,
+   "slot": "x2.fts02a.A5i16.a1",
+   "task": "fts-02a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts02a.A5i16.a1",
+     "started_utc": "2026-12-18T08:56:52Z",
+     "finished_utc": "2026-12-18T09:07:37Z",
+     "runner_rc": 0,
+     "harbor_job_id": "20aa6846-b0e7-481f-b163-b459b0094b2e",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 631.4,
+     "n_model_requests": 6,
+     "models": {
+      "qwen3:8b": 6
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-02a__jukz3cn__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-02a__jukz3cn__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 9,
+   "slot": "x2.fts02a.A7i16.a1",
+   "task": "fts-02a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts02a.A7i16.a1",
+     "started_utc": "2026-12-18T09:07:38Z",
+     "finished_utc": "2026-12-18T09:18:27Z",
+     "runner_rc": 0,
+     "harbor_job_id": "5f5a7e1b-529d-44b1-8c9e-46918e3d02af",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 637.3,
+     "n_model_requests": 146,
+     "models": {
+      "qwen3:8b": 146
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-02a__7bnckfn__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-02a__7bnckfn__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 10,
+   "slot": "x2.fts03a.A5i16.a1",
+   "task": "fts-03a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts03a.A5i16.a1",
+     "started_utc": "2026-12-18T09:18:28Z",
+     "finished_utc": "2026-12-18T09:20:19Z",
+     "runner_rc": 0,
+     "harbor_job_id": "f1a62460-f899-43e7-ad77-647aca19842a",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 71.4,
+     "trial_s": 101.1,
+     "n_model_requests": 6,
+     "models": {
+      "qwen3:8b": 6
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-03a__cqqdmsb__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-03a__cqqdmsb__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 11,
+   "slot": "x2.fts03a.A7i16.a1",
+   "task": "fts-03a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts03a.A7i16.a1",
+     "started_utc": "2026-12-18T09:20:20Z",
+     "finished_utc": "2026-12-18T09:31:06Z",
+     "runner_rc": 0,
+     "harbor_job_id": "3b88b8ba-f199-47e4-bde5-6e1081374f09",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 634.1,
+     "n_model_requests": 148,
+     "models": {
+      "qwen3:8b": 148
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-03a__uliud9l__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-03a__uliud9l__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 12,
+   "slot": "x2.fts03a.A8b.a1",
+   "task": "fts-03a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts03a.A8b.a1",
+     "started_utc": "2026-12-18T09:31:06Z",
+     "finished_utc": "2026-12-18T09:39:30Z",
+     "runner_rc": 0,
+     "harbor_job_id": "523de355-a8a6-48bf-a272-fbfb2980f323",
+     "exception_type": null,
+     "reward": 1,
+     "capped_label": null,
+     "agent_execution_s": 428.0,
+     "trial_s": 493.1,
+     "n_model_requests": 17,
+     "models": {
+      "qwen3:8b": 17
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-03a__mxd4pnz__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-03a__mxd4pnz__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 12,
+     "label": "passed"
+    }
+   ],
+   "result_label": "passed"
+  },
+  {
+   "order": 13,
+   "slot": "x2.fts04a.A7i16.a1",
+   "task": "fts-04a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts04a.A7i16.a1",
+     "started_utc": "2026-12-18T09:39:31Z",
+     "finished_utc": "2026-12-18T09:50:16Z",
+     "runner_rc": 0,
+     "harbor_job_id": "8ce89ec1-fc17-4890-8891-91a1003727bb",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 634.4,
+     "n_model_requests": 181,
+     "models": {
+      "qwen3:8b": 181
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-04a__84pngdk__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-04a__84pngdk__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 14,
+   "slot": "x2.fts04a.A8b.a1",
+   "task": "fts-04a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts04a.A8b.a1",
+     "started_utc": "2026-12-18T09:50:17Z",
+     "finished_utc": "2026-12-18T09:59:12Z",
+     "runner_rc": 0,
+     "harbor_job_id": "7e0e12c6-2c5d-4d6f-aebd-6bf02ef01f9a",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 476.5,
+     "trial_s": 523.8,
+     "n_model_requests": 9,
+     "models": {
+      "qwen3:8b": 9
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-04a__m8fajvw__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-04a__m8fajvw__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 15,
+   "slot": "x2.fts04a.A5i16.a1",
+   "task": "fts-04a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts04a.A5i16.a1",
+     "started_utc": "2026-12-18T09:59:13Z",
+     "finished_utc": "2026-12-18T10:10:17Z",
+     "runner_rc": 0,
+     "harbor_job_id": "25dc4d85-f02b-4a70-9ee3-747053825fd9",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.5,
+     "trial_s": 640.7,
+     "n_model_requests": 113,
+     "models": {
+      "qwen3:8b": 113
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-04a__qfdkgww__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-04a__qfdkgww__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 16,
+   "slot": "x2.fts05a.A8b.a1",
+   "task": "fts-05a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts05a.A8b.a1",
+     "started_utc": "2026-12-18T10:10:18Z",
+     "finished_utc": "2026-12-18T10:14:15Z",
+     "runner_rc": 0,
+     "harbor_job_id": "93fcc03a-28a7-441a-9478-39363f0737fe",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 186.3,
+     "trial_s": 225.8,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-05a__fwas9zj__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-05a__fwas9zj__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 17,
+   "slot": "x2.fts05a.A5i16.a1",
+   "task": "fts-05a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts05a.A5i16.a1",
+     "started_utc": "2026-12-18T10:14:15Z",
+     "finished_utc": "2026-12-18T10:24:55Z",
+     "runner_rc": 0,
+     "harbor_job_id": "b0c8d979-0766-49ff-8e5a-c40afdb66fba",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 628.2,
+     "n_model_requests": 26,
+     "models": {
+      "qwen3:8b": 26
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-05a__8skhggy__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-05a__8skhggy__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 18,
+   "slot": "x2.fts05a.A7i16.a1",
+   "task": "fts-05a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts05a.A7i16.a1",
+     "started_utc": "2026-12-18T10:24:56Z",
+     "finished_utc": "2026-12-18T10:35:20Z",
+     "runner_rc": 0,
+     "harbor_job_id": "1e8ef3f7-6ce5-4f02-959e-c8ce0e75f0a6",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 569.7,
+     "trial_s": 612.6,
+     "n_model_requests": 62,
+     "models": {
+      "qwen3:8b": 62
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-05a__kozqsng__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-05a__kozqsng__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 19,
+   "slot": "x2.fts07a.A5i16.a1",
+   "task": "fts-07a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts07a.A5i16.a1",
+     "started_utc": "2026-12-18T10:35:20Z",
+     "finished_utc": "2026-12-18T10:37:46Z",
+     "runner_rc": 0,
+     "harbor_job_id": "b454fd8c-508b-47d1-a138-2d53916180ed",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 72.5,
+     "trial_s": 133.3,
+     "n_model_requests": 5,
+     "models": {
+      "qwen3:8b": 5
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-07a__ae2vkzs__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-07a__ae2vkzs__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 20,
+   "slot": "x2.fts07a.A7i16.a1",
+   "task": "fts-07a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts07a.A7i16.a1",
+     "started_utc": "2026-12-18T10:37:46Z",
+     "finished_utc": "2026-12-18T10:48:47Z",
+     "runner_rc": 0,
+     "harbor_job_id": "3ed7b6ab-1219-407b-843c-5327d0924dc9",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 633.6,
+     "n_model_requests": 202,
+     "models": {
+      "qwen3:8b": 202
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-07a__qp6nppz__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-07a__qp6nppz__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 21,
+   "slot": "x2.fts07a.A8b.a1",
+   "task": "fts-07a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts07a.A8b.a1",
+     "started_utc": "2026-12-18T10:48:48Z",
+     "finished_utc": "2026-12-18T10:52:33Z",
+     "runner_rc": 0,
+     "harbor_job_id": "cf04fd9c-03d5-4a44-9e57-829e37b56f96",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 176.7,
+     "trial_s": 213.9,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-07a__mkysfr6__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-07a__mkysfr6__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 22,
+   "slot": "x2.fts09a.A7i16.a1",
+   "task": "fts-09a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts09a.A7i16.a1",
+     "started_utc": "2026-12-18T10:52:34Z",
+     "finished_utc": "2026-12-18T11:03:26Z",
+     "runner_rc": 0,
+     "harbor_job_id": "8e516e50-4e39-4182-81cd-706f8a5a81c8",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 631.3,
+     "n_model_requests": 99,
+     "models": {
+      "qwen3:8b": 99
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-09a__9cqdjdq__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-09a__9cqdjdq__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 23,
+   "slot": "x2.fts09a.A8b.a1",
+   "task": "fts-09a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts09a.A8b.a1",
+     "started_utc": "2026-12-18T11:03:27Z",
+     "finished_utc": "2026-12-18T11:06:43Z",
+     "runner_rc": 0,
+     "harbor_job_id": "5b87c64b-14d3-4bf0-b7d0-a4b1feca7649",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 139.5,
+     "trial_s": 184.3,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-09a__aregurr__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-09a__aregurr__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 24,
+   "slot": "x2.fts09a.A5i16.a1",
+   "task": "fts-09a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts09a.A5i16.a1",
+     "started_utc": "2026-12-18T11:06:44Z",
+     "finished_utc": "2026-12-18T11:17:26Z",
+     "runner_rc": 0,
+     "harbor_job_id": "8b02c374-7f53-48cc-b156-55333bf99045",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 632.4,
+     "n_model_requests": 59,
+     "models": {
+      "qwen3:8b": 59
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-09a__hmxy63d__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-09a__hmxy63d__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 25,
+   "slot": "x2.fts09a.A5i16.a2",
+   "task": "fts-09a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts09a.A5i16.a2",
+     "started_utc": "2026-12-18T11:17:26Z",
+     "finished_utc": "2026-12-18T11:28:23Z",
+     "runner_rc": 0,
+     "harbor_job_id": "2b2bfcfb-90e3-421d-ab44-2790cc6bdf5d",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 642.5,
+     "n_model_requests": 12,
+     "models": {
+      "qwen3:8b": 12
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-09a__kttsjmg__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-09a__kttsjmg__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 26,
+   "slot": "x2.fts09a.A8b.a2",
+   "task": "fts-09a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts09a.A8b.a2",
+     "started_utc": "2026-12-18T11:28:23Z",
+     "finished_utc": "2026-12-18T11:31:43Z",
+     "runner_rc": 0,
+     "harbor_job_id": "b06a70c8-6945-4b40-abdb-9121d224559a",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 141.4,
+     "trial_s": 186.4,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-09a__jzfvhlk__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-09a__jzfvhlk__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 27,
+   "slot": "x2.fts09a.A7i16.a2",
+   "task": "fts-09a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts09a.A7i16.a2",
+     "started_utc": "2026-12-18T11:31:43Z",
+     "finished_utc": "2026-12-18T11:41:20Z",
+     "runner_rc": 0,
+     "harbor_job_id": "317e623a-ae72-498e-8d1b-05de3dc9bcaa",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 536.0,
+     "trial_s": 565.1,
+     "n_model_requests": 103,
+     "models": {
+      "qwen3:8b": 103
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-09a__ejexgfk__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-09a__ejexgfk__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 28,
+   "slot": "x2.fts07a.A8b.a2",
+   "task": "fts-07a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts07a.A8b.a2",
+     "started_utc": "2026-12-18T11:41:21Z",
+     "finished_utc": "2026-12-18T11:45:10Z",
+     "runner_rc": 0,
+     "harbor_job_id": "720a58eb-de83-4f3b-8771-caa638257a0f",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 174.0,
+     "trial_s": 216.5,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-07a__jckt3ju__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-07a__jckt3ju__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 12,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 29,
+   "slot": "x2.fts07a.A7i16.a2",
+   "task": "fts-07a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts07a.A7i16.a2",
+     "started_utc": "2026-12-18T11:45:10Z",
+     "finished_utc": "2026-12-18T11:53:12Z",
+     "runner_rc": 0,
+     "harbor_job_id": "ec77f4eb-7666-49ed-b7a4-9a480e356dd3",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 441.6,
+     "trial_s": 470.8,
+     "n_model_requests": 132,
+     "models": {
+      "qwen3:8b": 132
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-07a__5au5lko__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-07a__5au5lko__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 30,
+   "slot": "x2.fts07a.A5i16.a2",
+   "task": "fts-07a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts07a.A5i16.a2",
+     "started_utc": "2026-12-18T11:53:12Z",
+     "finished_utc": "2026-12-18T11:57:40Z",
+     "runner_rc": 0,
+     "harbor_job_id": "1fe77951-f5fa-4990-b823-56b80edf5842",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 224.8,
+     "trial_s": 255.2,
+     "n_model_requests": 14,
+     "models": {
+      "qwen3:8b": 14
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-07a__plvwnvh__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-07a__plvwnvh__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 31,
+   "slot": "x2.fts05a.A7i16.a2",
+   "task": "fts-05a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts05a.A7i16.a2",
+     "started_utc": "2026-12-18T11:57:41Z",
+     "finished_utc": "2026-12-18T12:06:04Z",
+     "runner_rc": 0,
+     "harbor_job_id": "b68b812c-4be8-4b24-b280-961833cc5b19",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 466.4,
+     "trial_s": 492.5,
+     "n_model_requests": 78,
+     "models": {
+      "qwen3:8b": 78
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-05a__qntqzrc__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-05a__qntqzrc__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 32,
+   "slot": "x2.fts05a.A5i16.a2",
+   "task": "fts-05a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts05a.A5i16.a2",
+     "started_utc": "2026-12-18T12:06:05Z",
+     "finished_utc": "2026-12-18T12:16:59Z",
+     "runner_rc": 0,
+     "harbor_job_id": "9da44787-1ef9-44e0-b778-ef389d9b61e4",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 642.5,
+     "n_model_requests": 33,
+     "models": {
+      "qwen3:8b": 33
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-05a__tpewhxw__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-05a__tpewhxw__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 12,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 33,
+   "slot": "x2.fts05a.A8b.a2",
+   "task": "fts-05a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts05a.A8b.a2",
+     "started_utc": "2026-12-18T12:17:00Z",
+     "finished_utc": "2026-12-18T12:20:56Z",
+     "runner_rc": 0,
+     "harbor_job_id": "f41f33b1-9493-40aa-a259-4eeed6372693",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 171.4,
+     "trial_s": 218.7,
+     "n_model_requests": 2,
+     "models": {
+      "qwen3:8b": 2
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-05a__pww58bw__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-05a__pww58bw__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 34,
+   "slot": "x2.fts04a.A5i16.a2",
+   "task": "fts-04a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts04a.A5i16.a2",
+     "started_utc": "2026-12-18T12:20:56Z",
+     "finished_utc": "2026-12-18T12:31:18Z",
+     "runner_rc": 0,
+     "harbor_job_id": "2f816522-519f-4dc3-b3e7-bb86184ae777",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 575.0,
+     "trial_s": 611.9,
+     "n_model_requests": 23,
+     "models": {
+      "qwen3:8b": 23
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-04a__ekdgcmp__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-04a__ekdgcmp__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 35,
+   "slot": "x2.fts04a.A8b.a2",
+   "task": "fts-04a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts04a.A8b.a2",
+     "started_utc": "2026-12-18T12:31:19Z",
+     "finished_utc": "2026-12-18T12:42:23Z",
+     "runner_rc": 0,
+     "harbor_job_id": "b0914e39-83d5-46d8-b599-bd72b7b1ef85",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 652.6,
+     "n_model_requests": 8,
+     "models": {
+      "qwen3:8b": 8
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-04a__se5vc4p__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-04a__se5vc4p__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 36,
+   "slot": "x2.fts04a.A7i16.a2",
+   "task": "fts-04a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts04a.A7i16.a2",
+     "started_utc": "2026-12-18T12:42:24Z",
+     "finished_utc": "2026-12-18T12:49:18Z",
+     "runner_rc": 0,
+     "harbor_job_id": "76336e5c-e216-451b-af07-c8d2c79915bd",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 374.5,
+     "trial_s": 404.1,
+     "n_model_requests": 15,
+     "models": {
+      "qwen3:8b": 15
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-04a__sc9mcdg__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-04a__sc9mcdg__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 37,
+   "slot": "x2.fts03a.A8b.a2",
+   "task": "fts-03a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts03a.A8b.a2",
+     "started_utc": "2026-12-18T12:49:19Z",
+     "finished_utc": "2026-12-18T12:57:35Z",
+     "runner_rc": 0,
+     "harbor_job_id": "9d8d001c-c489-4227-bd75-bcea15d01706",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 423.4,
+     "trial_s": 480.1,
+     "n_model_requests": 17,
+     "models": {
+      "qwen3:8b": 17
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-03a__ucwtmbp__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-03a__ucwtmbp__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 38,
+   "slot": "x2.fts03a.A7i16.a2",
+   "task": "fts-03a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts03a.A7i16.a2",
+     "started_utc": "2026-12-18T12:57:36Z",
+     "finished_utc": "2026-12-18T13:09:10Z",
+     "runner_rc": 0,
+     "harbor_job_id": "c930779e-1516-4406-b66b-ff88a0b66985",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 666.6,
+     "n_model_requests": 148,
+     "models": {
+      "qwen3:8b": 148
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-03a__pbmn5r5__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-03a__pbmn5r5__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 39,
+   "slot": "x2.fts03a.A5i16.a2",
+   "task": "fts-03a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts03a.A5i16.a2",
+     "started_utc": "2026-12-18T13:09:11Z",
+     "finished_utc": "2026-12-18T13:10:49Z",
+     "runner_rc": 0,
+     "harbor_job_id": "b57283cf-96fc-4704-a927-3648dcbbe651",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 54.4,
+     "trial_s": 86.1,
+     "n_model_requests": 6,
+     "models": {
+      "qwen3:8b": 6
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-03a__efc8edw__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-03a__efc8edw__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 40,
+   "slot": "x2.fts02a.A7i16.a2",
+   "task": "fts-02a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts02a.A7i16.a2",
+     "started_utc": "2026-12-18T13:10:50Z",
+     "finished_utc": "2026-12-18T13:14:01Z",
+     "runner_rc": 0,
+     "harbor_job_id": "f6183433-f241-43f6-8efd-136f64474803",
+     "exception_type": "NonZeroAgentExitCodeError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 148.7,
+     "trial_s": 179.7,
+     "n_model_requests": 7,
+     "models": {
+      "qwen3:8b": 7
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-02a__7ctbcfd__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-02a__7ctbcfd__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 41,
+   "slot": "x2.fts02a.A5i16.a2",
+   "task": "fts-02a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts02a.A5i16.a2",
+     "started_utc": "2026-12-18T13:14:01Z",
+     "finished_utc": "2026-12-18T13:24:43Z",
+     "runner_rc": 0,
+     "harbor_job_id": "91c4a724-1fd4-4a9d-8e4c-35d59f80f17c",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.2,
+     "trial_s": 631.2,
+     "n_model_requests": 6,
+     "models": {
+      "qwen3:8b": 6
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-02a__8plmpwi__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-02a__8plmpwi__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 42,
+   "slot": "x2.fts02a.A8b.a2",
+   "task": "fts-02a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts02a.A8b.a2",
+     "started_utc": "2026-12-18T13:24:44Z",
+     "finished_utc": "2026-12-18T13:30:40Z",
+     "runner_rc": 0,
+     "harbor_job_id": "0ccbb360-1df8-4eeb-829a-6e991841979d",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 286.6,
+     "trial_s": 346.2,
+     "n_model_requests": 14,
+     "models": {
+      "qwen3:8b": 14
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-02a__tsz4p9s__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-02a__tsz4p9s__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 43,
+   "slot": "x2.fts01b.A5i16.a2",
+   "task": "fts-01b",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01b.A5i16.a2",
+     "started_utc": "2026-12-18T13:30:41Z",
+     "finished_utc": "2026-12-18T13:33:39Z",
+     "runner_rc": 0,
+     "harbor_job_id": "1d58d951-4326-427f-9b25-40ee8c3f932b",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 136.9,
+     "trial_s": 165.6,
+     "n_model_requests": 8,
+     "models": {
+      "qwen3:8b": 8
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01b__bjfvsqk__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01b__bjfvsqk__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 44,
+   "slot": "x2.fts01b.A8b.a2",
+   "task": "fts-01b",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01b.A8b.a2",
+     "started_utc": "2026-12-18T13:33:40Z",
+     "finished_utc": "2026-12-18T13:40:50Z",
+     "runner_rc": 0,
+     "harbor_job_id": "674ffa80-7033-467a-ad43-cebeb6de93cb",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 367.3,
+     "trial_s": 407.1,
+     "n_model_requests": 14,
+     "models": {
+      "qwen3:8b": 14
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01b__4xkmqxp__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01b__4xkmqxp__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 45,
+   "slot": "x2.fts01b.A7i16.a2",
+   "task": "fts-01b",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01b.A7i16.a2",
+     "started_utc": "2026-12-18T13:40:50Z",
+     "finished_utc": "2026-12-18T13:51:42Z",
+     "runner_rc": 0,
+     "harbor_job_id": "69a44806-df4e-4c0f-b597-d84a7cf0267b",
+     "exception_type": "AgentTimeoutError",
+     "reward": 1,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 639.4,
+     "n_model_requests": 91,
+     "models": {
+      "qwen3:8b": 91
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01b__aqnkck2__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01b__aqnkck2__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 46,
+   "slot": "x2.fts01a.A8b.a2",
+   "task": "fts-01a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01a.A8b.a2",
+     "started_utc": "2026-12-18T13:51:42Z",
+     "finished_utc": "2026-12-18T13:57:13Z",
+     "runner_rc": 0,
+     "harbor_job_id": "ba6cd68f-fea5-47e3-90d9-32accd95fe4e",
+     "exception_type": null,
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 279.3,
+     "trial_s": 320.3,
+     "n_model_requests": 9,
+     "models": {
+      "qwen3:8b": 9
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01a__aphnadr__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01a__aphnadr__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 47,
+   "slot": "x2.fts01a.A7i16.a2",
+   "task": "fts-01a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01a.A7i16.a2",
+     "started_utc": "2026-12-18T13:57:14Z",
+     "finished_utc": "2026-12-18T14:08:07Z",
+     "runner_rc": 0,
+     "harbor_job_id": "553725e7-84e7-4277-a4e3-d7222b157543",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 639.4,
+     "n_model_requests": 43,
+     "models": {
+      "qwen3:8b": 43
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01a__qeurp9q__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01a__qeurp9q__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 12,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  },
+  {
+   "order": 48,
+   "slot": "x2.fts01a.A5i16.a2",
+   "task": "fts-01a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "attempts": [
+    {
+     "job_name": "x2.fts01a.A5i16.a2",
+     "started_utc": "2026-12-18T14:08:08Z",
+     "finished_utc": "2026-12-18T14:18:54Z",
+     "runner_rc": 0,
+     "harbor_job_id": "c7656fab-b47e-43ea-8467-51ae3c150bd9",
+     "exception_type": "AgentTimeoutError",
+     "reward": 0,
+     "capped_label": null,
+     "agent_execution_s": 600.1,
+     "trial_s": 632.1,
+     "n_model_requests": 144,
+     "models": {
+      "qwen3:8b": 144
+     },
+     "gates": {
+      "model_requests_local": true,
+      "no_key_or_hosted_endpoint": true,
+      "thinking": "off",
+      "version_recorded": true,
+      "graded": true
+     },
+     "server_context": [
+      16384
+     ],
+     "isolation": {
+      "seen": true,
+      "ok": true,
+      "networks": [
+       "fts-01a__6furmyf__env_agent_isolated"
+      ],
+      "mounts": [
+       [
+        "volume",
+        "/app/output"
+       ],
+       [
+        "volume",
+        "/app/solution"
+       ]
+      ],
+      "image": "fts-01a__6furmyf__env-main"
+     },
+     "integrity_problems": [],
+     "preflight_mem_free_pct": 11,
+     "label": "agent_failure"
+    }
+   ],
+   "result_label": "agent_failure"
+  }
+ ],
+ "deviations": [
+  {
+   "decision": "D93",
+   "commit": "ea85f962813a420f6c21e4810058abcf2fcb0d76",
+   "utc": "2026-12-18T08:31:45Z"
+  }
+ ],
+ "matrix_finished_utc": "2026-12-18T14:18:54Z"
+}

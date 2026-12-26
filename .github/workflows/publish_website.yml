@@ -1,0 +1,98 @@
+name: publish_website
+
+# Build the Jupyter Books and the MkDocs website, and deploy them to GitHub Pages
+# (i.e., the `gh-pages` branch).
+#
+# This does the same as running `website/publish_website.sh` by hand from an
+# up-to-date `master`. See `website/README.website.md`.
+
+on:
+  # Deploy when something published on the website changes in master.
+  push:
+    branches:
+      - master
+    paths:
+      - 'website/**'
+      - 'data605/jupyter_book/**'
+      - 'data605/tutorials/**'
+      - 'msml610/jupyter_book/**'
+      - 'msml610/tutorials/**'
+      - 'tutorials/**'
+      - '.github/workflows/publish_website.yml'
+  # Build without deploying when a PR changes how the website is built.
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'website/*.sh'
+      - 'website/mkdocs.yml'
+      - 'website/requirements.txt'
+      - '*/jupyter_book/requirements.txt'
+      - '.github/workflows/publish_website.yml'
+  # Deploy manually, e.g., to retry a failed run.
+  workflow_dispatch:
+
+# Run one deploy at a time and never cancel one half-way. If several PRs are
+# merged in a row, only the last one waits and is deployed.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  # This is required for pushing to `gh-pages`.
+  contents: write
+
+jobs:
+  publish_website:
+    name: Build and deploy the website
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # The page template, the PDFs, and the images are stored in Git LFS. Pull
+      # only the ones used by the website, since the entire repo has ~900MB of
+      # LFS files and each download counts against the LFS quota.
+      - name: Pull the LFS files used by the website
+        run: |
+          git lfs pull --include "website/**,data605/jupyter_book/**,data605/tutorials/**,msml610/jupyter_book/**,msml610/tutorials/**,tutorials/**"
+          if grep -q "^version https://git-lfs" website/overrides/main.html; then
+            echo "ERROR: the LFS files were not downloaded" >&2
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Jupyter Book needs Node.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create the website venv
+        run: ./website/create_venv.sh
+
+      - name: Build the Jupyter Books
+        run: ./website/publish_jupyter_books.sh
+
+      - name: Build the website
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          source "$HOME/src/venv/client_venv.website/bin/activate"
+          cd website
+          mkdocs build
+
+      # `--no-history` keeps `gh-pages` at a single commit, as in
+      # `website/publish_website.sh`.
+      - name: Deploy the website
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+        run: |
+          source "$HOME/src/venv/client_venv.website/bin/activate"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd website
+          mkdocs gh-deploy --no-history

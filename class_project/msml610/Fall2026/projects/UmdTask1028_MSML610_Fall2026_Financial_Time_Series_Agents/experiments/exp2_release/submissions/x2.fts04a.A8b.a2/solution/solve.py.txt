@@ -1,0 +1,50 @@
+import argparse
+import pandas as pd
+import numpy as np
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--input_dir', type=str, required=True)
+parser.add_argument('--output_dir', type=str, required=True)
+args = parser.parse_args()
+
+# Load data
+prices_df = pd.read_csv(f'{args.input_dir}/prices.csv')
+params_df = pd.read_json(f'{args.input_dir}/params.json')
+
+# Extract parameters
+lags = params_df['lags'].tolist()
+ma_windows = params_df['ma_windows'].tolist()
+
+# Calculate returns
+prices_df['date'] = pd.to_datetime(prices_df['date'])
+prices_df = prices_df.sort_values('date')
+prices_df['close'] = pd.to_numeric(prices_df['close'])
+
+# Calculate returns
+returns = prices_df['close'].pct_change()
+returns = returns.fillna(0)
+
+# Create features dataframe
+features_df = pd.DataFrame()
+features_df['date'] = prices_df['date']
+
+# Add lagged returns
+for lag in lags:
+    features_df[f'ret_lag_{lag}'] = returns.shift(lag)
+
+# Add moving averages
+for window in ma_windows:
+    features_df[f'ret_ma_{window}'] = returns.rolling(window=window).mean()
+
+# Add target
+features_df['target'] = returns
+
+# Save to output
+features_df.to_csv(f'{args.output_dir}/features.csv', index=False)
+
+# Check if the output file was created
+import os
+if os.path.exists(f'{args.output_dir}/features.csv'):
+    print('Features file created successfully')
+else:
+    print('Failed to create features file')

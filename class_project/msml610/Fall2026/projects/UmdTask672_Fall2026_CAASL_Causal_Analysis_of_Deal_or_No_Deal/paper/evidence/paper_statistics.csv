@@ -1,0 +1,9 @@
+statistic,value,denominator,definition
+signed_gap_sd,6695.661117382816,241,sample standard deviation; ddof=1
+exact_ties,8.0,2136,bank_offer equals board_ev exactly
+exact_ties_accepted,3.0,8,accepted exact ties
+exact_ties_rejected,5.0,8,rejected exact ties
+always_no_deal_correct,1895.0,2136,observed No Deal decisions
+always_no_deal_total,2136.0,2136,all eligible decisions
+always_no_deal_agreement,0.8871722846441947,2136,fraction; multiply by 100 for percent
+tied_best_gamma_shows,257.0,291,shows with multiple best agreement gammas

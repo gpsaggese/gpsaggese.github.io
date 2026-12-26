@@ -93,7 +93,7 @@ except ImportError:
 # - The model never runs code. It asks the kernel to call a function, and the
 #   kernel runs it and returns the result.
 # - Here the plugin trains and explains two regression models. Every number
-#   in an answer comes from Python, not from the model's memory.
+#   in an answer should come from Python, not from the model's memory.
 
 # %% [markdown]
 # ## Cell 1.1: Load synthetic housing data
@@ -130,7 +130,7 @@ print("kernel.plugins=", list(kernel.plugins))
 # The name, parameters, and description are all the model knows about each
 # function.
 display(utils.cell1_3_functions_frame(kernel, housing_kernel.PLUGIN_NAME))
-# Outcome: 3 functions without parameters. The descriptions tell the model
+# Outcome: 6 functions without parameters. The descriptions tell the model
 # when to call each one.
 
 # %% [markdown]
@@ -138,7 +138,9 @@ display(utils.cell1_3_functions_frame(kernel, housing_kernel.PLUGIN_NAME))
 #
 # - `kernel.invoke()` calls a function by plugin and function name. No model
 #   is involved.
-# - SK is asynchronous. Jupyter can run `await` directly in a cell.
+# - SK is asynchronous. In async code you write `await kernel.invoke(...)`.
+#   The notebook wraps each call in `utils.run_async()`, which works in
+#   Jupyter and when the paired `.py` file runs as a script.
 # - Calling functions directly is a good way to test a plugin before an agent
 #   uses it.
 # - Each function returns JSON, and the model reads this JSON.
@@ -148,8 +150,10 @@ display(utils.cell1_3_functions_frame(kernel, housing_kernel.PLUGIN_NAME))
 
 # %%
 # Invoke `dataset_summary` through the kernel.
-result = await kernel.invoke(
-    plugin_name=housing_kernel.PLUGIN_NAME, function_name="dataset_summary"
+result = utils.run_async(
+    kernel.invoke(
+        plugin_name=housing_kernel.PLUGIN_NAME, function_name="dataset_summary"
+    )
 )
 summary = json.loads(str(result))
 print("summary=", summary)
@@ -161,8 +165,10 @@ print("summary=", summary)
 # %%
 # Train Linear Regression and Random Forest on the same split and score them
 # on the test set.
-result = await kernel.invoke(
-    plugin_name=housing_kernel.PLUGIN_NAME, function_name="compare_models"
+result = utils.run_async(
+    kernel.invoke(
+        plugin_name=housing_kernel.PLUGIN_NAME, function_name="compare_models"
+    )
 )
 display(utils.cell2_2_comparison_frame(str(result)).round(4))
 # Outcome: Linear Regression has lower errors and a higher R2 here. This is
@@ -173,8 +179,10 @@ display(utils.cell2_2_comparison_frame(str(result)).round(4))
 
 # %%
 # `explain_models` reuses the models trained by `compare_models`.
-result = await kernel.invoke(
-    plugin_name=housing_kernel.PLUGIN_NAME, function_name="explain_models"
+result = utils.run_async(
+    kernel.invoke(
+        plugin_name=housing_kernel.PLUGIN_NAME, function_name="explain_models"
+    )
 )
 explanation = str(result)
 display(utils.cell2_3_coefficients_frame(explanation).round(4))
@@ -205,8 +213,10 @@ cached_kernel = housing_kernel.create_kernel(
     HousingAnalysisPlugin(data_loader=loader)
 )
 for function_name in ["dataset_summary", "compare_models", "explain_models"] * 2:
-    _ = await cached_kernel.invoke(
-        plugin_name=housing_kernel.PLUGIN_NAME, function_name=function_name
+    _ = utils.run_async(
+        cached_kernel.invoke(
+            plugin_name=housing_kernel.PLUGIN_NAME, function_name=function_name
+        )
     )
 print("loader.calls=", loader.calls)
 # Outcome: 6 function calls load the data only once. The models are also
@@ -248,7 +258,7 @@ print(
     behavior.maximum_auto_invoke_attempts,
 )
 print("behavior.filters=", behavior.filters)
-# Outcome: `Auto` behavior with at most 5 function-calling requests per run.
+# Outcome: `Auto` behavior with at most 8 function-calling requests per run.
 # Only `HousingAnalysis` functions are offered to the model. `Auto()` also
 # sets `auto_invoke_kernel_functions=True`, so SK runs the chosen functions
 # itself instead of returning the calls to us.
@@ -259,19 +269,21 @@ print("behavior.filters=", behavior.filters)
 # %%
 # The agent sends the question, runs the requested function, and returns
 # the final answer.
-response = await agent.get_response("Which model performs better?")
+response = utils.run_async(
+    agent.get_response("Which model performs better?")
+)
 print("answer=", response.message.content)
 print("service.offered_functions=", service.offered_functions)
 print("service.requests=", service.requests)
 # Outcome: the answer quotes the Linear Regression scores from Cell 2.2.
-# The model saw all 3 functions and made 2 requests.
+# The model saw all 6 functions and made 2 requests.
 
 # %% [markdown]
 # ## Cell 3.3: Read the conversation
 
 # %%
 # The thread holds every message exchanged with the model.
-messages = [message async for message in response.thread.get_messages()]
+messages = utils.run_async(utils.thread_messages(response.thread))
 display(utils.cell3_3_messages_frame(messages))
 # Outcome: the user question, the model's function call, the function
 # result returned by SK, and the final answer.
@@ -293,10 +305,12 @@ display(utils.cell3_3_messages_frame(messages))
 service = utils.ScriptedChatService(
     [["dataset_summary"], ["compare_models"], lambda history: "Done."]
 )
-run_result = await housing_agent.run_agent(
-    "Describe the data, then compare the models.",
-    service=service,
-    kernel=housing_kernel.create_kernel(plugin),
+run_result = utils.run_async(
+    housing_agent.run_agent(
+        "Describe the data, then compare the models.",
+        service=service,
+        kernel=housing_kernel.create_kernel(plugin),
+    )
 )
 print("run_result.trace.function_names=", run_result.trace.function_names)
 # Outcome: both functions ran, in the order the model requested them.
@@ -322,10 +336,12 @@ service = utils.ScriptedChatService(
         lambda history: "The dataset has 200 rows.",
     ]
 )
-run_result = await housing_agent.run_agent(
-    "How many rows?",
-    service=service,
-    kernel=housing_kernel.create_kernel(plugin),
+run_result = utils.run_async(
+    housing_agent.run_agent(
+        "How many rows?",
+        service=service,
+        kernel=housing_kernel.create_kernel(plugin),
+    )
 )
 display(utils.cell4_3_attempts_frame(run_result.trace))
 # Outcome: SK rejected the first call before running it and told the model
@@ -387,10 +403,12 @@ if RUN_LIVE:
     # Build the configured chat service and check that it can be reached.
     live_config = housing_llm.load_llm_config()
     if utils.cell5_4_is_llm_available(live_config):
-        live_result = await housing_agent.run_agent(
-            "Which model performs better on the test set?",
-            service=housing_llm.create_chat_service(live_config),
-            kernel=housing_kernel.create_kernel(plugin),
+        live_result = utils.run_async(
+            housing_agent.run_agent(
+                "Which model performs better on the test set?",
+                service=housing_llm.create_chat_service(live_config),
+                kernel=housing_kernel.create_kernel(plugin),
+            )
         )
         print("answer=", live_result.answer)
         print(live_result.trace.format())

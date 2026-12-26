@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "job_name": "iso.A7i",
+  "config": "A7i",
+  "config_file": "experiments/followup_isolation/A7i.json",
+  "task": "experiments/followup_isolation/task/net_check",
+  "started_utc": "2026-12-13T22:45:10Z",
+  "harbor_args": [
+    "run",
+    "-p",
+    "experiments/followup_isolation/task/net_check",
+    "-a",
+    "opencode",
+    "-m",
+    "ollama/qwen3:8b",
+    "--base-url",
+    "http://host.docker.internal:11436/v1",
+    "--ak",
+    "version=1.19.6",
+    "--ak",
+    "disable_web_search=true",
+    "--ak",
+    "opencode_config={\"model\":\"ollama/qwen3:8b\",\"small_model\":\"ollama/qwen3:8b\",\"enabled_providers\":[\"ollama\"],\"autoupdate\":false,\"share\":\"disabled\",\"provider\":{\"ollama\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Project Ollama through the record-only proxy\",\"options\":{\"baseURL\":\"http://host.docker.internal:11436/v1\"},\"models\":{\"qwen3:8b\":{\"name\":\"qwen3:8b\",\"tool_call\":true,\"reasoning\":false,\"temperature\":false,\"limit\":{\"context\":8192,\"output\":2048},\"options\":{\"reasoningEffort\":\"none\"}}}}}}",
+    "--ak",
+    "skip_install=true",
+    "--ae",
+    "OPENCODE_DISABLE_AUTOUPDATE=1",
+    "--ae",
+    "OPENCODE_DISABLE_MODELS_FETCH=1",
+    "--ae",
+    "OPENCODE_DISABLE_DEFAULT_PLUGINS=1",
+    "--ae",
+    "OPENCODE_DISABLE_LSP_DOWNLOAD=1",
+    "-n",
+    "1"
+  ],
+  "server_version": "netcheck-stub-not-a-model",
+  "launcher_rc": 0,
+  "wall_s": 39.7,
+  "capped": {
+    "harbor_rc": 0,
+    "label": null,
+    "label_reasons": [],
+    "is_interrupted": false
+  },
+  "job": {
+    "n_trials": 1,
+    "trial_name": "net_check__ANpVjmB",
+    "agent_name": "opencode",
+    "agent_version_recorded": "1.19.6",
+    "model_info": {
+      "name": "qwen3:8b",
+      "provider": "ollama"
+    },
+    "agent_result": {
+      "n_input_tokens": 2,
+      "n_output_tokens": 2,
+      "cost_usd": null
+    },
+    "times_s": {
+      "environment_setup": 2.4,
+      "agent_setup": 0.5,
+      "agent_execution": 22.8,
+      "verifier": 5.7
+    },
+    "trial_s": 33.7,
+    "rewards": {
+      "reward": 0,
+      "t1": 0,
+      "t2": 0,
+      "t3": 0,
+      "t4": 0
+    },
+    "tests": [
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T1",
+        "tag": "submission",
+        "outcome": "failed"
+      },
+      {
+        "group": "T2",
+        "tag": "format",
+        "outcome": "failed"
+      },
+      {
+        "group": "T3",
+        "tag": "numeric",
+        "outcome": "failed"
+      },
+      {
+        "group": "T4",
+        "tag": "execution",
+        "outcome": "failed"
+      }
+    ],
+    "artifacts": [
+      {
+        "source": "/logs/artifacts",
+        "status": "ok"
+      },
+      {
+        "source": "/app/solution",
+        "status": "ok"
+      },
+      {
+        "source": "/app/output",
+        "status": "ok"
+      }
+    ],
+    "files": [
+      {
+        "path": "/app/output/netcheck.txt",
+        "bytes": 5484
+      }
+    ],
+    "exception_type": null,
+    "exception_message": null
+  },
+  "installed_version": "opencode 1.19.6\nnode v22.24.0",
+  "agent_env": {
+    "names": [
+      "GPG_KEY",
+      "HOME",
+      "HOSTNAME",
+      "LANG",
+      "NVM_BIN",
+      "NVM_CD_FLAGS",
+      "NVM_DIR",
+      "NVM_INC",
+      "OPENCODE_DISABLE_AUTOUPDATE",
+      "OPENCODE_DISABLE_DEFAULT_PLUGINS",
+      "OPENCODE_DISABLE_LSP_DOWNLOAD",
+      "OPENCODE_DISABLE_MODELS_FETCH",
+      "OPENCODE_FAKE_VCS",
+      "PATH",
+      "PIP_DISABLE_PIP_VERSION_CHECK",
+      "PIP_NO_CACHE_DIR",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "SHLVL",
+      "XDG_DATA_HOME",
+      "XDG_STATE_HOME",
+      "_"
+    ],
+    "credentials": {
+      "GPG_KEY": "image_env"
+    },
+    "endpoints": {},
+    "is_clean": true,
+    "process": [
+      "opencode",
+      "qwen3:8b"
+    ]
+  },
+  "requests_log": "experiments/followup_isolation/iso.A7i.requests.jsonl",
+  "requests": {
+    "n_requests": 4,
+    "by_path_status": {
+      "GET /v1/models/qwen3:8b 200": 1,
+      "POST /v1/chat/completions 200": 3
+    },
+    "n_refused": 0,
+    "n_model_requests": 3,
+    "n_model_requests_ok": 3,
+    "n_with_authorization": 0,
+    "prompt_tokens_sum": 3,
+    "prompt_tokens_max": 1,
+    "completion_tokens_sum": 3,
+    "n_model_requests_without_usage": 0,
+    "stream_chunks_without_usage": 0,
+    "n_responses_with_thinking": 0,
+    "thinking_chars_sum": 0,
+    "n_tool_calls_in_responses": 1,
+    "model_time_s_sum": 0.0,
+    "model_time_s_max": 0.005,
+    "controls": {
+      "model": {
+        "qwen3:8b": 3
+      },
+      "reasoning_effort": {
+        "\"none\"": 3
+      },
+      "sampling_keys": {
+        "max_tokens": 3,
+        "tool_choice": 2
+      },
+      "think": {
+        "\"<absent>\"": 3
+      },
+      "user_agent": {
+        "opencode/1.19.6 ai-sdk/provider-utils/4.0.23 runtime/bun/1.4": 3
+      }
+    }
+  },
+  "thinking_state": "off",
+  "memory": {
+    "n_samples": 5,
+    "before": {
+      "free_share": 0.0187,
+      "reclaimable_share": 0.1528,
+      "ollama_ps": []
+    },
+    "after": {
+      "free_share": 0.0174,
+      "reclaimable_share": 0.1634,
+      "ollama_ps": []
+    },
+    "during_min_free_share": 0.0081,
+    "during_min_reclaimable_share": 0.1484,
+    "ollama_max_size": null,
+    "ollama_max_size_vram": null,
+    "ollama_context_length": [],
+    "agent_container_peak_mem": "404.2MiB / 2GiB",
+    "agent_container_peak_mem_perc": 19.74
+  },
+  "memory_samples": [
+    {
+      "t_s": 0.0,
+      "phase": "before",
+      "free_share": 0.0187,
+      "reclaimable_share": 0.1528,
+      "compressed_bytes": 6948012032,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 10.3,
+      "phase": "during",
+      "free_share": 0.0181,
+      "reclaimable_share": 0.1484,
+      "compressed_bytes": 7227424768,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "404.2MiB / 2GiB",
+        "MemPerc": "19.74%",
+        "CPUPerc": "110.47%"
+      }
+    },
+    {
+      "t_s": 22.1,
+      "phase": "during",
+      "free_share": 0.0149,
+      "reclaimable_share": 0.1493,
+      "compressed_bytes": 7152861184,
+      "ollama_ps": [],
+      "docker_agent": {
+        "MemUsage": "367.5MiB / 2GiB",
+        "MemPerc": "17.94%",
+        "CPUPerc": "1.78%"
+      }
+    },
+    {
+      "t_s": 33.2,
+      "phase": "during",
+      "free_share": 0.0081,
+      "reclaimable_share": 0.1603,
+      "compressed_bytes": 6856032256,
+      "ollama_ps": []
+    },
+    {
+      "t_s": 39.8,
+      "phase": "after",
+      "free_share": 0.0174,
+      "reclaimable_share": 0.1634,
+      "compressed_bytes": 6869893120,
+      "ollama_ps": []
+    }
+  ],
+  "containers_seen": [
+    "net_check__anpvjmb__env-main-1"
+  ],
+  "leftovers": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "agent_connections": {
+    "sample_s": 1.0,
+    "n_samples": 23,
+    "endpoints": {
+      "172.19.0.3:11436": {
+        "first_utc": "2026-12-13T22:45:21Z",
+        "states": [
+          "TIME_WAIT"
+        ],
+        "last_utc": "2026-12-13T22:45:43Z",
+        "name": "host.docker.internal"
+      }
+    }
+  },
+  "gates": {
+    "model_requests_local": true,
+    "no_key_or_hosted_endpoint": true,
+    "thinking": "off",
+    "version_recorded": true,
+    "graded": true
+  }
+}

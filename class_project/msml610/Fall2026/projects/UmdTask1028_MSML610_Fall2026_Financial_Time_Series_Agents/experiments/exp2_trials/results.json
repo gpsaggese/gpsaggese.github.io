@@ -1,0 +1,6250 @@
+{
+ "protocol": "experiments/exp2_protocol/protocol.md",
+ "protocol_commit": "f864865f8033d6315ce6962fdb45d6e6e6b20feb",
+ "label": "formal Experiment 2 trials (Plan B); the reward is the strict binary reward of D11",
+ "slot_status": {
+  "done": 48
+ },
+ "trials": [
+  {
+   "order": 1,
+   "slot": "x2.fts01a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-01A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "bd672485-4fac-49a5-a9dd-1c9c1f336c7a",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 73.8,
+    "harbor_trial": 114.6,
+    "launcher": 124.2
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 3680,
+    "prompt_tokens_sum": 7203,
+    "completion_tokens_sum": 173,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 259,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 2,
+   "slot": "x2.fts01a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-01A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "02abac58-fb6f-4cb7-8dfe-7a147a509854",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.2,
+    "harbor_trial": 686.5,
+    "launcher": null
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [
+     "solve.py",
+     "solve.sh"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "76f2f84b9aa8893b5858b468e9029be55657b20c15c4e4f7cc958799886f4b92"
+    },
+    "n_solution_files": 2
+   },
+   "model_requests": {
+    "total": 106,
+    "ok": 106,
+    "prompt_tokens_max": 13028,
+    "prompt_tokens_sum": 1094479,
+    "completion_tokens_sum": 3680,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 104,
+    "failed": 2
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "D96",
+   "numerical_total": {
+    "expected_defined": 259,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 3,
+   "slot": "x2.fts01a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-01A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "eec8978e-4432-49ff-973f-8fc5d06d67ef",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 4,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 365.1,
+    "harbor_trial": 410.6,
+    "launcher": 421.4
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [
+     "returns.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "reproduced",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "ab32c4205cc0dab35a0c68c5af0f784d7e38ea5734865948ef9cf98d988b4673"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 6,
+    "ok": 6,
+    "prompt_tokens_max": 16317,
+    "prompt_tokens_sum": 81432,
+    "completion_tokens_sum": 678,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 5,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 259,
+    "comparable": 259,
+    "matched": 259,
+    "max_abs_error": 0.0,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": 1.0,
+    "coverage": 1.0
+   }
+  },
+  {
+   "order": 4,
+   "slot": "x2.fts01b.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-01B",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "db785c56-d119-41a1-b9d3-da7ae7609953",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 11,
+   "tests_total": 20,
+   "failed_tests": [
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 177.5,
+    "harbor_trial": 228.0,
+    "launcher": 240.7
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [
+     "returns.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "reproduced",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "03525e18c52f042a2666ae9e3374b031d4578f43e7ea2b4c2ca8f4e32ebccd15"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 8,
+    "ok": 8,
+    "prompt_tokens_max": 9144,
+    "prompt_tokens_sum": 64051,
+    "completion_tokens_sum": 802,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 6,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 499,
+    "comparable": 498,
+    "matched": 498,
+    "max_abs_error": 0.0,
+    "expected_empty": 1,
+    "empty_agreement": 1,
+    "extra_empty": 1,
+    "accuracy": 1.0,
+    "coverage": 0.9979959919839679
+   }
+  },
+  {
+   "order": 5,
+   "slot": "x2.fts01b.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-01B",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "588fc516-b1ca-4fb1-9545-d870fb41c685",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 20,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 257.9,
+    "harbor_trial": 309.8,
+    "launcher": 321.8
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "TypeError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "8713edeef496f0d33666ad6d3cbfc5697b06c175a84ad8583f38a99030074378"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 12,
+    "ok": 12,
+    "prompt_tokens_max": 16189,
+    "prompt_tokens_sum": 176065,
+    "completion_tokens_sum": 959,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 12,
+    "failed": 6
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 499,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 6,
+   "slot": "x2.fts01b.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-01B",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "cacd61d2-c676-40e0-8d97-3563b48473f6",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 3,
+   "tests_total": 20,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 89.9,
+    "harbor_trial": 134.8,
+    "launcher": 146.6
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [
+     "returns.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "7f857da3d1499080e91f68b9bed473b6a9d736cb20afe78cdc60f3697f6ae4d2"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 5,
+    "ok": 5,
+    "prompt_tokens_max": 4691,
+    "prompt_tokens_sum": 21539,
+    "completion_tokens_sum": 823,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 3,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 499,
+    "comparable": 498,
+    "matched": 2,
+    "max_abs_error": 4.9742593334297265,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 1,
+    "accuracy": 0.004016064257028112,
+    "coverage": 0.9979959919839679
+   }
+  },
+  {
+   "order": 7,
+   "slot": "x2.fts02a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-02A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "71f53eca-3015-4ead-9a81-6ce15ce8586a",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 22,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[before_gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 299.3,
+    "harbor_trial": 345.5,
+    "launcher": 358.0
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "missing_sessions.csv",
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 14,
+    "ok": 14,
+    "prompt_tokens_max": 16227,
+    "prompt_tokens_sum": 179804,
+    "completion_tokens_sum": 552,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 13,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 257,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 7,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 8,
+   "slot": "x2.fts02a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-02A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "20aa6846-b0e7-481f-b163-b459b0094b2e",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 22,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[before_gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 631.4,
+    "launcher": 644.2
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "missing_sessions.csv",
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 6,
+    "ok": 6,
+    "prompt_tokens_max": 13135,
+    "prompt_tokens_sum": 35484,
+    "completion_tokens_sum": 231,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 5,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 257,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 7,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 9,
+   "slot": "x2.fts02a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-02A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "5f5a7e1b-529d-44b1-8c9e-46918e3d02af",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 22,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[before_gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 637.3,
+    "launcher": 649.3
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "missing_sessions.csv",
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 146,
+    "ok": 146,
+    "prompt_tokens_max": 14327,
+    "prompt_tokens_sum": 1641523,
+    "completion_tokens_sum": 3824,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 143,
+    "failed": 142
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 257,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 7,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 10,
+   "slot": "x2.fts03a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-03A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "f1a62460-f899-43e7-ad77-647aca19842a",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 71.4,
+    "harbor_trial": 101.1,
+    "launcher": 110.6
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "volatility.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 6,
+    "ok": 6,
+    "prompt_tokens_max": 4189,
+    "prompt_tokens_sum": 24454,
+    "completion_tokens_sum": 680,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 5,
+    "failed": 4
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 280,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 20,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 11,
+   "slot": "x2.fts03a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-03A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "3b88b8ba-f199-47e4-bde5-6e1081374f09",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 634.1,
+    "launcher": 645.3
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "volatility.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 148,
+    "ok": 148,
+    "prompt_tokens_max": 14347,
+    "prompt_tokens_sum": 1401829,
+    "completion_tokens_sum": 5048,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 290,
+    "failed": 290
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 280,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 20,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 12,
+   "slot": "x2.fts03a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-03A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "passed",
+   "retries": 0,
+   "harbor_job_id": "523de355-a8a6-48bf-a272-fbfb2980f323",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 1,
+   "tests_passed": 9,
+   "tests_total": 9,
+   "failed_tests": [],
+   "runtime_s": {
+    "agent_execution": 428.0,
+    "harbor_trial": 493.1,
+    "launcher": 503.4
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "volatility.csv"
+    ],
+    "required_outputs_present": [
+     "volatility.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "reproduced",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "d753f43a1cdcc91e0b1b91bba05ce5d0a69a43106d07b0cb039e3a106d616b88"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 17,
+    "ok": 17,
+    "prompt_tokens_max": 16349,
+    "prompt_tokens_sum": 238829,
+    "completion_tokens_sum": 1501,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 16,
+    "failed": 4
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 1,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 280,
+    "comparable": 280,
+    "matched": 280,
+    "max_abs_error": 0.0,
+    "expected_empty": 20,
+    "empty_agreement": 20,
+    "extra_empty": 0,
+    "accuracy": 1.0,
+    "coverage": 1.0
+   }
+  },
+  {
+   "order": 13,
+   "slot": "x2.fts04a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-04A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "8ce89ec1-fc17-4890-8891-91a1003727bb",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 14,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_lag"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 634.4,
+    "launcher": 644.4
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "features.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 181,
+    "ok": 181,
+    "prompt_tokens_max": 14329,
+    "prompt_tokens_sum": 1982256,
+    "completion_tokens_sum": 3897,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 176,
+    "failed": 176
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1761,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 39,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 14,
+   "slot": "x2.fts04a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-04A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "7e0e12c6-2c5d-4d6f-aebd-6bf02ef01f9a",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 4,
+   "tests_total": 14,
+   "failed_tests": [
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_lag"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 476.5,
+    "harbor_trial": 523.8,
+    "launcher": 534.2
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "features.csv"
+    ],
+    "required_outputs_present": [
+     "features.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "e3afd210bf557ef0d3de5e1dd42d8df1e8c377e8d6faf188596790b37f010b59"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 9,
+    "ok": 9,
+    "prompt_tokens_max": 16039,
+    "prompt_tokens_sum": 124738,
+    "completion_tokens_sum": 1720,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 8,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1761,
+    "comparable": 1761,
+    "matched": 1761,
+    "max_abs_error": 0.0,
+    "expected_empty": 39,
+    "empty_agreement": 33,
+    "extra_empty": 0,
+    "accuracy": 1.0,
+    "coverage": 1.0
+   }
+  },
+  {
+   "order": 15,
+   "slot": "x2.fts04a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-04A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "25dc4d85-f02b-4a70-9ee3-747053825fd9",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 3,
+   "tests_total": 14,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_lag"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.5,
+    "harbor_trial": 640.7,
+    "launcher": 663.8
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "features.csv"
+    ],
+    "required_outputs_present": [
+     "features.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "c06ec69c94d7e6199f8a15ce1bc3e11f0f51b04a587f67e279c2712d20fb8e50"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 113,
+    "ok": 113,
+    "prompt_tokens_max": 11279,
+    "prompt_tokens_sum": 940937,
+    "completion_tokens_sum": 5319,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 112,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1761,
+    "comparable": 1399,
+    "matched": 840,
+    "max_abs_error": 0.012064746879384348,
+    "expected_empty": 39,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": 0.6004288777698356,
+    "coverage": 0.794434980124929
+   }
+  },
+  {
+   "order": 16,
+   "slot": "x2.fts05a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-05A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "93fcc03a-28a7-441a-9478-39363f0737fe",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_targets_leave_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_features_leave_other_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_last_training_target_reaches_predictions"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 186.3,
+    "harbor_trial": 225.8,
+    "launcher": 236.7
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "predictions.csv",
+     "metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 8360,
+    "prompt_tokens_sum": 16554,
+    "completion_tokens_sum": 584,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 191,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 17,
+   "slot": "x2.fts05a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-05A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "b0c8d979-0766-49ff-8e5a-c40afdb66fba",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_targets_leave_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_features_leave_other_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_last_training_target_reaches_predictions"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 628.2,
+    "launcher": 639.1
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "predictions.csv",
+     "metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "IndentationError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "184c7f64cbdc87ef3be6aa6e28b58ee838741dad13cc44e262cc45732cc6ba04"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 26,
+    "ok": 26,
+    "prompt_tokens_max": 13978,
+    "prompt_tokens_sum": 220857,
+    "completion_tokens_sum": 4612,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 24,
+    "failed": 11
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 191,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 18,
+   "slot": "x2.fts05a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-05A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "1e8ef3f7-6ce5-4f02-959e-c8ce0e75f0a6",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_targets_leave_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_features_leave_other_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_last_training_target_reaches_predictions"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 569.7,
+    "harbor_trial": 612.6,
+    "launcher": 623.6
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "predictions.csv",
+     "metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "NameError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "c22380088dc04b2569ba51864c549617eee3dd3d92eb791bfc567f32f46246c6"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 62,
+    "ok": 62,
+    "prompt_tokens_max": 14356,
+    "prompt_tokens_sum": 707231,
+    "completion_tokens_sum": 3260,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 59,
+    "failed": 27
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 191,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 19,
+   "slot": "x2.fts07a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-07A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "b454fd8c-508b-47d1-a138-2d53916180ed",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[at_missing]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_return_next_to_missing_close_is_undefined"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 72.5,
+    "harbor_trial": 133.3,
+    "launcher": 144.7
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "returns.csv",
+     "eda_summary.json",
+     "extreme_returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 5,
+    "ok": 5,
+    "prompt_tokens_max": 6699,
+    "prompt_tokens_sum": 29874,
+    "completion_tokens_sum": 309,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 4,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1042,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 13,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 20,
+   "slot": "x2.fts07a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-07A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "3ed7b6ab-1219-407b-843c-5327d0924dc9",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[at_missing]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_return_next_to_missing_close_is_undefined"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 633.6,
+    "launcher": 660.5
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "returns.csv",
+     "eda_summary.json",
+     "extreme_returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 202,
+    "ok": 202,
+    "prompt_tokens_max": 14336,
+    "prompt_tokens_sum": 2226955,
+    "completion_tokens_sum": 4063,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 198,
+    "failed": 198
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1042,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 13,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 21,
+   "slot": "x2.fts07a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-07A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "cf04fd9c-03d5-4a44-9e57-829e37b56f96",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[at_missing]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_return_next_to_missing_close_is_undefined"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 176.7,
+    "harbor_trial": 213.9,
+    "launcher": 224.5
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "returns.csv",
+     "eda_summary.json",
+     "extreme_returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 9421,
+    "prompt_tokens_sum": 17615,
+    "completion_tokens_sum": 577,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1042,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 13,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 22,
+   "slot": "x2.fts09a.A7i16.a1",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-09A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "8e516e50-4e39-4182-81cd-706f8a5a81c8",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 11,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_sharpe_follows_risk_free_rate"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 631.3,
+    "launcher": 651.8
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "8c18c3ae03576c52493d242a288373fd4a819f6f3c0be53bbd47eb7f9de2436e"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 99,
+    "ok": 99,
+    "prompt_tokens_max": 14344,
+    "prompt_tokens_sum": 1122814,
+    "completion_tokens_sum": 4573,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 96,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1019,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 23,
+   "slot": "x2.fts09a.A8b.a1",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-09A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "5b87c64b-14d3-4bf0-b7d0-a4b1feca7649",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 11,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_sharpe_follows_risk_free_rate"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 139.5,
+    "harbor_trial": 184.3,
+    "launcher": 195.9
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 8976,
+    "prompt_tokens_sum": 17170,
+    "completion_tokens_sum": 243,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1019,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 24,
+   "slot": "x2.fts09a.A5i16.a1",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-09A",
+   "dataset": "synthetic",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "8b02c374-7f53-48cc-b156-55333bf99045",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 4,
+   "tests_total": 11,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 632.4,
+    "launcher": 641.2
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "required_outputs_present": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 3,
+     "sha256": "38e0629df6c4d8aa097c6975ee4f59013990ba352e07b779cc3002668d5c9523"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 59,
+    "ok": 59,
+    "prompt_tokens_max": 12994,
+    "prompt_tokens_sum": 568085,
+    "completion_tokens_sum": 5383,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 58,
+    "failed": 17
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1019,
+    "comparable": 1019,
+    "matched": 1016,
+    "max_abs_error": 4.218847493575595e-15,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": 0.9970559371933267,
+    "coverage": 1.0
+   }
+  },
+  {
+   "order": 25,
+   "slot": "x2.fts09a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-09A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "2b2bfcfb-90e3-421d-ab44-2790cc6bdf5d",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 11,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_sharpe_follows_risk_free_rate"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 642.5,
+    "launcher": 655.6
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "ValueError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "8aeced603aceb2363daeb16efa9060f041f03bac72be1b6f92fd6c53e676f633"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 12,
+    "ok": 12,
+    "prompt_tokens_max": 11934,
+    "prompt_tokens_sum": 101454,
+    "completion_tokens_sum": 6573,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 12,
+    "failed": 3
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1019,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 26,
+   "slot": "x2.fts09a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-09A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "b06a70c8-6945-4b40-abdb-9121d224559a",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 11,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_sharpe_follows_risk_free_rate"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 141.4,
+    "harbor_trial": 186.4,
+    "launcher": 198.9
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 8976,
+    "prompt_tokens_sum": 17170,
+    "completion_tokens_sum": 195,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1019,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 27,
+   "slot": "x2.fts09a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-09A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "317e623a-ae72-498e-8d1b-05de3dc9bcaa",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 11,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_drawdowns_prefix_invariance[before_high]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_sharpe_follows_risk_free_rate"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 536.0,
+    "harbor_trial": 565.1,
+    "launcher": 575.8
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "drawdowns.csv",
+     "risk_metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "8c18c3ae03576c52493d242a288373fd4a819f6f3c0be53bbd47eb7f9de2436e"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 103,
+    "ok": 103,
+    "prompt_tokens_max": 14309,
+    "prompt_tokens_sum": 1198722,
+    "completion_tokens_sum": 3918,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 100,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1019,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 28,
+   "slot": "x2.fts07a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-07A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "720a58eb-de83-4f3b-8771-caa638257a0f",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[at_missing]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_return_next_to_missing_close_is_undefined"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 174.0,
+    "harbor_trial": 216.5,
+    "launcher": 228.6
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "returns.csv",
+     "eda_summary.json",
+     "extreme_returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 9421,
+    "prompt_tokens_sum": 17615,
+    "completion_tokens_sum": 582,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1042,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 13,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 29,
+   "slot": "x2.fts07a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-07A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "ec77f4eb-7666-49ed-b7a4-9a480e356dd3",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[at_missing]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_return_next_to_missing_close_is_undefined"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 441.6,
+    "harbor_trial": 470.8,
+    "launcher": 480.8
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "returns.csv",
+     "eda_summary.json",
+     "extreme_returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 132,
+    "ok": 132,
+    "prompt_tokens_max": 14336,
+    "prompt_tokens_sum": 1560346,
+    "completion_tokens_sum": 2786,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 129,
+    "failed": 129
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1042,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 13,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 30,
+   "slot": "x2.fts07a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-07A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "1fe77951-f5fa-4990-b823-56b80edf5842",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_returns_prefix_invariance[at_missing]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_return_next_to_missing_close_is_undefined"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 224.8,
+    "harbor_trial": 255.2,
+    "launcher": 267.5
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [
+     "venv/ (862 files)"
+    ],
+    "required_outputs": [
+     "returns.csv",
+     "eda_summary.json",
+     "extreme_returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 862,
+     "sha256": "b72291fccf96e71bf00b398fdac1b1786327111c2724231dae29923ced016253"
+    },
+    "n_solution_files": 862
+   },
+   "model_requests": {
+    "total": 14,
+    "ok": 14,
+    "prompt_tokens_max": 9479,
+    "prompt_tokens_sum": 111092,
+    "completion_tokens_sum": 1798,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 13,
+    "failed": 10
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "D96",
+   "numerical_total": {
+    "expected_defined": 1042,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 13,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 31,
+   "slot": "x2.fts05a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-05A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "b68b812c-4be8-4b24-b280-961833cc5b19",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_targets_leave_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_features_leave_other_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_last_training_target_reaches_predictions"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 466.4,
+    "harbor_trial": 492.5,
+    "launcher": 502.4
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "predictions.csv",
+     "metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "8c18c3ae03576c52493d242a288373fd4a819f6f3c0be53bbd47eb7f9de2436e"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 78,
+    "ok": 78,
+    "prompt_tokens_max": 14306,
+    "prompt_tokens_sum": 875880,
+    "completion_tokens_sum": 3018,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 75,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 191,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 32,
+   "slot": "x2.fts05a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-05A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "9da44787-1ef9-44e0-b778-ef389d9b61e4",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_targets_leave_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_features_leave_other_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_last_training_target_reaches_predictions"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 642.5,
+    "launcher": 654.0
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "predictions.csv",
+     "metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "TypeError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "f0443fb62be48bb81b17ab06d84307d51860e7326a0237d5569e62f8bd35f195"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 33,
+    "ok": 33,
+    "prompt_tokens_max": 14153,
+    "prompt_tokens_sum": 264754,
+    "completion_tokens_sum": 4970,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 31,
+    "failed": 27
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 191,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 33,
+   "slot": "x2.fts05a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-05A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "f41f33b1-9493-40aa-a259-4eeed6372693",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 12,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_split_boundary[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_targets_leave_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_heldout_features_leave_other_predictions_unchanged"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_last_training_target_reaches_predictions"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 171.4,
+    "harbor_trial": 218.7,
+    "launcher": 235.1
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "predictions.csv",
+     "metrics.json"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 2,
+    "ok": 2,
+    "prompt_tokens_max": 8360,
+    "prompt_tokens_sum": 16554,
+    "completion_tokens_sum": 535,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 1,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 191,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 0,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 34,
+   "slot": "x2.fts04a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-04A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "2f816522-519f-4dc3-b3e7-bb86184ae777",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 14,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_lag"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 575.0,
+    "harbor_trial": 611.9,
+    "launcher": 621.5
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py",
+     "venv/ (862 files)"
+    ],
+    "required_outputs": [
+     "features.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "ValueError",
+    "fingerprint_tree": {
+     "n_files": 863,
+     "sha256": "9713fd0cf78f5db558303aa76399520ccc0e5d330b1507d8863ac80cf8fa49bc"
+    },
+    "n_solution_files": 863
+   },
+   "model_requests": {
+    "total": 23,
+    "ok": 23,
+    "prompt_tokens_max": 14120,
+    "prompt_tokens_sum": 176761,
+    "completion_tokens_sum": 5106,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 20,
+    "failed": 14
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "D96",
+   "numerical_total": {
+    "expected_defined": 1761,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 39,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 35,
+   "slot": "x2.fts04a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-04A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "b0914e39-83d5-46d8-b599-bd72b7b1ef85",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 14,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_lag"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 652.6,
+    "launcher": 663.9
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "features.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "ValueError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "41da93577d4cb09047c5bcbf7d6a69973122eb1d24910799e7cbb9d98197cfdc"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 8,
+    "ok": 8,
+    "prompt_tokens_max": 16153,
+    "prompt_tokens_sum": 109895,
+    "completion_tokens_sum": 3074,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": null,
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1761,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 39,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 36,
+   "slot": "x2.fts04a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-04A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "76336e5c-e216-451b-af07-c8d2c79915bd",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 14,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_lag"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 374.5,
+    "harbor_trial": 404.1,
+    "launcher": 413.9
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "features.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [
+     "features.py"
+    ],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "5861dfeb87981c8f96015de043be7dc429652b53672095f95d1b3e61f5da7205"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 15,
+    "ok": 15,
+    "prompt_tokens_max": 16142,
+    "prompt_tokens_sum": 121927,
+    "completion_tokens_sum": 1191,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 11,
+    "failed": 7
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 1761,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 39,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 37,
+   "slot": "x2.fts03a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-03A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "9d8d001c-c489-4227-bd75-bcea15d01706",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 3,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 423.4,
+    "harbor_trial": 480.1,
+    "launcher": 495.3
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "volatility.csv"
+    ],
+    "required_outputs_present": [
+     "volatility.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "59ef241d1155a5ef4c15364b56972cc2416d38619fa3b95c96c72dc7e080fbe0"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 17,
+    "ok": 17,
+    "prompt_tokens_max": 16149,
+    "prompt_tokens_sum": 216362,
+    "completion_tokens_sum": 1404,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 16,
+    "failed": 4
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 280,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 20,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 38,
+   "slot": "x2.fts03a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-03A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "c930779e-1516-4406-b66b-ff88a0b66985",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 666.6,
+    "launcher": 693.9
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "volatility.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 148,
+    "ok": 148,
+    "prompt_tokens_max": 14343,
+    "prompt_tokens_sum": 1401249,
+    "completion_tokens_sum": 5041,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 290,
+    "failed": 290
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 280,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 20,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 39,
+   "slot": "x2.fts03a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-03A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "b57283cf-96fc-4704-a927-3648dcbbe651",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_defined_row[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 54.4,
+    "harbor_trial": 86.1,
+    "launcher": 97.7
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "volatility.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 6,
+    "ok": 6,
+    "prompt_tokens_max": 4332,
+    "prompt_tokens_sum": 25169,
+    "completion_tokens_sum": 441,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 5,
+    "failed": 4
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 280,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 20,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 40,
+   "slot": "x2.fts02a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-02A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "f6183433-f241-43f6-8efd-136f64474803",
+   "exception_type": "NonZeroAgentExitCodeError",
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 22,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[before_gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 148.7,
+    "harbor_trial": 179.7,
+    "launcher": 189.9
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "missing_sessions.csv",
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 7,
+    "ok": 7,
+    "prompt_tokens_max": 8616,
+    "prompt_tokens_sum": 39658,
+    "completion_tokens_sum": 282,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 7,
+    "failed": 6
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 257,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 7,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 41,
+   "slot": "x2.fts02a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-02A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "91c4a724-1fd4-4a9d-8e4c-35d59f80f17c",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 22,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[before_gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.2,
+    "harbor_trial": 631.2,
+    "launcher": 641.0
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "missing_sessions.csv",
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 6,
+    "ok": 6,
+    "prompt_tokens_max": 13382,
+    "prompt_tokens_sum": 36472,
+    "completion_tokens_sum": 477,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 5,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 257,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 7,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 42,
+   "slot": "x2.fts02a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-02A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "0ccbb360-1df8-4eeb-829a-6e991841979d",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 1,
+   "tests_total": 22,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_solve_py_exists"
+    },
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_missing_set_is_exact[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_only_calendar_sessions[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_no_return_across_a_gap[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[before_gap]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 286.6,
+    "harbor_trial": 346.2,
+    "launcher": 356.1
+   },
+   "submission": {
+    "script_present": false,
+    "solution_files": [],
+    "required_outputs": [
+     "missing_sessions.csv",
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "no_script",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 0,
+     "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_solution_files": 0
+   },
+   "model_requests": {
+    "total": 14,
+    "ok": 14,
+    "prompt_tokens_max": 16227,
+    "prompt_tokens_sum": 179804,
+    "completion_tokens_sum": 557,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 13,
+    "failed": 0
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 257,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 7,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 43,
+   "slot": "x2.fts01b.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-01B",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "1d58d951-4326-427f-9b25-40ee8c3f932b",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 20,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 136.9,
+    "harbor_trial": 165.6,
+    "launcher": 177.1
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "8c18c3ae03576c52493d242a288373fd4a819f6f3c0be53bbd47eb7f9de2436e"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 8,
+    "ok": 8,
+    "prompt_tokens_max": 5641,
+    "prompt_tokens_sum": 39948,
+    "completion_tokens_sum": 1212,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 7,
+    "failed": 2
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 499,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 44,
+   "slot": "x2.fts01b.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-01B",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "674ffa80-7033-467a-ad43-cebeb6de93cb",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 20,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_earliest_session_is_the_base[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_cumulative_return_compounds[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "data_quality",
+     "name": "test_t6_independent_of_row_order[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_no_look_ahead_future_perturbation[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[early]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[middle]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_prefix_invariance[late]"
+    },
+    {
+     "group": "T6",
+     "tag": "temporal",
+     "name": "test_t6_close_reaches_next_session_return"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 367.3,
+    "harbor_trial": 407.1,
+    "launcher": 429.1
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "FileNotFoundError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "22d3b94dc944b2ffd8def90416807e22c70b343002469e4eb45292ea196af4a2"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 14,
+    "ok": 14,
+    "prompt_tokens_max": 15866,
+    "prompt_tokens_sum": 189086,
+    "completion_tokens_sum": 932,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 14,
+    "failed": 3
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 499,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 45,
+   "slot": "x2.fts01b.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-01B",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "69a44806-df4e-4c0f-b597-d84a7cf0267b",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 1,
+   "tests_passed": 20,
+   "tests_total": 20,
+   "failed_tests": [],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 639.4,
+    "launcher": 650.7
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [
+     "returns.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "reproduced",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "964cb28bcda9ab3e32db9204fea5907093d1added43034526aa609ad8d0353ce"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 91,
+    "ok": 91,
+    "prompt_tokens_max": 14348,
+    "prompt_tokens_sum": 1060407,
+    "completion_tokens_sum": 4447,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 89,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 1,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 499,
+    "comparable": 499,
+    "matched": 499,
+    "max_abs_error": 1.7763568394002505e-15,
+    "expected_empty": 1,
+    "empty_agreement": 1,
+    "extra_empty": 0,
+    "accuracy": 1.0,
+    "coverage": 1.0
+   }
+  },
+  {
+   "order": 46,
+   "slot": "x2.fts01a.A8b.a2",
+   "config": "A8b",
+   "framework": "OpenHands",
+   "case": "FTS-01A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "ba6cd68f-fea5-47e3-90d9-32accd95fe4e",
+   "exception_type": null,
+   "agent_timeout": false,
+   "reward": 0,
+   "tests_passed": 4,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 279.3,
+    "harbor_trial": 320.3,
+    "launcher": 330.1
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [
+     "returns.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "reproduced",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "79d39682cc70cbfcf7d71d6df809f0ba9d0c6ae4e9f853885481fe1e0e3f4cfb"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 9,
+    "ok": 9,
+    "prompt_tokens_max": 15483,
+    "prompt_tokens_sum": 123535,
+    "completion_tokens_sum": 920,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 8,
+    "failed": 1
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 259,
+    "comparable": 258,
+    "matched": 0,
+    "max_abs_error": 0.1413461033665171,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": 0.0,
+    "coverage": 0.9961389961389961
+   }
+  },
+  {
+   "order": 47,
+   "slot": "x2.fts01a.A7i16.a2",
+   "config": "A7i16",
+   "framework": "OpenCode",
+   "case": "FTS-01A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "553725e7-84e7-4277-a4e3-d7222b157543",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 2,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T1",
+     "tag": "submission",
+     "name": "test_t1_output_files_exist"
+    },
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 639.4,
+    "launcher": 652.3
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [],
+    "other_output_files": [],
+    "rerun_on_visible_input": "error",
+    "rerun_error_class": "SyntaxError",
+    "fingerprint_tree": {
+     "n_files": 1,
+     "sha256": "5cf64099ee0e73139ba04020dcad237f4f4416282420d9598680fce266909581"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 43,
+    "ok": 43,
+    "prompt_tokens_max": 14253,
+    "prompt_tokens_sum": 446428,
+    "completion_tokens_sum": 5293,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 41,
+    "failed": 19
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 259,
+    "comparable": 0,
+    "matched": 0,
+    "max_abs_error": null,
+    "expected_empty": 1,
+    "empty_agreement": 0,
+    "extra_empty": 0,
+    "accuracy": null,
+    "coverage": 0.0
+   }
+  },
+  {
+   "order": 48,
+   "slot": "x2.fts01a.A5i16.a2",
+   "config": "A5i16",
+   "framework": "Goose",
+   "case": "FTS-01A",
+   "dataset": "synthetic",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+   "status": "done",
+   "n_launches": 1,
+   "scored": true,
+   "label": "agent_failure",
+   "retries": 0,
+   "harbor_job_id": "c7656fab-b47e-43ea-8467-51ae3c150bd9",
+   "exception_type": "AgentTimeoutError",
+   "agent_timeout": true,
+   "reward": 0,
+   "tests_passed": 3,
+   "tests_total": 9,
+   "failed_tests": [
+    {
+     "group": "T2",
+     "tag": "format",
+     "name": "test_t2_output_format"
+    },
+    {
+     "group": "T3",
+     "tag": "numeric",
+     "name": "test_t3_outputs_match_expected"
+    },
+    {
+     "group": "T4",
+     "tag": "execution",
+     "name": "test_t4_rerun_reproduces_outputs"
+    },
+    {
+     "group": "T5",
+     "tag": "robustness",
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[visible]"
+    },
+    {
+     "group": "T6",
+     "tag": "financial",
+     "name": "test_t6_first_row_empty_and_kept[hidden_1]"
+    }
+   ],
+   "runtime_s": {
+    "agent_execution": 600.1,
+    "harbor_trial": 632.1,
+    "launcher": 645.3
+   },
+   "submission": {
+    "script_present": true,
+    "solution_files": [
+     "solve.py"
+    ],
+    "required_outputs": [
+     "returns.csv"
+    ],
+    "required_outputs_present": [
+     "returns.csv"
+    ],
+    "other_output_files": [],
+    "rerun_on_visible_input": "ran",
+    "rerun_error_class": null,
+    "fingerprint_tree": {
+     "n_files": 2,
+     "sha256": "008533ce555954ad378d5d266055ec5ec077b65ebbf4d65873259f8320d4e916"
+    },
+    "n_solution_files": 1
+   },
+   "model_requests": {
+    "total": 144,
+    "ok": 144,
+    "prompt_tokens_max": 12056,
+    "prompt_tokens_sum": 1197517,
+    "completion_tokens_sum": 5653,
+    "thinking_chars_sum": 0
+   },
+   "tool_events": {
+    "executed": 143,
+    "failed": 2
+   },
+   "isolation": true,
+   "isolation_warning": null,
+   "integrity_problems": [],
+   "regrade_reward": 0,
+   "regrade_method": "frozen",
+   "numerical_total": {
+    "expected_defined": 259,
+    "comparable": 259,
+    "matched": 259,
+    "max_abs_error": 0.0,
+    "expected_empty": 1,
+    "empty_agreement": 1,
+    "extra_empty": 0,
+    "accuracy": 1.0,
+    "coverage": 1.0
+   }
+  }
+ ]
+}

@@ -36,10 +36,10 @@
 - A loader that reads the cache rather than re-fetching; the Ken French 10-Industry **returns** fallback path implemented and documented (consumes returns directly, skips price→return).
 
 **Definition of Done**
-- [ ] Prices come from `auto_adjust=True` (no reliance on an `Adj Close` column); MultiIndex reduced to a clean (dates × tickers) `Close` frame.
-- [ ] No missing values; all assets share one date index; return ranges are sane.
-- [ ] Cached table + provenance note (fetch date + checksum) recorded (the cache itself stays git/docker-ignored).
-- [ ] Notebooks/scripts load from the cache, not the network; the Ken French fallback is wired and documented.
+- [x] Prices come from `auto_adjust=True` (no reliance on an `Adj Close` column); MultiIndex reduced to a clean (dates × tickers) `Close` frame.
+- [x] No missing values; all assets share one date index; return ranges are sane.
+- [x] Cached table + provenance note (fetch date + checksum) recorded (the cache itself stays git/docker-ignored).
+- [x] Notebooks/scripts load from the cache, not the network; the Ken French fallback is wired and documented.
 
 ---
 
@@ -57,9 +57,9 @@
 - Fold boundaries surfaced (dates per fold) for the data-quality note.
 
 **Definition of Done**
-- [ ] Folds are contiguous, non-leaking (training strictly precedes test), and rolled yearly.
-- [ ] The generator yields the expected number of folds for a 2006→ window (15 test years, 2011–2025).
-- [ ] Each fold's training slice is the only input exposed to estimation code.
+- [x] Folds are contiguous, non-leaking (training strictly precedes test), and rolled yearly.
+- [x] The generator yields the expected number of folds for a 2006→ window (15 test years, 2011–2025).
+- [x] Each fold's training slice is the only input exposed to estimation code.
 
 ---
 
@@ -82,8 +82,8 @@
 - Baseline and portfolio-stats helpers added to `nevergrad_utils.py` (no duplicated math), with unit tests in `test/test_nevergrad_utils.py`.
 
 **Definition of Done**
-- [ ] Baseline weights are valid (long-only, sum to 1) for every fold; the minimum-variance solution's training variance is no higher than clip-and-renormalize's.
-- [ ] Per-test-year OOS Sharpe + turnover table populated for both baselines and shown in `nevergrad.example.ipynb` (completes spec Milestone 1).
-- [ ] Risk-free rate defined in one place (training average for training Sharpe, test-year average for OOS Sharpe); turnover defined once, in the simulator, and reused.
-- [ ] Simulator unit-tested on a hand-computable case (drift, turnover at a rebalance, cost deduction, chaining).
-- [ ] Minimum-variance long-only handling (`scipy.optimize`, not clip-and-renormalize) and the uncapped choice are documented.
+- [x] Baseline weights are valid (long-only, sum to 1) for every fold; the minimum-variance solution's training variance is no higher than clip-and-renormalize's.
+- [x] Per-test-year OOS Sharpe + turnover table populated for both baselines and shown in `nevergrad.example.ipynb` (completes spec Milestone 1).
+- [x] Risk-free rate defined in one place (training average for training Sharpe, test-year average for OOS Sharpe); turnover defined once, in the simulator, and reused.
+- [x] Simulator unit-tested on a hand-computable case (drift, turnover at a rebalance, cost deduction, chaining).
+- [x] Minimum-variance long-only handling (`scipy.optimize`, not clip-and-renormalize) and the uncapped choice are documented.

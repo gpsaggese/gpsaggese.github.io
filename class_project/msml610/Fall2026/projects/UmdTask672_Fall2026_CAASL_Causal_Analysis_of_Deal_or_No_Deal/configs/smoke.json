@@ -1,0 +1,10 @@
+{
+  "sample_policy": "baseline_v1",
+  "raw_path": "data/raw/zbw/deal-data.txt",
+  "seed": 42,
+  "output_dir": "outputs/smoke",
+  "stages": ["prepare", "evaluate"],
+  "tol": 0.000001,
+  "bootstrap_reps": 100,
+  "min_group_n": 20
+}

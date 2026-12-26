@@ -4,6 +4,8 @@
 
 **Read this first.** All gold labels are drafts, written by the same author as the system (Claude), from the same reading of the records. Until a teammate has reviewed them, results count as a **smoke test**. Sixteen questions also can't support claims about small differences between configs.
 
+The draft-label warning above applies to the original **development experiment (10 ADRs, 16 questions)**. The final 30-ADR index also supports a separate, frozen 20-question held-out experiment with 40 answer outputs graded by two human annotators. See [held-out results](../eval/heldout/RESULTS.md), [annotation evidence](../eval/heldout/ANNOTATION.md), and the [corpus summary](../eval/corpus_summary.json).
+
 ## Ablation ladder (`b0`–`b4`, `be1`–`be4`)
 
 Hybrid retrieval, chunking of code, and the prompt stay the same throughout.

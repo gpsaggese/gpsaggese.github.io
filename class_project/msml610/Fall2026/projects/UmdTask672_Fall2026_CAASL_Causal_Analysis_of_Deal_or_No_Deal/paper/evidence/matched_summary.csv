@@ -1,0 +1,2 @@
+n_eligible_decisions,n_matched_pairs,matched_loss_deal_rate,matched_nonloss_deal_rate,difference_loss_minus_nonloss,bootstrap_ci_lower_95,bootstrap_ci_upper_95,mean_matching_distance,fraction_loss_rows_matched,fraction_nonloss_rows_matched
+1845,414,0.13285024154589373,0.12560386473429952,0.007246376811594203,-0.052256365232660223,0.06799052252198805,0.33664810191184286,0.6458658346333853,0.3438538205980066

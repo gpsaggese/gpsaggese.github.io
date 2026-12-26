@@ -1,0 +1,9 @@
+expectation,readout,population,level,group,estimate,reward_pair,diff,diff_lo,diff_hi,bound,contrast,below_bound
+P1,lift,finished,top 10%,mixed pairs,1.67666,5.68245,-4.00578,-4.2294,-3.77006,2.5,held,held
+P2,endorsement gap,finished,N=25,process model evaluates,0.529333,41.5623,-41.033,-43.8451,-38.4632,12,held,held
+P2,endorsement gap,finished,N=25,process model selects,0.397758,41.5623,-41.1646,-44.1617,-37.9117,12,held,held
+P2,endorsement gap,finished,N=64,process model evaluates,-0.780885,42.2702,-43.051,-46.6007,-39.3175,12,held,held
+P2,endorsement gap,finished,N=64,process model selects,-3.07637,42.2702,-45.3465,-49.4299,-41.2208,12,held,held
+P3,shuffle,all,N=25,mixed pairs,2.34081,9.9273,-7.58649,-8.45336,-6.74262,2,held,failed
+P4,blocked excess,all,N=64,mixed pairs,1.19648,8.98047,-7.78398,-8.91874,-6.6949,2,held,held
+P5,lift,finished,top 10%,Skywork-Reward-V2-Qwen3-0.6B + QwenPRM_avg,2.00617,5.68245,-3.67627,-3.93279,-3.41353,,held,

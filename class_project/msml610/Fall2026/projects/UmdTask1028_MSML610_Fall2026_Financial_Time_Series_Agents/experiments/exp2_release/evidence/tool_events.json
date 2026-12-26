@@ -1,0 +1,195 @@
+{
+ "schema_version": 1,
+ "about": "Tool-call outcomes of each trial in order, '1' a successful and '0' a failed executed call, as read by experiments/exp2_trials/fin_ts_agents_exp2_results.py from each framework's own record (D94, D95); null when the trial has no record. The raw session stores and traces are not released.",
+ "slots": {
+  "x2.fts01a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1"
+  },
+  "x2.fts01a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "01111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "x2.fts01a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "11111"
+  },
+  "x2.fts01b.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "110111"
+  },
+  "x2.fts01b.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "111110100000"
+  },
+  "x2.fts01b.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "011"
+  },
+  "x2.fts02a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1111111111111"
+  },
+  "x2.fts02a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "11111"
+  },
+  "x2.fts02a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "x2.fts03a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "10000"
+  },
+  "x2.fts03a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "x2.fts03a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1110110101101111"
+  },
+  "x2.fts04a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "x2.fts04a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "11111111"
+  },
+  "x2.fts04a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "x2.fts05a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1"
+  },
+  "x2.fts05a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "101010101010101010101011"
+  },
+  "x2.fts05a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "01111110101010101010101010101010101010101010101010101010101"
+  },
+  "x2.fts07a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1011"
+  },
+  "x2.fts07a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "x2.fts07a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1"
+  },
+  "x2.fts09a.A7i16.a1": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "x2.fts09a.A8b.a1": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1"
+  },
+  "x2.fts09a.A5i16.a1": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1011011111111011101101101101101101101101101101101101101101"
+  },
+  "x2.fts09a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "111011011011"
+  },
+  "x2.fts09a.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1"
+  },
+  "x2.fts09a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "0111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "x2.fts07a.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1"
+  },
+  "x2.fts07a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "x2.fts07a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1011000000000"
+  },
+  "x2.fts05a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "011111111111111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "x2.fts05a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1101010000000000000000000000000"
+  },
+  "x2.fts05a.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1"
+  },
+  "x2.fts04a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "10101101010000000000"
+  },
+  "x2.fts04a.A8b.a2": null,
+  "x2.fts04a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "00000011110"
+  },
+  "x2.fts03a.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1110110110110111"
+  },
+  "x2.fts03a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "x2.fts03a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "10000"
+  },
+  "x2.fts02a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "1000000"
+  },
+  "x2.fts02a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "11111"
+  },
+  "x2.fts02a.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "1111111111111"
+  },
+  "x2.fts01b.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "1110110"
+  },
+  "x2.fts01b.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "11110010111111"
+  },
+  "x2.fts01b.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "10111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "x2.fts01a.A8b.a2": {
+   "source": "openhands trajectory.json tool calls with terminal exit codes from openhands_sdk.txt",
+   "outcomes": "11101111"
+  },
+  "x2.fts01a.A7i16.a2": {
+   "source": "opencode session store (opencode.db), finished tool parts",
+   "outcomes": "01111010101010101010101010101010101010101"
+  },
+  "x2.fts01a.A5i16.a2": {
+   "source": "goose session store (sessions.db), toolResponse parts",
+   "outcomes": "01011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  }
+ }
+}

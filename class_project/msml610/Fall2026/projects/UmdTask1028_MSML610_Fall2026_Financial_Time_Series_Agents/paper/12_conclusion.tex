@@ -1,0 +1,21 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Conclusion}
+\label{sec:conclusion}
+The main experiment evaluated three agent configurations on eight synthetic financial
+tasks. The following answers summarize what the observations support.
+
+\begin{itemize}
+\item \textbf{Task completion.} Two of 48 trials passed every mandatory check. Counting all timeouts as failures reduces this to one.
+\item \textbf{Task variation.} The only successes occurred on compounded returns and rolling volatility. Neither task was solved on both attempts by a single configuration.
+\item \textbf{Failure patterns.} In 44 of 46 failed trials, the main problem was a missing submission, a violation of the output requirements or incomplete work at the deadline. Only ten trials yielded comparable visible values.
+\item \textbf{Framework comparison.} OpenHands timed out less often in these runs. The observed strict pass counts provide little evidence for ranking the configurations.
+\item \textbf{Reliability.} Both attempts failed in 22 of 24 pairs. Each of the other two pairs had one success. Regrading the same submissions preserved every reward.
+\end{itemize}
+
+In this study, 80.45\% of comparable values matched the reference, but those
+comparisons covered only 21.1\% of expected values. A reader who saw the first
+percentage alone could easily overestimate how much of the work an analyst could use.
+Reporting both figures alongside the two successful trials makes clear where the evidence
+ends. For most failed submissions, the benchmark could establish that the requested
+analysis was incomplete, while the accuracy of the missing calculations remained unknown.

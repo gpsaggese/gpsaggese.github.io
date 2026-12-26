@@ -24,7 +24,7 @@ Here are the instructions for the class project.
   - Implement a research project based on the instructions
   - Create Jupyter notebooks to demo your project
   - Commit code to GitHub and contribute to an open-source repo
-  - Write a blog entry or paper for your project
+  - Write a paper and a blog entry for your project
   - Present your project in a video
 - You can pick a new project or continue a research idea that other students already
   started

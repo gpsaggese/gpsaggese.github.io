@@ -1,0 +1,2 @@
+image=fts-01a__46ethsk__env-main:latest image_id=sha256:883244b69a52ae642a4260066ddbb1a66fba20d72afb5a1427997c422bc54d39 layers=11 files=15154 forbidden_hashes=33 matches=0
+scan rc=0

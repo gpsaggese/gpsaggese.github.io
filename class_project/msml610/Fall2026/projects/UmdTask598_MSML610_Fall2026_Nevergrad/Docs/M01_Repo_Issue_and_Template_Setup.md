@@ -32,9 +32,9 @@
 - Issue assignment confirmed on the `gpsaggese.github.io` issues tracker — or, if the Assignees field 403s under pull-only access, the documented fallback used (tag yourself as `Author:` in the body) and collaborator access requested (GOTCHAS §3).
 
 **Definition of Done**
-- [ ] Both repos forked and starred; forks visible under your account.
-- [ ] Container engine installed and a hello-world image runs.
-- [ ] Issue assignment confirmed (or the author-tag fallback used and access requested).
+- [x] Both repos forked and starred; forks visible under your account.
+- [x] Container engine installed and a hello-world image runs.
+- [x] Issue assignment confirmed (or the author-tag fallback used and access requested).
 
 ---
 
@@ -52,9 +52,9 @@
 - Issue assigned to yourself (or author-tagged per the fallback); issue number recorded for the branch name — **#598**.
 
 **Definition of Done**
-- [ ] Term label (`Fall2026`) and course path confirmed with TA/instructor.
-- [ ] Issue created with the project tag as its title and the spec/plan linked.
-- [ ] Issue self-assigned (or author-tagged); issue number recorded (#598).
+- [x] Term label (`Fall2026`) and course path confirmed with TA/instructor.
+- [x] Issue created with the project tag as its title and the spec/plan linked.
+- [x] Issue self-assigned (or author-tagged); issue number recorded (#598).
 
 ---
 
@@ -72,7 +72,7 @@
 - Initial commit of the untouched template on the branch.
 
 **Definition of Done**
-- [ ] Branch created off the latest `master` with the correct `UmdTask598_...` name.
-- [ ] Template present at the correct **lowercase** `msml610` path with all helper scripts and notebook templates.
-- [ ] Files live only under the project directory; nothing added to `master`.
-- [ ] Template committed to the branch as a clean starting point.
+- [x] Branch created off the latest `master` with the correct `UmdTask598_...` name.
+- [x] Template present at the correct **lowercase** `msml610` path with all helper scripts and notebook templates.
+- [x] Files live only under the project directory; nothing added to `master`.
+- [x] Template committed to the branch as a clean starting point.

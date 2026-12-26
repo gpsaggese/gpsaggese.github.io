@@ -129,6 +129,7 @@
 
 ### `D9` (Spend cap deferred)
 
+- **Status**: replaced by D40 for pilot traffic
 - **Decision**: no gateway-side spend cap yet; the OpenRouter key's credit limit is
   the cap
 - **Why**: costs are tiny (220-call spike: $0.0026); the key limit is a hard stop
@@ -238,6 +239,18 @@
 - **Why**: Streamlit is the fastest path to a dashboard; replace it later
 - **Status**: proposed
 
+### `D37` (A static market page served by the order API)
+
+- **Decision**: the market page is plain HTML, CSS, and JavaScript served by the
+  order API, with no build step and no framework
+- **Why**: it adds no dependency and no container to the Compose stack, and the
+  browser calls the same API as any other client
+- **Alternatives**: Streamlit
+  ([`D21`](#d21-stack-python-311-fastapi-postgres-streamlit-formerly-prd-d12)): a
+  fourth service and a new dependency, and forms that rerun the whole script; it
+  stays an option for the operator dashboard
+- **Status**: proposed to GP (question 2 of `idea.md`)
+
 ## Market Scenario Families (PR_M11)
 
 ### `D15` (Seeded Named Families With Guaranteed Regimes)
@@ -336,6 +349,56 @@
   which doesn't fit
 - **Alternatives**: the `random() < 0.9` coin flip of `mock_fulfill()`
 - **Status**: planned as `04-plan.md` T3.3 (`PR_M8`, redesigned); not built yet
+
+### `D38` (Reserve a buyer task before provider I/O)
+
+- **Decision**: the first admitted buyer request activates a PENDING contract and
+  initializes its measurement window. Each admitted attempt increments
+  `buyer_tasks_started` atomically, including provider failures. Internal canaries
+  use a separate path.
+- **Why**: completed-request counts cannot prevent simultaneous requests from
+  exceeding contracted capacity. The database commits admission before provider
+  I/O, so no lock is held across a network request.
+- **Alternatives**: count only successful calls or lock the contract for the entire
+  provider call.
+- **Status**: proposed for MVP review. Refund and crash reconciliation remain
+  separate policy decisions.
+
+### `D39` (Enable Contract QoS Explicitly)
+
+- **Decision**: run the probe/checker worker inside the gateway only when
+  monitoring mode is enabled. Demo mode uses the fake provider and a dedicated
+  scripted bank. Live mode requires one completed calibration with at least 150
+  active canaries for the configured model.
+- **Why**: reuse one provider and fault registry and avoid unapproved paid
+  probing or interpreting scripted evidence as calibrated model quality.
+- **Alternatives**: a separate worker process with independent fault state;
+  automatic probing on every gateway start.
+- **Status**: proposed for MVP review; paid calibration remains pending.
+
+### `D40` (Reserve pilot spend before the provider call)
+
+- **Decision**: one PostgreSQL policy row holds the global, buyer and per-call
+  limits. Admission locks it, counts prior requests and holds the full per-call
+  cap. The request-log transaction replaces the hold with the reported charge
+  - A missing charge or interrupted call keeps its full hold
+  - A charge above the per-call cap stops all further admission
+  - Canaries count against the global limits only
+  - The gateway sends OpenRouter a price ceiling: half the per-call cap covers
+    the largest possible prompt (one token per UTF-8 byte plus template
+    overhead), half the completion maximum
+  - Buyer text is not stored
+- **Why**: concurrent requests and restarts cannot overspend, and an unknown
+  charge is never treated as free
+- **Alternatives**:
+  - Rely on the OpenRouter key's credit limit (D9): no per-buyer limit, and one
+    student could use the whole budget. It remains the outer hard stop
+  - Counters in memory: lost on restart and wrong with two workers
+  - Reserve the estimated charge: the estimate can be low (D36)
+- **Consequences**: a per-call cap that is too small makes OpenRouter find no
+  eligible provider. For a 1,900-character English prompt and 256 output tokens,
+  $0.01 admitted Groq's list price on 2026-12-24; $0.001 did not
+- **Status**: proposed for MVP review; replaces D9 for pilot traffic
 
 ## OpenRouter Supply Adapter (PR_S9)
 

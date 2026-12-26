@@ -1,0 +1,88 @@
+\section{Experimental Setup Details}
+\label{sec:appendix_setup}
+
+\begin{figure*}[!htbp]
+\begin{tcolorbox}[colback=white,colframe=black!60,boxrule=0.5pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\small]
+\textbf{Question} (MT-Bench 118, math, turn 1): When a number is divided by
+10, the remainder is 4. What is the remainder when twice the number is
+divided by 4?
+\end{tcolorbox}
+\vspace{-6pt}
+\begin{tcolorbox}[colback=green!4,colframe=green!45!black,boxrule=0.5pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\small,
+  title={\small \textbf{Assistant A}: \minp~0.1, temperature 2.2 (163 tokens, stopped on its own)},coltitle=black,colbacktitle=green!12]
+Let's analyze the situation: * When a number is divided by 10, the remainder
+is 4. * This means that the number can be written as: 10k + 4, where k is an
+integer [\dots] * Now, let's consider twice the number: 2(10k + 4) = 20k + 8.
+[\dots] So, the answer is 0.
+\end{tcolorbox}
+\vspace{-6pt}
+\begin{tcolorbox}[colback=red!4,colframe=red!50!black,boxrule=0.5pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\small,
+  title={\small \textbf{Assistant B}: no truncation, temperature 2.2 (1{,}024 tokens, stopped by the cap)},coltitle=black,colbacktitle=red!12]
+[\dots] Enlightenment LEDs Maritime sitcom Monsters Davidson ANC starts
+nominal ownershipxAC\_\_. resolutionako markets [\dots]
+\end{tcolorbox}
+\vspace{-6pt}
+\begin{tcolorbox}[colback=black!3,colframe=black!60,boxrule=0.5pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\small]
+\textbf{Verdict of \Qwen}: \texttt{[[A]]}. ``Assistant B's answer is completely
+irrelevant and does not address the question at all.'' The swapped order also
+favors the \minp answer, so the merged vote is a win for \minp~0.1.
+\end{tcolorbox}
+\caption{\textbf{Example of a match in \Arena.} Excerpts of the two answers to
+one MT-Bench question and of the verdict of the LLM judge. The excerpt of
+Assistant B is a contiguous run of Latin characters taken from the middle of
+the answer, which also contains Cyrillic, Chinese, and Korean characters.}
+\label{fig:example}
+\end{figure*}
+
+\paragraph{Models and server.} The contestant is served by Ollama~0.40.21 as
+\texttt{llama3.2:3b-instruct-q8\_0} with a context of 4{,}096 tokens. Every
+setting passes all sampler parameters explicitly, with top-$k$ set to 0, the
+repetition penalty to 1.0, and seed 0, because a parameter left out takes the
+server default. The LLM judge is served as
+\texttt{qwen2.5:7b-instruct-q4\_K\_M} with a context of 12{,}288 tokens and
+greedy decoding. Figure~\ref{fig:example} shows one match.
+
+\paragraph{Questions and prompts.} MT-Bench has ten questions in each of the
+following categories \citep{zheng2023judging}:
+
+\begin{itemize}
+  \item \textbf{Open-ended}: writing, roleplay, humanities, and STEM.
+  \item \textbf{Closed-ended}: math, reasoning, coding, and extraction.
+\end{itemize}
+
+The questions, the GPT-4 reference answers, and the judge prompts were taken
+from the FastChat repository at commit \texttt{587d5cf}. Math, reasoning, and
+coding questions are judged against the GPT-4 reference answer, as in
+FastChat. The judge prompts are \texttt{pair-v2} and \texttt{pair-math-v1} on
+the first turn and their multi-turn variants on the second. The judge returns
+\texttt{[[A]]}, \texttt{[[B]]}, or \texttt{[[C]]} for a tie; all 4{,}160 calls
+of the arena returned a valid verdict.
+
+\paragraph{Schedule.} The eight questions of each pair of main settings, one
+per category, are drawn per pair with a fixed seed. Each pair is judged in both orders on
+each turn
+(1{,}920 calls per turn), and the placebo pair on all 80 questions (160 calls
+per turn). The merged vote is scored $y \in \{1, \tfrac{1}{2}, 0\}$ from the
+point of view of the first setting of the pair.
+
+\paragraph{Audits.} The calibration ran the LLM judge, with the same prompts,
+on 300 MT-Bench items with expert votes released by FastChat, in both orders
+(600 calls). These items compare answers of six other models. The stronger
+LLM judge judged 200 first-turn matches of the arena drawn with seed 0 (400
+judgments over 76 questions), with the two orders of an item in separate
+sessions, so that no session saw both. It was not run on the calibration
+items, whose expert and GPT-4 votes have been public since 2023.
+
+\paragraph{Statistics.} A two-sided bootstrap p-value is twice the smaller
+share of replicates on either side of 0, so the smallest attainable p-value is
+about 0.001, and the smallest Holm-adjusted p-values are 0.015 for the 15 gaps
+and 0.006 for the six slope contrasts. The one-sided 95\% lower bound of a gap
+(the 5th percentile of its replicates) bounds how much worse than greedy
+decoding a setting can be.
+
+\paragraph{Compute.} All runs used one fanless laptop. Generation took about
+37 request-hours, judging about 147 (49 for the first turn and 98 for the
+second), and calibration about 3.3. The wall-clock time was about 9 hours for
+generation, 12 hours for judging the first turn, 30 hours for judging the
+second, and 3 hours for calibration.
+

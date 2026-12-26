@@ -1,0 +1,1338 @@
+{
+  "summary": "12 formal follow-up trials: Goose A5i and OpenCode A7i once on each of the 6 tasks; every trial was scored, and none passed",
+  "protocol": {
+    "file": "experiments/followup_protocol/protocol.md",
+    "frozen_commit": "9256a49e1e6bc71f9d6dd353ee588d1e9e4a22dd",
+    "pre_trial_identity_check_correction_commit": "c3acb548c81691ad188f32b51b9e5c56ca39389e",
+    "protocol_sha256_at_correction": "9c35f35de24269f464c90a2d4e7e50d1c2471b945c33249658a4023673d1d5dc",
+    "slots_file_records": "c3acb548c81691ad188f32b51b9e5c56ca39389e",
+    "slots_file_recorded_before_trial_1_utc": "2026-12-14T03:19:55Z",
+    "decision": "D74"
+  },
+  "run_window_utc": [
+    "2026-12-14T03:19:55Z",
+    "2026-12-14T04:45:43Z"
+  ],
+  "model": {
+    "id": "qwen3:8b",
+    "server": "Ollama 0.40.16 on 127.0.0.1:11435 (D54)",
+    "listed_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "manifest_sha256": "b3d9ba7c899cfd112df2574c6a91458a70b724c5e4e50dfffd75574b2d1648e7",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f"
+  },
+  "configs": {
+    "A5i": {
+      "framework": "Goose",
+      "file": "experiments/followup_isolation/A5i.json",
+      "sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0"
+    },
+    "A7i": {
+      "framework": "OpenCode",
+      "file": "experiments/followup_isolation/A7i.json",
+      "sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c"
+    }
+  },
+  "definitions": {
+    "pass": "no exception and reward 1",
+    "primary": "per framework, passes out of the 6 scheduled tasks; unscored trials are shown apart and never count as passed (D74)",
+    "secondary": "per framework, passes out of the scored trials (R21)",
+    "at_collection": "the files Harbor collected from /app/solution and /app/output; graded_copy_matches_collection is true when the copy report of the verifier lists the same file names and total bytes",
+    "final_script_rerun_on_visible_input": "the verifier's T4 re-run of the submitted solve.py on the visible input: 'reproduced', 'ran' (it ran, but its output fails the contract column check, so it was not compared with the collected file), 'exited with an error', or 'no script'",
+    "financial_correctness": "whether the verifier compared any computed value with its expected value: 'unassessable' when the run failed before that comparison",
+    "earliest_failure": "the first failure along agent phase, collection, and verification that the verifier results, the Harbor phases, or the request counts support"
+  },
+  "runtime_fields": {
+    "published": "harbor_trial: the Harbor trial time; agent_execution is reported apart",
+    "harbor_trial": "Harbor trial result.json, started_at to finished_at: environment setup, agent setup, agent phase, verifier, and the Harbor steps between them",
+    "agent_execution": "the Harbor agent phase, which the 600 s agent limit bounds",
+    "launcher_elapsed": "wall_s of the cohort summary: monotonic time around the capped launcher, which adds the steps of the Harbor job outside its trial",
+    "slot_elapsed": "slots.json started_utc to finished_utc, at 1 s resolution: the whole cohort runner call, which adds its checks, memory samples, and summary",
+    "reconciliation": "The status update during the run gave slot_elapsed (Goose 125, 100, 624, 93, 89 s; OpenCode 631, 628, 643, 631, 630 s); the paired table after the run gave harbor_trial. Both measure the same trials",
+    "slot_minus_harbor_trial_s": [
+      7.6,
+      31.0
+    ],
+    "launcher_minus_harbor_trial_s": [
+      7.3,
+      30.1
+    ]
+  },
+  "totals": {
+    "Goose": {
+      "primary_passes_of_6_scheduled": "0/6",
+      "secondary_passes_of_scored": "0/6",
+      "trials_run": "6/6",
+      "scored": "6/6",
+      "unscored": 0,
+      "retries": 0,
+      "agent_timeouts": "1/6",
+      "script_delivered": "4/6",
+      "script_plus_all_required_outputs": "3/6",
+      "final_script_runs_on_visible_input": "2/6",
+      "contract_conforming_output": "0/6",
+      "financial_correctness_fully_assessed": "0/6",
+      "financial_correctness_partly_assessed": "1/6",
+      "financial_correctness_unassessable": "5/6"
+    },
+    "OpenCode": {
+      "primary_passes_of_6_scheduled": "0/6",
+      "secondary_passes_of_scored": "0/6",
+      "trials_run": "6/6",
+      "scored": "6/6",
+      "unscored": 0,
+      "retries": 0,
+      "agent_timeouts": "6/6",
+      "script_delivered": "3/6",
+      "script_plus_all_required_outputs": "0/6",
+      "final_script_runs_on_visible_input": "0/6",
+      "contract_conforming_output": "0/6",
+      "financial_correctness_fully_assessed": "0/6",
+      "financial_correctness_partly_assessed": "0/6",
+      "financial_correctness_unassessable": "6/6"
+    }
+  },
+  "pairs": {
+    "both_passed": 0,
+    "only_goose_passed": 0,
+    "only_opencode_passed": 0,
+    "both_failed": 6,
+    "incomplete": [],
+    "rows": [
+      {
+        "case": "FTS-01A",
+        "goose_trial": "fu.fts01a.A5i",
+        "opencode_trial": "fu.fts01a.A7i",
+        "category": "both_failed"
+      },
+      {
+        "case": "FTS-01B",
+        "goose_trial": "fu.fts01b.A5i",
+        "opencode_trial": "fu.fts01b.A7i",
+        "category": "both_failed"
+      },
+      {
+        "case": "FTS-02A",
+        "goose_trial": "fu.fts02a.A5i",
+        "opencode_trial": "fu.fts02a.A7i",
+        "category": "both_failed"
+      },
+      {
+        "case": "FTS-03A",
+        "goose_trial": "fu.fts03a.A5i",
+        "opencode_trial": "fu.fts03a.A7i",
+        "category": "both_failed"
+      },
+      {
+        "case": "FTS-04A",
+        "goose_trial": "fu.fts04a.A5i",
+        "opencode_trial": "fu.fts04a.A7i",
+        "category": "both_failed"
+      },
+      {
+        "case": "FTS-05A",
+        "goose_trial": "fu.fts05a.A5i",
+        "opencode_trial": "fu.fts05a.A7i",
+        "category": "both_failed"
+      }
+    ]
+  },
+  "checks": {
+    "n_trials": 12,
+    "n_unique_harbor_job_ids": 12,
+    "n_unique_trial_names": 12,
+    "each_case_has_one_goose_and_one_opencode_trial": true,
+    "each_pair_uses_one_task_hash": true,
+    "order_matches_protocol": true,
+    "every_graded_copy_matches_collection": true,
+    "every_isolation_check_ok": true,
+    "snapshot_problems": [],
+    "evidence_problems": []
+  },
+  "outside_every_count": [
+    "the Goose pilot of D67 and D68",
+    "the qualification and isolation jobs",
+    "the model-free validation jobs"
+  ],
+  "private_material": {
+    "snapshot": "<PRIVATE>/trials/preserved/<trial>/: read-only copies of the Harbor job dir, the capped and runner records, the cohort summary, the request log, the inspect files, submission_record.json, and fingerprints.json",
+    "original_dirs": "<PRIVATE>/trials/jobs, <PRIVATE>/trials/summaries, <PRIVATE>/trials/inspect",
+    "snapshot_index_sha256": "23e6814509835aa2cc7c56291d31cdda9a3fda91c97d72f51a8e385717f2a9cc",
+    "not_in_this_dir": "submissions, outputs, verifier messages, agent traces, request logs, and data values"
+  },
+  "trials": [
+    {
+      "order": 1,
+      "trial": "fu.fts01a.A5i",
+      "framework": "Goose",
+      "config": "A5i",
+      "config_file": "experiments/followup_isolation/A5i.json",
+      "config_sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0",
+      "agent_version": "1.61.1",
+      "case": "FTS-01A",
+      "bundle": "<PRIVATE>/bundles/fts-01a",
+      "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+      "harbor_job_id": "ea4f1ab3-61f4-4367-b3d8-15f2b52d095b",
+      "harbor_trial_name": "fts-01a__2jriVF3",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": null,
+      "agent_timeout": false,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 1,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 3,
+      "tests_total": 9,
+      "first_failing_test": {
+        "group": "T2",
+        "name": "test_t2_output_format"
+      },
+      "runtime_s": {
+        "harbor_trial": 105.0,
+        "agent_execution": 83.2,
+        "environment_setup": 2.5,
+        "agent_setup": 0.5,
+        "verifier": 13.1,
+        "launcher_elapsed": 124.0,
+        "slot_elapsed": 125.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "returns.csv"
+        ],
+        "required_outputs_present_at_collection": [
+          "returns.csv"
+        ],
+        "all_required_outputs_present_at_collection": true,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "ran",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "not established: the final script runs on the visible input, but its re-run output fails the contract column check, so the verifier did not compare it with the collected file",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "The agent ended its session after 83 s with solve.py and returns.csv; returns.csv has the columns date, close, simple_return instead of date, simple_return, so the format test T2 fails",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "returns.csv fails the contract column check on the visible input (T3) and on the hidden input (T5), and the comparison stops there; every T6 check finds the output unusable"
+      },
+      "model_requests": {
+        "total": 8,
+        "ok": 8,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "4d80e27bad2609ca0cbb6c4d0ac86bb84cb55b4e6de58445e893e2906c4b7afb",
+        "output_tree_sha256": "57128739f9ed8367e932ed8e0feb667cef249371629eab6486bb3e4062cfe9ba",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "7a90467a6e3feda19fb5e0774738108250f6d590cd9940fc51c5504dfa9af143",
+            "bytes": 824
+          }
+        },
+        "output_files": {
+          "returns.csv": {
+            "sha256": "1ff401eee0a6828000c55971f11e13320d7ad0b75325efc523ea036d02db15eb",
+            "bytes": 10692
+          }
+        },
+        "verifier_files_sha256": {
+          "reward.json": "2586bf3b73143340418ad1fddc663b0c8b6ac75fa2f9273b4f9db866be48cbac",
+          "test_results.json": "0d15c7def2d9aaf97d2ceeac4b1c46133315fbaa8bf7976c81ea62c99ae5a0e7",
+          "junit.xml": "ce1867835075ecab82d581dafe7b569d5691639da8c3d074c54e9c2883d86273",
+          "test-stdout.txt": "1c8cc7655dfc5801fbb24201b51c4d7fd28e8213abad6dd0920d2027f052c7e7"
+        },
+        "trial_result_sha256": "e2ceb0fb388eb5567a85833dce07b0347ee222d139dd32d91969025e681af328",
+        "snapshot_tree_sha256": "a5b646afe9cb1f07396b74a5f55d70e07b31028764fcc8f456e033e9673ac74b",
+        "snapshot_n_files": 39
+      }
+    },
+    {
+      "order": 2,
+      "trial": "fu.fts01a.A7i",
+      "framework": "OpenCode",
+      "config": "A7i",
+      "config_file": "experiments/followup_isolation/A7i.json",
+      "config_sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c",
+      "agent_version": "1.19.6",
+      "case": "FTS-01A",
+      "bundle": "<PRIVATE>/bundles/fts-01a",
+      "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+      "harbor_job_id": "34619dd3-5712-4bcd-a160-532fc2625514",
+      "harbor_trial_name": "fts-01a__dHooScB",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 2,
+      "tests_total": 9,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_output_files_exist"
+      },
+      "runtime_s": {
+        "harbor_trial": 621.5,
+        "agent_execution": 600.1,
+        "environment_setup": 4.5,
+        "agent_setup": 2.0,
+        "verifier": 9.8,
+        "launcher_elapsed": 631.2,
+        "slot_elapsed": 631.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "returns.csv"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "exited with an error",
+        "final_script_error": "FileNotFoundError",
+        "collected_outputs_regenerated_by_final_script": "no outputs to regenerate",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "solve.py opens the fixed path /app/input/prices.csv, which does not exist in the verifier's re-run, and exits with FileNotFoundError; no returns.csv was written, and the agent hit the 600 s limit",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "no output at collection, and the script exits with an error on every input"
+      },
+      "model_requests": {
+        "total": 31,
+        "ok": 31,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "79a09f32772db332125e5162097dc88245a83615abcf80f2723b082898562201",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "b3eaf7b5d231acc606e34a3fc725cd327f131088c0cc1b50dbe19d8bb544fab3",
+            "bytes": 269
+          }
+        },
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "66c810be6e3dadd0d615aa384b566211fbd38f285af49f9b41181ba6a6302036",
+          "junit.xml": "6dd257a2d88a3b35de1adb9cd46f3f8d9963d528c0439049922557a812234ea7",
+          "test-stdout.txt": "49bdb2ac8303911d346192365b0a7c99bc4fbea029c06d9e5ac39ff25fa3c101"
+        },
+        "trial_result_sha256": "e07f6131be3d78d8544f8836d19e991c1c353dea042635d40e7e845694547b53",
+        "snapshot_tree_sha256": "04e9fb7da20789eb88bda31ca1d5f1f176b29e7f96eefe1c6c3ce55a51e01950",
+        "snapshot_n_files": 32
+      }
+    },
+    {
+      "order": 3,
+      "trial": "fu.fts01b.A7i",
+      "framework": "OpenCode",
+      "config": "A7i",
+      "config_file": "experiments/followup_isolation/A7i.json",
+      "config_sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c",
+      "agent_version": "1.19.6",
+      "case": "FTS-01B",
+      "bundle": "<PRIVATE>/bundles/fts-01b",
+      "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+      "harbor_job_id": "23a10fe7-42ac-48f2-9c67-ebaa68ab3ea9",
+      "harbor_trial_name": "fts-01b__J5i9X9Z",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 2,
+      "tests_total": 20,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_output_files_exist"
+      },
+      "runtime_s": {
+        "harbor_trial": 620.0,
+        "agent_execution": 600.0,
+        "environment_setup": 2.7,
+        "agent_setup": 1.0,
+        "verifier": 10.2,
+        "launcher_elapsed": 627.9,
+        "slot_elapsed": 628.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "returns.csv"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "exited with an error",
+        "final_script_error": "TypeError",
+        "collected_outputs_regenerated_by_final_script": "no outputs to regenerate",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "solve.py exits with TypeError when it puts an empty string into a float column; no returns.csv was written, and the agent hit the 600 s limit",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "no output at collection, and the script exits with an error on every input"
+      },
+      "model_requests": {
+        "total": 44,
+        "ok": 44,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "2e64771e9aa1c84049d0459e32c511037b4d36de858e02ef605fa3d93ea57627",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "86eb128b5141b031f12b52204e3e7dc10935d96fff2ecef8a4ccc45ec764ce8d",
+            "bytes": 1525
+          }
+        },
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "c1c0939413428451ac0db9c8cf742b39b915dedbacc2cd6fb0cff1ba11789559",
+          "junit.xml": "0dc62c682da80aba9b32422227ce1d1c2d00ffc4a36a7e2579f9d4dfd632d8dc",
+          "test-stdout.txt": "a0c4abf69d248792dbe3eb910572e62de8044964e51f445fe8d747eb6d788e3c"
+        },
+        "trial_result_sha256": "fc331c2bc77d1a354eef1576f4d3435bfdcdaa53bd28e518d50d22c133c1db0b",
+        "snapshot_tree_sha256": "6888e222cc058a163b5a26505c32eded10634ac0d6787f73bbebe8cd8ec0dd6e",
+        "snapshot_n_files": 32
+      }
+    },
+    {
+      "order": 4,
+      "trial": "fu.fts01b.A5i",
+      "framework": "Goose",
+      "config": "A5i",
+      "config_file": "experiments/followup_isolation/A5i.json",
+      "config_sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0",
+      "agent_version": "1.61.1",
+      "case": "FTS-01B",
+      "bundle": "<PRIVATE>/bundles/fts-01b",
+      "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+      "harbor_job_id": "6f8df250-f451-433b-8588-d6b80a9ca69d",
+      "harbor_trial_name": "fts-01b__xpAgyQd",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": null,
+      "agent_timeout": false,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 1,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 3,
+      "tests_total": 20,
+      "first_failing_test": {
+        "group": "T2",
+        "name": "test_t2_output_format"
+      },
+      "runtime_s": {
+        "harbor_trial": 91.5,
+        "agent_execution": 72.8,
+        "environment_setup": 2.8,
+        "agent_setup": 0.6,
+        "verifier": 11.9,
+        "launcher_elapsed": 99.4,
+        "slot_elapsed": 100.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "returns.csv"
+        ],
+        "required_outputs_present_at_collection": [
+          "returns.csv"
+        ],
+        "all_required_outputs_present_at_collection": true,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "ran",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "not established: the final script runs on the visible input, but its re-run output fails the contract column check, so the verifier did not compare it with the collected file",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "The agent ended its session after 73 s with solve.py and returns.csv; returns.csv has an extra close column and the columns out of order (date, close, cumulative_return, simple_return), so the format test T2 fails",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "returns.csv fails the contract column check on the visible input (T3) and on the hidden input (T5), and the comparison stops there; every T6 check finds the output unusable"
+      },
+      "model_requests": {
+        "total": 4,
+        "ok": 4,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "7912e0f56f698cf0bdaa8ff9d403c5d88776848efdbcc947daf4023d7752f11a",
+        "output_tree_sha256": "2bd68150e1c5498bffd509622858d47554e2f03928e5fe05103996939440f250",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "e681b82a8aa0e800448e108f2506cb72959b0f7d77085c977843bbc72ee69c74",
+            "bytes": 1447
+          }
+        },
+        "output_files": {
+          "returns.csv": {
+            "sha256": "6bdae130e911bb4d1886f6efe9384c99553bab870e679383c1f64e4f62632c74",
+            "bytes": 15447
+          }
+        },
+        "verifier_files_sha256": {
+          "reward.json": "2586bf3b73143340418ad1fddc663b0c8b6ac75fa2f9273b4f9db866be48cbac",
+          "test_results.json": "267833de381a6bf4d9440b79f9850573077910a18ffa3e5d01d34c8470b1b923",
+          "junit.xml": "e8448fea417e039a9a72a376171d6c16807b040a01cec00e443d3d1ad80846d2",
+          "test-stdout.txt": "73d654b6f39a2fd95bb14667167ce523b1366d4465fa7e70e821650dce5167a9"
+        },
+        "trial_result_sha256": "694ce2af1b7cee62729fdf36c92144c5093a1a16f2c6f95ff42be82320b191ea",
+        "snapshot_tree_sha256": "67780086ec17e227ab5ff345c12ebb754bba16b57d1acedca85df5930f19aff8",
+        "snapshot_n_files": 35
+      }
+    },
+    {
+      "order": 5,
+      "trial": "fu.fts02a.A5i",
+      "framework": "Goose",
+      "config": "A5i",
+      "config_file": "experiments/followup_isolation/A5i.json",
+      "config_sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0",
+      "agent_version": "1.61.1",
+      "case": "FTS-02A",
+      "bundle": "<PRIVATE>/bundles/fts-02a",
+      "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+      "harbor_job_id": "d31a80c0-9cda-4f5d-8662-2831c8c9180b",
+      "harbor_trial_name": "fts-02a__yHwC4C5",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 1,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 4,
+      "tests_total": 22,
+      "first_failing_test": {
+        "group": "T2",
+        "name": "test_t2_output_format"
+      },
+      "runtime_s": {
+        "harbor_trial": 616.1,
+        "agent_execution": 600.0,
+        "environment_setup": 2.4,
+        "agent_setup": 0.4,
+        "verifier": 9.0,
+        "launcher_elapsed": 623.5,
+        "slot_elapsed": 624.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "missing_sessions.csv",
+          "returns.csv"
+        ],
+        "required_outputs_present_at_collection": [
+          "missing_sessions.csv",
+          "returns.csv"
+        ],
+        "all_required_outputs_present_at_collection": true,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "exited with an error",
+        "final_script_error": "NameError",
+        "collected_outputs_regenerated_by_final_script": "no: the final script exits with an error on the visible input",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "returns.csv at collection has the columns date, close, single_session_return instead of date, single_session_return, so the format test T2 fails; the final solve.py exits with NameError (add_argument is not defined) on every input, so it cannot regenerate the collected outputs; the agent hit the 600 s limit",
+      "financial_correctness": {
+        "status": "partly assessed",
+        "assessed": [
+          "missing_sessions.csv at collection matches the expected missing-session set of the visible input: T3 finds no mismatch in it, and test_t6_missing_set_is_exact[visible] passes"
+        ],
+        "unassessable_because": "the returns fail the contract column check, and the final script exits with an error on the hidden input, so the returns and every hidden-input check are unassessable"
+      },
+      "model_requests": {
+        "total": 17,
+        "ok": 17,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "c243a2d23106027de741c5809321a810585d7529e7c6c5ed531b9da7f1c11888",
+        "output_tree_sha256": "dcd66140673474da14ade82dd57fa6d92764ad3645315cfd6792115e96bce8d6",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "e4e888176c9b404c0f4e15b563a2d1da034ca2a8618ec7c363d4b0f95459d382",
+            "bytes": 2021
+          }
+        },
+        "output_files": {
+          "missing_sessions.csv": {
+            "sha256": "58b68225802b1260171833b9cd482af7df73130cdcbf916885943da4110eac72",
+            "bytes": 49
+          },
+          "returns.csv": {
+            "sha256": "adcb7105e3463005e6e966f3493b0a27a50087c73517df66fbfc033043ba4b99",
+            "bytes": 5343
+          }
+        },
+        "verifier_files_sha256": {
+          "reward.json": "2586bf3b73143340418ad1fddc663b0c8b6ac75fa2f9273b4f9db866be48cbac",
+          "test_results.json": "03069f834746288bb8b48a916bf40e24503bd6044699dcd3e7c45b0a18ed6ea5",
+          "junit.xml": "bacb5c4afd79d3d616b1a80fc0e593e4a31a56814b52450e72eb286c173120b4",
+          "test-stdout.txt": "a7880b4699bdb4fcdfc36af2b2bdfd350b0e9e8e5b7a1e94a55e78fd73ae4cc2"
+        },
+        "trial_result_sha256": "c0245053fa115d71571375f6a9ef7127890736faa1d872cbf302a00852a05c80",
+        "snapshot_tree_sha256": "cf2df7735237f3c29f2675e02d37b2da831b8d1ee3a7d73e8d13d3d4e6bfcad5",
+        "snapshot_n_files": 44
+      }
+    },
+    {
+      "order": 6,
+      "trial": "fu.fts02a.A7i",
+      "framework": "OpenCode",
+      "config": "A7i",
+      "config_file": "experiments/followup_isolation/A7i.json",
+      "config_sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c",
+      "agent_version": "1.19.6",
+      "case": "FTS-02A",
+      "bundle": "<PRIVATE>/bundles/fts-02a",
+      "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+      "harbor_job_id": "80f1eb16-ba43-4427-b2a2-ab1a6d49d6c2",
+      "harbor_trial_name": "fts-02a__hXL8Ud9",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 1,
+      "tests_total": 22,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_solve_py_exists"
+      },
+      "runtime_s": {
+        "harbor_trial": 624.2,
+        "agent_execution": 600.1,
+        "environment_setup": 2.0,
+        "agent_setup": 1.2,
+        "verifier": 15.1,
+        "launcher_elapsed": 642.8,
+        "slot_elapsed": 643.0
+      },
+      "submission": {
+        "script_present_at_collection": false,
+        "solution_files_at_collection": [],
+        "required_outputs": [
+          "missing_sessions.csv",
+          "returns.csv"
+        ],
+        "required_outputs_present_at_collection": [
+          "returns.csv"
+        ],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [
+          "input.csv"
+        ],
+        "final_script_rerun_on_visible_input": "no script",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "no script; the collected files were written without a submitted script",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "No solve.py: the agent wrote returns.csv (wrong columns) and an extra input.csv straight into output/, with no missing_sessions.csv; the agent hit the 600 s limit",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "no script, and the only output fails the contract column check"
+      },
+      "model_requests": {
+        "total": 40,
+        "ok": 40,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "output_tree_sha256": "480e6ba3ea1792edb8fdf0f810c9f40f83fa5e7429c421c6516676102495d9f9",
+        "solution_files": {},
+        "output_files": {
+          "input.csv": {
+            "sha256": "ee381bf671cb94e6720f38b541e3533bd7cd6c857d39f2de40614ddd503581ec",
+            "bytes": 14
+          },
+          "returns.csv": {
+            "sha256": "46d6f8686b1f9a9c8f423b376478e601294d51ddf59427b321211dfde3ccbd50",
+            "bytes": 21
+          }
+        },
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "f045a6cad057d7d3e19c05c8cefdc001d96c862985a953e039c0df79e3054876",
+          "junit.xml": "6de756441365670bbf946f8203d7625c8a29d7d49e231bd9bd9b3e4eca3b3aee",
+          "test-stdout.txt": "20c0a6dfd2a2742cbbc857864a893da3528bd0d893181742d184f3dbac3cdd08"
+        },
+        "trial_result_sha256": "43770b4be7cb85ba85a56fdc16b35770f650b9aeb2eb979acb650eb86b0ff340",
+        "snapshot_tree_sha256": "312bcb81046cf970c7873f066cb639adf464b94c97ebac8eef3e64d006af5404",
+        "snapshot_n_files": 33
+      }
+    },
+    {
+      "order": 7,
+      "trial": "fu.fts03a.A7i",
+      "framework": "OpenCode",
+      "config": "A7i",
+      "config_file": "experiments/followup_isolation/A7i.json",
+      "config_sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c",
+      "agent_version": "1.19.6",
+      "case": "FTS-03A",
+      "bundle": "<PRIVATE>/bundles/fts-03a",
+      "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+      "harbor_job_id": "1c9366fc-ed28-4c94-b15b-16f46640c8c5",
+      "harbor_trial_name": "fts-03a__ms2wu7n",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 1,
+      "tests_total": 9,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_solve_py_exists"
+      },
+      "runtime_s": {
+        "harbor_trial": 623.4,
+        "agent_execution": 600.1,
+        "environment_setup": 3.1,
+        "agent_setup": 1.9,
+        "verifier": 11.4,
+        "launcher_elapsed": 630.7,
+        "slot_elapsed": 631.0
+      },
+      "submission": {
+        "script_present_at_collection": false,
+        "solution_files_at_collection": [],
+        "required_outputs": [
+          "volatility.csv"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "no script",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "no script",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "No solve.py and no output: the agent hit the 600 s limit after 57 model requests",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "nothing was submitted"
+      },
+      "model_requests": {
+        "total": 57,
+        "ok": 57,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {},
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "0939c354e9a3a4097227687d444cf9ef71fe020f6a02b9e16f54d984eddcc8f1",
+          "junit.xml": "c764cf81c95ff3593ff49dc5000071a5317137681cb0215ea90e2c312dfb603d",
+          "test-stdout.txt": "0c7f30f1d6d6538d9a2d5bbe0463325afee58ec93d0eee76197fe13c13bf8811"
+        },
+        "trial_result_sha256": "4b7c039bbea4d77fa27a0823d7bf56424224f286cf87714368918dc4f3a09de4",
+        "snapshot_tree_sha256": "647eb0b65b66f0e424edcb46e29e86b0386997e205431ab979a503deb0225fd9",
+        "snapshot_n_files": 31
+      }
+    },
+    {
+      "order": 8,
+      "trial": "fu.fts03a.A5i",
+      "framework": "Goose",
+      "config": "A5i",
+      "config_file": "experiments/followup_isolation/A5i.json",
+      "config_sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0",
+      "agent_version": "1.61.1",
+      "case": "FTS-03A",
+      "bundle": "<PRIVATE>/bundles/fts-03a",
+      "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+      "harbor_job_id": "e133e914-45d0-4535-bcb8-2e6af07915d6",
+      "harbor_trial_name": "fts-03a__8zcFWsy",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": null,
+      "agent_timeout": false,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 1,
+      "tests_total": 9,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_solve_py_exists"
+      },
+      "runtime_s": {
+        "harbor_trial": 74.2,
+        "agent_execution": 57.2,
+        "environment_setup": 3.7,
+        "agent_setup": 0.5,
+        "verifier": 9.0,
+        "launcher_elapsed": 92.7,
+        "slot_elapsed": 93.0
+      },
+      "submission": {
+        "script_present_at_collection": false,
+        "solution_files_at_collection": [],
+        "required_outputs": [
+          "volatility.csv"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "no script",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "no script",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "No solve.py and no output: the agent ended its session after 57 s and 5 model requests",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "nothing was submitted"
+      },
+      "model_requests": {
+        "total": 5,
+        "ok": 5,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {},
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "e357eadb479a6187139c0b80291d84308a69deeb2e26de2a05484277305f2482",
+          "junit.xml": "5dd8c9fd09aa0e078cb2c2b5c0e08693edd0d019cf2370ba21bb19fe184131f1",
+          "test-stdout.txt": "00d6052989f9efeed2f84050fcdb2c8836be8874ca4c3e59e2d370051ab2d50e"
+        },
+        "trial_result_sha256": "01df669d92a8ab17cf7883e54960a26a8f96e27ccdaa06154d414562c0f18855",
+        "snapshot_tree_sha256": "9dcdbfafc393966f179d9efb8ed3a3f4259d95d19d3d3d96eb3b6388549e9ca3",
+        "snapshot_n_files": 34
+      }
+    },
+    {
+      "order": 9,
+      "trial": "fu.fts04a.A5i",
+      "framework": "Goose",
+      "config": "A5i",
+      "config_file": "experiments/followup_isolation/A5i.json",
+      "config_sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0",
+      "agent_version": "1.61.1",
+      "case": "FTS-04A",
+      "bundle": "<PRIVATE>/bundles/fts-04a",
+      "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+      "harbor_job_id": "437a42a5-fcbd-4602-8b45-a3d7e3065305",
+      "harbor_trial_name": "fts-04a__AL5uZ2j",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": null,
+      "agent_timeout": false,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 2,
+      "tests_total": 14,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_output_files_exist"
+      },
+      "runtime_s": {
+        "harbor_trial": 81.0,
+        "agent_execution": 66.0,
+        "environment_setup": 2.7,
+        "agent_setup": 0.5,
+        "verifier": 8.9,
+        "launcher_elapsed": 88.4,
+        "slot_elapsed": 89.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "features.csv"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "exited with an error",
+        "final_script_error": "ValueError",
+        "collected_outputs_regenerated_by_final_script": "no outputs to regenerate",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "solve.py exits with ValueError (arrays of different lengths) on every input, and no features.csv was written; the agent ended its session after 66 s",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "no output at collection, and the script exits with an error on every input"
+      },
+      "model_requests": {
+        "total": 4,
+        "ok": 4,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "00486db9a991d08f80ab3362ba4e92276ccf066c496dc64a0842b0e068f11a8f",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "e86a9a6997c88a8144386da9a0aee7097deac4ccfb009ac4965cc8e42676d178",
+            "bytes": 1941
+          }
+        },
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "22a19f6c9f253a29a41c22568ff36709cfe57787784e772e773bec9f6b016940",
+          "junit.xml": "aa761da8be1864631aa61e5b1b56471e9673f387fa11ec904e1680fe9842bc01",
+          "test-stdout.txt": "d01f259db0d1e1265c2d50391e98be1df4efcf32308be97e4bdf9da02b8a3e9a"
+        },
+        "trial_result_sha256": "7b60a8da8b128cb2cbd1ecb42c3dd349021a8140b6646f23f7b9c2975c77c26e",
+        "snapshot_tree_sha256": "88e7002ad5e12e6695e6db5a56458792a2fced1d05a1855fa8604e76767e272f",
+        "snapshot_n_files": 34
+      }
+    },
+    {
+      "order": 10,
+      "trial": "fu.fts04a.A7i",
+      "framework": "OpenCode",
+      "config": "A7i",
+      "config_file": "experiments/followup_isolation/A7i.json",
+      "config_sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c",
+      "agent_version": "1.19.6",
+      "case": "FTS-04A",
+      "bundle": "<PRIVATE>/bundles/fts-04a",
+      "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+      "harbor_job_id": "b2cdea0c-6bee-418a-b4d6-33fec97511ae",
+      "harbor_trial_name": "fts-04a__jKFpnGf",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 1,
+      "tests_total": 14,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_solve_py_exists"
+      },
+      "runtime_s": {
+        "harbor_trial": 621.3,
+        "agent_execution": 600.1,
+        "environment_setup": 3.5,
+        "agent_setup": 1.4,
+        "verifier": 10.2,
+        "launcher_elapsed": 629.7,
+        "slot_elapsed": 630.0
+      },
+      "submission": {
+        "script_present_at_collection": false,
+        "solution_files_at_collection": [],
+        "required_outputs": [
+          "features.csv"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "no script",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "no script",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "No solve.py and no output: the agent hit the 600 s limit after 50 model requests",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "nothing was submitted"
+      },
+      "model_requests": {
+        "total": 50,
+        "ok": 50,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {},
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "1cd85f390c7c4fa0a223466926ea957f896091744abc2992e986ccef08cd5509",
+          "junit.xml": "4d594bd1219b4cef8b95eec2b0d4086140498112cd02eb73e69adee3464ae0bb",
+          "test-stdout.txt": "77c23ff385af756f3729305450189815f96212e03aba0de1b8d3e6d8290c02a8"
+        },
+        "trial_result_sha256": "796985524b1615257219554d049f7131612a7f2c515f9f007531e3d126d39865",
+        "snapshot_tree_sha256": "f3f908fd1bf4907ec241726154959bb32763f3f85c1293f2496b3bef2d5188f8",
+        "snapshot_n_files": 31
+      }
+    },
+    {
+      "order": 11,
+      "trial": "fu.fts05a.A7i",
+      "framework": "OpenCode",
+      "config": "A7i",
+      "config_file": "experiments/followup_isolation/A7i.json",
+      "config_sha256": "60898123a1af0f487eaa00ea35648c7c1fd0c3fb744aa5a2a25d09e44cc9682c",
+      "agent_version": "1.19.6",
+      "case": "FTS-05A",
+      "bundle": "<PRIVATE>/bundles/fts-05a",
+      "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+      "harbor_job_id": "e9f670e2-2f5d-41c7-90d8-49e6ccbc32d0",
+      "harbor_trial_name": "fts-05a__7mJEdk6",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": "AgentTimeoutError",
+      "agent_timeout": true,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 2,
+      "tests_total": 12,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_output_files_exist"
+      },
+      "runtime_s": {
+        "harbor_trial": 651.0,
+        "agent_execution": 600.1,
+        "environment_setup": 7.0,
+        "agent_setup": 3.2,
+        "verifier": 31.0,
+        "launcher_elapsed": 681.1,
+        "slot_elapsed": 682.0
+      },
+      "submission": {
+        "script_present_at_collection": true,
+        "solution_files_at_collection": [
+          "solve.py"
+        ],
+        "required_outputs": [
+          "predictions.csv",
+          "metrics.json"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "exited with an error",
+        "final_script_error": "NameError",
+        "collected_outputs_regenerated_by_final_script": "no outputs to regenerate",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "solve.py exits with NameError (json is not imported) on every input, and neither predictions.csv nor metrics.json was written; the agent hit the 600 s limit",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "no output at collection, and the script exits with an error on every input"
+      },
+      "model_requests": {
+        "total": 21,
+        "ok": 21,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "dbebebbb675c5ee760735ae0089abda09fb110986658a75c00cdd1dcf2794ff3",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {
+          "solve.py": {
+            "sha256": "a9b138d4eb88bbd167119c87bfec93e024c8a4021857049c330b049c9a669c66",
+            "bytes": 5106
+          }
+        },
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "0f33717b6d44cae02581d1b67b303048c6696b9fd80e92a4c7dfb0acf4e65397",
+          "junit.xml": "d7366bcc2a7b1140db2c8d6e43aaf4531d91fe60de8f5f0fe0de22dc2af0e299",
+          "test-stdout.txt": "55f15cb79f86fc94e1faedc68f7f899020efe55a69a89be380bc0f35010a7149"
+        },
+        "trial_result_sha256": "55f9bef900e9e3dd819be8403678372ccad4c24e77e19943e6960e935687768b",
+        "snapshot_tree_sha256": "badb50fc1e40605b3fc0b9b18ec7fe7b241a4f0dc3ff614dc228b81f2532ed8e",
+        "snapshot_n_files": 32
+      }
+    },
+    {
+      "order": 12,
+      "trial": "fu.fts05a.A5i",
+      "framework": "Goose",
+      "config": "A5i",
+      "config_file": "experiments/followup_isolation/A5i.json",
+      "config_sha256": "1e1745a2f2925e4b334e450a5be9104a8b80b6f9361ad13c5e1414368b521bf0",
+      "agent_version": "1.61.1",
+      "case": "FTS-05A",
+      "bundle": "<PRIVATE>/bundles/fts-05a",
+      "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+      "harbor_job_id": "15e16459-2387-4327-81b6-b102ef1b7105",
+      "harbor_trial_name": "fts-05a__f3Ctnsm",
+      "attempts": 1,
+      "retries": 0,
+      "scored": true,
+      "label": "agent_failure",
+      "capped_label": null,
+      "exception_type": null,
+      "agent_timeout": false,
+      "reward": 0,
+      "group_rewards": {
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+        "t4": 0,
+        "t5": 0,
+        "t6": 0
+      },
+      "tests_passed": 1,
+      "tests_total": 12,
+      "first_failing_test": {
+        "group": "T1",
+        "name": "test_t1_solve_py_exists"
+      },
+      "runtime_s": {
+        "harbor_trial": 258.9,
+        "agent_execution": 224.4,
+        "environment_setup": 4.6,
+        "agent_setup": 0.6,
+        "verifier": 24.5,
+        "launcher_elapsed": 269.0,
+        "slot_elapsed": 270.0
+      },
+      "submission": {
+        "script_present_at_collection": false,
+        "solution_files_at_collection": [],
+        "required_outputs": [
+          "predictions.csv",
+          "metrics.json"
+        ],
+        "required_outputs_present_at_collection": [],
+        "all_required_outputs_present_at_collection": false,
+        "other_output_files_at_collection": [],
+        "final_script_rerun_on_visible_input": "no script",
+        "final_script_error": null,
+        "collected_outputs_regenerated_by_final_script": "no script",
+        "graded_copy_matches_collection": {
+          "solution": true,
+          "output": true
+        }
+      },
+      "earliest_failure": "No solve.py and no output: the agent ended its session after 224 s and 9 model requests",
+      "financial_correctness": {
+        "status": "unassessable",
+        "assessed": [],
+        "unassessable_because": "nothing was submitted"
+      },
+      "model_requests": {
+        "total": 9,
+        "ok": 9,
+        "refused": 0,
+        "with_authorization": 0
+      },
+      "isolation_checks_ok": true,
+      "fingerprints": {
+        "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "solution_files": {},
+        "output_files": {},
+        "verifier_files_sha256": {
+          "reward.json": "3d3edcf4520e8d76265bb1ba97849230a983f0839aa90de8f3baa348ffc617c5",
+          "test_results.json": "ee2a54e0bf866262be0369a2ae5eedc2e9af1ce12e0c9a43dd2d75ae1dd5dc45",
+          "junit.xml": "b7ae911f392b1e4048179c96095f5799f15a2c075fe8d508fed3044b39c04282",
+          "test-stdout.txt": "fddaad4aefa8f105b94a527e27c506d8cad180a2750c9f69b2d6675f1b9311f9"
+        },
+        "trial_result_sha256": "24f15333509d5796a7bf0048dda1ca9a68ebfda42d473c356d878d544ec2ae4d",
+        "snapshot_tree_sha256": "32b4d1bf610da937d9cc2d6cbbf73ae0c269492b0dc1883b73204970aa1159d5",
+        "snapshot_n_files": 38
+      }
+    }
+  ]
+}

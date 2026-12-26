@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "config": "A6b",
+  "recorded": "2026-12-11",
+  "framework": "Aider",
+  "harbor_version": "0.27.0",
+  "harbor_agent": "aider",
+  "agent_version": {
+    "requested": null,
+    "pinned": false,
+    "how": "the adapter runs the official installer, which installs aider-chat@latest with uv; it takes no version",
+    "source": "https://aider.chat/install.sh and PyPI, in the disposable agent container",
+    "installed": "read from each trial: agent_info.version of Harbor (`aider --version`)"
+  },
+  "model_id": "qwen3:8b",
+  "provider": "ollama",
+  "endpoint": {
+    "container_url": "http://host.docker.internal:11436/v1",
+    "api": "OpenAI-compatible /v1/chat/completions of Ollama, through LiteLLM's openai provider",
+    "proxy": "harbor/fin_ts_agents_llm_proxy.py on 127.0.0.1:11436, record-only, forwards to the dedicated Ollama server",
+    "server": "Ollama 0.40.16 on 127.0.0.1:11435 (experiments/cohort/local_model.json)"
+  },
+  "auth_method": {
+    "method": "none",
+    "dummy_key": {
+      "env": "OPENAI_API_KEY",
+      "value": "ollama",
+      "reason": "the OpenAI client of LiteLLM refuses to start without a key; the local server ignores it"
+    }
+  },
+  "model_settings": {
+    "context_length": 8192,
+    "context_source": "OLLAMA_CONTEXT_LENGTH of the server; on /v1 Aider sends no num_ctx",
+    "sampling": {
+      "source": "model defaults of the Ollama model, not sent by the tool",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "repeat_penalty": 1
+    },
+    "thinking": {
+      "setting": "off",
+      "control": "--reasoning-effort none (--ak reasoning_effort=none); Aider sends extra_body reasoning_effort: none, which reaches the server as reasoning_effort: none",
+      "same_as": "A5"
+    },
+    "max_output_tokens": "not sent: the server default"
+  },
+  "tool_permissions": {
+    "mode": "--yes of the Harbor adapter: Aider confirms every prompt, e.g., adding files, creating files, and running commands",
+    "edits": "Aider edits files with its default edit format for an unknown model ('whole'); it has no tool calls",
+    "git": "the adapter makes a Git repo of the workspace; Aider commits its edits there",
+    "files_in_chat": {
+      "setting": "AIDER_FILE=/app/solution/compute.py, passed with --ae",
+      "meaning": "AIDER_FILE is the env var of Aider's --file option (Aider reads every option from an AIDER_ env var): Aider adds the file to the chat at startup, so that the model can edit it",
+      "why": "in qual.A6, with no file in the chat, the only model reply asked to add compute.py to the chat, and the one-message mode of the adapter ended the run",
+      "rule": "pass exactly the one script path that the task instruction designates as the solution; no input, helper, checker, or test file",
+      "per_task": {
+        "qual_exec": "/app/solution/compute.py",
+        "fts-01a": "/app/solution/solve.py",
+        "fts-01b": "/app/solution/solve.py",
+        "fts-02a": "/app/solution/solve.py"
+      },
+      "side_effect": "if the file does not exist, Aider itself creates it empty at startup; the content and every run stay with the agent"
+    }
+  },
+  "telemetry": {
+    "AIDER_ANALYTICS_DISABLE": "true",
+    "AIDER_ANALYTICS": "false",
+    "AIDER_CHECK_UPDATE": "false",
+    "AIDER_SHOW_RELEASE_NOTES": "false",
+    "LITELLM_LOCAL_MODEL_COST_MAP": "True"
+  },
+  "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "quantization": "Q4_K_M",
+  "harbor_args": {
+    "agent": "aider",
+    "model": "openai/qwen3:8b",
+    "base_url": "http://host.docker.internal:11436/v1",
+    "agent_kwargs": {
+      "reasoning_effort": "none"
+    },
+    "agent_env": {
+      "OPENAI_API_KEY": "ollama",
+      "AIDER_API_KEY_SETTINGS": "[{\"name\": \"aider/extra_params\", \"extra_params\": {\"api_base\": \"http://host.docker.internal:11436/v1\"}}, {\"name\": \"openai/qwen3:8b\", \"use_temperature\": false, \"accepts_settings\": [\"reasoning_effort\"]}]",
+      "AIDER_ANALYTICS_DISABLE": "true",
+      "AIDER_ANALYTICS": "false",
+      "AIDER_CHECK_UPDATE": "false",
+      "AIDER_SHOW_RELEASE_NOTES": "false",
+      "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+      "AIDER_FILE": "/app/solution/compute.py"
+    }
+  },
+  "notes": [
+    "The model is openai/qwen3:8b on /v1, not ollama_chat/qwen3:8b: for an ollama_chat model Aider sets num_ctx to 1.25 times the prompt tokens plus 8192, which would change the context of the server",
+    "AIDER_API_KEY_SETTINGS is the model settings file that the adapter writes when it gets a base URL; --ae replaces its value with the one of the adapter (the api_base) plus an entry for the model: use_temperature false, so that Aider sends no temperature instead of its default 0, and accepts_settings reasoning_effort, so that Aider applies --reasoning-effort",
+    "Aider fetches the model metadata file of LiteLLM from raw.githubusercontent.com once per run; it carries no prompt and no key",
+    "A6b changes only the files in the chat; the Harbor adapter of 0.27.0 has no option for files, so the change uses --ae, as A6 does for its other Aider settings"
+  ],
+  "derived_from": {
+    "config": "harbor/cohort/A6.json",
+    "change": "one agent env var: AIDER_FILE=<the script that the task instruction designates>; every other field is the one of A6"
+  }
+}

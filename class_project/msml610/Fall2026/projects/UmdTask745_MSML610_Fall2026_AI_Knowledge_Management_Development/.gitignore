@@ -1,7 +1,42 @@
 .env
+.env.*
+!.env.example
 .cache/
 .venv/
 data/
 __pycache__/
 *.egg-info/
 .pytest_cache/
+# Recorded OpenAI answers and embeddings for the Docker build: host it, do not commit it.
+docker/adrqa-seed.tar.gz
+# Fresh held-out reproductions are separate from the archived graded evaluation.
+eval/heldout/reproduction/
+
+# Local design tooling, recording drafts, and temporary files (not course deliverables).
+/.impeccable/
+/DESIGN.md
+/PRODUCT.md
+/UI_REDESIGN.md
+/PROJECT_WALKTHROUGH*.md
+/PROJECT_WALKTHROUGH*.html
+/%TEMP%/
+/submission/
+.DS_Store
+Thumbs.db
+
+# Keep the compiled paper and figure PDFs; exclude disposable LaTeX build files.
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+
+# Local notebook outputs and developer configuration.
+.ipynb_checkpoints/
+.jupyter/
+.vscode/
+.idea/
+*.tmp
+*.log

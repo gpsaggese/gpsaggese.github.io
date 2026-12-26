@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+
+import pandas as pd
+import numpy as np
+import argparse
+import os
+import sys
+import csv
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True, help='Directory containing input files')
+    parser.add_argument('--output_dir', required=True, help='Directory to write output files')
+    return parser.parse_args()
+
+def main():
+    args = parse_args()
+    input_dir = args.input_dir
+    output_dir = args.output_dir
+
+    # Read prices.csv
+    prices_path = os.path.join(input_dir, 'prices.csv')
+    prices_df = pd.read_csv(prices_path)
+
+    # Sort by date
+    prices_df = prices_df.sort_values(by='date').reset_index(drop=True)
+
+    # Compute simple and cumulative returns
+    returns_df = pd.DataFrame(columns=['date', 'simple_return', 'cumulative_return'])
+    returns_df['date'] = prices_df['date']
+
+    # First row has no previous session
+    returns_df.loc[0, 'cumulative_return'] = 0.0
+    returns_df.loc[0, 'simple_return'] = ''
+
+    for i in range(1, len(prices_df)):
+        prev_close = prices_df.loc[i-1, 'close']
+        current_close = prices_df.loc[i, 'close']
+        simple_return = current_close / prev_close - 1
+        cumulative_return = (1 + simple_return) * (1 + returns_df.loc[i-1, 'cumulative_return']) - 1
+        
+        returns_df.loc[i, 'simple_return'] = simple_return
+        returns_df.loc[i, 'cumulative_return'] = cumulative_return
+
+    # Write returns.csv
+    output_path = os.path.join(output_dir, 'returns.csv')
+    returns_df.to_csv(output_path, index=False, quoting=csv.QUOTE_MINIMAL)
+
+if __name__ == '__main__':
+    main()

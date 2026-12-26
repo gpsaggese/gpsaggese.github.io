@@ -1,0 +1,22 @@
+uid: 10001 home: /nonexistent
+## tmpfs mounts
+/dev UNBOUNDED rw,nosuid,size=65536k,mode=755
+/scratch bounded rw,nosuid,nodev,relatime,size=262144k,nr_inodes=20000,mode=755
+/tmp bounded rw,nosuid,nodev,relatime,size=65536k,nr_inodes=4096
+/var/tmp bounded rw,nosuid,nodev,relatime,size=16384k,nr_inodes=1024
+/dev/shm bounded rw,nosuid,nodev,noexec,relatime,size=65536k,nr_inodes=1024
+/proc/interrupts UNBOUNDED rw,nosuid,size=65536k,mode=755
+/proc/kcore UNBOUNDED rw,nosuid,size=65536k,mode=755
+/proc/keys UNBOUNDED rw,nosuid,size=65536k,mode=755
+/proc/scsi UNBOUNDED ro,relatime
+/proc/timer_list UNBOUNDED rw,nosuid,size=65536k,mode=755
+/sys/firmware UNBOUNDED ro,relatime
+## Writable dirs
+/dev/mqueue: mount /dev/mqueue mqueue UNBOUNDED; created
+/dev/shm: mount /dev/shm tmpfs bounded; created
+/tmp: mount /tmp tmpfs bounded; created
+/var/tmp: mount /var/tmp tmpfs bounded; created
+## Writable files of other users
+## Findings
+FINDING /dev/mqueue: created a file on /dev/mqueue mqueue UNBOUNDED
+findings=1

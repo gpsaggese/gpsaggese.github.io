@@ -1,0 +1,152 @@
+% ############################################################################
+\section{Results}
+\label{sec:results}
+
+All effects are percentage points of cumulative portfolio return per one standard
+deviation of the frozen shock. Brackets contain ninety percent Newey and West
+intervals. The frozen Tiingo panel supplies the primary results; the Yahoo
+Finance run checks the estimates using a second price provider.
+
+% ============================================================================
+\subsection{Full-sample response}
+\label{sec:full-sample}
+
+Table~\ref{tab:fullsample} reports the primary estimates, and
+Figure~\ref{fig:coef} plots them against a zero line. All three point estimates
+are negative, which is the direction the fuel cost hypothesis predicts. Every
+interval contains zero, so the data are consistent with a moderate decline, with
+no effect, and with a small positive response. The same-month DoWhy estimate and
+the ordinary least squares estimate on the same rows agree to numerical
+tolerance.
+
+\begin{samepage}
+\begin{table}[H]
+  \begin{center}
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    Horizon $h$ & Estimate (pp) & 90\% interval (pp) & Complete windows \\
+    \midrule
+    0 & $-1.611$ & $[-3.239,\ 0.018]$ & 216 \\
+    1 & $-1.309$ & $[-3.425,\ 0.807]$ & 215 \\
+    3 & $-0.973$ & $[-4.084,\ 2.138]$ & 213 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \caption{Full-sample portfolio estimates on the frozen Tiingo panel, January
+  2008 through December 2025.}
+  \label{tab:fullsample}
+\end{table}
+\end{samepage}
+
+% ```tikz
+% \begin{tikzpicture}[>=Stealth, x=18mm, y=9mm]
+%     \draw[->] (-0.6, -4.3) -- (-0.6, 2.4);
+%     \foreach \y in {-4,-3,-2,-1,0,1,2}
+%       \draw (-0.65, \y) -- (-0.55, \y) node[left, font=\scriptsize, xshift=-2pt] {$\y$};
+%     \node[rotate=90, font=\scriptsize] at (-1.25, -1) {cumulative return (pp)};
+%     \draw[dashed, black!55] (-0.6, 0) -- (4.5, 0);
+%     \foreach \x/\est/\lo/\hi/\lab in {
+%         0/-1.611/-3.239/0.018/0,
+%         2/-1.309/-3.425/0.807/1,
+%         4/-0.973/-4.084/2.138/3} {
+%       \draw[very thick, nodeblue] (\x, \lo) -- (\x, \hi);
+%       \draw[very thick, nodeblue] (\x-0.12, \lo) -- (\x+0.12, \lo);
+%       \draw[very thick, nodeblue] (\x-0.12, \hi) -- (\x+0.12, \hi);
+%       \fill[nodeblue] (\x, \est) circle (2.2pt);
+%       \node[below, font=\scriptsize] at (\x, -4.5) {$h=\lab$};
+%     }
+%   \end{tikzpicture}
+% ```
+% caption=Full-sample portfolio estimates and ninety percent intervals at each horizon, with a dashed line at zero.
+% label=fig:coef
+
+% ============================================================================
+\subsection{Robustness and sensitivity}
+\label{sec:robustness}
+
+The robustness checks reuse the verified panel and the baseline settings. Moving
+block bootstrap intervals and Newey and West intervals at bandwidths of six and
+twelve months also include zero, so the main conclusion does not rest on a single
+inference choice. Removing the acute pandemic window, March 2020 through December
+2021, and removing the United transition months of September through November 2010
+change which intervals cross zero without changing the negative direction of the
+same-month point estimate.
+
+A placebo rotates the shock by plus or minus twelve, twenty-four, and thirty-six
+months to break the original timing between shocks and returns. Two of the
+shifted intervals exclude zero, which limits the reassurance these placebo
+checks provide. The hidden-confounding analysis asks how strong an
+unmeasured common cause from Assumption~\ref{asm:exog} would need to be to move
+the fitted coefficient. A refuter that adds a random common cause leaves the
+estimate essentially unchanged, but a passing refuter is not a proof of
+exogeneity.
+
+% ============================================================================
+\subsection{Chronological stability}
+\label{sec:stability}
+
+The full sample remains the primary result. As a supplement we split the panel at
+January 2020 and compare the earlier and later periods. We had already inspected
+the full panel and the pandemic exclusions before running this split, so it is
+exploratory retrospective analysis rather than an untouched holdout. Each period
+builds its own cumulative outcomes, so an earlier-period window never borrows a
+later return, and the shock keeps the frozen full-panel scale in both periods.
+
+\begin{samepage}
+\begin{table}[H]
+  \begin{center}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Period & Estimate (pp) & 90\% interval (pp) & Months \\
+    \midrule
+    Full: 2008--2025    & $-1.611$ & $[-3.239,\ 0.018]$ & 216 \\
+    Earlier: 2008--2019 & $-2.764$ & $[-4.352,\ -1.177]$ & 144 \\
+    Later: 2020--2025   & $\phantom{-}1.117$ & $[-1.704,\ 3.937]$ & 72 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \caption{Same-horizon ($h=0$) portfolio estimates by period on the frozen
+  Tiingo panel.}
+  \label{tab:periods}
+\end{table}
+\end{samepage}
+
+Table~\ref{tab:periods} shows the same-month estimate is clearly negative before
+2020 and turns positive afterward. Comparing which separate interval happens to
+cross zero is not a test of a change, so we test the difference directly: the
+later-minus-earlier same-month slope is $+3.881$ percentage points, with an
+unadjusted ninety percent interval of $[0.704,\ 7.058]$. This is exploratory
+evidence that the same-month fitted relationship differs across the chosen
+periods. It does not establish a positive causal effect in the later period,
+because that period's own interval includes zero. The changes at horizons one and
+three have wide intervals that include zero, which does not demonstrate that the
+longer-horizon effects are stable.
+
+Across the portfolio and the three individual carriers there are twelve direct
+period comparisons. Four of the unadjusted intervals exclude zero, at the
+same-month horizon for the portfolio, Delta, and United, and at horizon three for
+Southwest. These intervals carry no multiplicity adjustment, and the portfolio
+shares its underlying returns with the carrier comparisons, so the results are
+reported together rather than by selecting the favorable rows.
+
+% ============================================================================
+\subsection{Cross-check with Yahoo Finance prices}
+\label{sec:yahoo}
+
+Rebuilding the portfolio from Yahoo Finance adjusted closes reproduces the
+same-month picture: an estimate of $-1.61$ with a ninety percent interval of
+$[-3.24,\ 0.02]$ over 216 months, and negative estimates at the longer horizons
+of $-1.31$ at horizon one and $-0.97$ at horizon three. Both intervals
+include zero. Excluding March 2020 through December 2021
+moves the same-month estimate to $-2.12$ with an interval of $[-3.57,\ -0.68]$.
+
+A historical prediction exercise fits the regression and the shock scale on
+January 2008 through December 2019 and then evaluates the later period, with no
+return window crossing the split. The same-month slope changes from $-2.84$ in the
+training window to $+1.15$ when estimated separately in the evaluation window
+(90\% interval $[-1.75,\ 4.04]$). The frozen regression has higher prediction
+error than the training-period mean at all three horizons. The
+exercise uses observed shocks from the published retrospective series over periods
+already examined in the full-sample analysis. It therefore describes historical
+prediction conditional on the shock, and does not establish real-time forecasting
+or trading performance.

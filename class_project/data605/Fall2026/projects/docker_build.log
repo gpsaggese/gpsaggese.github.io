@@ -1,0 +1,623 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.86kB done
+#1 DONE 0.0s
+
+#2 [auth] library/python:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 187B done
+#4 DONE 0.0s
+
+#5 [ 1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.81kB done
+#6 DONE 0.0s
+
+#7 [ 2/10] RUN apt-get update && apt-get install -y     build-essential     ca-certificates     git     graphviz     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [ 3/10] RUN mkdir -p /install
+#8 CACHED
+
+#9 [ 4/10] COPY requirements.txt /install/requirements.txt
+#9 DONE 0.0s
+
+#10 [ 5/10] RUN pip install --upgrade pip &&     pip install --no-cache-dir jupyterlab jupyterlab_vim "ipykernel<7" jupytext==1.19.3 -r /install/requirements.txt
+#10 0.819 Requirement already satisfied: pip in /usr/local/lib/python3.12/site-packages (25.0.1)
+#10 0.925 Collecting pip
+#10 1.016   Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+#10 1.038 Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+#10 1.135    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 31.9 MB/s eta 0:00:00
+#10 1.143 Installing collected packages: pip
+#10 1.143   Attempting uninstall: pip
+#10 1.144     Found existing installation: pip 25.0.1
+#10 1.159     Uninstalling pip-25.0.1:
+#10 1.225       Successfully uninstalled pip-25.0.1
+#10 1.743 Successfully installed pip-26.3.1
+#10 1.743 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 2.384 Collecting jupyterlab
+#10 2.464   Downloading jupyterlab-4.6.7-py3-none-any.whl.metadata (16 kB)
+#10 2.492 Collecting jupyterlab_vim
+#10 2.512   Downloading jupyterlab_vim-4.1.4-py3-none-any.whl.metadata (8.7 kB)
+#10 2.560 Collecting ipykernel<7
+#10 2.578   Downloading ipykernel-6.31.0-py3-none-any.whl.metadata (4.5 kB)
+#10 2.615 Collecting jupytext==1.19.3
+#10 2.634   Downloading jupytext-1.19.3-py3-none-any.whl.metadata (15 kB)
+#10 2.675 Collecting ipywidgets==8.1.9 (from -r /install/requirements.txt (line 1))
+#10 2.692   Downloading ipywidgets-8.1.9-py3-none-any.whl.metadata (2.4 kB)
+#10 2.863 Collecting matplotlib==3.11.2 (from -r /install/requirements.txt (line 2))
+#10 2.886   Downloading matplotlib-3.11.2-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (80 kB)
+#10 3.348 Collecting numpy==2.5.5 (from -r /install/requirements.txt (line 3))
+#10 3.377   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (6.6 kB)
+#10 4.181 Collecting pandas==3.1.2 (from -r /install/requirements.txt (line 4))
+#10 5.411   Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (16 kB)
+#10 5.607 Collecting seaborn==0.13.2 (from -r /install/requirements.txt (line 5))
+#10 5.637   Downloading seaborn-0.13.2-py3-none-any.whl.metadata (5.4 kB)
+#10 5.756 Collecting tqdm==4.70.1 (from -r /install/requirements.txt (line 6))
+#10 5.788   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+#10 6.109 Collecting scikit-learn==1.10.0 (from -r /install/requirements.txt (line 7))
+#10 6.177   Downloading scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.3 kB)
+#10 6.256 Collecting luigi==3.8.1 (from -r /install/requirements.txt (line 8))
+#10 6.333   Downloading luigi-3.8.1-py3-none-any.whl.metadata (27 kB)
+#10 6.420 Collecting yfinance==1.8.0 (from -r /install/requirements.txt (line 9))
+#10 6.514   Downloading yfinance-1.8.0-py3-none-any.whl.metadata (6.8 kB)
+#10 6.749 Collecting requests==2.34.2 (from -r /install/requirements.txt (line 10))
+#10 6.780   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#10 6.822 Collecting beautifulsoup4==4.15.0 (from -r /install/requirements.txt (line 11))
+#10 6.845   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+#10 6.888 Collecting markdown-it-py>=1.0 (from jupytext==1.19.3)
+#10 6.914   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+#10 7.032 Collecting mdit-py-plugins (from jupytext==1.19.3)
+#10 7.060   Downloading mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+#10 7.099 Collecting nbformat (from jupytext==1.19.3)
+#10 7.133   Downloading nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+#10 7.181 Collecting packaging (from jupytext==1.19.3)
+#10 7.212   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#10 7.284 Collecting pyyaml (from jupytext==1.19.3)
+#10 7.308   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.3 kB)
+#10 7.338 Collecting comm>=0.1.3 (from ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 7.360   Downloading comm-0.2.3-py3-none-any.whl.metadata (3.7 kB)
+#10 7.429 Collecting ipython>=6.1.0 (from ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 7.453   Downloading ipython-9.19.1-py3-none-any.whl.metadata (4.6 kB)
+#10 7.573 Collecting traitlets>=4.3.1 (from ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 7.597   Downloading traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+#10 7.649 Collecting widgetsnbextension~=4.0.16 (from ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 7.671   Downloading widgetsnbextension-4.0.16-py3-none-any.whl.metadata (1.6 kB)
+#10 7.709 Collecting jupyterlab_widgets~=3.0.17 (from ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 7.731   Downloading jupyterlab_widgets-3.0.17-py3-none-any.whl.metadata (20 kB)
+#10 7.857 Collecting contourpy>=1.0.1 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 7.878   Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (3.8 kB)
+#10 7.915 Collecting cycler>=0.10 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 7.938   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+#10 8.132 Collecting fonttools>=4.28.2 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 8.151   Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (147 kB)
+#10 8.270 Collecting kiwisolver>=1.3.1 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 8.349   Downloading kiwisolver-1.5.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl.metadata (5.2 kB)
+#10 8.554 Collecting pillow>=9 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 8.612   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (9.1 kB)
+#10 8.654 Collecting pyparsing>=3 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 8.676   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+#10 8.707 Collecting python-dateutil>=2.7 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 8.728   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#10 8.980 Collecting scipy>=1.12.0 (from scikit-learn==1.10.0->-r /install/requirements.txt (line 7))
+#10 9.005   Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (62 kB)
+#10 9.146 Collecting joblib>=1.4.0 (from scikit-learn==1.10.0->-r /install/requirements.txt (line 7))
+#10 9.165   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+#10 9.211 Collecting narwhals>=2.0.1 (from scikit-learn==1.10.0->-r /install/requirements.txt (line 7))
+#10 9.231   Downloading narwhals-2.31.0-py3-none-any.whl.metadata (15 kB)
+#10 9.258 Collecting threadpoolctl>=3.5.0 (from scikit-learn==1.10.0->-r /install/requirements.txt (line 7))
+#10 9.303   Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+#10 9.338 Collecting python-daemon (from luigi==3.8.1->-r /install/requirements.txt (line 8))
+#10 9.355   Downloading python_daemon-3.1.2-py3-none-any.whl.metadata (4.8 kB)
+#10 9.361 Collecting python-dateutil>=2.7 (from matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 9.380   Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+#10 9.406 Collecting tenacity>=9 (from luigi==3.8.1->-r /install/requirements.txt (line 8))
+#10 9.423   Downloading tenacity-9.2.1-py3-none-any.whl.metadata (1.4 kB)
+#10 9.480 Collecting tornado<7,>=5.0 (from luigi==3.8.1->-r /install/requirements.txt (line 8))
+#10 9.499   Downloading tornado-6.6.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.6 kB)
+#10 9.523 Collecting typing-extensions>=4.12.2 (from luigi==3.8.1->-r /install/requirements.txt (line 8))
+#10 9.542   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#10 9.692 Collecting curl_cffi>=0.17 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 9.713   Downloading curl_cffi-0.17.1-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (18 kB)
+#10 9.927 Collecting lxml>=4.9.0 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 9.944   Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (4.6 kB)
+#10 9.974 Collecting peewee>=3.16.2 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 9.990   Downloading peewee-4.5.3-py3-none-any.whl.metadata (10 kB)
+#10 10.02 Collecting platformdirs>=2.0.0 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 10.04   Downloading platformdirs-4.14.10-py3-none-any.whl.metadata (5.7 kB)
+#10 10.18 Collecting protobuf>=3.19.0 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 10.19   Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl.metadata (587 bytes)
+#10 10.23 Collecting pytz>=2022.5 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 10.25   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+#10 10.34 Collecting websockets>=13.0 (from yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 10.36   Downloading websockets-17.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (6.3 kB)
+#10 10.45 Collecting charset_normalizer<4,>=2 (from requests==2.34.2->-r /install/requirements.txt (line 10))
+#10 10.47   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (43 kB)
+#10 10.49 Collecting idna<4,>=2.5 (from requests==2.34.2->-r /install/requirements.txt (line 10))
+#10 10.51   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#10 10.54 Collecting urllib3<3,>=1.26 (from requests==2.34.2->-r /install/requirements.txt (line 10))
+#10 10.55   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#10 10.58 Collecting certifi>=2023.5.7 (from requests==2.34.2->-r /install/requirements.txt (line 10))
+#10 10.59   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#10 10.70 Collecting soupsieve>=1.6.1 (from beautifulsoup4==4.15.0->-r /install/requirements.txt (line 11))
+#10 10.72   Downloading soupsieve-4.1.5-py3-none-any.whl.metadata (4.4 kB)
+#10 10.79 Collecting debugpy>=1.6.5 (from ipykernel<7)
+#10 10.80   Downloading debugpy-1.8.22-py2.py3-none-any.whl.metadata (1.4 kB)
+#10 10.83 Collecting jupyter-client>=8.0.0 (from ipykernel<7)
+#10 10.85   Downloading jupyter_client-8.10.0-py3-none-any.whl.metadata (8.5 kB)
+#10 10.87 Collecting jupyter-core!=5.0.*,>=4.12 (from ipykernel<7)
+#10 10.89   Downloading jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+#10 10.91 Collecting matplotlib-inline>=0.1 (from ipykernel<7)
+#10 10.93   Downloading matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
+#10 10.95 Collecting nest-asyncio>=1.4 (from ipykernel<7)
+#10 10.97   Downloading nest_asyncio-1.6.0-py3-none-any.whl.metadata (2.8 kB)
+#10 11.03 Collecting psutil>=5.7 (from ipykernel<7)
+#10 11.05   Downloading psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (22 kB)
+#10 11.23 Collecting pyzmq>=25 (from ipykernel<7)
+#10 11.25   Downloading pyzmq-27.3.0-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (3.8 kB)
+#10 11.27 Collecting six>=1.5 (from python-dateutil>=2.7->matplotlib==3.11.2->-r /install/requirements.txt (line 2))
+#10 11.29   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+#10 11.31 Collecting async-lru>=1.0.0 (from jupyterlab)
+#10 11.33   Downloading async_lru-2.5.0-py3-none-any.whl.metadata (10 kB)
+#10 11.35 Collecting httpx<1,>=0.25.0 (from jupyterlab)
+#10 11.37   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#10 11.39 Collecting jinja2>=3.0.3 (from jupyterlab)
+#10 11.41   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#10 11.43 Collecting jupyter-builder>=1.0.2 (from jupyterlab)
+#10 11.44   Downloading jupyter_builder-1.4.0-py3-none-any.whl.metadata (9.0 kB)
+#10 11.47 Collecting jupyter-lsp>=2.0.0 (from jupyterlab)
+#10 11.48   Downloading jupyter_lsp-2.3.1-py3-none-any.whl.metadata (1.8 kB)
+#10 11.51 Collecting jupyter-server<3,>=2.19.0 (from jupyterlab)
+#10 11.53   Downloading jupyter_server-2.21.2-py3-none-any.whl.metadata (8.5 kB)
+#10 11.56 Collecting jupyterlab-server<3,>=2.28.0 (from jupyterlab)
+#10 11.58   Downloading jupyterlab_server-2.29.0-py3-none-any.whl.metadata (5.8 kB)
+#10 11.61 Collecting notebook-shim>=0.2 (from jupyterlab)
+#10 11.63   Downloading notebook_shim-0.2.4-py3-none-any.whl.metadata (4.0 kB)
+#10 11.66 Collecting anyio (from httpx<1,>=0.25.0->jupyterlab)
+#10 11.76   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#10 11.79 Collecting httpcore==1.* (from httpx<1,>=0.25.0->jupyterlab)
+#10 11.81   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#10 11.84 Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.25.0->jupyterlab)
+#10 11.86   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#10 11.89 Collecting argon2-cffi>=21.1 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 11.91   Downloading argon2_cffi-25.1.0-py3-none-any.whl.metadata (4.1 kB)
+#10 11.93 Collecting jupyter-events>=0.11.0 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 11.95   Downloading jupyter_events-0.12.1-py3-none-any.whl.metadata (5.8 kB)
+#10 11.97 Collecting jupyter-server-terminals>=0.4.4 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 11.99   Downloading jupyter_server_terminals-0.5.4-py3-none-any.whl.metadata (5.9 kB)
+#10 12.02 Collecting nbconvert>=6.4.4 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 12.04   Downloading nbconvert-7.18.0-py3-none-any.whl.metadata (8.4 kB)
+#10 12.06 Collecting prometheus-client>=0.9 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 12.08   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+#10 12.11 Collecting send2trash>=1.8.2 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 12.13   Downloading send2trash-2.2.0-py3-none-any.whl.metadata (4.1 kB)
+#10 12.16 Collecting terminado>=0.8.3 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 12.27   Downloading terminado-0.19.0-py3-none-any.whl.metadata (6.4 kB)
+#10 12.30 Collecting websocket-client>=1.7 (from jupyter-server<3,>=2.19.0->jupyterlab)
+#10 12.32   Downloading websocket_client-1.9.2-py3-none-any.whl.metadata (8.3 kB)
+#10 12.35 Collecting babel>=2.10 (from jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 12.37   Downloading babel-2.19.0-py3-none-any.whl.metadata (2.6 kB)
+#10 12.40 Collecting json5>=0.9.0 (from jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 12.42   Downloading json5-0.17.3-py3-none-any.whl.metadata (27 kB)
+#10 12.45 Collecting jsonschema>=4.18.0 (from jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 12.47   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#10 12.50 Collecting argon2-cffi-bindings (from argon2-cffi>=21.1->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 12.52   Downloading argon2_cffi_bindings-26.2.0-cp310-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl.metadata (7.6 kB)
+#10 12.59 Collecting cffi>=2.1.1 (from curl_cffi>=0.17->yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 12.61   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (2.5 kB)
+#10 12.63 Collecting pycparser (from cffi>=2.1.1->curl_cffi>=0.17->yfinance==1.8.0->-r /install/requirements.txt (line 9))
+#10 12.65   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#10 12.67 Collecting ipython-pygments-lexers>=1.0.0 (from ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 12.69   Downloading ipython_pygments_lexers-1.2.0-py3-none-any.whl.metadata (1.5 kB)
+#10 12.80 Collecting jedi>=0.18.2 (from ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 12.82   Downloading jedi-0.20.2-py2.py3-none-any.whl.metadata (24 kB)
+#10 12.85 Collecting pexpect>4.6 (from ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 12.87   Downloading pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
+#10 12.91 Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 12.92   Downloading prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
+#10 12.97 Collecting pygments>=2.14.0 (from ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 12.98   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#10 13.00 Collecting stack_data>=0.6.0 (from ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 13.02   Downloading stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
+#10 13.06 Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 13.07   Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (26 kB)
+#10 13.09 Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 13.11   Downloading parso-0.8.8-py2.py3-none-any.whl.metadata (8.4 kB)
+#10 13.16 Collecting MarkupSafe>=2.0 (from jinja2>=3.0.3->jupyterlab)
+#10 13.18   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#10 13.20 Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn==1.10.0->-r /install/requirements.txt (line 7))
+#10 13.22   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+#10 13.33 Collecting attrs>=22.2.0 (from jsonschema>=4.18.0->jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 13.35   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#10 13.38 Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.18.0->jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 13.40   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#10 13.44 Collecting referencing>=0.28.4 (from jsonschema>=4.18.0->jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 13.46   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#10 13.63 Collecting rpds-py>=0.25.0 (from jsonschema>=4.18.0->jupyterlab-server<3,>=2.28.0->jupyterlab)
+#10 13.65   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (4.1 kB)
+#10 13.67 Collecting python-json-logger>=2.0.4 (from jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 13.69   Downloading python_json_logger-4.2.0-py3-none-any.whl.metadata (2.9 kB)
+#10 13.71 Collecting rfc3339-validator (from jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 13.73   Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl.metadata (1.5 kB)
+#10 13.84 Collecting rfc3986-validator>=0.1.1 (from jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 13.86   Downloading rfc3986_validator-0.1.1-py2.py3-none-any.whl.metadata (1.7 kB)
+#10 13.89 Collecting fqdn (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 13.91   Downloading fqdn-1.6.0-py3-none-any.whl.metadata (9.4 kB)
+#10 13.93 Collecting isoduration (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 13.95   Downloading isoduration-20.11.0-py3-none-any.whl.metadata (5.7 kB)
+#10 13.98 Collecting jsonpointer>1.13 (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.00   Downloading jsonpointer-3.12-py3-none-any.whl.metadata (2.7 kB)
+#10 14.02 Collecting rfc3987-syntax>=1.1.0 (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.04   Downloading rfc3987_syntax-1.1.0-py3-none-any.whl.metadata (7.7 kB)
+#10 14.06 Collecting uri-template (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.08   Downloading uri_template-1.3.0-py3-none-any.whl.metadata (8.8 kB)
+#10 14.11 Collecting webcolors>=24.6.0 (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.13   Downloading webcolors-25.10.0-py3-none-any.whl.metadata (2.2 kB)
+#10 14.15 Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext==1.19.3)
+#10 14.17   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+#10 14.20 Collecting defusedxml (from nbconvert>=6.4.4->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.22   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+#10 14.24 Collecting jupyterlab-pygments (from nbconvert>=6.4.4->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.26   Downloading jupyterlab_pygments-0.3.0-py3-none-any.whl.metadata (4.4 kB)
+#10 14.37 Collecting mistune<4,>=2.0.3 (from nbconvert>=6.4.4->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.39   Downloading mistune-3.4.0-py3-none-any.whl.metadata (2.1 kB)
+#10 14.42 Collecting nbclient>=0.5.0 (from nbconvert>=6.4.4->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.44   Downloading nbclient-0.11.0-py3-none-any.whl.metadata (7.3 kB)
+#10 14.46 Collecting pandocfilters>=1.4.1 (from nbconvert>=6.4.4->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.48   Downloading pandocfilters-1.5.1-py2.py3-none-any.whl.metadata (9.0 kB)
+#10 14.56 Collecting turbohtml>=1.16.1 (from nbconvert>=6.4.4->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.57   Downloading turbohtml-1.17.2-cp312-cp312-manylinux_2_28_aarch64.whl.metadata (9.7 kB)
+#10 14.60 Collecting fastjsonschema>=2.15 (from nbformat->jupytext==1.19.3)
+#10 14.62   Downloading fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+#10 14.64 Collecting ptyprocess>=0.5 (from pexpect>4.6->ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 14.66   Downloading ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+#10 14.68 Collecting lark>=1.2.2 (from rfc3987-syntax>=1.1.0->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.70   Downloading lark-1.3.1-py3-none-any.whl.metadata (1.8 kB)
+#10 14.73 Collecting executing>=1.2.0 (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 14.75   Downloading executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
+#10 14.77 Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 14.79   Downloading asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
+#10 14.90 Collecting pure-eval (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.9->-r /install/requirements.txt (line 1))
+#10 14.93   Downloading pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
+#10 14.97 Collecting arrow>=0.15.0 (from isoduration->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 14.99   Downloading arrow-1.4.0-py3-none-any.whl.metadata (7.7 kB)
+#10 15.01 Collecting tzdata (from arrow>=0.15.0->isoduration->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab)
+#10 15.03   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#10 15.06 Collecting lockfile>=0.10 (from python-daemon->luigi==3.8.1->-r /install/requirements.txt (line 8))
+#10 15.08   Downloading lockfile-0.12.2-py2.py3-none-any.whl.metadata (2.4 kB)
+#10 15.10 Downloading jupytext-1.19.3-py3-none-any.whl (170 kB)
+#10 15.13 Downloading ipywidgets-8.1.9-py3-none-any.whl (140 kB)
+#10 15.15 Downloading matplotlib-3.11.2-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (10.7 MB)
+#10 15.27    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 96.8 MB/s  0:00:00
+#10 15.28 Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (15.3 MB)
+#10 15.53    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.3/15.3 MB 61.5 MB/s  0:00:00
+#10 15.55 Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (11.5 MB)
+#10 15.65    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.5/11.5 MB 117.2 MB/s  0:00:00
+#10 15.67 Downloading seaborn-0.13.2-py3-none-any.whl (294 kB)
+#10 15.69 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+#10 15.71 Downloading scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (9.3 MB)
+#10 15.79    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 126.1 MB/s  0:00:00
+#10 15.80 Downloading luigi-3.8.1-py3-none-any.whl (1.2 MB)
+#10 15.81    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 195.4 MB/s  0:00:00
+#10 15.83 Downloading yfinance-1.8.0-py3-none-any.whl (158 kB)
+#10 15.94 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#10 15.96 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+#10 15.98 Downloading ipykernel-6.31.0-py3-none-any.whl (117 kB)
+#10 16.00 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (239 kB)
+#10 16.02 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#10 16.04 Downloading jupyterlab_widgets-3.0.17-py3-none-any.whl (217 kB)
+#10 16.06 Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+#10 16.09 Downloading tornado-6.6.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (543 kB)
+#10 16.09    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 543.5/543.5 kB 290.9 MB/s  0:00:00
+#10 16.11 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#10 16.13 Downloading widgetsnbextension-4.0.16-py3-none-any.whl (2.2 MB)
+#10 16.15    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 103.3 MB/s  0:00:00
+#10 16.18 Downloading jupyterlab-4.6.7-py3-none-any.whl (17.3 MB)
+#10 16.31    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.3/17.3 MB 135.5 MB/s  0:00:00
+#10 16.33 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#10 16.35 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#10 16.37 Downloading jupyter_server-2.21.2-py3-none-any.whl (395 kB)
+#10 16.48 Downloading jupyterlab_server-2.29.0-py3-none-any.whl (60 kB)
+#10 16.51 Downloading jupyterlab_vim-4.1.4-py3-none-any.whl (67 kB)
+#10 16.53 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#10 16.55 Downloading argon2_cffi-25.1.0-py3-none-any.whl (14 kB)
+#10 16.57 Downloading async_lru-2.5.0-py3-none-any.whl (10 kB)
+#10 16.59 Downloading babel-2.19.0-py3-none-any.whl (11.0 MB)
+#10 16.69    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 110.9 MB/s  0:00:00
+#10 16.72 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#10 16.74 Downloading comm-0.2.3-py3-none-any.whl (7.3 kB)
+#10 16.77 Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (356 kB)
+#10 16.79 Downloading curl_cffi-0.17.1-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (13.2 MB)
+#10 16.89    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.2/13.2 MB 133.1 MB/s  0:00:00
+#10 17.00 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (222 kB)
+#10 17.02 Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+#10 17.05 Downloading debugpy-1.8.22-py2.py3-none-any.whl (5.4 MB)
+#10 17.08    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.4/5.4 MB 145.8 MB/s  0:00:00
+#10 17.10 Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (6.8 MB)
+#10 17.16    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 124.5 MB/s  0:00:00
+#10 17.17 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#10 17.19 Downloading ipython-9.19.1-py3-none-any.whl (649 kB)
+#10 17.20    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 649.9/649.9 kB 79.8 MB/s  0:00:00
+#10 17.22 Downloading prompt_toolkit-3.0.53-py3-none-any.whl (392 kB)
+#10 17.24 Downloading ipython_pygments_lexers-1.2.0-py3-none-any.whl (8.7 kB)
+#10 17.26 Downloading jedi-0.20.2-py2.py3-none-any.whl (4.9 MB)
+#10 17.29    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 148.6 MB/s  0:00:00
+#10 17.31 Downloading parso-0.8.8-py2.py3-none-any.whl (107 kB)
+#10 17.34 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#10 17.36 Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+#10 17.38 Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+#10 17.40 Downloading json5-0.17.3-py3-none-any.whl (34 kB)
+#10 17.51 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#10 17.53 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#10 17.55 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#10 17.58 Downloading jupyter_builder-1.4.0-py3-none-any.whl (955 kB)
+#10 17.58    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 955.7/955.7 kB 393.5 MB/s  0:00:00
+#10 17.60 Downloading jupyter_client-8.10.0-py3-none-any.whl (110 kB)
+#10 17.62 Downloading jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+#10 17.64 Downloading jupyter_events-0.12.1-py3-none-any.whl (19 kB)
+#10 17.66 Downloading jsonpointer-3.12-py3-none-any.whl (10 kB)
+#10 17.68 Downloading jupyter_lsp-2.3.1-py3-none-any.whl (77 kB)
+#10 17.70 Downloading jupyter_server_terminals-0.5.4-py3-none-any.whl (13 kB)
+#10 17.73 Downloading kiwisolver-1.5.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (1.3 MB)
+#10 17.74    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 175.6 MB/s  0:00:00
+#10 17.76 Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (5.0 MB)
+#10 17.81    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 123.1 MB/s  0:00:00
+#10 17.82 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+#10 17.84 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+#10 17.86 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (24 kB)
+#10 17.88 Downloading matplotlib_inline-0.2.2-py3-none-any.whl (9.5 kB)
+#10 17.90 Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
+#10 17.93 Downloading nbconvert-7.18.0-py3-none-any.whl (266 kB)
+#10 17.95 Downloading mistune-3.4.0-py3-none-any.whl (70 kB)
+#10 17.96 Downloading nbclient-0.11.0-py3-none-any.whl (25 kB)
+#10 17.99 Downloading nbformat-5.11.1-py3-none-any.whl (79 kB)
+#10 18.01 Downloading fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+#10 18.04 Downloading nest_asyncio-1.6.0-py3-none-any.whl (5.2 kB)
+#10 18.06 Downloading notebook_shim-0.2.4-py3-none-any.whl (13 kB)
+#10 18.08 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#10 18.10 Downloading pandocfilters-1.5.1-py2.py3-none-any.whl (8.7 kB)
+#10 18.12 Downloading peewee-4.5.3-py3-none-any.whl (194 kB)
+#10 18.14 Downloading pexpect-4.9.0-py2.py3-none-any.whl (63 kB)
+#10 18.16 Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (6.5 MB)
+#10 18.21    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 124.3 MB/s  0:00:00
+#10 18.23 Downloading platformdirs-4.14.10-py3-none-any.whl (94 kB)
+#10 18.25 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#10 18.27 Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl (359 kB)
+#10 18.29 Downloading psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (156 kB)
+#10 18.37 Downloading ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+#10 18.40 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#10 18.40    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 368.1 MB/s  0:00:00
+#10 18.43 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+#10 18.45 Downloading python_json_logger-4.2.0-py3-none-any.whl (14 kB)
+#10 18.48 Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+#10 18.50 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (814 kB)
+#10 18.51    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.7/814.7 kB 103.5 MB/s  0:00:00
+#10 18.53 Downloading pyzmq-27.3.0-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (770 kB)
+#10 18.54    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 770.4/770.4 kB 75.3 MB/s  0:00:00
+#10 18.56 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#10 18.58 Downloading rfc3986_validator-0.1.1-py2.py3-none-any.whl (4.2 kB)
+#10 18.60 Downloading rfc3987_syntax-1.1.0-py3-none-any.whl (8.0 kB)
+#10 18.62 Downloading lark-1.3.1-py3-none-any.whl (113 kB)
+#10 18.64 Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (373 kB)
+#10 18.67 Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (34.0 MB)
+#10 18.90    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 34.0/34.0 MB 144.3 MB/s  0:00:00
+#10 18.92 Downloading send2trash-2.2.0-py3-none-any.whl (17 kB)
+#10 18.94 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+#10 18.96 Downloading soupsieve-4.1.5-py3-none-any.whl (62 kB)
+#10 18.98 Downloading stack_data-0.6.3-py3-none-any.whl (24 kB)
+#10 19.00 Downloading asttokens-3.0.2-py3-none-any.whl (28 kB)
+#10 19.02 Downloading executing-2.3.0-py3-none-any.whl (29 kB)
+#10 19.04 Downloading tenacity-9.2.1-py3-none-any.whl (32 kB)
+#10 19.07 Downloading terminado-0.19.0-py3-none-any.whl (21 kB)
+#10 19.09 Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+#10 19.11 Downloading traitlets-5.16.1-py3-none-any.whl (86 kB)
+#10 19.13 Downloading turbohtml-1.17.2-cp312-cp312-manylinux_2_28_aarch64.whl (2.2 MB)
+#10 19.15    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 135.0 MB/s  0:00:00
+#10 19.17 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 19.19 Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (830 kB)
+#10 19.19    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 830.3/830.3 kB 361.2 MB/s  0:00:00
+#10 19.21 Downloading webcolors-25.10.0-py3-none-any.whl (14 kB)
+#10 19.24 Downloading websocket_client-1.9.2-py3-none-any.whl (95 kB)
+#10 19.26 Downloading websockets-17.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (227 kB)
+#10 19.28 Downloading argon2_cffi_bindings-26.2.0-cp310-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl (27 kB)
+#10 19.30 Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+#10 19.32 Downloading fqdn-1.6.0-py3-none-any.whl (12 kB)
+#10 19.34 Downloading isoduration-20.11.0-py3-none-any.whl (11 kB)
+#10 19.36 Downloading arrow-1.4.0-py3-none-any.whl (68 kB)
+#10 19.38 Downloading jupyterlab_pygments-0.3.0-py3-none-any.whl (15 kB)
+#10 19.41 Downloading mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+#10 19.43 Downloading pure_eval-0.2.4-py3-none-any.whl (11 kB)
+#10 19.45 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#10 19.47 Downloading python_daemon-3.1.2-py3-none-any.whl (30 kB)
+#10 19.51 Downloading lockfile-0.12.2-py2.py3-none-any.whl (13 kB)
+#10 19.53 Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl (3.5 kB)
+#10 19.55 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#10 19.57 Downloading uri_template-1.3.0-py3-none-any.whl (11 kB)
+#10 20.25 Installing collected packages: pytz, pure-eval, ptyprocess, lockfile, widgetsnbextension, websockets, websocket-client, webcolors, wcwidth, urllib3, uri-template, tzdata, typing-extensions, turbohtml, traitlets, tqdm, tornado, threadpoolctl, tenacity, soupsieve, six, send2trash, rpds-py, rfc3986-validator, pyzmq, pyyaml, python-json-logger, python-daemon, pyparsing, pygments, pycparser, psutil, protobuf, prometheus-client, platformdirs, pillow, pexpect, peewee, parso, pandocfilters, packaging, numpy, nest-asyncio, narwhals, mistune, mdurl, MarkupSafe, lxml, lark, kiwisolver, jupyterlab_widgets, jupyterlab-pygments, jsonpointer, json5, idna, h11, fqdn, fonttools, fastjsonschema, executing, defusedxml, debugpy, cycler, comm, cloudpickle, charset_normalizer, certifi, babel, attrs, async-lru, asttokens, terminado, stack_data, scipy, rfc3987-syntax, rfc3339-validator, requests, referencing, python-dateutil, prompt_toolkit, matplotlib-inline, markdown-it-py, jupyter-core, joblib, jinja2, jedi, ipython-pygments-lexers, httpcore, contourpy, cffi, beautifulsoup4, anyio, scikit-learn, pandas, mdit-py-plugins, matplotlib, luigi, jupyter-server-terminals, jupyter-client, jupyter-builder, jsonschema-specifications, ipython, httpx, curl_cffi, arrow, argon2-cffi-bindings, yfinance, seaborn, jsonschema, isoduration, ipywidgets, ipykernel, argon2-cffi, nbformat, nbclient, jupytext, jupyter-events, nbconvert, jupyter-server, notebook-shim, jupyterlab-server, jupyter-lsp, jupyterlab, jupyterlab_vim
+#10 50.08 
+#10 50.08 Successfully installed MarkupSafe-3.0.4 anyio-4.16.0 argon2-cffi-25.1.0 argon2-cffi-bindings-26.2.0 arrow-1.4.0 asttokens-3.0.2 async-lru-2.5.0 attrs-26.1.0 babel-2.19.0 beautifulsoup4-4.15.0 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 cloudpickle-3.1.3 comm-0.2.3 contourpy-1.4.0 curl_cffi-0.17.1 cycler-0.12.1 debugpy-1.8.22 defusedxml-0.7.1 executing-2.3.0 fastjsonschema-2.22.3 fonttools-4.69.1 fqdn-1.6.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 ipykernel-6.31.0 ipython-9.19.1 ipython-pygments-lexers-1.2.0 ipywidgets-8.1.9 isoduration-20.11.0 jedi-0.20.2 jinja2-3.1.6 joblib-1.6.0 json5-0.17.3 jsonpointer-3.12 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-builder-1.4.0 jupyter-client-8.10.0 jupyter-core-5.9.1 jupyter-events-0.12.1 jupyter-lsp-2.3.1 jupyter-server-2.21.2 jupyter-server-terminals-0.5.4 jupyterlab-4.6.7 jupyterlab-pygments-0.3.0 jupyterlab-server-2.29.0 jupyterlab_vim-4.1.4 jupyterlab_widgets-3.0.17 jupytext-1.19.3 kiwisolver-1.5.1 lark-1.3.1 lockfile-0.12.2 luigi-3.8.1 lxml-6.2.1 markdown-it-py-4.3.0 matplotlib-3.11.2 matplotlib-inline-0.2.2 mdit-py-plugins-0.7.0 mdurl-0.1.2 mistune-3.4.0 narwhals-2.31.0 nbclient-0.11.0 nbconvert-7.18.0 nbformat-5.11.1 nest-asyncio-1.6.0 notebook-shim-0.2.4 numpy-2.5.5 packaging-26.4 pandas-3.1.2 pandocfilters-1.5.1 parso-0.8.8 peewee-4.5.3 pexpect-4.9.0 pillow-13.0.0 platformdirs-4.14.10 prometheus-client-0.26.0 prompt_toolkit-3.0.53 protobuf-7.37.0 psutil-7.2.2 ptyprocess-0.7.0 pure-eval-0.2.4 pycparser-3.12 pygments-2.21.0 pyparsing-3.3.3 python-daemon-3.1.2 python-dateutil-2.9.0.post0 python-json-logger-4.2.0 pytz-2026.6 pyyaml-6.0.4 pyzmq-27.3.0 referencing-0.37.0 requests-2.34.2 rfc3339-validator-0.1.4 rfc3986-validator-0.1.1 rfc3987-syntax-1.1.0 rpds-py-2026.9.1 scikit-learn-1.10.0 scipy-1.18.1 seaborn-0.13.2 send2trash-2.2.0 six-1.17.0 soupsieve-4.1.5 stack_data-0.6.3 tenacity-9.2.1 terminado-0.19.0 threadpoolctl-3.8.0 tornado-6.6.2 tqdm-4.70.1 traitlets-5.16.1 turbohtml-1.17.2 typing-extensions-4.16.0 tzdata-2026.6 uri-template-1.3.0 urllib3-2.8.0 wcwidth-0.9.6 webcolors-25.10.0 websocket-client-1.9.2 websockets-17.4 widgetsnbextension-4.0.16 yfinance-1.8.0
+#10 50.08 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 DONE 51.3s
+
+#11 [ 6/10] COPY etc_sudoers /install/
+#11 DONE 0.6s
+
+#12 [ 7/10] COPY etc_sudoers /etc/sudoers
+#12 DONE 0.1s
+
+#13 [ 8/10] COPY bashrc /root/.bashrc
+#13 DONE 0.1s
+
+#14 [ 9/10] COPY version.sh /install/
+#14 DONE 0.2s
+
+#15 [10/10] RUN /install/version.sh 2>&1 | tee version.log
+#15 0.619 # Python3
+#15 0.693 Python 3.12.16
+#15 0.693 # pip3
+#15 1.371 pip 26.3.1 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)
+#15 1.462 # jupyter
+#15 4.620 Selected Jupyter core packages...
+#15 4.620 IPython          : 9.19.1
+#15 4.620 ipykernel        : 6.31.0
+#15 4.620 ipywidgets       : 8.1.9
+#15 4.620 jupyter_client   : 8.10.0
+#15 4.620 jupyter_core     : 5.9.1
+#15 4.620 jupyter_server   : 2.21.2
+#15 4.620 jupyterlab       : 4.6.7
+#15 4.620 nbclient         : 0.11.0
+#15 4.620 nbconvert        : 7.18.0
+#15 4.620 nbformat         : 5.11.1
+#15 4.620 notebook         : not installed
+#15 4.620 qtconsole        : not installed
+#15 4.620 traitlets        : 5.16.1
+#15 4.798 # Python packages
+#15 5.005 Package                   Version
+#15 5.005 ------------------------- -----------
+#15 5.005 anyio                     4.16.0
+#15 5.005 argon2-cffi               25.1.0
+#15 5.005 argon2-cffi-bindings      26.2.0
+#15 5.005 arrow                     1.4.0
+#15 5.006 asttokens                 3.0.2
+#15 5.006 async-lru                 2.5.0
+#15 5.006 attrs                     26.1.0
+#15 5.007 babel                     2.19.0
+#15 5.007 beautifulsoup4            4.15.0
+#15 5.007 certifi                   2026.11.20
+#15 5.007 cffi                      2.1.1
+#15 5.008 charset-normalizer        3.5.3
+#15 5.008 cloudpickle               3.1.3
+#15 5.008 comm                      0.2.3
+#15 5.008 contourpy                 1.4.0
+#15 5.009 curl_cffi                 0.17.1
+#15 5.009 cycler                    0.12.1
+#15 5.009 debugpy                   1.8.22
+#15 5.009 defusedxml                0.7.1
+#15 5.009 executing                 2.3.0
+#15 5.010 fastjsonschema            2.22.3
+#15 5.010 fonttools                 4.69.1
+#15 5.010 fqdn                      1.6.0
+#15 5.010 h11                       0.16.0
+#15 5.011 httpcore                  1.0.9
+#15 5.011 httpx                     0.29.0
+#15 5.011 idna                      3.22
+#15 5.011 ipykernel                 6.31.0
+#15 5.012 ipython                   9.19.1
+#15 5.012 ipython_pygments_lexers   1.2.0
+#15 5.012 ipywidgets                8.1.9
+#15 5.012 isoduration               20.11.0
+#15 5.013 jedi                      0.20.2
+#15 5.013 Jinja2                    3.1.6
+#15 5.013 joblib                    1.6.0
+#15 5.013 json5                     0.17.3
+#15 5.014 jsonpointer               3.12
+#15 5.014 jsonschema                4.26.0
+#15 5.014 jsonschema-specifications 2025.9.1
+#15 5.015 jupyter_builder           1.4.0
+#15 5.015 jupyter_client            8.10.0
+#15 5.015 jupyter_core              5.9.1
+#15 5.015 jupyter-events            0.12.1
+#15 5.015 jupyter-lsp               2.3.1
+#15 5.016 jupyter_server            2.21.2
+#15 5.016 jupyter_server_terminals  0.5.4
+#15 5.016 jupyterlab                4.6.7
+#15 5.017 jupyterlab_pygments       0.3.0
+#15 5.017 jupyterlab_server         2.29.0
+#15 5.017 jupyterlab-vim            4.1.4
+#15 5.017 jupyterlab_widgets        3.0.17
+#15 5.018 jupytext                  1.19.3
+#15 5.018 kiwisolver                1.5.1
+#15 5.018 lark                      1.3.1
+#15 5.019 lockfile                  0.12.2
+#15 5.019 luigi                     3.8.1
+#15 5.019 lxml                      6.2.1
+#15 5.019 markdown-it-py            4.3.0
+#15 5.020 MarkupSafe                3.0.4
+#15 5.020 matplotlib                3.11.2
+#15 5.020 matplotlib-inline         0.2.2
+#15 5.021 mdit-py-plugins           0.7.0
+#15 5.021 mdurl                     0.1.2
+#15 5.021 mistune                   3.4.0
+#15 5.022 narwhals                  2.31.0
+#15 5.022 nbclient                  0.11.0
+#15 5.022 nbconvert                 7.18.0
+#15 5.022 nbformat                  5.11.1
+#15 5.022 nest-asyncio              1.6.0
+#15 5.023 notebook_shim             0.2.4
+#15 5.023 numpy                     2.5.5
+#15 5.023 packaging                 26.4
+#15 5.024 pandas                    3.1.2
+#15 5.024 pandocfilters             1.5.1
+#15 5.024 parso                     0.8.8
+#15 5.025 peewee                    4.5.3
+#15 5.025 pexpect                   4.9.0
+#15 5.025 pillow                    13.0.0
+#15 5.025 pip                       26.3.1
+#15 5.025 platformdirs              4.14.10
+#15 5.026 prometheus_client         0.26.0
+#15 5.026 prompt_toolkit            3.0.53
+#15 5.026 protobuf                  7.37.0
+#15 5.027 psutil                    7.2.2
+#15 5.027 ptyprocess                0.7.0
+#15 5.027 pure_eval                 0.2.4
+#15 5.027 pycparser                 3.12
+#15 5.027 Pygments                  2.21.0
+#15 5.028 pyparsing                 3.3.3
+#15 5.028 python-daemon             3.1.2
+#15 5.028 python-dateutil           2.9.0.post0
+#15 5.028 python-json-logger        4.2.0
+#15 5.028 pytz                      2026.6
+#15 5.028 PyYAML                    6.0.4
+#15 5.029 pyzmq                     27.3.0
+#15 5.029 referencing               0.37.0
+#15 5.029 requests                  2.34.2
+#15 5.030 rfc3339-validator         0.1.4
+#15 5.030 rfc3986-validator         0.1.1
+#15 5.030 rfc3987-syntax            1.1.0
+#15 5.030 rpds-py                   2026.9.1
+#15 5.031 scikit-learn              1.10.0
+#15 5.031 scipy                     1.18.1
+#15 5.031 seaborn                   0.13.2
+#15 5.032 Send2Trash                2.2.0
+#15 5.032 six                       1.17.0
+#15 5.032 soupsieve                 4.1.5
+#15 5.032 stack-data                0.6.3
+#15 5.033 tenacity                  9.2.1
+#15 5.033 terminado                 0.19.0
+#15 5.033 threadpoolctl             3.8.0
+#15 5.033 tornado                   6.6.2
+#15 5.034 tqdm                      4.70.1
+#15 5.034 traitlets                 5.16.1
+#15 5.034 turbohtml                 1.17.2
+#15 5.035 typing_extensions         4.16.0
+#15 5.035 tzdata                    2026.6
+#15 5.035 uri-template              1.3.0
+#15 5.035 urllib3                   2.8.0
+#15 5.035 wcwidth                   0.9.6
+#15 5.036 webcolors                 25.10.0
+#15 5.036 websocket-client          1.9.2
+#15 5.036 websockets                17.4
+#15 5.036 widgetsnbextension        4.0.16
+#15 5.037 yfinance                  1.8.0
+#15 DONE 5.1s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 28.3s done
+#16 exporting manifest sha256:3ec510897999f9501cb8fe2a2897e85366c75cd7caf1cf2fa20145cc08ec7315 done
+#16 exporting config sha256:3e07e09357608b104963fe328737a926c8b85df72769a8bb23a082fbc912ae53 done
+#16 exporting attestation manifest sha256:082ff5859a01977d7d907be7831cc18af973b843f3836138a1ad581dccdcbf75 done
+#16 exporting manifest list sha256:11571786ca03a79307fc3df6a994b4dc530dc7182fbed18b54f904d62ff996ef done
+#16 naming to docker.io/gpsaggese/umd_sec_earnings_pipeline:latest done
+#16 unpacking to docker.io/gpsaggese/umd_sec_earnings_pipeline:latest
+#16 unpacking to docker.io/gpsaggese/umd_sec_earnings_pipeline:latest 9.7s done
+#16 DONE 38.1s

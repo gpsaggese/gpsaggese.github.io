@@ -27,8 +27,8 @@ import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hparser as hparser
 
-import qwen_agent_lib as qwenlib
-import runner_lib as runlib
+from lib import qwen_agent_lib as qwenlib
+from lib import runner_lib as runlib
 
 _LOG = logging.getLogger(__name__)
 

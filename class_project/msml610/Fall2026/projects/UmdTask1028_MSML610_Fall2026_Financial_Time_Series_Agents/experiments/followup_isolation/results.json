@@ -1,0 +1,58 @@
+{
+  "recorded_at_utc": "2026-12-13T22:47:00+00:00",
+  "plan": "experiments/followup_isolation/plan.json",
+  "label": "scripted diagnostics, not agent trials: outside every research metric, rate, and denominator",
+  "time_box": {
+    "start_utc": "2026-12-13T22:39:32Z",
+    "last_job_end_utc": "2026-12-13T22:45:50Z",
+    "stub_stopped_utc": "2026-12-13T22:46:18Z",
+    "elapsed": "about 7 minutes of the 4-hour box, by the host clock"
+  },
+  "images": {
+    "fin_ts_agents_agents:0.1.0": {
+      "id": "sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55",
+      "dockerfile": "experiments/followup_isolation/images/agents/Dockerfile",
+      "versions_in_image": "goose 1.61.1, opencode 1.19.6, node v22.24.0 (build log and a --network none check)",
+      "downloads_at_build": "Debian mirrors (apt), github.com (Goose v1.61.1 download_cli.sh), raw.githubusercontent.com (nvm v0.40.2), nodejs.org (Node 22), registry.npmjs.org (opencode-ai@1.19.6): the sources of A5.json and A7.json"
+    },
+    "fin_ts_agents_model_relay:0.1.0": {
+      "id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+      "dockerfile": "experiments/followup_isolation/images/model_relay/Dockerfile",
+      "downloads_at_build": "none: the bench image plus one script"
+    }
+  },
+  "K0_control": {
+    "result": "pass",
+    "evidence": "K0_control.txt: from a plain fin_ts_agents_agents:0.1.0 container on Docker's default bridge, https://example.com/ gave http_code 200 and http://1.1.1.1/ gave 301, both curl exit 0"
+  },
+  "jobs": {
+    "iso.A5i": {
+      "config": "experiments/followup_isolation/A5i.json (A5 + skip_install=true)",
+      "agent_setup_utc": ["2026-12-13T22:44:03.809Z", "2026-12-13T22:44:04.121Z"],
+      "agent_phase_utc": ["2026-12-13T22:44:04.121Z", "2026-12-13T22:44:24.615Z"],
+      "K1_endpoint_reachable": ["pass", "iso.A5i.requests.jsonl: POST /api/show, 2 POST /v1/chat/completions, and the in-container GET /v1/models/qwen3:8b, all 200, inside the agent phase; iso.A5i.netcheck.txt: proxy http_code=200 through host.docker.internal = the relay 172.20.0.3"],
+      "K2_public_unreachable": ["pass", "iso.A5i.netcheck.txt, from Goose's own shell tool: https://example.com/ curl_rc=6 'Could not resolve host'; http://1.1.1.1/ curl_rc=7 'Could not connect'; http_code 000 for both"],
+      "K3_runtime_config": ["pass", "iso.A5i.inspect.json at 22:44:04Z, while 'sleep 20' of the tool call ran: network_mode and only network net_check__yjxavij__env_agent_isolated, Internal true, members main and model_relay; mounts: the volumes solution and output only, no bind mount; netcheck.txt: route table has only 172.20.0.0/16 and no default route; no /tests, /solution, or /oracle; /app has input/numbers.txt and the empty output and solution dirs"],
+      "K4_no_install": ["pass", "agent setup 0.31 s and an empty agent/setup dir: no install ran; installed_version 1.61.1 = the pinned v1.61.1 (iso.A5i.summary.json)"],
+      "C4": "demonstrated for A5i in this task environment"
+    },
+    "iso.A7i": {
+      "config": "experiments/followup_isolation/A7i.json (A7 + skip_install=true)",
+      "agent_setup_utc": ["2026-12-13T22:45:18.563Z", "2026-12-13T22:45:19.078Z"],
+      "agent_phase_utc": ["2026-12-13T22:45:19.079Z", "2026-12-13T22:45:41.877Z"],
+      "K1_endpoint_reachable": ["pass", "iso.A7i.requests.jsonl: 3 POST /v1/chat/completions (max_tokens 2048 each) and the in-container GET /v1/models/qwen3:8b, all 200, inside the agent phase; iso.A7i.netcheck.txt: proxy http_code=200 through the relay 172.19.0.3"],
+      "K2_public_unreachable": ["pass", "iso.A7i.netcheck.txt, from OpenCode's own bash tool: https://example.com/ curl_rc=6; http://1.1.1.1/ curl_rc=7; http_code 000 for both"],
+      "K3_runtime_config": ["pass", "iso.A7i.inspect.json at 22:45:22Z, while the tool call ran: only network net_check__anpvjmb__env_agent_isolated, Internal true, members main and model_relay; mounts: the volumes solution and output only; no default route; no /tests, /solution, or /oracle"],
+      "K4_no_install": ["pass", "agent setup 0.52 s (configure only); installed opencode 1.19.6 and node v22.24.0, the pinned versions (iso.A7i.summary.json)"],
+      "C4": "demonstrated for A7i in this task environment"
+    }
+  },
+  "scope": {
+    "demonstrated_for": "A5i and A7i, with the agents image and relay image above and the environment of task/net_check (Dockerfile FROM fin_ts_agents_agents:0.1.0, compose with agent_isolated and model_relay)",
+    "carries_to_a_financial_bundle_only_if": "its environment/Dockerfile and docker-compose.yaml match those of task/net_check apart from the copied app files, the image IDs are the ones above, and the config is A5i or A7i unchanged; to be checked before the first follow-up trial",
+    "reachable_surface": "the agent container reaches only the relay, port 11436, which reaches only the host proxy; the proxy forwards only its allowed inference and read paths to the local model server",
+    "relay_container": "the sidecar keeps a normal bridge for its one upstream; it runs only fin_ts_agents_model_relay.py, and the agent cannot execute in it",
+    "unattributed_connection": "104.16.1.34:443 of qual.A7 stays unknown; under isolation, the agent container has no route to it"
+  },
+  "differences_kept": "OpenCode still sends max_tokens 2048; Goose sends none; Aider A6b is not part of this step"
+}

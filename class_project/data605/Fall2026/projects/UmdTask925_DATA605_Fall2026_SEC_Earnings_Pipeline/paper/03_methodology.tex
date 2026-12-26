@@ -1,0 +1,143 @@
+% ############################################################################
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Data acquisition and orchestration}
+\label{subsec:data-acquisition}
+
+The pipeline retrieves filing information from SEC EDGAR and daily price
+history through the Yahoo Finance interface. A company configuration file
+maps ticker symbols to SEC Central Index Key (CIK) identifiers. For each
+company, the ingestion workflow retrieves SEC submission metadata and
+related submission files when required. It then identifies
+Form 8-K filings containing the earnings-related Item 2.02, ``Results of
+Operations and Financial Condition.'' Filing metadata is primarily used, 
+with document parsing as a fallback.
+
+The price-ingestion workflow retrieves these daily price observations for each
+company and for SPY. The project uses adjusted closing prices for return
+calculations. Luigi organizes ingestion as dependent tasks: filing retrieval
+and price retrieval are performed for each configured company, while a
+wrapper task coordinates completion of the full ingestion workflow.
+Luigi is designed to express task dependencies and manage execution of
+batch workflows \cite{luigi_docs}.
+
+Downloaded data are written to raw-data locations. The pipeline writes
+outputs atomically and computes SHA-256 checksums to verify file integrity.
+The workflow also includes retry configuration and a controlled retry test.
+These mechanisms improve operational reproducibility, although they do not
+by themselves establish the accuracy of the upstream data.
+
+\subsection{Event identification and announcement timing}
+\label{subsec:event-identification}
+
+The event dataset is built from original 8-K filings that include Item 2.02.
+Filing acceptance timestamps are converted to Eastern Time and assigned to
+one of three announcement-period categories:
+\begin{itemize}
+    \item \textbf{Pre-market:} before 09:30 Eastern Time.
+    \item \textbf{During-market:} from 09:30 Eastern Time until before
+    16:00 Eastern Time.
+    \item \textbf{After-hours:} at or after 16:00 Eastern Time.
+\end{itemize}
+The event construction process deduplicates records using filing accession
+identifiers. The final event dataset contains 890 events from 30 companies,
+covering January 14, 2020 through November 19, 2026. The final event-building
+run reported no event-construction errors.
+
+\subsection{Event-window return and prediction target}
+\label{subsec:target}
+
+The event-window return is calculated from daily adjusted closing prices.
+For an event with a reaction-start trading date \(t_0\) and an end date
+\(t_2\), the stock return is
+
+\[
+r_i = \frac{P_{i,t_2}}{P_{i,t_0}}-1,
+\]
+
+where \(P_{i,t}\) denotes the adjusted closing price for company \(i\) on
+trading date \(t\). The benchmark return is calculated over the same dates:
+
+\[
+r_{\mathrm{SPY}} =
+\frac{P_{\mathrm{SPY},t_2}}{P_{\mathrm{SPY},t_0}}-1.
+\]
+
+The prediction target is the absolute difference between these returns:
+
+\[
+y = \mathrm{abs\_abnormal\_return}
+  = \absabnormalreturn.
+\]
+
+The event-window dates depend on the announcement period. For after-hours
+announcements, the starting price is the filing-day close and the ending
+price is the close of the second subsequent trading session. For pre-market
+and during-market announcements, the starting price is the previous trading
+session's close and the ending price is the close of the second session on
+or after the filing date. The use of daily closes means that the measure
+cannot isolate the exact intraday response to an announcement.
+
+This target is a benchmark-adjusted return difference, not a conventional
+market-model abnormal return. No firm-specific beta or expected-return
+regression is estimated. The absolute value also removes the direction of
+the response, which is where a positive target represents a large relative movement,
+whether the stock outperforms or underperforms SPY.
+
+\subsection{Predictor construction}
+\label{subsec:predictors}
+
+The feature set is designed to summarize recent stock behavior and
+announcement timing. Features are calculated using price information
+available at the defined reaction-start cutoff.
+
+\begin{itemize}
+    \item \textbf{Stock volatility:} the standard deviation of the
+    company's most recent 20 daily returns, requiring 20 complete returns.
+    \item \textbf{Market volatility:} the corresponding 20-return standard
+    deviation for SPY.
+    \item \textbf{Stock momentum:} the 20-session adjusted-price return,
+    calculated from 21 adjusted closing prices.
+    \item \textbf{Previous absolute abnormal return:} the most recent
+    earlier event reaction for the same ticker whose reaction window ended
+    strictly before the current event's reaction-start date.
+    \item \textbf{Market period:} the categorical pre-market, during-market,
+    or after-hours announcement-time category.
+\end{itemize}
+
+The previous-event feature uses a strict temporal condition to avoid using
+an earlier event whose reaction window overlaps the current event's
+feature cutoff. More generally, the feature cutoff is intended to prevent
+the model from using price observations from the target reaction window.
+This temporal design reduces direct look-ahead leakage, but does not rule
+out every possible source of dependence or bias in observational data.
+
+\subsection{Models and preprocessing}
+\label{subsec:models}
+
+Three regression approaches are evaluated:
+\begin{itemize}
+    \item \textbf{Mean baseline:} a dummy regressor that predicts the mean
+    target value in the training data.
+    \item \textbf{Ridge regression:} a linear regression model with
+    \(L_2\) regularization. Numeric variables are median-imputed and
+    standardized; categorical variables are imputed with their most
+    frequent value and one-hot encoded.
+    \item \textbf{Random Forest regression:} an ensemble of decision trees.
+    Numeric variables are median-imputed and categorical variables are
+    imputed and one-hot encoded.
+\end{itemize}
+
+Ridge regularization strength is selected from
+\(\{0.001,0.01,0.1,1,10,100\}\). Random Forest hyperparameters are selected
+from maximum depths \(\{3,5,10,\text{None}\}\), minimum leaf sizes
+\(\{2,5,10\}\), and maximum feature fractions \(\{0.7,1.0\}\). The tuning
+Random Forest uses 100 trees; the final fitted model uses 300 trees and
+a fixed random seed of 42.
+
+Hyperparameter selection uses five-fold chronological
+\texttt{TimeSeriesSplit} cross-validation over unique filing dates, with
+mean absolute error as the selection criterion. Grouping by unique filing
+date keeps events from the same filing date together within the temporal
+ordering.

@@ -1,0 +1,53 @@
+{
+  "question": "do the committed task-building sources, run in the pinned environment in a fresh temporary dir, reproduce the 3 frozen task bundles?",
+  "recorded_at_utc": "2026-12-11T23:10:16+00:00",
+  "sources": "git archive of commit d89d623, project dir only; the export has no tasks/ and no jobs/ dir, and the output dir started empty",
+  "environment": "fin_ts_agents_bench:0.1.0 (image ID sha256:483ca8c11d8122e90f88d813b52af0909ac573e19efeb6cb44fac6e6a1eb9456, Python 3.12), no network, sources mounted read-only",
+  "commands": [
+    "git archive --format=tar d89d623 | tar -x -C <TMP>/src",
+    "docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -v <TMP>/src:/src:ro -v <TMP>/out:/out -w /src fin_ts_agents_bench:0.1.0 python harbor/fin_ts_agents_build_tasks.py --output_dir /out"
+  ],
+  "command_notes": "the first command runs from the project dir; <TMP> is a fresh temporary dir with empty src/ and out/",
+  "build": {
+    "exit_code": 0,
+    "tasks_written": [
+      "fts-01a",
+      "fts-01b",
+      "fts-02a"
+    ],
+    "warning": "Cannot read the ID of 'fin_ts_agents_bench:0.1.0': no docker CLI in the image, so base_image.id is null in the generated tree_hash.json"
+  },
+  "task_hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "bundles": {
+    "fts-01a": {
+      "expected": "dd6ba16d57bb974b471e2e3ef9643ecfd438801e36912b5b6124558ec80ae32d",
+      "generated": "dd6ba16d57bb974b471e2e3ef9643ecfd438801e36912b5b6124558ec80ae32d",
+      "n_files": 23,
+      "match": true
+    },
+    "fts-01b": {
+      "expected": "46c384eb20105b8c8751fa8a32ff1c1d68f71b855b7353a119a653995d07ff20",
+      "generated": "46c384eb20105b8c8751fa8a32ff1c1d68f71b855b7353a119a653995d07ff20",
+      "n_files": 23,
+      "match": true
+    },
+    "fts-02a": {
+      "expected": "173a9fdadc4118035de7be1b01f1b0ea99a0aab03fb7449cb9dcb283392e1eb7",
+      "generated": "173a9fdadc4118035de7be1b01f1b0ea99a0aab03fb7449cb9dcb283392e1eb7",
+      "n_files": 28,
+      "match": true
+    }
+  },
+  "tree_sha256": {
+    "expected": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+    "generated": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+    "match": true
+  },
+  "file_level": "every file of the 3 generated bundles has the SHA-256 of the frozen tasks/tree_hash.json, and diff -r against tasks/ finds no difference",
+  "dependencies_only_on_this_mac": {
+    "local_commits": "every input of the builder (cases/fts_01a, fts_01b, fts_02a; data/ of the 3 cases, with the hidden inputs and expected outputs; harbor/task_template/; harbor/fin_ts_agents_build_tasks.py; fin_ts_agents_types.py, fin_ts_agents_check_format.py, fin_ts_agents_grading.py; bench/) is only in the local commits of this Mac: origin is at 22e055b, which has none of them, since D35 holds the grading material back until the experiments end",
+    "bench_image": "fin_ts_agents_bench:0.1.0 exists only in the Docker of this Mac, built on 2026-12-03 by bench/build.sh from bench/Dockerfile (python:3.12-slim pinned by digest) and bench/requirements.txt (pip --require-hashes); rebuilding it elsewhere needs those downloads, and its image ID may differ; this check did not rebuild it",
+    "effect_on_the_hashes": "the builder uses only the Python standard library and copies or templates files, and the image ID is not part of the task hashes or tree_sha256; the image ID appears only in base_image of tree_hash.json, which a run with the docker CLI fills in"
+  },
+  "untouched": "tasks/, the frozen protocol, and experiments/pilot_goose and pilot_goose_regrade were only read; the temporary dir is outside the repo"
+}

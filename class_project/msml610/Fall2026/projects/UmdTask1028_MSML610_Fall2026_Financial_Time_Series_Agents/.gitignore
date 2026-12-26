@@ -1,0 +1,4 @@
+# Generated task dirs and raw Harbor job dirs, see D32 in docs/03-decisions.md.
+tasks/
+experiments/*/jobs/
+__pycache__/

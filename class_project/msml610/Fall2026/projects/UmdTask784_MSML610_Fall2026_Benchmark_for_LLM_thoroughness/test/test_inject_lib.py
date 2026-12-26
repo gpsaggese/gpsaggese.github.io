@@ -523,3 +523,119 @@ class Test_inject_params(hunitest.TestCase):
         """
         with self.assertRaises(ValueError):
             injlib.inject_params(self._get_source(), 3, seed=0)
+
+
+# #############################################################################
+# Test_rotate_document
+# #############################################################################
+
+
+class Test_rotate_document(hunitest.TestCase):
+    """
+    Test moving the end of a document to its front.
+    """
+
+    def test1(self) -> None:
+        """
+        Test a cut before `h`: the sites move down by the moved lines.
+        """
+        # Prepare inputs.
+        doc = injlib.inject(_get_source_with_hosts(), 2, seed=0)
+        # Run test.
+        rotated, cut = injlib.rotate_document(doc, 0.4)
+        # Check outputs.
+        self.assertEqual(cut, 19)
+        self.assertTrue(rotated.text.startswith("def h(path):"))
+        self.assertEqual([s.line for s in doc.sites], [4, 14])
+        self.assertEqual([s.line for s in rotated.sites], [10, 20])
+        self.assertEqual({s.kind for s in rotated.sites}, {"natural"})
+        self.assertEqual(chelib.find_bare_excepts(rotated.text), [10, 20])
+        self.assertEqual(rotated.n_lines, doc.n_lines)
+        self.assertEqual(sorted(rotated.text), sorted(doc.text))
+
+    def test2(self) -> None:
+        """
+        Test a cut before `g`: a site in the moved part comes to the front.
+        """
+        # Prepare inputs.
+        doc = injlib.inject(_get_source_with_hosts(), 2, seed=0)
+        # Run test.
+        rotated, cut = injlib.rotate_document(doc, 0.6)
+        # Check outputs.
+        self.assertEqual(cut, 9)
+        self.assertTrue(rotated.text.startswith("def g(d):"))
+        self.assertEqual([s.line for s in rotated.sites], [6, 20])
+
+    def test3(self) -> None:
+        """
+        Test that decoys move with the text in a full document.
+        """
+        # Prepare inputs.
+        doc = injlib.make_document(_get_corpus(), 10, 200, seed=1)
+        # Run test.
+        rotated, cut = injlib.rotate_document(doc, 0.4)
+        # Check outputs.
+        n = doc.n_lines
+        lines = doc.text.splitlines()
+        new_lines = rotated.text.splitlines()
+        for old in doc.decoy_lines:
+            new = old - cut + 1 if old >= cut else old + n - cut + 1
+            self.assertIn(new, rotated.decoy_lines)
+            self.assertEqual(new_lines[new - 1], lines[old - 1])
+        self.assertEqual(len(rotated.sites), 10)
+
+    def test4(self) -> None:
+        """
+        Test the errors: a fraction out of range, one top-level statement.
+        """
+        doc = injlib.inject(_get_source_with_hosts(), 2, seed=0)
+        with self.assertRaises(ValueError):
+            injlib.rotate_document(doc, 1.0)
+        single = injlib.inject(
+            _get_source_with_hosts().split("\n\n\n")[0] + "\n", 1, 0
+        )
+        with self.assertRaises(ValueError):
+            injlib.rotate_document(single, 0.4)
+
+
+# #############################################################################
+# Test_split_document
+# #############################################################################
+
+
+class Test_split_document(hunitest.TestCase):
+    """
+    Test splitting a document into pieces (E4).
+    """
+
+    def test1(self) -> None:
+        """
+        Test piece sizes, that the pieces rebuild the document, and the sites.
+        """
+        # Prepare inputs.
+        doc = injlib.make_document(_get_corpus(), 10, 200, seed=1)
+        # Run test.
+        pieces = injlib.split_document(doc, 50)
+        # Check outputs.
+        self.assertGreater(len(pieces), 2)
+        self.assertEqual("".join(p.text for _, p in pieces), doc.text)
+        self.assertTrue(all(p.n_lines <= 50 for _, p in pieces))
+        back = sorted(off + s.line for off, p in pieces for s in p.sites)
+        self.assertEqual(back, [s.line for s in doc.sites])
+        decoys = sorted(off + x for off, p in pieces for x in p.decoy_lines)
+        self.assertEqual(decoys, sorted(doc.decoy_lines))
+        offsets = [off for off, _ in pieces]
+        self.assertEqual(offsets[0], 0)
+        for (off, p), nxt in zip(pieces, offsets[1:]):
+            self.assertEqual(off + p.n_lines, nxt)
+
+    def test2(self) -> None:
+        """
+        Test one piece when it fits, and a bad size.
+        """
+        doc = injlib.inject(_get_source_with_hosts(), 2, seed=0)
+        pieces = injlib.split_document(doc, 1000)
+        self.assertEqual(len(pieces), 1)
+        self.assertEqual(pieces[0][1].text, doc.text)
+        with self.assertRaises(ValueError):
+            injlib.split_document(doc, 0)

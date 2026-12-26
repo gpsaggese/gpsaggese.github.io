@@ -5,7 +5,6 @@ The real `openai` SDK talks to the app in-process (no network), with
 `FakeProvider` standing in for OpenRouter and the test Postgres behind it.
 """
 
-import json
 import logging
 from typing import Any, Awaitable, Callable, Dict, List
 
@@ -17,6 +16,7 @@ openai = pytest.importorskip("openai")
 import httpx  # pylint: disable=wrong-import-position
 
 import helpers.hunit_test as hunitest  # pylint: disable=wrong-import-position
+
 import research.Noesis.common.noesis_settings as rnonoset  # pylint: disable=wrong-import-position
 import research.Noesis.common.test.noesis_test_utils as rnctnteut  # pylint: disable=wrong-import-position
 import research.Noesis.gateway.gateway_api as rnogaapi  # pylint: disable=wrong-import-position
@@ -143,7 +143,7 @@ class Test_chat_completions(hunitest.TestCase):
             self.assertEqual(
                 (slug, call.max_tokens, call.timeout_s), ("groq", 50, 4.0)
             )
-            self.assertEqual(await _rows(gw), [("ok", "Groq", False, "391")])
+            self.assertEqual(await _rows(gw), [("ok", "Groq", False, None)])
 
         _run_gateway(self, _groq(), _body)
 
@@ -157,7 +157,10 @@ class Test_chat_completions(hunitest.TestCase):
             cases = [(None, 256), (1000, 256), (10, 10)]
             # Run test and check outputs.
             for requested, expected in cases:
-                payload: Dict[str, Any] = {"model": _MODEL, "messages": _QUESTION}
+                payload: Dict[str, Any] = {
+                    "model": _MODEL,
+                    "messages": _QUESTION,
+                }
                 if requested is not None:
                     payload["max_tokens"] = requested
                 resp = await gw.http.post(
@@ -231,7 +234,7 @@ class Test_chat_completions(hunitest.TestCase):
             # Check outputs.
             self.assertEqual(resp.status_code, 200)
             self.assertEqual(resp.headers["X-Noesis-Provider"], "Together")
-            self.assertEqual(await _rows(gw), [("ok", "Together", True, "391")])
+            self.assertEqual(await _rows(gw), [("ok", "Together", True, None)])
 
         _run_gateway(self, _groq(impersonate="Together"), _body)
 
@@ -329,7 +332,7 @@ class Test_chat_completions(hunitest.TestCase):
 
     def test6(self) -> None:
         """
-        Test that the prompt is logged exactly as sent.
+        Test that the request is served without retaining buyer text.
         """
 
         async def _body(gw: rnteteut.Gateway) -> None:
@@ -340,10 +343,10 @@ class Test_chat_completions(hunitest.TestCase):
                 headers=_buyer_headers(gw.contract_id),
             )
             rows = await rnctnteut.fetch_all(
-                gw.pool, "SELECT prompt FROM requests"
+                gw.pool, "SELECT prompt, completion FROM requests"
             )
             # Check outputs.
-            self.assertEqual(json.loads(rows[0][0]), _QUESTION)
+            self.assertEqual(rows, [("[]", None)])
             self.assertEqual(gw.fake.calls[-1][1].temperature, 0)
 
         _run_gateway(self, _groq(), _body)
@@ -665,6 +668,6 @@ class Test_admin(hunitest.TestCase):
             )
             # Check outputs.
             self.assertEqual(resp.status_code, 200)
-            self.assertEqual(await _rows(gw), [("ok", "Groq", False, "391")])
+            self.assertEqual(await _rows(gw), [("ok", "Groq", False, None)])
 
         _run_gateway(self, _groq(), _body)

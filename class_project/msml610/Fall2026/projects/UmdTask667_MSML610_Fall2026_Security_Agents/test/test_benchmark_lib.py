@@ -6,7 +6,7 @@ import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hunit_test as hunitest
 
-import benchmark_lib as benlib
+from lib import benchmark_lib as benlib
 
 _LOG = logging.getLogger(__name__)
 

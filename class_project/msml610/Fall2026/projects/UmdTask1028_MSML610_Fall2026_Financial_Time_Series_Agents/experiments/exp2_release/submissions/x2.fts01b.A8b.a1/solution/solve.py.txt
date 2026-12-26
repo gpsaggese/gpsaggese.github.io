@@ -1,0 +1,35 @@
+import pandas as pd
+import argparse
+
+def compute_returns(prices):
+    # Sort the prices by date
+    prices = prices.sort_values(by='date')
+    
+    # Compute simple returns and cumulative returns
+    prices['simple_return'] = prices['close'].pct_change()
+    prices['cumulative_return'] = prices['close'] / prices['close'].iloc[0] - 1
+    
+    # Handle the first row (t = 0) which has no previous session
+    prices.loc[prices.index[0], 'simple_return'] = ''
+    prices.loc[prices.index[0], 'cumulative_return'] = 0.0
+    
+    return prices
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True, help='Input directory containing prices.csv')
+    parser.add_argument('--output_dir', required=True, help='Output directory for returns.csv')
+    args = parser.parse_args()
+    
+    # Read the prices data
+    prices_path = f'{args.input_dir}/prices.csv'
+    prices = pd.read_csv(prices_path)
+    
+    # Compute returns
+    returns = compute_returns(prices)
+    
+    # Write the returns to the output directory
+    output_path = f'{args.output_dir}/returns.csv'
+    returns.to_csv(output_path, index=False)
+
+    print(f'Returns written to {output_path}')

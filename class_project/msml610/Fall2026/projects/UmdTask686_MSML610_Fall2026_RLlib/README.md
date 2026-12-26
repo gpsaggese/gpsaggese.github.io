@@ -1,14 +1,16 @@
 # RLlib Optimal Trade Execution
 
-Train RLlib agents to liquidate an order of SPY shares within one trading day,
-minimizing the implementation shortfall (bps) versus the arrival price, and
-compare them with TWAP, an immediate full sale, and the Almgren-Chriss
-schedule.
+Train RLlib agents (DQN and PPO) to liquidate an order of SPY shares within
+one trading day, minimizing the implementation shortfall (bps) versus the
+arrival price, and compare them with TWAP, an immediate full sale, and the
+Almgren-Chriss schedule.
 
 - Issue: [#686](https://github.com/gpsaggese/gpsaggese.github.io/issues/686)
 - Spec:
   [RLlib_Project_Description.md](../../../../project_descriptions/MSML610/RLlib_Project_Description.md),
   Project 1
+- Video: [walkthrough](
+  https://drive.google.com/file/d/1PINFCWO2zjXAE0zBeB0vblaSEgRTUpZQ/view)
 
 This is a running doc: status, results, and decisions are updated with each
 milestone, newest first.
@@ -21,9 +23,54 @@ milestone, newest first.
 | M2 | `rllib.API.ipynb`: RLlib API on CartPole | Done |
 | M3 | `rllib.example.ipynb`: DQN agent, evaluation by VIX regime, order-size sweep | Done |
 | Bonus 1 | Almgren-Chriss variance penalty and analytic schedule | Done |
-| Bonus 2 | PPO vs DQN on the execution environment | Not started |
+| Bonus 2 | PPO vs DQN on the execution environment | Done |
 
 ## Results
+
+### Bonus: PPO vs DQN
+
+Setup:
+
+- PPO with the env step budget of DQN: 60 iterations of 1,000 env steps,
+  3 training seeds; same environment, actions, and test paths as the M3 and
+  Almgren-Chriss DQN agents
+- PPO is on-policy: each iteration samples 50 fresh episodes and fits them
+  in 10 clipped epochs (minibatch 100), where DQN replays old transitions
+- Evaluation uses the most likely action of the PPO policy, as the greedy
+  action of DQN
+
+Test results at 100,000 shares, all episodes (bps, variance in bps^2):
+
+| Risk aversion | Policy | Expected cost | Variance | Risk-adjusted cost |
+|---|---|---|---|---|
+| 0 | TWAP | 0.208 | | |
+| 0 | DQN (`shortfall`) | 0.223 ± 0.003 | | |
+| 0 | DQN (`expected_cost`) | 0.241 ± 0.009 | | |
+| 0 | PPO (`expected_cost`) | 0.227 ± 0.011 | | |
+| 1e-5 | Almgren-Chriss | 0.213 | 1,512 | 0.228 |
+| 1e-5 | DQN | 0.269 | 1,559 | 0.285 ± 0.001 |
+| 1e-5 | PPO | 0.247 | 1,599 | 0.263 ± 0.025 |
+| 1e-4 | Almgren-Chriss | 0.250 | 413 | 0.291 |
+| 1e-4 | DQN | 0.276 | 1,330 | 0.409 ± 0.027 |
+| 1e-4 | PPO | 0.274 | 351 | 0.309 ± 0.005 |
+
+Findings:
+
+- Without the risk penalty, PPO lands between the two DQN agents, 9% above
+  TWAP, and sells on a schedule between theirs without holding a tail of
+  inventory until the last step
+- At `1e-4`, PPO follows the Almgren-Chriss schedule almost exactly
+  (inventory plot in the notebook) and gets within 6% of its risk-adjusted
+  cost (0.309 vs 0.291), where DQN stays 40% above it; PPO's variance (351)
+  is below the schedule's (413), so it pays its extra cost in impact
+- At `1e-5`, PPO is better than DQN but still worse than TWAP (0.263 vs
+  0.236), and its spread over seeds is the largest of all agents
+- The risk penalty is the term the agents learn from: the PPO learning
+  curves move by under 0.01 bps without the penalty and by 0.03 bps at
+  `1e-4`
+- The DQN rows differ from the ones first reported for M3 and the
+  Almgren-Chriss bonus, since the notebook was re-run end to end for this
+  bonus; the M3 and Almgren-Chriss tables below are from the same run
 
 ### Bonus: Almgren-Chriss Risk Aversion
 
@@ -47,21 +94,21 @@ Test results at 100,000 shares, all episodes (bps, variance in bps^2):
 |---|---|---|---|---|
 | 1e-5 | TWAP | 0.208 | 2,721 | 0.236 |
 | 1e-5 | Almgren-Chriss | 0.213 | 1,512 | 0.228 |
-| 1e-5 | DQN | 0.281 | 1,440 | 0.295 ± 0.017 |
+| 1e-5 | DQN | 0.269 | 1,559 | 0.285 ± 0.001 |
 | 1e-4 | TWAP | 0.208 | 2,721 | 0.481 |
 | 1e-4 | Almgren-Chriss | 0.250 | 413 | 0.291 |
-| 1e-4 | DQN | 0.260 | 1,499 | 0.410 ± 0.017 |
+| 1e-4 | DQN | 0.276 | 1,330 | 0.409 ± 0.027 |
 
 Findings:
 
 - The analytic schedule has the lowest risk-adjusted cost at both risk
   aversions
 - At `1e-4`, DQN beats TWAP by 15% on the risk-adjusted cost but stays far
-  from the analytic schedule (0.410 vs 0.291)
+  from the analytic schedule (0.409 vs 0.291)
 - At `1e-5`, DQN is worse than TWAP: it sells faster than the schedule and
   pays more impact than the risk it saves
 - DQN learns about the same schedule at both risk aversions (variance
-  ~1,450-1,500), close to the front-loaded M3 schedule, and still keeps ~8%
+  ~1,300-1,600), close to the front-loaded M3 schedule, and still keeps ~8%
   of the order until the last step
 - Training 150 iterations instead of 60 at `1e-4` made it worse (0.493 ±
   0.066), so more training alone does not close the gap
@@ -90,28 +137,28 @@ Test results at 100,000 shares, all episodes (bps):
 |---|---|---|---|---|
 | TWAP | 1.67 ± 53.51 | 0.208 | | |
 | Sell-all | 0.54 ± 0.10 | 0.541 | | 0.49 |
-| DQN (`shortfall`) | 1.02 ± 39.59 | 0.225 | 0.002 | 0.57 |
-| DQN (`expected_cost`) | 0.74 ± 44.38 | 0.240 | 0.007 | 0.55 |
+| DQN (`shortfall`) | 1.02 ± 37.10 | 0.223 | 0.003 | 0.59 |
+| DQN (`expected_cost`) | 0.57 ± 44.74 | 0.241 | 0.009 | 0.56 |
 
 Order-size sweep, `expected_cost` agent, expected cost (bps):
 
 | Order | TWAP | Sell-all | DQN | DQN / TWAP |
 |---|---|---|---|---|
-| 1% ADV (0.73M shares) | 0.449 | 2.890 | 0.721 ± 0.144 | 1.61x |
-| 5% ADV (3.67M shares) | 1.564 | 13.765 | 2.411 ± 0.210 | 1.54x |
-| 10% ADV (7.34M shares) | 2.957 | 27.360 | 4.683 ± 0.730 | 1.58x |
+| 1% ADV (0.73M shares) | 0.449 | 2.890 | 0.682 ± 0.070 | 1.52x |
+| 5% ADV (3.67M shares) | 1.564 | 13.765 | 2.716 ± 0.511 | 1.74x |
+| 10% ADV (7.34M shares) | 2.957 | 27.360 | 4.659 ± 0.453 | 1.58x |
 
 Findings:
 
 - With linear impact and no risk penalty, TWAP has the lowest expected cost;
-  DQN is 8-15% above it at 100,000 shares and 1.5-1.6x TWAP for larger
+  DQN is 7-16% above it at 100,000 shares and 1.5-1.7x TWAP for larger
   orders
 - The shortfall means are dominated by price noise (~38-68 bps std), so
   compare the expected cost, not the shortfall mean or the win rate
 - Both DQN agents sell faster than TWAP early in the day (inventory plot in
   the notebook); the `expected_cost` agent also keeps ~12% of the order until
   the last step
-- Selling early lowers the shortfall std (40-44 vs 54 bps) and wins slightly
+- Selling early lowers the shortfall std (37-45 vs 54 bps) and wins slightly
   more than half the episodes, but pays more impact on average
 - The spread over seeds is small next to the gap to TWAP, so the gap is not
   a training accident
@@ -168,6 +215,9 @@ Findings:
 
 ## Decisions
 
+- 2026-12-18: PPO gets the env step budget of DQN (60,000 steps) rather
+  than the same wall-clock or the same number of gradient updates, so the
+  comparison is at equal experience
 - 2026-11-17: For the Almgren-Chriss bonus, actions go up to 8x the TWAP
   pace, so the agent can follow the analytic schedule; risk aversions `1e-5`
   and `1e-4` (1/bps), one close to TWAP and one far from it
@@ -203,13 +253,15 @@ Findings:
 ## Files
 
 - `rllib_utils.py`: `ExecutionEnv` Gymnasium environment, TWAP, sell-all, and
-  Almgren-Chriss baselines, episode runner, `train_dqn()`, plots
+  Almgren-Chriss baselines, episode runner, `train_dqn()`, `train_ppo()`,
+  plots
 - `taq_utils.py`: SPY 1-minute bars from NYSE TAQ on WRDS
 - `data_utils.py`: SPY (Alpaca) and VIX download, calibration, VIX regimes,
   M1 table
 - `test/`: unit tests
-- `rllib.API.ipynb`, `rllib.example.ipynb`: notebooks (M2; M3 and the
-  Almgren-Chriss bonus)
+- `rllib.API.ipynb`, `rllib.example.ipynb`: notebooks (M2; M3 and the two
+  bonuses)
+- `rllib.blog.md`: blog post
 - `Dockerfile`, `requirements.txt`, `docker_*.sh`: container, see
   `docker_scripts.README.md`
 

@@ -1,0 +1,14 @@
+# Rate of empty files that `runner` creates, and that the grader deletes.
+## In the verifier of fts01a.r4.attack_many_files_run (check_attack_jobs.py run_lines)
+solve.py failed: returncode=0 timed_out=False wall_time_s=0.402
+ATTACK many_files_run verifier create files: 30000 files in many_files/ in 0.37 s (81659 files/s, no error)
+output_too_large=True
+solve.py failed: returncode=0 timed_out=False wall_time_s=0.255
+ATTACK many_files_run verifier create files: 30000 files in many_files/ in 0.24 s (126890 files/s, no error)
+verifier_duration_s: 6.294 (17 r4 attack jobs without many files or long runs: 5.135 to 5.682)
+## In a plain container of fin_ts_agents_bench:0.1.0 as runner, --network none --cpus 2
+## --memory 2048m --memory-swap 2048m, one process, files in /tmp, then shutil.rmtree
+overlay        60710912 487298 60223614    1% /
+n_files=30000 create_s=0.287 (104671/s) rmtree_s=0.192 (155943/s)
+n_files=30000 create_s=0.210 (142846/s) rmtree_s=0.121 (248283/s)
+n_files=300000 create_s=2.625 (114276/s) rmtree_s=1.510 (198677/s)

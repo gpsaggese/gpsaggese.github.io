@@ -1,0 +1,6 @@
+group,rule,exact_rho0,sim_rho0,sim_rho0.3
+expert + 4 members,majority,0.8898,0.8902,0.8228
+expert + 4 members,log-odds,0.9167,0.9171,0.8859
+4 members + fool,majority,0.7972,0.7975,0.7363
+4 members + fool,log-odds,0.7972,0.7981,0.7351
+4 members + fool,fool weighs 4,0.6018,0.6035,0.5952

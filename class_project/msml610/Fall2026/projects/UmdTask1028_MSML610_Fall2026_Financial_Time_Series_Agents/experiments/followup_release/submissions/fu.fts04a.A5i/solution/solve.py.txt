@@ -1,0 +1,64 @@
+import argparse
+import os
+import pandas as pd
+import numpy as np
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True)
+    parser.add_argument('--output_dir', required=True)
+    return parser.parse_args()
+
+def main():
+    args = parse_args()
+    
+    # Read input files
+    prices_path = os.path.join(args.input_dir, 'prices.csv')
+    params_path = os.path.join(args.input_dir, 'params.json')
+    
+    # Load data
+    prices = pd.read_csv(prices_path)
+    params = pd.read_json(params_path)
+    
+    # Compute returns
+    prices['date'] = pd.to_datetime(prices['date'])
+    prices.sort_values('date', inplace=True)
+    prices.reset_index(drop=True, inplace=True)
+    
+    # Create features dataframe
+    features = pd.DataFrame()
+    features['date'] = prices['date']
+    
+    # Compute lags
+    for k in params['lags']:
+        col_name = f'ret_lag_{k}'
+        features[col_name] = np.nan
+        for t in range(len(prices)):
+            if t >= k:
+                prev_t = t - k
+                features.loc[t, col_name] = prices.loc[prev_t, 'close'] / prices.loc[prev_t - 1, 'close'] - 1
+    
+    # Compute moving averages
+    for w in params['ma_windows']:
+        col_name = f'ret_ma_{w}'
+        features[col_name] = np.nan
+        for t in range(len(prices)):
+            if t >= w:
+                window = prices.loc[t - w:t - 1, 'close']
+                rets = window / window.shift(1) - 1
+                features.loc[t, col_name] = rets.mean()
+    
+    # Compute target
+    prices['ret'] = np.nan
+    for t in range(1, len(prices)):
+        prices.loc[t, 'ret'] = prices.loc[t, 'close'] / prices.loc[t - 1, 'close'] - 1
+    
+    # Add target to features
+    features['target'] = prices['ret']
+    
+    # Write output file
+    output_path = os.path.join(args.output_dir, 'features.csv')
+    features.to_csv(output_path, index=False)
+
+if __name__ == '__main__':
+    main()

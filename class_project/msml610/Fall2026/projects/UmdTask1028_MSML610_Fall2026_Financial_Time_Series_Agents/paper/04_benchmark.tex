@@ -1,0 +1,110 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Benchmark Design}
+\label{sec:benchmark}
+% ============================================================================
+\subsection{Synthetic data and task families}
+\label{sec:data}
+The generator uses a fixed benchmark seed. Synthetic inputs allow the expected output to be
+specified before an agent runs. For example, removing a price record for a known trading day creates a gap with a verifiable date. A check can then identify the first row where a
+one-session return is undefined. Historical data would require an additional decision
+about whether a missing row represented a market closure or a missing observation.
+
+The eight cases in Table~\ref{tab:tasks} represent seven families. The first two share
+the returns family. Each case has a visible input and a second input withheld for testing. Agents saw only the first input and received no reference outputs. The same
+set of inputs was used across frameworks and attempts. The two attempts therefore
+measure variation on a fixed instance, without introducing variation from a new dataset.
+
+\begin{samepage}
+\begin{table}[H]
+\caption{Eight financial analysis tasks and examples of errors the benchmark tests for.}
+\label{tab:tasks}
+\small\centering
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Task & Required behavior & Example of an error \\
+\midrule
+Daily returns & Leave the first return blank. & Report a zero first return.\\
+Cumulative returns & Sort by date, then compound returns. & Sum returns over time.\\
+Missing trading sessions & Identify gaps using the given calendar. & Fill a missing price with the preceding close.\\
+Rolling volatility & Annualize rolling sample volatility. & Divide by the window size instead of one less.\\
+Leakage-free features & Use only data available by the preceding close. & Include the target return in a rolling feature.\\
+Chronological evaluation & Evaluate ridge regression and a training-mean baseline in time order. & Shuffle observations before splitting.\\
+Data cleaning and exploration & Clean repeated dates and summarize extremes. & Keep the last duplicate.\\
+Risk and drawdown & Calculate risk and drawdown measures. & Use future information in a running calculation.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{samepage}
+
+% ============================================================================
+\subsection{Return and volatility conventions}
+\label{sec:returns}
+For a positive closing price $P_t$ at trading session $t$, the simple return on
+consecutive sessions and the cumulative return from the first price are
+\begin{equation}
+\label{eq:returns}
+r_t=\frac{P_t}{P_{t-1}}-1,\qquad
+R_t=\prod_{s=1}^{t}(1+r_s)-1=\frac{P_t}{P_0}-1 .
+\end{equation}
+The product identity in Equation~\eqref{eq:returns} applies to a complete price path. A
+rise from 100 to 110 followed by a fall to 100 gives zero growth. Adding the two simple
+returns instead yields about $0.91\%$. In the gap task a missing preceding session
+leaves the next return blank. A price change over several sessions cannot be interpreted
+as a one-session return.
+
+For a window of $w$ defined returns with mean $\bar r_{t,w}$, annualized volatility is
+\begin{equation}
+\label{eq:vol}
+\widehat{\sigma}_{t,w}=\sqrt{\frac{252}{w-1}
+ \sum_{s=t-w+1}^{t}(r_s-\bar r_{t,w})^2}.
+\end{equation}
+The output remains empty until a complete window exists. Substituting $w$ for $w-1$ in
+Equation~\eqref{eq:vol} multiplies the answer by $\sqrt{(w-1)/w}$. At $w=20$ the error
+is approximately $2.53\%$ below the reference. This predictable difference supplies a
+numerical control for the verifier.
+
+% ============================================================================
+\subsection{Timing and regression}
+\label{sec:timing}
+Features for target $r_t$ must be available by the close of $t-1$. If two price paths
+agree through $t-1$, their feature vectors for $t$ must agree. The verifier changes
+prices beginning at a cutoff $c$ and checks the features at $c$. Changing only
+observations after $c$ would miss a moving average that uses the contemporaneous return.
+
+In the chronological model evaluation task, observations are sorted and the first $\lfloor qn\rfloor$ rows form the
+training set $I$, where $q$ is the assigned fraction. The remaining rows form the test
+set $J$. Feature means and population standard deviations are computed on $I$. For
+standardized features $z_t$, the fitted intercept $b$ and coefficients $\beta$ minimize
+\begin{equation}
+\label{eq:ridge}
+\sum_{t\in I}(y_t-b-z_t^\top\beta)^2+\alpha\|\beta\|_2^2 .
+\end{equation}
+The intercept in Equation~\eqref{eq:ridge} is unpenalized. The baseline predicts the
+training mean on every test row. Both models report mean absolute error and mean squared
+error, the means over $J$ of $|y_t-\hat y_t|$ and $(y_t-\hat y_t)^2$, respectively. An
+additional check shifts the held-out targets by 1,000. Predictions must stay fixed even
+though the errors may change. The exercise uses synthetic trending regression features,
+so its scores do not estimate the predictability of stock returns.
+
+% ============================================================================
+\subsection{Exploration and financial risk}
+\label{sec:risk}
+The data cleaning and exploration task presents records in an irregular order, with duplicate dates and missing closing prices.
+The first record for a date in file order is retained before sorting. Missing prices
+remain missing. The task requires a cleaned series and summaries of the data, including
+the highest and lowest returns.
+
+The risk and drawdown task measures losses relative to the highest wealth observed so far. For wealth $W_t$, the drawdown is
+$W_t/\max_{s\leq t}W_s-1$. Duration counts trading intervals from the peak to recovery,
+or to the last observation if recovery never occurs. For $N$ ordered returns
+$r_{(1)}\leq\cdots\leq r_{(N)}$ and tail share $p$, let $k=\lceil Np\rceil$. Under the
+task definition, historical value at risk and expected shortfall are
+\begin{equation}
+\label{eq:tail}
+\mathrm{VaR}_p=-r_{(k)}, \qquad
+\mathrm{ES}_p=-\frac{1}{k}\sum_{s=1}^{k}r_{(s)}.
+\end{equation}
+Equation~\eqref{eq:tail} selects an observed return without interpolation. The task also
+distinguishes geometric annualized growth from the arithmetic mean used in the Sharpe
+ratio. These conventions fix the expected calculation for grading.
