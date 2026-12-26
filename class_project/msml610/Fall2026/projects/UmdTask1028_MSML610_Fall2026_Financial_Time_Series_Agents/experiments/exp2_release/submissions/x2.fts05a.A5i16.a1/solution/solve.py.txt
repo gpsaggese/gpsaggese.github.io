@@ -1,0 +1,87 @@
+import argparse
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+def main(input_dir, output_dir):
+    # Read dataset and parameters
+    dataset_path = f'{input_dir}/dataset.csv'
+    params_path = f'{input_dir}/params.json'
+    
+    # Load data
+    dataset = pd.read_csv(dataset_path)
+    with open(params_path, 'r') as f:
+    params = json.load(f)
+    
+    # Sort by date
+    dataset = dataset.sort_values(by='date')
+    
+    # Split into training and test sets
+    n = len(dataset)
+    n_train = int(params['train_fraction'] * n)
+    train_data = dataset.iloc[:n_train]
+    test_data = dataset.iloc[n_train:] 
+    
+    # Standardize features using training set statistics
+    scaler = StandardScaler()
+    scaler.fit(train_data[['x1', 'x2', 'x3', 'x4', 'x5']])
+    
+    # Transform training and test data
+    train_data_scaled = pd.DataFrame(scaler.transform(train_data[['x1', 'x2', 'x3', 'x4', 'x5']]),
+                                     columns=['x1', 'x2', 'x3', 'x4', 'x5'])
+    test_data_scaled = pd.DataFrame(scaler.transform(test_data[['x1', 'x2', 'x3', 'x4', 'x5']]),
+                                    columns=['x1', 'x2', 'x3', 'x4', 'x5'])
+    
+    # Fit ridge regression model
+    ridge_model = Ridge(alpha=params['ridge_alpha'])
+    ridge_model.fit(train_data_scaled, train_data['y'])
+    
+    # Predict on test set
+    test_data['y_pred_ridge'] = ridge_model.predict(test_data_scaled)
+    
+    # Baseline model: mean of training targets
+    baseline_pred = train_data['y'].mean()
+    test_data['y_pred_baseline'] = baseline_pred
+    
+    # Calculate metrics
+    n_train = len(train_data)
+    n_test = len(test_data)
+    train_end = train_data['date'].iloc[-1]
+    test_start = test_data['date'].iloc[0]
+    
+    # Calculate MAE and MSE for ridge model
+    ridge_mae = mean_absolute_error(test_data['y'], test_data['y_pred_ridge'])
+    ridge_mse = mean_squared_error(test_data['y'], test_data['y_pred_ridge'])
+    
+    # Calculate MAE and MSE for baseline model
+    baseline_mae = mean_absolute_error(test_data['y'], test_data['y_pred_baseline'])
+    baseline_mse = mean_squared_error(test_data['y'], test_data['y_pred_baseline'])
+    
+    # Write predictions.csv
+    predictions_path = f'{output_dir}/predictions.csv'
+    test_data.to_csv(predictions_path, index=False)
+    
+    # Write metrics.json
+    metrics_path = f'{output_dir}/metrics.json'
+    metrics = {
+        'n_train': n_train,
+        'n_test': n_test,
+        'train_end': train_end,
+        'test_start': test_start,
+        'ridge_mae': ridge_mae,
+        'ridge_mse': ridge_mse,
+        'baseline_mae': baseline_mae,
+        'baseline_mse': baseline_mse
+    }
+    
+    with open(metrics_path, 'w') as f:
+        f.write(json.dumps(metrics))
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', type=str, required=True)
+    parser.add_argument('--output_dir', type=str, required=True)
+    args = parser.parse_args()
+    main(args.input_dir, args.output_dir)

@@ -1,0 +1,8 @@
+group,candidates,share
+all candidates,128000,64.7781
+correct,48525,94.5513
+wrong,79475,46.5996
+finished,104806,79.0957
+finished wrong,56345,65.6988
+finished correct,48461,94.672
+cut at the token cap,23194,0.0819177

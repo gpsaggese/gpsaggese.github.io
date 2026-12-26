@@ -74,3 +74,63 @@
 - **Why**: two teams building the same policy would duplicate work (D-1)
 - **Alternatives**: train our own policy in parallel
 - **Status**: proposed, to confirm with GP and the Tukey team
+
+### D-8. One Bake-off with three task groups
+
+- **Decision**: the Bake-off scores agents on three task groups with one runner
+  and one scorecard: 1, questions with known answers; 2, prediction and
+  robustness on real data; 3, causal structure against a known graph
+- **Why**: each class project (#850, #628, #802, #673) measures one of these on
+  its own; in one harness their agents meet the same tasks, and the paper can ask
+  whether any agent wins across all three; each group can be given to
+  different people
+- **Alternatives**: keep each class project as a separate comparison
+- **Status**: accepted by GP on 2026-11-29
+
+### D-9. Develop on cheap models, run Claude when tokens are free
+
+- **Decision**: while the setup is built, agents run on cheap or free models
+  through OpenRouter and on small runs (1 task, then 10, then the full sample);
+  the full runs on Claude wait for free research tokens or GP's budget
+- **Update 2026-12-07**: no free Qwen or DeepSeek model was available, so the
+  setup check used `nvidia/nemotron-3-ultra-550b-a55b:free`; GP is funding an
+  OpenRouter key ($100) for the experiments; free-token applications in #1030
+- **Why**: the full Claude runs cost about $120, and setup bugs found on 2 tasks
+  are cheap to fix
+- **Alternatives**: pay for the full Claude runs now
+- **Status**: accepted by GP on 2026-11-30
+
+### D-10. Three research outputs
+
+- **Decision**: the project delivers (1) a benchmark and method for evaluating
+  data-science agents, (2) a scorecard of the main agents and models with
+  accuracy, cost and time, and (3) an analysis of what the agents lack, to
+  guide improvements
+- **Why**: each run feeds all three, and output 3 is what makes the scorecard
+  useful beyond a ranking
+- **Status**: agreed with GP on 2026-12-12
+
+### D-11. Leave out DA-Code tasks that ship without data
+
+- **Decision**: DA-Code tasks `di-text-026` and `data-sa-061` are removed from
+  the sample and from every score, so DA-Code has 48 tasks
+- **Why**: their folders hold only a `README.md`; no agent can answer from the
+  files, and the one correct answer (a Claude Code run) came from memory
+- **Alternatives**: keep them and score every agent 0; look for the data
+  elsewhere (not found yet)
+- **Status**: done on 2026-12-22
+
+### D-12. Tell OpenDsStar its sandbox rules; run it on the paid Nemotron
+
+- **Decision**: OpenDsStar's prompt lists only the libraries its sandbox has,
+  says that import lines are removed (write `scipy.stats.ttest_ind`), and says
+  to read every file with `load_file` because `open()` is blocked; its full
+  run used the paid `nvidia/nemotron-3-ultra-550b-a55b`
+- **Why**: the shared prompt promised statsmodels and sklearn, and the sandbox
+  rules were not stated, so OpenDsStar lost tasks to rules it could not know;
+  the free endpoint of the same model returned 404 on 2026-12-22, and the paid
+  one keeps the comparison on the same model (the full run cost $2.09)
+- **Alternatives**: patch OpenDsStar's sandbox (changes the agent under test);
+  switch OpenDsStar to another free model (breaks the comparison)
+- **Status**: done on 2026-12-22; the old-prompt runs are kept in
+  `results/benchmark_runs_open_ds_star_old_prompt.jsonl`

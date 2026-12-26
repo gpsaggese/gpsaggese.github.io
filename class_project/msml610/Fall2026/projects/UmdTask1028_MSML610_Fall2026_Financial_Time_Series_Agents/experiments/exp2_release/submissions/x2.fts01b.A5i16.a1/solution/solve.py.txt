@@ -1,0 +1,46 @@
+import pandas as pd
+import argparse
+
+def calculate_returns(prices):
+    # Sort the prices by date
+    prices = prices.sort_values(by='date')
+    
+    # Initialize the cumulative return
+    prices['cumulative_return'] = 0.0
+
+    # Calculate simple and cumulative returns
+    for i in range(1, len(prices)):
+        prev_close = prices['close'].iloc[i-1]
+        current_close = prices['close'].iloc[i]
+        
+        # Calculate simple return
+        simple_return = current_close / prev_close - 1
+        
+        # Calculate cumulative return
+        cumulative_return = (1 + simple_return) * prices['cumulative_return'].iloc[i-1] - 1
+        
+        # Update the DataFrame
+        prices.at[i, 'simple_return'] = simple_return
+        prices.at[i, 'cumulative_return'] = cumulative_return
+
+    # Set the cumulative return for the first row to 0
+    prices.at[0, 'cumulative_return'] = 0
+    
+    return prices
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', type=str, required=True)
+    parser.add_argument('--output_dir', type=str, required=True)
+    args = parser.parse_args()
+
+    # Read the prices data
+    prices_path = f'{args.input_dir}/prices.csv'
+    prices = pd.read_csv(prices_path)
+
+    # Calculate returns
+    returns = calculate_returns(prices)
+
+    # Write the output to a CSV file
+    output_path = f'{args.output_dir}/returns.csv'
+    returns.to_csv(output_path, index=False)

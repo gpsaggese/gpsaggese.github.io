@@ -1,0 +1,41 @@
+answer_id,question_id,record,type,config,route,outcome,hash
+1,Q12,2025-02-06-object_mutability_and_copying,rationale,B1,none,answered,c9f7bc627d4829f8
+2,Q07,2023-12-19-token-handling-refactor,decision,B3,adr,answered,07a151a525a659dc
+3,Q04,2023-08-01-default-datasource,rationale,B3,adr,answered,398dad94e30a4c57
+4,Q16,2026-01-08-inline-data-flow-manager,rationale,B1,none,answered,7006cbdeda447fab
+5,Q13,2025-04-25-agreement-policy-scope,decision,B1,none,answered,d2eace9fd14ba757
+6,Q04,2023-08-01-default-datasource,rationale,B1,none,answered,34216cc179d31f59
+7,Q05,2023-11-09-api-versioning,decision,B1,none,answered,cbfb3ad047d9f8b6
+8,Q20,2026-06-18-lib-module-consolidation,ambiguous (adr or code),B3,adr,answered,2104b0d023b9a29d
+9,Q01,2022-02-14-helm-chart,rationale,B1,none,answered,67aa9d84b634ce9f
+10,Q03,2022-09-23-extract-metamodel-and-autodoc,approach,B3,code,answered,bc44e44eb223f58f
+11,Q19,2026-06-10-remove-dispatcher-registry,ambiguous (adr or code),B1,none,answered,b8c9acfded6e110f
+12,Q07,2023-12-19-token-handling-refactor,decision,B1,none,answered,ab10a9348e4e173e
+13,Q02,2022-07-28-transfer-process-new-state,decision,B1,none,answered,88b6123ce61421bd
+14,Q02,2022-07-28-transfer-process-new-state,decision,B3,adr,answered,90901a90a450b5a8
+15,Q06,2023-11-27-refactor-protocol-services,rationale,B3,adr,answered,73ba5ffcc749c7f1
+16,Q17,2026-01-27-adopt-cel-expressions,alternatives (may be unrecorded),B1,none,abstained,078128594167c386
+17,Q09,2024-11-19-transformer-version-scheme,rationale,B3,adr,answered,cb15984398b154f7
+18,Q05,2023-11-09-api-versioning,decision,B3,adr,answered,52326fa4d4c37e55
+19,Q20,2026-06-18-lib-module-consolidation,ambiguous (adr or code),B1,none,answered,32cd5d32f525572a
+20,Q18,2026-02-10-data-plane-selector-manager-dismission,status/relation,B1,none,answered,96c98144f4433f35
+21,Q16,2026-01-08-inline-data-flow-manager,rationale,B3,adr,answered,f12f72d6b1eb7b73
+22,Q03,2022-09-23-extract-metamodel-and-autodoc,approach,B1,none,answered,f1089f3abf856364
+23,Q11,2025-01-28-async-protocol-message-processing,tradeoff,B3,adr,answered,65c594df47046e5a
+24,Q19,2026-06-10-remove-dispatcher-registry,ambiguous (adr or code),B3,adr,answered,baf6895ed2afce46
+25,Q10,2025-01-21-multiple-protocol-webhooks,decision,B3,adr,answered,7d06b7a3645aee12
+26,Q08,2024-09-24-sts-accounts-api,approach,B3,code,answered,2fd1c15c68c58b82
+27,Q09,2024-11-19-transformer-version-scheme,rationale,B1,none,answered,f5ca9d64912e621b
+28,Q10,2025-01-21-multiple-protocol-webhooks,decision,B1,none,answered,729884469de00cca
+29,Q15,2025-10-22-e2e-testing-improvements,approach,B3,adr,answered,dd82b34ea46c134f
+30,Q11,2025-01-28-async-protocol-message-processing,tradeoff,B1,none,answered,7a6357005cd179d8
+31,Q15,2025-10-22-e2e-testing-improvements,approach,B1,none,answered,bcbb6ed790a9662b
+32,Q14,2025-07-09-embed-data-plane-selector,rationale,B3,adr,answered,31f349058ad3478f
+33,Q17,2026-01-27-adopt-cel-expressions,alternatives (may be unrecorded),B3,adr,abstained,208bf510abbc45fa
+34,Q13,2025-04-25-agreement-policy-scope,decision,B3,adr,answered,7a60d9370f899296
+35,Q14,2025-07-09-embed-data-plane-selector,rationale,B1,none,answered,be128904fe3628e6
+36,Q01,2022-02-14-helm-chart,rationale,B3,adr,answered,eeb7b92281d36129
+37,Q06,2023-11-27-refactor-protocol-services,rationale,B1,none,answered,0e9f2d7af9a29ab9
+38,Q12,2025-02-06-object_mutability_and_copying,rationale,B3,adr,answered,001e9faee99e6a6d
+39,Q18,2026-02-10-data-plane-selector-manager-dismission,status/relation,B3,adr,answered,a8b0f9e4f1bcc712
+40,Q08,2024-09-24-sts-accounts-api,approach,B1,none,answered,59acc2f0c9f00383

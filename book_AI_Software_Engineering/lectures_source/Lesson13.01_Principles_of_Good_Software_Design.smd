@@ -34,8 +34,6 @@
 
 * Complexity Is the Enemy
 
-// From: helpers_root/docs/coding/all.code_design.how_to_guide.md:85 '### Keep It Simple'
-
 - @Definition@: **Complexity** is anything in the structure of a system that makes it
   hard to understand or to change _(Ousterhout, 2018)_
   - _Essential_: It comes from the problem itself
@@ -54,8 +52,6 @@
   before it piles up, so the reviewer can say _"no"_ to a diff that passes the tests
 
 * Where the Principles Come From
-
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:166 '## Disclaimer'
 
 - @Motivation@: 50 years of writing on design repeat a few ideas under different
   names, merged here into principles
@@ -79,9 +75,6 @@
   `shortlink`, and when it fails
 
 * Running Example: Collisions in `shortlink`
-
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
-// From: book_AI_Software_Engineering/running_example.md:72 '## Chapter Fit'
 
 // TODO(gp): The shortlink v0 code does not exist yet: this snippet and every
 // shortlink snippet of the lesson are illustrative. Sync them with the starter
@@ -130,8 +123,6 @@
 
 * Simple Versus Easy
 
-// From:
-
 - @Definition@: Two words that people use as synonyms _(Hickey, 2011)_
   - **Simple**: One role, one concept, not braided with other concerns
   - **Easy**: Near at hand, familiar, quick to type
@@ -151,9 +142,6 @@
   lines it took to write
 
 * YAGNI: You Aren't Gonna Need It
-
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1758 '#### Do Not Introduce Another "concept" Unless Really Needed'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1298 '#### Avoid Using Non-Exclusive `bool` Arguments'
 
 // TODO(gp): Check the attribution of YAGNI to Extreme Programming (Beck, 1999):
 // it is recalled from memory and is not in the notes
@@ -178,10 +166,6 @@
 
 * Grow From a Simple System That Works
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:236 '#### End-To-End First'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:419 '### PP_Tip 15: Use tracer bullets to find the target'
-// From: helpers_root/docs/coding/all.code_design.how_to_guide.md:268 '#### Good Practices'
-
 - @Solution@: Build a version that works end to end, then improve each block
   - Yes: Skateboard $\to$ bike $\to$ car: Each one carries a person
   - No: Wheels $\to$ a chassis $\to$ a big-bang integration at the end
@@ -203,8 +187,6 @@
 # Build Deep Modules
 
 * Deep Versus Shallow Modules
-
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1727 '#### Do Not Make Tiny Wrappers'
 
 ::: columns
 :::: {.column width=60%}
@@ -278,8 +260,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
 
 * Information Hiding
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:223 '#### Encapsulate What Changes'
-
 - @Definition@: Decompose a system by the design decisions that are likely to change,
   and hide each decision inside one module _(Parnas, 1972)_
   - Do not decompose by the steps of the processing, as in a flowchart
@@ -301,9 +281,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
 
 * Pull Complexity Downward
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1882 '#### Don'T Let Your Functions Catch the Default-Itis'
-// From: .claude/skills/coding.rules.md:497 '## Use Default Values Rarely and Force Keyword-Only Via `*`'
-
 - @Definition@: When complexity is unavoidable, the module author should carry it,
   not every caller _(Ousterhout, 2018)_
   - A module has few authors and many callers
@@ -322,8 +299,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
   - A parameter that is constant in 100% of the calls belongs inside the module
 
 * Somewhat General-Purpose Interfaces
-
-// From: helpers_root/docs/coding/all.code_design.how_to_guide.md:124 '#### Interfaces'
 
 - @Definition@: Make the interface general enough to serve several uses, and the
   implementation specific to today's needs _(Ousterhout, 2018)_
@@ -346,9 +321,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
   does only what is needed
 
 * Worked Example: One Deep Module for Collisions
-
-// From: book_AI_Software_Engineering/running_example.md:72 '## Chapter Fit'
-// From: .claude/skills/architecture.rules.md:67 '## `ARCH1.2`: Keep Interfaces Between Layers Minimal'
 
 ::: columns
 :::: {.column width=60%}
@@ -398,9 +370,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
 
 * One Abstraction Per Layer
 
-// From: .claude/skills/coding.rules.md:193 '## Order Layers by Abstraction Level'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1820 '#### Avoid Wall-Of-Text Functions'
-
 - @Definition@: Each layer gives a different abstraction from the layer below it
   _(Ousterhout, 2018)_
   - The API speaks HTTP, the service speaks links, and the storage speaks rows
@@ -423,8 +392,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
 
 * Flat Is Better Than Nested
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1362 '#### Single Exit Point From a Function'
-
 - @Definition@: Prefer few levels of nesting in packages, classes, and code
   _(Peters, 2004)_
   - Every level is a context the reader must keep in mind
@@ -446,9 +413,6 @@ label=fig:deep-modules caption=A deep module (left) has a narrow interface over 
   trade when code is written once and read many times
 
 * The Law of Demeter
-
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:757 '### PP_Tip 36: Law of Demeter for functions'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:776 '### PP_Tip 36: Law of Demeter as general contractor'
 
 ::: columns
 :::: {.column width=62%}
@@ -510,10 +474,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 
 * DRY: One Home Per Piece of Knowledge
 
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:288 '### PP_Tip 11: DRY - Don't repeat yourself'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:307 '### PP_Tip 11: How does duplication arise?'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:2159 '#### Always Separate What Changes From What Stays the Same'
-
 - @Definition@: Every piece of knowledge has a single, unambiguous, authoritative
   representation in the system _(Hunt et al., 1999)_
   - DRY is about _knowledge_, not about _text_
@@ -534,8 +494,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 - @Key idea@: A copy of knowledge is a bug that waits for the next change
 
 * When a Copy Is Cheaper Than Coupling
-
-// From: .claude/skills/coding.factor_common_code/SKILL.md:27 '## Guidelines'
 
 // TODO(gp): Check the quote and the year of Metz's "The Wrong Abstraction":
 // it is recalled from memory
@@ -560,9 +518,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 
 * One Source of Truth Beyond Code
 
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:320 '### PP_Tip 11: Imposed duplication'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:338 '### PP_Tip 11: Inadvertent duplication'
-
 - @Problem@: The same knowledge often lives in data, schemas, and checks, not only in
   two functions
 
@@ -582,9 +537,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 # Make Code Obvious
 
 * Explicit Is Better Than Implicit
-
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1914 '#### Don'T Hardwire Params in a Function Call'
-// From: .claude/skills/coding.rules.md:545 '## Call Functions with Position Arguments for Required, Keywords for Optional'
 
 - @Definition@: A reader understands a call from the call itself, without opening
   other files _(Peters, 2004)_
@@ -607,10 +559,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 
 * Consistent and Least Astonishing
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:227 '#### [Least Surprise Principle](Https://En.Wikipedia.Org/Wiki/Principle_Of_Least_Astonishment)'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1793 '#### Return `None` or Keep One Type'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1433 '#### Consistency of Ordering of Function Parameters'
-
 - @Definition@: The **principle of least astonishment**: Code behaves the way a
   reader guesses from its name and from similar code nearby
 
@@ -631,9 +579,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
     choice but different in every place
 
 * Comments That Capture Intent
-
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:213 '#### The Writer Is the Reader'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:320 '### PP_Tip 11: Imposed duplication'
 
 - @Definition@: A good comment says what the code cannot say: Why, the invariant, the
   units, or the rejected alternative _(Ousterhout, 2018)_
@@ -658,9 +603,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 # Make Errors Impossible, Then Loud
 
 * Make Illegal States Unrepresentable
-
-// From: book_AI_Software_Engineering/running_example.md:43 '## Seeded Flaws in `v0`'
-// From: .claude/skills/architecture.rules.md:248 '## `ARCH2.3`: Return and Pass Dataclasses, Not Tuples'
 
 // TODO(gp): Check the attribution of "make illegal states unrepresentable" to
 // Minsky (2010 talk "Effective ML"): it is recalled from memory
@@ -687,11 +629,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 
 * Fail Fast and Loud
 
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:703 '### PP_Tip 32: Crash early'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1011 '#### Encode the Assumptions Using Assertions'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1033 '#### Report as Much Information as Possible in an Assertion'
-// From: .claude/skills/coding.rules.md:755 '## Do Not Use `try-except`'
-
 - @Definition@: Stop at the first sign of a broken assumption, with a message that
   says what was expected and what was found
   - _"Better to crash than to thrash"_ _(Hunt et al., 1999)_
@@ -708,8 +645,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
   - Let unexpected errors raise: Do not catch what you cannot handle
 
 * Define Errors Out of Existence
-
-// From:
 
 - @Definition@: Change the meaning of an operation so the error case is a normal case
   _(Ousterhout, 2018)_
@@ -732,9 +667,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
 
 * Composition Over Inheritance
 
-// From: helpers_root/docs/coding/all.code_design.how_to_guide.md:134 '### Use Design Patterns'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:378 '### PP_Tip 13: Eliminate effects between unrelated things'
-
 - @Definition@: Build behavior by combining objects that each do one thing, rather
   than by extending a base class _(Gamma et al., 1994)_
 
@@ -752,9 +684,6 @@ label=fig:demeter caption=The handler (rose) should talk to its friend the store
   class that extends `hunitest.TestCase`
 
 * Small Tools That Compose
-
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:2216 '#### Organize Scripts as Pipelines'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1314 '#### Try to Make Functions Work on Multiple Types'
 
 - @Definition@: The **Unix philosophy** _(McIlroy et al., 1978)_
   - Write programs that do one thing and do it well
@@ -805,9 +734,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 
 * Strategic Versus Tactical Programming
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:283 '#### No Ugly Hacks'
-// From: helpers_root/docs/coding/all.code_design.how_to_guide.md:27 '### Measure Seven Times, Cut Once (Russian Proverb)'
-
 - @Comparison@: Two mindsets _(Ousterhout, 2018)_
   - _Tactical_: Get the feature working as fast as possible, and add a special case
     if needed
@@ -833,8 +759,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 
 * Design It Twice
 
-// From: helpers_root/docs/coding/all.code_design.how_to_guide.md:113 '#### Get Advice Early!'
-
 - @Definition@: Before building a module, sketch at least two radically different
   designs and compare them _(Ousterhout, 2018)_
 
@@ -859,10 +783,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 
 * Leave Code Cleaner, Understand Before Removing
 
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:218 '### PP_Tip 4: Don't live with broken windows'
-// From: helpers_root/docs/coding/all.code_like_pragmatic_programmer.how_to_guide.md:1110 '### How to refactor'
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:250 '#### Don'T Get Attached to Code'
-
 - @Definition@: Two rules that pull in opposite directions
   - _Boy Scout rule_: Leave the code a little cleaner than you found it
     _(Martin, 2008)_
@@ -883,8 +803,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 # Laws and Tensions
 
 * Hyrum's Law
-
-// From:
 
 // TODO(gp): Check the wording of Hyrum's Law and its source (Winters et al.,
 // 2020): it is recalled from memory
@@ -933,8 +851,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 
 * When Principles Conflict
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:1934 '#### Make `if-elif-else` Complete'
-
 ```{=typst}
 #styled-table(
   headers: ("Tension", "Rule of thumb"),
@@ -959,8 +875,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 
 * A Decision Rule for Conflicts
 
-// From: helpers_root/docs/coding/all.coding_style.how_to_guide.md:146 '## Meta'
-
 - @Question@: Two principles disagree on a diff: Which one wins?
 
 - @Algorithm@: Ask in order
@@ -982,8 +896,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
 # Principles and AI Agents
 
 * Typical AI Violations
-
-// From: book_AI_Software_Engineering/related_books.md:48 '### Augmented Software Design: Taming the Genie'
 
 // TODO(gp): Check this list against measured studies: it is compiled from
 // experience with agents, not from a source in the material
@@ -1012,9 +924,6 @@ caption=One small tool of ours (orange) composes with generic tools (teal) and w
   moved code as AI assistants spread _(GitClear, 2024)_
 
 * Turning Principles Into Agent Instructions
-
-// From: .claude/skills/coding.rules.md:497 '## Use Default Values Rarely and Force Keyword-Only Via `*`'
-// From: .claude/skills/coding.improve_code_for_humans/SKILL.md:6 '# Goal'
 
 // TODO(gp): Check the example prompt: it is an illustration written for this
 // lesson, and it was not run on shortlink
@@ -1057,9 +966,6 @@ Refactor the collision handling of
 :::
 
 * Red Flags: Who Catches Them
-
-// From: book_AI_Software_Engineering/lectures_source/Lesson07.01_Code_Cosmetics.smd:66 '* The Enforcement Ladder'
-// From: .claude/skills/coding.improve_code_for_humans/SKILL.md:6 '# Goal'
 
 - @Key idea@: A **red flag** is a pattern in a diff that signals a design problem
   _(Ousterhout, 2018)_: Push each one to the cheapest check that catches it

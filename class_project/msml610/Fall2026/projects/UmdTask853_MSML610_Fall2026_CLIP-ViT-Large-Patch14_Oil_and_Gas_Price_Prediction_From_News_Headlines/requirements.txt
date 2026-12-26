@@ -4,3 +4,11 @@ numpy
 pandas
 seaborn
 tqdm
+scipy
+scikit-learn
+pytest
+pyarrow
+requests
+transformers==4.53.2
+xgboost==3.4.1
+lightgbm==4.7.0

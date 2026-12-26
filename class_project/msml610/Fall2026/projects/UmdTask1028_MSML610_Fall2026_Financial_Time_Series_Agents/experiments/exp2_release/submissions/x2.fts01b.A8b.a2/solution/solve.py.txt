@@ -1,0 +1,29 @@
+import pandas as pd
+import sys
+
+def main():
+    # Parse command line arguments
+    input_dir = sys.argv[1]
+    output_dir = sys.argv[2]
+
+    # Read the prices.csv file
+    prices_df = pd.read_csv(f"{input_dir}/prices.csv")
+
+    # Sort the prices by date
+    prices_df = prices_df.sort_values(by='date')
+
+    # Calculate the simple return and cumulative return
+    prices_df['simple_return'] = prices_df['close'].pct_change()
+    prices_df['cumulative_return'] = prices_df['close'].pct_change().cumprod() - 1
+
+    # Set the simple_return to empty string for the first row
+    prices_df.loc[0, 'simple_return'] = ''
+
+    # Set the cumulative_return to 0 for the first row
+    prices_df.loc[0, 'cumulative_return'] = 0
+
+    # Write the returns.csv file
+    prices_df.to_csv(f"{output_dir}/returns.csv", index=False)
+
+if __name__ == '__main__':
+    main()

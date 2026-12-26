@@ -360,7 +360,7 @@ Hello team,
 
 Big thank you to your awesome TAs who have spent a lot of time with me coming up with projects. Good job Krishna + Prahar!
 
-There are some FAQ [here](https://docs.google.com/document/d/1updvJmP5wl4cRGf4ncF51NTaCMsvio4SEqbswLm0NIk/edit?tab=t.0) with the most common questions. Please make sure to check this before sending questions.
+There are some FAQ [here](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/FAQ.md) with the most common questions. Please make sure to check this before sending questions.
 
 Best,
 GP
@@ -398,7 +398,7 @@ There will be no in-person class this week. Instead, we are going to have a sing
 
 We will do a pair programming session, where I'll share my screen, and we will run / analyze / comment on some of the example class projects.
 
-https://umd.zoom.us/j/7447082187?pwd=TjZ6c2haUHNmR1pBL2Q3NWlUcUNNUT09
+https://umd.zoom.us/j/7447082187?pwd=XXXX
 
 Meeting ID: 744 708 2187
 Passcode: ########

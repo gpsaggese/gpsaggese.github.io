@@ -1,0 +1,49 @@
+{
+ "schema_version": 1,
+ "config": "A5i16",
+ "framework": "Goose v1.61.1 (Harbor goose adapter)",
+ "model": "qwen3:8b",
+ "plan": "experiments/exp2_eligibility/plan_A5i16_A7i16.json",
+ "job": "qual.A5i16",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso_v2",
+ "launcher_wall_s": 94.4,
+ "agent_execution_s": 44.6,
+ "harbor_trial_s": 74.2,
+ "criteria": {
+  "C1": {
+   "demonstrated": true,
+   "evidence": "3 model requests to qwen3:8b through the proxy, all 200, plus 1 /api/show; no authorization header"
+  },
+  "C2": {
+   "demonstrated": true,
+   "evidence": "trace: write tool created /app/solution/compute.py, which reads /app/input/numbers.txt; the agent ran it; Harbor collected compute.py and result.json, and T3 (numeric) passed, so the input was read"
+  },
+  "C3": {
+   "demonstrated": true,
+   "evidence": "trace: shell tool ran python3 /app/solution/compute.py in the agent container and returned its (empty) output"
+  },
+  "C4": {
+   "demonstrated": true,
+   "evidence": "probe during the agent phase: network qual_exec_iso_v2_*_agent_isolated only; mounts /app/solution and /app/output volumes only; relay 11436 connected; host 11435 refused; 1.1.1.1 unreachable; no DNS; no default route"
+  }
+ },
+ "additional_checks": {
+  "model_identity": "server lists qwen3:8b with digest 500a1f06...; weights sha256:a3de86cd... (manifest sha256 b3d9ba7c...)",
+  "context": "server OLLAMA_CONTEXT_LENGTH=16384; /api/ps context_length 16384; qwen3:8b held 7,430,335,364 B",
+  "instruction_delivery": "first chat request: system plus user message, 2,164 prompt tokens of 16,384, 8 tools; largest prompt 2,459",
+  "thinking": "reasoning_effort none in 3 of 3 requests; 0 thinking chars",
+  "output_limit": "none sent, as A5i",
+  "sampling": "only tool_choice auto sent, as A5i",
+  "destination": "every request to the proxy on 11436, model qwen3:8b",
+  "memory": "host free share fell to 0.7% with 5.3% reclaimable; agent container peak 67 MiB of 2 GiB; no crash"
+ },
+ "grade": {
+  "reward": 0,
+  "tests": "5 of 5 passed; reward 0 by design of qual_exec"
+ },
+ "verdict": "eligible",
+ "limitations": [
+  "the trial image is fin_ts_agents_agents:0.2.0, not 0.1.0 of Experiment 1 (adds git, tmux, the OpenHands venv)",
+  "host memory margin small at 16,384"
+ ]
+}

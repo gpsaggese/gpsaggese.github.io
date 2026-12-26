@@ -1,0 +1,22 @@
+\FloatBarrier
+\section{Additional Results for RQ4}
+\label{sec:appendix_categories}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig7_categories.pdf}
+  \caption{\textbf{Effect of changing the question category.} Slope of the
+  first-turn rating against temperature for \topp~0.9 and \minp~0.1 within each
+  MT-Bench category (120 merged votes each) and within the open-ended and
+  closed-ended groups (480 votes each), with 95\% bootstrap intervals.}
+  \label{fig:categories}
+\end{figure}
+
+Figure~\ref{fig:categories} shows the slopes within each category and group.
+Each category holds only 120 merged votes, one per pair of settings, so the
+virtual tie of each pair weighs as much as the data and shrinks the
+per-category slopes toward 0; a change in the best setting smaller than the
+collapse of the untruncated settings would not be detected. The flat slopes in
+math contrast with the finding of \citet{song2025good} that math reasoning is
+among the tasks most affected by sampling, although that finding concerns the
+variance across samples rather than the mean rating measured here.

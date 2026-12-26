@@ -1,0 +1,36 @@
+% ##############################################################################
+\section{Related work}
+\label{sec:related_work}
+
+\begin{itemize}
+  \item \textbf{Text and returns}: Tetlock~\cite{tetlock2007} links the tone of a
+    newspaper column to market prices. Loughran and McDonald~\cite{loughran2011}
+    show that general word lists misclassify financial text and propose a
+    financial dictionary.
+
+  \item \textbf{Supervision from prices}: Ke, Kelly, and Xiu~\cite{ke2019} learn
+    sentiment terms directly from returns. The present study shares their source
+    of supervision. It uses sentence vectors in place of word lists, and its
+    focus is the separation of the reaction from the period that follows.
+
+  \item \textbf{Language models}: BERT~\cite{devlin2019} made it practical to
+    adapt a general language model to a small data set, and
+    FinBERT~\cite{araci2019} applies it to financial sentiment with human labels.
+
+  \item \textbf{Overreaction and reversal}: De Bondt and Thaler~\cite{debondt1985} find
+    that past losers later beat past winners, and Jegadeesh~\cite{jegadeesh1990}
+    documents reversals of monthly returns. Tetlock~\cite{tetlock2011} shows that
+    returns on days with repeated news partly reverse in the following week. The
+    strategy in this paper combines these ideas: it looks for a fast rise in a stock that
+    the news has already praised for some time.
+
+  \item \textbf{News and large moves}: Cutler, Poterba, and
+    Summers~\cite{cutler1989} and Roll~\cite{roll1988} question how much of price
+    variation can be matched to public news. Boudoukh et
+    al.~\cite{boudoukh2019} use textual analysis to identify relevant news and
+    report that it accounts for 49.6\% of overnight idiosyncratic volatility
+    against 12.4\% during trading hours. The results in
+    Section~\ref{sec:attribution_results} are in line with the view that much of
+    the variation stays unmatched, although the measures are not directly
+    comparable.
+\end{itemize}

@@ -1,0 +1,50 @@
+import argparse
+import pandas as pd
+import numpy as np
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', required=True)
+    parser.add_argument('--output_dir', required=True)
+    return parser.parse_args()
+
+def compute_returns(prices):
+    # Sort the prices by date
+    prices = prices.sort_values(by='date')
+    
+    # Initialize cumulative return
+    prices['cumulative_return'] = 0.0
+    
+    # Compute simple return and cumulative return
+    for i in range(1, len(prices)):
+        prev_close = prices.iloc[i-1]['close']
+        current_close = prices.iloc[i]['close']
+        
+        # Compute simple return
+        simple_return = current_close / prev_close - 1
+        
+        # Compute cumulative return
+        cumulative_return = prices.iloc[i-1]['cumulative_return'] + simple_return
+        
+        # Update the DataFrame
+        prices.at[i, 'simple_return'] = simple_return
+        prices.at[i, 'cumulative_return'] = cumulative_return
+    
+    return prices
+
+def main():
+    args = parse_args()
+    
+    # Read the prices from the input directory
+    prices_path = f"{args.input_dir}/prices.csv"
+    prices = pd.read_csv(prices_path)
+    
+    # Compute returns
+    prices = compute_returns(prices)
+    
+    # Write the output to the output directory
+    output_path = f"{args.output_dir}/returns.csv"
+    prices.to_csv(output_path, index=False)
+
+if __name__ == '__main__':
+    main()

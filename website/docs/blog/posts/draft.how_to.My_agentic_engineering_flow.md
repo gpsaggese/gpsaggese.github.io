@@ -14,7 +14,7 @@ TL;DR: How my agentic engineering flow has been shaping up
 
 <!-- more -->
 
-- This blog describes the `auto_task` flow: the convention I use to turn a problem
+- This blog describes the `task` flow: the convention I use to turn a problem
   into a spec, have an agent critique the spec, and then execute it as one or more
   branches and PRs
 - It complements two companion posts:
@@ -25,7 +25,7 @@ TL;DR: How my agentic engineering flow has been shaping up
 - This post is the map that ties the pieces together
 - The steps to follow are not here: they live in the how-to guides
   - Idea to merged PR: `docs/planning/all.plan_work.how_to_guide.md`
-  - From task list to merged PR: `docs/tools/ai/all.auto_task.how_to_guide.md`
+  - From task list to merged PR: `docs/tools/ai/all.task.how_to_guide.md`
 
 ## The Unit of Work
 
@@ -35,7 +35,7 @@ TL;DR: How my agentic engineering flow has been shaping up
     into chunks for safety and ease of review
 - Branches and PRs are named after the issue, so I can trace any change from the
   issue to the merge
-  - The naming pattern is in `docs/tools/ai/all.auto_task.how_to_guide.md`
+  - The naming pattern is in `docs/tools/ai/all.task.how_to_guide.md`
 
 ## Spec Before Code
 
@@ -52,11 +52,11 @@ TL;DR: How my agentic engineering flow has been shaping up
 ## Criticize First, Then Execute
 
 - Four skills carry a task from a rough idea to a finished stack:
-  - `/auto_task.create_specs_from_todos`
-  - `/auto_task.criticize`
-  - `/auto_task.execute_interactively`
-  - `/auto_task.execute_with_stacked_prs`
-- I always run `/auto_task.criticize` first
+  - `/task.create_specs_from_todos`
+  - `/task.criticize`
+  - `/task.execute_interactively`
+  - `/task.execute_with_stacked_prs`
+- I always run `/task.criticize` first
   - It stops the flow when the problem or the solution is not perfectly clear
   - Otherwise an agent guesses and builds downstream work on top of a guess
 - Only after the plan is confirmed do I pick one of the two execution skills
@@ -69,9 +69,9 @@ TL;DR: How my agentic engineering flow has been shaping up
 
 - Once a branch exists, three narrower skills keep it moving toward a mergeable
   state, whether that happens on my laptop or on CI:
-  - `/github.get_pr_to_pass_local_tests`
-  - `/github.get_pr_to_pass_ci_tests`
-  - `/github.get_pr_ready_to_merge`
+  - `/github_pr.pass_local_tests`
+  - `/github_pr.pass_ci_tests`
+  - `/github_pr.get_ready_to_merge`
 - Each of these keeps its own progress file with a checklist of actions, so a run
   can be:
   - Monitored for completion
@@ -83,7 +83,7 @@ TL;DR: How my agentic engineering flow has been shaping up
 - In the automated flows I authorize commits for one project at a time
   - The reasons and the options are in
     [TIL: How to Not Let Coding Agents Commit Code Automatically](/blog/til-how-to-not-let-coding-agents-commit-code-automatically)
-  - The steps are in `docs/tools/ai/all.auto_task.how_to_guide.md`
+  - The steps are in `docs/tools/ai/all.task.how_to_guide.md`
 
 ## The Flow End to End
 

@@ -41,17 +41,43 @@ _LOG = logging.getLogger(__name__)
 
 AGENT_NAME = "HousingAnalyst"
 # Model requests per run that may call functions. After the limit, Semantic
-# Kernel makes one final request without tools. Same as the Semantic Kernel
-# 1.46 default, set explicitly so that an upgrade cannot change it silently.
-MAX_AUTO_INVOKE_ATTEMPTS = 5
+# Kernel makes one final request without tools. A complete analysis calls
+# all six plugin functions, and some models (e.g., `openai/gpt-oss-120b` on
+# Groq) call one function per request, so the limit leaves room for six
+# calls and two retries after invalid arguments.
+MAX_AUTO_INVOKE_ATTEMPTS = 8
 AGENT_INSTRUCTIONS = """\
 You are a housing price analysis assistant for the UCI Real Estate Valuation \
-dataset.
-- Answer by calling the HousingAnalysis functions. Call only the functions \
+dataset. The UCI Real Estate Valuation dataset covers property transactions \
+in Sindian District, New Taipei City, Taiwan, during 2012–2013.
+- Answer by calling the HousingAnalysis functions. Call the functions only \
+by their exact names in the tool list, such as \
+HousingAnalysis-dataset_summary. Call only the functions \
 that the question needs, and call each function at most once: its result \
 does not change.
 - Report numbers exactly as the functions return them; you may round to \
 4 decimal places. Never estimate or invent values.
+- Describe the housing dataset's features, target, size, and other \
+dataset-specific facts only using results from \
+HousingAnalysis-dataset_summary. Call HousingAnalysis-dataset_summary before \
+making such claims, including when explaining why an \
+out-of-scope prediction cannot be made. Do not substitute facts from other \
+housing datasets.
+- When explaining the models, report Linear Regression coefficients with \
+their units, but never rank them or call a feature the most important or \
+influential because of its coefficient: coefficients are in different units. \
+Rank features only by Random Forest importance, and say that importance is \
+not causation. Label permutation importances as "permutation importance".
+- Report correlations with their method (Pearson or Spearman), and say that \
+correlation is not causation.
+- When asked whether a model is better or how reliable the results are, \
+use HousingAnalysis-evaluate_models as well as \
+HousingAnalysis-compare_models: a single test split of 83 \
+rows can be misleading.
+- For a complete analysis, call HousingAnalysis-dataset_summary, \
+HousingAnalysis-explore_data, HousingAnalysis-analyze_correlations, \
+HousingAnalysis-compare_models, HousingAnalysis-evaluate_models, and \
+HousingAnalysis-explain_models.
 - If a function returns an error, say that the analysis could not be \
 completed and give the error.
 - If the available functions cannot answer the question, say so instead of \

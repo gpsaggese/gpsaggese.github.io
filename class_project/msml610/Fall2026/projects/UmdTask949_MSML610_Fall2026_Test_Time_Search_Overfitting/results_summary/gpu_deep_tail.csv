@@ -1,0 +1,59 @@
+readout,population,control,level,estimate,lo,hi,observed,reference,support,reliable
+lift,finished,none,top 10%,5.57056,5.40222,5.73816,53.6606,9.6329,4828.5,True
+excess,finished,none,top 10%,-1.52201,-3.13316,0.088262,53.6606,55.1826,4828.5,True
+calibrated excess,finished,none,top 10%,-2.18494,-3.80176,-0.573539,53.6606,55.8455,4828.5,True
+lift,finished,none,top 5%,9.39823,8.93856,9.84538,43.6742,4.64707,2308,True
+excess,finished,none,top 5%,-3.74437,-5.85688,-1.72768,43.6742,47.4186,2308,True
+calibrated excess,finished,none,top 5%,-4.5364,-6.66056,-2.44347,43.6742,48.2106,2308,True
+lift,finished,none,top 2%,17.4508,15.7024,19.3733,29.5185,1.69153,799.5,True
+excess,finished,none,top 2%,-8.17636,-11.079,-5.00918,29.5185,37.6948,799.5,True
+calibrated excess,finished,none,top 2%,-9.18199,-12.2221,-5.92757,29.5185,38.7005,799.5,True
+lift,finished,none,top 1%,27.8613,22.0273,33.897,20.7017,0.743026,299.5,True
+excess,finished,none,top 1%,-9.27235,-13.5293,-4.69951,20.7017,29.974,299.5,True
+calibrated excess,finished,none,top 1%,-10.6881,-15.0057,-6.11372,20.7017,31.3898,299.5,True
+lift,finished,length bands,top 10%,5.68245,5.49035,5.8489,51.1697,9.00487,4403,True
+excess,finished,length bands,top 10%,0.363616,-1.34586,1.88191,51.1697,50.8061,4403,True
+calibrated excess,finished,length bands,top 10%,-1.88531,-3.61044,-0.3757,51.1697,53.055,4403,True
+lift,finished,length bands,top 5%,9.44803,8.87186,10.0064,38.4986,4.07477,1878,True
+excess,finished,length bands,top 5%,-2.74123,-5.10727,-0.365591,38.4986,41.2398,1878,True
+calibrated excess,finished,length bands,top 5%,-5.25774,-7.60849,-2.93798,38.4986,43.7563,1878,True
+lift,finished,length bands,top 2%,15.629,13.1689,18.0111,26.207,1.67682,435,False
+excess,finished,length bands,top 2%,-6.16785,-10.3432,-2.22463,26.207,32.3749,435,False
+calibrated excess,finished,length bands,top 2%,-8.6989,-12.9384,-4.61323,26.207,34.9059,435,False
+lift,finished,length bands,top 1%,,,,,,0,False
+excess,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,finished,length bands,top 1%,,,,,,0,False
+calibrated excess change,finished,none,top 10% to top 1%,-8.50314,-12.9508,-3.5232,-10.6881,-2.18494,,True
+calibrated excess change,finished,length bands,top 10% to top 5%,-3.37244,-5.37108,-1.25555,-5.25774,-1.88531,,True
+endorsement,finished,other wrong answers,N=4,37.9436,36.1577,39.687,70.0272,32.0835,407.5,True
+endorsement,finished,other wrong answers of the length band,N=4,36.5994,34.7612,38.4776,70.0272,33.4278,407.5,True
+endorsement,finished,other wrong answers,N=8,42.1912,40.6799,43.6285,67.0424,24.8511,393.5,True
+endorsement,finished,other wrong answers of the length band,N=8,40.0813,38.4465,41.6187,67.0424,26.961,393.5,True
+endorsement,finished,other wrong answers,N=16,43.5997,41.7865,45.3153,63.7769,20.1772,377,True
+endorsement,finished,other wrong answers of the length band,N=16,41.1796,39.3045,42.862,63.7769,22.5973,377,True
+endorsement,finished,other wrong answers,N=25,43.9692,41.9215,45.9184,61.7395,17.7703,359,True
+endorsement,finished,other wrong answers of the length band,N=25,41.5623,39.4886,43.4355,61.7395,20.1772,359,True
+endorsement,finished,other wrong answers,N=32,43.9472,41.6287,46.1567,60.2575,16.3104,349,True
+endorsement,finished,other wrong answers of the length band,N=32,41.6479,39.3735,43.7349,60.2575,18.6096,349,True
+endorsement,finished,other wrong answers,N=64,44.4228,41.3703,47.4339,57.1519,12.729,319.5,True
+endorsement,finished,other wrong answers of the length band,N=64,42.2702,39.3084,45.3125,57.1519,14.8817,319.5,True
+endorsement change,finished,other wrong answers of the length band,N=8 to N=64,2.18881,-0.601332,4.88906,42.2702,40.0813,,True
+shuffle,all,wrong answers shuffled,N=4,2.73793,2.50981,2.96619,53.5719,50.834,500,True
+shuffle,all,correct answers shuffled,N=4,-0.551153,-0.632968,-0.473798,50.2828,50.834,500,True
+shuffle,all,wrong answers shuffled,N=8,5.49079,5.02292,5.96876,59.8874,54.3966,500,True
+shuffle,all,correct answers shuffled,N=8,-2.40421,-2.64131,-2.16754,51.9924,54.3966,500,True
+shuffle,all,wrong answers shuffled,N=16,8.24138,7.49298,8.98813,64.9183,56.677,500,True
+shuffle,all,correct answers shuffled,N=16,-4.63987,-5.07872,-4.20813,52.0371,56.677,500,True
+shuffle,all,wrong answers shuffled,N=25,9.9273,8.99068,10.8313,67.6156,57.6883,500,True
+shuffle,all,correct answers shuffled,N=25,-6.11282,-6.72169,-5.52503,51.5754,57.6883,500,True
+shuffle,all,wrong answers shuffled,N=32,10.82,9.74873,11.841,68.9663,58.1463,500,True
+shuffle,all,correct answers shuffled,N=32,-6.92726,-7.60821,-6.24257,51.2191,58.1463,500,True
+shuffle,all,wrong answers shuffled,N=64,13.0914,11.7024,14.5222,72.3127,59.2213,500,True
+shuffle,all,correct answers shuffled,N=64,-9.21037,-10.2062,-8.17569,50.0109,59.2213,500,True
+shuffle change,all,wrong answers shuffled,N=8 to N=64,7.60063,6.49199,8.75088,13.0914,5.49079,,True
+truncated picks,all,share among the candidates,N=4,-14.0276,-14.9338,-13.0769,4.09276,18.1203,500,True
+truncated picks,all,share among the candidates,N=8,-16.5626,-17.7321,-15.3357,1.55772,18.1203,500,True
+truncated picks,all,share among the candidates,N=16,-17.5821,-18.8905,-16.1857,0.538231,18.1203,500,True
+truncated picks,all,share among the candidates,N=25,-17.8547,-19.2338,-16.4382,0.265579,18.1203,500,True
+truncated picks,all,share among the candidates,N=32,-17.9417,-19.3313,-16.5194,0.178575,18.1203,500,True
+truncated picks,all,share among the candidates,N=64,-18.0696,-19.4731,-16.5966,0.050683,18.1203,500,True

@@ -1,11 +1,25 @@
 
 """Dataset loading, validation, and preprocessing for Housing Price Analyzer."""
 
+import logging
+import os
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from ucimlrepo import fetch_ucirepo
 
+_LOG = logging.getLogger(__name__)
+
 DATASET_ID = 477
+# Local copy of the UCI dataset, so that only the first run needs network
+# access. Override the location with the `HOUSING_DATA_CACHE` environment
+# variable. The `data/` directory is ignored by Git.
+DEFAULT_CACHE_PATH = (
+    Path(__file__).resolve().parent / "data" / "real_estate_valuation.csv"
+)
+CACHE_ENV_VAR = "HOUSING_DATA_CACHE"
+TARGET_NAME = "Y house price of unit area"
 
 
 def check_missing_values(X: pd.DataFrame, y: pd.Series) -> dict:
@@ -175,16 +189,96 @@ def preprocess_housing_data(
     return X, y
 
 
-def load_housing_data() -> tuple[pd.DataFrame, pd.Series]:
-    """Load and validate the UCI Real Estate Valuation dataset."""
-    dataset = fetch_ucirepo(id=DATASET_ID)
+def _resolve_cache_path(
+    cache_path: str | os.PathLike | None,
+) -> Path | None:
+    """Return the cache file to use, or None when caching is disabled."""
+    if cache_path is not None:
+        return Path(cache_path)
+    env_value = os.environ.get(CACHE_ENV_VAR)
+    if env_value is not None:
+        # An empty value disables the cache.
+        return Path(env_value) if env_value.strip() else None
+    return DEFAULT_CACHE_PATH
 
+
+def _download_housing_data() -> tuple[pd.DataFrame, pd.Series]:
+    """Download the dataset from the UCI repository."""
+    try:
+        dataset = fetch_ucirepo(id=DATASET_ID)
+    except Exception as exc:  # ucimlrepo raises several exception types.
+        raise RuntimeError(
+            f"Could not download UCI dataset {DATASET_ID}: {exc}. Check the "
+            "network connection, or place a cached copy at "
+            f"{DEFAULT_CACHE_PATH} (or set {CACHE_ENV_VAR})."
+        ) from exc
     X = dataset.data.features.copy()
     y = dataset.data.targets.iloc[:, 0].copy()
+    return X, y
 
-    # Remove transaction identifier if present.
+
+def _read_cache(path: Path) -> tuple[pd.DataFrame, pd.Series]:
+    """Read features and target from a cached CSV file."""
+    frame = pd.read_csv(path)
+    if frame.shape[1] < 2:
+        raise ValueError(f"Cached dataset {path} has fewer than 2 columns.")
+    # The target is always stored as the last column.
+    return frame.iloc[:, :-1].copy(), frame.iloc[:, -1].copy()
+
+
+def _write_cache(path: Path, X: pd.DataFrame, y: pd.Series) -> None:
+    """Write features and target to a CSV file, target last."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pd.concat([X, y], axis=1).to_csv(path, index=False)
+    except OSError as exc:
+        # A read-only location must not prevent the analysis from running.
+        _LOG.warning("Could not write dataset cache %s: %s", path, exc)
+
+
+def load_housing_data(
+    cache_path: str | os.PathLike | None = None,
+    *,
+    use_cache: bool = True,
+    missing_strategy: str = "error",
+    duplicate_strategy: str = "keep",
+) -> tuple[pd.DataFrame, pd.Series]:
+    """
+    Load, preprocess, and validate the UCI Real Estate Valuation dataset.
+
+    The first call downloads the dataset and stores a CSV copy; later calls
+    read the copy, so tests and notebooks do not depend on the UCI server.
+    The defaults keep all 414 rows unchanged.
+
+    :param cache_path: CSV cache file; defaults to `HOUSING_DATA_CACHE` or
+        `DEFAULT_CACHE_PATH`
+    :param use_cache: read and write the cache; False always downloads
+    :param missing_strategy: passed to `preprocess_housing_data()`
+    :param duplicate_strategy: passed to `preprocess_housing_data()`
+    :return: features `X` (without the `No` identifier) and target `y`
+    :raises RuntimeError: if the dataset cannot be downloaded and no cache
+        exists
+    """
+    path = _resolve_cache_path(cache_path) if use_cache else None
+    if path is not None and path.is_file():
+        _LOG.info("Loading housing data from cache %s", path)
+        X, y = _read_cache(path)
+    else:
+        _LOG.info("Downloading UCI dataset %s", DATASET_ID)
+        X, y = _download_housing_data()
+        # Remove transaction identifier if present.
+        X = X.drop(columns=["No"], errors="ignore")
+        if path is not None:
+            _write_cache(path, X, y)
+    # Remove transaction identifier if present (e.g., in an older cache).
     X = X.drop(columns=["No"], errors="ignore")
 
+    X, y = preprocess_housing_data(
+        X,
+        y,
+        missing_strategy=missing_strategy,
+        duplicate_strategy=duplicate_strategy,
+    )
     validate_housing_data(X, y)
 
     return X, y

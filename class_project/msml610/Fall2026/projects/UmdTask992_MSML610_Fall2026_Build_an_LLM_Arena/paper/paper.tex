@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{placeins}
+
+\newcommand{\Arena}{\textsc{Decoding Arena}\xspace}
+\newcommand{\minp}{min-$p$\xspace}
+\newcommand{\topp}{top-$p$\xspace}
+\newcommand{\Minp}{Min-$p$\xspace}
+\newcommand{\Topp}{Top-$p$\xspace}
+\newcommand{\Qwen}{Qwen2.5~7B\xspace}
+\newcommand{\Claude}{Claude Opus~5.5\xspace}
+\newcommand{\Llama}{Llama~3.2~3B\xspace}
+\newcommand{\pts}{\,pts\xspace}
+\newcommand{\ci}[2]{\mbox{($#1$ to $#2$)}}
+
+\raggedbottom
+\setlist[itemize]{leftmargin=*,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+\title{MSML610 Project Report:\\Evaluating LLM Decoding Strategies through Pairwise Comparisons}
+
+\author{\begin{tabular}{c@{\hspace{1.5cm}}c}
+  \textbf{Amey Hengle} & \textbf{Priyanka Sadam} \\
+  \normalfont ameyhen@umd.edu & \normalfont psadam@umd.edu
+  \end{tabular} \\
+  University of Maryland, College Park \\
+  MSML610, Fall 2026}
+
+
+\begin{document}
+\maketitle
+
+\input{00_abstract.tex}
+
+\input{01_introduction.tex}
+\input{02_decoding_arena.tex}
+\input{03_results.tex}
+\input{04_related_work.tex}
+\input{05_conclusion.tex}
+\label{end_of_main_body}
+\input{06_limitations.tex}
+\input{07_ethics.tex}
+
+\bibliography{references}
+
+\appendix
+\input{10_appendix_setup.tex}
+\input{11_appendix_decoding.tex}
+\input{12_appendix_judges.tex}
+\input{13_appendix_signal.tex}
+\input{14_appendix_categories.tex}
+\input{15_appendix_controls.tex}
+\input{16_appendix_references.tex}
+\input{17_appendix_sampler.tex}
+
+\end{document}

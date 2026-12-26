@@ -1,8 +1,21 @@
-ipywidgets
-matplotlib
-numpy
-pandas
-seaborn
-tqdm
+# Main environment: notebooks, experiment harness, AutoGluon and AutoGen.
+# PandasAI and PyCaret pin old versions of numpy / pandas / scipy / pillow that
+# conflict with these packages, so they get their own virtual environments
+# (see requirements_pandasai.txt, requirements_pycaret.txt and the Dockerfile).
+numpy<2
+pandas==2.2.3
+scikit-learn==1.6.1
 pyarrow
+matplotlib
+seaborn
+ipywidgets
+tqdm
 datasets
+autogluon.tabular[lightgbm,xgboost]==1.6.3
+autogen-agentchat==0.7.5
+autogen-ext[openai]==0.7.5
+tiktoken
+# Extra agent frameworks: CrewAI crew (multi-agent) and LangGraph agent (single).
+crewai==1.15.52
+langgraph==1.3.3
+langchain-openai==1.8.11

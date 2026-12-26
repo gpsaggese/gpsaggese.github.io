@@ -1,0 +1,1080 @@
+\input{style.tex}
+
+\begin{document}
+
+\title[Decision-Aware Knowledge Management]{Decision-Aware Knowledge Management
+for Software Development Teams: A Case Study of Repository Question Answering}
+\author{Gowtham S}
+\author{Surendra Kumar Chandrasekaran}
+\author{Saurabh Gujar}
+\address{University of Maryland, College Park; MSML610, Fall 2026}
+\date{December 18, 2026}
+\keywords{architecture decision records, retrieval-augmented generation,
+software knowledge management, decision graphs, citation grounding,
+inter-annotator agreement}
+
+\begin{abstract}
+Software repositories record what changed, but the reasons for architectural
+choices are often scattered across architecture decision records (ADRs),
+source files, and commit history. Ordinary retrieval-augmented generation (RAG)
+can retrieve an obsolete decision, fail to identify which decisions relate to
+a file, or supply an unsupported rationale. We implement ADRQA, a
+decision-aware question-answering prototype that extracts ADR fields, connects
+them to implementation, builds a typed decision graph, expands retrieved
+evidence, and provides source-cited answers and review warnings. The completed
+prototype indexes 30 ADRs from Eclipse EDC Connector and constructs a
+decision graph with 1,070 nodes and 1,163 typed edges. On a development set
+of ten ADRs and sixteen questions,
+combined file linking achieved 0.56 precision, 0.96 recall, and 0.71 F1.
+Mean draft answer grade (0--2) increased from 0.56 for code-only search to
+1.44 with ordinary ADR search and 2.00 with decision awareness; adding citation
+screening reduced it to 1.69. In a separate twenty-question held-out
+comparison on thirty indexed ADRs, ordinary and decision-aware search scored
+1.75 and 1.90 respectively ($p=0.45$). Two human annotators independently
+graded all 40 held-out answers, agreeing on 34 (85\%). Their grade
+distribution yields unweighted Cohen's $\kappa=0.43$. The answer-level
+human grades, blind grading sheet, grading key and agreement calculation
+are archived with the project. The results demonstrate useful decision-aware
+mechanisms on specific cases but do not establish general superiority or a
+verifier benefit. A Docker image reproduces the recorded demonstration without
+an API key at runtime.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+\section{Introduction}
+
+A developer joining a long-lived software project can inspect its current
+code to understand how an interface works. Understanding why it was designed
+that way is harder. Architecture decision records (ADRs) are short documents
+that preserve design choices, their context, and reasoning alongside the
+implementation \cite{nygard}. Even when those records exist, one must find
+the relevant decision, determine whether it still applies, and connect it to
+the code being investigated.
+
+Retrieval-augmented generation (RAG) retrieves relevant external material
+before a language model generates an answer \cite{lewis}. In a repository,
+ordinary text retrieval can search both code and documentation. However,
+similarity alone does not explicitly identify a replaced decision, establish
+an association between a file and a decision, or distinguish a technology
+being mentioned from evidence of why the technology was chosen.
+
+An example in Eclipse EDC illustrates the problem. The older Participant
+Context decision stated that store and service interfaces would not change.
+A later decision introducing per-participant resource identifiers explicitly
+replaced that statement. The older record still contains valuable reasoning;
+neither discarding it entirely nor repeating the superseded assertion is
+appropriate. The system should identify the affected statement and provide the
+new evidence.
+
+We develop ADRQA, a decision-aware repository question-answering prototype.
+The contributions are an inspectable preparation pipeline that extracts
+ADRs and connects them to code, a typed decision graph that preserves
+references and replacement relationships, a query pipeline that uses these
+artifacts to produce cited responses or abstain, and an experimental comparison
+with a plain-document baseline. We also implement an interface that exposes
+the intermediate steps, change-history and coverage signals, and a
+replayable Docker image.
+
+\subsection{Research questions}
+
+We investigate four research questions:
+\begin{enumerate}
+  \item \textbf{Record extraction.} How accurately can the system extract
+    structural fields and relationships from Markdown ADRs?
+  \item \textbf{Decision-to-code linking.} How accurately can explicit mentions
+    and the record-creation commit identify related implementation files?
+  \item \textbf{Question answering.} Does adding decision documents, code links,
+    and decision-aware retrieval improve answer quality and evidence recall
+    over ordinary repository search?
+  \item \textbf{Grounding.} Can the system decline when a rationale is not
+    recorded, and does citation screening improve reliability without
+    unnecessarily removing correct information?
+\end{enumerate}
+
+We distinguish development results, which informed implementation changes,
+from a separate held-out comparison on previously unused decisions. A
+successful implementation establishes feasibility, not broad superiority.
+
+\section{Related work}
+
+ADRs provide a lightweight means of documenting architectural decisions
+\cite{nygard}. Eclipse EDC provides an open-source example in which Markdown
+decisions, implementation, and history can be studied together \cite{edc}.
+Our graph represents specific relationships between this design knowledge
+and implementation instead of attempting to capture all organizational
+knowledge.
+
+RAG augments language-model answers with retrieved evidence \cite{lewis}.
+ADRQA combines BM25, a lexical relevance model \cite{bm25}, with embedding
+similarity and merges the ranked lists using reciprocal rank fusion
+\cite{rrf}. Graph-based retrieval has also been studied for query-focused
+summarization, for example GraphRAG \cite{edge}. Our approach is narrower:
+we construct a domain-specific graph of decisions and code and explicitly
+represent partial replacements. We do not compare against published
+GraphRAG benchmarks and do not claim a state-of-the-art result.
+
+For citation screening we use a local natural language inference (NLI)
+cross-encoder, which estimates whether a passage entails, contradicts, or
+is neutral toward a claim \cite{nli}. Its scores indicate estimated textual
+support rather than guaranteed factual correctness. In evaluation, we
+measure exact grader agreement and Cohen's kappa, which accounts for
+agreement expected from grade frequencies \cite{cohen}.
+
+\section{Problem formulation and corpus}
+
+Given a versioned repository $R$, a set of decision records $D$, implementation
+files $F$, and question $q$, the system returns a cited answer or an explicit
+statement that the retrieved evidence is insufficient. The source IDs,
+relevant relationships, and change warnings remain inspectable. Declining
+to answer does not prove that the entire repository lacks a rationale.
+
+We use Eclipse EDC Connector at the fixed commit
+\texttt{a66db8963acfecec5a7f3316115f42eaf54c0374}, dated November 4, 2026.
+The recorded corpus measurements identify 113 decision records, 3,404
+commits, 1,751 non-test Java files, and 166 modules \cite{project}. The first
+ten ADRs were deliberately selected to include related participant-context
+decisions, removal decisions, and two records without live linked code.
+This selection exercised different system mechanisms, but it was not random.
+
+We deliberately limited the development corpus to these ten ADRs because
+they informed the prototype's architectural choices, including field
+extraction, file linking, graph relationships, and retrieval. Designing
+and repeatedly tuning the system against a larger sample of decisions
+from the same repository could encourage repository-specific assumptions
+rather than reusable mechanisms. Our objective was to retain a flexible
+architecture that could later be adapted to other repositories, while
+reserving previously unused records for evaluation. This restriction
+limits exposure during development; it does not establish that the
+resulting system generalizes across repositories.
+
+For the subsequent held-out experiment, twenty additional dated ADRs were
+randomly drawn from 101 unused eligible records using seed 745. The saved
+specification states that questions were written from record titles only,
+before answers were generated. All thirty selected decisions and the
+repository code were indexed, and all thirty ADRs were added as nodes to
+the constructed decision graph. The twenty additional records served as
+an evaluation set rather than a further source of architecture tuning.
+Twenty questions run through two configurations
+produced forty answer outputs \cite{heldout}. The forty items evaluated by
+the two graders are \emph{answers}, not forty distinct ADRs.
+Figure~\ref{fig:experiment-design} distinguishes the development corpus,
+the expanded evidence artifacts and the held-out evaluation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/experiment_design.pdf}
+\caption{Experimental design. The original ten ADRs informed development;
+the twenty additional ADRs expanded the index and graph to thirty and
+provided twenty new questions. Human annotators graded the forty held-out
+answer outputs, rather than thirty ADRs \cite{project,dev,heldout}.}
+\label{fig:experiment-design}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Corpus and experimental scope, from the saved project artifacts
+\cite{project,dev,heldout}.}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}YY@{}}
+\toprule
+\textbf{Quantity} & \textbf{Development} & \textbf{Held-out} \\
+\midrule
+Indexed ADRs & 10 selected & 30 (10 original + 20 drawn) \\
+Decision graph & Original 10-record corpus & All 30 ADR nodes; 1,070 total
+nodes and 1,163 typed edges \\
+Questions & 16 (13 answerable, 3 unanswerable) & 20 previously unused \\
+Configurations & 5 & 2 \\
+Answers & 80 & 40 \\
+Question and label creation & Selected against records; model-drafted
+references & Questions from record titles before answers \\
+Archived answer grading & Model-drafted author grades & Two independent
+human annotators; both sets of answer-level grades archived \\
+Tuning & Changes after reviewing answers & One run, no retries reported \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The expanded prototype contains 1,215 link-signal rows and 1,154 unique
+record/file associations. The generated decision graph contains all 30 ADR
+nodes and 1,040 file nodes (1,070 nodes in total). Its 1,163 typed edges
+comprise 1,154 file association edges, seven reference edges, and two
+replacement edges. The cached index contains 4,919 code chunks, 132
+field-level ADR chunks, 89 whole-record chunks, and four README chunks.
+Both ADR chunk collections contain all 30 distinct record IDs, which
+match the graph's 30 ADR nodes. Twenty-seven of the thirty records have
+a numeric change score. These are measured properties of the final
+artifacts, archived in \texttt{eval/corpus\_summary.json}, not accuracy
+on the original ten-record gold set \cite{project}.
+
+\section{Methodology: the ADRQA pipeline}
+
+ADRQA separates offline evidence preparation from online question answering.
+Preparation builds reusable structured artifacts at the pinned revision.
+At query time the system loads these artifacts, routes the question, retrieves
+and expands context, generates an answer, and optionally screens the claims.
+Figure~\ref{fig:pipeline} summarizes the two stages.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/pipeline.pdf}
+\caption{ADRQA architecture. Parsing feeds linking and indexing; links feed the
+graph and change analysis. Online queries use these artifacts. A graph-only
+query returns the direct lookup result.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Extract structured decisions}
+
+The parser identifies the title and Decision, Rationale, and Approach
+sections from Markdown headings. It preserves text between consecutive
+headings, including subsections. Dates come from identifiers; status is
+recorded only when explicitly present. Missing fields remain missing rather
+than being invented. Relative ADR references are retained only when their
+targets belong to the selected corpus.
+
+Rules identify explicit replacement relationships. An optional language-model
+relation extractor proposes additional links, but accepts proposals only when
+the target exists in the selected corpus and an evidence quotation appears
+in the source after normalization. The rule-based edges are retained. A
+matching quotation constrains the language model, but does not guarantee that
+the relationship was interpreted correctly.
+
+\subsection{Connect decisions to implementation}
+
+The linker identifies exact Java class names, module names, path references,
+and unique filenames mentioned in the record. Class matches prefer production
+code and named modules are expanded into relevant source files. Each
+association saves the record ID, file ID, matching signal, and evidence.
+The linker also examines the commit that originally added the ADR and
+links surviving non-documentation files from that commit.
+
+Multiple signals can identify the same pair; the graph deduplicates
+file associations. A detected association means the record mentions or is
+historically related to a file. It is not proof that the decision governs
+all behavior in that file.
+
+\subsection{Represent evolving decisions}
+
+The directed NetworkX multigraph has ADR nodes and file nodes. It uses three
+edge types: \texttt{references} for links between ADRs, \texttt{governs} for
+detected ADR/file associations, and \texttt{supersedes} from a newer
+decision to the older one. A replacement edge retains its scope (full or
+partial) and a specific statement where the source supplies one.
+
+For example, the per-participant resource identifier decision replaces the
+earlier assertion about unchanged store and service interfaces without
+discarding all other parts of Participant Context. The system can keep both
+records in context and identify the superseded statement. Direct graph
+queries can also enumerate the decisions associated with a path without
+using a language model to infer the answer text.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/decision_graph_excerpt.pdf}
+\caption{A real excerpt from the generated decision graph. The newer
+per-participant resource identifier ADR partly replaces the Participant
+Context ADR. Both records link to the shared
+\texttt{ParticipantContext.java} file and to other implementation files.
+The teal edges represent detected associations, not proven ownership.
+Only selected nodes and edges are shown \cite{project}.}
+\label{fig:graph-excerpt}
+\end{figure}
+
+Figure~\ref{fig:graph-excerpt} illustrates how a typed replacement edge can
+preserve the earlier rationale while identifying the updated statement and
+shared implementation evidence.
+
+\subsection{Prepare a hybrid search index}
+
+ADR fields retain their record IDs and field names. Long fields are split
+at subsection boundaries or into text windows (400-token field limit;
+300-token windows with 50-token overlap when necessary). Java code is
+chunked by methods or types when possible, with fixed windows as a fallback.
+Whole-record and README chunks are available for conventional baselines.
+
+BM25 matches exact phrases and identifiers; embedding search captures
+related wording. The recorded embedding model is
+\texttt{text-embedding-3-large}. When vectors are available, each ranker
+retrieves up to twenty candidates and reciprocal rank fusion merges their
+ordered lists \cite{rrf}. For a chunk $d$, the score is
+\[
+  \operatorname{RRF}(d)
+  =\sum_{m\in\{\mathrm{BM25},\mathrm{vector}\}}
+  \frac{1}{60+\operatorname{rank}_m(d)}.
+\]
+A chunk absent from a ranking contributes zero. This combines ranks instead
+of incomparable raw lexical and vector scores. The rationale-field score may be
+multiplied by 1.2 for design-intent queries. ADR searches retain eight
+chunks, code searches six, and the decision-aware code route additionally
+retrieves three field-level ADR chunks. If vectors are unavailable,
+keyword search remains usable.
+
+\subsection{Route questions and expand evidence}
+
+The router selects a graph lookup for structural questions, ADR text for
+rationale and design choices, or code for implementation questions.
+A model-based router proposes a route and validated parameters such as
+known record IDs, paths, and supported graph lookups. Invalid proposals fall
+back to rules. The basic configurations bypass routing and search a common
+document pool. A direct graph lookup reports results without answer
+generation or citation screening.
+
+For retrieval-based answers, the system expands initial context through
+related files, decisions, references, and replacement chains up to three
+hops. The nearest replacement contributes decision and rationale; longer
+chains contribute shorter decision text. Partial replacement adds a
+statement-specific note. Relevant code and Git blame provenance can also
+be added. A 6,000-token context budget removes low-priority blocks first.
+The trace records why evidence was included and what was dropped.
+
+\subsection{Generate, screen, and decline answers}
+
+The recorded chat model is \texttt{gpt-5.6-terra}. The prompt instructs it
+to answer only from supplied repository sources, cite each claim, and
+prefer newer decisions when supported evidence conflicts. If evidence does
+not explain a reason, it must return a designated abstention token.
+The system attaches relevant change warnings itself.
+
+The optional verifier splits the answer into claims and checks that the
+cited IDs exist in the actual context. It scores windows from the cited
+sources with a local NLI cross-encoder \cite{nli}. ADR windows use three
+sentences, code windows use eight lines, and record titles and dates are
+available as additional passages because the generator was shown those
+metadata. For claim $c$ and cited windows $W(c)$, the support score is
+\[
+  S(c)=\max_{w\in W(c)}
+  p_{\mathrm{NLI}}(\mathrm{entailment}\mid w,c).
+\]
+A claim is kept only if it has valid citations and $S(c)\geq\tau$, where
+$\tau$ is the support threshold. The historical full-system evaluation
+used $\tau=0.50$; the current default is 0.30. If no claim survives, the
+system abstains with its checked sources. If some survive, it returns
+those and notes the removal. Model abstention can also occur before
+screening. Support scores are not calibrated probabilities of truth.
+
+\subsection{Signals for documentation review}
+
+A change score approximates how much code changed relative to a decision.
+Let $C(d)$ be the linked files for a decision $d$, $H_f$ the distinct
+commits touching file $f$ since the record's first commit, and $e_d$ the
+number of later record edits. Renames are followed, shared build
+configuration is excluded, and commit IDs are deduplicated:
+\[
+ \operatorname{stale}(d)
+ =\frac{\left|\bigcup_{f\in C(d)} H_f\right|}{1+e_d}.
+\]
+With no linked files the score is undefined, not zero. For Participant
+Context, 63 commits and one later edit give 31.5, above the initial
+warning line of 15. A separate dead-identifier check flags names that
+existed in history but no longer appear outside documentation. Removal
+can be the intended outcome of a decision, so the warning is not proof
+of outdated documentation.
+
+For a module $m$, detected coverage is the fraction of non-test Java
+files with a decision link. Complexity is the sum of cyclomatic
+complexities of its non-test Java functions. The review priority is
+\[
+ \operatorname{gap}(m)=\operatorname{complexity}(m)
+ (1-\operatorname{coverage}(m)).
+\]
+The current top-ranked module is \texttt{spi/control-plane-spi}, with
+complexity 1,754, approximately 12.3\% detected coverage and gap 1,539.12
+(using unrounded coverage). Because most available ADRs were not indexed,
+low detected coverage does not prove that documentation is missing.
+Neither change nor gap scores are validated correctness measures.
+
+\subsection{Inspectable interface}
+
+The Decisions view exposes parsing, linking, graph, staleness, and indexing
+outputs alongside their source evidence. Ask exposes the route, retrieval
+ranks, expanded context, raw answer, optional support checks, and final
+outcome. Clicking citations opens repository sources, while the support
+slider simulates the keep/remove decisions on already computed scores
+without changing the actual server threshold. Evaluation displays saved
+metrics and Documentation gaps ranks candidate modules for review. An
+optional plain-language rewrite uses the retained answer and a glossary;
+it was not used for the reported evaluation. Interface usability has not
+been measured in a user study.
+
+\section{Experimental design}
+
+\subsection{Baseline configurations}
+
+We compare progressively richer configurations, keeping the repository,
+question set, generation model, and grading procedure fixed within each
+experiment. Table~\ref{tab:configs} names the five configurations in plain
+language; their short repository labels are included only to enable
+reproduction of the saved results.
+
+\begin{table}[H]
+\centering\small
+\caption{Configurations evaluated in the development experiment.}
+\label{tab:configs}
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}Y@{}}
+\toprule
+\textbf{Configuration} & \textbf{Added capability}\\
+\midrule
+Code only (B0) & Search source code and the project README without ADRs.\\
+Plain documents (B1) & Search code and complete ADRs as ordinary text.\\
+Linked documents (B2) & Add detected ADR-to-file relationships and
+direct graph lookups.\\
+Decision aware (B3) & Add field-level indexing, decision-aware routing,
+context expansion, replacement and change warnings.\\
+Screened answers (B4) & Add claim-level citation verification and
+remove unsupported claims.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first experiment compares all configurations on the sixteen-question
+development set. Questions cover rationale, superseded decisions,
+code-to-decision lookups, multi-hop relationships, design intent,
+staleness, and unavailable rationales. The second experiment compares
+plain documents with decision-aware retrieval on the twenty held-out
+questions. It does not independently test the verifier.
+
+\subsection{Evaluation metrics}
+
+For record extraction, the evaluation checks expected field anchors and
+relationships against extracted values. Field matching does not establish
+that every sentence was interpreted correctly. For file linking, a true
+positive is a detected decision/file pair present in the reference set.
+Precision measures the proportion of predicted pairs that are correct,
+recall measures the proportion of reference pairs found, and F1 balances
+the two:
+\[
+ P=\frac{TP}{TP+FP},\qquad
+ R=\frac{TP}{TP+FN},\qquad
+ F_1=\frac{2PR}{P+R}.
+\]
+
+Answer grades are ordinal: 0 means incorrect, unsupported or missing a
+required answer; 1 means partially correct; 2 means correct and sufficiently
+supported (including appropriate abstention on an unanswerable question).
+We report the mean grade on the 0--2 scale, not classification accuracy.
+Retrieval recall measures the fraction of reference sources found in the
+initial top results; context recall measures the reference sources present
+after expansion. Citation precision and recall compare cited source IDs
+against the reference IDs. They measure source matching, not entailment
+of every statement. For grounding we count correct abstentions and
+false abstentions separately.
+
+The initial reference labels and grades were drafted by Claude, which
+also helped build the system; three system changes were made after inspecting
+the development answers: supplemental ADR retrieval on the code route,
+warning placement, and answer lead-in handling. The original results are
+therefore a diagnostic development test, not a blind generalization
+estimate. The held-out answers were shuffled under anonymous answer IDs,
+with the configuration mapping stored separately. Two human annotators
+independently assigned scores using the same three-point rubric without
+access to the configuration mapping. Their grades were archived and
+averaged for the paired comparison.
+
+\section{Results}
+
+\subsection{RQ1: record extraction}
+
+All seven scored field categories achieved precision, recall and F1 of
+1.00 against the draft anchors on the original ten ADRs
+(Table~\ref{tab:extraction}). Status was excluded because none of these
+records had a status field to score. This is evidence that the parser
+handles the selected Markdown conventions; it does not demonstrate
+perfect extraction on all 113 records or semantic understanding of
+arbitrary documents.
+
+\begin{table}[H]
+\centering\small
+\caption{Development-set extraction against draft field references
+\cite{dev}.}
+\label{tab:extraction}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Field} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
+\midrule
+Title & 1.00 & 1.00 & 1.00\\
+Date & 1.00 & 1.00 & 1.00\\
+Decision & 1.00 & 1.00 & 1.00\\
+Rationale & 1.00 & 1.00 & 1.00\\
+Approach & 1.00 & 1.00 & 1.00\\
+References & 1.00 & 1.00 & 1.00\\
+Replacement relationships & 1.00 & 1.00 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: decision-to-code linking}
+
+\begin{table}[H]
+\centering\small
+\caption{Development-set linking against draft file-pair labels
+\cite{dev}.}
+\label{tab:links}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Signal} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
+\midrule
+Explicit mentions & 0.56 & 0.96 & 0.71\\
+ADR-creation commit & 0.00 & 0.00 & 0.00\\
+Combined & 0.56 & 0.96 & 0.71\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of 128 predicted unique pairs, 72 matched the 75 reference pairs.
+The approach finds most expected links but introduces many extra ones.
+Broad module descriptions, references to removed components, and
+statements about files that should \emph{not} be affected make simple
+mention matching unreliable. Some database table references cannot be
+resolved to files by the Java-oriented matcher. The creation-commit
+signal added no correct pairs: ADRs and implementation can be committed
+at different times. Thus linking is valuable for navigating candidate
+evidence, not as an authoritative dependency map. Two selected removal
+records had no live linked implementation, correctly yielding no links.
+
+\subsection{RQ3: development question answering}
+
+\begin{table}[H]
+\centering\small
+\caption{Development results over 16 questions; source recall and
+precision are fractions, and the answer grade ranges from 0 to 2
+\cite{dev}.}
+\label{tab:qa}
+\begin{tabularx}{\linewidth}{@{}Yccccc@{}}
+\toprule
+\textbf{Configuration} & \shortstack{\textbf{Mean}\\\textbf{grade}} &
+\shortstack{\textbf{Retrieval}\\\textbf{recall@8}} &
+\shortstack{\textbf{Context}\\\textbf{recall}} &
+\shortstack{\textbf{Citation}\\\textbf{precision}} &
+\shortstack{\textbf{Citation}\\\textbf{recall}}\\
+\midrule
+Code only & 0.56 & 0.00 & 0.00 & 0.29 & 0.00\\
+Plain documents & 1.44 & 0.74 & 0.74 & 0.77 & 0.54\\
+Linked documents & 1.88 & 0.85 & 0.85 & 0.79 & 0.79\\
+Decision aware & 2.00 & 0.95 & 1.00 & 0.87 & 0.79\\
+Screened answers & 1.69 & 0.95 & 1.00 & 0.87 & 0.79\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Adding ADR text produces the largest early improvement over code-only
+retrieval: the code describes implementation but often not its rationale.
+Links improve code-to-decision lookups, and routing and expansion recover
+reference records that initial retrieval missed. The decision-aware
+configuration obtains full context recall on this selected set; citation
+recall remains 0.79 because recovering evidence does not guarantee that
+the answer cites all of it. Screening lowers the mean grade from 2.00
+to 1.69 without improving measured citation precision or recall.
+These scores are optimistic because the development set helped shape the
+implementation and reference labels were not independently validated.
+Figure~\ref{fig:development-metrics} visualizes the accuracy/completeness
+trade-off: adding decision awareness improves the draft grade, whereas
+screening reduces the grade without changing retrieved evidence.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/development_metrics.pdf}
+\caption{Development experiment results, calculated from the eighty
+archived answers for sixteen questions. (a) Mean draft answer grade.
+(b) Fraction of reference evidence recovered before and after context
+expansion. The results are diagnostic because this corpus informed
+development \cite{dev}.}
+\label{fig:development-metrics}
+\end{figure}
+
+\subsection{RQ3: held-out question answering}
+
+\begin{table}[H]
+\centering\small
+\caption{Blind human grading of 40 held-out answers (20 paired questions).
+The answer-level scores of both annotators are archived \cite{heldout,agreement}.}
+\label{tab:heldout}
+\begin{tabularx}{\linewidth}{@{}Yccc@{}}
+\toprule
+\textbf{Grader} & \textbf{Plain documents} & \textbf{Decision aware}
+& \textbf{Difference}\\
+\midrule
+Human annotator 1 & 1.75 & 1.85 & +0.10\\
+Human annotator 2 & 1.75 & 1.95 & +0.20\\
+\textbf{Mean} & \textbf{1.75} & \textbf{1.90} &
+\textbf{+0.15}\\
+\midrule
+Development set (context only) & 1.44 & 2.00 & +0.56\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On averaged grades, decision-aware retrieval wins on five questions,
+ordinary retrieval wins on two, and thirteen tie. The two-sided exact
+paired sign test excludes ties and yields $p=0.45$. The observed mean
+advantage is smaller than the development-set difference, and the
+experiment does not establish that the decision-aware system is
+generally better. Ordinary document retrieval is already a strong
+baseline. Different records, questions, and graders were used for the
+two experiments, so the change in advantage cannot be attributed to a
+single cause.
+Figure~\ref{fig:heldout-comparison} visualizes the smaller held-out
+advantage and the predominance of paired ties.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/heldout_comparison.pdf}
+\caption{(a) Ordinary document search and decision-aware search on
+development and held-out questions, using their respective grading
+procedures. (b) Paired outcomes on the twenty held-out questions.
+The held-out difference is 0.15 points on a two-point scale, with
+five wins, two losses and thirteen ties ($p=0.45$); it is not statistically
+significant \cite{dev,heldout}.}
+\label{fig:heldout-comparison}
+\end{figure}
+
+\subsection{Human annotation and inter-annotator agreement}
+
+Two human annotators independently reviewed
+the same forty shuffled answer outputs, applying the three-point rubric,
+and agreed on 34 answers. Each answer, rather than each ADR, is the
+unit of annotation. Both annotators applied the rubric against the
+decision record and the supplied sources. The original grade filenames
+and earlier draft report used model-grading labels; the project team
+confirmed that the recorded scores were actually assigned by humans.
+The corrected archive retains the original files for traceability and
+provides explicitly identified human grade files and a consolidated
+answer-level sheet in \texttt{eval/heldout/}. No grade values were changed
+when the archive was organized \cite{agreement}.
+
+\begin{table}[H]
+\centering\small
+\caption{Agreement counts calculated from the archived human grading
+CSVs \cite{agreement,heldout}. Rows correspond to the first human
+annotator and columns to the second.}
+\label{tab:agreement}
+\begin{tabular}{lrrrr}
+\toprule
+ & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{Total}\\
+\midrule
+\textbf{0} & 1 & 0 & 0 & 1\\
+\textbf{1} & 0 & 2 & 4 & 6\\
+\textbf{2} & 0 & 2 & 31 & 33\\
+\midrule
+\textbf{Total} & 1 & 4 & 35 & 40\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The diagonal contains $1+2+31=34$ exact matches, giving observed
+agreement $p_o=34/40=0.85$. Because most grades are 2, raw agreement
+alone overstates agreement beyond chance. Unweighted Cohen's kappa
+\cite{cohen} adjusts for the two grade distributions. If $n_{1g}$ and
+$n_{2g}$ denote the numbers assigned grade $g$ by the respective graders
+and $N=40$, the expected chance agreement and kappa are
+\[
+ p_e=\frac{\sum_{g=0}^{2}n_{1g}n_{2g}}{N^2},\qquad
+ \kappa=\frac{p_o-p_e}{1-p_e}.
+\]
+Substituting the marginal counts gives
+\[
+ p_e=\frac{1(1)+6(4)+33(35)}{40^2}=0.7375,\qquad
+ \kappa=\frac{0.85-0.7375}{1-0.7375}\approx0.43.
+\]
+Thus 85\% exact agreement corresponds to moderate chance-corrected
+agreement, not near-perfect reliability. Figure~\ref{fig:agreement-matrix}
+shows the grade concentration and contrasts exact agreement with
+agreement expected by chance.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/agreement_matrix.pdf}
+\caption{Human annotation agreement on forty held-out answer outputs.
+Diagonal cells are exact agreements; thirty-one of forty answers received
+grade 2 from both annotators. The concentrated grade distribution raises
+expected chance agreement to 73.75\%, resulting in an unweighted
+Cohen's $\kappa$ of approximately 0.43 \cite{agreement}.}
+\label{fig:agreement-matrix}
+\end{figure}
+
+The six disagreements concern
+only the distinction between partial credit and full credit; the archived
+answer IDs are 1, 10, 17, 27, 31 and 37. The historical report suggests
+that graders differed on completeness and whether citations outside the
+target record were acceptable, but these are post-hoc interpretations:
+the grade files contain no written rationales. A clearer rubric should
+specify when a correct but incomplete answer deserves partial credit and
+when related code may support a rationale claim. The archived human grades
+preserve the original disagreement pattern rather than hiding it through
+adjudication.
+
+\subsection{RQ4: abstention and citation screening}
+
+\begin{table}[H]
+\centering\small
+\caption{Development grounding on three unanswerable and thirteen
+answerable questions \cite{dev}.}
+\label{tab:abstention}
+\begin{tabularx}{\linewidth}{@{}Yccc@{}}
+\toprule
+\textbf{Configuration} & \shortstack{\textbf{Correct}\\\textbf{abstentions}}
+& \shortstack{\textbf{Answered}\\\textbf{unanswerable}}
+& \shortstack{\textbf{False}\\\textbf{abstentions}}\\
+\midrule
+Code only & 3/3 & 0/3 & 6/13\\
+Plain documents & 3/3 & 0/3 & 0/13\\
+Linked documents & 3/3 & 0/3 & 0/13\\
+Decision aware & 3/3 & 0/3 & 0/13\\
+Screened answers & 3/3 & 0/3 & 0/13\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Every configuration correctly abstains on the same three unanswerable
+development questions. Because even the code-only version lacks a
+verifier, this result cannot isolate a benefit of citation screening;
+the answer-generation prompt itself can cause abstention. The
+historical verifier audit at threshold 0.50 found that 13 of 48
+sentences were removed; all 13 were judged accurate by the author,
+and the audit found no false statement that screening caught. These
+judgments are not independent. The observed removals reduced answer
+completeness. A cached threshold sweep recorded
+11 rejected claims at 0.30 and 21 at 0.70, with no change to the
+development abstention count. This is a sensitivity analysis on
+existing answers, not an independent test of false-claim detection.
+
+The current application lowers the default support threshold to 0.30.
+In a recorded Atomikos query, one cited claim has support score 0.3742:
+it fails the former threshold but passes the new threshold. This helps
+answer repository questions whose evidence is explanatory or indirect,
+without relaxing the requirement for citations or introducing ungrounded
+general knowledge. Lowering the threshold can also admit weaker evidence;
+we have not rerun the full evaluation at the new default. All reported
+screened development grades refer to the historical 0.50 threshold.
+
+\subsection{Auxiliary routing tests}
+
+Additional constructed tests compare rule-based and model-based routing
+\cite{aux}. On a 44-question routing exercise, rules and rules with a
+fallback each achieve 40.9\%, and model-based routing achieves 97.7\%.
+On a separate 36-question general exercise, the corresponding scores
+are 38.9\%, 44.4\%, and 94.4\%. In a 24-question design-intent exercise,
+keyword detection achieves 75\% accuracy (50\% recall), while model
+detection achieves 100\% accuracy and recall, with no false triggers
+reported in either case. These are constructed diagnostics rather than
+independent samples or measures of end-to-end answer quality.
+
+\section{Case studies and practical interpretation}
+
+\subsection{Finding the reason behind an implementation}
+
+The purpose of ADRQA is not simply to return a plausible definition of
+a dependency. For example, a developer asking why the Atomikos
+transaction extension was removed needs evidence from the removal
+decision, its rationale, and any relevant implementation history. Code
+alone might establish that the extension is absent without establishing
+why. An appropriate answer cites the decision; a general question such
+as \emph{What is Atomikos?} may instead retrieve code and supplemental ADR
+text discussing its repository-specific role. Where those sources do not
+support a broader factual explanation, the system is intentionally not
+an unrestricted general-purpose chatbot.
+
+\subsection{Avoiding a wrong but plausible answer}
+
+Held-out question 13 asks which policy scope applies to contract
+agreements. Ordinary retrieval cites
+\texttt{ApprovalContractNegotiationPolicyContext.java} and gives
+\texttt{approval.contract.negotiation}. The relevant ADR instead
+specifies \texttt{contract.agreement}. Decision-aware routing selects
+the record and returns the latter. Both human annotators identified
+the difference \cite{heldout}. This example shows why source type, in
+addition to lexical similarity, matters for a design question.
+
+\subsection{Understanding changed decisions and missing evidence}
+
+The Participant Context case involves a specific statement replaced
+by the newer per-participant resource identifier decision. ADRQA
+preserves both sources and warns about the partial replacement rather
+than treating the whole earlier record as invalid. It also detects
+that the previously named \texttt{ParticipantProfileResolver} has
+been removed; the current implementation uses
+\texttt{ParticipantProfileService}. A developer can inspect the
+underlying file and history before acting on the warning.
+
+Held-out question 17 asks which alternatives to CEL were considered.
+Neither plain-document nor decision-aware retrieval finds a recorded
+rejected alternative, and both abstain. The graders considered that
+appropriate. The useful behavior in this case is not an elaborate
+answer: it is a clear statement of the evidence boundary. It does
+not establish that such alternatives were never discussed elsewhere.
+
+\section{Reproducibility and implementation}
+
+The prototype is implemented in Python. Each processing stage can be
+run independently or as part of the main command-line workflow, and
+the UI makes its intermediate artifacts inspectable. The following
+map connects the main research methods to the implementation and
+saved evaluation evidence.
+
+\begin{table}[H]
+\centering\small
+\caption{Repository artifact map. Python implementation paths in the
+first five rows are relative to \texttt{src/adrqa/}; other paths are
+relative to the prototype root.}
+\label{tab:artifacts}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}Y@{}}
+\toprule
+\textbf{Research component} & \textbf{Implementation or evidence}\\
+\midrule
+Extraction and linking &
+\texttt{parser.py}, \texttt{relations.py}, \texttt{linker.py},
+\texttt{gitstore.py}\\
+Graph and review signals &
+\texttt{graph.py}, \texttt{graph\_lookups.py},
+\texttt{staleness.py}, \texttt{gaps.py}\\
+Index and retrieval &
+\texttt{index.py}, \texttt{retrieve.py}, \texttt{router.py},
+\texttt{model\_router.py}, \texttt{expand.py}\\
+Answer and screening &
+\texttt{answer.py}, \texttt{verify.py}, \texttt{llm.py}\\
+Main entry and UI &
+\texttt{\_\_main\_\_.py}, \texttt{cli.py}, \texttt{offline.py},
+\texttt{ui.py}\\
+Development experiment &
+\texttt{eval/results.md}, \texttt{eval/notes.md},
+\texttt{eval/scores.json}, \texttt{eval/grades.csv}\\
+Held-out experiment &
+\texttt{heldout\_eval.py}, \texttt{eval/heldout/RESULTS.md},
+\texttt{eval/heldout/answers.json}\\
+Blind annotation &
+\texttt{eval/heldout/grading\_sheet.csv},
+\texttt{eval/heldout/grading\_key.csv},
+\texttt{eval/heldout/graded\_sheet.csv},
+\texttt{eval/heldout/grades\_human\_annotator1.csv},
+\texttt{eval/heldout/grades\_human\_annotator2.csv},
+\texttt{eval/heldout/ANNOTATION.md},
+\texttt{eval/heldout/annotation\_agreement.py}\\
+Design and setup &
+\texttt{specs/}, \texttt{README.md}, \texttt{Dockerfile},
+\texttt{requirements.lock.txt}, \texttt{docker/README.md}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Docker execution}
+
+The team successfully built and ran the Docker workflow on Windows 11
+with Docker Desktop, x86-64, according to the project Docker
+documentation \cite{docker}. The image uses Python 3.12, CPU-compatible
+PyTorch, pinned Python dependencies, the pinned EDC revision and a local
+NLI model. A separately distributed, approximately 37~MB seed archive
+contains cached embeddings and model responses. The build verifies an
+expected SHA-256 checksum and reconstructs the index and other offline
+artifacts from the fixed repository and these caches. No private key is
+embedded in the image. Internet access is needed when building to
+obtain dependencies, model weights and repository data.
+
+After obtaining the seed using the instructions in
+\texttt{docker/README.md} and placing it in \texttt{docker/}, execute the
+following from the prototype root:
+\begin{verbatim}
+docker build -t adrqa .
+docker run -d --name adrqa-run -p 127.0.0.1:8610:8610 adrqa
+docker ps --filter name=adrqa-run
+\end{verbatim}
+Once the health status is \texttt{healthy}, the interface is available
+at \url{http://localhost:8610}. Recorded questions replay their cached
+answers without an API key or runtime internet access. Previously
+unrecorded questions may need the user's own OpenAI API key and
+network access. Thus the container demonstrates repeatable execution
+of recorded experiments; re-generating outputs through a live model
+is a separate and potentially nondeterministic experiment.
+
+The saved answer files, grade CSVs and evaluation summaries allow
+results to be inspected without repeating model calls. The
+preregistered draw, questions and rubric are included at the project root
+in \texttt{heldout\_questions.json}. The held-out evaluator reads that file
+directly and writes fresh runs to a separate directory, preserving the
+original answer and grade archive.
+The complete two-annotator grade archive and its answer hashes, rubric,
+and agreement calculation are included under \texttt{eval/heldout/}.
+
+\section{Discussion and limitations}
+
+\subsection{What the experiments support}
+
+The strongest supported findings concern specific mechanisms. The
+parser successfully extracts the selected structured ADRs. Link
+detection recovers most reference files but cannot reliably determine
+which files a decision actually governs. Plain document retrieval
+already answers many rationale questions; graph-based lookups add
+structural navigation, and decision-aware routing corrects particular
+source-confusion errors. The held-out improvement of 0.15 points is
+promising but statistically inconclusive. Citation screening is not
+an established improvement: in the development experiment it removes
+correct information and reduces answer grades. Finally, change and
+documentation-gap scores are useful candidates for human inspection,
+not validated estimates of outdated or missing knowledge.
+
+\subsection{Threats to validity}
+
+\begin{enumerate}
+  \item \textbf{Selection and scope.} Only one Java repository with
+    relatively consistent ADR formatting is studied. The original ten
+    ADRs were selected to exercise the pipeline. Three randomly drawn
+    additional records account for 438, 325 and 256 link rows:
+    approximately 84\% of the current 1,215 rows. One such broad record
+    had been deliberately excluded from the original set. The
+    development corpus was therefore not representative. Restricting
+    architecture development to ten ADRs was intended to avoid excessive
+    tailoring to EDC and preserve a held-out set; it cannot eliminate
+    repository-specific bias. Testing the same architecture on other
+    repositories is necessary to establish cross-repository generalization.
+  \item \textbf{Labels and grading.} The development reference labels
+    and grades were model-drafted, and development questions informed
+    implementation changes. The held-out answers were independently
+    graded by two humans, and their scores are archived. Moderate kappa
+    and the dominance of full-credit grades indicate rubric ambiguity
+    and limited discriminatory power. The grade files do not preserve
+    written explanations for individual disagreements.
+  \item \textbf{Experiment size.} The held-out comparison has only
+    twenty paired questions, thirteen of which tie. We cannot interpret
+    a nonsignificant result as proof of equivalence or general
+    superiority. Questions were still authored by the project author
+    from record titles rather than independently sampled from developers.
+  \item \textbf{Incorrect links and incomplete coverage.} Mention
+    matching lacks reliable negation and context understanding. The
+    index contains thirty of the 113 ADRs, so missing links and gap
+    rankings may reflect incomplete ingestion.
+  \item \textbf{Grounding and temporal reasoning.} NLI can struggle
+    with causal statements, code, paraphrases and claims requiring
+    multiple passages. Matching a date and title does not establish
+    that a decision is newest; comparisons require explicit computations.
+    Easy unanswerable questions do not test whether the verifier can
+    reject convincing hallucinations. The current threshold needs a
+    fresh evaluation.
+  \item \textbf{Operational utility.} No controlled developer study,
+    end-to-end latency benchmark, or API-cost comparison has been
+    performed. We cannot claim productivity, monetary savings,
+    or deployment performance improvements.
+\end{enumerate}
+
+\subsection{Future work}
+
+The next study should extend the archived human annotation to a larger
+pool of reviewers, use a rubric with concrete examples of partial
+credit and acceptable source types,
+and an adjudication process that preserves disagreements before
+resolution. Larger held-out question sets from multiple repositories
+would provide greater statistical power and test different ADR
+conventions. A more precise linker could account for negation, removed
+identifiers and explicit file paths; an ablation could separate the
+effects of routing, field indexing and graph expansion.
+
+Citation verification should be tested on deliberately challenging
+unsupported and partially supported claims, with false removals and
+false acceptances measured directly. Flagging uncertain claims for
+human review, rather than silently deleting them, is a promising
+alternative to the current filter. Finally, decision-gap and staleness
+signals should be compared with actual developer judgments before
+using them to prioritize maintenance at scale.
+
+\section{Conclusion}
+
+ADRQA demonstrates a feasible approach to bringing architecture
+decisions, implementation files and repository history together in an
+inspectable question-answering system. On the development set, adding
+ADR text and decision structure substantially improves grades over
+code-only retrieval. A more independent held-out comparison shows a
+smaller and inconclusive advantage over plain-document search, while
+case studies demonstrate concrete benefits of selecting the correct
+source type and tracking replaced decisions. The completed 30-ADR
+index and decision graph provide inspectable repository evidence.
+The two human annotators' archived grades yield 85\% exact agreement
+but only about 0.43 Cohen's kappa, underscoring the need for a clearer
+grading rubric. The current verifier imposes a trade-off between
+conservative support checking and answer completeness. Rather than
+claiming reliable autonomous architectural reasoning, the project
+offers a reproducible, transparent tool for helping developers
+investigate recorded design knowledge and its relationship to code.
+
+\begin{thebibliography}{99}
+
+\bibitem{nygard}
+M. Nygard, \emph{Documenting Architecture Decisions}, Cognitect, 2011.
+\url{https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions.html}.
+
+\bibitem{edc}
+Eclipse EDC, \emph{Eclipse Dataspace Components: Connector},
+open-source repository. \url{https://github.com/eclipse-edc/Connector}.
+Repository snapshot used: commit
+\texttt{a66db8963acfecec5a7f3316115f42eaf54c0374}.
+
+\bibitem{lewis}
+P. Lewis et al., Retrieval-augmented generation for knowledge-intensive
+NLP tasks, \emph{Advances in Neural Information Processing Systems},
+2020. \url{https://arxiv.org/abs/2005.11401}.
+
+\bibitem{bm25}
+S. Robertson and H. Zaragoza, The probabilistic relevance framework:
+BM25 and beyond, \emph{Foundations and Trends in Information Retrieval},
+vol. 3, no. 4, pp. 333--389, 2009.
+\url{https://doi.org/10.1561/1500000019}.
+
+\bibitem{rrf}
+G. V. Cormack, C. L. A. Clarke, and S. Buettcher, Reciprocal rank
+fusion outperforms Condorcet and individual rank learning methods,
+\emph{Proceedings of SIGIR}, 2009.
+\url{https://doi.org/10.1145/1571941.1572114}.
+
+\bibitem{edge}
+D. Edge et al., From local to global: A Graph RAG approach to
+query-focused summarization, 2024.
+\url{https://arxiv.org/abs/2404.16130}.
+
+\bibitem{nli}
+Sentence Transformers, \emph{cross-encoder/nli-MiniLM2-L6-H768},
+model card. \url{https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768}.
+
+\bibitem{cohen}
+J. Cohen, A coefficient of agreement for nominal scales,
+\emph{Educational and Psychological Measurement}, vol. 20, no. 1,
+pp. 37--46, 1960.
+\url{https://doi.org/10.1177/001316446002000104}.
+
+\bibitem{project}
+ADRQA project, \emph{Corpus measurements and design specification},
+2026. Repository artifacts: \texttt{specs/corpus\_measurements.json},
+\texttt{eval/corpus\_summary.json},
+\texttt{specs/01-corpus.md}, \texttt{specs/02-data-model.md},
+\texttt{specs/03-offline-pipeline.md}, \texttt{specs/04-online-pipeline.md}.
+
+\bibitem{dev}
+ADRQA project, \emph{Prototype evaluation results and diagnostic notes},
+2026. Repository artifacts: \texttt{eval/results.md},
+\texttt{eval/notes.md}, \texttt{eval/scores.json},
+\texttt{specs/05-evaluation.md}.
+
+\bibitem{heldout}
+ADRQA project, \emph{Held-out evaluation}, 2026.
+Repository artifacts: \texttt{eval/heldout/RESULTS.md},
+\texttt{eval/heldout/answers.json},
+\texttt{eval/heldout/heldout\_grading\_pack.md}.
+
+\bibitem{aux}
+ADRQA project, \emph{Routing and intent detection diagnostics}, 2026.
+Repository artifacts: \texttt{eval/routing\_results.json},
+\texttt{eval/model\_results.json}, \texttt{eval/intent\_results.json}.
+
+\bibitem{agreement}
+ADRQA project, \emph{Archived human grade files and agreement calculator},
+2026. Repository artifacts: \texttt{eval/heldout/grades\_human\_annotator1.csv},
+\texttt{eval/heldout/grades\_human\_annotator2.csv},
+\texttt{eval/heldout/graded\_sheet.csv},
+\texttt{eval/heldout/ANNOTATION.md},
+\texttt{eval/heldout/annotation\_agreement.py}.
+
+\bibitem{docker}
+ADRQA project, \emph{Docker reproduction instructions}, 2026.
+Repository artifacts: \texttt{docker/README.md},
+\texttt{Dockerfile}, \texttt{requirements.lock.txt}.
+
+\end{thebibliography}
+
+\end{document}
+

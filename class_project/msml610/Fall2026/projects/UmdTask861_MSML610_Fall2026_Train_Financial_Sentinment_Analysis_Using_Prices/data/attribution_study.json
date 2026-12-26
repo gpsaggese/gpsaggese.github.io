@@ -1,0 +1,81 @@
+{
+ "full_sample": {
+  "stock_days": 320329,
+  "big": 8241,
+  "big_with_news": 0.334,
+  "calm_with_news": 0.191
+ },
+ "test": {
+  "first": "2026-07-01",
+  "last": "2026-12-04",
+  "stock_days": 233047,
+  "big": 6041,
+  "calm": 165426,
+  "big_with_news": 0.322,
+  "calm_with_news": 0.174,
+  "explained": 0.179,
+  "explained_ci": [
+   0.169,
+   0.188
+  ],
+  "unexplained": 0.821,
+  "calm_flagged": 0.023,
+  "big_news_flagged": 0.555,
+  "calm_news_flagged": 0.133,
+  "auc_big_vs_calm_given_news": 0.763
+ },
+ "by_month": {
+  "2026-07": {
+   "big": 1018,
+   "news": 0.365,
+   "explained": 0.25
+  },
+  "2026-08": {
+   "big": 796,
+   "news": 0.416,
+   "explained": 0.25
+  },
+  "2026-09": {
+   "big": 889,
+   "news": 0.227,
+   "explained": 0.03
+  },
+  "2026-10": {
+   "big": 1738,
+   "news": 0.293,
+   "explained": 0.162
+  },
+  "2026-11": {
+   "big": 1467,
+   "news": 0.341,
+   "explained": 0.204
+  },
+  "2026-12": {
+   "big": 133,
+   "news": 0.226,
+   "explained": 0.128
+  }
+ },
+ "by_threshold": {
+  "2": {
+   "big": 17609,
+   "news": 0.259,
+   "explained": 0.105
+  },
+  "3": {
+   "big": 6041,
+   "news": 0.322,
+   "explained": 0.179
+  },
+  "4": {
+   "big": 2996,
+   "news": 0.351,
+   "explained": 0.229
+  },
+  "5": {
+   "big": 1879,
+   "news": 0.341,
+   "explained": 0.236
+  }
+ }
+}

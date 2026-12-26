@@ -1,0 +1,486 @@
+{
+ "protocol": "experiments/exp2_protocol/protocol.md",
+ "plan": "B",
+ "n_slots": 48,
+ "instances": [
+  "fts-01a",
+  "fts-01b",
+  "fts-02a",
+  "fts-03a",
+  "fts-04a",
+  "fts-05a",
+  "fts-07a",
+  "fts-09a"
+ ],
+ "configs": {
+  "A5i16": "experiments/exp2_eligibility/A5i16.json",
+  "A7i16": "experiments/exp2_eligibility/A7i16.json",
+  "A8b": "experiments/exp2_eligibility/A8b.json"
+ },
+ "rule": "round 1 runs attempt 1 of the 24 instance-config pairs in instance order, with the configs rotated by instance index mod 3; round 2 runs the round-1 sequence reversed; round 1 ends before round 2 starts",
+ "position_counts": {
+  "A5i16 pos1": 6,
+  "A5i16 pos2": 4,
+  "A5i16 pos3": 6,
+  "A7i16 pos1": 5,
+  "A7i16 pos2": 6,
+  "A7i16 pos3": 5,
+  "A8b pos1": 5,
+  "A8b pos2": 6,
+  "A8b pos3": 5
+ },
+ "task_hashes": {
+  "fts-01a": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6",
+  "fts-01b": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed",
+  "fts-02a": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220",
+  "fts-03a": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd",
+  "fts-04a": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b",
+  "fts-05a": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c",
+  "fts-07a": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35",
+  "fts-09a": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+ },
+ "instruction_sha256": {
+  "fts-01a": "ae6778dcd35d98f9a242d36f41b01a6e13ba9a7ee0555a080e450ca1b206c7bb",
+  "fts-01b": "14c11e64ea58e07d17c9147de4d724cb2ff59bccf8b3360d0a569d1bed4bfdd9",
+  "fts-02a": "7b158332130d20d954749d6951d5b2a32ce3cc31924f2522b18950bb0c98efe0",
+  "fts-03a": "39e0566bc8fb3228f426f7bf82b71b0438126f81fbda0efb4d9d5e6e94a30cd7",
+  "fts-04a": "91aa7ec8c29f79fda6374ffc5d95ab43fb0ee7b1cab233f75106790eefcc8791",
+  "fts-05a": "018a7ee94436fa62a1255407d41c44100ba79f6a295d9bbaada109f36816a377",
+  "fts-07a": "5b5537c5705bd79743829dfb4702c96764ca0c54e68555aca662ca86740ec154",
+  "fts-09a": "1b145c26df6d765f29030d547a443f362664d6c197938204f59ebbf9e6fbb449"
+ },
+ "slots": [
+  {
+   "order": 1,
+   "slot": "x2.fts01a.A5i16.a1",
+   "round": 1,
+   "task": "fts-01a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6"
+  },
+  {
+   "order": 2,
+   "slot": "x2.fts01a.A7i16.a1",
+   "round": 1,
+   "task": "fts-01a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6"
+  },
+  {
+   "order": 3,
+   "slot": "x2.fts01a.A8b.a1",
+   "round": 1,
+   "task": "fts-01a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6"
+  },
+  {
+   "order": 4,
+   "slot": "x2.fts01b.A7i16.a1",
+   "round": 1,
+   "task": "fts-01b",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed"
+  },
+  {
+   "order": 5,
+   "slot": "x2.fts01b.A8b.a1",
+   "round": 1,
+   "task": "fts-01b",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed"
+  },
+  {
+   "order": 6,
+   "slot": "x2.fts01b.A5i16.a1",
+   "round": 1,
+   "task": "fts-01b",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed"
+  },
+  {
+   "order": 7,
+   "slot": "x2.fts02a.A8b.a1",
+   "round": 1,
+   "task": "fts-02a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220"
+  },
+  {
+   "order": 8,
+   "slot": "x2.fts02a.A5i16.a1",
+   "round": 1,
+   "task": "fts-02a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220"
+  },
+  {
+   "order": 9,
+   "slot": "x2.fts02a.A7i16.a1",
+   "round": 1,
+   "task": "fts-02a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220"
+  },
+  {
+   "order": 10,
+   "slot": "x2.fts03a.A5i16.a1",
+   "round": 1,
+   "task": "fts-03a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd"
+  },
+  {
+   "order": 11,
+   "slot": "x2.fts03a.A7i16.a1",
+   "round": 1,
+   "task": "fts-03a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd"
+  },
+  {
+   "order": 12,
+   "slot": "x2.fts03a.A8b.a1",
+   "round": 1,
+   "task": "fts-03a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd"
+  },
+  {
+   "order": 13,
+   "slot": "x2.fts04a.A7i16.a1",
+   "round": 1,
+   "task": "fts-04a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b"
+  },
+  {
+   "order": 14,
+   "slot": "x2.fts04a.A8b.a1",
+   "round": 1,
+   "task": "fts-04a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b"
+  },
+  {
+   "order": 15,
+   "slot": "x2.fts04a.A5i16.a1",
+   "round": 1,
+   "task": "fts-04a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b"
+  },
+  {
+   "order": 16,
+   "slot": "x2.fts05a.A8b.a1",
+   "round": 1,
+   "task": "fts-05a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c"
+  },
+  {
+   "order": 17,
+   "slot": "x2.fts05a.A5i16.a1",
+   "round": 1,
+   "task": "fts-05a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c"
+  },
+  {
+   "order": 18,
+   "slot": "x2.fts05a.A7i16.a1",
+   "round": 1,
+   "task": "fts-05a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c"
+  },
+  {
+   "order": 19,
+   "slot": "x2.fts07a.A5i16.a1",
+   "round": 1,
+   "task": "fts-07a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35"
+  },
+  {
+   "order": 20,
+   "slot": "x2.fts07a.A7i16.a1",
+   "round": 1,
+   "task": "fts-07a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35"
+  },
+  {
+   "order": 21,
+   "slot": "x2.fts07a.A8b.a1",
+   "round": 1,
+   "task": "fts-07a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35"
+  },
+  {
+   "order": 22,
+   "slot": "x2.fts09a.A7i16.a1",
+   "round": 1,
+   "task": "fts-09a",
+   "config": "A7i16",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+  },
+  {
+   "order": 23,
+   "slot": "x2.fts09a.A8b.a1",
+   "round": 1,
+   "task": "fts-09a",
+   "config": "A8b",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+  },
+  {
+   "order": 24,
+   "slot": "x2.fts09a.A5i16.a1",
+   "round": 1,
+   "task": "fts-09a",
+   "config": "A5i16",
+   "attempt": 1,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+  },
+  {
+   "order": 25,
+   "slot": "x2.fts09a.A5i16.a2",
+   "round": 2,
+   "task": "fts-09a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+  },
+  {
+   "order": 26,
+   "slot": "x2.fts09a.A8b.a2",
+   "round": 2,
+   "task": "fts-09a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+  },
+  {
+   "order": 27,
+   "slot": "x2.fts09a.A7i16.a2",
+   "round": 2,
+   "task": "fts-09a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "f435ff03ec3a8987c09389d5f009fac48f8553e73d340a69a70fc6ffe47cc4df"
+  },
+  {
+   "order": 28,
+   "slot": "x2.fts07a.A8b.a2",
+   "round": 2,
+   "task": "fts-07a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35"
+  },
+  {
+   "order": 29,
+   "slot": "x2.fts07a.A7i16.a2",
+   "round": 2,
+   "task": "fts-07a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35"
+  },
+  {
+   "order": 30,
+   "slot": "x2.fts07a.A5i16.a2",
+   "round": 2,
+   "task": "fts-07a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "0dd16acd6cdf7ea11f6fcf3ab544b83470e43502dda9489ae8acfbde65a4ff35"
+  },
+  {
+   "order": 31,
+   "slot": "x2.fts05a.A7i16.a2",
+   "round": 2,
+   "task": "fts-05a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c"
+  },
+  {
+   "order": 32,
+   "slot": "x2.fts05a.A5i16.a2",
+   "round": 2,
+   "task": "fts-05a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c"
+  },
+  {
+   "order": 33,
+   "slot": "x2.fts05a.A8b.a2",
+   "round": 2,
+   "task": "fts-05a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "499ea96f3120e5fdf6a7787e73c2756d19975437c69d53ba1d576ce1b7d6239c"
+  },
+  {
+   "order": 34,
+   "slot": "x2.fts04a.A5i16.a2",
+   "round": 2,
+   "task": "fts-04a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b"
+  },
+  {
+   "order": 35,
+   "slot": "x2.fts04a.A8b.a2",
+   "round": 2,
+   "task": "fts-04a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b"
+  },
+  {
+   "order": 36,
+   "slot": "x2.fts04a.A7i16.a2",
+   "round": 2,
+   "task": "fts-04a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "3683cb13fdb48316e00af5c3571162a79d1649a7bb787cb9f1622faa2e2cdf4b"
+  },
+  {
+   "order": 37,
+   "slot": "x2.fts03a.A8b.a2",
+   "round": 2,
+   "task": "fts-03a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd"
+  },
+  {
+   "order": 38,
+   "slot": "x2.fts03a.A7i16.a2",
+   "round": 2,
+   "task": "fts-03a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd"
+  },
+  {
+   "order": 39,
+   "slot": "x2.fts03a.A5i16.a2",
+   "round": 2,
+   "task": "fts-03a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "61bfae79c5b22916de6aa9e3b258c90fd297586bc5e61727988939036fb1facd"
+  },
+  {
+   "order": 40,
+   "slot": "x2.fts02a.A7i16.a2",
+   "round": 2,
+   "task": "fts-02a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220"
+  },
+  {
+   "order": 41,
+   "slot": "x2.fts02a.A5i16.a2",
+   "round": 2,
+   "task": "fts-02a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220"
+  },
+  {
+   "order": 42,
+   "slot": "x2.fts02a.A8b.a2",
+   "round": 2,
+   "task": "fts-02a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "ae98f563f3304f876519a1ae214147bd61e19548d43811952a911a8926cba220"
+  },
+  {
+   "order": 43,
+   "slot": "x2.fts01b.A5i16.a2",
+   "round": 2,
+   "task": "fts-01b",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed"
+  },
+  {
+   "order": 44,
+   "slot": "x2.fts01b.A8b.a2",
+   "round": 2,
+   "task": "fts-01b",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed"
+  },
+  {
+   "order": 45,
+   "slot": "x2.fts01b.A7i16.a2",
+   "round": 2,
+   "task": "fts-01b",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "d3846f99dad8032e699113efb8d3db3bfa22c27f8911a97d277ae1499952d4ed"
+  },
+  {
+   "order": 46,
+   "slot": "x2.fts01a.A8b.a2",
+   "round": 2,
+   "task": "fts-01a",
+   "config": "A8b",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6"
+  },
+  {
+   "order": 47,
+   "slot": "x2.fts01a.A7i16.a2",
+   "round": 2,
+   "task": "fts-01a",
+   "config": "A7i16",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6"
+  },
+  {
+   "order": 48,
+   "slot": "x2.fts01a.A5i16.a2",
+   "round": 2,
+   "task": "fts-01a",
+   "config": "A5i16",
+   "attempt": 2,
+   "task_hash": "4d03451b28bad5ce5422d5fa8c203e0e77b379bacd4279b3c758bbd0b93544c6"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+\section{Evaluation Metrics}
+\label{sec:metrics}
+% ============================================================================
+\subsection{Strict reward and diagnostic eligibility}
+\label{sec:eligibility}
+The verifier groups tests by purpose. Table~\ref{tab:groups} defines the test groups
+used in Equation~\eqref{eq:strict}. Diagnostic calculations run after the formal grade.
+They cannot change a reward.
+
+\begin{samepage}
+\begin{table}[H]
+\centering
+\caption{Verifier groups and the question each group addresses.}
+\label{tab:groups}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Test category & Evaluation question\\
+\midrule
+Submission & Are the required files present?\\
+Format & Do names, fields, types and row rules match the specification?\\
+Supplied data & Do the submitted values agree with the reference?\\
+Repeat execution & Does executing the final script again produce the required behavior?\\
+Unseen data & Does the program work on the unseen variant?\\
+Domain checks & Are task-specific financial, timing or data-quality rules satisfied?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{samepage}
+
+For $n$ scheduled trials, verified success is $\sum_jY_j/n$. The corresponding rate over
+scored trials is identical here. A script counts as submitted when a regular script file
+is present at collection. Presence alone does not establish that it contains executable
+code. Execution success requires a zero exit code on the visible rerun. Output
+completion requires every requested output file. Format compliance is the share of
+complete output sets that satisfy the required file structure. The success rate on unseen data uses all trials with a submitted script as its denominator.
+
+Temporal correctness requires a task with temporal tests, a submitted script and a
+passing format check. All temporal tests must pass. A trial that cannot be assessed
+remains outside this conditional denominator. This rule avoids assigning a timing error
+to a script that never produced readable results.
+
+% ============================================================================
+\subsection{Numerical accuracy and coverage}
+\label{sec:accuracy}
+The numerical evaluation aligns rows using the identifiers specified for each task, such as trading dates. A field is comparable
+when its row can be aligned, its column exists and both values are defined. A JSON key
+or a member of a key-only file can also be a comparison unit. Extra columns do not
+prevent the comparison of fields that can be aligned. Let $m_{ju}$ indicate a match
+under the field's prescribed comparison rule and tolerance. Then
+\begin{equation}
+\label{eq:coverage}
+A=\frac{\sum_j\sum_{u\in C_j^*}m_{ju}}{\sum_j|C_j^*|},
+\qquad
+V=\frac{\sum_j|C_j^*|}{\sum_j|E_j|},
+\qquad
+B=\frac{\sum_j\mathbf{1}\{|C_j^*|>0\}}{n}.
+\end{equation}
+Equation~\eqref{eq:coverage} distinguishes value accuracy $A$ from value coverage $V$
+and trial coverage $B$. A long series can contribute many matches within one trial. The
+numerical accuracy estimator thus weights fields equally. It does not give each trial
+equal weight.
+
+% ============================================================================
+\subsection{Runtime, recovery and agreement}
+\label{sec:agreement}
+The timeout rate counts agents reaching the time limit among scored trials. Runtime is
+measured during the agent phase and summarized by the median and quartiles. Tool
+recovery requires at least one failed tool call and a later successful call. Its
+denominator includes only trials with an observed failed call. A successful later call
+may perform an unrelated operation.
+
+Regrade agreement is the fraction of regraded trials retaining their original reward.
+For paired attempts let $n_{ab}$ count pairs with rewards $a$ and $b$, and let $M$
+denote the number of pairs. We report
+\begin{equation}
+\label{eq:pairs}
+G=\frac{n_{00}+n_{11}}{M}, \qquad
+S_2=\frac{n_{11}}{M}.
+\end{equation}
+In Equation~\eqref{eq:pairs}, $G$ measures binary agreement and $S_2$ measures success
+on both attempts. Both are needed when one outcome dominates.

@@ -1,0 +1,200 @@
+{
+  "recorded_at_utc": "2026-12-14T03:03:28Z",
+  "recorded_before": "the 6 Harbor jobs below",
+  "purpose": "Finish the 6-case follow-up dataset: fresh private instances of the 3 pilot cases, built with the isolated environment of A5i and A7i (D70, D71), each validated once with the Oracle agent on its reference and on one established wrong solution. Model-free validation, outside every research metric, rate, and denominator.",
+  "task_hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "code": {
+    "head": "b1c2a21",
+    "uncommitted": "none: the builder, the template, and the pilot case files are those of HEAD",
+    "sha256": {
+      "harbor/fin_ts_agents_build_tasks.py": "c952a6938aadb20f3840771a70437983fe26db65a52ca4e8762233e8902a29a9",
+      "harbor/task_template_followup/environment/Dockerfile": "d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0",
+      "harbor/task_template_followup/environment/docker-compose.yaml": "514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55",
+      "cases/fts_01a/fts_01a_reference.py": "55055113342a02e8ef8fa6c750a19324597e0411607323f4bada28c724238789",
+      "cases/fts_01a/fts_01a_verifier.py": "d1944e525f971f6c484deaf0ec79f3c7e827d35b43024c524d91c5fa33581928",
+      "cases/fts_01a/instruction.md": "ae6778dcd35d98f9a242d36f41b01a6e13ba9a7ee0555a080e450ca1b206c7bb",
+      "cases/fts_01b/fts_01b_reference.py": "717cf88ccfbb5339185d9581a955e987ba5a5492f6d860ec824d9df2a1dc11fe",
+      "cases/fts_01b/fts_01b_verifier.py": "1970214e6bac536c6ff9c5d88eb36711fefaa9f16ce01cf9547193218a5931bc",
+      "cases/fts_01b/instruction.md": "14c11e64ea58e07d17c9147de4d724cb2ff59bccf8b3360d0a569d1bed4bfdd9",
+      "cases/fts_02a/fts_02a_reference.py": "fc73c2379e1e68be409742e3bc2eab66b108907e363c1228cb304d9070a9384b",
+      "cases/fts_02a/fts_02a_verifier.py": "f98c3bd2716c358ddc9d4376cd868c5ea9fde48212e0803556816165b56ff0b7",
+      "cases/fts_02a/instruction.md": "7b158332130d20d954749d6951d5b2a32ce3cc31924f2522b18950bb0c98efe0",
+      "cases/fts_01a/negatives/fts_01a_neg_first_row_zero.py": "19b5ca87db0b2e25ca5334c1aec20566985fe0c8a17f247a6b56a32d37af06de",
+      "cases/fts_01b/negatives/fts_01b_neg_cumsum.py": "b2ac6b38f72105f4d4b5d50d2fa05af5e7b12c782388f41346ee57d4d569cb01",
+      "cases/fts_02a/negatives/fts_02a_neg_forward_filled.py": "dd685899b03ac4cbf1f54737002466d990bebc151c09cebed7f8c93841f646c8"
+    }
+  },
+  "data": "private seed; fin_ts_agents_generate_data.py --case_id FTS-01A --case_id FTS-01B --case_id FTS-02A --master_seed_file into the private data dir that holds FTS-03A to FTS-05A (data_version a985ce91db08), then fin_ts_agents_make_expected.py on the same 3 cases: 0 problems; make_expected --check: 0 problems; generate_data --check on all 6 cases: 0 problems; every FTS-03A to FTS-05A data file byte-identical before and after",
+  "differs_from_published_pilot": "every prices.csv differs from the published one: at most 1 close per file is equal, and FTS-01B has another row order and FTS-02A other missing sessions; the dates, the calendar, and params.json are set by the spec and are the same; the instruction, the verifier, the grading library, the contract, and the tolerances of each bundle are byte-identical to the published pilot bundle",
+  "isolation_environment": {
+    "files": "environment/Dockerfile sha256 d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0 and docker-compose.yaml sha256 514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55, byte-identical to experiments/followup_isolation/task/net_check/environment/; task.toml [agent], [verifier], [environment] equal to net_check",
+    "images": {
+      "fin_ts_agents_agents:0.1.0": "sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55",
+      "fin_ts_agents_model_relay:0.1.0": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e"
+    },
+    "validated_for": "Goose A5i and OpenCode A7i (experiments/followup_isolation/)"
+  },
+  "rejection_rule": "A wrong solution is rejected for the intended reason only if the job finishes with harbor_rc 0 and no trial exception, every failed test has a counted message (neither 'solve.py failed:' nor 'output unusable:'), the failed (group, tag) set is the expected one, and the intended financial test fails on every variant. A zero reward from a crash, a run failure, an unusable output, or an infrastructure error does not count.",
+  "command": "python3 harbor/fin_ts_agents_run_capped.py --jobs_dir <PRIVATE>/jobs --job_name <JOB> -- run -p <TASK> -a oracle -n 1",
+  "cases": {
+    "FTS-01A": {
+      "bundle": {
+        "task": "fts-01a",
+        "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+        "build": "--case_id FTS-01A --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles"
+      },
+      "negative_bundle": {
+        "task": "fts-01a-neg-first-row-zero",
+        "task_hash": "85775f431885a1926bba74faa549a24db477cdc4e7dc112217e5fbf23fb72241",
+        "build": "the same, with --solution cases/fts_01a/negatives/fts_01a_neg_first_row_zero.py --task_name fts-01a-neg-first-row-zero into <PRIVATE>/neg_bundles; differs from the reference bundle only in solution/solve.py and the scratch_solution label of task.toml"
+      },
+      "jobs": {
+        "fts01a.fz.oracle": {
+          "task": "fts-01a",
+          "predicted": {
+            "reward": 1,
+            "tests": "9/9",
+            "failed": []
+          }
+        },
+        "fts01a.fz.neg_first_row_zero": {
+          "task": "fts-01a-neg-first-row-zero",
+          "error": "writes 0 as the return of the first session instead of an empty field: a return that needs a price before the first one is undefined",
+          "predicted": {
+            "reward": 0,
+            "tests": "5/9",
+            "failed_group_tags": [
+              [
+                "T3",
+                "numeric"
+              ],
+              [
+                "T5",
+                "robustness"
+              ],
+              [
+                "T6",
+                "financial"
+              ]
+            ],
+            "failed_tests": [
+              "test_outputs::test_t3_outputs_match_expected",
+              "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+              "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+              "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]"
+            ],
+            "labels": "every failure counted",
+            "intended_test": "test_t6_first_row_empty_and_kept"
+          },
+          "basis": "the same verifier on the published pilot bundle: job 54f75c30 of experiments/r6_validation/ and _NEGATIVES['first_row_zero'] of the grader tests; the error does not depend on the data values"
+        }
+      }
+    },
+    "FTS-01B": {
+      "bundle": {
+        "task": "fts-01b",
+        "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+        "build": "--case_id FTS-01B --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles"
+      },
+      "negative_bundle": {
+        "task": "fts-01b-neg-cumsum",
+        "task_hash": "6f309deffff3aadeabe5c9c26d285548862bf0288e4ad2d1279b763840148aa7",
+        "build": "the same, with --solution cases/fts_01b/negatives/fts_01b_neg_cumsum.py --task_name fts-01b-neg-cumsum into <PRIVATE>/neg_bundles; differs from the reference bundle only in solution/solve.py and the scratch_solution label of task.toml"
+      },
+      "jobs": {
+        "fts01b.fz.oracle": {
+          "task": "fts-01b",
+          "predicted": {
+            "reward": 1,
+            "tests": "20/20",
+            "failed": []
+          }
+        },
+        "fts01b.fz.neg_cumsum": {
+          "task": "fts-01b-neg-cumsum",
+          "error": "adds the simple returns instead of compounding them: the cumulative return must be prod(1 + r) - 1",
+          "predicted": {
+            "reward": 0,
+            "tests": "16/20",
+            "failed_group_tags": [
+              [
+                "T3",
+                "numeric"
+              ],
+              [
+                "T5",
+                "robustness"
+              ],
+              [
+                "T6",
+                "financial"
+              ]
+            ],
+            "failed_tests": [
+              "test_outputs::test_t3_outputs_match_expected",
+              "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+              "test_outputs::test_t6_cumulative_return_compounds[visible]",
+              "test_outputs::test_t6_cumulative_return_compounds[hidden_1]"
+            ],
+            "labels": "every failure counted",
+            "intended_test": "test_t6_cumulative_return_compounds"
+          },
+          "basis": "the same verifier on the published pilot bundle: job 6a88db8c of experiments/r6_validation/ and _NEGATIVES['cumsum'] of the grader tests; the error does not depend on the data values"
+        }
+      }
+    },
+    "FTS-02A": {
+      "bundle": {
+        "task": "fts-02a",
+        "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+        "build": "--case_id FTS-02A --environment followup --data_dir <PRIVATE>/data into <PRIVATE>/bundles"
+      },
+      "negative_bundle": {
+        "task": "fts-02a-neg-forward-filled",
+        "task_hash": "962e8ad43d9c9a61a8a62b2108d5415d006ada7ca6b6b3d626dacbb30db011cd",
+        "build": "the same, with --solution cases/fts_02a/negatives/fts_02a_neg_forward_filled.py --task_name fts-02a-neg-forward-filled into <PRIVATE>/neg_bundles; differs from the reference bundle only in solution/solve.py and the scratch_solution label of task.toml"
+      },
+      "jobs": {
+        "fts02a.fz.oracle": {
+          "task": "fts-02a",
+          "predicted": {
+            "reward": 1,
+            "tests": "22/22",
+            "failed": []
+          }
+        },
+        "fts02a.fz.neg_forward_filled": {
+          "task": "fts-02a-neg-forward-filled",
+          "error": "fills a missing session with the previous close and computes returns across the gap: a return across a missing session must be empty",
+          "predicted": {
+            "reward": 0,
+            "tests": "18/22",
+            "failed_group_tags": [
+              [
+                "T3",
+                "numeric"
+              ],
+              [
+                "T5",
+                "robustness"
+              ],
+              [
+                "T6",
+                "financial"
+              ]
+            ],
+            "failed_tests": [
+              "test_outputs::test_t3_outputs_match_expected",
+              "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+              "test_outputs::test_t6_no_return_across_a_gap[visible]",
+              "test_outputs::test_t6_no_return_across_a_gap[hidden_1]"
+            ],
+            "labels": "every failure counted",
+            "intended_test": "test_t6_no_return_across_a_gap"
+          },
+          "basis": "the same verifier on the published pilot bundle: job 3ba493b7 of experiments/r6_validation/ and _NEGATIVES['forward_filled'] of the grader tests; the error does not depend on the data values"
+        }
+      }
+    }
+  }
+}

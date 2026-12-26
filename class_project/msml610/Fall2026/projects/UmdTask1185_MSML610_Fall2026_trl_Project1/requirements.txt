@@ -1,0 +1,20 @@
+# Template packages.
+ipywidgets
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+seaborn==0.13.2
+tqdm
+# Post-training stack. `trl` changes its API across releases, so every package
+# of the stack is pinned. The PyPI `torch` 2.15.0 wheel ships CUDA 13.2, which
+# supports Blackwell GPUs (e.g., RTX 50xx) and falls back to CPU without a GPU.
+torch==2.15.0
+transformers==5.27.1
+trl==1.20.0
+accelerate==1.16.0
+datasets==5.2.0
+huggingface_hub==2.8.0
+peft==0.22.0
+safetensors==0.8.0
+# Classical baseline and metrics.
+scikit-learn==1.10.0

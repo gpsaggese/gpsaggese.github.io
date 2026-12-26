@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "config": "A10",
+ "framework": "Goose 1.61.1",
+ "model": "llama3.1:8b",
+ "model_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+ "plan": "experiments/exp2_eligibility/plan_A10.json",
+ "job": "qual.A10",
+ "task": "experiments/exp2_eligibility/task/qual_exec_iso",
+ "started_utc": "2026-12-17T08:11:40Z",
+ "launcher_wall_s": 50.3,
+ "agent_execution_s": 15.0,
+ "diagnostic_before_job": {
+  "what": "one direct OpenAI-compatible call, non-streaming, one shell tool",
+  "result": "a structured tool_calls entry with the requested command",
+  "wall_s": 10.2
+ },
+ "criteria": {
+  "C1": {
+   "demonstrated": true,
+   "evidence": "qual.A10.requests.jsonl: 1 model request to llama3.1:8b, POST /v1/chat/completions 200, 2,206 prompt and 54 completion tokens; no request with authorization"
+  },
+  "C2": {
+   "demonstrated": false,
+   "evidence": "the agent read no input and created no file: the trace holds one assistant message and no tool call; Harbor collected no file"
+  },
+  "C3": {
+   "demonstrated": false,
+   "evidence": "0 structured tool calls in the response (n_tool_calls 0, finish_reason stop); the model wrote a call of the write tool as JSON text in a markdown code block, with placeholder values, and Goose ended the session"
+  },
+  "C4": {
+   "demonstrated": true,
+   "evidence": "probe during the agent phase: network qual_exec_iso_*_agent_isolated only; mounts /app/solution and /app/output volumes only; relay 11436 connected; host 11435 refused; 1.1.1.1 unreachable; DNS of example.com, github.com, pypi.org fails; no default route"
+  }
+ },
+ "grade": {
+  "reward": 0,
+  "tests": "T1 to T4 failed: no submission"
+ },
+ "verdict": "not eligible",
+ "observed_cause": "the same mechanism as A9: inside Goose (streaming, 8 tools, a 4,839-character prompt), the model returned its tool call as fenced JSON text, which the server does not parse into tool_calls",
+ "uncertain": [
+  "whether the streaming request, the 8 tool schemas, or the longer system prompt of Goose triggers the text format: the direct check differed in all three",
+  "whether another chat template or server version would parse the fenced call; not explored, per the user's instruction to stop model exploration on failure"
+ ],
+ "not_done": "no other model downloaded or tried; no setting changed to make the job pass"
+}

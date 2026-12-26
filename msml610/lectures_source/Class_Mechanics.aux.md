@@ -152,8 +152,8 @@
 
 - @Links@
   - [Project instructions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/README.md)
-  - [Project descriptions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md)
-    - [Summary](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/project_descriptions/README.md)
+  - [Project descriptions](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md)
+    - [Summary](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/tutorials/README.md)
     - [DATA605](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions/DATA605),
       [MSML610](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_descriptions/MSML610)
   - [Project template](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/project_template)
@@ -168,7 +168,7 @@
   - Implement a research project based on instructions
   - Create Jupyter notebooks to demo your project
   - Commit code to GitHub and contribute to open-source repo
-  - Write a blog entry / paper for you project
+  - Write a paper and a blog entry for you project
   - Present your research project in a video
 
 - @Links@

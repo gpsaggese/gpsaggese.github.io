@@ -1,0 +1,128 @@
+[
+  {
+    "key": "baseline",
+    "title": "Numerical and semantic feature benchmark",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/results/baselines/final_test_results.csv",
+    "sha256": "6d1697c9f04cebfd31e331bc74f0649bfc55d4d32afb4a4c9e94c835fd147f22"
+  },
+  {
+    "key": "baseline_validation",
+    "title": "Numerical algorithm validation",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/results/baselines/complete_validation_benchmark.csv",
+    "sha256": "23a7991b89d9845aefd505f1284df38e191f3d14c4e9bd30230faab9b7ca67d5"
+  },
+  {
+    "key": "v2",
+    "title": "V2 \u00b7 semantic fusion",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v2/results/20261217T072745246008/metrics.csv",
+    "sha256": "161be174e742d86259b38d4fa84be391b8dc888deed9168309fa02481d31f555"
+  },
+  {
+    "key": "v3",
+    "title": "V3 \u00b7 feature routing",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v3/results/20261217T085730521194/metrics_2023.csv",
+    "sha256": "10527e4a018cdcf698e07c7913d891b9ecdbbb39718a1939ffc96e4e37b93efb"
+  },
+  {
+    "key": "v4",
+    "title": "V4 \u00b7 typed semantic features",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v4/results/v4_run1/metrics.csv",
+    "sha256": "c7de1f70814bb7ceeee4a9f2482d88c5a13410eacf2e3ae89f51a5ebba057fcb"
+  },
+  {
+    "key": "v54",
+    "title": "V5.4 \u00b7 CLIP/E5 fusion",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v5/fusion_v54/20261217T202401805788Z/metrics.csv",
+    "sha256": "fd070fd18c2887d62b81a4486e70f426887666a3bdd06d302d4cd83291f6b7e2"
+  },
+  {
+    "key": "v6_encoders",
+    "title": "V6 \u00b7 CrudeBERT/CLIP",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v6/crudebert_ablation_v1/20261217T233353262587Z/metrics.csv",
+    "sha256": "8547d7dd7a9739189bddef503ad8bbad02188165238446351160bcb65f941997"
+  },
+  {
+    "key": "v6_backbones",
+    "title": "V6 \u00b7 numerical transformer baselines",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v6/numerical_backbones_v1/all_metrics_with_ensemble.csv",
+    "sha256": "0050dafe3a0a094edc2d642fc72d2f06c75d0ee1532d8902d66e3ed4d5caa379"
+  },
+  {
+    "key": "v61",
+    "title": "V6.1 \u00b7 ranked events",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v6/event_v61/20261217T234538830756Z/metrics.csv",
+    "sha256": "5058d4751584f923673c1451d9d6190cc6a0b8a6449bfde6fb7a57b3195f3576"
+  },
+  {
+    "key": "v62",
+    "title": "V6.2 \u00b7 description enrichment",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v6/gal_enrichment_v2/results_v62/20261218T212055732798Z/metrics.csv",
+    "sha256": "c1a2907890e57772457a94fcfc94efb983945079ae089550e64d4941d84b2712"
+  },
+  {
+    "key": "v63",
+    "title": "V6.3 \u00b7 walk-forward gating",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v6/v63_walk_forward/20261218T213949469107Z/metrics.csv",
+    "sha256": "b638f2a0cdefb6e4d5f3f4478d2855bd2b3c961e7ac51116a74f6da18d9dfd77"
+  },
+  {
+    "key": "v6_annual",
+    "title": "V6 \u00b7 multi-horizon residual gate",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v6/gated_ablation/20261219T013200231525Z/metrics.csv",
+    "sha256": "16afc6fe06c29baa6932284ddb1cec48c7e3bceb7af6bcfc19602e6fd7b55897"
+  },
+  {
+    "key": "v71",
+    "title": "V7.1 \u00b7 TimeXer",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v7/timexer_v71/20261218T221534272897Z/metrics.csv",
+    "sha256": "153e83f88f0fcb4ef4a9dc5fc568b16969d329593c2c22267d805f0beb99b98f"
+  },
+  {
+    "key": "v81",
+    "title": "V8.1 \u00b7 risk tasks",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v8/V81_20261218T224623672755Z/metrics.csv",
+    "sha256": "7db4c999868e50ab173aaff1521312e432130d674dd453471155d5da78dcb4b6"
+  },
+  {
+    "key": "v82",
+    "title": "V8.2 \u00b7 Qwen2.5 event classification",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v8/V82_20261218T224657955158Z/metrics.csv",
+    "sha256": "c1c66a55f651f051322e0d3a972feeaf3d0cb493b9c705b6b134c48e4fe797db"
+  },
+  {
+    "key": "v91",
+    "title": "V9.1 \u00b7 multitask ablation",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v9/V91_20261218T230733103748Z/metrics.csv",
+    "sha256": "42d776c866998d01b0838ebb51a13b25d906e8f544c04f295da6c0b6b9e34319"
+  },
+  {
+    "key": "v92",
+    "title": "V9.2 \u00b7 Qwen3 embeddings",
+    "archive": "GeoEnergy_Final_Submission_20261219_042919.zip",
+    "member": "GeoEnergy/fusion_v9/V92_Qwen/metrics.csv",
+    "sha256": "c720efddcbb49e32c9f90779c1092f1886a4e4a8027c1453bcb73bb5f4e8b8c3"
+  },
+  {
+    "key": "finbert_stl_console",
+    "title": "Paper-split retrospective STL encoder comparison",
+    "archive": "User-supplied console table; rounded fold-average price RMSE; not independently reproduced",
+    "member": "",
+    "sha256": "8d1b3c0590b635de4e26eb9f63c708af374ab22ee9f7e9fffa754976c74c5c30"
+  }
+]

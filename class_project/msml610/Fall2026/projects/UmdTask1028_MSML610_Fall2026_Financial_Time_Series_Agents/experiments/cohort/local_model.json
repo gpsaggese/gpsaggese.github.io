@@ -1,0 +1,136 @@
+{
+  "recorded": "2026-12-04",
+  "purpose": "Local model of the targets A5 (Goose) and A6 (Aider), PR_G1; D27, D54",
+  "host": {
+    "machine": "Apple M4",
+    "memory_gib": 16,
+    "os": "macOS 27.0 (Darwin 27.0.0)"
+  },
+  "ollama": {
+    "version": "0.40.16",
+    "server": "dedicated project server, separate from the Ollama app",
+    "listen": "127.0.0.1:11435",
+    "container_url": "http://host.docker.internal:11435",
+    "env": {
+      "OLLAMA_NO_CLOUD": "1",
+      "OLLAMA_CONTEXT_LENGTH": "8192",
+      "OLLAMA_NUM_PARALLEL": "1",
+      "OLLAMA_MAX_LOADED_MODELS": "1",
+      "OLLAMA_KEEP_ALIVE": "30m",
+      "OLLAMA_NOPRUNE": "1",
+      "OLLAMA_FLASH_ATTENTION": "false (default)",
+      "OLLAMA_KV_CACHE_TYPE": "f16 (default)"
+    },
+    "startup_log": [
+      "Ollama cloud disabled: true",
+      "Listening on 127.0.0.1:11435 (version 0.40.16)"
+    ]
+  },
+  "model": {
+    "name": "qwen3:8b",
+    "ollama_id": "500a1f067a9f",
+    "config_digest": "sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "manifest_sha256": "b3d9ba7c899cfd112df2574c6a91458a70b724c5e4e50dfffd75574b2d1648e7",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "weights_bytes": 5225374496,
+    "template_digest": "sha256:ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4",
+    "params_digest": "sha256:cff3f395ef3756ab63e58b0ad1b32bb6f802905cae1472e6a12034e4246fbbdb",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "parameter_count": 8190735360,
+    "native_context_length": 40960,
+    "context_length_used": 8192,
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ],
+    "default_sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "repeat_penalty": 1
+    },
+    "license": "apache-2.0"
+  },
+  "checks": {
+    "basic_inference": {
+      "default_thinking_on": {
+        "answer_correct": true,
+        "wall_s": 60.93,
+        "load_s": 10.4,
+        "eval_tokens": 742
+      },
+      "thinking_off": {
+        "answer_correct": true,
+        "total_s": 0.84
+      }
+    },
+    "tool_call_native_api": {
+      "index": 0,
+      "name": "read_file",
+      "arguments": {
+        "path": "/app/input/prices.csv"
+      }
+    },
+    "tool_call_openai_api": {
+      "finish_reason": "tool_calls",
+      "function": {
+        "name": "read_file",
+        "arguments": "{\"path\":\"/app/input/prices.csv\"}"
+      }
+    },
+    "speed": {
+      "eval_tokens_per_s": 14.79,
+      "prompt_tokens_per_s_short_prompts": [
+        109.63,
+        173.91
+      ]
+    },
+    "memory": {
+      "loaded_size_bytes": 6194766806,
+      "processor": "100% GPU (unified memory)",
+      "context_length": 8192,
+      "system_memory_free_before": "28%",
+      "system_memory_free_loaded": "11%"
+    },
+    "container_reachability": "a container of fin_ts_agents_bench:0.1.0 read /api/version at host.docker.internal:11435 (pilot P5)",
+    "thinking_controls": {
+      "recorded": "2026-12-05",
+      "prompt": "What is 17 * 23? Answer with the number only.",
+      "results": [
+        {
+          "api": "native /api/chat",
+          "control": "think: false",
+          "thinking_off": true,
+          "note": "measured on 2026-12-04, see basic_inference"
+        },
+        {
+          "api": "OpenAI /v1/chat/completions",
+          "control": "reasoning_effort: none",
+          "thinking_off": true,
+          "completion_tokens": 4,
+          "wall_s": 8.86,
+          "note": "wall time includes a model reload"
+        },
+        {
+          "api": "OpenAI /v1/chat/completions",
+          "control": "think: false",
+          "thinking_off": false,
+          "completion_tokens": 759,
+          "wall_s": 46.87,
+          "note": "ignored on this API"
+        },
+        {
+          "api": "OpenAI /v1/chat/completions",
+          "control": "/no_think in the prompt",
+          "thinking_off": false,
+          "completion_tokens": 952,
+          "wall_s": 59.43,
+          "note": "ignored by this Ollama template"
+        }
+      ],
+      "resolved": "2026-12-05: Goose (ollama provider, GOOSE_THINKING_EFFORT=off) and Aider (--reasoning-effort none) both send reasoning_effort none on /v1/chat/completions; 0 thinking characters in every request (experiments/cohort/smoke/)"
+    }
+  }
+}

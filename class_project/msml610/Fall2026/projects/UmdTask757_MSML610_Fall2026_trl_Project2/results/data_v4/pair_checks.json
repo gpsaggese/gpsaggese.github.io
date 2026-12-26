@@ -1,0 +1,13 @@
+{
+  "source": "pairs_v4_filtered.jsonl",
+  "pairs": 537,
+  "differ_in_exactly_one_sentence": 537,
+  "other": 0,
+  "by_type": {
+    "negation": 450,
+    "dollar": 42,
+    "percent": 36,
+    "year": 6,
+    "age": 3
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "label": "host-side docker inspect of the agent container while the scripted netcheck command slept, i.e., inside the agent phase; trimmed from the ignored jobs dir",
+  "inspected_at_utc": "2026-12-13T22:44:04Z",
+  "agent_container": {
+    "name": "net_check__yjxavij__env-main-1",
+    "image": "net_check__yjxavij__env-main",
+    "network_mode": "net_check__yjxavij__env_agent_isolated",
+    "networks": [
+      "net_check__yjxavij__env_agent_isolated"
+    ],
+    "extra_hosts": [],
+    "mounts": [
+      {
+        "type": "volume",
+        "name": "net_check__yjxavij__env_solution",
+        "destination": "/app/solution"
+      },
+      {
+        "type": "volume",
+        "name": "net_check__yjxavij__env_output",
+        "destination": "/app/output"
+      }
+    ],
+    "binds": [
+      "net_check__yjxavij__env_solution:/app/solution:rw",
+      "net_check__yjxavij__env_output:/app/output:rw"
+    ]
+  },
+  "networks_of_agent": {
+    "net_check__yjxavij__env_agent_isolated": {
+      "Internal": true,
+      "Driver": "bridge",
+      "members": [
+        "net_check__yjxavij__env-main-1",
+        "net_check__yjxavij__env-model_relay-1"
+      ]
+    }
+  },
+  "relay_container": {
+    "image": "fin_ts_agents_model_relay:0.1.0",
+    "networks": [
+      "net_check__yjxavij__env_agent_isolated",
+      "net_check__yjxavij__env_relay_egress"
+    ],
+    "extra_hosts": [
+      "host.docker.internal:host-gateway"
+    ],
+    "cmd": [
+      "python3",
+      "/opt/relay/fin_ts_agents_model_relay.py"
+    ]
+  }
+}

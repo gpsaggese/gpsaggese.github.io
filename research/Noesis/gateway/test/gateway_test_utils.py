@@ -11,12 +11,13 @@ import research.Noesis.gateway.test.gateway_test_utils as rnteteut
 import contextlib
 import dataclasses
 import logging
-from typing import Any, AsyncIterator, Dict
+from typing import Any, AsyncIterator, Dict, Optional
 
 import httpx
 import psycopg_pool
 
 import helpers.hdbg as hdbg
+
 import research.Noesis.common.test.noesis_test_utils as rnctnteut
 import research.Noesis.gateway.gateway_app as rnogaapp
 import research.Noesis.gateway.gateway_fake_provider as rnogafapr
@@ -52,6 +53,7 @@ async def running_gateway(
     behaviors: Dict[str, rnogafapr.FakeBehavior],
     *,
     l_max: float = 2.0,
+    pilot_env: Optional[Dict[str, str]] = None,
 ) -> AsyncIterator[Gateway]:
     """
     Start the app against the test DB with a `FakeProvider`, seeded from
@@ -59,10 +61,13 @@ async def running_gateway(
 
     :param behaviors: scripts for the fake provider, keyed by provider slug
     :param l_max: latency limit of the created contract
+    :param pilot_env: optional pilot overrides
     """
     fake = rnogafapr.FakeProvider(behaviors)
     settings = rnctnteut.get_test_settings()
-    app = rnogaapp.create_app(settings, fake, environ=rnctnteut.SEED_ENV)
+    app = rnogaapp.create_app(
+        settings, fake, environ={**rnctnteut.SEED_ENV, **(pilot_env or {})}
+    )
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(

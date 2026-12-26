@@ -1,0 +1,28 @@
+# Keep secrets and local state out of the build context.
+.env
+.env.*
+!.env.example
+.venv
+.git
+.cache
+.pytest_cache
+.impeccable
+data
+submission
+
+# Not needed at run time.
+tests
+pr2-offline
+**/__pycache__
+*.egg-info
+*.drawio
+*.html
+PROJECT_WALKTHROUGH*
+UI_REDESIGN.md
+heldout_eval.py
+
+# Course notebook/test/paper files not needed by the replay application image.
+test/
+paper/
+*.ipynb
+draft.*.md

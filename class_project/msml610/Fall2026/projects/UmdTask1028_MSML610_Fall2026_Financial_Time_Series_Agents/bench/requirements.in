@@ -1,0 +1,5 @@
+# Top-level packages of the benchmark image; bench/requirements.txt pins them.
+numpy
+pandas>=3,<4
+scikit-learn
+pytest

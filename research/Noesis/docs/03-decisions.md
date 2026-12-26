@@ -129,6 +129,7 @@
 
 ### `D9` (Spend cap deferred)
 
+- **Status**: replaced by D40 for pilot traffic
 - **Decision**: no gateway-side spend cap yet; the OpenRouter key's credit limit is
   the cap
 - **Why**: costs are tiny (220-call spike: $0.0026); the key limit is a hard stop
@@ -158,6 +159,38 @@
   (`findings/openrouter_spike.md`)
 - **Alternatives**: frontier models, whose vendors (OpenAI, Anthropic, Google) won't
   bid, so the tier would be empty or collusion-prone (`04-plan.md`, Risks)
+- **Status**: proposed
+
+### `D36` (Reject a Prompt Over the Cap, Estimated From Its Characters)
+
+- **Decision**: enforce D19's prompt limit by rejecting, not truncating
+  - Estimate a prompt's tokens as `ceil(characters / 2)` plus 45 per request plus 6
+    per extra message
+  - Reject a request above `NOESIS_MAX_PROMPT_TOKENS` (default 1,000) with HTTP 400
+    `context_length_exceeded`, before any provider call
+  - Log nothing in `requests`, like the other rejections before the provider
+    (`02.1-design.gateway.md`)
+  - The 1,000 is also `PROMPT_TOKENS_PER_TASK` in `market/supply_adapter.py`, which
+    prices asks (D25) and cannot import the setting
+- **Why**:
+  - The repo has no tokenizer, and Llama 3.3's own tokenizer is a gated download
+  - Sellers bill 1.75 (numbers), 2.44 (code), and about 5.1 (prose) characters per
+    token, plus 9 to 40 framing tokens per request
+    (`notebooks/prompt_tokens.ipynb`)
+  - A ratio of 2 keeps code under the cap and number-heavy text within 13% of it,
+    so D25's worst-case ask price holds
+  - English prompts are capped near 1,900 characters
+  - Rejecting matches the default of OpenAI, which fails an over-length request
+    with a 400 instead of truncating it, and of OpenRouter for endpoints over
+    8,192 tokens of context, which includes every Llama 3.3 70B endpoint
+- **Alternatives**:
+  - A ratio of 3: code and numbers overshoot by 19% to 68%
+  - A ratio of 1.75: never overshoots, but English is capped near 1,700 characters
+  - A tokenizer dependency: `tiktoken` only approximates Llama
+  - Truncating the prompt: silently changes the buyer's request
+  - Logging the refusal as `refused_cap`: that status is reserved for the monthly
+    spend cap (PRD G8), and the gateway logs nothing before the provider
+    (`02.1-design.gateway.md`)
 - **Status**: proposed
 
 ## Implementation
@@ -205,6 +238,18 @@
   simulator), and a Streamlit dashboard
 - **Why**: Streamlit is the fastest path to a dashboard; replace it later
 - **Status**: proposed
+
+### `D37` (A static market page served by the order API)
+
+- **Decision**: the market page is plain HTML, CSS, and JavaScript served by the
+  order API, with no build step and no framework
+- **Why**: it adds no dependency and no container to the Compose stack, and the
+  browser calls the same API as any other client
+- **Alternatives**: Streamlit
+  ([`D21`](#d21-stack-python-311-fastapi-postgres-streamlit-formerly-prd-d12)): a
+  fourth service and a new dependency, and forms that rerun the whole script; it
+  stays an option for the operator dashboard
+- **Status**: proposed to GP (question 2 of `idea.md`)
 
 ## Market Scenario Families (PR_M11)
 
@@ -304,6 +349,56 @@
   which doesn't fit
 - **Alternatives**: the `random() < 0.9` coin flip of `mock_fulfill()`
 - **Status**: planned as `04-plan.md` T3.3 (`PR_M8`, redesigned); not built yet
+
+### `D38` (Reserve a buyer task before provider I/O)
+
+- **Decision**: the first admitted buyer request activates a PENDING contract and
+  initializes its measurement window. Each admitted attempt increments
+  `buyer_tasks_started` atomically, including provider failures. Internal canaries
+  use a separate path.
+- **Why**: completed-request counts cannot prevent simultaneous requests from
+  exceeding contracted capacity. The database commits admission before provider
+  I/O, so no lock is held across a network request.
+- **Alternatives**: count only successful calls or lock the contract for the entire
+  provider call.
+- **Status**: proposed for MVP review. Refund and crash reconciliation remain
+  separate policy decisions.
+
+### `D39` (Enable Contract QoS Explicitly)
+
+- **Decision**: run the probe/checker worker inside the gateway only when
+  monitoring mode is enabled. Demo mode uses the fake provider and a dedicated
+  scripted bank. Live mode requires one completed calibration with at least 150
+  active canaries for the configured model.
+- **Why**: reuse one provider and fault registry and avoid unapproved paid
+  probing or interpreting scripted evidence as calibrated model quality.
+- **Alternatives**: a separate worker process with independent fault state;
+  automatic probing on every gateway start.
+- **Status**: proposed for MVP review; paid calibration remains pending.
+
+### `D40` (Reserve pilot spend before the provider call)
+
+- **Decision**: one PostgreSQL policy row holds the global, buyer and per-call
+  limits. Admission locks it, counts prior requests and holds the full per-call
+  cap. The request-log transaction replaces the hold with the reported charge
+  - A missing charge or interrupted call keeps its full hold
+  - A charge above the per-call cap stops all further admission
+  - Canaries count against the global limits only
+  - The gateway sends OpenRouter a price ceiling: half the per-call cap covers
+    the largest possible prompt (one token per UTF-8 byte plus template
+    overhead), half the completion maximum
+  - Buyer text is not stored
+- **Why**: concurrent requests and restarts cannot overspend, and an unknown
+  charge is never treated as free
+- **Alternatives**:
+  - Rely on the OpenRouter key's credit limit (D9): no per-buyer limit, and one
+    student could use the whole budget. It remains the outer hard stop
+  - Counters in memory: lost on restart and wrong with two workers
+  - Reserve the estimated charge: the estimate can be low (D36)
+- **Consequences**: a per-call cap that is too small makes OpenRouter find no
+  eligible provider. For a 1,900-character English prompt and 256 output tokens,
+  $0.01 admitted Groq's list price on 2026-12-24; $0.001 did not
+- **Status**: proposed for MVP review; replaces D9 for pilot traffic
 
 ## OpenRouter Supply Adapter (PR_S9)
 

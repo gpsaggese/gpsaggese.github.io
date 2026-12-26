@@ -1,0 +1,7 @@
+# Local build/run artifacts of the vendored RepoAudit checkout (never commit).
+.venv/
+lib/vendor/
+lib/build/
+log/
+result/
+__pycache__/

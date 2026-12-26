@@ -42,6 +42,11 @@ _LOG = logging.getLogger(__name__)
 BENCHMARK_DIR = os.path.join(os.path.dirname(__file__), "data", "benchmarks")
 SAMPLE_FILE = os.path.join(os.path.dirname(__file__), "benchmark_sample.json")
 
+# Tasks that ship without their data (the folder has only a README.md), so no
+# agent can answer them from the files. They are left out of the sample and of
+# every score.
+EXCLUDED_TASKS: Dict[str, set] = {"dacode": {"di-text-026", "data-sa-061"}}
+
 
 @dataclass
 class Task:
@@ -144,13 +149,21 @@ def load_qrdata(root: str) -> List[Task]:
         qtype = meta["question_type"]
         if qtype == "numerical":
             fmt = "Give the final answer as a single number."
+        elif re.search(r"answer with", r["question"], re.IGNORECASE):
+            # The question says how to answer: a letter ("Please answer with A, B,
+            # or C") or a word ("Answer with "yes" or "no""). A second, generic
+            # instruction would contradict the word questions.
+            fmt = ""
         else:
             fmt = "Give the final answer as the letter of the correct option."
+        question = f"{r['data_description']}\n\n{r['question']}"
+        if fmt:
+            question += f"\n\n{fmt}"
         tasks.append(
             Task(
                 benchmark="qrdata",
                 task_id=str(i),
-                question=f"{r['data_description']}\n\n{r['question']}\n\n{fmt}",
+                question=question,
                 files=[os.path.join(d, "data", f) for f in files],
                 gold=r["answer"],
                 meta={"question_type": qtype, "keywords": meta.get("keywords", [])},

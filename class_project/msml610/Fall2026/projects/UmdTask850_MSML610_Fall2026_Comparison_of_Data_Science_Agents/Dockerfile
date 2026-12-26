@@ -1,10 +1,10 @@
 # Copy one of the Dockerfile style and customize it.
 
 # #############################################################################
-# Python 3.12 slim (already has Python and pip).
+# Python 3.11 slim (already has Python and pip).
 # #############################################################################
 
-FROM python:3.12-slim
+FROM python:3.11-slim
 
 # Avoid interactive prompts during apt operations.
 ENV DEBIAN_FRONTEND=noninteractive
@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     git \
     graphviz \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install project specific packages. Pin jupytext to avoid jitter in the
@@ -25,6 +26,18 @@ RUN mkdir -p /install
 COPY requirements.txt /install/requirements.txt
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir jupyterlab jupyterlab_vim "ipykernel<7" jupytext==1.19.3 -r /install/requirements.txt
+
+# PandasAI and PyCaret pin old versions of numpy, pandas, scipy and pillow that
+# conflict with AutoGluon and AutoGen. Each gets its own virtual environment,
+# registered as a Jupyter kernel and callable from the main environment as a
+# separate process.
+COPY requirements_pandasai.txt requirements_pycaret.txt /install/
+RUN python -m venv /opt/venv_pandasai && \
+    /opt/venv_pandasai/bin/pip install --no-cache-dir "ipykernel<7" -r /install/requirements_pandasai.txt && \
+    /opt/venv_pandasai/bin/python -m ipykernel install --name pandasai --display-name "Python (PandasAI)"
+RUN python -m venv /opt/venv_pycaret && \
+    /opt/venv_pycaret/bin/pip install --no-cache-dir "ipykernel<7" -r /install/requirements_pycaret.txt && \
+    /opt/venv_pycaret/bin/python -m ipykernel install --name pycaret --display-name "Python (PyCaret)"
 
 # Config.
 COPY etc_sudoers /install/

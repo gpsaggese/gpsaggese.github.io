@@ -1,0 +1,4 @@
+# Shell scripts run inside Linux containers: keep LF even when a Windows checkout uses autocrlf.
+*.sh text eol=lf
+Dockerfile text eol=lf
+Dockerfile.adrqa text eol=lf

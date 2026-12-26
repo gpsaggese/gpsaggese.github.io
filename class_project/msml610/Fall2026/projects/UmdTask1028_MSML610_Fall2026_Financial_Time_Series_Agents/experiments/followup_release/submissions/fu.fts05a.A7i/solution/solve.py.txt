@@ -1,0 +1,156 @@
+import argparse
+import os
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+
+def load_data(input_dir):
+    dataset_path = os.path.join(input_dir, 'dataset.csv')
+    params_path = os.path.join(input_dir, 'params.json')
+
+    # Load dataset
+    dataset = pd.read_csv(dataset_path)
+    dataset = dataset.sort_values('date')
+
+    # Load parameters
+    with open(params_path, 'r') as f:
+        params = json.load(f)
+
+    return dataset, params
+
+
+def split_data(dataset, params):
+    n = len(dataset)
+    n_train = int(params['train_fraction'] * n)
+    n_test = n - n_train
+
+    # Ensure there are at least 2 training rows and 1 test row
+    if n_train < 2 or n_test < 1:
+        raise ValueError('Insufficient data for training and testing')
+
+    # Split the data into training and test sets
+    train_data = dataset.iloc[:n_train]
+    test_data = dataset.iloc[n_train:] 
+
+    return train_data, test_data, n_train, n_test
+
+
+def standardize_data(train_data):
+    # Standardize features using training data only
+    scaler = StandardScaler()
+    scaler.fit(train_data[['x1', 'x2', 'x3', 'x4', 'x5']])
+    
+    # Apply the same scaling to the training data
+    train_data_scaled = pd.DataFrame(scaler.transform(train_data[['x1', 'x2', 'x3', 'x4', 'x5']]),
+                                     columns=['x1', 'x2', 'x3', 'x4', 'x5'])
+    train_data_scaled['date'] = train_data['date']
+    train_data_scaled['y'] = train_data['y']
+
+    return train_data_scaled
+
+
+def fit_ridge_model(train_data_scaled, params):
+    # Fit the ridge model
+    ridge = Ridge(alpha=params['ridge_alpha'])
+    ridge.fit(train_data_scaled[['x1', 'x2', 'x3', 'x4', 'x5']], train_data_scaled['y'])
+
+    return ridge
+
+
+def predict_ridge(ridge, test_data):
+    # Predict using the ridge model
+    test_data_scaled = pd.DataFrame(ridge.transform(test_data[['x1', 'x2', 'x3', 'x4', 'x5']]),
+                                     columns=['x1', 'x2', 'x3', 'x4', 'x5'])
+    test_data_scaled['date'] = test_data['date']
+    test_data_scaled['y'] = test_data['y']
+    
+    # Predict using the ridge model
+    y_pred_ridge = ridge.predict(test_data_scaled[['x1', 'x2', 'x3', 'x4', 'x5']])
+    
+    # Add predictions to the test data
+    test_data_scaled['y_pred_ridge'] = y_pred_ridge
+
+    return test_data_scaled
+
+
+def predict_baseline(test_data, train_data):
+    # Predict using the baseline model
+    train_mean = train_data['y'].mean()
+    test_data['y_pred_baseline'] = train_mean
+
+    return test_data
+
+
+def calculate_metrics(test_data):
+    # Calculate metrics for the ridge model
+    ridge_mae = mean_absolute_error(test_data['y'], test_data['y_pred_ridge'])
+    ridge_mse = mean_squared_error(test_data['y'], test_data['y_pred_ridge'])
+
+    # Calculate metrics for the baseline model
+    baseline_mae = mean_absolute_error(test_data['y'], test_data['y_pred_baseline'])
+    baseline_mse = mean_squared_error(test_data['y'], test_data['y_pred_baseline'])
+
+    return ridge_mae, ridge_mse, baseline_mae, baseline_mse
+
+
+def save_predictions(test_data, output_dir):
+    # Save predictions to CSV
+    predictions_path = os.path.join(output_dir, 'predictions.csv')
+    test_data.to_csv(predictions_path, index=False)
+
+
+def save_metrics(n_train, n_test, train_end, test_start, ridge_mae, ridge_mse, baseline_mae, baseline_mse, output_dir):
+    # Save metrics to JSON
+    metrics_path = os.path.join(output_dir, 'metrics.json')
+    
+    metrics = {
+        'n_train': n_train,
+        'n_test': n_test,
+        'train_end': train_end,
+        'test_start': test_start,
+        'ridge_mae': ridge_mae,
+        'ridge_mse': ridge_mse,
+        'baseline_mae': baseline_mae,
+        'baseline_mse': baseline_mse
+    }
+    
+    with open(metrics_path, 'w') as f:
+        json.dump(metrics, f)
+
+
+def main(input_dir, output_dir):
+    # Load data
+    dataset, params = load_data(input_dir)
+    
+    # Split data into training and test sets
+    train_data, test_data, n_train, n_test = split_data(dataset, params)
+    
+    # Standardize the training data
+    train_data_scaled = standardize_data(train_data)
+    
+    # Fit the ridge model
+    ridge = fit_ridge_model(train_data_scaled, params)
+    
+    # Predict using the ridge model
+    test_data_scaled = predict_ridge(ridge, test_data)
+    
+    # Predict using the baseline model
+    test_data = predict_baseline(test_data, train_data)
+    
+    # Calculate metrics
+    ridge_mae, ridge_mse, baseline_mae, baseline_mse = calculate_metrics(test_data)
+    
+    # Save predictions and metrics
+    save_predictions(test_data, output_dir)
+    save_metrics(n_train, n_test, train_data['date'].iloc[-1], test_data['date'].iloc[0], ridge_mae, ridge_mse, baseline_mae, baseline_mse, output_dir)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input_dir', type=str, required=True)
+    parser.add_argument('--output_dir', type=str, required=True)
+    args = parser.parse_args()
+    
+    main(args.input_dir, args.output_dir)

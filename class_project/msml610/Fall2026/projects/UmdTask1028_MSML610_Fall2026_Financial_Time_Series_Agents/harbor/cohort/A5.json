@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "config": "A5",
+  "recorded": "2026-12-05",
+  "framework": "Goose",
+  "harbor_version": "0.27.0",
+  "harbor_agent": "goose",
+  "agent_version": {
+    "requested": "v1.61.1",
+    "pinned": true,
+    "how": "--ak version=v1.61.1 fetches download_cli.sh of that release; --ae GOOSE_VERSION=v1.61.1 makes that script install the binary of the same release, since without GOOSE_VERSION the script installs the 'stable' release",
+    "source": "GitHub releases of aaif-goose/goose (the adapter URL github.com/block/goose redirects there), in the disposable agent container",
+    "installed": "read from each trial: `goose --version` in the agent container"
+  },
+  "model_id": "qwen3:8b",
+  "provider": "ollama",
+  "endpoint": {
+    "container_url": "http://host.docker.internal:11436",
+    "api": "OpenAI-compatible /v1/chat/completions of Ollama, through Goose's ollama provider",
+    "proxy": "harbor/fin_ts_agents_llm_proxy.py on 127.0.0.1:11436, record-only, forwards to the dedicated Ollama server",
+    "server": "Ollama 0.40.16 on 127.0.0.1:11435 (experiments/cohort/local_model.json)"
+  },
+  "auth_method": {
+    "method": "none",
+    "dummy_key": {
+      "env": "OPENAI_API_KEY",
+      "value": "ollama",
+      "reason": "the Harbor adapter refuses to run Goose without a key; Goose's ollama provider sends no key"
+    }
+  },
+  "model_settings": {
+    "context_length": 8192,
+    "context_source": "OLLAMA_CONTEXT_LENGTH of the server; Goose sends no num_ctx (GOOSE_INPUT_LIMIT unset), and GOOSE_CONTEXT_LIMIT=8192 tells Goose the window for its own compaction",
+    "sampling": {
+      "source": "model defaults of the Ollama model, not sent by the tool",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "repeat_penalty": 1
+    },
+    "thinking": {
+      "setting": "off",
+      "control": "GOOSE_THINKING_EFFORT=off (--ak reasoning_effort=off); Goose's ollama provider sends reasoning_effort: none",
+      "same_as": "A6"
+    },
+    "max_output_tokens": "not sent: the server default"
+  },
+  "tool_permissions": {
+    "mode": "GOOSE_MODE default 'auto': every tool call runs without approval",
+    "extensions": "developer (shell and file editing) and todo, from the recipe of the Harbor adapter",
+    "max_turns": "Goose default (1000), bounded by the agent timeout of the task"
+  },
+  "telemetry": {
+    "GOOSE_TELEMETRY_ENABLED": "false",
+    "GOOSE_TELEMETRY_OFF": "1"
+  },
+  "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "quantization": "Q4_K_M",
+  "harbor_args": {
+    "agent": "goose",
+    "model": "ollama/qwen3:8b",
+    "base_url": "http://host.docker.internal:11436",
+    "agent_kwargs": {
+      "version": "v1.61.1",
+      "reasoning_effort": "off",
+      "context_limit": "8192"
+    },
+    "agent_env": {
+      "GOOSE_VERSION": "v1.61.1",
+      "GOOSE_PROVIDER": "ollama",
+      "OLLAMA_HOST": "http://host.docker.internal:11436",
+      "OPENAI_API_KEY": "ollama",
+      "GOOSE_TELEMETRY_ENABLED": "false",
+      "GOOSE_TELEMETRY_OFF": "1"
+    }
+  },
+  "notes": [
+    "With a base URL the adapter selects Goose's openai provider; --ae GOOSE_PROVIDER=ollama overrides it, since Harbor applies --ae after the env of the adapter",
+    "Goose's openai provider sends reasoning_effort only for OpenAI reasoning models, so only its ollama provider can turn the thinking of qwen3:8b off",
+    "The base URL also sets OPENAI_HOST to the local proxy, so that no hosted endpoint is in the agent env"
+  ]
+}

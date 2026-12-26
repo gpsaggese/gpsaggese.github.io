@@ -1,0 +1,26 @@
+inputs/
+.venv/
+__pycache__/
+*.pyc
+paid_runs/
+evidence/
+.env*
+.offline_settings/
+.matplotlib_cache/
+
+.pytest_cache/
+
+# Local delivery copies are outside publication.
+delivery/
+
+# Preserve operational evidence locally; publish scientific summaries instead.
+*.sqlite
+*.sqlite-*
+experiments/**/*.log
+experiments/**/HANDOFF.json
+experiments/**/halt_credit_*/
+experiments/**/final_artifact_inventory.json
+experiments/**/halt_evidence_inventory.json
+experiments/**/credit_probe_latest.json
+experiments/**/halt_provider_check.json
+experiments/**/authentication_check.json

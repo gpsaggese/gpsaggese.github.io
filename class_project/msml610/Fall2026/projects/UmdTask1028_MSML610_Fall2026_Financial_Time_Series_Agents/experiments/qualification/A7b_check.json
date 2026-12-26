@@ -1,0 +1,19 @@
+{
+  "status": "configuration checked, no trial run",
+  "recorded_at_utc": "2026-12-11T22:17:38+00:00",
+  "question": "can the pinned OpenCode setup omit the explicit 2,048-token output limit of A7 and keep the 8,192-token context?",
+  "answer": "no: OpenCode 1.19.6 needs limit.output whenever limit.context is set; A7b was not recorded and no job ran",
+  "harbor_adapter": "Harbor 0.27.0 adds no token limit: it writes the provider entry of opencode_config as given",
+  "checks": {
+    "how": "a throwaway container of fin_ts_agents_bench:0.1.0 with opencode 1.19.6 and Node v22.24.0 from the approved sources; network removed before the checks; no model reachable; container removed",
+    "limit_context_only": {
+      "config": "limit {'context': 8192}",
+      "result": "rejected by opencode debug config: Missing key provider.ollama.models.qwen3:8b.limit.output"
+    },
+    "no_limit": {
+      "config": "no limit key",
+      "result": "accepted; opencode models --verbose resolves limit {'context': 0, 'output': 0}, so OpenCode would not know the 8,192-token window"
+    }
+  },
+  "logs": "experiments/qualification/jobs/A7b_preflight/ (ignored by Git)"
+}

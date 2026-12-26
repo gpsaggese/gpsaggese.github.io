@@ -1,0 +1,56 @@
+% ############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+Fuel is among the largest and most volatile costs an airline faces, so the price
+of oil is a natural suspect whenever airline share prices move. The intuitive
+story is simple: if investors learn that future oil supply will be tighter than
+expected, they should mark down the equity of firms whose margins shrink when
+fuel gets more expensive. This paper asks whether that story holds in the data,
+and how confident we can be in the answer.
+
+The question is harder than it looks because the oil price and airline returns
+are both driven by the state of the economy. A booming economy lifts travel
+demand and the demand for oil at the same time, so a raw correlation between oil
+and airline returns mixes a cost channel with a shared demand channel. To isolate
+news about supply, we use the monthly oil supply news shock constructed by
+\cite{kanzig2021}, who reads the surprise component from how oil futures move in a
+narrow window around OPEC announcements. That construction is designed to strip
+out information the market had already priced, which is what makes the series a
+candidate treatment for a causal study rather than a simple regressor.
+
+% ============================================================================
+\subsection{Research question and contribution}
+\label{sec:research-question}
+
+We estimate the total response of a monthly rebalanced, equal-weight portfolio of
+Delta (DAL), United (UAL), and Southwest (LUV) to a one standard deviation
+increase in the published supply news shock, measured over the shock month and
+cumulated through one and three months. The work is organized around three
+contributions.
+
+\begin{itemize}
+  \item \textbf{An explicit causal model}: we encode the identifying assumptions
+  as a graph in DoWhy \cite{dowhy2020}, so that the estimand, the adjustment set,
+  and the exogeneity assumption are stated rather than implied.
+  \item \textbf{Time-series inference}: we report Newey and
+  West intervals \cite{neweywest1987} and use a moving block bootstrap
+  \cite{kunsch1989}, because overlapping cumulative returns on monthly data are
+  serially dependent and ordinary standard errors would overstate precision.
+  \item \textbf{A stability check}: we compare an earlier and a later period, and
+  test the change in the fitted coefficient directly, rather than reading two
+  separate intervals.
+\end{itemize}
+
+% ============================================================================
+\subsection{Main finding}
+\label{sec:main-finding}
+
+Over the full 2008 to 2025 sample the same-month estimate is $-1.611$ percentage
+points per one standard deviation shock, and the estimates at all three horizons
+are negative. The direction agrees with the fuel cost hypothesis, but every
+baseline ninety percent interval includes zero, so the data do not pin down the
+size or the sign. A chronological split shows the same-month relationship is
+negative before 2020 and positive afterward. The direct comparison provides
+exploratory evidence of a difference, while the later period's interval includes
+zero. The full-sample estimate is negative and imprecise.

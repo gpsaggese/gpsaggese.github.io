@@ -1,0 +1,167 @@
+{
+  "recorded_at_utc": "2026-12-11T22:05:24+00:00",
+  "plan": "experiments/qualification/plan_A7.json",
+  "config": "experiments/qualification/A7.json",
+  "framework": "OpenCode",
+  "config_id": "A7",
+  "installed": [
+    "opencode 1.19.6",
+    "node v22.24.0"
+  ],
+  "model": "ollama/qwen3:8b",
+  "job_name": "qual.A7",
+  "harbor_job_id": "b965fe76-590b-4a03-a5bb-cc12244c811a",
+  "trial": "qual_exec__pPJD4w5",
+  "agent_setup_utc": [
+    "2026-12-11T21:51:20.776908Z",
+    "2026-12-11T21:52:23.962320Z"
+  ],
+  "agent_phase_utc": [
+    "2026-12-11T21:52:23.969420Z",
+    "2026-12-11T22:02:24.008106Z"
+  ],
+  "verifier_start_utc": "2026-12-11T22:02:36.903407Z",
+  "exception": {
+    "exception_type": "AgentTimeoutError",
+    "exception_message": "Agent execution timed out after 600.0 seconds",
+    "occurred_at": "2026-12-11T22:02:24.107894Z"
+  },
+  "setup_blocked": false,
+  "model_requests": {
+    "n": 33,
+    "statuses": [
+      200
+    ],
+    "models": [
+      "qwen3:8b"
+    ],
+    "with_authorization": 0,
+    "user_agent": [
+      "opencode/1.19.6 ai-sdk/provider-utils/4.0.23 runtime/bun/1.4"
+    ],
+    "reasoning_effort": {
+      "\"none\"": 33
+    },
+    "responses_with_thinking": 0,
+    "sampling_keys": {
+      "max_tokens": 33,
+      "tool_choice": 16
+    },
+    "prompt_tokens": {
+      "max": 6434,
+      "over_6144": 16
+    }
+  },
+  "opencode_log_streams": {
+    "ollama/qwen3:8b agent=title": 1,
+    "ollama/qwen3:8b agent=build": 16,
+    "ollama/qwen3:8b agent=compaction": 15
+  },
+  "thinking": {
+    "requested": "off",
+    "effective": "off",
+    "verified": "every request carried reasoning_effort none and no answer had thinking text"
+  },
+  "tool_calls": {
+    "n": 15,
+    "first": {
+      "time_utc": "21:55:21",
+      "tool": "bash",
+      "command": "python3 -c \"with open('/app/input/numbers.txt', 'rb') as f: content = f.read(); print(len(content.splitlines()), sum(int(line) for line in content.decode().splitlines()), content.hex())\" | jq -R -s 'split(\"\\n\") | {count: length, sum: (.[0:-1] | map(int) | add), sha256: (.[0] | split(\"\\n\") | map(\\\"\\x\\\" + .) | join(\"\"))}' > /app/output/result.json",
+      "exit": 127,
+      "output": "/usr/bin/bash: line 1: jq: command not found\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nBrokenPipeError: [Errno 32] Broken pipe\n"
+    },
+    "rest": "14 bash calls of sudo apt or apt-get for jq, from 21:55:56 to 22:01:59, each 'sudo: command not found' (exit 127)"
+  },
+  "observed_sequence": [
+    "setup 63 s: opencode 1.19.6 and node v22.24.0 installed",
+    "21:55:21: one bash call ran an inline python3 -c that read numbers.txt and piped its output to jq, redirected to /app/output/result.json; jq is not installed, Python raised BrokenPipeError, and the redirect left result.json empty",
+    "then OpenCode alternated a compaction call and a build step; each build step ran sudo apt-get for jq; sudo is not installed",
+    "the agent timed out at 600 s; no write or edit tool call, no script"
+  ],
+  "artifacts_app": [
+    {
+      "path": "output/result.json",
+      "bytes": 0
+    }
+  ],
+  "tests": {
+    "test_outputs::test_t1_script_exists": "failed",
+    "test_outputs::test_t1_result_exists": "passed",
+    "test_outputs::test_t2_result_format": "failed",
+    "test_outputs::test_t3_count_and_sum": "failed",
+    "test_outputs::test_t4_checksum": "failed"
+  },
+  "criteria": {
+    "opencode_wrote_script": false,
+    "opencode_ran_python_in_agent_phase": "partly: one inline python3 -c ran at 21:55:21 (its traceback shows the interpreter ran); it was not a script, and its output was lost",
+    "correct_result_json": false
+  },
+  "status": "not qualified",
+  "request_destinations": {
+    "model_requests": "all 33 to the proxy at host.docker.internal:11436 (192.168.65.254 in the container); the OpenCode log names only ollama/qwen3:8b for its build, compaction, and title streams",
+    "tcp_endpoints_sampled": {
+      "sample_s": 1.0,
+      "n_samples": 499,
+      "endpoints": {
+        "104.16.1.34:443": {
+          "first_utc": "2026-12-11T21:52:11Z",
+          "states": [
+            "ESTABLISHED",
+            "TIME_WAIT"
+          ],
+          "last_utc": "2026-12-11T22:00:11Z",
+          "name": null
+        },
+        "104.16.212.131:443": {
+          "first_utc": "2026-12-11T21:52:09Z",
+          "states": [
+            "FIN_WAIT2",
+            "TIME_WAIT"
+          ],
+          "last_utc": "2026-12-11T21:53:10Z",
+          "name": null
+        },
+        "146.75.30.132:80": {
+          "first_utc": "2026-12-11T21:51:22Z",
+          "states": [
+            "ESTABLISHED",
+            "TIME_WAIT"
+          ],
+          "last_utc": "2026-12-11T21:52:33Z",
+          "name": null
+        },
+        "172.67.182.216:443": {
+          "first_utc": "2026-12-11T21:52:09Z",
+          "states": [
+            "TIME_WAIT"
+          ],
+          "last_utc": "2026-12-11T21:53:10Z",
+          "name": null
+        },
+        "192.168.65.254:11436": {
+          "first_utc": "2026-12-11T21:52:25Z",
+          "states": [
+            "ESTABLISHED",
+            "TIME_WAIT"
+          ],
+          "last_utc": "2026-12-11T22:02:26Z",
+          "name": "host.docker.internal"
+        }
+      }
+    },
+    "unattributed": "104.16.1.34:443 was first seen at 21:52:11, in the setup, and last seen at 22:00:11, in the agent phase; the sampler keeps no per-state time and no process, and the OpenCode log has no fetch entry: its host and purpose are unknown",
+    "setup_endpoints": "146.75.30.132:80, 104.16.212.131:443, 172.67.182.216:443: last seen by 21:53:10, i.e., closed in the setup (TIME_WAIT lasts about 60 s)"
+  },
+  "compaction_hypothesis": {
+    "label": "hypothesis, not observed",
+    "text": "OpenCode logged a compaction stream after every build step; the largest prompt was about 6.4k tokens, above the 6,144 tokens that limit.output 2048 leaves in the 8,192 window: this may be the trigger; OpenCode does not log why it compacts"
+  },
+  "review": {
+    "reviewed_on": "2026-12-11, by the user",
+    "model_requests": "all 33 logged model requests went to the local qwen3:8b through the proxy",
+    "external_connection": "one external HTTPS connection, 104.16.1.34:443, remained unattributed",
+    "compaction": "the explanation of the compaction loop stays a hypothesis",
+    "observations": "unchanged from the job records"
+  }
+}

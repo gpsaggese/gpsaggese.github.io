@@ -1,0 +1,103 @@
+{
+ "recorded_at_utc": "2026-12-16T23:36:55+00:00",
+ "plan": "experiments/exp2_eligibility/plan.json",
+ "label": "qualification jobs and infrastructure diagnostics: outside every research metric, rate, and denominator",
+ "configs": {
+  "A9": {
+   "config": "experiments/exp2_eligibility/A9.json",
+   "job": {
+    "wall_s": 88.7,
+    "agent_execution_s": 50.4,
+    "model_requests": 1,
+    "tool_calls_returned": 0,
+    "files_collected": [],
+    "qual_exec_tests": "5 of 5 failed (no submission); reward 0 by design (T1 to T4 only)"
+   },
+   "task": "experiments/exp2_eligibility/task/qual_exec_iso",
+   "model": {
+    "id": "qwen2.5-coder:7b",
+    "weights": "sha256:60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463",
+    "quantization": "Q4_K_M",
+    "parameters": "7.6B",
+    "ollama_capabilities": [
+     "completion",
+     "tools",
+     "insert"
+    ],
+    "download_bytes": 4683087561
+   },
+   "pre_job_diagnostic": "one /v1/chat/completions call with one tool, temperature 0: tool_calls null; the call came back as JSON text in content, naming the tool by its description",
+   "criteria": {
+    "C1": [
+     "demonstrated",
+     "qual.A9.requests.jsonl: 1 model request, model qwen2.5-coder:7b, status 200, through the proxy; plus /api/show"
+    ],
+    "C2": [
+     "not demonstrated",
+     "the agent created no file: Goose received no structured tool call to run"
+    ],
+    "C3": [
+     "not demonstrated",
+     "the model wrote its tool use as Python text (write(...), shell('python3 /app/solution/compute.py')) inside a plain answer; finish_reason stop, 0 tool calls; Goose ran nothing and ended after 1 request"
+    ],
+    "C4": [
+     "demonstrated",
+     "probe during the agent phase: only network agent_isolated, no gateway, mounts only the tmpfs volumes /app/solution and /app/output; host.docker.internal:11436 connected; 1.1.1.1 unreachable; example.com, github.com, pypi.org unresolved; no default route"
+    ]
+   },
+   "verdict": "not eligible: C2 and C3 not demonstrated under the tested configuration (Goose 1.61.1 ollama provider, Ollama 0.40.16 /v1/chat/completions, qwen2.5-coder:7b chat template)",
+   "fallbacks_not_taken": "qwen2.5:7b-instruct, llama3.1:8b, or a Goose tool shim: each is a new configuration that needs user approval"
+  },
+  "A8": {
+   "config": "experiments/exp2_eligibility/A8.json",
+   "job": {
+    "wall_s": 350.5,
+    "agent_execution_s": 293.3,
+    "model_requests": 3,
+    "tool_calls_returned": 2,
+    "files_collected": [
+     "/app/solution/compute.py (775 bytes)",
+     "/app/output/result.json (104 bytes)"
+    ],
+    "qual_exec_tests": "5 of 5 passed; reward 0 by design (T1 to T4 only)"
+   },
+   "task": "experiments/exp2_eligibility/task/qual_exec_iso_v2",
+   "image": {
+    "tag": "fin_ts_agents_agents:0.2.0",
+    "id": "sha256:f53ad59bfa1775bdcc47389ea690739af4fad553dd6bcfe75be0a18e13ac3049",
+    "openhands_sdk": "1.69.0",
+    "openhands_tools": "1.69.0",
+    "litellm": "1.108.32",
+    "build_attempts": [
+     "openhands-ai 1.11.0 with the legacy adapter: failed, no module openhands.core.main",
+     "openhands-sdk 1.69.0 with the SDK adapter: built"
+    ]
+   },
+   "pre_job_diagnostic": "one LiteLLM call through the record-only proxy from a 0.2.0 container: openai/qwen3:8b with reasoning_effort none returned 1 structured tool call and no thinking",
+   "criteria": {
+    "C1": [
+     "demonstrated",
+     "qual.A8.requests.jsonl: 3 model requests, all /v1/chat/completions, model qwen3:8b, status 200, through the proxy"
+    ],
+    "C2": [
+     "demonstrated",
+     "trajectory: file_editor create /app/solution/compute.py; the script that the agent ran read /app/input/numbers.txt and wrote /app/output/result.json with the right count, sum, and SHA-256 (T3 passed); the agent did not open the input file in a separate tool call"
+    ],
+    "C3": [
+     "demonstrated",
+     "trajectory: terminal tool call python3 /app/solution/compute.py, requested by the model in the agent phase; result.json appeared in /app/output"
+    ],
+    "C4": [
+     "demonstrated",
+     "probe during the agent phase: only network agent_isolated, mounts only the 2 tmpfs volumes; relay connected; 1.1.1.1 unreachable; public names unresolved; no default route"
+    ]
+   },
+   "verdict": "eligible under C1 to C4",
+   "configuration_findings": [
+    "thinking was on, not off as requested: the SDK dropped reasoning_effort",
+    "max_completion_tokens 16384 sent by the SDK",
+    "6145 prompt tokens before the task text grows, of 8192"
+   ]
+  }
+ }
+}

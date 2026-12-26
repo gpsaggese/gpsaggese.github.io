@@ -1,0 +1,13 @@
+rater,kind,n_items,n_labeled,n_correct,accuracy,p_value
+yash,natural,10,10,6,0.6,0.75390625
+yash,real,20,20,12,0.6,0.5034446716308594
+yash,synthetic,10,10,3,0.3,0.34375
+yash,all,40,40,21,0.525,0.8746293123804207
+mohan,natural,10,10,2,0.2,0.109375
+mohan,real,20,20,11,0.55,0.8238029479980469
+mohan,synthetic,10,10,5,0.5,1.0
+mohan,all,40,40,18,0.45,0.6358280026288412
+claude-haiku-5-5,natural,10,10,9,0.9,0.021484375
+claude-haiku-5-5,real,20,20,14,0.7,0.11531829833984375
+claude-haiku-5-5,synthetic,10,10,10,1.0,0.001953125
+claude-haiku-5-5,all,40,40,33,0.825,4.2277022657799534e-05

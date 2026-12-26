@@ -1,0 +1,15 @@
+\FloatBarrier
+\section{Sampler Order and the Robustness of \texorpdfstring{\Minp}{Min-p}}
+\label{sec:appendix_sampler}
+
+Part of the robustness of \minp~0.1 to temperature may follow from the order in
+which the server applies the sampling steps. If temperature is applied after
+truncation, as in the default sampler chain of llama.cpp \citep{llamacpp}, the
+set of tokens kept by \minp~0.1 does not depend on the temperature, and a high
+temperature can only flatten the distribution within that set. Under this
+order, \topp~0.9 keeps a set that can contain many low-probability tokens,
+which a high temperature then promotes. If temperature is applied first, the
+set kept by \minp grows with the temperature. The runner used by
+Ollama~0.40.21 for these runs was not recorded, so the result is stated for
+the server as it was configured.
+

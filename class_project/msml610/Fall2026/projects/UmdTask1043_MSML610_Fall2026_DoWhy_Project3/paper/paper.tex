@@ -1,0 +1,54 @@
+% Use the shared course style when the course checkout provides it.
+\IfFileExists{papers/template/style.tex}{%
+  \input{papers/template/style.tex}%
+}{%
+  \input{paper/style.tex}%
+}
+
+\definecolor{nodeblue}{rgb}{0.14, 0.40, 0.70}
+\definecolor{firebrick}{rgb}{0.70, 0.13, 0.13}
+
+\hypersetup{colorlinks=true, linkcolor=nodeblue, citecolor=nodeblue, urlcolor=nodeblue}
+
+\begin{document}
+  \title{Oil Supply News Shocks and U.S. Airline Stock Returns: A DoWhy Case Study}
+
+  \author{Haneesh Kilaru}
+  \author{Anuj Kittur}
+  \author{Manish Patil}
+
+  \date{\today}
+
+  \begin{abstract}
+    We estimate how an equal-weight portfolio of Delta, United, and Southwest
+    responds to unexpected news of tighter oil supply. We use K\"anzig's
+    monthly oil supply news shock and airline returns from January 2008
+    through December 2025. We state the identifying assumptions in DoWhy and
+    use Newey--West intervals and a moving-block bootstrap to account for
+    dependence across months. In the frozen Tiingo sample, the same-month
+    estimate is $-1.611$ percentage points per standard deviation of the shock
+    (90\% interval $[-3.239,\ 0.018]$). All three full-sample estimates are
+    negative, and all baseline intervals include zero. The Yahoo Finance
+    replication gives a similar same-month estimate of $-1.61$ percentage
+    points. An exploratory comparison shows a weaker and less precise
+    same-month relationship after 2019. The estimates are consistent with the
+    fuel-cost hypothesis, but the evidence does not establish a stable
+    negative response across periods.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  % Keep heading spacing consistent on pages with large figures and tables.
+  \raggedbottom
+  \input{paper/build/01_introduction.tex}
+  \input{paper/build/02_data.tex}
+  \input{paper/build/03_method.tex}
+  \input{paper/build/04_results.tex}
+  \input{paper/build/05_discussion.tex}
+  \input{paper/build/06_conclusion.tex}
+
+  \input{paper/reference.tex}
+\end{document}

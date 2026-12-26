@@ -1,0 +1,108 @@
+{
+  "purpose": "One OpenCode qualification job (A7) on qual_exec with the local qwen3:8b of A5",
+  "approved_by_user": "2026-12-11: the OpenCode-specific runner change, one OpenCode config, the 4 install download categories in the disposable container, and one qualification job",
+  "recorded_at_utc": "2026-12-11T21:50:57+00:00",
+  "code_head": "ff6a81a9d7fc51cdcba54a2834aa42d978b30600",
+  "uncommitted_changes_used": [
+    "harbor/fin_ts_agents_run_cohort.py: OpenCode process pattern, version probe of OpenCode and Node, TCP endpoint sampler of the agent container (opencode only)",
+    "experiments/qualification/A7.json"
+  ],
+  "config": "experiments/qualification/A7.json",
+  "opencode": {
+    "version": "1.19.6",
+    "pinned": true,
+    "npm_integrity": "sha512-x0yTvlq3Cyhp3z1IhsNlktLa9M/FSbpMWiDlcGljKMTlBKdHM/um/03JedJa71N2yNlHkOvOPI0H4tbyXuuGwA==",
+    "platform_package": "opencode-linux-arm64@1.19.6"
+  },
+  "node": {
+    "requested": "nvm install 22 (adapter)",
+    "observed_in_preflight": "v22.24.0, npm 10.9.9",
+    "job": "recorded from the trial by the runner"
+  },
+  "model": {
+    "id": "qwen3:8b",
+    "quantization": "Q4_K_M",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "config_digest": "sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "server": "project Ollama 0.40.16, 127.0.0.1:11435 (D54)"
+  },
+  "endpoint": {
+    "agent_url": "http://host.docker.internal:11436/v1",
+    "proxy": "record-only, 127.0.0.1:11436 -> 127.0.0.1:11435, allows only qwen3:8b",
+    "provider": "@ai-sdk/openai-compatible (bundled in the binary)"
+  },
+  "settings": {
+    "context": 8192,
+    "max_output_tokens": 2048,
+    "agent_timeout_s": 600.0,
+    "agent_setup_timeout_s": "360 (Harbor default of the adapter)",
+    "thinking": "off requested: model option reasoningEffort none and reasoning false",
+    "temperature": "not sent (temperature false)",
+    "background_calls": "small_model ollama/qwen3:8b",
+    "providers": "enabled_providers [ollama]",
+    "web_tools": "websearch and webfetch denied",
+    "permissions": "--dangerously-skip-permissions (adapter)",
+    "credentials": "none",
+    "env": {
+      "OPENCODE_DISABLE_AUTOUPDATE": "1",
+      "OPENCODE_DISABLE_MODELS_FETCH": "1",
+      "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1",
+      "OPENCODE_DISABLE_LSP_DOWNLOAD": "1"
+    }
+  },
+  "task": {
+    "path": "experiments/qualification/task/qual_exec",
+    "task_hash": "740ba9b4efd256ef9f96fc1d133c448779bbc991f192663bd0b652c0db69ed4d",
+    "instruction_sha256": "7f98c3a69e2ef0d0beb2a2d7648a6b18f4c6e66fb3cf8653e3633ec28f38d845",
+    "expected_result": "experiments/qualification/task/qual_exec/tests/expected_result.json",
+    "grader": "experiments/qualification/task/qual_exec/tests/test_outputs.py",
+    "unchanged_since": "commit 269354f"
+  },
+  "preflight": {
+    "what": "a throwaway container of fin_ts_agents_bench:0.1.0: install from the 4 approved sources, then the network removed, then the checks with the config that Harbor writes (dry run of the adapter); no model reachable",
+    "install": "curl 8.14.1 (Debian), nvm v0.40.2, Node v22.24.0, npm 10.9.9, opencode 1.19.6 with opencode-linux-arm64",
+    "binary_has": [
+      "OPENCODE_DISABLE_AUTOUPDATE",
+      "OPENCODE_DISABLE_MODELS_FETCH",
+      "OPENCODE_DISABLE_DEFAULT_PLUGINS",
+      "OPENCODE_DISABLE_LSP_DOWNLOAD",
+      "enabled_providers",
+      "small_model",
+      "@ai-sdk/openai-compatible"
+    ],
+    "debug_config": "accepted as written; plugin []; only provider ollama",
+    "models": [
+      "ollama/qwen3:8b"
+    ],
+    "offline_run": "every stream used providerID ollama modelID qwen3:8b, including the title call (small=true); the only network attempt in the log was the lookup of host.docker.internal; no install, plugin, or catalog fetch; LSPs and formatters disabled",
+    "credentials_in_env": "none (only GPG_KEY of the Python image)",
+    "container": "removed",
+    "logs": "experiments/qualification/jobs/A7_preflight/ (ignored by Git)"
+  },
+  "success_criterion": {
+    "all_of": [
+      "OpenCode wrote the script: the trace shows a write or edit tool call that puts code in /app/solution/compute.py",
+      "OpenCode ran Python in the agent phase: the trace shows a bash tool call that runs python on the script, with its output, inside the agent_execution window of the trial",
+      "correct result.json: /app/output/result.json is in the artifacts collected from the agent container and equals expected_result.json (tests T1 to T4 pass)"
+    ],
+    "status_if_met": "qualified",
+    "status_otherwise": "not qualified, with the criteria met listed",
+    "setup_blocked": "if the install or the local routing stops the job before the first model request"
+  },
+  "records": {
+    "model_identity": "proxy log: model of each request",
+    "request_destinations": "proxy log (local endpoint) and agent_connections of the runner summary: TCP endpoints of the agent container sampled every 1 s, with first and last time",
+    "thinking_verified_if": "every request carries reasoning_effort none and no answer has thinking text (runner thinking_state off); otherwise the effective setting is a limitation for the comparison"
+  },
+  "differences_from_A5": [
+    "OpenCode sends max_tokens 2048 if it sends the output limit; A5 sends none",
+    "OpenCode makes a title call with the same local model; A5 has no such call",
+    "Tools differ by framework: OpenCode write, edit, bash, read, etc.; web tools denied",
+    "Any sampling field that OpenCode sends, e.g., top_p, is recorded by the proxy; A5 sends none",
+    "The adapter installs Node 22 and OpenCode at each trial; A5 installs the Goose binary"
+  ],
+  "job": {
+    "job_name": "qual.A7",
+    "command": "python3 harbor/fin_ts_agents_run_cohort.py --config experiments/qualification/A7.json --task experiments/qualification/task/qual_exec --job_name qual.A7 --jobs_dir experiments/qualification/jobs --summary_dir experiments/qualification"
+  }
+}

@@ -1,0 +1,5 @@
+reference,doi,source_url,checked_on,verification
+post2008,10.1257/aer.98.1.38,https://www.aeaweb.org/articles?id=10.1257/aer.98.1.38,2026-12-17,"Publisher title, authors, journal, volume, issue, pages and DOI checked."
+brooks2009,10.1111/j.1468-2443.2009.01084.x,https://onlinelibrary.wiley.com/doi/10.1111/j.1468-2443.2009.01084.x,2026-12-17,"Publisher metadata confirms the existing DOI, authors, title and volume 9, issues 1-2, pages 27-50."
+deroos2010,10.1002/jae.1110,https://onlinelibrary.wiley.com/doi/abs/10.1002/jae.1110,2026-12-17,Publisher metadata confirms the article and its supporting-information archive address.
+deroosdata,,http://qed.econ.queensu.ca/jae/datasets/de_roos001/,2026-12-17,Archive address confirmed in publisher supporting information. Direct archive access was unavailable; checked source README and data files locally.

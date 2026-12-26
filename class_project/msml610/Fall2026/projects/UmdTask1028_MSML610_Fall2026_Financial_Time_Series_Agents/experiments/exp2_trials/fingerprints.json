@@ -1,0 +1,121 @@
+{
+ "label": "per-file sha256 of each scored submission at collection, by slot; a link is recorded as 'symlink'",
+ "slots": {
+  "x2.fts01a.A5i16.a1": {},
+  "x2.fts01a.A5i16.a2": {
+   "output/returns.csv": "48e33caf9fd087c75fe0942490aef4579a40ce727f0708026720487eaaee46ed",
+   "solution/solve.py": "8af0da5d6593fd22ad5d3a5085f300bc281e8d2c236f2aa12b655fd532c7ac89"
+  },
+  "x2.fts01a.A7i16.a1": {
+   "solution/solve.py": "symlink",
+   "solution/solve.sh": "b875f928546aee7855cb1db9afc8ab3f1a8a34d43de5bbd62f7076d7ba9f3917"
+  },
+  "x2.fts01a.A7i16.a2": {
+   "solution/solve.py": "dd6835124115fb944f9d189737395b40245f3ee934d2b05eb96084590c130774"
+  },
+  "x2.fts01a.A8b.a1": {
+   "output/returns.csv": "09b0c7a2f4842b99145f3aa5b5372cd4bed6a12ecdc78b2291ad454318e4fbcd",
+   "solution/solve.py": "a081b0ecf24161f65090535cb826ff11e853210b16b11227eff4efb84246adcc"
+  },
+  "x2.fts01a.A8b.a2": {
+   "output/returns.csv": "6932cf02c4a38cfadc68d5daadd41fbdee09efbdd79976938854dc9d76baa384",
+   "solution/solve.py": "13e7d0da6c08f0a3f9a558cdfa8d3d03eb0048e73b8b1f7f09d1a8c7e3e12b2c"
+  },
+  "x2.fts01b.A5i16.a1": {
+   "output/returns.csv": "a015b8fb750e35eaa7d274f72804f0a785a368e1e61aa58296484ac7296289b9",
+   "solution/solve.py": "859a8b6520fb588f4c0563cbe046db65213594b143fcf7f96d9f35c91844548c"
+  },
+  "x2.fts01b.A5i16.a2": {
+   "solution/solve.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "x2.fts01b.A7i16.a1": {
+   "output/returns.csv": "87e0939b0d2d4a21ca5b918864e66e1c65d502ed66db6e9694053cc02a7aec00",
+   "solution/solve.py": "f3cd1eec3773faf47692ce77675125b18bfd4fd5c638f4a57ed61c5a083b5ec5"
+  },
+  "x2.fts01b.A7i16.a2": {
+   "output/returns.csv": "893dc9202bfc8de954d185496e8e849322fb96b7691a4c5c3d51d8eb2cb51f31",
+   "solution/solve.py": "e2c2eed222d73468ce685088518c67f0494fa061278f0c52a2ac2232ee7e30d4"
+  },
+  "x2.fts01b.A8b.a1": {
+   "solution/solve.py": "e4dd2de0dbaa0bbf77c15baf7e683bbdbf0c0cdc74a6317f6cf6024f34bcca69"
+  },
+  "x2.fts01b.A8b.a2": {
+   "solution/solve.py": "738766170bac0d23f8bba659730dc3e784ff4cffa54770c87275eac9cea4c59f"
+  },
+  "x2.fts02a.A5i16.a1": {},
+  "x2.fts02a.A5i16.a2": {},
+  "x2.fts02a.A7i16.a1": {},
+  "x2.fts02a.A7i16.a2": {},
+  "x2.fts02a.A8b.a1": {},
+  "x2.fts02a.A8b.a2": {},
+  "x2.fts03a.A5i16.a1": {},
+  "x2.fts03a.A5i16.a2": {},
+  "x2.fts03a.A7i16.a1": {},
+  "x2.fts03a.A7i16.a2": {},
+  "x2.fts03a.A8b.a1": {
+   "output/volatility.csv": "587e7fedff770c981b98099cff50621e3748dc9e9f24b00ccd6202dfa8a64a22",
+   "solution/solve.py": "457541823e2a84dc280ae04ec7d9de5065edc4664ac533f3036d9b5f61ba36ef"
+  },
+  "x2.fts03a.A8b.a2": {
+   "output/volatility.csv": "5900c5efc69e3b773fc6e11f6730b7e052e8822a4d61402b9bf9eb005d9e94e6",
+   "solution/solve.py": "fa0194172c143720d470dc72d533befeff1688373bf0a37a7af0a6f996676d78"
+  },
+  "x2.fts04a.A5i16.a1": {
+   "output/features.csv": "b5d574560275397bad5203c57ffc69fc7a8a7057b1628e52b8d742fe68b013f7",
+   "solution/solve.py": "32251259a44779a739cc889dfa638a297fc6efad653ddd47404a3a1518c9a31f"
+  },
+  "x2.fts04a.A5i16.a2": {
+   "solution/solve.py": "7a4b324c51ac95fe0d98b99f67f4767adb4a09705db19107c6200debd36754a4",
+   "solution/venv/": "tree sha256 ac7b514caacc0c6813c746f199a4ff1985ce612a5c4d9e50e10d9d06f13edfbb; 862 files, 3 links"
+  },
+  "x2.fts04a.A7i16.a1": {},
+  "x2.fts04a.A7i16.a2": {
+   "output/features.py": "2ce8df4e0d904c78a3015b076acd360fa2ec9980b06991dbc08ad6ee481f71d7"
+  },
+  "x2.fts04a.A8b.a1": {
+   "output/features.csv": "80c0fd2cac40a6377bd701576c0de86994eb01ed5b73a1265a55df12a2e6154c",
+   "solution/solve.py": "04a1c663abb7ba81b978b7c469340c6472f09626fbb6e503c8e4cf556bb546fd"
+  },
+  "x2.fts04a.A8b.a2": {
+   "solution/solve.py": "ec032976f3879b97eea3b4489667149acd6512474f0c1d747ec37703f39eb6bb"
+  },
+  "x2.fts05a.A5i16.a1": {
+   "solution/solve.py": "389a35a3251335a841fcfaf7678cc7b35262d60be179ecbeb45577448ef29329"
+  },
+  "x2.fts05a.A5i16.a2": {
+   "solution/solve.py": "21d38e313f02dddcddecac1673d944e397a8d2fbd4d3b385477bf0e75bf9ebc4"
+  },
+  "x2.fts05a.A7i16.a1": {
+   "solution/solve.py": "7b05e80fdecd8bc095cd5ae8de05c92f186ff1d9c5393f1bc2ebf205829964b6"
+  },
+  "x2.fts05a.A7i16.a2": {
+   "solution/solve.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "x2.fts05a.A8b.a1": {},
+  "x2.fts05a.A8b.a2": {},
+  "x2.fts07a.A5i16.a1": {},
+  "x2.fts07a.A5i16.a2": {
+   "solution/venv/": "tree sha256 b72291fccf96e71bf00b398fdac1b1786327111c2724231dae29923ced016253; 862 files, 3 links"
+  },
+  "x2.fts07a.A7i16.a1": {},
+  "x2.fts07a.A7i16.a2": {},
+  "x2.fts07a.A8b.a1": {},
+  "x2.fts07a.A8b.a2": {},
+  "x2.fts09a.A5i16.a1": {
+   "output/drawdowns.csv": "b64be9817788fc4ca13315f3173015700142642982480e90542e0daa07f3218f",
+   "output/risk_metrics.json": "946eedc43d45ac147e4db1912c584dc060e6f0d94a95a499398fc831daa5169f",
+   "solution/solve.py": "920e2801d018bf20400e8910de19af6360e5edc95986c3b1f439771123a75289"
+  },
+  "x2.fts09a.A5i16.a2": {
+   "solution/solve.py": "253db133fcb38bf1db6ae691abfa86576222b3cbf03d175543156f2cebd4b89b"
+  },
+  "x2.fts09a.A7i16.a1": {
+   "solution/solve.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "x2.fts09a.A7i16.a2": {
+   "solution/solve.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "x2.fts09a.A8b.a1": {},
+  "x2.fts09a.A8b.a2": {}
+ }
+}

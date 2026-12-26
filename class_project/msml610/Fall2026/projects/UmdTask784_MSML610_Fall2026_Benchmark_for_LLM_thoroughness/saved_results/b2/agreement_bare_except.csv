@@ -1,0 +1,4 @@
+rater_1,rater_2,n,agreement,kappa
+yash,mohan,40,0.475,-0.08247422680412379
+yash,claude-haiku-5-5,40,0.45,-0.060240963855421575
+mohan,claude-haiku-5-5,40,0.475,0.0

@@ -1,0 +1,39 @@
+% ##############################################################################
+\section{Related Work}
+\label{sec:related}
+
+The four benchmarks in the unified table evaluate different tasks:
+
+\begin{itemize}
+  \item \textbf{SWE-bench} \cite{jimenez2024swebench}: 2,294 software
+    engineering problems drawn from real GitHub issues and pull requests in 12
+    Python repositories; the agent edits the codebase to resolve the issue,
+    and the score is the fraction of issues resolved.
+  \item \textbf{GAIA} \cite{mialon2023gaia}: 466 real-world questions that
+    require reasoning, handling of several modalities, web browsing and tool
+    use; the answers to 300 of them are withheld to power the leaderboard.
+  \item \textbf{MLE-bench} \cite{chan2024mlebench}: 75 machine learning
+    engineering competitions from Kaggle, with human baselines from the public
+    Kaggle leaderboards; the leaderboard reports the fraction of competitions
+    in which the agent reaches at least a medal \cite{data_mlebench}.
+  \item \textbf{DSBench} \cite{jing2024dsbench}: 466 data analysis tasks from the
+    ModelOff financial modeling competitions and 74 data modeling tasks from
+    Kaggle competitions; analysis is
+    scored by accuracy and modeling by the Relative Performance Gap (RPG).
+\end{itemize}
+
+Five more benchmarks target data science directly and enter the taxonomy of
+Section~\ref{sec:data_taxonomy}, but not the unified table:
+
+\begin{itemize}
+  \item \textbf{DA-Code} \cite{huang2024dacode}: agent data science code
+    generation.
+  \item \textbf{DataSciBench} \cite{zhang2025datascibench}: a large language
+    model (LLM) agent benchmark for data science.
+  \item \textbf{DABstep} \cite{egg2025dabstep}: multi-step reasoning for data
+    agents.
+  \item \textbf{InsightBench} \cite{sahu2025insightbench}: multi-step insight
+    generation for business analytics agents.
+  \item \textbf{BLADE} \cite{gu2024blade}: language model agents for
+    data-driven science.
+\end{itemize}

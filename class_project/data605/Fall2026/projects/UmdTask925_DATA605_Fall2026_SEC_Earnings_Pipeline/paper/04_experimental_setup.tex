@@ -1,0 +1,56 @@
+% ############################################################################
+\section{Experimental Setup}
+\label{sec:experimental-setup}
+
+\subsection{Dataset and chronological split}
+\label{subsec:dataset-split}
+
+The final event dataset contains 890 observations and 18 engineered feature
+columns. It covers 30 companies and spans January 14, 2020 through
+November 19, 2026. The chronological holdout split is performed on sorted
+unique filing dates. The first 80\% of unique dates are assigned to training
+and the remaining dates to testing, with events sharing a filing date kept
+in the same partition.
+
+The resulting primary split contains 729 training observations and 161
+test observations. The training period runs from January 14, 2020 through
+August 7, 2025. The test period runs from August 13, 2025 through
+November 19, 2026. All preprocessing and model fitting are performed
+within the training workflow; the test partition is reserved for final
+performance evaluation.
+
+\subsection{Evaluation metrics}
+\label{subsec:metrics}
+
+The models are evaluated using mean absolute error (MAE), root mean squared
+error (RMSE), and the coefficient of determination (\(R^2\)). MAE is the
+average absolute prediction error and is directly interpretable in the
+units of the target. RMSE penalizes larger errors more strongly. The
+coefficient of determination summarizes the fraction of test-target
+variation accounted for relative to a constant-mean reference, and can
+be negative when predictions perform worse than that reference under its
+usual definition.
+
+\subsection{Supplementary timing comparison}
+\label{subsec:timing-comparison}
+
+A separate comparison examines the contribution of the announcement-period
+feature. This analysis excludes the six during-market announcements and
+uses a common split of 724 training and 160 test observations for both
+feature configurations. The two configurations differ only in whether
+\texttt{market\_period} is included. Because this comparison uses a
+different subset and split from the primary experiment, these results are
+reported separately and should not be treated as the primary test
+metrics.
+
+\subsection{Feature importance and error analysis}
+\label{subsec:error-analysis}
+
+Permutation importance is determined on the test partition using 30
+repetitions and a fixed random seed. The scoring measure is negative MAE.
+For each feature, its values are shuffled and the resulting change in
+predictive performance is measured.
+
+The error analysis also groups test observations by announcement period
+and by quartile of the observed reaction magnitude. These summaries identify 
+settings in which prediction errors are comparatively large.

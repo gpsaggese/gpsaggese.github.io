@@ -1,0 +1,130 @@
+% Prepared following `.claude/skills/paper.write_draft/SKILL.md` (course workflow, ChatGPT-assisted draft).
+% ############################################################################
+% ############################################################################
+\section{Related Work}
+\label{sec:related_work}
+
+A financial analysis can yield a correct number and still fail when another
+analyst runs the submitted program on a different price series. The distinction
+matters when interpreting a benchmark score. An incorrect return, a column
+that a downstream reader cannot parse, and a missing program can all produce
+the same binary outcome. Each supports a different conclusion about what the
+agent could compute.
+
+% ============================================================================
+% ============================================================================
+\subsection{From answers to executable analyses}
+\label{sec:rw_executable}
+
+InfiAgent-DABench uses 257 questions based on 52 CSV files. Its answer
+format enables automatic grading of data analysis questions~\cite{hu2024}.
+DSBench expands the evaluation to 466 analysis tasks and 74 modeling
+tasks~\cite{jing2024}. MLE-bench uses 75 Kaggle competitions and evaluates
+agent performance against human leaderboard results~\cite{chan2024}.
+These benchmarks illustrate why the unit of evaluation matters. The
+correctness of an answer and the competitiveness of a fitted model describe
+different aspects of an agent's work.
+
+ScienceAgentBench asks agents to deliver a self-contained Python program
+and evaluates the program and its execution results~\cite{chen2024}.
+TimeSeriesGym applies this broader view to time series. It evaluates
+artifacts including code, submission files and models, and covers skills
+such as data handling and code translation~\cite{cai2025}. These studies
+provide a useful precedent for examining a saved program alongside its
+outputs. The two can disagree if an agent generates a file and then edits
+its program without running it again.
+
+% ============================================================================
+% ============================================================================
+\subsection{Financial analysis and the timing of information}
+\label{sec:rw_finance}
+
+FinQA evaluates numerical reasoning over financial reports~\cite{chen2021}.
+FinDABench extends the range of skills to include financial calculations,
+interpretation of unusual reports and technical analysis tasks~\cite{liu2024}.
+The Finance Agent Benchmark evaluates research questions that require
+information from corporate filings~\cite{bigeard2025}. FinToolBench
+examines how agents select and execute financial tools~\cite{lu2026}.
+BigFinanceBench evaluates the derivation of an answer through weighted
+criteria, allowing errors to be located within an analyst's
+workflow~\cite{wang2026}.
+
+For a price series, the time when a value becomes available determines
+whether it can enter a calculation. A feature intended for use at the
+previous close must remain unchanged when today's price changes.
+Kapoor and Narayanan describe how leakage can inflate reported model
+performance~\cite{kapoor2023}. Rechtor\'{i}k and colleagues examine how
+access to Python affects agents' reasoning about time series~\cite{rechtorik2026}.
+In the present study, the submitted program makes a timing rule directly
+testable. The verifier changes selected observations and checks whether
+earlier features or predictions change. A missing program makes that
+particular check unavailable.
+
+% ============================================================================
+% ============================================================================
+\subsection{Repeated attempts and diagnostic coverage}
+\label{sec:rw_reliability}
+
+EvalPlus shows how additional test inputs can expose faults that a smaller
+test suite misses~\cite{liu2023}. A separate question concerns the agent
+that generates the code. In $\tau$-bench, Yao and colleagues evaluate
+reliability across repeated interactions through a measure of success on
+every trial~\cite{yao2024}. Applying this distinction to financial analysis
+requires separating two procedures. Running a saved submission again tests
+grading agreement. Asking the agent to solve the task again tests whether
+it can repeat a successful result. Two unsuccessful attempts agree on the
+outcome but provide no example of repeated success.
+
+% ============================================================================
+% ============================================================================
+\subsection{Contribution and scope}
+\label{sec:rw_scope}
+
+The question addressed here is how much evidence of financial correctness
+survives when an agent fails to deliver a complete analysis. Consider a
+returns file with an extra price column. A diagnostic reader may still
+compare its returns by date, even though the file fails the required
+file layout. An empty file offers no such opportunity. Counting both cases as
+incorrect calculations would attribute a mathematical error to a trial
+with no observable calculation. Reporting accuracy only on readable
+values would conceal how often the agent produced nothing assessable.
+
+The benchmark therefore reports strict task success alongside the number
+of trials that contributed comparable values and the fraction of those
+values within tolerance. It also tests time ordering on eligible submissions
+and distinguishes repeated success from agreement on saved grades.
+The comparison covers three frameworks using one shared language model
+on eight synthetic tasks. This design supports claims about the observed
+submissions. It cannot identify how the same agents would perform on
+historical prices or with a different model.
+
+Table~\ref{tab:prior_work} summarizes the design choices most relevant to
+this study. Each comparison concerns what is measured. Published success
+rates use different tasks, models and evaluation conditions.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \caption{Selected benchmarks and their relevance to financial time series
+  evaluation. The middle column highlights one aspect of each design.}
+  \label{tab:prior_work}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{@{}p{.27\linewidth}p{.29\linewidth}p{.34\linewidth}@{}}
+    \midrule
+    \textbf{Benchmark} & \textbf{Evaluation focus} & \textbf{Question in this study} \\
+    \midrule
+    InfiAgent-DABench~\cite{hu2024} & Structured answers to data questions &
+    Can a downstream reader parse the files? \\
+    ScienceAgentBench~\cite{chen2024} & Python programs and their execution &
+    Does the final script run on another input? \\
+    TimeSeriesGym~\cite{cai2025} & Multiple time series artifacts &
+    Do the script and delivered outputs meet separate requirements? \\
+    BigFinanceBench~\cite{wang2026} & Individual steps in financial research &
+    Which failures are recorded, and what remains testable? \\
+    $\tau$-bench~\cite{yao2024} & Reliability across repeated trials &
+    Does the same framework succeed on both attempts? \\
+    \midrule
+  \end{tabular}
+\end{table}
+\end{samepage}

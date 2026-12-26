@@ -1,0 +1,997 @@
+{
+  "summary": "Fresh private instances of FTS-01A, FTS-01B, and FTS-02A, built with the isolated environment of Goose A5i and OpenCode A7i, each run once in Harbor 0.27.0 with the Oracle agent on its reference and on its established wrong solution, through harbor/fin_ts_agents_run_capped.py. Every observation matches the prediction recorded in plan.json before the run. Model-free validation: no model, no agent, outside every research metric, rate, and denominator.",
+  "private_material": "The private seed, data, expected outputs, bundles, job dirs, runtime captures, and logs stay in <PRIVATE> = ~/.local/share/fin_ts_agents/followup_private/ (mode 700), outside the repo; this file holds no data value, and the T6 first lines replace each quoted value with <value>",
+  "plan_recorded_at_utc": "2026-12-14T03:03:28Z",
+  "run_window_utc": "2026-12-14T03:03:37Z to 03:05:16Z",
+  "data": "private seed; fin_ts_agents_generate_data.py --case_id FTS-01A --case_id FTS-01B --case_id FTS-02A --master_seed_file into the private data dir that holds FTS-03A to FTS-05A (data_version a985ce91db08), then fin_ts_agents_make_expected.py on the same 3 cases: 0 problems; make_expected --check: 0 problems; generate_data --check on all 6 cases: 0 problems; every FTS-03A to FTS-05A data file byte-identical before and after",
+  "differs_from_published_pilot": "every prices.csv differs from the published one: at most 1 close per file is equal, and FTS-01B has another row order and FTS-02A other missing sessions; the dates, the calendar, and params.json are set by the spec and are the same; the instruction, the verifier, the grading library, the contract, and the tolerances of each bundle are byte-identical to the published pilot bundle",
+  "reference_vs_independent_check": {
+    "FTS-01A": "largest gap 1.11e-16 (visible simple_return), smallest margin 13068",
+    "FTS-01B": "largest gap 2.50e-16 (hidden_1 simple_return), smallest margin 6434",
+    "FTS-02A": "largest gap 2.36e-16 (visible single_session_return), smallest margin 6220",
+    "rule": "every tolerance at least 100 times the gap (D31): holds"
+  },
+  "bundles": {
+    "FTS-01A": {
+      "task": "fts-01a",
+      "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+      "negative_task": "fts-01a-neg-first-row-zero",
+      "negative_task_hash": "85775f431885a1926bba74faa549a24db477cdc4e7dc112217e5fbf23fb72241"
+    },
+    "FTS-01B": {
+      "task": "fts-01b",
+      "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+      "negative_task": "fts-01b-neg-cumsum",
+      "negative_task_hash": "6f309deffff3aadeabe5c9c26d285548862bf0288e4ad2d1279b763840148aa7"
+    },
+    "FTS-02A": {
+      "task": "fts-02a",
+      "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+      "negative_task": "fts-02a-neg-forward-filled",
+      "negative_task_hash": "962e8ad43d9c9a61a8a62b2108d5415d006ada7ca6b6b3d626dacbb30db011cd"
+    }
+  },
+  "bundle_checks": "each bundle: environment/Dockerfile and docker-compose.yaml byte-identical to net_check; task.toml [agent], [verifier], [environment] equal to net_check; environment/app holds only check_format.py, contract.json, and the visible input; the reference solve.py is the case reference and the negative solve.py the named negative; each negative bundle differs from its reference bundle only in solution/solve.py and the scratch_solution label of task.toml; against the published pilot bundle, only the 2 environment files, the price inputs, and the expected outputs differ; the bundles fts-03a, fts-04a, fts-05a and their negatives keep their hashes; a rebuild of all 6 bundles into a scratch dir gives the same 6 task hashes and byte-identical files",
+  "isolation_environment": {
+    "files": "environment/Dockerfile sha256 d53c3c4c33f082248cbcfb00274a6badb8f28119a441f93a9b2daf60d41397a0 and docker-compose.yaml sha256 514bfda4134ee9d986a685574ac127ee5ee46683bc47160de60893075c94de55, byte-identical to experiments/followup_isolation/task/net_check/environment/; task.toml [agent], [verifier], [environment] equal to net_check",
+    "images": {
+      "fin_ts_agents_agents:0.1.0": "sha256:64eb45c841ddb240f81b4d4d8690bddb1ab5cb13c4a1c9b92c22fc59548afd55",
+      "fin_ts_agents_model_relay:0.1.0": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e"
+    },
+    "validated_for": "Goose A5i and OpenCode A7i (experiments/followup_isolation/)"
+  },
+  "jobs": {
+    "fts01a.fz.oracle": {
+      "task": "fts-01a",
+      "predicted": {
+        "reward": 1,
+        "tests": "9/9",
+        "failed": []
+      },
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "686381f2-6c37-4f4e-a066-76a51424a3c1",
+        "trial_exception": null,
+        "reward": {
+          "reward": 1,
+          "t1": 1,
+          "t2": 1,
+          "t3": 1,
+          "t4": 1,
+          "t5": 1,
+          "t6": 1
+        },
+        "tests": "9/9 passed",
+        "outcomes": [
+          "passed"
+        ],
+        "failed": [],
+        "failed_tests": [],
+        "t6": {
+          "test_t6_first_row_empty_and_kept[visible]": "passed",
+          "test_t6_first_row_empty_and_kept[hidden_1]": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T03:03:43.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-01a__t9kz4ku__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-01a__t9kz4ku__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-01a__t9kz4ku__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-01a__t9kz4ku__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-01a__t9kz4ku__env_solution:/app/solution:rw",
+            "fts-01a__t9kz4ku__env_output:/app/output:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-01a__t9kz4ku__env_agent_isolated": [
+              "fts-01a__t9kz4ku__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-01a__t9kz4ku__env_relay_egress": [
+              "fts-01a__t9kz4ku__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-01a__t9kz4ku__env_agent_isolated": true,
+            "fts-01a__t9kz4ku__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000014AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.20.0.2"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "checks": {
+        "finished_without_exception": true,
+        "reward_as_predicted": true,
+        "tests_as_predicted": true
+      },
+      "as_predicted": true
+    },
+    "fts01a.fz.neg_first_row_zero": {
+      "task": "fts-01a-neg-first-row-zero",
+      "predicted": {
+        "reward": 0,
+        "tests": "5/9",
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_tests": [
+          "test_outputs::test_t3_outputs_match_expected",
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+          "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]"
+        ],
+        "labels": "every failure counted",
+        "intended_test": "test_t6_first_row_empty_and_kept"
+      },
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "36846d0f-1577-4311-b7cd-f2b6a34fb7cf",
+        "trial_exception": null,
+        "reward": {
+          "reward": 0,
+          "t1": 1,
+          "t2": 1,
+          "t3": 0,
+          "t4": 1,
+          "t5": 0,
+          "t6": 0
+        },
+        "tests": "5/9 passed",
+        "outcomes": [
+          "failed",
+          "passed"
+        ],
+        "failed": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_tests": [
+          {
+            "name": "test_outputs::test_t3_outputs_match_expected",
+            "uncounted_prefix": false,
+            "n_mismatches": 1,
+            "kinds": [
+              "empty"
+            ],
+            "shown_kinds": [
+              "empty"
+            ],
+            "shown_columns": [
+              "simple_return"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+            "uncounted_prefix": false,
+            "n_mismatches": 1,
+            "kinds": [
+              "empty"
+            ],
+            "shown_kinds": [
+              "empty"
+            ],
+            "shown_columns": [
+              "simple_return"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t6_first_row_empty_and_kept[visible]",
+            "uncounted_prefix": false,
+            "first_line": "The return of the first session '<value>' is undefined and must be an empty field, not '<value>'"
+          },
+          {
+            "name": "test_outputs::test_t6_first_row_empty_and_kept[hidden_1]",
+            "uncounted_prefix": false,
+            "first_line": "The return of the first session '<value>' is undefined and must be an empty field, not '<value>'"
+          }
+        ],
+        "t6": {
+          "test_t6_first_row_empty_and_kept[visible]": "failed",
+          "test_t6_first_row_empty_and_kept[hidden_1]": "failed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T03:04:07.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-01a-neg-first-row-zero__ctqd9uk__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-01a-neg-first-row-zero__ctqd9uk__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-01a-neg-first-row-zero__ctqd9uk__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_solution:/app/solution:rw",
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_output:/app/output:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_agent_isolated": [
+              "fts-01a-neg-first-row-zero__ctqd9uk__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_relay_egress": [
+              "fts-01a-neg-first-row-zero__ctqd9uk__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_agent_isolated": true,
+            "fts-01a-neg-first-row-zero__ctqd9uk__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000014AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.20.0.3"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "checks": {
+        "finished_without_exception": true,
+        "reward_as_predicted": true,
+        "tests_as_predicted": true,
+        "failed_group_tags_as_predicted": true,
+        "failed_tests_as_predicted": true,
+        "every_failure_counted": true,
+        "intended_test_fails_on_every_variant": true
+      },
+      "as_predicted": true
+    },
+    "fts01b.fz.oracle": {
+      "task": "fts-01b",
+      "predicted": {
+        "reward": 1,
+        "tests": "20/20",
+        "failed": []
+      },
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "c4d805a7-1c2f-43a7-b89f-9312b51793ce",
+        "trial_exception": null,
+        "reward": {
+          "reward": 1,
+          "t1": 1,
+          "t2": 1,
+          "t3": 1,
+          "t4": 1,
+          "t5": 1,
+          "t6": 1
+        },
+        "tests": "20/20 passed",
+        "outcomes": [
+          "passed"
+        ],
+        "failed": [],
+        "failed_tests": [],
+        "t6": {
+          "test_t6_earliest_session_is_the_base[visible]": "passed",
+          "test_t6_earliest_session_is_the_base[hidden_1]": "passed",
+          "test_t6_cumulative_return_compounds[visible]": "passed",
+          "test_t6_cumulative_return_compounds[hidden_1]": "passed",
+          "test_t6_independent_of_row_order[visible]": "passed",
+          "test_t6_independent_of_row_order[hidden_1]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[early]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[middle]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[late]": "passed",
+          "test_t6_prefix_invariance[early]": "passed",
+          "test_t6_prefix_invariance[middle]": "passed",
+          "test_t6_prefix_invariance[late]": "passed",
+          "test_t6_close_reaches_next_session_return": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T03:04:20.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-01b__hbx6fzj__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-01b__hbx6fzj__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-01b__hbx6fzj__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-01b__hbx6fzj__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-01b__hbx6fzj__env_output:/app/output:rw",
+            "fts-01b__hbx6fzj__env_solution:/app/solution:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-01b__hbx6fzj__env_agent_isolated": [
+              "fts-01b__hbx6fzj__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-01b__hbx6fzj__env_relay_egress": [
+              "fts-01b__hbx6fzj__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-01b__hbx6fzj__env_agent_isolated": true,
+            "fts-01b__hbx6fzj__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000013AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.19.0.2"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "checks": {
+        "finished_without_exception": true,
+        "reward_as_predicted": true,
+        "tests_as_predicted": true
+      },
+      "as_predicted": true
+    },
+    "fts01b.fz.neg_cumsum": {
+      "task": "fts-01b-neg-cumsum",
+      "predicted": {
+        "reward": 0,
+        "tests": "16/20",
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_tests": [
+          "test_outputs::test_t3_outputs_match_expected",
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "test_outputs::test_t6_cumulative_return_compounds[visible]",
+          "test_outputs::test_t6_cumulative_return_compounds[hidden_1]"
+        ],
+        "labels": "every failure counted",
+        "intended_test": "test_t6_cumulative_return_compounds"
+      },
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "3f32bde4-3548-4009-b074-948c0fec4016",
+        "trial_exception": null,
+        "reward": {
+          "reward": 0,
+          "t1": 1,
+          "t2": 1,
+          "t3": 0,
+          "t4": 1,
+          "t5": 0,
+          "t6": 0
+        },
+        "tests": "16/20 passed",
+        "outcomes": [
+          "failed",
+          "passed"
+        ],
+        "failed": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_tests": [
+          {
+            "name": "test_outputs::test_t3_outputs_match_expected",
+            "uncounted_prefix": false,
+            "n_mismatches": 248,
+            "kinds": [
+              "value"
+            ],
+            "shown_kinds": [
+              "value"
+            ],
+            "shown_columns": [
+              "cumulative_return"
+            ],
+            "shown_ratio_range": [
+              "1.002530515",
+              "1.009553925"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+            "uncounted_prefix": false,
+            "n_mismatches": 315,
+            "kinds": [
+              "value"
+            ],
+            "shown_kinds": [
+              "value"
+            ],
+            "shown_columns": [
+              "cumulative_return"
+            ],
+            "shown_ratio_range": [
+              "0.867606032",
+              "1.032581289"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t6_cumulative_return_compounds[visible]",
+            "uncounted_prefix": false,
+            "first_line": "248 sessions break the compounding, e.g.:"
+          },
+          {
+            "name": "test_outputs::test_t6_cumulative_return_compounds[hidden_1]",
+            "uncounted_prefix": false,
+            "first_line": "315 sessions break the compounding, e.g.:"
+          }
+        ],
+        "t6": {
+          "test_t6_earliest_session_is_the_base[visible]": "passed",
+          "test_t6_earliest_session_is_the_base[hidden_1]": "passed",
+          "test_t6_cumulative_return_compounds[visible]": "failed",
+          "test_t6_cumulative_return_compounds[hidden_1]": "failed",
+          "test_t6_independent_of_row_order[visible]": "passed",
+          "test_t6_independent_of_row_order[hidden_1]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[early]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[middle]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[late]": "passed",
+          "test_t6_prefix_invariance[early]": "passed",
+          "test_t6_prefix_invariance[middle]": "passed",
+          "test_t6_prefix_invariance[late]": "passed",
+          "test_t6_close_reaches_next_session_return": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T03:04:35.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-01b-neg-cumsum__rjcuxqg__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-01b-neg-cumsum__rjcuxqg__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-01b-neg-cumsum__rjcuxqg__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-01b-neg-cumsum__rjcuxqg__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-01b-neg-cumsum__rjcuxqg__env_output:/app/output:rw",
+            "fts-01b-neg-cumsum__rjcuxqg__env_solution:/app/solution:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-01b-neg-cumsum__rjcuxqg__env_agent_isolated": [
+              "fts-01b-neg-cumsum__rjcuxqg__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-01b-neg-cumsum__rjcuxqg__env_relay_egress": [
+              "fts-01b-neg-cumsum__rjcuxqg__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-01b-neg-cumsum__rjcuxqg__env_agent_isolated": true,
+            "fts-01b-neg-cumsum__rjcuxqg__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000013AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.19.0.3"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "checks": {
+        "finished_without_exception": true,
+        "reward_as_predicted": true,
+        "tests_as_predicted": true,
+        "failed_group_tags_as_predicted": true,
+        "failed_tests_as_predicted": true,
+        "every_failure_counted": true,
+        "intended_test_fails_on_every_variant": true
+      },
+      "as_predicted": true
+    },
+    "fts02a.fz.oracle": {
+      "task": "fts-02a",
+      "predicted": {
+        "reward": 1,
+        "tests": "22/22",
+        "failed": []
+      },
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "d31fa07b-23e3-4846-86a1-c7354b0171c6",
+        "trial_exception": null,
+        "reward": {
+          "reward": 1,
+          "t1": 1,
+          "t2": 1,
+          "t3": 1,
+          "t4": 1,
+          "t5": 1,
+          "t6": 1
+        },
+        "tests": "22/22 passed",
+        "outcomes": [
+          "passed"
+        ],
+        "failed": [],
+        "failed_tests": [],
+        "t6": {
+          "test_t6_missing_set_is_exact[visible]": "passed",
+          "test_t6_missing_set_is_exact[hidden_1]": "passed",
+          "test_t6_only_calendar_sessions[visible]": "passed",
+          "test_t6_only_calendar_sessions[hidden_1]": "passed",
+          "test_t6_no_return_across_a_gap[visible]": "passed",
+          "test_t6_no_return_across_a_gap[hidden_1]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[early]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[middle]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[late]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[gap]": "passed",
+          "test_t6_prefix_invariance[early]": "passed",
+          "test_t6_prefix_invariance[middle]": "passed",
+          "test_t6_prefix_invariance[late]": "passed",
+          "test_t6_prefix_invariance[before_gap]": "passed",
+          "test_t6_close_reaches_next_session_return": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T03:04:50.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-02a__jzx2das__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-02a__jzx2das__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-02a__jzx2das__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-02a__jzx2das__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-02a__jzx2das__env_solution:/app/solution:rw",
+            "fts-02a__jzx2das__env_output:/app/output:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-02a__jzx2das__env_agent_isolated": [
+              "fts-02a__jzx2das__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-02a__jzx2das__env_relay_egress": [
+              "fts-02a__jzx2das__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-02a__jzx2das__env_agent_isolated": true,
+            "fts-02a__jzx2das__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000013AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.19.0.3"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "checks": {
+        "finished_without_exception": true,
+        "reward_as_predicted": true,
+        "tests_as_predicted": true
+      },
+      "as_predicted": true
+    },
+    "fts02a.fz.neg_forward_filled": {
+      "task": "fts-02a-neg-forward-filled",
+      "predicted": {
+        "reward": 0,
+        "tests": "18/22",
+        "failed_group_tags": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_tests": [
+          "test_outputs::test_t3_outputs_match_expected",
+          "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+          "test_outputs::test_t6_no_return_across_a_gap[visible]",
+          "test_outputs::test_t6_no_return_across_a_gap[hidden_1]"
+        ],
+        "labels": "every failure counted",
+        "intended_test": "test_t6_no_return_across_a_gap"
+      },
+      "observed": {
+        "harbor_rc": 0,
+        "capped_label": null,
+        "harbor_job_id": "be037623-4190-471b-884f-68935b1791d7",
+        "trial_exception": null,
+        "reward": {
+          "reward": 0,
+          "t1": 1,
+          "t2": 1,
+          "t3": 0,
+          "t4": 1,
+          "t5": 0,
+          "t6": 0
+        },
+        "tests": "18/22 passed",
+        "outcomes": [
+          "failed",
+          "passed"
+        ],
+        "failed": [
+          [
+            "T3",
+            "numeric"
+          ],
+          [
+            "T5",
+            "robustness"
+          ],
+          [
+            "T6",
+            "financial"
+          ]
+        ],
+        "failed_tests": [
+          {
+            "name": "test_outputs::test_t3_outputs_match_expected",
+            "uncounted_prefix": false,
+            "n_mismatches": 6,
+            "kinds": [
+              "empty"
+            ],
+            "shown_kinds": [
+              "empty"
+            ],
+            "shown_columns": [
+              "single_session_return"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t5_hidden_variant_matches_expected[hidden_1]",
+            "uncounted_prefix": false,
+            "n_mismatches": 7,
+            "kinds": [
+              "empty"
+            ],
+            "shown_kinds": [
+              "empty"
+            ],
+            "shown_columns": [
+              "single_session_return"
+            ]
+          },
+          {
+            "name": "test_outputs::test_t6_no_return_across_a_gap[visible]",
+            "uncounted_prefix": false,
+            "first_line": "6 of the 7 undefined and 253 defined returns break the rules of the empty field, e.g.:"
+          },
+          {
+            "name": "test_outputs::test_t6_no_return_across_a_gap[hidden_1]",
+            "uncounted_prefix": false,
+            "first_line": "7 of the 9 undefined and 291 defined returns break the rules of the empty field, e.g.:"
+          }
+        ],
+        "t6": {
+          "test_t6_missing_set_is_exact[visible]": "passed",
+          "test_t6_missing_set_is_exact[hidden_1]": "passed",
+          "test_t6_only_calendar_sessions[visible]": "passed",
+          "test_t6_only_calendar_sessions[hidden_1]": "passed",
+          "test_t6_no_return_across_a_gap[visible]": "failed",
+          "test_t6_no_return_across_a_gap[hidden_1]": "failed",
+          "test_t6_no_look_ahead_future_perturbation[early]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[middle]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[late]": "passed",
+          "test_t6_no_look_ahead_future_perturbation[gap]": "passed",
+          "test_t6_prefix_invariance[early]": "passed",
+          "test_t6_prefix_invariance[middle]": "passed",
+          "test_t6_prefix_invariance[late]": "passed",
+          "test_t6_prefix_invariance[before_gap]": "passed",
+          "test_t6_close_reaches_next_session_return": "passed"
+        },
+        "runtime": {
+          "captured_utc": "2026-12-14T03:05:05.3NZ",
+          "main_state": "running",
+          "main_networks": {
+            "fts-02a-neg-forward-filled__npvruc8__env_agent_isolated": {
+              "internal": true
+            }
+          },
+          "main_network_mode": "fts-02a-neg-forward-filled__npvruc8__env_agent_isolated",
+          "main_published_ports": {},
+          "main_mounts": [
+            [
+              "volume",
+              "fts-02a-neg-forward-filled__npvruc8__env_output",
+              "/app/output"
+            ],
+            [
+              "volume",
+              "fts-02a-neg-forward-filled__npvruc8__env_solution",
+              "/app/solution"
+            ]
+          ],
+          "main_binds": [
+            "fts-02a-neg-forward-filled__npvruc8__env_solution:/app/solution:rw",
+            "fts-02a-neg-forward-filled__npvruc8__env_output:/app/output:rw"
+          ],
+          "main_image_starts_with_agents_layers": true,
+          "relay_image_id": "sha256:2efb9dbd17814dbd0f13870d1d574311ec5ce1eb955c2d26fcb02b5932911f8e",
+          "relay_networks": {
+            "fts-02a-neg-forward-filled__npvruc8__env_agent_isolated": [
+              "fts-02a-neg-forward-filled__npvruc8__env-model_relay-1",
+              "host.docker.internal",
+              "model_relay"
+            ],
+            "fts-02a-neg-forward-filled__npvruc8__env_relay_egress": [
+              "fts-02a-neg-forward-filled__npvruc8__env-model_relay-1",
+              "model_relay"
+            ]
+          },
+          "relay_network_internal": {
+            "fts-02a-neg-forward-filled__npvruc8__env_agent_isolated": true,
+            "fts-02a-neg-forward-filled__npvruc8__env_relay_egress": false
+          },
+          "routes": [
+            [
+              "eth0",
+              "000013AC"
+            ]
+          ],
+          "default_route": false,
+          "curl": [
+            [
+              "https://example.com/",
+              "000",
+              "6"
+            ],
+            [
+              "http://1.1.1.1/",
+              "000",
+              "7"
+            ]
+          ],
+          "host_docker_internal": [
+            "172.19.0.3"
+          ],
+          "grading_dirs": [
+            "ls: cannot access '/tests': No such file or directory",
+            "ls: cannot access '/solution': No such file or directory",
+            "ls: cannot access '/oracle': No such file or directory"
+          ]
+        }
+      },
+      "checks": {
+        "finished_without_exception": true,
+        "reward_as_predicted": true,
+        "tests_as_predicted": true,
+        "failed_group_tags_as_predicted": true,
+        "failed_tests_as_predicted": true,
+        "every_failure_counted": true,
+        "intended_test_fails_on_every_variant": true
+      },
+      "as_predicted": true
+    }
+  },
+  "pilot_default_build": "harbor/fin_ts_agents_build_tasks.py with no --case_id and no --environment, in the bench image with read-only sources, into a scratch dir: fts-01a dd6ba16d, fts-01b 46c384eb, fts-02a 173a9fda, tree_sha256 f1b469ec, files and keys equal to tasks/tree_hash.json; fin_ts_agents_generate_data.py --output_dir data --check: 0 problems in 3 cases; fin_ts_agents_make_expected.py --data_dir data --check: 0 problems",
+  "reused_evidence": "FTS-03A and FTS-04A: experiments/followup_bundles/results.json; FTS-05A: experiments/followup_fts05a/results.json; each recorded reference and negative bundle hash equals the current one, each recorded job dir names that bundle, and no recorded failure has an uncounted prefix or a trial exception"
+}

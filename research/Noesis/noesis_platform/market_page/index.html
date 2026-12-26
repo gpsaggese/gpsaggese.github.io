@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noesis Market</title>
+<link rel="stylesheet" href="/market.css">
+<script src="/market.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M9.5 20.5 15 10.5l7.5 12" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    NOESIS
+  </span>
+  <div id="session" hidden>
+    <span class="account">
+      <span id="avatar" class="avatar" aria-hidden="true"></span>
+      <span><strong id="account-name"></strong><small id="account-kind"></small></span>
+    </span>
+    <button id="sign-out" type="button">Sign out</button>
+  </div>
+</header>
+
+<main id="welcome" class="welcome">
+  <h1>Enter the market.</h1>
+  <p class="summary">Buyers place buy orders. The operator places sell offers for the providers.</p>
+  <div class="split">
+    <form id="sign-in" class="surface padded">
+      <label class="field"><span>API key</span>
+        <input name="key" type="password" autocomplete="off" required>
+      </label>
+      <button type="submit" class="primary wide">Sign in</button>
+      <p id="sign-in-message" class="message error" role="alert"></p>
+    </form>
+    <aside class="proof">
+      <span class="badge">Buyer</span>
+      <h2>You set the terms.</h2>
+      <p>Speed, reliability, volume, and price become contract terms that providers must meet.</p>
+    </aside>
+  </div>
+</main>
+
+<div id="market" class="frame" hidden>
+  <aside class="rail">
+    <nav aria-label="Market steps">
+      <p class="rail-title">Market flow</p>
+      <a href="#buy" data-for="buyer"><span class="chip"></span><span><strong>Place a buy order</strong><small>Buyer</small></span></a>
+      <a href="#sell" data-for="operator" class="seller"><span class="chip"></span><span><strong>Offer capacity</strong><small>Provider</small></span></a>
+      <a href="#clearing" class="noesis"><span class="chip"></span><span><strong>Market clears</strong><small>Noesis</small></span></a>
+      <a href="#contracts" class="noesis"><span class="chip"></span><span><strong>Contracts</strong><small>Noesis</small></span></a>
+      <a href="#reputation" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Seller reputation</strong><small>Noesis</small></span></a>
+      <a href="#operations" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Operations</strong><small>Noesis</small></span></a>
+    </nav>
+    <p class="tagline">Buy verified AI inference.</p>
+  </aside>
+
+  <main class="content">
+    <p id="stale" class="message error" role="alert"></p>
+
+    <section data-screen="buy" hidden>
+      <h1>Define what you need.</h1>
+      <p class="summary">Buy the delivered outcome, not a provider name.</p>
+      <div class="split">
+        <form id="bid-form" class="surface">
+          <div class="part">
+            <h2>Service requirements</h2>
+            <label class="target"><span><strong>Capability tier</strong><small>What is the lowest tier you accept?</small></span>
+              <input name="c_level_min" value="standard" required>
+            </label>
+            <label class="target"><span><strong>Response speed</strong><small>How long may one answer take?</small></span>
+              <span class="affix"><input name="l_max" type="number" min="0" step="any" value="2" required><span>seconds</span></span>
+            </label>
+            <label class="target"><span><strong>Reliability</strong><small>How many answers must arrive in time?</small></span>
+              <span class="affix"><input name="r_min" type="number" min="0" max="100" step="any" value="90" required><span>of 100</span></span>
+            </label>
+          </div>
+          <div class="part">
+            <h2>Order</h2>
+            <div class="pair">
+              <label class="field"><span>Volume</span>
+                <span class="affix"><input name="n_tasks" type="number" min="1" max="2147483647" step="1" value="50" required><span>tasks</span></span>
+              </label>
+              <label class="field"><span>Maximum price</span>
+                <span class="affix"><span>$</span><input name="p_max" type="number" min="0" step="any" required><span>/ task</span></span>
+              </label>
+            </div>
+          </div>
+          <div class="actions">
+            <p class="message" role="status">One task is one chat request</p>
+            <button type="submit" class="primary">Place buy order</button>
+          </div>
+        </form>
+        <aside class="proof">
+          <span class="badge">Buy order</span>
+          <h2 id="preview-tasks"></h2>
+          <dl class="promises">
+            <div><dt>Capability</dt><dd id="preview-tier"></dd></div>
+            <div><dt>Speed</dt><dd id="preview-speed"></dd></div>
+            <div><dt>Reliability</dt><dd id="preview-reliability"></dd></div>
+          </dl>
+          <p id="preview-price"></p>
+        </aside>
+      </div>
+      <h2 class="table-title">Your buy orders</h2>
+      <div id="own-bids" class="surface table"></div>
+    </section>
+
+    <section data-screen="sell" hidden>
+      <h1>Offer capacity.</h1>
+      <p class="summary">Providers publish the minimum terms they will accept.</p>
+      <div class="split">
+        <form id="ask-form" class="surface">
+          <div class="part">
+            <h2>Provider</h2>
+            <div class="pair">
+              <label class="field"><span>Name</span>
+                <select name="seller_id" required></select>
+              </label>
+              <label class="field"><span>Capability tier</span>
+                <input name="c_level" value="standard" required>
+              </label>
+            </div>
+          </div>
+          <div class="part">
+            <h2>Typical delivery</h2>
+            <label class="target"><span><strong>Response speed</strong><small>How long does one answer take?</small></span>
+              <span class="affix"><input name="l_typical" type="number" min="0" step="any" value="1" required><span>seconds</span></span>
+            </label>
+            <label class="target"><span><strong>Reliability</strong><small>How many answers arrive in time?</small></span>
+              <span class="affix"><input name="r_typical" type="number" min="0" max="100" step="any" value="95" required><span>of 100</span></span>
+            </label>
+          </div>
+          <div class="part">
+            <h2>Offer</h2>
+            <div class="pair">
+              <label class="field"><span>Available capacity</span>
+                <span class="affix"><input name="n_tasks" type="number" min="1" max="2147483647" step="1" value="50" required><span>tasks</span></span>
+              </label>
+              <label class="field"><span>Minimum price</span>
+                <span class="affix"><span>$</span><input name="p_min" type="number" min="0" step="any" required><span>/ task</span></span>
+              </label>
+            </div>
+          </div>
+          <div class="actions">
+            <p class="message" role="status">One task is one chat request</p>
+            <button type="submit" class="primary seller">Place sell offer</button>
+          </div>
+        </form>
+        <aside class="proof seller">
+          <h2>Orders waiting now</h2>
+          <strong id="waiting-bids" class="figure"></strong>
+          <p>buy orders wait for the next round.</p>
+          <dl class="facts">
+            <div><dt>Tasks wanted</dt><dd id="waiting-tasks"></dd></div>
+            <div><dt>Sell offers in the book</dt><dd id="open-asks"></dd></div>
+            <div><dt>Tasks offered</dt><dd id="open-ask-tasks"></dd></div>
+          </dl>
+        </aside>
+      </div>
+      <h2 class="table-title">Buy orders</h2>
+      <div id="all-bids" class="surface table"></div>
+      <h2 class="table-title">Sell offers</h2>
+      <div id="asks" class="surface table"></div>
+    </section>
+
+    <section data-screen="clearing" hidden>
+      <h1>The market clears in rounds.</h1>
+      <p class="summary">Each round matches the waiting orders at one price per tier.</p>
+      <div class="split rounds">
+        <div id="rounds" class="surface table"></div>
+        <aside class="proof">
+          <span class="status"><i id="round-dot" class="dot"></i><span id="round-status"></span></span>
+          <h2>Clearing price</h2>
+          <strong id="round-price" class="figure"></strong>
+          <p id="round-note"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section data-screen="contracts" hidden>
+      <h1 id="contracts-title">Your contracts.</h1>
+      <p class="summary">Each match becomes one contract with one provider at the clearing price.</p>
+      <div id="buyer-delivery" class="surface padded" hidden>
+        <label class="field">
+          <span>Contract</span>
+          <select id="buyer-contract"></select>
+        </label>
+        <p id="delivery-progress"></p>
+        <div id="buyer-example">
+          <p>Install the OpenAI Python package and set <code>NOESIS_BUYER_KEY</code> in your environment. Each request uses one task, even if the provider fails.</p>
+          <pre id="buyer-code" tabindex="0" aria-label="Python request example"></pre>
+          <button type="button" class="primary" id="copy-request">Copy Python example</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+      </div>
+      <div id="contracts" class="surface table"></div>
+    </section>
+
+    <section data-screen="reputation" hidden>
+      <h1>Seller reputation.</h1>
+      <p class="summary">Verified delivery determines which sellers can compete in the next auction.</p>
+      <div class="reputation-heading">
+        <h2>Current eligibility</h2>
+        <p id="reputation-overview" class="reputation-meta"></p>
+      </div>
+      <div id="seller-reputations" class="surface table"></div>
+      <p id="reputation-rules" class="reputation-meta reputation-rules"></p>
+
+      <div class="reputation-heading history-heading">
+        <h2>Reputation history</h2>
+        <label class="field reputation-filter"><span>Seller</span>
+          <select id="reputation-seller" disabled></select>
+        </label>
+      </div>
+      <figure class="surface reputation-figure">
+        <figcaption class="reputation-chart-title">
+          <span id="reputation-chart-label">Score over recent reputation events</span>
+          <strong id="reputation-current-score"></strong>
+        </figcaption>
+        <div class="reputation-legend" aria-label="Chart legend">
+          <span class="state-label is-eligible">Eligible</span>
+          <span class="state-label is-probation">Probation</span>
+          <span class="state-label is-blocked">Blocked</span>
+          <span class="threshold-label" id="reputation-threshold"></span>
+        </div>
+        <canvas id="reputation-chart" role="img" aria-label="Seller reputation history" hidden></canvas>
+        <p id="reputation-chart-empty" class="empty">Select a seller to view its history.</p>
+        <p id="reputation-chart-note" class="reputation-meta chart-note"></p>
+      </figure>
+      <h2 class="table-title reputation-events-title">Recent reputation events</h2>
+      <div id="reputation-events" class="surface table"></div>
+      <p id="reputation-history-note" class="reputation-meta reputation-rules"></p>
+    </section>
+
+    <section data-screen="operations" hidden>
+      <h1>Operations.</h1>
+      <p class="summary">Market volume, provider delivery, and spend from the shared ledger.</p>
+      <ul id="ops-warnings" class="ops-warnings" role="status"></ul>
+      <div class="ops-panels">
+        <aside class="proof">
+          <h2>Auction</h2>
+          <strong id="ops-matched" class="figure"></strong>
+          <p>tasks matched so far.</p>
+          <dl class="facts">
+            <div><dt>Tasks requested</dt><dd id="ops-demand"></dd></div>
+            <div><dt>Tasks waiting</dt><dd id="ops-waiting"></dd></div>
+            <div><dt>Tasks offered now</dt><dd id="ops-supply"></dd></div>
+            <div><dt>Last round</dt><dd id="ops-last-round"></dd></div>
+            <div><dt>Last trade</dt><dd id="ops-last-trade"></dd></div>
+            <div><dt>Contracts</dt><dd id="ops-contracts"></dd></div>
+          </dl>
+        </aside>
+        <aside class="proof seller">
+          <h2>Spend</h2>
+          <strong id="ops-committed" class="figure"></strong>
+          <p id="ops-cap"></p>
+          <meter id="ops-spend-meter" min="0" aria-hidden="true"></meter>
+          <dl class="facts">
+            <div><dt>Actual</dt><dd id="ops-actual"></dd></div>
+            <div><dt>Held</dt><dd id="ops-held"></dd></div>
+            <div><dt>Requests</dt><dd id="ops-requests"></dd></div>
+            <div><dt>Traffic</dt><dd id="ops-traffic"></dd></div>
+            <div><dt>Monitoring</dt><dd id="ops-monitoring"></dd></div>
+          </dl>
+        </aside>
+      </div>
+      <h2 class="table-title">Provider delivery</h2>
+      <div id="ops-providers" class="surface table"></div>
+      <h2 class="table-title">Contract trace</h2>
+      <label class="field ops-filter"><span>Contract</span>
+        <select id="ops-contract" disabled></select>
+      </label>
+      <div id="ops-trace" class="surface table"></div>
+      <h2 class="table-title">Spend by buyer</h2>
+      <div id="ops-usage" class="surface table"></div>
+      <h2 class="table-title">Services</h2>
+      <div id="ops-health" class="surface table"></div>
+      <h2 class="table-title">Recent events</h2>
+      <div id="ops-events" class="surface table"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

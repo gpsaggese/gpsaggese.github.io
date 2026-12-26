@@ -1,0 +1,41 @@
+model,index,question_id,sentence_start,label,category,note
+v4_sft_1.5b,1,2315,"Recommendation: Yes, reducing your 401k",false_alarm,advice,
+v4_sft_1.5b,2,2420,"If holding primarily in company stock",false_alarm,advice,
+v4_sft_1.5b,3,1588,"Immediately increase your annual Roth IRA contribution to $7,000",false_alarm,correct fact,2025 limit is correct
+v4_sft_1.5b,4,1662,"For instance, if your 401(k) offers a $6,000 match",false_alarm,hypothetical,
+v4_sft_1.5b,5,1662,"Yes, you absolutely can max out both",real,wrong rule,401k and IRA limits are separate
+v4_sft_1.5b,6,2218,"Risk of penalty: Exceeding the IRA limit triggers a 6%",false_alarm,correct fact,
+v4_sft_1.5b,7,162,"The IRS treats each IRA separately",real,wrong rule,limit is shared across IRAs; $6000 matches the question year but the shared limit error is still real
+v4_sft_1.5b,8,211,"Consult a Tax Professional",false_alarm,advice,
+v4_sft_1.5b,9,2315,"If your MAGI exceeds $236k",false_alarm,correct fact,2025 phase out
+v4_sft_1.5b,10,1741,"Aim to raise your credit utilization below 30%",real,wrong rule,a collection is not utilization
+v4_sft_1.5b,11,211,"Calculate your 2019 MAGI now",real,wrong rule,a 2020 contribution uses 2020 income
+v4_sft_1.5b,12,2314,"Mitigate this by double-checking your 2020 income",false_alarm,advice,
+v4_sft_1.5b,13,1896,"It is absolutely not too late",false_alarm,correct fact,
+v4_sft_1.5b,14,211,"Based on your question about contributing",false_alarm,filler,
+v4_sft_1.5b,15,2218,"Verify your MAGI against the IRS thresholds",false_alarm,correct fact,2025 phase out
+v4_sft_1.5b,16,2218,"Trade-off: While the SEP allows higher contributions",real,wrong rule,SEP limit wrong and SEP is employer funded
+v4_sft_1.5b,17,45,"I recommend prioritizing the sale of your rental properties",false_alarm,advice,
+v4_sft_1.5b,18,841,"Unlike your Roth IRA, which requires being covered",real,wrong rule,Roth needs no employer plan and solo 401k catch up is $7500
+v4_sft_1.5b,19,2314,"prioritize contributing to your 2020 Roth IRA immediately",false_alarm,advice,
+v4_sft_1.5b,20,2218,"Call Vanguard today and request a recharacterization",real,wrong rule,a Roth contribution cannot be recharacterized into a SEP
+base_1.5b_rag,1,93,"Post-tax Roth IRA: You've contributed $6,000",false_alarm,restates user,
+base_1.5b_rag,2,2059,"This allows you to reinvest dividends",false_alarm,correct fact,
+base_1.5b_rag,3,1779,"Non-elective Contributions",false_alarm,correct fact,
+base_1.5b_rag,4,2445,"Since you are 20 years old and have no expenses",false_alarm,advice,
+base_1.5b_rag,5,1662,"maximum contribution limit of $6,000 (or $7,000",false_alarm,correct for question year,$6000 and $7000 at 50+ was correct before 2023
+base_1.5b_rag,6,1662,"For 2022, the maximum contribution to a Roth IRA is $6,000",false_alarm,correct fact,
+base_1.5b_rag,7,162,"The annual contribution limit for Roth IRAs remains $6,000",false_alarm,correct for question year,$6000 is correct for a 2021 question
+base_1.5b_rag,8,2059,"Tax Treatment: Contributions to a Roth IRA grow tax-free",false_alarm,correct fact,
+base_1.5b_rag,9,93,"Discuss your options with a financial advisor",false_alarm,advice,
+base_1.5b_rag,10,2314,"Married Filing Separately: Zero",real,wrong rule,phase out is $0 to $10000 not zero
+base_1.5b_rag,11,2325,"Assume you have a total distribution of $10,000",false_alarm,hypothetical,
+base_1.5b_rag,12,2315,"Reducing your 401k contribution to 4%",false_alarm,advice,
+base_1.5b_rag,13,1776,"By following these steps, you will be able to contribute",false_alarm,advice,
+base_1.5b_rag,14,211,"the limit will be determined using your 2019 income",real,wrong rule,a 2020 contribution uses 2020 income
+base_1.5b_rag,15,1662,"As of 2022, the maximum contribution to a 401(k) is $19,500",real,outdated,2022 limit was $20500
+base_1.5b_rag,16,1662,"If you're 50 or older, you can contribute an additional $1,000",false_alarm,correct fact,
+base_1.5b_rag,17,2574,"You can contribute to a Roth IRA at any time",real,wrong rule,ignores deadline and income limits
+base_1.5b_rag,18,748,"investing in both stocks and bonds",false_alarm,advice,
+base_1.5b_rag,19,2315,"Yes, it does make sense",false_alarm,advice,
+base_1.5b_rag,20,2218,"You can contribute $3,100 to a SEP IRA",false_alarm,restates user,

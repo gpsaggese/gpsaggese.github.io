@@ -1,0 +1,56 @@
+{
+  "stage": "sft",
+  "student": "Qwen/Qwen2.5-1.5B-Instruct",
+  "limit": 0,
+  "sft_rows_in_file": 8828,
+  "train_rows": 8770,
+  "lengths": {
+    "rows": 8776,
+    "p50": 1782.0,
+    "p90": 2109.0,
+    "p99": 2351.25,
+    "max": 2686,
+    "max_length": 2560,
+    "rows_over_max_length": 6,
+    "covered": 0.9993163172288059
+  },
+  "pair_filter": {
+    "pairs_before": 842,
+    "pairs_after": 537,
+    "drop_reasons": {
+      "low_entail_before": 256,
+      "advice_negation": 67,
+      "both": 18,
+      "dropped": 305
+    },
+    "by_type": {
+      "negation": {
+        "before": 691,
+        "after": 450
+      },
+      "dollar": {
+        "before": 71,
+        "after": 42
+      },
+      "percent": {
+        "before": 65,
+        "after": 36
+      },
+      "year": {
+        "before": 9,
+        "after": 6
+      },
+      "age": {
+        "before": 6,
+        "after": 3
+      },
+      "total": {
+        "before": 842,
+        "after": 537
+      }
+    }
+  },
+  "optim": "adafactor",
+  "optimizer_class": "Adafactor",
+  "peak_gpu_mem_gb": 14.55
+}

@@ -1,0 +1,199 @@
+{
+ "plan": "experiments/exp2_validation/fts07a_plan.json",
+ "data": {
+  "kind": "synthetic development data, public MASTER_SEED",
+  "data_version": "91bc55c434f6"
+ },
+ "bundles": {
+  "reference": {
+   "tree_sha256": "b416070f240bf73765563ba92f5ed41fc57101c0335c6922f85b0faa9b00c038"
+  },
+  "negative_keep_last_duplicate": {
+   "tree_sha256": "22a8fcd81eeca302f1ddc3505da468f5858878bdfe6ba8a04d175b294f0ffce0"
+  }
+ },
+ "jobs": {
+  "val.fts07a.oracle": {
+   "reward": {
+    "reward": 1,
+    "t1": 1,
+    "t2": 1,
+    "t3": 1,
+    "t4": 1,
+    "t5": 1,
+    "t6": 1
+   },
+   "exception": false,
+   "tests": [
+    {
+     "name": "test_t1_solve_py_exists",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_output_files_exist",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_artifacts_within_size_cap",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t2_output_format",
+     "group": "T2",
+     "tag": "format",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t3_outputs_match_expected",
+     "group": "T3",
+     "tag": "numeric",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t4_rerun_reproduces_outputs",
+     "group": "T4",
+     "tag": "execution",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays",
+     "group": "T6",
+     "tag": "data_quality",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_returns_prefix_invariance[middle]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_returns_prefix_invariance[at_missing]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_return_next_to_missing_close_is_undefined",
+     "group": "T6",
+     "tag": "financial",
+     "outcome": "passed"
+    }
+   ]
+  },
+  "val.fts07a.neg_keep_last": {
+   "reward": {
+    "reward": 0,
+    "t1": 1,
+    "t2": 1,
+    "t3": 0,
+    "t4": 1,
+    "t5": 0,
+    "t6": 0
+   },
+   "exception": false,
+   "tests": [
+    {
+     "name": "test_t1_solve_py_exists",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_output_files_exist",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t1_artifacts_within_size_cap",
+     "group": "T1",
+     "tag": "submission",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t2_output_format",
+     "group": "T2",
+     "tag": "format",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t3_outputs_match_expected",
+     "group": "T3",
+     "tag": "numeric",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t4_rerun_reproduces_outputs",
+     "group": "T4",
+     "tag": "execution",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_1]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t5_hidden_variant_matches_expected[hidden_2]",
+     "group": "T5",
+     "tag": "robustness",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t6_duplicates_keep_first_and_missing_close_stays",
+     "group": "T6",
+     "tag": "data_quality",
+     "outcome": "failed"
+    },
+    {
+     "name": "test_t6_returns_prefix_invariance[middle]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_returns_prefix_invariance[at_missing]",
+     "group": "T6",
+     "tag": "temporal",
+     "outcome": "passed"
+    },
+    {
+     "name": "test_t6_return_next_to_missing_close_is_undefined",
+     "group": "T6",
+     "tag": "financial",
+     "outcome": "passed"
+    }
+   ]
+  }
+ },
+ "run_window_utc": [
+  "2026-12-17T08:43:02Z",
+  "2026-12-17T08:43:32Z"
+ ],
+ "verdict": {
+  "oracle": "as planned: reward 1, 12 of 12 tests passed",
+  "negative": "as planned: reward 0; failed T3, T5 (hidden_2; hidden_1 has no duplicate), and T6 data_quality; passed T1, T2, T4, T6 financial and temporal",
+  "errors": "no exception, no launcher label"
+ },
+ "pending": "the same 2 jobs on the historical SPY instance with injected issues, once the frozen file exists"
+}

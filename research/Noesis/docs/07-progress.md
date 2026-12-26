@@ -9,13 +9,19 @@
 | Milestone | Target | Status |
 |---|---|---|
 | M0 Setup | 10/9 | ✅ 9/30 |
-| M1 Gateway | 10/30 | ✅ PR #597 merged 10/10 (spend cap deferred, `03-decisions.md` D9) |
-| M2 Checker | 11/20 | 🟨 foundation merged in PR #604 on 10/11; candidate bank, calibration, probing, window-closing runtime, and offline replay implemented; stacked runtime review and paid calibration remain |
-| M3 Market loop | 11/20 | Library round runner implemented; scheduling and live integration remain |
+| M1 Gateway | 10/30 | ✅ PR #597 merged 10/10 (spend cap added in #1245, `03-decisions.md` D40) |
+| M2 Checker | 11/20 | 🟨 foundation, candidate bank, calibration runtime, probing, window closing (PRs #744, #747, #749), and offline replay (PR #832) merged; the reviewed paid calibration remains |
+| M3 Market loop | 11/20 | 🟨 round runner, scenarios, report helpers, in-memory notebook, supply asks, and credit ledger merged; order ids, compatibility filter, contract lifecycle, reputation, scheduler, and real fulfillment remain |
 | M4 Demo | 12/11 | Not started |
 
 - Tests: PR #604 added 28 focused checker/database tests; GP's original tests were
   unchanged
+- Tests (2026-12-21, master `6982923a`, local run without PostgreSQL or Docker):
+  972 passed, 2 failed, 45 skipped (35 need the test PostgreSQL, 10 need Docker)
+  - `monitor/test/test_monitor_runtime.py::Test_execute_monitoring::test2` expects
+    `runtime timeout` and gets `timeout`
+  - `monitor/test/test_monitor_fingerprint_report.py::TestWriteFingerprintArtifacts::test1`
+    fails only because `torch` was not installed
 - Live-verified: OpenAI SDK -> gateway -> OpenRouter -> Groq / CoreWeave, every
   request logged with contract, seller, served provider, latency, cost
 
@@ -32,6 +38,13 @@
 - Offline replay: deterministic scenario generation, production-checker execution,
   exact analytic predictions, and reproducible JSON/CSV/Markdown findings over
   30,000 simulated contracts
+- Market reporting: scenarios (`market/scenarios.py`), report tables and plots
+  (`market/auction_report.py`, `market/auction_plot.py`), offline demo
+  (`scripts/demo_auction_report.py`), in-memory notebook
+  (`notebooks/market_in_memory.ipynb`)
+- Standalone model monitoring: one-shot monitor (`monitor/`), window metrics, and
+  capability-drift, fingerprint, and CUSUM experiments with findings under
+  `docs/findings/model_drift_*`
 - `scripts/detection_math.py`: exact false-alarm / detection rates for the
   violation rules (`03-decisions.md` D1, D2)
 - `scripts/spike_openrouter.py` + `findings/openrouter_spike.md`: real provider
@@ -60,13 +73,18 @@
 9. **Sellers bill 1.75 to 5.1 characters per prompt token** (11/12): see the
    [research Gdoc](https://docs.google.com/document/d/1SzrZSrdrpSwFyXWyjdmYOlcaDSjWxw0hXNiI9JkBhmw/edit) and `notebooks/prompt_tokens.ipynb`
 
-## Next (M2 — Checker runtime and data)
+## Next
 
-1. Run reviewed paid calibration: keep questions 70B always gets right and 8B misses; set
-   `l_max` from measured latency
-2. Review and merge the stacked PR_S4 window, runtime, and worker integration
-3. Merge the stacked offline replay PRs and use the checked-in findings in the
-   QoS paper/technical report
+1. Run the reviewed paid calibration (T2.2) and replace the placeholder in
+   `findings/calibration.md`
+2. Close the market loop with a fake gateway (M3): order ids and standing asks
+   (T3.1), compatibility filter on `l_max`/`r_min` (T3.2), contract lifecycle in
+   place of `mock_fulfill()` (T3.3), reputation with block, cooldown, and probation
+   (T3.4), and the timer scheduler (T3.5)
+3. Connect the checker's `VerdictSink` to the reputation adapter
+4. Build the integrated demo (M4): simulator, dashboard, one-command start, and the
+   recorded 60-minute run
+5. Fix the failing `monitor_runtime` test
 
 ## History
 
@@ -88,6 +106,13 @@
 | 10/31 | Offline replay runs six checker scenarios over five seeds and 30,000 contracts; all observed rates agree with exact analytic predictions and reproducible JSON/CSV/Markdown findings are generated |
 | 11/12 | Prompt-token experiment measures billed tokens per character on the seed sellers (`scripts/experiment_prompt_tokens.py`, `data/prompt_tokens/`) |
 | 11/17 | Notebook fits and plots the prompt tokens billed per character (`notebooks/prompt_tokens.ipynb`) |
+| 11/17 | Gateway rejects prompts estimated above `NOESIS_MAX_PROMPT_TOKENS` with a 400 `context_length_exceeded` before any provider call (D36) |
+| 11/6 | M12 merged in four units (PRs #866, #867, #868, #869); PR_S6 offline replay merged (PR #832); PR_S13 monitoring spec (PR #737) and PR_S14 standalone monitor (PR #739) merged |
+| 11/7 | PR_S16 phase 1: offline capability-drift harness merged (PR #884) |
+| 11/8 | PR_M13: in-memory market notebook merged (PR #887) |
+| 11/18 | Live QoS drift experiments merged: controlled warm-up, Hamming-MMD fingerprint, stability, offline CUSUM pilot (PR #953) |
+| 11/21 | Prompt-token cap merged in three parts (PRs #956, #957, #958) |
+| 12/21 | Audit of plan versus merged work: `04-plan.md` checkboxes and statuses updated; local test run 972 passed, 2 failed, 45 skipped |
 
 - 11/5: M12 tables, volume summaries, plotting helpers, and an offline reviewer
   demo implemented locally; four small review units prepared (issue #631).

@@ -1,0 +1,262 @@
+[
+  {
+    "job_id": "m4a-m2-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m2-1",
+      "arm": "baseline",
+      "dtz": 3,
+      "moves_left": 6,
+      "step_limit": 18
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b84ebe745ab1",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m2-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m2-1",
+      "arm": "scaffold",
+      "dtz": 3,
+      "moves_left": 6,
+      "step_limit": 18
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f0fd1e2fdf6a",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m3-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m3-1",
+      "arm": "baseline",
+      "dtz": 5,
+      "moves_left": 7,
+      "step_limit": 20
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-d7de1258ff67",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m3-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m3-1",
+      "arm": "scaffold",
+      "dtz": 5,
+      "moves_left": 7,
+      "step_limit": 20
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b4fe6a3a9196",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m4-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m4-1",
+      "arm": "baseline",
+      "dtz": 7,
+      "moves_left": 8,
+      "step_limit": 22
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-cf6cea825f8e",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m4-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m4-1",
+      "arm": "scaffold",
+      "dtz": 7,
+      "moves_left": 8,
+      "step_limit": 22
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-f82b55f9a2e8",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m6-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m6-1",
+      "arm": "baseline",
+      "dtz": 11,
+      "moves_left": 10,
+      "step_limit": 26
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-68c2fe657c88",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m6-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m6-1",
+      "arm": "scaffold",
+      "dtz": 11,
+      "moves_left": 10,
+      "step_limit": 26
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-314defea33cf",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m8-1:baseline:rep00",
+    "kind": "game",
+    "family": "chess",
+    "config": "chess_haiku_think_steps2",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m8-1",
+      "arm": "baseline",
+      "dtz": 15,
+      "moves_left": 12,
+      "step_limit": 30
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-d70dc11e265a",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  },
+  {
+    "job_id": "m4a-m8-1:scaffold:rep00",
+    "kind": "game",
+    "family": "chess_scaffold",
+    "config": "chess_haiku_think_scaffold",
+    "policy": "anthropic/claude-haiku-5-5",
+    "replicate": 0,
+    "labels": {
+      "position_id": "m4a-m8-1",
+      "arm": "scaffold",
+      "dtz": 15,
+      "moves_left": 12,
+      "step_limit": 30
+    },
+    "mode": "preflight",
+    "status": "preflight_ok",
+    "branch_id": "br-b4fde20f4fe6",
+    "verification": {
+      "step_limit_correct": true,
+      "fresh_board": true,
+      "policy_installed": true,
+      "sampling_installed": true,
+      "transport_absent_until_installed": true
+    },
+    "api_calls": 0
+  }
+]

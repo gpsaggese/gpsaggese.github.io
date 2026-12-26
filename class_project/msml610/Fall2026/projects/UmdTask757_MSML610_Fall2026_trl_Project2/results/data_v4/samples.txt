@@ -1,0 +1,464 @@
+================================================================================
+ID: 3  TYPE: negation
+Q: Pardon the ignorance, but can someone explain the pros and cons of having a 401K? My employer matches up to 3% and I’m contributing 8% of my yearly salary. Am I contributing too much?
+
+Again, just looking for a break down. I really want to start investing and having a diverse portfolio. Other than just real estate that I own. Should I be looking into different types of investments other than 401k?
+
+PASSAGES:
+[1] [Saylor Academy Personal Finance (open textbook): Personal Risk Management: Retirement and Estate Planning] and are limited by the Internal Revenue Code.—or 403b plans for employees of nonprofits and 457 plans for employees of government organizations—offer employees a pretax (or tax-deferred) w
+[2] [US Department of Labor EBSA: 401(k) Plans For Small Businesses | U.S. Department of Labor > Operating a 401(k) Plan > Contributions > Traditional 401(k) Plan] If you decide to contribute to your 401(k) plan, you have options. You can contribute a percentage of each employee's compensation (a no
+
+ORIGINAL: The tax-deferred growth in your 401(k) is a major advantage, and your employer’s plan offers portability so you can take this savings with you if you change jobs.
+CORRUPTED: The tax-deferred growth in your 401(k) is a major advantage, and your employer’s plan offers portability so you cannot take this savings with you if you change jobs.
+EVIDENCE: [US Department of Labor EBSA: 401(k) Plans For Small Businesses | U.S. Department of Labor > Why 401(k) Plans?] 401(k) plans can be a powerful tool to promote financial security in retirement. They are a valuable option for businesses considering a retirement plan, as they provide benefits to both employees and their employers. A 401(k) plan: - Helps attract and keep talented employees. - Allows participants to decide how much to contribute to their accounts. - Benefits a mix of rank-and-file employees and owners/managers. - Helps money grow through investments in stocks, bonds, mutual funds, money market funds, savings accounts, and other investment vehicles. - Offers significant tax advantages (including deduction of employer contributions and deferred taxation on contributions and earnings until distribution). - Allows participants to take their benefits with them when they leave the company, easing administrative responsibilities. This publication provides an overview of 401(k) plans. For more information, resources for both you and your employees are listed at the end of this booklet.
+NLI before: entail 0.994 contra 0.001  after: entail 0.027 contra 0.962
+
+================================================================================
+ID: 23  TYPE: dollar
+Q: What is the maximum amount of money I can START an IRA with?? [Retirement]
+
+I understand that you have a yearly contribution limit of roughly $6,000, but my question is: Can I open a new IRA and start it off with $20,000 or X amount of money? Or can I only "start" it off with the limit of $6,000 (or $5,500 I forget the annual limit)?
+
+PASSAGES:
+[1] [IRS: Pub 560 Retirement Plans for Small Business > (SEP, SIMPLE, and Qualified Plans) > SIMPLE IRA Plan > Contribution Limits] (figures may change yearly; verify current values) figure the contribution limit in 2025 ($360,000 in 2026). If you choose this 2% contribution formula, you must notify
+[2] [IRS: Pub 560 Retirement Plans for Small Business > (SEP, SIMPLE, and Qualified Plans) > How Much Can I Contribute? > Contribution Limits] (figures may change yearly; verify current values) Contributions you make for 2025 to a common-law employee's SEP IRA can't exceed the lesser of 25% of the e
+[3] [IRS: Pub 17 Your Federal Income Tax > Traditional IRAs > What Acts Result in Penalties or Additional Taxes? > Excess Contributions] (figures may change yearly; verify current values) contributions (other than rollover contributions) for 2025 to your IRA weren't more than $7,000 ($8,000 if you a
+[4] [IRS: Pub 590-A Contributions to IRAs > Introduction] (figures may change yearly; verify current values) | This table shows the differences between traditional IRAs (not including traditional SIMPLE IRAs) and Roth IRAs (not including Roth SIMPLE IRAs). Answers in the middle column apply to tradi
+
+ORIGINAL: The maximum amount you can **start** an IRA with for 2025 is $7,000 (or $8,000 if you are 50 or older by December 31st, 2025).
+CORRUPTED: The maximum amount you can **start** an IRA with for 2025 is $5,600 (or $8,000 if you are 50 or older by December 31st, 2025).
+EVIDENCE: [IRS: Pub 17 Your Federal Income Tax > For Individuals > Traditional IRAs > How Much Can Be Contributed?] if you are 50 or older). - Your taxable compensation (defined earlier) for the year. Example 1. You are 34 years old and single and earned $24,000 in 2025. Your IRA contributions for 2025 are limited to $7,000. Example 2. You are an unmarried college student working part time and earned $3,500 in 2025. Your IRA contributions for 2025 are limited to $3,500, the amount of your compensation. Kay Bailey Hutchison Spousal IRA limit. For 2025, if you file a joint return and your taxable compensation is less than that of your spouse, the most that can be contributed for the year to your IRA is the smaller of the following amounts. - $7,000 ($8,000 if you are 50 or older). - The total compensation includible in the gross income of both you and your spouse for the year, reduced by the following two amounts. Your spouse's IRA contribution for the year to a traditional IRA. Any contribution for the year to a Roth IRA on behalf of your spouse.
+NLI before: entail 0.940 contra 0.033  after: entail 0.068 contra 0.920
+
+================================================================================
+ID: 24  TYPE: negation
+Q: Wealth-Builder Plans
+
+I recently graduated with student-loan debt of course. I can afford the monthly payment but with loans being in forbearance I was wondering would it be smarter to use the money I would be using to pay off the loan and instead using it for a wealth builder plan. Invest it in S&P500 and after 20 years hopefully it will grow. First off is this a smart plan? Second do you guys kn
+
+PASSAGES:
+[1] [CFPB: Paying for college | Consumer Financial Protection Bureau > Paying for College] We explain the ins and outs of student financial aid and repaying loans to help you make smarter decisions about how to pay for school. Use the Your Financial Plan to Graduation Tool to create a plan to pay fo
+[2] [CFPB: What are income-driven repayment (IDR) plans, and how do I qualify? | Consumer Financial Protection Bureau > What are income-driven repayment (IDR) plans, and how do I qualify? > Income-Based Repayment (IBR)] (figures may change yearly; verify current values) Another repayment program, In
+[3] [CFPB: Student loan answers | Consumer Financial Protection Bureau > Student loans key terms] loan, you are still responsible for the interest during deferment. If you don’t pay the interest as it accumulates, it will be added to your loan balance, and the amount you have to pay in the future wi
+[4] [CFPB: Student loan answers | Consumer Financial Protection Bureau > Student loans key terms] the differences between federal student loans and private student loans. - Forbearance Forbearance is a temporary postponement or reduction of your student loan payments for a period of time. You can as
+
+ORIGINAL: Market downturns can significantly impact invested funds, unlike the fixed reduction in future interest costs from early repayment.
+CORRUPTED: Market downturns cannot significantly impact invested funds, unlike the fixed reduction in future interest costs from early repayment.
+EVIDENCE: [Saylor Academy Personal Finance (open textbook): Measuring Return and Risk] and slows when the economy expands. For example, low-priced fast food chains typically have increased sales in an economic downturn because people substitute fast food for more expensive restaurant meals as they worry more about losing their jobs and incomes. Industry risks usually involve economic factors that affect an entire industry or developments in technology that affect an industry’s markets. An example is the effect of a sudden increase in the price of oil (a macroeconomic event) on the airline industry. Every airline is affected by such an event, as an increase in the price of airplane fuel increases airline costs and reduces profits. An industry such as real estate is vulnerable to changes in interest rates. A rise in interest rates, for example, makes it harder for people to borrow money to finance purchases, which depresses the value of real estate. Company risk refers to the characteristics of specific businesses or firms that affect their performance, making them more or less vulnerable to economic and industry risks. These characteristics include how much debt financing the company uses, how well it creates economies of scale, how efficient its inventory management is, how flexible its labor relationships are, and so on. The asset classA kind of investment distinguished by its uses and market (e.g., stock, bonds, fine art, real estate, currency). that an investment belongs to can also bear on its performance and risk. Investments (assets) are categorized in terms of the markets they trade in. Broadly defined, asset classes include
+NLI before: entail 0.918 contra 0.023  after: entail 0.002 contra 0.994
+
+================================================================================
+ID: 26  TYPE: percent
+Q: Bonuses put my just over the Roth IRA limit, is there a penalty to what I've contributed so far?
+
+Hi all, I took another job in April that came with a sign on bonus that took us above the $206,000 limit ($220,000 filing jointly). I was not planning on this and have contributed $4000 into my roth IRA already so far this year. I've stopped all automatic deposits, but concerned about the penalties, w
+
+PASSAGES:
+[1] [IRS: Pub 17 Your Federal Income Tax > Roth IRAs > Can You Contribute to a Roth IRA? > How Much Can Be Contributed?] (figures may change yearly; verify current values) The contribution limit for Roth IRAs generally depends on whether contributions are made only to Roth IRAs or to both traditiona
+[2] [IRS: Pub 17 Your Federal Income Tax > For Individuals > Roth IRAs > Can You Contribute to a Roth IRA?] (figures may change yearly; verify current values) Generally, you can contribute to a Roth IRA if you have taxable compensation (defined later) and your modified AGI (defined later) is less th
+[3] [IRS: Pub 590-A Contributions to IRAs] (figures may change yearly; verify current values) $10,000 or more. **What’s New for 2026** IRA contribution limit increased for 2026. Beginning in 2026, the IRA contribution limit is increased to $7,500 ($8,600 for individuals age 50 or older) from $7,000 
+[4] [IRS: Pub 590-A Contributions to IRAs > Can You Contribute to a Roth IRA? > How Much Can Be Contributed?] (figures may change yearly; verify current values) | This table shows whether your contribution to a Roth IRA is affected by the amount of your modified adjusted gross income (modified AGI).
+
+ORIGINAL: The main risk is leaving the excess in the account, triggering the 6% penalty every year until it's removed.
+CORRUPTED: The main risk is leaving the excess in the account, triggering the 8% penalty every year until it's removed.
+EVIDENCE: [IRS: Pub 17 Your Federal Income Tax > Traditional IRAs > What Acts Result in Penalties or Additional Taxes? > Excess Contributions] Generally, an excess contribution is the amount contributed to your traditional IRA(s) for the year that is more than the smaller of: - The maximum deductible amount for the year (for 2025, this is $7,000 ($8,000 if you are 50 or older)); or - Your taxable compensation for the year. An excess contribution could be the result of your contribution, your spouse's contribution, your employer's contribution, or an improper rollover contribution. If your employer makes contributions under a SEP arrangement on your behalf to a SEP IRA, see chapter 2 of Pub. 560. Tax on excess contributions. In general, if the excess contributions for a year aren't withdrawn by the date your return for the year is due (including extensions), you are subject to a 6% tax. You must pay the 6% tax each year on excess amounts that remain in your traditional IRA at the end of your tax year. The tax can't be more than 6% of the combined value of all your IRAs as of the end of your tax year. The additional tax is figured on Form 5329. Excess contributions withdrawn by due date of return. You won't have to pay the 6% tax if you withdraw an excess contribution made during a tax year and you also withdraw interest or other income earned on the excess contribution. You must complete your withdrawal by the date your tax return for that year is due, including extensions. How to treat withdrawn contributions. Don't include in your gross income an excess contribution that you withdraw from your traditional IRA before your tax return is due if both the following conditions are met. - No deduction was allowed for the excess contribution. - You withdraw the interest or other income earned on the excess contribution.
+NLI before: entail 0.920 contra 0.022  after: entail 0.154 contra 0.732
+
+================================================================================
+ID: 30  TYPE: negation
+Q: 401k: Who controls what
+
+Can an employer, the sponsor, without consulting the worker, pull out of investments and move money into 100% cash within a 401k company plan? And then, walk in and say a month later, we are investing the money again? Who should be making such decisions? It doesn't seem to me from reading that the sponsor should be making that decision alone.
+
+PASSAGES:
+[1] [US Department of Labor EBSA: Payroll Deduction IRAs for Small Businesses | U.S. Department of Labor > Establishing a Payroll Deduction IRA > Operating a Payroll Deduction IRA] (figures may change yearly; verify current values) Generally, any employee who performs services for the business (or "
+
+ORIGINAL: No, an employer sponsor generally cannot unilaterally pull money out of investments and move it to cash within a 401(k) plan or reinvest it later without consulting or obtaining consent from the affected employees.
+CORRUPTED: No, an employer sponsor generally can unilaterally pull money out of investments and move it to cash within a 401(k) plan or reinvest it later without consulting or obtaining consent from the affected employees.
+EVIDENCE: [US Department of Labor EBSA: Automatic Enrollment 401(k) Plans for Small Businesses | U.S. Department of Labor > Operating An Automatic Enrollment 401(k) Plan > Investing the Contributions > Transferring or Withdrawing Investments from a Default Investment] Employees may not want to participate in the company retirement plan, or they may decide to direct their plan investments themselves rather than have their contributions invested on their behalf. Participants whose contributions are automatically deposited in the default investment must be allowed to change their investments to other available plan options as frequently as participants who actively chose the default investment, and at least once every quarter. If you want to allow participants to withdraw their contributions within 30 to 90 days of their first contribution, your plan document must provide for this, and your plan must be set up to include an EACA. If an employee decides to withdraw investments within 30 to 90 days of the first contribution or to change investments, the plan cannot impose restrictions, fees, or expenses beyond standard fees for services such as investment management and account maintenance. Further, participants should not be subject to penalties such as surrender charges, liquidation fees, or market value adjustments. All participants in the plan must be offered an opportunity to diversify their portfolios with a broad range of options in addition to the default investments. You can limit your liability for the participants’ investment decisions if you set up your plan properly. (See **Limiting Liability** for more information.)
+NLI before: entail 0.983 contra 0.013  after: entail 0.103 contra 0.888
+
+================================================================================
+ID: 31  TYPE: negation
+Q: How to start investing/saving for my toddler?
+
+I'll set up a college fund for my child. On top of that, I'd like to start buying ETFs/stocks for her with the "red envelope" money she receives yearly. It won't be a lot, but it will be good enough to show her the beauty of long-term investing once she's old enough to understand investing (maybe middle school?). I might also throw in some pocket chan
+
+PASSAGES:
+[1] [CFPB: Money as You Grow | Consumer Financial Protection Bureau > Money as You Grow: > Consider a Trump Account to give your child a jump start on investing] Any American child under the age of 18 with a valid Social Security number may now have a parent, guardian, or other “responsible party” a
+[2] [CFPB: Saving and investing | Consumer Financial Protection Bureau > Planning your financial future] (figures may change yearly; verify current values) It’s never too early to start saving for future goals – and it’s never too late. Once you have an idea of how much money you can set aside, savi
+[3] [Saylor Academy Personal Finance (open textbook): Investment Planning] (figures may change yearly; verify current values) 1. Describe the advantages of the investment policy statement as a useful framework for investment planning. 2. Identify the process of defining investor return objectives. 3
+[4] [CFPB: Saving and investing | Consumer Financial Protection Bureau > Planning your financial future > For school-age children to preteens (ages 6–12)] Below are ideas for how to approach a conversation. At this age, your child can build habits, values, and rules to live by to support future fina
+
+ORIGINAL: This account type is designed for children under 18, automatically opened by the U.S. Treasury, and allows parents/guardians to manage investments and receive contributions from family/friends – perfect for handling yearly red envelopes and your pocket change contributions [2].
+CORRUPTED: This account type is not designed for children under 18, automatically opened by the U.S. Treasury, and allows parents/guardians to manage investments and receive contributions from family/friends – perfect for handling yearly red envelopes and your pocket change contributions [2].
+EVIDENCE: [CFPB: Saving and investing | Consumer Financial Protection Bureau > Planning your financial future] It’s never too early to start saving for future goals – and it’s never too late. Once you have an idea of how much money you can set aside, saving for a goal usually requires a combination of strong motivation and healthy habits. A saving goal could be something short-term, like a vacation or a down payment on a car. The money is typically kept in a secure account that pays you low interest, or no interest at all. Investing is different. To reach long-term financial goals that could take five or more years to achieve, such as paying for education after high school, purchasing a home, starting a business, or retiring, some people try investing. Investing, especially in the stock market, can give your money the potential to grow and compound over time, but you can also lose money. **One way to begin building your child’s financial foundation is by contributing to a tax-advantaged Trump investment account for them.** These are also called Section 530A accounts. Trump Accounts are a type of traditional Individual Retirement Account (IRA) with special rules that apply before a child turns 18. The U.S. Treasury has automatically opened Trump Accounts for eligible children, but parents and guardians must still claim their child’s account to manage investments and allow family, friends, and employers to contribute. U.S. citizen children born between January 1, 2025, and December 31, 2028, are eligible for a one-time contribution of $1,000 from the U.S. Treasury. Learn more and claim your child’s account at trumpaccounts.gov . Below are family activities designed to help you talk with your children about saving, investing, and planning for the future. Young children | School-age children to preteens | Teenagers and young adults
+NLI before: entail 0.950 contra 0.040  after: entail 0.082 contra 0.914
+
+================================================================================
+ID: 44  TYPE: negation
+Q: VTSAX minimum
+
+Hi all, I've been reading "The simple path to wealth" by JL collins and in the book he states that the minimum to buy admiral shares of VTSAX on vanguard is 10,000 dollars. From what I see is that the minimum is 3,000.my question is has this been changed sinve the book was written or am I looking at the wrong thing. Thanks!
+
+PASSAGES:
+- none
+
+ORIGINAL: My clear recommendation is to verify the current VTSAX minimum on Vanguard's official website or by calling their customer service, as rules can evolve.
+CORRUPTED: My clear recommendation is to verify the current VTSAX minimum on Vanguard's official website or by calling their customer service, as rules cannot evolve.
+EVIDENCE: [CFPB: Prepaid card answers | Consumer Financial Protection Bureau > Prepaid cards key terms] - Additional card fee Some prepaid providers let you get an extra card for another person you designate as an “authorized user” of your card. That card lets someone else spend your money, so you want to think carefully about whether to add an authorized user to your prepaid account. You may have to pay a fee for the additional card. Any new authorized users will have to register online or call customer service to verify their identity. - ATM balance inquiry fee You may be charged a balance inquiry fee if you check your prepaid card balance at an ATM, or if you call customer service to ask about your balance. Not all prepaid cards charge the same fees to check your balance. Most cards offer at least one free way to check your balance. For example, you might be able to check your balance online for free or request the balance information by email or text. Check your cardholder agreement to learn about the fees that apply to checking your balance. You may be able to avoid fees if you know how to check your balance for free. - Bill payment fee Some prepaid cards let you sign up to pay your bills online through the card provider’s website. Your card provider may charge a fee each time you use the program to pay a bill. If you plan to use your prepaid account to pay bills, compare these fees before you select a card. You may also want to consider whether there are less costly ways to pay your bills, such as paying them through the vendor directly.
+NLI before: entail 0.828 contra 0.004  after: entail 0.067 contra 0.471
+
+================================================================================
+ID: 50  TYPE: negation
+Q: Backdoor Roth IRA and the Step Transaction Doctrine
+
+Curious to see how people manage their annual backdoor Roth IRA conversions in regards to the step transaction doctrine. Several websites like BigLawInvestor and WhitecoatInvestor do everything back to back, while others are more cautious and recommend investing the money in the trad IRA then converting 1 year down the line and paying a tax on t
+
+PASSAGES:
+[1] [IRS: Pub 590-A Contributions to IRAs > Can You Move Amounts Into a Roth IRA? > Conversions] (figures may change yearly; verify current values) transfer to a Roth IRA maintained for the benefit of the beneficiary. - The rollover amount for a year cannot be more than the Roth IRA annual contribut
+[2] [IRS: Pub 17 Your Federal Income Tax > Traditional IRAs > Can You Move Retirement Plan Assets? > Recharacterizations] (figures may change yearly; verify current values) You may be able to treat a contribution made to one type of IRA as having been made to a different type of IRA. This is called 
+[3] [IRS: Pub 590-A Contributions to IRAs > Can You Move Retirement Plan Assets? > Converting From Any Traditional IRA Into a Roth IRA] Allowable conversions. You can withdraw all or part of the assets from a traditional IRA and reinvest them (within 60 days) in a Roth IRA. The amount that you withd
+[4] [IRS: Pub 17 Your Federal Income Tax > Roth IRAs > Can You Move Amounts Into a Roth IRA? > Conversions] You can convert a traditional IRA to a Roth IRA. The conversion is treated as a rollover, regardless of the conversion method used. Most of the rules for rollovers, described earlier under Rol
+
+ORIGINAL: You must file Form 8606 for the year of conversion to document your non-deductible basis, and remember that conversions are reported as income in the year you execute them [1].
+CORRUPTED: You do not have to file Form 8606 for the year of conversion to document your non-deductible basis, and remember that conversions are reported as income in the year you execute them [1].
+EVIDENCE: [IRS: Pub 17 Your Federal Income Tax > For Individuals > Traditional IRAs > Nondeductible Contributions] Although your deduction for IRA contributions may be reduced or eliminated, contributions can be made to your IRA up to the general limit or, if it applies, the Kay Bailey Hutchison Spousal IRA limit . The difference between your total permitted contributions and your IRA deduction, if any, is your nondeductible contribution. Example. You are 30 years old and single. In 2025, you were covered by a retirement plan at work. Your salary was $67,000. Your modified AGI was $90,000. You made a $7,000 IRA contribution for 2025. Because you were covered by a retirement plan and your modified AGI was over $89,000, you can't deduct the $7,000 IRA contribution. You must designate this contribution as a nondeductible contribution by reporting it on Form 8606, as explained next. Form 8606. To designate contributions as nondeductible, you must file Form 8606. You don't have to designate a contribution as nondeductible until you file your tax return. When you file, you can even designate otherwise deductible contributions as nondeductible. You must file Form 8606 to report nondeductible contributions even if you don't have to file a tax return for the year. . A Form 8606 isn't used for the year that you make a rollover from a qualified retirement plan to a traditional IRA and the rollover includes nontaxable amounts. In those situations, a Form 8606 is completed for the year you take a distribution from that IRA. See Form 8606 under Distributions Fully or Partly Taxable, later. . Failure to report nondeductible contributions. If you don't report nondeductible contributions, all of the contributions to your traditional IRA will be treated as deductible contributions when withdrawn. All distributions from your IRA will be taxed unless you can show, with satisfactory evidence, that nondeductible contributions were made. Penalty for overstatement.
+NLI before: entail 0.894 contra 0.096  after: entail 0.052 contra 0.943
+
+================================================================================
+ID: 55  TYPE: negation
+Q: Both 401k and IRA
+
+I'm thinking about contributing to a backdoor roth IRA as well as contributing to a 401k. Unfortunately, my tax accountant is saying that you can contribute to your employer's 401k ($19.5k), but she's unsure as to whether I can contribute to an IRA as well ($6k). I always thought we could contribute to both? Thanks!
+
+PASSAGES:
+[1] [IRS: Pub 590-A Contributions to IRAs > Can You Contribute to a Roth IRA? > How Much Can Be Contributed?] (figures may change yearly; verify current values) | This table shows whether your contribution to a Roth IRA is affected by the amount of your modified adjusted gross income (modified AGI).
+[2] [IRS: Pub 590-A Contributions to IRAs > Introduction] (figures may change yearly; verify current values) | This table shows the differences between traditional IRAs (not including traditional SIMPLE IRAs) and Roth IRAs (not including Roth SIMPLE IRAs). Answers in the middle column apply to tradi
+[3] [IRS: Pub 17 Your Federal Income Tax > Roth IRAs > Can You Contribute to a Roth IRA? > How Much Can Be Contributed?] (figures may change yearly; verify current values) | This table shows whether your contribution to a Roth IRA is affected by the amount of your modified AGI . | | IF you have taxa
+[4] [IRS: Pub 17 Your Federal Income Tax > Roth IRAs > Can You Contribute to a Roth IRA? > How Much Can Be Contributed?] (figures may change yearly; verify current values) The contribution limit for Roth IRAs generally depends on whether contributions are made only to Roth IRAs or to both traditiona
+
+ORIGINAL: You absolutely *can* contribute to both a 401(k) and an IRA in the same year.
+CORRUPTED: You absolutely *cannot* contribute to both a 401(k) and an IRA in the same year.
+EVIDENCE: [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Financial Fitness for the Self-Employed > What To Do If You Can't Join an Employer-Based Plan > Open an IRA] You can put up to $7,500 a year into an individual retirement account on a tax-deductible basis if your spouse isn't covered by a retirement plan at work, or as long as your combined incomes aren't too high. Persons who are 50 or older can contribute an additional $1,100. You also can put the same amount tax-deferred into an IRA for a nonworking spouse if you file your income tax return jointly. (By the way, you don't have to put in the full amount; you can put in less. With a traditional IRA, you delay income taxes on what you put in and on the earnings until you withdraw the money. With a Roth IRA, the money you put in is already taxed, but you won't ever pay income taxes on the earnings as long as the account is open at least 5 years.
+NLI before: entail 0.908 contra 0.064  after: entail 0.012 contra 0.976
+
+================================================================================
+ID: 56  TYPE: percent
+Q: 401k rollover question
+
+I'm relatively new to reddit.  I did look in the wiki section for this answer, but didn't see an answer I was looking for.  If I missed it....I'm sorry.
+
+I had a 401k at a previous job that I rolled over into my Vanguard account.  I also have a Roth in that Vanguard account, which I max out.  Can I contribute to the rollover account?  I'm able to invest more than the $6k ma
+
+PASSAGES:
+[1] [IRS: Pub 575 Pension and Annuity Income > Rollovers] (figures may change yearly; verify current values) you roll over only part of an eligible rollover distribution that isn’t a qualified distribution and not paid as a direct rollover contribution, the part rolled over is considered to be first
+[2] [IRS: Pub 575 Pension and Annuity Income > Rollovers] made by direct rollover. You can also effect the in-plan Roth rollover by receiving an eligible rollover distribution from your 401(k), 403(b), or 457(b) plan and within 60 days depositing it into a designated Roth account in the same plan. Y
+[3] [IRS: Pub 17 Your Federal Income Tax > Traditional IRAs > Can You Move Retirement Plan Assets? > Rollovers] Generally, a rollover is a tax-free distribution to you of cash or other assets from one retirement plan that you contribute (roll over) to another retirement plan. The contribution to the
+[4] [IRS: Pub 575 Pension and Annuity Income > Rollovers] want to make a direct rollover for at least 30 days after the explanation is provided. - The information you receive must clearly state that you have the right to have 30 days to make a decision. Designated Roth accounts. You can roll over an
+
+ORIGINAL: **Main Risks and Trade-offs:** The primary risk is exceeding the annual contribution limit, which triggers a 6% IRS penalty on the excess amount each year until corrected.
+CORRUPTED: **Main Risks and Trade-offs:** The primary risk is exceeding the annual contribution limit, which triggers a 8% IRS penalty on the excess amount each year until corrected.
+EVIDENCE: [IRS: Pub 571 Tax-Sheltered Annuity Plans (403(b)) > For Employees of Public Schools and Certain Tax-Exempt Organizations > What Happens if I Have Excess Contributions? > Excess Annual Addition] An excess annual addition is a contribution (not including catch-up contributions) that is more than your limit on annual additions. To determine your limit on annual additions, see chapter 3 ( chapter 5 for ministers or church employees). In the year that your contributions are more than your limit on annual additions, the excess amount will be included in your income. If your 403(b) account is a custodial account, and you exceed your limit on annual additions, you may be subject to a 6% excise tax on the excess contribution. The excise tax doesn’t apply to funds in an annuity contract or a retirement income account, or to excess deferrals. You must pay the excise tax each year in which there are excess contributions in your account. Excess contributions can be corrected by contributing less than the applicable limit in later years or by making permissible distributions. See chapter 8 for a discussion on permissible distributions. You can’t deduct the excise tax. Reporting requirement. You must file Form 5330 if there has been an excess contribution to a custodial account and that excess hasn’t been corrected.
+NLI before: entail 0.831 contra 0.005  after: entail 0.101 contra 0.823
+
+================================================================================
+ID: 67  TYPE: negation
+Q: Have money to park from an INHERITED IRA . Bonus $ or decent CD / MM rate suggestions?
+
+This new money puts me over the insurance limit at the current custodian, so it needs to be moved.  I was surprised that Navy Federal CU doesn't accept incoming INHERITED IRA accounts, so that plan was shot. 
+
+   Looking for ideas on where to put this and earn a little interest .
+
+PASSAGES:
+[1] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Strengthening Your Fitness Plan > Choosing where to put your money] How do you decide where to put your money? Look back at the short-term goals you wr
+[2] [IRS: Pub 17 Your Federal Income Tax > For Individuals > Traditional IRAs > Inherited IRAs] If you inherit a traditional IRA, you are called a beneficiary. A beneficiary can be any person or entity the owner chooses to receive the benefits of the IRA after the owner dies. Beneficiaries of a trad
+[3] [IRS: Pub 17 Your Federal Income Tax > Traditional IRAs > Can You Move Retirement Plan Assets? > Rollover From Employer's Plan Into an IRA] both amounts that would be taxable and amounts that wouldn’t be taxable if they were distributed to you but not rolled over. To the extent the distribution 
+
+ORIGINAL: However, bond values can fluctuate with interest rate changes, so only pursue this if you’re comfortable with minor volatility and have a 5+ year horizon.
+CORRUPTED: However, bond values cannot fluctuate with interest rate changes, so only pursue this if you’re comfortable with minor volatility and have a 5+ year horizon.
+EVIDENCE: [Saylor Academy Personal Finance (open textbook): Owning Bonds] to make its payments is default risk—the risk that it will default on the bond. You can estimate default risk by looking at the bond rating as well as the economic, sector, and firm-specific factors that define the company’s soundness. Part of a bond’s value is that you can expect regular coupon payments in cash. You could spend the money or reinvest it. There is a risk, however, that when you go to reinvest the coupon, you will not find another investment opportunity that will pay as high a return because interest rates and yields have fallen. This is called reinvestment riskThe risk that a change in interest rates during the bond’s term will change the earnings from reinvesting bond coupons.. Your coupons are the amount you thought they would be, but they are not worth as much as you expected, because you cannot earn as much from them. If interest rates and bond yields have dropped, your fixed-rate bond, which is still paying the now-higher-than-other-bonds coupon, has become more valuable. Its market price has risen. But the only way to realize the gain from the higher price is to sell the bond, and then you won’t have any place to invest the proceeds in other bonds to earn as much return. Reinvestment risk is one facet of interest rate risk, which arises from the fundamental relationship between bond values and interest rates. Interest rate riskThe risk that a bond’s market value will be affected by a change in interest rates. is the risk that a change in prevailing interest rates will change bond value—that interest rates will rise and the market value of the bond will fall. (If interest rates fell, the bond value would increase, which the investor would not see as a risk.)
+NLI before: entail 0.959 contra 0.017  after: entail 0.226 contra 0.749
+
+================================================================================
+ID: 77  TYPE: negation
+Q: Earnings history on my social security online account
+
+I haven't signed up for SSA online account and have a question about earnings history for each year.
+
+Do they represent what's on my W2 forms or are they different?
+
+PASSAGES:
+[1] [IRS: Pub 17 Your Federal Income Tax > For Individuals > How Do I Prepare My Return? > Social Security Number (SSN)] (figures may change yearly; verify current values) You must enter your SSN on your return. If you are married, enter the SSNs for both you and your spouse, whether you file jointl
+[2] [IRS: Pub 17 Your Federal Income Tax > For Individuals > What Happens After I File? > Basic Records] Basic records are documents that everybody should keep. These are the records that prove your income and expenses. If you own a home or investments, your basic records should contain documents re
+[3] [Saylor Academy Personal Finance (open textbook): Taxes and Tax Planning] (figures may change yearly; verify current values) accompanying instructions to file complete tax information, although most taxpayers actually file about half a dozen forms each year. In addition, the IRS provides a Web s
+[4] [IRS: Pub 17 Your Federal Income Tax > For Individuals > Employee Compensation] (figures may change yearly; verify current values) This section discusses various types of employee compensation, including fringe benefits, retirement plan contributions, stock options, and restricted property. Form
+
+ORIGINAL: If you notice a mismatch between your SSA record and your W-2s, you must contact the SSA directly to verify and correct the official record.
+CORRUPTED: If you notice a mismatch between your SSA record and your W-2s, you do not have to contact the SSA directly to verify and correct the official record.
+EVIDENCE: [IRS: Pub 17 Your Federal Income Tax > For Individuals > How Do I Prepare My Return? > Social Security Number (SSN)] You must enter your SSN on your return. If you are married, enter the SSNs for both you and your spouse, whether you file jointly or separately. If you are filing a joint return, include the SSNs in the same order as the names. Use this same order in submitting other forms and documents to the IRS. . If you, or your spouse if filing jointly, don’t have an SSN (or ITIN) issued either on or on or before the due date of your 2025 return (including extensions), you can’t claim certain tax benefits on your original or an amended 2025 return. . Once you are issued an SSN, use it to file your tax return. Use your SSN to file your tax return even if your SSN does not authorize employment or if you have been issued an SSN that authorizes employment and you lose your employment authorization. An ITIN will not be issued to you once you have been issued an SSN. If you received your SSN after previously using an ITIN, stop using your ITIN. Use your SSN instead. Check that both the name and SSN on your Form 1040 or 1040-SR, W-2, and 1099 agree with your social security card. If they don’t, certain deductions and credits on your Form 1040 or 1040-SR may be reduced or disallowed and you may not receive credit for your social security earnings. If your Form W-2 shows an incorrect SSN or name, notify your employer or the form-issuing agent as soon as possible to make sure your earnings are credited to your social security record. If the name or SSN on your social security card is incorrect, call the Social Security Administration (SSA) at 800-772-1213. Name change.
+NLI before: entail 0.943 contra 0.041  after: entail 0.102 contra 0.885
+
+================================================================================
+ID: 99  TYPE: negation
+Q: First job as a 20 year old
+
+Im a 20 year old who just got a city job and don’t know anything of what I can take advantage of for my retirement or overall wealth. What should I know as an employee. Like where my money should be going. This is probably confusing but anything is helpful.
+
+PASSAGES:
+[1] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Your Savings Fitness Dream > Envision Your Retirement] Retirement is a state of mind as well as a financial issue. You are not so much retiring *from* 
+[2] [US Department of Labor EBSA: Taking the Mystery Out of Retirement Planning | U.S. Department of Labor > Table of Contents > Planning for a Lifetime] (figures may change yearly; verify current values) It's not going to be your parents' retirement -- rewarded at 65 with a gold watch, a guaranteed
+[3] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Your Savings Fitness Dream > Planning for Retirement While You Are Still Young] (figures may change yearly; verify current values) Retirement probably 
+[4] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Maximizing Your Workout Potential > Tips on How to Save Smart for Retirement] - **Start now.** Don't wait. Time is critical. - **Start small, if necess
+
+ORIGINAL: At your age and income level, a Roth IRA’s tax-free growth is ideal.
+CORRUPTED: At your age and income level, a Roth IRA’s taxable growth is ideal.
+EVIDENCE: [US Department of Labor EBSA: Taking the Mystery Out of Retirement Planning | U.S. Department of Labor > Table of Contents > Chapter 5: Making Your Money Last > Withdrawals: Which Pot?] You probably have some personal savings included in your retirement nest egg that you've already paid taxes on. A Roth IRA, for example, is a good place to leave money you've invested for growth because the withdrawals are not taxed. Retirement experts say you usually should withdraw from this pot of money earlier in retirement when you may be in a higher income tax bracket. Withdraw your taxable retirement plan money (such as your 401(k) or other workplace savings plan) later, when you have less taxable income and possibly higher deductions due to medical expenses. Be aware, however, that the IRS requires you to start withdrawing tax-deferred money from retirement accounts when you turn 73 years of age. (This is a milestone on the *Retirement Timeline* at the beginning of this publication. By doing so, you will avoid tax penalties. These withdrawals are called "required minimum distributions," and the formula for determining the amount can be complicated. You may want to consult a tax expert for help.
+NLI before: entail 0.987 contra 0.006  after: entail 0.125 contra 0.848
+
+================================================================================
+ID: 100  TYPE: negation
+Q: Which Vanguard fund?
+
+I’m rebooting my old IRA after years of it sitting around doing nothing. I moved it to Vanguard. I have about $75k to start. I’ve been looking at something to set and forget, so the VFORX fund looks promising. However, I’m ok with being more aggressive as I’m starting later in life (47). I’ve seen lots of folks recommend something like VTSAX. If you were starting from scratch
+
+PASSAGES:
+- none
+
+ORIGINAL: - **Verify current fees and limits:** Check Vanguard’s website for the latest share class minimums (e.g., VTSAX/BND) and expense ratios—these can change.
+CORRUPTED: - **Verify current fees and limits:** Check Vanguard’s website for the latest share class minimums (e.g., VTSAX/BND) and expense ratios—these cannot change.
+EVIDENCE: [CFPB: What do I do if the rate or fees are different on my Closing Disclosure than they were on my Loan Estimate? | Consumer Financial Protection Bureau > What do I do if the rate or fees are different on my Closing Disclosure than they were on my Loan Estimate?] First, ask your lender for a specific reason why your rate or fees have changed. The mortgage closing costs may be different if something important changed or wasn’t included in your Loan Estimate. It’s also possible that your income or assets turned out to be different from what you estimated when you first applied. It’s not uncommon for some closing costs to change somewhat, but there are legal rules about what can change and by how much. Learn which fees can change and which can’t. **If you have a rate lock, your rate and points should not change, but there are exceptions.** Rate locks typically only guarantee your rate if nothing changes about your application. If something important changes – for example, the home is appraised at less than the sale price, or your lender cannot verify your income – then your rate may change. If you have a rate lock and your rate has changed, ask your lender to explain why. Learn more about how rate locks work. **If you’re not satisfied with your lender’s explanation, you can always stop working with that lender.** If the rate or fees have changed significantly, and you are unable to reach an acceptable solution with your lender, consider other options. You can choose another lender. You may be able to negotiate with the seller to delay the closing until you can arrange for a new loan with a different lender. Even if you decide to work with a different lender, you may have rights to compensation from the first lender if the changes they made were illegal. You may want to consider contacting an attorney.
+NLI before: entail 0.902 contra 0.005  after: entail 0.161 contra 0.601
+
+================================================================================
+ID: 107  TYPE: negation
+Q: I’m young and about to graduate college, what should I invest in to secure a future and how?
+
+I’m about to graduate college and I was wondering what I should invest in other than the 401k that will probably come with a job, and how to do it. I know there is stuff like Roth Ira’s but I’m not even sure what those are. I tried stocks for a little bit but the market seems too volatile to keep putting 
+
+PASSAGES:
+[1] [Saylor Academy Personal Finance (open textbook): Investing] Saving to build wealth is investing. When people have too much money to spend immediately, that is, a surplus of disposable income, they become savers or investors. They transfer their surplus to individuals, companies, or governments 
+[2] [Saylor Academy Personal Finance (open textbook): Investing] may reach this stage earlier or later in your life, but at some point, you begin to think beyond your immediate situation and look to increase your real wealth and to your future financial health. Investing is about that future. 1. Ide
+[3] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Your Savings Fitness Dream > Planning for Retirement While You Are Still Young] (figures may change yearly; verify current values) Retirement probably 
+[4] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Strengthening Your Fitness Plan > Choosing where to put your money] How do you decide where to put your money? Look back at the short-term goals you wr
+
+ORIGINAL: While your 401(k) is important, focus on the Roth IRA first for its tax-free growth potential.
+CORRUPTED: While your 401(k) is important, focus on the Roth IRA first for its taxable growth potential.
+EVIDENCE: [US Department of Labor EBSA: Taking the Mystery Out of Retirement Planning | U.S. Department of Labor > Table of Contents > Chapter 5: Making Your Money Last > Withdrawals: Which Pot?] You probably have some personal savings included in your retirement nest egg that you've already paid taxes on. A Roth IRA, for example, is a good place to leave money you've invested for growth because the withdrawals are not taxed. Retirement experts say you usually should withdraw from this pot of money earlier in retirement when you may be in a higher income tax bracket. Withdraw your taxable retirement plan money (such as your 401(k) or other workplace savings plan) later, when you have less taxable income and possibly higher deductions due to medical expenses. Be aware, however, that the IRS requires you to start withdrawing tax-deferred money from retirement accounts when you turn 73 years of age. (This is a milestone on the *Retirement Timeline* at the beginning of this publication. By doing so, you will avoid tax penalties. These withdrawals are called "required minimum distributions," and the formula for determining the amount can be complicated. You may want to consult a tax expert for help.
+NLI before: entail 0.978 contra 0.001  after: entail 0.113 contra 0.855
+
+================================================================================
+ID: 111  TYPE: negation
+Q: Are US Savings Bonds worth it in June 2021 at 3.54%?
+
+[TreasuryDirect.gov](https://TreasuryDirect.gov) sells Series I Savings Bonds at a interest rate of 3.54 % compounded semi-annually. Are these a solid diversification strategy to hedge against inflation and the impending market correction we can soon expect?
+
+PASSAGES:
+- none
+
+ORIGINAL: **Actionable Step:** If market volatility is your primary worry, I Bonds can be a sensible diversification tool.
+CORRUPTED: **Actionable Step:** If market volatility is your primary worry, I Bonds cannot be a sensible diversification tool.
+EVIDENCE: [Saylor Academy Personal Finance (open textbook): Owning Bonds] is the difference between a bond with and without default risk. The difference between their yields—the spread—is the additional yield for the investor for taking on default risk. The riskier the corporate bond is, the greater the spread will be. Spreads generally fluctuate with market trends and with confidence in the economy or expectations of economic cycles. When spreads narrow, the yields on corporate bonds are closer to the yields on Treasuries, indicating that there is less concern with default risk. When spreads widen—as they did in the summer and fall of 2008, when the debt markets seemed suddenly very risky—corporate bondholders worry more about default risk. As the spread widens, corporate yields rise and/or Treasury yields fall. This means that corporate bond prices (market values) are falling and/or Treasury bond values are rising. This is sometimes referred to as the “flight to quality.” In uncertain times, investors would rather invest in Treasuries than corporate bonds, because of the increased default risk of corporate bonds. As a result, Treasury prices rise (and yields fall) and corporate prices fall (and yields rise). Longer-term bonds are more exposed to reinvestment, interest rate, and inflation risk than shorter-term bonds. If you are using bonds to achieve diversification, you want to be sure to be diversified among bond maturities. For example, you would want to have some bonds that are short-term (less than one year until maturity), intermediate-term (two to ten years until maturity), and long-term (more than ten years until maturity) in addition to diversifying on the basis of industries and company and perhaps even countries.
+NLI before: entail 0.980 contra 0.002  after: entail 0.093 contra 0.739
+
+================================================================================
+ID: 123  TYPE: negation
+Q: I am ignorant to money and looking for a safe starting point.
+
+I’m 41 my partner is 30, we have been saving our money and recently hit 22k in our savings account. I’d like to invest in something however I am completely ignorant to money and anything financial. Any advice on how to grow our money safely?
+
+PASSAGES:
+[1] [Saylor Academy Personal Finance (open textbook): Investing] Saving to build wealth is investing. When people have too much money to spend immediately, that is, a surplus of disposable income, they become savers or investors. They transfer their surplus to individuals, companies, or governments 
+[2] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Your Savings Fitness Dream > Planning for Retirement While You Are Still Young] (figures may change yearly; verify current values) Retirement probably 
+
+ORIGINAL: Since you have decades until retirement, you can afford to ride out normal market dips.
+CORRUPTED: Since you have decades until retirement, you cannot afford to ride out normal market dips.
+EVIDENCE: [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Your Savings Fitness Dream > Planning for Retirement While You Are Still Young] Retirement probably seems vague and far off at this stage of your life. Besides, you have other things to buy right now. Yet there are some crucial reasons to start preparing now for retirement. You'll probably have to pay for more of your own retirement than earlier generations. The sooner you get started, the better. You have one huge ally – time. Let's say that you put $1,000 at the beginning of each year into an IRA from age 20 through age 30 (11 years) and then never put in another dime. The account earns 7 percent annually. When you retire at age 67, you'll have $192,933 in the account. A friend doesn't start until age 30 but saves the same amount annually for 37 years straight. Despite putting in three times as much money, your friend's account grows to only $171,561. You can start small and grow. Even setting aside a small portion of your paycheck each month will pay off in big dollars later. Company retirement plans are the easiest way to save. If you're not already in your employer's plan, sign up. You can afford to invest more aggressively. You have years to overcome the inevitable ups and downs of the stock market. Developing the habit of saving for retirement is easier when you are young.
+NLI before: entail 0.995 contra 0.002  after: entail 0.010 contra 0.987
+
+================================================================================
+ID: 130  TYPE: negation
+Q: Traditional & Roth 401k rollover
+
+I have a 401k through my old employer where my contributions were Roth, and the employer's (by law) have to be traditional.
+
+My question is: Can I roll the Roth portion over into my Roth IRA, but roll the traditional portion over into my current 401k? Or does it all have to go to the same place?
+
+I'm planning to work on this more next week, I've read that initiati
+
+PASSAGES:
+[1] [IRS: Pub 571 Tax-Sheltered Annuity Plans (403(b)) > For Employees of Public Schools and Certain Tax-Exempt Organizations > Tax-Free Rollovers] (figures may change yearly; verify current values) retirement plans. Nonqualifying distributions. You can’t roll over tax free: - Minimum required distr
+[2] [IRS: Pub 575 Pension and Annuity Income > Rollovers] (figures may change yearly; verify current values) you roll over only part of an eligible rollover distribution that isn’t a qualified distribution and not paid as a direct rollover contribution, the part rolled over is considered to be first
+[3] [IRS: Pub 17 Your Federal Income Tax > Roth IRAs > Can You Move Amounts Into a Roth IRA? > Conversions] You can convert a traditional IRA to a Roth IRA. The conversion is treated as a rollover, regardless of the conversion method used. Most of the rules for rollovers, described earlier under Rol
+[4] [IRS: Pub 575 Pension and Annuity Income > Rollovers] made by direct rollover. You can also effect the in-plan Roth rollover by receiving an eligible rollover distribution from your 401(k), 403(b), or 457(b) plan and within 60 days depositing it into a designated Roth account in the same plan. Y
+
+ORIGINAL: Remember, in-plan Roth rollovers (like moving Roth 401k to Roth IRA within the same plan) are irreversible and can't be undone or recharacterized later [4].
+CORRUPTED: Remember, in-plan Roth rollovers (like moving Roth 401k to Roth IRA within the same plan) are irreversible and can be undone or recharacterized later [4].
+EVIDENCE: [IRS: Pub 575 Pension and Annuity Income > Rollovers] made by direct rollover. You can also effect the in-plan Roth rollover by receiving an eligible rollover distribution from your 401(k), 403(b), or 457(b) plan and within 60 days depositing it into a designated Roth account in the same plan. Your plan must provide a written explanation of the consequences of making an in-plan Roth rollover. In-plan Roth rollovers can’t be undone. Unlike rollovers to Roth IRAs, you can’t later recharacterize an in-plan Roth rollover. . If you received employer securities as a part of your in-plan Roth rollover distribution, the rollover is treated as a distribution for the purpose of NUA. See Distributions of employer securities , earlier. . Mandatory 20% withholding. A payor must normally withhold 20% when a rollover distribution is paid to you. However, some part of your distribution may not be subject to the mandatory 20% withholding. Otherwise nondistributable amounts aren’t subject to the mandatory 20% withholding. An example of otherwise nondistributable amounts is employer matching contributions in a 401(k) plan. See Payment-to-you option , earlier. . You can’t roll over amounts from your traditional TSP to your Roth TSP. See Pub. 721 for more details. . How to report. Enter the total amount of the distribution before income tax or deductions were withheld on Form 1040, 1040-SR, or 1040-NR, line 5a. This amount should be shown in box 1 of Form 1099-R. From this amount, subtract any contributions (usually shown in box 5 of Form 1099-R) that were taxable to you when made. Enter the remaining amount, even if zero, on Form 1040, 1040-SR, or 1040-NR, line 5b.
+NLI before: entail 0.970 contra 0.024  after: entail 0.003 contra 0.996
+
+================================================================================
+ID: 132  TYPE: negation
+Q: Looking for advice please: 34F $75,000 income only $1000 in 401k
+
+I'm a single mom with two kids making $75,000 year.  I only have $1000 in my 401k and I'm finally in a position to start saving money.  
+My employer states that they match 100% of my first 3% of funds and then 50% of  the next 2%. 
+
+I am using Fidelity and it looks like I have an option to also contribute to a Roth. 
+
+How can I maxi
+
+PASSAGES:
+[1] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > How's Your Financial Fitness? > How To Prepare For Retirement When There's Little Time Left] What if retirement is just around the corner and you haven
+[2] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Content Highlights > Your Savings Fitness Dream > Planning for Retirement While You Are Still Young] (figures may change yearly; verify current values) Retirement probably 
+[3] [Saylor Academy Personal Finance (open textbook): Personal Risk Management: Retirement and Estate Planning] While insurance is about protecting what you have, retirement and estate planning is about protecting what you may have in the future. Insuring what you have means finding the best way to 
+[4] [US Department of Labor EBSA: Retirement Toolkit | U.S. Department of Labor > Retirement Saving Plans] (figures may change yearly; verify current values) Your employer's retirement savings plan is an essential part of your future financial security. If you have a 401(k) or other retirement savin
+
+ORIGINAL: Consistency with these actions can dramatically improve your retirement trajectory, as demonstrated by the power of compounding over time [2].
+CORRUPTED: Consistency with these actions cannot dramatically improve your retirement trajectory, as demonstrated by the power of compounding over time [2].
+EVIDENCE: [Saylor Academy Personal Finance (open textbook): Creating the Comprehensive Budget] as a decline in health underscoring the need to save for retirement. As personal factors change, you should reassess your longer-term goals and the capital expenditure toward those goals because long-term goals and thus capital expenditures may change with them. While many personal factors are relatively predictable over the long-term (e.g., you will get older, not younger), the macroeconomic factors that will occur simultaneously are much harder to predict. Will the economy be expanding or contracting when you retire? Will there be inflation or deflation? The further (in time) you are from your goals, the harder it is to predict those factors and the less relevant they are to your budgeting concerns. As you get closer to your goals, macro factors become more influential in the assessment of your goals and your progress toward them. Since long-term strategies happen over time, you should use the relationships between time and value to calculate capital expenditures and progress toward long-term goals. Long-term goals are often best reached by a progression of steady and even steps; for example, a saving goal is often reached by a series of regular and steady deposits. Those regular deposits form an annuity. Knowing how much time there is and how much compounding there can be to turn your account balance (the present value of this annuity) into your savings goal (its future value), you can calculate the amount of the deposits into the account. This can then be compared to your projected free cash flow to see if such a deposit is possible. You can also see if your goal is too modest or too ambitious and should be adjusted in terms of the time to reach a goal or the rate at which you do.
+NLI before: entail 0.894 contra 0.012  after: entail 0.059 contra 0.872
+
+================================================================================
+ID: 140  TYPE: negation
+Q: Just got a raise - how do I figure out how much to increase my Roth 403(b) contributions so that my take-home pay stays the same?
+
+Pretty much the title… It’s probably a simple answer but I am kind of confused about how to account for taxes. My goal is basically to “skip” this pay raise and put that money into my retirement account. If someone could walk through a simple example with some dummy nu
+
+PASSAGES:
+[1] [US Department of Labor EBSA: Savings Fitness: A Guide to Your Money and Your Financial Future | U.S. Department of Labor > Employer Fitness Program > Using Employer-Based Retirement Plans > Tax Breaks] (figures may change yearly; verify current values) Even though you may be responsible for fun
+[2] [IRS: Pub 571 Tax-Sheltered Annuity Plans (403(b)) > For Employees of Public Schools and Certain Tax-Exempt Organizations > How Do I Figure My MAC?] Generally, contributions to your 403(b) account are limited to the lesser of: - The limit on annual additions, or - The limit on elective deferrals
+[3] [IRS: Pub 571 Tax-Sheltered Annuity Plans (403(b)) > For Employees of Public Schools and Certain Tax-Exempt Organizations > 6. Catch-up Contributions] (figures may change yearly; verify current values) The most that can be contributed to your 403(b) account is the lesser of your limit on annual 
+[4] [IRS: Pub 571 Tax-Sheltered Annuity Plans (403(b)) > For Employees of Public Schools and Certain Tax-Exempt Organizations > 6. Catch-up Contributions] (figures may change yearly; verify current values) all catch-up contributions made by your employer on your behalf to the following plans. - Qual
+
+ORIGINAL: **Key Risk:** Exceeding your plan's annual contribution limit (your MAC, per [2]) or accidentally making non-deductible contributions (Scenario 2, per [1]) can trigger penalties or tax complications.
+CORRUPTED: **Key Risk:** Exceeding your plan's annual contribution limit (your MAC, per [2]) or accidentally making non-deductible contributions (Scenario 2, per [1]) cannot trigger penalties or tax complications.
+EVIDENCE: [IRS: Pub 590-A Contributions to IRAs > What Acts Result in Penalties or Additional Taxes?] The tax advantages of using traditional IRAs for retirement savings can be offset by additional taxes and penalties if you don’t follow the rules. There are excise taxes and other negative tax consequences for using your IRA funds in prohibited transactions. There are also additional taxes for the following activities. - Investing in collectibles. - Making excess contributions. - Taking early distributions. See Pub. 590-B. - Allowing excess amounts to accumulate (failing to take required distributions). See Pub. 590-B. - Having unrelated business income. There are penalties for overstating the amount of nondeductible contributions and for failure to file Form 8606, if required. This chapter discusses those acts that you should avoid and the additional taxes and other costs, including loss of IRA status, that apply if you don’t avoid those acts.
+NLI before: entail 0.911 contra 0.003  after: entail 0.001 contra 0.997
+
+================================================================================
+FULL ANSWER ID: 0
+Q: Fee for Roth Rollover
+
+My SO has a small Roth 401k from a previous employer through Fidelity. She went to roll it over to a Roth IRA through another institution and Fidelity states the employer charges a $25 fee for any rollovers. I don’t believe she has enough invested with the 401k to be vested either so sounds like she will be forced to withdraw either way. Does anyone know of a way to avoid this fee? If not, is there a tax benefit or anything else we can use to offset this? Not anything major to make or break us, but saving a little money never hurts.
+
+ANSWER:
+Based on your situation, I recommend your SO proceed with the direct rollover to avoid the $25 fee and potential taxes on the withdrawal. Since she likely isn't vested due to the small balance, attempting an indirect rollover (where funds are sent to her) would trigger the 20% withholding and possibly a 10% early withdrawal penalty if she's under 59½, making the net loss worse than the fee [4]. Contact Fidelity immediately to confirm the exact vesting status and balance; if unvested, they should process a direct rollover to a Roth IRA at her new institution. This route incurs no fee and preserves the tax-free growth of the remaining funds.
+
+If the vesting status is confirmed as *fully vested* despite the small balance, the $25 fee becomes a minor cost. In this unlikely scenario, the only potential offset is comparing the fee against the tax savings from deducting the 20% withheld amount if she itemizes deductions. However, this is generally not beneficial for small sums, and the fee is typically not tax-deductible for rollovers [4]. Accepting the fee might be simpler than pursuing a complex workaround.
+
+**Concrete next steps:**  
+1.  **Call Fidelity's 401k department within the next week** to verify her vesting status and exact account balance.  
+2.  **If unvested or partially vested:** Demand a direct rollover (trustee-to-trustee transfer) to her Roth IRA at the new institution – insist on this method to avoid the $25 fee and all withholding/penalties.  
+3.  **If fully vested:** Confirm the fee amount and consider accepting it as a small, unavoidable cost; do not attempt an indirect rollover.  
+
+This approach prioritizes preserving the rollover's tax advantages while minimizing unnecessary costs. How does this plan align with the details Fidelity has provided so far?
+
+================================================================================
+FULL ANSWER ID: 1
+Q: Saving $800 a month, where to put it?
+
+I’m 50 years old, no significant savings. Just started a small business, it’s doing ok. I want to put away $200 a week. Without over complicating anything, where would be the best place to put this? 
+
+I’m hoping to have this business for at least 10 years. Hopefully it will do better with time so I can save more than $800 a month. 
+
+I have a “real” job with a paycheck to pay my bills so this “income” is all extra. 
+
+TYIA
+
+ANSWER:
+Based on your situation—starting at 50 with no significant savings, aiming to save $800 monthly ($200 weekly) from your small business income while covering your main job’s bills—I strongly recommend a split approach. **First, prioritize building an emergency fund** with 3–6 months’ worth of your essential living expenses (mortgage/rent, food, utilities, etc.). This is non-negotiable because without it, an unexpected expense—like a car repair or medical bill—could force you into high-interest debt, derailing your entire savings plan [1]. Park this in a high-yield savings account or CD for safety and easy access.  
+
+**Once your emergency fund is underway, shift focus to retirement.** At 50, you still have a critical 17-year window for compounding to work in your favor—even modest, consistent contributions can grow significantly [2]. Open a Roth IRA immediately; your small business income likely allows full contributions, and tax-free growth is ideal since you’re in a tax bracket now. Invest in low-cost index funds (like a total stock market fund) for diversified, moderate-risk growth. If your business profits surge later, you can increase contributions.  
+
+**Trade-offs to consider:**  
+- Keeping some cash (e.g., $100–$300 monthly) liquid is wise—overcommitting to volatile investments at 50 could hurt if markets dip near retirement.  
+- If your emergency fund takes priority, retirement savings may start slower, but it’s worth the short-term trade-off for long-term stability.  
+
+**Next steps:**  
+1. Track your living expenses for 1–2 months to define your emergency fund target [1].  
+2. Open a Roth IRA with a provider like Vanguard or Fidelity this week—automate $200–$500/month transfers from your checking account [4].  
+3. Revisit your budget quarterly as your business scales.  
+
+You’re taking a huge step by planning ahead—this discipline will pay off. How does this balance between safety and growth resonate with your comfort level?
+
+================================================================================
+FULL ANSWER ID: 2
+Q: Investing option after Roth IRA
+
+Hi all,
+
+I was just wondering what/where should I invest after maxing out roth IRA? 
+
+A little background, I have budgeted $8,000 /year for saving/investing. My job doesn't offer a 401k or any other retirement plan. I have a 6 month emergency fund and no high interest debt. So far im on track to fully fund my roth IRA by the end of summer.  
+
+What should I invest in with the remaining $2000? I was thinking about opening a traditional IRA? or maybe a roth 401k. Im investing at vanguard if it matters. 
+
+Thanks,
+
+A-Friend-of-Ours
+
+ANSWER:
+Based on your situation—maxing the Roth IRA with $8,000/year, no employer plan, a solid emergency fund, and no high-interest debt—you’re in a great position. Since you’ve exhausted the Roth IRA limit and lack access to a 401(k) or similar plan, the next logical step is to invest your remaining $2,000 annually in a **taxable brokerage account**. This aligns with your existing Vanguard setup, avoids penalties, and provides maximum flexibility for your post-retirement goals. Specifically, prioritize low-cost, diversified index funds like VTSAX (Total Stock Market) or a target-date fund matching your retirement year. These offer broad market exposure with minimal fees, directly addressing your need for simple, effective growth [1].  
+
+Alternatively, a Traditional IRA could be considered *only* if you expect your tax rate in retirement to be lower than your current rate. However, this introduces complexity: you’d need to manage tax-loss harvesting manually in a taxable account to offset the tax deduction, and early withdrawals of earnings remain restricted. Given your focus on accessibility and simplicity, the taxable account is generally the stronger fit after your Roth IRA is maxed [2].  
+
+Your immediate next step is straightforward: open a Vanguard taxable brokerage account for the $2,000 and allocate it to one of the recommended funds. Automate future contributions to build momentum. While your plan is sound, remember to revisit your strategy annually—especially if your income rises significantly or tax laws shift—to ensure it stays optimized.  
+
+How does this approach resonate with your current priorities?
+
+================================================================================
+FULL ANSWER ID: 3
+Q: Pardon the ignorance, but can someone explain the pros and cons of having a 401K? My employer matches up to 3% and I’m contributing 8% of my yearly salary. Am I contributing too much?
+
+Again, just looking for a break down. I really want to start investing and having a diverse portfolio. Other than just real estate that I own. Should I be looking into different types of investments other than 401k? Any insight will be much appreciated.
+
+ANSWER:
+Based on your situation and goals, here’s a clear breakdown:
+
+**Your current 401(k) strategy is fundamentally strong.** Contributing 8% of your salary while receiving a 3% employer match is highly effective— you’re capturing the full match (a 75% return on your contribution) and building retirement savings efficiently. The tax-deferred growth in your 401(k) is a major advantage, and your employer’s plan offers portability so you can take this savings with you if you change jobs. [1]  
+
+**However, over-contributing could strain your budget.** While 8% is excellent, if it exceeds your comfortable cash flow or leaves insufficient funds for other goals, consider reducing to 6-7%. This maintains most of the match’s benefit while freeing up spending room. Be mindful of the 2024 employee contribution limit ($23,000) to avoid penalties.  
+
+**To address your desire for diversification beyond real estate and your 401(k):**  
+- **Prioritize tax-advantaged accounts:** Open an IRA (Traditional or Roth) for additional tax-deferred or tax-free growth. These have lower investment minimums than 401(k)s and offer broader asset choices, like low-cost index funds. [1]  
+- **Invest in taxable brokerage accounts:** These provide unlimited flexibility for diverse investments (e.g., ETFs, bonds) and are ideal for goals outside retirement, like your real estate ventures. While lacking tax benefits, they help spread risk.  
+- **Review your 401(k) fund allocation:** Ensure your employer’s plan includes diversified options (e.g., stock/bond index funds). Relying heavily on company stock—though common—creates unnecessary exposure if the company underperforms. [1]  
+
+**Next steps:**  
+1. Confirm your 401(k) offers low-cost, diversified funds and adjust contributions if cash flow is tight.  
+2. Research IRAs this month—Traditional for tax deductions now, Roth for tax-free withdrawals later.  
+3. Consult a fee-only advisor to stress-test your overall allocation against your real estate and other goals.  
+
+This balances your solid retirement foundation with flexible growth opportunities. How does this align with your current financial picture?
+
+================================================================================
+FULL ANSWER ID: 4
+Q: Savings Bonds -> ROTH IRA w/out paying taxes on interest?
+
+Currently 26 and my family has been buying me bonds since I was basically an infant.  Is there a way to transfer them into my roth IRA, so I do not have to pay taxes on the interest earned on the savings bonds?
+
+Currently to my knowledge the only option I have right now is to cash them or deposit them then e-transfer the money to my ROTH IRA.
+
+Would appreciate any help.
+
+ANSWER:
+Based on your situation and the tax rules, here is the definitive advice:
+
+**Clear Recommendation:** Yes, you can transfer your savings bonds into your Roth IRA to achieve tax-free growth, but **only if the bonds are in your name alone**. This is the most likely scenario given your description. Because you were a minor when your family bought these bonds, they likely owned them outright for you (not as custodial assets), meaning the IRS considers you the sole owner now. In this case, you can deposit the bonds (or their cash value) into your Roth IRA. The key trade-off is that you **will owe income tax on all interest earned up to the date of transfer** when you deposit the funds into the IRA. After that, future growth, including earnings, will be tax-free.
+
+**For your specific scenario (bonds in your name alone):**
+1.  **Verify Ownership:** Double-check that the bonds are registered solely in your name (not your parents or as custodial assets). This is crucial.
+2.  **Calculate Tax Owed:** Determine the total interest accrued on the bonds up to the date you plan to transfer them. You'll need to report this interest as income on your tax return for the year of transfer and pay the associated tax.
+3.  **Deposit into Roth IRA:** Once the tax is paid, deposit the bonds (or the cash value) into your Roth IRA. This can typically be done at most banks or brokerages that handle TreasuryDirect. Ensure the transfer is completed by the tax filing deadline (including extensions) for the year you are reporting the interest.
+
+**Risk Scenario (if bonds were joint or community property):**
+If the bonds were ever jointly owned or considered community property (e.g., if your parents co-owned them with you as a minor in a community property state), different rules apply. In this less likely scenario, transferring them to your Roth IRA might require your parents to report and pay tax on their share of the interest at the time of transfer, potentially complicating the process and leaving some interest taxable. **If you have any reason to believe the bonds were jointly owned, consult a tax professional before proceeding** to avoid incorrect filing and penalties.
+
+**Concrete Next Steps:**
+1.  **Immediately:** Confirm the ownership status of the bonds (sole name vs. joint/community) with the TreasuryDirect website or your bond issuer.
+2.  **Concurrently:** Calculate the total interest accrued on the bonds up to the date you intend to transfer them.
+3.  **By Tax Filing Deadline:** Deposit the bonds (or cash) into your Roth IRA *after* accounting for and paying tax on the accrued interest for that year.
+
+**Summary:** Transferring your solo-owned savings bonds to your Roth IRA is a valid strategy to realize tax-free growth. The main risk is owing tax on the interest up to the transfer date, but this is a one-time obligation. Accurate ownership verification is critical to avoid unexpected tax liabilities. How confident are you about the ownership history of these bonds?
+

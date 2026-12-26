@@ -1,0 +1,34 @@
+# Verifier without any network interface but loopback, set by Docker itself, and
+# with a cap on its processes and threads, per D51. The builder copies this file
+# as `tests/docker-compose.yaml` with `--verifier_network docker-none`, the only
+# option it accepts: Harbor's `no-network` needs nftables support that Docker
+# Desktop lacks, see harbor/pilot/RELEASE_CHECKS.md.
+# `memswap_limit` equals `memory_mb` of `[verifier.environment]` in `task.toml`,
+# so the verifier has no swap: Docker gives a container as much swap as memory
+# by default, and the memory cap of D53 would then be twice as high.
+# `SYS_RESOURCE` makes the OOM floor of D53 stick: with it, the write of 1000 to
+# `oom_score_adj` by the grader also raises `oom_score_adj_min`, which the run
+# inherits at fork; as `runner`, without the capability, the run cannot lower
+# its score below that floor. Without it, the run could write 0 back.
+# The `tmpfs` mounts are the only places where `runner` can write, each with a
+# cap on its bytes and its files (D53): `/scratch` holds the work dir of each
+# run, which `test.sh` passes as `FTS_SCRATCH_DIR`; `/tmp`, `/var/tmp`, and
+# `/dev/shm` are the shared temp dirs. Their pages count against `memory_mb`:
+# 400 MB at most of the 2048 MB. `/dev/shm` keeps the 64 MB of Docker's default,
+# so that the shared memory of `multiprocessing` and `joblib` works as before.
+# Docker mounts a `tmpfs` with `noexec` by default; `exec` keeps the work dir and
+# the temp dirs as executable as `/app/solution` and `/tmp` of the agent
+# container, so that a submission runs as it ran there. `/dev/shm` keeps the
+# `noexec` of Docker's default in both containers.
+services:
+  main:
+    network_mode: none
+    pids_limit: 256
+    memswap_limit: 2048m
+    cap_add:
+      - SYS_RESOURCE
+    tmpfs:
+      - /scratch:size=256m,nr_inodes=20000,mode=0755,exec
+      - /tmp:size=64m,nr_inodes=4096,mode=1777,exec
+      - /var/tmp:size=16m,nr_inodes=1024,mode=1777,exec
+      - /dev/shm:size=64m,nr_inodes=1024,mode=1777

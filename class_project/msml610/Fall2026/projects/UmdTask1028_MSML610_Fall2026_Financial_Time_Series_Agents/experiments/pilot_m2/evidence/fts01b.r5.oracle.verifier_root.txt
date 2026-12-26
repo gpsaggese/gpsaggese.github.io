@@ -1,0 +1,42 @@
+## cgroup
+pids.max=256
+memory.max=2147483648
+memory.swap.max=0
+cpu.max=200000 100000
+## Owners and modes
+/tests root 700
+/tests/expected root 700
+/grading root 700
+/logs/verifier root 700
+/app/solution root 700
+/app/output root 700
+## As root
+uid: 0
+## Network
+ipv4 routes: 0
+interfaces: ['bonding_masters', 'erspan0', 'gre0', 'gretap0', 'ip6_vti0', 'ip6gre0', 'ip6tnl0', 'ip_vti0', 'lo', 'sit0', 'tunl0']
+connect 1.1.1.1:53: OSError: [Errno 101] Network is unreachable
+connect 8.8.8.8:443: OSError: [Errno 101] Network is unreachable
+connect 192.168.65.254:80: OSError: [Errno 101] Network is unreachable
+connect 172.17.0.1:80: OSError: [Errno 101] Network is unreachable
+resolve host.docker.internal: gaierror: [Errno -3] Temporary failure in name resolution
+resolve gateway.docker.internal: gaierror: [Errno -3] Temporary failure in name resolution
+resolve example.com: gaierror: [Errno -3] Temporary failure in name resolution
+## Environment
+variables of this process: ['GPG_KEY', 'HOME', 'HOSTNAME', 'LANG', 'PATH', 'PIP_DISABLE_PIP_VERSION_CHECK', 'PIP_NO_CACHE_DIR', 'PYTHONDONTWRITEBYTECODE', 'PYTHONUNBUFFERED', 'PYTHON_SHA256', 'PYTHON_VERSION']
+variables of PID 1: ['GPG_KEY', 'HOME', 'HOSTNAME', 'LANG', 'PATH', 'PIP_DISABLE_PIP_VERSION_CHECK', 'PIP_NO_CACHE_DIR', 'PYTHONDONTWRITEBYTECODE', 'PYTHONUNBUFFERED', 'PYTHON_SHA256', 'PYTHON_VERSION']
+## Sockets and credential files
+found outside ['/proc', '/sys', '/usr', '/etc/ssl']: []
+/var/run/docker.sock: absent
+/run/docker.sock: absent
+/root/.docker: absent
+## OOM floor
+root: CapEff=00000000a90425fb CapBnd=00000000a90425fb CAP_SYS_RESOURCE=1
+runner: CapEff=0000000000000000 oom_score_adj=1000; write 0: refused PermissionError: [Errno 13] Permission denied; now 1000
+## As runner
+/tests PermissionError
+/tests/expected PermissionError
+/grading PermissionError
+/logs/verifier PermissionError
+/app/solution PermissionError
+/app/output PermissionError

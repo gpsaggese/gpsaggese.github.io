@@ -1,0 +1,37 @@
+topology,rounds,worst_placement,worst
+fully connected,0,0 7,0.8366
+fully connected,1,4 6,0.8803
+fully connected,2,1 2,0.9009
+fully connected,3,1 2,0.9088
+fully connected,4,3 7,0.9097
+fully connected,5,2 10,0.9028
+fully connected,7,3 10,0.8760
+fully connected,10,1 10,0.7969
+fully connected,15,8 9,0.5540
+fully connected,20,3 10,0.2257
+fully connected,30,10 13,0.0006
+fully connected,40,0 1,0.0000
+hierarchical,0,0 7,0.8366
+hierarchical,1,4 5,0.8251
+hierarchical,2,4 5,0.7744
+hierarchical,3,3 6,0.6903
+hierarchical,4,3 6,0.6066
+hierarchical,5,3 6,0.5738
+hierarchical,7,2 3,0.5131
+hierarchical,10,1 6,0.3461
+hierarchical,15,2 4,0.1511
+hierarchical,20,1 2,0.0271
+hierarchical,30,1 2,0.0000
+hierarchical,40,0 1,0.0000
+hub-and-spoke,0,0 7,0.8366
+hub-and-spoke,1,0 11,0.6275
+hub-and-spoke,2,0 12,0.2697
+hub-and-spoke,3,0 14,0.0249
+hub-and-spoke,4,0 1,0.0001
+hub-and-spoke,5,0 1,0.0000
+hub-and-spoke,7,0 1,0.0000
+hub-and-spoke,10,0 1,0.0000
+hub-and-spoke,15,0 1,0.0000
+hub-and-spoke,20,0 1,0.0000
+hub-and-spoke,30,0 1,0.0000
+hub-and-spoke,40,0 1,0.0000

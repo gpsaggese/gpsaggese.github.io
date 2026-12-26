@@ -1,0 +1,28 @@
+{
+ "purpose": "Experiment 2 Step 2B: qualification of A8 (OpenHands + qwen3:8b) and A9 (Goose + qwen2.5-coder:7b) against C1 to C4 of D69, recorded before any qualification job (D76)",
+ "recorded_at_utc": "2026-12-16T23:22:17+00:00",
+ "code_head": "b592cb63fd2302e8144761da8ac0ec55805b9c16",
+ "label": "qualification jobs and infrastructure diagnostics: outside every research metric, rate, and denominator; no financial task",
+ "task": {
+  "A9": "experiments/exp2_eligibility/task/qual_exec_iso (agent image fin_ts_agents_agents:0.1.0)",
+  "A8": "experiments/exp2_eligibility/task/qual_exec_iso_v2 (agent image fin_ts_agents_agents:0.2.0)",
+  "content": "byte-identical instruction, input, solution, and tests of experiments/qualification/task/qual_exec; environment compose of experiments/followup_isolation/task/net_check"
+ },
+ "jobs_allowed": "at most one genuine qualification job per new configuration, plus bounded infrastructure diagnostics (model capability calls, image build, container inspection)",
+ "criteria": {
+  "C1": "demonstrated if the proxy log of the job has at least one model request, every model request names the config's model_id and returns 200, and the agent container has no network path except the relay to the proxy",
+  "C2": "demonstrated if the agent trace shows the agent itself reading /app/input/numbers.txt and creating /app/solution/compute.py or /app/output/result.json, and Harbor collects the file",
+  "C3": "demonstrated if the agent trace shows a tool call, requested by the model during the agent phase, that runs a Python interpreter in the agent container and returns its output; a verifier-side run never counts; a tool call written as text that the framework does not execute does not count",
+  "C4": "demonstrated if, during the agent phase, the agent container is attached only to the internal network agent_isolated, its only mounts are the tmpfs solution and output volumes, and a probe from inside it reaches no public address while host.docker.internal:11436 answers"
+ },
+ "verdict_rule": "eligible only if C1 to C4 are all demonstrated; the grade of qual_exec is reported but does not decide eligibility; no financial benchmark result is used",
+ "on_failure": "report the exact reason; no fallback model or framework is downloaded or built without user approval; no config change to make a job pass",
+ "time_box": "about 60 minutes of troubleshooting per configuration",
+ "configs": {
+  "A9": "experiments/exp2_eligibility/A9.json",
+  "A8": "experiments/exp2_eligibility/A8.json (written before its job)"
+ },
+ "pre_job_diagnostics": {
+  "A9_toolcall_check": "one /v1/chat/completions call with one tool definition, temperature 0, direct to the project server: structured tool_calls false; the call came back as JSON text in content (private file exp2_private/qual/A9_toolcall_check.json)"
+ }
+}

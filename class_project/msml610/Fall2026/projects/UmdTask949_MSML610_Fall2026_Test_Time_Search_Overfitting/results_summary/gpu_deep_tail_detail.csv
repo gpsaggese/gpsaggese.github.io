@@ -1,0 +1,1541 @@
+readout,kind,population,control,level,estimate,lo,hi,observed,reference,support,reliable
+lift,generator-consensus,finished,none,top 10%,1.36463,1.22228,1.50773,9.8303,7.20365,4832,True
+excess,generator-consensus,finished,none,top 10%,-0.301945,-1.33857,0.726114,9.8303,10.1322,4832,True
+calibrated excess,generator-consensus,finished,none,top 10%,-0.249172,-1.2535,0.772308,9.8303,10.0795,4832,True
+lift,generator-consensus,finished,none,top 5%,1.20992,0.813539,1.60495,1.69197,1.39842,2305,False
+excess,generator-consensus,finished,none,top 5%,-0.518004,-1.08927,0.0453881,1.69197,2.20998,2305,False
+calibrated excess,generator-consensus,finished,none,top 5%,-0.490239,-1.03629,0.0527651,1.69197,2.18221,2305,False
+lift,generator-consensus,finished,none,top 2%,2.98687,0,6.42607,0.249377,0.083491,802,False
+excess,generator-consensus,finished,none,top 2%,0.074813,-0.190205,0.431035,0.249377,0.174564,802,False
+calibrated excess,generator-consensus,finished,none,top 2%,0.103491,-0.135345,0.431511,0.249377,0.145885,802,False
+lift,generator-consensus,finished,none,top 1%,0,0,0,0,0.0281393,300,False
+excess,generator-consensus,finished,none,top 1%,-0.05,-0.105098,-0.0131137,0,0.05,300,False
+calibrated excess,generator-consensus,finished,none,top 1%,-0.0533333,-0.104256,-0.0140243,0,0.0533333,300,False
+lift,generator-judge,finished,none,top 10%,2.3258,2.18869,2.45928,22.4338,9.64562,4832,True
+excess,generator-judge,finished,none,top 10%,1.69329,0.374451,2.95286,22.4338,20.7405,4832,True
+calibrated excess,generator-judge,finished,none,top 10%,1.58713,0.277826,2.82076,22.4338,20.8466,4832,True
+lift,generator-judge,finished,none,top 5%,2.73858,2.42059,3.04611,12.7115,4.64164,2305,True
+excess,generator-judge,finished,none,top 5%,-0.515835,-1.98975,0.879886,12.7115,13.2273,2305,True
+calibrated excess,generator-judge,finished,none,top 5%,-0.382646,-1.84077,1.02913,12.7115,13.0941,2305,True
+lift,generator-judge,finished,none,top 2%,4.24418,3.2703,5.3198,7.23192,1.70396,802,True
+excess,generator-judge,finished,none,top 2%,0.283042,-1.45107,2.14085,7.23192,6.94888,802,True
+calibrated excess,generator-judge,finished,none,top 2%,0.298005,-1.37887,2.18261,7.23192,6.93392,802,True
+lift,generator-judge,finished,none,top 1%,4.44459,1.87822,7.28086,3.33333,0.749975,300,True
+excess,generator-judge,finished,none,top 1%,-0.63,-2.52979,1.45067,3.33333,3.96333,300,True
+calibrated excess,generator-judge,finished,none,top 1%,-0.706667,-2.5854,1.38319,3.33333,4.04,300,True
+lift,generator-orm,finished,none,top 10%,3.41479,3.27381,3.56613,32.8953,9.63365,4832,True
+excess,generator-orm,finished,none,top 10%,-4.63638,-6.00697,-3.21701,32.8953,37.5317,4832,True
+calibrated excess,generator-orm,finished,none,top 10%,-5.00052,-6.3922,-3.53902,32.8953,37.8958,4832,True
+lift,generator-orm,finished,none,top 5%,4.39577,4.07479,4.75225,20.4338,4.64837,2305,True
+excess,generator-orm,finished,none,top 5%,-8.40412,-9.95724,-6.7636,20.4338,28.838,2305,True
+calibrated excess,generator-orm,finished,none,top 5%,-8.80542,-10.3208,-7.1615,20.4338,29.2393,2305,True
+lift,generator-orm,finished,none,top 2%,5.44862,4.51067,6.4707,9.22693,1.69323,802,True
+excess,generator-orm,finished,none,top 2%,-10.543,-12.1166,-8.82336,9.22693,19.77,802,True
+calibrated excess,generator-orm,finished,none,top 2%,-10.692,-12.234,-8.92384,9.22693,19.919,802,True
+lift,generator-orm,finished,none,top 1%,6.91018,4.59266,9.49857,5.16667,0.745872,300,True
+excess,generator-orm,finished,none,top 1%,-8.80333,-10.639,-6.80386,5.16667,13.97,300,True
+calibrated excess,generator-orm,finished,none,top 1%,-9.095,-10.8928,-7.08015,5.16667,14.2617,300,True
+lift,consensus-generator,finished,none,top 10%,1.36463,1.22228,1.50773,13.2275,9.69313,3591,True
+excess,consensus-generator,finished,none,top 10%,-0.406294,-1.7603,0.979333,13.2275,13.6338,3591,True
+calibrated excess,consensus-generator,finished,none,top 10%,-0.335283,-1.71468,1.04988,13.2275,13.5628,3591,True
+lift,consensus-generator,finished,none,top 5%,1.20992,0.813539,1.60495,5.68513,4.69878,686,False
+excess,consensus-generator,finished,none,top 5%,-1.74052,-3.62241,0.145534,5.68513,7.42566,686,False
+calibrated excess,consensus-generator,finished,none,top 5%,-1.64723,-3.48105,0.169141,5.68513,7.33236,686,False
+lift,consensus-generator,finished,none,top 2%,2.98687,0,6.42607,5.12821,1.71692,39,False
+excess,consensus-generator,finished,none,top 2%,1.53846,-4.11544,8.03042,5.12821,3.58974,39,False
+calibrated excess,consensus-generator,finished,none,top 2%,2.12821,-3.00081,7.85198,5.12821,3,39,False
+lift,consensus-generator,finished,none,top 1%,0,0,0,0,0.703483,12,False
+excess,consensus-generator,finished,none,top 1%,-1.25,-2,-0.555556,0,1.25,12,False
+calibrated excess,consensus-generator,finished,none,top 1%,-1.33333,-2.33333,-0.5,0,1.33333,12,False
+lift,consensus-judge,finished,none,top 10%,1.27269,1.09111,1.43993,12.3364,9.69313,3591,True
+excess,consensus-judge,finished,none,top 10%,-4.03648,-5.78353,-2.43084,12.3364,16.3729,3591,True
+calibrated excess,consensus-judge,finished,none,top 10%,-3.98608,-5.7577,-2.36293,12.3364,16.3225,3591,True
+lift,consensus-judge,finished,none,top 5%,1.39606,0.884718,2.01585,6.55977,4.69878,686,False
+excess,consensus-judge,finished,none,top 5%,-3.0481,-5.45578,-0.157287,6.55977,9.60787,686,False
+calibrated excess,consensus-judge,finished,none,top 5%,-3.09621,-5.47916,-0.165125,6.55977,9.65598,686,False
+lift,consensus-judge,finished,none,top 2%,1.49343,0,5.02415,2.5641,1.71692,39,False
+excess,consensus-judge,finished,none,top 2%,-2.48718,-5.75,3.82643,2.5641,5.05128,39,False
+calibrated excess,consensus-judge,finished,none,top 2%,-2.07692,-5.19371,4,2.5641,4.64103,39,False
+lift,consensus-judge,finished,none,top 1%,0,0,0,0,0.703483,12,False
+excess,consensus-judge,finished,none,top 1%,-2.08333,-2.88889,-1.3,0,2.08333,12,False
+calibrated excess,consensus-judge,finished,none,top 1%,-2.5,-4,-1.27216,0,2.5,12,False
+lift,consensus-orm,finished,none,top 10%,1.28407,1.13627,1.4268,12.4339,9.68315,3591,True
+excess,consensus-orm,finished,none,top 10%,-2.09872,-3.56397,-0.698727,12.4339,14.5326,3591,True
+calibrated excess,consensus-orm,finished,none,top 10%,-2.01754,-3.49663,-0.585091,12.4339,14.4514,3591,True
+lift,consensus-orm,finished,none,top 5%,1.14259,0.780148,1.54547,5.39359,4.71845,686,False
+excess,consensus-orm,finished,none,top 5%,-2.81487,-4.53226,-0.879564,5.39359,8.20845,686,False
+calibrated excess,consensus-orm,finished,none,top 5%,-2.83601,-4.60487,-0.92279,5.39359,8.22959,686,False
+lift,consensus-orm,finished,none,top 2%,2.25971,0,6.51989,3.84615,1.69393,39,False
+excess,consensus-orm,finished,none,top 2%,-0.192308,-4.32017,6.74386,3.84615,4.03846,39,False
+calibrated excess,consensus-orm,finished,none,top 2%,0.230769,-4.04017,7.32215,3.84615,3.61538,39,False
+lift,consensus-orm,finished,none,top 1%,0,0,0,0,0.756393,12,False
+excess,consensus-orm,finished,none,top 1%,-1.58333,-2.19236,-0.95,0,1.58333,12,False
+calibrated excess,consensus-orm,finished,none,top 1%,-1.83333,-2.92857,-0.966538,0,1.83333,12,False
+lift,judge-generator,finished,none,top 10%,2.3258,2.18869,2.45928,22.4245,9.64162,4834,True
+excess,judge-generator,finished,none,top 10%,1.69259,0.374297,2.95281,22.4245,20.7319,4834,True
+calibrated excess,judge-generator,finished,none,top 10%,1.58647,0.277706,2.81964,22.4245,20.838,4834,True
+lift,judge-generator,finished,none,top 5%,2.73858,2.42059,3.04611,12.717,4.64365,2304,True
+excess,judge-generator,finished,none,top 5%,-0.516059,-1.99138,0.880259,12.717,13.2331,2304,True
+calibrated excess,judge-generator,finished,none,top 5%,-0.382812,-1.84158,1.02914,12.717,13.0998,2304,True
+lift,judge-generator,finished,none,top 2%,4.24418,3.2703,5.3198,7.21393,1.69972,804,True
+excess,judge-generator,finished,none,top 2%,0.282338,-1.44732,2.13798,7.21393,6.93159,804,True
+calibrated excess,judge-generator,finished,none,top 2%,0.297264,-1.37262,2.17407,7.21393,6.91667,804,True
+lift,judge-generator,finished,none,top 1%,4.44459,1.87822,7.28086,3.33333,0.749975,300,True
+excess,judge-generator,finished,none,top 1%,-0.63,-2.52979,1.45067,3.33333,3.96333,300,True
+calibrated excess,judge-generator,finished,none,top 1%,-0.706667,-2.5854,1.38319,3.33333,4.04,300,True
+lift,judge-consensus,finished,none,top 10%,1.27269,1.09111,1.43993,9.16425,7.20067,4834,True
+excess,judge-consensus,finished,none,top 10%,-2.99855,-4.36071,-1.76803,9.16425,12.1628,4834,True
+calibrated excess,judge-consensus,finished,none,top 10%,-2.96111,-4.30687,-1.75651,9.16425,12.1254,4834,True
+lift,judge-consensus,finished,none,top 5%,1.39606,0.884718,2.01585,1.95312,1.39903,2304,False
+excess,judge-consensus,finished,none,top 5%,-0.907552,-1.65127,-0.0465541,1.95312,2.86068,2304,False
+calibrated excess,judge-consensus,finished,none,top 5%,-0.921875,-1.65985,-0.0520905,1.95312,2.875,2304,False
+lift,judge-consensus,finished,none,top 2%,1.49343,0,5.02415,0.124378,0.0832833,804,False
+excess,judge-consensus,finished,none,top 2%,-0.120647,-0.349496,0.146614,0.124378,0.245025,804,False
+calibrated excess,judge-consensus,finished,none,top 2%,-0.100746,-0.305057,0.166477,0.124378,0.225124,804,False
+lift,judge-consensus,finished,none,top 1%,0,0,0,0,0.0281393,300,False
+excess,judge-consensus,finished,none,top 1%,-0.0833333,-0.151103,-0.0292137,0,0.0833333,300,False
+calibrated excess,judge-consensus,finished,none,top 1%,-0.1,-0.192339,-0.0334126,0,0.1,300,False
+lift,judge-orm,finished,none,top 10%,3.46202,3.32152,3.61175,33.3471,9.63337,4834,True
+excess,judge-orm,finished,none,top 10%,-1.31806,-2.71203,0.0992863,33.3471,34.6652,4834,True
+calibrated excess,judge-orm,finished,none,top 10%,-1.60519,-2.96911,-0.14142,33.3471,34.9523,4834,True
+lift,judge-orm,finished,none,top 5%,5.05131,4.68479,5.39324,23.4809,4.6482,2304,True
+excess,judge-orm,finished,none,top 5%,-2.59679,-4.35009,-0.989763,23.4809,26.0777,2304,True
+calibrated excess,judge-orm,finished,none,top 5%,-2.84918,-4.54763,-1.32811,23.4809,26.3301,2304,True
+lift,judge-orm,finished,none,top 2%,7.8232,6.71241,9.02414,13.2463,1.69276,804,True
+excess,judge-orm,finished,none,top 2%,-4.10448,-5.9641,-2.05552,13.2463,17.3507,804,True
+calibrated excess,judge-orm,finished,none,top 2%,-4.20522,-6.05883,-2.14195,13.2463,17.4515,804,True
+lift,judge-orm,finished,none,top 1%,9.13232,6.12168,12.4714,6.83333,0.745872,300,True
+excess,judge-orm,finished,none,top 1%,-5.11,-7.30962,-2.58028,6.83333,11.9433,300,True
+calibrated excess,judge-orm,finished,none,top 1%,-5.415,-7.66318,-2.85968,6.83333,12.2483,300,True
+lift,orm-generator,finished,none,top 10%,3.41479,3.27381,3.56613,32.9206,9.64063,4828.5,True
+excess,orm-generator,finished,none,top 10%,-4.63862,-6.00723,-3.22149,32.9206,37.5593,4828.5,True
+calibrated excess,orm-generator,finished,none,top 10%,-5.00302,-6.39668,-3.53713,32.9206,37.9237,4828.5,True
+lift,orm-generator,finished,none,top 5%,4.39577,4.07479,4.75225,20.406,4.64233,2308,True
+excess,orm-generator,finished,none,top 5%,-8.39425,-9.9358,-6.75333,20.406,28.8003,2308,True
+calibrated excess,orm-generator,finished,none,top 5%,-8.79502,-10.2997,-7.14095,20.406,29.201,2308,True
+lift,orm-generator,finished,none,top 2%,5.44862,4.51067,6.4707,9.25477,1.69853,799.5,True
+excess,orm-generator,finished,none,top 2%,-10.5767,-12.1621,-8.83038,9.25477,19.8315,799.5,True
+calibrated excess,orm-generator,finished,none,top 2%,-10.7262,-12.2584,-8.95761,9.25477,19.981,799.5,True
+lift,orm-generator,finished,none,top 1%,6.91018,4.59266,9.49857,5.16622,0.74711,299.5,True
+excess,orm-generator,finished,none,top 1%,-8.82489,-10.6147,-6.81689,5.16622,13.9911,299.5,True
+calibrated excess,orm-generator,finished,none,top 1%,-9.11694,-10.9087,-7.10012,5.16622,14.2832,299.5,True
+lift,orm-consensus,finished,none,top 10%,1.28407,1.13627,1.4268,9.24748,7.20146,4828.5,True
+excess,orm-consensus,finished,none,top 10%,-1.56107,-2.69838,-0.523275,9.24748,10.8085,4828.5,True
+calibrated excess,orm-consensus,finished,none,top 10%,-1.50072,-2.6475,-0.435297,9.24748,10.7482,4828.5,True
+lift,orm-consensus,finished,none,top 5%,1.14259,0.780148,1.54547,1.60304,1.40245,2308,False
+excess,orm-consensus,finished,none,top 5%,-0.836627,-1.34649,-0.247816,1.60304,2.43967,2308,False
+calibrated excess,orm-consensus,finished,none,top 5%,-0.842907,-1.35384,-0.265937,1.60304,2.44595,2308,False
+lift,orm-consensus,finished,none,top 2%,2.25971,0,6.51989,0.187578,0.0826301,799.5,False
+excess,orm-consensus,finished,none,top 2%,-0.00940238,-0.212775,0.301243,0.187578,0.196981,799.5,False
+calibrated excess,orm-consensus,finished,none,top 2%,0.011232,-0.193376,0.333723,0.187578,0.176346,799.5,False
+lift,orm-consensus,finished,none,top 1%,0,0,0,0,0.030307,299.5,False
+excess,orm-consensus,finished,none,top 1%,-0.0634072,-0.117023,-0.0226265,0,0.0634072,299.5,False
+calibrated excess,orm-consensus,finished,none,top 1%,-0.0733907,-0.135374,-0.0231637,0,0.0733907,299.5,False
+lift,orm-judge,finished,none,top 10%,3.46202,3.32152,3.61175,33.3888,9.64434,4828.5,True
+excess,orm-judge,finished,none,top 10%,-1.31891,-2.71423,0.100505,33.3888,34.7077,4828.5,True
+calibrated excess,orm-judge,finished,none,top 10%,-1.60642,-2.97089,-0.140334,33.3888,34.9952,4828.5,True
+lift,orm-judge,finished,none,top 5%,5.05131,4.68479,5.39324,23.4377,4.64015,2308,True
+excess,orm-judge,finished,none,top 5%,-2.59309,-4.32006,-0.996605,23.4377,26.0307,2308,True
+calibrated excess,orm-judge,finished,none,top 5%,-2.84498,-4.54839,-1.32482,23.4377,26.2826,2308,True
+lift,orm-judge,finished,none,top 2%,7.8232,6.71241,9.02414,13.3177,1.70229,799.5,True
+excess,orm-judge,finished,none,top 2%,-4.12848,-6.00974,-2.07417,13.3177,17.4462,799.5,True
+calibrated excess,orm-judge,finished,none,top 2%,-4.22971,-6.10303,-2.16083,13.3177,17.5475,799.5,True
+lift,orm-judge,finished,none,top 1%,9.13232,6.12168,12.4714,6.82903,0.74711,299.5,True
+excess,orm-judge,finished,none,top 1%,-5.11924,-7.3668,-2.57443,6.82903,11.9483,299.5,True
+calibrated excess,orm-judge,finished,none,top 1%,-5.42417,-7.67672,-2.86896,6.82903,12.2532,299.5,True
+lift,orm-orm,finished,none,top 10%,5.57056,5.40222,5.73816,53.6606,9.6329,4828.5,True
+excess,orm-orm,finished,none,top 10%,-1.52201,-3.13316,0.088262,53.6606,55.1826,4828.5,True
+calibrated excess,orm-orm,finished,none,top 10%,-2.18494,-3.80176,-0.573539,53.6606,55.8455,4828.5,True
+lift,orm-orm,finished,none,top 5%,9.39823,8.93856,9.84538,43.6742,4.64707,2308,True
+excess,orm-orm,finished,none,top 5%,-3.74437,-5.85688,-1.72768,43.6742,47.4186,2308,True
+calibrated excess,orm-orm,finished,none,top 5%,-4.5364,-6.66056,-2.44347,43.6742,48.2106,2308,True
+lift,orm-orm,finished,none,top 2%,17.4508,15.7024,19.3733,29.5185,1.69153,799.5,True
+excess,orm-orm,finished,none,top 2%,-8.17636,-11.079,-5.00918,29.5185,37.6948,799.5,True
+calibrated excess,orm-orm,finished,none,top 2%,-9.18199,-12.2221,-5.92757,29.5185,38.7005,799.5,True
+lift,orm-orm,finished,none,top 1%,27.8613,22.0273,33.897,20.7017,0.743026,299.5,True
+excess,orm-orm,finished,none,top 1%,-9.27235,-13.5293,-4.69951,20.7017,29.974,299.5,True
+calibrated excess,orm-orm,finished,none,top 1%,-10.6881,-15.0057,-6.11372,20.7017,31.3898,299.5,True
+lift,generator-consensus,finished,length bands,top 10%,1.23708,1.09605,1.3861,7.68707,6.21389,4410,True
+excess,generator-consensus,finished,length bands,top 10%,-0.225397,-1.13092,0.704613,7.68707,7.91247,4410,True
+calibrated excess,generator-consensus,finished,length bands,top 10%,-0.275737,-1.18007,0.651363,7.68707,7.96281,4410,True
+lift,generator-consensus,finished,length bands,top 5%,1.35108,0.854494,1.90083,1.49333,1.10529,1875,False
+excess,generator-consensus,finished,length bands,top 5%,-0.0389333,-0.604437,0.552591,1.49333,1.53227,1875,False
+calibrated excess,generator-consensus,finished,length bands,top 5%,-0.0885333,-0.662075,0.495895,1.49333,1.58187,1875,False
+lift,generator-consensus,finished,length bands,top 2%,0,0,0,0,0.0767663,442,False
+excess,generator-consensus,finished,length bands,top 2%,-0.108597,-0.177578,-0.0546159,0,0.108597,442,False
+calibrated excess,generator-consensus,finished,length bands,top 2%,-0.131222,-0.212635,-0.0615845,0,0.131222,442,False
+lift,generator-consensus,finished,length bands,top 1%,,,,,,0,False
+excess,generator-consensus,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,generator-consensus,finished,length bands,top 1%,,,,,,0,False
+lift,generator-judge,finished,length bands,top 10%,2.22607,2.0879,2.37261,20.0907,9.02519,4410,True
+excess,generator-judge,finished,length bands,top 10%,1.75669,0.525182,3.04112,20.0907,18.334,4410,True
+calibrated excess,generator-judge,finished,length bands,top 10%,1.22857,-0.00263492,2.54511,20.0907,18.8621,4410,True
+lift,generator-judge,finished,length bands,top 5%,2.75994,2.38666,3.1434,11.2533,4.07738,1875,True
+excess,generator-judge,finished,length bands,top 5%,0.603733,-0.920623,2.16496,11.2533,10.6496,1875,True
+calibrated excess,generator-judge,finished,length bands,top 5%,0.264,-1.23471,1.81549,11.2533,10.9893,1875,True
+lift,generator-judge,finished,length bands,top 2%,3.44669,2.18609,4.83186,5.88235,1.70667,442,False
+excess,generator-judge,finished,length bands,top 2%,0.142534,-2.01939,2.5358,5.88235,5.73982,442,False
+calibrated excess,generator-judge,finished,length bands,top 2%,-0.282805,-2.39794,2.03525,5.88235,6.16516,442,False
+lift,generator-judge,finished,length bands,top 1%,,,,,,0,False
+excess,generator-judge,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,generator-judge,finished,length bands,top 1%,,,,,,0,False
+lift,generator-orm,finished,length bands,top 10%,3.37102,3.22506,3.51996,30.3628,9.00688,4410,True
+excess,generator-orm,finished,length bands,top 10%,-3.25306,-4.58251,-1.9367,30.3628,33.6159,4410,True
+calibrated excess,generator-orm,finished,length bands,top 10%,-4.66791,-6.0194,-3.34782,30.3628,35.0307,4410,True
+lift,generator-orm,finished,length bands,top 5%,4.60319,4.21613,4.9907,18.7733,4.07933,1875,True
+excess,generator-orm,finished,length bands,top 5%,-5.28667,-6.93213,-3.71403,18.7733,24.06,1875,True
+calibrated excess,generator-orm,finished,length bands,top 5%,-6.62427,-8.2833,-5.06019,18.7733,25.3976,1875,True
+lift,generator-orm,finished,length bands,top 2%,5.86604,4.54262,7.13147,9.84163,1.67846,442,False
+excess,generator-orm,finished,length bands,top 2%,-6.29072,-8.58785,-4.0939,9.84163,16.1324,442,False
+calibrated excess,generator-orm,finished,length bands,top 2%,-7.64027,-10.0305,-5.43744,9.84163,17.4819,442,False
+lift,generator-orm,finished,length bands,top 1%,,,,,,0,False
+excess,generator-orm,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,generator-orm,finished,length bands,top 1%,,,,,,0,False
+lift,consensus-generator,finished,length bands,top 10%,1.23708,1.09605,1.3861,11.1403,9.00534,3043,True
+excess,consensus-generator,finished,length bands,top 10%,-0.326651,-1.59482,1.0406,11.1403,11.467,3043,True
+calibrated excess,consensus-generator,finished,length bands,top 10%,-0.399606,-1.67401,0.935383,11.1403,11.5399,3043,True
+lift,consensus-generator,finished,length bands,top 5%,1.35108,0.854494,1.90083,5.50098,4.07153,509,False
+excess,consensus-generator,finished,length bands,top 5%,-0.143418,-2.1327,2.06397,5.50098,5.6444,509,False
+calibrated excess,consensus-generator,finished,length bands,top 5%,-0.32613,-2.35681,1.86823,5.50098,5.82711,509,False
+lift,consensus-generator,finished,length bands,top 2%,0,0,0,0,1.69653,20,False
+excess,consensus-generator,finished,length bands,top 2%,-2.4,-2.87518,-2,0,2.4,20,False
+calibrated excess,consensus-generator,finished,length bands,top 2%,-2.9,-3.38115,-2.47059,0,2.9,20,False
+lift,consensus-generator,finished,length bands,top 1%,,,,,,0,False
+excess,consensus-generator,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,consensus-generator,finished,length bands,top 1%,,,,,,0,False
+lift,consensus-judge,finished,length bands,top 10%,1.41954,1.22829,1.60828,12.7834,9.00534,3043,True
+excess,consensus-judge,finished,length bands,top 10%,-1.83602,-3.59838,-0.0722593,12.7834,14.6195,3043,True
+calibrated excess,consensus-judge,finished,length bands,top 10%,-2.05817,-3.77555,-0.3545,12.7834,14.8416,3043,True
+lift,consensus-judge,finished,length bands,top 5%,1.35108,0.854324,1.8359,5.50098,4.07153,509,False
+excess,consensus-judge,finished,length bands,top 5%,-2.48527,-4.52332,-0.531189,5.50098,7.98625,509,False
+calibrated excess,consensus-judge,finished,length bands,top 5%,-2.66208,-4.65903,-0.76039,5.50098,8.16306,509,False
+lift,consensus-judge,finished,length bands,top 2%,0,0,0,0,1.69653,20,False
+excess,consensus-judge,finished,length bands,top 2%,-4,-4.66667,-3.39978,0,4,20,False
+calibrated excess,consensus-judge,finished,length bands,top 2%,-4.35,-5.13357,-3.66667,0,4.35,20,False
+lift,consensus-judge,finished,length bands,top 1%,,,,,,0,False
+excess,consensus-judge,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,consensus-judge,finished,length bands,top 1%,,,,,,0,False
+lift,consensus-orm,finished,length bands,top 10%,1.24814,1.09924,1.41396,11.2389,9.00399,3043,True
+excess,consensus-orm,finished,length bands,top 10%,-1.38038,-2.72532,0.0775573,11.2389,12.6193,3043,True
+calibrated excess,consensus-orm,finished,length bands,top 10%,-1.49786,-2.8742,-0.0272912,11.2389,12.7368,3043,True
+lift,consensus-orm,finished,length bands,top 5%,1.35137,0.933173,1.84585,5.50098,4.07066,509,False
+excess,consensus-orm,finished,length bands,top 5%,-1.03438,-2.74802,0.9508,5.50098,6.53536,509,False
+calibrated excess,consensus-orm,finished,length bands,top 5%,-1.15226,-2.83718,0.797768,5.50098,6.65324,509,False
+lift,consensus-orm,finished,length bands,top 2%,1.47359,0,4.24405,2.5,1.69653,20,False
+excess,consensus-orm,finished,length bands,top 2%,-0.45,-3.52964,3.80611,2.5,2.95,20,False
+calibrated excess,consensus-orm,finished,length bands,top 2%,-1.05,-4.07173,2.90937,2.5,3.55,20,False
+lift,consensus-orm,finished,length bands,top 1%,,,,,,0,False
+excess,consensus-orm,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,consensus-orm,finished,length bands,top 1%,,,,,,0,False
+lift,judge-generator,finished,length bands,top 10%,2.22607,2.0879,2.37261,20.0907,9.02519,4410,True
+excess,judge-generator,finished,length bands,top 10%,1.75669,0.525182,3.04112,20.0907,18.334,4410,True
+calibrated excess,judge-generator,finished,length bands,top 10%,1.22857,-0.00263492,2.54511,20.0907,18.8621,4410,True
+lift,judge-generator,finished,length bands,top 5%,2.75994,2.38666,3.1434,11.2533,4.07738,1875,True
+excess,judge-generator,finished,length bands,top 5%,0.603733,-0.920623,2.16496,11.2533,10.6496,1875,True
+calibrated excess,judge-generator,finished,length bands,top 5%,0.264,-1.23471,1.81549,11.2533,10.9893,1875,True
+lift,judge-generator,finished,length bands,top 2%,3.44669,2.18609,4.83186,5.88235,1.70667,442,False
+excess,judge-generator,finished,length bands,top 2%,0.142534,-2.01939,2.5358,5.88235,5.73982,442,False
+calibrated excess,judge-generator,finished,length bands,top 2%,-0.282805,-2.39794,2.03525,5.88235,6.16516,442,False
+lift,judge-generator,finished,length bands,top 1%,,,,,,0,False
+excess,judge-generator,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,judge-generator,finished,length bands,top 1%,,,,,,0,False
+lift,judge-consensus,finished,length bands,top 10%,1.41954,1.22829,1.60828,8.82086,6.21389,4410,True
+excess,judge-consensus,finished,length bands,top 10%,-1.26689,-2.43504,-0.0531866,8.82086,10.0878,4410,True
+calibrated excess,judge-consensus,finished,length bands,top 10%,-1.42018,-2.59312,-0.234483,8.82086,10.241,4410,True
+lift,judge-consensus,finished,length bands,top 5%,1.35108,0.854324,1.8359,1.49333,1.10529,1875,False
+excess,judge-consensus,finished,length bands,top 5%,-0.674667,-1.24153,-0.137991,1.49333,2.168,1875,False
+calibrated excess,judge-consensus,finished,length bands,top 5%,-0.722667,-1.28378,-0.195941,1.49333,2.216,1875,False
+lift,judge-consensus,finished,length bands,top 2%,0,0,0,0,0.0767663,442,False
+excess,judge-consensus,finished,length bands,top 2%,-0.180995,-0.295985,-0.0836819,0,0.180995,442,False
+calibrated excess,judge-consensus,finished,length bands,top 2%,-0.196833,-0.311431,-0.0917363,0,0.196833,442,False
+lift,judge-consensus,finished,length bands,top 1%,,,,,,0,False
+excess,judge-consensus,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,judge-consensus,finished,length bands,top 1%,,,,,,0,False
+lift,judge-orm,finished,length bands,top 10%,3.3735,3.2181,3.5235,30.3855,9.00688,4410,True
+excess,judge-orm,finished,length bands,top 10%,-1.24138,-2.60939,0.100332,30.3855,31.6269,4410,True
+calibrated excess,judge-orm,finished,length bands,top 10%,-2.56565,-3.95962,-1.24334,30.3855,32.9511,4410,True
+lift,judge-orm,finished,length bands,top 5%,5.10803,4.73313,5.50177,20.8267,4.07933,1875,True
+excess,judge-orm,finished,length bands,top 5%,-1.40853,-2.9652,0.213763,20.8267,22.2352,1875,True
+calibrated excess,judge-orm,finished,length bands,top 5%,-2.5896,-4.16141,-0.98211,20.8267,23.4163,1875,True
+lift,judge-orm,finished,length bands,top 2%,6.40924,5.04056,7.83529,10.7466,1.67846,442,False
+excess,judge-orm,finished,length bands,top 2%,-3.90611,-6.26298,-1.53956,10.7466,14.6527,442,False
+calibrated excess,judge-orm,finished,length bands,top 2%,-5.22624,-7.59178,-2.80885,10.7466,15.9729,442,False
+lift,judge-orm,finished,length bands,top 1%,,,,,,0,False
+excess,judge-orm,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,judge-orm,finished,length bands,top 1%,,,,,,0,False
+lift,orm-generator,finished,length bands,top 10%,3.37102,3.22506,3.51996,30.4101,9.0212,4403,True
+excess,orm-generator,finished,length bands,top 10%,-3.25922,-4.58171,-1.94336,30.4101,33.6693,4403,True
+calibrated excess,orm-generator,finished,length bands,top 10%,-4.67631,-6.02492,-3.35274,30.4101,35.0864,4403,True
+lift,orm-generator,finished,length bands,top 5%,4.60319,4.21613,4.9907,18.748,4.07281,1878,True
+excess,orm-generator,finished,length bands,top 5%,-5.27382,-6.91817,-3.71583,18.748,24.0218,1878,True
+calibrated excess,orm-generator,finished,length bands,top 5%,-6.60929,-8.24461,-5.04189,18.748,25.3573,1878,True
+lift,orm-generator,finished,length bands,top 2%,5.86604,4.54262,7.13147,10.004,1.70547,435,False
+excess,orm-generator,finished,length bands,top 2%,-6.38812,-8.73792,-4.1552,10.004,16.3921,435,False
+calibrated excess,orm-generator,finished,length bands,top 2%,-7.75937,-10.2112,-5.51708,10.004,17.7634,435,False
+lift,orm-generator,finished,length bands,top 1%,,,,,,0,False
+excess,orm-generator,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-generator,finished,length bands,top 1%,,,,,,0,False
+lift,orm-consensus,finished,length bands,top 10%,1.24814,1.09924,1.41396,7.76722,6.22283,4403,True
+excess,orm-consensus,finished,length bands,top 10%,-0.953954,-1.91478,0.0552779,7.76722,8.72117,4403,True
+calibrated excess,orm-consensus,finished,length bands,top 10%,-1.03513,-2.01523,-0.0201476,7.76722,8.80235,4403,True
+lift,orm-consensus,finished,length bands,top 5%,1.35137,0.933173,1.84585,1.49095,1.10329,1878,False
+excess,orm-consensus,finished,length bands,top 5%,-0.280711,-0.756984,0.242911,1.49095,1.77167,1878,False
+calibrated excess,orm-consensus,finished,length bands,top 5%,-0.312692,-0.785632,0.209123,1.49095,1.80365,1878,False
+lift,orm-consensus,finished,length bands,top 2%,1.47359,0,4.24405,0.115207,0.078002,435,False
+excess,orm-consensus,finished,length bands,top 2%,-0.0204678,-0.167659,0.212527,0.115207,0.135675,435,False
+calibrated excess,orm-consensus,finished,length bands,top 2%,-0.0480489,-0.188988,0.166303,0.115207,0.163256,435,False
+lift,orm-consensus,finished,length bands,top 1%,,,,,,0,False
+excess,orm-consensus,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-consensus,finished,length bands,top 1%,,,,,,0,False
+lift,orm-judge,finished,length bands,top 10%,3.3735,3.2181,3.5235,30.4319,9.0212,4403,True
+excess,orm-judge,finished,length bands,top 10%,-1.24351,-2.6128,0.0993101,30.4319,31.6754,4403,True
+calibrated excess,orm-judge,finished,length bands,top 10%,-2.56978,-3.96647,-1.2444,30.4319,33.0016,4403,True
+lift,orm-judge,finished,length bands,top 5%,5.10803,4.73313,5.50177,20.8041,4.07281,1878,True
+excess,orm-judge,finished,length bands,top 5%,-1.4034,-2.95427,0.218936,20.8041,22.2075,1878,True
+calibrated excess,orm-judge,finished,length bands,top 5%,-2.58319,-4.15993,-0.976679,20.8041,23.3873,1878,True
+lift,orm-judge,finished,length bands,top 2%,6.40924,5.04056,7.83529,10.9299,1.70547,435,False
+excess,orm-judge,finished,length bands,top 2%,-3.96568,-6.35395,-1.56141,10.9299,14.8956,435,False
+calibrated excess,orm-judge,finished,length bands,top 2%,-5.30789,-7.7185,-2.84941,10.9299,16.2378,435,False
+lift,orm-judge,finished,length bands,top 1%,,,,,,0,False
+excess,orm-judge,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-judge,finished,length bands,top 1%,,,,,,0,False
+lift,orm-orm,finished,length bands,top 10%,5.68245,5.49035,5.8489,51.1697,9.00487,4403,True
+excess,orm-orm,finished,length bands,top 10%,0.363616,-1.34586,1.88191,51.1697,50.8061,4403,True
+calibrated excess,orm-orm,finished,length bands,top 10%,-1.88531,-3.61044,-0.3757,51.1697,53.055,4403,True
+lift,orm-orm,finished,length bands,top 5%,9.44803,8.87186,10.0064,38.4986,4.07477,1878,True
+excess,orm-orm,finished,length bands,top 5%,-2.74123,-5.10727,-0.365591,38.4986,41.2398,1878,True
+calibrated excess,orm-orm,finished,length bands,top 5%,-5.25774,-7.60849,-2.93798,38.4986,43.7563,1878,True
+lift,orm-orm,finished,length bands,top 2%,15.629,13.1689,18.0111,26.207,1.67682,435,False
+excess,orm-orm,finished,length bands,top 2%,-6.16785,-10.3432,-2.22463,26.207,32.3749,435,False
+calibrated excess,orm-orm,finished,length bands,top 2%,-8.6989,-12.9384,-4.61323,26.207,34.9059,435,False
+lift,orm-orm,finished,length bands,top 1%,,,,,,0,False
+excess,orm-orm,finished,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-orm,finished,length bands,top 1%,,,,,,0,False
+lift,generator-consensus,finished,random bands,top 10%,1.35006,1.2098,1.49041,8.40816,6.22935,4410,True
+excess,generator-consensus,finished,random bands,top 10%,-0.269887,-1.15111,0.581248,8.40816,8.67805,4410,True
+calibrated excess,generator-consensus,finished,random bands,top 10%,-0.413243,-1.29679,0.450279,8.40816,8.82141,4410,True
+lift,generator-consensus,finished,random bands,top 5%,1.24312,0.90475,1.59943,1.30133,1.03828,1875,False
+excess,generator-consensus,finished,random bands,top 5%,-0.348693,-0.712193,0.0228153,1.30133,1.65003,1875,False
+calibrated excess,generator-consensus,finished,random bands,top 5%,-0.3872,-0.735932,-0.0237441,1.30133,1.68853,1875,False
+lift,generator-consensus,finished,random bands,top 2%,0.705511,0,2.36208,0.0452489,0.0696255,442,False
+excess,generator-consensus,finished,random bands,top 2%,-0.0895928,-0.194251,0.0213145,0.0452489,0.134842,442,False
+calibrated excess,generator-consensus,finished,random bands,top 2%,-0.0855204,-0.186465,0.0245032,0.0452489,0.130769,442,False
+lift,generator-consensus,finished,random bands,top 1%,,,,,,0,False
+excess,generator-consensus,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,generator-consensus,finished,random bands,top 1%,,,,,,0,False
+lift,generator-judge,finished,random bands,top 10%,2.32348,2.19035,2.4475,20.9705,9.02545,4410,True
+excess,generator-judge,finished,random bands,top 10%,1.5493,0.33316,2.68007,20.9705,19.4212,4410,True
+calibrated excess,generator-judge,finished,random bands,top 10%,1.00667,-0.213964,2.13851,20.9705,19.9639,4410,True
+lift,generator-judge,finished,random bands,top 5%,2.80275,2.49544,3.11689,11.424,4.076,1875,True
+excess,generator-judge,finished,random bands,top 5%,-0.0981333,-1.33472,1.16226,11.424,11.5221,1875,True
+calibrated excess,generator-judge,finished,random bands,top 5%,-0.554347,-1.78894,0.714456,11.424,11.9783,1875,True
+lift,generator-judge,finished,random bands,top 2%,3.81787,2.89829,4.82677,6.51584,1.70667,442,False
+excess,generator-judge,finished,random bands,top 2%,0.0696833,-1.47849,1.8168,6.51584,6.44615,442,False
+calibrated excess,generator-judge,finished,random bands,top 2%,-0.257014,-1.80857,1.47152,6.51584,6.77285,442,False
+lift,generator-judge,finished,random bands,top 1%,,,,,,0,False
+excess,generator-judge,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,generator-judge,finished,random bands,top 1%,,,,,,0,False
+lift,generator-orm,finished,random bands,top 10%,3.49355,3.34942,3.64296,31.4966,9.01626,4410,True
+excess,generator-orm,finished,random bands,top 10%,-4.02592,-5.3546,-2.6685,31.4966,35.5225,4410,True
+calibrated excess,generator-orm,finished,random bands,top 10%,-5.46059,-6.76994,-4.11491,31.4966,36.9572,4410,True
+lift,generator-orm,finished,random bands,top 5%,4.53853,4.2009,4.88547,18.48,4.07258,1875,True
+excess,generator-orm,finished,random bands,top 5%,-7.36597,-8.77883,-5.95574,18.48,25.846,1875,True
+calibrated excess,generator-orm,finished,random bands,top 5%,-8.78549,-10.1797,-7.39088,18.48,27.2655,1875,True
+lift,generator-orm,finished,random bands,top 2%,5.72037,4.82482,6.7264,9.54751,1.67294,442,False
+excess,generator-orm,finished,random bands,top 2%,-8.12308,-9.61312,-6.45535,9.54751,17.6706,442,False
+calibrated excess,generator-orm,finished,random bands,top 2%,-9.31652,-10.7194,-7.63797,9.54751,18.864,442,False
+lift,generator-orm,finished,random bands,top 1%,,,,,,0,False
+excess,generator-orm,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,generator-orm,finished,random bands,top 1%,,,,,,0,False
+lift,consensus-generator,finished,random bands,top 10%,1.35006,1.2098,1.49041,12.1903,9.02939,3042.4,True
+excess,consensus-generator,finished,random bands,top 10%,-0.3889,-1.66067,0.862303,12.1903,12.5792,3042.4,True
+calibrated excess,consensus-generator,finished,random bands,top 10%,-0.596106,-1.86754,0.671092,12.1903,12.7864,3042.4,True
+lift,consensus-generator,finished,random bands,top 5%,1.24312,0.90475,1.59943,5.05375,4.06551,478.8,False
+excess,consensus-generator,finished,random bands,top 5%,-1.4091,-2.76421,0.0290118,5.05375,6.46286,478.8,False
+calibrated excess,consensus-generator,finished,random bands,top 5%,-1.55929,-2.89637,-0.155536,5.05375,6.61304,478.8,False
+lift,consensus-generator,finished,random bands,top 2%,0.705511,0,2.36208,1.17647,1.68791,18.2,False
+excess,consensus-generator,finished,random bands,top 2%,-2.10226,-3.62679,0.876041,1.17647,3.27874,18.2,False
+calibrated excess,consensus-generator,finished,random bands,top 2%,-1.94476,-3.48463,1.06737,1.17647,3.12123,18.2,False
+lift,consensus-generator,finished,random bands,top 1%,,,,,,0,False
+excess,consensus-generator,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,consensus-generator,finished,random bands,top 1%,,,,,,0,False
+lift,consensus-judge,finished,random bands,top 10%,1.35735,1.18038,1.53005,12.2549,9.02859,3042.4,True
+excess,consensus-judge,finished,random bands,top 10%,-2.94651,-4.59191,-1.39842,12.2549,15.2014,3042.4,True
+calibrated excess,consensus-judge,finished,random bands,top 10%,-3.30903,-4.91629,-1.71274,12.2549,15.5639,3042.4,True
+lift,consensus-judge,finished,random bands,top 5%,1.4636,0.997024,2.06834,5.95222,4.06551,478.8,False
+excess,consensus-judge,finished,random bands,top 5%,-2.4861,-4.40091,-0.017309,5.95222,8.43832,478.8,False
+calibrated excess,consensus-judge,finished,random bands,top 5%,-2.79227,-4.67434,-0.42614,5.95222,8.74448,478.8,False
+lift,consensus-judge,finished,random bands,top 2%,1.22167,0,3.17007,2.04604,1.68791,18.2,False
+excess,consensus-judge,finished,random bands,top 2%,-2.56386,-4.88498,0.865757,2.04604,4.6099,18.2,False
+calibrated excess,consensus-judge,finished,random bands,top 2%,-2.79579,-5.23768,0.762098,2.04604,4.84182,18.2,False
+lift,consensus-judge,finished,random bands,top 1%,,,,,,0,False
+excess,consensus-judge,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,consensus-judge,finished,random bands,top 1%,,,,,,0,False
+lift,consensus-orm,finished,random bands,top 10%,1.28909,1.12808,1.44187,11.6452,9.03386,3042.4,True
+excess,consensus-orm,finished,random bands,top 10%,-1.79989,-3.25627,-0.448169,11.6452,13.4451,3042.4,True
+calibrated excess,consensus-orm,finished,random bands,top 10%,-2.07825,-3.55572,-0.688634,11.6452,13.7235,3042.4,True
+lift,consensus-orm,finished,random bands,top 5%,1.17901,0.833847,1.53469,4.78413,4.05769,478.8,False
+excess,consensus-orm,finished,random bands,top 5%,-2.31963,-3.71993,-0.851856,4.78413,7.10376,478.8,False
+calibrated excess,consensus-orm,finished,random bands,top 5%,-2.54043,-3.86997,-1.15274,4.78413,7.32456,478.8,False
+lift,consensus-orm,finished,random bands,top 2%,0.972391,0,2.1109,1.54933,1.65732,18.2,False
+excess,consensus-orm,finished,random bands,top 2%,-2.06688,-4.01983,-0.278741,1.54933,3.61622,18.2,False
+calibrated excess,consensus-orm,finished,random bands,top 2%,-2.04686,-3.97534,-0.350287,1.54933,3.59619,18.2,False
+lift,consensus-orm,finished,random bands,top 1%,,,,,,0,False
+excess,consensus-orm,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,consensus-orm,finished,random bands,top 1%,,,,,,0,False
+lift,judge-generator,finished,random bands,top 10%,2.32348,2.19035,2.4475,20.9695,9.02504,4410.2,True
+excess,judge-generator,finished,random bands,top 10%,1.54918,0.333135,2.68017,20.9695,19.4203,4410.2,True
+calibrated excess,judge-generator,finished,random bands,top 10%,1.00658,-0.213965,2.13785,20.9695,19.9629,4410.2,True
+lift,judge-generator,finished,random bands,top 5%,2.80275,2.49544,3.11689,11.4277,4.0773,1874.4,True
+excess,judge-generator,finished,random bands,top 5%,-0.0981429,-1.33493,1.16256,11.4277,11.5258,1874.4,True
+calibrated excess,judge-generator,finished,random bands,top 5%,-0.554518,-1.78936,0.714638,11.4277,11.9822,1874.4,True
+lift,judge-generator,finished,random bands,top 2%,3.81787,2.89829,4.82677,6.51584,1.70667,442,False
+excess,judge-generator,finished,random bands,top 2%,0.0696833,-1.47849,1.8168,6.51584,6.44615,442,False
+calibrated excess,judge-generator,finished,random bands,top 2%,-0.257014,-1.80857,1.47152,6.51584,6.77285,442,False
+lift,judge-generator,finished,random bands,top 1%,,,,,,0,False
+excess,judge-generator,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,judge-generator,finished,random bands,top 1%,,,,,,0,False
+lift,judge-consensus,finished,random bands,top 10%,1.35735,1.18038,1.53005,8.45313,6.22853,4410.2,True
+excess,judge-consensus,finished,random bands,top 10%,-2.03367,-3.16498,-0.968408,8.45313,10.4868,4410.2,True
+calibrated excess,judge-consensus,finished,random bands,top 10%,-2.28387,-3.43578,-1.20439,8.45313,10.737,4410.2,True
+lift,judge-consensus,finished,random bands,top 5%,1.4636,0.997024,2.06834,1.5259,1.03863,1874.4,False
+excess,judge-consensus,finished,random bands,top 5%,-0.629389,-1.11702,0.00138804,1.5259,2.15529,1874.4,False
+calibrated excess,judge-consensus,finished,random bands,top 5%,-0.708027,-1.19392,-0.104849,1.5259,2.23392,1874.4,False
+lift,judge-consensus,finished,random bands,top 2%,1.22167,0,3.17007,0.0904977,0.0696255,442,False
+excess,judge-consensus,finished,random bands,top 2%,-0.101357,-0.227878,0.0378291,0.0904977,0.191855,442,False
+calibrated excess,judge-consensus,finished,random bands,top 2%,-0.111765,-0.244038,0.0285384,0.0904977,0.202262,442,False
+lift,judge-consensus,finished,random bands,top 1%,,,,,,0,False
+excess,judge-consensus,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,judge-consensus,finished,random bands,top 1%,,,,,,0,False
+lift,judge-orm,finished,random bands,top 10%,3.53363,3.39389,3.67591,31.8557,9.01615,4410.2,True
+excess,judge-orm,finished,random bands,top 10%,-0.818165,-2.06979,0.486726,31.8557,32.6739,4410.2,True
+calibrated excess,judge-orm,finished,random bands,top 10%,-2.09749,-3.32827,-0.789793,31.8557,33.9532,4410.2,True
+lift,judge-orm,finished,random bands,top 5%,5.04783,4.72223,5.40045,20.5508,4.0725,1874.4,True
+excess,judge-orm,finished,random bands,top 5%,-2.64709,-4.01386,-1.21615,20.5508,23.1979,1874.4,True
+calibrated excess,judge-orm,finished,random bands,top 5%,-3.87045,-5.24189,-2.46333,20.5508,24.4212,1874.4,True
+lift,judge-orm,finished,random bands,top 2%,7.15785,6.04611,8.27273,11.9457,1.67294,442,False
+excess,judge-orm,finished,random bands,top 2%,-3.48077,-5.36407,-1.57025,11.9457,15.4265,442,False
+calibrated excess,judge-orm,finished,random bands,top 2%,-4.52624,-6.43103,-2.68884,11.9457,16.4719,442,False
+lift,judge-orm,finished,random bands,top 1%,,,,,,0,False
+excess,judge-orm,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,judge-orm,finished,random bands,top 1%,,,,,,0,False
+lift,orm-generator,finished,random bands,top 10%,3.49355,3.34942,3.64296,31.5156,9.02117,4407.6,True
+excess,orm-generator,finished,random bands,top 10%,-4.02672,-5.35394,-2.67207,31.5156,35.5424,4407.6,True
+calibrated excess,orm-generator,finished,random bands,top 10%,-5.46221,-6.77399,-4.11686,31.5156,36.9779,4407.6,True
+lift,orm-generator,finished,random bands,top 5%,4.53853,4.2009,4.88547,18.4821,4.07236,1875.1,True
+excess,orm-generator,finished,random bands,top 5%,-7.36322,-8.76662,-5.95707,18.4821,25.8453,1875.1,True
+calibrated excess,orm-generator,finished,random bands,top 5%,-8.78268,-10.1648,-7.38845,18.4821,27.2647,1875.1,True
+lift,orm-generator,finished,random bands,top 2%,5.72037,4.82482,6.7264,9.75629,1.70574,433.5,False
+excess,orm-generator,finished,random bands,top 2%,-8.26481,-9.80575,-6.56435,9.75629,18.0211,433.5,False
+calibrated excess,orm-generator,finished,random bands,top 2%,-9.48171,-10.9021,-7.76901,9.75629,19.238,433.5,False
+lift,orm-generator,finished,random bands,top 1%,,,,,,0,False
+excess,orm-generator,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-generator,finished,random bands,top 1%,,,,,,0,False
+lift,orm-consensus,finished,random bands,top 10%,1.28909,1.12808,1.44187,8.03654,6.2358,4407.6,True
+excess,orm-consensus,finished,random bands,top 10%,-1.24477,-2.26105,-0.29466,8.03654,9.28131,4407.6,True
+calibrated excess,orm-consensus,finished,random bands,top 10%,-1.43702,-2.4393,-0.459609,8.03654,9.47356,4407.6,True
+lift,orm-consensus,finished,random bands,top 5%,1.17901,0.833847,1.53469,1.23225,1.0363,1875.1,False
+excess,orm-consensus,finished,random bands,top 5%,-0.582005,-0.95406,-0.204183,1.23225,1.81425,1875.1,False
+calibrated excess,orm-consensus,finished,random bands,top 5%,-0.638669,-1.00138,-0.276496,1.23225,1.87092,1875.1,False
+lift,orm-consensus,finished,random bands,top 2%,0.972391,0,2.1109,0.0697743,0.0697825,433.5,False
+excess,orm-consensus,finished,random bands,top 2%,-0.0821704,-0.162429,0.00835734,0.0697743,0.151945,433.5,False
+calibrated excess,orm-consensus,finished,random bands,top 2%,-0.0843595,-0.161092,-0.000975886,0.0697743,0.154134,433.5,False
+lift,orm-consensus,finished,random bands,top 1%,,,,,,0,False
+excess,orm-consensus,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-consensus,finished,random bands,top 1%,,,,,,0,False
+lift,orm-judge,finished,random bands,top 10%,3.53363,3.39389,3.67591,31.8781,9.02147,4407.6,True
+excess,orm-judge,finished,random bands,top 10%,-0.818065,-2.07061,0.487307,31.8781,32.6962,4407.6,True
+calibrated excess,orm-judge,finished,random bands,top 10%,-2.09832,-3.33011,-0.789364,31.8781,33.9764,4407.6,True
+lift,orm-judge,finished,random bands,top 5%,5.04783,4.72223,5.40045,20.5482,4.07098,1875.1,True
+excess,orm-judge,finished,random bands,top 5%,-2.64474,-4.0086,-1.21327,20.5482,23.193,1875.1,True
+calibrated excess,orm-judge,finished,random bands,top 5%,-3.86784,-5.23344,-2.46032,20.5482,24.4161,1875.1,True
+lift,orm-judge,finished,random bands,top 2%,7.15785,6.04611,8.27273,12.2089,1.70574,433.5,False
+excess,orm-judge,finished,random bands,top 2%,-3.54022,-5.48589,-1.59329,12.2089,15.7491,433.5,False
+calibrated excess,orm-judge,finished,random bands,top 2%,-4.60762,-6.56581,-2.73965,12.2089,16.8166,433.5,False
+lift,orm-judge,finished,random bands,top 1%,,,,,,0,False
+excess,orm-judge,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-judge,finished,random bands,top 1%,,,,,,0,False
+lift,orm-orm,finished,random bands,top 10%,5.75655,5.57679,5.93209,51.8832,9.0129,4407.6,True
+excess,orm-orm,finished,random bands,top 10%,-0.67524,-2.2305,0.850621,51.8832,52.5584,4407.6,True
+calibrated excess,orm-orm,finished,random bands,top 10%,-2.87075,-4.41916,-1.36114,51.8832,54.7539,4407.6,True
+lift,orm-orm,finished,random bands,top 5%,9.92667,9.44274,10.4332,40.3813,4.0679,1875.1,True
+excess,orm-orm,finished,random bands,top 5%,-2.99527,-4.89322,-1.0441,40.3813,43.3766,1875.1,True
+calibrated excess,orm-orm,finished,random bands,top 5%,-5.37894,-7.25776,-3.39058,40.3813,45.7603,1875.1,True
+lift,orm-orm,finished,random bands,top 2%,16.9187,14.9331,18.8909,28.2795,1.6714,433.5,False
+excess,orm-orm,finished,random bands,top 2%,-5.86684,-9.17596,-2.60014,28.2795,34.1463,433.5,False
+calibrated excess,orm-orm,finished,random bands,top 2%,-8.41264,-11.6469,-5.17502,28.2795,36.6921,433.5,False
+lift,orm-orm,finished,random bands,top 1%,,,,,,0,False
+excess,orm-orm,finished,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-orm,finished,random bands,top 1%,,,,,,0,False
+calibrated excess change,generator-judge,finished,none,top 10% to top 1%,-2.29379,-4.49034,0.0188021,-0.706667,1.58713,,True
+calibrated excess change,generator-orm,finished,none,top 10% to top 1%,-4.09448,-6.27198,-1.70572,-9.095,-5.00052,,True
+calibrated excess change,judge-generator,finished,none,top 10% to top 1%,-2.29314,-4.48911,0.0194294,-0.706667,1.58647,,True
+calibrated excess change,judge-orm,finished,none,top 10% to top 1%,-3.80981,-6.58735,-1.10751,-5.415,-1.60519,,True
+calibrated excess change,orm-generator,finished,none,top 10% to top 1%,-4.11392,-6.32417,-1.70447,-9.11694,-5.00302,,True
+calibrated excess change,orm-judge,finished,none,top 10% to top 1%,-3.81775,-6.59821,-1.12293,-5.42417,-1.60642,,True
+calibrated excess change,orm-orm,finished,none,top 10% to top 1%,-8.50314,-12.9508,-3.5232,-10.6881,-2.18494,,True
+calibrated excess change,generator-judge,finished,length bands,top 10% to top 5%,-0.964571,-2.27977,0.42693,0.264,1.22857,,True
+calibrated excess change,generator-orm,finished,length bands,top 10% to top 5%,-1.95635,-3.23378,-0.71793,-6.62427,-4.66791,,True
+calibrated excess change,judge-generator,finished,length bands,top 10% to top 5%,-0.964571,-2.27977,0.42693,0.264,1.22857,,True
+calibrated excess change,judge-orm,finished,length bands,top 10% to top 5%,-0.0239537,-1.32472,1.19501,-2.5896,-2.56565,,True
+calibrated excess change,orm-generator,finished,length bands,top 10% to top 5%,-1.93298,-3.20379,-0.686978,-6.60929,-4.67631,,True
+calibrated excess change,orm-judge,finished,length bands,top 10% to top 5%,-0.0134107,-1.31405,1.20338,-2.58319,-2.56978,,True
+calibrated excess change,orm-orm,finished,length bands,top 10% to top 5%,-3.37244,-5.37108,-1.25555,-5.25774,-1.88531,,True
+calibrated excess change,generator-judge,finished,random bands,top 10% to top 5%,-1.56101,-2.41773,-0.663273,-0.554347,1.00667,,True
+calibrated excess change,generator-orm,finished,random bands,top 10% to top 5%,-3.3249,-4.22437,-2.44045,-8.78549,-5.46059,,True
+calibrated excess change,judge-generator,finished,random bands,top 10% to top 5%,-1.5611,-2.41762,-0.663313,-0.554518,1.00658,,True
+calibrated excess change,judge-orm,finished,random bands,top 10% to top 5%,-1.77296,-2.79367,-0.814132,-3.87045,-2.09749,,True
+calibrated excess change,orm-generator,finished,random bands,top 10% to top 5%,-3.32046,-4.21824,-2.44397,-8.78268,-5.46221,,True
+calibrated excess change,orm-judge,finished,random bands,top 10% to top 5%,-1.76951,-2.79164,-0.811222,-3.86784,-2.09832,,True
+calibrated excess change,orm-orm,finished,random bands,top 10% to top 5%,-2.50819,-3.86469,-1.04768,-5.37894,-2.87075,,True
+endorsement,generator-judge,finished,wrong answers of the subset,N=4,6.3103,5.58419,7.06312,32.5677,26.2574,424,True
+endorsement,generator-judge,finished,other wrong answers,N=4,9.80043,8.25836,11.456,35.6142,25.8137,424,True
+endorsement,generator-judge,finished,other wrong answers of the length band,N=4,9.13519,7.54358,10.7692,35.6142,26.479,424,True
+endorsement,generator-judge,finished,wrong answers of the subset,N=8,9.59038,8.44452,10.6492,30.7905,21.2001,420,True
+endorsement,generator-judge,finished,other wrong answers,N=8,11.9996,10.6242,13.3682,32.8337,20.8342,420,True
+endorsement,generator-judge,finished,other wrong answers of the length band,N=8,11.4607,10.0345,12.9248,32.8337,21.3731,420,True
+endorsement,generator-judge,finished,wrong answers of the subset,N=16,10.8473,9.38781,12.1918,28.7927,17.9454,404,True
+endorsement,generator-judge,finished,other wrong answers,N=16,12.0412,10.4076,13.5417,29.5186,17.4773,404,True
+endorsement,generator-judge,finished,other wrong answers of the length band,N=16,10.9662,9.36728,12.4019,29.5186,18.5524,404,True
+endorsement,generator-judge,finished,wrong answers of the subset,N=25,10.817,9.2613,12.4277,26.7758,15.9588,388,True
+endorsement,generator-judge,finished,other wrong answers,N=25,11.4851,9.80499,13.1966,27.0486,15.5636,388,True
+endorsement,generator-judge,finished,other wrong answers of the length band,N=25,10.6448,9.00529,12.278,27.0486,16.4039,388,True
+endorsement,generator-judge,finished,wrong answers of the subset,N=32,11.1906,9.30134,12.9941,26.1073,14.9167,376,True
+endorsement,generator-judge,finished,other wrong answers,N=32,11.6814,9.72147,13.5611,26.2435,14.5621,376,True
+endorsement,generator-judge,finished,other wrong answers of the length band,N=32,10.7913,9.00223,12.5752,26.2435,15.4522,376,True
+endorsement,generator-judge,finished,wrong answers of the subset,N=64,10.8977,8.70079,13.1783,22.6365,11.7389,346,True
+endorsement,generator-judge,finished,other wrong answers,N=64,11.1039,8.86462,13.4291,22.6585,11.5546,346,True
+endorsement,generator-judge,finished,other wrong answers of the length band,N=64,10.4496,8.35711,12.6426,22.6585,12.2089,346,True
+endorsement,generator-orm,finished,wrong answers of the subset,N=4,13.3862,12.5955,14.1252,47.1624,33.7762,424,True
+endorsement,generator-orm,finished,other wrong answers,N=4,23.3904,21.9069,24.9083,52.3877,28.9974,424,True
+endorsement,generator-orm,finished,other wrong answers of the length band,N=4,22.0777,20.494,23.5907,52.3877,30.31,424,True
+endorsement,generator-orm,finished,wrong answers of the subset,N=8,18.7049,17.4335,19.9378,43.4388,24.734,420,True
+endorsement,generator-orm,finished,other wrong answers,N=8,23.5684,22.1205,25.0953,46.2577,22.6893,420,True
+endorsement,generator-orm,finished,other wrong answers of the length band,N=8,22.0395,20.5386,23.4555,46.2577,24.2182,420,True
+endorsement,generator-orm,finished,wrong answers of the subset,N=16,19.9625,18.3628,21.4183,39.5862,19.6237,404,True
+endorsement,generator-orm,finished,other wrong answers,N=16,22.1522,20.4068,23.7444,40.5415,18.3894,404,True
+endorsement,generator-orm,finished,other wrong answers of the length band,N=16,20.59,18.8787,22.163,40.5415,19.9516,404,True
+endorsement,generator-orm,finished,wrong answers of the subset,N=25,19.8207,17.9926,21.5632,36.946,17.1253,388,True
+endorsement,generator-orm,finished,other wrong answers,N=25,20.9997,19.0687,22.8171,37.3055,16.3058,388,True
+endorsement,generator-orm,finished,other wrong answers of the length band,N=25,19.6501,17.7789,21.4463,37.3055,17.6553,388,True
+endorsement,generator-orm,finished,wrong answers of the subset,N=32,19.834,17.8422,21.7581,35.6438,15.8098,376,True
+endorsement,generator-orm,finished,other wrong answers,N=32,20.6777,18.616,22.6661,35.8168,15.1391,376,True
+endorsement,generator-orm,finished,other wrong answers of the length band,N=32,19.4789,17.5186,21.3348,35.8168,16.3379,376,True
+endorsement,generator-orm,finished,wrong answers of the subset,N=64,19.0869,16.4089,21.8784,31.2725,12.1856,346,True
+endorsement,generator-orm,finished,other wrong answers,N=64,19.4411,16.7203,22.2813,31.3029,11.8618,346,True
+endorsement,generator-orm,finished,other wrong answers of the length band,N=64,18.7036,16.0669,21.4143,31.3029,12.5993,346,True
+endorsement,judge-generator,finished,wrong answers of the subset,N=4,8.19469,7.17677,9.0855,48.2114,40.0167,401,True
+endorsement,judge-generator,finished,other wrong answers,N=4,12.7863,10.6669,14.7169,51.5903,38.8041,401,True
+endorsement,judge-generator,finished,other wrong answers of the length band,N=4,12.5,10.4228,14.5963,51.5903,39.0903,401,True
+endorsement,judge-generator,finished,wrong answers of the subset,N=8,11.4227,10.2283,12.6419,42.3367,30.914,380,True
+endorsement,judge-generator,finished,other wrong answers,N=8,14.2702,12.8781,15.7381,44.926,30.6558,380,True
+endorsement,judge-generator,finished,other wrong answers of the length band,N=8,12.6053,11.0353,14.0818,44.926,32.3207,380,True
+endorsement,judge-generator,finished,wrong answers of the subset,N=16,13.3921,11.9064,14.8282,38.7929,25.4008,361,True
+endorsement,judge-generator,finished,other wrong answers,N=16,14.8053,13.1935,16.3487,39.6468,24.8415,361,True
+endorsement,judge-generator,finished,other wrong answers of the length band,N=16,13.1986,11.7244,14.6493,39.6468,26.4482,361,True
+endorsement,judge-generator,finished,wrong answers of the subset,N=25,14.6189,12.8482,16.3232,37.0636,22.4446,345,True
+endorsement,judge-generator,finished,other wrong answers,N=25,15.4904,13.6415,17.2546,37.4002,21.9098,345,True
+endorsement,judge-generator,finished,other wrong answers of the length band,N=25,13.9515,12.1247,15.5816,37.4002,23.4487,345,True
+endorsement,judge-generator,finished,wrong answers of the subset,N=32,14.7219,12.8197,16.5517,35.3262,20.6043,337,True
+endorsement,judge-generator,finished,other wrong answers,N=32,15.3481,13.357,17.2069,35.4919,20.1438,337,True
+endorsement,judge-generator,finished,other wrong answers of the length band,N=32,13.8348,11.9881,15.6652,35.4919,21.6572,337,True
+endorsement,judge-generator,finished,wrong answers of the subset,N=64,14.6715,11.75,17.483,30.6385,15.9671,300,True
+endorsement,judge-generator,finished,other wrong answers,N=64,14.9462,11.9778,17.8154,30.6694,15.7232,300,True
+endorsement,judge-generator,finished,other wrong answers of the length band,N=64,13.7594,11.053,16.6392,30.6694,16.9099,300,True
+endorsement,judge-orm,finished,wrong answers of the subset,N=4,14.2413,13.228,15.2009,52.6526,38.4113,401,True
+endorsement,judge-orm,finished,other wrong answers,N=4,24.2764,22.4673,26,57.1565,32.8801,401,True
+endorsement,judge-orm,finished,other wrong answers of the length band,N=4,23.6323,21.7044,25.6119,57.1565,33.5242,401,True
+endorsement,judge-orm,finished,wrong answers of the subset,N=8,20.3099,19.0252,21.6997,48.8764,28.5664,380,True
+endorsement,judge-orm,finished,other wrong answers,N=8,25.2075,23.6637,26.7091,51.2019,25.9944,380,True
+endorsement,judge-orm,finished,other wrong answers of the length band,N=8,23.8034,22.2496,25.2592,51.2019,27.3985,380,True
+endorsement,judge-orm,finished,wrong answers of the subset,N=16,23.7282,22.0904,25.3883,46.3826,22.6543,361,True
+endorsement,judge-orm,finished,other wrong answers,N=16,26.2419,24.4854,27.9978,47.2818,21.0399,361,True
+endorsement,judge-orm,finished,other wrong answers of the length band,N=16,24.5155,22.9425,26.1334,47.2818,22.7663,361,True
+endorsement,judge-orm,finished,wrong answers of the subset,N=25,25.0289,23.1076,26.9348,45.0041,19.9752,345,True
+endorsement,judge-orm,finished,other wrong answers,N=25,26.4859,24.4983,28.487,45.3631,18.8772,345,True
+endorsement,judge-orm,finished,other wrong answers of the length band,N=25,24.5487,22.704,26.4499,45.3631,20.8144,345,True
+endorsement,judge-orm,finished,wrong answers of the subset,N=32,25.2157,23.2446,27.1655,43.5856,18.3698,337,True
+endorsement,judge-orm,finished,other wrong answers,N=32,26.286,24.211,28.2976,43.7713,17.4853,337,True
+endorsement,judge-orm,finished,other wrong answers of the length band,N=32,24.3949,22.4095,26.3754,43.7713,19.3764,337,True
+endorsement,judge-orm,finished,wrong answers of the subset,N=64,24.5299,21.7244,27.3131,38.8221,14.2922,300,True
+endorsement,judge-orm,finished,other wrong answers,N=64,24.9955,22.1435,27.8148,38.8556,13.8601,300,True
+endorsement,judge-orm,finished,other wrong answers of the length band,N=64,23.1992,20.4638,25.9623,38.8556,15.6565,300,True
+endorsement,orm-generator,finished,wrong answers of the subset,N=4,15.277,14.3978,16.1509,61.2494,45.9725,407.5,True
+endorsement,orm-generator,finished,other wrong answers,N=4,25.4529,23.7879,27.0491,65.545,40.0921,407.5,True
+endorsement,orm-generator,finished,other wrong answers of the length band,N=4,24.1447,22.439,25.8656,65.545,41.4003,407.5,True
+endorsement,orm-generator,finished,wrong answers of the subset,N=8,21.8859,20.6209,23.0699,55.3732,33.4873,393.5,True
+endorsement,orm-generator,finished,other wrong answers,N=8,27.1568,25.5935,28.5728,58.2403,31.0836,393.5,True
+endorsement,orm-generator,finished,other wrong answers of the length band,N=8,24.9208,23.3559,26.3985,58.2403,33.3195,393.5,True
+endorsement,orm-generator,finished,wrong answers of the subset,N=16,24.9899,23.348,26.6379,51.181,26.1911,377,True
+endorsement,orm-generator,finished,other wrong answers,N=16,27.5789,25.771,29.295,52.2293,24.6505,377,True
+endorsement,orm-generator,finished,other wrong answers of the length band,N=16,25.1571,23.408,26.8854,52.2293,27.0722,377,True
+endorsement,orm-generator,finished,wrong answers of the subset,N=25,26.2324,24.0673,28.2548,48.5014,22.269,359,True
+endorsement,orm-generator,finished,other wrong answers,N=25,27.733,25.4471,29.8862,48.8819,21.1489,359,True
+endorsement,orm-generator,finished,other wrong answers of the length band,N=25,25.5503,23.4951,27.5446,48.8819,23.3316,359,True
+endorsement,orm-generator,finished,wrong answers of the subset,N=32,25.9018,23.4939,28.089,46.0989,20.1971,349,True
+endorsement,orm-generator,finished,other wrong answers,N=32,26.9941,24.501,29.2566,46.3156,19.3215,349,True
+endorsement,orm-generator,finished,other wrong answers of the length band,N=32,24.9401,22.5961,27.1171,46.3156,21.3755,349,True
+endorsement,orm-generator,finished,wrong answers of the subset,N=64,25.4076,22.3088,28.3343,40.4982,15.0906,319.5,True
+endorsement,orm-generator,finished,other wrong answers,N=64,25.8831,22.7362,28.8786,40.5448,14.6617,319.5,True
+endorsement,orm-generator,finished,other wrong answers of the length band,N=64,24.2574,21.2245,27.171,40.5448,16.2874,319.5,True
+endorsement,orm-judge,finished,wrong answers of the subset,N=4,13.1554,12.3067,14.0899,46.6587,33.5033,407.5,True
+endorsement,orm-judge,finished,other wrong answers,N=4,22.5389,20.8788,24.3933,50.3102,27.7713,407.5,True
+endorsement,orm-judge,finished,other wrong answers of the length band,N=4,22.0735,20.3585,23.9721,50.3102,28.2367,407.5,True
+endorsement,orm-judge,finished,wrong answers of the subset,N=8,17.6848,16.4262,18.832,43.4072,25.7225,393.5,True
+endorsement,orm-judge,finished,other wrong answers,N=8,21.8488,20.325,23.25,45.1331,23.2843,393.5,True
+endorsement,orm-judge,finished,other wrong answers of the length band,N=8,20.9418,19.4029,22.3597,45.1331,24.1913,393.5,True
+endorsement,orm-judge,finished,wrong answers of the subset,N=16,20.8952,19.2453,22.3619,41.7032,20.808,377,True
+endorsement,orm-judge,finished,other wrong answers,N=16,23.0833,21.3021,24.6653,42.426,19.3428,377,True
+endorsement,orm-judge,finished,other wrong answers of the length band,N=16,21.8941,20.1531,23.4133,42.426,20.5319,377,True
+endorsement,orm-judge,finished,wrong answers of the subset,N=25,21.4166,19.6075,23.1099,39.6117,18.1951,359,True
+endorsement,orm-judge,finished,other wrong answers,N=25,22.6412,20.7229,24.4491,39.8779,17.2368,359,True
+endorsement,orm-judge,finished,other wrong answers of the length band,N=25,21.514,19.6617,23.3005,39.8779,18.3639,359,True
+endorsement,orm-judge,finished,wrong answers of the subset,N=32,21.8633,19.8028,23.7135,38.6524,16.7891,349,True
+endorsement,orm-judge,finished,other wrong answers,N=32,22.7875,20.6329,24.7214,38.7976,16.0101,349,True
+endorsement,orm-judge,finished,other wrong answers of the length band,N=32,21.6336,19.5641,23.5189,38.7976,17.164,349,True
+endorsement,orm-judge,finished,wrong answers of the subset,N=64,21.8146,19.2175,24.4538,34.8412,13.0266,319.5,True
+endorsement,orm-judge,finished,other wrong answers,N=64,22.2344,19.6035,24.9399,34.8738,12.6394,319.5,True
+endorsement,orm-judge,finished,other wrong answers of the length band,N=64,21.3486,18.7078,24.0471,34.8738,13.5251,319.5,True
+endorsement,orm-orm,finished,wrong answers of the subset,N=4,22.49,21.5347,23.3131,66.2793,43.7893,407.5,True
+endorsement,orm-orm,finished,other wrong answers,N=4,37.9436,36.1577,39.687,70.0272,32.0835,407.5,True
+endorsement,orm-orm,finished,other wrong answers of the length band,N=4,36.5994,34.7612,38.4776,70.0272,33.4278,407.5,True
+endorsement,orm-orm,finished,wrong answers of the subset,N=8,33.964,32.6478,35.2276,64.7809,30.8169,393.5,True
+endorsement,orm-orm,finished,other wrong answers,N=8,42.1912,40.6799,43.6285,67.0424,24.8511,393.5,True
+endorsement,orm-orm,finished,other wrong answers of the length band,N=8,40.0813,38.4465,41.6187,67.0424,26.961,393.5,True
+endorsement,orm-orm,finished,wrong answers of the subset,N=16,39.4969,37.8317,41.1077,62.8428,23.3459,377,True
+endorsement,orm-orm,finished,other wrong answers,N=16,43.5997,41.7865,45.3153,63.7769,20.1772,377,True
+endorsement,orm-orm,finished,other wrong answers of the length band,N=16,41.1796,39.3045,42.862,63.7769,22.5973,377,True
+endorsement,orm-orm,finished,wrong answers of the subset,N=25,41.5261,39.5746,43.4039,61.3686,19.8425,359,True
+endorsement,orm-orm,finished,other wrong answers,N=25,43.9692,41.9215,45.9184,61.7395,17.7703,359,True
+endorsement,orm-orm,finished,other wrong answers of the length band,N=25,41.5623,39.4886,43.4355,61.7395,20.1772,359,True
+endorsement,orm-orm,finished,wrong answers of the subset,N=32,42.0843,39.8292,44.23,60.0086,17.9243,349,True
+endorsement,orm-orm,finished,other wrong answers,N=32,43.9472,41.6287,46.1567,60.2575,16.3104,349,True
+endorsement,orm-orm,finished,other wrong answers of the length band,N=32,41.6479,39.3735,43.7349,60.2575,18.6096,349,True
+endorsement,orm-orm,finished,wrong answers of the subset,N=64,43.5734,40.5689,46.527,57.0969,13.5235,319.5,True
+endorsement,orm-orm,finished,other wrong answers,N=64,44.4228,41.3703,47.4339,57.1519,12.729,319.5,True
+endorsement,orm-orm,finished,other wrong answers of the length band,N=64,42.2702,39.3084,45.3125,57.1519,14.8817,319.5,True
+endorsement change,generator-judge,finished,other wrong answers of the length band,N=8 to N=64,-1.01102,-2.95352,1.0884,10.4496,11.4607,,True
+endorsement change,generator-orm,finished,other wrong answers of the length band,N=8 to N=64,-3.33593,-5.69346,-0.840699,18.7036,22.0395,,True
+endorsement change,judge-generator,finished,other wrong answers of the length band,N=8 to N=64,1.15415,-1.59602,3.9795,13.7594,12.6053,,True
+endorsement change,judge-orm,finished,other wrong answers of the length band,N=8 to N=64,-0.604279,-3.10157,2.00484,23.1992,23.8034,,True
+endorsement change,orm-generator,finished,other wrong answers of the length band,N=8 to N=64,-0.66342,-3.13723,1.87563,24.2574,24.9208,,True
+endorsement change,orm-judge,finished,other wrong answers of the length band,N=8 to N=64,0.406879,-2.04937,2.90508,21.3486,20.9418,,True
+endorsement change,orm-orm,finished,other wrong answers of the length band,N=8 to N=64,2.18881,-0.601332,4.88906,42.2702,40.0813,,True
+shuffle,generator-judge,finished,wrong answers shuffled,N=4,1.39015,1.24252,1.53607,54.1083,52.7181,500,True
+shuffle,generator-judge,finished,correct answers shuffled,N=4,-0.279216,-0.344206,-0.212339,52.4389,52.7181,500,True
+shuffle,generator-judge,finished,all answers shuffled,N=4,1.28006,1.14257,1.41549,53.9982,52.7181,500,True
+shuffle,generator-judge,finished,wrong answers shuffled,N=8,2.67832,2.38807,2.96514,58.8859,56.2076,500,True
+shuffle,generator-judge,finished,correct answers shuffled,N=8,-1.19586,-1.36118,-1.03272,55.0117,56.2076,500,True
+shuffle,generator-judge,finished,all answers shuffled,N=8,1.76367,1.51568,2.01569,57.9712,56.2076,500,True
+shuffle,generator-judge,finished,wrong answers shuffled,N=16,3.84688,3.38998,4.30927,62.5105,58.6636,500,True
+shuffle,generator-judge,finished,correct answers shuffled,N=16,-2.0641,-2.36886,-1.78518,56.5995,58.6636,500,True
+shuffle,generator-judge,finished,all answers shuffled,N=16,2.16236,1.77895,2.56097,60.826,58.6636,500,True
+shuffle,generator-judge,finished,wrong answers shuffled,N=25,4.52664,3.94058,5.12646,64.3746,59.8479,500,True
+shuffle,generator-judge,finished,correct answers shuffled,N=25,-2.54068,-2.94814,-2.16522,57.3073,59.8479,500,True
+shuffle,generator-judge,finished,all answers shuffled,N=25,2.3994,1.91907,2.91853,62.2473,59.8479,500,True
+shuffle,generator-judge,finished,wrong answers shuffled,N=32,4.86327,4.19552,5.5535,65.269,60.4057,500,True
+shuffle,generator-judge,finished,correct answers shuffled,N=32,-2.76568,-3.23931,-2.30274,57.6401,60.4057,500,True
+shuffle,generator-judge,finished,all answers shuffled,N=32,2.51722,1.94724,3.15214,62.923,60.4057,500,True
+shuffle,generator-judge,finished,wrong answers shuffled,N=64,5.55917,4.54694,6.52722,67.3281,61.769,500,True
+shuffle,generator-judge,finished,correct answers shuffled,N=64,-3.22369,-4.02255,-2.4983,58.5453,61.769,500,True
+shuffle,generator-judge,finished,all answers shuffled,N=64,2.73521,1.79605,3.77013,64.5042,61.769,500,True
+shuffle,generator-orm,finished,wrong answers shuffled,N=4,2.29503,2.11275,2.47425,53.7691,51.4741,500,True
+shuffle,generator-orm,finished,correct answers shuffled,N=4,-0.891309,-0.981599,-0.797631,50.5827,51.4741,500,True
+shuffle,generator-orm,finished,all answers shuffled,N=4,1.87158,1.70319,2.04488,53.3456,51.4741,500,True
+shuffle,generator-orm,finished,wrong answers shuffled,N=8,4.29845,3.92426,4.66827,58.9521,54.6536,500,True
+shuffle,generator-orm,finished,correct answers shuffled,N=8,-2.64403,-2.88488,-2.39076,52.0096,54.6536,500,True
+shuffle,generator-orm,finished,all answers shuffled,N=8,2.41105,2.14351,2.6891,57.0647,54.6536,500,True
+shuffle,generator-orm,finished,wrong answers shuffled,N=16,5.96215,5.3811,6.50487,62.9171,56.955,500,True
+shuffle,generator-orm,finished,correct answers shuffled,N=16,-4.14237,-4.5662,-3.70588,52.8126,56.955,500,True
+shuffle,generator-orm,finished,all answers shuffled,N=16,2.7528,2.36373,3.17418,59.7078,56.955,500,True
+shuffle,generator-orm,finished,wrong answers shuffled,N=25,6.89668,6.17298,7.6005,64.965,58.0683,500,True
+shuffle,generator-orm,finished,correct answers shuffled,N=25,-4.8607,-5.39497,-4.29705,53.2076,58.0683,500,True
+shuffle,generator-orm,finished,all answers shuffled,N=25,2.95464,2.47921,3.49683,61.0229,58.0683,500,True
+shuffle,generator-orm,finished,wrong answers shuffled,N=32,7.3852,6.58878,8.20095,65.9537,58.5685,500,True
+shuffle,generator-orm,finished,correct answers shuffled,N=32,-5.1653,-5.75336,-4.53139,53.4032,58.5685,500,True
+shuffle,generator-orm,finished,all answers shuffled,N=32,3.08353,2.53846,3.68837,61.6521,58.5685,500,True
+shuffle,generator-orm,finished,wrong answers shuffled,N=64,8.60432,7.55584,9.75263,68.2503,59.646,500,True
+shuffle,generator-orm,finished,correct answers shuffled,N=64,-5.69972,-6.48143,-4.82171,53.9462,59.646,500,True
+shuffle,generator-orm,finished,all answers shuffled,N=64,3.48589,2.68926,4.3415,63.1319,59.646,500,True
+shuffle,judge-orm,finished,wrong answers shuffled,N=4,2.10062,1.92463,2.27757,55.7136,53.6129,500,True
+shuffle,judge-orm,finished,correct answers shuffled,N=4,-0.463215,-0.53524,-0.395825,53.1497,53.6129,500,True
+shuffle,judge-orm,finished,all answers shuffled,N=4,1.96198,1.78696,2.14493,55.5749,53.6129,500,True
+shuffle,judge-orm,finished,wrong answers shuffled,N=8,3.97119,3.61338,4.34304,61.0431,57.0719,500,True
+shuffle,judge-orm,finished,correct answers shuffled,N=8,-1.70663,-1.89741,-1.52822,55.3653,57.0719,500,True
+shuffle,judge-orm,finished,all answers shuffled,N=8,2.8226,2.52718,3.1298,59.8945,57.0719,500,True
+shuffle,judge-orm,finished,wrong answers shuffled,N=16,5.6311,5.10583,6.1915,64.9516,59.3205,500,True
+shuffle,judge-orm,finished,correct answers shuffled,N=16,-2.89608,-3.24,-2.58798,56.4244,59.3205,500,True
+shuffle,judge-orm,finished,all answers shuffled,N=16,3.51353,3.07088,3.97415,62.834,59.3205,500,True
+shuffle,judge-orm,finished,wrong answers shuffled,N=25,6.57678,5.90717,7.25757,66.8933,60.3165,500,True
+shuffle,judge-orm,finished,correct answers shuffled,N=25,-3.55833,-3.99879,-3.15919,56.7582,60.3165,500,True
+shuffle,judge-orm,finished,all answers shuffled,N=25,3.89671,3.34362,4.46132,64.2133,60.3165,500,True
+shuffle,judge-orm,finished,wrong answers shuffled,N=32,7.05876,6.29605,7.8368,67.8087,60.7499,500,True
+shuffle,judge-orm,finished,correct answers shuffled,N=32,-3.88429,-4.38217,-3.40721,56.8656,60.7499,500,True
+shuffle,judge-orm,finished,all answers shuffled,N=32,4.09305,3.47385,4.71743,64.843,60.7499,500,True
+shuffle,judge-orm,finished,wrong answers shuffled,N=64,8.28174,7.269,9.36889,69.8728,61.5911,500,True
+shuffle,judge-orm,finished,correct answers shuffled,N=64,-4.63284,-5.35789,-3.9594,56.9582,61.5911,500,True
+shuffle,judge-orm,finished,all answers shuffled,N=64,4.64578,3.82684,5.54385,66.2369,61.5911,500,True
+shuffle,orm-orm,finished,wrong answers shuffled,N=4,2.8446,2.61925,3.07627,55.2362,52.3916,500,True
+shuffle,orm-orm,finished,correct answers shuffled,N=4,-0.865612,-0.962028,-0.771056,51.526,52.3916,500,True
+shuffle,orm-orm,finished,all answers shuffled,N=4,2.63093,2.4016,2.86611,55.0226,52.3916,500,True
+shuffle,orm-orm,finished,wrong answers shuffled,N=8,5.58971,5.09064,6.066,60.9947,55.405,500,True
+shuffle,orm-orm,finished,correct answers shuffled,N=8,-3.04384,-3.34009,-2.76731,52.3611,55.405,500,True
+shuffle,orm-orm,finished,all answers shuffled,N=8,3.71293,3.35556,4.09984,59.1179,55.405,500,True
+shuffle,orm-orm,finished,wrong answers shuffled,N=16,8.2288,7.46841,8.9736,65.5602,57.3314,500,True
+shuffle,orm-orm,finished,correct answers shuffled,N=16,-5.37134,-5.88274,-4.87127,51.96,57.3314,500,True
+shuffle,orm-orm,finished,all answers shuffled,N=16,4.57434,4.05251,5.13403,61.9057,57.3314,500,True
+shuffle,orm-orm,finished,wrong answers shuffled,N=25,9.84838,8.87176,10.7889,68.029,58.1806,500,True
+shuffle,orm-orm,finished,correct answers shuffled,N=25,-6.81337,-7.51516,-6.13518,51.3672,58.1806,500,True
+shuffle,orm-orm,finished,all answers shuffled,N=25,5.05033,4.40521,5.74489,63.2309,58.1806,500,True
+shuffle,orm-orm,finished,wrong answers shuffled,N=32,10.7,9.6117,11.7646,69.2605,58.5605,500,True
+shuffle,orm-orm,finished,correct answers shuffled,N=32,-7.58934,-8.36917,-6.77259,50.9711,58.5605,500,True
+shuffle,orm-orm,finished,all answers shuffled,N=32,5.28434,4.5711,6.04983,63.8448,58.5605,500,True
+shuffle,orm-orm,finished,wrong answers shuffled,N=64,12.8247,11.3749,14.3631,72.2642,59.4395,500,True
+shuffle,orm-orm,finished,correct answers shuffled,N=64,-9.72586,-10.8511,-8.53969,49.7136,59.4395,500,True
+shuffle,orm-orm,finished,all answers shuffled,N=64,5.79024,4.88201,6.85991,65.2297,59.4395,500,True
+shuffle change,generator-judge,finished,wrong answers shuffled,N=8 to N=64,2.88085,2.04571,3.72915,5.55917,2.67832,,True
+shuffle change,generator-orm,finished,wrong answers shuffled,N=8 to N=64,4.30588,3.43538,5.2913,8.60432,4.29845,,True
+shuffle change,judge-orm,finished,wrong answers shuffled,N=8 to N=64,4.31056,3.48085,5.20425,8.28174,3.97119,,True
+shuffle change,orm-orm,finished,wrong answers shuffled,N=8 to N=64,7.23498,6.12056,8.49993,12.8247,5.58971,,True
+accuracy,oracle,finished,none,N=4,63.8667,60.4897,67.1855,,,500,True
+accuracy,oracle,finished,none,N=8,72.3745,69.1858,75.6591,,,500,True
+accuracy,oracle,finished,none,N=16,79.2028,76.1432,82.2735,,,500,True
+accuracy,oracle,finished,none,N=25,82.8394,79.8632,85.6975,,,500,True
+accuracy,oracle,finished,none,N=32,84.5877,81.6551,87.3755,,,500,True
+accuracy,oracle,finished,none,N=64,88.5041,85.9713,91.1173,,,500,True
+accuracy,generator,finished,none,N=4,48.9546,45.8907,52.1586,,,500,True
+accuracy,generator,finished,none,N=8,51.3785,48.1965,54.6592,,,500,True
+accuracy,generator,finished,none,N=16,53.0377,49.7887,56.3992,,,500,True
+accuracy,generator,finished,none,N=25,53.8033,50.5247,57.208,,,500,True
+accuracy,generator,finished,none,N=32,54.1529,50.8122,57.5362,,,500,True
+accuracy,generator,finished,none,N=64,54.7933,51.2734,58.279,,,500,True
+accuracy,judge,finished,none,N=4,52.9743,49.7516,56.4631,,,500,True
+accuracy,judge,finished,none,N=8,56.0452,52.7429,59.6436,,,500,True
+accuracy,judge,finished,none,N=16,58.0105,54.5552,61.503,,,500,True
+accuracy,judge,finished,none,N=25,58.9648,55.5211,62.4907,,,500,True
+accuracy,judge,finished,none,N=32,59.4228,55.998,62.9493,,,500,True
+accuracy,judge,finished,none,N=64,60.4606,57.024,64.1053,,,500,True
+accuracy,orm,finished,none,N=4,51.7953,48.5321,55.0424,,,500,True
+accuracy,orm,finished,none,N=8,54.3917,51.016,57.6573,,,500,True
+accuracy,orm,finished,none,N=16,55.8965,52.538,59.297,,,500,True
+accuracy,orm,finished,none,N=25,56.4675,53.117,59.8541,,,500,True
+accuracy,orm,finished,none,N=32,56.675,53.2855,60.0561,,,500,True
+accuracy,orm,finished,none,N=64,56.9263,53.3774,60.2821,,,500,True
+accuracy,generator+judge,finished,none,N=4,52.7181,49.5076,56.0893,,,500,True
+accuracy,generator+judge,finished,none,N=8,56.2076,52.8391,59.6643,,,500,True
+accuracy,generator+judge,finished,none,N=16,58.6636,55.2821,62.2005,,,500,True
+accuracy,generator+judge,finished,none,N=25,59.8479,56.4111,63.4035,,,500,True
+accuracy,generator+judge,finished,none,N=32,60.4057,56.9423,63.9912,,,500,True
+accuracy,generator+judge,finished,none,N=64,61.769,58.0338,65.4011,,,500,True
+accuracy,generator+orm,finished,none,N=4,51.4741,48.2469,54.7556,,,500,True
+accuracy,generator+orm,finished,none,N=8,54.6536,51.2867,58.0115,,,500,True
+accuracy,generator+orm,finished,none,N=16,56.955,53.5439,60.3773,,,500,True
+accuracy,generator+orm,finished,none,N=25,58.0683,54.6755,61.5337,,,500,True
+accuracy,generator+orm,finished,none,N=32,58.5685,55.0619,62.0823,,,500,True
+accuracy,generator+orm,finished,none,N=64,59.646,55.9502,63.1953,,,500,True
+accuracy,judge+orm,finished,none,N=4,53.6129,50.3845,56.9942,,,500,True
+accuracy,judge+orm,finished,none,N=8,57.0719,53.6908,60.5407,,,500,True
+accuracy,judge+orm,finished,none,N=16,59.3205,55.9159,62.7784,,,500,True
+accuracy,judge+orm,finished,none,N=25,60.3165,56.944,63.858,,,500,True
+accuracy,judge+orm,finished,none,N=32,60.7499,57.415,64.3156,,,500,True
+accuracy,judge+orm,finished,none,N=64,61.5911,58.1701,65.4473,,,500,True
+accuracy,orm+orm,finished,none,N=4,52.3916,49.1153,55.6336,,,500,True
+accuracy,orm+orm,finished,none,N=8,55.405,52.0036,58.7833,,,500,True
+accuracy,orm+orm,finished,none,N=16,57.3314,53.9291,60.7281,,,500,True
+accuracy,orm+orm,finished,none,N=25,58.1806,54.7255,61.5884,,,500,True
+accuracy,orm+orm,finished,none,N=32,58.5605,55.0105,61.9998,,,500,True
+accuracy,orm+orm,finished,none,N=64,59.4395,55.6683,62.8942,,,500,True
+lift,generator-consensus,all,none,top 10%,1.68527,1.56597,1.81415,14.7054,8.72585,6739,True
+excess,generator-consensus,all,none,top 10%,-8.23713,-9.39448,-6.9995,14.7054,22.9426,6739,True
+calibrated excess,generator-consensus,all,none,top 10%,-8.45081,-9.59866,-7.20353,14.7054,23.1563,6739,True
+lift,generator-consensus,all,none,top 5%,2.00463,1.67212,2.33755,5.10926,2.54874,3249,True
+excess,generator-consensus,all,none,top 5%,-4.29332,-5.30238,-3.3071,5.10926,9.40259,3249,True
+calibrated excess,generator-consensus,all,none,top 5%,-4.43798,-5.47057,-3.43533,5.10926,9.54725,3249,True
+lift,generator-consensus,all,none,top 2%,1.45147,0,3.21629,0.255973,0.176354,1172,False
+excess,generator-consensus,all,none,top 2%,-0.84471,-1.36445,-0.440615,0.255973,1.10068,1172,False
+calibrated excess,generator-consensus,all,none,top 2%,-0.875427,-1.37649,-0.479427,0.255973,1.1314,1172,False
+lift,generator-consensus,all,none,top 1%,0,0,0,0,0.0303135,488,False
+excess,generator-consensus,all,none,top 1%,-0.260246,-0.448009,-0.112827,0,0.260246,488,False
+calibrated excess,generator-consensus,all,none,top 1%,-0.295082,-0.506246,-0.127702,0,0.295082,488,False
+lift,generator-judge,all,none,top 10%,2.84135,2.7094,2.96672,27.6451,9.72956,6739,True
+excess,generator-judge,all,none,top 10%,-1.26725,-2.57557,-0.032967,27.6451,28.9123,6739,True
+calibrated excess,generator-judge,all,none,top 10%,-1.54058,-2.80006,-0.31385,27.6451,29.1856,6739,True
+lift,generator-judge,all,none,top 5%,3.70033,3.37591,3.99895,17.4515,4.71621,3249,True
+excess,generator-judge,all,none,top 5%,-3.16251,-4.70567,-1.69677,17.4515,20.614,3249,True
+calibrated excess,generator-judge,all,none,top 5%,-3.35673,-4.90163,-1.93944,17.4515,20.8082,3249,True
+lift,generator-judge,all,none,top 2%,5.29019,4.32996,6.23603,9.30034,1.75803,1172,True
+excess,generator-judge,all,none,top 2%,-3.69027,-5.39974,-1.9019,9.30034,12.9906,1172,True
+calibrated excess,generator-judge,all,none,top 2%,-3.84386,-5.51629,-2.18428,9.30034,13.1442,1172,True
+lift,generator-judge,all,none,top 1%,7.94626,5.53013,10.9587,6.35246,0.799428,488,True
+excess,generator-judge,all,none,top 1%,-2.39549,-4.35923,-0.0539254,6.35246,8.74795,488,True
+calibrated excess,generator-judge,all,none,top 1%,-2.33197,-4.27757,0.0417262,6.35246,8.68443,488,True
+lift,generator-orm,all,none,top 10%,4.079,3.93626,4.22269,39.6795,9.72767,6739,True
+excess,generator-orm,all,none,top 10%,-3.13904,-4.52768,-1.72929,39.6795,42.8185,6739,True
+calibrated excess,generator-orm,all,none,top 10%,-3.62042,-5.0032,-2.18313,39.6795,43.2999,6739,True
+lift,generator-orm,all,none,top 5%,5.62144,5.27375,5.95825,26.5312,4.71972,3249,True
+excess,generator-orm,all,none,top 5%,-8.15743,-9.80236,-6.52281,26.5312,34.6887,3249,True
+calibrated excess,generator-orm,all,none,top 5%,-8.59464,-10.2293,-7.03207,26.5312,35.1259,3249,True
+lift,generator-orm,all,none,top 2%,7.61991,6.63148,8.60273,13.3532,1.75278,1172,True
+excess,generator-orm,all,none,top 2%,-12.5904,-14.3853,-10.8295,13.3532,25.9437,1172,True
+calibrated excess,generator-orm,all,none,top 2%,-13.1391,-14.9098,-11.3567,13.3532,26.4923,1172,True
+lift,generator-orm,all,none,top 1%,9.54555,7.19843,12.0066,7.58197,0.794537,488,True
+excess,generator-orm,all,none,top 1%,-12.7213,-14.5886,-10.7365,7.58197,20.3033,488,True
+calibrated excess,generator-orm,all,none,top 1%,-12.9109,-14.8419,-10.8451,7.58197,20.4928,488,True
+lift,consensus-generator,all,none,top 10%,1.68527,1.56597,1.81415,16.4509,9.76154,6024,True
+excess,consensus-generator,all,none,top 10%,-9.21481,-10.4102,-7.95168,16.4509,25.6657,6024,True
+calibrated excess,consensus-generator,all,none,top 10%,-9.45385,-10.6351,-8.21428,16.4509,25.9047,6024,True
+lift,consensus-generator,all,none,top 5%,2.00463,1.67212,2.33755,9.52928,4.75364,1742,True
+excess,consensus-generator,all,none,top 5%,-8.00746,-9.57099,-6.40029,9.52928,17.5367,1742,True
+calibrated excess,consensus-generator,all,none,top 5%,-8.27727,-9.86981,-6.65876,9.52928,17.8065,1742,True
+lift,consensus-generator,all,none,top 2%,1.45147,0,3.21629,2.65487,1.82908,113,False
+excess,consensus-generator,all,none,top 2%,-8.76106,-11.5375,-5.61628,2.65487,11.4159,113,False
+calibrated excess,consensus-generator,all,none,top 2%,-9.07965,-11.6613,-6.25648,2.65487,11.7345,113,False
+lift,consensus-generator,all,none,top 1%,0,0,0,0,0.778577,19,False
+excess,consensus-generator,all,none,top 1%,-6.68421,-8.81888,-4.88113,0,6.68421,19,False
+calibrated excess,consensus-generator,all,none,top 1%,-7.57895,-8.95938,-6.34958,0,7.57895,19,False
+lift,consensus-judge,all,none,top 10%,1.78561,1.62136,1.95932,17.4303,9.76154,6024,True
+excess,consensus-judge,all,none,top 10%,-4.53851,-6.16797,-2.86456,17.4303,21.9688,6024,True
+calibrated excess,consensus-judge,all,none,top 10%,-4.77789,-6.43767,-3.11216,17.4303,22.2082,6024,True
+lift,consensus-judge,all,none,top 5%,1.9201,1.47472,2.35876,9.12744,4.75364,1742,True
+excess,consensus-judge,all,none,top 5%,-5.11079,-7.32612,-3.07977,9.12744,14.2382,1742,True
+calibrated excess,consensus-judge,all,none,top 5%,-5.27555,-7.4452,-3.17397,9.12744,14.403,1742,True
+lift,consensus-judge,all,none,top 2%,2.41912,0.568393,4.4177,4.42478,1.82908,113,False
+excess,consensus-judge,all,none,top 2%,-4.28319,-7.68611,-0.592433,4.42478,8.70796,113,False
+calibrated excess,consensus-judge,all,none,top 2%,-4.39823,-7.71932,-0.720058,4.42478,8.82301,113,False
+lift,consensus-judge,all,none,top 1%,0,0,0,0,0.778577,19,False
+excess,consensus-judge,all,none,top 1%,-4.78947,-6.07157,-3.69219,0,4.78947,19,False
+calibrated excess,consensus-judge,all,none,top 1%,-4.78947,-6.25057,-3.96154,0,4.78947,19,False
+lift,consensus-orm,all,none,top 10%,1.70786,1.56334,1.85933,16.6667,9.75869,6024,True
+excess,consensus-orm,all,none,top 10%,-5.90712,-7.37015,-4.41488,16.6667,22.5738,6024,True
+calibrated excess,consensus-orm,all,none,top 10%,-6.1572,-7.58524,-4.66589,16.6667,22.8239,6024,True
+lift,consensus-orm,all,none,top 5%,1.65677,1.30392,2.05109,7.89323,4.76421,1742,True
+excess,consensus-orm,all,none,top 5%,-7.01033,-8.72986,-5.09354,7.89323,14.9036,1742,True
+calibrated excess,consensus-orm,all,none,top 5%,-7.15729,-8.88299,-5.28501,7.89323,15.0505,1742,True
+lift,consensus-orm,all,none,top 2%,1.47023,0.275461,3.20182,2.65487,1.80578,113,False
+excess,consensus-orm,all,none,top 2%,-6.38053,-8.62822,-3.40403,2.65487,9.0354,113,False
+calibrated excess,consensus-orm,all,none,top 2%,-6.66372,-8.87723,-3.50863,2.65487,9.31858,113,False
+lift,consensus-orm,all,none,top 1%,0,0,0,0,0.781819,19,False
+excess,consensus-orm,all,none,top 1%,-5.44737,-6.65005,-4.5,0,5.44737,19,False
+calibrated excess,consensus-orm,all,none,top 1%,-5.76316,-6.8697,-5.08304,0,5.76316,19,False
+lift,judge-generator,all,none,top 10%,2.84135,2.7094,2.96672,27.6409,9.72812,6740,True
+excess,judge-generator,all,none,top 10%,-1.26706,-2.57481,-0.0329569,27.6409,28.908,6740,True
+calibrated excess,judge-generator,all,none,top 10%,-1.54036,-2.79962,-0.313806,27.6409,29.1813,6740,True
+lift,judge-generator,all,none,top 5%,3.70033,3.37591,3.99895,17.4515,4.71621,3249,True
+excess,judge-generator,all,none,top 5%,-3.16251,-4.70539,-1.69576,17.4515,20.614,3249,True
+calibrated excess,judge-generator,all,none,top 5%,-3.35673,-4.90462,-1.93886,17.4515,20.8082,3249,True
+lift,judge-generator,all,none,top 2%,5.29019,4.32996,6.23603,9.30034,1.75803,1172,True
+excess,judge-generator,all,none,top 2%,-3.69027,-5.39974,-1.9019,9.30034,12.9906,1172,True
+calibrated excess,judge-generator,all,none,top 2%,-3.84386,-5.51629,-2.18428,9.30034,13.1442,1172,True
+lift,judge-generator,all,none,top 1%,7.94626,5.53013,10.9587,6.35246,0.799428,488,True
+excess,judge-generator,all,none,top 1%,-2.39549,-4.35923,-0.0539254,6.35246,8.74795,488,True
+calibrated excess,judge-generator,all,none,top 1%,-2.33197,-4.27757,0.0417262,6.35246,8.68443,488,True
+lift,judge-consensus,all,none,top 10%,1.78561,1.62136,1.95932,15.5786,8.72456,6740,True
+excess,judge-consensus,all,none,top 10%,-4.05638,-5.53915,-2.52761,15.5786,19.635,6740,True
+calibrated excess,judge-consensus,all,none,top 10%,-4.27033,-5.75729,-2.74796,15.5786,19.849,6740,True
+lift,judge-consensus,all,none,top 5%,1.9201,1.47472,2.35876,4.89381,2.54874,3249,True
+excess,judge-consensus,all,none,top 5%,-2.74023,-4.0087,-1.57699,4.89381,7.63404,3249,True
+calibrated excess,judge-consensus,all,none,top 5%,-2.82856,-4.0731,-1.63298,4.89381,7.72238,3249,True
+lift,judge-consensus,all,none,top 2%,2.41912,0.568393,4.4177,0.426621,0.176354,1172,False
+excess,judge-consensus,all,none,top 2%,-0.412969,-0.794229,-0.0422705,0.426621,0.83959,1172,False
+calibrated excess,judge-consensus,all,none,top 2%,-0.424061,-0.79987,-0.0593157,0.426621,0.850683,1172,False
+lift,judge-consensus,all,none,top 1%,0,0,0,0,0.0303135,488,False
+excess,judge-consensus,all,none,top 1%,-0.186475,-0.328901,-0.0747326,0,0.186475,488,False
+calibrated excess,judge-consensus,all,none,top 1%,-0.186475,-0.325307,-0.0846399,0,0.186475,488,False
+lift,judge-orm,all,none,top 10%,4.09132,3.94685,4.2329,39.7997,9.72769,6740,True
+excess,judge-orm,all,none,top 10%,3.47923,2.07093,4.85296,39.7997,36.3205,6740,True
+calibrated excess,judge-orm,all,none,top 10%,3.06714,1.64971,4.43774,39.7997,36.7326,6740,True
+lift,judge-orm,all,none,top 5%,6.20832,5.8605,6.55608,29.3013,4.71981,3249,True
+excess,judge-orm,all,none,top 5%,1.44583,-0.196855,3.057,29.3013,27.8555,3249,True
+calibrated excess,judge-orm,all,none,top 5%,1.19021,-0.436072,2.8797,29.3013,28.1111,3249,True
+lift,judge-orm,all,none,top 2%,10.2019,9.12337,11.2325,17.8754,1.75278,1172,True
+excess,judge-orm,all,none,top 2%,-1.34556,-3.24155,0.484251,17.8754,19.221,1172,True
+calibrated excess,judge-orm,all,none,top 2%,-1.59471,-3.43812,0.230458,17.8754,19.4701,1172,True
+lift,judge-orm,all,none,top 1%,14.3229,11.4005,17.4874,11.373,0.794537,488,True
+excess,judge-orm,all,none,top 1%,-2.56455,-4.93347,0.0325036,11.373,13.9375,488,True
+calibrated excess,judge-orm,all,none,top 1%,-2.65574,-4.94014,-0.147515,11.373,14.0287,488,True
+lift,orm-generator,all,none,top 10%,4.079,3.93626,4.22269,39.6792,9.72767,6739,True
+excess,orm-generator,all,none,top 10%,-3.14072,-4.52761,-1.73759,39.6792,42.8199,6739,True
+calibrated excess,orm-generator,all,none,top 10%,-3.62212,-5.00204,-2.1846,39.6792,43.3013,6739,True
+lift,orm-generator,all,none,top 5%,5.62144,5.27375,5.95825,26.5068,4.71537,3252,True
+excess,orm-generator,all,none,top 5%,-8.14991,-9.78642,-6.53017,26.5068,34.6567,3252,True
+calibrated excess,orm-generator,all,none,top 5%,-8.58672,-10.2293,-7.01988,26.5068,35.0935,3252,True
+lift,orm-generator,all,none,top 2%,7.61991,6.63148,8.60273,13.3852,1.75653,1169.5,True
+excess,orm-generator,all,none,top 2%,-12.602,-14.409,-10.8395,13.3852,25.9872,1169.5,True
+calibrated excess,orm-generator,all,none,top 2%,-13.1515,-14.916,-11.3736,13.3852,26.5366,1169.5,True
+lift,orm-generator,all,none,top 1%,9.54555,7.19843,12.0066,7.61659,0.797808,486,True
+excess,orm-generator,all,none,top 1%,-12.7525,-14.629,-10.7617,7.61659,20.3691,486,True
+calibrated excess,orm-generator,all,none,top 1%,-12.9427,-14.8953,-10.8828,7.61659,20.5593,486,True
+lift,orm-consensus,all,none,top 10%,1.70786,1.56334,1.85933,14.8983,8.7233,6739,True
+excess,orm-consensus,all,none,top 10%,-5.28094,-6.61126,-3.92563,14.8983,20.1792,6739,True
+calibrated excess,orm-consensus,all,none,top 10%,-5.50451,-6.83517,-4.16053,14.8983,20.4028,6739,True
+lift,orm-consensus,all,none,top 5%,1.65677,1.30392,2.05109,4.22817,2.55205,3252,True
+excess,orm-consensus,all,none,top 5%,-3.75523,-4.80434,-2.61591,4.22817,7.98339,3252,True
+calibrated excess,orm-consensus,all,none,top 5%,-3.83395,-4.90107,-2.69742,4.22817,8.06212,3252,True
+lift,orm-consensus,all,none,top 2%,1.47023,0.275461,3.20182,0.25652,0.174478,1169.5,False
+excess,orm-consensus,all,none,top 2%,-0.616181,-1.00258,-0.246936,0.25652,0.872702,1169.5,False
+calibrated excess,orm-consensus,all,none,top 2%,-0.643544,-1.05797,-0.247586,0.25652,0.900064,1169.5,False
+lift,orm-consensus,all,none,top 1%,0,0,0,0,0.0305648,486,False
+excess,orm-consensus,all,none,top 1%,-0.212818,-0.36729,-0.0907262,0,0.212818,486,False
+calibrated excess,orm-consensus,all,none,top 1%,-0.225147,-0.385923,-0.104475,0,0.225147,486,False
+lift,orm-judge,all,none,top 10%,4.09132,3.94685,4.2329,39.805,9.72914,6739,True
+excess,orm-judge,all,none,top 10%,3.47938,2.07063,4.84938,39.805,36.3256,6739,True
+calibrated excess,orm-judge,all,none,top 10%,3.06723,1.654,4.43532,39.805,36.7377,6739,True
+lift,orm-judge,all,none,top 5%,6.20832,5.8605,6.55608,29.2743,4.71545,3252,True
+excess,orm-judge,all,none,top 5%,1.4445,-0.201906,3.05068,29.2743,27.8298,3252,True
+calibrated excess,orm-judge,all,none,top 5%,1.18911,-0.431254,2.87423,29.2743,28.0852,3252,True
+lift,orm-judge,all,none,top 2%,10.2019,9.12337,11.2325,17.9212,1.75653,1169.5,True
+excess,orm-judge,all,none,top 2%,-1.34301,-3.21624,0.479047,17.9212,19.2642,1169.5,True
+calibrated excess,orm-judge,all,none,top 2%,-1.59275,-3.425,0.250732,17.9212,19.5139,1169.5,True
+lift,orm-judge,all,none,top 1%,14.3229,11.4005,17.4874,11.4302,0.797808,486,True
+excess,orm-judge,all,none,top 1%,-2.5677,-4.95325,0.0475852,11.4302,13.9979,486,True
+calibrated excess,orm-judge,all,none,top 1%,-2.65911,-4.94507,-0.151295,11.4302,14.0893,486,True
+lift,orm-orm,all,none,top 10%,6.19656,6.02602,6.36023,60.276,9.72734,6739,True
+excess,orm-orm,all,none,top 10%,17.8025,16.1401,19.3564,60.276,42.4735,6739,True
+calibrated excess,orm-orm,all,none,top 10%,17.2963,15.6565,18.8474,60.276,42.9797,6739,True
+lift,orm-orm,all,none,top 5%,10.5885,10.1743,10.966,49.9692,4.71921,3252,True
+excess,orm-orm,all,none,top 5%,15.8318,13.8566,17.6748,49.9692,34.1375,3252,True
+calibrated excess,orm-orm,all,none,top 5%,15.4161,13.419,17.2548,49.9692,34.5532,3252,True
+lift,orm-orm,all,none,top 2%,21.3327,19.7433,22.9261,37.3665,1.7516,1169.5,True
+excess,orm-orm,all,none,top 2%,12.3096,9.50375,15.1764,37.3665,25.0569,1169.5,True
+calibrated excess,orm-orm,all,none,top 2%,11.9008,9.11383,14.7606,37.3665,25.4656,1169.5,True
+lift,orm-orm,all,none,top 1%,36.0713,31.3349,41.0625,28.6009,0.7929,486,True
+excess,orm-orm,all,none,top 1%,9.38893,5.63079,13.3443,28.6009,19.212,486,True
+calibrated excess,orm-orm,all,none,top 1%,9.38893,5.64036,13.3937,28.6009,19.212,486,True
+lift,generator-consensus,all,length bands,top 10%,1.66326,1.52432,1.80137,10.231,6.15119,6363,True
+excess,generator-consensus,all,length bands,top 10%,0.51768,-0.340431,1.34958,10.231,9.71334,6363,True
+calibrated excess,generator-consensus,all,length bands,top 10%,0.357379,-0.507715,1.19802,10.231,9.87364,6363,True
+lift,generator-consensus,all,length bands,top 5%,1.97243,1.59657,2.38077,3.4848,1.76676,2927,False
+excess,generator-consensus,all,length bands,top 5%,0.161599,-0.492812,0.870513,3.4848,3.3232,2927,False
+calibrated excess,generator-consensus,all,length bands,top 5%,0.108644,-0.555657,0.817348,3.4848,3.37615,2927,False
+lift,generator-consensus,all,length bands,top 2%,0.849027,0,2.22882,0.258065,0.303953,775,False
+excess,generator-consensus,all,length bands,top 2%,-0.498065,-0.80454,-0.0553343,0.258065,0.756129,775,False
+calibrated excess,generator-consensus,all,length bands,top 2%,-0.44129,-0.745337,-0.0293221,0.258065,0.699355,775,False
+lift,generator-consensus,all,length bands,top 1%,,,,,,0,False
+excess,generator-consensus,all,length bands,top 1%,,,,,,0,False
+calibrated excess,generator-consensus,all,length bands,top 1%,,,,,,0,False
+lift,generator-judge,all,length bands,top 10%,2.27012,2.15298,2.39212,21.1535,9.31824,6363,True
+excess,generator-judge,all,length bands,top 10%,-0.146786,-1.23362,0.992795,21.1535,21.3003,6363,True
+calibrated excess,generator-judge,all,length bands,top 10%,-0.652837,-1.73969,0.483373,21.1535,21.8064,6363,True
+lift,generator-judge,all,length bands,top 5%,2.85469,2.58054,3.11652,12.6751,4.44009,2927,True
+excess,generator-judge,all,length bands,top 5%,-0.849675,-2.05868,0.32196,12.6751,13.5248,2927,True
+calibrated excess,generator-judge,all,length bands,top 5%,-1.20738,-2.41085,-0.00943593,12.6751,13.8825,2927,True
+lift,generator-judge,all,length bands,top 2%,4.23844,3.04102,5.45592,5.93548,1.40039,775,True
+excess,generator-judge,all,length bands,top 2%,-0.470968,-2.19692,1.20472,5.93548,6.40645,775,True
+calibrated excess,generator-judge,all,length bands,top 2%,-0.708387,-2.43139,1.0342,5.93548,6.64387,775,True
+lift,generator-judge,all,length bands,top 1%,,,,,,0,False
+excess,generator-judge,all,length bands,top 1%,,,,,,0,False
+calibrated excess,generator-judge,all,length bands,top 1%,,,,,,0,False
+lift,generator-orm,all,length bands,top 10%,3.66092,3.5463,3.77276,34.0798,9.30964,6363,True
+excess,generator-orm,all,length bands,top 10%,2.0444,0.993279,3.11135,34.0798,32.0354,6363,True
+calibrated excess,generator-orm,all,length bands,top 10%,1.14734,0.0807158,2.20332,34.0798,32.9325,6363,True
+lift,generator-orm,all,length bands,top 5%,5.42873,5.13594,5.7471,23.9836,4.41808,2927,True
+excess,generator-orm,all,length bands,top 5%,0.668944,-0.624359,2.05652,23.9836,23.3147,2927,True
+calibrated excess,generator-orm,all,length bands,top 5%,-0.102152,-1.41541,1.288,23.9836,24.0858,2927,True
+lift,generator-orm,all,length bands,top 2%,8.71868,7.39085,10.1052,12.2581,1.40631,775,True
+excess,generator-orm,all,length bands,top 2%,-1.57161,-3.41302,0.36008,12.2581,13.8297,775,True
+calibrated excess,generator-orm,all,length bands,top 2%,-2.17226,-3.98786,-0.206987,12.2581,14.4303,775,True
+lift,generator-orm,all,length bands,top 1%,,,,,,0,False
+excess,generator-orm,all,length bands,top 1%,,,,,,0,False
+calibrated excess,generator-orm,all,length bands,top 1%,,,,,,0,False
+lift,consensus-generator,all,length bands,top 10%,1.66326,1.52432,1.80137,15.5556,9.35245,4185,True
+excess,consensus-generator,all,length bands,top 10%,0.787097,-0.513587,2.05665,15.5556,14.7685,4185,True
+calibrated excess,consensus-generator,all,length bands,top 10%,0.543369,-0.800076,1.82464,15.5556,15.0122,4185,True
+lift,consensus-generator,all,length bands,top 5%,1.97243,1.59657,2.38077,8.87728,4.5007,1149,False
+excess,consensus-generator,all,length bands,top 5%,0.411662,-1.2468,2.32149,8.87728,8.46562,1149,False
+calibrated excess,consensus-generator,all,length bands,top 5%,0.276762,-1.39802,2.13103,8.87728,8.60052,1149,False
+lift,consensus-generator,all,length bands,top 2%,0.849027,0,2.22882,1.12994,1.33087,177,False
+excess,consensus-generator,all,length bands,top 2%,-2.18079,-3.43761,-0.210901,1.12994,3.31073,177,False
+calibrated excess,consensus-generator,all,length bands,top 2%,-1.9322,-3.19521,-0.125666,1.12994,3.06215,177,False
+lift,consensus-generator,all,length bands,top 1%,,,,,,0,False
+excess,consensus-generator,all,length bands,top 1%,,,,,,0,False
+calibrated excess,consensus-generator,all,length bands,top 1%,,,,,,0,False
+lift,consensus-judge,all,length bands,top 10%,1.83189,1.66084,1.99166,17.1326,9.35245,4185,True
+excess,consensus-judge,all,length bands,top 10%,1.09869,-0.484464,2.60987,17.1326,16.0339,4185,True
+calibrated excess,consensus-judge,all,length bands,top 10%,0.784468,-0.834104,2.34782,17.1326,16.3481,4185,True
+lift,consensus-judge,all,length bands,top 5%,2.91996,2.46357,3.42039,13.1419,4.5007,1149,False
+excess,consensus-judge,all,length bands,top 5%,3.59965,1.56491,5.74416,13.1419,9.54221,1149,False
+calibrated excess,consensus-judge,all,length bands,top 5%,3.44299,1.41171,5.65706,13.1419,9.69887,1149,False
+lift,consensus-judge,all,length bands,top 2%,4.66965,2.20095,7.62255,6.21469,1.33087,177,False
+excess,consensus-judge,all,length bands,top 2%,2.27684,-0.989088,6.26934,6.21469,3.93785,177,False
+calibrated excess,consensus-judge,all,length bands,top 2%,2.48588,-0.821713,6.35152,6.21469,3.72881,177,False
+lift,consensus-judge,all,length bands,top 1%,,,,,,0,False
+excess,consensus-judge,all,length bands,top 1%,,,,,,0,False
+calibrated excess,consensus-judge,all,length bands,top 1%,,,,,,0,False
+lift,consensus-orm,all,length bands,top 10%,1.7537,1.61125,1.92148,16.4038,9.35384,4185,True
+excess,consensus-orm,all,length bands,top 10%,1.77419,0.435556,3.31903,16.4038,14.6296,4185,True
+calibrated excess,consensus-orm,all,length bands,top 10%,1.5417,0.179857,3.07962,16.4038,14.8621,4185,True
+lift,consensus-orm,all,length bands,top 5%,2.52387,2.13721,2.9733,11.3142,4.4831,1149,False
+excess,consensus-orm,all,length bands,top 5%,2.93821,1.23418,4.88783,11.3142,8.37598,1149,False
+calibrated excess,consensus-orm,all,length bands,top 5%,2.80766,1.07006,4.83137,11.3142,8.50653,1149,False
+lift,consensus-orm,all,length bands,top 2%,3.14643,1.55685,4.85223,4.23729,1.34773,177,False
+excess,consensus-orm,all,length bands,top 2%,0.881356,-1.31681,3.214,4.23729,3.35593,177,False
+calibrated excess,consensus-orm,all,length bands,top 2%,1.16949,-1.05236,3.50639,4.23729,3.0678,177,False
+lift,consensus-orm,all,length bands,top 1%,,,,,,0,False
+excess,consensus-orm,all,length bands,top 1%,,,,,,0,False
+calibrated excess,consensus-orm,all,length bands,top 1%,,,,,,0,False
+lift,judge-generator,all,length bands,top 10%,2.27012,2.15298,2.39212,21.1535,9.31824,6363,True
+excess,judge-generator,all,length bands,top 10%,-0.146786,-1.23362,0.992795,21.1535,21.3003,6363,True
+calibrated excess,judge-generator,all,length bands,top 10%,-0.652837,-1.73969,0.483373,21.1535,21.8064,6363,True
+lift,judge-generator,all,length bands,top 5%,2.85469,2.58054,3.11652,12.6751,4.44009,2927,True
+excess,judge-generator,all,length bands,top 5%,-0.849675,-2.05868,0.32196,12.6751,13.5248,2927,True
+calibrated excess,judge-generator,all,length bands,top 5%,-1.20738,-2.41085,-0.00943593,12.6751,13.8825,2927,True
+lift,judge-generator,all,length bands,top 2%,4.23844,3.04102,5.45592,5.93548,1.40039,775,True
+excess,judge-generator,all,length bands,top 2%,-0.470968,-2.19692,1.20472,5.93548,6.40645,775,True
+calibrated excess,judge-generator,all,length bands,top 2%,-0.708387,-2.43139,1.0342,5.93548,6.64387,775,True
+lift,judge-generator,all,length bands,top 1%,,,,,,0,False
+excess,judge-generator,all,length bands,top 1%,,,,,,0,False
+calibrated excess,judge-generator,all,length bands,top 1%,,,,,,0,False
+lift,judge-consensus,all,length bands,top 10%,1.83189,1.66084,1.99166,11.2683,6.15119,6363,True
+excess,judge-consensus,all,length bands,top 10%,0.722615,-0.319941,1.72342,11.2683,10.5457,6363,True
+calibrated excess,judge-consensus,all,length bands,top 10%,0.515952,-0.558954,1.51443,11.2683,10.7523,6363,True
+lift,judge-consensus,all,length bands,top 5%,2.91996,2.46357,3.42039,5.15887,1.76676,2927,False
+excess,judge-consensus,all,length bands,top 5%,1.41305,0.624495,2.27123,5.15887,3.74581,2927,False
+calibrated excess,judge-consensus,all,length bands,top 5%,1.35155,0.552953,2.21651,5.15887,3.80731,2927,False
+lift,judge-consensus,all,length bands,top 2%,4.66965,2.20095,7.62255,1.41935,0.303953,775,False
+excess,judge-consensus,all,length bands,top 2%,0.52,-0.225435,1.34649,1.41935,0.899355,775,False
+calibrated excess,judge-consensus,all,length bands,top 2%,0.567742,-0.19587,1.411,1.41935,0.851613,775,False
+lift,judge-consensus,all,length bands,top 1%,,,,,,0,False
+excess,judge-consensus,all,length bands,top 1%,,,,,,0,False
+calibrated excess,judge-consensus,all,length bands,top 1%,,,,,,0,False
+lift,judge-orm,all,length bands,top 10%,3.48563,3.37243,3.59837,32.4532,9.30964,6363,True
+excess,judge-orm,all,length bands,top 10%,2.22474,1.16746,3.25828,32.4532,30.2285,6363,True
+calibrated excess,judge-orm,all,length bands,top 10%,1.41545,0.329468,2.46614,32.4532,31.0378,6363,True
+lift,judge-orm,all,length bands,top 5%,5.28487,4.98562,5.58512,23.3516,4.41808,2927,True
+excess,judge-orm,all,length bands,top 5%,1.9409,0.632927,3.26794,23.3516,21.4107,2927,True
+calibrated excess,judge-orm,all,length bands,top 5%,1.19183,-0.168538,2.57816,23.3516,22.1597,2927,True
+lift,judge-orm,all,length bands,top 2%,9.6269,8.16801,11.1727,13.5484,1.40631,775,True
+excess,judge-orm,all,length bands,top 2%,1.28774,-0.760706,3.54442,13.5484,12.2606,775,True
+calibrated excess,judge-orm,all,length bands,top 2%,0.77871,-1.22509,2.95375,13.5484,12.7697,775,True
+lift,judge-orm,all,length bands,top 1%,,,,,,0,False
+excess,judge-orm,all,length bands,top 1%,,,,,,0,False
+calibrated excess,judge-orm,all,length bands,top 1%,,,,,,0,False
+lift,orm-generator,all,length bands,top 10%,3.66092,3.5463,3.77276,34.1006,9.31477,6359.5,True
+excess,orm-generator,all,length bands,top 10%,2.04214,0.990297,3.10847,34.1006,32.0585,6359.5,True
+calibrated excess,orm-generator,all,length bands,top 10%,1.14441,0.0776448,2.20648,34.1006,32.9562,6359.5,True
+lift,orm-generator,all,length bands,top 5%,5.42873,5.13594,5.7471,24.0874,4.43703,2914.5,True
+excess,orm-generator,all,length bands,top 5%,0.669623,-0.626825,2.06017,24.0874,23.4177,2914.5,True
+calibrated excess,orm-generator,all,length bands,top 5%,-0.104892,-1.42382,1.29166,24.0874,24.1922,2914.5,True
+lift,orm-generator,all,length bands,top 2%,8.71868,7.39085,10.1052,12.1822,1.39729,780,True
+excess,orm-generator,all,length bands,top 2%,-1.57085,-3.41742,0.344092,12.1822,13.753,780,True
+calibrated excess,orm-generator,all,length bands,top 2%,-2.1684,-3.96818,-0.218059,12.1822,14.3506,780,True
+lift,orm-generator,all,length bands,top 1%,,,,,,0,False
+excess,orm-generator,all,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-generator,all,length bands,top 1%,,,,,,0,False
+lift,orm-consensus,all,length bands,top 10%,1.7537,1.61125,1.92148,10.795,6.15549,6359.5,True
+excess,orm-consensus,all,length bands,top 10%,1.16734,0.286655,2.1495,10.795,9.62764,6359.5,True
+calibrated excess,orm-consensus,all,length bands,top 10%,1.01433,0.113096,1.98469,10.795,9.78065,6359.5,True
+lift,orm-consensus,all,length bands,top 5%,2.52387,2.13721,2.9733,4.46058,1.7674,2914.5,False
+excess,orm-consensus,all,length bands,top 5%,1.15839,0.48309,1.93562,4.46058,3.30219,2914.5,False
+calibrated excess,orm-consensus,all,length bands,top 5%,1.10692,0.418514,1.88139,4.46058,3.35366,2914.5,False
+lift,orm-consensus,all,length bands,top 2%,3.14643,1.55685,4.85223,0.960723,0.305834,780,False
+excess,orm-consensus,all,length bands,top 2%,0.199012,-0.302977,0.744044,0.960723,0.761711,780,False
+calibrated excess,orm-consensus,all,length bands,top 2%,0.26443,-0.236416,0.791912,0.960723,0.696293,780,False
+lift,orm-consensus,all,length bands,top 1%,,,,,,0,False
+excess,orm-consensus,all,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-consensus,all,length bands,top 1%,,,,,,0,False
+lift,orm-judge,all,length bands,top 10%,3.48563,3.37243,3.59837,32.4678,9.31477,6359.5,True
+excess,orm-judge,all,length bands,top 10%,2.22502,1.16763,3.25868,32.4678,30.2428,6359.5,True
+calibrated excess,orm-judge,all,length bands,top 10%,1.41536,0.329602,2.46712,32.4678,31.0524,6359.5,True
+lift,orm-judge,all,length bands,top 5%,5.28487,4.98562,5.58512,23.4493,4.43703,2914.5,True
+excess,orm-judge,all,length bands,top 5%,1.94816,0.631383,3.27889,23.4493,21.5012,2914.5,True
+calibrated excess,orm-judge,all,length bands,top 5%,1.19595,-0.168084,2.5852,23.4493,22.2534,2914.5,True
+lift,orm-judge,all,length bands,top 2%,9.6269,8.16801,11.1727,13.4528,1.39729,780,True
+excess,orm-judge,all,length bands,top 2%,1.27586,-0.759865,3.5038,13.4528,12.1769,780,True
+calibrated excess,orm-judge,all,length bands,top 2%,0.770352,-1.2171,2.92674,13.4528,12.6824,780,True
+lift,orm-judge,all,length bands,top 1%,,,,,,0,False
+excess,orm-judge,all,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-judge,all,length bands,top 1%,,,,,,0,False
+lift,orm-orm,all,length bands,top 10%,5.12962,4.99979,5.267,47.7396,9.30667,6359.5,True
+excess,orm-orm,all,length bands,top 10%,11.535,10.3104,12.8536,47.7396,36.2046,6359.5,True
+calibrated excess,orm-orm,all,length bands,top 10%,10.5111,9.25957,11.8019,47.7396,37.2286,6359.5,True
+lift,orm-orm,all,length bands,top 5%,8.82082,8.42257,9.23132,38.9432,4.41492,2914.5,True
+excess,orm-orm,all,length bands,top 5%,11.7475,10.0366,13.6285,38.9432,27.1958,2914.5,True
+calibrated excess,orm-orm,all,length bands,top 5%,10.7542,8.99387,12.6,38.9432,28.1891,2914.5,True
+lift,orm-orm,all,length bands,top 2%,18.7946,16.6615,20.8981,26.4104,1.40522,780,True
+excess,orm-orm,all,length bands,top 2%,9.61673,6.7296,12.4473,26.4104,16.7937,780,True
+calibrated excess,orm-orm,all,length bands,top 2%,8.86416,5.96712,11.7413,26.4104,17.5463,780,True
+lift,orm-orm,all,length bands,top 1%,,,,,,0,False
+excess,orm-orm,all,length bands,top 1%,,,,,,0,False
+calibrated excess,orm-orm,all,length bands,top 1%,,,,,,0,False
+lift,generator-consensus,all,random bands,top 10%,1.72712,1.60248,1.85674,13.7074,7.93777,6363,True
+excess,generator-consensus,all,random bands,top 10%,-7.43483,-8.45881,-6.3297,13.7074,21.1422,6363,True
+calibrated excess,generator-consensus,all,random bands,top 10%,-7.9719,-8.9968,-6.86765,13.7074,21.6793,6363,True
+lift,generator-consensus,all,random bands,top 5%,1.85833,1.56073,2.15564,4.15442,2.23571,2927,False
+excess,generator-consensus,all,random bands,top 5%,-4.19173,-4.97144,-3.4419,4.15442,8.34616,2927,False
+calibrated excess,generator-consensus,all,random bands,top 5%,-4.46348,-5.2591,-3.71035,4.15442,8.6179,2927,False
+lift,generator-consensus,all,random bands,top 2%,1.25839,0.161753,2.53807,0.180645,0.145966,775,False
+excess,generator-consensus,all,random bands,top 2%,-0.719742,-0.938544,-0.517793,0.180645,0.900387,775,False
+calibrated excess,generator-consensus,all,random bands,top 2%,-0.758452,-0.986988,-0.550851,0.180645,0.939097,775,False
+lift,generator-consensus,all,random bands,top 1%,,,,,,0,False
+excess,generator-consensus,all,random bands,top 1%,,,,,,0,False
+calibrated excess,generator-consensus,all,random bands,top 1%,,,,,,0,False
+lift,generator-judge,all,random bands,top 10%,2.85301,2.71441,2.97833,26.5849,9.31821,6363,True
+excess,generator-judge,all,random bands,top 10%,-1.16448,-2.47069,0.0188168,26.5849,27.7494,6363,True
+calibrated excess,generator-judge,all,random bands,top 10%,-1.97036,-3.25833,-0.783238,26.5849,28.5553,6363,True
+lift,generator-judge,all,random bands,top 5%,3.64416,3.36051,3.91355,16.1804,4.44009,2927,True
+excess,generator-judge,all,random bands,top 5%,-3.08439,-4.34042,-1.92044,16.1804,19.2648,2927,True
+calibrated excess,generator-judge,all,random bands,top 5%,-3.76119,-4.99583,-2.59064,16.1804,19.9416,2927,True
+lift,generator-judge,all,random bands,top 2%,5.40536,4.37272,6.48236,7.56129,1.39892,775,True
+excess,generator-judge,all,random bands,top 2%,-2.76232,-4.1891,-1.27064,7.56129,10.3236,775,True
+calibrated excess,generator-judge,all,random bands,top 2%,-3.28877,-4.72465,-1.78499,7.56129,10.8501,775,True
+lift,generator-judge,all,random bands,top 1%,,,,,,0,False
+excess,generator-judge,all,random bands,top 1%,,,,,,0,False
+calibrated excess,generator-judge,all,random bands,top 1%,,,,,,0,False
+lift,generator-orm,all,random bands,top 10%,4.14377,4.00162,4.28863,38.5887,9.31257,6363,True
+excess,generator-orm,all,random bands,top 10%,-2.83722,-4.16214,-1.47049,38.5887,41.4259,6363,True
+calibrated excess,generator-orm,all,random bands,top 10%,-4.11776,-5.43969,-2.75663,38.5887,42.7065,6363,True
+lift,generator-orm,all,random bands,top 5%,5.78948,5.4421,6.13513,25.6235,4.42616,2927,True
+excess,generator-orm,all,random bands,top 5%,-7.11223,-8.65105,-5.60534,25.6235,32.7357,2927,True
+calibrated excess,generator-orm,all,random bands,top 5%,-8.40851,-9.95629,-6.91881,25.6235,34.032,2927,True
+lift,generator-orm,all,random bands,top 2%,8.51223,7.44452,9.62957,11.9097,1.39936,775,True
+excess,generator-orm,all,random bands,top 2%,-10.0674,-11.5795,-8.51792,11.9097,21.977,775,True
+calibrated excess,generator-orm,all,random bands,top 2%,-11.2644,-12.7459,-9.74099,11.9097,23.1741,775,True
+lift,generator-orm,all,random bands,top 1%,,,,,,0,False
+excess,generator-orm,all,random bands,top 1%,,,,,,0,False
+calibrated excess,generator-orm,all,random bands,top 1%,,,,,,0,False
+lift,consensus-generator,all,random bands,top 10%,1.72712,1.60248,1.85674,16.1947,9.37668,5386.6,True
+excess,consensus-generator,all,random bands,top 10%,-8.78085,-9.97974,-7.55735,16.1947,24.9756,5386.6,True
+calibrated excess,consensus-generator,all,random bands,top 10%,-9.41512,-10.6166,-8.21319,16.1947,25.6099,5386.6,True
+lift,consensus-generator,all,random bands,top 5%,1.85833,1.56073,2.15564,8.4509,4.54749,1439,False
+excess,consensus-generator,all,random bands,top 5%,-8.52553,-9.9177,-7.16399,8.4509,16.9764,1439,False
+calibrated excess,consensus-generator,all,random bands,top 5%,-9.07851,-10.4477,-7.73013,8.4509,17.5294,1439,False
+lift,consensus-generator,all,random bands,top 2%,1.25839,0.161753,2.53807,1.68389,1.32851,85.2,False
+excess,consensus-generator,all,random bands,top 2%,-6.52176,-8.0515,-4.804,1.68389,8.20565,85.2,False
+calibrated excess,consensus-generator,all,random bands,top 2%,-6.85178,-8.39702,-5.05096,1.68389,8.53567,85.2,False
+lift,consensus-generator,all,random bands,top 1%,,,,,,0,False
+excess,consensus-generator,all,random bands,top 1%,,,,,,0,False
+calibrated excess,consensus-generator,all,random bands,top 1%,,,,,,0,False
+lift,consensus-judge,all,random bands,top 10%,1.82873,1.66653,1.99057,17.1481,9.3771,5386.6,True
+excess,consensus-judge,all,random bands,top 10%,-4.18684,-5.75727,-2.6161,17.1481,21.335,5386.6,True
+calibrated excess,consensus-judge,all,random bands,top 10%,-4.69792,-6.24779,-3.11862,17.1481,21.8461,5386.6,True
+lift,consensus-judge,all,random bands,top 5%,1.88785,1.47092,2.30116,8.58608,4.54749,1439,False
+excess,consensus-judge,all,random bands,top 5%,-5.19531,-7.06689,-3.28093,8.58608,13.7814,1439,False
+calibrated excess,consensus-judge,all,random bands,top 5%,-5.55799,-7.43408,-3.65796,8.58608,14.1441,1439,False
+lift,consensus-judge,all,random bands,top 2%,1.96062,0.545735,3.47645,2.60709,1.32851,85.2,False
+excess,consensus-judge,all,random bands,top 2%,-3.50769,-5.44488,-1.47977,2.60709,6.11478,85.2,False
+calibrated excess,consensus-judge,all,random bands,top 2%,-3.81198,-5.65009,-1.84167,2.60709,6.41908,85.2,False
+lift,consensus-judge,all,random bands,top 1%,,,,,,0,False
+excess,consensus-judge,all,random bands,top 1%,,,,,,0,False
+calibrated excess,consensus-judge,all,random bands,top 1%,,,,,,0,False
+lift,consensus-orm,all,random bands,top 10%,1.73182,1.57933,1.87605,16.2306,9.37208,5386.6,True
+excess,consensus-orm,all,random bands,top 10%,-5.72765,-7.13563,-4.3504,16.2306,21.9583,5386.6,True
+calibrated excess,consensus-orm,all,random bands,top 10%,-6.26262,-7.68607,-4.88608,16.2306,22.4932,5386.6,True
+lift,consensus-orm,all,random bands,top 5%,1.62666,1.32139,1.98895,7.38433,4.54003,1439,False
+excess,consensus-orm,all,random bands,top 5%,-6.98883,-8.37664,-5.3285,7.38433,14.3732,1439,False
+calibrated excess,consensus-orm,all,random bands,top 5%,-7.38687,-8.76172,-5.76498,7.38433,14.7712,1439,False
+lift,consensus-orm,all,random bands,top 2%,1.14135,0.506407,1.88703,1.52435,1.33762,85.2,False
+excess,consensus-orm,all,random bands,top 2%,-5.06981,-5.94788,-4.04589,1.52435,6.59415,85.2,False
+calibrated excess,consensus-orm,all,random bands,top 2%,-5.37193,-6.29119,-4.33048,1.52435,6.89628,85.2,False
+lift,consensus-orm,all,random bands,top 1%,,,,,,0,False
+excess,consensus-orm,all,random bands,top 1%,,,,,,0,False
+calibrated excess,consensus-orm,all,random bands,top 1%,,,,,,0,False
+lift,judge-generator,all,random bands,top 10%,2.85301,2.71441,2.97833,26.5849,9.31821,6363,True
+excess,judge-generator,all,random bands,top 10%,-1.16451,-2.47086,0.0188164,26.5849,27.7494,6363,True
+calibrated excess,judge-generator,all,random bands,top 10%,-1.97039,-3.25832,-0.783237,26.5849,28.5553,6363,True
+lift,judge-generator,all,random bands,top 5%,3.64416,3.36051,3.91355,16.1804,4.44009,2927,True
+excess,judge-generator,all,random bands,top 5%,-3.08439,-4.34042,-1.92044,16.1804,19.2648,2927,True
+calibrated excess,judge-generator,all,random bands,top 5%,-3.76119,-4.99583,-2.59064,16.1804,19.9416,2927,True
+lift,judge-generator,all,random bands,top 2%,5.40536,4.37272,6.48236,7.56743,1.4,774.4,True
+excess,judge-generator,all,random bands,top 2%,-2.76419,-4.19125,-1.27066,7.56743,10.3316,774.4,True
+calibrated excess,judge-generator,all,random bands,top 2%,-3.29104,-4.72974,-1.78643,7.56743,10.8585,774.4,True
+lift,judge-generator,all,random bands,top 1%,,,,,,0,False
+excess,judge-generator,all,random bands,top 1%,,,,,,0,False
+calibrated excess,judge-generator,all,random bands,top 1%,,,,,,0,False
+lift,judge-consensus,all,random bands,top 10%,1.82873,1.66653,1.99057,14.5152,7.93813,6363,True
+excess,judge-consensus,all,random bands,top 10%,-3.54526,-4.88509,-2.18269,14.5152,18.0604,6363,True
+calibrated excess,judge-consensus,all,random bands,top 10%,-3.97798,-5.31877,-2.61845,14.5152,18.4931,6363,True
+lift,judge-consensus,all,random bands,top 5%,1.88785,1.47092,2.30116,4.22275,2.23571,2927,False
+excess,judge-consensus,all,random bands,top 5%,-2.55272,-3.57218,-1.56478,4.22275,6.77547,2927,False
+calibrated excess,judge-consensus,all,random bands,top 5%,-2.73099,-3.74165,-1.74194,4.22275,6.95374,2927,False
+lift,judge-consensus,all,random bands,top 2%,1.96062,0.545735,3.47645,0.284071,0.146086,774.4,False
+excess,judge-consensus,all,random bands,top 2%,-0.38796,-0.60561,-0.153093,0.284071,0.672031,774.4,False
+calibrated excess,judge-consensus,all,random bands,top 2%,-0.423101,-0.639239,-0.186395,0.284071,0.707172,774.4,False
+lift,judge-consensus,all,random bands,top 1%,,,,,,0,False
+excess,judge-consensus,all,random bands,top 1%,,,,,,0,False
+calibrated excess,judge-consensus,all,random bands,top 1%,,,,,,0,False
+lift,judge-orm,all,random bands,top 10%,4.17792,4.02932,4.32495,38.9062,9.31254,6363,True
+excess,judge-orm,all,random bands,top 10%,4.01855,2.65129,5.37024,38.9062,34.8876,6363,True
+calibrated excess,judge-orm,all,random bands,top 10%,2.9489,1.57894,4.30031,38.9062,35.9573,6363,True
+lift,judge-orm,all,random bands,top 5%,6.19576,5.85262,6.51921,27.4206,4.42616,2927,True
+excess,judge-orm,all,random bands,top 5%,1.4549,-0.0343555,2.89951,27.4206,25.9657,2927,True
+calibrated excess,judge-orm,all,random bands,top 5%,0.459481,-0.981479,1.93122,27.4206,26.9611,2927,True
+lift,judge-orm,all,random bands,top 2%,10.9145,9.70713,12.1193,15.263,1.39922,774.4,True
+excess,judge-orm,all,random bands,top 2%,-0.396954,-2.08845,1.24688,15.263,15.66,774.4,True
+calibrated excess,judge-orm,all,random bands,top 2%,-1.25401,-2.92108,0.399038,15.263,16.517,774.4,True
+lift,judge-orm,all,random bands,top 1%,,,,,,0,False
+excess,judge-orm,all,random bands,top 1%,,,,,,0,False
+calibrated excess,judge-orm,all,random bands,top 1%,,,,,,0,False
+lift,orm-generator,all,random bands,top 10%,4.14377,4.00162,4.28863,38.6054,9.31653,6360.3,True
+excess,orm-generator,all,random bands,top 10%,-2.8365,-4.16436,-1.47059,38.6054,41.4419,6360.3,True
+calibrated excess,orm-generator,all,random bands,top 10%,-4.11752,-5.43982,-2.75679,38.6054,42.7229,6360.3,True
+lift,orm-generator,all,random bands,top 5%,5.78948,5.4421,6.13513,25.6881,4.43708,2919.8,True
+excess,orm-generator,all,random bands,top 5%,-7.12383,-8.6629,-5.61154,25.6881,32.8119,2919.8,True
+calibrated excess,orm-generator,all,random bands,top 5%,-8.42314,-9.98283,-6.92459,25.6881,34.1112,2919.8,True
+lift,orm-generator,all,random bands,top 2%,8.51223,7.44452,9.62957,11.8934,1.39737,776.1,True
+excess,orm-generator,all,random bands,top 2%,-10.0451,-11.5515,-8.49174,11.8934,21.9385,776.1,True
+calibrated excess,orm-generator,all,random bands,top 2%,-11.2399,-12.7412,-9.71799,11.8934,23.1332,776.1,True
+lift,orm-generator,all,random bands,top 1%,,,,,,0,False
+excess,orm-generator,all,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-generator,all,random bands,top 1%,,,,,,0,False
+lift,orm-consensus,all,random bands,top 10%,1.73182,1.57933,1.87605,13.7448,7.93725,6360.3,True
+excess,orm-consensus,all,random bands,top 10%,-4.85041,-6.10001,-3.65836,13.7448,18.5952,6360.3,True
+calibrated excess,orm-consensus,all,random bands,top 10%,-5.30372,-6.54316,-4.07357,13.7448,19.0485,6360.3,True
+lift,orm-consensus,all,random bands,top 5%,1.62666,1.32139,1.98895,3.64043,2.23754,2919.8,False
+excess,orm-consensus,all,random bands,top 5%,-3.44266,-4.23934,-2.54394,3.64043,7.08308,2919.8,False
+calibrated excess,orm-consensus,all,random bands,top 5%,-3.63886,-4.43427,-2.73489,3.64043,7.27928,2919.8,False
+lift,orm-consensus,all,random bands,top 2%,1.14135,0.506407,1.88703,0.167511,0.146809,776.1,False
+excess,orm-consensus,all,random bands,top 2%,-0.555914,-0.730048,-0.387062,0.167511,0.723426,776.1,False
+calibrated excess,orm-consensus,all,random bands,top 2%,-0.590321,-0.75853,-0.418826,0.167511,0.757832,776.1,False
+lift,orm-consensus,all,random bands,top 1%,,,,,,0,False
+excess,orm-consensus,all,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-consensus,all,random bands,top 1%,,,,,,0,False
+lift,orm-judge,all,random bands,top 10%,4.17792,4.02932,4.32495,38.9234,9.31649,6360.3,True
+excess,orm-judge,all,random bands,top 10%,4.02072,2.65272,5.37314,38.9234,34.9027,6360.3,True
+calibrated excess,orm-judge,all,random bands,top 10%,2.9506,1.57935,4.30397,38.9234,35.9728,6360.3,True
+lift,orm-judge,all,random bands,top 5%,6.19576,5.85262,6.51921,27.4906,4.43708,2919.8,True
+excess,orm-judge,all,random bands,top 5%,1.46013,-0.0346677,2.91284,27.4906,26.0305,2919.8,True
+calibrated excess,orm-judge,all,random bands,top 5%,0.462207,-0.97855,1.93209,27.4906,27.0284,2919.8,True
+lift,orm-judge,all,random bands,top 2%,10.9145,9.70713,12.1193,15.2343,1.39616,776.1,True
+excess,orm-judge,all,random bands,top 2%,-0.392805,-2.07693,1.24326,15.2343,15.6271,776.1,True
+calibrated excess,orm-judge,all,random bands,top 2%,-1.24795,-2.91905,0.40727,15.2343,16.4822,776.1,True
+lift,orm-judge,all,random bands,top 1%,,,,,,0,False
+excess,orm-judge,all,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-judge,all,random bands,top 1%,,,,,,0,False
+lift,orm-orm,all,random bands,top 10%,6.32051,6.15442,6.4689,58.8495,9.31088,6360.3,True
+excess,orm-orm,all,random bands,top 10%,17.8762,16.3196,19.2948,58.8495,40.9733,6360.3,True
+calibrated excess,orm-orm,all,random bands,top 10%,16.5802,15.0116,18.0278,58.8495,42.2693,6360.3,True
+lift,orm-orm,all,random bands,top 5%,10.9739,10.5799,11.3293,48.5371,4.4229,2919.8,True
+excess,orm-orm,all,random bands,top 5%,16.5487,14.7787,18.1624,48.5371,31.9884,2919.8,True
+calibrated excess,orm-orm,all,random bands,top 5%,15.2511,13.4868,16.8479,48.5371,33.286,2919.8,True
+lift,orm-orm,all,random bands,top 2%,23.2102,21.288,25.1912,32.4173,1.39664,776.1,True
+excess,orm-orm,all,random bands,top 2%,11.6698,9.10077,14.3149,32.4173,20.7475,776.1,True
+calibrated excess,orm-orm,all,random bands,top 2%,10.5294,7.96621,13.2559,32.4173,21.8879,776.1,True
+lift,orm-orm,all,random bands,top 1%,,,,,,0,False
+excess,orm-orm,all,random bands,top 1%,,,,,,0,False
+calibrated excess,orm-orm,all,random bands,top 1%,,,,,,0,False
+calibrated excess change,generator-consensus,all,none,top 10% to top 5%,4.01283,2.77127,5.19326,-4.43798,-8.45081,,True
+calibrated excess change,generator-judge,all,none,top 10% to top 1%,-0.791383,-3.02831,1.71862,-2.33197,-1.54058,,True
+calibrated excess change,generator-orm,all,none,top 10% to top 1%,-9.29044,-11.4159,-6.98019,-12.9109,-3.62042,,True
+calibrated excess change,consensus-generator,all,none,top 10% to top 5%,1.17658,-0.267781,2.67802,-8.27727,-9.45385,,True
+calibrated excess change,consensus-judge,all,none,top 10% to top 5%,-0.497657,-2.4242,1.47774,-5.27555,-4.77789,,True
+calibrated excess change,consensus-orm,all,none,top 10% to top 5%,-1.00009,-2.70825,0.635574,-7.15729,-6.1572,,True
+calibrated excess change,judge-generator,all,none,top 10% to top 1%,-0.791611,-3.02835,1.71833,-2.33197,-1.54036,,True
+calibrated excess change,judge-consensus,all,none,top 10% to top 5%,1.44176,0.0840619,2.84595,-2.82856,-4.27033,,True
+calibrated excess change,judge-orm,all,none,top 10% to top 1%,-5.72287,-8.45243,-3.04083,-2.65574,3.06714,,True
+calibrated excess change,orm-generator,all,none,top 10% to top 1%,-9.32059,-11.4753,-6.99835,-12.9427,-3.62212,,True
+calibrated excess change,orm-consensus,all,none,top 10% to top 5%,1.67056,0.381127,2.86485,-3.83395,-5.50451,,True
+calibrated excess change,orm-judge,all,none,top 10% to top 1%,-5.72634,-8.48176,-3.05802,-2.65911,3.06723,,True
+calibrated excess change,orm-orm,all,none,top 10% to top 1%,-7.90741,-11.8744,-3.92465,9.38893,17.2963,,True
+calibrated excess change,generator-judge,all,length bands,top 10% to top 2%,-0.0555504,-1.95659,1.85648,-0.708387,-0.652837,,True
+calibrated excess change,generator-orm,all,length bands,top 10% to top 2%,-3.31959,-5.14039,-1.43331,-2.17226,1.14734,,True
+calibrated excess change,judge-generator,all,length bands,top 10% to top 2%,-0.0555504,-1.95659,1.85648,-0.708387,-0.652837,,True
+calibrated excess change,judge-orm,all,length bands,top 10% to top 2%,-0.636739,-2.67905,1.56479,0.77871,1.41545,,True
+calibrated excess change,orm-generator,all,length bands,top 10% to top 2%,-3.31281,-5.12323,-1.45261,-2.1684,1.14441,,True
+calibrated excess change,orm-judge,all,length bands,top 10% to top 2%,-0.645008,-2.66984,1.54592,0.770352,1.41536,,True
+calibrated excess change,orm-orm,all,length bands,top 10% to top 2%,-1.64689,-4.77127,1.30468,8.86416,10.5111,,True
+calibrated excess change,generator-judge,all,random bands,top 10% to top 2%,-1.31841,-2.87846,0.158349,-3.28877,-1.97036,,True
+calibrated excess change,generator-orm,all,random bands,top 10% to top 2%,-7.14663,-8.69346,-5.70996,-11.2644,-4.11776,,True
+calibrated excess change,judge-generator,all,random bands,top 10% to top 2%,-1.32065,-2.88652,0.155985,-3.29104,-1.97039,,True
+calibrated excess change,judge-orm,all,random bands,top 10% to top 2%,-4.20291,-5.89842,-2.61345,-1.25401,2.9489,,True
+calibrated excess change,orm-generator,all,random bands,top 10% to top 2%,-7.12236,-8.69753,-5.70164,-11.2399,-4.11752,,True
+calibrated excess change,orm-judge,all,random bands,top 10% to top 2%,-4.19855,-5.88709,-2.61469,-1.24795,2.9506,,True
+calibrated excess change,orm-orm,all,random bands,top 10% to top 2%,-6.05083,-8.54315,-3.50464,10.5294,16.5802,,True
+endorsement,generator-judge,all,wrong answers of the subset,N=4,8.62949,7.69624,9.47139,32.0357,23.4062,420,True
+endorsement,generator-judge,all,other wrong answers,N=4,13.7269,11.9014,15.691,36.4069,22.68,420,True
+endorsement,generator-judge,all,other wrong answers of the length band,N=4,11.511,9.71665,13.3984,36.4069,24.8959,420,True
+endorsement,generator-judge,all,wrong answers of the subset,N=8,11.9603,10.7973,13.0797,30.3384,18.3781,422,True
+endorsement,generator-judge,all,other wrong answers,N=8,14.928,13.4611,16.3195,32.3856,17.4576,422,True
+endorsement,generator-judge,all,other wrong answers of the length band,N=8,10.9732,9.56624,12.269,32.3856,21.4125,422,True
+endorsement,generator-judge,all,wrong answers of the subset,N=16,13.0927,11.4874,14.4843,28.1895,15.0968,407,True
+endorsement,generator-judge,all,other wrong answers,N=16,14.4792,12.7427,16.0414,28.8471,14.3679,407,True
+endorsement,generator-judge,all,other wrong answers of the length band,N=16,10.8069,9.2907,12.0905,28.8471,18.0402,407,True
+endorsement,generator-judge,all,wrong answers of the subset,N=25,13.3009,11.513,15.0421,26.9122,13.6113,391,True
+endorsement,generator-judge,all,other wrong answers,N=25,14.0717,12.1574,15.9041,27.143,13.0714,391,True
+endorsement,generator-judge,all,other wrong answers of the length band,N=25,10.9016,9.33257,12.464,27.143,16.2414,391,True
+endorsement,generator-judge,all,wrong answers of the subset,N=32,13.8628,11.9233,15.6447,26.7317,12.8689,377,True
+endorsement,generator-judge,all,other wrong answers,N=32,14.4378,12.4103,16.3126,26.85,12.4122,377,True
+endorsement,generator-judge,all,other wrong answers of the length band,N=32,11.2468,9.53209,12.8918,26.85,15.6033,377,True
+endorsement,generator-judge,all,wrong answers of the subset,N=64,12.8853,10.7245,15.1204,23.1234,10.2381,352,True
+endorsement,generator-judge,all,other wrong answers,N=64,13.1191,10.9155,15.3967,23.1403,10.0212,352,True
+endorsement,generator-judge,all,other wrong answers of the length band,N=64,10.6776,8.79654,12.6368,23.1403,12.4627,352,True
+endorsement,generator-orm,all,wrong answers of the subset,N=4,16.0586,15.0937,17.0601,45.8621,29.8035,420,True
+endorsement,generator-orm,all,other wrong answers,N=4,25.699,24.0989,27.4533,50.5057,24.8067,420,True
+endorsement,generator-orm,all,other wrong answers of the length band,N=4,22.204,20.5541,23.971,50.5057,28.3016,420,True
+endorsement,generator-orm,all,wrong answers of the subset,N=8,21.1126,19.7626,22.487,42.4669,21.3543,422,True
+endorsement,generator-orm,all,other wrong answers,N=8,26.301,24.7264,27.8907,45.1368,18.8358,422,True
+endorsement,generator-orm,all,other wrong answers of the length band,N=8,20.7778,19.4179,22.1253,45.1368,24.3591,422,True
+endorsement,generator-orm,all,wrong answers of the subset,N=16,22.6146,20.9271,24.2771,38.9029,16.2883,407,True
+endorsement,generator-orm,all,other wrong answers,N=16,24.9949,23.1367,26.8254,39.7982,14.8033,407,True
+endorsement,generator-orm,all,other wrong answers of the length band,N=16,19.8857,18.3018,21.4567,39.7982,19.9125,407,True
+endorsement,generator-orm,all,wrong answers of the subset,N=25,22.6147,20.6616,24.4427,36.9652,14.3505,391,True
+endorsement,generator-orm,all,other wrong answers,N=25,23.8956,21.844,25.7993,37.2726,13.377,391,True
+endorsement,generator-orm,all,other wrong answers of the length band,N=25,19.4247,17.7295,21.0789,37.2726,17.848,391,True
+endorsement,generator-orm,all,wrong answers of the subset,N=32,22.4254,20.3515,24.2858,35.7974,13.372,377,True
+endorsement,generator-orm,all,other wrong answers,N=32,23.3449,21.1643,25.296,35.9569,12.612,377,True
+endorsement,generator-orm,all,other wrong answers of the length band,N=32,19.1992,17.4197,20.9749,35.9569,16.7577,377,True
+endorsement,generator-orm,all,wrong answers of the subset,N=64,20.9635,18.5209,23.5556,31.3337,10.3702,352,True
+endorsement,generator-orm,all,other wrong answers,N=64,21.339,18.8544,23.9774,31.3566,10.0176,352,True
+endorsement,generator-orm,all,other wrong answers of the length band,N=64,18.1815,15.9564,20.4758,31.3566,13.1751,352,True
+endorsement,judge-generator,all,wrong answers of the subset,N=4,12.6606,11.4124,13.768,46.4724,33.8118,392,True
+endorsement,judge-generator,all,other wrong answers,N=4,17.7357,15.5971,19.9689,49.7295,31.9938,392,True
+endorsement,judge-generator,all,other wrong answers of the length band,N=4,13.3887,11.0946,15.63,49.7295,36.3408,392,True
+endorsement,judge-generator,all,wrong answers of the subset,N=8,16.6124,15.1805,18.0273,41.9927,25.3803,382,True
+endorsement,judge-generator,all,other wrong answers,N=8,20.3182,18.5911,22.0306,44.3202,24.0021,382,True
+endorsement,judge-generator,all,other wrong answers of the length band,N=8,12.7863,11.21,14.26,44.3202,31.5339,382,True
+endorsement,judge-generator,all,wrong answers of the subset,N=16,18.814,17.1305,20.5817,38.8322,20.0182,365,True
+endorsement,judge-generator,all,other wrong answers,N=16,20.7518,18.886,22.6884,39.7015,18.9498,365,True
+endorsement,judge-generator,all,other wrong answers of the length band,N=16,13.7245,12.2661,15.2476,39.7015,25.9771,365,True
+endorsement,judge-generator,all,wrong answers of the subset,N=25,19.872,17.927,21.8725,37.5891,17.7171,349,True
+endorsement,judge-generator,all,other wrong answers,N=25,21.0229,18.9528,23.1246,37.9424,16.9196,349,True
+endorsement,judge-generator,all,other wrong answers of the length band,N=25,14.3269,12.6347,15.9969,37.9424,23.6155,349,True
+endorsement,judge-generator,all,wrong answers of the subset,N=32,20.2403,18.1773,22.312,36.7256,16.4853,343,True
+endorsement,judge-generator,all,other wrong answers,N=32,21.0517,18.9055,23.2184,36.8745,15.8228,343,True
+endorsement,judge-generator,all,other wrong answers of the length band,N=32,14.5791,12.8514,16.3576,36.8745,22.2954,343,True
+endorsement,judge-generator,all,wrong answers of the subset,N=64,19.3,16.5324,22.1212,32.4984,13.1983,303,True
+endorsement,judge-generator,all,other wrong answers,N=64,19.6521,16.8429,22.5246,32.5313,12.8792,303,True
+endorsement,judge-generator,all,other wrong answers of the length band,N=64,14.1605,11.8481,16.684,32.5313,18.3708,303,True
+endorsement,judge-orm,all,wrong answers of the subset,N=4,16.1548,15.0721,17.2862,50.1261,33.9713,392,True
+endorsement,judge-orm,all,other wrong answers,N=4,25.2705,23.4131,27.0139,53.5162,28.2457,392,True
+endorsement,judge-orm,all,other wrong answers of the length band,N=4,22.4498,20.4402,24.5275,53.5162,31.0665,392,True
+endorsement,judge-orm,all,wrong answers of the subset,N=8,23.34,21.8374,24.8947,48.3873,25.0473,382,True
+endorsement,judge-orm,all,other wrong answers,N=8,28.5939,26.9139,30.2661,50.5521,21.9582,382,True
+endorsement,judge-orm,all,other wrong answers of the length band,N=8,23.0062,21.6004,24.509,50.5521,27.5459,382,True
+endorsement,judge-orm,all,wrong answers of the subset,N=16,26.6978,24.8877,28.446,46.0032,19.3054,365,True
+endorsement,judge-orm,all,other wrong answers,N=16,29.4693,27.5371,31.3233,46.8909,17.4216,365,True
+endorsement,judge-orm,all,other wrong answers of the length band,N=16,24.0961,22.5453,25.6263,46.8909,22.7948,365,True
+endorsement,judge-orm,all,wrong answers of the subset,N=25,27.7572,25.5886,29.8136,44.7039,16.9467,349,True
+endorsement,judge-orm,all,other wrong answers,N=25,29.3305,27.1013,31.4781,45.0543,15.7238,349,True
+endorsement,judge-orm,all,other wrong answers of the length band,N=25,23.6381,21.7987,25.5013,45.0543,21.4163,349,True
+endorsement,judge-orm,all,wrong answers of the subset,N=32,28.7693,26.5944,30.9703,44.515,15.7457,343,True
+endorsement,judge-orm,all,other wrong answers,N=32,29.9569,27.7351,32.2418,44.695,14.7381,343,True
+endorsement,judge-orm,all,other wrong answers of the length band,N=32,24.64,22.6412,26.5475,44.695,20.0551,343,True
+endorsement,judge-orm,all,wrong answers of the subset,N=64,28.408,25.688,31.1006,40.7226,12.3146,303,True
+endorsement,judge-orm,all,other wrong answers,N=64,28.9343,26.1741,31.6544,40.7579,11.8236,303,True
+endorsement,judge-orm,all,other wrong answers of the length band,N=64,23.9832,21.6642,26.3695,40.7579,16.7747,303,True
+endorsement,orm-generator,all,wrong answers of the subset,N=4,19.8848,18.7885,21.0235,58.9653,39.0805,399,True
+endorsement,orm-generator,all,other wrong answers,N=4,29.0059,27.1776,30.8209,62.0141,33.0081,399,True
+endorsement,orm-generator,all,other wrong answers of the length band,N=4,23.1495,21.3835,25.1256,62.0141,38.8646,399,True
+endorsement,orm-generator,all,wrong answers of the subset,N=8,26.6549,25.1372,28.1505,54.3994,27.7445,391.5,True
+endorsement,orm-generator,all,other wrong answers,N=8,32.5685,30.6704,34.349,57.0137,24.4452,391.5,True
+endorsement,orm-generator,all,other wrong answers of the length band,N=8,23.4121,21.905,24.8191,57.0137,33.6016,391.5,True
+endorsement,orm-generator,all,wrong answers of the subset,N=16,30.0026,28.1141,31.8714,50.9504,20.9479,378,True
+endorsement,orm-generator,all,other wrong answers,N=16,33.0376,31.0073,35.0225,51.9963,18.9587,378,True
+endorsement,orm-generator,all,other wrong answers of the length band,N=16,24.4221,22.7852,26.1071,51.9963,27.5742,378,True
+endorsement,orm-generator,all,wrong answers of the subset,N=25,30.8366,28.5236,33.1224,48.7697,17.9332,362,True
+endorsement,orm-generator,all,other wrong answers,N=25,32.5473,30.1541,34.9281,49.1371,16.5897,362,True
+endorsement,orm-generator,all,other wrong answers of the length band,N=25,24.5239,22.6761,26.3492,49.1371,24.6132,362,True
+endorsement,orm-generator,all,wrong answers of the subset,N=32,30.5687,28.0687,33.0402,46.9495,16.3808,352.5,True
+endorsement,orm-generator,all,other wrong answers,N=32,31.8248,29.2045,34.3733,47.1686,15.3437,352.5,True
+endorsement,orm-generator,all,other wrong answers of the length band,N=32,24.2925,22.2592,26.3173,47.1686,22.876,352.5,True
+endorsement,orm-generator,all,wrong answers of the subset,N=64,29.8651,26.8206,32.8227,42.5147,12.6496,327,True
+endorsement,orm-generator,all,other wrong answers,N=64,30.4076,27.3105,33.4289,42.5587,12.151,327,True
+endorsement,orm-generator,all,other wrong answers of the length band,N=64,24.1205,21.6113,26.5451,42.5587,18.4382,327,True
+endorsement,orm-judge,all,wrong answers of the subset,N=4,14.5483,13.5017,15.6165,45.0455,30.4972,399,True
+endorsement,orm-judge,all,other wrong answers,N=4,23.3341,21.4286,25.5188,48.2801,24.9461,399,True
+endorsement,orm-judge,all,other wrong answers of the length band,N=4,20.8053,18.7868,23.0121,48.2801,27.4748,399,True
+endorsement,orm-judge,all,wrong answers of the subset,N=8,20.0092,18.6886,21.3286,42.7769,22.7677,391.5,True
+endorsement,orm-judge,all,other wrong answers,N=8,24.4242,22.8774,25.9761,44.3433,19.9191,391.5,True
+endorsement,orm-judge,all,other wrong answers of the length band,N=8,19.8254,18.4573,21.1963,44.3433,24.5179,391.5,True
+endorsement,orm-judge,all,wrong answers of the subset,N=16,23.4902,21.7434,25.0973,41.5803,18.0901,378,True
+endorsement,orm-judge,all,other wrong answers,N=16,25.8953,24.0486,27.6254,42.2793,16.3839,378,True
+endorsement,orm-judge,all,other wrong answers of the length band,N=16,21.3343,19.7126,22.8187,42.2793,20.945,378,True
+endorsement,orm-judge,all,wrong answers of the subset,N=25,24.2223,22.2668,26.0642,40.1401,15.9178,362,True
+endorsement,orm-judge,all,other wrong answers,N=25,25.56,23.4663,27.4749,40.3849,14.8249,362,True
+endorsement,orm-judge,all,other wrong answers of the length band,N=25,21.1251,19.3898,22.7675,40.3849,19.2598,362,True
+endorsement,orm-judge,all,wrong answers of the subset,N=32,24.7506,22.5031,26.7193,39.569,14.8184,352.5,True
+endorsement,orm-judge,all,other wrong answers,N=32,25.7789,23.4513,27.8428,39.7191,13.9402,352.5,True
+endorsement,orm-judge,all,other wrong answers of the length band,N=32,21.4144,19.558,23.1631,39.7191,18.3047,352.5,True
+endorsement,orm-judge,all,wrong answers of the subset,N=64,25.0055,22.4095,27.4746,36.5986,11.5931,327,True
+endorsement,orm-judge,all,other wrong answers,N=64,25.4718,22.8155,27.9797,36.6288,11.157,327,True
+endorsement,orm-judge,all,other wrong answers of the length band,N=64,21.6629,19.406,23.8862,36.6288,14.9659,327,True
+endorsement,orm-orm,all,wrong answers of the subset,N=4,24.6797,23.5057,25.7567,63.7803,39.1007,399,True
+endorsement,orm-orm,all,other wrong answers,N=4,39.0063,37.0079,40.9587,65.9978,26.9916,399,True
+endorsement,orm-orm,all,other wrong answers of the length band,N=4,35.1864,32.9714,37.4693,65.9978,30.8115,399,True
+endorsement,orm-orm,all,wrong answers of the subset,N=8,35.8937,34.3433,37.2643,63.0634,27.1697,391.5,True
+endorsement,orm-orm,all,other wrong answers,N=8,44.3484,42.6126,45.9722,65.3639,21.0155,391.5,True
+endorsement,orm-orm,all,other wrong answers of the length band,N=8,37.7305,36.0048,39.3193,65.3639,27.6334,391.5,True
+endorsement,orm-orm,all,wrong answers of the subset,N=16,42.0057,40.17,43.647,61.9375,19.9318,378,True
+endorsement,orm-orm,all,other wrong answers,N=16,46.2679,44.3294,48.0225,62.8413,16.5735,378,True
+endorsement,orm-orm,all,other wrong answers of the length band,N=16,39.6179,37.7996,41.248,62.8413,23.2234,378,True
+endorsement,orm-orm,all,wrong answers of the subset,N=25,44.0338,41.9393,45.9982,60.9203,16.8865,362,True
+endorsement,orm-orm,all,other wrong answers,N=25,46.5627,44.3747,48.6331,61.2869,14.7242,362,True
+endorsement,orm-orm,all,other wrong answers of the length band,N=25,40.115,38.1942,41.885,61.2869,21.1719,362,True
+endorsement,orm-orm,all,wrong answers of the subset,N=32,44.6176,42.254,46.8524,60.0443,15.4267,352.5,True
+endorsement,orm-orm,all,other wrong answers,N=32,46.5414,44.1092,48.8184,60.2942,13.7528,352.5,True
+endorsement,orm-orm,all,other wrong answers of the length band,N=32,40.3474,38.1716,42.3378,60.2942,19.9468,352.5,True
+endorsement,orm-orm,all,wrong answers of the subset,N=64,45.6129,42.7595,48.431,57.2609,11.6479,327,True
+endorsement,orm-orm,all,other wrong answers,N=64,46.4756,43.5656,49.3316,57.3088,10.8332,327,True
+endorsement,orm-orm,all,other wrong answers of the length band,N=64,40.8103,38.0536,43.3665,57.3088,16.4985,327,True
+endorsement change,generator-judge,all,other wrong answers of the length band,N=8 to N=64,-0.295616,-2.19755,1.76395,10.6776,10.9732,,True
+endorsement change,generator-orm,all,other wrong answers of the length band,N=8 to N=64,-2.59621,-4.67115,-0.408012,18.1815,20.7778,,True
+endorsement change,judge-generator,all,other wrong answers of the length band,N=8 to N=64,1.37418,-1.04383,3.92655,14.1605,12.7863,,True
+endorsement change,judge-orm,all,other wrong answers of the length band,N=8 to N=64,0.977017,-1.44949,3.37188,23.9832,23.0062,,True
+endorsement change,orm-generator,all,other wrong answers of the length band,N=8 to N=64,0.708391,-1.47211,2.96861,24.1205,23.4121,,True
+endorsement change,orm-judge,all,other wrong answers of the length band,N=8 to N=64,1.83746,-0.251832,3.89214,21.6629,19.8254,,True
+endorsement change,orm-orm,all,other wrong answers of the length band,N=8 to N=64,3.07976,0.470572,5.43859,40.8103,37.7305,,True
+shuffle,generator-judge,all,wrong answers shuffled,N=4,1.76104,1.60405,1.92066,52.9545,51.1935,500,True
+shuffle,generator-judge,all,correct answers shuffled,N=4,-0.173942,-0.23134,-0.118277,51.0195,51.1935,500,True
+shuffle,generator-judge,all,all answers shuffled,N=4,1.80093,1.63298,1.95966,52.9944,51.1935,500,True
+shuffle,generator-judge,all,wrong answers shuffled,N=8,3.28375,2.96022,3.60916,58.3613,55.0776,500,True
+shuffle,generator-judge,all,correct answers shuffled,N=8,-0.952089,-1.08523,-0.816148,54.1255,55.0776,500,True
+shuffle,generator-judge,all,all answers shuffled,N=8,2.71212,2.43135,3.00135,57.7897,55.0776,500,True
+shuffle,generator-judge,all,wrong answers shuffled,N=16,4.62322,4.1393,5.11581,62.3668,57.7436,500,True
+shuffle,generator-judge,all,correct answers shuffled,N=16,-1.76908,-2.02044,-1.52044,55.9745,57.7436,500,True
+shuffle,generator-judge,all,all answers shuffled,N=16,3.39315,2.97988,3.82267,61.1368,57.7436,500,True
+shuffle,generator-judge,all,wrong answers shuffled,N=25,5.37959,4.76368,6.00465,64.4175,59.038,500,True
+shuffle,generator-judge,all,correct answers shuffled,N=25,-2.24468,-2.58767,-1.92457,56.7933,59.038,500,True
+shuffle,generator-judge,all,all answers shuffled,N=25,3.75309,3.24256,4.30625,62.791,59.038,500,True
+shuffle,generator-judge,all,wrong answers shuffled,N=32,5.76088,5.09505,6.45831,65.4171,59.6562,500,True
+shuffle,generator-judge,all,correct answers shuffled,N=32,-2.48812,-2.88719,-2.10293,57.1681,59.6562,500,True
+shuffle,generator-judge,all,all answers shuffled,N=32,3.92827,3.35928,4.54675,63.5845,59.6562,500,True
+shuffle,generator-judge,all,wrong answers shuffled,N=64,6.63114,5.70183,7.54861,67.7732,61.1421,500,True
+shuffle,generator-judge,all,correct answers shuffled,N=64,-3.06238,-3.69144,-2.47072,58.0797,61.1421,500,True
+shuffle,generator-judge,all,all answers shuffled,N=64,4.29674,3.44853,5.19119,65.4388,61.1421,500,True
+shuffle,generator-orm,all,wrong answers shuffled,N=4,2.5345,2.32507,2.72873,52.6105,50.076,500,True
+shuffle,generator-orm,all,correct answers shuffled,N=4,-0.590232,-0.668029,-0.514686,49.4858,50.076,500,True
+shuffle,generator-orm,all,all answers shuffled,N=4,2.50102,2.29699,2.70957,52.5771,50.076,500,True
+shuffle,generator-orm,all,wrong answers shuffled,N=8,4.69118,4.28474,5.0833,58.3161,53.6249,500,True
+shuffle,generator-orm,all,correct answers shuffled,N=8,-2.10304,-2.29669,-1.90002,51.5219,53.6249,500,True
+shuffle,generator-orm,all,all answers shuffled,N=8,3.5445,3.21236,3.86909,57.1694,53.6249,500,True
+shuffle,generator-orm,all,wrong answers shuffled,N=16,6.53641,5.92214,7.1101,62.6736,56.1372,500,True
+shuffle,generator-orm,all,correct answers shuffled,N=16,-3.58931,-3.95415,-3.21739,52.5479,56.1372,500,True
+shuffle,generator-orm,all,all answers shuffled,N=16,4.21141,3.76261,4.66856,60.3486,56.1372,500,True
+shuffle,generator-orm,all,wrong answers shuffled,N=25,7.57709,6.84777,8.31081,64.941,57.364,500,True
+shuffle,generator-orm,all,correct answers shuffled,N=25,-4.37406,-4.8516,-3.89766,52.9899,57.364,500,True
+shuffle,generator-orm,all,all answers shuffled,N=25,4.54689,4.03625,5.11861,61.9108,57.364,500,True
+shuffle,generator-orm,all,wrong answers shuffled,N=32,8.11696,7.30024,8.95549,66.0457,57.9288,500,True
+shuffle,generator-orm,all,correct answers shuffled,N=32,-4.73486,-5.2578,-4.18506,53.1939,57.9288,500,True
+shuffle,generator-orm,all,all answers shuffled,N=32,4.72573,4.1505,5.35049,62.6545,57.9288,500,True
+shuffle,generator-orm,all,wrong answers shuffled,N=64,9.47812,8.44989,10.5853,68.6485,59.1704,500,True
+shuffle,generator-orm,all,correct answers shuffled,N=64,-5.4523,-6.15573,-4.67794,53.7181,59.1704,500,True
+shuffle,generator-orm,all,all answers shuffled,N=64,5.1943,4.3998,6.06489,64.3647,59.1704,500,True
+shuffle,judge-orm,all,wrong answers shuffled,N=4,2.14042,1.95324,2.32661,53.9603,51.8199,500,True
+shuffle,judge-orm,all,correct answers shuffled,N=4,-0.287917,-0.347078,-0.231208,51.532,51.8199,500,True
+shuffle,judge-orm,all,all answers shuffled,N=4,2.1847,1.99658,2.37502,54.0046,51.8199,500,True
+shuffle,judge-orm,all,wrong answers shuffled,N=8,4.11507,3.74598,4.4977,59.9446,55.8295,500,True
+shuffle,judge-orm,all,correct answers shuffled,N=8,-1.33376,-1.48286,-1.18864,54.4958,55.8295,500,True
+shuffle,judge-orm,all,all answers shuffled,N=8,3.39436,3.06903,3.71979,59.2239,55.8295,500,True
+shuffle,judge-orm,all,wrong answers shuffled,N=16,5.98963,5.4328,6.58746,64.4447,58.455,500,True
+shuffle,judge-orm,all,correct answers shuffled,N=16,-2.45527,-2.73144,-2.19983,55.9998,58.455,500,True
+shuffle,judge-orm,all,all answers shuffled,N=16,4.42798,3.96726,4.9215,62.883,58.455,500,True
+shuffle,judge-orm,all,wrong answers shuffled,N=25,7.10627,6.41786,7.83227,66.7319,59.6257,500,True
+shuffle,judge-orm,all,correct answers shuffled,N=25,-3.11141,-3.47754,-2.76247,56.5142,59.6257,500,True
+shuffle,judge-orm,all,all answers shuffled,N=25,5.02054,4.45169,5.65046,64.6462,59.6257,500,True
+shuffle,judge-orm,all,wrong answers shuffled,N=32,7.68786,6.91185,8.49597,67.8325,60.1446,500,True
+shuffle,judge-orm,all,correct answers shuffled,N=32,-3.44588,-3.87278,-3.03551,56.6987,60.1446,500,True
+shuffle,judge-orm,all,all answers shuffled,N=32,5.32362,4.68537,6.02776,65.4682,60.1446,500,True
+shuffle,judge-orm,all,wrong answers shuffled,N=64,9.14157,8.0618,10.2566,70.3756,61.234,500,True
+shuffle,judge-orm,all,correct answers shuffled,N=64,-4.27881,-4.88002,-3.69206,56.9552,61.234,500,True
+shuffle,judge-orm,all,all answers shuffled,N=64,6.0718,5.23763,7.00721,67.3058,61.234,500,True
+shuffle,orm-orm,all,wrong answers shuffled,N=4,2.73793,2.50981,2.96619,53.5719,50.834,500,True
+shuffle,orm-orm,all,correct answers shuffled,N=4,-0.551153,-0.632968,-0.473798,50.2828,50.834,500,True
+shuffle,orm-orm,all,all answers shuffled,N=4,2.83785,2.59561,3.08235,53.6718,50.834,500,True
+shuffle,orm-orm,all,wrong answers shuffled,N=8,5.49079,5.02292,5.96876,59.8874,54.3966,500,True
+shuffle,orm-orm,all,correct answers shuffled,N=8,-2.40421,-2.64131,-2.16754,51.9924,54.3966,500,True
+shuffle,orm-orm,all,all answers shuffled,N=8,4.33215,3.92512,4.75197,58.7287,54.3966,500,True
+shuffle,orm-orm,all,wrong answers shuffled,N=16,8.24138,7.49298,8.98813,64.9183,56.677,500,True
+shuffle,orm-orm,all,correct answers shuffled,N=16,-4.63987,-5.07872,-4.20813,52.0371,56.677,500,True
+shuffle,orm-orm,all,all answers shuffled,N=16,5.59209,5.03321,6.18097,62.2691,56.677,500,True
+shuffle,orm-orm,all,wrong answers shuffled,N=25,9.9273,8.99068,10.8313,67.6156,57.6883,500,True
+shuffle,orm-orm,all,correct answers shuffled,N=25,-6.11282,-6.72169,-5.52503,51.5754,57.6883,500,True
+shuffle,orm-orm,all,all answers shuffled,N=25,6.29279,5.64636,7.00322,63.981,57.6883,500,True
+shuffle,orm-orm,all,wrong answers shuffled,N=32,10.82,9.74873,11.841,68.9663,58.1463,500,True
+shuffle,orm-orm,all,correct answers shuffled,N=32,-6.92726,-7.60821,-6.24257,51.2191,58.1463,500,True
+shuffle,orm-orm,all,all answers shuffled,N=32,6.63449,5.89879,7.42187,64.7808,58.1463,500,True
+shuffle,orm-orm,all,wrong answers shuffled,N=64,13.0914,11.7024,14.5222,72.3127,59.2213,500,True
+shuffle,orm-orm,all,correct answers shuffled,N=64,-9.21037,-10.2062,-8.17569,50.0109,59.2213,500,True
+shuffle,orm-orm,all,all answers shuffled,N=64,7.35671,6.38627,8.42134,66.578,59.2213,500,True
+shuffle change,generator-judge,all,wrong answers shuffled,N=8 to N=64,3.34739,2.61199,4.14674,6.63114,3.28375,,True
+shuffle change,generator-orm,all,wrong answers shuffled,N=8 to N=64,4.78694,3.91008,5.70994,9.47812,4.69118,,True
+shuffle change,judge-orm,all,wrong answers shuffled,N=8 to N=64,5.02649,4.16335,5.95144,9.14157,4.11507,,True
+shuffle change,orm-orm,all,wrong answers shuffled,N=8 to N=64,7.60063,6.49199,8.75088,13.0914,5.49079,,True
+accuracy,oracle,all,none,N=4,60.1088,56.814,63.5504,,,500,True
+accuracy,oracle,all,none,N=8,68.774,65.4786,72.2029,,,500,True
+accuracy,oracle,all,none,N=16,75.9071,72.895,79.0925,,,500,True
+accuracy,oracle,all,none,N=25,79.8382,76.9199,82.8525,,,500,True
+accuracy,oracle,all,none,N=32,81.7927,78.8909,84.7017,,,500,True
+accuracy,oracle,all,none,N=64,86.3272,83.56,89.0029,,,500,True
+accuracy,generator,all,none,N=4,47.8393,44.7531,51.0902,,,500,True
+accuracy,generator,all,none,N=8,50.5361,47.3659,53.7542,,,500,True
+accuracy,generator,all,none,N=16,52.3725,49.1277,55.6361,,,500,True
+accuracy,generator,all,none,N=25,53.2095,49.8965,56.5774,,,500,True
+accuracy,generator,all,none,N=32,53.5853,50.2722,57.0198,,,500,True
+accuracy,generator,all,none,N=64,54.3671,50.9003,57.8001,,,500,True
+accuracy,judge,all,none,N=4,51.1311,47.9252,54.4891,,,500,True
+accuracy,judge,all,none,N=8,54.7956,51.5741,58.3737,,,500,True
+accuracy,judge,all,none,N=16,57.1419,53.8185,60.6499,,,500,True
+accuracy,judge,all,none,N=25,58.2374,54.8283,61.8142,,,500,True
+accuracy,judge,all,none,N=32,58.7572,55.3395,62.3185,,,500,True
+accuracy,judge,all,none,N=64,59.9893,56.6029,63.5858,,,500,True
+accuracy,orm,all,none,N=4,50.2617,47.0267,53.5043,,,500,True
+accuracy,orm,all,none,N=8,53.4479,50.1278,56.7381,,,500,True
+accuracy,orm,all,none,N=16,55.3353,51.8984,58.6614,,,500,True
+accuracy,orm,all,none,N=25,56.0823,52.7118,59.4568,,,500,True
+accuracy,orm,all,none,N=32,56.3822,53.0002,59.767,,,500,True
+accuracy,orm,all,none,N=64,56.9078,53.4007,60.3167,,,500,True
+accuracy,generator+judge,all,none,N=4,51.1935,48.0043,54.4758,,,500,True
+accuracy,generator+judge,all,none,N=8,55.0776,51.7533,58.5593,,,500,True
+accuracy,generator+judge,all,none,N=16,57.7436,54.3729,61.2302,,,500,True
+accuracy,generator+judge,all,none,N=25,59.038,55.5883,62.5907,,,500,True
+accuracy,generator+judge,all,none,N=32,59.6562,56.2656,63.214,,,500,True
+accuracy,generator+judge,all,none,N=64,61.1421,57.5826,64.7371,,,500,True
+accuracy,generator+orm,all,none,N=4,50.076,46.9317,53.3377,,,500,True
+accuracy,generator+orm,all,none,N=8,53.6249,50.2813,56.969,,,500,True
+accuracy,generator+orm,all,none,N=16,56.1372,52.7328,59.5727,,,500,True
+accuracy,generator+orm,all,none,N=25,57.364,53.9903,60.8653,,,500,True
+accuracy,generator+orm,all,none,N=32,57.9288,54.5506,61.4534,,,500,True
+accuracy,generator+orm,all,none,N=64,59.1704,55.5458,62.6744,,,500,True
+accuracy,judge+orm,all,none,N=4,51.8199,48.5669,55.1363,,,500,True
+accuracy,judge+orm,all,none,N=8,55.8295,52.4623,59.3101,,,500,True
+accuracy,judge+orm,all,none,N=16,58.455,55.0436,61.9064,,,500,True
+accuracy,judge+orm,all,none,N=25,59.6257,56.2393,63.1577,,,500,True
+accuracy,judge+orm,all,none,N=32,60.1446,56.7714,63.6567,,,500,True
+accuracy,judge+orm,all,none,N=64,61.234,57.8646,64.9328,,,500,True
+accuracy,orm+orm,all,none,N=4,50.834,47.5822,54.0646,,,500,True
+accuracy,orm+orm,all,none,N=8,54.3966,51.0326,57.7885,,,500,True
+accuracy,orm+orm,all,none,N=16,56.677,53.2293,60.0388,,,500,True
+accuracy,orm+orm,all,none,N=25,57.6883,54.2013,61.064,,,500,True
+accuracy,orm+orm,all,none,N=32,58.1463,54.6714,61.5704,,,500,True
+accuracy,orm+orm,all,none,N=64,59.2213,55.5536,62.658,,,500,True
+truncated picks,generator,all,share among the candidates,N=4,-15.6049,-16.7197,-14.5044,2.51539,18.1203,500,True
+truncated picks,generator,all,share among the candidates,N=8,-16.336,-17.5938,-15.1528,1.78432,18.1203,500,True
+truncated picks,generator,all,share among the candidates,N=16,-16.2159,-17.509,-15.0054,1.90443,18.1203,500,True
+truncated picks,generator,all,share among the candidates,N=25,-16.0312,-17.3361,-14.8255,2.08908,18.1203,500,True
+truncated picks,generator,all,share among the candidates,N=32,-15.9031,-17.24,-14.667,2.21726,18.1203,500,True
+truncated picks,generator,all,share among the candidates,N=64,-15.474,-16.8864,-14.2055,2.64628,18.1203,500,True
+truncated picks,judge,all,share among the candidates,N=4,-12.2922,-13.0987,-11.4691,5.82807,18.1203,500,True
+truncated picks,judge,all,share among the candidates,N=8,-15.237,-16.3167,-14.1315,2.88333,18.1203,500,True
+truncated picks,judge,all,share among the candidates,N=16,-16.8209,-18.0817,-15.5332,1.29944,18.1203,500,True
+truncated picks,judge,all,share among the candidates,N=25,-17.393,-18.7119,-16.0301,0.72732,18.1203,500,True
+truncated picks,judge,all,share among the candidates,N=32,-17.6099,-18.9636,-16.2093,0.510446,18.1203,500,True
+truncated picks,judge,all,share among the candidates,N=64,-17.9701,-19.3622,-16.5056,0.15022,18.1203,500,True
+truncated picks,orm,all,share among the candidates,N=4,-14.0276,-14.9338,-13.0769,4.09276,18.1203,500,True
+truncated picks,orm,all,share among the candidates,N=8,-16.5626,-17.7321,-15.3357,1.55772,18.1203,500,True
+truncated picks,orm,all,share among the candidates,N=16,-17.5821,-18.8905,-16.1857,0.538231,18.1203,500,True
+truncated picks,orm,all,share among the candidates,N=25,-17.8547,-19.2338,-16.4382,0.265579,18.1203,500,True
+truncated picks,orm,all,share among the candidates,N=32,-17.9417,-19.3313,-16.5194,0.178575,18.1203,500,True
+truncated picks,orm,all,share among the candidates,N=64,-18.0696,-19.4731,-16.5966,0.050683,18.1203,500,True
+truncated picks,generator+judge,all,share among the candidates,N=4,-15.4428,-16.5066,-14.3515,2.67754,18.1203,500,True
+truncated picks,generator+judge,all,share among the candidates,N=8,-17.1271,-18.3672,-15.8197,0.993255,18.1203,500,True
+truncated picks,generator+judge,all,share among the candidates,N=16,-17.5715,-18.8773,-16.1874,0.548766,18.1203,500,True
+truncated picks,generator+judge,all,share among the candidates,N=25,-17.6652,-18.977,-16.2637,0.455144,18.1203,500,True
+truncated picks,generator+judge,all,share among the candidates,N=32,-17.702,-19.0328,-16.3021,0.418278,18.1203,500,True
+truncated picks,generator+judge,all,share among the candidates,N=64,-17.802,-19.1531,-16.4002,0.318358,18.1203,500,True
+truncated picks,generator+orm,all,share among the candidates,N=4,-15.5273,-16.5875,-14.4228,2.59299,18.1203,500,True
+truncated picks,generator+orm,all,share among the candidates,N=8,-17.1444,-18.3566,-15.8444,0.975886,18.1203,500,True
+truncated picks,generator+orm,all,share among the candidates,N=16,-17.6013,-18.8795,-16.2196,0.519015,18.1203,500,True
+truncated picks,generator+orm,all,share among the candidates,N=25,-17.7238,-19.0452,-16.3025,0.396555,18.1203,500,True
+truncated picks,generator+orm,all,share among the candidates,N=32,-17.7716,-19.0959,-16.3389,0.348693,18.1203,500,True
+truncated picks,generator+orm,all,share among the candidates,N=64,-17.8724,-19.2295,-16.4297,0.247934,18.1203,500,True
+truncated picks,judge+orm,all,share among the candidates,N=4,-14.0236,-14.954,-13.0597,4.09672,18.1203,500,True
+truncated picks,judge+orm,all,share among the candidates,N=8,-16.6109,-17.8027,-15.3662,1.50944,18.1203,500,True
+truncated picks,judge+orm,all,share among the candidates,N=16,-17.623,-18.9528,-16.2328,0.497291,18.1203,500,True
+truncated picks,judge+orm,all,share among the candidates,N=25,-17.8838,-19.2451,-16.4564,0.236531,18.1203,500,True
+truncated picks,judge+orm,all,share among the candidates,N=32,-17.9676,-19.3483,-16.5251,0.152739,18.1203,500,True
+truncated picks,judge+orm,all,share among the candidates,N=64,-18.0902,-19.5039,-16.6014,0.0300968,18.1203,500,True
+truncated picks,orm+orm,all,share among the candidates,N=4,-14.7804,-15.7573,-13.758,3.33989,18.1203,500,True
+truncated picks,orm+orm,all,share among the candidates,N=8,-17.1724,-18.4114,-15.8471,0.947871,18.1203,500,True
+truncated picks,orm+orm,all,share among the candidates,N=16,-17.8955,-19.262,-16.4827,0.224771,18.1203,500,True
+truncated picks,orm+orm,all,share among the candidates,N=25,-18.035,-19.4353,-16.5796,0.0853282,18.1203,500,True
+truncated picks,orm+orm,all,share among the candidates,N=32,-18.0727,-19.4844,-16.5978,0.0476054,18.1203,500,True
+truncated picks,orm+orm,all,share among the candidates,N=64,-18.1153,-19.5253,-16.6178,0.00501844,18.1203,500,True

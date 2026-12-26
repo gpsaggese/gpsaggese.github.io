@@ -6,9 +6,9 @@ from unittest import mock
 import pytest
 
 import helpers.hio as hio
+import helpers.hprint as hprint
 import helpers.hunit_test as hunitest
 import helpers.hunit_test_utils as hunteuti
-import helpers.hprint as hprint
 
 import class_scripts.for_loop_lessons as csfolole
 
@@ -437,26 +437,22 @@ class Test_generate_slides_pdf(hunitest.TestCase):
         Test `_generate_slides_pdf()` with basic inputs generates correct command.
         """
         # Prepare inputs.
-        class_dir, scratch_dir = _create_test_structure(
-            self, "msml610", "lectures"
-        )
+        _, scratch_dir = _create_test_structure(self, "msml610", "lectures")
         source_path = os.path.join(scratch_dir, "Lesson01.1-Intro.smd")
         source_name = "Lesson01.1-Intro.smd"
         hio.to_file(source_path, "Test content")
         # Run test.
         with hunteuti.capture_sys_calls() as sys_calls:
             csfolole._generate_slides_pdf(
-                class_dir, source_path, source_name, skip_action="open_pdf"
+                source_path, source_name, skip_action="open_pdf"
             )
         # Check outputs.
         actual_str = pprint.pformat(sys_calls)
         expected_str = hprint.dedent("""
-            [{'args': ('notes_to_pdf.py --input '
+            [{'args': ('gen_slides.py --input '
                        '$GIT_ROOT/class_scripts/test/outcomes/Test_generate_slides_pdf.test1/tmp.scratch/Lesson01.1-Intro.smd '
-                       '--output '
-                       '$GIT_ROOT/class_scripts/test/outcomes/Test_generate_slides_pdf.test1/tmp.scratch/msml610/lectures/Lesson01.1-Intro.pdf '
-                       '--type slides --toc_type navigation --skip_action open_pdf '
-                       '--debug_on_error -v INFO',),
+                       "--only_action generate --notes_to_pdf_args='--skip_action "
+                       "open_pdf' -v INFO",),
               'function': 'hsystem.system',
               'kwargs': {'suppress_output': False}}]
             """)
@@ -467,27 +463,21 @@ class Test_generate_slides_pdf(hunitest.TestCase):
         Test `_generate_slides_pdf()` with limit parameter includes limit in command.
         """
         # Prepare inputs.
-        class_dir, scratch_dir = _create_test_structure(
-            self, "msml610", "lectures"
-        )
+        _, scratch_dir = _create_test_structure(self, "msml610", "lectures")
         source_path = os.path.join(scratch_dir, "Lesson01.1-Intro.smd")
         source_name = "Lesson01.1-Intro.smd"
         hio.to_file(source_path, "Test content")
         limit = "1:5"
         # Run test.
         with hunteuti.capture_sys_calls() as sys_calls:
-            csfolole._generate_slides_pdf(
-                class_dir, source_path, source_name, limit=limit
-            )
+            csfolole._generate_slides_pdf(source_path, source_name, limit=limit)
         # Check outputs.
         actual_str = pprint.pformat(sys_calls)
         expected_str = hprint.dedent("""
-            [{'args': ('notes_to_pdf.py --input '
+            [{'args': ('gen_slides.py --input '
                        '$GIT_ROOT/class_scripts/test/outcomes/Test_generate_slides_pdf.test2/tmp.scratch/Lesson01.1-Intro.smd '
-                       '--output '
-                       '$GIT_ROOT/class_scripts/test/outcomes/Test_generate_slides_pdf.test2/tmp.scratch/msml610/lectures/Lesson01.1-Intro.pdf '
-                       '--type slides --toc_type navigation --skip_action open_pdf '
-                       '--debug_on_error -v INFO --filter_by_slides 1:5',),
+                       "--only_action generate --notes_to_pdf_args='--skip_action open_pdf "
+                       "--filter_by_slides 1:5' -v INFO",),
               'function': 'hsystem.system',
               'kwargs': {'suppress_output': False}}]
             """)
@@ -499,9 +489,7 @@ class Test_generate_slides_pdf(hunitest.TestCase):
         the invoked command.
         """
         # Prepare inputs.
-        class_dir, scratch_dir = _create_test_structure(
-            self, "msml610", "lectures"
-        )
+        _, scratch_dir = _create_test_structure(self, "msml610", "lectures")
         source_path = os.path.join(scratch_dir, "Lesson01.1-Intro.smd")
         source_name = "Lesson01.1-Intro.smd"
         hio.to_file(source_path, "Test content")
@@ -509,7 +497,7 @@ class Test_generate_slides_pdf(hunitest.TestCase):
         # Run test.
         with hunteuti.capture_sys_calls() as sys_calls:
             csfolole._generate_slides_pdf(
-                class_dir, source_path, source_name, cmd_opts=cmd_opts
+                source_path, source_name, cmd_opts=cmd_opts
             )
         # Check outputs.
         self.assertEqual(len(sys_calls), 1)
@@ -534,18 +522,18 @@ class Test_release_slides_pdf(hunitest.TestCase):
         is mocked via `capture_sys_calls()`.
         """
         # Prepare inputs.
-        class_dir = "msml610"
         source_path = "msml610/lectures_source/Lesson08.1-Intro.smd"
         source_name = "Lesson08.1-Intro.smd"
         # Run test.
         with hunteuti.capture_sys_calls() as sys_calls:
-            csfolole._release_slides_pdf(class_dir, source_path, source_name)
+            csfolole._release_slides_pdf(source_path, source_name)
         # Check outputs.
         self.assertEqual(len(sys_calls), 1)
         cmd_str = sys_calls[0]["args"][0]
         self.assertEqual(
             cmd_str,
-            "gen_slides.py -i msml610/08.1 --action release -v INFO",
+            "gen_slides.py --input msml610/lectures_source/Lesson08.1-Intro.smd "
+            "--only_action release -v INFO",
         )
 
     def test2(self) -> None:
@@ -554,21 +542,21 @@ class Test_release_slides_pdf(hunitest.TestCase):
         options to the invoked `gen_slides.py` command.
         """
         # Prepare inputs.
-        class_dir = "data605"
         source_path = "data605/lectures_source/Lesson01.1-Intro.smd"
         source_name = "Lesson01.1-Intro.smd"
         cmd_opts = '--notes_to_pdf_args="--skip_action open_pdf"'
         # Run test.
         with hunteuti.capture_sys_calls() as sys_calls:
             csfolole._release_slides_pdf(
-                class_dir, source_path, source_name, cmd_opts=cmd_opts
+                source_path, source_name, cmd_opts=cmd_opts
             )
         # Check outputs.
         self.assertEqual(len(sys_calls), 1)
         cmd_str = sys_calls[0]["args"][0]
         self.assertEqual(
             cmd_str,
-            "gen_slides.py -i data605/01.1 --action release -v INFO "
+            "gen_slides.py --input data605/lectures_source/Lesson01.1-Intro.smd "
+            "--only_action release -v INFO "
             '--notes_to_pdf_args="--skip_action open_pdf"',
         )
 
@@ -765,11 +753,11 @@ class Test_generate_slides_pdf_e2e(hunitest.TestCase):
         Fast test: `_generate_slides_pdf()` executes successfully with minimal source file.
         """
         # Prepare inputs.
-        class_dir, scratch_dir = _create_test_structure(
-            self, "msml610", "lectures"
-        )
-        source_path = os.path.join(scratch_dir, "Lesson01.1-Intro.smd")
+        class_dir, _ = _create_test_structure(self, "msml610", "lectures")
         source_name = "Lesson01.1-Intro.smd"
+        source_dir = os.path.join(class_dir, "lectures_source")
+        os.makedirs(source_dir, exist_ok=True)
+        source_path = os.path.join(source_dir, source_name)
         source_content = """
         # Lesson 01.1: Introduction
 
@@ -778,18 +766,18 @@ class Test_generate_slides_pdf_e2e(hunitest.TestCase):
         """
         source_content = hprint.dedent(source_content)
         hio.to_file(source_path, source_content)
-        csfolole._generate_slides_pdf(class_dir, source_path, source_name)
+        csfolole._generate_slides_pdf(source_path, source_name)
 
     def test2(self) -> None:
         """
         Fast test: `_generate_slides_pdf()` with limit parameter completes successfully.
         """
         # Prepare inputs.
-        class_dir, scratch_dir = _create_test_structure(
-            self, "msml610", "lectures"
-        )
-        source_path = os.path.join(scratch_dir, "Lesson02.1-Advanced.smd")
+        class_dir, _ = _create_test_structure(self, "msml610", "lectures")
         source_name = "Lesson02.1-Advanced.smd"
+        source_dir = os.path.join(class_dir, "lectures_source")
+        os.makedirs(source_dir, exist_ok=True)
+        source_path = os.path.join(source_dir, source_name)
         source_content = """
         # Lesson 02.1: Advanced Topics
 
@@ -802,7 +790,7 @@ class Test_generate_slides_pdf_e2e(hunitest.TestCase):
         source_content = hprint.dedent(source_content)
         hio.to_file(source_path, source_content)
         limit = "0:1"
-        csfolole._generate_slides_pdf(class_dir, source_path, source_name, limit=limit)
+        csfolole._generate_slides_pdf(source_path, source_name, limit=limit)
 
 
 # #############################################################################
@@ -854,7 +842,6 @@ class Test_generate_script_e2e(hunitest.TestCase):
     No output verification - only checks that the command completes.
     """
 
-
     # Requires a dev container: `_generate_script()` calls
     # `gen_lecture_video_script.py`, which makes a real LLM API call (needs
     # `openai` + network) and shells out to `lint_text.py
@@ -904,11 +891,11 @@ class Test_process_lecture_file_e2e(hunitest.TestCase):
         Fast test: Process single file with `generate_slides_pdf` action.
         """
         # Prepare inputs.
-        class_dir, scratch_dir = _create_test_structure(
-            self, "msml610", "lectures"
-        )
-        source_path = os.path.join(scratch_dir, "Lesson01.1-Test.smd")
+        class_dir, _ = _create_test_structure(self, "msml610", "lectures")
         source_name = "Lesson01.1-Test.smd"
+        source_dir = os.path.join(class_dir, "lectures_source")
+        os.makedirs(source_dir, exist_ok=True)
+        source_path = os.path.join(source_dir, source_name)
         source_content = """
         # Lesson 01.1: Test
 
@@ -932,8 +919,10 @@ class Test_process_lecture_file_e2e(hunitest.TestCase):
         class_dir = os.path.join(scratch_dir, "data605")
         os.makedirs(os.path.join(class_dir, "lectures"), exist_ok=True)
         os.makedirs(os.path.join(class_dir, "lectures_tex"), exist_ok=True)
-        source_path = os.path.join(scratch_dir, "Lesson02.1-Multi.smd")
         source_name = "Lesson02.1-Multi.smd"
+        source_dir = os.path.join(class_dir, "lectures_source")
+        os.makedirs(source_dir, exist_ok=True)
+        source_path = os.path.join(source_dir, source_name)
         source_content = """
         # Lesson 02.1: Multi Action
 
@@ -1040,18 +1029,16 @@ class Test_process_lecture_file_with_generate_toc(hunitest.TestCase):
         actions = ["generate_slides_pdf"]
         # Capture system calls.
         with hunteuti.capture_sys_calls() as sys_calls:
-            result = csfolole._process_lecture_file(
+            csfolole._process_lecture_file(
                 class_dir, source_path, source_name, actions
             )
         # Check outputs.
         actual_str = pprint.pformat(sys_calls)
         expected_str = hprint.dedent("""
-            [{'args': ('notes_to_pdf.py --input '
+            [{'args': ('gen_slides.py --input '
                        '$GIT_ROOT/class_scripts/test/outcomes/Test_process_lecture_file_with_generate_toc.test2/tmp.scratch/Lesson01.1-Intro.smd '
-                       '--output '
-                       '$GIT_ROOT/class_scripts/test/outcomes/Test_process_lecture_file_with_generate_toc.test2/tmp.scratch/msml610/lectures/Lesson01.1-Intro.pdf '
-                       '--type slides --toc_type navigation --skip_action open_pdf '
-                       '--debug_on_error -v INFO',),
+                       "--only_action generate --notes_to_pdf_args='--skip_action "
+                       "open_pdf' -v INFO",),
               'function': 'hsystem.system',
               'kwargs': {'suppress_output': False}}]
             """)
@@ -1084,3 +1071,39 @@ class Test_process_lecture_file_with_generate_toc(hunitest.TestCase):
         self.assertEqual(len(sys_calls), 1)
         cmd_str = sys_calls[0]["args"][0]
         self.assertIn(cmd_opts, cmd_str)
+
+
+# #############################################################################
+# Test_main
+# #############################################################################
+
+
+class Test_main(hunitest.TestCase):
+    """
+    Test `_main()` function.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a slides PDF built with `--limit` can't be released.
+        """
+        # Prepare inputs.
+        class_dir = os.path.join(self.get_scratch_space(), "msml610")
+        source_dir = os.path.join(class_dir, "lectures_source")
+        os.makedirs(source_dir, exist_ok=True)
+        hio.to_file(os.path.join(source_dir, "Lesson01.1-Intro.smd"), "# Title")
+        argv = [
+            "for_loop_lessons.py",
+            f"--class={class_dir}",
+            "--lectures=01.1",
+            "--limit=1:3",
+            "--action=release_slides_pdf",
+        ]
+        # Run test.
+        with (
+            mock.patch("sys.argv", argv),
+            self.assertRaises(AssertionError) as cm,
+        ):
+            csfolole._main(csfolole._parse())
+        # Check outputs.
+        self.assertIn("--limit", str(cm.exception))

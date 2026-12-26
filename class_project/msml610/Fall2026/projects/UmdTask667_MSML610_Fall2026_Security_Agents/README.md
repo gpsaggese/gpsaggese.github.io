@@ -6,6 +6,41 @@
     explanations, and fixes
   - Uses only open-source agents and free model APIs
 
+# Quick Start
+
+- Build the image and start Jupyter from this directory:
+  ```bash
+  > cd class_project/msml610/Fall2026/projects/UmdTask667_MSML610_Fall2026_Security_Agents
+  > ./docker_build.sh
+  > ./docker_jupyter.sh
+  ```
+- Open `http://localhost:8888` (if the port is taken, run
+  `./docker_jupyter.sh -p 8890` and open `http://localhost:8890`) and run the
+  notebooks in order:
+  1. `UmdTask667_MSML610_Fall2026_Security_Agents.API.ipynb`: the benchmark, the
+     finding format, scoring, the LLM wrappers, and the Qwen agent graph (about 25 min)
+  2. `UmdTask667_MSML610_Fall2026_Security_Agents.example.ipynb`: score and compare
+     the committed results of the 12 tool configurations of the paper, the Qwen
+     prompt and graph study, cost, and the answers to the 3 research questions
+     (about 40 min)
+- The notebooks need no API key and start no agent: they replay the findings in
+  `results/normalized/`
+- See `docker_scripts.README.md` for the details of the Docker scripts
+
+# Docker
+
+- The `Dockerfile` and `requirements.txt` are the same as in
+  `class_project/project_template` (Python 3.12 slim image)
+- The API notebook installs the only extra packages with
+  `!pip install -q openai==3.40.0 langgraph==1.2.25`
+- On macOS set `DOCKER_ENGINE=docker` before the Docker scripts, since the
+  default engine is Apple's `container`
+- Running the agents needs tools and keys that this image does not have, so it
+  is done outside it (see "Setup to Re-run the Agents"):
+  - `docker/vulnhuntr.Dockerfile` builds a separate Python 3.10 image for
+    Vulnhuntr
+  - `requirements-ai-deep-sast.txt` lists the packages of Cisco `ai-deep-sast`
+
 # Project Description
 - Which agent catches the most real vulnerabilities with the fewest false
   alarms, and gives clear explanations and working fixes?
@@ -49,6 +84,7 @@
 | Plain LLM, one prompt                  | Same model, no agent loop    | Baseline  |
 | Semgrep CE, Bandit                     | Rule-based static analysis   | Baseline  |
 | Ensemble agent (LangGraph)             | Combines the agents above    | Built     |
+| VulnLLM-R-7B, local with `llama.cpp`   | Fine-tuned security model    | Added     |
 
 - Model: `openai/gpt-oss-120b` on the Groq free tier
   - Backup: Gemini free tier, or a local `gpt-oss:20b` through Ollama
@@ -60,6 +96,14 @@
   - Reports no line numbers, so it is scored at snippet level only (its
     localization metrics are N/A)
   - Proposes no fixes
+- VulnLLM-R-7B (UCSB) runs locally as a Q8_0 GGUF in `llama-server`, not on
+  Groq: see `results/VULNLLM_R.md`
+  - It is run alone with the authors' prompt (no agent loop, no CWE policy)
+  - It reports a verdict and a CWE but no line, so the `native` prompt is scored
+    at snippet level only; the `line` prompt asks for a line and is a separate
+    run
+  - An answer with no verdict is left out of the scored snippets, never counted
+    as safe
 
 ## Metrics
 
@@ -90,6 +134,8 @@
   | `semgrep`             | 62       | 9  | 2  | 23 | 28 | 0.82      | 0.28   | 0.42 | 0.07 | 0.28 |
   | `semgrep_cisco_rules` | 62       | 15 | 6  | 17 | 24 | 0.71      | 0.47   | 0.57 | 0.20 | 0.28 |
   | `vulnhuntr`           | 62       | 15 | 6  | 17 | 24 | 0.71      | 0.47   | 0.57 | 0.20 | 0.28 |
+  | `vulnllm_r` `r1`      | 62       | 11 | 3  | 21 | 27 | 0.79      | 0.34   | 0.48 | 0.10 | 0.29 |
+  | `vulnllm_r` `line_r1` | 62       | 14 | 2  | 18 | 28 | 0.88      | 0.44   | 0.58 | 0.07 | 0.42 |
 
 - Notes on the table:
   - `ai_deep_sast` `r2_partial` covers only the 16 snippets Cisco fully
@@ -117,12 +163,26 @@
     | A09:2025 Security Logging and Alerting Failures | 0/1    | 0/1  |
     | A10:2025 Mishandling of Exceptional Conditions   | 0/1    | -    |
 
+  - `vulnllm_r` is the local VulnLLM-R-7B (Q8_0): `r1` uses its authors' prompt,
+    `line_r1` adds numbered lines and asks for a line; see `results/VULNLLM_R.md`
+    - Both runs have 62 of 62 valid verdicts and no answer cut at 8192 tokens
+    - `line_r1` got no line in any of its 16 findings, so its localization metrics
+      are N/A like `r1`'s: the two runs are two prompts, not a localization
+      experiment
+    - It has the highest MCC (0.42, `line_r1`) and flags only 2-3 of the 30 safe
+      snippets, but catches only 11-14 of the 32 bugs (recall 0.34-0.44)
+    - It catches 2-3 of the 12 CVEs and 9-11 of the 20 seeded bugs (Vulnhuntr: 2
+      and 13; plain LLM: 7 and 20); its false alarms are 3 secure look-alikes in
+      `r1`, and 1 look-alike and 1 fixed CVE in `line_r1`
+    - Its Q8_0 file differs from the bf16 weights of the authors, and each run is
+      one sample of 62 snippets: a gap of a few points is noise
 - Observation: `ai_deep_sast_quick`, `semgrep_cisco_rules`, and `vulnhuntr` have
   identical snippet-level counts
   - The first two flag the same snippets: quick mode runs the same Semgrep rules
   - Vulnhuntr matches only by coincidence: its paired accuracy differs (0.24 vs
     0.19), so it flags a different set of snippets
-- CVEs caught, of 12: Bandit 2, Semgrep 0, plain LLM 7, Vulnhuntr 2
+- CVEs caught, of 12: Bandit 2, Semgrep 0, plain LLM 7, Vulnhuntr 2, VulnLLM-R 2
+  (`r1`) and 3 (`line_r1`)
 - Per-category breakdowns are in `results/comparison_tables.md`
 
 - Bandit also flags both fixed versions of the CVEs it catches
@@ -136,40 +196,50 @@
 | `benchmark/seeded/`        | 20 snippets with one planted vulnerability each                      |
 | `benchmark/secure/`        | 18 safe snippets that look like vulnerabilities                     |
 | `benchmark/cve/`           | 12 real CVEs as `_vuln` and `_fixed` pairs                          |
-| `benchmark/exploit_tests/` | Tests that run each attack to prove the labels                      |
+| `benchmark/exploit_tests/test/` | Tests that run each attack to prove the labels                      |
+| `lib/`                    | Python modules shared by the runners, notebooks, and tests          |
+| `analysis/`                | Per-category breakdowns and the Qwen ablation table                  |
+| `paper/`                   | LaTeX paper, its data snapshot, figures, and tables (`make` builds it) |
+| `blog/`                    | Blog post summarizing the paper, with its figures                    |
+| `results/experiments/`     | Qwen single-call baseline and the A1/A2 study runs                   |
 | `docker/`                  | Vulnhuntr Docker image and the hook that logs its API calls          |
 | `runners/`                 | One script per agent, writing normalized findings                   |
 | `results/raw/`             | Anonymized snippets, raw agent output, and the API usage ledger, git-ignored |
 | `results/normalized/`      | Findings and run metadata in one format, one file per run           |
 | `test/`                    | Unit tests for the libraries                                        |
-| `third_party/`             | Checkouts of agents, e.g., Vulnhuntr, git-ignored                   |
+| `third_party/`             | Checkouts of agents, `llama.cpp`, and model weights, git-ignored    |
 
 # Description of Files
 
 | File                     | Description                                                          | Cluster    |
 | :----------------------- | :------------------------------------------------------------------- | :--------- |
 | `.env.example`           | Names of the API keys to put in `.env`                               | Setup      |
+| `UmdTask667_MSML610_Fall2026_Security_Agents.API.ipynb`, `.py` | Notebook on the benchmark, finding format, scoring, LLM wrappers, and Qwen agent graph | Notebooks |
+| `UmdTask667_MSML610_Fall2026_Security_Agents.example.ipynb`, `.py` | Notebook that scores and compares the 12 committed configurations, the Qwen study, and cost | Notebooks |
+| `UmdTask667_MSML610_Fall2026_Security_Agents_utils.py` | Notebook helpers: recall per category and the recall vs FPR plot | Notebooks |
+| `Dockerfile`, `docker_*.sh`, `utils.sh` | Docker files, the same as `class_project/project_template` | Docker |
+| `docker_scripts.README.md` | How to use the Docker scripts, copied from `project_template` | Docker |
 | `benchmark/labels.csv`   | One row per snippet, generated from the snippet headers              | Benchmark  |
-| `benchmark_lib.py`       | Parse headers, validate the benchmark, strip answers, anonymize      | Benchmark  |
-| `findings_lib.py`        | Normalized finding format, SARIF and Bandit readers, storage         | Findings   |
-| `llm_lib.py`             | Prompt, cached OpenAI-compatible calls, answer parsing               | Agents     |
-| `plan.md`                | Step-by-step codebase setup plan                                     | Docs       |
-| `rate_limit_lib.py`      | Rate limit headers, daily vs per-minute 429s, shared usage ledger    | Agents     |
+| `lib/benchmark_lib.py`   | Parse headers, validate the benchmark, strip answers, anonymize      | Benchmark  |
+| `lib/findings_lib.py`    | Normalized finding format, SARIF and Bandit readers, storage         | Findings   |
+| `lib/llm_lib.py`         | Prompt, cached OpenAI-compatible calls, answer parsing               | Agents     |
+| `lib/rate_limit_lib.py`  | Rate limit headers, daily vs per-minute 429s, shared usage ledger    | Agents     |
 | `pytest.ini`             | Loads the course `conftest.py` and sets test paths                   | Setup      |
-| `requirements.txt`       | Python packages for the project venv                                 | Setup      |
-| `runner_lib.py`          | Shared steps of all runners: anonymize, map back, write the run      | Agents     |
+| `requirements.txt`       | Packages of the Docker image, the same as `project_template`         | Setup      |
+| `lib/runner_lib.py`      | Shared steps of all runners: anonymize, map back, write the run      | Agents     |
 | `score_results.py`       | Score every run and print the metrics table                          | Evaluation |
-| `scoring_lib.py`         | Match findings to labels and compute metrics                         | Evaluation |
-| `setenv.sh`              | Activate the venv and add the course `helpers` to `PYTHONPATH`       | Setup      |
+| `lib/scoring_lib.py`     | Match findings to labels and compute metrics                         | Evaluation |
+| `setenv.sh`              | Activate the host venv and add `helpers_root` to `PYTHONPATH`        | Setup      |
 | `update_labels.py`       | Validate the benchmark and regenerate `labels.csv`                   | Benchmark  |
-| `vulnhuntr_lib.py`       | Parse Vulnhuntr logs into findings, summarize its API calls          | Agents     |
+| `lib/vulnhuntr_lib.py`   | Parse Vulnhuntr logs into findings, summarize its API calls          | Agents     |
+| `lib/vulnllm_lib.py`     | VulnLLM-R prompt, answer parser, and the cached review loop          | Agents     |
 
-# Setup
+# Setup to Re-run the Agents
 
+- Only needed to run an agent again: the notebooks run in Docker without it
 - Prerequisites:
-  - A clone of the course repo next to this repo, i.e., `../umd_classes`
-    - The code imports the course `helpers` library from
-      `../umd_classes/helpers_root`
+  - This repo, with the `helpers_root` submodule checked out
+    - The code imports the course `helpers` library from it
   - [`uv`](https://docs.astral.sh/uv/)
   - Docker Desktop, for Vulnhuntr
 
@@ -177,14 +247,21 @@
   ```bash
   > uv venv --python 3.11 .venv
   > source .venv/bin/activate
-  > uv pip install -r requirements.txt
+  > uv pip install -r requirements.txt \
+      openai==3.40.0 python-dotenv==1.2.4 pytest==9.2.0 httpx \
+      bandit==1.9.4 semgrep==1.182.1
   ```
+  - `requirements.txt` has only the template packages; the others are what the
+    runners and tests import
+  - Cisco `ai-deep-sast` needs more packages: see
+    `requirements-ai-deep-sast.txt` and `results/COMPARISON.md`
 
 - Set up every new shell:
   ```bash
   > source setenv.sh
   ```
-  - If the course repo is elsewhere, set `HELPERS_ROOT` first:
+  - It finds `helpers_root` of this repo; to use another one, set `HELPERS_ROOT`
+    first:
     ```bash
     > export HELPERS_ROOT=/path/to/umd_classes/helpers_root
     ```
@@ -207,6 +284,12 @@
   - The Dockerfile works around 2 upstream packaging bugs (see its header)
   - Check: `docker run --rm vulnhuntr:ead88c5 --help`
 
+- Build the VulnLLM-R server (only needed for VulnLLM-R):
+  - It builds `llama.cpp`, downloads the weights at a pinned revision, and
+    converts them to a GGUF file; the commands and versions are in
+    `results/VULNLLM_R.md`
+  - Start the server in its own terminal before running `run_vulnllm_r.py`
+
 - Check that everything works:
   ```bash
   > python -m pytest -q
@@ -224,6 +307,15 @@
 | `runners/run_ai_deep_sast.py` | Run Cisco deep analysis, or check indexing with `--dry_run` |
 | `runners/run_ai_deep_sast_quick.py` | Run Cisco's Semgrep-first scan with local Foundation-Sec-8B |
 | `runners/run_vulnhuntr.py`    | Run Vulnhuntr in Docker on each snippet                      |
+| `runners/run_vulnllm_r.py`    | Ask the local VulnLLM-R-7B to review each snippet            |
+| `runners/run_repoaudit.py`    | Run RepoAudit with a local LLM on the anonymized benchmark   |
+| `runners/run_qwen_agent.py`   | Run the LangGraph Qwen agent (analyze, verify, emit) via Ollama |
+| `runners/run_qwen_baseline.py` | Qwen single-call baseline, no graph (Experiment 0)          |
+| `runners/run_qwen_matrix.py`  | Prompt matrix (plain, CoT, few-shot, both) for 4B and 9B     |
+| `runners/run_study_grid.py`   | A1 sweep and A2 localize grid (Experiments 2 to 4)           |
+| `runners/run_qwen_followup.py`, `runners/run_qwen_9b_confirm.py` | Re-run the best Qwen configs under sampling |
+| `analysis/breakdown.py`       | Recall and false positives by snippet type and OWASP category |
+| `analysis/qwen_ablation.py`   | Side-by-side table of Qwen conditions                        |
 | `score_results.py`            | Score every run and write `results/scores.csv`               |
 
 ## `update_labels.py`
@@ -306,9 +398,33 @@
   > runners/run_vulnhuntr.py --run_id r1
   ```
 
+## `runners/run_vulnllm_r.py`
+
+- What it does:
+  - Sends each anonymized snippet to the local `llama-server` as one user
+    message (the authors' prompt, no system prompt), with temperature 0 and at
+    most `--max_tokens` (default 8192) tokens
+  - Reads the verdict and CWE after the last `## Final Answer`
+  - Caches every answer, so a stopped run restarts with the same command
+  - Leaves a snippet with no valid verdict (e.g., an answer cut at
+    `--max_tokens`) out of the scored snippets and counts it in `n_parse_errors`
+  - Stores the GGUF checksum and the `llama.cpp` revision in the run metadata
+  - Needs no API key and uses no rate-limit ledger
+
+- Smoke test on 2 snippets:
+  ```bash
+  > runners/run_vulnllm_r.py --run_id smoke --max_snippets 2
+  ```
+
+- Full run with the authors' prompt, then with a requested line:
+  ```bash
+  > runners/run_vulnllm_r.py --run_id r1
+  > runners/run_vulnllm_r.py --run_id line_r1 --prompt line
+  ```
+
 ## Rate Limits
 
-- Both LLM runners:
+- Both Groq LLM runners:
   - Retry a per-minute 429 after its `retry-after` time
   - Stop with exit code 2 at the daily limit, writing no partial results:
     rerun the same command after the limit resets and the caches skip the
@@ -326,7 +442,7 @@
     which wraps the HTTP client without changing Vulnhuntr's code
 - Check today's usage:
   ```bash
-  > python -c "import rate_limit_lib as r; \
+  > python -c "from lib import rate_limit_lib as r; \
       print(r.get_tokens_in_window(r.DEFAULT_LEDGER_FILE))"
   ```
 
@@ -348,6 +464,9 @@
   - Edit the file in `benchmark/<type>/` and mark each bug line with
     `# {!LINE}`
   - Run `update_labels.py`, then `python -m pytest -q`
+- Explore the results: run the two notebooks (see "Quick Start")
+- Rebuild the paper: `make -C paper` (needs `pdflatex` or Docker); refresh its data
+  with `python3 paper/tools/export_data.py`
 - Run an agent and compare it:
   - Run its runner with a new `--run_id`
   - Run `score_results.py`
@@ -367,5 +486,5 @@
   - Run metadata records tool version, model, timing, and tokens
 - Code style:
   - Follows the course coding conventions
-  - Uses the course `helpers` library, so the code moves to `umd_classes`
-    without changes
+  - Uses the course `helpers` library, which the Docker scripts put on
+    `PYTHONPATH`

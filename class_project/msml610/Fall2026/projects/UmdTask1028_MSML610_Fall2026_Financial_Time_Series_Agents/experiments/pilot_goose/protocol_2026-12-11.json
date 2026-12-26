@@ -1,0 +1,128 @@
+{
+  "protocol": "3-case Goose pilot",
+  "date": "2026-12-11",
+  "recorded_at_utc": "2026-12-11T22:24:11+00:00",
+  "status": "FROZEN on 2026-12-11 before the first formal trial (D67); D58 and D59 confirmed by the user",
+  "tasks": {
+    "fts-01a": {
+      "path": "tasks/fts-01a",
+      "task_hash": "dd6ba16d57bb974b471e2e3ef9643ecfd438801e36912b5b6124558ec80ae32d",
+      "equals_validated_hash": true,
+      "validated_by": "r6 oracle job a2fed9a5-ebd0-449a-9be3-c28229b7758e, reward 1, plus its negative control (experiments/r6_validation)",
+      "agent_timeout_s": 600.0
+    },
+    "fts-01b": {
+      "path": "tasks/fts-01b",
+      "task_hash": "46c384eb20105b8c8751fa8a32ff1c1d68f71b855b7353a119a653995d07ff20",
+      "equals_validated_hash": true,
+      "validated_by": "r6 oracle job b00d8c7c-7417-4d25-ae1c-8a107fb57d6e, reward 1, plus its negative control (experiments/r6_validation)",
+      "agent_timeout_s": 600.0
+    },
+    "fts-02a": {
+      "path": "tasks/fts-02a",
+      "task_hash": "173a9fdadc4118035de7be1b01f1b0ea99a0aab03fb7449cb9dcb283392e1eb7",
+      "equals_validated_hash": true,
+      "validated_by": "r6 oracle job fdd78c40-15af-4ac7-abcb-d8c43b5c25fa, reward 1, plus its negative control (experiments/r6_validation)",
+      "agent_timeout_s": 600.0
+    }
+  },
+  "task_hash_method": "sha256 of json.dumps(files, sort_keys=True), where files maps each path of the task in the tree_hash.json of the builder output dir to its sha256",
+  "tasks_tree_sha256": "f1b469ec32025aa724a66923a4cca4e5571098a19ca9e3af740ada0acf006d19",
+  "base_image": {
+    "id": "sha256:483ca8c11d8122e90f88d813b52af0909ac573e19efeb6cb44fac6e6a1eb9456",
+    "name": "fin_ts_agents_bench:0.1.0"
+  },
+  "grader_revision": {
+    "commit": "59ff5a0",
+    "grader_sha256": "1845d380eeb4a44bad39e9812e84ba47c3c3e7c1007e5a5f3350c1f9843372af",
+    "verifier_sha256": {
+      "fts_01a": "d1944e525f971f6c484deaf0ec79f3c7e827d35b43024c524d91c5fa33581928",
+      "fts_01b": "1970214e6bac536c6ff9c5d88eb36711fefaa9f16ce01cf9547193218a5931bc",
+      "fts_02a": "f98c3bd2716c358ddc9d4376cd868c5ea9fde48212e0803556816165b56ff0b7"
+    },
+    "equals_r6_revision": true,
+    "bundles_carry_grader": true
+  },
+  "framework": {
+    "config": "harbor/cohort/A5.json",
+    "config_sha256": "51d59e570b1e59b13c979f12c290d7ae76da94540b0962e2ec89876258810b26",
+    "framework": "Goose",
+    "version": "v1.61.1",
+    "model": "ollama/qwen3:8b",
+    "base_url": "http://host.docker.internal:11436",
+    "agent_kwargs": {
+      "version": "v1.61.1",
+      "reasoning_effort": "off",
+      "context_limit": "8192"
+    },
+    "agent_env_keys": [
+      "GOOSE_PROVIDER",
+      "GOOSE_TELEMETRY_ENABLED",
+      "GOOSE_TELEMETRY_OFF",
+      "GOOSE_VERSION",
+      "OLLAMA_HOST",
+      "OPENAI_API_KEY"
+    ],
+    "thinking": "off (D64)",
+    "session": "a fresh Goose session per task: one Harbor job with -n 1 per task"
+  },
+  "model": {
+    "id": "qwen3:8b",
+    "quantization": "Q4_K_M",
+    "weights_digest": "sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+    "config_digest": "sha256:500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "server": "project Ollama 0.40.16 on 127.0.0.1:11435 (D54), through the record-only proxy on 127.0.0.1:11436"
+  },
+  "context_tokens": 8192,
+  "agent_limit_s": 600.0,
+  "attempts": "one formal attempt per task; no retry; a zero or a timeout is kept as observed; a trial that infrastructure stops from scoring is saved and reported as unscored",
+  "development_use": [
+    "FTS-01A was used during development: its grader was built and revised on it (D59 clarification, 2026-12-11), and the exploratory runs fts01a.g2.A5 (Goose) and fts01a.g2.A6 (Aider) ran on it on 2026-12-05 (experiments/cohort/jobs)",
+    "FTS-01B and FTS-02A had no agent run before this pilot; only their oracle and negative controls ran"
+  ],
+  "scoring_and_failure_rules": {
+    "reward": "D11: reward 1 when a run passes every mandatory test of its case, 0 otherwise; write_reward() of fin_ts_agents_grading.py gives 1 only if every group T1 to T6 has a test and every test passed, and keeps per-group scores",
+    "grader_error": "D53: every trial ends with a reward file; a grader failure gives reward 0 with grader_error 1",
+    "run_budget": "D58: all runs of solve.py in one grade share 360 s, at most 120 s per run (confirmed by the user on 2026-12-11)",
+    "execution_errors": "D59: a failed run of solve.py in T6 is an execution error, labeled by \"solve.py failed:\" or \"output unusable:\", with the FTS-01A clarification of 2026-12-11 (confirmed by the user on 2026-12-11)",
+    "denominator_and_retries": "R21 of docs/01-prd.md allows at most 2 retries of a confirmed infrastructure failure; for this pilot the user set one attempt per task and no retry, so a trial that infrastructure stops from scoring is reported as unscored",
+    "submissions": "D39: every submitted file is untrusted",
+    "hidden_data": "D35: hidden data and expected outputs stay local and out of reach of the agent",
+    "infra_review": "D53 and D57: the launcher labels a non-zero exit, an interrupt, a failed artifact manifest, a missing result.json, or a null finished_at as infra_or_agent_review; a grader_error is an infrastructure failure only with evidence"
+  },
+  "freeze_check": {
+    "accepted_with_known_limits": {
+      "D53": "accepted; open: no fsize ulimit and no root file system cap on the agent container; the pilot launcher keeps the caller env (unused)",
+      "D51": "open for PR_E2: shared runner process limit across containers (jobs run with -n 1), no cap on bytes written, retry exclude_exceptions (no retries here)"
+    },
+    "not_affecting": {
+      "D56": "open perturbation test for FTS-01A waits for the user; adding it would change the grader, which this pilot keeps fixed",
+      "D64": "its open confirmations concern Aider, which is closed (D65)",
+      "PRD assumption": "the provisional 10-minute limit is to be checked by the pilots before the freeze; this pilot keeps 600 s"
+    },
+    "result": "no documented requirement affecting these runs is unresolved; frozen",
+    "resolved": {
+      "D58": "Status: adopted by the coordinator on 2026-12-05, for the user to confirm before the protocol freeze -> confirmed as written by the user on 2026-12-11",
+      "D59": "Status: adopted by the coordinator on 2026-12-05, for the user to confirm before the protocol freeze; the user decided its FTS-01A clarification on 2026-12-11, not D59 itself -> confirmed as written by the user on 2026-12-11"
+    }
+  },
+  "frozen_at_utc": "2026-12-11T22:28:08+00:00",
+  "drafted_at_head": "0f07f36f620a2f7eab9a612a90f2f20e139e8106",
+  "frozen_in": "the local commit that adds this file; its hash is in experiments/pilot_goose/results.json",
+  "runs": {
+    "order": [
+      "fts-01a",
+      "fts-01b",
+      "fts-02a"
+    ],
+    "job_names": {
+      "fts-01a": "pilot.goose.fts01a",
+      "fts-01b": "pilot.goose.fts01b",
+      "fts-02a": "pilot.goose.fts02a"
+    },
+    "command": "python3 harbor/fin_ts_agents_run_cohort.py --config harbor/cohort/A5.json --task tasks/<task> --job_name <job> --jobs_dir experiments/pilot_goose/jobs --summary_dir experiments/pilot_goose",
+    "preflight_D53": "harbor/fin_ts_agents_run_capped.py, called by the cohort runner: at least 20 GiB free on the host and in the Docker VM before each job, recorded in <job>.capped.json; the job runs on its own 4 GiB disk image; 1 trial per job",
+    "model_server": "started before the first trial with the D54 command and stopped after the last",
+    "separation": "exploratory runs stay in experiments/cohort/, qualification runs in experiments/qualification/; neither counts in the pilot"
+  }
+}

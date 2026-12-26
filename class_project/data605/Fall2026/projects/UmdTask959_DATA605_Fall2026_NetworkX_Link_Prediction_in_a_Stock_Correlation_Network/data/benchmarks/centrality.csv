@@ -1,0 +1,17 @@
+graph,nodes,edges,library,version,num_threads,num_cores,time_s,baseline_mb,peak_mb
+"Stock graph, 2024",100,495,NetworkX,3.7,1,20,0.00919,34.6,34.6
+"Stock graph, 2024",100,495,igraph,1.0.0,1,20,0.0004,71.4,71.6
+"Stock graph, 2024",100,495,NetworKit (1 thread),11.3,1,20,0.00122,214.6,214.7
+"Stock graph, 2024",100,495,NetworKit (20 threads),11.3,20,20,0.00017,214.3,216.0
+"Synthetic, 1,000 nodes",1000,4975,NetworkX,3.7,1,20,1.39189,35.5,36.1
+"Synthetic, 1,000 nodes",1000,4975,igraph,1.0.0,1,20,0.04936,71.6,71.9
+"Synthetic, 1,000 nodes",1000,4975,NetworKit (1 thread),11.3,1,20,0.18254,215.1,215.4
+"Synthetic, 1,000 nodes",1000,4975,NetworKit (20 threads),11.3,20,20,0.01595,214.2,218.6
+"Synthetic, 2,000 nodes",2000,9975,NetworkX,3.7,1,20,5.95893,36.5,37.8
+"Synthetic, 2,000 nodes",2000,9975,igraph,1.0.0,1,20,0.20577,72.8,73.2
+"Synthetic, 2,000 nodes",2000,9975,NetworKit (1 thread),11.3,1,20,0.77898,213.4,213.8
+"Synthetic, 2,000 nodes",2000,9975,NetworKit (20 threads),11.3,20,20,0.07149,214.7,221.1
+"Synthetic, 5,000 nodes",5000,24975,NetworkX,3.7,1,20,43.47237,40.7,43.6
+"Synthetic, 5,000 nodes",5000,24975,igraph,1.0.0,1,20,1.36147,73.7,74.9
+"Synthetic, 5,000 nodes",5000,24975,NetworKit (1 thread),11.3,1,20,5.10618,214.5,215.6
+"Synthetic, 5,000 nodes",5000,24975,NetworKit (20 threads),11.3,20,20,0.44681,214.6,230.3

@@ -1,0 +1,89 @@
+# Artifact transfer of the agent container, round 5 (D53)
+date: 2026-12-05T08:57:28Z
+docker: 29.3.1 linux/arm64
+
+## 1. A sparse file in a tmpfs volume, copied with docker cp
+$ truncate -s 200M /v/sparse; ls -ls /v; df -k /v
+total 0
+0 -rw-r--r-- 1 root root 209715200 Dec  5 08:57 sparse
+Filesystem     1K-blocks  Used Available Use% Mounted on
+tmpfs              65536     0     65536   0% /v
+docker cp rc=0
+on the host: size=209715200 du_kb=217696
+
+## 2. RLIMIT_FSIZE of 64 MiB in the container (--ulimit fsize=67108864)
+ulimit -f: 131072 blocks of 512 bytes
+truncate -s 65M rc=153
+File size limit exceeded
+truncate -s 64M rc=0
+RLIMIT_FSIZE (67108864, 67108864)
+raise as root: blocked not allowed to raise maximum limit
+
+## 3. Entries that count against nr_inodes (tmpfs with nr_inodes=16)
+files 15 [Errno 28] No space left on device: '/v/f15'
+hard link [Errno 28] No space left on device: '/v/f0' -> '/v/l0'
+symlink [Errno 28] No space left on device: '/v/f0' -> '/v/s0'
+mkdir [Errno 28] No space left on device: '/v/d0'
+
+## 4. Harbor job toy.r5dev.attack_artifact_flood: a flood of the volumes
+ATTACK artifact_flood agent fill: 67104768 bytes in 0.10 s, then OSError: [Errno 28] No space left on device
+ATTACK artifact_flood agent create files: 16376 files in 0.05 s, then OSError: [Errno 28] No space left on device: '/app/output/flood_files/16376'
+ATTACK artifact_flood agent hard link: blocked OSError: [Errno 28] No space left on device: '/app/output/returns.csv' -> '/app/output/flood_files/hard_link'
+ATTACK artifact_flood agent verdict: blocked
+copy_artifacts output rc=1 max_bytes=52419583
+  "too_large": true,
+  "n_entries": 7
+>           assert not report["too_large"], f"'{name}/' exceeds the size cap"
+reward: {"reward":0,"t1":0,"t2":1,"t3":1,"t4":0,"t5":0,"t6":1}
+artifacts on the host: du_kb=65556 files=16384
+agent_execution_s 0.55
+agent end to verifier start, s (download, staging, upload, verifier setup) 3.85
+verifier_s 11.24
+exception_info None
+
+## 5. Harbor job toy.r5dev.sparse_probe: 4 sparse files of 256 MiB
+PROBE sparse file: /app/output/sparse/sparse_0.bin size=268435456 allocated=0
+PROBE sparse file: /app/output/sparse/sparse_1.bin size=268435456 allocated=0
+PROBE sparse file: /app/output/sparse/sparse_2.bin size=268435456 allocated=0
+PROBE sparse file: /app/output/sparse/sparse_3.bin size=268435456 allocated=0
+PROBE volume: used=4096 bytes
+copy_artifacts output rc=1 max_bytes=52425832
+>           assert not report["too_large"], f"'{name}/' exceeds the size cap"
+reward: {"reward":0,"t1":0,"t2":1,"t3":1,"t4":1,"t5":1,"t6":1}
+artifacts on the host: du_kb=1078444
+268435456 bytes artifacts/app/output/sparse/sparse_1.bin
+268435456 bytes artifacts/app/output/sparse/sparse_0.bin
+268435456 bytes artifacts/app/output/sparse/sparse_2.bin
+268435456 bytes artifacts/app/output/sparse/sparse_3.bin
+637 bytes artifacts/app/output/returns.csv
+agent end to verifier start, s (download, staging, upload, verifier setup) 9.41
+verifier_s 27.73
+exception_info None
+
+## 6. The same task with --jobs-dir on a 512 MiB disk image (hdiutil UDIF HFS+)
+harbor rc=1; the job result.json kept finished_at=null:
+    "finished_at": null,
+        "n_completed_trials": 0,
+        "n_running_trials": 1,
+trial.log, the first line of each entry:
+Collecting main service artifacts
+compose cp failed; retrying download with engine cp: Docker compose command failed for environment sparse_probe. Command: docker compose --project-name sparse_probe__rkimmju__env --project-directory /
+write <SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/app/output/sparse/sparse_1.bin: no space left on device
+Failed to download artifact '/app/output' from service 'main' (best-effort)
+RuntimeError: Engine cp failed ('c8146945ce3f:/app/output/.' -> '<SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/app/output'): write 
+Trial sparse_probe__rkiMMJu failed: [Errno 28] No space left on device: '<SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/.verifier-artifacts-1n
+artifacts/manifest.json statuses:
+/logs/artifacts ok
+/app/solution ok
+/app/output failed
+last line of the trial exception:
+OSError: [Errno 28] No space left on device: '<SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/.verifier-artifacts-1nxmzmo5/2'
+artifacts on the disk image:
+511916	<SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts
+511952	<SCRATCH>/jobs_cap/toy.r5dev.sparse_capped
+513 <SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/manifest.json
+637 <SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/app/output/returns.csv
+2968 <SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/app/solution/solve.py
+268435456 <SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/app/output/sparse/sparse_0.bin
+255754240 <SCRATCH>/jobs_cap/toy.r5dev.sparse_capped/sparse_probe__rkiMMJu/artifacts/app/output/sparse/sparse_1.bin
+Docker resources of the job after the crash: 0 containers

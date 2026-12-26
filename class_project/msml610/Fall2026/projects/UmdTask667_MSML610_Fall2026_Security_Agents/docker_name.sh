@@ -8,5 +8,5 @@
 
 REPO_NAME=gpsaggese
 # The file should be all lower case.
-IMAGE_NAME=umd_project_UmdTask667_MSML610_Fall2026_Security_Agents
+IMAGE_NAME=umd_project_security_agents
 FULL_IMAGE_NAME=$REPO_NAME/$IMAGE_NAME

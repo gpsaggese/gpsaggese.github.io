@@ -30,8 +30,6 @@
 
 * Why Study Software History
 
-// From: book_AI_Software_Engineering/plan.history.md:104 '- **Patterns that repeat across every era**'
-
 - @Motivation@: AI coding tools change every few months, so a list of tools goes
   stale fast
   - The forces that shape each new tool are much older and more stable
@@ -77,8 +75,6 @@
 
 * Four Lenses for Each Era
 
-// From: book_AI_Software_Engineering/plan.history.md:104 '- **Patterns that repeat across every era**'
-
 - @Goal@: Compare eras along the same axes, not as a list of tools
 
 - @Components@
@@ -95,9 +91,6 @@
 # Before the Internet
 
 * Mainframes and Punch Cards
-
-// From: book_AI_Software_Engineering/plan.history.md:3 '- **Mainframes and punch cards (1950s–1970s)**'
-// From: book_AI_Software_Engineering/plan.history.md:8 '  - **The engineer's role:** something between a mathematician and a machine operator, very close to the hardware'
 
 ::: columns
 :::: {.column width=63%}
@@ -156,8 +149,6 @@ a printout (blue)
 
 * The Software Crisis
 
-// From: book_AI_Software_Engineering/plan.history.md:9 '  - **Big ideas:** the word "software engineering" itself (NATO conference, 1968) and the "software crisis"'
-
 ::: columns
 :::: {.column width=66%}
 
@@ -202,8 +193,6 @@ paths
 
 * Structured Programming
 
-// From: book_AI_Software_Engineering/plan.history.md:13 '    - Dijkstra's "GOTO considered harmful" pushed people toward structured control flow'
-
 - @Problem@: Unrestricted `GOTO` jumps produce "spaghetti code" whose control flow is
   hard to follow or verify
 
@@ -223,8 +212,6 @@ paths
     review
 
 * The Waterfall Model
-
-// From: book_AI_Software_Engineering/plan.history.md:14 '  - **Process:** waterfall, meaning requirements → design → build → test → maintain'
 
 ::: columns
 :::: {.column width=50%}
@@ -282,8 +269,6 @@ and build (teal) and test (sage) to maintenance (blue), with Royce's feedback ed
 
 * The Cost-of-Change Argument
 
-// From: book_AI_Software_Engineering/plan.history.md:16 '    - The thinking was that a change late in the project cost far more than one early on, so plan everything'
-
 ::: columns
 :::: {.column width=58%}
 
@@ -325,8 +310,6 @@ and build (teal) and test (sage) to maintenance (blue), with Royce's feedback ed
 
 * Object-Oriented Programming
 
-// From: book_AI_Software_Engineering/plan.history.md:17 '  - **Rise of OOP (1980s–90s):** C++, Smalltalk, then Java'
-
 - @Definition@: **Object-oriented programming** bundles data and the functions that
   act on it into _objects_ that interact through messages
   - Smalltalk (1970s), C++ (1985), then Java (1995)
@@ -346,8 +329,6 @@ and build (teal) and test (sage) to maintenance (blue), with Royce's feedback ed
 
 * Limits of Plan-Driven Development
 
-// From: book_AI_Software_Engineering/plan.history.md:19 '  - **What held people back:** coordinating big teams, and requirements that were out of date by the time the code shipped'
-
 - @Problem@: Plan-driven projects hit two walls
   1. Coordinating large teams costs more than writing the code
   2. Requirements go stale before the code ships
@@ -363,8 +344,6 @@ and build (teal) and test (sage) to maintenance (blue), with Royce's feedback ed
   typing
 
 * No Silver Bullet
-
-// From: book_AI_Software_Engineering/plan.history.md:109 '  - **The constant:** working out what to build and confirming it's right stays the hard part'
 
 ::: columns
 :::: {.column width=60%}
@@ -425,9 +404,6 @@ complexity (blue), not essential complexity (orange)
 
 * The Internet Changes Distribution
 
-// From: book_AI_Software_Engineering/plan.history.md:21 '- **The internet and open source (mid-1990s–2000s)**'
-// From: book_AI_Software_Engineering/plan.history.md:26 '  - **Scripting languages spread:** Perl, PHP, Python, Ruby'
-
 - @Comparison@: How software reaches users
   - _Before_: Shrink-wrapped boxes, one release every year or two
   - _After_: Downloads, then web apps updated for every user at once
@@ -443,8 +419,6 @@ complexity (blue), not essential complexity (orange)
   - They made Python the default language of data science
 
 * Open Source and the Bazaar
-
-// From: book_AI_Software_Engineering/plan.history.md:23 '  - **Open source took off:** Linux, Apache, GNU, and later GitHub (2008)'
 
 - @Definition@: **Open source** software ships with its source code and a license
   that lets anyone read, change, and redistribute it
@@ -462,8 +436,6 @@ complexity (blue), not essential complexity (orange)
   - The skill shifts from writing code to choosing and connecting components
 
 * Version Control: CVS to Git
-
-// From: book_AI_Software_Engineering/plan.history.md:25 '  - **Version control matured:** CVS → SVN → Git'
 
 ::: columns
 :::: {.column width=62%}
@@ -513,8 +485,6 @@ GitHub pull requests (blue)
 :::
 
 * The Agile Manifesto
-
-// From: book_AI_Software_Engineering/plan.history.md:30 '  - **Agile Manifesto (2001):** people over process, working software over documentation, responding to change over following a plan'
 
 ::: columns
 :::: {.column width=62%}
@@ -567,8 +537,6 @@ label=fig:agile-loop caption=One agile iteration: Plan (orange), build (teal), t
 
 * Agile Practices
 
-// From: book_AI_Software_Engineering/plan.history.md:31 '  - **Practices:** Scrum, XP, Kanban'
-
 ::: columns
 :::: {.column width=54%}
 
@@ -607,9 +575,6 @@ label=fig:agile-loop caption=One agile iteration: Plan (orange), build (teal), t
 
 * Agile in Practice
 
-// From: book_AI_Software_Engineering/plan.history.md:34 '  - **What changed:** short feedback loops took the place of long plans'
-// From: book_AI_Software_Engineering/plan.history.md:36 '  - **Downsides:** "cargo-cult agile," ritual without the substance, and agile turned into a certification industry'
-
 - @Fact@: Short feedback loops replaced long plans
   - The customer sees progress every couple of weeks, not once a year
 
@@ -628,9 +593,6 @@ label=fig:agile-loop caption=One agile iteration: Plan (orange), build (teal), t
 
 * Stack Overflow and Search
 
-// From: book_AI_Software_Engineering/plan.history.md:38 '- **The Stack Overflow and Google era (around 2008–2020)**'
-// From: book_AI_Software_Engineering/plan.history.md:43 '  - **This is the first form of "AI-free outsourced thinking":** the crowd answered your question'
-
 - @Characteristics@: Search the error message, find an answer, paste it in
   - Stack Overflow launched in 2008
   - Knowing _where to look_ matters more than memorizing APIs
@@ -647,8 +609,6 @@ label=fig:agile-loop caption=One agile iteration: Plan (orange), build (teal), t
     ChatGPT (del Rio-Chanona et al., 2024)
 
 * Abstraction Piles Up
-
-// From: book_AI_Software_Engineering/plan.history.md:41 '  - **Abstraction kept piling up:** frameworks (Rails, Django, React) and package managers (npm, pip)'
 
 ::: columns
 :::: {.column width=62%}
@@ -706,8 +666,6 @@ tree disappears
 
 * Infrastructure as Code
 
-// From: book_AI_Software_Engineering/plan.history.md:46 '  - **Infrastructure became code:** AWS, Terraform, Docker, Kubernetes'
-
 - @Definition@: **Infrastructure as code** describes servers, networks, and
   deployments in versioned text files instead of manual setup
 
@@ -724,9 +682,6 @@ tree disappears
   - Infrastructure as code made operations reachable for coding agents
 
 * DevOps and Continuous Delivery
-
-// From: book_AI_Software_Engineering/plan.history.md:47 '  - **DevOps:** "you build it, you run it"; the wall between developers and operations came down'
-// From: book_AI_Software_Engineering/plan.history.md:52 '  - **The engineer's role:** broadened to cover infrastructure, security and operations ("full-stack" plus "shift left")'
 
 ::: columns
 :::: {.column width=62%}
@@ -782,8 +737,6 @@ deploy (blue), and monitor (cyan)
 :::
 
 * Microservices and Conway's Law
-
-// From: book_AI_Software_Engineering/plan.history.md:50 '  - **Microservices:** systems got split into independently deployable services'
 
 ::: columns
 :::: {.column width=58%}
@@ -850,8 +803,6 @@ mirror how the teams talk
 
 * AI Autocomplete
 
-// From: book_AI_Software_Engineering/plan.history.md:54 '- **AI autocomplete (around 2021–2023)**'
-
 - @Definition@: **AI autocomplete** suggests the next line, or a whole function,
   inline from the code around the cursor and its comments
 
@@ -869,8 +820,6 @@ mirror how the teams talk
   types
 
 * Comments Become Prompts
-
-// From: book_AI_Software_Engineering/plan.history.md:59 '    - Writing a good comment in effect became a way to prompt the model'
 
 ::: columns
 :::: {.column width=50%}
@@ -906,8 +855,6 @@ mirror how the teams talk
 
 * Limits of Autocomplete
 
-// From: book_AI_Software_Engineering/plan.history.md:60 '  - **Limits:** it only saw a small slice of the code, it would confidently make up APIs, and it gave no help with design'
-
 - @Limitations@
   1. _Small context_: Sees the current file and a few neighbors, not the codebase
   2. _Confident hallucination_: Invents functions and APIs that do not exist
@@ -921,8 +868,6 @@ mirror how the teams talk
   - It shrinks accidental complexity and leaves essential complexity alone
 
 * Chat Assistants
-
-// From: book_AI_Software_Engineering/plan.history.md:62 '- **Chat assistants and copy-paste (around 2022–2024)**'
 
 - @Definition@: A **chat assistant** turns a natural-language description into code
   inside a conversation
@@ -939,8 +884,6 @@ mirror how the teams talk
   - But it sees only what the human pastes
 
 * The Human as Copy-Paste Bus
-
-// From: book_AI_Software_Engineering/plan.history.md:67 '  - **Downsides:** losing context between chat and IDE, and lots of manual integration work'
 
 ::: columns
 :::: {.column width=58%}
@@ -994,8 +937,6 @@ chat (teal) and the IDE (coral)
 # Vibe Coding and Agentic Engineering
 
 * Vibe Coding
-
-// From: book_AI_Software_Engineering/plan.history.md:69 '- **Vibe coding (2025)**'
 
 ::: columns
 :::: {.column width=60%}
@@ -1054,9 +995,6 @@ it (rose), and skip reading the code (gray)
 
 * Where Vibe Coding Works and Fails
 
-// From: book_AI_Software_Engineering/plan.history.md:73 '  - **What changed:** people who aren't programmers can ship working prototypes'
-// From: book_AI_Software_Engineering/plan.history.md:75 '  - **Downsides:** unreviewed code, security holes, technical debt nobody understands'
-
 - @Pros@
   - People who are not programmers ship working prototypes
   - Idea to demo in minutes, so prototypes become very cheap
@@ -1071,9 +1009,6 @@ it (rose), and skip reading the code (gray)
   - A vibe-coded feature pipeline that feeds a production model is not
 
 * Agentic Engineering
-
-// From: book_AI_Software_Engineering/plan.history.md:78 '- **Agentic engineering (2025–present)**'
-// From: book_AI_Software_Engineering/plan.history.md:79 '  - **Tools:** coding agents that work in the terminal or the cloud (Claude Code, Codex, Devin, Copilot agent mode, and others)'
 
 ::: columns
 :::: {.column width=63%}
@@ -1130,8 +1065,6 @@ label=fig:agentic-loop caption=The agent loop: Plan (teal), act (coral), observe
 
 * From Writing Code to Specifying It
 
-// From: book_AI_Software_Engineering/plan.history.md:83 '    - **From writing code to specifying it:** clear specs, acceptance criteria, and context files (CLAUDE.md, AGENTS.md)'
-
 ::: columns
 :::: {.column width=55%}
 
@@ -1165,9 +1098,6 @@ label=fig:agentic-loop caption=The agent loop: Plan (teal), act (coral), observe
 :::
 
 * From Typing to Reviewing and Orchestrating
-
-// From: book_AI_Software_Engineering/plan.history.md:84 '    - **From typing to reviewing:** reading diffs and judging correctness, architecture and risk'
-// From: book_AI_Software_Engineering/plan.history.md:85 '    - **From doing the work to orchestrating it:** running several agents in parallel and breaking work into tasks agents can handle'
 
 ::: columns
 :::: {.column width=58%}
@@ -1231,8 +1161,6 @@ label=fig:orchestrate caption=The engineer (rose) writes specs (orange), runs ag
 
 * New Practices for Agentic Engineering
 
-// From: book_AI_Software_Engineering/plan.history.md:86 '  - **New practices:**'
-
 ```{=typst}
 #text(size: 0.85em)[#styled-table(
   headers: ("Practice", "What it means", "Why agents need it"),
@@ -1258,9 +1186,6 @@ label=fig:orchestrate caption=The engineer (rose) writes specs (orange), runs ag
 
 * Open Questions: Skills and Accountability
 
-// From: book_AI_Software_Engineering/plan.history.md:92 '    - How juniors learn when they no longer write the boilerplate that used to teach them'
-// From: book_AI_Software_Engineering/plan.history.md:94 '    - Who's accountable when an agent ships a bug'
-
 - @Question@: How do juniors learn when agents write the boilerplate that used to
   teach them?
   - Debugging and writing code built intuition that reviewing may not replace
@@ -1273,9 +1198,6 @@ label=fig:orchestrate caption=The engineer (rose) writes specs (orange), runs ag
   - Common practice: The engineer who merges a change owns it
 
 * Open Questions: Review and Demand
-
-// From: book_AI_Software_Engineering/plan.history.md:93 '    - Review becoming the bottleneck: code gets generated faster than people can understand it'
-// From: book_AI_Software_Engineering/plan.history.md:95 '    - Whether the cost of software heading toward zero creates far more software (Jevons paradox)'
 
 - @Question@: What happens when code is produced faster than people can understand
   it?
@@ -1293,8 +1215,6 @@ label=fig:orchestrate caption=The engineer (rose) writes specs (orange), runs ag
 # Patterns Across Eras
 
 * The Abstraction Level Keeps Rising
-
-// From: book_AI_Software_Engineering/plan.history.md:105 '  - **The level you work at keeps going up:** machine code → languages → frameworks → services → prompts → intent'
 
 ::: columns
 :::: {.column width=64%}
@@ -1348,8 +1268,6 @@ in teal
 
 * Feedback Loops Keep Shrinking
 
-// From: book_AI_Software_Engineering/plan.history.md:107 '  - **Feedback loops keep getting shorter:** days (batch jobs) → minutes (compiling) → seconds (live reload) → instant (agents iterating)'
-
 ::: columns
 :::: {.column width=50%}
 
@@ -1383,8 +1301,6 @@ in teal
 :::
 
 * The Bottleneck Keeps Moving
-
-// From: book_AI_Software_Engineering/plan.history.md:108 '  - **The bottleneck keeps moving:** hardware → coordination → shipping → writing code → *specifying and verifying*'
 
 ::: columns
 :::: {.column width=64%}
@@ -1434,8 +1350,6 @@ specifying and verifying (red)
 
 * What Might Come Next
 
-// From: book_AI_Software_Engineering/plan.history.md:97 '- **What might come next (speculative)**'
-
 - @Question@: If the patterns continue, what changes next?
   1. _Product and systems thinkers_: Taste, judgment, and domain knowledge matter
      more than syntax
@@ -1452,8 +1366,6 @@ specifying and verifying (red)
     software (4)
 
 * The Constant: Deciding What to Build
-
-// From: book_AI_Software_Engineering/plan.history.md:109 '  - **The constant:** working out what to build and confirming it's right stays the hard part'
 
 ::: columns
 :::: {.column width=60%}

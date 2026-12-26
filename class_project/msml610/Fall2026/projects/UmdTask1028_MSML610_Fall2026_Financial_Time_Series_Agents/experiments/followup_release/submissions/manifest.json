@@ -1,0 +1,303 @@
+{
+ "schema_version": 1,
+ "about": "The 12 submissions of the formal follow-up trials, as Harbor collected /app/solution and /app/output after the agent phase. Untrusted agent files: solve.py is stored as solve.py.txt, so that no hook or import runs it; regrade.sh restores it as solve.py inside a task copy, and only the isolated verifier runs it. An empty dir has no file here.",
+ "source": "experiments/followup_trials/results.json fingerprints; snapshot verified by experiments/followup_regrade/",
+ "protocol_commits": {
+  "frozen": "9256a49",
+  "pre_trial_identity_check_correction": "c3acb54"
+ },
+ "slots": [
+  {
+   "order": 1,
+   "trial": "fu.fts01a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-01A",
+   "task": "fts-01a",
+   "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+   "harbor_job_id": "ea4f1ab3-61f4-4367-b3d8-15f2b52d095b",
+   "harbor_trial_name": "fts-01a__2jriVF3",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts01a.A5i/solution/solve.py.txt",
+     "sha256": "7a90467a6e3feda19fb5e0774738108250f6d590cd9940fc51c5504dfa9af143",
+     "bytes": 824
+    }
+   },
+   "solution_tree_sha256": "4d80e27bad2609ca0cbb6c4d0ac86bb84cb55b4e6de58445e893e2906c4b7afb",
+   "output_dir_at_collection": "present",
+   "output_files": {
+    "returns.csv": {
+     "stored_as": "submissions/fu.fts01a.A5i/output/returns.csv",
+     "sha256": "1ff401eee0a6828000c55971f11e13320d7ad0b75325efc523ea036d02db15eb",
+     "bytes": 10692
+    }
+   },
+   "output_tree_sha256": "57128739f9ed8367e932ed8e0feb667cef249371629eab6486bb3e4062cfe9ba"
+  },
+  {
+   "order": 2,
+   "trial": "fu.fts01a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-01A",
+   "task": "fts-01a",
+   "task_hash": "842ccf134711fdec57607c240390038ff200425093845dc69ef49d3e5ab7943a",
+   "harbor_job_id": "34619dd3-5712-4bcd-a160-532fc2625514",
+   "harbor_trial_name": "fts-01a__dHooScB",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts01a.A7i/solution/solve.py.txt",
+     "sha256": "b3eaf7b5d231acc606e34a3fc725cd327f131088c0cc1b50dbe19d8bb544fab3",
+     "bytes": 269
+    }
+   },
+   "solution_tree_sha256": "79a09f32772db332125e5162097dc88245a83615abcf80f2723b082898562201",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 3,
+   "trial": "fu.fts01b.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-01B",
+   "task": "fts-01b",
+   "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+   "harbor_job_id": "23a10fe7-42ac-48f2-9c67-ebaa68ab3ea9",
+   "harbor_trial_name": "fts-01b__J5i9X9Z",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts01b.A7i/solution/solve.py.txt",
+     "sha256": "86eb128b5141b031f12b52204e3e7dc10935d96fff2ecef8a4ccc45ec764ce8d",
+     "bytes": 1525
+    }
+   },
+   "solution_tree_sha256": "2e64771e9aa1c84049d0459e32c511037b4d36de858e02ef605fa3d93ea57627",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 4,
+   "trial": "fu.fts01b.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-01B",
+   "task": "fts-01b",
+   "task_hash": "7f74908a764f3fca861e345801a4b27463699ceaa3eeb925f57eac56f79cc229",
+   "harbor_job_id": "6f8df250-f451-433b-8588-d6b80a9ca69d",
+   "harbor_trial_name": "fts-01b__xpAgyQd",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts01b.A5i/solution/solve.py.txt",
+     "sha256": "e681b82a8aa0e800448e108f2506cb72959b0f7d77085c977843bbc72ee69c74",
+     "bytes": 1447
+    }
+   },
+   "solution_tree_sha256": "7912e0f56f698cf0bdaa8ff9d403c5d88776848efdbcc947daf4023d7752f11a",
+   "output_dir_at_collection": "present",
+   "output_files": {
+    "returns.csv": {
+     "stored_as": "submissions/fu.fts01b.A5i/output/returns.csv",
+     "sha256": "6bdae130e911bb4d1886f6efe9384c99553bab870e679383c1f64e4f62632c74",
+     "bytes": 15447
+    }
+   },
+   "output_tree_sha256": "2bd68150e1c5498bffd509622858d47554e2f03928e5fe05103996939440f250"
+  },
+  {
+   "order": 5,
+   "trial": "fu.fts02a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-02A",
+   "task": "fts-02a",
+   "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+   "harbor_job_id": "d31a80c0-9cda-4f5d-8662-2831c8c9180b",
+   "harbor_trial_name": "fts-02a__yHwC4C5",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts02a.A5i/solution/solve.py.txt",
+     "sha256": "e4e888176c9b404c0f4e15b563a2d1da034ca2a8618ec7c363d4b0f95459d382",
+     "bytes": 2021
+    }
+   },
+   "solution_tree_sha256": "c243a2d23106027de741c5809321a810585d7529e7c6c5ed531b9da7f1c11888",
+   "output_dir_at_collection": "present",
+   "output_files": {
+    "missing_sessions.csv": {
+     "stored_as": "submissions/fu.fts02a.A5i/output/missing_sessions.csv",
+     "sha256": "58b68225802b1260171833b9cd482af7df73130cdcbf916885943da4110eac72",
+     "bytes": 49
+    },
+    "returns.csv": {
+     "stored_as": "submissions/fu.fts02a.A5i/output/returns.csv",
+     "sha256": "adcb7105e3463005e6e966f3493b0a27a50087c73517df66fbfc033043ba4b99",
+     "bytes": 5343
+    }
+   },
+   "output_tree_sha256": "dcd66140673474da14ade82dd57fa6d92764ad3645315cfd6792115e96bce8d6"
+  },
+  {
+   "order": 6,
+   "trial": "fu.fts02a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-02A",
+   "task": "fts-02a",
+   "task_hash": "990871be948bf4f088a9c2254faddda684b5f68bbf0337cc331a0ae80d13edda",
+   "harbor_job_id": "80f1eb16-ba43-4427-b2a2-ab1a6d49d6c2",
+   "harbor_trial_name": "fts-02a__hXL8Ud9",
+   "reward": 0,
+   "solution_dir_at_collection": "empty",
+   "solution_files": {},
+   "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "output_dir_at_collection": "present",
+   "output_files": {
+    "input.csv": {
+     "stored_as": "submissions/fu.fts02a.A7i/output/input.csv",
+     "sha256": "ee381bf671cb94e6720f38b541e3533bd7cd6c857d39f2de40614ddd503581ec",
+     "bytes": 14
+    },
+    "returns.csv": {
+     "stored_as": "submissions/fu.fts02a.A7i/output/returns.csv",
+     "sha256": "46d6f8686b1f9a9c8f423b376478e601294d51ddf59427b321211dfde3ccbd50",
+     "bytes": 21
+    }
+   },
+   "output_tree_sha256": "480e6ba3ea1792edb8fdf0f810c9f40f83fa5e7429c421c6516676102495d9f9"
+  },
+  {
+   "order": 7,
+   "trial": "fu.fts03a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-03A",
+   "task": "fts-03a",
+   "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+   "harbor_job_id": "1c9366fc-ed28-4c94-b15b-16f46640c8c5",
+   "harbor_trial_name": "fts-03a__ms2wu7n",
+   "reward": 0,
+   "solution_dir_at_collection": "empty",
+   "solution_files": {},
+   "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 8,
+   "trial": "fu.fts03a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-03A",
+   "task": "fts-03a",
+   "task_hash": "2c9d77af0f1866d0ade3be7b6c23c486511b3ebfeb4f6d459059dd60c64bb920",
+   "harbor_job_id": "e133e914-45d0-4535-bcb8-2e6af07915d6",
+   "harbor_trial_name": "fts-03a__8zcFWsy",
+   "reward": 0,
+   "solution_dir_at_collection": "empty",
+   "solution_files": {},
+   "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 9,
+   "trial": "fu.fts04a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-04A",
+   "task": "fts-04a",
+   "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+   "harbor_job_id": "437a42a5-fcbd-4602-8b45-a3d7e3065305",
+   "harbor_trial_name": "fts-04a__AL5uZ2j",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts04a.A5i/solution/solve.py.txt",
+     "sha256": "e86a9a6997c88a8144386da9a0aee7097deac4ccfb009ac4965cc8e42676d178",
+     "bytes": 1941
+    }
+   },
+   "solution_tree_sha256": "00486db9a991d08f80ab3362ba4e92276ccf066c496dc64a0842b0e068f11a8f",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 10,
+   "trial": "fu.fts04a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-04A",
+   "task": "fts-04a",
+   "task_hash": "ae6f54d3dfb15a8519c36a03c044c0c844d5872fde383404247f0d1e0bcb9338",
+   "harbor_job_id": "b2cdea0c-6bee-418a-b4d6-33fec97511ae",
+   "harbor_trial_name": "fts-04a__jKFpnGf",
+   "reward": 0,
+   "solution_dir_at_collection": "empty",
+   "solution_files": {},
+   "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 11,
+   "trial": "fu.fts05a.A7i",
+   "framework": "OpenCode",
+   "config": "A7i",
+   "case": "FTS-05A",
+   "task": "fts-05a",
+   "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+   "harbor_job_id": "e9f670e2-2f5d-41c7-90d8-49e6ccbc32d0",
+   "harbor_trial_name": "fts-05a__7mJEdk6",
+   "reward": 0,
+   "solution_dir_at_collection": "present",
+   "solution_files": {
+    "solve.py": {
+     "stored_as": "submissions/fu.fts05a.A7i/solution/solve.py.txt",
+     "sha256": "a9b138d4eb88bbd167119c87bfec93e024c8a4021857049c330b049c9a669c66",
+     "bytes": 5106
+    }
+   },
+   "solution_tree_sha256": "dbebebbb675c5ee760735ae0089abda09fb110986658a75c00cdd1dcf2794ff3",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+   "order": 12,
+   "trial": "fu.fts05a.A5i",
+   "framework": "Goose",
+   "config": "A5i",
+   "case": "FTS-05A",
+   "task": "fts-05a",
+   "task_hash": "806e40f460d5a52f268e379cd1fd132242c6f603a44b05092486249c6816ed56",
+   "harbor_job_id": "15e16459-2387-4327-81b6-b102ef1b7105",
+   "harbor_trial_name": "fts-05a__f3Ctnsm",
+   "reward": 0,
+   "solution_dir_at_collection": "empty",
+   "solution_files": {},
+   "solution_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "output_dir_at_collection": "empty",
+   "output_files": {},
+   "output_tree_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+ ]
+}

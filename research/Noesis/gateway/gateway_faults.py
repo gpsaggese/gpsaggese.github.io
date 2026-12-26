@@ -17,6 +17,7 @@ from typing import Dict, Optional, Tuple
 
 import helpers.hdbg as hdbg
 import helpers.hprint as hprint
+
 import research.Noesis.gateway.gateway_providers as rnogapro
 
 _LOG = logging.getLogger(__name__)
@@ -144,6 +145,7 @@ async def call_with_fault(
             prompt_tokens=None,
             completion_tokens=None,
             cost_usd=0.0,
+            cost_reported=False,
             latency_s=call.timeout_s,
             http_status=None,
             error="timeout (injected delay)",

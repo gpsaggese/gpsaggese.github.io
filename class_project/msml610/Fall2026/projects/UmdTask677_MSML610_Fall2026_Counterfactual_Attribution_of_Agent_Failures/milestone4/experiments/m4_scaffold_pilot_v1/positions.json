@@ -1,0 +1,65 @@
+{
+  "schema": "caaf.m4.chess_positions/1",
+  "material": "KRvK",
+  "rule": "caaf_chess.start_positions(seed=seed_base + bin index) per dtz bin, White to move, slack 8 half-moves; skipping every position M1 drew (5 per bin, seeds 677-681), every FEN in data/tasks.json and every position of the excluded files, by piece placement",
+  "dtz_bins": [
+    3,
+    5,
+    7,
+    11,
+    15
+  ],
+  "slack_plies": 8,
+  "n_per_bin": 1,
+  "seed_base": 4677,
+  "excluded_from": [
+    "data/tasks.json (and M1's generator)"
+  ],
+  "excluded_placements": 25,
+  "tablebase_sha256": {
+    "KRvK.rtbw": "386fbde73308e49a4207836922c68b30b664e83c5a37f7fa37305a15cd16f2f1",
+    "KRvK.rtbz": "cab59f42e75c2a25da3939231850a79fa838593fff5c28d7772da92062ed965a"
+  },
+  "positions": [
+    {
+      "id": "m4a-m2-1",
+      "fen": "8/8/2R5/8/k7/2K5/8/8 w - - 89 1",
+      "dtz": 3,
+      "slack_plies": 8,
+      "seed": 4677,
+      "moves_left": 6
+    },
+    {
+      "id": "m4a-m3-1",
+      "fen": "8/8/8/8/8/3R4/4K3/6k1 w - - 87 1",
+      "dtz": 5,
+      "slack_plies": 8,
+      "seed": 4678,
+      "moves_left": 7
+    },
+    {
+      "id": "m4a-m4-1",
+      "fen": "8/8/8/R7/7K/8/7k/8 w - - 85 1",
+      "dtz": 7,
+      "slack_plies": 8,
+      "seed": 4679,
+      "moves_left": 8
+    },
+    {
+      "id": "m4a-m6-1",
+      "fen": "8/8/5K2/6R1/8/7k/8/8 w - - 81 1",
+      "dtz": 11,
+      "slack_plies": 8,
+      "seed": 4680,
+      "moves_left": 10
+    },
+    {
+      "id": "m4a-m8-1",
+      "fen": "7k/8/8/8/8/8/2K5/R7 w - - 77 1",
+      "dtz": 15,
+      "slack_plies": 8,
+      "seed": 4681,
+      "moves_left": 12
+    }
+  ]
+}
