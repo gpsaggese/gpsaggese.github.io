@@ -47,6 +47,7 @@ placeholder is committed until the reviewed paid run is executed.
 | `run_market_supply_demo.how_to_guide.md` | Commands that show OpenRouter prices becoming asks and clearing against a bid            | Demo       |
 | `marketing_plan.md`                      | Bootstrapping supply and demand liquidity                                                | Plans      |
 | `spec.PR_S13.md`                         | Implementation spec: standalone monitoring and model-nerfing detection                   | Specs      |
+| `research.measure_of_computation.md`     | How to compare $10 of inference across models, with sources and a first result           | Research   |
 | `research.model_quality.md`              | Open research questions and candidate model-quality monitoring experiments               | Research   |
 | `dev_notes.md`                           | Build and OpenAPI-generation notes                                                       | Notes      |
 | `gp_todos.md`                            | Open TODOs                                                                               | Notes      |

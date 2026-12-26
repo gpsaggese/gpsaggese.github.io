@@ -16,6 +16,7 @@
 | `experiment_prompt_tokens.py` | Measure the prompt tokens each seed seller bills per character (#720) |
 | `demo_supply_asks.py`     | Show OpenRouter prices becoming one ask per seller and clearing against a bid (`PR_S9`) |
 | `demo_credit_ledger.py`   | Show the free credit ledger gating bids and charging cleared contracts (`PR_P4`) |
+| `aa_tasks_per_budget.py`  | Rank models by quality-adjusted tasks per $10 from Artificial Analysis data (#1254) |
 
 ## Description of Executables
 
@@ -67,6 +68,10 @@
 - Credit ledger demo over an in-process app (no key, no network):
   ```bash
   > research/Noesis/scripts/demo_credit_ledger.py
+  ```
+- Models ranked by tasks per $10 (needs a free `AA_API_KEY`, no spend):
+  ```bash
+  > research/Noesis/scripts/aa_tasks_per_budget.py --fetch
   ```
 - Full checker replay demo (no key, database, network, or spend):
   ```bash
