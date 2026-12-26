@@ -31,6 +31,7 @@ import json
 import logging
 import os
 import random
+import re
 import shutil
 import urllib.request
 from typing import Dict, List, Optional, Set, Tuple
@@ -119,6 +120,24 @@ def _last_line(text: Optional[str]) -> str:
     return lines[-1][:200] if lines else ""
 
 
+def write_trace(runs_file: str, row: Dict, trace: List[Dict[str, str]]) -> str:
+    """
+    Write the steps of one run to `traces/<agent>/<benchmark>/<task_id>.json`.
+
+    The traces sit next to the runs file and are kept out of it, so the runs
+    file stays small. A rerun of the task overwrites its trace.
+
+    :return: the trace path, relative to the runs file's directory
+    """
+    task_id = re.sub(r"[^A-Za-z0-9._-]", "_", str(row["task_id"]))
+    rel = os.path.join("traces", row["agent"], row["benchmark"], f"{task_id}.json")
+    path = os.path.join(os.path.dirname(runs_file), rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(trace, f, indent=1)
+    return rel
+
+
 def run(
     agents: List[str],
     benchmarks: List[str],
@@ -158,13 +177,17 @@ def run(
                 workdir = make_workdir(task, work_root, agent_name)
                 res = agent.timed_answer(task, workdir)
                 score = radsbben.score(task, res.answer) if res.error is None else 0.0
+                fields = dataclasses.asdict(res)
+                trace = fields.pop("trace")
                 row = {
                     "agent": agent_name,
                     "benchmark": bench,
                     "task_id": task.task_id,
                     "score": score,
-                    **dataclasses.asdict(res),
+                    **fields,
                 }
+                if trace:
+                    row["trace_file"] = write_trace(runs_file, row, trace)
                 with open(runs_file, "a", encoding="utf-8") as f:
                     f.write(json.dumps(row, default=str) + "\n")
                 n_new += 1
