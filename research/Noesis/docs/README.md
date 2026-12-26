@@ -44,6 +44,7 @@ placeholder is committed until the reviewed paid run is executed.
 | `run_contract_monitoring_demo.how_to_guide.md` | Reproducible offline demo of probe-to-verdict contract monitoring                    | Demo       |
 | `run_model_drift_capability_experiment.how_to_guide.md` | Reproduce the offline model capability-drift experiment                   | Research   |
 | `run_model_qos_demo.how_to_guide.md`     | Commands that demonstrate canary calibration, probing, grading, and evidence persistence | Demo       |
+| `run_live_market_demo.how_to_guide.md`   | Presenter runbook: a trade, a slow seller, and its removal from the live market page     | Demo       |
 | `run_market_supply_demo.how_to_guide.md` | Commands that show OpenRouter prices becoming asks and clearing against a bid            | Demo       |
 | `marketing_plan.md`                      | Bootstrapping supply and demand liquidity                                                | Plans      |
 | `spec.PR_S13.md`                         | Implementation spec: standalone monitoring and model-nerfing detection                   | Specs      |

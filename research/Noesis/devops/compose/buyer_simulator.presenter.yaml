@@ -1,0 +1,42 @@
+# Four-minute workload for docs/run_live_market_demo.how_to_guide.md.
+# Scripted Groq and Together providers: no paid calls. Assumes 60 s contract windows.
+duration_seconds: 240
+bid_interval_seconds: 15
+poll_interval_seconds: 0.5
+request_interval_seconds: 0.1
+# Below the default pilot limit of 1000 requests per buyer.
+max_buyer_calls: 900
+max_concurrency: 16
+seed: 42
+buyers:
+  - account_id: buyer_1
+    key_env: NOESIS_BUYER_1_KEY
+    min_tasks: 50
+    max_tasks: 50
+    min_price: 0.01
+    max_price: 0.02
+    l_max: 1
+    r_min: 0.9
+asks:
+  - seller_id: groq
+    n_tasks: 3000
+    c_level: standard
+    l_typical: 0.5
+    r_typical: 0.95
+    p_min: 0.005
+  # Dearer than Groq, so it wins orders only while Groq is blocked.
+  - seller_id: together
+    n_tasks: 3000
+    c_level: standard
+    l_typical: 0.5
+    r_typical: 0.95
+    p_min: 0.008
+prompts:
+  - Explain why the sky appears blue in two sentences.
+  - Summarize the benefits of using a database index.
+# Scripted answers take 0.3 s, so 1.2 s more breaks the 1 s promise.
+faults:
+  - seller_id: groq
+    start_seconds: 60
+    duration_seconds: 90
+    extra_latency_s: 1.2

@@ -10,9 +10,11 @@ import httpx
 
 import helpers.hunit_test as hunitest
 
+import research.Noesis.common.noesis_settings as rnonoset
 import research.Noesis.common.test.noesis_test_utils as db
 import research.Noesis.gateway.gateway_app as rnogaapp
 import research.Noesis.gateway.test.gateway_test_utils as gateway
+import research.Noesis.noesis_platform.auction_service as rnnpauser
 
 _BID = {
     "n_tasks": 7,
@@ -150,5 +152,70 @@ class TestOrderApi(hunitest.TestCase):
             self.assertEqual(models.status_code, 404)
             rows = await db.fetch_all(pool, "SELECT order_id FROM bids")
             self.assertEqual(rows, [(bid.json()["order_id"],)])
+
+        db.run_with_clean_db(self, check)
+
+    def test4(self) -> None:
+        """
+        Verify that demo orders move to the backup seller once Groq is blocked.
+        """
+
+        async def check(pool):
+            environ = {
+                "NOESIS_DATABASE_URL": db.TEST_DB_URL,
+                "NOESIS_BUYER_1_KEY": db.BUYER_KEY,
+                "NOESIS_OPERATOR_KEY": db.OPERATOR_KEY,
+            }
+            with umock.patch.dict(os.environ, environ):
+                demo = rnogaapp.build_demo_gateway()
+                async with (
+                    demo.router.lifespan_context(demo),
+                    httpx.AsyncClient(
+                        transport=httpx.ASGITransport(app=demo),
+                        base_url="http://test",
+                    ) as http,
+                ):
+                    # Groq is cheaper, so it wins while it is eligible.
+                    for ask in (
+                        dict(_ASK, n_tasks=100),
+                        dict(_ASK, n_tasks=100, seller_id="together", p_min=3),
+                    ):
+                        response = await http.post(
+                            "/asks", json=ask, headers=_OPERATOR
+                        )
+                        self.assertEqual(response.status_code, 201)
+                    served = []
+                    for _ in range(2):
+                        response = await http.post(
+                            "/bids", json=_BID, headers=_BUYER
+                        )
+                        self.assertEqual(response.status_code, 201)
+                        round_ids = await rnnpauser.clear_round(pool)
+                        rows = await db.fetch_all(
+                            pool,
+                            "SELECT contract_id, seller_id FROM contracts"
+                            " WHERE round_id = %s",
+                            round_ids[0],
+                        )
+                        ((contract_id, seller_id),) = rows
+                        response = await http.post(
+                            "/v1/chat/completions",
+                            json={
+                                "model": rnonoset.DEFAULT_MODEL_ID,
+                                "messages": [{"role": "user", "content": "Hi"}],
+                            },
+                            headers={
+                                **_BUYER,
+                                "X-Noesis-Contract": str(contract_id),
+                            },
+                        )
+                        served.append((seller_id, response.status_code))
+                        async with pool.connection() as conn:
+                            await conn.execute(
+                                "UPDATE sellers SET state = 'blocked',"
+                                " blocked_until_round = 1000"
+                                " WHERE seller_id = 'groq'"
+                            )
+            self.assertEqual(served, [("groq", 200), ("together", 200)])
 
         db.run_with_clean_db(self, check)
