@@ -382,6 +382,10 @@
   limits. Admission locks it, counts prior requests and holds the full per-call
   cap. The request-log transaction replaces the hold with the reported charge
   - A missing charge or interrupted call keeps its full hold
+  - A call that never reached a provider settles at $0 and still counts as a
+    request: OpenRouter was unreachable, or refused it with 401, 402, 404, 413,
+    422 or 429 with no sign of a provider (its name, code, or error type). Other
+    errors keep the hold, since they can follow a started generation
   - A charge above the per-call cap stops all further admission
   - Canaries count against the global limits only
   - The gateway sends OpenRouter a price ceiling: half the per-call cap covers
@@ -389,7 +393,8 @@
     overhead), half the completion maximum
   - Buyer text is not stored
 - **Why**: concurrent requests and restarts cannot overspend, and an unknown
-  charge is never treated as free
+  charge is never treated as free. Holding refused calls would let one wrong key
+  or price ceiling lock out every buyer at $0 spent
 - **Alternatives**:
   - Rely on the OpenRouter key's credit limit (D9): no per-buyer limit, and one
     student could use the whole budget. It remains the outer hard stop
