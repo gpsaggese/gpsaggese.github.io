@@ -161,6 +161,25 @@
   bid, so the tier would be empty or collusion-prone (`04-plan.md`, Risks)
 - **Status**: proposed
 
+### `D41` (Compare Models by Quality-Adjusted Tasks per $10)
+
+- **Decision**: compare different models by
+  `10 / cost_per_task * intelligence_index / 100`, from Artificial Analysis (AA)
+  Intelligence Index data; always report the index version and the date
+  - The buyer picks the minimum index; the script's default is 40, a judgment call
+  - The MVP keeps counting API tokens, since every seller serves one model (D20)
+  - The contract unit stays the capped completion (D19)
+- **Why**: on 2026-12-26, cheaper tokens were the worse value in 31% of the pairs
+  among 108 models (Index v5.1). Without a minimum, a model scoring 9 out of 100
+  ranks first
+- **Alternatives**: raw tokens (models use different amounts for the same job);
+  tokens weighted per model (needs weights that depend on the tasks); our own
+  benchmark (AA already publishes one)
+- **Consequences**: AA has no index for our two Llama models, and its free tier is for
+  internal use only, so per-model results stay out of this repo
+- **Details**: `research.measure_of_computation.md`, `scripts/aa_tasks_per_budget.py`
+- **Status**: proposed
+
 ### `D36` (Reject a Prompt Over the Cap, Estimated From Its Characters)
 
 - **Decision**: enforce D19's prompt limit by rejecting, not truncating
