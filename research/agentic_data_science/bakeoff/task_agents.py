@@ -26,7 +26,7 @@ import re
 import time
 import traceback
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Type
+from typing import Any, Dict, List, Optional, Tuple, Type
 
 import research.agentic_data_science.bakeoff.benchmarks as radsbben
 
@@ -80,6 +80,7 @@ Question:
 
 You can write and run Python code ({libraries}).
 Work only inside your working directory. {finish}
+{confidence}
 """
 
 # Libraries an agent's code can use; the prompt must not promise more.
@@ -100,6 +101,17 @@ FINISH_TERMINATE = (
 )
 FINISH_PLAIN = "Give your final answer in the format the question asks for."
 
+# Every agent also states how likely its answer is to be right, for calibration.
+# The line is removed from the answer before scoring.
+CONFIDENCE_NOTE = (
+    "After your final answer, add one more line in exactly this form:\n"
+    "CONFIDENCE: <a number from 0 to 100: your estimated probability that your "
+    "final answer will be accepted as correct under the benchmark's scoring rules>"
+)
+_CONFIDENCE_RE = re.compile(
+    r"\**\bCONFIDENCE\s*[:=]\s*\**\s*(\d{1,3}(?:\.\d+)?)\s*%?", re.IGNORECASE
+)
+
 
 @dataclass
 class TaskResult:
@@ -116,6 +128,8 @@ class TaskResult:
     :param model: model id the agent used
     :param trace: the agent's steps (code, tool calls, outputs, errors), for
         failure analysis; the runner writes it to its own file
+    :param confidence: the agent's stated probability (0-100) that its answer
+        is correct, or None if it gave none
     """
 
     answer: str = ""
@@ -128,6 +142,7 @@ class TaskResult:
     model: Optional[str] = None
     extra: Dict = field(default_factory=dict)
     trace: List[Dict[str, str]] = field(default_factory=list)
+    confidence: Optional[float] = None
 
 
 # Each trace field keeps its start and end, and a trace keeps its first and last
@@ -186,7 +201,8 @@ def build_prompt(
     files = [os.path.relpath(f, workdir) for f in workdir_files(workdir)]
     listing = "\n".join(f"- {f}" for f in files) or "- (none)"
     return _PROMPT.format(
-        files=listing, question=task.question, finish=finish, libraries=libraries
+        files=listing, question=task.question, finish=finish, libraries=libraries,
+        confidence=CONFIDENCE_NOTE,
     )
 
 
@@ -195,6 +211,22 @@ def workdir_files(workdir: str) -> List[str]:
     for dirpath, _, names in os.walk(workdir):
         out.extend(os.path.join(dirpath, n) for n in sorted(names))
     return sorted(out)
+
+
+def split_confidence(text: str) -> Tuple[str, Optional[float]]:
+    """
+    Take the last `CONFIDENCE: <n>` out of `text`.
+
+    E.g., "0.5\nCONFIDENCE: 80" -> ("0.5", 80.0). A value above 100 is capped.
+
+    :return: the text without the confidence, and the confidence (0-100) or None
+    """
+    matches = list(_CONFIDENCE_RE.finditer(text or ""))
+    if not matches:
+        return text, None
+    last = matches[-1]
+    rest = (text[: last.start()] + text[last.end():]).strip()
+    return rest, min(float(last.group(1)), 100.0)
 
 
 def extract_final_answer(text: str) -> str:
@@ -248,6 +280,12 @@ class TaskAgent(abc.ABC):
         except Exception:  # pylint: disable=broad-except
             res = TaskResult(error=traceback.format_exc(limit=5))
         res.runtime_s = round(time.perf_counter() - start, 2)
+        # The confidence is in the answer (tool-based agents) or only in the
+        # final message (agents that end with FINAL ANSWER).
+        res.answer, conf = split_confidence(res.answer)
+        if conf is None:
+            _, conf = split_confidence(res.raw)
+        res.confidence = conf
         return res
 
 

@@ -345,3 +345,69 @@ class Test_trace(hunitest.TestCase):
         with open(os.path.join(os.path.dirname(runs), row["trace_file"]), encoding="utf-8") as f:
             trace = json.load(f)
         self.assertEqual(trace[1]["error"], "ZeroDivisionError")
+
+
+# #############################################################################
+# Test_confidence
+# #############################################################################
+
+
+class _ConfidentAgent(radsbtaag.TaskAgent):
+    """
+    Return a fixed answer and final message.
+    """
+
+    name = "confident"
+
+    def __init__(self, answer: str, raw: str = "") -> None:
+        self.answer_text = answer
+        self.raw = raw
+
+    def answer(self, task, workdir):
+        return radsbtaag.TaskResult(answer=self.answer_text, raw=self.raw)
+
+
+class Test_confidence(hunitest.TestCase):
+    def test_split_confidence(self) -> None:
+        """
+        The last CONFIDENCE line is taken out; other uses of the word stay.
+        """
+        split = radsbtaag.split_confidence
+        self.assertEqual(split("0.5\nCONFIDENCE: 80"), ("0.5", 80.0))
+        self.assertEqual(split("@mean[2.1] CONFIDENCE: 65%"), ("@mean[2.1]", 65.0))
+        self.assertEqual(split("B\n**Confidence:** 90.5"), ("B", 90.5))
+        self.assertEqual(split("yes\nCONFIDENCE: 250"), ("yes", 100.0))
+        self.assertEqual(split("The 95% confidence interval is 1.2"),
+                         ("The 95% confidence interval is 1.2", None))
+        self.assertEqual(split(""), ("", None))
+
+    def test_prompt_asks_for_confidence(self) -> None:
+        prompt = radsbtaag.build_prompt(_task(), self.get_scratch_space())
+        self.assertIn("CONFIDENCE: <a number from 0 to 100", prompt)
+        self.assertIn("accepted as correct under the benchmark's scoring rules", prompt)
+
+    def test_timed_answer_reads_confidence(self) -> None:
+        """
+        A tool-based agent puts it in the answer, which is then scored without it;
+        an agent ending with FINAL ANSWER puts it only in its final message.
+        """
+        res = _ConfidentAgent("0.5\nCONFIDENCE: 70").timed_answer(_task(), "")
+        self.assertEqual(res.answer, "0.5")
+        self.assertEqual(res.confidence, 70.0)
+        self.assertEqual(radsbben.score(_task(gold="0.5"), res.answer), 1.0)
+        raw = "The rate is half.\nFINAL ANSWER: 0.5\nCONFIDENCE: 40"
+        res = _ConfidentAgent(radsbtaag.extract_final_answer(raw), raw).timed_answer(_task(), "")
+        self.assertEqual(res.answer, "0.5")
+        self.assertEqual(res.confidence, 40.0)
+        res = _ConfidentAgent("0.5").timed_answer(_task(), "")
+        self.assertIsNone(res.confidence)
+
+    def test_runner_records_confidence(self) -> None:
+        runs = os.path.join(self.get_scratch_space(), "runs.jsonl")
+        with umock.patch.object(
+            radsbtaag, "get_task_agent", return_value=_ConfidentAgent("0.5 CONFIDENCE: 85")
+        ), umock.patch.object(radsbben, "load_sample", return_value=[_task("1", "0.5")]):
+            radsbrube.run(["confident"], ["qrdata"], runs_file=runs)
+        with open(runs, encoding="utf-8") as f:
+            row = json.loads(f.readline())
+        self.assertEqual((row["answer"], row["confidence"], row["score"]), ("0.5", 85.0, 1.0))
