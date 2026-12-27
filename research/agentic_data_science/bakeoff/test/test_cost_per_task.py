@@ -77,6 +77,19 @@ class Test_cost_per_task(hunitest.TestCase):
         self.assertEqual(radsbrube.load_prices(prices_file), {"nvidia/nemo": (1e-6, 4e-6)})
 
 
+    def test_paid_openrouter_without_cost(self) -> None:
+        """
+        A paid OpenRouter run with no recorded cost is priced from its tokens.
+        """
+        prices_file = os.path.join(self.get_scratch_space(), "prices.json")
+        with open(prices_file, "w", encoding="utf-8") as f:
+            json.dump({"nvidia/nemo": [1e-6, 2e-6]}, f)
+        runs = self._write([self._row("1", 1.0, "openrouter/nvidia/nemo", 1000, 500)])
+        r = radsbrube.summarize(runs, prices_file)[0]
+        self.assertAlmostEqual(r["cost_per_task"], 0.002)
+        self.assertFalse(r["priced"])
+
+
 # #############################################################################
 # Test_drop_excluded
 # #############################################################################
