@@ -380,3 +380,101 @@ class TestOpenRouterProvider(hunitest.TestCase):
             actual = _call(lambda req, b=body: httpx.Response(200, json=b))
             self.assertEqual(actual.status, rnogapro.OK)
             self.assertEqual(actual.cost_reported, reported)
+
+    def test12(self) -> None:
+        """
+        Test that a call refused before any provider ran is known to be free.
+        """
+        body = {"error": {"message": "No endpoints found"}}
+        # Run test and check outputs.
+        for code in [401, 402, 404, 413, 422, 429]:
+            actual = _call(lambda req, c=code: httpx.Response(c, json=body))
+            self.assertEqual((actual.http_status, actual.cost_usd), (code, 0.0))
+            self.assertTrue(actual.cost_reported, code)
+        # The body OpenRouter returned for a price ceiling set too low, captured
+        # on 2026-12-26.
+        body = {
+            "error": {
+                "message": "No endpoints found that satisfy the max price for "
+                "this request",
+                "code": 404,
+                "metadata": {
+                    "routing_funnel": [
+                        {"step": "Initial Endpoints", "endpoint_count": 9}
+                    ],
+                    "failed_routing_step": "Filter by Max Price",
+                },
+            }
+        }
+        actual = _call(lambda req: httpx.Response(404, json=body))
+        self.assertTrue(actual.cost_reported)
+
+    def test13(self) -> None:
+        """
+        Test that the charge stays unknown if a provider may have run.
+        """
+        body = {"error": {"message": "x"}}
+        responses = [
+            # The provider failed, whatever the HTTP code.
+            httpx.Response(429, json=_PROVIDER_ERROR_BODY),
+            httpx.Response(404, json=_PROVIDER_ERROR_BODY),
+            # OpenRouter's documented error for an interrupted generation: it
+            # does not name the provider.
+            httpx.Response(
+                429,
+                json={
+                    "error": {
+                        "code": 429,
+                        "message": "Rate limit exceeded",
+                        "metadata": {
+                            "error_type": "rate_limit_exceeded",
+                            "provider_code": "rate_limited",
+                        },
+                    }
+                },
+            ),
+            httpx.Response(
+                402, json={"error": {"message": "x", "metadata": {"raw": "y"}}}
+            ),
+            httpx.Response(
+                404, json={"error": {"message": "x", "metadata": "flat"}}
+            ),
+            # These codes can also be returned after generation started.
+            httpx.Response(400, json=body),
+            httpx.Response(403, json=body),
+            httpx.Response(408, json=body),
+            httpx.Response(500, json=body),
+            httpx.Response(502, json=body),
+            httpx.Response(503, json=body),
+            # An error inside a 200.
+            httpx.Response(200, json={"error": {"code": 404, "message": "x"}}),
+            # Not OpenRouter's error format, e.g., from a proxy on the way.
+            httpx.Response(404, text="<html>not found</html>"),
+            httpx.Response(404, json={"error": "flat string"}),
+        ]
+        # Run test and check outputs.
+        for response in responses:
+            actual = _call(lambda req, r=response: r)
+            self.assertFalse(actual.cost_reported, response)
+
+    def test14(self) -> None:
+        """
+        Test that only a request that was never sent is known to be free.
+        """
+        # Run test and check outputs.
+        for error, free in [
+            (httpx.ConnectError, True),
+            (httpx.ConnectTimeout, True),
+            (httpx.ReadTimeout, False),
+            (httpx.WriteError, False),
+            (httpx.ReadError, False),
+            (httpx.RemoteProtocolError, False),
+        ]:
+
+            def _handler(
+                req: httpx.Request, error: Any = error
+            ) -> httpx.Response:
+                raise error("x", request=req)
+
+            actual = _call(_handler)
+            self.assertEqual(actual.cost_reported, free, error)
