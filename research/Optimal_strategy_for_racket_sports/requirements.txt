@@ -2,6 +2,7 @@ ipywidgets
 matplotlib
 numpy
 pandas
+pyyaml
 scipy
 seaborn
 tqdm

@@ -35,11 +35,15 @@ from tqdm.autonotebook import tqdm
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
 from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
     racket_params,
     racket_strategy_utils,
 )
 
 _LOG = logging.getLogger(__name__)
+
+# The parameters of `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -63,53 +67,12 @@ _SPORTS = {
 
 # Slider ranges of Cell 2.1 of the `racket_sports_01_shot_probability` notebook:
 # the corners are the slider ends.
-BALL_SPEED_MIN_MPS = 5.0
-V_P_MIN_MPS = 0.0
-V_P_MAX_MPS = 6.0
-_STD_DEFAULT_M = (0.5, 1.0)
-_SEED_DEFAULT = 1
-
-# Serve positions in the deuce box, per sport, on the 0.1 m grid of the
-# sliders; the ad side is the mirror (`x1 -> -x1`).
-# - x: wide is about 0.3 m inside the singles sideline, T about 0.3 m from the
-#   center service line, body is the middle of the box (the widget default)
-# - y: short is about 20% of the box depth past its near edge (the net in
-#   tennis, the kitchen line in pickleball), mid is the widget default, deep is
-#   about 0.3 m inside the service line (the baseline in pickleball)
-_SERVE_X = {
-    "Tennis": {"wide": -3.8, "body": -2.1, "T": -0.3},
-    "Pickleball": {"wide": -2.8, "body": -1.5, "T": -0.3},
-}
-_SERVE_Y = {
-    "Tennis": {"short": 1.3, "mid": 3.2, "deep": 6.1},
-    "Pickleball": {"short": 3.0, "mid": 4.4, "deep": 6.4},
-}
-_SERVE_NAMES = tuple(
-    f"{x_name}-{y_name}"
-    for x_name in ("wide", "body", "T")
-    for y_name in ("short", "mid", "deep")
-)
-
-# Settings of the serve maps: where `P(winner)` is not saturated at 1, so the
-# serve can matter.
-_SERVE_MAP_SETTINGS = {
-    "defaults": {},
-    "fast_p1": {"v_p": V_P_MAX_MPS},
-    "fast_p1_slow_ball": {
-        "v_p": V_P_MAX_MPS,
-        "ball_speed": BALL_SPEED_MIN_MPS,
-    },
-}
-
-# Reaction times of Part 3: none, and the 190 to 250 ms of simple visual
-# reaction time quoted in the paper (`woods2015reaction`).
-_T_R_VALUES = (0.0, 0.2, 0.25)
-# Ratios `r = v_p / v_b`: the widget's range, from `v_p` 1.5 m/s with the
-# fastest tennis ball (0.02) to `v_p` 6 m/s with a 5 m/s ball (1.2).
-_R_VALUES = (0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.2)
-# Player speeds with the same ratio: powers of 2 apart, so `v_b = v_p / r`
-# scales exactly in floating point.
-_V_P_VALUES = (1.5, 3.0, 6.0)
+BALL_SPEED_MIN_MPS = _CONFIG.notebook_01.ball_speed_min_mps
+V_P_MIN_MPS = _CONFIG.notebook_01.v_p_min_mps
+V_P_MAX_MPS = _CONFIG.notebook_01.v_p_max_mps
+# Two values are tied if they are within this many standard errors of their
+# difference, as for the best region.
+_TIE_N_SE = _CONFIG.map_defaults.best_region_n_se
 
 
 @dataclasses.dataclass(frozen=True)
@@ -135,7 +98,7 @@ class ExperimentConfig:
     sweep_step: int
     # Keep every `serve_map_step`-th point per axis of the 0.5 m serve grid.
     serve_map_step: int
-    # Settings of the serve maps, from `_SERVE_MAP_SETTINGS`.
+    # Settings of the serve maps, e.g., "fast_p1".
     serve_map_names: Tuple[str, ...]
     # Factors of the speed scaling check.
     ks: Tuple[float, ...]
@@ -145,38 +108,14 @@ class ExperimentConfig:
     r_values: Tuple[float, ...]
 
 
-_FULL_CONFIG = ExperimentConfig(
-    sports=tuple(_SPORTS),
-    grid_size=rosfrsnrs0spu.HEATMAP_GRID_SIZE,
-    n_samples=rosfrsnrs0spu.HEATMAP_N_SAMPLES,
-    sides=("deuce", "ad"),
-    serve_names=_SERVE_NAMES,
-    sweep_step=1,
-    serve_map_step=1,
-    serve_map_names=tuple(_SERVE_MAP_SETTINGS),
-    ks=(0.5, 2.0, 4.0),
-    n_random=500,
-    r_values=_R_VALUES,
-)
-# About 430 maps instead of about 1,230. A map costs about the same with 2,000
-# and 5,000 samples, so the time comes from the number of maps; the lower
-# `n_samples` gives an independent check of the full results.
-_REDUCED_CONFIG = dataclasses.replace(
-    _FULL_CONFIG,
-    n_samples=2000,
-    sides=("deuce",),
-    sweep_step=2,
-    serve_map_step=2,
-    serve_map_names=("fast_p1_slow_ball",),
-    ks=(2.0,),
-    n_random=30,
-    r_values=(0.03, 0.1, 0.3, 0.6, 1.2),
-)
-
-
 def get_experiment_config(run_full: bool) -> ExperimentConfig:
     """
     Get how much of each experiment to run.
+
+    The reduced runs have about 430 maps instead of about 1,230. A map costs
+    about the same with 2,000 and 5,000 samples, so the time comes from the
+    number of maps; the lower `n_samples` gives an independent check of the
+    full results.
 
     :param run_full: True for the full runs used in the paper, False for the
         reduced runs that take a few minutes
@@ -184,8 +123,97 @@ def get_experiment_config(run_full: bool) -> ExperimentConfig:
     """
     _LOG.debug(hprint.to_str("run_full"))
     hdbg.dassert_isinstance(run_full, bool, "run_full must be a bool")
-    config = _FULL_CONFIG if run_full else _REDUCED_CONFIG
+    run = _CONFIG.notebook_05.full if run_full else _CONFIG.notebook_05.reduced
+    config = ExperimentConfig(
+        grid_size=rosfrsnrs0spu.HEATMAP_GRID_SIZE, **dataclasses.asdict(run)
+    )
     return config
+
+
+# #############################################################################
+# MapConfig
+# #############################################################################
+
+
+@dataclasses.dataclass(frozen=True)
+class MapConfig:
+    """
+    Settings of one `P(winner)` map.
+
+    The fields have the names and the order of the settings string of Cell 2.1.
+    A sweep is a list of these, each built with `dataclasses.replace()`.
+    """
+
+    # "Tennis" or "Pickleball".
+    sport: str
+    # Side player 1 serves from, "deuce" or "ad".
+    side: str
+    # Where the serve lands, in meters.
+    x1: float
+    y1: float
+    # Spread of the return, in meters.
+    std_x2: float
+    std_y2: float
+    # Speed of the return, in m/s.
+    ball_speed: float
+    # Reaction time in seconds, and speed in m/s, of player 1.
+    t_r: float
+    v_p: float
+    # Seed of the samples.
+    seed: int
+    # Grid of the map, and samples per target.
+    n_x: int
+    n_y: int
+    n_samples: int
+
+    def __post_init__(self) -> None:
+        """
+        Validate the names; `compute_winner_heatmap()` checks the numbers.
+        """
+        hdbg.dassert_in(self.sport, _SPORTS, "Unknown sport")
+        hdbg.dassert_in(self.side, ("deuce", "ad"), "Unknown side")
+
+
+_MAP_SETTINGS = tuple(field.name for field in dataclasses.fields(MapConfig))
+
+
+def get_default_map_config(
+    sport_name: str,
+    *,
+    n_samples: int = rosfrsnrs0spu.HEATMAP_N_SAMPLES,
+) -> MapConfig:
+    """
+    Get the default settings of Cell 2.1 for a sport.
+
+    :param sport_name: "Tennis" or "Pickleball"
+    :param n_samples: Monte Carlo samples per target
+    :return: the settings, e.g., `MapConfig(sport="Tennis", side="deuce",
+        x1=-2.1, ..., n_samples=5000)`
+    """
+    _LOG.debug(hprint.to_str("sport_name n_samples"))
+    hdbg.dassert_in(sport_name, _SPORTS, "Unknown sport")
+    defaults = _CONFIG.map_defaults
+    x1, y1 = _CONFIG.get_sport(sport_name).serve.get_xy(
+        defaults.serve_name, defaults.side
+    )
+    n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE[sport_name]
+    player = racket_params.DEFAULT_PLAYER
+    map_config = MapConfig(
+        sport=sport_name,
+        side=defaults.side,
+        x1=x1,
+        y1=y1,
+        std_x2=defaults.std_x2_m,
+        std_y2=defaults.std_y2_m,
+        ball_speed=rosfrsnrs0spu.WINNER_BALL_SPEED_MPS[sport_name],
+        t_r=player.reaction_time_s,
+        v_p=player.move_speed_mps,
+        seed=defaults.seed,
+        n_x=n_x,
+        n_y=n_y,
+        n_samples=n_samples,
+    )
+    return map_config
 
 
 def get_default_settings(
@@ -194,7 +222,7 @@ def get_default_settings(
     n_samples: int = rosfrsnrs0spu.HEATMAP_N_SAMPLES,
 ) -> Dict[str, Any]:
     """
-    Get the default settings of Cell 2.1 for a sport.
+    Get `get_default_map_config()` as a dictionary that can change.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param n_samples: Monte Carlo samples per target
@@ -202,75 +230,56 @@ def get_default_settings(
         "Tennis", "side": "deuce", "x1": -2.1, ..., "n_samples": 5000}`
     """
     _LOG.debug(hprint.to_str("sport_name n_samples"))
-    hdbg.dassert_in(sport_name, _SPORTS, "Unknown sport")
-    n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE[sport_name]
-    player = racket_params.DEFAULT_PLAYER
-    settings = {
-        "sport": sport_name,
-        "side": "deuce",
-        "x1": _SERVE_X[sport_name]["body"],
-        "y1": _SERVE_Y[sport_name]["mid"],
-        "std_x2": _STD_DEFAULT_M[0],
-        "std_y2": _STD_DEFAULT_M[1],
-        "ball_speed": rosfrsnrs0spu.WINNER_BALL_SPEED_MPS[sport_name],
-        "t_r": player.reaction_time_s,
-        "v_p": player.move_speed_mps,
-        "seed": _SEED_DEFAULT,
-        "n_x": n_x,
-        "n_y": n_y,
-        "n_samples": n_samples,
-    }
+    settings = dataclasses.asdict(
+        get_default_map_config(sport_name, n_samples=n_samples)
+    )
     return settings
 
 
-def settings_to_string(settings: Dict[str, Any]) -> str:
+def settings_to_string(map_config: MapConfig) -> str:
     """
     Build the settings string of Cell 2.1 with the widget's own function.
 
-    :param settings: settings, e.g., from `get_default_settings()`
+    :param map_config: settings, e.g., from `get_default_map_config()`
     :return: e.g., "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5
         std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
         n_samples=5000"
     """
-    _LOG.debug(hprint.to_str("settings"))
-    hdbg.dassert_set_eq(
-        settings.keys(),
-        get_default_settings("Tennis").keys(),
-        "Unexpected settings",
-    )
+    _LOG.debug(hprint.to_str("map_config"))
     text: str = rosfrsnrs0spu.build_settings_string(
-        settings["sport"],
-        settings["side"],
-        (settings["x1"], settings["y1"]),
-        (settings["std_x2"], settings["std_y2"]),
-        settings["ball_speed"],
-        settings["t_r"],
-        settings["v_p"],
-        settings["seed"],
-        (settings["n_x"], settings["n_y"]),
-        settings["n_samples"],
+        map_config.sport,
+        map_config.side,
+        (map_config.x1, map_config.y1),
+        (map_config.std_x2, map_config.std_y2),
+        map_config.ball_speed,
+        map_config.t_r,
+        map_config.v_p,
+        map_config.seed,
+        (map_config.n_x, map_config.n_y),
+        map_config.n_samples,
     )
     return text
 
 
-def parse_settings_string(text: str) -> Dict[str, Any]:
+def parse_settings_string(text: str) -> MapConfig:
     """
     Parse a settings string of Cell 2.1 back into settings.
 
     :param text: e.g., "sport=Tennis side=deuce x1=-2.1 ... n_samples=5000"
-    :return: settings with floats and ints, the inverse of
-        `settings_to_string()`
+    :return: the settings, the inverse of `settings_to_string()`
     """
     _LOG.debug(hprint.to_str("text"))
     settings: Dict[str, Any] = dict(item.split("=", 1) for item in text.split())
+    hdbg.dassert_set_eq(settings.keys(), _MAP_SETTINGS, "Unexpected settings")
     for name in ("x1", "y1", "std_x2", "std_y2", "ball_speed", "t_r", "v_p"):
         settings[name] = float(settings[name])
     for name in ("seed", "n_x", "n_y", "n_samples"):
         settings[name] = int(settings[name])
+    map_config = MapConfig(**settings)
     # The string round trips exactly: `repr()` of each float reads back as the
-    # same float. It also checks the names of the settings.
-    hdbg.dassert_eq(settings_to_string(settings), text)
-    return settings
+    # same float.
+    hdbg.dassert_eq(settings_to_string(map_config), text)
+    return map_config
 
 
 # #############################################################################
@@ -278,51 +287,51 @@ def parse_settings_string(text: str) -> Dict[str, Any]:
 # #############################################################################
 
 
-def _compute_map(settings: Dict[str, Any]) -> pd.DataFrame:
+def _compute_map(map_config: MapConfig) -> pd.DataFrame:
     """
     Compute the winner heatmap of one set of settings.
 
-    :param settings: settings, e.g., from `get_default_settings()`
+    :param map_config: settings, e.g., from `get_default_map_config()`
     :return: the map of `compute_winner_heatmap()`
     """
-    _LOG.debug(hprint.to_str("settings"))
+    _LOG.debug(hprint.to_str("map_config"))
     heatmap = rosfrsnrs0spu.compute_winner_heatmap(
-        (settings["x1"], settings["y1"]),
-        (settings["std_x2"], settings["std_y2"]),
-        settings["ball_speed"],
-        settings["t_r"],
-        settings["v_p"],
-        _SPORTS[settings["sport"]].court,
-        settings["n_x"],
-        settings["n_y"],
-        settings["n_samples"],
-        settings["seed"],
+        (map_config.x1, map_config.y1),
+        (map_config.std_x2, map_config.std_y2),
+        map_config.ball_speed,
+        map_config.t_r,
+        map_config.v_p,
+        _SPORTS[map_config.sport].court,
+        map_config.n_x,
+        map_config.n_y,
+        map_config.n_samples,
+        map_config.seed,
     )
     return heatmap
 
 
-def _dassert_legal_serve(settings: Dict[str, Any]) -> None:
+def _dassert_legal_serve(map_config: MapConfig) -> None:
     """
-    Check that the serve of `settings` is in the legal box.
+    Check that the serve of `map_config` is in the legal box.
 
-    :param settings: settings, e.g., from `get_default_settings()`
+    :param map_config: settings, e.g., from `get_default_map_config()`
     """
     _, fault = rosfrsnrs0spu.check_serve(
-        settings["side"],
-        settings["x1"],
-        settings["y1"],
-        _SPORTS[settings["sport"]].court,
+        map_config.side,
+        map_config.x1,
+        map_config.y1,
+        _SPORTS[map_config.sport].court,
     )
-    hdbg.dassert_eq(fault, "", "The serve must be legal: %s", settings)
+    hdbg.dassert_eq(fault, "", "The serve must be legal: %s", map_config)
 
 
 def _summarize_map(
-    settings: Dict[str, Any], heatmap: pd.DataFrame
+    map_config: MapConfig, heatmap: pd.DataFrame
 ) -> Dict[str, Any]:
     """
     Summarize a map: its highest value, best target, and best region.
 
-    :param settings: settings of the map
+    :param map_config: settings of the map
     :param heatmap: the map, from `compute_winner_heatmap()`
     :return: the settings string, and:
         - `best_*`: the marked best target and its statistics
@@ -336,7 +345,7 @@ def _summarize_map(
     is_best = (heatmap["x_m"] == best["x_m"]) & (heatmap["y_m"] == best["y_m"])
     best_row = heatmap[is_best].iloc[0]
     summary = {
-        "settings": settings_to_string(settings),
+        "settings": settings_to_string(map_config),
         "best_x": best["x_m"],
         "best_y": best["y_m"],
         "best_p_winner": best["p_winner"],
@@ -354,20 +363,18 @@ def _summarize_map(
     return summary
 
 
-def compute_run(
-    settings: Dict[str, Any],
-) -> Tuple[Dict[str, Any], pd.DataFrame]:
+def compute_run(map_config: MapConfig) -> Tuple[Dict[str, Any], pd.DataFrame]:
     """
     Compute the map of one set of settings and summarize it.
 
-    :param settings: settings, e.g., from `get_default_settings()`, with a
+    :param map_config: settings, e.g., from `get_default_map_config()`, with a
         legal serve
     :return: the summary of `_summarize_map()`, and the map
     """
-    _LOG.debug(hprint.to_str("settings"))
-    _dassert_legal_serve(settings)
-    heatmap = _compute_map(settings)
-    summary = _summarize_map(settings, heatmap)
+    _LOG.debug(hprint.to_str("map_config"))
+    _dassert_legal_serve(map_config)
+    heatmap = _compute_map(map_config)
+    summary = _summarize_map(map_config, heatmap)
     return summary, heatmap
 
 
@@ -376,35 +383,66 @@ def _run_specs(specs: List[Dict[str, Any]], *, desc: str) -> pd.DataFrame:
     Run a list of specs.
 
     :param specs: the runs, each with `run_id`, `experiment`, `group`,
-        `serve_name`, `sweep_var`, and `settings`
+        `serve_name`, `sweep_var`, and `map_config`
     :param desc: label of the progress bar
     :return: one row per run: the spec, the settings, and the summary
     """
     _LOG.debug(hprint.to_str("len(specs) desc"))
     rows = []
     for spec in tqdm(specs, desc=desc):
-        summary, _ = compute_run(spec["settings"])
-        row = {name: value for name, value in spec.items() if name != "settings"}
-        row.update(spec["settings"])
+        summary, _ = compute_run(spec["map_config"])
+        row = {
+            name: value for name, value in spec.items() if name != "map_config"
+        }
+        row.update(dataclasses.asdict(spec["map_config"]))
         row.update(summary)
         rows.append(row)
     df = pd.DataFrame(rows)
     return df
 
 
-def _apply_config_to_settings(
-    settings: Dict[str, Any], config: ExperimentConfig
-) -> Dict[str, Any]:
+def _get_base_map_config(sport_name: str, config: ExperimentConfig) -> MapConfig:
     """
-    Set the grid and the samples of `config` in `settings`.
+    Get the default settings of a sport, with the grid and the samples of a run.
 
-    :param settings: settings, e.g., from `get_default_settings()`
+    :param sport_name: "Tennis" or "Pickleball"
     :param config: how much to run
-    :return: a new dictionary
+    :return: the settings
     """
-    n_x, n_y = config.grid_size[settings["sport"]]
-    new_settings = dict(settings, n_x=n_x, n_y=n_y, n_samples=config.n_samples)
-    return new_settings
+    n_x, n_y = config.grid_size[sport_name]
+    map_config = dataclasses.replace(
+        get_default_map_config(sport_name, n_samples=config.n_samples),
+        n_x=n_x,
+        n_y=n_y,
+    )
+    return map_config
+
+
+def _apply_named_settings(
+    map_config: MapConfig, settings: racket_config.SettingsConfig
+) -> MapConfig:
+    """
+    Change what some named settings list, and keep the rest.
+
+    :param map_config: settings of a map
+    :param settings: named settings of `racket_config.yaml`, e.g., "fast_p1"
+    :return: the new settings
+    """
+    update: Dict[str, Any] = {
+        "v_p": settings.v_p_mps,
+        "ball_speed": settings.ball_speed_mps,
+        "std_x2": settings.std_x2_m,
+        "std_y2": settings.std_y2_m,
+        "seed": settings.seed,
+    }
+    if settings.serve_name is not None:
+        serve = _CONFIG.get_sport(map_config.sport).serve
+        update["x1"], update["y1"] = serve.get_xy(
+            settings.serve_name, map_config.side
+        )
+    update = {name: value for name, value in update.items() if value is not None}
+    new_map_config = dataclasses.replace(map_config, **update)
+    return new_map_config
 
 
 # #############################################################################
@@ -412,33 +450,11 @@ def _apply_config_to_settings(
 # #############################################################################
 
 
-# Sweep values, on the slider steps of Cell 2.1.
-_SWEEP_BALL_SPEED = {
-    "Tennis": [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 73.14],
-    "Pickleball": [
-        5.0,
-        7.0,
-        9.0,
-        10.0,
-        12.0,
-        14.0,
-        16.0,
-        18.0,
-        20.0,
-        22.0,
-        24.59,
-    ],
-}
-_SWEEP_V_P = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]
-_SWEEP_T_R = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
-_SWEEP_STD = [0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0]
-
-
 def get_sweep_values(
     sport_name: str, *, sweep_step: int = 1
 ) -> Dict[str, List[float]]:
     """
-    Get the values of each setting to sweep.
+    Get the values of each setting to sweep, on the slider steps of Cell 2.1.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param sweep_step: keep every `sweep_step`-th value; the first and the
@@ -448,16 +464,17 @@ def get_sweep_values(
     _LOG.debug(hprint.to_str("sport_name sweep_step"))
     hdbg.dassert_in(sport_name, _SPORTS, "Unknown sport")
     hdbg.dassert_lte(1, sweep_step, "sweep_step must be positive")
+    sweep_config = _CONFIG.notebook_05
     sweeps = {
-        "ball_speed": _SWEEP_BALL_SPEED[sport_name],
-        "v_p": _SWEEP_V_P,
-        "t_r": _SWEEP_T_R,
-        "std_x2": _SWEEP_STD,
-        "std_y2": _SWEEP_STD,
+        "ball_speed": _CONFIG.get_sport(sport_name).sweep_ball_speed_mps,
+        "v_p": sweep_config.sweep_v_p_mps,
+        "t_r": sweep_config.sweep_t_r_s,
+        "std_x2": sweep_config.sweep_std_m,
+        "std_y2": sweep_config.sweep_std_m,
     }
     sweep_values = {}
     for var, values in sweeps.items():
-        kept = values[::sweep_step]
+        kept = list(values[::sweep_step])
         # The ends of a sweep are the most informative values.
         if kept[-1] != values[-1]:
             kept = kept + [values[-1]]
@@ -466,7 +483,7 @@ def get_sweep_values(
 
 
 def run_sweep(
-    settings: Dict[str, Any],
+    map_config: MapConfig,
     var: str,
     values: Sequence[float],
     base_name: str,
@@ -477,17 +494,18 @@ def run_sweep(
     Every run uses the same seed: common random numbers, so a change between 2
     values comes from the setting and not from sampling noise.
 
-    :param settings: the settings kept fixed, e.g., from
-        `get_default_settings()`
+    :param map_config: the settings kept fixed, e.g., from
+        `get_default_map_config()`
     :param var: the setting to vary, e.g., "v_p"
     :param values: its values, e.g., `[0.0, 1.5, 6.0]`
     :param base_name: name of the fixed settings, e.g., "defaults"
     :return: one row per value, as in `_run_specs()`
     """
     _LOG.debug(hprint.to_str("var values base_name"))
-    hdbg.dassert_in(var, settings, "Unknown setting")
+    hdbg.dassert_in(var, _MAP_SETTINGS, "Unknown setting")
     hdbg.dassert_lte(1, len(values), "There must be at least 1 value")
-    sport_tag = settings["sport"].lower()
+    sport_tag = map_config.sport.lower()
+    updates: List[Dict[str, Any]] = [{var: value} for value in values]
     specs = [
         {
             "run_id": f"sweep_{base_name}_{sport_tag}_{var}_{value:g}",
@@ -495,9 +513,9 @@ def run_sweep(
             "group": var,
             "serve_name": "",
             "sweep_var": var,
-            "settings": dict(settings, **{var: value}),
+            "map_config": dataclasses.replace(map_config, **update),
         }
-        for value in values
+        for value, update in zip(values, updates)
     ]
     df = _run_specs(specs, desc=f"{sport_tag} {base_name} {var}")
     return df
@@ -511,19 +529,22 @@ def run_all_sweeps(config: ExperimentConfig) -> pd.DataFrame:
     :return: one row per run, as in `run_sweep()`
     """
     _LOG.debug(hprint.to_str("config"))
-    bases = {"defaults": {}, "fast_p1": {"v_p": V_P_MAX_MPS}}
+    bases: Dict[str, Dict[str, Any]] = {
+        "defaults": {},
+        "fast_p1": {"v_p": V_P_MAX_MPS},
+    }
     dfs = []
     for sport_name in config.sports:
         sweeps = get_sweep_values(sport_name, sweep_step=config.sweep_step)
         for base_name, update in bases.items():
-            settings = get_default_settings(sport_name)
-            settings = _apply_config_to_settings(settings, config)
-            settings.update(update)
+            map_config = dataclasses.replace(
+                _get_base_map_config(sport_name, config), **update
+            )
             for var, values in sweeps.items():
                 # The `v_p` sweep is the same around both bases.
                 if base_name == "fast_p1" and var == "v_p":
                     continue
-                dfs.append(run_sweep(settings, var, values, base_name))
+                dfs.append(run_sweep(map_config, var, values, base_name))
     sweeps_df = pd.concat(dfs, ignore_index=True)
     return sweeps_df
 
@@ -588,31 +609,31 @@ def plot_sweeps(sweeps: pd.DataFrame, experiment: str) -> Figure:
 
 
 def plot_montage(
-    settings_list: Sequence[Dict[str, Any]],
+    map_configs: Sequence[MapConfig],
     titles: Sequence[str],
     suptitle: str,
 ) -> Figure:
     """
     Plot several maps side by side, cropped to player 1's half.
 
-    :param settings_list: the settings of each map, left to right, all for the
+    :param map_configs: the settings of each map, left to right, all for the
         same sport
     :param titles: one title per map
     :param suptitle: title of the figure, e.g., with the fixed settings
     :return: the figure
     """
     _LOG.debug(hprint.to_str("titles suptitle"))
-    hdbg.dassert_eq(len(settings_list), len(titles), "One title per map")
+    hdbg.dassert_eq(len(map_configs), len(titles), "One title per map")
     hdbg.dassert_lte(2, len(titles), "A montage has at least 2 maps")
     fig: Figure
     fig, axes = plt.subplots(
         1, len(titles), figsize=(3.6 * len(titles), 5.5), squeeze=False
     )
-    for ax, settings, title in zip(axes[0], settings_list, titles):
-        court = _SPORTS[settings["sport"]].court
-        summary, heatmap = compute_run(settings)
+    for ax, map_config, title in zip(axes[0], map_configs, titles):
+        court = _SPORTS[map_config.sport].court
+        summary, heatmap = compute_run(map_config)
         rosfrsnrs0spu.plot_winner_heatmap(
-            ax, heatmap, court, (settings["x1"], settings["y1"])
+            ax, heatmap, court, (map_config.x1, map_config.y1)
         )
         ax.get_legend().remove()
         ax.set_ylim(-court.length_m / 2 - 1, 1.0)
@@ -644,15 +665,11 @@ def get_serves(
     """
     _LOG.debug(hprint.to_str("sport_name side serve_names"))
     hdbg.dassert_in(sport_name, _SPORTS, "Unknown sport")
-    # Any other side would be read as the ad side, and mirror the serves.
-    hdbg.dassert_in(side, ("deuce", "ad"), "Unknown side")
-    sign = 1.0 if side == "deuce" else -1.0
+    serve = _CONFIG.get_sport(sport_name).serve
     serves = []
     for name in serve_names:
-        x_name, y_name = name.split("-")
-        x1 = _SERVE_X[sport_name][x_name]
-        # Adding 0.0 avoids a -0.0 in the settings string.
-        serves.append((name, sign * x1 + 0.0, _SERVE_Y[sport_name][y_name]))
+        x1, y1 = serve.get_xy(name, side)
+        serves.append((name, x1, y1))
     return serves
 
 
@@ -666,13 +683,13 @@ def _get_corner_values(
     :return: the ball speeds and the `v_p` values, each keyed by "min", "def",
         and "max"
     """
-    defaults = get_default_settings(sport_name)
+    defaults = get_default_map_config(sport_name)
     ball_speeds = {
         "min": BALL_SPEED_MIN_MPS,
-        "def": defaults["ball_speed"],
+        "def": defaults.ball_speed,
         "max": _SPORTS[sport_name].max_ball_speed_mps,
     }
-    v_ps = {"min": V_P_MIN_MPS, "def": defaults["v_p"], "max": V_P_MAX_MPS}
+    v_ps = {"min": V_P_MIN_MPS, "def": defaults.v_p, "max": V_P_MAX_MPS}
     return ball_speeds, v_ps
 
 
@@ -688,8 +705,7 @@ def run_corners(config: ExperimentConfig) -> pd.DataFrame:
     specs = []
     for sport_name in config.sports:
         ball_speeds, v_ps = _get_corner_values(sport_name)
-        base = get_default_settings(sport_name)
-        base = _apply_config_to_settings(base, config)
+        base = _get_base_map_config(sport_name, config)
         for side in config.sides:
             for name, x1, y1 in get_serves(sport_name, side, config.serve_names):
                 for ball_name, ball_speed in ball_speeds.items():
@@ -705,7 +721,7 @@ def run_corners(config: ExperimentConfig) -> pd.DataFrame:
                                 "group": f"ball={ball_name} v_p={v_p_name}",
                                 "serve_name": name,
                                 "sweep_var": "",
-                                "settings": dict(
+                                "map_config": dataclasses.replace(
                                     base,
                                     side=side,
                                     x1=x1,
@@ -749,7 +765,7 @@ def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
                 "best_serve": best["serve_name"],
                 "max_p_winner": best["max_p_winner"],
                 "highest_over_serves": grp["max_p_winner"].max(),
-                "n_tied": int((gap <= 2 * gap_se).sum()),
+                "n_tied": int((gap <= _TIE_N_SE * gap_se).sum()),
             }
         )
     df = pd.DataFrame(rows)
@@ -786,7 +802,9 @@ def _draw_serve_table(ax: Axes, runs: pd.DataFrame, title: str) -> None:
         if corner in set(runs["group"])
     ]
     serve_order = [
-        name for name in _SERVE_NAMES if name in set(runs["serve_name"])
+        name
+        for name in racket_config.SERVE_NAMES
+        if name in set(runs["serve_name"])
     ]
 
     def get_table(column: str) -> np.ndarray:
@@ -824,10 +842,10 @@ def _draw_serve_table(ax: Axes, runs: pd.DataFrame, title: str) -> None:
                 color=color,
                 fontstyle="italic",
             )
-            # Box a serve only if it is lower than the highest of its row by
-            # more than 2 standard errors of the difference.
+            # Box a serve only if it is lower than the highest of its row and
+            # not tied with it.
             gap = values[i, i_top] - values[i, j]
-            if gap > 2 * np.hypot(ses[i, i_top], ses[i, j]):
+            if gap > _TIE_N_SE * np.hypot(ses[i, i_top], ses[i, j]):
                 box = plt.Rectangle(
                     (j - 0.5, i - 0.5),
                     1,
@@ -876,8 +894,8 @@ def plot_serve_table(corners: pd.DataFrame, sport_name: str) -> Figure:
     fig.suptitle(
         f"{sport_name}: highest P(winner) of player 2 per serve (top) and mean"
         " P(winner) over the half court (bottom)\nbox: serve lower than the"
-        " highest value in its row by more than 2 standard errors of the"
-        " difference",
+        f" highest value in its row by more than {_TIE_N_SE:g} standard errors"
+        " of the difference",
         fontsize=12,
     )
     fig.tight_layout()
@@ -893,27 +911,34 @@ def run_serve_map(config: ExperimentConfig) -> pd.DataFrame:
         e.g., "fast_p1_slow_ball"
     """
     _LOG.debug(hprint.to_str("config"))
+    sensitivity = _CONFIG.notebook_05
+    named_settings = {
+        settings.name: settings for settings in sensitivity.serve_map_settings
+    }
     specs = []
     for sport_name in config.sports:
         court = _SPORTS[sport_name].court
-        base = get_default_settings(sport_name)
-        base = _apply_config_to_settings(base, config)
+        base = _get_base_map_config(sport_name, config)
         # From the wide serve to the T on a 0.5 m grid, and from the deep serve
         # toward the net, down to 0.2 m past the near edge of the box.
-        x_values: np.ndarray = np.round(
-            np.arange(_SERVE_X[sport_name]["wide"], 0.0, 0.5), 1
+        serve = _CONFIG.get_sport(sport_name).serve
+        x_values = np.asarray(
+            np.round(
+                np.arange(serve.x_wide_m, 0.0, sensitivity.serve_map_step_m), 1
+            )
         )
         y_values = np.asarray(
             np.round(
                 np.arange(
-                    _SERVE_Y[sport_name]["deep"],
-                    court.non_volley_zone_m + 0.2,
-                    -0.5,
+                    serve.y_deep_m,
+                    court.non_volley_zone_m + sensitivity.serve_map_margin_m,
+                    -sensitivity.serve_map_step_m,
                 ),
                 1,
             )
         )
         for map_name in config.serve_map_names:
+            map_base = _apply_named_settings(base, named_settings[map_name])
             for x1 in x_values[:: config.serve_map_step]:
                 for y1 in y_values[:: config.serve_map_step]:
                     _, fault = rosfrsnrs0spu.check_serve(
@@ -921,9 +946,10 @@ def run_serve_map(config: ExperimentConfig) -> pd.DataFrame:
                     )
                     if fault:
                         continue
-                    settings = dict(base, **_SERVE_MAP_SETTINGS[map_name])
                     # Adding 0.0 avoids a -0.0 in the settings string.
-                    settings.update(x1=float(x1) + 0.0, y1=float(y1))
+                    map_config = dataclasses.replace(
+                        map_base, x1=float(x1) + 0.0, y1=float(y1)
+                    )
                     run_id = (
                         f"servemap_{map_name}_{sport_name.lower()}"
                         f"_x{x1:g}_y{y1:g}"
@@ -935,7 +961,7 @@ def run_serve_map(config: ExperimentConfig) -> pd.DataFrame:
                             "group": map_name,
                             "serve_name": "",
                             "sweep_var": "",
-                            "settings": settings,
+                            "map_config": map_config,
                         }
                     )
     df = _run_specs(specs, desc="serve map")
@@ -1048,7 +1074,7 @@ def plot_serve_maps(serve_map: pd.DataFrame) -> Figure:
 _MAP_COLUMNS = ("p_winner", "p_winner_se", "p_in", "p_reached")
 
 
-def check_ratio_invariance(settings: Dict[str, Any], k: float) -> Dict[str, Any]:
+def check_ratio_invariance(map_config: MapConfig, k: float) -> Dict[str, Any]:
     """
     Compare a map with the map where both speeds are multiplied by `k`.
 
@@ -1061,7 +1087,7 @@ def check_ratio_invariance(settings: Dict[str, Any], k: float) -> Dict[str, Any]
     - With `t_r > 0` the reaction distance `v_p * t_r` changes with `k`, and
       the maps differ
 
-    :param settings: settings, e.g., from `get_default_settings()`; the serve
+    :param map_config: settings, e.g., from `get_default_map_config()`; the serve
         can be anywhere on player 2's half
     :param k: the factor, positive, e.g., 2.0
     :return: `max_diff`, the largest cell difference over the columns of
@@ -1069,15 +1095,15 @@ def check_ratio_invariance(settings: Dict[str, Any], k: float) -> Dict[str, Any]
         `max_diff_<column>`; `k`; the settings string of the base map; and
         `mean_p_reached`, which shows that the reach rule is exercised
     """
-    _LOG.debug(hprint.to_str("settings k"))
+    _LOG.debug(hprint.to_str("map_config k"))
     hdbg.dassert(np.isfinite(k), "k=%s must be finite", k)
     hdbg.dassert_lt(0, k, "k must be positive")
-    scaled = dict(
-        settings, v_p=settings["v_p"] * k, ball_speed=settings["ball_speed"] * k
+    scaled = dataclasses.replace(
+        map_config, v_p=map_config.v_p * k, ball_speed=map_config.ball_speed * k
     )
-    heatmap = _compute_map(settings)
+    heatmap = _compute_map(map_config)
     heatmap_scaled = _compute_map(scaled)
-    row: Dict[str, Any] = {"settings": settings_to_string(settings), "k": k}
+    row: Dict[str, Any] = {"settings": settings_to_string(map_config), "k": k}
     # Same seed and same grid: the 2 maps line up cell by cell.
     for column in _MAP_COLUMNS:
         diff = (heatmap[column] - heatmap_scaled[column]).abs().max()
@@ -1087,50 +1113,34 @@ def check_ratio_invariance(settings: Dict[str, Any], k: float) -> Dict[str, Any]
     return row
 
 
-def _get_ratio_settings(
+def _get_ratio_map_configs(
     sport_name: str, config: ExperimentConfig
-) -> Dict[str, Dict[str, Any]]:
+) -> Dict[str, MapConfig]:
     """
     Get the 5 settings of the speed scaling check, all with `t_r = 0`.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param config: how much to run
-    :return: settings per name, e.g., `{"defaults": {...}, ...}`
+    :return: settings per name, e.g., `{"defaults": MapConfig(...), ...}`
     """
-    base = get_default_settings(sport_name)
-    base = _apply_config_to_settings(base, config)
-    base["t_r"] = 0.0
-    # Serves that are not the default one, with other speeds and spreads.
-    t_deep_xy = (_SERVE_X[sport_name]["T"], _SERVE_Y[sport_name]["deep"])
-    wide_short_xy = {"Tennis": (-3.8, 1.3), "Pickleball": (-2.7, 3.0)}
-    settings = {
-        "defaults": base,
-        "v_p_6": dict(base, v_p=V_P_MAX_MPS),
-        "slow_ball_fast_p1": dict(
-            base, v_p=V_P_MAX_MPS, ball_speed=BALL_SPEED_MIN_MPS
-        ),
-        "T_deep_mid": dict(
-            base,
-            x1=t_deep_xy[0],
-            y1=t_deep_xy[1],
-            v_p=3.0,
-            ball_speed=10.0,
-            std_x2=1.0,
-            std_y2=2.0,
-            seed=7,
-        ),
-        "wide_short_slow": dict(
-            base,
-            x1=wide_short_xy[sport_name][0],
-            y1=wide_short_xy[sport_name][1],
-            v_p=4.5,
-            ball_speed=7.5,
-            std_x2=0.3,
-            std_y2=0.7,
-            seed=3,
-        ),
-    }
-    return settings
+    sensitivity = _CONFIG.notebook_05
+    base = dataclasses.replace(
+        _get_base_map_config(sport_name, config),
+        t_r=sensitivity.ratio_check_t_r_s,
+    )
+    map_configs = {}
+    for settings in sensitivity.ratio_check_settings:
+        map_config = _apply_named_settings(base, settings)
+        if settings.name == racket_config.WIDE_SHORT_SETTINGS:
+            # This serve is not a named one.
+            sport_config = _CONFIG.get_sport(sport_name)
+            map_config = dataclasses.replace(
+                map_config,
+                x1=sport_config.ratio_check_serve_x_m,
+                y1=sport_config.ratio_check_serve_y_m,
+            )
+        map_configs[settings.name] = map_config
+    return map_configs
 
 
 def run_ratio_checks(config: ExperimentConfig) -> pd.DataFrame:
@@ -1143,10 +1153,10 @@ def run_ratio_checks(config: ExperimentConfig) -> pd.DataFrame:
     _LOG.debug(hprint.to_str("config"))
     rows = []
     for sport_name in config.sports:
-        settings = _get_ratio_settings(sport_name, config)
-        for name, one_settings in settings.items():
+        map_configs = _get_ratio_map_configs(sport_name, config)
+        for name, map_config in map_configs.items():
             for k in config.ks:
-                row = check_ratio_invariance(one_settings, k)
+                row = check_ratio_invariance(map_config, k)
                 row.update(sport=sport_name, setting=name)
                 rows.append(row)
     df = pd.DataFrame(rows)
@@ -1166,32 +1176,44 @@ def run_random_ratio_checks(config: ExperimentConfig) -> pd.DataFrame:
     :return: one row per pair of maps
     """
     _LOG.debug(hprint.to_str("config"))
-    rng = np.random.default_rng(789)
+    random_check = _CONFIG.notebook_05.random_check
+    ranges = _CONFIG.notebook_01
+    rng = np.random.default_rng(random_check.rng_seed)
     rows = []
     for _ in tqdm(range(config.n_random), desc="random settings"):
+        # The order of the draws decides the settings: keep it.
         sport_name = str(rng.choice(list(_SPORTS)))
         sport = _SPORTS[sport_name]
         court = sport.court
-        settings = get_default_settings(sport_name, n_samples=2000)
-        settings.update(
-            t_r=0.0,
+        map_config = dataclasses.replace(
+            get_default_map_config(sport_name, n_samples=random_check.n_samples),
+            t_r=_CONFIG.notebook_05.ratio_check_t_r_s,
             x1=round(
                 float(rng.uniform(-court.width_m / 2, court.width_m / 2)), 1
             ),
-            y1=round(float(rng.uniform(0.1, court.length_m / 2)), 1),
-            std_x2=round(float(rng.uniform(0.1, 3.0)), 1),
-            std_y2=round(float(rng.uniform(0.1, 3.0)), 1),
-            v_p=round(float(rng.uniform(0.1, V_P_MAX_MPS)), 2),
+            y1=round(float(rng.uniform(ranges.y1_min_m, court.length_m / 2)), 1),
+            std_x2=round(
+                float(rng.uniform(ranges.std_min_m, ranges.std_max_m)), 1
+            ),
+            std_y2=round(
+                float(rng.uniform(ranges.std_min_m, ranges.std_max_m)), 1
+            ),
+            v_p=round(
+                float(rng.uniform(random_check.v_p_min_mps, V_P_MAX_MPS)), 2
+            ),
             ball_speed=round(
                 float(rng.uniform(BALL_SPEED_MIN_MPS, sport.max_ball_speed_mps)),
                 2,
             ),
-            seed=int(rng.integers(0, 101)),
-            n_x=4,
-            n_y=5,
+            seed=int(rng.integers(ranges.seed_min, ranges.seed_max + 1)),
+            n_x=random_check.n_x,
+            n_y=random_check.n_y,
         )
-        k = round(float(np.exp(rng.uniform(np.log(0.1), np.log(10.0)))), 4)
-        rows.append(check_ratio_invariance(settings, k))
+        log_k = rng.uniform(
+            np.log(random_check.k_min), np.log(random_check.k_max)
+        )
+        k = round(float(np.exp(log_k)), 4)
+        rows.append(check_ratio_invariance(map_config, k))
     df = pd.DataFrame(rows)
     return df
 
@@ -1217,23 +1239,27 @@ def run_speed_grid(
     specs = [
         (sport_name, v_p, t_r, r)
         for sport_name in config.sports
-        for v_p in _V_P_VALUES
-        for t_r in _T_R_VALUES
+        for v_p in _CONFIG.notebook_05.speed_grid_v_p_mps
+        for t_r in _CONFIG.notebook_05.speed_grid_t_r_s
         for r in config.r_values
     ]
     for run_id, (sport_name, v_p, t_r, r) in enumerate(
         tqdm(specs, desc="speed grid")
     ):
-        settings = get_default_settings(sport_name)
-        settings = _apply_config_to_settings(settings, config)
-        settings.update(v_p=v_p, t_r=t_r, ball_speed=v_p / r)
-        summary, heatmap = compute_run(settings)
+        # The speeds `v_p` are powers of 2 apart, so `v_p / r` scales exactly.
+        map_config = dataclasses.replace(
+            _get_base_map_config(sport_name, config),
+            v_p=v_p,
+            t_r=t_r,
+            ball_speed=v_p / r,
+        )
+        summary, heatmap = compute_run(map_config)
         rows.append(
             {
                 "run_id": run_id,
                 "sport": sport_name,
                 "v_p": v_p,
-                "ball_speed": settings["ball_speed"],
+                "ball_speed": map_config.ball_speed,
                 "t_r": t_r,
                 "r": r,
                 **summary,
@@ -1427,7 +1453,9 @@ def plot_ratio_collapse(grid: pd.DataFrame, sport_name: str) -> Figure:
     for i, t_r in enumerate(t_rs):
         for j, (column, label) in enumerate(_METRICS):
             ax = axes[i, j]
-            for style, v_p in zip(_SERIES_STYLE, _V_P_VALUES):
+            for style, v_p in zip(
+                _SERIES_STYLE, _CONFIG.notebook_05.speed_grid_v_p_mps
+            ):
                 series = runs[(runs["v_p"] == v_p) & (runs["t_r"] == t_r)]
                 series = series.sort_values("r")
                 ax.plot(
@@ -1471,7 +1499,9 @@ def plot_reaction_time(grid: pd.DataFrame, v_p: float) -> Figure:
     for i, sport_name in enumerate(sports):
         for j, (column, label) in enumerate(_METRICS):
             ax = axes[i, j]
-            for style, t_r in zip(_SERIES_STYLE, _T_R_VALUES):
+            for style, t_r in zip(
+                _SERIES_STYLE, _CONFIG.notebook_05.speed_grid_t_r_s
+            ):
                 is_series = (
                     (grid["sport"] == sport_name)
                     & (grid["v_p"] == v_p)

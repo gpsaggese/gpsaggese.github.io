@@ -428,7 +428,11 @@ for sport in sports:
             utils.build_env(sport), np.float32(-1.0), np.float32(1.0)
         )
         models[(sport.name, seed)] = sb3.PPO(
-            "MlpPolicy", train_env, seed=seed, device="cpu", verbose=0
+            utils.PPO_POLICY,
+            train_env,
+            seed=seed,
+            device=utils.PPO_DEVICE,
+            verbose=0,
         )
 # One wrapper per sport rescales the observations of the evaluation.
 rescalers = {
