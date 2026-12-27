@@ -217,6 +217,7 @@ class ContractWindow:
     window_start: Optional[datetime]
     window_end: Optional[datetime]
     seller_id: str
+    buyer_tasks_started: int = 0
 
     def __post_init__(self) -> None:
         if not self.seller_id:
@@ -328,6 +329,7 @@ class ProbeScheduleItem:
     probe_slot: int
     canary_id: str
     due_at: datetime
+    due_after_tasks: int = 1
 
     def __post_init__(self) -> None:
         if self.contract_id <= 0:

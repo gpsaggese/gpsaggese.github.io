@@ -303,6 +303,7 @@ def build_router() -> fastapi.APIRouter:
     ) -> JSONResponse:
         state = request.app.state
         settings = state.settings
+        started = time.perf_counter()
         # Who is asking, and which seller serves them.
         api_key = rnogarou.parse_bearer(authorization)
         contract_id = rnogarou.parse_contract_id(x_noesis_contract)
@@ -366,9 +367,10 @@ def build_router() -> fastapi.APIRouter:
         )
         # Reserve capacity only after validating the buyer's request. The
         # first admitted attempt starts the contract's measurement window.
-        event_id = await rnogapil.reserve(state.pool, route)
+        event_id = await state.admit_buyer(route)
         # Serve, applying any demo fault for this seller.
         fault = state.faults.get(route.seller_id)
+        gateway_wait_ms = (time.perf_counter() - started) * 1000
         result, injected = await rnogafau.call_with_fault(
             state.provider, route.provider_slug, call, fault
         )
@@ -381,6 +383,7 @@ def build_router() -> fastapi.APIRouter:
             fault_injected=injected,
             close_on_fulfillment=state.close_on_fulfillment,
             event_id=event_id,
+            gateway_wait_ms=gateway_wait_ms,
         )
         headers = {
             "X-Noesis-Request-Id": str(request_id),

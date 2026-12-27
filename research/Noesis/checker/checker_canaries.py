@@ -150,6 +150,32 @@ def load_canary_bank(
     return tuple(canaries)
 
 
+def load_private_v2(directory: str) -> Tuple[rnochmod.Canary, ...]:
+    """Require the frozen bank and its checksum without exposing its contents."""
+    if not directory:
+        raise CanaryBankError("Live v2 requires NOESIS_QOS_BANK_DIR")
+    try:
+        with open(
+            os.path.join(directory, "SHA256SUMS"), encoding="ascii"
+        ) as stream:
+            manifest = stream.read().strip()
+        with open(os.path.join(directory, "bank.jsonl"), "rb") as stream:
+            digest = hashlib.sha256(stream.read()).hexdigest()
+        if manifest != f"{digest}  bank.jsonl":
+            raise CanaryBankError("Private v2 bank checksum mismatch")
+        if glob.glob(os.path.join(directory, "*.jsonl")) != [
+            os.path.join(directory, "bank.jsonl")
+        ]:
+            raise CanaryBankError(
+                "Private v2 directory must contain only bank.jsonl as JSONL"
+            )
+        return load_canary_bank(directory, "v2")
+    except (OSError, UnicodeError) as error:
+        raise CanaryBankError(
+            "Live v2 requires readable bank.jsonl and SHA256SUMS in NOESIS_QOS_BANK_DIR"
+        ) from error
+
+
 def group_by_family(
     canaries: Iterable[rnochmod.Canary],
 ) -> Dict[str, Tuple[rnochmod.Canary, ...]]:

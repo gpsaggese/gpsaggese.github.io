@@ -15,6 +15,7 @@ import research.Noesis.gateway.gateway_app as rnogaapp
 
 import asyncio
 import contextlib
+import functools
 import logging
 import math
 import os
@@ -74,6 +75,7 @@ def create_app(
         scheduler = None
         supply_task = None
         qos_task = None
+        dispatcher = None
         qos_stop = asyncio.Event()
         try:
             if provider is not None:
@@ -91,8 +93,19 @@ def create_app(
                     settings, provider, environ
                 )
                 app.state.close_on_fulfillment = qos_config is None
+                app.state.admit_buyer = functools.partial(rnogapil.reserve, pool)
                 if qos_config is not None:
                     await rnoprqose.prepare_bank(pool, qos_config)
+                    dispatcher = qos_config.create_dispatcher()
+                    app.state.admit_buyer = functools.partial(
+                        rnoprqose.admit_with_probes,
+                        pool,
+                        provider,
+                        app.state.faults,
+                        qos_config,
+                        dispatcher,
+                        asyncio.Lock(),
+                    )
                     qos_task = asyncio.create_task(
                         rnoprqose.run_qos_service(
                             pool,
@@ -100,8 +113,10 @@ def create_app(
                             app.state.faults,
                             qos_config,
                             qos_stop,
+                            dispatcher,
                         )
                     )
+            app.state.probe_dispatcher = dispatcher
             app.state.pool = pool
             app.state.provider = provider
             app.state.settings = settings
@@ -158,6 +173,8 @@ def create_app(
             if qos_task is not None:
                 qos_stop.set()
                 await qos_task
+            if dispatcher is not None:
+                await dispatcher.drain()
             # Finish cancelling background tasks before closing their pool.
             for task in (scheduler, supply_task):
                 if task is not None:

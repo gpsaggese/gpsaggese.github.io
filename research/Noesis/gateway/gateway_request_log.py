@@ -61,6 +61,7 @@ async def log_request(
     fault_injected: bool = False,
     close_on_fulfillment: bool = False,
     event_id: Optional[int] = None,
+    gateway_wait_ms: Optional[float] = None,
 ) -> int:
     """
     Insert one `requests` row.
@@ -75,6 +76,7 @@ async def log_request(
     :param fault_injected: set when a demo fault altered this call
     :param close_on_fulfillment: close fully recorded auction contracts without QoS
     :param event_id: pilot reservation to settle with the outcome
+    :param gateway_wait_ms: buyer handler entry to provider dispatch, excluding inference
     :return: the new `request_id`
     """
     _LOG.debug(hprint.to_str("route is_canary fault_injected"))
@@ -93,9 +95,9 @@ async def log_request(
             " attribution_mismatch, model_requested, model_served,"
             " is_canary, canary_id, canary_correct, grader_version,"
             " prompt, completion, prompt_tokens, completion_tokens,"
-            " latency_ms, status, cost_usd, fault_injected"
+            " latency_ms, status, cost_usd, fault_injected, gateway_wait_ms"
             ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
-            "          %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "          %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "RETURNING request_id",
             (
                 route.contract_id,
@@ -119,6 +121,7 @@ async def log_request(
                 result.status,
                 result.cost_usd,
                 fault_injected,
+                gateway_wait_ms,
             ),
         )
         (request_id,) = await cursor.fetchone()

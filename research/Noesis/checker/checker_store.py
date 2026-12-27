@@ -31,6 +31,7 @@ def _contract_window(row: Tuple[Any, ...]) -> rnochmod.ContractWindow:
         window_start=row[6],
         window_end=row[10],
         seller_id=row[11],
+        buyer_tasks_started=row[12],
     )
 
 
@@ -44,7 +45,7 @@ async def list_active_contracts(
         cursor = await conn.execute(
             "SELECT contract_id, state, n_tasks, canaries_target,"
             " window_max_seconds, checker_policy, window_start, l_max, r_min,"
-            " q_min, window_end, seller_id FROM contracts WHERE state = 'ACTIVE'"
+            " q_min, window_end, seller_id, buyer_tasks_started FROM contracts WHERE state = 'ACTIVE'"
             " ORDER BY contract_id"
         )
         rows = await cursor.fetchall()
@@ -61,7 +62,7 @@ async def get_contract(
         cursor = await conn.execute(
             "SELECT contract_id, state, n_tasks, canaries_target,"
             " window_max_seconds, checker_policy, window_start, l_max, r_min,"
-            " q_min, window_end, seller_id FROM contracts WHERE contract_id = %s",
+            " q_min, window_end, seller_id, buyer_tasks_started FROM contracts WHERE contract_id = %s",
             (contract_id,),
         )
         row = await cursor.fetchone()
@@ -447,7 +448,14 @@ async def claim_probe_slot(
         columns += ", scheduled_at"
         placeholders += ", %s"
         values.append(scheduled_at)
-    async with pool.connection() as conn:
+    async with pool.connection() as conn, conn.transaction():
+        # Serialize claims with finalization, never with provider calls.
+        cursor = await conn.execute(
+            "SELECT 1 FROM contracts WHERE contract_id = %s AND state = 'ACTIVE' FOR UPDATE",
+            (contract_id,),
+        )
+        if await cursor.fetchone() is None:
+            return None
         cursor = await conn.execute(
             "INSERT INTO canary_probes (%s) VALUES (%s)"
             " ON CONFLICT (contract_id, probe_slot) DO NOTHING"
@@ -554,6 +562,16 @@ async def finalize_contract(
         if contract is None:
             raise ValueError("contract %s does not exist" % contract_id)
         if contract[0] not in ("ACTIVE", "CLOSED"):
+            return False
+        # A probe can finish between reading evidence and taking this lock.
+        # Re-evaluate on the next pass if the snapshot omitted its result.
+        cursor = await conn.execute(
+            "SELECT 1 FROM canary_probes WHERE contract_id = %s AND"
+            " (state IN ('SCHEDULED', 'RUNNING') OR"
+            " (state = 'COMPLETED' AND NOT (request_id = ANY(%s)))) LIMIT 1",
+            (contract_id, request_ids),
+        )
+        if await cursor.fetchone() is not None:
             return False
         if request_ids:
             cursor = await conn.execute(

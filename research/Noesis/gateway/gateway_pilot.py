@@ -268,7 +268,7 @@ SELECT * FROM (
     SELECT e.event_id, e.created_at, e.completed_at, e.event, e.status,
         e.buyer_id, e.bid_order_id, e.ask_order_id, e.round_id, e.contract_id,
         e.request_id, e.probe_id, e.reserved_usd::text, e.actual_usd::text,
-        r.pinned_provider, r.actual_provider, r.latency_ms
+        r.pinned_provider, r.actual_provider, r.latency_ms, r.gateway_wait_ms
     FROM contracts c JOIN pilot_events e ON e.contract_id = c.contract_id
         OR (e.event = 'bid' AND e.bid_order_id = c.bid_order_id)
         OR (e.event = 'ask' AND e.ask_order_id = c.ask_order_id)

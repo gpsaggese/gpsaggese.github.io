@@ -155,3 +155,65 @@ class Test_get_due_probes(hunitest.TestCase):
             claimed_slots=(1, 3),
         )
         self.assertEqual([item.probe_slot for item in due], [2])
+
+    def test_slow_buyer(self) -> None:
+        """The clock wins before progress, then progress wins before time."""
+        contract = _contract()
+        schedule = rnochprsc.build_probe_schedule(
+            contract, _canaries(), "secret"
+        )
+        first, second = schedule[:2]
+        due = rnochprsc.get_due_probes(
+            schedule, first.due_at, buyer_tasks_started=1
+        )
+        self.assertEqual(due, (first,))
+        due = rnochprsc.get_due_probes(
+            schedule,
+            first.due_at,
+            (1,),
+            buyer_tasks_started=second.due_after_tasks,
+        )
+        self.assertEqual([item.probe_slot for item in due], [2])
+        self.assertEqual(due[0].due_at, first.due_at)
+
+    def test_stalled_buyer(self) -> None:
+        """A single admission still gets all ten slots by the deadline."""
+        contract = _contract()
+        schedule = rnochprsc.build_probe_schedule(
+            contract, _canaries(), "secret"
+        )
+        due = rnochprsc.get_due_probes(
+            schedule, schedule[-1].due_at, buyer_tasks_started=1
+        )
+        self.assertEqual(due, schedule)
+        self.assertEqual(len(due), 10)
+        self.assertEqual(
+            rnochprsc.get_due_probes(
+                schedule,
+                schedule[-1].due_at,
+                range(1, 11),
+                buyer_tasks_started=1,
+            ),
+            (),
+        )
+
+    def test_fast_buyer(self) -> None:
+        """Each bucket gets one secret admission point, independent of time."""
+        contract = _contract()
+        schedule = rnochprsc.build_probe_schedule(
+            contract, _canaries(), "secret"
+        )
+        other = rnochprsc.build_probe_schedule(contract, _canaries(), "other")
+        self.assertNotEqual(
+            [item.due_after_tasks for item in schedule],
+            [item.due_after_tasks for item in other],
+        )
+        for index, item in enumerate(schedule):
+            self.assertIn(item.due_after_tasks, (2 * index + 1, 2 * index + 2))
+            due = rnochprsc.get_due_probes(
+                schedule,
+                contract.window_start,
+                range(1, index + 1),
+                buyer_tasks_started=item.due_after_tasks,
+            )
+            self.assertEqual([entry.probe_slot for entry in due], [index + 1])

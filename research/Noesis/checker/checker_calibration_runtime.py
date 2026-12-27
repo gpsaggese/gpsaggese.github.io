@@ -17,6 +17,7 @@ import research.Noesis.checker.checker_calibration as rnochcal
 import research.Noesis.checker.checker_capability as rnochcap
 import research.Noesis.checker.checker_models as rnochmod
 import research.Noesis.checker.checker_store as rnochsto
+import research.Noesis.checker.checker_v2 as rnochv2
 import research.Noesis.gateway.gateway_providers as rnogapro
 
 
@@ -211,9 +212,11 @@ async def run_calibration(
     Register candidates, execute calibration, and persist the complete run.
     """
     bank_version = validate_calibration_inputs(canaries, targets)
+    if bank_version == "v2":
+        rnochv2.validate_calibration(targets, policy)
     await rnochsto.register_canary_bank(pool, canaries)
     configuration = {
-        "grader_version": measurer.version,
+        "grader_version": rnochcap.grader_version(bank_version, measurer),
         "max_tokens": policy.max_tokens,
         "timeout_s": policy.timeout_s,
         "concurrency": policy.concurrency,

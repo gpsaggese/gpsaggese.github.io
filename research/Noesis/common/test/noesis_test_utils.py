@@ -13,9 +13,12 @@ import research.Noesis.common.test.noesis_test_utils as rnctnteut
 
 import asyncio
 import dataclasses
+import hashlib
+import json
 import logging
 import os
-from typing import Any, Awaitable, Callable, List
+import tempfile
+from typing import Any, Awaitable, Callable, List, Mapping, Sequence
 
 import psycopg
 import psycopg_pool
@@ -41,6 +44,22 @@ SEED_ENV = {"NOESIS_BUYER_1_KEY": BUYER_KEY, "NOESIS_OPERATOR_KEY": OPERATOR_KEY
 # #############################################################################
 # Database
 # #############################################################################
+
+
+def private_bank_fixture(
+    test: hunitest.TestCase, records: Sequence[Mapping[str, object]]
+) -> str:
+    """Build a temporary checksummed bank using only synthetic test data."""
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    data = "".join(json.dumps(row) + "\n" for row in records).encode()
+    with open(os.path.join(directory.name, "bank.jsonl"), "wb") as stream:
+        stream.write(data)
+    with open(
+        os.path.join(directory.name, "SHA256SUMS"), "w", encoding="ascii"
+    ) as stream:
+        stream.write(hashlib.sha256(data).hexdigest() + "  bank.jsonl\n")
+    return directory.name
 
 
 def get_test_settings(**overrides: Any) -> rnonoset.Settings:

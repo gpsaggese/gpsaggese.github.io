@@ -62,6 +62,7 @@ async def run_probe_cycle(
     checker_policy: rnochmod.WindowPolicy = _DEFAULT_CHECKER_POLICY,
     checker_version: str = "m2-v1",
     max_probes: Optional[int] = None,
+    dispatcher: Optional[rnoprrun.ProbeDispatcher] = None,
 ) -> ProbeCheckerCycleResult:
     """
     Run due probes before evaluating ready contract windows at the same timestamp.
@@ -74,6 +75,7 @@ async def run_probe_cycle(
         schedule_secret,
         now,
         max_probes=max_probes,
+        **({"dispatcher": dispatcher} if dispatcher is not None else {}),
     )
     checker = await rnochrun.run_checker_pass(
         pool,
@@ -112,6 +114,7 @@ async def run_probe_worker(
     checker_version: str = "m2-v1",
     poll_interval_s: float = 1.0,
     clock_func: Callable[[], datetime] = lambda: datetime.now(UTC),
+    dispatcher: Optional[rnoprrun.ProbeDispatcher] = None,
 ) -> ProbeWorkerResult:
     """
     Run probe cycles until `stop_event` is set.
@@ -145,6 +148,7 @@ async def run_probe_worker(
                 checker_policy=checker_policy,
                 checker_version=checker_version,
                 max_probes=policy.max_concurrency,
+                dispatcher=dispatcher,
             )
             execution_count += len(result.probes.executions)
             cycle_finalized = sum(

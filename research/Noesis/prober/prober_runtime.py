@@ -10,7 +10,7 @@ import asyncio
 import dataclasses
 import logging
 from datetime import datetime
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 import psycopg_pool
 
@@ -18,6 +18,7 @@ import research.Noesis.checker.checker_capability as rnochcap
 import research.Noesis.checker.checker_models as rnochmod
 import research.Noesis.checker.checker_probe_schedule as rnochprsc
 import research.Noesis.checker.checker_store as rnochsto
+import research.Noesis.checker.checker_v2 as rnochv2
 import research.Noesis.gateway.gateway_faults as rnogafau
 import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_providers as rnogapro
@@ -52,11 +53,14 @@ def build_probe_call(
     """
     Build a buyer-shaped provider request with no canary marker.
     """
+    timeout = policy.timeout_multiplier * route.l_max
+    if policy.bank_version == "v2":
+        timeout = max(timeout, rnochv2.TIMEOUT)
     return rnogapro.ProviderCall(
         model=policy.model_id,
         messages=[{"role": "user", "content": canary.prompt}],
         max_tokens=policy.max_tokens,
-        timeout_s=policy.timeout_multiplier * route.l_max,
+        timeout_s=timeout,
         temperature=0.0,
     )
 
@@ -71,6 +75,7 @@ async def execute_probe(
     policy: rnochmod.ProbePolicy,
     *,
     measurer: rnochcap.CapabilityMeasurer = rnochcap.DEFAULT_MEASURER,
+    event_id: Optional[int] = None,
 ) -> rnochmod.ProbeExecution:
     """
     Execute one claimed slot through the normal gateway serving path.
@@ -83,7 +88,8 @@ async def execute_probe(
     try:
         route = await rnogarou.resolve_internal_route(pool, contract_id)
         call = build_probe_call(route, canary, policy)
-        event_id = await rnogapil.reserve(pool, route, probe_id=probe_id)
+        if event_id is None:
+            event_id = await rnogapil.reserve(pool, route, probe_id=probe_id)
         fault = faults.get(route.seller_id)
         result, injected = await rnogafau.call_with_fault(
             provider, route.provider_slug, call, fault
@@ -95,6 +101,7 @@ async def execute_probe(
         else:
             correct = None
             grader_reason = "PROVIDER_%s" % result.status.upper()
+        version = rnochcap.grader_version(canary.bank_version, measurer)
         request_id = await rnogarelo.log_request(
             pool,
             route,
@@ -104,11 +111,11 @@ async def execute_probe(
             event_id=event_id,
             canary_id=canary.canary_id,
             canary_correct=correct,
-            grader_version=measurer.version,
+            grader_version=version,
             fault_injected=injected,
         )
         completed = await rnochsto.complete_probe(
-            pool, probe_id, request_id, measurer.version
+            pool, probe_id, request_id, version
         )
         if not completed:
             raise ProbeExecutionError(
@@ -127,6 +134,81 @@ async def execute_probe(
         correct=correct,
         grader_reason=grader_reason,
     )
+
+
+class ProbeDispatcher:
+    """Own the gateway's queued and running probes across both scheduling paths."""
+
+    def __init__(self, concurrency: int) -> None:
+        self._capacity = asyncio.Semaphore(concurrency)
+        self._tasks: Set[asyncio.Task] = set()
+
+    async def submit(
+        self,
+        pool: psycopg_pool.AsyncConnectionPool,
+        provider: rnogapro.Provider,
+        faults: rnogafau.FaultRegistry,
+        item: rnochmod.ProbeScheduleItem,
+        canary: rnochmod.Canary,
+        policy: rnochmod.ProbePolicy,
+    ) -> None:
+        """Claim and reserve before returning. Only the probe waits for capacity."""
+        snapshot = rnogafau.FaultRegistry()
+        for seller, fault in faults.all().items():
+            snapshot.set(seller, fault)
+        probe_id = await rnochsto.claim_probe_slot(
+            pool,
+            item.contract_id,
+            item.probe_slot,
+            item.canary_id,
+            scheduled_at=item.due_at,
+        )
+        if probe_id is None:
+            return
+        try:
+            route = await rnogarou.resolve_internal_route(pool, item.contract_id)
+            event_id = await rnogapil.reserve(pool, route, probe_id=probe_id)
+        except Exception as error:  # noqa: BLE001
+            await rnochsto.fail_probe(pool, probe_id, type(error).__name__)
+            _LOG.error(
+                "Probe %s reservation failed: %s", probe_id, type(error).__name__
+            )
+            return
+
+        async def run() -> None:
+            try:
+                async with self._capacity:
+                    await execute_probe(
+                        pool,
+                        provider,
+                        snapshot,
+                        probe_id,
+                        item.contract_id,
+                        canary,
+                        policy,
+                        event_id=event_id,
+                    )
+            except asyncio.CancelledError:
+                # Preserve the charge hold if delivery was ambiguous.
+                await rnochsto.fail_probe(pool, probe_id, "CancelledError")
+                raise
+
+        task = asyncio.create_task(run(), name=f"probe-{probe_id}")
+        self._tasks.add(task)
+        task.add_done_callback(self._finished)
+
+    def _finished(self, task: asyncio.Task) -> None:
+        """Consume exceptions even when no caller is awaiting the task."""
+        self._tasks.discard(task)
+        if task.cancelled():
+            _LOG.error("%s cancelled", task.get_name())
+        elif (error := task.exception()) is not None:
+            _LOG.error("%s failed: %s", task.get_name(), type(error).__name__)
+
+    async def drain(self) -> None:
+        """Finish all queued work before closing the provider or database."""
+        while self._tasks:
+            await asyncio.gather(*self._tasks, return_exceptions=True)
 
 
 async def _claim_and_execute(
@@ -175,9 +257,12 @@ async def run_due_probes(
     now: datetime,
     *,
     max_probes: Optional[int] = None,
+    contract_id: Optional[int] = None,
+    dispatcher: Optional[ProbeDispatcher] = None,
 ) -> ProbeCycleResult:
     """
-    Run one scheduler pass without sleeping or polling.
+    Schedule one pass. Gateway dispatchers return after claiming and queuing.
+    Standalone callers wait for their bounded batches to finish.
 
     Each due slot is claimed with a database uniqueness constraint before I/O.
     The optional limit bounds periodic passes; one-shot callers drain all due
@@ -186,7 +271,13 @@ async def run_due_probes(
     """
     if max_probes is not None and max_probes < 1:
         raise ValueError("max_probes must be positive")
-    contracts = await rnochsto.list_active_contracts(pool)
+    if contract_id is None:
+        contracts = await rnochsto.list_active_contracts(pool)
+    else:
+        contract = await rnochsto.get_contract(pool, contract_id)
+        if contract is None or contract.state != "ACTIVE":
+            return ProbeCycleResult((), ())
+        contracts = (contract,)
     canaries = await rnochsto.load_active_canaries(pool, policy.bank_version)
     canaries_by_id: Dict[str, rnochmod.Canary] = {
         canary.canary_id: canary for canary in canaries
@@ -204,7 +295,12 @@ async def run_due_probes(
             claimed_slots = await rnochsto.list_claimed_probe_slots(
                 pool, contract.terms.contract_id
             )
-            due = rnochprsc.get_due_probes(schedule, now, claimed_slots)
+            due = rnochprsc.get_due_probes(
+                schedule,
+                now,
+                claimed_slots,
+                buyer_tasks_started=contract.buyer_tasks_started,
+            )
         except Exception as error:  # noqa: BLE001
             message = "contract %s: %s" % (
                 contract.terms.contract_id,
@@ -225,6 +321,17 @@ async def run_due_probes(
             sorted({item.contract_id for item in due_items[max_probes:]})
         )
         due_items = due_items[:max_probes]
+    if dispatcher is not None:
+        for item in due_items:
+            await dispatcher.submit(
+                pool,
+                provider,
+                faults,
+                item,
+                canaries_by_id[item.canary_id],
+                policy,
+            )
+        return ProbeCycleResult((), tuple(errors), deferred)
     for offset in range(0, len(due_items), policy.max_concurrency):
         batch = due_items[offset : offset + policy.max_concurrency]
         results = await asyncio.gather(

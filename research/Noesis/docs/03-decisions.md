@@ -61,6 +61,36 @@
 - **Alternatives**: fresh process-local randomness (hard to replay); public seeded
   schedules (predictable); marking probes in provider requests (easy to game)
 
+### `D42` (Probe on buyer progress or elapsed time, whichever comes first)
+
+- **Decision**: divide both the task count and the window into the same ten
+  buckets. Reuse the secret HMAC position in each bucket. Round the task
+  threshold up to the next admission. A 30-task contract gets one probe in
+  each group of three tasks. The existing clock deadline remains a fallback.
+- **Why**: only two of the first 30 live probes started before their buyer
+  finished. A seller could recover before the clock-only checks reached it.
+  The gateway now checks due slots after reserving a task and before dispatch.
+  A burst cannot advance the admission counter past unobserved thresholds.
+- **Concurrency**: serialize buyer admission and slot claims only. Reserve
+  the probe's budget and snapshot the fault settings before enqueueing it.
+  A shared dispatcher bounds concurrent probes from both entry points.
+  Waiting for a probe permit delays only that probe. Neither the admission
+  lock nor a database transaction spans provider I/O.
+- **Recovery**: the unique contract/slot claim survives restart. The gateway
+  tracks tasks, logs errors and drains the queue before closing resources.
+  Ambiguous calls retain their holds. Finalization checks queued and running
+  slots under the contract row lock and retries if evidence missed a result.
+- **Measurement**: store buyer handler entry to provider dispatch in
+  `requests.gateway_wait_ms` and expose it in the protected pilot trace.
+  This includes authentication, routing, admission and queueing overhead.
+  `latency_ms` continues to measure the provider call. Historical records
+  and canaries have no buyer wait measurement.
+- **Trade-off**: probes can finish after the buyer. A burst can queue probes
+  behind the concurrency limit. The gateway keeps the selected route for
+  each claimed check, even if an operator later clears a simulated swap.
+  A real seller changing behavior before a queued call arrives may still
+  evade detection. No schedule data is sent to the provider.
+
 ### D-29. Standalone monitoring cannot mutate market state
 
 - **Decision**: run longitudinal provider/model monitoring without market orders or
@@ -404,6 +434,24 @@
   eligible provider. For a 1,900-character English prompt and 256 output tokens,
   $0.01 admitted Groq's list price on 2026-12-24; $0.001 did not
 - **Status**: proposed for MVP review; replaces D9 for pilot traffic
+
+### `D41` (Separate v2 screening from approval)
+
+- Generate candidates with a private seed outside the repo. Only the last labeled
+  answer is graded. Save the grader version with calibration and probe results.
+- Screen on DeepInfra Turbo and FP8. Store each attempt in a private journal
+  before dispatch and its result on return. A missing result blocks automatic
+  retry. Screening does not write to the market or approve a canary.
+- Require three attempts on each of the four pinned targets for calibration.
+  All healthy answers must be correct. At most one weak answer may be correct.
+  Any failed call rejects the candidate. Live startup requires 150 survivors
+  from one completed run with the same grader and output limit.
+- Mount only the screened bank read-only. Check its checksum and match every
+  active record to the calibration database. Keep the answer key and seed
+  out of source control and Docker build inputs.
+- Use up to 256 output tokens for v2. Give probes at least 15 seconds, matching
+  calibration. A timeout counts against quality, but canaries are excluded from
+  latency scoring by default. Buyer deadlines and v1 behavior stay unchanged.
 
 ## OpenRouter Supply Adapter (PR_S9)
 

@@ -1,0 +1,12 @@
+# Add after docker-compose.noesis.yml for live v2 or calibration.
+services:
+  noesis_gateway:
+    environment:
+      NOESIS_QOS_BANK_DIR: /run/noesis/private-bank
+    volumes:
+      - type: bind
+        source: ${NOESIS_QOS_BANK_DIR:?Set NOESIS_QOS_BANK_DIR to the private screened bank directory}
+        target: /run/noesis/private-bank
+        read_only: true
+        bind:
+          create_host_path: false

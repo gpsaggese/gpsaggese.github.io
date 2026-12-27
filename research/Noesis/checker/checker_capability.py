@@ -58,3 +58,10 @@ class DeterministicBenchmarkMeasurer:
 
 
 DEFAULT_MEASURER = DeterministicBenchmarkMeasurer()
+
+
+def grader_version(bank: str, measurer: CapabilityMeasurer) -> str:
+    """Identify the extraction rule used by the default measurer."""
+    if bank == "v2" and measurer is DEFAULT_MEASURER:
+        return rnochgra.V2_GRADER_VERSION
+    return measurer.version

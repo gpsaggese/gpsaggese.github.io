@@ -6,6 +6,7 @@ Import as:
 import research.Noesis.checker.checker_grading as rnochgra
 """
 
+import dataclasses
 import json
 import re
 from decimal import Decimal, InvalidOperation
@@ -14,6 +15,18 @@ from typing import Callable, Dict, FrozenSet, Optional
 import research.Noesis.checker.checker_models as rnochmod
 
 GRADER_VERSION = "m2-v1"
+V2_GRADER_VERSION = "m2-v2-final-answer"
+
+
+def _final_answer(response: str) -> str:
+    """Read only the last labeled line, including an empty final answer."""
+    for line in reversed(response.splitlines()):
+        match = re.fullmatch(r"[\s*`]*ANSWER[ *`]*:(.*)", line)
+        if match:
+            value = match.group(1).strip(" *`")
+            return value.removesuffix(".").strip(" *`")
+    return ""
+
 
 MATCH = "MATCH"
 VALUE_MISMATCH = "VALUE_MISMATCH"
@@ -40,7 +53,9 @@ def normalize_alnum_lower(value: str) -> str:
     """
     Ignore case, whitespace, and punctuation.
     """
-    return "".join(character.lower() for character in value if character.isalnum())
+    return "".join(
+        character.lower() for character in value if character.isalnum()
+    )
 
 
 def normalize_integer(value: str) -> str:
@@ -131,6 +146,17 @@ def grade_response(
     """
     Normalize the expected and actual values, then compare exactly.
     """
+    if canary.bank_version == "v2":
+        value = _final_answer(response or "")
+        result = _grade_value(canary, value)
+        return dataclasses.replace(result, grader_version=V2_GRADER_VERSION)
+    return _grade_value(canary, response)
+
+
+def _grade_value(
+    canary: rnochmod.Canary, response: Optional[str]
+) -> rnochmod.GradeResult:
+    """Apply the configured normalizer to a single candidate value."""
     try:
         normalizer = get_normalizer(canary.normalizer)
     except KeyError:
@@ -159,4 +185,6 @@ def grade_response(
         )
     correct = actual == expected
     reason = MATCH if correct else VALUE_MISMATCH
-    return rnochmod.GradeResult(correct, reason, expected, actual, GRADER_VERSION)
+    return rnochmod.GradeResult(
+        correct, reason, expected, actual, GRADER_VERSION
+    )

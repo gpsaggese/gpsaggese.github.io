@@ -30,6 +30,7 @@ import research.Noesis.checker.checker_canaries as rnochcan
 import research.Noesis.checker.checker_models as rnochmod
 import research.Noesis.checker.checker_sink as rnochsink
 import research.Noesis.checker.checker_store as rnochsto
+import research.Noesis.checker.checker_v2 as rnochv2
 import research.Noesis.common.noesis_db as rnonodb
 import research.Noesis.common.noesis_settings as rnonoset
 import research.Noesis.gateway.gateway_faults as rnogafau
@@ -84,18 +85,35 @@ def _write_report(path: str, report: str) -> None:
 
 
 async def _run_calibrate(args: argparse.Namespace) -> int:
-    canaries = rnochcan.load_canary_bank(args.bank_dir, args.bank_version)
+    directory = args.bank_dir
+    if args.bank_version == "v2" and directory == DEFAULT_BANK_DIR:
+        directory = _require_secret(
+            _combined_environment(), "NOESIS_QOS_BANK_DIR"
+        )
+    canaries = rnochcan.load_canary_bank(directory, args.bank_version)
+    settings = rnonoset.load_settings(environ=_combined_environment())
+    limit = (
+        rnochv2.token_limit(args.bank_version, settings.max_tokens_cap)
+        if args.bank_version == "v2"
+        else 64
+    )
+    if args.bank_version == "v2" and args.max_tokens not in (None, limit):
+        raise ValueError("v2 calibration must match the gateway token limit")
     targets = tuple(
         parse_target(value, rnochmod.CalibrationRole.HEALTHY)
         for value in args.healthy
     ) + (parse_target(args.weak, rnochmod.CalibrationRole.WEAK),)
     policy = rnochmod.CalibrationPolicy(
         repetitions=args.repetitions,
-        max_tokens=args.max_tokens,
+        max_tokens=limit if args.max_tokens is None else args.max_tokens,
         timeout_s=args.timeout,
         concurrency=args.concurrency,
     )
     rnochcaru.validate_calibration_inputs(canaries, targets)
+    if args.bank_version == "v2":
+        rnochv2.validate_calibration(targets, policy)
+        if args.minimum_survivors < rnochv2.MINIMUM:
+            raise ValueError("v2 requires at least 150 survivors")
     if not 1 <= args.minimum_survivors <= len(canaries):
         raise ValueError(
             "minimum_survivors must be between one and the candidate count"
@@ -112,7 +130,6 @@ async def _run_calibrate(args: argparse.Namespace) -> int:
         return 0
     environment = _combined_environment()
     api_key = _require_secret(environment, "OPENROUTER_API_KEY")
-    settings = rnonoset.load_settings(environ=environment)
     provider = rnogaope.OpenRouterProvider(api_key)
     try:
         pool = await rnonodb.connect(settings.database_url)
@@ -158,10 +175,13 @@ async def _run_probe(args: argparse.Namespace) -> int:
         environment, "NOESIS_CANARY_SCHEDULE_SECRET"
     )
     settings = rnonoset.load_settings(environ=environment)
+    limit = rnochv2.token_limit(args.bank_version, settings.max_tokens_cap)
+    if args.bank_version == "v2" and args.max_tokens not in (None, limit):
+        raise ValueError("v2 probes must match calibration")
     policy = rnochmod.ProbePolicy(
         bank_version=args.bank_version,
         model_id=settings.model_id,
-        max_tokens=min(args.max_tokens, settings.max_tokens_cap),
+        max_tokens=min(args.max_tokens or limit, settings.max_tokens_cap),
         timeout_multiplier=settings.timeout_multiplier,
         max_concurrency=(
             args.max_concurrent_probes
@@ -261,7 +281,7 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     )
     calibrate.add_argument("--weak", required=True, metavar="PROVIDER=MODEL")
     calibrate.add_argument("--repetitions", type=int, default=3)
-    calibrate.add_argument("--max-tokens", type=int, default=64)
+    calibrate.add_argument("--max-tokens", type=int)
     calibrate.add_argument("--timeout", type=float, default=15.0)
     calibrate.add_argument("--concurrency", type=int, default=5)
     calibrate.add_argument(
@@ -277,7 +297,7 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "probe", help="run due probes once or until shutdown"
     )
     probe.add_argument("--bank-version", default=DEFAULT_BANK_VERSION)
-    probe.add_argument("--max-tokens", type=int, default=64)
+    probe.add_argument("--max-tokens", type=int)
     probe.add_argument("--poll-interval", type=float, default=1.0)
     probe.add_argument(
         "--max-concurrent-probes",

@@ -6,8 +6,10 @@ Import as:
 import research.Noesis.checker.checker_probe_schedule as rnochprsc
 """
 
+import dataclasses
 import hashlib
 import hmac
+import math
 from datetime import datetime, timedelta
 from typing import Iterable, Sequence, Tuple
 
@@ -46,7 +48,7 @@ def build_probe_schedule(
     secret: str,
 ) -> Tuple[rnochmod.ProbeScheduleItem, ...]:
     """
-    Select canaries and spread them across an active contract window.
+    Spread canaries across buyer admissions and the fallback time window.
 
     The window is divided into one equal bucket per probe. One secret,
     deterministic timestamp is selected from the middle 60% of each bucket.
@@ -72,17 +74,20 @@ def build_probe_schedule(
     except rnochcan.CanaryBankError as error:
         raise ProbeScheduleError(str(error)) from error
     bucket_seconds = contract.maximum_seconds / contract.target_canaries
+    bucket_tasks = contract.target_requests / contract.target_canaries
     schedule = []
     for probe_slot, canary in enumerate(selected, start=1):
         bucket_position = _secret_bucket_position(
             secret, contract.terms.contract_id, probe_slot
         )
-        offset_seconds = (probe_slot - 1 + bucket_position) * bucket_seconds
+        position = probe_slot - 1 + bucket_position
+        offset_seconds = position * bucket_seconds
         schedule.append(
             rnochmod.ProbeScheduleItem(
                 contract_id=contract.terms.contract_id,
                 probe_slot=probe_slot,
                 canary_id=canary.canary_id,
+                due_after_tasks=math.ceil(position * bucket_tasks),
                 due_at=contract.window_start + timedelta(seconds=offset_seconds),
             )
         )
@@ -93,18 +98,22 @@ def get_due_probes(
     schedule: Sequence[rnochmod.ProbeScheduleItem],
     now: datetime,
     claimed_slots: Iterable[int] = (),
+    *,
+    buyer_tasks_started: int = 0,
 ) -> Tuple[rnochmod.ProbeScheduleItem, ...]:
     """
-    Return due, unclaimed probes in stable chronological order.
+    Use the first trigger, preserving the original time deadline as a fallback.
     """
     if now.utcoffset() is None:
         raise ProbeScheduleError("now must be timezone-aware")
     claimed = set(claimed_slots)
-    return tuple(
-        item
-        for item in sorted(
-            schedule,
-            key=lambda candidate: (candidate.due_at, candidate.probe_slot),
-        )
-        if item.due_at <= now and item.probe_slot not in claimed
-    )
+    due = []
+    for item in schedule:
+        if item.probe_slot in claimed:
+            continue
+        if item.due_at <= now:
+            due.append(item)
+        elif buyer_tasks_started >= item.due_after_tasks:
+            # A progress-triggered claim must not be dated in the future.
+            due.append(dataclasses.replace(item, due_at=now))
+    return tuple(sorted(due, key=lambda item: (item.due_at, item.probe_slot)))
