@@ -36,12 +36,16 @@ from IPython.display import clear_output, display
 from matplotlib.axes import Axes
 
 from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
     racket_params,
     racket_scoring,
     racket_strategy_utils,
 )
 
 _LOG = logging.getLogger(__name__)
+
+# The parameters of `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -522,8 +526,10 @@ def compute_winner_probability(
 # - More than 1,000 samples, since `racket_params.CourtRegion.contains()`
 #   formats arrays of up to 1,000 values in a debug log even when logging is
 #   off; 5,000 costs about the same as 2,000 and halves the noise of 1,000
-HEATMAP_GRID_SIZE = {"Tennis": (10, 15), "Pickleball": (9, 10)}
-HEATMAP_N_SAMPLES = 5000
+HEATMAP_GRID_SIZE = {
+    sport.name: (sport.grid_n_x, sport.grid_n_y) for sport in _CONFIG.sports
+}
+HEATMAP_N_SAMPLES = _CONFIG.map_defaults.n_samples
 
 
 def compute_winner_heatmap(
@@ -603,7 +609,7 @@ def compute_winner_heatmap(
 
 # A target is in the best region if it is within this many standard errors
 # of the highest `P(winner)` (decision D28).
-_BEST_REGION_N_SE = 2.0
+_BEST_REGION_N_SE = _CONFIG.map_defaults.best_region_n_se
 
 
 def find_best_region(heatmap: pd.DataFrame) -> np.ndarray:
@@ -964,8 +970,9 @@ def _get_server_xy(
     _LOG.debug(hprint.to_str("side court"))
     hdbg.dassert_in(side, ("deuce", "ad"), "Invalid serve side")
     # Player 1 faces +y, so their right-hand (deuce) half is at x > 0.
-    x = 0.5 if side == "deuce" else -0.5
-    server_xy = (x, -court.length_m / 2 - 0.3)
+    server_x = _CONFIG.notebook_01.server_x_m
+    x = server_x if side == "deuce" else -server_x
+    server_xy = (x, -court.length_m / 2 - _CONFIG.notebook_01.server_behind_m)
     _LOG.debug("return=%s", server_xy)
     return server_xy
 
@@ -1250,7 +1257,7 @@ def _build_fault_text(
 
 
 def _build_shared_controls(
-    court: racket_params.CourtGeometry,
+    sport: racket_params.SportParams,
 ) -> Dict[str, Tuple[Any, Any]]:
     """
     Build the controls that Cell 1.1 and Cell 2.1 share.
@@ -1260,44 +1267,62 @@ def _build_shared_controls(
     - `std_x2`, `std_y2`: the spread of the return
     - `seed`: the seed of the Monte Carlo samples, placed last by both widgets
 
-    :param court: court geometry, for the slider ranges and the start of the
-        serve
+    :param sport: sport, for the slider ranges and the start of the serve
     :return: `{name: (control, box)}` for "side", "x1", "y1", "std_x2",
         "std_y2", and "seed": the control to read, and the box to display;
         the side toggle is both
     """
-    _LOG.debug(hprint.to_str("court"))
-    half_width = court.width_m / 2
-    half_length = court.length_m / 2
+    _LOG.debug(hprint.to_str("sport"))
+    half_width = sport.court.width_m / 2
+    half_length = sport.court.length_m / 2
+    ranges = _CONFIG.notebook_01
+    defaults = _CONFIG.map_defaults
     # Side of the serve: it decides where the server stands and which box is
     # legal.
     side_toggle = ipywidgets.ToggleButtons(
-        options=["deuce", "ad"], value="deuce", description="side"
+        options=["deuce", "ad"], value=defaults.side, description="side"
     )
     # Serve sliders: `(x1, y1)` anywhere on player 2's half, so faults are
-    # possible, starting in the middle of the deuce service box. `x1` spans the
-    # singles court from sideline to sideline; `y1` goes from 0.1 m past the
-    # net (never on the net line) to the baseline.
-    x1_init = round(-half_width / 2, 1)
+    # possible, starting at the default serve, the middle of the deuce service
+    # box. `x1` spans the singles court from sideline to sideline; `y1` goes
+    # from 0.1 m past the net (never on the net line) to the baseline.
+    x1_init, y1_init = _CONFIG.get_sport(sport.name).serve.get_xy(
+        defaults.serve_name, defaults.side
+    )
     x1_slider, x1_box = htutori.build_widget_control(
         "x1", "serve x", -half_width, half_width, 0.1, x1_init
     )
-    y1_init = round((court.non_volley_zone_m + court.service_line_m) / 2, 1)
     y1_slider, y1_box = htutori.build_widget_control(
-        "y1", "serve y", 0.1, half_length, 0.1, y1_init
+        "y1", "serve y", ranges.y1_min_m, half_length, 0.1, y1_init
     )
     # Spread of the return: a std must be strictly positive. From 0.1 m (a
     # very precise player) to 3 m (a wild shot, wider than a service box).
     std_x2_slider, std_x2_box = htutori.build_widget_control(
-        "std_x2", "return std x", 0.1, 3.0, 0.1, 0.5
+        "std_x2",
+        "return std x",
+        ranges.std_min_m,
+        ranges.std_max_m,
+        0.1,
+        defaults.std_x2_m,
     )
     std_y2_slider, std_y2_box = htutori.build_widget_control(
-        "std_y2", "return std y", 0.1, 3.0, 0.1, 1.0
+        "std_y2",
+        "return std y",
+        ranges.std_min_m,
+        ranges.std_max_m,
+        0.1,
+        defaults.std_y2_m,
     )
     # Seed of the Monte Carlo samples, placed last as the notebook rules ask;
     # 101 seeds are plenty to see the sampling noise.
     seed_slider, seed_box = htutori.build_widget_control(
-        "seed", "random seed", 0, 100, 1, 1, is_float=False
+        "seed",
+        "random seed",
+        ranges.seed_min,
+        ranges.seed_max,
+        1,
+        defaults.seed,
+        is_float=False,
     )
     controls: Dict[str, Tuple[Any, Any]] = {
         "side": (side_toggle, side_toggle),
@@ -1378,23 +1403,24 @@ def cell1_1_plot_shot_widget(
     half_length = court.length_m / 2
     # Enough Monte Carlo points for a standard error of at most 0.016, few
     # enough to keep the scatter readable.
-    n_samples = 1000
+    n_samples = _CONFIG.notebook_01.shot_n_samples
     # The side of the serve, the serve sliders, the spread of the return, and
     # the seed, shared with Cell 2.1.
-    shared = _build_shared_controls(court)
+    shared = _build_shared_controls(sport)
     side_toggle = shared["side"][0]
     x1_slider, x1_box = shared["x1"]
     y1_slider, y1_box = shared["y1"]
     # Return sliders: `(x2, y2)` on player 1's side (`y2 <= 0`), up to 2 m
     # outside the sidelines and the baseline, so out shots can be explored,
     # starting 1.5 m inside the baseline.
-    x2_init = round(half_width / 2, 1)
+    margin = _CONFIG.notebook_01.target_margin_m
+    x2_init = round(half_width * _CONFIG.notebook_01.shot_target_x_frac, 1)
     x2_slider, x2_box = htutori.build_widget_control(
-        "x2", "return x", -half_width - 2, half_width + 2, 0.1, x2_init
+        "x2", "return x", -half_width - margin, half_width + margin, 0.1, x2_init
     )
-    y2_init = round(-half_length + 1.5, 1)
+    y2_init = round(-half_length + _CONFIG.notebook_01.shot_target_inset_m, 1)
     y2_slider, y2_box = htutori.build_widget_control(
-        "y2", "return y", -half_length - 2, 0.0, 0.1, y2_init
+        "y2", "return y", -half_length - margin, 0.0, 0.1, y2_init
     )
     std_x2_slider, std_x2_box = shared["std_x2"]
     std_y2_slider, std_y2_box = shared["std_y2"]
@@ -1484,7 +1510,9 @@ def cell1_1_plot_shot_widget(
 
 # Default ball speed of the return per sport, in m/s (decision D8):
 # illustrative values, well under each sport's `max_ball_speed_mps`.
-WINNER_BALL_SPEED_MPS = {"Tennis": 25.0, "Pickleball": 12.0}
+WINNER_BALL_SPEED_MPS = {
+    sport.name: sport.ball_speed_mps for sport in _CONFIG.sports
+}
 
 
 def build_settings_string(
@@ -1695,17 +1723,18 @@ def cell2_1_plot_winner_widget(
     # The side of the serve, the serve sliders, the spread of the return, and
     # the seed, as in Cell 1.1; the spread does not depend on the ball speed
     # (decision D9, #723).
-    shared = _build_shared_controls(court)
+    shared = _build_shared_controls(sport)
     side_toggle = shared["side"][0]
     x1_slider, x1_box = shared["x1"]
     y1_slider, y1_box = shared["y1"]
     std_x2_slider, std_x2_box = shared["std_x2"]
     std_y2_slider, std_y2_box = shared["std_y2"]
+    ranges = _CONFIG.notebook_01
     # Ball speed of the return, from a slow 5 m/s to the sport's fastest ball.
     ball_speed_slider, ball_speed_box = htutori.build_widget_control(
         "ball_speed",
         "ball speed (m/s)",
-        5.0,
+        ranges.ball_speed_min_mps,
         sport.max_ball_speed_mps,
         0.5,
         WINNER_BALL_SPEED_MPS[sport.name],
@@ -1714,10 +1743,20 @@ def cell2_1_plot_winner_widget(
     # `racket_params.DEFAULT_PLAYER` (decision D8); `v_p = 0` means that
     # player 1 does not move.
     t_r_slider, t_r_box = htutori.build_widget_control(
-        "t_r", "reaction time (s)", 0.0, 1.0, 0.05, 0.2
+        "t_r",
+        "reaction time (s)",
+        ranges.t_r_min_s,
+        ranges.t_r_max_s,
+        0.05,
+        racket_params.DEFAULT_PLAYER.reaction_time_s,
     )
     v_p_slider, v_p_box = htutori.build_widget_control(
-        "v_p", "player 1 speed (m/s)", 0.0, 6.0, 0.1, 1.5
+        "v_p",
+        "player 1 speed (m/s)",
+        ranges.v_p_min_mps,
+        ranges.v_p_max_mps,
+        0.1,
+        racket_params.DEFAULT_PLAYER.move_speed_mps,
     )
     seed_slider, seed_box = shared["seed"]
     output = ipywidgets.Output()

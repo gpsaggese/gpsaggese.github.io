@@ -14,6 +14,7 @@ import dataclasses
 import logging
 from typing import Optional
 
+import psycopg
 import psycopg_pool
 
 import helpers.hprint as hprint
@@ -153,6 +154,7 @@ async def identify(
     :param api_key: raw key from the request
     :return: the account; raises `RoutingError` 401 if the key is unknown
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT account_id, kind FROM accounts WHERE api_key_hash = %s",
@@ -242,32 +244,21 @@ async def resolve_route(
 
 
 async def admit_buyer_task(
-    pool: psycopg_pool.AsyncConnectionPool, buyer_id: str, contract_id: int
+    conn: psycopg.AsyncConnection, buyer_id: str, contract_id: int
 ) -> None:
     """
-    Activate a pending contract and reserve one buyer attempt atomically.
-
-    :param pool: open connection pool
-    :param buyer_id: authenticated buyer
-    :param contract_id: contract under which the buyer is requesting inference
+    Reserve one task inside the pilot admission transaction.
     """
-    _LOG.debug(hprint.to_str("buyer_id contract_id"))
-    # Recheck ownership and capacity under the row lock acquired by UPDATE.
-    # Autocommit releases the lock before any upstream provider call.
-    async with pool.connection() as conn:
-        cursor = await conn.execute(
-            "UPDATE contracts SET state = 'ACTIVE',"
-            " window_start = COALESCE(window_start, now()),"
-            " buyer_tasks_started = buyer_tasks_started + 1"
-            " WHERE contract_id = %s AND buyer_account_id = %s"
-            " AND state IN ('PENDING', 'ACTIVE')"
-            " AND buyer_tasks_started < n_tasks RETURNING contract_id",
-            (contract_id, buyer_id),
-        )
-        admitted = await cursor.fetchone()
-    if admitted is None:
-        # Resolve again to distinguish a missing or closed contract from capacity.
-        await resolve_route(pool, buyer_id, contract_id, allow_pending=True)
+    cursor = await conn.execute(
+        "UPDATE contracts SET state = 'ACTIVE',"
+        " window_start = COALESCE(window_start, now()),"
+        " buyer_tasks_started = buyer_tasks_started + 1"
+        " WHERE contract_id = %s AND buyer_account_id = %s"
+        " AND state IN ('PENDING', 'ACTIVE')"
+        " AND buyer_tasks_started < n_tasks RETURNING contract_id",
+        (contract_id, buyer_id),
+    )
+    if await cursor.fetchone() is None:
         raise RoutingError(
             409,
             "contract_capacity_exhausted",

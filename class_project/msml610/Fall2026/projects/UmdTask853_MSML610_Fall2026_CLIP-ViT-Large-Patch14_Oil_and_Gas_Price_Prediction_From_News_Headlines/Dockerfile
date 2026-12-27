@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     git \
     graphviz \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install project specific packages. Pin jupytext to avoid jitter in the
@@ -23,6 +24,7 @@ RUN apt-get update && apt-get install -y \
 # --execute` forever.
 RUN mkdir -p /install
 COPY requirements.txt /install/requirements.txt
+RUN pip install --no-cache-dir torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir jupyterlab jupyterlab_vim "ipykernel<7" jupytext==1.19.3 -r /install/requirements.txt
 

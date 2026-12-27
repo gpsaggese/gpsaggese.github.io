@@ -142,6 +142,9 @@ class Test_run_probe(hunitest.TestCase):
                 new=mock.AsyncMock(),
             ),
             mock.patch.object(
+                rnoprcli.rnogapil, "configure", new=mock.AsyncMock()
+            ),
+            mock.patch.object(
                 rnoprcli.rnoprwor,
                 "run_probe_cycle",
                 new=run_cycle,

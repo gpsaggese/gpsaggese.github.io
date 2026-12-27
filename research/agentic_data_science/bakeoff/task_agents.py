@@ -19,6 +19,7 @@ All LLM agents receive the same prompt (`build_prompt`) and must end with
 
 import abc
 import asyncio
+import json
 import logging
 import os
 import re
@@ -77,9 +78,12 @@ Data files (in your working directory):
 Question:
 {question}
 
-You can write and run Python code (pandas, numpy, scipy, statsmodels, sklearn).
+You can write and run Python code ({libraries}).
 Work only inside your working directory. {finish}
 """
+
+# Libraries an agent's code can use; the prompt must not promise more.
+LIBRARIES = "pandas, numpy, scipy, statsmodels, sklearn"
 
 # How an agent hands back its answer.
 FINISH_MARKER = (
@@ -110,6 +114,8 @@ class TaskResult:
     :param runtime_s: wall-clock seconds, filled by `TaskAgent.timed_answer`
     :param error: None on success, otherwise the error text
     :param model: model id the agent used
+    :param trace: the agent's steps (code, tool calls, outputs, errors), for
+        failure analysis; the runner writes it to its own file
     """
 
     answer: str = ""
@@ -121,19 +127,67 @@ class TaskResult:
     error: Optional[str] = None
     model: Optional[str] = None
     extra: Dict = field(default_factory=dict)
+    trace: List[Dict[str, str]] = field(default_factory=list)
+
+
+# Each trace field keeps its start and end, and a trace keeps its first and last
+# steps, so a long run stays readable and its file stays small.
+TRACE_MAX_CHARS = 4000
+TRACE_MAX_STEPS = 100
+
+
+def _clip(text: Any, max_chars: int = TRACE_MAX_CHARS) -> str:
+    """
+    Return `text` as a string, cut in the middle if it is longer than `max_chars`.
+    """
+    if not isinstance(text, str):
+        text = json.dumps(text, default=str) if isinstance(text, (dict, list)) else str(text)
+    if len(text) <= max_chars:
+        return text
+    half = max_chars // 2
+    return f"{text[:half]}\n...[{len(text) - max_chars} chars cut]...\n{text[-half:]}"
+
+
+def trace_step(kind: str, **fields: Any) -> Dict[str, str]:
+    """
+    Build one trace entry: its kind and each non-empty field as clipped text.
+
+    E.g., `trace_step("code", code="df.mean()", error="NameError: df")`.
+    """
+    step = {"kind": kind}
+    step.update({k: _clip(v) for k, v in fields.items() if v not in (None, "", [], {})})
+    return step
+
+
+def cap_trace(trace: List[Dict[str, str]], max_steps: int = TRACE_MAX_STEPS) -> List[Dict[str, str]]:
+    """
+    Keep the first and last steps of a trace longer than `max_steps`.
+    """
+    if len(trace) <= max_steps:
+        return trace
+    half = max_steps // 2
+    cut = trace_step("cut", text=f"{len(trace) - max_steps} steps cut")
+    return trace[:half] + [cut] + trace[-half:]
 
 
 def build_prompt(
-    task: radsbben.Task, workdir: str, finish: str = FINISH_MARKER
+    task: radsbben.Task,
+    workdir: str,
+    finish: str = FINISH_MARKER,
+    libraries: str = LIBRARIES,
 ) -> str:
     """
     Build the prompt every LLM agent receives.
 
-    :param finish: how to hand back the answer; only this part differs by agent
+    :param finish: how to hand back the answer
+    :param libraries: what the agent's code can use; differs only when an
+        agent's own sandbox offers less
     """
     files = [os.path.relpath(f, workdir) for f in workdir_files(workdir)]
     listing = "\n".join(f"- {f}" for f in files) or "- (none)"
-    return _PROMPT.format(files=listing, question=task.question, finish=finish)
+    return _PROMPT.format(
+        files=listing, question=task.question, finish=finish, libraries=libraries
+    )
 
 
 def workdir_files(workdir: str) -> List[str]:
@@ -257,11 +311,14 @@ class ClaudeCodeAgent(TaskAgent):
             setting_sources=[],
         )
         final: Optional[cas.ResultMessage] = None
+        trace: List[Dict[str, str]] = []
         async for msg in cas.query(prompt=build_prompt(task, workdir), options=options):
             if isinstance(msg, cas.ResultMessage):
                 final = msg
+            else:
+                trace.extend(_claude_steps(msg))
         if final is None:
-            return TaskResult(error="No result message from Claude Code")
+            return TaskResult(error="No result message from Claude Code", trace=cap_trace(trace))
         usage = final.usage or {}
         raw = final.result or ""
         return TaskResult(
@@ -274,7 +331,30 @@ class ClaudeCodeAgent(TaskAgent):
             error=f"Claude Code: {final.subtype}" if final.is_error else None,
             model=self.model or ",".join(sorted(final.model_usage or {})) or None,
             extra={"num_turns": final.num_turns},
+            trace=cap_trace(trace),
         )
+
+
+def _claude_steps(msg: Any) -> List[Dict[str, str]]:
+    """
+    Turn the content blocks of one Claude Code message into trace steps.
+    """
+    steps = []
+    content = getattr(msg, "content", None)
+    if not isinstance(content, list):
+        return steps
+    for block in content:
+        name = type(block).__name__
+        if name == "TextBlock":
+            steps.append(trace_step("text", text=block.text))
+        elif name == "ToolUseBlock":
+            steps.append(trace_step("tool_call", tool=block.name, input=block.input))
+        elif name == "ToolResultBlock":
+            steps.append(trace_step(
+                "tool_result", output=block.content,
+                error="tool error" if getattr(block, "is_error", False) else None,
+            ))
+    return steps
 
 
 def _sum_keys(d: Dict, *keys: str) -> Optional[int]:
@@ -345,6 +425,16 @@ class SmolagentsAgent(TaskAgent):
         finally:
             os.chdir(cwd)
         counts = agent.monitor.get_total_token_counts()
+        trace = [
+            trace_step(
+                "step",
+                code=getattr(step, "code_action", None) or getattr(step, "model_output", None),
+                output=getattr(step, "observations", None),
+                error=getattr(step, "error", None),
+            )
+            for step in agent.memory.steps
+            if type(step).__name__ == "ActionStep"
+        ]
         return TaskResult(
             answer=str(out).strip(),
             raw=str(out),
@@ -352,6 +442,7 @@ class SmolagentsAgent(TaskAgent):
             tokens_out=counts.output_tokens,
             cost_usd=_litellm_cost(self.model_id, counts.input_tokens, counts.output_tokens),
             model=self.model_id,
+            trace=cap_trace(trace),
         )
 
 
@@ -429,6 +520,9 @@ class DAAgent(TaskAgent):
             cost_usd=round(usage["cost"], 6) if usage["cost"] else None,
             model=self.model_id,
             extra={"steps": out["steps"], "terminated": out["done"]},
+            trace=cap_trace(
+                [trace_step("step", action=resp, output=obs) for resp, obs in out["trajectory"]]
+            ),
         )
 
 
@@ -524,6 +618,22 @@ class OpenDsStarTaskAgent(TaskAgent):
     60 seconds per code run, temperature 0.
     """
 
+    # OpenDsStar's sandbox forbids imports and preloads only pandas, numpy and
+    # scipy; telling it about statsmodels and sklearn made it write code that
+    # cannot run (`NameError: name 'sm' is not defined`).
+    # The sandbox deletes every import line before it runs the code, so a
+    # name like `stats` from `from scipy import stats` is never defined.
+    # A blocked call such as open() raises outside the retry loop and ends the
+    # task at once (DABStep 1305 failed after 3 s), so name those too.
+    LIBRARIES = (
+        "pandas as pd, numpy as np, and scipy, already loaded; import lines are "
+        "removed before your code runs, so always write full names such as "
+        "scipy.stats.ttest_ind or scipy.stats.chi2_contingency, never stats.* "
+        "or a bare function name; statsmodels and sklearn are not available; "
+        "read every file, text files too, with load_file(filename=...), because "
+        "open(), os, sys and pathlib are blocked and a blocked call ends the task"
+    )
+
     name = "open_ds_star"
     needs_model = True
 
@@ -547,7 +657,9 @@ class OpenDsStarTaskAgent(TaskAgent):
         )
         # OpenDsStar logs every prompt at INFO; keep only its warnings.
         logging.getLogger("OpenDsStar").setLevel(logging.WARNING)
-        prompt = build_prompt(task, workdir, finish=FINISH_PLAIN)
+        prompt = build_prompt(
+            task, workdir, finish=FINISH_PLAIN, libraries=self.LIBRARIES
+        )
         # Generated code resolves relative paths against the process cwd.
         cwd = os.getcwd()
         os.chdir(workdir)
@@ -584,7 +696,27 @@ class OpenDsStarTaskAgent(TaskAgent):
                 "verifier_sufficient": out.get("verifier_sufficient"),
                 "gave_up": fatal if gave_up else None,
             },
+            trace=cap_trace(_open_ds_star_steps(out)),
         )
+
+
+def _open_ds_star_steps(out: Dict) -> List[Dict[str, str]]:
+    """
+    Turn OpenDsStar's trajectory events (one per graph node) into trace steps.
+    """
+    steps = []
+    for event in out.get("trajectory") or []:
+        last = event.get("last_step") or {}
+        steps.append(trace_step(
+            str(event.get("node", "event")),
+            plan=last.get("plan"),
+            code=last.get("code"),
+            output=last.get("logs"),
+            error=last.get("execution_error") or event.get("fatal_error"),
+        ))
+    if out.get("fatal_error"):
+        steps.append(trace_step("fatal", error=out["fatal_error"]))
+    return steps
 
 
 # #############################################################################

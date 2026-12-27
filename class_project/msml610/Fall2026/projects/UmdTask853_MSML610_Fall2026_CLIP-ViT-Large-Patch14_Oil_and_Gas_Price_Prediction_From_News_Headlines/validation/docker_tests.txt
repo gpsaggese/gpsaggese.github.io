@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /project
+plugins: platformdirs-4.16.0, anyio-4.16.0
+collecting ... collected 24 items
+
+price_only_benchmarks/test/test_benchmark_models.py::test_target_and_features_come_from_previous_observations PASSED [  4%]
+price_only_benchmarks/test/test_benchmark_models.py::test_negative_wti_gap_not_bridged PASSED [  8%]
+price_only_benchmarks/test/test_benchmark_models.py::test_metrics_and_models PASSED [ 12%]
+price_only_benchmarks/test/test_patchtst.py::test_patchtst_forward_and_backward PASSED [ 16%]
+price_only_benchmarks/test/test_patchtst.py::test_patchtst_rejects_bad_shapes PASSED [ 20%]
+price_only_benchmarks/test/test_patchtst.py::test_patchtst_quick_real_pipeline_synthetic PASSED [ 25%]
+test/test_clip_features.py::test_daily_pooling_and_similarity PASSED     [ 29%]
+test/test_clip_features.py::test_bad_vector_shape_rejected PASSED        [ 33%]
+test/test_forecast_utils.py::test_lag_and_target_use_correct_dates PASSED [ 37%]
+test/test_forecast_utils.py::test_negative_price_invalidates_both_adjacent_returns PASSED [ 41%]
+test/test_forecast_utils.py::test_5_row_gap_and_order PASSED             [ 45%]
+test/test_forecast_utils.py::test_date_only_news_not_used_on_publication_date PASSED [ 50%]
+test/test_forecast_utils.py::test_news_coverage_fills_missing_days_without_dropping_prices PASSED [ 54%]
+test/test_forecast_utils.py::test_expanding_cv_ridge_and_training_only_pca PASSED [ 58%]
+test/test_forecast_utils.py::test_metrics_and_block_bootstrap PASSED     [ 62%]
+test/test_forecast_utils.py::test_keyword_filter PASSED                  [ 66%]
+test/test_forecast_utils.py::test_missing_quote_days_do_not_reset_volatility_or_shift_target_to_nan PASSED [ 70%]
+test/test_forecast_utils.py::test_nonpositive_quote_still_blocks_adjacent_returns_with_missing_holidays PASSED [ 75%]
+test/test_news_fusion.py::test_prepare_preserves_direct_flags_and_deduplicates PASSED [ 79%]
+test/test_news_fusion.py::test_news_strictly_after_publication_and_price_lags PASSED [ 83%]
+test/test_news_fusion.py::test_end_to_end_synthetic_does_not_require_model_downloads PASSED [ 87%]
+test/test_news_fusion.py::test_encoder_stub_real_shapes PASSED           [ 91%]
+test/test_clip_utils.py::test_cosine_similarity PASSED                   [ 95%]
+test/test_clip_utils.py::test_public_forecasting_pipeline PASSED         [100%]
+
+============================= 24 passed in 17.58s ==============================

@@ -1,5 +1,5 @@
 ---
-title: "Comparing Data-Science Agents on Benchmarks with Known Answers: Harness and First Results"
+title: "Comparing Data-Science Agents on Benchmarks with Known Answers: Accuracy, Cost, and What They Lack"
 author:
   - name: Dev Shah + Giacinto Paolo (GP) Saggese
     department: "Department of Computer Science"
@@ -15,20 +15,20 @@ abstract: |
   <!-- -->
   This paper describes a harness that runs any agent on four public tabular
   benchmarks with known answers (InfiAgent-DABench, QRData, DA-Code, and
-  DABstep), gives every agent the same prompt, the same model, and a private
-  working copy of the data, and scores each answer with the benchmark's own
-  published rules. A fixed sample of 160 tasks, a check that every gold answer
-  scores 1, and per-run logs of cost, time, and errors make the numbers
-  comparable and repeatable.
+  DABstep), gives every agent the same prompt, the same data, and a private
+  working copy, scores each answer with the benchmark's own published rules,
+  and records the tokens, cost, and time of every run.
   <!-- -->
-  As a first result, a general-purpose coding agent, Claude Code, run headless
-  with no data-science-specific scaffolding, answers 78% of DABench, 70% of
-  QRData, 60% of the DABstep dev tasks, and 52% of the DA-Code text tasks, at
-  about \$0.25 per task and \$40 in total. The other three agents of the
-  comparison are not run yet; we report what the harness found about the
-  benchmarks themselves, including a malformed label, a download link that no
-  longer works, and hidden test answers, and how an account usage limit nearly
-  turned 72 tasks into silent zeros.
+  On a fixed sample of 158 tasks, we compare four agents: a minimal
+  code-acting agent (smolagents), the agent shipped with DA-Code (DA-Agent),
+  an open implementation of DS-STAR (OpenDsStar), all on the same open model,
+  and a general-purpose coding agent (Claude Code) on Claude. smolagents
+  answers the most tasks on the shared model (68%), DA-Agent costs the least
+  per correct answer (\$0.016), and Claude Code matches smolagents (66%) at
+  about 13 times its cost per correct answer. The easiest benchmark does not
+  separate the agents; multi-step tasks do. Reading the run logs, we find that
+  the agents fail on messy values, guessed column names, nested fields,
+  unstated sandbox rules, and missing data they do not report.
 keywords:
   - data-science agents
   - benchmarking
@@ -64,18 +64,19 @@ automatically, which is the property we need.
 The contributions of this paper are:
 
 - **A comparison harness** that runs any agent on four public benchmarks with
-  the same prompt, model, data, and limits, and scores answers with each
-  benchmark's own rules (Section III).
-- **A fixed, verified task sample** of 160 tasks, with a check that every gold
+  the same prompt, data, and limits, and scores answers with each benchmark's
+  own rules (Section III).
+- **A fixed, verified task sample** of 158 tasks, with a check that every gold
   answer scores 1 and an empty answer scores 0 (Section III).
-- **First results** for a general-purpose coding agent on all four benchmarks,
-  with confidence intervals, cost, and time (Section IV).
-- **Reproducibility findings** about the benchmarks and the harness, which
-  affect anyone comparing agents this way (Section V).
+- **A scorecard of four agents** with accuracy, confidence intervals, tokens,
+  cost per task and per correct answer, and time (Section IV).
+- **What the agents lack**, read from the run logs, and **reproducibility
+  findings** about the benchmarks and the harness (Sections V and VI).
 
 Section II reviews the benchmarks and agents, Section III describes the
-method, Section IV the results, Section V the reproducibility findings,
-Section VI the limitations, and Section VII the next steps.
+method, Section IV the results, Section V what the agents lack, Section VI the
+reproducibility findings, Section VII the limitations, and Section VIII the
+next steps.
 
 # Related Work
 
@@ -88,7 +89,7 @@ wrangling to machine learning, and scores most tasks on the files the agent
 writes. DABstep [@egg2025dabstep] asks multi-step questions over business
 tables and documentation from a payments company and keeps the answers of its
 450 test tasks hidden behind a leaderboard. Each benchmark is usually reported
-on its own; this paper runs the same agent on all four with one setup.
+on its own; this paper runs the same agents on all four with one setup.
 
 **Data-science agents.** Agents differ mainly in how they structure the work.
 Minimal code-acting agents, such as the smolagents `CodeAgent`
@@ -101,9 +102,10 @@ code in a working directory.
 
 **Comparisons of agents.** AgenticDataBench [@agenticdatabench2026] compares
 several agent harnesses on data tasks with the same model and reports that no
-harness wins in every domain. We follow the same principle, one model for all
-agents so that differences come from the agent, and add confidence intervals,
-cost, and a check of every benchmark's scorer.
+harness wins in every domain. We follow the same principle, one model for the
+agents being compared so that differences come from the agent, and add
+confidence intervals, cost per correct answer, and a check of every
+benchmark's scorer.
 
 # Method
 
@@ -117,20 +119,23 @@ benchmark expects), the data files the agent may read, and the gold answer.
 |:---|:---|:---|:---|
 | DABench | 256 dev | Closed-form questions on one CSV | All requested values match |
 | QRData | 411 | Statistical and causal reasoning | Number within 3%, or option letter |
-| DA-Code | 71 text-answer | Data-science code | JSON fields; floats within 0.01 |
+| DA-Code | 69 text-answer | Data-science code | JSON fields; floats within 0.01 |
 | DABstep | 10 dev | Multi-step business analysis | Official DABstep scorer |
 
 : Benchmarks and tasks used. {#tbl:benchmarks}
 
-Three choices restrict the tasks. DA-Code has 500 tasks, but only the 71
+Four choices restrict the tasks. DA-Code has 500 tasks, but only the 71
 scored by `compare_text` have a text answer; the rest are scored on CSV files,
-plots, or models the agent writes and are left for later work. DABstep publishes
+plots, or models the agent writes and are left for later work. Two of the 71
+(`di-text-026`, `data-sa-061`) ship with only a `README.md` and no data, so no
+agent can answer them from the files; we leave them out. DABstep publishes
 answers only for its 10 dev tasks, so those are the only ones we can score
-locally. InfiAgent-DABench question 734 is skipped because its label repeats an
-answer name with two different values, so no answer can match it.
+locally. InfiAgent-DABench question 734 is skipped because its label repeats
+an answer name with two different values, so no answer can match it.
 
-From each benchmark we draw a fixed random sample of 50 tasks (seed 0); DABstep
-contributes all 10 of its dev tasks, for 160 tasks in total. The sample is a
+From each benchmark we draw a fixed random sample of 50 tasks (seed 0);
+DABstep contributes all 10 of its dev tasks, and DA-Code 48 after the two
+tasks without data are removed, for 158 tasks in total. The sample is a
 committed list of task ids, so every agent runs on the same tasks.
 
 ## Scoring
@@ -141,7 +146,7 @@ QRData, and DA-Code rules from their evaluation scripts and vendored the
 official DABstep scorer without changes, after checking two independent copies
 of it against each other. Before any agent runs, a check confirms for every
 sampled task that the data files exist, that the gold answer written as an agent
-would write it scores 1, and that an empty answer scores 0. All 160 tasks pass.
+would write it scores 1, and that an empty answer scores 0.
 
 ## Agents and Fair Setup
 
@@ -149,123 +154,196 @@ The comparison has four agents, chosen to cover the main designs: a minimal
 code-acting agent (A1, smolagents `CodeAgent`), an agent shipped with a
 benchmark (A2, DA-Agent), a general-purpose coding agent (A3, Claude Code), and
 a recent specialized agent with planning and verification (A4, OpenDsStar, an
-open implementation of DS-STAR). This paper reports A3; A1 is implemented and
-A2 and A4 are in progress (Section VII).
+open implementation of DS-STAR).
 
 Every agent gets the same setup:
 
-- **Same prompt.** The question, the list of data files, the allowed libraries
-  (pandas, numpy, scipy, statsmodels, scikit-learn), and an instruction to end
-  with `FINAL ANSWER: <answer>`. Only the last instruction changes for agents
-  that return their answer through a tool.
-- **Same model.** All agents use the model set in one environment variable.
-  Claude Code ran in its default configuration, with Claude Sonnet 5
-  (`claude-sonnet-5`) as its main model; it also made small background calls
-  to Claude Haiku 4.5 (`claude-haiku-4-5-20251001`), as both appear in its
-  usage log. The other agents will use Claude Sonnet 5.
+- **Same prompt.** The question, the list of data files, the allowed libraries,
+  and an instruction to end with `FINAL ANSWER: <answer>`. Two parts change
+  where an agent's design requires it: agents that return their answer through
+  a tool get that instruction instead, and OpenDsStar, whose sandbox preloads
+  only pandas, numpy, and scipy and removes import lines, is told those rules
+  and to read files with its `load_file` tool (Section V).
+- **Same model for A1, A2, and A4.** smolagents, DA-Agent, and OpenDsStar use
+  Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`) through OpenRouter.
+  smolagents and DA-Agent ran on its free endpoint; OpenDsStar ran on the paid
+  endpoint of the same model after the free one stopped answering. Claude Code
+  needs a Claude model; it ran with Claude Sonnet 5 (`claude-sonnet-5`), plus
+  small background calls to Claude Haiku 4.5. Its results are a reference,
+  not a same-model comparison.
 - **Private data.** Each run gets a fresh working directory with copies of the
   task's files, so no run can see another run's work.
-- **Same limits.** At most 30 turns, 10 minutes, and \$1 per task.
+- **Step limits.** Each agent keeps the loop it was designed with, capped at
+  20 steps for smolagents and DA-Agent, 10 steps of at most 60 seconds of code
+  for OpenDsStar, and 30 turns, 10 minutes, and \$1 for Claude Code.
 - **No extra context.** Claude Code runs headless through the Claude Agent SDK
   with user settings and project instructions disabled, so every run starts
   from the same state.
 
 ## Metrics
 
-For each agent and benchmark we report accuracy with a 95% bootstrap confidence
-interval (2,000 resamples), the number of runs that ended in an error, the
-total cost in US dollars, and the mean wall-clock time per task. An error
-counts as a wrong answer.
+For each agent and benchmark we report accuracy with a 95% bootstrap
+confidence interval (2,000 resamples), the number of runs that ended in an
+error, the tokens per task, the cost per task and per correct answer, and the
+mean wall-clock time per task. An error counts as a wrong answer. Cost is
+computed from the tokens of each run at the model's OpenRouter rate; runs on
+the free endpoint are priced at the paid rate of the same model, so that
+agents are compared on what they would cost, and Claude Code's cost is the one
+its SDK reports.
 
 # Results
 
-Table II and Figure 1 show the results of Claude Code on the 160 tasks.
+Table II gives the correct answers of each agent per benchmark, and Figure 1
+the accuracy with confidence intervals. Table III gives tokens, cost, and
+time, and Figure 2 places each agent on accuracy and cost.
 
-| Benchmark | n | Acc. | 95% CI | Err. | \$ | s/task |
-|:---|---:|---:|:---|---:|---:|---:|
-| DABench | 50 | 78% | 66–88% | 0 | 10.85 | 39 |
-| QRData | 50 | 70% | 56–82% | 0 | 13.13 | 88 |
-| DABstep | 10 | 60% | 30–90% | 1 | 3.99 | 114 |
-| DA-Code | 50 | 52% | 38–66% | 1 | 11.74 | 58 |
+| Agent | DABench | QRData | DA-Code | DABstep |
+|:---|---:|---:|---:|---:|
+| smolagents | 42 | 37 | 24 | 5 |
+| Claude Code | 39 | 35 | 25 | 6 |
+| DA-Agent | 41 | 33 | 18 | 2 |
+| OpenDsStar | 42 | 31 | 20 | 1 |
 
-: Claude Code results: accuracy, runs ending in an error, total cost in US
-dollars, and mean time per task. DABstep uses its dev tasks and DA-Code its
-text-answer tasks. {#tbl:results}
+: Correct answers out of 50 DABench, 50 QRData, 48 DA-Code, and 10 DABstep tasks; in total, 108, 105, 94, and 94 of 158 (68%, 66%, 59%, and 59%). smolagents, DA-Agent, and
+OpenDsStar use Nemotron 3 Ultra; Claude Code uses Claude Sonnet 5. No run of
+the three Nemotron agents ended in an error; two Claude Code runs did.
+{#tbl:results}
 
-![Accuracy of Claude Code per benchmark, with 95% bootstrap confidence
+![Accuracy of each agent per benchmark, with 95% bootstrap confidence
 intervals.](figures/accuracy_by_benchmark.png){#fig:accuracy width=100%}
 
-Three observations follow.
+| Agent | Tokens/task | \$/task | \$/correct | s/task |
+|:---|---:|---:|---:|---:|
+| smolagents | 47k | 0.019 | 0.028 | 93 |
+| Claude Code | 282k | 0.249 | 0.374 | 64 |
+| DA-Agent | 23k | 0.010 | 0.016 | 66 |
+| OpenDsStar | 28k | 0.013 | 0.022 | 57 |
 
-**A general-purpose agent is a strong baseline.** With no data-science
-scaffolding, Claude Code answers between half and four fifths of the tasks.
-Any specialized agent should be measured against this baseline, not against a
-plain language model.
+: Tokens, cost, and mean time per task over all 158 tasks. Costs of the free
+Nemotron runs are at the paid rate of the same model; the actual spend was
+\$0 for smolagents and DA-Agent and \$2.09 for OpenDsStar.
+{#tbl:cost}
 
-**Difficulty follows the shape of the task.** Accuracy is highest on
-InfiAgent-DABench, whose questions concern one CSV file and specify the answer
-format exactly, and lowest on DA-Code, whose tasks need more data preparation
-before the answer. The confidence intervals of these two benchmarks only
-meet at their ends, which suggests a real gap; the others overlap and cannot be
-ranked with 50 tasks. DABstep, with only 10 tasks, has an interval 60 points wide and
-should not be compared with the others.
+![Share of the 158 tasks answered correctly against cost per correct answer
+(log scale).](figures/accuracy_vs_cost.png){#fig:cost width=100%}
 
-**Cost is small and predictable.** The whole run cost about \$40, between
-\$0.22 and \$0.40 per task, and took between 40 seconds and 2 minutes per task
-on average. The cost of a full
-four-agent comparison on this sample is therefore in the low hundreds of
-dollars.
+Four observations follow.
+
+**On the same model, the simplest agent is the most accurate.** smolagents,
+which only writes and runs Python in a loop, answers 108 tasks, against 94 for
+both DA-Agent and OpenDsStar. The planning and verification loop of
+OpenDsStar does not pay off here; its sandbox costs it tasks instead
+(Section V).
+
+**The easiest benchmark does not separate the agents.** On InfiAgent-DABench,
+all four agents score between 78% and 84%, and their confidence intervals
+overlap almost entirely. The differences appear on QRData, DA-Code, and above
+all DABstep, where tasks need several files, a manual, and many steps:
+smolagents and Claude Code solve 5 and 6 of the 10 tasks, DA-Agent and
+OpenDsStar 2 and 1. A benchmark of single-file questions alone would call
+these agents equal.
+
+**Accuracy and cost are separate axes.** DA-Agent is the cheapest per correct
+answer (\$0.016), because it uses the fewest tokens; smolagents costs 71% more
+per correct answer but answers 14 more tasks. DABstep drives the cost:
+smolagents uses about 246k tokens per DABstep task against 15k on DABench.
+
+**A stronger model buys little here, at a high price.** Claude Code on Claude
+Sonnet 5 answers 105 tasks, within the noise of smolagents on Nemotron, at
+about 13 times the cost per correct answer. Because agent and model change
+together, this does not say which matters more; running all agents on one
+paid model separates them (Section VIII).
+
+# What the Agents Lack
+
+We read the logs of the wrong answers. The categories below are what we saw;
+counting them over all runs is the next step.
+
+- **Messy values.** Numbers with thousands separators (`26,337`) or percent
+  signs were read as text, so means and comparisons failed or answered the
+  wrong row.
+- **Guessing the schema.** Code used columns that do not exist (`merchant_name`
+  for `merchant`, `Country` for `Country/Territory`) instead of reading the
+  column list first.
+- **Nested values.** List-valued fields, such as `aci` in DABstep's
+  `fees.json` (`['C', 'B']`), broke `unique()` and matching.
+- **Long, multi-file tasks.** DABstep needs a manual plus several files; all
+  agents score lowest and spend the most tokens there.
+- **Unstated environment rules.** OpenDsStar's sandbox deletes import lines,
+  so `from scipy import stats` left `stats` undefined, and a blocked call such
+  as `open()`, `__import__`, or `locals()` ends the task at once instead of
+  returning an error the agent can fix. Telling the agent these rules cut such
+  failures but did not remove them: the model still wrote `stats.` now and
+  then, and asked for `re`, which the sandbox lacks.
+- **Not saying "I cannot answer".** On a DA-Code task shipped without its data,
+  OpenDsStar tried 20 file names over its 10 steps, and one Claude Code run
+  answered from memory of the public dataset. No agent reported that the data
+  was missing.
+
+The last two point to the same gap: the agents do not check what their
+environment and data allow before they act, and they do not stop when a task
+cannot be done.
 
 # Reproducibility Findings
 
-Building the harness surfaced problems that affect any comparison of agents on
-these benchmarks.
+Building and running the harness surfaced problems that affect any comparison
+of agents on these benchmarks.
 
 - **A malformed label.** InfiAgent-DABench question 734 lists the same answer
   name twice with different values. The official script turns the label into a
   dictionary, which silently keeps only the last value of each name, so the
   question is scored against part of its own answer.
-- **Data that is hard to get.** The DA-Code GitHub repository holds the data of
-  only 62 of its 500 tasks; the rest is a 3.4 GB archive on Google Drive. The
-  download command in the DA-Code README now returns HTTP 403, and only the
-  browser link in the same README still works.
+- **Data that is hard to get, or missing.** The DA-Code GitHub repository holds
+  the data of only 62 of its 500 tasks; the rest is a 3.4 GB archive on Google
+  Drive, whose download command in the README now returns HTTP 403. Two
+  text-answer tasks have no data at all.
 - **Hidden answers.** DABstep keeps about 98% of its answers hidden, so a local
   evaluation is limited to 10 tasks unless results are submitted to its public
   leaderboard.
-- **Infrastructure failures look like wrong answers.** In our first full run,
-  the account behind Claude Code hit a usage limit after 38 QRData tasks. Every
-  later call failed within two seconds, and 72 tasks were recorded as errors;
-  without inspecting the errors, the result would have read 0% on DA-Code and
-  DABstep. The harness now stops after five failures in a row and can rerun only
-  the failed tasks, and the numbers above come from that rerun. Reported
-  accuracy should always come with the count of runs that ended in an error.
+- **A shared prompt can be unfair.** Our first prompt told every agent it could
+  use statsmodels and scikit-learn. OpenDsStar's sandbox has neither, so it
+  wrote code that could not run. A fair comparison states, per agent, what its
+  environment provides.
+- **Infrastructure failures look like wrong answers.** An account usage limit
+  made 72 Claude Code tasks fail within two seconds each, and the free
+  endpoint of Nemotron later returned "not found" for every call. Without
+  inspecting the errors, these would read as 0% accuracy. The harness now
+  checks the settings before a run, stops after five failures in a row or on a
+  quota error, records only real errors as errors, and can rerun only the
+  failed tasks. Reported accuracy should always come with the count of runs
+  that ended in an error.
 
 # Discussion and Limitations
 
-- **One agent so far.** The paper sets up a comparison of four agents but
-  reports one. The results are a baseline, not a ranking.
+- **Claude Code runs a different model.** It is compared with agents on
+  Nemotron, so its row mixes agent and model.
+- **Free and paid endpoints.** OpenDsStar ran on the paid endpoint of the same
+  model as smolagents and DA-Agent; the provider and serving setup may differ.
 - **Small samples.** With 50 tasks per benchmark, confidence intervals are
-  about ±12 points; with 10 DABstep tasks, about ±30. Larger samples would
-  narrow them at a proportional cost.
+  about ±12 points; with 10 DABstep tasks, about ±30. Most pairwise
+  differences per benchmark are within the noise.
 - **Partial benchmarks.** DA-Code is limited to its text-answer tasks and
   DABstep to its dev tasks, so neither result represents the whole benchmark.
 - **One run per task.** Agents are not deterministic; repeated runs would show
   how much accuracy varies from run to run.
-- **No failure analysis yet.** We have not yet classified why answers are
-  wrong, for example format errors against wrong values. This analysis scopes
-  the next milestone.
+- **Failure categories are not counted yet.** Section V lists what we saw in
+  the logs, not how often each failure occurs.
 
 # Conclusion and Next Steps
 
-A harness that runs every agent with the same prompt, model, data, and limits,
-and scores each benchmark with its own rules, makes data-science agents
-comparable. Its first result is that a general-purpose coding agent already
-answers 52% to 78% of tasks on four benchmarks for about \$0.25 per task.
+A harness that runs every agent with the same prompt, data, and limits, scores
+each benchmark with its own rules, and records cost per run makes
+data-science agents comparable. On 158 tasks, a minimal code-acting agent is
+the most accurate on a shared open model, the agent shipped with DA-Code is
+the cheapest per correct answer, and a general-purpose coding agent on a
+stronger model matches the best accuracy at about 13 times the cost. Only the
+multi-step benchmark separates the agents clearly.
 
-The next steps complete Milestone 1: run the smolagents `CodeAgent` (A1), add
-DA-Agent (A2) and OpenDsStar (A4), run all four on the same 160 tasks with the
-same model, and classify the wrong answers. Milestone 2 then targets what that
-analysis shows the agents do not do properly.
+The next steps are to count the failure categories over all runs, to run all
+four agents on one paid model so that agent and model can be separated, and
+to extend the comparison to prediction and robustness tasks and to causal
+structure (task groups 2 and 3). The categories of Section V then scope the
+agent we build.
 
 The code is in `research/agentic_data_science/bakeoff/`. The results in this
 paper can be reproduced with:
@@ -273,7 +351,8 @@ paper can be reproduced with:
 ```
 download_benchmarks.py --download
 download_benchmarks.py --check
+run_benchmarks.py --agents smolagents,da_agent,open_ds_star
 run_benchmarks.py --agents claude_code
+run_benchmarks.py --update-prices
 run_benchmarks.py --summary
 ```
-

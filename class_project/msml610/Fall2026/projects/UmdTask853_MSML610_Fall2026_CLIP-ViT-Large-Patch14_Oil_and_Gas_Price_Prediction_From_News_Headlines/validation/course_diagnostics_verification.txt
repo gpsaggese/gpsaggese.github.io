@@ -1,0 +1,5 @@
+PASS test_shuffle_only_training_semantics
+PASS test_control_uses_original_test_rows
+PASS test_cumulative_and_strict_headline_dates
+PASS test_seven_model_tutorial_with_shuffle
+4/4 direct test functions passed using synthetic fixtures; pytest unavailable in this execution environment. Original pretrained CLIP notebook and Docker were not rerun here.

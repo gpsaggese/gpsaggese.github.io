@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/shash/src/geoenergy_final_submission/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/shash/src/geoenergy_final_submission
+configfile: pytest.ini
+plugins: platformdirs-4.16.0
+collecting ... collected 16 items
+
+test/test_forecast_utils.py::test_lag_and_target_use_correct_dates PASSED [  6%]
+test/test_forecast_utils.py::test_negative_price_invalidates_both_adjacent_returns PASSED [ 12%]
+test/test_forecast_utils.py::test_5_row_gap_and_order PASSED             [ 18%]
+test/test_forecast_utils.py::test_date_only_news_not_used_on_publication_date PASSED [ 25%]
+test/test_forecast_utils.py::test_news_coverage_fills_missing_days_without_dropping_prices PASSED [ 31%]
+test/test_forecast_utils.py::test_expanding_cv_ridge_and_training_only_pca PASSED [ 37%]
+test/test_forecast_utils.py::test_metrics_and_block_bootstrap PASSED     [ 43%]
+test/test_forecast_utils.py::test_keyword_filter PASSED                  [ 50%]
+test/test_forecast_utils.py::test_missing_quote_days_do_not_reset_volatility_or_shift_target_to_nan PASSED [ 56%]
+test/test_forecast_utils.py::test_nonpositive_quote_still_blocks_adjacent_returns_with_missing_holidays PASSED [ 62%]
+test/test_news_fusion.py::test_prepare_preserves_direct_flags_and_deduplicates PASSED [ 68%]
+test/test_news_fusion.py::test_news_strictly_after_publication_and_price_lags PASSED [ 75%]
+test/test_news_fusion.py::test_end_to_end_synthetic_does_not_require_model_downloads PASSED [ 81%]
+test/test_news_fusion.py::test_encoder_stub_real_shapes PASSED           [ 87%]
+test/test_clip_features.py::test_daily_pooling_and_similarity PASSED     [ 93%]
+test/test_clip_features.py::test_bad_vector_shape_rejected PASSED        [100%]
+
+============================= slowest 3 durations ==============================
+7.89s call     class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/test/test_news_fusion.py::test_encoder_stub_real_shapes
+4.79s call     class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/test/test_news_fusion.py::test_end_to_end_synthetic_does_not_require_model_downloads
+0.79s call     class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/test/test_forecast_utils.py::test_expanding_cv_ridge_and_training_only_pca
+============================= 16 passed in 18.62s ==============================

@@ -86,6 +86,9 @@ class ProviderResult:
     http_status: Optional[int]
     # Short error text for the log.
     error: Optional[str]
+    # Whether `cost_usd` is the known charge, including a known zero. `False`
+    # keeps the pilot's spend reservation.
+    cost_reported: bool = True
 
     @property
     def counts_against_seller(self) -> bool:

@@ -386,6 +386,12 @@
   - [x] [#823](https://github.com/gpsaggese/gpsaggese.github.io/issues/823):
         remove repetition in the code and the tests (GP's review of #804),
         [PR #844](https://github.com/gpsaggese/gpsaggese.github.io/pull/844)
+  - [-] [#1250](https://github.com/gpsaggese/gpsaggese.github.io/issues/1250):
+        one YAML file with the model and run parameters, `racket_config.yaml`,
+        with no change in any result; what is still outside it is in `README.md`
+    - Decision (2026-12-25): a small frozen dataclass per section, and not the
+      `Config` class of helpers, which accepts unknown keys and wrong types;
+      pending GP, so only `load_racket_config()` calls the loader
   - [x] [#723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723):
         model the spread as a function of the ball speed; the plan, its
         decisions, and its open questions are in the Gdoc,

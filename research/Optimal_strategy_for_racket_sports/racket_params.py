@@ -21,7 +21,12 @@ import numpy as np
 import helpers.hdbg as hdbg
 import helpers.hprint as hprint
 
+from research.Optimal_strategy_for_racket_sports import racket_config
+
 _LOG = logging.getLogger(__name__)
+
+# The values below come from `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 # #############################################################################
 # Constants
@@ -29,7 +34,7 @@ _LOG = logging.getLogger(__name__)
 
 
 # Standard gravitational acceleration, in m/s^2.
-GRAVITY_MPS2 = 9.81
+GRAVITY_MPS2 = _CONFIG.gravity_mps2
 
 
 # #############################################################################
@@ -286,81 +291,47 @@ def get_service_box_region(
 # #############################################################################
 
 
-TENNIS = SportParams(
-    # Sport label.
-    name="Tennis",
-    court=CourtGeometry(
-        # ITF singles court length.
-        length_m=23.77,
-        # ITF singles court width.
-        width_m=8.23,
-        # ITF net height at the center strap.
-        net_height_center_m=0.914,
-        # ITF net height at the posts.
-        net_height_post_m=1.07,
-        # Tennis has no non-volley zone.
-        non_volley_zone_m=0.0,
-        # ITF distance from net to service line.
-        service_line_m=6.40,
-    ),
-    # TODO(ai_gp): Use groundstrokes.
-    # Fastest recorded serve, ~263 km/h.
-    max_ball_speed_mps=73.14,
-)
+def _build_sport(name: str) -> SportParams:
+    """
+    Build the preset of a sport.
 
-PICKLEBALL = SportParams(
-    # Sport label.
-    name="Pickleball",
-    court=CourtGeometry(
-        # USA Pickleball court length.
-        length_m=13.41,
-        # USA Pickleball court width.
-        width_m=6.10,
-        # USA Pickleball net height; modeled as flat (center == post).
-        net_height_center_m=0.867,
-        net_height_post_m=0.867,
-        # "Kitchen" depth from the net (7 ft).
-        non_volley_zone_m=2.13,
-        # Baseline distance from net (length_m / 2).
-        service_line_m=6.71,
-    ),
-    # Approximate fastest recorded shot speed.
-    max_ball_speed_mps=24.59,
-)
+    :param name: "Tennis" or "Pickleball"
+    :return: the court and the fastest ball of the sport
+    """
+    _LOG.debug(hprint.to_str("name"))
+    sport_config = _CONFIG.get_sport(name)
+    sport = SportParams(
+        name=sport_config.name,
+        court=CourtGeometry(**dataclasses.asdict(sport_config.court)),
+        max_ball_speed_mps=sport_config.max_ball_speed_mps,
+    )
+    return sport
+
+
+# TODO(ai_gp): Use groundstrokes for the fastest ball in tennis, now a serve.
+TENNIS = _build_sport("Tennis")
+PICKLEBALL = _build_sport("Pickleball")
 
 DEFAULT_ERROR = ShotErrorModel(
-    # Illustrative, not calibrated to real players (mirrors paper Figure 1).
-    # Std dev of launch-angle error.
-    sigma_theta_rad=np.radians(1.5),
-    # Std dev of launch-speed error, as a fraction.
-    sigma_v_frac=0.05,
-    # Std dev of lateral aim-angle error.
-    sigma_phi_rad=np.radians(1.5),
+    sigma_theta_rad=np.radians(_CONFIG.shot_error.sigma_theta_deg),
+    sigma_v_frac=_CONFIG.shot_error.sigma_v_frac,
+    sigma_phi_rad=np.radians(_CONFIG.shot_error.sigma_phi_deg),
 )
 
 DEFAULT_PLAYER = PlayerParams(
-    # Simple visual reaction time baseline (t_r).
-    reaction_time_s=0.2,
-    # Maximum court movement speed (v_p).
-    move_speed_mps=1.5,
-    # Typical ball contact height above the court.
-    contact_height_m=1.0,
-    # Default (illustrative) shot execution error.
+    # Reaction time `t_r` and running speed `v_p` of player 1.
+    reaction_time_s=_CONFIG.player.reaction_time_s,
+    move_speed_mps=_CONFIG.player.move_speed_mps,
+    contact_height_m=_CONFIG.player.contact_height_m,
     error=DEFAULT_ERROR,
 )
 
-SERVE_PLAYER_TENNIS = PlayerParams(
-    reaction_time_s=DEFAULT_PLAYER.reaction_time_s,
-    move_speed_mps=DEFAULT_PLAYER.move_speed_mps,
-    # Illustrative overhead tennis serve contact height.
-    contact_height_m=2.7,
-    error=DEFAULT_ERROR,
+# The same player, who hits the serve at the height of each sport.
+SERVE_PLAYER_TENNIS = dataclasses.replace(
+    DEFAULT_PLAYER,
+    contact_height_m=_CONFIG.get_sport("Tennis").serve_contact_height_m,
 )
-
-SERVE_PLAYER_PICKLEBALL = PlayerParams(
-    reaction_time_s=DEFAULT_PLAYER.reaction_time_s,
-    move_speed_mps=DEFAULT_PLAYER.move_speed_mps,
-    # Illustrative underhand pickleball serve contact height (below waist).
-    contact_height_m=0.7,
-    error=DEFAULT_ERROR,
+SERVE_PLAYER_PICKLEBALL = dataclasses.replace(
+    DEFAULT_PLAYER,
+    contact_height_m=_CONFIG.get_sport("Pickleball").serve_contact_height_m,
 )

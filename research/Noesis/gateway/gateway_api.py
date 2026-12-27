@@ -17,6 +17,7 @@ import research.Noesis.gateway.gateway_api as rnogaapi
 import dataclasses
 import logging
 import math
+import secrets
 import time
 from typing import Any, Dict, List, Optional
 
@@ -27,8 +28,10 @@ import pydantic
 from fastapi import Header
 from fastapi.responses import JSONResponse
 
+import research.Noesis.common.noesis_seed as rnonosee
 import research.Noesis.gateway.gateway_admin as rnogaadm
 import research.Noesis.gateway.gateway_faults as rnogafau
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_request_log as rnogarelo
 import research.Noesis.gateway.gateway_routing as rnogarou
@@ -78,6 +81,15 @@ class ChatCompletionRequest(pydantic.BaseModel):
     max_tokens: Optional[int] = pydantic.Field(default=None, gt=0)
     temperature: Optional[float] = pydantic.Field(default=None, ge=0, le=2)
     stream: bool = False
+
+
+class BuyerAccountRequest(pydantic.BaseModel):
+    """
+    A distinct account for one pilot participant.
+    """
+
+    model_config = pydantic.ConfigDict(extra="forbid")
+    account_id: str = pydantic.Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 
 
 class DevContractRequest(pydantic.BaseModel):
@@ -201,6 +213,7 @@ async def _require_seller(request: fastapi.Request, seller_id: str) -> None:
     """
     Raise `RoutingError` 404 unless `seller_id` exists.
     """
+
     async with request.app.state.pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT 1 FROM sellers WHERE seller_id = %s", (seller_id,)
@@ -229,14 +242,43 @@ def build_health_router() -> fastapi.APIRouter:
         # An unreachable DB is the condition this endpoint reports, so it is
         # caught and turned into a 503 rather than propagated.
         try:
-            async with request.app.state.pool.connection() as conn:
-                await conn.execute("SELECT 1")
+            state = request.app.state
+            service = "gateway" if state.provider is not None else "order_api"
+            await rnogapil.record_health(state.pool, service)
         except (psycopg.Error, psycopg_pool.PoolTimeout) as e:
-            _LOG.warning("Health check failed: '%s'", e)
+            _LOG.warning("Health check failed: %s", type(e).__name__)
             return JSONResponse(
                 status_code=503, content={"status": "error", "db": "down"}
             )
         return JSONResponse(content={"status": "ok", "db": "ok"})
+
+    return router
+
+
+def build_pilot_router() -> fastapi.APIRouter:
+    """
+    Build the operator-only `GET /admin/pilot` route.
+
+    Both apps serve it: the market page can only call its own server.
+    """
+    router = fastapi.APIRouter()
+
+    @router.get("/admin/pilot")
+    async def pilot_report(
+        request: fastapi.Request,
+        response: fastapi.Response,
+        contract_id: Optional[int] = fastapi.Query(None, ge=1, le=2**63 - 1),
+        authorization: Optional[str] = Header(None),
+    ) -> Dict[str, Any]:
+        """
+        Return protected market totals, spend, provider delivery and the trace
+        of one contract.
+        """
+        await _require_operator(request, authorization)
+        response.headers["Cache-Control"] = "no-store"
+        return await rnogapil.report(
+            request.app.state.pool, contract_id=contract_id
+        )
 
     return router
 
@@ -265,14 +307,30 @@ def build_router() -> fastapi.APIRouter:
         api_key = rnogarou.parse_bearer(authorization)
         contract_id = rnogarou.parse_contract_id(x_noesis_contract)
         buyer = await rnogarou.authenticate(state.pool, api_key, "buyer")
+        request.state.buyer_id = buyer.account_id
+        request.state.contract_id = contract_id
         route = await rnogarou.resolve_route(
             state.pool, buyer.account_id, contract_id, allow_pending=True
         )
         if body.stream:
+            await rnogapil.record_event(
+                state.pool,
+                "rejected",
+                "stream_not_supported",
+                buyer_id=buyer.account_id,
+                contract_id=contract_id,
+            )
             return error_response(
                 400, "stream_not_supported", "Streaming is not supported"
             )
         if body.model != settings.model_id:
+            await rnogapil.record_event(
+                state.pool,
+                "rejected",
+                "model_not_found",
+                buyer_id=buyer.account_id,
+                contract_id=contract_id,
+            )
             return error_response(
                 404,
                 "model_not_found",
@@ -282,6 +340,13 @@ def build_router() -> fastapi.APIRouter:
         # as OpenAI does for prompts over the context length.
         prompt_tokens = estimate_prompt_tokens(body.messages)
         if prompt_tokens > settings.max_prompt_tokens:
+            await rnogapil.record_event(
+                state.pool,
+                "rejected",
+                "context_length_exceeded",
+                buyer_id=buyer.account_id,
+                contract_id=contract_id,
+            )
             return error_response(
                 400,
                 "context_length_exceeded",
@@ -301,9 +366,7 @@ def build_router() -> fastapi.APIRouter:
         )
         # Reserve capacity only after validating the buyer's request. The
         # first admitted attempt starts the contract's measurement window.
-        await rnogarou.admit_buyer_task(
-            state.pool, buyer.account_id, contract_id
-        )
+        event_id = await rnogapil.reserve(state.pool, route)
         # Serve, applying any demo fault for this seller.
         fault = state.faults.get(route.seller_id)
         result, injected = await rnogafau.call_with_fault(
@@ -311,7 +374,13 @@ def build_router() -> fastapi.APIRouter:
         )
         # Log every call, success or failure: the checker grades from these.
         request_id = await rnogarelo.log_request(
-            state.pool, route, call, result, fault_injected=injected
+            state.pool,
+            route,
+            call,
+            result,
+            fault_injected=injected,
+            close_on_fulfillment=state.close_on_fulfillment,
+            event_id=event_id,
         )
         headers = {
             "X-Noesis-Request-Id": str(request_id),
@@ -346,6 +415,34 @@ def build_router() -> fastapi.APIRouter:
             "owned_by": "noesis",
         }
         return JSONResponse(content={"object": "list", "data": [model]})
+
+    @router.post("/admin/buyers", status_code=201)
+    async def create_buyer(
+        request: fastapi.Request,
+        body: BuyerAccountRequest,
+        authorization: Optional[str] = Header(None),
+    ) -> JSONResponse:
+        """
+        Issue a buyer key once, without replacing an existing account.
+        """
+        await _require_operator(request, authorization)
+        key = secrets.token_urlsafe(32)
+        async with request.app.state.pool.connection() as conn:
+            cursor = await conn.execute(
+                "INSERT INTO accounts (account_id, kind, api_key_hash)"
+                " VALUES (%s, 'buyer', %s) ON CONFLICT (account_id) DO NOTHING"
+                " RETURNING account_id",
+                (body.account_id, rnonosee.hash_api_key(key)),
+            )
+            if await cursor.fetchone() is None:
+                return error_response(
+                    409, "account_exists", "Account already exists"
+                )
+        return JSONResponse(
+            {"account_id": body.account_id, "api_key": key},
+            status_code=201,
+            headers={"Cache-Control": "no-store"},
+        )
 
     @router.post("/admin/dev-contract", status_code=201)
     async def dev_contract(
