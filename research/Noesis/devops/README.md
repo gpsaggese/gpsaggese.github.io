@@ -159,8 +159,8 @@ before submitting a bid. The scripted simulator has its own supply configuration
 Open the order API at `http://localhost:8000/docs` and the gateway at
 `http://localhost:8001/docs`. Buyers submit bids and the operator submits asks
 for seeded sellers. Both processes use the same database. The gateway initializes
-its schema before the order API starts. The default demo gateway uses a scripted
-Groq provider. For live requests, set `NOESIS_GATEWAY_FACTORY=build_default_app`
+its schema before the order API starts. The default demo gateway uses scripted
+Groq and Together providers. For live requests, set `NOESIS_GATEWAY_FACTORY=build_default_app`
 and `OPENROUTER_API_KEY` in the Compose environment and run the same up command.
 
 ```bash
