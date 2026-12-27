@@ -106,7 +106,6 @@ def get_experiment_config(run_full: bool) -> ExperimentConfig:
     :return: the configuration
     """
     _LOG.debug(hprint.to_str("run_full"))
-    # The parameters of both runs are in `racket_config.yaml`.
     run = _CONFIG.notebook_06.full if run_full else _CONFIG.notebook_06.reduced
     config = ExperimentConfig(
         n_serves_per_side=run.n_serves_per_side,
