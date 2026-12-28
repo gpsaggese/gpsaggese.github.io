@@ -1,0 +1,101 @@
+name: check_live_posts
+
+# Comment on an issue with the list of the blog posts that are online, and what is
+# new since the last weekly list. GitHub emails the comment to the people tagged in
+# it, so nobody has to watch the website for rogue posts.
+#
+# See `website/list_live_posts.py`.
+
+on:
+  # Every Monday at 12:00 pm UTC.
+  schedule:
+    - cron: '0 12 * * 1'
+  # After the website is deployed by the `publish_website` workflow.
+  workflow_run:
+    workflows: [publish_website]
+    types: [completed]
+    branches: [master]
+  # After the website is deployed from a laptop, e.g., with
+  # `website/publish_website.sh`.
+  page_build:
+  # Run manually: it posts the full list.
+  workflow_dispatch:
+  # Print the list without commenting when a PR changes this check.
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'website/list_live_posts.py'
+      - '.github/workflows/check_live_posts.yml'
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Issue that collects the lists.
+  ISSUE: '1275'
+  # People that get the email.
+  PEOPLE: '@gpsaggese @Sohail-5678 @linuteresa'
+  # Marks the comments to compare with.
+  WEEKLY_MARKER: '<!-- live_posts:weekly -->'
+  # A weekly list is always posted. After a deploy, a list is posted only if a
+  # post was added or removed.
+  IS_WEEKLY: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  # This is required for actions/checkout and for reading `gh-pages`.
+  contents: read
+  # This is required for commenting on the issue.
+  issues: write
+
+jobs:
+  check_live_posts:
+    name: List the posts that are online
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        # Fail if any command of a pipe fails.
+        shell: bash
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Read the sitemap from `gh-pages`, since the website can take a few minutes
+      # to show a new deploy.
+      - name: Get the current sitemap and the last weekly list
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/sitemap.xml?ref=gh-pages" \
+            -H "Accept: application/vnd.github.raw" > sitemap.xml
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | select(.body | contains(env.WEEKLY_MARKER)) | .body | @base64' \
+            | tail -n 1 | base64 --decode > previous.md
+
+      - name: Compare them
+        run: |
+          OPTS=""
+          if [ "$IS_WEEKLY" != "true" ]; then
+            OPTS="--only_if_changed"
+          fi
+          python3 website/list_live_posts.py --sitemap sitemap.xml --previous previous.md $OPTS > report.md
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on the issue
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          if [ ! -s report.md ]; then
+            echo "Nothing to report"
+            exit 0
+          fi
+          {
+            cat report.md
+            echo
+            echo "cc $PEOPLE"
+            if [ "$IS_WEEKLY" = "true" ]; then
+              echo
+              echo "$WEEKLY_MARKER"
+            fi
+          } > comment.md
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file comment.md

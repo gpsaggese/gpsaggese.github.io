@@ -62,13 +62,13 @@ The built site will be in the `site/` directory.
 
 ### Deploy to GitHub Pages
 
-- The website is deployed automatically by the GitHub Action
+- The website is deployed by the GitHub Action
   [`publish_website.yml`](../.github/workflows/publish_website.yml)
-  - It runs on every push to `master` that changes `website/` or the sources of
-    the Jupyter Books (`data605`, `msml610`, and `tutorials`)
-  - Use "Run workflow" on the
-    [workflow page](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml)
-    to deploy manually
+  - Start it with "Run workflow" on the
+    [workflow page](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml):
+    merging in `master` does not deploy
+  - It deploys what is in `master`: the website and the Jupyter Books (`data605`,
+    `msml610`, and `tutorials`)
   - On a PR that changes how the website is built, it only builds the website
 
 - To deploy from a local checkout, `git pull` the latest `master` first:
