@@ -14,29 +14,37 @@
 
 ### [.] Review current content
 
+```
 > gen_slides.py -i book_AI_Software_Engineering/00.01
+```
 
 - [x] Lesson00.01_History_of_Software_Engineering.smd
-Lesson01.01_LLM_Assisted_Code_Generation.smd
-Lesson02.01_AI_Harness.smd
-Lesson03.01_AI_Pair_Programming_Workflows.smd
-Lesson04.01_Prompt_Engineering_for_Code.smd
-Lesson05.01_Skills_Organization_and_Management.smd
-Lesson06.01_Human_AI_Collaboration_Patterns.smd
-Lesson07.01_Code_Cosmetics.smd
-Lesson08.01_Documenting_Code.smd
-Lesson11.01_Planning_Software.smd
-Lesson12.01_Software_Architecture_Guidelines.smd
-Lesson13.01_Principles_of_Good_Software_Design.smd
-Lesson15.01_GitHub_Projects_and_Workflows.smd
+- [ ] Lesson01.01_LLM_Assisted_Code_Generation.smd
+- [ ] Lesson02.01_AI_Harness.smd
+- [ ] Lesson03.01_AI_Pair_Programming_Workflows.smd
+- [ ] Lesson04.01_Prompt_Engineering_for_Code.smd
+- [ ] Lesson05.01_Skills_Organization_and_Management.smd
+- [ ] Lesson06.01_Human_AI_Collaboration_Patterns.smd
+- [ ] Lesson07.01_Code_Cosmetics.smd
+- [ ] Lesson08.01_Documenting_Code.smd
+- [ ] Lesson11.01_Planning_Software.smd
+- [ ] Lesson12.01_Software_Architecture_Guidelines.smd
+- [ ] Lesson13.01_Principles_of_Good_Software_Design.smd
+- [ ] Lesson15.01_GitHub_Projects_and_Workflows.smd
+- [.] Lesson16.01_Reviewing_Pull_Requests.smd
 
 # BACKLOG
 
-### [ ] Generate slides for Chapter 16
+### [.] Generate slides for Chapter 16
 
-Execute book_scripts/prompt.slides.create_from_book_map.md with
-DIR="/Users/saggese/src/umd_classes2_911", BOOK="book_AI_Software_Engineering",
-CHAP="## 16: Reviewing Pull Requests".
+- [x] Execute book_scripts/prompt.slides.create_from_book_map.md with
+  DIR="/Users/saggese/src/umd_classes2_911", BOOK="book_AI_Software_Engineering",
+  CHAP="## 16: Reviewing Pull Requests".
+
+- [.] Skeleton approved. Run the "Create Slides" step of
+  book_scripts/prompt.slides.create_common.md on
+  book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd,
+  using its // From: files as the material. Edit that file in place.
 
 F=book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
 gen_slides.py -i book_AI_Software_Engineering/16.01
@@ -46,7 +54,48 @@ lint_text.py -i $F --check
 /slides.add_visuals book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
 /slides.add_references book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
 
-gen_slides.py -i book_AI_Software_Engineering/16.01 --action release
+> gen_slides.py -i book_AI_Software_Engineering/16.01 --action release
+
+### [ ] Write paper "A workflow for AI code review"
+- 1451: Implement tools to automate PR review (helpers)
+- https://github.com/gpsaggese/helpers/issues/1550
+- book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+
+### [ ] Implement gcd
+- Implement a Python script gcd that
+  - Uses a coding agent to creates a one line description of the current change using
+    the semantic commit
+  - Create a commit message using a template
+  - Create a command line to commit
+
+### [ ] Handle the multi-repo
+- Reorg the scripts to use --submodule or not consistently
+
+### [ ] Document and build various GH workflows
+- Given a single branch
+  - Peel off one PR and merge it
+    `/github_branch.copy`
+  - Split in PRs and merge them
+  - Merge as it is and move to the next one
+
+### [ ] Improve Review Flow
+
+- Merge in `/github_pr.describe`
+  /review.create_demo                             Write code_demo.md, a short demo of a tool: what to run and what it generates (project)
+  /review.create_code_tour                        Write code_tour.md, a leveled checklist to understand the code, docs, and tests of a dir (project)
+
+### [ ] Clean up the github_pr targets
+
+> mdm skill des github_pr
+github_pr.audit_open ..................... List the open PRs of one or more repos in a markdown table, with their issue and size
+github_pr.create_child ................... Write instructions to build a child PR from a branch or PR
+github_pr.describe ....................... Describe one or more PRs in a fixed format, score complexity and quality, and suggest a review order
+github_pr.get_ready_to_merge ............. Get a PR to a state where it can be reviewed and merged
+github_pr.pass_ci_tests .................. Monitor GitHub CI checks for a PR and fix any failures until they pass
+github_pr.pass_local_tests ............... Make the local unit tests pass for a PR
+github_pr.run_related_tests .............. Find and run the tests related to the code changed by a PR
+github_pr.split_branch ................... Split current Git changes into small, cohesive PRs to simplify merging
+github_pr.write_title_and_description .... Find a title and a description for a Pull Request, and the command to apply them
 
 ### [ ] Add info about workflows
 
@@ -235,3 +284,18 @@ Should they merged?
     about gating a PR
   - Renamed chapter 10 to "Understanding Existing Code" in `book_map.md`
   - No renumbering and no file renames, since chapter 10 has no deck
+
+### [x] Extend Review Flow
+
+- Improve `/github_pr.describe` adding a section describing cohesive changes with
+  - Description for each chunk of changes
+  - Involved files for each file
+  - A script to review the chunks one by one with i git_branch_diff --files ...
+
+- **Notes**:
+  - Added a `Change Chunks` section to the skill and its review template in
+    `helpers_root`, with a description and files for each chunk
+  - The skill writes `github_pr.describe.<PR_NAME>.review_chunks.sh` from the new
+    template `github_pr_review_chunks.template.sh`
+  - Updated `docs/coding/all.review_pr.how_to_guide.md`
+  - Tested the script template with stubbed `git` and `i`, not on a real PR
