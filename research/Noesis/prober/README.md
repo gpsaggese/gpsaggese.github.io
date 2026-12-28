@@ -66,6 +66,8 @@
 - PostgreSQL's unique `(contract_id, probe_slot)` constraint prevents two
   workers from executing the same scheduled slot.
 
-- Set `NOESIS_QOS_MAX_CONCURRENT_PROBES` or pass `probe --max-concurrent-probes 8`
+- Set `NOESIS_QOS_MAX_CONCURRENT_PROBES` or pass `probe --max-concurrent-probes 32`
   to bound the asynchronous provider calls (one scheduled batch per worker pass).
+  In the gateway, a buyer call waits up to 5 seconds for its contract's queued
+  probes to start.
   `probe --once` drains due slots in bounded waves before evaluating windows.

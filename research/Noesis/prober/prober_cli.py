@@ -186,7 +186,7 @@ async def _run_probe(args: argparse.Namespace) -> int:
         max_concurrency=(
             args.max_concurrent_probes
             if args.max_concurrent_probes is not None
-            else int(environment.get("NOESIS_QOS_MAX_CONCURRENT_PROBES", "8"))
+            else int(environment.get("NOESIS_QOS_MAX_CONCURRENT_PROBES", "32"))
         ),
     )
     checker_policy = rnochmod.WindowPolicy()
@@ -303,7 +303,7 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--max-concurrent-probes",
         type=int,
         default=None,
-        help="maximum simultaneous probes (default env NOESIS_QOS_MAX_CONCURRENT_PROBES or 8)",
+        help="maximum simultaneous probes (default env NOESIS_QOS_MAX_CONCURRENT_PROBES or 32)",
     )
     probe.add_argument(
         "--once", action="store_true", help="run one cycle and exit"

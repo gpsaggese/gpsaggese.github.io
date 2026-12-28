@@ -1,6 +1,9 @@
-"""Exercise buyer progress, model swaps and restarts with scripted providers."""
+"""
+Exercise buyer progress, model swaps and restarts with scripted providers.
+"""
 
 import asyncio
+import collections
 import datetime
 import time
 from typing import Any
@@ -22,13 +25,16 @@ import research.Noesis.gateway.gateway_app as rnogaapp
 import research.Noesis.gateway.gateway_fake_provider as rnogafapr
 import research.Noesis.gateway.test.gateway_test_utils as rnteteut
 import research.Noesis.gateway.test.test_gateway_fulfillment as rnttgaful
+import research.Noesis.prober.prober_runtime as rnoprrun
 import research.Noesis.prober.prober_worker as rnoprwor
 import research.Noesis.prober.qos_service as rnoprqose
 import research.Noesis.scripts.generate_canary_bank_v2 as rnsgen
 
 
 class Test_probe_progress(hunitest.TestCase):
-    """Use real admission, claims, accounting and verdicts without network I/O."""
+    """
+    Use real admission, claims, accounting and verdicts without network I/O.
+    """
 
     def _run(
         self, swap_at: int, *, restart: bool = False, burst: bool = False
@@ -109,6 +115,12 @@ class Test_probe_progress(hunitest.TestCase):
                 ),
                 mock.patch.object(
                     rnoprqose, "run_qos_service", new=mock.AsyncMock()
+                ),
+                # Hung probes must release the buyer at the limit.
+                mock.patch.object(
+                    rnoprrun,
+                    "_MAX_START_WAIT_S",
+                    0.02 if swap_at == 0 else rnoprrun._MAX_START_WAIT_S,
                 ),
             ):
                 for start, end in [(0, 15), (15, 30)] if restart else [(0, 30)]:
@@ -291,7 +303,9 @@ class Test_probe_progress(hunitest.TestCase):
         rnctnteut.run_with_clean_db(self, check)
 
     def test_slow_probe(self) -> None:
-        """A real five-second probe must not hold up either buyer or the worker."""
+        """
+        A hung probe holds a buyer of a queued contract only up to the limit.
+        """
 
         async def check(pool: Any) -> None:
             entered = asyncio.Event()
@@ -325,6 +339,9 @@ class Test_probe_progress(hunitest.TestCase):
                     transport=transport, base_url="http://test"
                 ) as http,
             ):
+                self.enterContext(
+                    mock.patch.object(rnoprrun, "_MAX_START_WAIT_S", 0.1)
+                )
                 gw = rnteteut.Gateway(app, http, transport, provider, 0)
                 first = await rnttgaful._clear_contract(gw, 30)
                 second = await rnttgaful._clear_contract(gw, 30)
@@ -367,6 +384,12 @@ class Test_probe_progress(hunitest.TestCase):
                 self.assertEqual(len(waits), 3)
                 self.assertTrue(all(value >= 0 for value in waits))
                 self.assertLess(wait, 1000)
+                # Only the contract with the queued probe waits.
+                self.assertGreaterEqual(wait, 100)
+                self.assertLess(max(waits), 100)
+                dispatcher = app.state.probe_dispatcher
+                self.assertTrue(await dispatcher.wait_until_started(first))
+                self.assertFalse(await dispatcher.wait_until_started(second))
                 print(
                     f"Slow probe: six buyers in {elapsed:.3f}s, maximum gateway wait {wait:.3f} ms"
                 )
@@ -389,7 +412,9 @@ class Test_probe_progress(hunitest.TestCase):
         rnctnteut.run_with_clean_db(self, check)
 
     def test_background_failure(self) -> None:
-        """One interrupted probe keeps its hold and never runs a second time."""
+        """
+        One interrupted probe keeps its hold and never runs a second time.
+        """
 
         async def check(pool: Any) -> None:
             provider = rnogafapr.FakeProvider(
@@ -450,7 +475,9 @@ class Test_probe_progress(hunitest.TestCase):
         rnctnteut.run_with_clean_db(self, check)
 
     def test_stalled_buyer(self) -> None:
-        """The worker fills remaining slots by time, without reusing an early claim."""
+        """
+        The worker fills remaining slots by time, without reusing an early claim.
+        """
 
         async def check(pool: Any) -> None:
             provider = rnogafapr.FakeProvider(
@@ -509,6 +536,82 @@ class Test_probe_progress(hunitest.TestCase):
                         await rnochsto.list_claimed_probe_slots(pool, cid),
                         tuple(range(1, 11)),
                     )
+
+        rnctnteut.run_with_clean_db(self, check)
+
+    def test_burst_waits_for_probes(self) -> None:
+        """
+        Probes of every contract start before its burst finishes, even with
+        fewer permits than due probes.
+        """
+
+        async def check(pool: Any) -> None:
+            finished = collections.Counter()
+
+            class TrackingProvider(rnogafapr.FakeProvider):
+                async def call(self, slug, request):
+                    if request.messages[0]["content"].startswith(
+                        "Reply with ok"
+                    ):
+                        await asyncio.sleep(0.05)
+                    return await super().call(slug, request)
+
+            provider = TrackingProvider({"groq": rnogafapr.FakeBehavior("Groq")})
+            env = {
+                **rnctnteut.SEED_ENV,
+                "NOESIS_QOS_MODE": "demo",
+                "NOESIS_CANARY_SCHEDULE_SECRET": "test-schedule",
+                "NOESIS_QOS_MAX_CONCURRENT_PROBES": "2",
+            }
+            app = rnogaapp.create_app(
+                rnctnteut.get_test_settings(), provider, environ=env
+            )
+            transport = httpx.ASGITransport(app=app)
+            # Record how many buyer calls had finished when each probe started.
+            started = []
+            mark_running = rnochsto.mark_probe_running
+
+            async def record_start(pool_, probe_id):
+                rows = await rnctnteut.fetch_all(
+                    pool_,
+                    "SELECT contract_id FROM canary_probes WHERE probe_id=%s",
+                    probe_id,
+                )
+                started.append((rows[0][0], finished[rows[0][0]]))
+                return await mark_running(pool_, probe_id)
+
+            with mock.patch.object(
+                rnochsto, "mark_probe_running", side_effect=record_start
+            ):
+                async with (
+                    app.router.lifespan_context(app),
+                    httpx.AsyncClient(
+                        transport=transport, base_url="http://test"
+                    ) as http,
+                ):
+                    gw = rnteteut.Gateway(app, http, transport, provider, 0)
+                    contracts = [
+                        await rnttgaful._clear_contract(gw, 30) for _ in range(2)
+                    ]
+
+                    async def send(cid):
+                        response = await http.post(
+                            "/v1/chat/completions",
+                            headers=rnttgaful._headers(cid),
+                            json=rnttgaful._BODY,
+                        )
+                        self.assertEqual(response.status_code, 200)
+                        finished[cid] += 1
+
+                    await asyncio.gather(
+                        *(send(cid) for cid in contracts for _ in range(30))
+                    )
+            self.assertEqual(
+                collections.Counter(cid for cid, _ in started),
+                {cid: 10 for cid in contracts},
+            )
+            self.assertLess(max(done for _, done in started), 30)
+            self.assertEqual(app.state.probe_dispatcher._queued, {})
 
         rnctnteut.run_with_clean_db(self, check)
 

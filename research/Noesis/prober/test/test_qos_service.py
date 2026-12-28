@@ -60,7 +60,7 @@ class Test_load_qos_config(hunitest.TestCase):
             "NOESIS_CANARY_SCHEDULE_SECRET": "fixture",
         }
         config = rnoprqose.load_qos_config(settings, fake, environ)
-        self.assertEqual(config.policy.max_concurrency, 8)
+        self.assertEqual(config.policy.max_concurrency, 32)
         config = rnoprqose.load_qos_config(
             settings, fake, {**environ, "NOESIS_QOS_MAX_CONCURRENT_PROBES": "4"}
         )

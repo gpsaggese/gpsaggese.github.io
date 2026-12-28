@@ -53,7 +53,9 @@ class QoSConfig:
     bank_dir: str = ""
 
     def create_dispatcher(self) -> rnoprrun.ProbeDispatcher:
-        """Share one concurrency budget for the gateway lifetime."""
+        """
+        Share one concurrency budget for the gateway lifetime.
+        """
         return rnoprrun.ProbeDispatcher(self.policy.max_concurrency)
 
 
@@ -114,7 +116,7 @@ def load_qos_config(
         max_tokens=rnochv2.token_limit(bank, settings.max_tokens_cap),
         timeout_multiplier=settings.timeout_multiplier,
         max_concurrency=int(
-            environ.get("NOESIS_QOS_MAX_CONCURRENT_PROBES", "8")
+            environ.get("NOESIS_QOS_MAX_CONCURRENT_PROBES", "32")
         ),
     )
     bank_dir = environ.get("NOESIS_QOS_BANK_DIR", "")
@@ -242,7 +244,13 @@ async def admit_with_probes(
     admission_lock: asyncio.Lock,
     route: rnogarou.Route,
 ) -> int:
-    """Advance one admission at a time so a burst cannot skip progress points."""
+    """
+    Advance one admission at a time so a burst cannot skip progress points.
+
+    The buyer's call then waits, outside the lock, for this contract's queued
+    probes to start.
+    """
+
     async with admission_lock:
         event_id = await rnogapil.reserve(pool, route)
         contract_id = route.contract_id
@@ -260,7 +268,12 @@ async def admit_with_probes(
             _LOG.warning(
                 "Contract %s probe errors: %s", contract_id, result.errors
             )
-        return event_id
+    if not await dispatcher.wait_until_started(contract_id):
+        _LOG.warning(
+            "Contract %s: buyer call sent before its queued probes started",
+            contract_id,
+        )
+    return event_id
 
 
 async def run_qos_service(

@@ -352,7 +352,7 @@ class ProbePolicy:
     model_id: str
     max_tokens: int = 64
     timeout_multiplier: float = 2.0
-    max_concurrency: int = 8
+    max_concurrency: int = 32
 
     def __post_init__(self) -> None:
         if not self.bank_version:

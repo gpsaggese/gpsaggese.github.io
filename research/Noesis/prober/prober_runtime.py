@@ -27,6 +27,10 @@ import research.Noesis.gateway.gateway_routing as rnogarou
 
 _LOG = logging.getLogger(__name__)
 
+# Longest hold on one buyer request while its contract's probes queue. It keeps
+# hung probes from blocking buyers.
+_MAX_START_WAIT_S = 5.0
+
 
 class ProbeExecutionError(RuntimeError):
     """
@@ -137,11 +141,38 @@ async def execute_probe(
 
 
 class ProbeDispatcher:
-    """Own the gateway's queued and running probes across both scheduling paths."""
+    """
+    Own the gateway's queued and running probes across both scheduling paths.
+    """
 
     def __init__(self, concurrency: int) -> None:
         self._capacity = asyncio.Semaphore(concurrency)
         self._tasks: Set[asyncio.Task] = set()
+        # Contract id -> one event per queued probe, set once it gets a permit.
+        self._queued: Dict[int, Set[asyncio.Event]] = {}
+
+    def _mark_started(self, contract_id: int, started: asyncio.Event) -> None:
+        """
+        Release waiting buyers.
+
+        Safe to call twice for one probe.
+        """
+        started.set()
+        queued = self._queued.get(contract_id)
+        if queued is not None:
+            queued.discard(started)
+            if not queued:
+                del self._queued[contract_id]
+
+    def _finished(self, task: asyncio.Task) -> None:
+        """
+        Consume exceptions even when no caller is awaiting the task.
+        """
+        self._tasks.discard(task)
+        if task.cancelled():
+            _LOG.error("%s cancelled", task.get_name())
+        elif (error := task.exception()) is not None:
+            _LOG.error("%s failed: %s", task.get_name(), type(error).__name__)
 
     async def submit(
         self,
@@ -152,7 +183,11 @@ class ProbeDispatcher:
         canary: rnochmod.Canary,
         policy: rnochmod.ProbePolicy,
     ) -> None:
-        """Claim and reserve before returning. Only the probe waits for capacity."""
+        """
+        Claim and reserve before returning.
+
+        Only the probe waits for capacity.
+        """
         snapshot = rnogafau.FaultRegistry()
         for seller, fault in faults.all().items():
             snapshot.set(seller, fault)
@@ -175,9 +210,13 @@ class ProbeDispatcher:
             )
             return
 
+        started = asyncio.Event()
+        self._queued.setdefault(item.contract_id, set()).add(started)
+
         async def run() -> None:
             try:
                 async with self._capacity:
+                    self._mark_started(item.contract_id, started)
                     await execute_probe(
                         pool,
                         provider,
@@ -192,21 +231,44 @@ class ProbeDispatcher:
                 # Preserve the charge hold if delivery was ambiguous.
                 await rnochsto.fail_probe(pool, probe_id, "CancelledError")
                 raise
+            finally:
+                # A probe cancelled in the queue must release its buyer too.
+                self._mark_started(item.contract_id, started)
 
         task = asyncio.create_task(run(), name=f"probe-{probe_id}")
         self._tasks.add(task)
         task.add_done_callback(self._finished)
 
-    def _finished(self, task: asyncio.Task) -> None:
-        """Consume exceptions even when no caller is awaiting the task."""
-        self._tasks.discard(task)
-        if task.cancelled():
-            _LOG.error("%s cancelled", task.get_name())
-        elif (error := task.exception()) is not None:
-            _LOG.error("%s failed: %s", task.get_name(), type(error).__name__)
+    async def wait_until_started(
+        self, contract_id: int, *, timeout_s: Optional[float] = None
+    ) -> bool:
+        """
+        Wait until no probe of `contract_id` is queued for a permit.
+
+        Without this, a fast buyer finishes before its queued probes run, and the
+        seller can recover before they reach it. Other contracts' probes are not
+        waited for, and neither are answers.
+
+        :param timeout_s: longest wait; default `_MAX_START_WAIT_S`
+        :return: whether every probe started in time
+        """
+        if timeout_s is None:
+            timeout_s = _MAX_START_WAIT_S
+        queued = tuple(self._queued.get(contract_id, ()))
+        if not queued:
+            return True
+        try:
+            async with asyncio.timeout(timeout_s):
+                for started in queued:
+                    await started.wait()
+        except TimeoutError:
+            return False
+        return True
 
     async def drain(self) -> None:
-        """Finish all queued work before closing the provider or database."""
+        """
+        Finish all queued work before closing the provider or database.
+        """
         while self._tasks:
             await asyncio.gather(*self._tasks, return_exceptions=True)
 
@@ -261,8 +323,10 @@ async def run_due_probes(
     dispatcher: Optional[ProbeDispatcher] = None,
 ) -> ProbeCycleResult:
     """
-    Schedule one pass. Gateway dispatchers return after claiming and queuing.
-    Standalone callers wait for their bounded batches to finish.
+    Schedule one pass.
+
+    Gateway dispatchers return after claiming and queuing. Standalone callers
+    wait for their bounded batches to finish.
 
     Each due slot is claimed with a database uniqueness constraint before I/O.
     The optional limit bounds periodic passes; one-shot callers drain all due

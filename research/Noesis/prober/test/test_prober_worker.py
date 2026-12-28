@@ -153,7 +153,7 @@ class Test_run_probe_worker(hunitest.TestCase):
             stop_event = asyncio.Event()
 
             async def _run_due(*args, **kwargs):
-                self.assertEqual(kwargs["max_probes"], 8)
+                self.assertEqual(kwargs["max_probes"], 32)
                 result = results[_run_due.call_count]
                 _run_due.call_count += 1
                 if _run_due.call_count == len(results):

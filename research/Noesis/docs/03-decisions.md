@@ -74,8 +74,14 @@
 - **Concurrency**: serialize buyer admission and slot claims only. Reserve
   the probe's budget and snapshot the fault settings before enqueueing it.
   A shared dispatcher bounds concurrent probes from both entry points.
-  Waiting for a probe permit delays only that probe. Neither the admission
-  lock nor a database transaction spans provider I/O.
+  Neither the admission lock nor a database transaction spans provider I/O.
+- **Buyer hold**: before dispatch, a buyer call waits until its contract has no
+  probe queued for a permit. It does not wait for probe answers or for other
+  contracts. The hold ends after 5 seconds, so hung probes cannot block buyers;
+  the gateway then logs a warning. The default limit is 32 concurrent probes.
+  In an offline test with five buyers sending 30 calls each at once, a seller
+  that cheated only during the burst passed 4 of 4 times with 8 permits and no
+  hold. With both changes it failed 4 of 4 times, and no probe started late.
 - **Recovery**: the unique contract/slot claim survives restart. The gateway
   tracks tasks, logs errors and drains the queue before closing resources.
   Ambiguous calls retain their holds. Finalization checks queued and running
@@ -85,11 +91,13 @@
   This includes authentication, routing, admission and queueing overhead.
   `latency_ms` continues to measure the provider call. Historical records
   and canaries have no buyer wait measurement.
-- **Trade-off**: probes can finish after the buyer. A burst can queue probes
-  behind the concurrency limit. The gateway keeps the selected route for
-  each claimed check, even if an operator later clears a simulated swap.
-  A real seller changing behavior before a queued call arrives may still
-  evade detection. No schedule data is sent to the provider.
+- **Trade-off**: probes can finish after the buyer. A burst that fills every
+  permit slows its own buyers. The slowest call in that test waited 1.8 seconds.
+  At normal pace the median wait stayed at 5 ms. The gateway keeps the selected
+  route for each claimed check, even if an operator later clears a simulated
+  swap. A real seller changing behavior before a queued call arrives may still
+  evade detection if the hold expires first. No schedule data is sent to the
+  provider.
 
 ### D-29. Standalone monitoring cannot mutate market state
 
