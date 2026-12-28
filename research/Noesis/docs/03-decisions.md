@@ -161,7 +161,7 @@
   bid, so the tier would be empty or collusion-prone (`04-plan.md`, Risks)
 - **Status**: proposed
 
-### `D41` (Compare Models by Quality-Adjusted Tasks per $10)
+### `D43` (Compare Models by Quality-Adjusted Tasks per $10)
 
 - **Decision**: compare different models by
   `10 / cost_per_task * intelligence_index / 100`, from Artificial Analysis (AA)
@@ -176,8 +176,9 @@
   tokens weighted per model (needs weights that depend on the tasks); our own
   benchmark (AA already publishes one)
 - **Consequences**: AA has no index for our two Llama models, and its free tier is for
-  internal use only, so per-model results stay out of this repo
-- **Details**: `research.measure_of_computation.md`, `scripts/aa_tasks_per_budget.py`
+  internal use only, so the CSV table and per-model results stay out of this repo
+- **Details**: [research Gdoc](https://docs.google.com/document/d/1ABokLcDMRQBRnTncKNJrwYj6nSnLR15D4TWqIPmGx7A/edit),
+  `scripts/download_aa_models.py`, `scripts/aa_tasks_per_budget.py`
 - **Status**: proposed
 
 ### `D36` (Reject a Prompt Over the Cap, Estimated From Its Characters)

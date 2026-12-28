@@ -1,20 +1,19 @@
 """
-Test the tasks-per-budget script offline. All the model data is invented.
+Test the tasks-per-budget script offline.
 
+All the model data is invented.
 Import as:
 
 import research.Noesis.scripts.test.test_aa_tasks_per_budget as rnsttatpb
 """
 
 import logging
-import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
-import httpx
-
-import helpers.hio as hio
 import helpers.hunit_test as hunitest
+
 import research.Noesis.scripts.aa_tasks_per_budget as rnsatpbu
+import research.Noesis.scripts.download_aa_models as rnsdaamo
 
 _LOG = logging.getLogger(__name__)
 
@@ -32,30 +31,19 @@ def _get_model(
     price: Optional[float] = 1.0,
 ) -> Dict[str, Any]:
     """
-    Build one entry of AA's model list, with one price for all tokens.
+    Build one row of the table, with one price for all tokens.
     """
     model = {
         "slug": slug,
-        "evaluations": {"artificial_analysis_intelligence_index": index},
-        "artificial_analysis_intelligence_index_cost": {
-            "cost_per_task": {"total_cost": cost}
-        },
-        "pricing": {
-            "price_1m_input_tokens": price,
-            "price_1m_output_tokens": price,
-        },
+        "intelligence_index": index,
+        "cost_per_task": cost,
+        "price_1m_input_tokens": price,
+        "price_1m_output_tokens": price,
+        "intelligence_index_version": "5.1",
+        "fetched_at": "2026-12-26T00:00:00+00:00",
+        "source": "https://artificialanalysis.ai",
     }
     return model
-
-
-def _get_snapshot(models: List[Dict[str, Any]]) -> Dict[str, Any]:
-    snapshot = {
-        "source": "https://artificialanalysis.ai",
-        "fetched_at": "2026-12-26T00:00:00+00:00",
-        "intelligence_index_version": 5.1,
-        "data": models,
-    }
-    return snapshot
 
 
 # #############################################################################
@@ -82,19 +70,16 @@ class Test_compute_row(hunitest.TestCase):
         Test that a model with missing data or a zero cost has no measure.
         """
         # Prepare inputs.
-        null_cost = _get_model("e", 50, 1.0)
-        null_cost["artificial_analysis_intelligence_index_cost"] = None
         models = [
             _get_model("a", None, 1.0),
             _get_model("b", 50, None),
             _get_model("c", 50, 0),
             _get_model("d", 50, 1.0, price=None),
-            null_cost,
         ]
         # Run test.
         actual = [rnsatpbu.compute_row(model) for model in models]
         # Check outputs.
-        self.assertEqual(actual, [None] * 5)
+        self.assertEqual(actual, [None] * 4)
 
 
 # #############################################################################
@@ -134,7 +119,7 @@ class Test_format_report(hunitest.TestCase):
         No data: llama
         """
         # Run test.
-        actual = rnsatpbu.format_report(_get_snapshot(models), slugs=slugs)
+        actual = rnsatpbu.format_report(models, slugs=slugs)
         # Check outputs.
         self.assert_equal(actual, expected, dedent=True)
 
@@ -142,45 +127,26 @@ class Test_format_report(hunitest.TestCase):
         """
         Test that an unknown model is an error.
         """
-        snapshot = _get_snapshot([_get_model("a", 50, 1.0)])
+        models = [_get_model("a", 50, 1.0)]
         with self.assertRaises(AssertionError) as cm:
-            rnsatpbu.format_report(snapshot, slugs=["typo"])
+            rnsatpbu.format_report(models, slugs=["typo"])
         self.assertIn("typo", str(cm.exception))
 
 
 # #############################################################################
-# Test_fetch_snapshot
+# Test_load_models
 # #############################################################################
 
 
-class Test_fetch_snapshot(hunitest.TestCase):
+class Test_load_models(hunitest.TestCase):
     def test1(self) -> None:
         """
-        Test that all pages are read and saved without the key, out of git.
+        Test reading a saved table, with empty cells as missing data.
         """
         # Prepare inputs.
-        transport = httpx.MockTransport(self._handle)
-        dir_name = self.get_scratch_space()
+        models = [_get_model("a", 40, 0.5), _get_model("llama", None, None)]
+        path = rnsdaamo.save_models(models, self.get_scratch_space())
         # Run test.
-        with httpx.Client(transport=transport) as client:
-            snapshot = rnsatpbu.fetch_snapshot(client, "test_key")
-        path = rnsatpbu.save_snapshot(snapshot, dir_name)
+        actual = rnsatpbu.load_models(path)
         # Check outputs.
-        actual = [model["slug"] for model in snapshot["data"]]
-        self.assertEqual(actual, ["m1", "m2"])
-        self.assertNotIn("test_key", hio.from_file(path))
-        gitignore = hio.from_file(os.path.join(dir_name, ".gitignore"))
-        self.assertEqual(gitignore.strip(), "*")
-
-    def _handle(self, request: httpx.Request) -> httpx.Response:
-        """
-        Serve two pages with one model each.
-        """
-        self.assertEqual(request.headers["x-api-key"], "test_key")
-        page = int(request.url.params["page"])
-        body = {
-            "intelligence_index_version": 5.1,
-            "pagination": {"page": page, "has_more": page < 2},
-            "data": [_get_model(f"m{page}", 50, 1.0)],
-        }
-        return httpx.Response(200, json=body)
+        self.assertEqual(actual, models)

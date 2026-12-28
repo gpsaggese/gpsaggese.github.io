@@ -2,7 +2,8 @@
 """
 Estimate how many equivalent tasks $10 buys for each model (#1254).
 
-Use the free API of Artificial Analysis (AA), https://artificialanalysis.ai:
+Use the table that `download_aa_models.py` saves from Artificial Analysis (AA),
+https://artificialanalysis.ai:
 
     tasks per budget       = budget / cost per task
     quality-adjusted tasks = tasks per budget * Intelligence Index / 100
@@ -13,14 +14,11 @@ result to compare models, not as a contract unit.
 
 # Usage Example
 
-- Download AA's model list (needs `AA_API_KEY`, no spend) and rank the models:
-> aa_tasks_per_budget.py --fetch
+- Rank the models in the latest table:
+> aa_tasks_per_budget.py
 
-- Rank the models in the latest snapshot with another minimum index:
-> aa_tasks_per_budget.py --min_index 50
-
-Snapshots go to `data/aa/`, which git ignores: AA's free tier is for internal use
-only.
+- Rank the models in a given table with another minimum index:
+> aa_tasks_per_budget.py --input models.csv --min_index 50
 
 Import as:
 
@@ -28,94 +26,55 @@ import research.Noesis.scripts.aa_tasks_per_budget as rnsatpbu
 """
 
 import argparse
-import datetime
+import csv
 import glob
 import itertools
-import json
 import logging
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
-import httpx
-
 import helpers.hdbg as hdbg
-import helpers.hio as hio
 import helpers.hparser as hparser
 import helpers.hprint as hprint
-import research.Noesis.common.noesis_settings as rnonoset
+
+import research.Noesis.scripts.download_aa_models as rnsdaamo
 
 _LOG = logging.getLogger(__name__)
 
-_URL = "https://artificialanalysis.ai/api/v2/language/models/free"
-_MAX_PAGES = 20
 # A full Noesis task (`D19`), used to rank the models by token price alone.
 _INPUT_TOKENS = 1000
 _OUTPUT_TOKENS = 256
-SNAPSHOT_DIR = os.path.join(rnonoset.NOESIS_DIR, "data", "aa")
+_NUMERIC_COLUMNS = [
+    "intelligence_index",
+    "cost_per_task",
+    "price_1m_input_tokens",
+    "price_1m_output_tokens",
+]
 
 
 # #############################################################################
-# Snapshots
+# Input
 # #############################################################################
 
 
-def load_api_key() -> str:
-    """
-    Read `AA_API_KEY` from the environment or from `research/Noesis/.env`.
-    """
-    dotenv = rnonoset.read_dotenv(os.path.join(rnonoset.NOESIS_DIR, ".env"))
-    key = os.environ.get("AA_API_KEY") or dotenv.get("AA_API_KEY", "")
-    hdbg.dassert_ne(key, "", "Set AA_API_KEY")
-    return key
+def _to_float(value: str) -> Optional[float]:
+    return float(value) if value else None
 
 
-def fetch_snapshot(client: httpx.Client, key: str) -> Dict[str, Any]:
+def load_models(path: str) -> List[Dict[str, Any]]:
     """
-    Download every page of AA's model list.
+    Read a table written by `download_aa_models.py`.
 
-    :param client: HTTP client
-    :param key: AA API key
-    :return: the models with their source, time, and index version
+    :param path: CSV file with one row per model
+    :return: rows with numbers as floats and empty cells as `None`
     """
-    models: List[Dict[str, Any]] = []
-    versions = set()
-    has_more = True
-    page = 0
-    while has_more:
-        page += 1
-        hdbg.dassert_lte(page, _MAX_PAGES, "Too many pages")
-        response = client.get(
-            _URL, params={"page": page}, headers={"x-api-key": key}
-        )
-        response.raise_for_status()
-        body = response.json()
-        models.extend(body["data"])
-        versions.add(body["intelligence_index_version"])
-        has_more = body["pagination"]["has_more"]
-    # Scores from different index versions are not comparable.
-    hdbg.dassert_eq(len(versions), 1, "Index version changed: '%s'", versions)
-    now = datetime.datetime.now(datetime.timezone.utc)
-    snapshot = {
-        "source": "https://artificialanalysis.ai",
-        "fetched_at": now.isoformat(timespec="seconds"),
-        "intelligence_index_version": versions.pop(),
-        "data": models,
-    }
-    return snapshot
-
-
-def save_snapshot(snapshot: Dict[str, Any], dir_name: str) -> str:
-    """
-    Write the snapshot and keep the dir out of git.
-
-    :return: path of the file
-    """
-    hio.create_dir(dir_name, incremental=True)
-    hio.to_file(os.path.join(dir_name, ".gitignore"), "*\n")
-    stamp = snapshot["fetched_at"][:19].replace(":", "").replace("-", "")
-    path = os.path.join(dir_name, f"models_{stamp}.json")
-    hio.to_file(path, json.dumps(snapshot, indent=1))
-    return path
+    with open(path, encoding="utf-8", newline="") as file:
+        rows: List[Dict[str, Any]] = list(csv.DictReader(file))
+    hdbg.dassert_lt(0, len(rows), "No models in '%s'", path)
+    for row in rows:
+        for name in _NUMERIC_COLUMNS:
+            row[name] = _to_float(row[name])
+    return rows
 
 
 # #############################################################################
@@ -129,17 +88,14 @@ def compute_row(
     """
     Compute the measure for one model.
 
-    :param model: one entry of AA's model list
+    :param model: one row of `load_models()`
     :param budget: dollars to spend
     :return: the measure, or `None` if AA lacks the data for the model
     """
-    evaluations = model.get("evaluations") or {}
-    index = evaluations.get("artificial_analysis_intelligence_index")
-    index_cost = model.get("artificial_analysis_intelligence_index_cost") or {}
-    cost = (index_cost.get("cost_per_task") or {}).get("total_cost")
-    pricing = model.get("pricing") or {}
-    price_in = pricing.get("price_1m_input_tokens")
-    price_out = pricing.get("price_1m_output_tokens")
+    index = model["intelligence_index"]
+    cost = model["cost_per_task"]
+    price_in = model["price_1m_input_tokens"]
+    price_out = model["price_1m_output_tokens"]
     # A zero cost is a free endpoint: tasks per dollar has no meaning.
     if index is None or not cost or price_in is None or price_out is None:
         return None
@@ -202,7 +158,7 @@ def count_disagreements(rows: List[Dict[str, Any]]) -> Tuple[int, int]:
 
 
 def format_report(
-    snapshot: Dict[str, Any],
+    models: List[Dict[str, Any]],
     *,
     budget: float = 10.0,
     min_index: float = 40.0,
@@ -211,28 +167,33 @@ def format_report(
     """
     Format the ranking as a Markdown table.
 
-    :param snapshot: output of `fetch_snapshot()`
+    :param models: output of `load_models()`
     :param slugs: models to rank; `None` means all
     """
-    models = snapshot["data"]
+    first = models[0]
     if slugs:
         by_slug = {model["slug"]: model for model in models}
         missing = [slug for slug in slugs if slug not in by_slug]
-        hdbg.dassert_eq(missing, [], "Models not in the snapshot")
+        hdbg.dassert_eq(missing, [], "Models not in the table")
         models = [by_slug[slug] for slug in dict.fromkeys(slugs)]
     rows, no_data, too_low = compute_rows(
         models, budget=budget, min_index=min_index
     )
     by_price = sorted(rows, key=lambda row: row["token_cost"])
     price_rank = {row["slug"]: i for i, row in enumerate(by_price, 1)}
-    version = snapshot["intelligence_index_version"]
+    source = (
+        f"Source: Artificial Analysis ({first['source']}), "
+        f"{first['fetched_at']}, "
+        f"Intelligence Index v{first['intelligence_index_version']}"
+    )
     lines = [
-        f"Source: Artificial Analysis ({snapshot['source']}), "
-        f"{snapshot['fetched_at']}, Intelligence Index v{version}",
+        source,
         f"Budget ${budget:g}, minimum index {min_index:g}",
         "",
-        "| Rank | Model | Index | Cost per task | Tasks | Adjusted tasks "
-        "| Rank by token price |",
+        (
+            "| Rank | Model | Index | Cost per task | Tasks | Adjusted tasks "
+            "| Rank by token price |"
+        ),
         "|---|---|---|---|---|---|---|",
     ]
     for i, row in enumerate(rows, 1):
@@ -267,9 +228,8 @@ def _parse() -> argparse.ArgumentParser:
         description=__doc__, formatter_class=hparser.CustomHelpFormatter
     )
     parser.add_argument(
-        "--fetch", action="store_true", help="Download a new snapshot"
+        "--input", help="CSV table; default is the latest in `data/aa/`"
     )
-    parser.add_argument("--dir", default=SNAPSHOT_DIR, help="Snapshot dir")
     parser.add_argument(
         "--budget", type=float, default=10.0, help="Dollars to spend"
     )
@@ -286,19 +246,16 @@ def _main(parser: argparse.ArgumentParser) -> None:
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
     _LOG.debug(hprint.to_str("args"))
     hdbg.dassert_lt(0, args.budget, "Budget must be positive")
-    if args.fetch:
-        key = load_api_key()
-        with httpx.Client(timeout=30) as client:
-            path = save_snapshot(fetch_snapshot(client, key), args.dir)
-    else:
-        paths = sorted(glob.glob(os.path.join(args.dir, "models_*.json")))
-        hdbg.dassert_lt(0, len(paths), "No snapshot: run with --fetch")
+    path = args.input
+    if not path:
+        paths = sorted(glob.glob(os.path.join(rnsdaamo.AA_DIR, "models_*.csv")))
+        hdbg.dassert_lt(0, len(paths), "No table: run download_aa_models.py")
         path = paths[-1]
-    _LOG.info("Snapshot '%s'", path)
+    _LOG.info("Table '%s'", path)
     slugs = [s.strip() for s in args.models.split(",")] if args.models else None
-    snapshot = json.loads(hio.from_file(path))
+    models = load_models(path)
     report = format_report(
-        snapshot, budget=args.budget, min_index=args.min_index, slugs=slugs
+        models, budget=args.budget, min_index=args.min_index, slugs=slugs
     )
     print(report)
 
