@@ -56,10 +56,43 @@ lint_text.py -i $F --check
 
 > gen_slides.py -i book_AI_Software_Engineering/16.01 --action release
 
-### [ ] Write paper "A workflow for AI code review"
+Commit the slides, finish reviewing them, then run gen_book_chapter.py, which writes the Typst chapter. The steps come from book_scripts/all.create_book_chapters.how_to_guide.md.
+
+1. Settle the slides first
+- Resolve the TODO(gp) comments, because the chapter turns each slide's claims into prose. The most important are "Advisory or Blocking" (no source), the prices, and the pyramid orientation.
+- Run the review skills, and pick which fixes to apply:
+claude> /slides.review book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+claude> /slides.add_visuals <same file>
+claude> /slides.add_references <same file>
+- Commit the .smd. The chapter header records a git hash, and /book_chapter.update_from_source later uses it to find what changed in the slides.
+
+2. Generate the chapter
+> gen_book_chapter.py -i book_AI_Software_Engineering/16.01 --mode typst_aima \
+    --llm_backend hllm_cli_exec \
+    --model openrouter/anthropic/claude-opus-4.6
+- This writes book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.typ, fixes compile errors, and renders the PDF.
+- It is a paid call that sends the slides to OpenRouter. Your API key is set.
+- I left out the guide's --no_incremental, since no chapter exists yet. Add it only to regenerate, because it overwrites hand edits.
+
+3. Polish the chapter
+claude> /text.humanize <TYP_FILE>
+claude> /book_chapter.fix_headings <SMD_FILE> <TYP_FILE>
+claude> /book_chapter.improve_text_tags <TYP_FILE>
+claude> /book_chapter.fix_rendered_pdf <TYP_FILE>
+Run fix_headings before you edit the slides again, since it matches headings by line number.
+
+### [ ] Merge in the slides
+- This can 
 - 1451: Implement tools to automate PR review (helpers)
 - https://github.com/gpsaggese/helpers/issues/1550
 - book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+
+### [ ] Write paper "A workflow for AI code review"
+
+- We can use the chapter 16
+  book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.pdf
+  book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.typ
+- [ ] Add authors
 
 ### [ ] Implement gcd
 - Implement a Python script gcd that
