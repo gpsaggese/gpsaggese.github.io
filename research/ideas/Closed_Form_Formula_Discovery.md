@@ -106,6 +106,11 @@
     stability between symbolic-regression distillation and direct
     regularization, at matched model complexity
 
+## Existing code
+
+- [`racket_sports_05_variable_sensitivity.py`](/research/Optimal_strategy_for_racket_sports/notebooks/racket_sports_05_variable_sensitivity.py):
+  relations that still need a closed form (no symbolic regression code yet)
+
 ## References
 
 - Saggese et al., _Causal Analysis of Agent Skill and Luck_

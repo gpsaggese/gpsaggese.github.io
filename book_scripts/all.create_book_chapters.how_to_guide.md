@@ -148,6 +148,7 @@ flowchart TB
 ```text
 # Route A.
 claude> Execute book_scripts/prompt.slides.create_from_book_map.md
+        --dir <DIR> --book <BOOK> --chap "<CHAP>" [--id <ID>]
 # Route B.
 claude> Execute book_scripts/prompt.slides.create_from_topics.md
 # Route C.
@@ -159,6 +160,9 @@ claude> Execute book_scripts/prompt.slides.fill_skeleton_from_files.md
 
 - `<SMD_FILE>` is
   `<BOOK>/lectures_source/Lesson<CHAP_NUM>.<ID>_<TITLE>.smd`
+- Route A requires `--dir` (repo root), `--book` (book directory), and `--chap`
+  (H2 chapter of `book_map.md`)
+  - `--id` is the lesson index inside the chapter (default: `01`)
 - Do not run [`prompt.slides.create_common`](/book_scripts/prompt.slides.create_common.md) alone: routes A and B call it
   - It also creates a notebook in `<BOOK>/tutorials/` when a figure needs data, with
     `/notebook.create_outline` and `/notebook.implement_outline`

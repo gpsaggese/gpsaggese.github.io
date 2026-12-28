@@ -114,6 +114,11 @@
   - This is the result: a measured pass@1 gain (or lack of one) from
     execution feedback at fixed model size
 
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  pipeline to train small models from scratch on math and logic, to reuse
+
 ## References
 - Eldan, R., & Li, Y. (2023). _TinyStories: How Small Can Language Models Be
   and Still Speak Coherent English?_

@@ -43,6 +43,8 @@
   cause (flows, positioning, unwinds), and a system that always returns an
   explanation will confabulate one: so "no news explains this" must be a first-class
   output, and the false-attribution rate must be reported
+- Build a dataset of the largest stock moves, each mapped to the news
+  - Split each move into its market, factor, and idiosyncratic components
 - Related: [[draft.Measure_ability_to_predict_events]] for the forecasting side, and
   [[draft.Causal_Analysis_of_Financial_Tradability]] for whether an identified driver
   is tradable at all
@@ -111,10 +113,16 @@
 - Milestone 3: move attribution
   - Detect moves above $k$ standard deviations and pull the candidate news
     before each move
+  - Split each stock move into market, factor, and idiosyncratic components
   - Rank candidates by LLM plausibility with an explicit "unexplained" class
   - Check the result against a hand-labeled set of known event days
   - This is the result: the unexplained-move fraction and the false-attribution
     rate
+
+## Existing code
+
+- [`UmdTask861 project`](/class_project/msml610/Fall2026/projects/UmdTask861_MSML610_Fall2026_Train_Financial_Sentinment_Analysis_Using_Prices/):
+  student project on this idea
 
 ## References
 

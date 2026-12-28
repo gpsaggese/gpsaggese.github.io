@@ -96,5 +96,14 @@
   - This is the result: a reusable wrapper applied to two tools, with a
     short list of what generalized and what did not
 
+## Existing code
+
+- [`dockerized_template.py`](/helpers_root/dev_scripts_helpers/dockerize/dockerized_template.py):
+  template of a dockerized script
+- [`dockerized_utils.py`](/helpers_root/dev_scripts_helpers/dockerize/dockerized_utils.py):
+  utilities shared by the dockerized scripts
+- [`hdocker.py`](/helpers_root/helpers/hdocker.py):
+  functions to build and run the containers
+
 ## References
 - (none yet)

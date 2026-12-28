@@ -90,5 +90,10 @@
   - This is the result: a published tutorial that a new engineer can
     follow, unassisted, to build and connect a working MCP server
 
+## Existing code
+
+- [`TutorTask147 project`](/class_project/data605/Spring2025/projects/TutorTask147_Spring2025_Real-Time_Bitcoin_Price_Monitoring_with_Anthropic_MCP/):
+  example MCP server
+
 ## References
 - Anthropic, _Model Context Protocol specification_

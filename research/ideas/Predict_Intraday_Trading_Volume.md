@@ -20,6 +20,11 @@
   - Plot the mean and the median volume per time of the day against the daily
     series
 
+## Existing code
+
+- [`intraday_volume_task1.ipynb`](/class_project/data605/Spring2023/ml_projects/SorrIssue8_Predict_Intraday_Trading_Volume/intraday_volume_task1.ipynb):
+  first task of this idea
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

@@ -128,6 +128,15 @@
     hybrid method, and a working constrained amortized optimizer that
     satisfies constraints by construction
 
+## Existing code
+
+- [`UmdTask760 project`](/class_project/msml610/Fall2026/projects/UmdTask760_MSML610_Fall2026_Mean_Variance_Optimization_with_NN_1/):
+  amortized optimization of portfolios
+- [`UmdTask598 project`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/):
+  black-box optimizer (baseline)
+- [`Ax_Multi_Objective_Optimization/`](/tutorials/Ax_Multi_Objective_Optimization/):
+  Bayesian optimization with Ax (baseline)
+
 ## References
 
 - Snoek et al., _Scalable Bayesian Optimization Using Deep Neural

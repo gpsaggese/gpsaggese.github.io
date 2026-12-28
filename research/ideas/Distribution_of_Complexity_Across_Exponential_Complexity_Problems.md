@@ -88,5 +88,10 @@
     cross-problem comparison, answering whether hardness spread is a
     transferable property or problem-specific
 
+## Existing code
+
+- [`L03_06_logic_solvers_utils.py`](/msml610/tutorials/L03_knowledge_representation/L03_06_logic_solvers_utils.py):
+  SAT solving of formulas, to measure instance hardness
+
 ## References
 - Author(s), _Title_. (Year)

@@ -205,6 +205,11 @@
     comparison of fine-tuning convergence speed against training from
     scratch
 
+## Existing code
+
+- [`Optimal_strategy_for_racket_sports/`](/research/Optimal_strategy_for_racket_sports/):
+  scoring, trajectory, and strategy code for racket sports
+
 ## References
 
 - TBD

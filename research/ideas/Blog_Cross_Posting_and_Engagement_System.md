@@ -66,6 +66,14 @@
 - [ ] Run one randomized headline experiment and report whether it is powered
       enough to conclude anything
 
+## Existing code
+
+- [`blog_to_substack.py`](/website/blog_to_substack.py):
+  converts a blog post for Substack
+- [`mark_blog_as_ready.py`](/website/mark_blog_as_ready.py):
+  marks a draft post as ready
+- [`publish_website.sh`](/website/publish_website.sh): publishes the MkDocs website
+
 ## References
 - Existing repo skills: `.claude/skills/blog.create_from_notes`,
   `.claude/skills/blog.add_links`, `.claude/skills/blog.check_format`

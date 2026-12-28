@@ -220,6 +220,15 @@
   - This is the result: the metrics of the Formalization section on the benchmark,
     and a draft paper or blog post
 
+## Existing code
+
+- [`sync_gdoc.py`](/helpers_root/dev_scripts_helpers/google/sync_gdoc.py):
+  compares local Markdown files with the tabs of a Google Doc
+- [`to_gdoc.py`](/helpers_root/dev_scripts_helpers/google/to_gdoc.py):
+  loads Markdown to a Google Doc tab
+- [`from_gdoc.py`](/helpers_root/dev_scripts_helpers/google/from_gdoc.py):
+  downloads a Google Doc as Markdown
+
 ## References
 
 - Sanjeev Khanna, Keshav Kunal, and Benjamin C. Pierce, _A Formal Investigation of

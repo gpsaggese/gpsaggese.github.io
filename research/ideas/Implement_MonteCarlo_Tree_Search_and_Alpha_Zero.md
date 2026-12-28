@@ -104,6 +104,13 @@
   - Analyze learned representations and strategy patterns
   - This is the result: a reproducible, generalizable implementation
 
+## Existing code
+
+- [`Implement_MonteCarlo_Tree_Search_and_Alpha_Zero/`](/research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero/):
+  games, minimax, and MCTS code with notebooks
+- [`Implement_AlphaZero/`](/research/Implement_AlphaZero/):
+  AlphaZero API notebook and utilities
+
 ## References
 
 - Silver, D., et al. _Mastering the Game of Go with Deep Neural Networks and

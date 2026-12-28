@@ -126,3 +126,10 @@ preferred and apply DPO loss
   without external signal
 - **Lesson 16.6: Inference-Time Techniques**: OPRO shows optimization via real
   feedback; Self-Debug shows execution feedback drives refinement
+
+## Existing code
+
+- [`UmdTask949 project`](/class_project/msml610/Fall2026/projects/UmdTask949_MSML610_Fall2026_Test_Time_Search_Overfitting/):
+  includes scoring of reasoning with a process reward model
+- [`checker_grading.py`](/research/Noesis/checker/checker_grading.py):
+  grading of model answers in Noesis

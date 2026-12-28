@@ -130,6 +130,13 @@
   - This is the result: a quantitative account of how much of each dredged
     correlation is explained by persistence and search-space size
 
+## Existing code
+
+- [`UmdTask802 project`](/class_project/msml610/Fall2026/projects/UmdTask802_MSML610_Fall2026_CrewAI/):
+  tools that fetch FRED series
+- [`UmdTask959 project`](/class_project/data605/Fall2026/projects/UmdTask959_DATA605_Fall2026_NetworkX_Link_Prediction_in_a_Stock_Correlation_Network/):
+  correlation network of stocks, tested out of period
+
 ## References
 
 - Tyler Vigen, _Spurious Correlations_. (2015)

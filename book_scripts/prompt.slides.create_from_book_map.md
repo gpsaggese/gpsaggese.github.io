@@ -6,35 +6,53 @@
   `book_scripts/prompt.slides.create_common.md`
 
 # Parameters
-- The relevant variables are:
+- The user passes the parameters as options when executing this prompt:
+  ```text
+  claude> Execute book_scripts/prompt.slides.create_from_book_map.md
+          --dir <DIR> --book <BOOK> --chap "<CHAP>" [--id <ID>]
   ```
-  DIR="/Users/saggese/src/umd_classes2"
-  BOOK="book_AI_Software_Engineering"
-  CHAP="## 13: Software Architecture Guidelines"
+- The required options have no default:
+  - `--dir <DIR>`: root of the repo
+  - `--book <BOOK>`: book directory
+  - `--chap "<CHAP>"`: H2 chapter of `<DIR>/<BOOK>/book_map.md`
+    - The topics come from `### Topics` of that chapter
+- The optional options are:
+  - `--id <ID>`: lesson index inside the chapter, two digits (default: `01`, the
+    first lesson)
+- E.g.,
+  ```text
+  claude> Execute book_scripts/prompt.slides.create_from_book_map.md
+          --dir /Users/saggese/src/umd_classes2
+          --book book_AI_Software_Engineering
+          --chap "## 13: Software Architecture Guidelines"
   ```
-  - `CHAP` is an H2 chapter of `<DIR>/<BOOK>/book_map.md`
-  - The topics come from `### Topics` of that chapter
+- If a required option is missing, stop and ask for it
+  - Do not guess it, and do not take it from an example in this file
+- If `<DIR>/<BOOK>/book_map.md` or `<CHAP>` does not exist, stop and report it
 
-- Derive the variables of the output file from `CHAP`
-  - `<CHAP_NUM>`: chapter number from `CHAP`, two digits
-  - `<ID>`: `01` for the first lesson, unless the user says otherwise
-  - `<TITLE>`: chapter title from `CHAP` with words joined by `_`
+- Derive the other variables of the output file from `<CHAP>`
+  - `<CHAP_NUM>`: chapter number from `<CHAP>`, two digits
+  - `<TITLE>`: chapter title from `<CHAP>` with words joined by `_`
   - E.g., `## 01: Why Decisions, Not Predictions` becomes
     `book_springer/lectures_source/Lesson01.01_Why_Decisions_Not_Predictions.smd`
 
 <!--
 // Examples of parameters (to ignore)
-// DIR="/Users/saggese/src/umd_classes1"
+// --dir /Users/saggese/src/umd_classes2
+// --book book_AI_Software_Engineering
+// --chap "## 13: Software Architecture Guidelines"
 //
-// BOOK="book_AI_Software_Engineering"
-// CHAP="## 01: LLM-Assisted Code Generation"
-// CHAP="## 02: AI Pair Programming Workflows"
-// CHAP="## 03: Prompt Engineering for Code"
-// CHAP="## 04: Retrieval-Augmented Generation for Codebases"
-// CHAP="## 14: Human-AI Collaboration Patterns"
+// --dir /Users/saggese/src/umd_classes1
 //
-// BOOK="book_Decentralized_AI"
-// CHAP="## 01: Blockchain Consensus Foundations"
+// --book book_AI_Software_Engineering
+// --chap "## 01: LLM-Assisted Code Generation"
+// --chap "## 02: AI Pair Programming Workflows"
+// --chap "## 03: Prompt Engineering for Code"
+// --chap "## 04: Retrieval-Augmented Generation for Codebases"
+// --chap "## 14: Human-AI Collaboration Patterns"
+//
+// --book book_Decentralized_AI
+// --chap "## 01: Blockchain Consensus Foundations"
 -->
 
 # Workflow

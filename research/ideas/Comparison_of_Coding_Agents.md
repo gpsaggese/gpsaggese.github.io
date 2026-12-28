@@ -101,5 +101,12 @@
     task
   - This is the result: a written comparison and recommendation report
 
+## Existing code
+
+- [`cc_script.py`](/helpers_root/dev_scripts_helpers/ai/cc_script.py):
+  runs a list of prompts against Claude Code, to script agent runs
+- [`extract_cc_log.py`](/helpers_root/dev_scripts_helpers/ai/extract_cc_log.py):
+  turns a Claude Code JSON log into a readable narrative
+
 ## References
 - Author(s), _Title_. (Year)

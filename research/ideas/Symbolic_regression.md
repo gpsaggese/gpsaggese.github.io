@@ -137,6 +137,11 @@
   - This is the result: an attribution of performance to priors vs search,
     and a practical guide on which method to reach for on a new dataset
 
+## Existing code
+
+- [`racket_sports_05_variable_sensitivity.py`](/research/Optimal_strategy_for_racket_sports/notebooks/racket_sports_05_variable_sensitivity.py):
+  candidate target problem (no symbolic regression code yet)
+
 ## References
 
 - Udrescu and Tegmark, _AI Feynman: A Physics-Inspired Method for Symbolic

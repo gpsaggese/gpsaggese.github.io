@@ -97,6 +97,13 @@
   - Compare skill metrics across fund strategies, sizes, and fee structures
   - Perform robustness checks and significance testing on skill estimates
 
+## Existing code
+
+- [`UmdTask716 project`](/class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/):
+  skill vs luck decomposition, on agent leaderboards
+- [`UmdTask653 project`](/class_project/data605/Fall2026/projects/UmdTask653_DATA_605_Fall2026_Measure_ability_to_predict_events/):
+  skill vs chance in forecasting track records
+
 ## References
 
 - Saggese et al., _Causal Analysis of Agent Skill and Luck_,

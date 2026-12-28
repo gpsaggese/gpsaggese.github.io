@@ -26,6 +26,13 @@
 - Milestone 3
   - Look for anomalies, run an exploratory data analysis, and predict with ARIMA
 
+## Existing code
+
+- [`SorrIssue14_Team1_Implement_sandbox_for_Google_Trends/`](/class_project/data605/Spring2023/ml_projects/SorrIssue14_Team1_Implement_sandbox_for_Google_Trends/):
+  student sandbox from Spring 2023
+- [`google_trends.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/google_trends.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

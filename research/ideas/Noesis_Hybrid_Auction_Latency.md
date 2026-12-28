@@ -108,6 +108,13 @@
   - This is the result: the latency mismatch resolved in the main design
     rather than left as an open question
 
+## Existing code
+
+- [`batch_call_auction.py`](/research/Noesis/market/batch_call_auction.py):
+  current batch call auction
+- [`round_runner.py`](/research/Noesis/market/round_runner.py):
+  runs the auction rounds
+
 ## References
 - Noesis paper: `papers/Noesis/04_noesis_market.tex`
   (`TODO(gp)` comment at the end of `sec:rounds`)

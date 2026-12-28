@@ -99,6 +99,11 @@
   - This is the result: a vocabulary-size vs. required-model-size tradeoff
     curve, and a documented comparison against the sibling narrow-domain LMs
 
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  pipeline to train small models from scratch on math and logic, to reuse
+
 ## References
 - Eldan, R., & Li, Y. (2023). _TinyStories: How Small Can Language Models Be
   and Still Speak Coherent English?_

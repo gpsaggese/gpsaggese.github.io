@@ -32,6 +32,22 @@ Lesson15.01_GitHub_Projects_and_Workflows.smd
 
 # BACKLOG
 
+### [ ] Generate slides for Chapter 16
+
+Execute book_scripts/prompt.slides.create_from_book_map.md with
+DIR="/Users/saggese/src/umd_classes2_911", BOOK="book_AI_Software_Engineering",
+CHAP="## 16: Reviewing Pull Requests".
+
+F=book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+gen_slides.py -i book_AI_Software_Engineering/16.01
+lint_text.py -i $F --check
+
+/slides.review book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+/slides.add_visuals book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+/slides.add_references book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+
+gen_slides.py -i book_AI_Software_Engineering/16.01 --action release
+
 ### [ ] Add info about workflows
 
 - Add workflows for PR review

@@ -23,6 +23,13 @@
   - Analyze the historical and the real-time data with Dask, and check for
     anomalies
 
+## Existing code
+
+- [`Issue28_Team9_Implement_sandbox_for_Kaiko/`](/class_project/data605/Spring2023/ml_projects/Issue28_Team9_Implement_sandbox_for_Kaiko/):
+  student sandbox from Spring 2023
+- [`kaiko.com.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/kaiko.com.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

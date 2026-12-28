@@ -22,6 +22,13 @@
 - Milestone 2
   - Analyze the data in the database
 
+## Existing code
+
+- [`Issue29_Team10_Implement_sandbox_for_coingecko/`](/class_project/data605/Spring2023/ml_projects/Issue29_Team10_Implement_sandbox_for_coingecko/):
+  student sandbox from Spring 2023
+- [`CoinGecko.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/CoinGecko.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

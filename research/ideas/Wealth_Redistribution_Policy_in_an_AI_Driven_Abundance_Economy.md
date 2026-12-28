@@ -95,6 +95,11 @@
   - This is the result: a policy brief stating the proposed mechanism, its
     expected macro and behavioral effects, and its main open risks
 
+## Existing code
+
+- [`causal_success_utils.py`](/research/Causal_Analysis_of_Agent_Skill_And_Luck/causal_success_utils.py):
+  agent-based wealth simulation with `run_policy_simulation()`
+
 ## References
 
 - Hacker News discussion: https://news.ycombinator.com/item?id=49317760

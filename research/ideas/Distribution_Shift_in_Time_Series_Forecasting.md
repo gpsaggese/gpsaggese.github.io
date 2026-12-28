@@ -145,6 +145,11 @@
   - This is the result: a monitoring tool and a measured lead time of the
     residual-based alarm over the visible accuracy drop
 
+## Existing code
+
+- [`UmdTask758 project`](/class_project/msml610/Fall2026/projects/UmdTask758_MSML610_Fall2026_Distribution_Shift_in_Time_Series_Forecasting/):
+  student project on this idea
+
 ## References
 
 - Ansari et al., _Chronos: Learning the Language of Time Series_. (2024)

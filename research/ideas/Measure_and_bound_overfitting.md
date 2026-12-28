@@ -321,3 +321,12 @@
     - Use blocked, purged, or walk-forward cross-validation
     - Use generalization bounds for beta-mixing processes
     - Estimate the effective sample size from the autocorrelation function
+
+## Existing code
+
+- [`L05_02_02_overfitting_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_02_02_overfitting_utils.py):
+  fits models to target functions and computes the errors
+- [`L05_02_01_bias_variance_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_02_01_bias_variance_utils.py):
+  bias-variance simulations
+- [`L05_01_03_vc_dimension_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_01_03_vc_dimension_utils.py):
+  VC dimension examples

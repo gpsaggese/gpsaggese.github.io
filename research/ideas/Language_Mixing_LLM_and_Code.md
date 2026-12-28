@@ -135,6 +135,13 @@
   - This is the result: a comparison table (lines of code, number of manual
     prompt-formatting steps) across the ported example programs
 
+## Existing code
+
+- [`hllm_decorator.py`](/helpers_root/helpers/hllm_decorator.py):
+  `@llm` decorator that turns a Python function into an LLM call
+- [`hllm_cli.py`](/helpers_root/helpers/hllm_cli.py):
+  functions to call LLMs, also in batches
+
 ## References
 
 - DSPy: Python-embedded LLM programming with module composition and

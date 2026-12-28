@@ -102,6 +102,11 @@
   - This is the result: every contract example in the paper uses one
     concrete unit instead of an abstract placeholder
 
+## Existing code
+
+- [`experiment_prompt_tokens.py`](/research/Noesis/scripts/experiment_prompt_tokens.py):
+  measures billed prompt tokens per seller
+
 ## References
 - Noesis paper: `papers/Noesis/03_contracts_and_notation.tex`
   (`TODO(gp)` comment after Definition 3, the task unit)
