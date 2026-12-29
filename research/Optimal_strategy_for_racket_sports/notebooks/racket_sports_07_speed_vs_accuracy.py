@@ -68,17 +68,18 @@ except ImportError:
 #     and 3 for the tennis maps, 280 maps
 #   - The cells of each map are the same as in the full runs, so a reduced result
 #     compares cell by cell with a full one
-# - The full runs take about 55 minutes, and give the numbers of the paper and of
-#   the threshold
+# - The full runs take about 55 minutes, and give the numbers of the threshold
 #   - Parts 1 to 4, about 2 minutes: 16 ball speeds, the base at 5 values of `a`,
 #     every variant at `a` = 0.5 and 1, and 5000 samples per target
 #   - Part 5, 15,232 maps: 8,576 for the sweeps on a fine grid of `a`, and 6,656
 #     for the tennis maps of the 4 shapes with seeds 2 to 5
 #   - Seed 1, so each map repeats exactly from its settings string
-# - The numbers quoted in the markdown of this notebook are from the full runs
+# - The numbers quoted in the markdown of this notebook are from the full runs of the
+#   model `pong`
+#   - The numbers of the paper are those of the model `serve_landing`
 
 # %%
-# Set to `True` for the full runs used in the paper.
+# Set to `True` for the full runs.
 RUN_FULL_SIMS = False
 config = utils.get_experiment_config(RUN_FULL_SIMS)
 print("RUN_FULL_SIMS=", RUN_FULL_SIMS)
@@ -173,15 +174,17 @@ _ = utils.plot_speed_sweeps(sweeps, best_speeds, "base")
 # %% [markdown]
 # **Reading the output**
 # - Pickleball: the best ball speed falls as `a` grows
-#   - At `a = 0` the fastest balls tie at the top, as in notebook 05
-#   - At `a = 0.5` the band is $0.5$ to $1.0 \, v_0$, and at `a = 1` it is $0.5$ to
-#     $0.8 \, v_0$ (6 to 9.6 m/s), marked at $0.7 \, v_0$
-#   - The band reaches the slowest speed of the sweep: with the linear shape the
-#     best speed is at or below $v_0 / 2$
+#   - At `a = 0` the fastest balls tie at the top, from $1.7 \, v_0$, as in notebook
+#     05
+#   - At `a = 0.5` the band is $0.9$ to $1.7 \, v_0$, marked at $1.3 \, v_0$, and at
+#     `a = 1` it is $0.6$ to $0.7 \, v_0$ (7.2 to 8.4 m/s), marked at $0.6 \, v_0$
+#     - At `a = 0.5` the mark depends on the seed: $1.1$ to $1.3 \, v_0$ over 3 seeds
+#   - The slowest speed of the sweep, $v_0 / 2$, is never in the band: player 1 has
+#     time to reach a slow ball
 # - Tennis: the highest $P(winner)$ is 1.000 at almost every speed, so it cannot
 #   rank the speeds, the same limit as in notebook 05
-#   - The mean over the half does: at `a = 1` it is highest at $0.6 \, v_0$ (15
-#     m/s), and the fastest ball loses 11.1 points on it
+#   - The mean over the half does: at `a = 1` it is highest at $1.2 \, v_0$ (30
+#     m/s), and the fastest ball loses 4.0 points on it
 
 # %% [markdown]
 # ## Cell 2.2: Maps Along a Sweep
@@ -201,16 +204,20 @@ for sport_name in config.sports:
     _ = utils.plot_sweep_maps(
         sport_name, "base", 1.0, [0.5, 1.0, 1.5, 2.0], config
     )
-# Outcome: the spread grows with the ball speed, and the best region shrinks.
+# Outcome: the spread grows with the ball speed, and in tennis the best region
+# shrinks.
 
 # %% [markdown]
 # **Reading the output**
 # - At `a = 1` the spread goes from $(0.375, 0.5)$ m at $v_0 / 2$ to $(0.75, 2.0)$ m
 #   at $2 v_0$
-# - Pickleball: the highest $P(winner)$ falls from 1.000 at $v_0 / 2$ to 0.901 at
-#   $2 v_0$, since more returns land out
-# - Tennis: the best region shrinks from 70 to 8 of 150 cells, while its highest
+# - Pickleball: the highest $P(winner)$ goes from 0.979 at $v_0 / 2$ to 0.989 at
+#   $0.7 \, v_0$, and falls to 0.880 at $2 v_0$
+#   - A slow ball gives player 1 time to reach it, and a fast one lands out more
+#     often
+# - Tennis: the best region shrinks from 40 to 11 of 150 cells, while its highest
 #   value stays near 1
+#   - Its size depends on the number of samples per target
 
 # %% [markdown]
 # ## Cell 2.3: The Best Speed of Each Sweep
@@ -239,10 +246,10 @@ display(best_speeds.loc[best_speeds["variant"] == "base", columns].round(3))
 
 # %% [markdown]
 # **Reading the output**
-# - At $a \ge 0.5$ the fastest ball loses 2.88 points in pickleball at `a = 0.5`
-#   and 9.88 at `a = 1`
-# - In tennis it loses at most 0.36 points on the highest cell, and 5.0 to 11.1
-#   points on the mean over the half
+# - In pickleball the fastest ball loses 1.74 points at `a = 0.5`, and 10.86 at
+#   `a = 1`
+# - In tennis it loses at most 0.46 points on the highest cell, and at $a \ge 0.5$
+#   1.1 to 4.0 points on the mean over the half
 
 # %% [markdown]
 # # Part 3: What the Best Speed Is Robust To
@@ -266,11 +273,11 @@ _ = utils.plot_best_speeds(best_speeds)
 
 # %% [markdown]
 # **Reading the output**
-# - Pickleball: the linear base slides down to $v_0 / 2$, while the knee and the 2
-#   parabolas stay around $v_0$, marked at $1.0 \, v_0$ at `a = 1`
+# - Pickleball: at `a = 1` the linear base comes down to $0.6 \, v_0$, while the knee
+#   is marked at $1.0 \, v_0$, and the 2 parabolas at $1.2 \, v_0$
 #   - Only the linear shape makes a slower ball more accurate; with the others, a
 #     slower ball only gives player 1 more time
-# - Tennis: the 4 shapes give the same band, since the highest cell saturates
+# - Tennis: the 4 shapes give almost the same band, since the highest cell saturates
 
 # %% [markdown]
 # ## Cell 3.2: One Variable at a Time
@@ -286,7 +293,7 @@ _ = utils.plot_best_speeds(best_speeds)
 #   - Spread at $v_0$: halved to $(0.25, 0.5)$ m and doubled to $(1.0, 2.0)$ m
 #   - `v_p`: 1.9 m/s, the top of the split-step speeds in the paper's references,
 #     and 1.5 m/s, an assumption, the speed of the model of the paper
-#   - Serve: the deep serve at the T, which helped player 1 most in notebook 05
+#   - Serve: the deep serve at the T, which helps player 1 most in `serve_landing`
 #   - Seed: 2, at `a = 1` only, to see the sampling noise
 # - The best speed is robust to a variant if its band shares at least one speed
 #   with the band of the base
@@ -299,18 +306,26 @@ display(robustness.round(3))
 
 # %% [markdown]
 # **Reading the output**
-# - Every band shares at least one speed with the base, but 2 kinds of variant
-#   move it
-#   - Shape: in pickleball at `a = 1` the knee and the parabolas share only
-#     $0.8 \, v_0$ with the base, and the marked speed moves from $0.7$ to
-#     $1.0 \, v_0$
-#   - Spread at $v_0$: doubled, it pulls the band to the slow end (only $v_0 / 2$
-#     in pickleball at `a = 1`) and the fastest ball loses 31.9 more points; halved,
-#     almost every speed ties
-# - $a_x = a_y$, `v_p`, the serve, and the seed move the marked speed by at most
+# - The best speed is not robust to the shape in pickleball at `a = 1`: the 4 shapes
+#   share no speed
+#   - The base has $0.6$ to $0.7 \, v_0$, the knee $1.0$ to $1.1$, and the parabolas
+#     $1.1$ to $1.4$, so the marked speed moves by up to $0.6 \, v_0$
+#   - It is not noise: seeds 2 and 3, and 30,000 samples per target, give the same
+#   - It depends on very short targets: at $0.6$ to $0.7 \, v_0$ the best one is 1.7
+#     m from the net, and the model has no net. With targets at least 3 m from the
+#     net the 4 shapes share $1.3 \, v_0$
+#   - At `a = 0.5` they share $1.1$ to $1.7 \, v_0$, and at least $1.1$ and $1.2$ in
+#     the 3 other runs
+# - Every other band shares at least one speed with the base
+#   - Spread at $v_0$ doubled: at `a = 1` the fastest ball loses 14.8 more points in
+#     tennis and 15.5 in pickleball, and the band of tennis is only $v_0 / 2$
+#   - Spread at $v_0$ halved: every speed ties in tennis, and 13 of 16 or more in
+#     pickleball
+#   - `v_p` = 1.5 and 1.9 m/s move the marked speed of pickleball at `a = 0.5` down
+#     by $0.4 \, v_0$, with 4 and 2 shared speeds: against a slower player 1, a
+#     slower ball is enough
+# - $a_x = a_y$, the serve, and the seed move the marked speed by at most
 #   $0.1 \, v_0$
-#   - The exception is `v_p` = 3.0 m/s in pickleball at `a = 0.5`, which moves it up
-#     by $0.3 \, v_0$, while the 2 bands still share 4 speeds
 
 # %% [markdown]
 # ## Cell 3.3: Which Shape Wins
@@ -329,11 +344,12 @@ display(best_speeds.loc[is_shape, columns].round(3))
 
 # %% [markdown]
 # **Reading the output**
-# - In tennis the 4 shapes tie
-# - In pickleball the shape decides the best speed below $v_0$: $0.7 \, v_0$ with the
-#   linear shape, $1.0 \, v_0$ with the others
-# - Every shape agrees that hitting much faster than $v_0$ does not pay at
-#   $a \ge 0.5$: the fastest ball loses 2.7 to 9.9 points in pickleball
+# - In tennis the 4 shapes almost tie: their bands share 11 speeds or more
+# - In pickleball at `a = 1` the shape decides the best speed: $0.6 \, v_0$ with the
+#   linear shape, $1.0 \, v_0$ with the knee, and $1.2 \, v_0$ with the parabolas
+# - Every shape agrees that the fastest ball does not pay in pickleball at
+#   $a \ge 0.5$: it loses 1.7 to 10.9 points
+#   - Somewhat faster than $v_0$ pays at `a = 0.5`: every band reaches $1.7 \, v_0$
 
 # %% [markdown]
 # # Part 4: Proposition 1 When Speed Costs Accuracy
@@ -461,11 +477,11 @@ display(threshold_sweeps.loc[is_tennis, columns].describe().round(5))
 # %% [markdown]
 # **Reading the output**
 # - Over the 1,664 tennis maps of the 4 shapes, the standard error of the average of
-#   the 5 seeds has a median of 0.00034, and the bound of the cells 0.0030, 8.6
+#   the 5 seeds has a median of 0.00035, and the bound of the cells 0.0034, 9.7
 #   times larger
-#   - One seed alone has a standard deviation 3.8 times smaller than the bound
-#     (2.4 to 5.6)
-#   - The average of the seeds moves the mean by 0.0004 from seed 1 (median)
+#   - One seed alone has a standard deviation 4.3 times smaller than the bound
+#     (2.7 to 6.5)
+#   - The average of the seeds moves the mean by 0.0002 from seed 1 (median)
 # - So the bound of the cells makes the tennis bands much wider, and $a^*$ larger
 
 # %% [markdown]
@@ -491,19 +507,18 @@ is_shape = threshold_sweeps["variant"].isin(shapes)
 threshold_bands = utils.find_threshold_bands(threshold_sweeps[is_shape], "seeds")
 thresholds_seeds = utils.find_speed_thresholds(threshold_bands)
 _ = utils.plot_threshold_bands(threshold_bands, thresholds_seeds, shapes)
-# Outcome: the band shrinks toward the slow speeds as `a` grows.
+# Outcome: the band leaves the fastest speeds and moves down as `a` grows.
 
 # %% [markdown]
 # **Reading the output**
-# - $2 v_0$ leaves the band early, but the band shrinks gradually: at $a^*$ it still
-#   reaches 1.6 to 1.9 $v_0$
-# - Pickleball: the band of the linear shape goes from 0.7 to 1.9 $v_0$ at $a^*$ to
-#   0.5 to 1.0 $v_0$ at `a = 0.5`
-#   - The knee and the parabolas keep 0.8 $v_0$ as the slow end, and come down to
-#     1.2 and 1.5 $v_0$ at `a = 0.5`
+# - When $2 v_0$ leaves the band the best speeds stay high: at $a^*$ every band still
+#   reaches 1.9 $v_0$
+# - Pickleball: the band of the linear shape goes from 1.0 to 1.9 $v_0$ at $a^*$ to
+#   0.9 to 1.7 $v_0$ at `a = 0.5`, and 0.6 to 0.7 $v_0$ at `a = 1`
+#   - At `a = 0.5` the knee has 1.0 to 1.7 $v_0$, and the parabolas 1.1 to 1.7
 # - Tennis, with the seeds: the bands are narrower
-#   - At `a = 0.5` the knee is 1.0 $v_0$ alone, the parabolas 1.0 to 1.2 $v_0$, and
-#     the linear shape 0.6 to 0.7 $v_0$
+#   - At `a = 0.5` the 4 shapes have 1.4 to 1.6 $v_0$, and at `a = 1` the linear
+#     shape has 1.2 to 1.3 $v_0$
 
 # %% [markdown]
 # ## Cell 5.5: $a^*$ and $a^{**}$ of Each Shape
@@ -538,16 +553,16 @@ display(thresholds[columns])
 
 # %% [markdown]
 # **Reading the output**
-# - Pickleball: $a^* = 0.175$ for the linear shape and the 2 parabolas, and 0.2 for
-#   the knee
-#   - At $a^*$ the fastest ball loses 0.26 to 0.38 points of the highest
-#     $P(winner)$
+# - Pickleball: $a^* = 0.375$ for the linear shape and the knee, and 0.275 for the 2
+#   parabolas
+#   - At $a^*$ the fastest ball loses 0.48 to 0.66 points of the highest $P(winner)$
+#   - It depends on the seed: over seeds 1 to 3 it is 0.225 to 0.425
 # - Tennis: $a^*$ depends on the standard error of the mean
-#   - With the seeds: 0.05 for the linear shape and the knee, 0.025 for the
+#   - With the seeds: 0.275 for the linear shape and the knee, 0.15 for the
 #     parabolas
-#   - With the bound of the cells: 0.15 and 0.125
-# - $a^{**}$ exists only for the linear shape: 0.6 in pickleball, and in tennis 0.25
-#   with the seeds and 0.525 with the bound
+#   - With the bound of the cells: 0.5 and 0.325
+# - $a^{**}$ exists only for the linear shape in pickleball, 0.85; in tennis it is
+#   not reached up to `a = 1`
 # - No sweep has $2 v_0$ back in the band after $a^*$
 
 # %% [markdown]
@@ -585,47 +600,47 @@ display(
 # %% [markdown]
 # **Reading the output**
 # - The spread at $v_0$ matters most
-#   - Halved, it moves $a^*$ from 0.175 to 0.825 in pickleball, and from 0.15 to
-#     0.175 in tennis
-#   - Doubled, it lowers $a^*$ to 0.125 in both sports
-# - `v_p` = 1.9 m/s moves $a^*$ by at most 0.025
-# - `v_p` = 3.0 m/s raises it to 0.275 in pickleball and 0.225 in tennis: a faster
-#   server makes speed worth more
+#   - Halved, it moves $a^*$ from 0.375 to 0.8 in pickleball, and from 0.5 to 0.825
+#     in tennis
+#   - Doubled, it lowers $a^*$ to 0.325 in both sports
+# - The speed of player 1, an assumption, matters too: a slower player 1 makes speed
+#   worth less
+#   - `v_p` = 1.5 m/s lowers $a^*$ to 0.175 in pickleball and 0.225 in tennis
+#   - `v_p` = 1.9 m/s lowers it to 0.225 and 0.275
 
 # %% [markdown]
 # ## Cell 5.7: The Conditional Claim
 #
 # - Since `a` is unknown, the result is a claim that holds for any `a`, with no jump
 #   at $a^*$
+# - The 2 drafts are for the model `pong`; the paper still has the results of
+#   `serve_landing`
 # - Draft for the abstract
 #   > Since how much accuracy a faster ball costs is unknown, we state the speed
 #   > result as a threshold: if doubling the ball speed widens the landing spread
-#   > by less than about 15 to 20% in pickleball (2.5 to 15% in tennis, depending
-#   > on the error estimate), the fastest ball stays among the best speeds; beyond
-#   > that, the best speeds come down gradually toward the base speed.
+#   > by less than about 25 to 35% in pickleball (15 to 50% in tennis, depending on
+#   > the shape and on the error estimate), the fastest ball stays among the best
+#   > speeds; beyond that, the best speeds come down gradually.
 # - Draft for Section VII-B
 #   > **A threshold on the cost of speed.** Since $a$ is unknown, we report $a^*$,
 #   > the smallest $a$ at which the fastest ball, $2 v_0$, leaves the band of the
 #   > best speed, on a grid of $a$ in steps of 0.025 with the speeds, seeds, and
 #   > common random numbers above. All four shapes give $f = 1 + a$ at $2 v_0$, so
 #   > $a$ is the fraction by which doubling the ball speed widens the spread. In
-#   > pickleball, ranked by the highest cell, $a^*$ is 0.175 to 0.2 across the four
-#   > shapes. In tennis, ranked by the mean over the server's half, $a^*$ depends on
-#   > the standard error of that mean: 0.025 to 0.05 with five independent seeds,
-#   > and 0.125 to 0.15 with the mean of the standard errors of the cells, an upper
-#   > bound about 9 times larger. So if doubling the ball speed widens the spread
-#   > by less than about 15 to 20% in pickleball ($a < a^*$), the fastest ball stays
-#   > among the best speeds. There is no jump at $a^*$: the fastest ball loses only
-#   > 0.1 to 0.4 points there, and the band still reaches 1.6 to 1.9 $v_0$ (tennis
-#   > with the seeds). Beyond $a^*$ the fastest speeds drop out of the band
-#   > gradually: at $a = 0.5$ the band of the knee and the parabolas tops out at 1.5
-#   > $v_0$ or less in pickleball and 1.2 $v_0$ or less in tennis (seeds), while the
-#   > band of the linear shape falls below $v_0$ ($a^{**}$ = 0.6 in pickleball, 0.25
-#   > to 0.525 in tennis). The main
+#   > pickleball, ranked by the highest cell, $a^*$ is 0.275 to 0.375 across the four
+#   > shapes, and 0.225 to 0.425 over three seeds. In tennis, ranked by the mean over
+#   > the server's half, $a^*$ depends on the standard error of that mean: 0.15 to
+#   > 0.275 with five independent seeds, and 0.325 to 0.5 with the mean of the
+#   > standard errors of the cells, an upper bound about 10 times larger. There is no
+#   > jump at $a^*$: the fastest ball loses only 0.2 to 0.7 points there (tennis with
+#   > the seeds), and the band still reaches 1.9 $v_0$. Beyond $a^*$ the fastest
+#   > speeds drop out of the band gradually: at $a = 0.5$ the bands top out at 1.7
+#   > $v_0$ in pickleball and 1.6 $v_0$ in tennis (seeds), and the band of the linear
+#   > shape falls below $v_0$ only in pickleball ($a^{**}$ = 0.85). The main
 #   > sensitivity is the spread at $v_0$: halved, it moves $a^*$ of pickleball from
-#   > 0.175 to 0.825; doubled, to 0.125. A faster server, $v_p = 3.0$ m/s, raises
-#   > $a^*$ to 0.275 in pickleball and 0.225 in tennis, while $v_p = 1.9$ m/s moves
-#   > it by at most 0.025 (the tennis variants use the bound of the cells).
+#   > 0.375 to 0.8; doubled, to 0.325. The speed of the server, $v_p = 3$ m/s, is an
+#   > assumption: at 1.5 m/s $a^*$ is 0.175 in pickleball and 0.225 in tennis (the
+#   > tennis variants use the bound of the cells).
 
 # %% [markdown]
 # # Part 6: Summary
@@ -633,26 +648,36 @@ display(
 # %% [markdown]
 # ## Cell 6.1: What Is Robust to What
 #
-# - **Hitting much faster than $v_0$ does not pay once speed costs accuracy**
-#   - At $a \ge 0.5$ the fastest ball, $2 v_0$, loses 2.7 to 9.9 points of the
+# - **The fastest ball does not pay once speed costs enough accuracy**
+#   - At $a \ge 0.5$ the fastest ball, $2 v_0$, loses 1.7 to 10.9 points of the
 #     highest $P(winner)$ in pickleball, for every shape
-#   - In tennis the highest cell saturates, and the fastest ball loses 4.3 to 11.1
+#   - In tennis the highest cell saturates, and the fastest ball loses 1.1 to 5.8
 #     points of the mean $P(winner)$ over the half
-# - **The best speed is robust to** $a_x = a_y$, `v_p`, the serve, and the seed
-# - **The main uncertainties are the shape below $v_0$ and the spread at $v_0$**
-#   - With the linear shape the best pickleball speed is at or below $v_0 / 2$;
-#     with the knee and the parabolas it is about $v_0$
-#   - A doubled spread at $v_0$ pulls the best speed to the slow end
+# - **Somewhat faster than $v_0$ pays while the cost is moderate**: at `a = 0.5` the
+#   best pickleball speed is marked at 1.3 to 1.4 $v_0$, or down to 1.1 with other
+#   seeds
+# - **The best speed is robust to** $a_x = a_y$, the serve, and the seed
+# - **The main uncertainties are the shape below $v_0$, the spread at $v_0$, and the
+#   speed of player 1**
+#   - In pickleball at `a = 1` the 4 shapes share no speed: 0.6 to 0.7 $v_0$ with the
+#     linear shape, and 1.0 to 1.4 $v_0$ with the others
+#     - The slow speeds need targets 1.7 m from the net, and the model has no net
+#   - A doubled spread at $v_0$ makes the fastest ball lose about 15 points more
+#   - Player 1 runs at 3 m/s, an assumption: at 1.5 m/s the best pickleball speed at
+#     `a = 0.5` is 0.4 $v_0$ lower
 # - With $t_r = 0$ the maps depend on $v_p / v_b$ and on $v_b / v_0$, so
 #   Proposition 1 needs a spread that does not depend on the ball speed
 # - **Hitting as hard as possible pays only while speed costs little accuracy**
-#   - If doubling the ball speed widens the spread by less than about 15 to 20% in
-#     pickleball ($a < a^*$), $2 v_0$ stays among the best speeds; in tennis $a^*$
-#     is 0.025 to 0.05 with the seeds and 0.125 to 0.15 with the bound of the cells
+#   - In pickleball $a^*$ is 0.275 to 0.375, and 0.225 to 0.425 over 3 seeds: below
+#     it $2 v_0$ stays among the best speeds
+#   - In tennis $a^*$ is 0.15 to 0.275 with the seeds, and 0.325 to 0.5 with the
+#     bound of the cells
 #   - Beyond $a^*$ the fastest speeds drop out of the band gradually: at `a = 0.5`
-#     the band of the knee and the parabolas tops out at 1.5 $v_0$ or less
-#   - The spread at $v_0$ moves $a^*$ the most: 0.825 in pickleball when it is
-#     halved
+#     the bands of pickleball still reach 1.7 $v_0$
+#   - The spread at $v_0$ moves $a^*$ the most: 0.8 in pickleball when it is halved
+# - What changed from `serve_landing`, the model of the paper: player 1 runs at 3 m/s
+#   instead of 1.5 and has more time, so a slow ball loses more, and a fast one pays
+#   for longer: $a^*$ is higher for every shape
 # - Caveats
 #   - `a`, its range, and $a_x = a / 2$ are assumptions, not measurements
 #   - The highest $P(winner)$ saturates at 1 in tennis
