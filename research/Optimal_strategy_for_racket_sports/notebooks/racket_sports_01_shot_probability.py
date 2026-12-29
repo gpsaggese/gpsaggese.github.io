@@ -256,7 +256,8 @@ _ = utils.cell1_1_plot_shot_widget(SPORT)
 # Build the winner probability widget for `SPORT`.
 _ = utils.cell2_1_plot_winner_widget(SPORT)
 # Outcome: the side toggle and the sliders on top, then the map and the comments;
-# by default the best target is in the middle of player 1's half.
+# by default the best target is next to the middle of player 1's half in tennis, and
+# to the side in pickleball.
 
 # %% [markdown]
 # **Reading the output**
@@ -286,33 +287,49 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 
 # %% [markdown]
 # **What we see**
-# - With the defaults the best return is the middle of player 1's half, not a spot
-#   near the lines
-#   - Player 1 covers only about 0.6 m in tennis: a return landing next to them
-#     flies about 15 m in 0.61 s at 25 m/s, so they run $1.5 \cdot (0.61 - 0.2)$,
-#     about 0.6 m (1.1 m in pickleball)
-#   - So $P(winner)$ is almost $P(in)$, except in a dip around player 1, and the
-#     middle keeps the most returns in
+# - Tennis: with the defaults the middle of player 1's half is best or tied
+#   - It loses at most 0.01 points of $P(winner)$ to the best target, over 9 serves
+#     (notebook 05, Cell 1.5)
+#   - The best region has 27 cells here, and fewer with more samples per target
+# - Pickleball: with the defaults the best return is to the side, not the middle
+#   - The middle loses 6.95 to 9.78 points to the best target, which is 1.4 m from
+#     the center line and 2.3 m from the net
+#   - The side is a result, and the depth is not: the model has no net. With targets
+#     at least 3 m from the net, the side gains 4.69 to 7.47 points over the center
+#     line
+#   - It is not cross-court: the 2 sides differ by less than 1 point
+# - Why: player 1 covers more of the pickleball half
+#   - A return landing next to them flies about 25 m in 1.00 s in tennis, and 14 m in
+#     1.20 s in pickleball
+#   - So they run $3 \cdot (1.00 - 0.2)$, about 2.4 m, in tennis, and 3.0 m in
+#     pickleball
+#   - The middle of the half is 5.9 m from them in tennis, and 3.4 m in pickleball
+# - The speed of player 1, 3 m/s, is an assumption, and the loss of the middle
+#   depends on it
+#   - Pickleball: 0.57 to 0.69 points at 1.5 m/s, and 17.51 to 23.87 at 4 m/s
+#   - Tennis: at most 0.12 points up to 4 m/s
 
 # %% [markdown]
 # **Guided usage**
-# - Raise `v_p` from 1.5 to 6 m/s
-#   - Observe the dip around player 1 grow and turn red: in tennis the lowest cell
-#     falls from about 0.5 to under 0.1, while the best target stays near the
-#     middle of the half; in pickleball the best target moves just past the
-#     kitchen line
+# - Raise `v_p` from 3 to 6 m/s
+#   - Observe the red area around player 1 grow and the best region shrink
+#   - Tennis: the best target only moves from 5.2 to 4.4 m from the net, and its
+#     $P(winner)$ is still 1.00
+#   - Pickleball: it moves from 2.3 to 1.7 m from the net, and falls from 0.98 to
+#     0.87
 # - Lower `ball_speed` to 5 m/s
-#   - Observe player 1 reach far more returns, about 1 in 5 on average instead of
-#     under 1 in 20, and $P(winner)$ fall around player 1
+#   - Observe player 1 reach about 3 in 4 returns on average, instead of 1 in 12 in
+#     tennis and 1 in 4 in pickleball, and the best target move to the side and close
+#     to the net in both sports
 # - Raise `ball_speed` to its maximum
 #   - Observe no cell go down: in this model hitting as fast as possible always
 #     looks best; notebook 07 makes speed cost accuracy (#723)
 # - Raise `std_x2` and `std_y2` to 2 m
 #   - Observe the map fade, and the best $P(winner)$ fall with its $P(in)$: from
-#     1.00 to 0.95 in tennis, and from 0.996 to 0.76 in pickleball
+#     1.00 to 0.94 in tennis, and from 0.98 to 0.67 in pickleball
 # - Change `seed`
-#   - Observe each cell move by less than 3 standard errors, and the star move to
-#     another cell of the best region
+#   - Observe each cell move by less than 3 standard errors of the difference, and
+#     the star stay in place or move to another cell of the best region
 # - Switch `side` to ad, leaving `x1` where it is
 #   - Observe the fault of Cell 1.1: the map disappears, and the comments say why
 
