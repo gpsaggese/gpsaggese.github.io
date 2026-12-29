@@ -220,6 +220,39 @@ class Test_wrappers(hunitest.TestCase):
         self.assertIn("load_file", res.trace[0]["code"])
         self.assertEqual(res.trace[0]["error"], "NameError: df")
 
+    def test_open_ds_star_confidence_only_in_finalizer(self) -> None:
+        """
+        The question, which all steps see, does not ask for the confidence; the
+        finalizer's prompt does, and only while the agent runs.
+        """
+        import OpenDsStar.agents.ds_star.ds_star_state as state
+        import OpenDsStar.agents.ds_star.nodes.finalizer as finalizer
+
+        workdir = _workdir(self.get_scratch_space())
+        seen = {}
+
+        class FakeAgent:
+            def __init__(self, model, tools, max_steps, code_timeout):
+                pass
+
+            def invoke(self, query):
+                seen["query"] = query
+                _, seen["final"] = finalizer.build_finalizer_prompt(
+                    state.DSState(user_query=query, tools={})
+                )
+                return {"answer": "0.5\nCONFIDENCE: 60", "fatal_error": "", "steps_used": 1}
+
+        original = finalizer.build_finalizer_prompt
+        with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: "anthropic/test-model"}), \
+                umock.patch("OpenDsStar.agents.ds_star.open_ds_star_agent.OpenDsStarAgent", FakeAgent), \
+                umock.patch("OpenDsStar.agents.utils.model_builder.ModelBuilder.build",
+                            return_value=("model", "anthropic/test-model")):
+            res = radsbtaag.OpenDsStarTaskAgent().timed_answer(_task(), workdir)
+        self.assertNotIn("CONFIDENCE", seen["query"])
+        self.assertIn(radsbtaag.CONFIDENCE_NOTE, seen["final"])
+        self.assertEqual((res.answer, res.confidence), ("0.5", 60.0))
+        self.assertIs(finalizer.build_finalizer_prompt, original)
+
     def test_open_ds_star_gave_up(self) -> None:
         """
         Running out of steps is a failed answer, not an error; a model API

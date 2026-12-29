@@ -377,6 +377,8 @@ class Test_confidence(hunitest.TestCase):
         self.assertEqual(split("@mean[2.1] CONFIDENCE: 65%"), ("@mean[2.1]", 65.0))
         self.assertEqual(split("B\n**Confidence:** 90.5"), ("B", 90.5))
         self.assertEqual(split("yes\nCONFIDENCE: 250"), ("yes", 100.0))
+        # The line break written as two characters, as DA-Agent does.
+        self.assertEqual(split("no\\nCONFIDENCE: 99"), ("no", 99.0))
         self.assertEqual(split("The 95% confidence interval is 1.2"),
                          ("The 95% confidence interval is 1.2", None))
         self.assertEqual(split(""), ("", None))
@@ -385,6 +387,21 @@ class Test_confidence(hunitest.TestCase):
         prompt = radsbtaag.build_prompt(_task(), self.get_scratch_space())
         self.assertIn("CONFIDENCE: <a number from 0 to 100", prompt)
         self.assertIn("accepted as correct under the benchmark's scoring rules", prompt)
+
+    def test_confidence_goes_inside_a_returned_answer(self) -> None:
+        """
+        What is written after a tool call or a structured answer is lost.
+        """
+        workdir = self.get_scratch_space()
+        for finish, where in [
+            (radsbtaag.FINISH_TOOL, "inside the same string"),
+            (radsbtaag.FINISH_TERMINATE, "Inside the same output"),
+            (radsbtaag.FINISH_PLAIN, "inside the answer text itself"),
+        ]:
+            prompt = radsbtaag.build_prompt(_task(), workdir, finish=finish)
+            self.assertIn(where, prompt)
+            self.assertNotIn("After your final answer", prompt)
+            self.assertIn("CONFIDENCE: <a number from 0 to 100", prompt)
 
     def test_timed_answer_reads_confidence(self) -> None:
         """
@@ -401,6 +418,26 @@ class Test_confidence(hunitest.TestCase):
         self.assertEqual(res.confidence, 40.0)
         res = _ConfidentAgent("0.5").timed_answer(_task(), "")
         self.assertIsNone(res.confidence)
+
+    def test_relative_runs_file(self) -> None:
+        """
+        The working directory is absolute even if the runs file is not, since
+        agents change into it before they read the data.
+        """
+        seen = []
+
+        class _Agent(_ConfidentAgent):
+            def answer(self, task, workdir):
+                seen.append(workdir)
+                return super().answer(task, workdir)
+
+        runs = os.path.relpath(os.path.join(self.get_scratch_space(), "runs.jsonl"))
+        with umock.patch.object(
+            radsbtaag, "get_task_agent", return_value=_Agent("0.5")
+        ), umock.patch.object(radsbben, "load_sample", return_value=[_task("1", "0.5")]):
+            radsbrube.run(["confident"], ["qrdata"], runs_file=runs)
+        self.assertTrue(os.path.isabs(seen[0]))
+        self.assertEqual(len(radsbrube.latest_runs(runs)), 1)
 
     def test_runner_records_confidence(self) -> None:
         runs = os.path.join(self.get_scratch_space(), "runs.jsonl")

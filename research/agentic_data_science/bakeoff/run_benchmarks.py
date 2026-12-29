@@ -156,6 +156,9 @@ def run(
         that usually means a usage limit or an outage, not hard tasks
     :return: number of new runs
     """
+    # Agents run from inside the working directory, where a relative path would
+    # point to the wrong place and their file tools would find no data.
+    runs_file = os.path.abspath(runs_file)
     os.makedirs(os.path.dirname(runs_file), exist_ok=True)
     work_root = os.path.join(os.path.dirname(runs_file), "work")
     done = done_runs(runs_file, retry_errors)
