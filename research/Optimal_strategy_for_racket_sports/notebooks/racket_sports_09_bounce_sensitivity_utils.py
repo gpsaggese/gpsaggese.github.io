@@ -164,7 +164,10 @@ def get_bounce_settings(sport_name: str, **update: Any) -> Dict[str, Any]:
         - `h`: height of player 2's contact point in meters
     """
     _LOG.debug(hprint.to_str("sport_name update"))
-    settings: Dict[str, Any] = rosfrsnrs0vsu.get_default_settings(sport_name)
+    # By name: this study starts from the model before #1251, whatever model runs.
+    settings: Dict[str, Any] = rosfrsnrs0vsu.get_default_settings(
+        sport_name, model="serve_landing"
+    )
     # Here `t_b` is not a setting of the returns: `compute_bounce_map()` takes
     # it.
     del settings["t_b"]

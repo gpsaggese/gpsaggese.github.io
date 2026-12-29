@@ -77,6 +77,9 @@ RUN_FULL_SIMS = False
 config = utils.get_experiment_config(RUN_FULL_SIMS)
 print("RUN_FULL_SIMS=", RUN_FULL_SIMS)
 print("config=", config)
+if RUN_FULL_SIMS:
+    # Fail now, and not after the long run, if there is nowhere to save the data.
+    figure_data_dir = utils.get_figure_data_dir()
 # Outcome: the reduced configuration, unless `RUN_FULL_SIMS` is changed.
 
 # %% [markdown]
@@ -417,8 +420,9 @@ display(utils.summarize_reaction_time(comparison).round(3))
 # Outcome: small at `v_p` = 1.5 m/s, and much larger at 6 m/s.
 
 # %%
-# Plot the reaction times at the realistic player speed.
-_ = utils.plot_reaction_time(grid, 1.5)
+# Plot the reaction times at the default player speed.
+default_v_p = utils.get_default_map_config("Tennis").v_p
+_ = utils.plot_reaction_time(grid, default_v_p)
 # Outcome: the 3 curves are almost one, apart from the slowest balls.
 
 # %% [markdown]
@@ -493,8 +497,6 @@ display(sensitivity.round(3))
 # %%
 # Save the data of the paper's figures, for the full runs only.
 if RUN_FULL_SIMS:
-    paths = utils.save_paper_figure_data(
-        sweeps, serve_map, utils.PAPER_FIGURES_DIR
-    )
+    paths = utils.save_paper_figure_data(sweeps, serve_map, figure_data_dir)
     print("paths=", paths)
 # Outcome: nothing in the reduced runs.

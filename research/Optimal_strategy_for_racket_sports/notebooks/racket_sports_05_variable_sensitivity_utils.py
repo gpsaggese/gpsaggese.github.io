@@ -192,24 +192,26 @@ def get_default_map_config(
     sport_name: str,
     *,
     n_samples: int = rosfrsnrs0spu.HEATMAP_N_SAMPLES,
+    model: str = "",
 ) -> MapConfig:
     """
     Get the default settings of Cell 2.1 for a sport.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param n_samples: Monte Carlo samples per target
+    :param model: name of the model in `racket_config.yaml`, e.g.,
+        "serve_landing"; empty for the one that runs
     :return: the settings, e.g., `MapConfig(sport="Tennis", side="deuce",
-        x1=-2.1, ..., n_samples=5000)`
+        x1=-2.1, ..., n_samples=5000, ...)`
     """
-    _LOG.debug(hprint.to_str("sport_name n_samples"))
+    _LOG.debug(hprint.to_str("sport_name n_samples model"))
     hdbg.dassert_in(sport_name, _SPORTS, "Unknown sport")
     defaults = _CONFIG.map_defaults
     x1, y1 = _CONFIG.get_sport(sport_name).serve.get_xy(
         defaults.serve_name, defaults.side
     )
     n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE[sport_name]
-    player = racket_params.DEFAULT_PLAYER
-    return_params = rosfrsnrs0spu.get_return_params(sport_name)
+    return_params = rosfrsnrs0spu.get_return_params(sport_name, model=model)
     map_config = MapConfig(
         sport=sport_name,
         side=defaults.side,
@@ -218,8 +220,8 @@ def get_default_map_config(
         std_x2=defaults.std_x2_m,
         std_y2=defaults.std_y2_m,
         ball_speed=rosfrsnrs0spu.WINNER_BALL_SPEED_MPS[sport_name],
-        t_r=player.reaction_time_s,
-        v_p=player.move_speed_mps,
+        t_r=_CONFIG.player.reaction_time_s,
+        v_p=_CONFIG.get_model(model).move_speed_mps,
         seed=defaults.seed,
         n_x=n_x,
         n_y=n_y,
@@ -235,18 +237,20 @@ def get_default_settings(
     sport_name: str,
     *,
     n_samples: int = rosfrsnrs0spu.HEATMAP_N_SAMPLES,
+    model: str = "",
 ) -> Dict[str, Any]:
     """
     Get `get_default_map_config()` as a dictionary that can change.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param n_samples: Monte Carlo samples per target
+    :param model: name of the model, as in `get_default_map_config()`
     :return: settings with the keys of the settings string, e.g., `{"sport":
-        "Tennis", "side": "deuce", "x1": -2.1, ..., "n_samples": 5000}`
+        "Tennis", "side": "deuce", "x1": -2.1, ..., "c": 0.6}`
     """
-    _LOG.debug(hprint.to_str("sport_name n_samples"))
+    _LOG.debug(hprint.to_str("sport_name n_samples model"))
     settings = dataclasses.asdict(
-        get_default_map_config(sport_name, n_samples=n_samples)
+        get_default_map_config(sport_name, n_samples=n_samples, model=model)
     )
     return settings
 
@@ -1640,6 +1644,41 @@ PAPER_FIGURES_DIR = os.path.join(
     "Optimal_strategy_for_racket_sports",
     "figures",
 )
+# The model of the figures of the paper.
+_PAPER_MODEL = "serve_landing"
+# Environment variable with the directory for the figure data of another model.
+_OUTPUT_DIR_ENV_VAR = "RACKET_OUTPUT_DIR"
+
+
+def get_figure_data_dir() -> str:
+    """
+    Get where the full runs save the data of the figures.
+
+    Only the model of the paper writes in the directory of the paper. Call it
+    before a long run, since it fails if there is nowhere to write.
+
+    :return: `PAPER_FIGURES_DIR` for the model of the paper, and the directory of
+        the environment variable `RACKET_OUTPUT_DIR` for any other one
+    """
+    out_dir = PAPER_FIGURES_DIR
+    model = _CONFIG.get_model().name
+    if model != _PAPER_MODEL:
+        out_dir = os.environ.get(_OUTPUT_DIR_ENV_VAR, "")
+        hdbg.dassert_ne(
+            out_dir,
+            "",
+            "The model '%s' is not the one of the paper: set %s to save its data",
+            model,
+            _OUTPUT_DIR_ENV_VAR,
+        )
+        hdbg.dassert_ne(
+            os.path.realpath(out_dir),
+            os.path.realpath(PAPER_FIGURES_DIR),
+            "Only the model of the paper can write its data",
+        )
+    hdbg.dassert_dir_exists(out_dir)
+    _LOG.debug("return=%s", out_dir)
+    return out_dir
 
 
 def save_paper_figure_data(

@@ -9,6 +9,7 @@ import research.Optimal_strategy_for_racket_sports.test.test_racket_sports_05_va
 import dataclasses
 import logging
 import os
+import unittest.mock as umock
 from typing import Any, Dict
 
 import helpers.hio as hio
@@ -19,7 +20,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from research.Optimal_strategy_for_racket_sports import racket_params
+from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
+    racket_params,
+)
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_01_shot_probability_utils,
     racket_sports_05_variable_sensitivity_utils,
@@ -212,17 +216,18 @@ class Test_get_default_map_config(hunitest.TestCase):
     Test `get_default_map_config()`.
     """
 
-    def helper(self, sport_name: str, expected: str) -> None:
+    def helper(self, sport_name: str, expected: str, *, model: str = "") -> None:
         """
         Test helper for `get_default_map_config()`.
 
         :param sport_name: name of the sport
         :param expected: expected settings string
+        :param model: name of the model, or empty for the one that runs
         """
         # Run test.
         map_config = (
             racket_sports_05_variable_sensitivity_utils.get_default_map_config(
-                sport_name
+                sport_name, model=model
             )
         )
         actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
@@ -233,7 +238,8 @@ class Test_get_default_map_config(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test that the tennis defaults give the settings string of the Gdoc.
+        Test that the tennis defaults of the model before #1251 give the settings
+        string of the Gdoc.
         """
         # Prepare outputs.
         expected = (
@@ -242,11 +248,12 @@ class Test_get_default_map_config(hunitest.TestCase):
             " n_samples=5000"
         )
         # Run test and check outputs.
-        self.helper("Tennis", expected)
+        self.helper("Tennis", expected, model="serve_landing")
 
     def test2(self) -> None:
         """
-        Test that the pickleball defaults give the settings string of the Gdoc.
+        Test that the pickleball defaults of the model before #1251 give the
+        settings string of the Gdoc.
         """
         # Prepare outputs.
         expected = (
@@ -255,7 +262,7 @@ class Test_get_default_map_config(hunitest.TestCase):
             " n_samples=5000"
         )
         # Run test and check outputs.
-        self.helper("Pickleball", expected)
+        self.helper("Pickleball", expected, model="serve_landing")
 
     def test3(self) -> None:
         """
@@ -266,6 +273,32 @@ class Test_get_default_map_config(hunitest.TestCase):
             racket_sports_05_variable_sensitivity_utils.get_default_map_config(
                 "Squash"
             )
+
+    def test4(self) -> None:
+        """
+        Test the tennis defaults of the pong model.
+        """
+        # Prepare outputs.
+        expected = (
+            "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0"
+            " ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15"
+            " n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"
+        )
+        # Run test and check outputs.
+        self.helper("Tennis", expected, model="pong")
+
+    def test5(self) -> None:
+        """
+        Test the pickleball defaults of the pong model.
+        """
+        # Prepare outputs.
+        expected = (
+            "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
+            " ball_speed=12.0 t_r=0.2 v_p=3.0 seed=1 n_x=9 n_y=10"
+            " n_samples=5000 contact_y=7.6 t_b=0.0 c=0.6"
+        )
+        # Run test and check outputs.
+        self.helper("Pickleball", expected, model="pong")
 
 
 # #############################################################################
@@ -1291,6 +1324,78 @@ class Test_summarize_sensitivity(hunitest.TestCase):
         np.testing.assert_allclose(actual["mean_range_points"], [30.0, 10.0])
         self.assertEqual(actual.iloc[0]["best_low"], 0.9)
         self.assertEqual(actual.iloc[0]["best_high"], 1.0)
+
+
+# #############################################################################
+# Test_get_figure_data_dir
+# #############################################################################
+
+
+class Test_get_figure_data_dir(hunitest.TestCase):
+    """
+    Test `get_figure_data_dir()`.
+    """
+
+    def helper(self, model: str, out_dir: str) -> str:
+        """
+        Get the directory for a model.
+
+        :param model: name of the model that runs
+        :param out_dir: value of `RACKET_OUTPUT_DIR`; empty for none
+        :return: the directory
+        """
+        module = racket_sports_05_variable_sensitivity_utils
+        config = dataclasses.replace(
+            racket_config.get_racket_config(), model=model
+        )
+        env = {"RACKET_OUTPUT_DIR": out_dir}
+        with (
+            umock.patch.object(module, "_CONFIG", config),
+            umock.patch.dict(os.environ, env),
+        ):
+            actual: str = module.get_figure_data_dir()
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test that the model of the paper writes in the directory of the paper,
+        whatever `RACKET_OUTPUT_DIR` is.
+        """
+        # Prepare outputs.
+        expected = racket_sports_05_variable_sensitivity_utils.PAPER_FIGURES_DIR
+        # Run test and check outputs.
+        for out_dir in ("", self.get_scratch_space()):
+            with self.subTest(out_dir=out_dir):
+                self.assertEqual(self.helper("serve_landing", out_dir), expected)
+
+    def test2(self) -> None:
+        """
+        Test that the pong model writes in `RACKET_OUTPUT_DIR`.
+        """
+        # Prepare inputs.
+        out_dir = self.get_scratch_space()
+        # Run test and check outputs.
+        self.assertEqual(self.helper("pong", out_dir), out_dir)
+
+    def test3(self) -> None:
+        """
+        Test that the pong model fails with no directory, with one that does not
+        exist, and with the one of the paper.
+        """
+        # Prepare inputs.
+        paper_dir = racket_sports_05_variable_sensitivity_utils.PAPER_FIGURES_DIR
+        inputs = [
+            ("", "set RACKET_OUTPUT_DIR to save its data"),
+            (os.path.join(self.get_scratch_space(), "missing"), "missing"),
+            (paper_dir, "Only the model of the paper"),
+            (os.path.realpath(paper_dir), "Only the model of the paper"),
+        ]
+        # Run test and check outputs.
+        for out_dir, expected in inputs:
+            with self.subTest(out_dir=out_dir):
+                with self.assertRaises(AssertionError) as cm:
+                    self.helper("pong", out_dir)
+                self.assertIn(expected, str(cm.exception))
 
 
 # #############################################################################

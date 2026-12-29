@@ -27,11 +27,13 @@ import pytest
 from matplotlib.axes import Axes
 
 from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
     racket_params,
     racket_scoring,
 )
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_01_shot_probability_utils,
+    racket_sports_09_bounce_sensitivity_utils,
 )
 
 _LOG = logging.getLogger(__name__)
@@ -1241,6 +1243,170 @@ class TestReturnParams(hunitest.TestCase):
                 with self.assertRaises(AssertionError) as cm:
                     racket_sports_01_shot_probability_utils.ReturnParams(*args)
                 self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
+# Test_compute_fixed_bounce_time
+# #############################################################################
+
+
+class Test_compute_fixed_bounce_time(hunitest.TestCase):
+    """
+    Test `racket_sports_01_shot_probability_utils.compute_fixed_bounce_time()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the formula by hand, and with the peak heights of the 2 sports.
+        """
+        # Prepare inputs.
+        # A peak of `g / 2` meters falls for exactly 1 s.
+        inputs = [
+            (1.0, racket_params.GRAVITY_MPS2 / 2),
+            (0.5, racket_params.GRAVITY_MPS2 / 2),
+            (0.75, 1.5 * 0.914),
+            (0.64, 1.5 * 0.867),
+        ]
+        # Prepare outputs.
+        expected = [2.0, 1.0, 0.793032, 0.659091]
+        # Run test.
+        actual = [
+            racket_sports_01_shot_probability_utils.compute_fixed_bounce_time(
+                *args
+            )
+            for args in inputs
+        ]
+        # Check outputs.
+        np.testing.assert_allclose(actual, expected, atol=1e-6)
+
+    def test2(self) -> None:
+        """
+        Test that it is the lowest time of notebook 09, where the time depends on
+        the flight: for a return hit at the height `H`, that lands after
+        `sqrt(2 H / g)` seconds.
+        """
+        # Prepare inputs.
+        height_m = 1.371
+        flight_time_s = np.linspace(0.05, 3.0, 20001)
+        # Prepare outputs.
+        expected = (
+            racket_sports_09_bounce_sensitivity_utils.compute_second_bounce_time(
+                flight_time_s, 0.75, height_m
+            ).min()
+        )
+        # Run test.
+        actual = (
+            racket_sports_01_shot_probability_utils.compute_fixed_bounce_time(
+                0.75, height_m
+            )
+        )
+        # Check outputs.
+        self.assertAlmostEqual(actual, expected, places=6)
+
+    def test3(self) -> None:
+        """
+        Test values that make no sense.
+        """
+        # Run test and check outputs.
+        for args in ((0.0, 1.0), (1.1, 1.0), (0.75, 0.0)):
+            with self.subTest(args=args), self.assertRaises(AssertionError):
+                racket_sports_01_shot_probability_utils.compute_fixed_bounce_time(
+                    *args
+                )
+
+
+# #############################################################################
+# Test_get_return_params
+# #############################################################################
+
+
+class Test_get_return_params(hunitest.TestCase):
+    """
+    Test `racket_sports_01_shot_probability_utils.get_return_params()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the 2 models in both sports: none of them plays after the bounce.
+        """
+        # Prepare outputs.
+        expected = {
+            ("Tennis", "pong"): (12.9, 0.0, 0.6),
+            ("Pickleball", "pong"): (7.6, 0.0, 0.6),
+            ("Tennis", "serve_landing"): (None, 0.0, 0.6),
+            ("Pickleball", "serve_landing"): (None, 0.0, 0.6),
+        }
+        # Run test.
+        actual = {
+            (sport_name, model): dataclasses.astuple(
+                racket_sports_01_shot_probability_utils.get_return_params(
+                    sport_name, model=model
+                )
+            )
+            for sport_name, model in expected
+        }
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test that the default is the model that runs.
+        """
+        # Prepare inputs.
+        module = racket_sports_01_shot_probability_utils
+        model = racket_config.get_racket_config().get_model().name
+        # Run test and check outputs.
+        self.assertEqual(
+            module.get_return_params("Tennis"),
+            module.get_return_params("Tennis", model=model),
+        )
+
+    def test3(self) -> None:
+        """
+        Test the switch of the second bounce, in both models.
+        """
+        # Prepare inputs.
+        module = racket_sports_01_shot_probability_utils
+        config = racket_config.get_racket_config()
+        config = dataclasses.replace(
+            config,
+            models=tuple(
+                dataclasses.replace(model, second_bounce=True)
+                for model in config.models
+            ),
+        )
+        # Prepare outputs.
+        expected = [
+            (12.9, 0.7930315772835324, 0.6),
+            (7.6, 0.6590913957031362, 0.6),
+            (None, 0.7930315772835324, 0.6),
+        ]
+        # Run test.
+        with umock.patch.object(module, "_CONFIG", config):
+            actual = [
+                dataclasses.astuple(
+                    module.get_return_params(sport_name, model=model)
+                )
+                for sport_name, model in (
+                    ("Tennis", "pong"),
+                    ("Pickleball", "pong"),
+                    ("Tennis", "serve_landing"),
+                )
+            ]
+        # Check outputs.
+        self.assertEqual(actual, expected)
+
+    def test4(self) -> None:
+        """
+        Test an unknown sport and an unknown model.
+        """
+        # Prepare inputs.
+        module = racket_sports_01_shot_probability_utils
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            module.get_return_params("Squash")
+        with self.assertRaises(AssertionError):
+            module.get_return_params("Tennis", model="ping")
 
 
 # #############################################################################

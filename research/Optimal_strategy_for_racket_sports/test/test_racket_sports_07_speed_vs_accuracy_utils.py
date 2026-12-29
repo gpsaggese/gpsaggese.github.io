@@ -6,11 +6,13 @@ Import as:
 import research.Optimal_strategy_for_racket_sports.test.test_racket_sports_07_speed_vs_accuracy_utils as rosfrsttrs0svau
 """
 
+import contextlib
 import dataclasses
 import logging
 import os
 import pprint
-from typing import Any, Dict, List, Tuple
+import unittest.mock as umock
+from typing import Any, Dict, Iterator, List, Tuple
 
 import helpers.hunit_test as hunitest
 import matplotlib
@@ -18,6 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from research.Optimal_strategy_for_racket_sports import racket_config
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_05_variable_sensitivity_utils,
     racket_sports_07_speed_vs_accuracy_utils,
@@ -27,6 +30,22 @@ _LOG = logging.getLogger(__name__)
 
 # Use the non-interactive backend so the figures render without a display.
 matplotlib.use("Agg")
+
+
+@contextlib.contextmanager
+def _use_model(model: str) -> Iterator[None]:
+    """
+    Make the notebook 07 utils read their runs for a model.
+
+    Only the choice of the variants changes, not the settings of the maps.
+
+    :param model: name of the model, e.g., "pong"
+    """
+    config = dataclasses.replace(racket_config.get_racket_config(), model=model)
+    with umock.patch.object(
+        racket_sports_07_speed_vs_accuracy_utils, "_CONFIG", config
+    ):
+        yield
 
 
 def _get_tiny_config(
@@ -544,10 +563,28 @@ class Test_get_experiment_config(hunitest.TestCase):
     Test `get_experiment_config()`.
     """
 
+    def helper(
+        self, model: str, run_full: bool
+    ) -> racket_sports_07_speed_vs_accuracy_utils.ExperimentConfig:
+        """
+        Get the run of a model.
+
+        :param model: name of the model that runs
+        :param run_full: whether to get the full run
+        :return: the configuration
+        """
+        with _use_model(model):
+            config = (
+                racket_sports_07_speed_vs_accuracy_utils.get_experiment_config(
+                    run_full
+                )
+            )
+        return config
+
     def test1(self) -> None:
         """
         Test the full run: 16 ball speeds from `v0 / 2` to `2 v0`, the base at
-        5 values of `a`, and 10 variants.
+        5 values of `a`, and 10 variants, in the model before #1251.
         """
         # Prepare inputs.
         run_full = True
@@ -569,9 +606,7 @@ class Test_get_experiment_config(hunitest.TestCase):
                       'seed_2': (1.0,)}}
         """
         # Run test.
-        config = racket_sports_07_speed_vs_accuracy_utils.get_experiment_config(
-            run_full
-        )
+        config = self.helper("serve_landing", run_full)
         # Check outputs.
         actual = {
             "n_samples": config.n_samples,
@@ -614,6 +649,28 @@ class Test_get_experiment_config(hunitest.TestCase):
             racket_sports_07_speed_vs_accuracy_utils.get_experiment_config(
                 run_full
             )
+
+    def test4(self) -> None:
+        """
+        Test that each model leaves out the variant with its own speed, which is
+        the base, and that both have the same number of maps.
+        """
+        # Prepare outputs.
+        expected = {
+            ("serve_landing", True): (["v_p_1.9", "v_p_3.0"], 786),
+            ("serve_landing", False): (["v_p_3.0"], 198),
+            ("pong", True): (["v_p_1.5", "v_p_1.9"], 786),
+            ("pong", False): (["v_p_1.5"], 198),
+        }
+        # Run test.
+        actual = {}
+        for model, run_full in expected:
+            config = self.helper(model, run_full)
+            names = [name for name in config.a_values if name.startswith("v_p")]
+            n_maps = racket_sports_07_speed_vs_accuracy_utils.count_maps(config)
+            actual[(model, run_full)] = (names, n_maps)
+        # Check outputs.
+        self.assertEqual(actual, expected)
 
 
 # #############################################################################
@@ -1691,7 +1748,7 @@ class Test_get_threshold_config(hunitest.TestCase):
         Test the full run: `a` in steps of 0.025, up to 0.5 for the 3 other
         shapes and up to 1 for the linear sweeps, on the ball speeds and
         samples of the full run of notebook 07, and seeds 2 to 5 for the
-        tennis maps of the 4 shapes.
+        tennis maps of the 4 shapes, in the model before #1251.
         """
         # Prepare inputs.
         run_full = True
@@ -1716,9 +1773,12 @@ class Test_get_threshold_config(hunitest.TestCase):
                        0.45, 0.475, 0.5)}
         """
         # Run test.
-        config = racket_sports_07_speed_vs_accuracy_utils.get_threshold_config(
-            run_full
-        )
+        with _use_model("serve_landing"):
+            config = (
+                racket_sports_07_speed_vs_accuracy_utils.get_threshold_config(
+                    run_full
+                )
+            )
         # Check outputs.
         notebook_07 = (
             racket_sports_07_speed_vs_accuracy_utils.get_experiment_config(
@@ -1790,6 +1850,35 @@ class Test_get_threshold_config(hunitest.TestCase):
             racket_sports_07_speed_vs_accuracy_utils.get_threshold_config(
                 run_full
             )
+
+    def test4(self) -> None:
+        """
+        Test the speeds of player 1 of the full run in each model, on the same
+        number of maps.
+        """
+        # Prepare outputs.
+        expected = {
+            "serve_landing": (["v_p_1.9", "v_p_3.0"], 15232),
+            "pong": (["v_p_1.5", "v_p_1.9"], 15232),
+        }
+        # Run test.
+        actual = {}
+        for model in expected:
+            with _use_model(model):
+                config = racket_sports_07_speed_vs_accuracy_utils.get_threshold_config(
+                    True
+                )
+            names = [
+                name for name in config.sweeps.a_values if name.startswith("v_p")
+            ]
+            n_maps = (
+                racket_sports_07_speed_vs_accuracy_utils.count_threshold_maps(
+                    config
+                )
+            )
+            actual[model] = (names, n_maps)
+        # Check outputs.
+        self.assertEqual(actual, expected)
 
 
 # #############################################################################

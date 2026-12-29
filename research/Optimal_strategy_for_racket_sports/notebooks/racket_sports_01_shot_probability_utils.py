@@ -19,6 +19,7 @@ import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_sh
 import dataclasses
 import html
 import logging
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import helpers.hdbg as hdbg
@@ -543,8 +544,8 @@ def compute_contact_point(
 # #############################################################################
 
 
-# Horizontal speed after the bounce over the one before, `c`: an assumption.
-DEFAULT_BOUNCE_SPEED_RATIO = 0.6
+# Horizontal speed after the bounce over the one before, `c`.
+DEFAULT_BOUNCE_SPEED_RATIO = _CONFIG.bounce.speed_ratio
 
 
 @dataclasses.dataclass(frozen=True)
@@ -585,17 +586,61 @@ def _dassert_bounce(t_b_s: float, bounce_speed_ratio: float) -> None:
     hdbg.dassert_lte(bounce_speed_ratio, 1, "The bounce does not add speed")
 
 
-def get_return_params(sport_name: str) -> ReturnParams:
+def compute_fixed_bounce_time(restitution: float, peak_height_m: float) -> float:
     """
-    Get how the return of a sport is hit and played.
+    Compute the time between the 2 bounces of a ball from its peak height.
+
+    A ball that falls from the height `H` lands at the vertical speed
+    `sqrt(2 g H)`, with no drag and no spin. It leaves the court at `e` times that
+    speed, and is in the air again for:
+    ```
+    t_b = 2 e sqrt(2 H / g)
+    ```
+    So `t_b` is the same for every return, whatever its flight time. Notebook 09
+    also computes it from the flight time of each sample.
+
+    :param restitution: vertical speed after the bounce over the one before,
+        `e`, in `(0, 1]`, e.g., 0.75
+    :param peak_height_m: highest point `H` of the return in meters, e.g., 1.371
+    :return: `t_b` in seconds, e.g., 0.793
+    """
+    _LOG.debug(hprint.to_str("restitution peak_height_m"))
+    hdbg.dassert_lt(0, restitution, "The restitution must be positive")
+    hdbg.dassert_lte(restitution, 1, "The restitution is at most 1")
+    hdbg.dassert_lt(0, peak_height_m, "The peak height must be positive")
+    t_b_s: float = (
+        2
+        * restitution
+        * math.sqrt(2 * peak_height_m / racket_params.GRAVITY_MPS2)
+    )
+    return t_b_s
+
+
+def get_return_params(sport_name: str, *, model: str = "") -> ReturnParams:
+    """
+    Get how the return of a sport is hit and played, in a model.
 
     :param sport_name: "Tennis" or "Pickleball"
-    :return: player 2 hits from where the serve lands, and the point ends at
-        the first bounce
+    :param model: name of the model in `racket_config.yaml`, e.g.,
+        "serve_landing"; empty for the one that runs
+    :return: the contact point of player 2, and the time after the bounce
     """
-    _LOG.debug(hprint.to_str("sport_name"))
-    hdbg.dassert_in(sport_name, HEATMAP_GRID_SIZE, "Unknown sport")
-    return_params = ReturnParams(None, 0.0, DEFAULT_BOUNCE_SPEED_RATIO)
+    _LOG.debug(hprint.to_str("sport_name model"))
+    sport = _CONFIG.get_sport(sport_name)
+    model_config = _CONFIG.get_model(model)
+    contact_y_m = None
+    if model_config.player2_hits_at == racket_config.HIT_AT_CONTACT_Y:
+        contact_y_m = sport.contact_y_m
+    t_b_s = 0.0
+    if model_config.second_bounce:
+        peak_height_m = (
+            _CONFIG.bounce.peak_height_net_ratio
+            * sport.court.net_height_center_m
+        )
+        t_b_s = compute_fixed_bounce_time(
+            sport.bounce_restitution, peak_height_m
+        )
+    return_params = ReturnParams(contact_y_m, t_b_s, _CONFIG.bounce.speed_ratio)
     return return_params
 
 

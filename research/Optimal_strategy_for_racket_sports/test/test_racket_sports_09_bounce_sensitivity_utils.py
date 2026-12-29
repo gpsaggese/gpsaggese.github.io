@@ -15,7 +15,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from research.Optimal_strategy_for_racket_sports import racket_params
+from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
+    racket_params,
+)
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_01_shot_probability_utils,
     racket_sports_09_bounce_sensitivity_utils,
@@ -219,7 +222,8 @@ class Test_get_bounce_settings(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test that the defaults keep the current model: no contact point.
+        Test that the defaults are the model before #1251, whatever model runs: no
+        contact point, and player 1 at 1.5 m/s.
         """
         # Run test.
         settings = racket_sports_09_bounce_sensitivity_utils.get_bounce_settings(
@@ -258,6 +262,61 @@ class Test_get_bounce_settings(hunitest.TestCase):
                 "Pickleball", contact=7.6
             )
         self.assertIn("Unknown setting", str(cm.exception))
+
+    def test3(self) -> None:
+        """
+        Test that the names and their order do not change: the notebook prints
+        them.
+        """
+        # Prepare outputs.
+        expected = [
+            "sport",
+            "side",
+            "x1",
+            "y1",
+            "std_x2",
+            "std_y2",
+            "ball_speed",
+            "t_r",
+            "v_p",
+            "seed",
+            "n_x",
+            "n_y",
+            "n_samples",
+            "contact_y",
+            "c",
+            "e",
+            "h",
+        ]
+        # Run test.
+        settings = racket_sports_09_bounce_sensitivity_utils.get_bounce_settings(
+            "Tennis"
+        )
+        # Check outputs.
+        self.assertEqual(list(settings), expected)
+
+    def test4(self) -> None:
+        """
+        Test that the realistic values typed here are those of the pong model in
+        `racket_config.yaml`.
+        """
+        # Prepare inputs.
+        module = racket_sports_09_bounce_sensitivity_utils
+        config = racket_config.get_racket_config()
+        # Run test and check outputs.
+        self.assertEqual(module.BOUNCE_SPEED_RATIO, config.bounce.speed_ratio)
+        self.assertIn(config.get_model("pong").move_speed_mps, module.V_P_VALUES)
+        self.assertIn(
+            config.get_model("serve_landing").move_speed_mps, module.V_P_VALUES
+        )
+        for sport in config.sports:
+            with self.subTest(sport=sport.name):
+                self.assertEqual(
+                    module.REALISTIC_CONTACT_Y_M[sport.name], sport.contact_y_m
+                )
+                self.assertEqual(
+                    module.RESTITUTION[sport.name], sport.bounce_restitution
+                )
 
 
 # #############################################################################

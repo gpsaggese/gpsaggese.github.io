@@ -83,6 +83,9 @@ RUN_FULL_SIMS = False
 config = utils.get_experiment_config(RUN_FULL_SIMS)
 print("RUN_FULL_SIMS=", RUN_FULL_SIMS)
 print("n_maps=", utils.count_maps(config))
+if RUN_FULL_SIMS:
+    # Fail now, and not after the long run, if there is nowhere to save the data.
+    figure_data_dir = utils.get_figure_data_dir()
 # Outcome: the reduced configuration, unless `RUN_FULL_SIMS` is changed.
 
 # %% [markdown]
@@ -562,8 +565,13 @@ display(thresholds[columns])
 
 # %%
 # Show the thresholds of the base and of its variants, with the bound of the
-# cells in tennis.
-variants = ["base", "std0_half", "std0_double", "v_p_1.9", "v_p_3.0"]
+# cells in tennis. The variants that ran depend on the model, so the list comes
+# from the run: all of them but the other shapes, which are in Cell 5.5.
+variants = [
+    name
+    for name in threshold_config.sweeps.a_values
+    if name == "base" or name not in shapes
+]
 columns = ["sport", "variant", "tennis_se", "a_max", "a_star_prev", "a_star"]
 columns += ["band_low_ratio_at_a_star", "band_high_ratio_at_a_star"]
 columns += ["a_star_star"]
@@ -660,6 +668,6 @@ display(
 # %%
 # Save the data of the paper's figure, for the full runs only.
 if RUN_FULL_SIMS:
-    path = utils.save_paper_figure_data(best_speeds, utils.PAPER_FIGURES_DIR)
+    path = utils.save_paper_figure_data(best_speeds, figure_data_dir)
     print("path=", path)
 # Outcome: nothing in the reduced runs.
