@@ -245,14 +245,7 @@ def make_targets(
     grid = racket_scoring.make_target_grid(region, n_x, n_y)
     grid.insert(0, "kind", "grid")
     center_y = -court.length_m / 4
-    # A cell touches the center if the center is inside it or on its edge.
-    tol = 1e-9
-    grid["is_middle"] = (
-        (grid["x_min"] <= tol)
-        & (grid["x_max"] >= -tol)
-        & (grid["y_min"] <= center_y + tol)
-        & (grid["y_max"] >= center_y - tol)
-    )
+    grid["is_middle"] = rosfrsnrs0vsu.find_middle_cells(grid, court)
     grid["is_near_net"] = grid["y_m"] > -NEAR_NET_M
     # The center line and the center are extra targets, never part of the best
     # region.

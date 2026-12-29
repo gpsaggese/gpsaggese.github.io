@@ -11,7 +11,7 @@ import dataclasses
 import logging
 import os
 import unittest.mock as umock
-from typing import Any, Dict, Iterator
+from typing import Any, Dict, Iterator, Tuple
 
 import helpers.hio as hio
 import helpers.hunit_test as hunitest
@@ -24,6 +24,7 @@ import pandas as pd
 from research.Optimal_strategy_for_racket_sports import (
     racket_config,
     racket_params,
+    racket_scoring,
 )
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_01_shot_probability_utils,
@@ -800,6 +801,320 @@ class Test_run_all_sweeps(hunitest.TestCase):
         is_fast = actual["experiment"] == "sweep_fast_p1"
         self.assertEqual(set(actual.loc[is_fast, "v_p"]), {6.0})
         self.assertEqual(actual["n_samples"].unique().tolist(), [1100])
+
+
+# #############################################################################
+# Test_find_middle_cells
+# #############################################################################
+
+
+class Test_find_middle_cells(hunitest.TestCase):
+    """
+    Test `find_middle_cells()`.
+    """
+
+    def helper(self, sport_name: str, n_x: int, n_y: int, expected: str) -> None:
+        """
+        Check the cells of the middle on a grid.
+
+        :param sport_name: "Tennis" or "Pickleball"
+        :param n_x: grid columns, across the court
+        :param n_y: grid rows, along the court
+        :param expected: the centers of the cells
+        """
+        # Prepare inputs.
+        sport = {
+            "Tennis": racket_params.TENNIS,
+            "Pickleball": racket_params.PICKLEBALL,
+        }[sport_name]
+        region = racket_sports_01_shot_probability_utils.get_striker_half_region(
+            sport.court
+        )
+        targets = racket_scoring.make_target_grid(region, n_x, n_y)
+        # Run test.
+        actual = racket_sports_05_variable_sensitivity_utils.find_middle_cells(
+            targets, sport.court
+        )
+        # Check outputs: adding 0.0 turns -0.0 into 0.0.
+        cells = [
+            (round(x, 2) + 0.0, round(y, 2))
+            for x, y in targets.loc[actual, ["x_m", "y_m"]].to_numpy().tolist()
+        ]
+        self.assert_equal(str(cells), expected)
+
+    def test1(self) -> None:
+        """
+        Test tennis: 2 cells side by side.
+        """
+        self.helper("Tennis", 10, 15, "[(-0.41, -5.94), (0.41, -5.94)]")
+
+    def test2(self) -> None:
+        """
+        Test pickleball: 2 cells, one behind the other.
+        """
+        self.helper("Pickleball", 9, 10, "[(0.0, -3.69), (0.0, -3.02)]")
+
+    def test3(self) -> None:
+        """
+        Test an odd grid: the center is inside 1 cell.
+        """
+        self.helper("Pickleball", 3, 5, "[(0.0, -3.35)]")
+
+    def test4(self) -> None:
+        """
+        Test an even grid: the center is the corner of 4 cells.
+        """
+        self.helper(
+            "Pickleball",
+            2,
+            2,
+            "[(-1.52, -5.03), (1.52, -5.03), (-1.52, -1.68), (1.52, -1.68)]",
+        )
+
+
+# #############################################################################
+# Test_compare_with_middle
+# #############################################################################
+
+
+class Test_compare_with_middle(hunitest.TestCase):
+    """
+    Test `_compare_with_middle()` on a map written by hand.
+    """
+
+    def helper(
+        self, min_depth_m: float, *, p_winner: Tuple[float, ...] = ()
+    ) -> Dict[str, Any]:
+        """
+        Compare on the pickleball half, 3 columns by 4 rows.
+
+        The rows are at 5.87, 4.19, 2.51, and 0.84 m from the net, and the center
+        of the half touches the 2 middle rows of the middle column.
+
+        :param min_depth_m: smallest distance from the net
+        :param p_winner: `P(winner)` of the 12 cells, from the baseline to the
+            net and from left to right; empty for a map with a clear best cell
+        :return: the output of `_compare_with_middle()`
+        """
+        court = racket_params.PICKLEBALL.court
+        region = racket_sports_01_shot_probability_utils.get_striker_half_region(
+            court
+        )
+        heatmap = racket_scoring.make_target_grid(region, 3, 4)
+        heatmap["p_winner"] = p_winner or (
+            *(0.10, 0.05, 0.10),
+            *(0.40, 0.20, 0.30),
+            *(0.70, 0.60, 0.65),
+            *(0.80, 0.90, 0.50),
+        )
+        heatmap["p_winner_se"] = 0.01
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module._compare_with_middle(heatmap, court, min_depth_m)
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test the whole half: the best target is on the center line.
+        """
+        # Run test.
+        actual = self.helper(0.0)
+        # Check outputs.
+        self.assertEqual(actual["best_p_winner"], 0.90)
+        self.assertAlmostEqual(actual["off_center_m"], 0.0)
+        self.assertAlmostEqual(actual["depth_m"], 0.838, places=3)
+        # The middle is the best of 0.20 and 0.60.
+        self.assertAlmostEqual(actual["loss_points"], 30.0)
+        self.assertAlmostEqual(actual["gain_points"], 0.0)
+        self.assertFalse(actual["is_middle_best"])
+        self.assertEqual(actual["n_region_cells"], 1)
+
+    def test2(self) -> None:
+        """
+        Test that the targets near the net do not count.
+        """
+        # Run test.
+        actual = self.helper(2.0)
+        # Check outputs.
+        self.assertEqual(actual["best_p_winner"], 0.70)
+        self.assertAlmostEqual(actual["off_center_m"], 2.033, places=3)
+        self.assertAlmostEqual(actual["loss_points"], 10.0)
+        self.assertAlmostEqual(actual["gain_points"], 10.0)
+
+    def test3(self) -> None:
+        """
+        Test that the middle has no loss when it is too close to the net.
+        """
+        # Run test.
+        actual = self.helper(5.0)
+        # Check outputs.
+        self.assertTrue(np.isnan(actual["loss_points"]))
+        self.assertAlmostEqual(actual["gain_points"], 5.0)
+        self.assertFalse(actual["is_middle_best"])
+
+    def test4(self) -> None:
+        """
+        Test a middle within 2 standard errors of the best target.
+        """
+        # Prepare inputs.
+        p_winner = (0.1,) * 6 + (0.90, 0.88, 0.5) + (0.1,) * 3
+        # Run test.
+        actual = self.helper(0.0, p_winner=p_winner)
+        # Check outputs.
+        self.assertTrue(actual["is_middle_best"])
+        self.assertAlmostEqual(actual["loss_points"], 2.0)
+        self.assertEqual(actual["n_region_cells"], 2)
+
+    def test5(self) -> None:
+        """
+        Test that a depth with no target is rejected.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper(6.5)
+        self.assertIn("No target is 6.5 m from the net", str(cm.exception))
+
+
+# #############################################################################
+# Test_run_middle_loss
+# #############################################################################
+
+
+class Test_run_middle_loss(hunitest.TestCase):
+    """
+    Test `run_middle_loss()`.
+    """
+
+    def helper(self) -> pd.DataFrame:
+        """
+        Run 2 speeds, 2 numbers of samples, and 2 seeds on a tiny grid.
+
+        :return: the rows of `run_middle_loss()`
+        """
+        racket = racket_config.get_racket_config()
+        middle_loss = racket_config.MiddleLossConfig(
+            v_p_mps=(1.5, 3.0),
+            min_depth_m=(0.0, 3.0),
+            n_samples=(1100, 1200),
+            seeds=(1, 2),
+        )
+        racket = dataclasses.replace(
+            racket,
+            notebook_05=dataclasses.replace(
+                racket.notebook_05, middle_loss=middle_loss
+            ),
+        )
+        module = racket_sports_05_variable_sensitivity_utils
+        with umock.patch.object(module, "_CONFIG", racket):
+            losses = module.run_middle_loss(_get_tiny_config())
+        return losses
+
+    def test1(self) -> None:
+        """
+        Test the runs: no map twice, 9 serves, and one row per depth.
+        """
+        # Run test.
+        actual = self.helper()
+        # Check outputs: 2 speeds, then the 3 other samples and seeds at 3 m/s.
+        self.assertEqual(len(actual), (2 + 3) * 9 * 2)
+        keys = ["v_p", "n_samples", "seed"]
+        settings = actual[keys].drop_duplicates().to_numpy().tolist()
+        expected = [
+            [1.5, 1200, 1],
+            [3.0, 1200, 1],
+            [3.0, 1100, 1],
+            [3.0, 1100, 2],
+            [3.0, 1200, 2],
+        ]
+        self.assertEqual(settings, expected)
+        self.assertEqual(actual["serve_name"].nunique(), 9)
+
+    def test2(self) -> None:
+        """
+        Test one row against the map of its settings.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        x1, y1 = (
+            racket_config.get_racket_config()
+            .get_sport("Pickleball")
+            .serve.get_xy("T-deep", "deuce")
+        )
+        map_config = _get_tiny_map_config(
+            "Pickleball", x1=x1, y1=y1, v_p=1.5, n_samples=1200
+        )
+        _, heatmap = module.compute_run(map_config)
+        # Run test.
+        losses = self.helper()
+        # Check outputs.
+        is_row = (
+            (losses["v_p"] == 1.5)
+            & (losses["serve_name"] == "T-deep")
+            & (losses["min_depth_m"] == 0.0)
+        )
+        actual = losses[is_row].iloc[0]
+        self.assertEqual(actual["best_p_winner"], heatmap["p_winner"].max())
+        is_middle = module.find_middle_cells(
+            heatmap, racket_params.PICKLEBALL.court
+        )
+        expected = 100 * (
+            heatmap["p_winner"].max() - heatmap["p_winner"][is_middle].max()
+        )
+        self.assertEqual(actual["loss_points"], expected)
+
+
+# #############################################################################
+# Test_summarize_middle_loss
+# #############################################################################
+
+
+class Test_summarize_middle_loss(hunitest.TestCase):
+    """
+    Test `summarize_middle_loss()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the summary of 2 serves.
+        """
+        # Prepare inputs.
+        keys = {
+            "sport": "Tennis",
+            "v_p": 3.0,
+            "n_samples": 5000,
+            "seed": 1,
+            "min_depth_m": 0.0,
+        }
+        row1 = {
+            "best_p_winner": 0.9,
+            "off_center_m": 1.0,
+            "depth_m": 3.0,
+            "loss_points": 1.0,
+            "gain_points": 0.5,
+            "is_middle_best": True,
+            "n_region_cells": 20,
+        }
+        row2 = {**row1, "loss_points": 4.0, "is_middle_best": False}
+        losses = pd.DataFrame([{**keys, **row1}, {**keys, **row2}])
+        # Run test.
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module.summarize_middle_loss(losses)
+        # Check outputs.
+        self.assertEqual(len(actual), 1)
+        row = actual.iloc[0]
+        self.assertEqual(row["n_serves"], 2)
+        self.assertEqual(row["n_middle_best"], 1)
+        self.assertEqual(row["loss_points_low"], 1.0)
+        self.assertEqual(row["loss_points_high"], 4.0)
+        self.assertEqual(row["n_region_cells_high"], 20)
+
+    def test2(self) -> None:
+        """
+        Test that no run is rejected.
+        """
+        # Run test and check outputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        with self.assertRaises(AssertionError):
+            module.summarize_middle_loss(pd.DataFrame())
 
 
 # #############################################################################

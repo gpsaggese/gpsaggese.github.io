@@ -274,6 +274,21 @@ notebook_05:
   speed_grid_v_p_mps: {value: [1.5, 3.0, 6.0], unit: m/s, source: choice}
   # No reaction time, and two values in the range of the reference.
   speed_grid_t_r_s: {value: [0.0, 0.2, 0.25], unit: s, source: woods2015reaction}
+  # What the middle of the half loses against the best target. The reduced and the
+  # full runs use the same values, so their tables are equal.
+  middle_loss:
+    # Speeds of player 1, with the one of every model among them.
+    v_p_mps:
+      value: [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0]
+      unit: m/s
+      source: choice
+    # Leave out the targets closer to the net than this, since the model has no
+    # net. The first one keeps the whole half.
+    min_depth_m: {value: [0.0, 3.0, 3.5, 4.0], unit: m, source: choice}
+    # The last number of samples and the first seed give the main tables; the
+    # others show how much the best region depends on them.
+    n_samples: {value: [5000, 20000], unit: count, source: choice}
+    seeds: {value: [1, 2], unit: none, source: choice}
   full:
     sports: &both_sports
       value: [Tennis, Pickleball]

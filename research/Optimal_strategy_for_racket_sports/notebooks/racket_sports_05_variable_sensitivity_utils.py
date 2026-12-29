@@ -707,6 +707,180 @@ def plot_montage(
     return fig
 
 
+# Tolerance for a cell whose edge is on a line, in meters.
+_EDGE_TOL_M = 1e-9
+
+
+def find_middle_cells(
+    targets: pd.DataFrame, court: racket_params.CourtGeometry
+) -> np.ndarray:
+    """
+    Find the middle of player 1's half: the cells that touch its exact center.
+
+    This is what "the middle" means in these notebooks. It is 2 cells: side by
+    side in tennis, and one behind the other in pickleball. The exact center,
+    `(0, -L/4)`, is on the edge between them, so its `P(winner)` is another
+    number, lower than the best of the 2 cells in pickleball.
+
+    :param targets: a grid with the edges of its cells, e.g., from
+        `compute_winner_heatmap()`
+    :param court: court geometry, the same as for `targets`
+    :return: boolean array, one value per row of `targets`
+    """
+    _LOG.debug(hprint.to_str("targets.shape court"))
+    center_y = -court.length_m / 4
+    # A cell touches the center if the center is inside it or on its edge.
+    is_middle: np.ndarray = (
+        (targets["x_min"] <= _EDGE_TOL_M)
+        & (targets["x_max"] >= -_EDGE_TOL_M)
+        & (targets["y_min"] <= center_y + _EDGE_TOL_M)
+        & (targets["y_max"] >= center_y - _EDGE_TOL_M)
+    ).to_numpy()
+    hdbg.dassert_lte(1, int(is_middle.sum()), "No cell touches the center")
+    return is_middle
+
+
+def _compare_with_middle(
+    heatmap: pd.DataFrame,
+    court: racket_params.CourtGeometry,
+    min_depth_m: float,
+) -> Dict[str, Any]:
+    """
+    Compare the best target of a map with the middle and with the center line.
+
+    Only the targets at least `min_depth_m` from the net count.
+
+    :param heatmap: a full grid from `compute_winner_heatmap()`
+    :param court: court geometry, the same as for `heatmap`
+    :param min_depth_m: smallest distance of the center of a cell from the net
+    :return:
+        - `best_p_winner`, `off_center_m`, `depth_m`: the target with the
+          highest `P(winner)`, and its distances from the center line and from
+          the net
+        - `loss_points`: what the best cell of `find_middle_cells()` loses
+          against it, in percentage points; NaN if they are too close to the net
+        - `gain_points`: what it gains over the best cell on the center line
+        - `is_middle_best`: whether a cell of the middle is in the best region
+        - `n_region_cells`: the size of the best region
+    """
+    is_far = heatmap["y_m"] <= -min_depth_m
+    hdbg.dassert(is_far.any(), "No target is %s m from the net", min_depth_m)
+    cells = heatmap[is_far]
+    is_middle = find_middle_cells(heatmap, court)[is_far]
+    # The cells that touch the center line, as for the middle.
+    is_line = (cells["x_min"] <= _EDGE_TOL_M) & (cells["x_max"] >= -_EDGE_TOL_M)
+    p_winner = cells["p_winner"]
+    best = cells.loc[p_winner.idxmax()]
+    in_region = rosfrsnrs0spu.find_best_region(cells)
+    row = {
+        "best_p_winner": best["p_winner"],
+        "off_center_m": abs(best["x_m"]),
+        "depth_m": -best["y_m"],
+        # The highest of no cell is NaN.
+        "loss_points": 100 * (best["p_winner"] - p_winner[is_middle].max()),
+        "gain_points": 100 * (best["p_winner"] - p_winner[is_line].max()),
+        "is_middle_best": bool((in_region & is_middle).any()),
+        "n_region_cells": int(in_region.sum()),
+    }
+    return row
+
+
+def run_middle_loss(config: ExperimentConfig) -> pd.DataFrame:
+    """
+    Measure what aiming at the middle loses against the best target.
+
+    The runs are the 9 named deuce serves, at every speed of player 1 of
+    `racket_config.yaml` with the most samples, and at the default speed with
+    every number of samples and seed.
+
+    :param config: the sports and the grid of the maps
+    :return: one row per sport, `v_p`, `n_samples`, `seed`, serve, and
+        `min_depth_m`, with the output of `_compare_with_middle()`
+    """
+    _LOG.debug(hprint.to_str("config"))
+    params = _CONFIG.notebook_05.middle_loss
+    specs = []
+    for sport_name in config.sports:
+        base = _get_base_map_config(sport_name, config)
+        # The settings of the main tables, then the ones that change only the
+        # samples; `dict.fromkeys()` drops what is in both, and keeps the order.
+        settings = [
+            (v_p, params.n_samples[-1], params.seeds[0])
+            for v_p in params.v_p_mps
+        ] + [
+            (base.v_p, n_samples, seed)
+            for n_samples in params.n_samples
+            for seed in params.seeds
+        ]
+        serves = get_serves(sport_name, "deuce", racket_config.SERVE_NAMES)
+        for v_p, n_samples, seed in dict.fromkeys(settings):
+            for name, x1, y1 in serves:
+                map_config = dataclasses.replace(
+                    base,
+                    x1=x1,
+                    y1=y1,
+                    v_p=v_p,
+                    n_samples=n_samples,
+                    seed=seed,
+                )
+                specs.append((name, map_config))
+    rows = []
+    for name, map_config in tqdm(specs, desc="middle loss"):
+        _, heatmap = compute_run(map_config)
+        court = _SPORTS[map_config.sport].court
+        for min_depth_m in params.min_depth_m:
+            rows.append(
+                {
+                    "sport": map_config.sport,
+                    "v_p": map_config.v_p,
+                    "n_samples": map_config.n_samples,
+                    "seed": map_config.seed,
+                    "serve_name": name,
+                    "min_depth_m": min_depth_m,
+                    **_compare_with_middle(heatmap, court, min_depth_m),
+                }
+            )
+    df = pd.DataFrame(rows)
+    return df
+
+
+def summarize_middle_loss(losses: pd.DataFrame) -> pd.DataFrame:
+    """
+    Summarize `run_middle_loss()` over the serves.
+
+    :param losses: the rows of `run_middle_loss()`
+    :return: one row per sport, `v_p`, `n_samples`, `seed`, and `min_depth_m`:
+        - `n_serves`, `n_middle_best`: the serves, and how many have the middle
+          in their best region
+        - `*_low`, `*_high`: the lowest and the highest value over the serves of
+          each column, e.g., `loss_points_low`
+    """
+    _LOG.debug(hprint.to_str("losses.shape"))
+    hdbg.dassert_lte(1, len(losses), "There must be at least 1 run")
+    ranges = {
+        f"{column}_{name}": (column, func)
+        for column in (
+            "loss_points",
+            "gain_points",
+            "best_p_winner",
+            "off_center_m",
+            "depth_m",
+            "n_region_cells",
+        )
+        for name, func in (("low", "min"), ("high", "max"))
+    }
+    df = losses.groupby(
+        ["sport", "v_p", "n_samples", "seed", "min_depth_m"],
+        sort=False,
+        as_index=False,
+    ).agg(
+        n_serves=("is_middle_best", "size"),
+        n_middle_best=("is_middle_best", "sum"),
+        **ranges,
+    )
+    return df
+
+
 # #############################################################################
 # Part 2: Corners and the best serve
 # #############################################################################

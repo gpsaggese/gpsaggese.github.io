@@ -282,6 +282,20 @@ class Test_load_racket_config2(hunitest.TestCase):
             "peak_height_net_ratio must be positive",
         )
 
+    def test12(self) -> None:
+        """
+        Test the runs of the middle loss: no speed of a model, no whole half, and
+        no samples.
+        """
+        self.helper(
+            "[1.0, 1.5, 2.0, 2.5, 3.0, 3.5,",
+            "[1.0, 1.5, 2.0, 2.5, 3.5,",
+            "v_p_mps must have the default value",
+        )
+        self.helper("[0.0, 3.0, 3.5, 4.0]", "[3.0, 3.5]", "keep the whole half")
+        self.helper("[5000, 20000]", "[20000, 5000]", "n_samples must increase")
+        self.helper("[5000, 20000]", "[0, 5000]", "Not enough samples")
+
 
 # #############################################################################
 # Test_get_racket_config

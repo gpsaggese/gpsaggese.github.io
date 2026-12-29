@@ -205,6 +205,86 @@ for sport_name in config.sports:
 # Outcome: at 5 m/s in pickleball the best target moves up to the net.
 
 # %% [markdown]
+# ## Cell 1.5: What the Middle Loses
+#
+# **Goal**
+# - Measure in points of $P(winner)$ what player 2 loses by aiming at the middle of
+#   the half, instead of only counting the serves where the middle is best
+
+# %% [markdown]
+# **Description**
+# - The middle is the 2 cells that touch the exact center of the half, and its value
+#   is the one of the better cell
+#   - The exact center is on the edge between them: its $P(winner)$ is another
+#     number, lower in pickleball
+# - The 9 deuce serves, with 20,000 samples per target, the same in the reduced and
+#   the full runs
+# - Columns, each `_low` and `_high` over the serves
+#   - `n_middle_best`: serves with a cell of the middle in the best region
+#   - `loss_points`: the best target against the middle
+#   - `gain_points`: the best target against the best one on the center line, when
+#     both are at least `min_depth_m` from the net
+#   - `off_center_m`, `depth_m`: distances of the best target from the center line
+#     and from the net
+
+# %%
+# Compare the middle with the best target of each map.
+losses = utils.run_middle_loss(config)
+middle_loss = utils.summarize_middle_loss(losses)
+print("middle_loss.shape=", middle_loss.shape)
+# Outcome: one row per sport, `v_p`, `n_samples`, `seed`, and `min_depth_m`.
+
+# %%
+# Show what the middle loses for each speed of player 1.
+is_main = (middle_loss["n_samples"] == middle_loss["n_samples"].max()) & (
+    middle_loss["seed"] == middle_loss["seed"].min()
+)
+is_whole_half = middle_loss["min_depth_m"] == 0.0
+columns = ["sport", "v_p", "n_serves", "n_middle_best"]
+columns += ["loss_points_low", "loss_points_high"]
+display(middle_loss.loc[is_main & is_whole_half, columns].round(2))
+# Outcome: about 0 in tennis up to 4 m/s, and more at each speed in pickleball.
+
+# %%
+# Show what the side gains over the center line in pickleball.
+default_v_p = utils.get_default_map_config("Pickleball").v_p
+is_default = middle_loss["v_p"] == default_v_p
+is_pickleball = middle_loss["sport"] == "Pickleball"
+columns = ["min_depth_m", "gain_points_low", "gain_points_high"]
+columns += ["off_center_m_low", "off_center_m_high", "depth_m_low"]
+columns += ["depth_m_high", "best_p_winner_low", "best_p_winner_high"]
+display(middle_loss.loc[is_main & is_default & is_pickleball, columns].round(3))
+# Outcome: the side is always better, and it gains more farther from the net.
+
+# %%
+# Show how the count of tennis depends on the samples, at the default `v_p`.
+is_tennis = middle_loss["sport"] == "Tennis"
+columns = ["n_samples", "seed", "n_serves", "n_middle_best", "loss_points_low"]
+columns += ["loss_points_high", "n_region_cells_low", "n_region_cells_high"]
+is_shown = is_tennis & is_default & is_whole_half
+samples = middle_loss.loc[is_shown, columns].sort_values(["n_samples", "seed"])
+display(samples.round(3))
+# Outcome: the count and the region change, and the loss stays about 0.
+
+# %% [markdown]
+# **Reading the output**
+# - Tennis: the middle is best or tied
+#   - It loses at most 0.01 points at 3 m/s, 0.11 at 4 m/s, and 2.45 at 6 m/s
+# - Pickleball: the middle loses more the faster player 1 runs
+#   - 0.57 to 0.69 points at 1.5 m/s, 6.95 to 9.78 at 3 m/s, and 17.51 to 23.86 at
+#     4 m/s
+#   - So "aim to the side" depends on the 3 m/s, which is an assumption
+# - How much the side gains in pickleball depends on how short player 2 can aim
+#   - 1.00 to 1.60 points over the center line, with a target 2.3 m from the net
+#   - 14.27 to 19.00 points, with targets at least 3.5 m from the net
+#   - The model has no net, so the side is a result and the depth is not
+# - Read the loss in tennis, not the count: where the best $P(winner)$ is 1 its
+#   standard error is 0, so the best region depends on the number of samples
+#   - It has 27 to 28 cells with 5,000 samples, and 17 to 20 with 20,000
+#   - The count goes from 9 to 7 of 9 serves with seed 2, while the loss stays at
+#     0.02 points or less
+
+# %% [markdown]
 # # Part 2: Corners and the Best Serve
 
 # %% [markdown]

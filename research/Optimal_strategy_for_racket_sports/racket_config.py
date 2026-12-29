@@ -509,6 +509,30 @@ class RandomCheckConfig:
 
 
 @dataclasses.dataclass(frozen=True)
+class MiddleLossConfig:
+    """
+    What the middle of the half loses against the best target.
+    """
+
+    v_p_mps: Tuple[float, ...]
+    # Smallest distance of the targets from the net.
+    min_depth_m: Tuple[float, ...]
+    # The last number of samples and the first seed give the main tables.
+    n_samples: Tuple[int, ...]
+    seeds: Tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_increasing(self, "v_p_mps", "min_depth_m", "n_samples", "seeds")
+        hdbg.dassert_lt(0, self.n_samples[0], "Not enough samples")
+        hdbg.dassert_eq(
+            self.min_depth_m[0], 0.0, "The first depth must keep the whole half"
+        )
+
+
+@dataclasses.dataclass(frozen=True)
 class SensitivityRunConfig:
     """
     How much of notebook 05 to run.
@@ -560,6 +584,7 @@ class SensitivityConfig:
     # Speed grid, next to the ratios of the run.
     speed_grid_v_p_mps: Tuple[float, ...]
     speed_grid_t_r_s: Tuple[float, ...]
+    middle_loss: MiddleLossConfig
     full: SensitivityRunConfig
     reduced: SensitivityRunConfig = dataclasses.field(metadata=_REDUCED)
 
@@ -853,6 +878,9 @@ class RacketConfig:
         sweeps = self.notebook_05
         for model in self.models:
             _dassert_has_default(sweeps, "sweep_v_p_mps", model.move_speed_mps)
+            _dassert_has_default(
+                sweeps.middle_loss, "v_p_mps", model.move_speed_mps
+            )
         _dassert_has_default(sweeps, "sweep_t_r_s", self.player.reaction_time_s)
         _dassert_has_default(sweeps, "sweep_std_m", defaults.std_x2_m)
         _dassert_has_default(sweeps, "sweep_std_m", defaults.std_y2_m)
