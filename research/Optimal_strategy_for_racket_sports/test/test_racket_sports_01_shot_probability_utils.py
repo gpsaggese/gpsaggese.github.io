@@ -11,7 +11,7 @@ import html
 import logging
 import types
 import unittest.mock as umock
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import helpers.hunit_test as hunitest
 import ipywidgets
@@ -934,6 +934,284 @@ class Test_compute_is_reached(hunitest.TestCase):
                         bad_player_xy, bad_x, y, bad_t, bad_t_r, bad_v_p
                     )
                 self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
+# Test_compute_meeting_time
+# #############################################################################
+
+
+class Test_compute_meeting_time(hunitest.TestCase):
+    """
+    Test when player 1 first meets the ball after its bounce.
+    """
+
+    def helper(
+        self,
+        player_xy: Tuple[float, float],
+        flight_s: float,
+        reaction_s: float,
+        v_p: float,
+        bounce_speed: float,
+        expected: float,
+    ) -> None:
+        """
+        Test helper: a ball hit at `(0, 10)` that lands at `(0, 0)`, so it goes
+        on toward `y < 0`.
+
+        :param player_xy: where player 1 stands
+        :param flight_s: flight time in seconds
+        :param reaction_s: reaction time in seconds
+        :param v_p: speed of player 1
+        :param bounce_speed: speed of the ball after the bounce
+        :param expected: expected meeting time in seconds
+        """
+        # Run test.
+        actual = racket_sports_01_shot_probability_utils.compute_meeting_time(
+            player_xy,
+            (0.0, 10.0),
+            np.array([0.0]),
+            np.array([0.0]),
+            np.array([flight_s]),
+            reaction_s,
+            v_p,
+            bounce_speed,
+        )
+        # Check outputs.
+        np.testing.assert_allclose(actual, [expected], rtol=1e-12)
+
+    def test1(self) -> None:
+        """
+        Test a landing point reached in time: 0, as in the current model.
+        """
+        self.helper((0.0, -1.0), 1.0, 0.2, 1.5, 15.0, 0.0)
+
+    def test2(self) -> None:
+        """
+        Test a ball coming straight at player 1.
+
+        They cover 1 m during the flight, so 10 - 4 s = 1 + s, and s = 1.8.
+        """
+        self.helper((0.0, -10.0), 1.0, 0.0, 1.0, 4.0, 1.8)
+
+    def test3(self) -> None:
+        """
+        Test a ball that passes by too fast: player 1 never meets it.
+        """
+        self.helper((5.0, -1.0), 1.0, 1.0, 1.0, 10.0, np.inf)
+
+    def test4(self) -> None:
+        """
+        Test a ball slower than player 1, who runs after it from behind.
+
+        They start 7 m behind when it lands, so 7 + s = 2 s, and s = 7.
+        """
+        self.helper((0.0, 7.0), 1.0, 1.0, 2.0, 1.0, 7.0)
+
+    def test5(self) -> None:
+        """
+        Test a ball as fast as player 1: 6 - s = s, so s = 3.
+        """
+        self.helper((0.0, -6.0), 1.0, 1.0, 1.0, 1.0, 3.0)
+
+    def test6(self) -> None:
+        """
+        Test a ball that lands before the reaction ends.
+
+        Player 1 starts 0.3 s after the landing, when the ball is 7 m away:
+        7 - 10 u = u, so u = 7 / 11, and s = 0.3 + 7 / 11.
+        """
+        self.helper((0.0, -10.0), 0.2, 0.5, 1.0, 10.0, 0.3 + 7 / 11)
+
+    def test7(self) -> None:
+        """
+        Test a ball that is on player 1 when their reaction ends.
+        """
+        self.helper((0.0, -2.5), 0.25, 0.5, 1.0, 10.0, 0.25)
+
+    def test8(self) -> None:
+        """
+        Test a ball that stops where it lands: player 1 runs the 4 m left.
+        """
+        self.helper((3.0, -4.0), 1.2, 0.2, 1.0, 0.0, 4.0)
+
+    def test9(self) -> None:
+        """
+        Test random returns against small time steps along the path.
+        """
+        # Prepare inputs.
+        rng = np.random.default_rng(7)
+        x = rng.uniform(-5, 5, 400)
+        y = rng.uniform(-13, 1, 400)
+        contact_xy = (-2.0, 5.0)
+        player_xy = (0.0, -11.885)
+        step_s = 2.5e-4
+        times_s = np.arange(0, 1 + step_s / 2, step_s)
+        dist_m = np.hypot(x - contact_xy[0], y - contact_xy[1])
+        n_met = 0
+        # A flight shorter and longer than the reaction, and a ball faster and
+        # slower than player 1 after the bounce.
+        for ball_speed, ratio, v_p in (
+            (25.0, 0.6, 1.5),
+            (25.0, 0.9, 5.0),
+            (60.0, 0.4, 5.0),
+            (7.0, 0.5, 5.0),
+        ):
+            flight_s = dist_m / ball_speed
+            # Position of the ball at every step, and the reach of player 1.
+            path_m = ratio * ball_speed * times_s
+            ball_x = (
+                x[:, None] + path_m * ((x - contact_xy[0]) / dist_m)[:, None]
+            )
+            ball_y = (
+                y[:, None] + path_m * ((y - contact_xy[1]) / dist_m)[:, None]
+            )
+            gap_m = np.hypot(ball_x - player_xy[0], ball_y - player_xy[1])
+            reach_m = v_p * np.maximum(0, flight_s[:, None] + times_s - 0.2)
+            is_met = gap_m <= reach_m
+            expected = np.where(
+                is_met.any(axis=1), times_s[is_met.argmax(axis=1)], np.inf
+            )
+            # Run test.
+            actual = (
+                racket_sports_01_shot_probability_utils.compute_meeting_time(
+                    player_xy, contact_xy, x, y, flight_s, 0.2, v_p, path_m[-1]
+                )
+            )
+            # Check outputs: the first step after the meeting finds it.
+            is_met_s = np.isfinite(expected)
+            n_met += int(is_met_s.sum())
+            late_s = expected[is_met_s] - actual[is_met_s]
+            self.assertGreaterEqual(late_s.min(), -1e-9)
+            self.assertLessEqual(late_s.max(), step_s + 1e-9)
+            # What the steps never meet is met after 1 s, or grazed in between
+            # 2 steps.
+            is_missed = actual[~is_met_s] <= 1 - step_s
+            self.assertLessEqual(is_missed.sum(), 1)
+        self.assertGreater(n_met, 200)
+
+    def test10(self) -> None:
+        """
+        Test points that player 1 misses at the landing by one rounding step.
+
+        The squares of the 2 distances can round to the same number, which would
+        put the meeting at 0 s, i.e., a point that the current model counts as
+        not reached would be reached with `t_b = 0`.
+        """
+        # Prepare inputs: at 1 m/s, the time to run a distance is the distance.
+        rng = np.random.default_rng(3)
+        x = rng.uniform(-4, 4, 100000)
+        y = rng.uniform(-10, -1, 100000)
+        dist_m = np.hypot(x, y)
+        flight_time_s = np.nextafter(dist_m, 0)
+        # The rounding does happen, on about 1 point in 100.
+        is_rounded = x**2 + y**2 - flight_time_s**2 <= 0
+        self.assertGreater(is_rounded.sum(), 100)
+        # Run test.
+        actual = racket_sports_01_shot_probability_utils.compute_meeting_time(
+            (0.0, 0.0), (0.0, 5.0), x, y, flight_time_s, 0.0, 1.0, 0.0
+        )
+        # Check outputs.
+        self.assertGreater(actual.min(), 0)
+        self.assertLess(actual.max(), 1e-9)
+
+    def test11(self) -> None:
+        """
+        Test the inputs that must fail.
+        """
+        zeros = np.zeros(1)
+        for args, message in (
+            (((0.0, 10.0), 1.0, -1.0), "backward"),
+            (((0.0, 0.0), 1.0, 1.0), "where it is hit"),
+        ):
+            contact_xy, v_p, bounce_speed = args
+            with self.subTest(message=message):
+                with self.assertRaises(AssertionError) as cm:
+                    racket_sports_01_shot_probability_utils.compute_meeting_time(
+                        (0.0, -10.0),
+                        contact_xy,
+                        zeros,
+                        zeros,
+                        np.ones(1),
+                        0.2,
+                        v_p,
+                        bounce_speed,
+                    )
+                self.assertIn(message, str(cm.exception))
+
+
+# #############################################################################
+# Test_compute_contact_point
+# #############################################################################
+
+
+class Test_compute_contact_point(hunitest.TestCase):
+    """
+    Test the contact point of player 2 on the line of the serve.
+    """
+
+    def helper(
+        self,
+        serve_xy: Tuple[float, float],
+        side: str,
+        contact_y_m: Optional[float],
+        expected: Tuple[float, float],
+    ) -> None:
+        """
+        Test helper for `compute_contact_point()`, on the tennis court.
+
+        :param serve_xy: landing point of the serve
+        :param side: side of the server
+        :param contact_y_m: distance of the contact point from the net
+        :param expected: expected contact point
+        """
+        # Run test.
+        actual = racket_sports_01_shot_probability_utils.compute_contact_point(
+            serve_xy, side, contact_y_m, racket_params.TENNIS.court
+        )
+        # Check outputs.
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-12)
+
+    def test1(self) -> None:
+        """
+        Test that the default is the landing point of the serve, unchanged.
+        """
+        serve_xy = (-2.1, 3.2)
+        actual = racket_sports_01_shot_probability_utils.compute_contact_point(
+            serve_xy, "deuce", None, racket_params.TENNIS.court
+        )
+        self.assertEqual(actual, serve_xy)
+
+    def test2(self) -> None:
+        """
+        Test a point past the bounce, on the line from the server.
+
+        The deuce server is at `(0.5, -12.185)`, so a serve to `(-1.5, 7.815)`
+        moves by -2 in `x` over 20 m, and by -0.5 over 5 m more.
+        """
+        self.helper((-1.5, 7.815), "deuce", 12.815, (-2.0, 12.815))
+
+    def test3(self) -> None:
+        """
+        Test that the ad side is the mirror image.
+        """
+        self.helper((1.5, 7.815), "ad", 12.815, (2.0, 12.815))
+
+    def test4(self) -> None:
+        """
+        Test that a contact point at the landing point gives it back.
+        """
+        self.helper((-2.1, 3.2), "deuce", 3.2, (-2.1, 3.2))
+
+    def test5(self) -> None:
+        """
+        Test that player 2 cannot hit the serve before its bounce.
+        """
+        with self.assertRaises(AssertionError) as cm:
+            racket_sports_01_shot_probability_utils.compute_contact_point(
+                (-2.1, 3.2), "deuce", 3.1, racket_params.TENNIS.court
+            )
+        self.assertIn("after its bounce", str(cm.exception))
 
 
 # #############################################################################
