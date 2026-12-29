@@ -86,6 +86,10 @@
   tracks tasks, logs errors and drains the queue before closing resources.
   Ambiguous calls retain their holds. Finalization checks queued and running
   slots under the contract row lock and retries if evidence missed a result.
+  A crash can leave slots unfinished, which would block finalization forever.
+  The gateway worker fails slots that it does not own once they are 60 seconds
+  past their call timeout. They count as internal failures, not against the
+  seller.
 - **Measurement**: store buyer handler entry to provider dispatch in
   `requests.gateway_wait_ms` and expose it in the protected pilot trace.
   This includes authentication, routing, admission and queueing overhead.

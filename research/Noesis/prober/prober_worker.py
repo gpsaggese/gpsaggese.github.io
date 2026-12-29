@@ -77,6 +77,8 @@ async def run_probe_cycle(
         max_probes=max_probes,
         **({"dispatcher": dispatcher} if dispatcher is not None else {}),
     )
+    if dispatcher is not None:
+        await dispatcher.fail_abandoned(pool, policy, now)
     checker = await rnochrun.run_checker_pass(
         pool,
         sink,

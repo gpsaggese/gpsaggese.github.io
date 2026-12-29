@@ -8,7 +8,7 @@ import research.Noesis.checker.checker_store as rnochsto
 
 import json
 from datetime import datetime
-from typing import Any, Mapping, Optional, Sequence, Tuple
+from typing import Any, Collection, Mapping, Optional, Sequence, Tuple
 
 import psycopg_pool
 
@@ -41,6 +41,7 @@ async def list_active_contracts(
     """
     Return every active contract in stable id order.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT contract_id, state, n_tasks, canaries_target,"
@@ -58,6 +59,7 @@ async def get_contract(
     """
     Return one contract snapshot, or None when it does not exist.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT contract_id, state, n_tasks, canaries_target,"
@@ -75,6 +77,7 @@ async def load_active_canaries(
     """
     Load enabled canaries from one immutable bank version.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT canary_id, bank_version, family, prompt, answer,"
@@ -236,6 +239,7 @@ async def record_calibration_observations(
     """
     Persist every raw response and deterministic grade for one run.
     """
+
     async with pool.connection() as conn, conn.transaction():
         cursor = await conn.execute(
             "SELECT state FROM canary_calibration_runs"
@@ -340,6 +344,7 @@ async def fail_calibration_run(
     """
     Mark a RUNNING calibration as failed without changing canary status.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "UPDATE canary_calibration_runs SET state = 'FAILED',"
@@ -407,6 +412,7 @@ async def list_request_observations(
     """
     Load the request fields consumed by the evidence classifier.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT request_id, status, latency_ms, is_canary, canary_correct,"
@@ -473,6 +479,7 @@ async def list_claimed_probe_slots(
     """
     Return every already-persisted probe slot for one contract.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT probe_slot FROM canary_probes"
@@ -489,6 +496,7 @@ async def mark_probe_running(
     """
     Move a scheduled probe to RUNNING exactly once.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "UPDATE canary_probes SET state = 'RUNNING', started_at = now()"
@@ -508,6 +516,7 @@ async def complete_probe(
     """
     Attach the logged request and complete a running probe.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "UPDATE canary_probes SET state = 'COMPLETED', request_id = %s,"
@@ -525,6 +534,7 @@ async def fail_probe(
     """
     Record an internal probe failure without blaming the seller.
     """
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "UPDATE canary_probes SET state = 'FAILED_INTERNAL', error = %s,"
@@ -534,6 +544,52 @@ async def fail_probe(
         )
         row = await cursor.fetchone()
     return row is not None
+
+
+async def fail_abandoned_probes(
+    pool: psycopg_pool.AsyncConnectionPool,
+    now: datetime,
+    live_probe_ids: Collection[int],
+    *,
+    timeout_multiplier: float,
+    minimum_timeout_s: float,
+    grace_s: float,
+) -> Tuple[int, ...]:
+    """
+    Fail unfinished probes that no process can still be running.
+
+    A crash leaves its probes SCHEDULED or RUNNING. They would keep their
+    contract open forever, because finalization waits for them.
+
+    :param now: current time
+    :param live_probe_ids: probes the caller still owns; never failed
+    :param timeout_multiplier: call timeout as a multiple of the contract's
+        `l_max`
+    :param minimum_timeout_s: shortest call timeout
+    :param grace_s: extra age beyond the call timeout
+    :return: ids of the failed probes
+    """
+
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "UPDATE canary_probes p SET state = 'FAILED_INTERNAL',"
+            " error = 'Abandoned', completed_at = now()"
+            " FROM contracts c WHERE c.contract_id = p.contract_id"
+            " AND p.state IN ('SCHEDULED', 'RUNNING')"
+            " AND NOT (p.probe_id = ANY(%s::bigint[]))"
+            " AND coalesce(p.started_at, p.scheduled_at) < %s"
+            " - make_interval(secs => greatest(%s * c.l_max, %s) + %s)"
+            " RETURNING p.probe_id",
+            (
+                list(live_probe_ids),
+                now,
+                timeout_multiplier,
+                minimum_timeout_s,
+                grace_s,
+            ),
+        )
+        rows = await cursor.fetchall()
+    return tuple(sorted(row[0] for row in rows))
 
 
 async def finalize_contract(

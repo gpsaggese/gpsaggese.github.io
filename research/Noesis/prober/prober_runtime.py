@@ -31,6 +31,9 @@ _LOG = logging.getLogger(__name__)
 # hung probes from blocking buyers.
 _MAX_START_WAIT_S = 5.0
 
+# Extra age, beyond the longest call, before an unowned probe counts as lost.
+_ABANDONED_GRACE_S = 60.0
+
 
 class ProbeExecutionError(RuntimeError):
     """
@@ -150,6 +153,10 @@ class ProbeDispatcher:
         self._tasks: Set[asyncio.Task] = set()
         # Contract id -> one event per queued probe, set once it gets a permit.
         self._queued: Dict[int, Set[asyncio.Event]] = {}
+        # Unfinished probes owned by this process. The lock keeps
+        # `fail_abandoned()` from seeing a claim before it is recorded here.
+        self._live: Set[int] = set()
+        self._claim_lock = asyncio.Lock()
 
     def _mark_started(self, contract_id: int, started: asyncio.Event) -> None:
         """
@@ -191,15 +198,18 @@ class ProbeDispatcher:
         snapshot = rnogafau.FaultRegistry()
         for seller, fault in faults.all().items():
             snapshot.set(seller, fault)
-        probe_id = await rnochsto.claim_probe_slot(
-            pool,
-            item.contract_id,
-            item.probe_slot,
-            item.canary_id,
-            scheduled_at=item.due_at,
-        )
-        if probe_id is None:
-            return
+        async with self._claim_lock:
+            probe_id = await rnochsto.claim_probe_slot(
+                pool,
+                item.contract_id,
+                item.probe_slot,
+                item.canary_id,
+                scheduled_at=item.due_at,
+            )
+            if probe_id is None:
+                return
+            self._live.add(probe_id)
+        queued = False
         try:
             route = await rnogarou.resolve_internal_route(pool, item.contract_id)
             event_id = await rnogapil.reserve(pool, route, probe_id=probe_id)
@@ -209,6 +219,11 @@ class ProbeDispatcher:
                 "Probe %s reservation failed: %s", probe_id, type(error).__name__
             )
             return
+        else:
+            queued = True
+        finally:
+            if not queued:
+                self._live.discard(probe_id)
 
         started = asyncio.Event()
         self._queued.setdefault(item.contract_id, set()).add(started)
@@ -238,6 +253,32 @@ class ProbeDispatcher:
         task = asyncio.create_task(run(), name=f"probe-{probe_id}")
         self._tasks.add(task)
         task.add_done_callback(self._finished)
+        task.add_done_callback(lambda _: self._live.discard(probe_id))
+
+    async def fail_abandoned(
+        self,
+        pool: psycopg_pool.AsyncConnectionPool,
+        policy: rnochmod.ProbePolicy,
+        now: datetime,
+    ) -> Tuple[int, ...]:
+        """
+        Fail probes left unfinished by a crash, so their contracts can close.
+
+        :return: ids of the failed probes
+        """
+
+        async with self._claim_lock:
+            abandoned = await rnochsto.fail_abandoned_probes(
+                pool,
+                now,
+                self._live,
+                timeout_multiplier=policy.timeout_multiplier,
+                minimum_timeout_s=rnochv2.TIMEOUT,
+                grace_s=_ABANDONED_GRACE_S,
+            )
+        if abandoned:
+            _LOG.warning("Failed abandoned probes: %s", abandoned)
+        return abandoned
 
     async def wait_until_started(
         self, contract_id: int, *, timeout_s: Optional[float] = None

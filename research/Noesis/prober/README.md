@@ -57,6 +57,9 @@
 - A provider timeout or upstream error is persisted as seller evidence.
 - A gateway/configuration error is recorded but is not blamed on the seller.
 - An internal probe failure becomes `FAILED_INTERNAL`; later probes continue.
+- After a crash, the gateway worker also marks probes left unfinished as
+  `FAILED_INTERNAL`, with the error `Abandoned`. It does so 60 seconds after
+  their call timeout, so the contract can close with the remaining evidence.
 - Each cycle runs due probes before evaluating ready contract windows.
 - `INSUFFICIENT` and checker-unhealthy verdicts persist but do not reach the
   market-facing sink.

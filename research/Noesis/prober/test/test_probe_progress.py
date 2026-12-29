@@ -615,6 +615,107 @@ class Test_probe_progress(hunitest.TestCase):
 
         rnctnteut.run_with_clean_db(self, check)
 
+    def test_crash_closes_contract(self) -> None:
+        """
+        A contract closes after a crash, but not while its own probe runs.
+        """
+
+        async def check(pool: Any) -> None:
+            provider = rnogafapr.FakeProvider(
+                {"groq": rnogafapr.FakeBehavior("Groq")}
+            )
+            entered, release = asyncio.Event(), asyncio.Event()
+            call = provider.call
+
+            async def hang(slug, request):
+                if request.messages[0]["content"].startswith("Reply with ok"):
+                    entered.set()
+                    await release.wait()
+                return await call(slug, request)
+
+            env = {
+                **rnctnteut.SEED_ENV,
+                "NOESIS_QOS_MODE": "demo",
+                "NOESIS_CANARY_SCHEDULE_SECRET": "test-schedule",
+            }
+            settings = rnctnteut.get_test_settings()
+            config = rnoprqose.load_qos_config(settings, provider, env)
+            app = rnogaapp.create_app(settings, provider, environ=env)
+            transport = httpx.ASGITransport(app=app)
+
+            async def cycle(dispatcher):
+                # Six minutes later: past the window, the timeout and the grace.
+                now = datetime.datetime.now(datetime.UTC)
+                await rnoprwor.run_probe_cycle(
+                    pool,
+                    provider,
+                    app.state.faults,
+                    config.policy,
+                    config.schedule_secret,
+                    now + datetime.timedelta(minutes=6),
+                    sink=rnochsink.RecordingVerdictSink(),
+                    dispatcher=dispatcher,
+                )
+                await asyncio.sleep(0.05)
+
+            async def state():
+                rows = await rnctnteut.fetch_all(
+                    pool, "SELECT state FROM contracts"
+                )
+                return rows[0][0]
+
+            with (
+                mock.patch.object(
+                    rnoprqose, "run_qos_service", new=mock.AsyncMock()
+                ),
+                mock.patch.object(provider, "call", side_effect=hang),
+            ):
+                async with (
+                    app.router.lifespan_context(app),
+                    httpx.AsyncClient(
+                        transport=transport, base_url="http://test"
+                    ) as http,
+                ):
+                    gw = rnteteut.Gateway(app, http, transport, provider, 0)
+                    cid = await rnttgaful._clear_contract(gw, 30)
+                    for _ in range(3):
+                        response = await http.post(
+                            "/v1/chat/completions",
+                            headers=rnttgaful._headers(cid),
+                            json=rnttgaful._BODY,
+                        )
+                        response.raise_for_status()
+                    await asyncio.wait_for(entered.wait(), timeout=5)
+                    # The process that owns the probe must keep waiting for it.
+                    await cycle(app.state.probe_dispatcher)
+                    owned = await state()
+                    # Release it before asserting, so a failure cannot hang.
+                    release.set()
+                    self.assertEqual(owned, "ACTIVE")
+                    # A new process owns nothing, as after a crash.
+                    restarted = config.create_dispatcher()
+                    await app.state.probe_dispatcher.drain()
+                    async with pool.connection() as conn:
+                        await conn.execute(
+                            "UPDATE canary_probes SET state = 'RUNNING',"
+                            " request_id = NULL, completed_at = NULL"
+                            " WHERE probe_slot = 1"
+                        )
+                    await cycle(restarted)
+                    self.assertNotEqual(await state(), "ACTIVE")
+                    self.assertEqual(
+                        await rnctnteut.fetch_all(
+                            pool,
+                            "SELECT probe_slot, error FROM canary_probes"
+                            " WHERE state = 'FAILED_INTERNAL'",
+                        ),
+                        [(1, "Abandoned")],
+                    )
+                    self.assertEqual(restarted._live, set())
+                    self.assertEqual(app.state.probe_dispatcher._live, set())
+
+        rnctnteut.run_with_clean_db(self, check)
+
     def test_fast_buyer(self) -> None:
         self._run(30, burst=True)
 

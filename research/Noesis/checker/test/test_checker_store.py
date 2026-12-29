@@ -102,6 +102,95 @@ class Test_claim_probe_slot(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_fail_abandoned_probes
+# #############################################################################
+
+
+class Test_fail_abandoned_probes(hunitest.TestCase):
+    """
+    Test that only old, unowned and unfinished probes are failed.
+    """
+
+    def test1(self) -> None:
+        """
+        Test every state and age, with a 10 s call timeout and 60 s of grace.
+        """
+
+        async def _body(pool) -> None:
+            contract_id = await _setup(pool)
+            now = datetime.datetime.now(datetime.UTC)
+            # Slot -> state, age in seconds, owned by the caller.
+            probes = {
+                1: ("RUNNING", 71, False),
+                2: ("SCHEDULED", 71, False),
+                3: ("RUNNING", 69, False),
+                4: ("SCHEDULED", 69, False),
+                5: ("RUNNING", 500, True),
+                6: ("SCHEDULED", 500, True),
+                7: ("COMPLETED", 500, False),
+            }
+            ids = {}
+            async with pool.connection() as conn:
+                await conn.execute(
+                    "UPDATE contracts SET l_max = 5 WHERE contract_id = %s",
+                    (contract_id,),
+                )
+                for slot, (state, age, _) in probes.items():
+                    then = now - datetime.timedelta(seconds=age)
+                    # A probe may start long after its scheduled time.
+                    running = state != "SCHEDULED"
+                    cursor = await conn.execute(
+                        "INSERT INTO canary_probes (contract_id, probe_slot,"
+                        " canary_id, state, scheduled_at, started_at)"
+                        " VALUES (%s, %s, 'math-v1-001', %s, %s, %s)"
+                        " RETURNING probe_id",
+                        (
+                            contract_id,
+                            slot,
+                            state,
+                            now - datetime.timedelta(hours=1)
+                            if running
+                            else then,
+                            then if running else None,
+                        ),
+                    )
+                    (ids[slot],) = await cursor.fetchone()
+            live = {ids[s] for s, (_, _, owned) in probes.items() if owned}
+            kwargs = {
+                "timeout_multiplier": 2.0,
+                "minimum_timeout_s": 1.0,
+                "grace_s": 60.0,
+            }
+            failed = await rnochsto.fail_abandoned_probes(
+                pool, now, live, **kwargs
+            )
+            self.assertEqual(failed, (ids[1], ids[2]))
+            rows = await rnctnteut.fetch_all(
+                pool,
+                "SELECT probe_slot, state, error FROM canary_probes"
+                " WHERE state = 'FAILED_INTERNAL' ORDER BY probe_slot",
+            )
+            self.assertEqual(
+                rows,
+                [
+                    (1, "FAILED_INTERNAL", "Abandoned"),
+                    (2, "FAILED_INTERNAL", "Abandoned"),
+                ],
+            )
+            # The minimum timeout protects probes of low-latency contracts.
+            kwargs["minimum_timeout_s"] = 1000.0
+            failed = await rnochsto.fail_abandoned_probes(
+                pool,
+                now + datetime.timedelta(seconds=300),
+                live,
+                **kwargs,
+            )
+            self.assertEqual(failed, ())
+
+        rnctnteut.run_with_clean_db(self, _body)
+
+
+# #############################################################################
 # Test_finalize_contract
 # #############################################################################
 
