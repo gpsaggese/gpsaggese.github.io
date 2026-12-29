@@ -46,9 +46,9 @@ Expected output:
    google-vertex                prompt=7.200e-07 completion=7.200e-07 -> task=0.00090432 USD
    together                     prompt=1.040e-06 completion=1.040e-06 -> task=0.00130624 USD
 2) Seed sellers (5) matched by endpoint tag:
-   coreweave  tag=coreweave/fp16   l_typical=0.26s r_typical=1.0  quoted
-   groq       tag=groq             l_typical=0.57s r_typical=1.0  quoted
-   deepinfra  tag=deepinfra/turbo  l_typical=1.04s r_typical=1.0  quoted
+   coreweave  tag=coreweave/fp16   l_typical=3.93s r_typical=1.0  quoted
+   groq       tag=groq             l_typical=1.37s r_typical=1.0  quoted
+   deepinfra  tag=deepinfra/turbo  l_typical=17.04s r_typical=1.0  quoted
    together   tag=together         l_typical=1.3s r_typical=1.0  quoted
    novita     tag=novita/bf16      l_typical=2.39s r_typical=1.0  quoted
 3) Asks queued on the order book (5):

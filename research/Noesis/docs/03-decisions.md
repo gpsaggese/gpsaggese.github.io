@@ -427,17 +427,22 @@
 - **Decision**: the adapter builds asks only for the sellers in
   `common/seed.yaml`, matched to OpenRouter endpoints by `provider_slug` (the
   endpoint `tag`). Each seller's `l_typical` and `r_typical` are stored in the
-  seed, seeded with the p95 latency and ok-rate of
-  `docs/findings/openrouter_spike.md`, until PR_S11's calibration replaces them.
+  seed. `l_typical` is the p95 time for a full 256-token answer
+  (`docs/findings/seller_speed_full_length.md`). `r_typical` is the ok-rate of
+  `docs/findings/openrouter_spike.md`. Both are fixed until #721 computes them
+  from probe results.
   Endpoints that belong to no seller are ignored; a seller whose endpoint has left
   the catalog gets no ask.
 - **Why**: the seed is already the one list of sellers the gateway and checker
   use; OpenRouter's `latency_last_30m` is time-to-first-token, not the end-to-end
   latency the contract measures, and its `status` codes are undocumented, so
-  neither is used as a contract term.
+  neither is used as a contract term. Latency is measured on the longest answer a
+  buyer may ask for: the first values came from 16-token answers, and a seller
+  matched on them failed a contract with longer ones.
 - **Alternatives**: create a seller for every endpoint in the catalog (would add
   providers the gateway cannot pin or blame); take latency from OpenRouter's
-  30-minute figures (wrong quantity).
+  30-minute figures (wrong quantity); promise a speed that depends on answer
+  length (fairer to slow, cheap sellers, but changes the bid and matching rules).
 
 ### `D27` (Re-post One Ask per Seller Before Each Round)
 

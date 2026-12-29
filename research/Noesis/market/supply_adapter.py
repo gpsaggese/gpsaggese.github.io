@@ -51,9 +51,9 @@ class SellerSupply:
     """
     Store what the market knows about one seller's supply.
 
-    E.g., `SellerSupply("groq", "groq", 0.57, 1.0)` is the seller `groq`,
+    E.g., `SellerSupply("groq", "groq", 1.37, 1.0)` is the seller `groq`,
     reached through the OpenRouter endpoint tag `groq`, with a typical latency
-    of 0.57 s and a typical reliability of 1.0 (`common/seed.yaml`).
+    of 1.37 s and a typical reliability of 1.0 (`common/seed.yaml`).
     """
 
     seller_id: str
@@ -204,7 +204,7 @@ def build_asks(
     :return: asks in `sellers` order, e.g.,
         ```
         [Ask(seller_id='groq', n_tasks=60, c_level='standard',
-             l_typical=0.57, r_typical=1.0, p_min=0.00079224)]
+             l_typical=1.37, r_typical=1.0, p_min=0.00079224)]
         ```
     """
     _LOG.debug(hprint.to_str("n_tasks c_level margin"))

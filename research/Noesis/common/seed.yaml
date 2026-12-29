@@ -1,12 +1,14 @@
 # Demo sellers chosen from docs/findings/openrouter_spike.md.
 # provider_slug = OpenRouter endpoint tag we pin; provider_name = what OpenRouter reports back.
-# l_typical (seconds) and r_typical are the p95 latency and ok/calls rate measured
-# in docs/findings/openrouter_spike.md; the supply adapter (PR_S9) posts them on
-# each seller's ask until the calibration run (PR_S11) replaces them.
+# l_typical (seconds) is the p95 time for a full 256-token answer, measured in
+# docs/findings/seller_speed_full_length.md. Together and Novita were unavailable
+# then, so theirs still comes from 16-token answers in openrouter_spike.md: measure
+# them before relying on it. r_typical is the ok/calls rate. The supply adapter
+# posts both on each seller's ask until #721 computes them from probe results.
 sellers:
-  - {seller_id: coreweave, provider_slug: coreweave/fp16,  provider_name: CoreWeave, l_typical: 0.26, r_typical: 1.0}
-  - {seller_id: groq,      provider_slug: groq,            provider_name: Groq,      l_typical: 0.57, r_typical: 1.0}
-  - {seller_id: deepinfra, provider_slug: deepinfra/turbo, provider_name: DeepInfra, l_typical: 1.04, r_typical: 1.0}
+  - {seller_id: coreweave, provider_slug: coreweave/fp16,  provider_name: CoreWeave, l_typical: 3.93, r_typical: 1.0}
+  - {seller_id: groq,      provider_slug: groq,            provider_name: Groq,      l_typical: 1.37, r_typical: 1.0}
+  - {seller_id: deepinfra, provider_slug: deepinfra/turbo, provider_name: DeepInfra, l_typical: 17.04, r_typical: 1.0}
   - {seller_id: together,  provider_slug: together,        provider_name: Together,  l_typical: 1.30, r_typical: 1.0}
   - {seller_id: novita,    provider_slug: novita/bf16,     provider_name: Novita,    l_typical: 2.39, r_typical: 1.0}
 
