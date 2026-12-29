@@ -55,6 +55,14 @@ The file has 2 models of the return, and `model` names the one that runs:
 | `pong`, the default | 3 m/s | On the line of the serve, about 1 m behind the baseline |
 | `serve_landing`, the model of the paper | 1.5 m/s | From where the serve lands |
 
+- What changes with `pong` (notebook 05, Cells 1.5 and 4.2):
+  - Tennis: the middle of player 1's half is best or tied in both models
+  - Pickleball: aim to the side. The middle loses 6.95 to 9.78 points of `P(winner)`,
+    against at most 0.42 in `serve_landing`
+    - The best target is 2.3 m from the net, a depth that is not a result, since the
+      model has no net
+  - The 3 m/s is an assumption, and the loss depends on it: at 1.5 m/s the middle
+    loses 0.57 to 0.69 points in `pong`
 - The environment variable `RACKET_MODEL` chooses another model with no edit of the
   file, e.g., `RACKET_MODEL=serve_landing`. It is read once, at import, so restart
   the kernel after a change
@@ -102,9 +110,9 @@ The notebooks are in `notebooks/`, numbered in their logical order.
 | `racket_sports_02_strategy_API.ipynb` | Guided walkthrough of the package API, one layer at a time |
 | `racket_sports_03_strategy_exploration.ipynb` | Click-to-run exploration of shot placement: ball speed, shot dispersion, player positions |
 | `racket_sports_04_trajectory_API.ipynb` | Guided walkthrough of `racket_trajectory.py`, the closed-form ball flight (set aside) |
-| `racket_sports_05_variable_sensitivity.ipynb` | Which variables matter: one setting at a time, the corners and the best serve, the speed ratio check, and the reaction time comparison; reduced runs by default, `RUN_FULL_SIMS` for the full runs of the paper |
+| `racket_sports_05_variable_sensitivity.ipynb` | Which variables matter: one setting at a time, what the middle of the half loses, the corners and the best serve, the speed ratio check, and the reaction time comparison; reduced runs by default, `RUN_FULL_SIMS` for the full runs |
 | `racket_sports_06_rl_return.ipynb` | A one-shot RL env for the return of serve: the brute force through the env, Milestone 2 recomputed, and PPO learning the target; a reduced run by default (about 10 minutes), `RUN_FULL_SIMS` for the full run (about 1 hour); its pip cell installs `gymnasium`, `stable-baselines3`, and the CPU `torch` |
-| `racket_sports_07_speed_vs_accuracy.ipynb` | Speed vs accuracy: a spread that grows with the ball speed, the best ball speed as a band of tied speeds, what it is robust to, Proposition 1 with this spread, and the threshold `a*` above which hitting as hard as possible stops paying; a reduced run by default (about a minute and a half), `RUN_FULL_SIMS` for the full run of the paper and of the threshold (about 55 minutes) |
+| `racket_sports_07_speed_vs_accuracy.ipynb` | Speed vs accuracy: a spread that grows with the ball speed, the best ball speed as a band of tied speeds, what it is robust to, Proposition 1 with this spread, and the threshold `a*` above which hitting as hard as possible stops paying; a reduced run by default (about a minute and a half), `RUN_FULL_SIMS` for the full run, with the threshold (about 55 minutes) |
 | `racket_sports_09_bounce_sensitivity.ipynb` | Sensitivity study: whether "aim for the middle" survives if player 1 can play the return after its bounce and player 2 hits it from near the baseline, at realistic values and in a sweep of the time after the bounce, and where to aim instead; it always starts from the model `serve_landing` (1 to 4 minutes) |
 
 ## Development

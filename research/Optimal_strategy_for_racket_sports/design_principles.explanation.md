@@ -73,12 +73,14 @@
   - Sweeping everything costs many runs that say the same thing; the interesting
     part is where the answer changes
 - **Example**: the #694 corner sims, then one variable at a time
-  - Robust: the highest $P(\text{winner})$ is at least 0.99 in 146 of the 162
-    tennis corner runs and in 108 of the 162 pickleball ones
-  - Not robust: with a slow ball (5 m/s) and a fast player 1 (6 m/s) it is 0.047 to
-    0.705 in pickleball, depending on the serve
-  - Investigated: deep serves help player 1, since the return flies farther and
-    player 1 has more time to run (paper, Sec. VII-A); the same corner led to #789
+  - Robust: the highest $P(\text{winner})$ is at least 0.99 in 126 of the 162
+    tennis corner runs, and in 72 of the 162 pickleball ones
+  - Not robust: with a slow ball (5 m/s) it is 0.635 to 0.667 in pickleball at the
+    default speed of player 1 (3 m/s), and 0 for every serve with a fast player 1 (6
+    m/s)
+  - Investigated: with the model of the paper, `serve_landing`, deep serves help
+    player 1 in that corner, since the return flies farther and player 1 has more
+    time to run (paper, Sec. VII-A); the same corner led to #789
 - **Source**:
   [GP on #723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723#issuecomment-6602349966),
   point 3;
