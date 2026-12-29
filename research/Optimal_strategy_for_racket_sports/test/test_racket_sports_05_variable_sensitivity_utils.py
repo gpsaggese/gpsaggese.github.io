@@ -1286,6 +1286,31 @@ class Test_find_best_serves(hunitest.TestCase):
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.find_best_serves(corners)
 
+    def test4(self) -> None:
+        """
+        Test that 2 serves with a highest `P(winner)` of 0 are a tie at 0.
+        """
+        # Prepare inputs.
+        p = {"T-deep": 0.0, "wide-deep": 0.0, "T-short": 0.9}
+        # Run test.
+        actual = self.helper(p, 0.0)
+        # Check outputs.
+        row = actual.iloc[0]
+        self.assertEqual(row["best_serve"], "tie at 0")
+        self.assertEqual(row["max_p_winner"], 0.0)
+        self.assertEqual(row["n_tied"], 2)
+
+    def test5(self) -> None:
+        """
+        Test that one serve with a highest `P(winner)` of 0 is the best one.
+        """
+        # Prepare inputs.
+        p = {"T-deep": 0.3, "wide-deep": 0.0, "T-short": 0.9}
+        # Run test.
+        actual = self.helper(p, 0.0)
+        # Check outputs.
+        self.assertEqual(actual.iloc[0]["best_serve"], "wide-deep")
+
 
 # #############################################################################
 # Test_run_serve_map
@@ -1744,6 +1769,48 @@ class Test_summarize_sensitivity(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_format_ties_at_0
+# #############################################################################
+
+
+class Test_format_ties_at_0(hunitest.TestCase):
+    """
+    Test `format_ties_at_0()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that only an exact 0 is a tie, and not a small value.
+        """
+        # Prepare inputs.
+        table = pd.DataFrame(
+            {"best_low": [0.0, 0.0004, 0.87161], "other": [0.0, 1.23456, 2.0]}
+        )
+        # Run test.
+        actual = racket_sports_05_variable_sensitivity_utils.format_ties_at_0(
+            table, "best_low"
+        )
+        # Check outputs.
+        self.assertEqual(actual["best_low"].tolist(), ["tie at 0", 0.0, 0.872])
+        self.assertEqual(actual["other"].tolist(), [0.0, 1.235, 2.0])
+        # The input does not change.
+        self.assertEqual(table["best_low"].tolist(), [0.0, 0.0004, 0.87161])
+
+    def test2(self) -> None:
+        """
+        Test that a table with no 0 is only rounded.
+        """
+        # Prepare inputs.
+        table = pd.DataFrame({"best_low": [0.51234, 1.0]})
+        # Run test.
+        actual = racket_sports_05_variable_sensitivity_utils.format_ties_at_0(
+            table, "best_low"
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, table.round(3))
+
+
+# #############################################################################
 # Test_get_figure_data_dir
 # #############################################################################
 
@@ -1957,6 +2024,31 @@ class Test_plot_montage(hunitest.TestCase):
                 map_configs, ["one"], "title"
             )
 
+    def test3(self) -> None:
+        """
+        Test that a map where every target is at 0 has no star and says so.
+        """
+        # Prepare inputs: at 6 m/s player 1 reaches every ball of 5 m/s.
+        map_configs = [
+            _get_tiny_map_config("Tennis", v_p=6.0, ball_speed=ball_speed)
+            for ball_speed in (5.0, 25.0)
+        ]
+        # Run test.
+        fig = racket_sports_05_variable_sensitivity_utils.plot_montage(
+            map_configs, ["slow", "default"], "ball speed sweep"
+        )
+        # Check outputs.
+        n_stars = [
+            sum(line.get_marker() == "*" for line in ax.get_lines())
+            for ax in fig.axes[:2]
+        ]
+        self.assertEqual(n_stars, [0, 1])
+        self.assertEqual(
+            fig.axes[0].get_title(), "slow\ntie at 0, no best target"
+        )
+        self.assertIn("default\nbest ", fig.axes[1].get_title())
+        plt.close("all")
+
 
 # #############################################################################
 # Test_plot_serve_table
@@ -2028,6 +2120,20 @@ class Test_plot_serve_table(hunitest.TestCase):
         self.assert_equal(fig.axes[0].images[0].get_cmap().name, expected)
         plt.close("all")
 
+    def test4(self) -> None:
+        """
+        Test that a serve with a highest `P(winner)` of 0 says so, with no box.
+        """
+        # Run test.
+        fig = self.helper({"wide-deep": 0.0, "T-deep": 0.0}, 0.0)
+        # Check outputs.
+        self.assertEqual(len(fig.axes[0].patches), 0)
+        texts = [text.get_text() for text in fig.axes[0].texts]
+        self.assertEqual(
+            texts, ["tie at 0", "mean 0.500", "tie at 0", "mean 0.500"]
+        )
+        plt.close("all")
+
 
 # #############################################################################
 # Test_plot_serve_maps
@@ -2054,6 +2160,68 @@ class Test_plot_serve_maps(hunitest.TestCase):
         mesh = fig.axes[0].collections[0]
         self.assertEqual(mesh.get_clim(), (0.0, 1.0))
         self.assertIn("min", fig.axes[0].get_title())
+        plt.close("all")
+
+    def helper(self, values: Tuple[float, ...]) -> plt.Figure:
+        """
+        Plot the map of 4 serves in 2 groups, the first one all at 0.
+
+        :param values: the highest `P(winner)` of the 4 serves of the second
+            group; empty to plot only the first one
+        :return: the figure
+        """
+        groups = {"slow_ball": (0.0,) * 4}
+        if values:
+            groups["defaults"] = values
+        serve_map = pd.DataFrame(
+            [
+                {
+                    "sport": "Pickleball",
+                    "group": group,
+                    "ball_speed": 5.0,
+                    "v_p": 6.0,
+                    "x1": x1,
+                    "y1": y1,
+                    "max_p_winner": value,
+                }
+                for group, group_values in groups.items()
+                for (x1, y1), value in zip(
+                    ((-2.0, 3.0), (-1.0, 3.0), (-2.0, 4.0), (-1.0, 4.0)),
+                    group_values,
+                )
+            ]
+        )
+        module = racket_sports_05_variable_sensitivity_utils
+        fig = module.plot_serve_maps(serve_map)
+        return fig
+
+    def test2(self) -> None:
+        """
+        Test that a tie at 0 has no marker, and that the legend is the one of
+        the panel with a marker.
+        """
+        # Run test.
+        fig = self.helper((0.9, 0.8, 0.0, 0.7))
+        # Check outputs.
+        n_markers = [
+            sum(line.get_marker() == "v" for line in ax.get_lines())
+            for ax in fig.axes[:2]
+        ]
+        self.assertEqual(n_markers, [0, 1])
+        self.assertIn("tie at 0 for 4 of 4 serves", fig.axes[0].get_title())
+        self.assertIn("min 0.000 at (-2, 4)", fig.axes[1].get_title())
+        labels = [text.get_text() for text in fig.legends[0].get_texts()]
+        self.assertEqual(labels, ["best serve for player 1"])
+        plt.close("all")
+
+    def test3(self) -> None:
+        """
+        Test that there is no legend if every panel is a tie at 0.
+        """
+        # Run test.
+        fig = self.helper(())
+        # Check outputs.
+        self.assertEqual(len(fig.legends), 0)
         plt.close("all")
 
 

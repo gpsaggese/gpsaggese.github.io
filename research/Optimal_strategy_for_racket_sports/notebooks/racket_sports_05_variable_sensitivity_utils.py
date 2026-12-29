@@ -73,6 +73,9 @@ V_P_MAX_MPS = _CONFIG.notebook_01.v_p_max_mps
 # Two values are tied if they are within this many standard errors of their
 # difference, as for the best region.
 _TIE_N_SE = _CONFIG.map_defaults.best_region_n_se
+# What the tables and the figures say where the highest `P(winner)` is 0: player 1
+# reaches every return in time, so no target and no serve is the best.
+TIE_AT_0 = "tie at 0"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -676,6 +679,9 @@ def plot_montage(
     """
     Plot several maps side by side, cropped to player 1's half.
 
+    A map where the highest `P(winner)` is 0 has no star and no outline, and its
+    title says `TIE_AT_0`.
+
     :param map_configs: the settings of each map, left to right, all for the
         same sport
     :param titles: one title per map
@@ -692,16 +698,24 @@ def plot_montage(
     for ax, map_config, title in zip(axes[0], map_configs, titles):
         court = _SPORTS[map_config.sport].court
         summary, heatmap = compute_run(map_config)
+        has_best = summary["max_p_winner"] > 0
         rosfrsnrs0spu.plot_winner_heatmap(
-            ax, heatmap, court, _get_hitter_xy(map_config)
+            ax,
+            heatmap,
+            court,
+            _get_hitter_xy(map_config),
+            mark_best=has_best,
         )
         ax.get_legend().remove()
         ax.set_ylim(-court.length_m / 2 - 1, 1.0)
-        ax.set_title(
-            f"{title}\nbest {summary['max_p_winner']:.3f}, region"
-            f" {summary['n_region_cells']} cells",
-            fontsize=10,
-        )
+        if has_best:
+            result = (
+                f"best {summary['max_p_winner']:.3f}, region"
+                f" {summary['n_region_cells']} cells"
+            )
+        else:
+            result = f"{TIE_AT_0}, no best target"
+        ax.set_title(f"{title}\n{result}", fontsize=10)
     fig.suptitle(suptitle, fontsize=11)
     fig.tight_layout()
     return fig
@@ -969,6 +983,18 @@ def run_corners(config: ExperimentConfig) -> pd.DataFrame:
     return df
 
 
+def _count_serves_at_0(runs: pd.DataFrame) -> int:
+    """
+    Count the serves that player 2 cannot win a point after.
+
+    :param runs: one row per serve, with its `max_p_winner`
+    :return: how many have a `max_p_winner` of 0; with 2 or more, none of them
+        is the best serve
+    """
+    n_serves = int((runs["max_p_winner"] == 0).sum())
+    return n_serves
+
+
 def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
     """
     Find the best serve for player 1 in each corner.
@@ -980,7 +1006,8 @@ def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
     :param corners: the rows of `run_corners()`
     :return: one row per sport, side, and corner, with `best_serve`, its
         `max_p_winner`, the highest value over the serves, and `n_tied`, the
-        number of serves tied with the best one, itself included
+        number of serves tied with the best one, itself included; `best_serve`
+        is `TIE_AT_0` if 2 or more serves have a `max_p_winner` of 0
     """
     _LOG.debug(hprint.to_str("corners.shape"))
     hdbg.dassert_lte(1, len(corners), "There must be at least 1 run")
@@ -991,12 +1018,13 @@ def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
         best = grp.loc[grp["max_p_winner"].idxmin()]
         gap = grp["max_p_winner"] - best["max_p_winner"]
         gap_se = np.hypot(grp["max_p_winner_se"], best["max_p_winner_se"])
+        is_tie_at_0 = _count_serves_at_0(grp) > 1
         rows.append(
             {
                 "sport": sport,
                 "side": side,
                 "corner": group,
-                "best_serve": best["serve_name"],
+                "best_serve": TIE_AT_0 if is_tie_at_0 else best["serve_name"],
                 "max_p_winner": best["max_p_winner"],
                 "highest_over_serves": grp["max_p_winner"].max(),
                 "n_tied": int((gap <= _TIE_N_SE * gap_se).sum()),
@@ -1021,6 +1049,8 @@ def _get_text_color(rgba: Tuple[float, float, float, float]) -> str:
 def _draw_serve_table(ax: Axes, runs: pd.DataFrame, title: str) -> None:
     """
     Draw the table of one sport and side: corners as rows, serves as columns.
+
+    A serve with a highest `P(winner)` of 0 says `TIE_AT_0`.
 
     :param ax: axes to draw on
     :param runs: the rows of `run_corners()` of one sport and side
@@ -1060,7 +1090,7 @@ def _draw_serve_table(ax: Axes, runs: pd.DataFrame, title: str) -> None:
             ax.text(
                 j,
                 i - 0.12,
-                f"{values[i, j]:.3f}",
+                f"{values[i, j]:.3f}" if values[i, j] > 0 else TIE_AT_0,
                 ha="center",
                 va="center",
                 fontsize=9,
@@ -1206,6 +1236,9 @@ def _draw_serve_map(ax: Axes, runs: pd.DataFrame, court: Any) -> Any:
     """
     Draw one serve map: `P(winner)` by where the serve lands.
 
+    The triangle marks the best serve for player 1. There is none if 2 or more
+    serves have a highest `P(winner)` of 0.
+
     :param ax: axes to draw on
     :param runs: the rows of `run_serve_map()` of one sport and one group
     :param court: court geometry of the sport
@@ -1231,22 +1264,27 @@ def _draw_serve_map(ax: Axes, runs: pd.DataFrame, court: Any) -> Any:
     rosfrsnrs0spu.draw_center_service_line(ax, court)
     best = runs.loc[runs["max_p_winner"].idxmin()]
     worst = runs.loc[runs["max_p_winner"].idxmax()]
-    # The white edge keeps the marker visible on the dark cells of the map.
-    ax.plot(
-        best["x1"],
-        best["y1"],
-        "v",
-        ms=12,
-        color=rosfrsnrs0spu.HEATMAP_BEST_COLOR,
-        markeredgecolor="white",
-        label="best serve for player 1",
-    )
+    lowest = f"min {best['max_p_winner']:.3f}"
+    n_at_0 = _count_serves_at_0(runs)
+    if n_at_0 > 1:
+        lowest += f", {TIE_AT_0} for {n_at_0} of {len(runs)} serves"
+    else:
+        lowest += f" at ({best['x1']:g}, {best['y1']:g})"
+        # The white edge keeps the marker visible on the dark cells of the map.
+        ax.plot(
+            best["x1"],
+            best["y1"],
+            "v",
+            ms=12,
+            color=rosfrsnrs0spu.HEATMAP_BEST_COLOR,
+            markeredgecolor="white",
+            label="best serve for player 1",
+        )
     ax.set_xlim(-court.width_m / 2 - 0.5, 0.5)
     ax.set_ylim(court.non_volley_zone_m - 0.5, court.length_m / 2 + 0.5)
     ax.set_title(
         f"{best['sport']}, {best['group']}\nball={best['ball_speed']:g}"
-        f" v_p={best['v_p']:g}; min {best['max_p_winner']:.3f} at"
-        f" ({best['x1']:g}, {best['y1']:g}), max {worst['max_p_winner']:.3f}",
+        f" v_p={best['v_p']:g}; {lowest}, max {worst['max_p_winner']:.3f}",
         fontsize=9,
     )
     return mesh
@@ -1288,9 +1326,12 @@ def plot_serve_maps(serve_map: pd.DataFrame) -> Figure:
         " ad side is the mirror)",
         fontsize=12,
     )
-    # One legend below the panels and one colorbar for all of them.
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", fontsize=9)
+    # One legend below the panels and one colorbar for all of them. A panel with a
+    # tie at 0 has no marker, so the legend is the one of a panel that has it.
+    legends = [ax.get_legend_handles_labels() for ax in axes.flat]
+    legends = [legend for legend in legends if legend[0]]
+    if legends:
+        fig.legend(*legends[0], loc="lower center", fontsize=9)
     fig.tight_layout(rect=(0, 0.04, 0.92, 1))
     cax = fig.add_axes((0.93, 0.25, 0.015, 0.5))
     fig.colorbar(
@@ -1806,6 +1847,27 @@ def summarize_sensitivity(sweeps: pd.DataFrame) -> pd.DataFrame:
         kind="stable",
     ).reset_index(drop=True)
     return df
+
+
+def format_ties_at_0(
+    table: pd.DataFrame, column: str, *, decimals: int = 3
+) -> pd.DataFrame:
+    """
+    Round a table to show it, and write `TIE_AT_0` where a value is 0.
+
+    :param table: the table, e.g., from `summarize_sensitivity()`
+    :param column: a column with a highest `P(winner)`, e.g., "best_low"
+    :param decimals: number of decimals
+    :return: the rounded table; `column` stays a number if it has no 0
+    """
+    _LOG.debug(hprint.to_str("table.shape column decimals"))
+    hdbg.dassert_in(column, table.columns, "Unknown column")
+    rounded = table.round(decimals)
+    # Before the rounding, since a small value is not a tie.
+    is_tie = table[column] == 0
+    if is_tie.any():
+        rounded[column] = rounded[column].astype(object).mask(is_tie, TIE_AT_0)
+    return rounded
 
 
 # The `figures` directory of the paper, from this file.

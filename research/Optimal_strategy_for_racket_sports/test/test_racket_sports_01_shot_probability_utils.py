@@ -2750,6 +2750,32 @@ class Test_plot_winner_heatmap(hunitest.TestCase):
         # Check outputs.
         self.assertEqual(actual, expected)
 
+    def test9(self) -> None:
+        """
+        Test that without `mark_best` there is no star and no outline, only the
+        map and the 2 players.
+        """
+        # Prepare inputs.
+        heatmap = _make_ramp_heatmap()
+        ax: Axes = plt.subplots()[1]
+        # Run test.
+        racket_sports_01_shot_probability_utils.plot_winner_heatmap(
+            ax, heatmap, racket_params.TENNIS.court, (-2.1, 3.2), mark_best=False
+        )
+        # Check outputs.
+        self.assertTrue(
+            any(isinstance(c, mcollections.QuadMesh) for c in ax.collections)
+        )
+        self.assertFalse(
+            any(
+                isinstance(c, mcollections.LineCollection)
+                for c in ax.collections
+            )
+        )
+        labels = [text.get_text() for text in ax.get_legend().get_texts()]
+        self.assertEqual(labels, ["player 1", "player 2"])
+        plt.close("all")
+
 
 # #############################################################################
 # Test__round_slider_value

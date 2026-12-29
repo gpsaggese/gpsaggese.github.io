@@ -162,6 +162,7 @@ _ = utils.plot_sweeps(sweeps, "sweep_fast_p1")
 # **Description**
 # - One map per value of `v_p`, cropped to player 1's half, all else at the defaults
 #   - The outline is the best region, and the star its middle
+#   - A map where every target is at 0 has neither: a tie at 0
 
 # %%
 # Plot the maps along the `v_p` sweep, for each sport.
@@ -342,15 +343,21 @@ _ = utils.plot_serve_table(corners, "Pickleball")
 # %% [markdown]
 # **Description**
 # - `best_serve`: the serve with the lowest score
+#   - `tie at 0`: player 1 reaches every return after 2 or more serves, so none of
+#     them is the best
 # - `max_p_winner`: its score
 # - `highest_over_serves`: the score of the worst serve of the corner
 # - `n_tied`: serves within 2 standard errors of the best one, itself included
 
 # %%
-# Find the best serve of each corner, and show the corners where serves differ.
+# Find the best serve of each corner, and show the corners where serves differ and
+# the ones with a tie at 0.
 best_serves = utils.find_best_serves(corners)
 n_serves = corners["serve_name"].nunique()
-display(best_serves[best_serves["n_tied"] < n_serves].round(3))
+is_shown = (best_serves["n_tied"] < n_serves) | (
+    best_serves["best_serve"] == utils.TIE_AT_0
+)
+display(best_serves[is_shown].round(3))
 # Outcome: outside these corners all the serves tie, so no serve is best.
 
 # %% [markdown]
@@ -365,6 +372,7 @@ display(best_serves[best_serves["n_tied"] < n_serves].round(3))
 #   - The reduced runs draw only the corner of a fast player 1 and a slow ball
 # - One color scale from 0 to 1 in all the panels, so a flat panel looks flat
 # - The triangle marks the lowest score, the best serve for player 1
+#   - There is none where 2 or more serves have a score of 0: a tie at 0
 
 # %%
 # Run the serve maps and plot them.
@@ -541,7 +549,7 @@ _ = utils.plot_reaction_time(grid, default_v_p)
 # %%
 # Rank the settings by how much they move the highest `P(winner)`.
 sensitivity = utils.summarize_sensitivity(sweeps)
-display(sensitivity.round(3))
+display(utils.format_ties_at_0(sensitivity, "best_low"))
 # Outcome: around the defaults the two spreads come first, in both sports.
 
 # %% [markdown]

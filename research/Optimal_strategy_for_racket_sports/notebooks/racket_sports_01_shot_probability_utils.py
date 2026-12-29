@@ -1082,6 +1082,8 @@ def plot_winner_heatmap(
     heatmap: pd.DataFrame,
     court: racket_params.CourtGeometry,
     hitter_xy: Tuple[float, float],
+    *,
+    mark_best: bool = True,
 ) -> None:
     """
     Draw the probability of a winner of every target on the court.
@@ -1103,6 +1105,8 @@ def plot_winner_heatmap(
     :param court: court geometry, the same as for `heatmap`
     :param hitter_xy: where player 2 hits from, the same as for `heatmap`; the
         axes grow if it is outside the drawing of the court
+    :param mark_best: draw the outline and the star; False where every target
+        has `P(winner) = 0`, so none is the best
     """
     hdbg.dassert_isinstance(
         heatmap, pd.DataFrame, "heatmap must be a pandas DataFrame"
@@ -1142,38 +1146,39 @@ def plot_winner_heatmap(
     plt.colorbar(mesh, ax=ax, label="P(winner)")
     racket_strategy_utils.draw_court(ax, court)
     draw_center_service_line(ax, court)
-    # The outline of the best region, in the same cell order as `values`;
-    # `find_best_region()` also checks the other columns.
-    in_region = find_best_region(heatmap)[order].reshape(n_y, n_x)
-    segments = _get_region_outline(in_region, x_edges, y_edges)
-    outline = mcollections.LineCollection(
-        segments,
-        colors=HEATMAP_BEST_COLOR,
-        linewidths=2.0,
-        label=(
-            f"best region: within {_BEST_REGION_N_SE:g} SE of the highest"
-            f" ({int(in_region.sum())} cells)"
-        ),
-        zorder=3,
-    )
-    ax.add_collection(outline)
-    # The best target and the two players, above the cells and the lines. The
-    # white edge keeps the black star visible on the dark green of the best
-    # cells.
-    best = find_best_target(heatmap)
-    ax.plot(
-        best["x_m"],
-        best["y_m"],
-        "*",
-        markersize=18,
-        color=HEATMAP_BEST_COLOR,
-        markeredgecolor="white",
-        label=(
-            f"best target (middle of the region), P(winner) ="
-            f" {best['p_winner']:.3f} +- {best['p_winner_se']:.3f}"
-        ),
-        zorder=4,
-    )
+    if mark_best:
+        # The outline of the best region, in the same cell order as `values`;
+        # `find_best_region()` also checks the other columns.
+        in_region = find_best_region(heatmap)[order].reshape(n_y, n_x)
+        segments = _get_region_outline(in_region, x_edges, y_edges)
+        outline = mcollections.LineCollection(
+            segments,
+            colors=HEATMAP_BEST_COLOR,
+            linewidths=2.0,
+            label=(
+                f"best region: within {_BEST_REGION_N_SE:g} SE of the highest"
+                f" ({int(in_region.sum())} cells)"
+            ),
+            zorder=3,
+        )
+        ax.add_collection(outline)
+        # The best target, above the cells and the lines. The white edge keeps the
+        # black star visible on the dark green of the best cells.
+        best = find_best_target(heatmap)
+        ax.plot(
+            best["x_m"],
+            best["y_m"],
+            "*",
+            markersize=18,
+            color=HEATMAP_BEST_COLOR,
+            markeredgecolor="white",
+            label=(
+                f"best target (middle of the region), P(winner) ="
+                f" {best['p_winner']:.3f} +- {best['p_winner_se']:.3f}"
+            ),
+            zorder=4,
+        )
+    # The two players, also above the cells and the lines.
     ax.plot(*get_player1_xy(court), "o", color="tab:blue", label="player 1")
     ax.plot(*hitter_xy, "o", color="tab:orange", label="player 2")
     # The frame is 1 m wider than the court, and a contact point behind the
