@@ -431,6 +431,65 @@ class Test_parse_settings_string(hunitest.TestCase):
                     bad_text
                 )
 
+    def test3(self) -> None:
+        """
+        Test the round trip of where player 2 hits and of the second bounce, also
+        with the bounce and no contact point.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        updates = [
+            {"contact_y": None, "t_b": 0.0, "c": 0.6},
+            {"contact_y": 12.9, "t_b": 0.0, "c": 0.6},
+            {"contact_y": 12.9, "t_b": 0.7930315772835324, "c": 0.6},
+            {"contact_y": None, "t_b": 0.7930315772835324, "c": 0.6},
+        ]
+        # Prepare outputs.
+        expected_names = [13, 16, 16, 16]
+        # Run test and check outputs.
+        for update, n_names in zip(updates, expected_names):
+            with self.subTest(update=update):
+                map_config = _get_tiny_map_config("Tennis", **update)
+                text = module.settings_to_string(map_config)
+                self.assertEqual(len(text.split()), n_names)
+                self.assertEqual(module.parse_settings_string(text), map_config)
+
+    def test4(self) -> None:
+        """
+        Test that a string of the Gdoc, from before #1251, is still the map where
+        player 2 hits from the serve landing and the point ends at the bounce.
+        """
+        # Prepare inputs.
+        text = (
+            "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0"
+            " ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15"
+            " n_samples=5000"
+        )
+        # Run test.
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module.parse_settings_string(text)
+        # Check outputs.
+        self.assertIsNone(actual.contact_y)
+        self.assertEqual((actual.t_b, actual.c, actual.v_p), (0.0, 0.6, 1.5))
+        self.assertEqual(module.settings_to_string(actual), text)
+
+    def test5(self) -> None:
+        """
+        Test that a string with only some of the 3 names is rejected: it is
+        neither an old string nor a complete one.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        map_config = _get_tiny_map_config("Tennis", contact_y=12.9)
+        text = module.settings_to_string(map_config)
+        # Run test and check outputs.
+        for name in (" contact_y=12.9", " t_b=0.0", " c=0.6"):
+            with self.subTest(name=name):
+                self.assertIn(name, text)
+                with self.assertRaises(AssertionError) as cm:
+                    module.parse_settings_string(text.replace(name, ""))
+                self.assertIn("Unexpected settings", str(cm.exception))
+
 
 # #############################################################################
 # Test_compute_run
@@ -484,6 +543,51 @@ class Test_compute_run(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.compute_run(map_config)
+
+    def test4(self) -> None:
+        """
+        Test that a run hits from its contact point, on its own side, and uses
+        its time after the bounce.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        court = racket_params.TENNIS.court
+        for side, x1 in (("deuce", -2.1), ("ad", 2.1)):
+            map_config = _get_tiny_map_config(
+                "Tennis",
+                side=side,
+                x1=x1,
+                v_p=3.0,
+                contact_y=12.9,
+                t_b=0.2,
+                c=0.5,
+            )
+            # Prepare outputs.
+            contact_xy = (
+                racket_sports_01_shot_probability_utils.compute_contact_point(
+                    (x1, 3.2), side, 12.9, court
+                )
+            )
+            expected = (
+                racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+                    contact_xy,
+                    (0.5, 1.0),
+                    25.0,
+                    0.2,
+                    3.0,
+                    court,
+                    3,
+                    4,
+                    1100,
+                    1,
+                    t_b_s=0.2,
+                    bounce_speed_ratio=0.5,
+                )
+            )
+            # Run test.
+            _, actual = module.compute_run(map_config)
+            # Check outputs.
+            pd.testing.assert_frame_equal(actual, expected, check_exact=True)
 
 
 # #############################################################################

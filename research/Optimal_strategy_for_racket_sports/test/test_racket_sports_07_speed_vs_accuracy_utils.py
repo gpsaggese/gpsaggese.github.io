@@ -733,7 +733,10 @@ class Test_build_sweep_spec(hunitest.TestCase):
          'seed': 1,
          'n_x': 3,
          'n_y': 4,
-         'n_samples': 1100}
+         'n_samples': 1100,
+         'contact_y': None,
+         't_b': 0.0,
+         'c': 0.6}
         """
         # Run test.
         actual = self.helper(sport_name, variant, a, speed_ratio)

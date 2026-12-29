@@ -1215,6 +1215,35 @@ class Test_compute_contact_point(hunitest.TestCase):
 
 
 # #############################################################################
+# TestReturnParams
+# #############################################################################
+
+
+class TestReturnParams(hunitest.TestCase):
+    """
+    Test `racket_sports_01_shot_probability_utils.ReturnParams`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the values that must fail.
+        """
+        # Prepare inputs.
+        bad_inputs = [
+            ((-1.0, 0.0, 0.6), "past the net"),
+            ((None, -0.1, 0.6), "t_b_s must be non-negative"),
+            ((12.9, 0.5, 0.0), "must go on"),
+            ((12.9, 0.5, 1.1), "does not add speed"),
+        ]
+        # Run test and check outputs.
+        for args, expected in bad_inputs:
+            with self.subTest(args=args):
+                with self.assertRaises(AssertionError) as cm:
+                    racket_sports_01_shot_probability_utils.ReturnParams(*args)
+                self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
 # Test_compute_winner_probability
 # #############################################################################
 
@@ -1642,8 +1671,8 @@ class Test_compute_winner_probability(hunitest.TestCase):
 
     def test10(self) -> None:
         """
-        Test that a serve on player 1's half or a bad generator raises a clear
-        error.
+        Test that a hit from player 1's half, a bad generator, or a bad bounce
+        raises a clear error.
         """
         # Prepare inputs.
         # The other inputs are checked by the building blocks and tested
@@ -1651,7 +1680,7 @@ class Test_compute_winner_probability(hunitest.TestCase):
         court = racket_params.TENNIS.court
         # The arguments in the order of the signature, passed positionally.
         good = {
-            "serve_xy": (-2.1, 3.2),
+            "hitter_xy": (-2.1, 3.2),
             "target_xy": (2.1, -10.4),
             "std_xy": (0.5, 1.0),
             "ball_speed_mps": 25.0,
@@ -1661,10 +1690,18 @@ class Test_compute_winner_probability(hunitest.TestCase):
             "n_samples": 100,
             "rng": np.random.default_rng(1),
         }
+        nan = float("nan")
         bad_inputs = [
-            ("serve_xy", (-2.1, -1.0), "must land on player 2's half"),
-            ("serve_xy", (-2.1, 0.0), "must land on player 2's half"),
+            ("hitter_xy", (-2.1, -1.0), "must hit from their side of the net"),
+            ("hitter_xy", (-2.1, 0.0), "must hit from their side of the net"),
+            ("hitter_xy", (nan, nan), "must be finite"),
             ("rng", 1, "rng must be a numpy random Generator"),
+        ]
+        bad_bounces = [
+            ({"t_b_s": -0.1}, "t_b_s must be non-negative"),
+            ({"t_b_s": nan}, "t_b_s=nan must be finite"),
+            ({"t_b_s": 0.5, "bounce_speed_ratio": 0.0}, "must go on"),
+            ({"t_b_s": 0.5, "bounce_speed_ratio": 1.1}, "does not add speed"),
         ]
         # Run test and check outputs.
         for name, bad_value, expected in bad_inputs:
@@ -1675,6 +1712,76 @@ class Test_compute_winner_probability(hunitest.TestCase):
                         *kwargs.values()
                     )
                 self.assertIn(expected, str(cm.exception))
+        for bad_bounce, expected in bad_bounces:
+            with self.subTest(bad_bounce=bad_bounce):
+                with self.assertRaises(AssertionError) as cm:
+                    racket_sports_01_shot_probability_utils.compute_winner_probability(
+                        *good.values(), **bad_bounce
+                    )
+                self.assertIn(expected, str(cm.exception))
+
+    def test11(self) -> None:
+        """
+        Test the time after the bounce, against the meeting time of each sample.
+
+        A return hit at `(-3.74, 12.9)` toward the center of the half, with
+        player 1 at 3 m/s: some samples are reached before the ball lands, more
+        of them after the bounce, and not all of them.
+        """
+        # Prepare inputs.
+        hitter_xy = (-3.74, 12.9)
+        target_xy = (0.0, -5.9425)
+        std_xy = (0.5, 1.0)
+        ball_speed_mps = 25.0
+        reaction_time_s = 0.2
+        move_speed_mps = 3.0
+        court = racket_params.TENNIS.court
+        n_samples = 2000
+        ratio = 0.6
+        module = racket_sports_01_shot_probability_utils
+        # Prepare outputs.
+        x, y = module.sample_landings(
+            target_xy, std_xy, n_samples, np.random.default_rng(1)
+        )
+        flight_time_s = module.compute_flight_time(
+            hitter_xy, x, y, ball_speed_mps
+        )
+        meeting_time_s = module.compute_meeting_time(
+            module.get_player1_xy(court),
+            hitter_xy,
+            x,
+            y,
+            flight_time_s,
+            reaction_time_s,
+            move_speed_mps,
+            ratio * ball_speed_mps,
+        )
+        is_in = module.get_striker_half_region(court).contains(x, y)
+        # Run test.
+        p_reacheds = []
+        for t_b_s in (0.0, 0.1, 0.2):
+            actual = module.compute_winner_probability(
+                hitter_xy,
+                target_xy,
+                std_xy,
+                ball_speed_mps,
+                reaction_time_s,
+                move_speed_mps,
+                court,
+                n_samples,
+                np.random.default_rng(1),
+                t_b_s=t_b_s,
+                bounce_speed_ratio=ratio,
+            )
+            # Check outputs.
+            is_reached = meeting_time_s <= t_b_s
+            self.assertEqual(actual["p_reached"], is_reached.mean())
+            self.assertEqual(actual["p_winner"], (is_in & ~is_reached).mean())
+            self.assertEqual(actual["p_in"], is_in.mean())
+            p_reacheds.append(actual["p_reached"])
+        self.assertLess(p_reacheds[0], p_reacheds[1])
+        self.assertLess(p_reacheds[1], p_reacheds[2])
+        self.assertLess(p_reacheds[2], 1.0)
 
 
 # #############################################################################
@@ -2246,23 +2353,28 @@ class Test_plot_winner_heatmap(hunitest.TestCase):
     Test `racket_sports_01_shot_probability_utils.plot_winner_heatmap()`.
     """
 
-    def helper(self, heatmap: pd.DataFrame) -> Dict[str, Any]:
+    def helper(
+        self,
+        heatmap: pd.DataFrame,
+        *,
+        hitter_xy: Tuple[float, float] = (-2.1, 3.2),
+    ) -> Dict[str, Any]:
         """
-        Draw `heatmap` on new axes, with the serve at `(-2.1, 3.2)`, and get
-        what it drew.
+        Draw `heatmap` on new axes, and get what it drew.
 
         :param heatmap: heatmap to draw
+        :param hitter_xy: where player 2 hits from
         :return: the drawn artists:
             - "mesh": the map of `P(winner)`
             - "outline": the outline of the best region
             - "star": the marker of the best target
             - "markers": the label and the position of each labeled marker
+            - "limits": the limits of the axes, `x` then `y`
         """
         court = racket_params.TENNIS.court
-        serve_xy = (-2.1, 3.2)
         ax: Axes = plt.subplots()[1]
         racket_sports_01_shot_probability_utils.plot_winner_heatmap(
-            ax, heatmap, court, serve_xy
+            ax, heatmap, court, hitter_xy
         )
         meshes = [
             c for c in ax.collections if isinstance(c, mcollections.QuadMesh)
@@ -2283,6 +2395,7 @@ class Test_plot_winner_heatmap(hunitest.TestCase):
             "outline": outlines[0],
             "star": stars[0],
             "markers": markers,
+            "limits": np.round([ax.get_xlim(), ax.get_ylim()], 6).tolist(),
         }
         plt.close("all")
         return artists
@@ -2445,6 +2558,31 @@ class Test_plot_winner_heatmap(hunitest.TestCase):
             f"outline={outline_colors} star={star_color} star_edge={star_edge}"
         )
         self.assert_equal(actual, expected)
+
+    def test8(self) -> None:
+        """
+        Test that the axes grow only for a player 2 outside the drawing, so that
+        their marker is never cut.
+        """
+        # Prepare inputs.
+        heatmap = _make_ramp_heatmap()
+        # The corner of the court, a point 1 m behind the baseline, and the same
+        # after a wide serve on each side.
+        hitters = [(-4.115, 11.885), (-3.7, 12.9), (-7.5, 12.9), (7.5, 12.9)]
+        # Prepare outputs.
+        expected = [
+            [[-5.115, 5.115], [-12.885, 12.885]],
+            [[-5.115, 5.115], [-12.885, 13.4]],
+            [[-8.0, 5.115], [-12.885, 13.4]],
+            [[-5.115, 8.0], [-12.885, 13.4]],
+        ]
+        # Run test.
+        actual = [
+            self.helper(heatmap, hitter_xy=hitter_xy)["limits"]
+            for hitter_xy in hitters
+        ]
+        # Check outputs.
+        self.assertEqual(actual, expected)
 
 
 # #############################################################################
@@ -3273,6 +3411,46 @@ class Test_build_settings_string(hunitest.TestCase):
         )
         for name, value in values.items():
             self.assertEqual(float(parsed[name]), value, name)
+
+    def test3(self) -> None:
+        """
+        Test how the return is hit and played: the last 3 names are left out
+        only if both are those of the only model before #1251.
+        """
+        # Prepare inputs.
+        inputs = [
+            {},
+            {"contact_y_m": 12.9},
+            {"contact_y_m": 12.9, "t_b_s": 0.79},
+            {"t_b_s": 0.79, "bounce_speed_ratio": 0.5},
+        ]
+        # Prepare outputs.
+        expected = [
+            "n_samples=5000",
+            "n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6",
+            "n_samples=5000 contact_y=12.9 t_b=0.79 c=0.6",
+            "n_samples=5000 contact_y=none t_b=0.79 c=0.5",
+        ]
+        # Run test.
+        settings = [
+            racket_sports_01_shot_probability_utils.build_settings_string(
+                "Tennis",
+                "deuce",
+                (-2.1, 3.2),
+                (0.5, 1.0),
+                25.0,
+                0.2,
+                3.0,
+                1,
+                (10, 15),
+                5000,
+                **kwargs,
+            )
+            for kwargs in inputs
+        ]
+        # Check outputs.
+        actual = [text[text.index("n_samples") :] for text in settings]
+        self.assertEqual(actual, expected)
 
 
 # #############################################################################

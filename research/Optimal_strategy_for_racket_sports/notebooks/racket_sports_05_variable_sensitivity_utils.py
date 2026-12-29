@@ -19,7 +19,7 @@ import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_05_va
 import dataclasses
 import logging
 import os
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import helpers.hdbg as hdbg
 import helpers.hnotebook as hnotebo
@@ -165,6 +165,15 @@ class MapConfig:
     n_x: int
     n_y: int
     n_samples: int
+    # Distance of player 2's contact point from the net in meters, on the line
+    # of the serve; `None` if they hit from where the serve lands.
+    contact_y: Optional[float]
+    # How long after the landing player 1 can still meet the ball, in seconds;
+    # 0 if the point ends at the first bounce.
+    t_b: float
+    # Speed of the ball after the bounce over the one before; no effect with
+    # `t_b = 0`.
+    c: float
 
     def __post_init__(self) -> None:
         """
@@ -175,6 +184,8 @@ class MapConfig:
 
 
 _MAP_SETTINGS = tuple(field.name for field in dataclasses.fields(MapConfig))
+# The settings that a settings string from before #1251 does not have.
+_RETURN_SETTINGS = ("contact_y", "t_b", "c")
 
 
 def get_default_map_config(
@@ -198,6 +209,7 @@ def get_default_map_config(
     )
     n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE[sport_name]
     player = racket_params.DEFAULT_PLAYER
+    return_params = rosfrsnrs0spu.get_return_params(sport_name)
     map_config = MapConfig(
         sport=sport_name,
         side=defaults.side,
@@ -212,6 +224,9 @@ def get_default_map_config(
         n_x=n_x,
         n_y=n_y,
         n_samples=n_samples,
+        contact_y=return_params.contact_y_m,
+        t_b=return_params.t_b_s,
+        c=return_params.bounce_speed_ratio,
     )
     return map_config
 
@@ -257,6 +272,9 @@ def settings_to_string(map_config: MapConfig) -> str:
         map_config.seed,
         (map_config.n_x, map_config.n_y),
         map_config.n_samples,
+        contact_y_m=map_config.contact_y,
+        t_b_s=map_config.t_b,
+        bounce_speed_ratio=map_config.c,
     )
     return text
 
@@ -265,13 +283,33 @@ def parse_settings_string(text: str) -> MapConfig:
     """
     Parse a settings string of Cell 2.1 back into settings.
 
-    :param text: e.g., "sport=Tennis side=deuce x1=-2.1 ... n_samples=5000"
+    A string with none of `contact_y`, `t_b`, and `c` is a map of the only model
+    before #1251: player 2 hits from where the serve lands, and the point ends
+    at the first bounce, so `c` has no effect.
+
+    :param text: e.g., "sport=Tennis side=deuce x1=-2.1 ... c=0.6"
     :return: the settings, the inverse of `settings_to_string()`
     """
     _LOG.debug(hprint.to_str("text"))
     settings: Dict[str, Any] = dict(item.split("=", 1) for item in text.split())
+    if not set(_RETURN_SETTINGS) & settings.keys():
+        settings["contact_y"] = "none"
+        settings["t_b"] = 0.0
+        settings["c"] = rosfrsnrs0spu.DEFAULT_BOUNCE_SPEED_RATIO
     hdbg.dassert_set_eq(settings.keys(), _MAP_SETTINGS, "Unexpected settings")
-    for name in ("x1", "y1", "std_x2", "std_y2", "ball_speed", "t_r", "v_p"):
+    is_landing = settings["contact_y"] == "none"
+    settings["contact_y"] = None if is_landing else float(settings["contact_y"])
+    for name in (
+        "x1",
+        "y1",
+        "std_x2",
+        "std_y2",
+        "ball_speed",
+        "t_r",
+        "v_p",
+        "t_b",
+        "c",
+    ):
         settings[name] = float(settings[name])
     for name in ("seed", "n_x", "n_y", "n_samples"):
         settings[name] = int(settings[name])
@@ -287,6 +325,22 @@ def parse_settings_string(text: str) -> MapConfig:
 # #############################################################################
 
 
+def _get_hitter_xy(map_config: MapConfig) -> Tuple[float, float]:
+    """
+    Find where player 2 hits the return of a map.
+
+    :param map_config: settings, e.g., from `get_default_map_config()`
+    :return: the contact point of `compute_contact_point()`
+    """
+    hitter_xy: Tuple[float, float] = rosfrsnrs0spu.compute_contact_point(
+        (map_config.x1, map_config.y1),
+        map_config.side,
+        map_config.contact_y,
+        _SPORTS[map_config.sport].court,
+    )
+    return hitter_xy
+
+
 def _compute_map(map_config: MapConfig) -> pd.DataFrame:
     """
     Compute the winner heatmap of one set of settings.
@@ -296,7 +350,7 @@ def _compute_map(map_config: MapConfig) -> pd.DataFrame:
     """
     _LOG.debug(hprint.to_str("map_config"))
     heatmap = rosfrsnrs0spu.compute_winner_heatmap(
-        (map_config.x1, map_config.y1),
+        _get_hitter_xy(map_config),
         (map_config.std_x2, map_config.std_y2),
         map_config.ball_speed,
         map_config.t_r,
@@ -306,6 +360,8 @@ def _compute_map(map_config: MapConfig) -> pd.DataFrame:
         map_config.n_y,
         map_config.n_samples,
         map_config.seed,
+        t_b_s=map_config.t_b,
+        bounce_speed_ratio=map_config.c,
     )
     return heatmap
 
@@ -633,7 +689,7 @@ def plot_montage(
         court = _SPORTS[map_config.sport].court
         summary, heatmap = compute_run(map_config)
         rosfrsnrs0spu.plot_winner_heatmap(
-            ax, heatmap, court, (map_config.x1, map_config.y1)
+            ax, heatmap, court, _get_hitter_xy(map_config)
         )
         ax.get_legend().remove()
         ax.set_ylim(-court.length_m / 2 - 1, 1.0)

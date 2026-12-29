@@ -9,7 +9,7 @@ import research.Optimal_strategy_for_racket_sports.test.test_racket_sports_06_rl
 import logging
 import pprint
 import warnings
-from typing import Tuple
+from typing import Optional, Tuple
 
 import pytest
 
@@ -18,6 +18,7 @@ import pytest
 pytest.importorskip("gymnasium")
 
 import gymnasium.utils.env_checker  # noqa: E402
+import gymnasium.utils.seeding  # noqa: E402
 import helpers.hunit_test as hunitest  # noqa: E402
 import matplotlib  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
@@ -40,6 +41,25 @@ matplotlib.use("Agg")
 
 # A legal tennis deuce serve, near the middle of the box.
 _SERVE_XY = (-2.0, 3.0)
+
+
+def _get_contact(
+    contact_y_m: Optional[float],
+) -> racket_sports_01_shot_probability_utils.ReturnParams:
+    """
+    Get the parameters of a return with no play after the bounce.
+
+    :param contact_y_m: distance of the contact point from the net, or `None`
+        to hit from the serve landing
+    :return: the parameters
+    """
+    return_params = racket_sports_01_shot_probability_utils.ReturnParams(
+        contact_y_m, 0.0, 0.6
+    )
+    return return_params
+
+
+_AT_LANDING = _get_contact(None)
 
 
 def _make_mixed_env() -> Tuple[racket_sports_06_rl_return_utils.ReturnEnv, int]:
@@ -111,12 +131,18 @@ class TestReturnEnv(hunitest.TestCase):
     def test1(self) -> None:
         """
         Test that the env passes `check_env()` with warnings as errors, in
-        both sports.
+        both sports, also with player 2 behind the baseline.
         """
         # Prepare inputs.
         envs = [
-            racket_sports_06_rl_return_utils.build_env(racket_params.TENNIS),
-            racket_sports_06_rl_return_utils.build_env(racket_params.PICKLEBALL),
+            racket_sports_06_rl_return_utils.build_env(
+                sport, return_params=return_params
+            )
+            for sport, contact_y_m in (
+                (racket_params.TENNIS, 12.9),
+                (racket_params.PICKLEBALL, 7.6),
+            )
+            for return_params in (_AT_LANDING, _get_contact(contact_y_m))
         ]
         # Run test and check outputs.
         for env in envs:
@@ -212,7 +238,9 @@ class TestReturnEnv(hunitest.TestCase):
         at the center of the baseline, player 2 and the serve at `serve_xy`.
         """
         # Prepare inputs.
-        env = racket_sports_06_rl_return_utils.build_env(racket_params.TENNIS)
+        env = racket_sports_06_rl_return_utils.build_env(
+            racket_params.TENNIS, return_params=_AT_LANDING
+        )
         # Prepare outputs.
         expected = str(([0.0, -11.885, -2.0, 3.0, -2.0, 3.0], {}))
         # Run test.
@@ -221,6 +249,148 @@ class TestReturnEnv(hunitest.TestCase):
         # Round away the float32 digits, e.g., -11.885 is -11.88500023.
         actual = str(([round(float(value), 6) for value in obs], info))
         self.assert_equal(actual, expected)
+
+    def test6(self) -> None:
+        """
+        Test the observation of a wide short serve that player 2 hits from behind
+        the baseline, outside the court on both axes.
+        """
+        # Prepare inputs.
+        env = racket_sports_06_rl_return_utils.build_env(
+            racket_params.TENNIS, return_params=_get_contact(12.9)
+        )
+        serve_xy = (-3.8, 1.7)
+        # Prepare outputs.
+        contact_xy = (
+            racket_sports_01_shot_probability_utils.compute_contact_point(
+                serve_xy, "deuce", 12.9, racket_params.TENNIS.court
+            )
+        )
+        self.assertLess(contact_xy[0], -7.0)
+        expected = [0.0, -11.885, *contact_xy, *serve_xy]
+        # Run test.
+        obs, _ = env.reset(seed=0, options={"serve_xy": serve_xy})
+        # Check outputs.
+        np.testing.assert_allclose(obs, expected, rtol=1e-6)
+        self.assertTrue(env.observation_space.contains(obs))
+
+    def test7(self) -> None:
+        """
+        Test the bounds of the observation: exactly the court if player 2 hits
+        from the serve landing, and up to the contact points otherwise.
+        """
+        # Prepare outputs.
+        # The extreme contact point follows the serve to the outer corner nearest
+        # to the net. The server is at `(0.5, -L/2 - 0.3)`, so its `x` is
+        # `0.5 + (x1 - 0.5) * (contact_y + L/2 + 0.3) / (y1 + L/2 + 0.3)`.
+        x_tennis = 0.5 - 4.615 * (12.9 + 12.185) / (0.0 + 12.185)
+        x_pickleball = 0.5 - 3.55 * (7.6 + 7.005) / (2.13 + 7.005)
+        expected = {
+            ("Tennis", None): ([-4.115, -11.885] * 3, [4.115, 11.885] * 3),
+            ("Tennis", 12.9): (
+                [-4.115, -11.885, x_tennis, -11.885, -4.115, -11.885],
+                [4.115, 11.885, 4.115, 12.9, 4.115, 11.885],
+            ),
+            ("Pickleball", None): ([-3.05, -6.705] * 3, [3.05, 6.705] * 3),
+            ("Pickleball", 7.6): (
+                [-3.05, -6.705, x_pickleball, -6.705, -3.05, -6.705],
+                [3.05, 6.705, 3.05, 7.6, 3.05, 6.705],
+            ),
+        }
+        sports = {
+            sport.name: sport
+            for sport in (racket_params.TENNIS, racket_params.PICKLEBALL)
+        }
+        for (sport_name, contact_y_m), (low, high) in expected.items():
+            with self.subTest(sport=sport_name, contact_y_m=contact_y_m):
+                # Run test.
+                env = racket_sports_06_rl_return_utils.build_env(
+                    sports[sport_name], return_params=_get_contact(contact_y_m)
+                )
+                space = env.observation_space
+                # Check outputs.
+                if contact_y_m is None:
+                    # The same bits as before #1251: PPO depends on them.
+                    np.testing.assert_array_equal(
+                        space.low, np.array(low, dtype=np.float32)
+                    )
+                    np.testing.assert_array_equal(
+                        space.high, np.array(high, dtype=np.float32)
+                    )
+                np.testing.assert_allclose(space.low, low, atol=1e-5)
+                np.testing.assert_allclose(space.high, high, atol=1e-5)
+                # The corners and random serves are inside.
+                box = env.serve_box
+                corners = [
+                    (x1, y1)
+                    for x1 in (box.x_min, box.x_max)
+                    for y1 in (box.y_min + 1e-6, box.y_max)
+                ]
+                for serve_xy in corners:
+                    obs, _ = env.reset(options={"serve_xy": serve_xy})
+                    self.assertTrue(space.contains(obs), serve_xy)
+                for seed in range(200):
+                    obs, _ = env.reset(seed=seed)
+                    self.assertTrue(space.contains(obs), seed)
+
+    def test8(self) -> None:
+        """
+        Test that a step is `compute_winner_probability()` on the same serve,
+        target, and draws, with a contact point and the second bounce.
+        """
+        # Prepare inputs.
+        module = racket_sports_01_shot_probability_utils
+        court = racket_params.TENNIS.court
+        std_xy = (2.0, 2.0)
+        return_params = module.ReturnParams(12.9, 0.3, 0.6)
+        env = racket_sports_06_rl_return_utils.build_env(
+            racket_params.TENNIS,
+            std_xy=std_xy,
+            move_speed_mps=3.0,
+            return_params=return_params,
+        )
+        contact_xy = module.compute_contact_point(
+            _SERVE_XY, "deuce", 12.9, court
+        )
+        # Run test.
+        counts = {"winner": 0, "reached": 0, "only_after_bounce": 0}
+        n_points = 600
+        for seed in range(n_points):
+            action = seed % len(env.targets)
+            env.reset(seed=seed, options={"serve_xy": _SERVE_XY})
+            _, reward, _, _, info = env.step(action)
+            # Prepare outputs: a fixed serve draws nothing, so the generator of
+            # a reset with this seed starts at the return.
+            results = [
+                module.compute_winner_probability(
+                    contact_xy,
+                    info["target_xy"],
+                    std_xy,
+                    25.0,
+                    0.2,
+                    3.0,
+                    court,
+                    1,
+                    gymnasium.utils.seeding.np_random(seed)[0],
+                    t_b_s=t_b_s,
+                    bounce_speed_ratio=0.6,
+                )
+                for t_b_s in (0.3, 0.0)
+            ]
+            # Check outputs.
+            actual = (reward, float(info["is_in"]), float(info["is_reached"]))
+            expected = tuple(
+                results[0][name] for name in ("p_winner", "p_in", "p_reached")
+            )
+            self.assertEqual(actual, expected, seed)
+            counts["winner"] += int(reward)
+            counts["reached"] += int(info["is_reached"])
+            counts["only_after_bounce"] += int(
+                info["is_reached"] and results[1]["p_reached"] == 0
+            )
+        # Every kind of point occurs, so the check has something to compare.
+        self.assertGreater(min(counts.values()), 50, counts)
+        self.assertLess(counts["reached"], n_points)
 
 
 # #############################################################################
@@ -356,6 +526,41 @@ class Test_compute_m2_heatmap(hunitest.TestCase):
         )
         # Check outputs.
         pd.testing.assert_frame_equal(actual, expected)
+
+    def test2(self) -> None:
+        """
+        Test that the map has the contact point and the second bounce of the env.
+        """
+        # Prepare inputs.
+        module = racket_sports_01_shot_probability_utils
+        court = racket_params.PICKLEBALL.court
+        env = racket_sports_06_rl_return_utils.build_env(
+            racket_params.PICKLEBALL,
+            move_speed_mps=3.0,
+            return_params=module.ReturnParams(7.6, 0.2, 0.5),
+        )
+        serve_xy = (-1.5, 4.4)
+        # Prepare outputs.
+        expected = module.compute_winner_heatmap(
+            module.compute_contact_point(serve_xy, "deuce", 7.6, court),
+            (0.5, 1.0),
+            12.0,
+            0.2,
+            3.0,
+            court,
+            9,
+            10,
+            1100,
+            2,
+            t_b_s=0.2,
+            bounce_speed_ratio=0.5,
+        )
+        # Run test.
+        actual = racket_sports_06_rl_return_utils.compute_m2_heatmap(
+            env, serve_xy, 1100, 2
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, expected, check_exact=True)
 
 
 # #############################################################################
