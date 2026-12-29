@@ -143,7 +143,8 @@ _ = utils.plot_speed_factors([0.5, 1.0])
 # **Description**
 # - The ball speed goes from $v_0 / 2$ to $2 v_0$: 12.5 to 50 m/s in tennis, 6 to
 #   24 m/s in pickleball
-# - The other settings are the defaults of notebook 05
+# - The other settings are the defaults of notebook 05: in the model `pong`, player 1
+#   runs at 3 m/s and player 2 hits from behind the baseline
 #   - The model keeps `std_x2`, `std_y2`, and `ball_speed` as 3 independent inputs:
 #     the builder only sets the 2 spreads from the ball speed, map by map
 # - Every map of a sweep uses the same seed, so a change between 2 speeds comes from
@@ -284,7 +285,7 @@ _ = utils.plot_best_speeds(best_speeds)
 #   - Direction: $a_x = a_y$, a width as sensitive as the depth
 #   - Spread at $v_0$: halved to $(0.25, 0.5)$ m and doubled to $(1.0, 2.0)$ m
 #   - `v_p`: 1.9 m/s, the top of the split-step speeds in the paper's references,
-#     and 3.0 m/s, an assumption
+#     and 1.5 m/s, an assumption, the speed of the model of the paper
 #   - Serve: the deep serve at the T, which helped player 1 most in notebook 05
 #   - Seed: 2, at `a = 1` only, to see the sampling noise
 # - The best speed is robust to a variant if its band shares at least one speed
@@ -412,7 +413,7 @@ for shape in utils.SPREAD_SHAPES:
 #   ones of Part 2
 # - The robustness of $a^*$ changes one value of the linear base at a time, up to
 #   `a = 1`, in the full run only
-#   - The spread at $v_0$ halved and doubled, and `v_p` = 1.9 and 3.0 m/s
+#   - The spread at $v_0$ halved and doubled, and `v_p` = 1.5 and 1.9 m/s
 # - The full run has 8,576 maps for the sweeps; the reduced run has 140, the 4
 #   shapes on 5 ball speeds in steps of 0.25 of `a`
 
@@ -557,8 +558,9 @@ display(thresholds[columns])
 
 # %% [markdown]
 # **Description**
-# - The base, then the spread at $v_0$ halved and doubled, and `v_p` = 1.9 and 3.0
+# - The base, then the spread at $v_0$ halved and doubled, and `v_p` = 1.5 and 1.9
 #   m/s, each on the grid up to `a = 1`
+#   - The speed of the model, 3 m/s in `pong`, is the base itself
 #   - Only the full run has the variants
 # - Tennis uses the bound of the cells here, for the base too, so that the rows
 #   compare
@@ -660,9 +662,12 @@ display(
 # %% [markdown]
 # ## Cell 6.2: Save the Data of the Paper's Figure
 #
-# - The full runs write a small CSV file next to the paper's figures
+# - The full run of the model of the paper, `serve_landing`, writes a small CSV file
+#   next to the paper's figures
 #   - `figures/make_figures.py` of the paper draws the figure of Section VII-B from
 #     it
+#   - Any other model writes it in the directory of the environment variable
+#     `RACKET_OUTPUT_DIR`, and stops in Cell 0.1 if it is not set
 # - The reduced runs write nothing, so they never change the paper's data
 
 # %%

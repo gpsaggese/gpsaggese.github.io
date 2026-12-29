@@ -11,6 +11,10 @@ and tries to reach each landing point before the ball lands, after a reaction
 time. The return is a winner if it lands in and player 1 does not reach it,
 estimated by Monte Carlo as one event.
 
+`racket_config.yaml` says where player 2 hits the return, and whether player 1 can
+also meet the ball after its bounce (#1251). By default player 2 hits from behind
+the baseline, and the point ends at the first bounce.
+
 Import as:
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
@@ -283,16 +287,17 @@ def compute_flight_time(
     Compute the flight time of the return to each landing point.
 
     The ball goes in a straight line, at a constant speed, from player 2 at
-    `hitter_xy = (x1, y1)` to each landing point `(X, Y)`:
+    `hitter_xy` to each landing point `(X, Y)`:
     ```
-    T = distance((x1, y1), (X, Y)) / ball_speed
+    T = distance(hitter_xy, (X, Y)) / ball_speed
     ```
     The time uses the actual landing point, not the aim point `(x2, y2)`:
     the aim point is a latent variable, while the landing point is where the
     ball goes (GP on #690). The model is 2D: no arc, no bounce, no slowdown.
 
-    :param hitter_xy: where player 2 hits the return, the serve landing point
-        `(x1, y1)` in meters, e.g., `(-2.0, 4.8)`
+    :param hitter_xy: where player 2 hits the return, in meters, e.g., the point
+        behind the baseline of `compute_contact_point()`, or the serve landing
+        point `(-2.0, 4.8)`
     :param x: landing `x` of each sample in meters, e.g., from
         `sample_landings()`; any shape
     :param y: landing `y` of each sample in meters, same shape as `x`

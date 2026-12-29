@@ -261,8 +261,8 @@ def settings_to_string(map_config: MapConfig) -> str:
 
     :param map_config: settings, e.g., from `get_default_map_config()`
     :return: e.g., "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5
-        std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
-        n_samples=5000"
+        std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15
+        n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"
     """
     _LOG.debug(hprint.to_str("map_config"))
     text: str = rosfrsnrs0spu.build_settings_string(

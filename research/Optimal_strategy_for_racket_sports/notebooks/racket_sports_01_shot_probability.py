@@ -229,13 +229,15 @@ _ = utils.cell1_1_plot_shot_widget(SPORT)
 # **Description**
 # - Inputs
 #   - `side`: deuce or ad, the side player 1 serves from, as in Cell 1.1
-#   - `x1`, `y1`: where the serve lands; player 2 returns from there
+#   - `x1`, `y1`: where the serve lands; player 2 hits the return behind their
+#     baseline, on the line of the serve
 #   - `std_x2`, `std_y2`: spread $\sigma_x$, $\sigma_y$ of the return, sideways and
 #     in depth, in meters
 #   - `ball_speed`: speed of the return along the ground, in m/s, from 5 m/s up to
 #     the sport's fastest ball
 #   - `t_r`: reaction time of player 1, in seconds
-#   - `v_p`: running speed of player 1, in m/s; 0 means that player 1 does not move
+#   - `v_p`: running speed of player 1, in m/s, 3 by default; 0 means that player 1
+#     does not move
 #   - `seed`: random seed of the Monte Carlo landing points
 #
 # - Panels
@@ -264,8 +266,8 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - Player 1 reaches a landing point if they can run there before the ball lands:
 #   $$d \le v_p \cdot \max(0, T - t_r)$$
 #   - $d$ is the distance from player 1 to the landing point
-#   - $T$ is the flight time: the distance from $(x_1, y_1)$ to the landing point,
-#     divided by `ball_speed`
+#   - $T$ is the flight time: the distance from where player 2 hits the return to
+#     the landing point, divided by `ball_speed`
 # - The best region holds every cell within 2 standard errors of the highest
 #   $P(winner)$, and the star is the cell of the region closest to its middle
 #   - Many cells can tie: if every landing point is a winner, $P(winner) = 1$ and
@@ -275,9 +277,12 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 #   explain it; they are not multiplied
 # - All cells use the same random draws, so two cells differ because of where they
 #   aim, not because of sampling noise
-# - The settings string lists every control, then the grid size and the samples
-#   per target: copy it from the line under the figure into the Gdoc, next to
-#   the figure, and set the controls to it to get the same numbers
+# - The settings string lists every control, then the grid size, the samples per
+#   target, and how the return is hit and played, which have no control: `contact_y`
+#   is the distance of player 2 from the net, and `t_b` and `c` are the time and the
+#   speed after the bounce
+# - Copy it from the line under the figure into the Gdoc, next to the figure, and set
+#   the controls to it to get the same numbers
 
 # %% [markdown]
 # **What we see**
@@ -321,7 +326,9 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 #     line under the figure
 #   - Checks the serve with `check_serve()`; for a fault, draws it with
 #     `_draw_fault()` and stops there: no map
-#   - Otherwise computes the map with `compute_winner_heatmap()`, which calls
+#   - Otherwise finds where player 2 hits with `compute_contact_point()`, from the
+#     values of `get_return_params()`
+#   - Then computes the map with `compute_winner_heatmap()`, which calls
 #     `compute_winner_probability()` for each cell center of
 #     `racket_scoring.make_target_grid()`, with the same seed for every cell
 #   - For each target, `compute_winner_probability()` draws the landing points
@@ -343,9 +350,14 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - $t_r$ and $v_p$ are constant
 #   - Player 1 reacts for $t_r$, then runs in a straight line at the speed $v_p$,
 #     with no acceleration
+# - Player 2 hits the return on the line of the serve, about 1 m behind their
+#   baseline (`contact_y_m` in `racket_config.yaml`), whatever the serve
+#   - The serve goes straight on after its bounce, and always gets there
+#   - The line starts where the server stands, 0.5 m from the center line
 # - Player 1 must reach the landing point by the time the ball lands
-#   - The bounce is ignored as a 3D effect: in a real rally player 1 can also play
-#     the ball after the bounce, which gives them more time
+#   - In a real rally player 1 can also play the ball after the bounce, which gives
+#     them more time: `second_bounce` in `racket_config.yaml` turns it on, and
+#     notebook 09 shows what it changes
 #   - The ball flies in a straight line at the constant `ball_speed`: no arc, no
 #     slowdown
 # - The spread of the return does not depend on the ball speed
@@ -357,3 +369,5 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - Sideways and depth errors are independent, as in Part 1
 # - The map is a grid of 10 x 15 cells for tennis and 9 x 10 for pickleball, with
 #   5000 landing points per cell
+# - These are the settings of the model `pong`, the default. In `serve_landing`, the
+#   model of the paper, player 2 hits from where the serve lands and `v_p` is 1.5 m/s

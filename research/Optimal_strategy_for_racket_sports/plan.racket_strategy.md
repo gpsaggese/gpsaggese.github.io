@@ -190,6 +190,8 @@
     stays at the center of the baseline, `(0, -L/2)`
   - Player 2 stands at the serve landing point (`x1`, `y1`) and aims at
     (`x2`, `y2`); the return lands with the same 2D Gaussian as Milestone 1
+    - Changed in #1251: by default player 2 hits from behind the baseline, on the
+      line of the serve
   - Flight time: for each sampled landing point $(X, Y)$, $T_f$ is the distance
     from (`x1`, `y1`) to $(X, Y)$ divided by the ball speed (a widget)
     - Why: the aim point is a latent variable, while the landing point is where
@@ -202,6 +204,8 @@
     probabilities (GP on #690)
   - Defaults: ball speed 25 m/s for tennis and 12 m/s for pickleball,
     $t_r = 0.2$ s, $v_p = 1.5$ m/s, each with a slider
+    - Changed in #1251: $v_p = 3$ m/s by default, a running speed chosen by GP, an
+      assumption
   - A heatmap of the winner probability over every target (`x2`, `y2`) on player
     1's half, with the best target marked, for tennis and pickleball
   - Code: new functions in
@@ -224,7 +228,9 @@
     - **Settings string**: the comments panel and a copyable line under the
       figure list every setting, e.g., `sport=Tennis side=deuce x1=-2.1 y1=3.2
       std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
-      n_samples=5000`, so a result in the Gdoc can be reproduced exactly
+      n_samples=5000`, so a result in the Gdoc can be reproduced exactly; since
+      #1251 it ends with `contact_y`, `t_b`, and `c`, where player 2 hits and the
+      play after the bounce
       ([GP on #694](https://github.com/gpsaggese/gpsaggese.github.io/issues/694#issuecomment-6336301932))
     - **Bounce ignored**: player 1 must reach the landing point by the time the
       ball lands; the bounce is a 3D effect, and the 2D approximation is good
@@ -295,6 +301,8 @@
       ignore the bounce, since it is a 3D effect
     - The reach rule lives only in `compute_is_reached()`, so a change stays
       there
+    - Since #1251 the config has a switch, `second_bounce`, off by default: player 1
+      can then also meet the ball after its bounce, with `compute_meeting_time()`
 
 * Long-Term Goal
 - From
@@ -434,7 +442,8 @@
   - [-] [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235):
         sensitivity study of the bounce: whether "aim for the middle" survives if
         player 1 can play the return after its bounce, and if player 2 hits it
-        from near the baseline; notebook 09, the default model does not change
+        from near the baseline; notebook 09, which starts from the model before
+        #1251
     - Decision (2026-12-23): "the middle" is the 2 grid cells that touch the
       center of the half, reported next to the exact center and to the best
       target on the center line at any depth
@@ -443,7 +452,18 @@
       of a fixed time is the sensitivity analysis
     - Open, for GP, listed in the issue: whether the bounce goes into the model, the
       default `v_p`, whether player 2 hits from behind the bounce of the serve, and
-      whether the paper (#1058) holds the "aim for the middle" claim
+      whether the paper (#1058) holds the "aim for the middle" claim; the first 3
+      are decided in #1251
+  - [-] [#1251](https://github.com/gpsaggese/gpsaggese.github.io/issues/1251):
+        make the "pong model" the default: player 2 hits the return from behind the
+        baseline, on the line of the serve, and player 1 runs at 3 m/s
+    - Decision (2026-12-24): GP chose 3 m/s as a running speed; it has no source, so
+      it is an assumption
+    - The model before is `serve_landing` in `racket_config.yaml`, the one of the
+      paper; `RACKET_MODEL` chooses it
+    - The play after the bounce is a switch of the config, off by default
+    - The full runs of notebooks 05, 06, and 07 with the new default are still to do,
+      so their results and conclusions are those of `serve_landing`
   - [ ] [#786](https://github.com/gpsaggese/gpsaggese.github.io/issues/786):
         model the spread as a function of player 2's movement
   - [x] [#714](https://github.com/gpsaggese/gpsaggese.github.io/issues/714):

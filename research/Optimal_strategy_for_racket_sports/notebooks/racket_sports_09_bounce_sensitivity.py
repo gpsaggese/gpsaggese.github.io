@@ -21,7 +21,9 @@
 #   leaves out (#1235)
 #   - Player 1 can play the return after its bounce
 #   - Player 2 hits the serve after its bounce, from near the baseline
-# - It is a sensitivity study: the default model does not change
+# - It is a sensitivity study of the model before #1251, `serve_landing` in
+#   `racket_config.yaml`, called the current model or today's below
+#   - Its case `contact` at `v_p` = 3 m/s is the model `pong`, the default since then
 # - The pedagogical arc:
 #   - What is added to the model, and the check that nothing changes without it
 #   - The results at realistic values, and which addition matters more
@@ -115,7 +117,7 @@ display(checks)
 # | $c$, horizontal speed kept by the bounce | 0.6, assumption | 0.6, assumption |
 # | $h$, height of player 2's contact | 1 m, assumption | 1 m, assumption |
 # | Player 2's contact point | 1 m behind the baseline [2] | 0.9 m (3 feet) behind it [3] |
-# | $v_p$ = 1.5 m/s | the default of the model | the default of the model |
+# | $v_p$ = 1.5 m/s | the model `serve_landing` | the model `serve_landing` |
 # | $v_p$ = 3 and 5 m/s | assumptions, see below | assumptions, no source |
 #
 # - [1] [Cross (2008)](https://physicstoday.aip.org/quick-study/tennis-physics-anyone):

@@ -3,9 +3,10 @@ Utilities for the `racket_sports_09_bounce_sensitivity` notebook.
 
 A sensitivity study of the Milestone 2 model (#1235): does "aim for the middle"
 survive if player 1 can play the ball after the bounce, and if player 2 hits the
-return from near the baseline? The default model does not change: every map
-starts from the functions of `racket_sports_01_shot_probability_utils`, and the
-2 additions are off by default.
+return from near the baseline? Every map starts from the model before #1251, with
+the 2 additions off: `serve_landing` in `racket_config.yaml`, called the current
+model or today's here, whatever model runs. The contact point at 3 m/s is now the
+default model, `pong`.
 
 - Player 1 after the bounce: the ball goes on in the same direction at
   `c * v_b`, and player 1 can meet it at any point of that path, for a time
@@ -113,7 +114,7 @@ _SPORTS = {
     for sport in (racket_params.TENNIS, racket_params.PICKLEBALL)
 }
 
-# Speeds of player 1 in m/s. 1.5 is the default of the model; 3 and 5 are
+# Speeds of player 1 in m/s. 1.5 is the model before #1251; 3 and 5 are
 # assumptions, see the notebook for the peak speeds that bracket them.
 V_P_VALUES = (1.5, 3.0, 5.0)
 

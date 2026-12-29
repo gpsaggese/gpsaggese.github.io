@@ -19,6 +19,8 @@
 # - This notebook keeps the Milestone 2 model with all its variables and asks which
 #   of them change the probability of a winner, for tennis and pickleball (#694,
 #   #789)
+#   - The defaults are those of the model of `racket_config.yaml`: `pong`, where
+#     player 1 runs at 3 m/s and player 2 hits from behind the baseline
 # - The pedagogical arc:
 #   - One setting at a time, around the defaults and around a fast player 1
 #   - The corners of the settings, and the best serve for player 1
@@ -217,7 +219,7 @@ for sport_name in config.sports:
 # - Corners: 9 serves x 3 ball speeds x 3 values of `v_p`, per side and per sport
 #   - Serves: wide, body, and T, each short, mid, and deep
 #   - Ball speed: 5 m/s, the default, and the sport's fastest ball
-#   - `v_p`: 0, 1.5, and 6 m/s
+#   - `v_p`: 0, the default, and 6 m/s
 # - The score of a serve is the highest $P(winner)$ that player 2 can get after it,
 #   so the best serve for player 1 has the lowest score
 # - Each cell of the table shows the score and, below it, the mean over the half
@@ -403,9 +405,10 @@ _ = utils.plot_ratio_collapse(grid, "Pickleball")
 # %% [markdown]
 # **Description**
 # - Each map of the speed grid against the same map with $t_r = 0$
-#   - Realistic values, from the paper's references: 190 to 250 ms of simple visual
-#     reaction time, and `v_p` = 1.5 m/s within the 0.55 to 1.9 m/s around the split
-#     step
+#   - Realistic reaction times, from the paper's references: 190 to 250 ms of simple
+#     visual reaction time
+#   - The default `v_p`, 3 m/s, is an assumption, with no source: a running speed
+#     chosen by GP
 # - The table keeps the ball speeds of the widget, from 5 m/s to the fastest ball,
 #   and gives the largest change for each sport, `v_p`, and `t_r`
 #   - `best_points`, `mean_points`: the highest $P(winner)$ and the mean over the
@@ -490,8 +493,11 @@ display(sensitivity.round(3))
 # %% [markdown]
 # ## Cell 4.3: Save the Data of the Paper's Figures
 #
-# - The full runs write 2 small CSV files next to the paper's figures
+# - The full runs of the model of the paper, `serve_landing`, write 2 small CSV files
+#   next to the paper's figures
 #   - `figures/make_figures.py` of the paper draws Figures 3 and 4 from them
+#   - Any other model writes them in the directory of the environment variable
+#     `RACKET_OUTPUT_DIR`, and stops in Cell 0.1 if it is not set
 # - The reduced runs write nothing, so they never change the paper's data
 
 # %%
