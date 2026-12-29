@@ -44,22 +44,22 @@ print("stable-baselines3 version: ", stable_baselines3.__version__)
 # %load_ext autoreload
 # %autoreload 2
 
-import functools
-import inspect
-import logging
+import functools  # noqa: E402
+import inspect  # noqa: E402
+import logging  # noqa: E402
 
-import gymnasium as gym
-import numpy as np
-import pandas as pd
-import stable_baselines3 as sb3
-from gymnasium.utils.env_checker import check_env
+import gymnasium as gym  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import stable_baselines3 as sb3  # noqa: E402
+from gymnasium.utils.env_checker import check_env  # noqa: E402
 
 # %%
-import helpers.hintrospection as hintros
-import helpers.hnotebook as hnotebook
+import helpers.hintrospection as hintros  # noqa: E402
+import helpers.hnotebook as hnotebook  # noqa: E402
 
-from research.Optimal_strategy_for_racket_sports import racket_params
-from research.Optimal_strategy_for_racket_sports.notebooks import (
+from research.Optimal_strategy_for_racket_sports import racket_params  # noqa: E402
+from research.Optimal_strategy_for_racket_sports.notebooks import (  # noqa: E402
     racket_sports_06_rl_return_utils as utils,
 )
 
@@ -493,6 +493,7 @@ for (name, seed), model in models.items():
 #     - `expected_regret_points`: the same for the policy, which plays each cell
 #       with its probability
 #     - `random_regret_points`: the same for a uniformly random target
+
 
 # %%
 # Map an observation in meters to the action probabilities of `model`, with the
