@@ -59,7 +59,7 @@ Open `http://localhost:8000` in two browser tabs:
 
 - **Operator tab**: sign in with `NOESIS_OPERATOR_KEY` from `.env.presenter`
 - **Buyer tab**: sign in with `NOESIS_BUYER_1_KEY`
-- Do not reload either tab: a reload signs you out
+- A reload keeps you signed in. Closing the tab signs you out
 - Sign in before sharing the screen, so no key is visible
 
 ## 2. Present
@@ -114,8 +114,8 @@ seconds. The slowdown itself ends at 2:30.
 
 ### Act 3: The Evidence (2 minutes)
 
-1. Open **Contracts** and scroll the table sideways to reach the state and the
-   measured reliability. They are off screen at every window width
+1. Open **Contracts**. Each row shows the result, how many answers arrived on time,
+   and how many hidden quality checks were correct
 2. Open **Operations** and pick a failed contract under **Contract trace**
    - Say: "Every order, call, and verdict is recorded, with who served it."
 

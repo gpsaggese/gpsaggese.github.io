@@ -10,8 +10,7 @@
 <body>
 <header class="topbar">
   <span class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M9.5 20.5 15 10.5l7.5 12" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    NOESIS
+    <img src="/noesis-wordmark.webp" alt="Noesis" width="924" height="311">
   </span>
   <div id="session" hidden>
     <span class="account">
@@ -52,7 +51,7 @@
       <a href="#reputation" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Seller reputation</strong><small>Noesis</small></span></a>
       <a href="#operations" data-for="operator" class="noesis" hidden><span class="chip"></span><span><strong>Operations</strong><small>Noesis</small></span></a>
     </nav>
-    <p class="tagline">Buy verified AI inference.</p>
+    <p class="tagline">A fair market for intelligence.</p>
   </aside>
 
   <main class="content">
@@ -186,6 +185,10 @@
           <span>Contract</span>
           <select id="buyer-contract"></select>
         </label>
+        <div id="contract-result" class="result" role="status" hidden>
+          <strong id="contract-result-title"></strong>
+          <span id="contract-result-evidence"></span>
+        </div>
         <p id="delivery-progress"></p>
         <div id="buyer-example">
           <p>Install the OpenAI Python package and set <code>NOESIS_BUYER_KEY</code> in your environment. Each request uses one task, even if the provider fails.</p>

@@ -1,6 +1,6 @@
 "use strict";
 
-// The key lives only in this variable: it is gone when the tab reloads.
+// The key in use; empty when signed out.
 let apiKey = "";
 let refreshTimer = null;
 let activeReputation = null;
@@ -8,6 +8,16 @@ let buyerMarket = null;
 
 const REFRESH_MS = 5000;
 const byId = (id) => document.getElementById(id);
+
+// Session storage keeps the key across a reload of this tab only: closing the
+// tab drops it, and a second tab can hold another account.
+const KEY_NAME = "noesis-key";
+const savedKey = {
+  // A browser that blocks storage still signs in, until the next reload.
+  read() { try { return sessionStorage.getItem(KEY_NAME) ?? ""; } catch { return ""; } },
+  write(key) { try { sessionStorage.setItem(KEY_NAME, key); } catch { /* Not saved. */ } },
+  clear() { try { sessionStorage.removeItem(KEY_NAME); } catch { /* Not saved. */ } },
+};
 
 // ############################################################################
 // Formatting
@@ -22,8 +32,9 @@ const formatPrice = (value) =>
 const formatCount = (value) => value.toLocaleString("en-US");
 const formatSeconds = (value) => `${value} s`;
 const formatShare = (value) => `${Number((value * 100).toFixed(4))}%`;
-const formatMeasuredShare = (value, count) =>
-  value === null ? "—" : `${formatShare(value)} (${formatCount(count)})`;
+// The API sends a rate and its count; people read "27 of 30" faster.
+const formatPart = (rate, count) =>
+  rate === null || !count ? "—" : `${formatCount(Math.round(rate * count))} of ${formatCount(count)}`;
 const formatTime = (value) =>
   value === null ? "Running" : new Date(value).toLocaleString("en-US", {
         month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
@@ -69,26 +80,74 @@ const ROUND_COLUMNS = [
   ["Unfilled demand", (row) => formatCount(row.unfilled_bid_n_tasks), true],
   ["Unfilled supply", (row) => formatCount(row.unfilled_ask_n_tasks), true],
 ];
+// The result and its evidence come first, so they show without scrolling.
 const CONTRACT_COLUMNS = [
   ["Contract", (row) => row.contract_id],
-  ["Round", (row) => row.round_id],
   ["Provider", (row) => row.seller_id],
-  ["Tasks", (row) => formatCount(row.n_tasks), true],
-  ["Started", (row) => formatCount(row.buyer_tasks_started), true],
-  ["Succeeded", (row) => formatCount(row.buyer_tasks_succeeded), true],
-  ["Failed", (row) => formatCount(row.buyer_tasks_finished - row.buyer_tasks_succeeded), true],
-  ["Tier", (row) => row.c_level],
-  ["Latency limit", (row) => formatSeconds(row.l_max), true],
-  ["Reliability", (row) => formatShare(row.r_min), true],
-  ["Price", (row) => formatPrice(row.price), true],
-  ["State", (row) => row.state.toLowerCase()],
+  ["Result", (row) => resultLabel(row)],
 ];
 const QOS_COLUMNS = [
-  ["Measured reliability", (row) => formatMeasuredShare(row.qos_latency_rate, row.qos_n_requests), true],
-  ["Canary accuracy", (row) => formatMeasuredShare(row.qos_quality_rate, row.qos_n_canaries), true],
-  ["Verdict", (row) => row.qos_verdict ?? "No verdict"],
-  ["Bank", (row) => row.qos_bank_version === "demo-v1" ? "Scripted demo" : (row.qos_bank_version ?? "—")],
+  ["On time", (row) => formatPart(row.qos_latency_rate, row.qos_n_requests), true],
+  ["Quality checks", (row) => formatPart(row.qos_quality_rate, row.qos_n_canaries), true],
 ];
+// "Answered" counts answers of any speed: a late one can still break the promise.
+const DELIVERY_COLUMNS = [
+  ["Promised", (row) => `${formatShare(row.r_min)} in ${formatSeconds(row.l_max)}`, true],
+  ["Tasks used", (row) => `${formatCount(row.buyer_tasks_started)} of ${formatCount(row.n_tasks)}`, true],
+  ["Answered", (row) => formatCount(row.buyer_tasks_succeeded), true],
+  ["No answer", (row) => formatCount(row.buyer_tasks_finished - row.buyer_tasks_succeeded), true],
+  ["Price", (row) => formatPrice(row.price), true],
+  ["Tier", (row) => row.c_level],
+  ["Round", (row) => row.round_id, true],
+];
+const BANK_COLUMN = ["Bank", (row) =>
+  row.qos_bank_version === "demo-v1" ? "Scripted demo" : (row.qos_bank_version ?? "—")];
+
+const RESULTS = {
+  PENDING: ["Ready to use", "neutral"],
+  ACTIVE: ["In progress", "neutral"],
+  CLOSED: ["Finished", "neutral"],
+  PASSED: ["Passed", "passed"],
+  FAILED: ["Failed", "failed"],
+  INSUFFICIENT: ["Not enough data", "neutral"],
+};
+
+function resultLabel(row) {
+  let [text, kind] = RESULTS[row.state] ?? [row.state, "neutral"];
+  // Every task is done, so only the verdict is still missing.
+  if (row.state === "ACTIVE" && row.buyer_tasks_finished >= row.n_tasks) text = "Being checked";
+  const label = document.createElement("span");
+  label.className = `state-label is-${kind}`;
+  label.textContent = text;
+  return label;
+}
+
+// Say in plain words what the verdict means and which numbers decided it.
+function describeResult(row) {
+  if (row.qos_verdict === null) return null;
+  const reasons = row.qos_reason ?? "";
+  const evidence = [];
+  if (row.qos_latency_rate !== null && row.qos_n_requests) {
+    evidence.push(`${formatPart(row.qos_latency_rate, row.qos_n_requests)} answers arrived within ${formatSeconds(row.l_max)}. The promise was ${formatShare(row.r_min)}.`);
+  }
+  if (row.qos_quality_rate !== null && row.qos_n_canaries) {
+    evidence.push(`${formatPart(row.qos_quality_rate, row.qos_n_canaries)} hidden quality checks were correct.`);
+  }
+  let title;
+  if (row.qos_verdict === "PASSED") {
+    title = `Passed: no breach found for ${row.seller_id}.`;
+  } else if (row.qos_verdict === "FAILED") {
+    const causes = [];
+    if (reasons.includes("LATENCY_BELOW_PROMISE")) causes.push("too few answers arrived in time");
+    if (reasons.includes("QUALITY_BELOW_PROMISE")) causes.push("too many answers were wrong");
+    title = `Failed: ${row.seller_id} missed its promise${causes.length ? `, because ${causes.join(" and ")}` : ""}.`;
+  } else {
+    title = reasons.includes("CHECKER_UNHEALTHY")
+      ? "No verdict: our own checks had a problem."
+      : "No verdict: too few answers to judge.";
+  }
+  return { title, evidence: evidence.join(" ") };
+}
 
 // The operator sees every buyer, so its tables also name the buyer.
 function withBuyer(columns, field) {
@@ -573,10 +632,16 @@ function renderBuyerRequest() {
   const outstanding = row.buyer_tasks_started - row.buyer_tasks_finished;
   byId("delivery-progress").textContent = [
     `${remaining} of ${row.n_tasks} tasks remaining`,
-    `${row.buyer_tasks_succeeded} succeeded`,
-    `${row.buyer_tasks_finished - row.buyer_tasks_succeeded} failed`,
-    `${outstanding} awaiting results`,
+    `${row.buyer_tasks_succeeded} answered`,
+    `${row.buyer_tasks_finished - row.buyer_tasks_succeeded} without an answer`,
+    `${outstanding} in progress`,
   ].join(" · ");
+  const result = describeResult(row);
+  const box = byId("contract-result");
+  box.hidden = result === null;
+  box.className = `result is-${(RESULTS[row.qos_verdict] ?? [])[1] ?? "neutral"}`;
+  byId("contract-result-title").textContent = result?.title ?? "";
+  byId("contract-result-evidence").textContent = result?.evidence ?? "";
   byId("buyer-example").hidden = !canSend(row);
   const code = canSend(row) ? `import os
 from openai import OpenAI
@@ -626,7 +691,9 @@ function renderMarket(view) {
     ? "Every contract."
     : "Your contracts.";
   const showQoS = view.qos_enabled || view.contracts.some((row) => row.qos_verdict !== null);
-  const columns = showQoS ? [...CONTRACT_COLUMNS, ...QOS_COLUMNS] : CONTRACT_COLUMNS;
+  const columns = showQoS
+    ? [...CONTRACT_COLUMNS, ...QOS_COLUMNS, ...DELIVERY_COLUMNS, BANK_COLUMN]
+    : [...CONTRACT_COLUMNS, ...DELIVERY_COLUMNS];
   renderTable(
     byId("contracts"),
     isOperator ? withBuyer(columns, "buyer_account_id") : columns,
@@ -697,9 +764,11 @@ async function callApi(path, key, body) {
   if (!response.ok) {
     // Errors of the API are JSON; those of a proxy in between may not be.
     const content = await response.json().catch(() => null);
-    throw new Error(
+    const error = new Error(
       content?.error?.message ?? `The server answered ${response.status}.`,
     );
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 }
@@ -785,6 +854,38 @@ function connectOrderForm(form, path, name, readOrder) {
   });
 }
 
+// Check the key with the server, then open the market with it.
+async function signIn(key) {
+  const view = await callApi("/market", key);
+  apiKey = key;
+  savedKey.write(key);
+  renderMarket(view);
+  byId("welcome").hidden = true;
+  byId("market").hidden = false;
+  byId("session").hidden = false;
+  showScreen();
+  refresh();
+}
+
+// After a reload, continue with the key this tab already used.
+async function resumeSession() {
+  const key = savedKey.read();
+  if (key === "") return;
+  // Hide the form meanwhile, so it does not flash on every reload.
+  byId("welcome").hidden = true;
+  try {
+    await signIn(key);
+  } catch (error) {
+    byId("welcome").hidden = false;
+    if (error.status === 401 || error.status === 403) {
+      savedKey.clear();
+      byId("sign-in-message").textContent = "Your key no longer works. Sign in again.";
+    } else {
+      byId("sign-in-message").textContent = `${error.message} Reload to try again.`;
+    }
+  }
+}
+
 function connectSignIn() {
   const form = byId("sign-in");
   form.addEventListener("submit", async (event) => {
@@ -792,21 +893,12 @@ function connectSignIn() {
     const key = form.elements.key.value.trim();
     byId("sign-in-message").textContent = "";
     try {
-      const view = await callApi("/market", key);
-      apiKey = key;
+      await signIn(key);
       form.reset();
-      renderMarket(view);
     } catch (error) {
       byId("sign-in-message").textContent = error.message;
-      return;
     }
-    byId("welcome").hidden = true;
-    byId("market").hidden = false;
-    byId("session").hidden = false;
-    showScreen();
-    refresh();
   });
-  // Loading the page again drops the key and everything shown with it.
   byId("buyer-contract").addEventListener("change", renderBuyerRequest);
   byId("copy-request").addEventListener("click", async () => {
     try {
@@ -816,7 +908,11 @@ function connectSignIn() {
       byId("copy-status").textContent = "Select the code and copy it manually.";
     }
   });
-  byId("sign-out").addEventListener("click", () => location.reload());
+  // Reloading without the key drops everything shown with it.
+  byId("sign-out").addEventListener("click", () => {
+    savedKey.clear();
+    location.reload();
+  });
 }
 
 byId("reputation-seller").addEventListener("change", renderReputationHistory);
@@ -831,3 +927,4 @@ window.addEventListener("hashchange", () => {
   if (apiKey !== "") showScreen();
 });
 renderPreview();
+resumeSession();

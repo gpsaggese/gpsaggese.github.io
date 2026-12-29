@@ -26,8 +26,8 @@ _HEADERS = {
     # its own server, and never load inside another site.
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; style-src 'self';"
-        " font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none';"
-        " frame-ancestors 'none'"
+        " font-src 'self'; img-src 'self'; connect-src 'self';"
+        " form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     # Check for a new version on every load, so an upgrade shows at once.
@@ -58,7 +58,7 @@ def build_router() -> fastapi.APIRouter:
     for file_name in (
         "market.css",
         "market.js",
-        "bodoni-moda.woff2",
+        "noesis-wordmark.webp",
         "plus-jakarta-sans.woff2",
     ):
         _add_file(router, f"/{file_name}", file_name)

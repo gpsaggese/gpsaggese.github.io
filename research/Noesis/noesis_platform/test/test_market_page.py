@@ -57,9 +57,9 @@ class Test_get_page(hunitest.TestCase):
                 self.assertEqual(
                     sorted(paths),
                     [
-                        "/bodoni-moda.woff2",
                         "/market.css",
                         "/market.js",
+                        "/noesis-wordmark.webp",
                         "/plus-jakarta-sans.woff2",
                     ],
                 )
