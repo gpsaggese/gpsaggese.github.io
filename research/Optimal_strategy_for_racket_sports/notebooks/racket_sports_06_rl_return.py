@@ -127,6 +127,8 @@ print(inspect.getsource(utils.ReturnEnv))
 # **Goal**
 # - Build one env per sport with the Milestone 2 defaults, and read the task from
 #   the spaces
+#   - The defaults are those of the model of `racket_config.yaml`: `pong`, where
+#     player 1 runs at 3 m/s and player 2 hits from behind the baseline
 
 # %%
 # Build one env per sport, with the Milestone 2 grid and ball speed.
@@ -144,7 +146,8 @@ for name, env in envs.items():
 # - Read the action spaces
 #   - Observe 150 targets in tennis and 90 in pickleball: the grids of Milestone 2
 # - Read the bounds of the observation space
-#   - Observe 3 points, player 1, player 2, and the serve, each bounded by the court
+#   - Observe 3 points, player 1, player 2, and the serve, each bounded by the court;
+#     the bounds of player 2 also hold the points behind the baseline where they hit
 
 # %% [markdown]
 # ## Cell 1.3: Play One Point
