@@ -6,11 +6,12 @@ Import as:
 import research.Optimal_strategy_for_racket_sports.test.test_racket_sports_05_variable_sensitivity_utils as rosfrsttrs0vsu
 """
 
+import contextlib
 import dataclasses
 import logging
 import os
 import unittest.mock as umock
-from typing import Any, Dict
+from typing import Any, Dict, Iterator
 
 import helpers.hio as hio
 import helpers.hunit_test as hunitest
@@ -33,6 +34,25 @@ _LOG = logging.getLogger(__name__)
 
 # Use the non-interactive backend so the figures render without a display.
 matplotlib.use("Agg")
+
+
+@contextlib.contextmanager
+def _use_model(model: str) -> Iterator[None]:
+    """
+    Make the defaults of the notebook 05 utils those of a model.
+
+    :param model: name of the model, e.g., "serve_landing"
+    """
+    config = dataclasses.replace(racket_config.get_racket_config(), model=model)
+    with (
+        umock.patch.object(
+            racket_sports_01_shot_probability_utils, "_CONFIG", config
+        ),
+        umock.patch.object(
+            racket_sports_05_variable_sensitivity_utils, "_CONFIG", config
+        ),
+    ):
+        yield
 
 
 def _get_tiny_config(
@@ -337,40 +357,37 @@ class Test_get_default_settings(hunitest.TestCase):
 
 class Test_compute_winner_heatmap_defaults(hunitest.TestCase):
     """
-    Test `compute_winner_heatmap()` at the settings of `get_default_settings()`.
+    Test the maps of `compute_run()` at the settings of
+    `get_default_map_config()`, for both models.
 
-    The expected maps are the output of the code before the parameters moved to
-    one config file (#1250), written with `DataFrame.to_csv(index=False)`. That
-    format keeps every digit of a float, so equal text means equal numbers.
+    The expected maps are the output of older code, written with
+    `DataFrame.to_csv(index=False)`. That format keeps every digit of a float, so
+    equal text means equal numbers.
+    - `serve_landing`: the code before the parameters moved to one config file
+      (#1250)
+    - `pong`: `compute_bounce_map()` of notebook 09 with `t_b = 0`, before the
+      contact point was in the notebook 01 utils (#1251)
     """
 
-    def helper(self, sport: racket_params.SportParams) -> None:
+    def helper(self, sport_name: str, model: str) -> None:
         """
         Test helper that compares the default map of a sport with the saved one.
 
-        :param sport: sport of the map
+        :param sport_name: sport of the map
+        :param model: name of the model
         """
         # Prepare inputs.
-        settings = (
-            racket_sports_05_variable_sensitivity_utils.get_default_settings(
-                sport.name
+        map_config = (
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
+                sport_name, model=model
             )
         )
         # Prepare outputs.
         file_name = os.path.join(self.get_input_dir(), "heatmap.csv")
         expected = hio.from_file(file_name)
         # Run test.
-        heatmap = racket_sports_01_shot_probability_utils.compute_winner_heatmap(
-            (settings["x1"], settings["y1"]),
-            (settings["std_x2"], settings["std_y2"]),
-            settings["ball_speed"],
-            settings["t_r"],
-            settings["v_p"],
-            sport.court,
-            settings["n_x"],
-            settings["n_y"],
-            settings["n_samples"],
-            settings["seed"],
+        _, heatmap = racket_sports_05_variable_sensitivity_utils.compute_run(
+            map_config
         )
         actual = heatmap.to_csv(index=False)
         # Check outputs.
@@ -378,17 +395,33 @@ class Test_compute_winner_heatmap_defaults(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test that the default tennis map is exactly the saved one.
+        Test that the tennis map of the model before #1251 is exactly the saved
+        one.
         """
         # Run test and check outputs.
-        self.helper(racket_params.TENNIS)
+        self.helper("Tennis", "serve_landing")
 
     def test2(self) -> None:
         """
-        Test that the default pickleball map is exactly the saved one.
+        Test that the pickleball map of the model before #1251 is exactly the
+        saved one.
         """
         # Run test and check outputs.
-        self.helper(racket_params.PICKLEBALL)
+        self.helper("Pickleball", "serve_landing")
+
+    def test3(self) -> None:
+        """
+        Test that the tennis map of the pong model is exactly the saved one.
+        """
+        # Run test and check outputs.
+        self.helper("Tennis", "pong")
+
+    def test4(self) -> None:
+        """
+        Test that the pickleball map of the pong model is exactly the saved one.
+        """
+        # Run test and check outputs.
+        self.helper("Pickleball", "pong")
 
 
 # #############################################################################
@@ -411,7 +444,7 @@ class Test_settings_to_string(hunitest.TestCase):
         expected = (
             "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
             " ball_speed=12.0 t_r=0.2 v_p=6.0 seed=1 n_x=3 n_y=4"
-            " n_samples=1100"
+            " n_samples=1100 contact_y=7.6 t_b=0.0 c=0.6"
         )
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
@@ -540,7 +573,11 @@ class Test_compute_run(hunitest.TestCase):
         target is not the highest cell.
         """
         # Prepare inputs.
-        map_config = _get_tiny_map_config("Tennis", v_p=6.0, ball_speed=5.0)
+        # From behind the baseline no return wins at these speeds, so player 2
+        # hits from the serve landing.
+        map_config = _get_tiny_map_config(
+            "Tennis", v_p=6.0, ball_speed=5.0, contact_y=None
+        )
         # Run test.
         summary, heatmap = (
             racket_sports_05_variable_sensitivity_utils.compute_run(map_config)
@@ -854,7 +891,7 @@ class Test_run_corners(hunitest.TestCase):
         self.assertEqual(
             sorted(actual["ball_speed"].unique()), [5.0, 12.0, 24.59]
         )
-        self.assertEqual(sorted(actual["v_p"].unique()), [0.0, 1.5, 6.0])
+        self.assertEqual(sorted(actual["v_p"].unique()), [0.0, 3.0, 6.0])
         self.assertIn(
             "corner_pickleball_deuce_T-deep_ballmin_vpmax",
             actual["run_id"].tolist(),
@@ -966,17 +1003,33 @@ class Test_run_serve_map(hunitest.TestCase):
     def test2(self) -> None:
         """
         Test that the deep serve leaves player 2 less than the short one, in
-        the corner where the serve matters.
+        the corner where the serve matters, if they hit from the serve landing.
         """
         # Prepare inputs.
         config = _get_tiny_config()
         # Run test.
-        actual = racket_sports_05_variable_sensitivity_utils.run_serve_map(
-            config
-        )
+        with _use_model("serve_landing"):
+            actual = racket_sports_05_variable_sensitivity_utils.run_serve_map(
+                config
+            )
         # Check outputs.
         by_depth = actual.groupby("y1")["max_p_winner"].mean()
         self.assertLess(by_depth[6.4], by_depth[2.4])
+
+    def test3(self) -> None:
+        """
+        Test that in the pong model no return wins in that corner, whatever the
+        serve: player 1 has the time to reach every ball.
+        """
+        # Prepare inputs.
+        config = _get_tiny_config()
+        # Run test.
+        with _use_model("pong"):
+            actual = racket_sports_05_variable_sensitivity_utils.run_serve_map(
+                config
+            )
+        # Check outputs.
+        self.assertEqual(actual["max_p_winner"].unique().tolist(), [0.0])
 
 
 # #############################################################################
@@ -991,16 +1044,16 @@ class Test_check_ratio_invariance(hunitest.TestCase):
 
     def helper(self, sport_name: str, k: float, **update: Any) -> Dict[str, Any]:
         """
-        Run the check where player 1 reaches many landing points.
+        Run the check where player 1 reaches many landing points, but not all.
 
         :param sport_name: name of the sport
         :param k: the factor of both speeds
-        :param update: settings to change
+        :param update: settings to change; by default player 2 hits from the
+            serve landing, with a fast player 1 and a slow ball
         :return: the output of `check_ratio_invariance()`
         """
-        map_config = _get_tiny_map_config(
-            sport_name, v_p=6.0, ball_speed=5.0, **update
-        )
+        settings = {"v_p": 6.0, "ball_speed": 5.0, "contact_y": None, **update}
+        map_config = _get_tiny_map_config(sport_name, **settings)
         actual: Dict[str, Any] = (
             racket_sports_05_variable_sensitivity_utils.check_ratio_invariance(
                 map_config, k
@@ -1042,6 +1095,49 @@ class Test_check_ratio_invariance(hunitest.TestCase):
         self.assertGreater(actual["max_diff_p_winner"], 0.1)
 
     def test4(self) -> None:
+        """
+        Test the invariance from the contact point of the pong model, at its
+        speeds: exact at `t_r = 0`, and lost at `t_r > 0`.
+        """
+        for sport_name, contact_y, ball_speed in (
+            ("Tennis", 12.9, 25.0),
+            ("Pickleball", 7.6, 12.0),
+        ):
+            with self.subTest(sport=sport_name):
+                settings = {
+                    "v_p": 3.0,
+                    "ball_speed": ball_speed,
+                    "contact_y": contact_y,
+                }
+                # Run test.
+                exact = self.helper(sport_name, 3.7, t_r=0.0, **settings)
+                lost = self.helper(sport_name, 3.7, t_r=0.2, **settings)
+                # Check outputs.
+                self.assertEqual(exact["max_diff"], 0.0)
+                self.assertGreater(exact["mean_p_reached"], 0.05)
+                self.assertLess(exact["mean_p_reached"], 0.95)
+                self.assertGreater(lost["max_diff"], 0.1)
+
+    def test5(self) -> None:
+        """
+        Test the planted failure with the second bounce: the time after the
+        bounce does not scale with the speeds, so the map changes even at
+        `t_r = 0`.
+        """
+        # Run test.
+        actual = self.helper(
+            "Tennis",
+            2.0,
+            t_r=0.0,
+            v_p=3.0,
+            ball_speed=25.0,
+            contact_y=12.9,
+            t_b=0.2,
+        )
+        # Check outputs.
+        self.assertGreater(actual["max_diff"], 0.1)
+
+    def test6(self) -> None:
         """
         Test that a factor that is not positive is rejected.
         """
@@ -1102,7 +1198,8 @@ class Test_run_random_ratio_checks(hunitest.TestCase):
     def test1(self) -> None:
         """
         Test that the first draw is the first row of the saved 500 runs of
-        #789, so a full run repeats them.
+        #789, so a full run repeats them; in the pong model the same draw also
+        has the contact point.
         """
         # Prepare inputs.
         config = _get_tiny_config(n_random=1)
@@ -1112,14 +1209,19 @@ class Test_run_random_ratio_checks(hunitest.TestCase):
             " ball_speed=6.62 t_r=0.0 v_p=3.7 seed=9 n_x=4 n_y=5"
             " n_samples=2000"
         )
-        # Run test.
-        actual = (
-            racket_sports_05_variable_sensitivity_utils.run_random_ratio_checks(
-                config
-            )
-        )
-        # Check outputs.
-        self.assert_equal(actual.iloc[0]["settings"], expected)
+        expected_by_model = {
+            "serve_landing": expected,
+            "pong": f"{expected} contact_y=7.6 t_b=0.0 c=0.6",
+        }
+        for model, settings in expected_by_model.items():
+            with self.subTest(model=model):
+                # Run test.
+                with _use_model(model):
+                    actual = racket_sports_05_variable_sensitivity_utils.run_random_ratio_checks(
+                        config
+                    )
+                # Check outputs.
+                self.assert_equal(actual.iloc[0]["settings"], settings)
 
     def test2(self) -> None:
         """

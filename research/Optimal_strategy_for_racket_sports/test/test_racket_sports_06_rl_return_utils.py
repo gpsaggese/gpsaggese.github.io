@@ -490,12 +490,15 @@ class Test_compute_m2_heatmap(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test that the map is the Milestone 2 map with the settings of the env.
+        Test that the map is the Milestone 2 map with the settings of the env, if
+        player 2 hits from the serve landing.
         """
         # Prepare inputs.
         move_speed_mps = 3.0
         env = racket_sports_06_rl_return_utils.build_env(
-            racket_params.PICKLEBALL, move_speed_mps=move_speed_mps
+            racket_params.PICKLEBALL,
+            move_speed_mps=move_speed_mps,
+            return_params=_AT_LANDING,
         )
         serve_xy = (-1.5, 4.4)
         n_samples = 1100

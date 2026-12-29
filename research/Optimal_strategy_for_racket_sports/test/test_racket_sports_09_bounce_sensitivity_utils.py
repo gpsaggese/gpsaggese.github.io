@@ -6,7 +6,9 @@ Import as:
 import research.Optimal_strategy_for_racket_sports.test.test_racket_sports_09_bounce_sensitivity_utils as rosfrsttrs0bsu
 """
 
+import dataclasses
 import logging
+import unittest.mock as umock
 from typing import Any, Dict, List, Tuple
 
 import helpers.hunit_test as hunitest
@@ -21,6 +23,7 @@ from research.Optimal_strategy_for_racket_sports import (
 )
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_01_shot_probability_utils,
+    racket_sports_05_variable_sensitivity_utils,
     racket_sports_09_bounce_sensitivity_utils,
 )
 
@@ -317,6 +320,98 @@ class Test_get_bounce_settings(hunitest.TestCase):
                 self.assertEqual(
                     module.RESTITUTION[sport.name], sport.bounce_restitution
                 )
+
+
+# #############################################################################
+# Test_compute_run
+# #############################################################################
+
+
+class Test_compute_run(hunitest.TestCase):
+    """
+    Test the maps of the pong model of the notebook 05 utils against
+    `compute_bounce_map()`, for the 9 deuce serves.
+
+    The 2 codes are independent after the contact point and the meeting time:
+    here the samples of every target are arrays, and there each target is a call.
+    """
+
+    def helper(self, sport_name: str, second_bounce: bool) -> None:
+        """
+        Test helper that compares the 9 maps of a sport, with no tolerance.
+
+        :param sport_name: "Tennis" or "Pickleball"
+        :param second_bounce: whether player 1 plays after the bounce
+        """
+        # Prepare inputs.
+        module = racket_sports_09_bounce_sensitivity_utils
+        config = racket_config.get_racket_config()
+        config = dataclasses.replace(
+            config,
+            models=tuple(
+                dataclasses.replace(model, second_bounce=second_bounce)
+                for model in config.models
+            ),
+        )
+        with umock.patch.object(
+            racket_sports_01_shot_probability_utils, "_CONFIG", config
+        ):
+            map_config = racket_sports_05_variable_sensitivity_utils.get_default_map_config(
+                sport_name, n_samples=1100, model="pong"
+            )
+        self.assertEqual(map_config.t_b > 0, second_bounce)
+        columns = ["x_m", "y_m", "p_winner", "p_winner_se", "p_in", "p_reached"]
+        serves = module.get_serves(sport_name)
+        self.assertEqual(len(serves), 9)
+        for name, x1, y1 in serves:
+            with self.subTest(serve=name):
+                # Prepare outputs.
+                settings = module.get_bounce_settings(
+                    sport_name,
+                    x1=x1,
+                    y1=y1,
+                    v_p=3.0,
+                    n_samples=1100,
+                    contact_y=module.REALISTIC_CONTACT_Y_M[sport_name],
+                )
+                expected = module.compute_bounce_map(
+                    module.simulate_returns(settings), map_config.t_b
+                )
+                expected = expected.loc[expected["kind"] == "grid", columns]
+                # Run test.
+                _, actual = (
+                    racket_sports_05_variable_sensitivity_utils.compute_run(
+                        dataclasses.replace(map_config, x1=x1, y1=y1)
+                    )
+                )
+                # Check outputs.
+                np.testing.assert_array_equal(
+                    actual[columns].to_numpy(), expected.to_numpy()
+                )
+
+    def test1(self) -> None:
+        """
+        Test tennis.
+        """
+        self.helper("Tennis", False)
+
+    def test2(self) -> None:
+        """
+        Test pickleball.
+        """
+        self.helper("Pickleball", False)
+
+    def test3(self) -> None:
+        """
+        Test tennis with the second bounce on.
+        """
+        self.helper("Tennis", True)
+
+    def test4(self) -> None:
+        """
+        Test pickleball with the second bounce on.
+        """
+        self.helper("Pickleball", True)
 
 
 # #############################################################################

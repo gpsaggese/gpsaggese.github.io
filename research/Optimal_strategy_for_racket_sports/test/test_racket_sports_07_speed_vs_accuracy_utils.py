@@ -786,12 +786,12 @@ class Test_build_sweep_spec(hunitest.TestCase):
          'std_y2': 1.5,
          'ball_speed': 37.5,
          't_r': 0.2,
-         'v_p': 1.5,
+         'v_p': 3.0,
          'seed': 1,
          'n_x': 3,
          'n_y': 4,
          'n_samples': 1100,
-         'contact_y': None,
+         'contact_y': 12.9,
          't_b': 0.0,
          'c': 0.6}
         """
@@ -823,8 +823,8 @@ class Test_build_sweep_spec(hunitest.TestCase):
          'a_x_eq_a_y': ['a_x'],
          'std0_half': ['std0_x', 'std0_y'],
          'std0_double': ['std0_x', 'std0_y'],
+         'v_p_1.5': ['v_p'],
          'v_p_1.9': ['v_p'],
-         'v_p_3.0': ['v_p'],
          'serve_T_deep': ['x1', 'y1'],
          'seed_2': ['seed']}
         """
@@ -1027,7 +1027,8 @@ class Test_run_speed_sweeps(hunitest.TestCase):
         # Prepare outputs.
         expected = (
             "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
-            " ball_speed=12.0 t_r=0.2 v_p=1.5 seed=1 n_x=3 n_y=4 n_samples=1100"
+            " ball_speed=12.0 t_r=0.2 v_p=3.0 seed=1 n_x=3 n_y=4 n_samples=1100"
+            " contact_y=7.6 t_b=0.0 c=0.6"
         )
         # Run test.
         actual = self.helper()

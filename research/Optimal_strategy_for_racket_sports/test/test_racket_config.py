@@ -61,6 +61,7 @@ class Test_load_racket_config1(hunitest.TestCase):
             [sport.name for sport in config.sports], ["Tennis", "Pickleball"]
         )
         self.assertEqual(config.sports[0].court.length_m, 23.77)
+        self.assertEqual(config.get_model().name, "pong")
         self.assertEqual(config.map_defaults.serve_name, "body-mid")
         self.assertEqual(config.notebook_06.policy, "MlpPolicy")
 

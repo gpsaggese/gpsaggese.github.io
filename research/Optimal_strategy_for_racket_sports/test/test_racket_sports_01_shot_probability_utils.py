@@ -3893,7 +3893,8 @@ class Test_cell2_1_plot_winner_widget(hunitest.TestCase):
     ) -> pd.DataFrame:
         """
         Compute the map with `compute_winner_heatmap()` called directly, for the
-        current values of the controls and the default grid.
+        current values of the controls, the default grid, and the contact point
+        of the pong model.
 
         :param sport: sport of the widget
         :param controls: controls of the widget, by name
@@ -3902,9 +3903,18 @@ class Test_cell2_1_plot_winner_widget(hunitest.TestCase):
         n_x, n_y = racket_sports_01_shot_probability_utils.HEATMAP_GRID_SIZE[
             sport.name
         ]
+        contact_y_m = {"Tennis": 12.9, "Pickleball": 7.6}[sport.name]
+        contact_xy = (
+            racket_sports_01_shot_probability_utils.compute_contact_point(
+                (controls["x1"].value, controls["y1"].value),
+                controls["side"].value,
+                contact_y_m,
+                sport.court,
+            )
+        )
         heatmap: pd.DataFrame = (
             racket_sports_01_shot_probability_utils.compute_winner_heatmap(
-                (controls["x1"].value, controls["y1"].value),
+                contact_xy,
                 (controls["std_x2"].value, controls["std_y2"].value),
                 controls["ball_speed"].value,
                 controls["t_r"].value,
@@ -3963,9 +3973,9 @@ class Test_cell2_1_plot_winner_widget(hunitest.TestCase):
         std_y2: (0.1, 3.0, 1.0)
         ball_speed: (5.0, 73.14, 25.0)
         t_r: (0.0, 1.0, 0.2)
-        v_p: (0.0, 6.0, 1.5)
+        v_p: (0.0, 6.0, 3.0)
         seed: (0, 100, 1)
-        sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15 n_samples=5000"""
+        sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15 n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"""
         # Run test and check outputs.
         self.helper(sport, expected)
 
@@ -3986,9 +3996,9 @@ class Test_cell2_1_plot_winner_widget(hunitest.TestCase):
         std_y2: (0.1, 3.0, 1.0)
         ball_speed: (5.0, 24.59, 12.0)
         t_r: (0.0, 1.0, 0.2)
-        v_p: (0.0, 6.0, 1.5)
+        v_p: (0.0, 6.0, 3.0)
         seed: (0, 100, 1)
-        sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0 ball_speed=12.0 t_r=0.2 v_p=1.5 seed=1 n_x=9 n_y=10 n_samples=5000"""
+        sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0 ball_speed=12.0 t_r=0.2 v_p=3.0 seed=1 n_x=9 n_y=10 n_samples=5000 contact_y=7.6 t_b=0.0 c=0.6"""
         # Run test and check outputs.
         self.helper(sport, expected)
 
@@ -4012,7 +4022,7 @@ class Test_cell2_1_plot_winner_widget(hunitest.TestCase):
           No return, so no P(winner) and no heatmap
 
         Settings:
-        sport=Tennis side=ad x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15 n_samples=5000"""
+        sport=Tennis side=ad x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15 n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"""
         # Run test.
         _, controls, redraws = self._build_and_record(sport)
         n_before = len(redraws)
@@ -4111,8 +4121,9 @@ class Test_cell2_1_plot_winner_widget(hunitest.TestCase):
         # Check outputs.
         expected = (
             "settings: <code>sport=Pickleball side=ad x1=-1.5 y1=4.4 "
-            "std_x2=0.5 std_y2=1.0 ball_speed=12.0 t_r=0.2 v_p=1.5 "
-            "seed=2 n_x=9 n_y=10 n_samples=5000</code>"
+            "std_x2=0.5 std_y2=1.0 ball_speed=12.0 t_r=0.2 v_p=3.0 "
+            "seed=2 n_x=9 n_y=10 n_samples=5000 contact_y=7.6 t_b=0.0 "
+            "c=0.6</code>"
         )
         self.assert_equal(lines[-1], expected)
         for line, text in zip(lines, texts):

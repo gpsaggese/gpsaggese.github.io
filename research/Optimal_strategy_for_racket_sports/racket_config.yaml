@@ -42,7 +42,7 @@ sources:
 
 # The model that runs, by default. The environment variable `RACKET_MODEL`
 # replaces it, with the name of another one.
-model: {value: serve_landing, unit: none, source: choice}
+model: {value: pong, unit: none, source: choice}
 
 models:
   # Player 2 hits the return from behind the baseline, on the line of the serve.
