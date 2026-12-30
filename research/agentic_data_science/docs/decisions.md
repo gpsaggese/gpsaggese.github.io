@@ -134,3 +134,15 @@
   switch OpenDsStar to another free model (breaks the comparison)
 - **Status**: done on 2026-12-22; the old-prompt runs are kept in
   `results/benchmark_runs_open_ds_star_old_prompt.jsonl`
+
+### D-14. Correct misspelled field names in DA-Code's answer key
+
+- **Decision**: `DACODE_KEY_FIXES` renames two misspelled fields (`Conlcusion`,
+  `Agriculytural Land %`) to the names the question asks for; no answer value is
+  changed
+- **Why**: an answer that follows the question could never match the key, so
+  every agent scored 0 on these tasks
+- **Alternatives**: drop the tasks (loses two valid ones); also change keys whose
+  values look wrong (we would be writing our own answers; they are reported as a
+  limit of the benchmark instead)
+- **Status**: decided on 2026-12-30

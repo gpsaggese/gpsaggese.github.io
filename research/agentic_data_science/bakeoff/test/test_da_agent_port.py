@@ -61,6 +61,15 @@ class Test_parse_action(hunitest.TestCase):
         self.assertEqual(end.output, "2.0")
         self.assertIsNone(radsbdaap.parse_action("I am not sure."))
 
+    def test_terminate_output_is_unescaped(self) -> None:
+        """
+        A line break written as two characters is a line break; an output that
+        already has real ones is kept as is.
+        """
+        end = radsbdaap.parse_action(r'Terminate(output="{\n  \"x\": [1]\n}")')
+        self.assertEqual(end.output, '{\n  "x": [1]\n}')
+        self.assertEqual(radsbdaap.unescape_output("a\n\\n"), "a\n\\n")
+
 
 # #############################################################################
 # Test_run_da_agent

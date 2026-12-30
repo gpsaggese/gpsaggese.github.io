@@ -198,6 +198,21 @@ def score_qrdata(task: Task, prediction: str) -> float:
 # #############################################################################
 
 
+# Field names misspelled in DA-Code's answer key but not in the question. An
+# answer that follows the question could never match. Values are not changed.
+DACODE_KEY_FIXES: Dict[str, Dict[str, str]] = {
+    "data-sa-063": {"Conlcusion": "Conclusion"},
+    "di-text-002": {"Agriculytural Land %": "Agricultural Land %"},
+}
+
+
+def _fix_gold_keys(task_id: str, gold: Any) -> Any:
+    fixes = DACODE_KEY_FIXES.get(task_id)
+    if not fixes:
+        return gold
+    return [{fixes.get(k, k): v for k, v in g.items()} for g in gold]
+
+
 def load_dacode(root: str) -> List[Task]:
     """
     Load the 71 DA-Code tasks whose answer is text (`compare_text`).
@@ -224,7 +239,7 @@ def load_dacode(root: str) -> List[Task]:
                 task_id=t["id"],
                 question=t["instruction"],
                 files=files,
-                gold=ev["result"][0]["number"],
+                gold=_fix_gold_keys(t["id"], ev["result"][0]["number"]),
                 meta={
                     "type": t["type"],
                     "hardness": t["hardness"],
