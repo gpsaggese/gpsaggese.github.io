@@ -81,8 +81,10 @@
 | Your own profile       | `?utm_source=linkedin&utm_medium=profile`                            |
 | Another LinkedIn group | `?utm_source=linkedin&utm_medium=other_group&utm_campaign=<group>`   |
 
-- `<group>` is a short name in lowercase with underscores, e.g.,
-  `python_developers_community`; always use the same one for the same group
+- `<group>` is a short name in lowercase with dashes, e.g., `python-dev` for the
+  Python Developers Community
+  - Always use the same name for the same group
+  - The names used so far are `python-dev`, `enterprise-ai`, and `ds-genai-ml`
 - Use one link per place: do not copy the link from the group post to your profile
 - Before posting, open the tagged link and check that the page loads
 - The tags work only on the website, since our Google Analytics does not see
