@@ -288,15 +288,16 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # %% [markdown]
 # **What we see**
 # - Tennis: with the defaults the middle of player 1's half is best or tied
-#   - It loses at most 0.01 points of $P(winner)$ to the best target, over 9 serves
-#     (notebook 05, Cell 1.5)
+#   - It loses at most 0.02 points of $P(winner)$ to the best target, over 2 seeds
+#     and 2 sample sizes (notebook 05, Cell 1.5)
 #   - The best region has 27 cells here, and fewer with more samples per target
 # - Pickleball: with the defaults the best return is to the side, not the middle
-#   - The middle loses 6.95 to 9.78 points to the best target, which is 1.4 m from
-#     the center line and 2.3 m from the net
-#   - The side is a result, and the depth is not: the model has no net. With targets
-#     at least 3 m from the net, the side gains 4.69 to 7.47 points over the center
-#     line
+#   - The middle loses 7.0 to 9.8 points to the best target, which is 1.4 m from the
+#     center line and 2.3 m from the net
+#   - Most of that loss comes from aiming short, and the model has no net to limit
+#     it, so the side is a result and the depth is not
+#   - With targets at least 3 m from the net, the side gains 4.7 to 7.5 points over
+#     the center line
 #   - It is not cross-court: the 2 sides differ by less than 1 point
 # - Why: player 1 covers more of the pickleball half
 #   - A return landing next to them flies about 25 m in 1.00 s in tennis, and 14 m in
@@ -306,8 +307,8 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 #   - The middle of the half is 5.9 m from them in tennis, and 3.4 m in pickleball
 # - The speed of player 1, 3 m/s, is an assumption, and the loss of the middle
 #   depends on it
-#   - Pickleball: 0.57 to 0.69 points at 1.5 m/s, and 17.51 to 23.87 at 4 m/s
-#   - Tennis: at most 0.12 points up to 4 m/s
+#   - Pickleball: 0.6 to 0.7 points at 1.5 m/s, and 17.5 to 23.9 at 4 m/s
+#   - Tennis: at most 0.1 points up to 4 m/s
 
 # %% [markdown]
 # **Guided usage**

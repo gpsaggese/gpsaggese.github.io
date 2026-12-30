@@ -532,7 +532,7 @@ display(results.round(4))
 # %% [markdown]
 # **Guided usage**
 # - Compare `expected_regret_points` with `random_regret_points`
-#   - Observe at most 0.42 points in tennis and 1.23 in pickleball, against 16.7 to
+#   - Observe at most 0.4 points in tennis and 1.2 in pickleball, against 16.7 to
 #     17.4 and 35.2 to 37.1 points for a random target
 # - Read `x_m` and `y_m`, the greedy cell
 #   - Tennis: observe cells around the middle, at most 1.2 m from the center line
@@ -640,9 +640,8 @@ for sport in sports:
 # - PPO passes the strict rule on 6 of 6 runs: its 54 greedy cells are all in the
 #   Milestone 2 region
 #   - Scored again on maps with 10 times the samples, 52 of 54 are: the region
-#     shrinks to 1 cell on 2 pickleball serves, where seed 3 loses at most 0.28
-#     points
-# - PPO's expected regret is at most 0.42 points in tennis and 1.23 in pickleball,
+#     shrinks to 1 cell on 2 pickleball serves, where seed 3 loses at most 0.3 points
+# - PPO's expected regret is at most 0.4 points in tennis and 1.2 in pickleball,
 #   against 16.7 to 17.4 and 35.2 to 37.1 points for a random target
 # - PPO finds where to aim from the reward only
 #   - Tennis: around the middle of the half

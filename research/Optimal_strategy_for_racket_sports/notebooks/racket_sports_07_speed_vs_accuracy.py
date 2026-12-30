@@ -246,9 +246,9 @@ display(best_speeds.loc[best_speeds["variant"] == "base", columns].round(3))
 
 # %% [markdown]
 # **Reading the output**
-# - In pickleball the fastest ball loses 1.74 points at `a = 0.5`, and 10.86 at
+# - In pickleball the fastest ball loses 1.7 points at `a = 0.5`, and 10.9 at
 #   `a = 1`
-# - In tennis it loses at most 0.46 points on the highest cell, and at $a \ge 0.5$
+# - In tennis it loses at most 0.5 points on the highest cell, and at $a \ge 0.5$
 #   1.1 to 4.0 points on the mean over the half
 
 # %% [markdown]
@@ -555,7 +555,7 @@ display(thresholds[columns])
 # **Reading the output**
 # - Pickleball: $a^* = 0.375$ for the linear shape and the knee, and 0.275 for the 2
 #   parabolas
-#   - At $a^*$ the fastest ball loses 0.48 to 0.66 points of the highest $P(winner)$
+#   - At $a^*$ the fastest ball loses 0.5 to 0.7 points of the highest $P(winner)$
 #   - It depends on the seed: over seeds 1 to 3 it is 0.225 to 0.425
 # - Tennis: $a^*$ depends on the standard error of the mean
 #   - With the seeds: 0.275 for the linear shape and the knee, 0.15 for the

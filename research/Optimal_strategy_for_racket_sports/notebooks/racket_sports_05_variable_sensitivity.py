@@ -283,14 +283,16 @@ display(samples.round(3))
 # %% [markdown]
 # **Reading the output**
 # - Tennis: the middle is best or tied
-#   - It loses at most 0.01 points at 3 m/s, 0.12 at 4 m/s, and 2.45 at 6 m/s
+#   - It loses at most 0.02 points at 3 m/s, over 2 seeds and 2 sample sizes
+#   - It loses at most 0.1 points at 4 m/s, and 2.5 at 6 m/s
 # - Pickleball: the middle loses more the faster player 1 runs
-#   - 0.57 to 0.69 points at 1.5 m/s, 6.95 to 9.78 at 3 m/s, and 17.51 to 23.87 at
-#     4 m/s
+#   - 0.6 to 0.7 points at 1.5 m/s, 7.0 to 9.8 at 3 m/s, and 17.5 to 23.9 at 4 m/s
+#   - At 3 m/s most of it comes from aiming short: with targets at least 3 m from the
+#     net the side gains 4.7 to 7.5 points over the center line
 #   - So "aim to the side" depends on the 3 m/s, which is an assumption
 # - How much the side gains in pickleball depends on how short player 2 can aim
-#   - 1.00 to 1.60 points over the center line, with a target 2.3 m from the net
-#   - 14.27 to 19.00 points, with targets at least 3.5 m from the net
+#   - 1.0 to 1.6 points over the center line, with a target 2.3 m from the net
+#   - 14.3 to 19.0 points, with targets at least 3.5 m from the net
 #   - The model has no net, so the side is a result and the depth is not
 # - The best pickleball target is not cross-court: the 2 sides of the center line
 #   differ by less than 1 point
@@ -350,8 +352,11 @@ _ = utils.plot_serve_table(corners, "Pickleball")
 #   - At 6 m/s: a tie at 0 on all 18 serves of both sports, so no serve is the best
 # - With `v_p` = 6 m/s and the default ball, pickleball falls to 0.843 to 0.868
 # - The serve matters little: the scores of a row differ by at most 3.1 points
-#   - The best serve for player 1 is wide and short, not deep, and the depth alone
-#     moves the score by at most 2.5 points (2.3 with 50,000 samples per target)
+#   - The best serve for player 1 is wide and short, not deep
+#   - The depth alone moves the score by about 2.3 points at most: a deep against a
+#     short wide serve in pickleball, with a slow ball and player 1 at 3 m/s
+#     - Measured apart, as the mean of 3 seeds with 50,000 samples per target: the
+#       5,000 of this table are too few for a difference this small
 #   - This comes from an assumption: player 2 always hits the return at the same
 #     distance from the net, so a deep serve does not push them back
 
@@ -509,7 +514,7 @@ _ = utils.plot_ratio_collapse(grid, "Pickleball")
 #   - The sketch of the proof is the rule above, and it is in the paper's appendix
 # - With $t_r > 0$ there is a second quantity: the reaction distance $v_p t_r$, the
 #   reach player 1 loses while reacting
-#   - The full grid has curves up to 17.00 points apart at $t_r = 0.2$ s
+#   - The full grid has curves up to 17.0 points apart at $t_r = 0.2$ s
 # - At the highest ratio, 1.2, player 1 reaches everything: every target is a tie at
 #   0, so the best region jumps to the whole half
 
@@ -550,16 +555,16 @@ _ = utils.plot_reaction_time(grid, default_v_p)
 # **Reading the output**
 # - At $t_r$ = 0.2 s and the default `v_p`, 3 m/s, the reaction time matters with
 #   slow balls
-#   - The highest $P(winner)$ rises by up to 12.06 points in pickleball and 3.00 in
+#   - The highest $P(winner)$ rises by up to 12.1 points in pickleball and 3.0 in
 #     tennis, both at 5 m/s
-#   - In pickleball it is 2.20 points at 10 m/s, and 1.08 at 15 m/s
-#   - The mean over the half rises by up to 8.22 and 5.13 points
+#   - In pickleball it is 2.2 points at 10 m/s, and 1.1 at 15 m/s
+#   - The mean over the half rises by up to 8.2 and 5.1 points
 #   - The best region moves by up to 0.67 m in pickleball and 0.80 m in tennis, about
 #     one cell
 # - It matters more for a fast player 1, since the lost distance is $v_p t_r$
-#   - The highest $P(winner)$ in pickleball: up to 1.12 points at 1.5 m/s, and 22.98
-#     at 6 m/s
-#   - In tennis: 0.06 and 20.14
+#   - The highest $P(winner)$ in pickleball: up to 1.1 points at 1.5 m/s, and 23.0 at
+#     6 m/s
+#   - In tennis: 0.1 and 20.1
 # - A reaction time always helps player 2: it can only shrink the reach of player 1
 
 # %% [markdown]
@@ -591,18 +596,19 @@ display(utils.format_ties_at_0(sensitivity, "best_low"))
 # ## Cell 4.2: Summary
 #
 # - Where to aim, over the 9 deuce serves (Cell 1.5)
-#   - **Tennis: the middle is best or tied**: it loses at most 0.01 points
-#   - **Pickleball: aim to the side**, not at the middle, which loses 6.95 to 9.78
-#     points
-#     - The best target is 1.4 m from the center line and 2.3 m from the net, and it
-#       gains 1.00 to 1.60 points over the center line
-#     - At least 3 m from the net it is 2.0 m from the center line, and gains 4.69 to
-#       7.47 points
+#   - **Tennis: the middle is best or tied**: it loses at most 0.02 points, over 2
+#     seeds and 2 sample sizes
+#   - **Pickleball: aim to the side**: with targets at least 3 m from the net, the
+#     side gains 4.7 to 7.5 points over the center line, 2.0 m from it
+#     - At any depth the middle loses 7.0 to 9.8 points to a target 1.4 m from the
+#       center line and 2.3 m from the net
+#     - Most of that loss comes from aiming short: at that depth the side gains only
+#       1.0 to 1.6 points over the center line
 #     - The side is a result, the depth is not, since the model has no net
 #   - Both depend on the 3 m/s of player 1, an assumption
-#     - At 1.5 m/s the middle loses 0.57 to 0.69 points in pickleball, and at 4 m/s
-#       17.51 to 23.87
-#     - In tennis it loses at most 0.12 points up to 4 m/s
+#     - At 1.5 m/s the middle loses 0.6 to 0.7 points in pickleball, and at 4 m/s
+#       17.5 to 23.9
+#     - In tennis it loses at most 0.1 points up to 4 m/s
 # - Measured by the highest $P(winner)$, the target player 2 should aim at:
 #   - **The error spread matters most, and the ball speed is a close second**
 #     - With a spread of 3 m the highest $P(winner)$ falls to 0.827 in tennis and
@@ -610,11 +616,11 @@ display(utils.format_ties_at_0(sensitivity, "best_low"))
 #     - With a ball of 5 m/s it falls to 0.871 and 0.666
 #   - **The speed of player 1 matters in pickleball**: down to 0.868 at `v_p` = 6 m/s
 #     - With a slow ball too, both sports are a tie at 0: player 1 reaches everything
-#   - **Reaction time matters with slow balls**: at 0.2 s up to 12.06 points in
-#     pickleball, and 2.20 with a ball of 10 m/s
+#   - **Reaction time matters with slow balls**: at 0.2 s up to 12.1 points in
+#     pickleball, and 2.2 with a ball of 10 m/s
 #     - With $t_r = 0$ the speeds enter only through $v_p / v_b$
-#   - **The serve hardly matters**, and its depth moves the result by at most 2.5
-#     points
+#   - **The serve hardly matters**, and its depth moves the result by about 2.3
+#     points at most (Cell 2.1)
 #     - It comes from the assumption that player 2 always hits from the same distance
 #       to the net
 # - On the mean $P(winner)$ over the half, for a target picked at random, the ball
@@ -625,7 +631,7 @@ display(utils.format_ties_at_0(sensitivity, "best_low"))
 #   - Player 1 runs at 3 m/s instead of 1.5, and has more time to run, since player 2
 #     hits from behind the baseline and the return flies farther
 #   - So player 1 covers the middle of the pickleball half, and slow balls lose more
-#     - In `serve_landing` the middle loses at most 0.42 points in pickleball
+#     - In `serve_landing` the middle loses at most 0.4 points in pickleball
 #   - In `serve_landing` player 2 hits from where the serve lands, so a deep serve
 #     pushes them back and helps player 1
 # - Caveats
