@@ -35,6 +35,23 @@
 
 # BACKLOG
 
+## Chap 8
+
+### [ ] Create a State-of-the-art review for Chap 8
+
+### [ ] Update Chap 8 and 16 with other authors
+
+## Chap 16
+
+### [ ] Create a State-of-the-art review for Chap 16
+
+- Find 
+
+/sota....
+/academic_papers.find "<QUERY>"
+/published_books.find "<QUERY>" (related_books)
+/text.search_hn "Tools for AI code review" --save=hn.md
+
 ### [.] Generate slides for Chapter 16
 
 - [x] Execute book_scripts/prompt.slides.create_from_book_map.md with
@@ -66,6 +83,19 @@ claude> /slides.add_visuals <same file>
 claude> /slides.add_references <same file>
 - Commit the .smd. The chapter header records a git hash, and /book_chapter.update_from_source later uses it to find what changed in the slides.
 
+### [ ] Merge in the slides
+- This can 
+- 1451: Implement tools to automate PR review (helpers)
+- https://github.com/gpsaggese/helpers/issues/1550
+- book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
+
+### [ ] Write paper "A workflow for AI code review"
+
+- We can use the chapter 16
+  book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.pdf
+  book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.typ
+- [ ] Add authors
+
 2. Generate the chapter
 > gen_book_chapter.py -i book_AI_Software_Engineering/16.01 --mode typst_aima \
     --llm_backend hllm_cli_exec \
@@ -81,18 +111,6 @@ claude> /book_chapter.improve_text_tags <TYP_FILE>
 claude> /book_chapter.fix_rendered_pdf <TYP_FILE>
 Run fix_headings before you edit the slides again, since it matches headings by line number.
 
-### [ ] Merge in the slides
-- This can 
-- 1451: Implement tools to automate PR review (helpers)
-- https://github.com/gpsaggese/helpers/issues/1550
-- book_AI_Software_Engineering/lectures_source/Lesson16.01_Reviewing_Pull_Requests.smd
-
-### [ ] Write paper "A workflow for AI code review"
-
-- We can use the chapter 16
-  book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.pdf
-  book_AI_Software_Engineering/book/Lesson16.01_Reviewing_Pull_Requests.typ
-- [ ] Add authors
 
 ### [ ] Implement gcd
 - Implement a Python script gcd that

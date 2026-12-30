@@ -19,6 +19,7 @@
     + [Process](#process)
     + [Racket sports](#racket-sports)
     + [System One decision models](#system-one-decision-models)
+    + [ThoroughBench (TBH)](#thoroughbench-tbh)
     + [Tymes.ai](#tymesai)
     + [Tyrn.dev](#tyrndev)
 - [Contributors](#contributors)
@@ -63,6 +64,7 @@
 | `Noesis` | [Noesis](#noesis) | [Noesis](https://github.com/users/gpsaggese/projects/2) |
 | `Process` | [Process](#process) | [Process](https://github.com/users/gpsaggese/projects/13) |
 | `RS` | [Racket sports](#racket-sports) | [Optimal_strategy_for_racket_sports](https://github.com/users/gpsaggese/projects/4) |
+| `TBH` | [ThoroughBench](#thoroughbench-tbh) | [ThoroughBench](https://github.com/users/gpsaggese/projects/19) |
 | (none yet) | [Class projects](#class-projects) | [UMD_Class_Projects_Fall2026](https://github.com/users/gpsaggese/projects/8) |
 | (none yet) | [MCTS / AlphaZero](#mcts--alphazero) | [MCTS_and_Alpha_Zero](https://github.com/users/gpsaggese/projects/7) |
 
@@ -301,6 +303,18 @@
 - **GitHub code**:
   - [Implement_System_One_Decision_Models](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_System_One_Decision_Models)
 - **Whitepaper**:
+
+### ThoroughBench (TBH)
+
+- **Assignee**: saihariG
+- **GitHub project**: [ThoroughBench](https://github.com/users/gpsaggese/projects/19)
+- **Google docs**: [ThoroughBench - Project](https://docs.google.com/document/d/1g2x6eehvaE91PKW0LUAdgSYVB2LWUxPd3nYAxuM9iTw)
+- **Asana board**:
+- **Google drive**: [ThoroughBench](https://drive.google.com/drive/folders/1-8n4mNB_b2wSYlvif4FL2XRG4OwngChf)
+- **GitHub code**:
+  - [UmdTask784 class project](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness)
+  - [Benchmark for LLM Thoroughness](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Create_LLM_Benchmark_for_thoroughness.md)
+- **Whitepaper**: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/ThoroughBench/paper.pdf)
 
 ### Tymes.ai
 
