@@ -511,3 +511,44 @@ class Test_gateway_pilot(hunitest.TestCase):
                             self.assertEqual(list(response.json()), ["error"])
 
         rnctnteut.run_with_clean_db(self, check)
+
+    def test11(self) -> None:
+        """
+        Refused calls release their hold but still count as requests.
+        """
+
+        async def check(pool: Any) -> None:
+            limits = {
+                "NOESIS_PILOT_BUYER_MAX_REQUESTS": "4",
+                "NOESIS_PILOT_BUYER_CAP_USD": "0.002",
+                "NOESIS_PILOT_CALL_CAP_USD": "0.001",
+            }
+            # No script for the seller's tag: refused like OpenRouter's 404.
+            async with rnteteut.running_gateway({}, pilot_env=limits) as gw:
+                contract = await rnttgaful._clear_contract(gw, 5)
+                headers = rnttgaful._headers(contract)
+
+                async def post() -> httpx.Response:
+                    return await gw.http.post(
+                        _PATH, headers=headers, json=rnttgaful._BODY
+                    )
+
+                # One more refusal than the dollar limit has room for.
+                for _ in range(3):
+                    self.assertEqual((await post()).status_code, 503)
+                usage = (await rnogapil.report(pool))["usage"][0]
+                self.assertEqual(Decimal(usage["held_usd"]), 0)
+                self.assertEqual(Decimal(usage["actual_usd"]), 0)
+                self.assertEqual(usage["unknown_charges"], 0)
+                self.assertEqual(usage["requests"], 3)
+                # The buyer is served as soon as the seller is reachable.
+                gw.fake.behaviors.update(_SCRIPT)
+                self.assertEqual((await post()).status_code, 200)
+                # The request limit still bounds a client that keeps retrying.
+                denied = await post()
+                self.assertEqual(denied.status_code, 429)
+                self.assertEqual(
+                    denied.json()["error"]["code"], "buyer_limit_exceeded"
+                )
+
+        rnctnteut.run_with_clean_db(self, check)

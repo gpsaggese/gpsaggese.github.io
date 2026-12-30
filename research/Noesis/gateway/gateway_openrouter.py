@@ -36,11 +36,50 @@ _PROVIDER_ERROR_MESSAGE = "Provider returned error"
 _TEMPLATE_TOKENS_PER_MESSAGE = 64
 # The request itself was invalid.
 _BUYER_HTTP_CODES = [400, 413, 422]
+# OpenRouter refused the call before any provider ran, so nothing is billed.
+# 400, 403 and 5xx are left out: they can also follow a started generation.
+_REFUSED_HTTP_CODES = [401, 402, 404, 413, 422, 429]
+# OpenRouter adds these to `error.metadata` only when a provider was involved,
+# e.g., a 429 that interrupts generation has `error_type` and `provider_code`.
+_PROVIDER_METADATA_KEYS = ["provider_name", "provider_code", "error_type", "raw"]
 
 
 # #############################################################################
 # Blame
 # #############################################################################
+
+
+def _names_provider(error: Any) -> bool:
+    """
+    Return whether OpenRouter's error object attributes it to the provider.
+    """
+    metadata = error.get("metadata") if isinstance(error, dict) else None
+    return isinstance(error, dict) and (
+        error.get("message") == _PROVIDER_ERROR_MESSAGE
+        or (isinstance(metadata, dict) and bool(metadata.get("provider_name")))
+    )
+
+
+def is_refused_before_provider(http_status: int, body: Any) -> bool:
+    """
+    Return whether OpenRouter refused the call before any provider ran.
+
+    Such a call is known to be free. Return `False` when in doubt, since an
+    unknown charge must keep its spend reservation (`docs/03-decisions.md`
+    D40).
+
+    :param http_status: HTTP status returned by OpenRouter
+    :param body: parsed JSON body, or `None` if it wasn't JSON
+    """
+    error = body.get("error") if isinstance(body, dict) else None
+    if http_status not in _REFUSED_HTTP_CODES or not isinstance(error, dict):
+        return False
+    metadata = error.get("metadata") or {}
+    return (
+        isinstance(metadata, dict)
+        and not _names_provider(error)
+        and not any(key in metadata for key in _PROVIDER_METADATA_KEYS)
+    )
 
 
 def classify_error(http_status: int, body: Any) -> str:
@@ -65,12 +104,7 @@ def classify_error(http_status: int, body: Any) -> str:
     # Default: our key / credits / pin (401/402/403/404) or OpenRouter itself.
     status = rnogapro.GATEWAY_ERROR
     error = body.get("error") if isinstance(body, dict) else None
-    metadata = error.get("metadata") if isinstance(error, dict) else None
-    names_provider = isinstance(error, dict) and (
-        error.get("message") == _PROVIDER_ERROR_MESSAGE
-        or (isinstance(metadata, dict) and bool(metadata.get("provider_name")))
-    )
-    if names_provider:
+    if _names_provider(error):
         status = rnogapro.UPSTREAM_ERROR
     elif http_status in _BUYER_HTTP_CODES:
         status = rnogapro.BUYER_ERROR
@@ -163,11 +197,13 @@ class OpenRouterProvider:
         *,
         latency_s: float = -1.0,
         served_by: Optional[str] = None,
+        known_free: bool = False,
     ) -> rnogapro.ProviderResult:
         """
         Build a failure result with no answer and zero cost.
 
         :param latency_s: measured latency; -1.0 means "measure now"
+        :param known_free: whether no provider can have billed this call
         """
         if latency_s < 0:
             latency_s = self._clock_func() - start
@@ -180,7 +216,7 @@ class OpenRouterProvider:
             prompt_tokens=None,
             completion_tokens=None,
             cost_usd=0.0,
-            cost_reported=False,
+            cost_reported=known_free,
             latency_s=latency_s,
             http_status=http_status,
             error=error,
@@ -228,12 +264,25 @@ class OpenRouterProvider:
                 headers={"Authorization": f"Bearer {self._api_key}"},
                 timeout=request.timeout_s,
             )
-        except httpx.TimeoutException:
-            return self._failure(slug, rnogapro.TIMEOUT, start, None, "timeout")
+        except httpx.TimeoutException as e:
+            return self._failure(
+                slug,
+                rnogapro.TIMEOUT,
+                start,
+                None,
+                "timeout",
+                # Never connected, so the request was not sent.
+                known_free=isinstance(e, httpx.ConnectTimeout),
+            )
         except httpx.TransportError as e:
             # Couldn't reach OpenRouter at all: our side, not the seller's.
             return self._failure(
-                slug, rnogapro.GATEWAY_ERROR, start, None, repr(e)
+                slug,
+                rnogapro.GATEWAY_ERROR,
+                start,
+                None,
+                repr(e),
+                known_free=isinstance(e, httpx.ConnectError),
             )
         latency_s = self._clock_func() - start
         data = _parse_json(resp)
@@ -245,6 +294,7 @@ class OpenRouterProvider:
                 resp.status_code,
                 resp.text[:500],
                 latency_s=latency_s,
+                known_free=is_refused_before_provider(resp.status_code, data),
             )
         if not isinstance(data, dict):
             return self._failure(

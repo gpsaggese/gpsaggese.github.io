@@ -229,7 +229,9 @@ def build_order_app() -> fastapi.FastAPI:
 
 def build_demo_gateway() -> fastapi.FastAPI:
     """
-    Run the local Compose demo with a scripted Groq endpoint.
+    Run the local Compose demo with scripted Groq and Together endpoints.
+
+    Two sellers let the auction move orders when one of them is blocked.
 
     :return: the gateway app using a fake provider
     """
@@ -246,7 +248,12 @@ def build_demo_gateway() -> fastapi.FastAPI:
                 if k != "NOESIS_SPEND_CAP_USD" or v
             }
         ),
-        FakeProvider({"groq": FakeBehavior("Groq")}),
+        FakeProvider(
+            {
+                "groq": FakeBehavior("Groq"),
+                "together": FakeBehavior("Together"),
+            }
+        ),
     )
 
 

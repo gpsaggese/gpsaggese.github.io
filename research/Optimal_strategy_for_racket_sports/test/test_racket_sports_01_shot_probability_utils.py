@@ -2693,9 +2693,7 @@ class Test__build_shared_controls(hunitest.TestCase):
         """
         # Run test.
         controls = (
-            racket_sports_01_shot_probability_utils._build_shared_controls(
-                sport.court
-            )
+            racket_sports_01_shot_probability_utils._build_shared_controls(sport)
         )
         # Check outputs.
         lines = []

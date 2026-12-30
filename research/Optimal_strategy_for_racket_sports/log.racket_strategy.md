@@ -30,6 +30,27 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2026-12-25: One YAML File for the Parameters (#1250)
+
+- **Issue**: [#1250](https://github.com/gpsaggese/gpsaggese.github.io/issues/1250):
+  the parameters were spread over `racket_params.py` and the utils of 4 notebooks,
+  and some were written in several places
+- **What was done**, with no change in any result:
+  - `racket_config.yaml`: each parameter with its value, unit, and source, or
+    "assumption"
+  - `racket_config.py` and `racket_config_loader.py`: frozen dataclasses and a strict
+    reader, which also checks that values that depend on each other agree, e.g., the
+    ends of the ball speed sweeps
+  - `racket_params.py` and the utils of notebooks 01, 05, 06, and 07 read the file;
+    a map of notebooks 05 and 07 is a `MapConfig`, and no longer a dictionary
+  - Notebook 05 builds its maps with `MapConfig`, and notebook 06 reads the policy and
+    the device of PPO from the file; its saved outputs did not change
+- **Check**: the results before and after are equal, bit by bit: the default maps,
+  the reduced runs of notebooks 05, 06 (with the PPO weights), and 07, the settings of
+  every map of the full runs of 05 and 07, and the 2 paper figures from the code
+- **Next**: `README.md` lists what is still outside the file; GP decides between the
+  dataclasses and the `Config` class of helpers
+
 ## 2026-11-21: Threshold of `a` for Speed vs Accuracy (#984)
 
 - **Issue**: [#984](https://github.com/gpsaggese/gpsaggese.github.io/issues/984),

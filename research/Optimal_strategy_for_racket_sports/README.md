@@ -28,11 +28,46 @@ Modules are organized in layers, with each layer importing only from layers abov
 
 | Module | Purpose |
 |--------|---------|
-| `racket_params.py` | Sport, player, and error parameters; court geometry |
+| `racket_config.yaml` | Parameters of the model and of notebooks 01, 05, 06, and 07, each with its value, unit, and source; see [Parameters](#parameters) for what is not in it |
+| `racket_config_loader.py` | Strict reader of such a file |
+| `racket_config.py` | Which parameters exist, their types and checks; `get_racket_config()` returns them |
+| `racket_params.py` | Sport, player, and error parameters, with the values of `racket_config.yaml`; court geometry |
 | `racket_trajectory.py` | Closed-form 1D/2D ball flight and error propagation |
 | `racket_scoring.py` | Grid, Monte Carlo in-bounds probability, reachability, score |
 | `racket_game.py` | Zero-sum shot placement game (not built: PR4 closed without code) |
 | `racket_strategy_utils.py` | Plotting and experiment helpers for notebooks |
+
+## Parameters
+
+- `racket_config.yaml` has the parameters of `racket_params.py` and of the
+  notebooks 01, 05, 06, and 07
+- To change a value, edit the file and restart the kernel. An unknown, missing, or
+  repeated key, a wrong type, or a value that makes no sense is an error
+- To add a parameter, add one line to the file and one field to its dataclass in
+  `racket_config.py`
+- One map is a `MapConfig` of the notebook 05 utils, and a sweep is a list of them,
+  each built with `dataclasses.replace()`
+
+These values are not in the file:
+
+- The arguments of `compute_winner_probability()` and `compute_winner_heatmap()` in
+  the utils of notebook 01: the caller passes each value
+- `ScoringConfig` in `racket_scoring.py`: 2,000 samples, seed 1, and angles from -10
+  to 45 degrees, for the trajectory model of notebooks 02 and 03
+- The ranges of the widgets of notebooks 02 and 03, in `racket_strategy_utils.py`
+- `make_code_figures.py` of the paper: it types the serve, the spread, and the seed
+  of the tennis map, and reads the other values from the code
+- Values typed in the cells of the notebooks, for example:
+  - The sport of notebook 01, the demos of notebooks 02 to 04, and the first demo of
+    the environment in notebook 06
+  - The maps that notebook 05 draws: `v_p` of 0, 1.5, 3, 4, and 6 m/s
+  - The curves and the maps that notebook 07 draws: `a` of 0.5 and 1, and ball
+    speeds of 0.5, 1, 1.5, and 2 times the default
+- The settings of PPO that stay at the defaults of stable-baselines3 2.9.2, and the
+  rescaling of the observations to the range -1 to 1 in notebook 06
+- The middle serve of notebook 06, computed from the court and not rounded
+- Plot styles, which curves a plot shows, the bands of 2 standard errors, slider
+  steps, and rounding
 
 ## Notebooks
 

@@ -31,6 +31,7 @@ import json
 import logging
 import os
 import random
+import re
 import shutil
 import urllib.request
 from typing import Dict, List, Optional, Set, Tuple
@@ -119,6 +120,24 @@ def _last_line(text: Optional[str]) -> str:
     return lines[-1][:200] if lines else ""
 
 
+def write_trace(runs_file: str, row: Dict, trace: List[Dict[str, str]]) -> str:
+    """
+    Write the steps of one run to `traces/<agent>/<benchmark>/<task_id>.json`.
+
+    The traces sit next to the runs file and are kept out of it, so the runs
+    file stays small. A rerun of the task overwrites its trace.
+
+    :return: the trace path, relative to the runs file's directory
+    """
+    task_id = re.sub(r"[^A-Za-z0-9._-]", "_", str(row["task_id"]))
+    rel = os.path.join("traces", row["agent"], row["benchmark"], f"{task_id}.json")
+    path = os.path.join(os.path.dirname(runs_file), rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(trace, f, indent=1)
+    return rel
+
+
 def run(
     agents: List[str],
     benchmarks: List[str],
@@ -158,13 +177,17 @@ def run(
                 workdir = make_workdir(task, work_root, agent_name)
                 res = agent.timed_answer(task, workdir)
                 score = radsbben.score(task, res.answer) if res.error is None else 0.0
+                fields = dataclasses.asdict(res)
+                trace = fields.pop("trace")
                 row = {
                     "agent": agent_name,
                     "benchmark": bench,
                     "task_id": task.task_id,
                     "score": score,
-                    **dataclasses.asdict(res),
+                    **fields,
                 }
+                if trace:
+                    row["trace_file"] = write_trace(runs_file, row, trace)
                 with open(runs_file, "a", encoding="utf-8") as f:
                     f.write(json.dumps(row, default=str) + "\n")
                 n_new += 1
@@ -213,6 +236,31 @@ def _paid_model_id(model: Optional[str]) -> Optional[str]:
     return model[len("openrouter/"):-len(":free")]
 
 
+def _openrouter_id(model: Optional[str]) -> Optional[str]:
+    """
+    Return the OpenRouter id of the paid model behind a run, or None.
+
+    E.g. `openrouter/nvidia/nemotron-x` and `openrouter/nvidia/nemotron-x:free`
+    -> `nvidia/nemotron-x`.
+    """
+    if not model or not model.startswith("openrouter/"):
+        return None
+    model = model[len("openrouter/"):]
+    return model[: -len(":free")] if model.endswith(":free") else model
+
+
+def _needs_price(row: Dict) -> Optional[str]:
+    """
+    Return the OpenRouter id to price a run from its tokens, or None.
+
+    Free runs are priced at the paid rate; paid runs only when the agent did not
+    record a cost (OpenDsStar does not).
+    """
+    if _paid_model_id(row.get("model")) is None and row.get("cost_usd") is not None:
+        return None
+    return _openrouter_id(row.get("model"))
+
+
 def load_prices(prices_file: str = PRICES_FILE) -> Dict[str, Tuple[float, float]]:
     """
     Load the dollars per input and output token by OpenRouter model id.
@@ -227,11 +275,11 @@ def update_prices(
     runs_file: str = RUNS_FILE, prices_file: str = PRICES_FILE
 ) -> Dict[str, Tuple[float, float]]:
     """
-    Download from OpenRouter the paid rates of the free models in the runs file.
+    Download from OpenRouter the paid rates of the models that need them.
 
     :return: the prices written, by model id
     """
-    wanted = {_paid_model_id(r.get("model")) for r in latest_runs(runs_file)} - {None}
+    wanted = {_needs_price(r) for r in latest_runs(runs_file)} - {None}
     with urllib.request.urlopen(_OPENROUTER_MODELS_URL, timeout=30) as resp:
         models = json.load(resp)["data"]
     prices = load_prices(prices_file)
@@ -254,13 +302,13 @@ def run_cost(row: Dict, prices: Dict[str, Tuple[float, float]]) -> Optional[floa
 
     :return: None if the cost is unknown
     """
-    paid = _paid_model_id(row.get("model"))
-    if paid is not None:
-        if paid not in prices:
-            return None
-        p_in, p_out = prices[paid]
-        return (row.get("tokens_in") or 0) * p_in + (row.get("tokens_out") or 0) * p_out
-    return row.get("cost_usd")
+    model_id = _needs_price(row)
+    if model_id is None:
+        return row.get("cost_usd")
+    if model_id not in prices:
+        return None
+    p_in, p_out = prices[model_id]
+    return (row.get("tokens_in") or 0) * p_in + (row.get("tokens_out") or 0) * p_out
 
 
 def summarize(

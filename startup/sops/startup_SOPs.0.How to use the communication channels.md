@@ -2,12 +2,17 @@
 
 ## Principles
 
-- GitHub: only for code (no big files in the repo)
-- Markdown in the repo: the "state" of the code (and progress)
-- Google Docs: research
-- Asana: non-coding tasks
-- Slack: only for pings (with links and important info, but no state)
-- Papers: LaTeX in the repo
+- GitHub repo: only code and markdown (no big files)
+- Markdown in the repo:
+  - Implementation details
+  - The "state" of the code (and progress)
+  - Final papers
+- GitHub Projects: tracking of implementation work
+- Google Docs: research, and topics that need discussion
+- Asana or Google Docs: high-level planning
+- Asana: non-technical tasks
+- Slack: emergencies, high-bandwidth discussions, and pings (with links and
+  important info, but no state)
 
 ## Team Sync
 

@@ -2,7 +2,8 @@
 
 ## Principles
 
-- Track all work in Asana
+- Track non-technical tasks in Asana, and implementation work in GitHub Projects
+  (see the tab _"How to use the communication channels"_)
 - Every task has a result, for example a document or an update to a Google Sheet
 - Do not close a task before its output exists. If you close a task that waits
   for a meeting, and the meeting does not happen, the task is lost
@@ -60,9 +61,11 @@
 
 ## Review a Task
 
-- After the work is done, create subtasks to review it
+- After the work is done, create a separate review task, e.g., "Implement v0.3 of
+  ..." and "Review v0.3 of ..."
 - The person who does the work must make sure that others review it
-- You cannot close the task until all the review subtasks are complete
+- You cannot close the review task until all the review subtasks are complete
+- For the full procedure, see the tab _"How to give feedback"_
 
 - [ ] Create one review subtask for each reviewer
 - [ ] Assign each review subtask to its reviewer
@@ -71,7 +74,9 @@
 
 ## Complete a Task
 
-- [ ] Make sure that all the review subtasks are complete (see "Review a Task")
+- [ ] For a review task, make sure that all the review subtasks are complete.
+      For a doing task, make sure that its review task exists, if it needs a
+      review (see "Review a Task")
 - [ ] Add a comment with the current status
 - [ ] Embed the necessary links (Drive, Slack, etc.)
 - [ ] Check off the task

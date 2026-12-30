@@ -169,6 +169,10 @@ class Test_wrappers(hunitest.TestCase):
         self.assertAlmostEqual(res.cost_usd, 0.02)
         self.assertTrue(res.extra["terminated"])
         self.assertEqual(radsbben.score(_task(), res.answer), 1.0)
+        # Each action and its observation is kept for failure analysis.
+        self.assertEqual(len(res.trace), 2)
+        self.assertIn('Bash(code="ls")', res.trace[0]["action"])
+        self.assertIn("data.csv", res.trace[0]["output"])
 
     def test_open_ds_star_wrapper(self) -> None:
         """
@@ -188,7 +192,10 @@ class Test_wrappers(hunitest.TestCase):
                 seen["query"] = query
                 return {"answer": "The mean is 2.\nFINAL ANSWER: 2", "input_tokens": 50,
                         "output_tokens": 5, "fatal_error": "", "steps_used": 2,
-                        "verifier_sufficient": True}
+                        "verifier_sufficient": True,
+                        "trajectory": [{"node": "n_execute", "last_step": {
+                            "plan": "Load data.csv", "code": "df = load_file('data.csv')",
+                            "logs": "", "execution_error": "NameError: df"}}]}
 
         with umock.patch.dict(os.environ, {radsbtaag.MODEL_ENV: "anthropic/test-model"}), \
                 umock.patch("OpenDsStar.agents.ds_star.open_ds_star_agent.OpenDsStarAgent", FakeAgent), \
@@ -208,6 +215,10 @@ class Test_wrappers(hunitest.TestCase):
         self.assertIn("import lines are removed", seen["query"])
         self.assertIn("open(), os, sys and pathlib are blocked", seen["query"])
         self.assertNotIn("scipy, statsmodels, sklearn)", seen["query"])
+        # Each graph node's step is kept, with its code and error.
+        self.assertEqual(res.trace[0]["kind"], "n_execute")
+        self.assertIn("load_file", res.trace[0]["code"])
+        self.assertEqual(res.trace[0]["error"], "NameError: df")
 
     def test_open_ds_star_gave_up(self) -> None:
         """
