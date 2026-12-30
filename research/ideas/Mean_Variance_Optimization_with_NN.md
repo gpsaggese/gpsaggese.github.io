@@ -103,6 +103,13 @@
   - This is the result: out-of-sample utility of decision-focused vs
     predict-then-optimize, with the share of the gain due to shrinkage
 
+## Existing code
+
+- [`UmdTask760 project`](/class_project/msml610/Fall2026/projects/UmdTask760_MSML610_Fall2026_Mean_Variance_Optimization_with_NN_1/):
+  student project on this idea
+- [`UmdTask598 project`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/):
+  black-box portfolio optimization (baseline)
+
 ## References
 
 - Elmachtoub et al., _Smart 'Predict, then Optimize'_. (2022)

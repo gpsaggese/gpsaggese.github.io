@@ -121,6 +121,13 @@
   - This is the result: a working detector with measured precision and
     recall for flagging overfit runs on the held-out trajectories
 
+## Existing code
+
+- [`L02_01_strategy_backtesting_utils.py`](/book_Modern_AI_for_Finance/tutorials/L02_strategy_backtesting/L02_01_strategy_backtesting_utils.py):
+  penalty for the number of trials, via the deflated Sharpe ratio
+- [`UmdTask1088 project`](/class_project/msml610/Fall2026/projects/UmdTask1088_MSML610_Fall2026_Backtesting_Complexity/):
+  measures the effect of searching over many strategies
+
 ## References
 
 - Derived from _Research_plan/paper.tex_ (Section: MDL Extensions /

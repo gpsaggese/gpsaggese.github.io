@@ -187,6 +187,13 @@
   - Rank agents and identify which bug categories each agent handles
     best/worst
 
+## Existing code
+
+- [`pytest_failed.py`](/helpers_root/dev_scripts_helpers/testing/pytest_failed.py):
+  extracts failed tests from a log and writes a repro script
+- [`traceback_to_cfile.py`](/helpers_root/dev_scripts_helpers/coding_tools/traceback_to_cfile.py):
+  turns a traceback into a cfile
+
 ## References
 
 - Real bug datasets:

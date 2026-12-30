@@ -92,6 +92,11 @@
   - This is the result: evidence on whether a checkable signal is more
     sample-efficient than next-token prediction alone
 
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  student project on this idea
+
 ## References
 
 - Cobbe et al., _Training Verifiers to Solve Math Word Problems_, GSM8K. (2021)

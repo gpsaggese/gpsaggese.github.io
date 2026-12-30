@@ -269,8 +269,11 @@ caption=How the prompts feed each other through book_map.md, *.smd, *.typ, and *
 - **Prompt**:
   ```text
   claude> Execute book_scripts/prompt.slides.create_from_book_map.md
+          --dir <DIR> --book <BOOK> --chap "<CHAP>" [--id <ID>]
   ```
 - **Input**:
+  - `--dir`, `--book`, and `--chap` are required, with no default
+  - `--id` is optional, with default `01`
   - Chapter `<CHAP>` (H2) in `<DIR>/<BOOK>/book_map.md`
   - Its `### Goals`, `### Topics`, and `### Lesson Materials`
   - Its `### Papers` and `### Books`
@@ -284,8 +287,8 @@ caption=How the prompts feed each other through book_map.md, *.smd, *.typ, and *
 - **Examples**:
   - For the agentic AI book, a chapter TOC exists, so its slides are created with
     this prompt
-  - E.g., `CHAP="## 14: GitHub Projects and Workflows"` in
-    `book_AI_Software_Engineering`
+  - E.g., `--chap "## 15: GitHub Projects and Workflows"` with
+    `--book book_AI_Software_Engineering`
 
 ### From a Topic List
 

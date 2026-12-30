@@ -110,6 +110,13 @@
   - This is the result: a recommendation for the granularity/UI pattern
     that best balances latency against disruption, backed by the ablation
 
+## Existing code
+
+- [`update_md.py`](/helpers_root/dev_scripts_helpers/documentation/update_md.py):
+  LLM actions that update a Markdown file
+- [`sync_gdoc.py`](/helpers_root/dev_scripts_helpers/google/sync_gdoc.py):
+  syncs local Markdown with a Google Doc
+
 ## References
 
 - Cursor IDE: LLM-integrated editor, but not true co-editing (human

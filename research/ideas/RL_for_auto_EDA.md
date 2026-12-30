@@ -124,6 +124,17 @@
   - This is the result: a report on the sim-to-real gap and the observed failure
     modes
 
+## Existing code
+
+- [`RL_for_auto_EDA_prototype.py`](/research/agentic_data_science/RL_for_auto_EDA_prototype.py):
+  prototype of this idea
+- [`RL_for_auto_EDA_benchmark.py`](/research/agentic_data_science/RL_for_auto_EDA_benchmark.py):
+  benchmark for the prototype
+- [`UmdTask628 project`](/class_project/msml610/Fall2026/projects/UmdTask628_MSML610_Fall2026_Tukey_RL_agent_for_automated_EDA/):
+  student project on this idea
+- [`L06_01_auto_eda_utils.py`](/book_Modern_AI_for_Finance/tutorials/L06_auto_eda/L06_01_auto_eda_utils.py):
+  EDA checks on financial data (stale prices, splits, breaks)
+
 ## References
 
 - _RLHF Book_, Chapter 6: Policy Gradients

@@ -29,6 +29,13 @@
   - Analyze missing data, numeric statistics, the top sending and receiving
     wallets, and their trading times
 
+## Existing code
+
+- [`Issue25_Team6_Implement_sandbox_for_Bitquery_and_Uniswap/`](/class_project/data605/Spring2023/ml_projects/Issue25_Team6_Implement_sandbox_for_Bitquery_and_Uniswap/):
+  student sandbox from Spring 2023
+- [`bitquery_uniswap.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/bitquery_uniswap.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

@@ -237,6 +237,13 @@
     - Score each agent
     - Identify which agent excels in each dimension
 
+## Existing code
+
+- [`generate_script_catalog.py`](/helpers_root/dev_scripts_helpers/documentation/generate_script_catalog.py):
+  docstring-based catalog of the scripts (non-LLM baseline)
+- [`readme_dir.create`](/helpers_root/.claude/skills/readme_dir.create/SKILL.md):
+  agent skill that writes a directory README
+
 ## References
 
 - **Documentation Benchmarks**:

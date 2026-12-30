@@ -67,5 +67,16 @@
   - Prototype auto-rebase-on-merge for a simple linear stack
   - Decide and implement the auto-merge safety policy
 
+## Existing code
+
+- [`github_pr.split_branch`](/helpers_root/.claude/skills/github_pr.split_branch/SKILL.md):
+  splits a diff into small PRs
+- [`task.restack`](/helpers_root/.claude/skills/task.restack/SKILL.md):
+  propagates changes down a PR stack
+- [`git_merge_master.py`](/helpers_root/dev_scripts_helpers/git/git_merge_master.py):
+  merges `origin/master` into the current branch
+- [`git_pr_merge.py`](/helpers_root/dev_scripts_helpers/git/git_pr_merge.py):
+  squash-merges a PR and deletes its branch
+
 ## References
 - Graphite: stacked PR workflow tool (prior art)

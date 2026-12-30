@@ -134,6 +134,13 @@
   - This is the result: evidence on whether transclusion pays for its
     complexity
 
+## Existing code
+
+- [`extract_from_md.py`](/helpers_root/dev_scripts_helpers/documentation/extract_from_md.py):
+  extracts the text between two headers or slides
+- [`render_images.py`](/helpers_root/dev_scripts_helpers/documentation/render_images.py):
+  updates a rendered block inside a Markdown file
+
 ## References
 
 - Model Context Protocol specification. (2024)

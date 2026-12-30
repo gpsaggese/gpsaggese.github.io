@@ -78,5 +78,10 @@
     scorer relies on most, and whether they match human intuitions about
     reasoning quality
 
+## Existing code
+
+- [`UmdTask949 project`](/class_project/msml610/Fall2026/projects/UmdTask949_MSML610_Fall2026_Test_Time_Search_Overfitting/):
+  includes scoring of reasoning with a process reward model
+
 ## References
 - Author(s), _Title_. (Year)

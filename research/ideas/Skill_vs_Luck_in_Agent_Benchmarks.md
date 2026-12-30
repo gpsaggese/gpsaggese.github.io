@@ -130,6 +130,11 @@
     against a held-out task split
   - This is the result: a practical shrinkage rule for reported agent scores
 
+## Existing code
+
+- [`UmdTask716 project`](/class_project/msml610/Fall2026/projects/UmdTask716_MSML610_Fall2026_Skill_vs_Luck_in_Agent_Benchmarks/):
+  student project on this idea
+
 ## References
 
 - Bailey et al., _The Probability of Backtest Overfitting_. (2014)

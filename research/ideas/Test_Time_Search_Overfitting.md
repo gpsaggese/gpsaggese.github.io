@@ -176,6 +176,11 @@
   - This is the result: a correction factor for reported agent scaffold gains,
     feeding `Skill_vs_Luck_in_Agent_Benchmarks.md`
 
+## Existing code
+
+- [`UmdTask949 project`](/class_project/msml610/Fall2026/projects/UmdTask949_MSML610_Fall2026_Test_Time_Search_Overfitting/):
+  student project on this idea
+
 ## References
 
 - Gao et al., _Scaling Laws for Reward Model Overoptimization_. (2022)

@@ -261,6 +261,11 @@
   - Visualize heterogeneous effects: how recommendations differ by founder
     type
 
+## Existing code
+
+- [`causal_success_utils.py`](/research/Causal_Analysis_of_Agent_Skill_And_Luck/causal_success_utils.py):
+  agent-based simulation of talent and luck, a starting point
+
 ## References
 
 - Wald, A. and Wolfowitz, J., _Optimum Character of the Sequential

@@ -27,6 +27,14 @@
 - Milestone 3
   - Detect anomalies in the activity with Dask
 
+## Existing code
+
+- [`SorrIssue21_Team2_Implement_sandbox_for_GitHub_2/`](/class_project/data605/Spring2023/ml_projects/SorrIssue21_Team2_Implement_sandbox_for_GitHub_2/):
+  student sandbox from Spring 2023
+- [`github.com.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/github.com.ipynb):
+  notebook on the data source API
+- [`GitHub_Stats/`](/tutorials/GitHub_Stats/): GitHub data download and statistics
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

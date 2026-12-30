@@ -105,6 +105,15 @@
   - Implement a feedback loop that tracks predicted versus actual impact of
     refactorings, to improve model accuracy over time
 
+## Existing code
+
+- [`lint.py`](/helpers_root/linters2/lint.py):
+  rule-based debt signals on Python, notebook, and Markdown files
+- [`show_imports.py`](/helpers_root/linters2/import_check/show_imports.py):
+  import cycles, a form of architectural violation
+- [`git_productivity_metrics.py`](/helpers_root/dev_scripts_helpers/git/git_productivity_metrics.py):
+  metrics from the git history of repos
+
 ## References
 
 - Fowler and Beck, _Refactoring: Improving the Design of Existing Code_

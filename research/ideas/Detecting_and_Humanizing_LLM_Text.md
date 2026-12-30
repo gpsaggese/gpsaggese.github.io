@@ -106,6 +106,13 @@
     population) and a cross-family transfer table, answering the Questions
     section's three open points
 
+## Existing code
+
+- [`check_ai_slop.py`](/helpers_root/dev_scripts_helpers/documentation/check_ai_slop.py):
+  detects and removes AI text with the Undetectable.ai API (baseline)
+- [`text.humanize`](/helpers_root/.claude/skills/text.humanize/SKILL.md):
+  prompt-based humanizer (baseline)
+
 ## References
 - Mitchell, E., et al., _DetectGPT: Zero-Shot Machine-Generated Text Detection
   Using Probability Curvature_. (2023)

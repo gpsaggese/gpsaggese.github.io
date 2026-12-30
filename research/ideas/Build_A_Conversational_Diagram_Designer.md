@@ -187,5 +187,14 @@ Optional Backend (AWS)
   - This is the result: CDD can run fully locally in the browser, or be
     deployed to AWS as a hosted web application
 
+## Existing code
+
+- [`UmdTask440 project`](/class_project/data605/Spring2026/projects/UmdTask440_DATA605_Spring2026_Build_A_Conversational_Diagram_Designer/):
+  student project on this idea
+- [`lib_mermaid.py`](/helpers_root/dev_scripts_helpers/dockerize/lib_mermaid.py):
+  Mermaid rendering
+- [`lib_graphviz.py`](/helpers_root/dev_scripts_helpers/dockerize/lib_graphviz.py):
+  Graphviz rendering
+
 ## References
 - Author(s), _Title_. (Year)
