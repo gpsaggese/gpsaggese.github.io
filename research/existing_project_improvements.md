@@ -185,6 +185,74 @@
     - See Dev's work on benchmarking
   - Turn this into a framework for applying N prompts to k docs
     - Extend cc_lint.py
+- **Suggestions**
+  - Create benchmarks
+    - Name the axis along which the synthetic benchmark grows
+      - E.g., rules that need more and more context:
+        - One line: bare `except:` (done)
+        - One function: docstrings (done)
+        - Whole file: unused functions
+      - Splitting the document helps on the first two, and is expected to fail on
+        the third
+    - Lints on `//helpers`
+      - Say if the violations are natural or injected
+      - Keep injection, add Pylint or Ruff as a checker in
+        [`checker_lib.py`](/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness/checker_lib.py),
+        and list the message codes
+      - Public code can be in the training data, so the model might still recognize
+        the original code
+    - Separate the two parts of "markdown and cclint"
+      - Markdown: a second domain, only for rules that a script can check
+      - `cc_lint.py`: a harness to evaluate
+  - Prompt improvement
+    - Baseline to beat (PR #1290 draft: Claude Haiku 5.5, bare `except:`, 40k lines,
+      100 violations)
+      - One call: recall 0.816, 0 of 10 answers complete, $0.40
+      - Pieces of 4,000 lines: recall 0.998, 8 of 10 answers complete, $0.10
+    - Add a check like "Verify xyz"
+    - Test verification also as a separate call
+      - Asking for a self-report in the same call dropped recall to 0.503
+    - Auto research: to limit overfitting, fix before the search:
+      - Search space
+      - Budget
+      - Metric
+      - Held-out documents and rules
+    - Amount of rules: vary the number of rules, keeping the total number of
+      violations fixed
+      - This links to #882
+    - "One shot" means two things in this list: rename the prompt setups to
+      - Rule in the system prompt
+      - Rule in the same turn as the document
+      - Rule in an earlier turn
+    - Scripting matters only for agents
+      - `grep` solves bare `except:`, so measure both with and without tools
+    - Define "adt" in "caveman vs adt"
+  - Measure cost, time, tokens
+    - Cost and tokens are in the paper
+    - Time is logged as `latency_s` but not reported
+    - Link Dev's work, likely
+      [`bakeoff/`](/research/agentic_data_science/bakeoff/)
+  - Analyze the results
+    - Recall against length and position of the misses are done
+    - New question: why does the model lose the end of the document?
+      - Keep the late violations fixed and vary how many violations come before them
+      - If the recall on the late violations changes, the earlier findings interfere
+  - Analyze harness vs model vs benchmark
+    - Define one grid on the same documents:
+      - Harness: raw API, Claude Code, `cc_lint.py`
+      - Model
+      - Rule
+    - The models are partly done, the harnesses are not
+    - Agents that edit files also need fix mode, which is not run on long documents
+  - Framework for N prompts x k docs
+    - Choose one goal
+      - Evaluation runner: start from
+        [`run_lib.py`](/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness/run_lib.py)
+      - Thorough linter: extend
+        [`cc_lint.py`](/helpers_root/linters2/cc_lint.py), which splits the rules
+        but not the documents
+    - Link the
+      [chunked prompts idea](/research/ideas/Create_script_to_apply_prompt_in_chunks.md)
 
 ### 733: Which Horizon Can You Trade? Predicting Bitcoin and Ethereum from 5 Minutes to 1 Day after Costs
 - **Authors (next steps)**:
