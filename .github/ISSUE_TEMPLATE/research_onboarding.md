@@ -27,7 +27,7 @@ Check off each item as you complete it. Ask questions in the comments.
 ## Start
 
 - [ ] Pick a project from
-      [the project list](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/contributors.md)
+      [the project list](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/projects.md)
       and write its name here:
 - [ ] Create an issue for your first task
 - [ ] Open a small first PR (e.g., a doc fix)
@@ -48,4 +48,6 @@ I will dedicate this number of hours per week:
 
 - [ ] Give repo access
 - [ ] Add the member to
-      [`research/contributors.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/contributors.md)
+      [`research/people.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/people.md)
+      and to their project in
+      [`research/projects.md`](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/projects.md)
