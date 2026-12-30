@@ -151,6 +151,11 @@
   - Compare weighted aggregation vs. majority vote
   - Output: robustness profiles for different decision structures
 
+## Existing code
+
+- [`UmdTask655 project`](/class_project/msml610/Fall2026/projects/UmdTask655_MSML610_Fall2026_Agentic_Analysis_of_Committee_vs_Authority/):
+  simulation and Streamlit app for this idea
+
 ## References
 
 - Surowiecki, _The Wisdom of Crowds_. (2004)

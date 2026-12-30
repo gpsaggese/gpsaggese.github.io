@@ -51,6 +51,13 @@
 - Milestone 2: run it on Heart Disease, NYC Taxi, and Amazon Beauty Reviews
 - Milestone 3: compare against the baselines on clean and corrupted data
 
+## Existing code
+
+- [`UmdTask435 project`](/class_project/data605/Spring2026/projects/UmdTask435_DATA605_Spring2026_Benchmarking_in_Agentic_Reasoning_for_Data_Science/):
+  student project on this idea
+- [`multi-agent-ds-benchmark/`](/multi-agent-ds-benchmark/):
+  multi-agent data science benchmark with runs on several datasets
+
 ## References
 
 - Result of the DATA605 Spring2026 class project:

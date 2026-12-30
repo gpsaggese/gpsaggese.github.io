@@ -190,6 +190,17 @@
   - Build a comparative table/dashboard scoring each agent across all tasks
   - Use a rubric that weights accuracy, speed, code quality, and explainability
 
+## Existing code
+
+- [`UmdTask403 project`](/class_project/data605/Spring2026/projects/UmdTask403_DATA605_Spring2026_Comparison_of_Data_Science_Agents/):
+  student project on this idea
+- [`UmdTask850 project`](/class_project/msml610/Fall2026/projects/UmdTask850_MSML610_Fall2026_Comparison_of_Data_Science_Agents/):
+  student project on this idea
+- [`multi-agent-ds-benchmark/`](/multi-agent-ds-benchmark/):
+  multi-agent data science benchmark
+- [`bakeoff/`](/research/agentic_data_science/bakeoff/):
+  harness to run and score agents
+
 ## References
 
 - **AutoGluon Documentation**: Tabular prediction quickstart and benchmarks:

@@ -131,6 +131,11 @@
   - This is the result: a low-cost attribution tool and a measured improvement from
     acting on it
 
+## Existing code
+
+- [`UmdTask677 project`](/class_project/msml610/Fall2026/projects/UmdTask677_MSML610_Fall2026_Counterfactual_Attribution_of_Agent_Failures/):
+  student project on this idea
+
 ## References
 
 - Pearl, _Causality: Models, Reasoning, and Inference_. (2009)

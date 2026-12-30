@@ -115,6 +115,13 @@
   - This is the result: before/after quality scorecards for the optimized
     prompt, plus a documented check for reward-hacking artifacts
 
+## Existing code
+
+- [`llm_compare.py`](/helpers_root/dev_scripts_helpers/llms/llm_compare.py):
+  runs the same workload on several models
+- [`skill.check_against_rules`](/helpers_root/.claude/skills/skill.check_against_rules/SKILL.md):
+  checks a file against the rules
+
 ## References
 
 - Khattab et al., _DSPy: Compiling Declarative Language Model Calls into

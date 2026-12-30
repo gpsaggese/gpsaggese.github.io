@@ -138,6 +138,11 @@
   - This is the result: the point on the compression axis where fidelity or
     capability starts to degrade
 
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  pipeline to train small models from scratch on math and logic, to reuse
+
 ## References
 
 - Ogden, _Basic English: A General Introduction with Rules and Grammar_.

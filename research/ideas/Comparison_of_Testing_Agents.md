@@ -157,6 +157,15 @@
   - Score each agent and discuss trade-offs (e.g., higher coverage at the
     cost of unreadable tests)
 
+## Existing code
+
+- [`testing.write_unit_tests`](/helpers_root/.claude/skills/testing.write_unit_tests/SKILL.md):
+  test-writing skill, one agent under test
+- [`hunit_test.py`](/helpers_root/helpers/hunit_test.py):
+  unit test framework with golden outcomes
+- [`pytest_pr_related_tests.py`](/helpers_root/dev_scripts_helpers/testing/pytest_pr_related_tests.py):
+  selects and runs the tests related to a PR
+
 ## References
 
 - Diffblue Cover documentation: https://docs.diffblue.com

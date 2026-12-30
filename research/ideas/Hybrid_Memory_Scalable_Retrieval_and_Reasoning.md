@@ -155,3 +155,9 @@ or use graph-structured retrieval (HippoRAG, Lesson 16.5)
   grokking for parametric memory
 - **Lesson 16.2: LLM Building Blocks**: context window limits drive memory
   choices
+
+## Existing code
+
+- [`LlamaIndex/`](/tutorials/LlamaIndex/): retrieval tutorial
+- [`UmdTask745 project`](/class_project/msml610/Fall2026/projects/UmdTask745_MSML610_Fall2026_AI_Knowledge_Management_Development/):
+  related knowledge management system

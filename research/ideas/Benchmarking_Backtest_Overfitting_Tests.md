@@ -359,6 +359,13 @@ score(out)  # size, power, Brier, AUC, FWER, FDR, degradation error
   - Apply all techniques to real trading rules (e.g., S&P 500), using a later
     period as approximate ground truth
 
+## Existing code
+
+- [`L02_01_strategy_backtesting_utils.py`](/book_Modern_AI_for_Finance/tutorials/L02_strategy_backtesting/L02_01_strategy_backtesting_utils.py):
+  deflated Sharpe ratio, BH procedure, purged k-fold
+- [`UmdTask1088 project`](/class_project/msml610/Fall2026/projects/UmdTask1088_MSML610_Fall2026_Backtesting_Complexity/):
+  simulations of the best of many strategies
+
 ## References
 - Politis, D. N. and Romano, J. P., _The Stationary Bootstrap_. (1994)
 - Sullivan, R., Timmermann, A. and White, H., _Data-Snooping, Technical Trading

@@ -167,6 +167,19 @@
     Llama-3, or HuggingFace Inference API)
   - Report discrepancies and potential causes
 
+## Existing code
+
+- [`UmdTask444 project`](/class_project/data605/Spring2026/projects/UmdTask444_DATA605_Spring2026_Benchmarking_Data_Science_Agents/):
+  student project on this idea
+- [`UmdTask447 project`](/class_project/data605/Spring2026/projects/UmdTask447_DATA605_Spring2026_Benchmarking_Data_Science_Agents/):
+  student project on this idea
+- [`UmdTask934 project`](/class_project/msml610/Fall2026/projects/UmdTask934_MSML610_Fall2026_Benchmarking_Data_Science_Agents/):
+  student project on this idea
+- [`UmdTask1028 project`](/class_project/msml610/Fall2026/projects/UmdTask1028_MSML610_Fall2026_Financial_Time_Series_Agents/):
+  benchmark of agents on financial time series
+- [`bakeoff/`](/research/agentic_data_science/bakeoff/):
+  harness that downloads benchmarks, runs agents, and scores them
+
 ## References
 
 - Mialon et al., _GAIA: A Benchmark for General AI Assistants_. (2023)

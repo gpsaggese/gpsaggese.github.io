@@ -59,6 +59,13 @@
 - [ ] Test direct LLM prompting at increasing instance sizes
 - [ ] If promising, try the fine-tuned and hybrid variants
 
+## Existing code
+
+- [`mcts_utils.py`](/research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero/mcts_utils.py):
+  MCTS engine to reuse for tour construction
+- [`paper.md`](/papers/AlphaZero_MCTS_for_TSP/paper.md):
+  paper on AlphaZero and MCTS for TSP
+
 ## References
 - Vinyals, O., et al. (2015). _Pointer Networks_
 - Kool, W., et al. (2019). _Attention, Learn to Solve Routing Problems!_

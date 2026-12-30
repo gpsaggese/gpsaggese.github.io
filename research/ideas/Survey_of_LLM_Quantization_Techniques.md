@@ -80,6 +80,11 @@
   - This is the result: a survey document with a technique-selection
     recommendation matrix, backed by the Milestone 3 benchmark data
 
+## Existing code
+
+- [`UmdTask454 project`](/class_project/data605/Spring2026/projects/UmdTask454_DATA605_Spring2026_Kubernetes_TurboQuant/):
+  TurboQuant compression of embedding vectors
+
 ## References
 
 - Author(s), _Title_. (Year)

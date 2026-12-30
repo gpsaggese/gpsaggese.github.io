@@ -66,6 +66,13 @@
 - Build a second, slightly more complex example (memory or multi-tool)
 - Write up gotchas encountered while building the examples
 
+## Existing code
+
+- [`task_agents.py`](/research/agentic_data_science/bakeoff/task_agents.py):
+  agents built with the Claude Agent SDK
+- [`RL_for_auto_EDA_prototype.py`](/research/agentic_data_science/RL_for_auto_EDA_prototype.py):
+  another use of the Claude Agent SDK
+
 ## References
 
 - Anthropic, _Claude Agent SDK documentation_

@@ -95,6 +95,13 @@
   - This is the result: a quantified agreement between the LLM judge and the
     human ranking, and a list of judge biases to correct
 
+## Existing code
+
+- [`UmdTask992 project`](/class_project/msml610/Fall2026/projects/UmdTask992_MSML610_Fall2026_Build_an_LLM_Arena/):
+  student project on this idea
+- [`llm_compare.py`](/helpers_root/dev_scripts_helpers/llms/llm_compare.py):
+  runs the same workload on several models
+
 ## References
 
 - Chiang, W.-L., et al., _Chatbot Arena: An Open Platform for Evaluating LLMs by

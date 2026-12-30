@@ -132,6 +132,17 @@
   - Draw conclusions about when Apple Containers is preferable over Docker Desktop
     on macOS
 
+## Existing code
+
+- [`docker_cleanup.py`](/helpers_root/dev_scripts_helpers/system_tools/docker_cleanup.py):
+  cleans up Docker and Apple `container` data
+- [`docker_restart_if_needed.py`](/helpers_root/dev_scripts_helpers/system_tools/docker_restart_if_needed.py):
+  restarts a hung container engine
+- [`docker_jupyter_port_forward.py`](/helpers_root/dev_scripts_helpers/docker/docker_jupyter_port_forward.py):
+  forwards a local port to an Apple container
+- [`draft.how_to.Apple_Container.md`](/website/docs/blog/posts/draft.how_to.Apple_Container.md):
+  draft how-to on Apple containers
+
 ## References
 
 - Apple Containers GitHub: https://github.com/apple/containerization

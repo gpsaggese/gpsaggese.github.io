@@ -121,6 +121,14 @@
   - This is the result: a formal result in place of a citation-only
     discussion
 
+## Existing code
+
+- [`reputation_feedback.py`](/research/Noesis/market/reputation_feedback.py):
+  reputation feedback in the market
+- [`monitor_detection.py`](/research/Noesis/monitor/monitor_detection.py):
+  detection logic of the monitor
+- [`detection_math.py`](/research/Noesis/scripts/detection_math.py): detection math
+
 ## References
 - Noesis paper: `papers/Noesis/04_noesis_market.tex`
   (`TODO(gp)` comment at the end of `sec:mechanism_design_risks`)

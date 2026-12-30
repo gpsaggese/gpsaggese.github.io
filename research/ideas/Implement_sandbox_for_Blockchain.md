@@ -27,6 +27,13 @@
 - Milestone 3
   - Compute a Prophet forecast with Dask and store it in the database
 
+## Existing code
+
+- [`Issue23_Team4_Implement_sandbox_for_Blockchain_2/`](/class_project/data605/Spring2023/ml_projects/Issue23_Team4_Implement_sandbox_for_Blockchain_2/):
+  student sandbox from Spring 2023
+- [`Blockchain.com.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/Blockchain.com.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result 1 of the DATA605 Spring2023 class project:

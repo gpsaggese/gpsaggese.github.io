@@ -27,6 +27,13 @@
   - Resample to 1 minute, compute the percent changes and their rolling norm
   - Plot the normalized changes with the 5-sigma bounds and export the outliers
 
+## Existing code
+
+- [`task_1_compute_returns.ipynb`](/class_project/data605/Spring2023/ml_projects/SorrIssue1_Predict_large_asset_movements_with_NLP/task_1_compute_returns.ipynb):
+  first task: compute the returns
+- [`UmdTask853 project`](/class_project/msml610/Fall2026/projects/UmdTask853_MSML610_Fall2026_CLIP-ViT-Large-Patch14_Oil_and_Gas_Price_Prediction_From_News_Headlines/):
+  energy price forecasting from news headlines
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

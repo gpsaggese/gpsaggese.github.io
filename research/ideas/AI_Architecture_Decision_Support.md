@@ -100,6 +100,13 @@
   - Implement evaluation metrics comparing predicted architectural impacts
     against actual outcomes in production systems
 
+## Existing code
+
+- [`call_graph_viewer.py`](/helpers_root/dev_scripts_helpers/coding_tools/call_graph_viewer.py):
+  call graph of a code base, to inspect its structure
+- [`show_imports.py`](/helpers_root/linters2/import_check/show_imports.py):
+  module dependencies and import cycles
+
 ## References
 
 - Kundi et al., _Architectural Patterns in Microservices: A Systematic

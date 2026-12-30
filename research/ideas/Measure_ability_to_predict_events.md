@@ -151,6 +151,11 @@
   - This is the result: an estimate of how much of observed forecasting skill
     is real, and how many questions are needed to detect it
 
+## Existing code
+
+- [`UmdTask653 project`](/class_project/data605/Fall2026/projects/UmdTask653_DATA_605_Fall2026_Measure_ability_to_predict_events/):
+  student project on this idea
+
 ## References
 
 - Tetlock and Gardner, _Superforecasting: The Art and Science of Prediction_.

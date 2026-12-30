@@ -119,6 +119,11 @@
     forgetting beats exponential decay when structure is mixed
     stationary/non-stationary
 
+## Existing code
+
+- [`UmdTask834 project`](/class_project/data605/Fall2026/projects/UmdTask834_DATA605_Fall2026_River_Online_Learning_Stock_Direction/):
+  online learning with River and optional drift detectors
+
 ## References
 
 - Derived from `Research_plan/paper.tex` (Section: Quasi-Stationary Learning /

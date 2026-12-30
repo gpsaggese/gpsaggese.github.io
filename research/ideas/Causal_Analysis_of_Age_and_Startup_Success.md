@@ -159,6 +159,11 @@
   - Visualize treatment effect heterogeneity, and report the magnitude,
     practical significance, limitations, and policy implications
 
+## Existing code
+
+- [`Causal_Analysis_of_Age_and_Startup_Success/`](/research/Causal_Analysis_of_Age_and_Startup_Success/):
+  datasets and modeling notebooks on this idea
+
 ## References
 
 - Saggese et al., _Causal Analysis of Agent Skill and Luck_,

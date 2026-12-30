@@ -11,6 +11,9 @@ Learning:
 - OCaml
 - Julia
 
+- Lean
+  - Curry-Howard-Lambek says that logic, type theory and category theory describe the same structure
+
 # Python to Polyglot: Learning Languages Beyond Python
 
 ## Part I: Foundation & Mindset

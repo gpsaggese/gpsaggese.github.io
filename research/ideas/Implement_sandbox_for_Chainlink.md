@@ -27,6 +27,13 @@
   - Expose the data through a SQL query API and detect anomalies with an isolation
     forest
 
+## Existing code
+
+- [`Issue26_Team7_Implement_sandbox_for_Chainlink/`](/class_project/data605/Spring2023/ml_projects/Issue26_Team7_Implement_sandbox_for_Chainlink/):
+  student sandbox from Spring 2023
+- [`Chainlink.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/Chainlink.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

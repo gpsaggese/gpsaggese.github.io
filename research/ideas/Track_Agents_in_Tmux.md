@@ -205,6 +205,11 @@
   - Change the queue policy by day, in random order, with a few developers
   - This is the result: measured blocked time, switches, and rework, then a paper
 
+## Existing code
+
+- [`tmux_status.py`](/helpers_root/dev_scripts_helpers/thin_client/tmux_status.py):
+  prints the program and state of every tmux pane
+
 ## References
 
 - Tao Long et al., _[ParallelPilot: Supporting Coordination and Monitoring in

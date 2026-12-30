@@ -123,3 +123,8 @@ $$
   environments face distribution shift
 - **Lesson 16.11: Lessons from Training Agentic Models**: domain generalization
   is hard; agents trained on one tool struggle on another
+
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  math and logic models with evaluation scripts

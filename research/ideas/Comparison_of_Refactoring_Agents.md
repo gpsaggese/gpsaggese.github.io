@@ -217,6 +217,13 @@
     performance impact
   - Rank agents and identify specialization
 
+## Existing code
+
+- [`reorder_python_code.py`](/helpers_root/dev_scripts_helpers/coding_tools/reorder_python_code.py):
+  splits a Python file into files based on a mapping
+- [`lint.py`](/helpers_root/linters2/lint.py):
+  lint checks to measure quality before and after
+
 ## References
 
 - Code quality tools:

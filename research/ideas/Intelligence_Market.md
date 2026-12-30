@@ -124,6 +124,13 @@
   - This is the result: sellers that under-deliver are priced out or
     excluded from subsequent rounds
 
+## Existing code
+
+- [`market/`](/research/Noesis/market/):
+  batch auction, credit ledger, and contract dispatch
+- [`noesis_platform/`](/research/Noesis/noesis_platform/):
+  platform API and market page
+
 ## References
 - Electricity market design: day-ahead and real-time double auctions with
   uniform clearing prices: TBD, needs a specific reference
