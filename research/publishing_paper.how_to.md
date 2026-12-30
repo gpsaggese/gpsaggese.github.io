@@ -156,15 +156,20 @@ flowchart TB
 
 ## 4. Target Venues and Deadlines
 
-- The next open top-tier deadlines are ICML (22 Jan) and Interspeech (9 Feb)
+- The next open top-tier deadlines are ICML (22 Jan), KDD Datasets and Benchmarks
+  (25 Jan) and Interspeech (9 Feb)
 - NeurIPS 2027 is expected around May
 
 | Venue                                                                                    | Area    | ICORE      | Next deadline (AoE)                       | Notes                                                               |
 | :--------------------------------------------------------------------------------------- | :------ | :--------- | :---------------------------------------- | :------------------------------------------------------------------ |
 | [CVPR 2027](https://cvpr.thecvf.com/Conferences/2027/CallForPapers)                      | Vision  | A\*        | Closed 16 Nov 2026                        | Our paper: reviews 25 Jan, rebuttal to 1 Feb, decisions 25 Feb 2027 |
 | [ICML 2027](https://icml.cc/Conferences/2027/ReciprocalReviewingAndSubmissionQuotas)     | ML      | A\*        | Abstract Jan 14, 2027, paper Jan 22, 2027 | Rio de Janeiro, 31 Jul-6 Aug                                        |
+| [KDD 2027 Datasets and Benchmarks](https://kdd2027.kdd.org/datasets-and-benchmarks-track-call-for-papers) | Data | see portal | Abstract Jan 18, 2027, paper Jan 25, 2027 | Code and data must be available at submission |
+| [SciEval](https://science-of-eval.github.io), ICLR 2027 workshop | ML eval | workshop | Feb 1, 2027 (tentative) | 4 to 8 pages, non-archival, so the paper can go to a conference later |
 | [Interspeech 2027](https://www.opencurious.com/ai-conference-deadlines/interspeech-2027) | Speech  | see portal | Feb 9, 2027                               | São Paulo, 29 Aug-2 Sep; anonymity period applies                   |
 | [ICCV 2027](https://iccv.thecvf.com/)                                                    | Vision  | A\*        | ~8 Mar 2027 (projected)                   | Hong Kong, 2-8 Oct; CFP not out yet                                 |
+| [COLM 2027](https://colm.cc) | NLP | see portal | ~end of Mar 2027 (not announced) | 2026 deadline was Mar 31 |
+| [EMNLP 2027](https://2027.emnlp.org), through [ARR](https://aclrollingreview.org/dates) | NLP | see portal | Apr 5, 2027 | Submit to ARR first, then commit the reviews to the conference |
 | [NeurIPS 2027](https://neurips.cc)                                                       | ML      | A\*        | ~May 2027 (not announced)                 | 2026 deadline was early May                                         |
 | [ICLR](https://iclr.cc) / [AAAI](https://aaai.org) 2028                                  | ML / AI | A\*        | ~Sep / ~Jul 2027                          | 2027 rounds closed (16 Sep / 28 Jul 2026)                           |
 
@@ -245,19 +250,25 @@ flowchart TB
    5. Experiments with ablations
    6. Limitations
 
-3. **AI review round**
+3. **Check the numbers and the references**
+   - Compare every number in the paper with the result files, with a script if you
+     can, so you can run it again after each edit
+   - Open every reference and check its title, authors and year, and that it says
+     what the paper says it does
+
+4. **AI review round**
    - Give the draft to several assistants (Claude, ChatGPT, Gemini) with the venue's
      review form
    - Ask for a harsh reviewer report
    - Fix what they agree on, then repeat once
    - Keep a note of how AI was used, because the LLM statement needs it
 
-4. **GP review**
+5. **GP review**
    - Send the revised draft to the faculty co-authors with ample time before the
      deadline
    - Make their changes
 
-5. **Final pass and submit**
+6. **Final pass and submit**
    - Check:
      - Anonymization (no names, acknowledgements or identifying repo links)
      - References
@@ -267,7 +278,7 @@ flowchart TB
    - Lower submission numbers also get you better reviewers, so the earlier the
      better
 
-6. **After submission**
+7. **After submission**
    - Do your assigned reviews
    - Write the rebuttal
    - Prepare the camera-ready version

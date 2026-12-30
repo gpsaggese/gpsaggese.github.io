@@ -1,0 +1,31 @@
+% ##############################################################################
+\section{Do the Injected Violations Look Real?}
+\label{app:validity}
+
+For each rule we built a sheet of 40 items, with 20 injected violations and 20 real violations of the same rule from the standard library. For bare except, 10 of the injected items are changed handlers and 10 are added blocks. Each item shows the code around the violation, with line numbers hidden. Two authors labeled every item as added or real on their own, before they saw the key. One of them has limited Python experience. Claude Haiku 5.5 labeled the same items with the same instructions.
+
+Table~\ref{tab:validity} shows the results. For bare except both people are at chance, and they do not agree with each other beyond chance (Cohen's $\kappa = -0.08$). For undocumented parameters they do better, with $\kappa = 0.26$. The model recognizes most injected violations. The added blocks, which it labeled correctly every
+time, are not found more often than changed handlers (0.946 against 0.964 at 5,000 lines with $N = 100$). Each group has only 10 or 20 items, so the results for single groups are uncertain.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Share of items labeled correctly. The model gave no label for 2 real items of undocumented parameters, which are left out.}
+  \label{tab:validity}
+  \begin{tabular}{llrccc}
+    \toprule
+    Rule & Items & $n$ & Rater A & Rater B & Haiku 5.5 \\
+    \midrule
+    Bare except & Injected, changed handler & 10 & 0.60 & 0.20 & 0.90 \\
+    & Injected, added block & 10 & 0.30 & 0.50 & 1.00 \\
+    & Real & 20 & 0.60 & 0.55 & 0.70 \\
+    & All & 40 & 0.53 & 0.45 & 0.83 \\
+    \midrule
+    Undocumented parameters & Injected & 20 & 0.75 & 0.50 & 1.00 \\
+    & Real & 20 & 0.70 & 0.80 & 0.83 \\
+    & All & 40 & 0.73 & 0.65 & 0.92 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{samepage}

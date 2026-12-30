@@ -1,0 +1,32 @@
+% ##############################################################################
+\section{Comparison Across Models}
+\label{sec:models}
+
+\textbf{High recall does not mean complete answers.} Table~\ref{tab:leaderboard} shows that the three API models find almost everything at 5,000 lines. At 40,000 lines all three lose recall, and complete answers become rare. Claude Sonnet 5.5 still has a recall of 0.967, but only 8 of its 20 answers find every violation, against 4 for Claude Haiku 5.5 and 2 for GPT-6 Luna.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Leaderboard over 20 documents per track, the same ones for every model in a track. Complete and FP are as in Table~\ref{tab:splitting}, and F1 is shown with its 95\% bootstrap interval. The 40,000-line documents do not fit the open models. Claude Haiku 5.5 uses the first 5 documents of each cell.}
+  \label{tab:leaderboard}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    & \multicolumn{4}{c}{5,000 lines} & \multicolumn{4}{c}{40,000 lines} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+    Model & F1 & Recall & Complete & FP & F1 & Recall & Complete & FP \\
+    \midrule
+    Claude Sonnet 5.5 & 0.995 {\scriptsize[0.99, 1.00]} & 1.000 & 20 & 0.10 & 0.963 {\scriptsize[0.94, 0.98]} & 0.967 & 8 & 1.45 \\
+    Claude Haiku 5.5 & 0.988 {\scriptsize[0.98, 1.00]} & 0.983 & 14 & 0.20 & 0.911 {\scriptsize[0.88, 0.94]} & 0.866 & 4 & 1.75 \\
+    GPT-6 Luna & 0.969 {\scriptsize[0.95, 0.99]} & 0.961 & 10 & 1.15 & 0.850 {\scriptsize[0.80, 0.90]} & 0.822 & 2 & 3.10 \\
+    Qwen3-30B-A3B & 0.080 {\scriptsize[0.04, 0.13]} & 0.163 & 0 & 319.45 & -- & -- & -- & -- \\
+    Qwen3-4B & 0.043 {\scriptsize[0.00, 0.11]} & 0.032 & 0 & 1.00 & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{samepage}
+
+\textbf{The position effect appears in all three models.} With $N = 100$ bare except violations at 40,000 lines, 26 of the 35 misses of Claude Sonnet 5.5 and 65 of the 98 misses of GPT-6 Luna are in the second half. Which rule is harder depends on the model. Claude Haiku 5.5 finds more undocumented parameters than bare handlers (0.942 against 0.762), while GPT-6 Luna finds 0.804 of both.
+
+\textbf{The small open models fail at 5,000 lines.} Qwen3-30B-A3B lists 319 lines per document that break no rule. In several answers its list turns into a run of consecutive line numbers, with up to 2,287 false positives in one document. Both models also give answers without a readable list, in 6 and 11 of 20 documents, although every prompt fits their window. At 1,000 lines with $N = 10$, Qwen3-30B-A3B still reaches a recall of 0.700 and 0.760 for the two rules (Appendix~\ref{app:results}).

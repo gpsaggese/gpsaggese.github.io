@@ -1,0 +1,35 @@
+% ##############################################################################
+\section{Experimental Setup}
+\label{sec:setup}
+
+% ==============================================================================
+\subsection{Models}
+\label{sec:setup_models}
+
+We used Claude Haiku 5.5 as our primary model because it is cheap enough to run multiple experiments on long documents. Our 40,000-line prompts have 697,046 to 777,440 tokens, which is 70\% to 78\% of its
+one-million-token context window. To compare performance across models, we also evaluate Claude Sonnet 5.5, GPT-6 Luna, and two open models, Qwen3-30B-A3B and Qwen3-4B \citep{qwen2025qwen3}. We serve both open models using vLLM \citep{kwon2023vllm} with a context window of 131,072 tokens. All models run at default settings unless we change the effort.
+
+% ==============================================================================
+\subsection{Experiment Design}
+\label{sec:setup_design}
+
+\textbf{E1, Length and Count:} The first experiment measures recall at 5,000, 10,000, 20,000, and 40,000 lines with $N = 10$ and $N = 100$. For undocumented parameters at 5,000 lines we use $N = 30$ instead
+of 100. Each cell has 5 documents, and 10 at 40,000 lines.
+
+\textbf{E2, Rotation:} The second experiment tests whether the position of a violation affects its detection. We move the last 40\% of a document to the beginning, cutting at a top-level statement, and repeat the task. The code at each violation stays the same, but its line number and preceding context change.
+
+\textbf{E3, Effort:} The third experiment repeats the 40,000-line cells with $N = 100$ at low and high effort (default: medium).
+
+\textbf{E4, Splitting:} The fourth experiment splits a document at top-level statements into pieces of at most 4,000 lines, asks about each piece separately (8 to 12 calls), and scores the combined answer.
+
+\textbf{E5, Self-report:} In the fifth experiment, we ask the model for three additional details after its answer: the number of lines it identified, whether it checked every line of the file, and its confidence from 0 to 100 that the list includes every violation. We use 45 documents from E1.
+
+\textbf{E6, Leaderboard:} The sixth experiment compares models on the same documents, 5 per combination of rule and $N$. The three API models run on a track with 5,000 lines and a track with 40,000 lines, with 20 documents each. The two open models run only on the first track.
+
+Our main cell is bare except with $N = 100$ at 40,000 lines. It has 10 documents in E1, E4, and E5 and at low effort in E3, the first 7 of them in E2, and the first 5 at high effort in E3 and E5. All other cells of E3, E4, and E5 have 5 documents. We always compare runs on the same documents. This matters because recall is 0.762 on the first 5 documents of the main cell and 0.816 on all 10.
+
+% ==============================================================================
+\subsection{Settings}
+\label{sec:setup_settings}
+
+The output limit is 64,000 tokens, 128,000 at high effort, and 16,000 for the open models. No answer of an API model was cut off. Thinking tokens are the number of tokens that the API reports for the reasoning before the answer. To measure noise, we asked Claude Haiku 5.5 the same 40 questions twice, and the mean absolute difference in recall is 0.036. Appendix~\ref{app:runs} lists every run and its price.

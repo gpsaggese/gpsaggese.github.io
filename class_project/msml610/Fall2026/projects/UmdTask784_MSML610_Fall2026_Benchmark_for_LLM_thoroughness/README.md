@@ -90,6 +90,21 @@ Python built from source (for example with pyenv).
 python3.15 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 ```
 
+## How to read the results
+
+- L is the number of lines and N is the number of violations. Recall is the
+  share of the violations that the model finds, and a complete answer finds all
+  of them.
+- There are two rules. "Bare except" means that an `except` must name an
+  exception type. "Undocumented parameters" means that a docstring must mention
+  every parameter of its function.
+- Every document comes from the 629 pinned files and a seed, so every machine
+  builds the same ones.
+- The notebooks show the class version, with 5 documents per cell. The
+  ThoroughBench paper uses 10 documents for its main cell (bare `except:`,
+  N = 100, 40,000 lines). [`saved_results/README.md`](saved_results/README.md)
+  lists which files each experiment of the paper uses.
+
 ## Reproduce an experiment
 
 Paid runs need `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`). Always do a dry run

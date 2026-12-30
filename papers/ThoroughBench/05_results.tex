@@ -1,0 +1,98 @@
+% ##############################################################################
+\section{Results}
+\label{sec:results}
+
+% ==============================================================================
+\subsection{Length and Number of Violations}
+\label{sec:results_length}
+
+\textbf{Recall of bare except holds up to 20,000 lines and falls at 40,000.} Figure~\ref{fig:recall_vs_length} shows that recall stays at 0.936 or higher up to 20,000 lines. At 40,000 lines it falls to 0.870 with $N = 10$ and to 0.816 with $N = 100$. The added blocks do not explain this drop. On violations from existing handlers alone, recall with $N = 100$ is 0.964, 0.980, 0.935, and 0.816 from 5,000 to 40,000 lines.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/recall_vs_length.pdf}
+  \caption{Recall of Claude Haiku 5.5 by document length. Points are means over 5 documents (10 at 40,000 lines) with 95\% bootstrap intervals, faint dots are single documents, and the axis starts at 0.35.}
+  \label{fig:recall_vs_length}
+\end{figure}
+
+\textbf{Length matters more consistently than the number of violations.} Undocumented parameters also fall, from 0.952 at 10,000 lines to 0.906 at 40,000 with $N = 100$, and from 0.900 to 0.820 with $N = 10$. For this rule recall is higher with more violations, and for bare except it is lower. The intervals overlap in most cells, so we do not conclude that the number of violations raises or lowers recall. The larger effect of length agrees with \citet{roberts2024needle}.
+
+\textbf{Complete answers are rare as soon as there are 100 violations.} For bare except with $N = 100$, none of the 25 answers finds every violation, not even at 5,000 lines. With $N = 10$, 14 of the 15 answers up to 20,000 lines are complete, and 5 of 10 at 40,000.
+
+% ==============================================================================
+\subsection{Where the Misses Are}
+\label{sec:results_position}
+
+\textbf{The model loses the end of the document.} For bare except with $N = 100$ at 40,000 lines, 161 of the 184 misses are in the second half. Recall is 0.956 in the first half and 0.667 in the second, and in the last tenth the model misses 51 of 108 violations (Figure~\ref{fig:miss_positions}). Undocumented parameters show a weaker version of the same pattern, with 0.934 and 0.877.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/miss_positions.pdf}
+  \caption{Share of the violations missed in each tenth of the document at 40,000 lines with $N = 100$, over 10 documents. Each tenth has 69 to 137 violations.}
+  \label{fig:miss_positions}
+\end{figure}
+
+\textbf{Moving the same code to the beginning helps the model find violations it previously missed.} Violations toward the end of a document could simply be harder to detect, but Table~\ref{tab:rotation} suggests otherwise. When we move the last 40\% of a document to the beginning, recall for that section increases from 0.577 to 0.947, with improvements in 6 of the 7 documents. Meanwhile, recall for violations moved to the end decreases from 0.905 to 0.733, with a drop in all 7 documents. To see if this is only variation between runs, we asked about five documents twice without changing their order. Recall for violations in the last 40\% is similar in both runs, at 0.584 and 0.606. Since the code remains the same, these results suggest that the position of a violation and the context preceding it play an important role. Our findings extend the lost-in-the-end effect reported by \citet{sovrano2025lostend} to documents containing multiple violations and to a model that reasons before answering.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Recall of the same violations before and after moving the last 40\% of each document to its beginning (bare except, $L = 40{,}000$, $N = 100$, 7 documents).}
+  \label{tab:rotation}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Violations & Sites & Before & After & Missed, then found & Found, then missed \\
+    \midrule
+    Moved to the front & 281 & 0.577 & 0.947 & 108 & 4 \\
+    Pushed to the back & 419 & 0.905 & 0.733 & 13 & 85 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{samepage}
+
+% ==============================================================================
+\subsection{Effort and Thinking}
+\label{sec:results_effort}
+
+\textbf{More effort raises recall but does not remove the position effect.} For bare except, low effort lowers recall from 0.816 to 0.487 on the same 10 documents, and high effort raises it from 0.762 to 0.886 on the first 5. For undocumented parameters, recall goes from 0.806 at low to 0.942 at medium and 0.974 at high effort. The end of the document stays the weak spot. At high effort, 48 of the 57 bare except misses are still in the second half, and at low effort undocumented parameters show the same drop, from 0.933 in the first half to 0.704 in the second.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{\figdir/thinking.pdf}
+  \caption{Recall of each call against its thinking tokens at 40,000 lines with $N = 100$. Color shows the effort level, and diamonds are calls that also ask for a self-report (Section~\ref{sec:self_report}). Bare except has 10 documents per setting and 5 at high effort. Undocumented parameters have 10 at medium effort and 5 otherwise. The call at zero recall gave no readable list.}
+  \label{fig:thinking}
+\end{figure}
+
+\textbf{Thinking tokens rise with effort, but predict little at a fixed effort.} Figure~\ref{fig:thinking} plots every call against its thinking tokens. When the same document is asked at low, medium, and high effort, the calls that think more find more (rank correlation 0.89 within documents, first 5 documents). At medium effort alone, the correlation across the 10 documents is only 0.13 for bare except and 0.43 for undocumented parameters. We did not control the tokens, so we do not claim a causal effect.
+
+\textbf{With thinking the model reaches the end, and without it the model often stops early.} At medium effort, the last violation that the model finds is in the last 5\% of the document in all 10 calls, and only 5 of the 184 misses come after it. The model reaches the end but skips violations on the way. This changes without reasoning. In the 14 bare except calls without any thinking tokens, mean recall is 0.396, and 310 of the 745 misses in readable answers come after the last violation found.
+
+% ==============================================================================
+\subsection{Splitting the Document}
+\label{sec:results_splitting}
+
+\textbf{Splitting makes most answers complete at a lower price.} Table~\ref{tab:splitting} shows that pieces of 4,000 lines raise recall in all four cells, and the number of complete answers from 4 to 20 of 25. For bare except with $N = 100$, recall improves on all 10 documents, and only 2 of 1,000 violations are still missed. For undocumented parameters the gain is smaller. With $N = 10$, misses fall from 6 to 1 but false positives rise from 1 to 9 over the 5 documents. Splitting costs a fifth to a quarter of one long call, because Claude Haiku 5.5 charges prompts of up to 100,000 tokens a fifth of the rate of
+longer ones.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{One call against pieces of at most 4,000 lines at $L = 40{,}000$ (Claude Haiku 5.5). Complete is the number of answers that find every violation. FP (false positives) and price are per document.}
+  \label{tab:splitting}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrcccccccc}
+    \toprule
+    & & & \multicolumn{2}{c}{Recall} & \multicolumn{2}{c}{Complete} & \multicolumn{2}{c}{FP} & \multicolumn{2}{c}{Price} \\
+    \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+    Rule & $N$ & Docs & One & Pieces & One & Pieces & One & Pieces & One & Pieces \\
+    \midrule
+    Bare except & 10 & 5 & 0.880 & 1.000 & 2 & 5 & 0.2 & 0.0 & \$0.37 & \$0.07 \\
+    Bare except & 100 & 10 & 0.816 & 0.998 & 0 & 8 & 4.9 & 0.2 & \$0.40 & \$0.10 \\
+    Undoc.\ parameters & 10 & 5 & 0.880 & 0.980 & 2 & 4 & 0.2 & 1.8 & \$0.44 & \$0.09 \\
+    Undoc.\ parameters & 100 & 5 & 0.942 & 0.964 & 0 & 3 & 1.4 & 1.6 & \$0.46 & \$0.09 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{samepage}

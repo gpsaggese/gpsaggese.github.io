@@ -19,7 +19,29 @@ name.
 | `e3_bare_low.jsonl`, `e3_bare_high.jsonl`, `e3_docparams_low.jsonl`, `e3_docparams_high.jsonl` | E3, effort low and high (medium is E1) |
 | `e4_bare.jsonl`, `e4_docparams.jsonl` | E4, pieces of 4,000 lines |
 | `b1_bare_except.jsonl`, `b1_docstring_params.jsonl` | B1, the self-report prompt on the E1 documents of 5,000 and 40,000 lines (the plain answers to compare with are the E1 rows) |
+| `lb_sonnet_bare.jsonl`, `lb_sonnet_doc5k.jsonl`, `lb_sonnet_doc40k.jsonl` | Leaderboard, claude-sonnet-5-5 on both tracks (5,000 and 40,000 lines), `--max_tokens 64000`, the same documents as Haiku |
+| `lb_luna_bare.jsonl`, `lb_luna_doc5k.jsonl`, `lb_luna_doc40k.jsonl` | Leaderboard, gpt-6-luna on both tracks, `--max_tokens 64000`, the same documents as Haiku (12 of the 40 rows are also in `a1_luna.jsonl`) |
+| `lb_qwen3_30b.jsonl`, `lb_qwen3_4b.jsonl` | Leaderboard, Qwen3-30B-A3B and Qwen3-4B on the 5,000-line track, `--max_tokens 16000`, the same documents as Haiku (10 of the 20 rows are also in the `a1_qwen3_*` file) |
+| `v1_bare_10docs.jsonl`, `v1_doc_10docs.jsonl` | Haiku at 40,000 lines with 10 documents per cell (seeds 0 to 4 are the E1 answers, 5 to 9 are new) |
+| `v1_selfreport_high.jsonl` | The B1 self-report prompt at `--effort high --max_tokens 128000`, bare `except:` N = 100, 40,000 lines (compare with `e3_bare_high.jsonl`) |
+| `x10_low.jsonl`, `x10_rotate.jsonl`, `x10_split.jsonl`, `x10_selfreport.jsonl` | More documents for bare `except:`, N = 100, 40,000 lines. Low effort, pieces of 4,000 lines and the self-report prompt on seeds 5 to 9, rotation on seeds 5 and 6 |
+| `rerun_bare.jsonl`, `rerun_doc5k.jsonl`, `rerun_doc40k.jsonl` | 40 of the E1 prompts sent a second time, to see how much recall changes between two runs. The rows have the same `key` as the E1 rows, and `load_results` keeps one row per key, so load them on their own |
 | `demo_cache/` | One cached answer (200 lines, 5 violations, seed 0) for `thoroughness.API.ipynb` |
+
+The paper in `papers/ThoroughBench` uses these files (the notebooks still show
+the class version, with 5 documents per cell):
+
+| Experiment in the paper | Files |
+|---|---|
+| E1, length and count | `e1_*.jsonl`, `v1_bare_10docs.jsonl`, `v1_doc_10docs.jsonl` |
+| E2, rotation | `e2_rotate.jsonl`, `x10_rotate.jsonl` |
+| E3, effort | `e3_*.jsonl`, `x10_low.jsonl` |
+| E4, splitting | `e4_*.jsonl`, `x10_split.jsonl` |
+| E5, self-report | `b1_*.jsonl`, `x10_selfreport.jsonl`, `v1_selfreport_high.jsonl` |
+| E6, leaderboard | `lb_*.jsonl`, and the Haiku rows of `e1_*.jsonl` |
+| Noise between two runs | `rerun_*.jsonl` against the same rows of `e1_*.jsonl` |
+| Open models on short documents (appendix) | `a1_qwen3_*.jsonl` |
+| Do the violations look real (appendix) | `b2/` |
 
 Experiments of the other packages go here when their runs finish, and the
 example notebook picks them up by name:
@@ -45,5 +67,8 @@ the commit hook stops the commit:
 perl -pi -e 's/"key": "([0-9a-f]{8})[0-9a-f]{56}"/"key": "$1"/' saved_results/a1_<model>.jsonl
 ```
 
-All rows were made with claude-haiku-5-5, list mode, the pinned corpus
-(Python 3.15.1, id 7278948205ba) and 5 documents per cell from seed 0.
+Unless the file name says another model (`a1_*`, `lb_*`), all rows were made
+with claude-haiku-5-5. All of them use list mode, the pinned corpus (Python
+3.15.1, id 7278948205ba) and 5 documents per cell from seed 0 (10 in the
+`v1_*_10docs` files, 3 in the 40,000-line `a1_*` files). The `x10_*` files
+continue from seed 5.

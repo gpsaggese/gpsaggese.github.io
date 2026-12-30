@@ -1,0 +1,33 @@
+% ##############################################################################
+\section{Related Work}
+\label{sec:related_work}
+
+% ==============================================================================
+\subsection{Position and Length in Long Inputs}
+\label{sec:related_position}
+
+\citet{liu2023lost} show that models tend to use information less reliably when it appears in the middle of a long context rather than at the beginning or end.
+However, \citet{veseli2025positional} find that this changes as the input approaches the model's context window limit, where the advantage of the start drops and the lost-in-the-middle effect disappears. \citet{du2025context} find that accuracy drops as input length increases, even when retrieval is perfect. In contrast, \citet{liu2026length} suggests that, for small open models, this decline is driven by competing information rather than neutral filler.
+
+The work most closely related to ours is by \citet{sovrano2025lostend}, who investigate how the position of a vulnerability affects a model's ability to detect it in code. By placing vulnerable code at different positions in files of up to 25,000 characters, they find that models are more likely to miss vulnerabilities toward the end of larger files, which they call the
+lost-in-the-end effect. They also report that splitting the files into smaller chunks improves recall by more than 37\% on average when using the optimal chunk size for each model, although this comes at the cost of lower precision.
+
+Our work builds on these findings but considers a different setting. Rather than asking models to identify a single vulnerability, we ask for up to 100 violations in documents of up to 40,000 lines. We primarily focus on models that reason before responding and examine how missed violations relate to reasoning effort, self-assessment, and cost.
+
+% ==============================================================================
+\subsection{Many Targets in One Input}
+\label{sec:related_many}
+
+RULER \citep{hsieh2024ruler} asks models to retrieve all values associated with a given key, while one of the tasks in Needle Threading \citep{roberts2024needle} requires finding the values of all keys that satisfy a particular condition. Similarly, Ref-Long \citep{wu2025reflong} asks models to identify the index of every document that refers to a key, which is similar to our line-based output. In our setting, models must determine whether each place in real code violates a rule.
+
+Needle Threading finds that context length has a much greater impact than the number of keys, while \citet{chen2026performance} evaluate aggregation tasks involving 2 to 2,000 items and find that the number of items has a greater influence on performance. \citet{chen2026order} change only the order of the items and find that models are generally more accurate when the majority label appears early.
+
+List extraction tasks are more closely aligned with our output format. L3X \citep{singhania2024recall} uses retrieval to extract long lists of entities from lengthy texts. Similarly, \citet{chong2026stopping} asks models to identify every action described in national climate plans, and reports that whole-document runs cite no more than 51\% of the available pages. Processing documents in smaller pieces improves recall to at least 0.918 in 77 out of 81 runs. Unlike these studies, we have an exact ground truth, control $N$ and $L$ independently, and know the position of every miss.
+
+% ==============================================================================
+\subsection{Code Review and Completion Claims}
+\label{sec:related_code}
+
+LintEval \citep{deng2026linteval} evaluates how well models fix naturally occurring linter alerts in short code files. \citet{pushkar2025beyond} injected one to nine vulnerabilities into code files of 7,500 to 10,000 tokens and reported that recall drops sharply as the number of vulnerabilities increases in C and C++, but not in Python. SmellBench \citep{lin2026smellbench} introduces code smells into clean code. We adopt a similar injection-based approach but also vary the document length and move the same violations to new positions. IFScale \citep{jaroslawicz2025many} and ManyIFEval \citep{harada2025when} increase the number of instructions, whereas we fix one instruction and vary how many places it applies to.
+
+Several studies have also found that agents sometimes claim to have completed work even when parts of the task remain unfinished \citep{smyth2026quantifying, advani2026from}. Finally, \citet{li2026fragility} find that models spend fewer reasoning tokens on each task when a prompt contains several.
