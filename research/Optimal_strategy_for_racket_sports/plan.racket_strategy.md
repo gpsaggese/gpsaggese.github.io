@@ -241,21 +241,23 @@
       [#723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723)
   - Finding (updated in #1251): with the defaults, the best return is the middle of
     player 1's half in tennis, and to the side in pickleball
-    - Tennis: the middle is best or tied, and loses at most 0.01 points of
-      $P(\text{winner})$ at 3 m/s, and 0.12 up to 4 m/s
-    - Pickleball: the middle loses 6.95 to 9.78 points to a target 1.4 m from the
+    - Tennis: the middle is best or tied, and loses at most 0.02 points of
+      $P(\text{winner})$ at 3 m/s, over 2 seeds and 2 sample sizes, and at most 0.1
+      up to 4 m/s
+    - Pickleball: the middle loses 7.0 to 9.8 points to a target 1.4 m from the
       center line and 2.3 m from the net
-      - The side is a result, the depth is not, since the model has no net: with
-        targets at least 3 m from the net the side gains 4.69 to 7.47 points over the
-        center line
+      - Most of that loss comes from aiming short, and the model has no net to limit
+        it, so the side is a result and the depth is not
+      - With targets at least 3 m from the net the side gains 4.7 to 7.5 points over
+        the center line
       - It is not cross-court: the 2 sides differ by less than 1 point
-      - It depends on the 3 m/s, an assumption: at 1.5 m/s the middle loses 0.57 to
-        0.69 points, and at 4 m/s 17.51 to 23.87
+      - It depends on the 3 m/s, an assumption: at 1.5 m/s the middle loses 0.6 to
+        0.7 points, and at 4 m/s 17.5 to 23.9
     - Why: a return landing next to player 1 flies about 25 m in 1.00 s in tennis, so
       they cover $3 \cdot (1.00 - 0.2) = 2.4$ m, and 3.0 m in pickleball, whose
       middle is 3.4 m from them, against 5.9 m in tennis
     - In `serve_landing`, the model of the paper, the middle is best in tennis and
-      loses at most 0.42 points in pickleball, since player 1 covers only 0.6 m in
+      loses at most 0.4 points in pickleball, since player 1 covers only 0.6 m in
       tennis and 1.1 m in pickleball
   - Finding ([#789](https://github.com/gpsaggese/gpsaggese.github.io/issues/789),
     simulation): with $t_r = 0$ the map depends on the two speeds only through
@@ -263,9 +265,9 @@
     $v_p t_r$ (a proposition, with a proof sketch in the paper's appendix)
     - Same-seed maps are identical on 30 scaled pairs and 500 random settings
     - At $t_r = 0.2$ s and $v_p = 3$ m/s, the reaction time matters with slow balls:
-      it raises the highest $P(\text{winner})$ by up to 12.06 points in pickleball
-      and 3.00 in tennis, at 5 m/s, and by 2.20 in pickleball at 10 m/s
-      - In `serve_landing`, at 1.5 m/s: at most 0.82 points
+      it raises the highest $P(\text{winner})$ by up to 12.1 points in pickleball
+      and 3.0 in tennis, at 5 m/s, and by 2.2 in pickleball at 10 m/s
+      - In `serve_landing`, at 1.5 m/s: at most 0.8 points
     - Decided ([GP on #789](https://github.com/gpsaggese/gpsaggese.github.io/issues/789#issuecomment-6528212968)): keep the
       model with all the variables, with $v_b$, $v_p$, and $t_r$ as separate
       controls and no ratio slider
@@ -275,8 +277,9 @@
     corner sims, updated in #1251): the error spread matters most, and the ball speed
     is a close second; the speed of player 1 matters in pickleball
     - With a slow ball (5 m/s) and a fast player 1 (6 m/s) every target ties at 0
-    - The depth of the serve hardly matters, by at most 2.5 points, since player 2
-      always hits from the same distance to the net, an assumption
+    - The depth of the serve hardly matters, by about 2.3 points at most (3 seeds,
+      50,000 samples per target), since player 2 always hits from the same distance
+      to the net, an assumption
     - In `notebooks/racket_sports_05_variable_sensitivity.ipynb`; Section VII-A of
       the paper has the results of `serve_landing`, where deep serves help player 1
 

@@ -57,12 +57,14 @@ The file has 2 models of the return, and `model` names the one that runs:
 
 - What changes with `pong` (notebook 05, Cells 1.5 and 4.2):
   - Tennis: the middle of player 1's half is best or tied in both models
-  - Pickleball: aim to the side. The middle loses 6.95 to 9.78 points of `P(winner)`,
-    against at most 0.42 in `serve_landing`
-    - The best target is 2.3 m from the net, a depth that is not a result, since the
-      model has no net
+  - Pickleball: aim to the side. With targets at least 3 m from the net, the side
+    gains 4.7 to 7.5 points of `P(winner)` over the center line
+    - At any depth the middle loses 7.0 to 9.8 points, against at most 0.4 in
+      `serve_landing`, to a target 2.3 m from the net
+    - Most of that loss comes from aiming short, and the model has no net to limit
+      it, so the side is a result and the depth is not
   - The 3 m/s is an assumption, and the loss depends on it: at 1.5 m/s the middle
-    loses 0.57 to 0.69 points in `pong`
+    loses 0.6 to 0.7 points in `pong`
 - The environment variable `RACKET_MODEL` chooses another model with no edit of the
   file, e.g., `RACKET_MODEL=serve_landing`. It is read once, at import, so restart
   the kernel after a change

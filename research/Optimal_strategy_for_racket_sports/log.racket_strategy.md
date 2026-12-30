@@ -46,28 +46,31 @@
     in points, against `v_p`, the shortest target allowed, and the number of samples
   - Notebook 05 marks a tie at 0 instead of a best target or a best serve
   - Full runs of notebooks 05, 06, and 07, and their conclusions
+  - The saved outputs of notebooks 02, 06, and 07 are those of the new default
 - **Results**, against those of `serve_landing`:
-  - Tennis: the middle is still best or tied, and loses at most 0.01 points of
-    `P(winner)`, and 0.12 up to 4 m/s; how many cells tie depends on the number of
-    samples
-  - Pickleball: aim to the side, not at the middle, which loses 6.95 to 9.78 points,
-    against at most 0.42 before
-    - The best target is 1.4 m from the center line and 2.3 m from the net; the side
-      is a result, the depth is not, since the model has no net
-    - It gains 1.00 to 1.60 points over the center line, and 4.69 to 7.47 with
-      targets at least 3 m from the net
+  - Tennis: the middle is still best or tied, and loses at most 0.02 points of
+    `P(winner)`, over 2 seeds and 2 sample sizes, and at most 0.1 up to 4 m/s; how
+    many cells tie depends on the number of samples
+  - Pickleball: aim to the side, not at the middle, which loses 7.0 to 9.8 points,
+    against at most 0.4 before
+    - The best target is 1.4 m from the center line and 2.3 m from the net
+    - Most of that loss comes from aiming short: at that depth the side gains only
+      1.0 to 1.6 points over the center line. The model has no net, so the side is a
+      result and the depth is not
+    - With targets at least 3 m from the net the side gains 4.7 to 7.5 points
     - It is not cross-court: the 2 sides differ by less than 1 point; that result of
       #1235 needs the bounce
-    - At 1.5 m/s the middle loses 0.57 to 0.69 points, and at 4 m/s 17.51 to 23.87
+    - At 1.5 m/s the middle loses 0.6 to 0.7 points, and at 4 m/s 17.5 to 23.9
   - The spread still matters most, but a slow ball is a close second, also at the
     default speed of player 1
-  - The depth of the serve hardly matters, by at most 2.5 points: player 2 always
-    hits from the same distance to the net, an assumption
-  - The reaction time matters with slow balls: up to 12.06 points in pickleball,
-    against 0.82 before
+  - The depth of the serve hardly matters, by about 2.3 points at most (3 seeds,
+    50,000 samples per target): player 2 always hits from the same distance to the
+    net, an assumption
+  - The reaction time matters with slow balls: up to 12.1 points in pickleball,
+    against 0.8 before
   - PPO: 6 of 6 runs pass the strict rule, against 4 of 6, and 54 of 54 greedy cells
     are in the best region, or 52 of 54 with 10 times the samples
-    - The expected regret is at most 0.42 points in tennis and 1.23 in pickleball
+    - The expected regret is at most 0.4 points in tennis and 1.2 in pickleball
     - The drift after about 100k steps was not tested
   - Speed vs accuracy: a fast ball pays for longer. `a*` is 0.275 to 0.375 in
     pickleball, or 0.225 to 0.425 over 3 seeds, and in tennis 0.15 to 0.275 with the
@@ -79,6 +82,7 @@
   figures and tables of notebook 05 in the reduced run, as before
 - **Next**: the text and the figures of the paper, and the Gdoc; the multi-shot model
   (#1232) and the app (#1233) start from this model
+  - Follow-up: the widget of notebook 01 still draws a star at a tie at 0
 
 ## 2026-12-25: One YAML File for the Parameters (#1250)
 
