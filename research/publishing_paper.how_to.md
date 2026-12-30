@@ -1,6 +1,6 @@
 # Paper Publication Pipeline
 
-We go from idea to submitted paper in eight steps. The draft goes through AI review rounds until it's clean, and only then goes to the professor. This doc covers each step, with links, so any team can follow it.
+We go from idea to submitted paper in eight steps. The draft goes through AI review rounds until it's clean, and only then goes to GP. This doc covers each step, with links, so any team can follow it.
 
 ```mermaid
 ---
@@ -16,7 +16,7 @@ flowchart TB
     subgraph row2[" "]
         direction RL
         E("<b>Fit to the CFP</b><br/>template, OpenReview") --> F("<b>AI review</b><br/>LLMs as reviewers")
-        F --> G("<b>Professor review</b><br/>a week before due")
+        F --> G("<b>GP review</b><br/>a week before due")
         G --> H("<b>Submit</b><br/>forms, LLM statement")
         F -. "revise and re-review" .-> E
     end
@@ -30,6 +30,35 @@ flowchart TB
 ```
 
 paper pipeline · 8 steps, 1 revise loop
+
+## Set up and track the work
+
+Do these steps when you start a paper.
+
+1. **Create the task.** Add an issue to the
+   [Paper project](https://github.com/users/gpsaggese/projects/18), modeled on
+   [issue #1286](https://github.com/gpsaggese/gpsaggese.github.io/issues/1286).
+   - Title it `Paper: Write and publish <name> paper`
+   - Give it a `Description` section and a `Done When` checklist
+
+2. **Save the LaTeX source in the repo** under [`papers/`](/papers/), with the
+   format and tools of [`papers/Noesis/`](/papers/Noesis/).
+   - `paper.tex` includes one numbered `.tex` file per section
+   - `paper.tex` uses the shared
+     [`style.tex`](/papers/template/style.tex)
+   - `Makefile` is a symlink to
+     [`papers/template/Makefile`](/papers/template/Makefile)
+   - Run `make` in the paper dir to build the PDF
+
+3. **Create a Google doc to track the work** in the
+   [research dir](https://drive.google.com/drive/folders/1NQB-LgY6Kn8Pw5Hbnp_1yCzN9HgoDIXe).
+
+4. **Add an ideas tab** to the Google doc, on how to move the research forward. GP
+   adds their ideas there too.
+
+5. **Ask GP to check the paper** and share ideas on it.
+
+6. **Follow this doc** and suggest improvements to it.
 
 ## 1. Research and benchmark check
 
@@ -47,7 +76,7 @@ First-time submitters need an **endorsement** for their category. Since 21 Jan 2
 
 1.  Create an arXiv account and start a submission in your category (e.g. cs.CV). arXiv emails you an endorsement code.
 
-2.  Ask an endorser. They must have authored enough papers in that category, submitted between 3 months and 5 years ago ([endorsement rules](https://info.arxiv.org/help/endorsement.html)). Ask a co-author or professor first. Otherwise, find a cited paper on arXiv and click "Which authors of this paper are endorsers?" on its abstract page. Email them.
+2.  Ask an endorser. They must have authored enough papers in that category, submitted between 3 months and 5 years ago ([endorsement rules](https://info.arxiv.org/help/endorsement.html)). Ask a co-author or GP first. Otherwise, find a cited paper on arXiv and click "Which authors of this paper are endorsers?" on its abstract page. Email them.
 
 3.  Upload the LaTeX source and pick a license. Postings appear after the next daily announcement.
 
@@ -133,7 +162,7 @@ Plan for about 3 weeks between the first full draft and the deadline, so there's
 
 3.  **AI review round.** Give the draft to several assistants (Claude, ChatGPT, Gemini) with the venue's review form and ask for a harsh reviewer report. Fix what they agree on, then repeat once. Keep a note of how AI was used, because the LLM statement needs it.
 
-4.  **Professor review.** Send the revised draft to the faculty co-authors with ample time before the deadline, then make their changes.
+4.  **GP review.** Send the revised draft to the faculty co-authors with ample time before the deadline, then make their changes.
 
 5.  **Final pass and submit.** Check anonymization (no names, acknowledgements or identifying repo links), references, the checklist and supplementary material. Submit at-least a day early; portals slow down near the deadline. Lower Submission numbers also gets you better reviewers so earlier the better.
 
