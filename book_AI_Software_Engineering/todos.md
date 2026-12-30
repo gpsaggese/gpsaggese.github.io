@@ -43,7 +43,9 @@
 
 ## Chap 16
 
-### [ ] Create a State-of-the-art review for Chap 16
+### [.] Create a State-of-the-art review for Chap 16
+
+book_AI_Software_Engineering/sota.ai_code_review.md
 
 - Find 
 

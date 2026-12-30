@@ -1,34 +1,33 @@
 <!-- toc -->
 
-- [Project Tags](#project-tags)
-- [Templates](#templates)
-  - [Team Template](#team-template)
-  - [Project Template](#project-template)
-  - [Startup Template](#startup-template)
-- [Teams](#teams)
-  - [Agent Eval](#agent-eval)
-  - [AI Fintech](#ai-fintech)
-  - [AI Sw Eng](#ai-sw-eng)
-  - [Auto Data Science](#auto-data-science)
-  - [Skill vs Luck](#skill-vs-luck)
-- [Projects](#projects)
-  - [Academic paper quality](#academic-paper-quality)
-  - [Agent hackathon](#agent-hackathon)
-  - [AI Sw Eng Book](#ai-sw-eng-book)
-  - [Auto DS](#auto-ds)
-  - [Blog tutorials](#blog-tutorials)
-  - [CAASL (Causal Analysis of Agent Skill and Luck)](#caasl-causal-analysis-of-agent-skill-and-luck)
-  - [Causal Analysis of Age and Startup Success (CAASS)](#causal-analysis-of-age-and-startup-success-caass)
-  - [Causal DAGs from papers](#causal-dags-from-papers)
-  - [Class projects](#class-projects)
-  - [Counterfactual attribution](#counterfactual-attribution)
-  - [Financial tradability](#financial-tradability)
-  - [MCTS / AlphaZero](#mcts--alphazero)
-  - [Process](#process)
-  - [Racket sports](#racket-sports)
-  - [Small language models for math and logic](#small-language-models-for-math-and-logic)
-  - [System One decision models](#system-one-decision-models)
-  - [ThoroughBench (TBH)](#thoroughbench-tbh)
+- [Research Teams](#research-teams)
+  - [Teams](#teams)
+    - [Template](#template)
+    - [Agent Eval](#agent-eval)
+    - [AI Fintech](#ai-fintech)
+    - [AI Sw Eng](#ai-sw-eng)
+    - [Auto Data Science](#auto-data-science)
+    - [Skill vs Luck](#skill-vs-luck)
+- [Research Projects](#research-projects)
+  - [Project Tags](#project-tags)
+  - [Projects](#projects)
+    - [Template](#template-1)
+    - [Academic paper quality](#academic-paper-quality)
+    - [AI Sw Eng Book (AISE)](#ai-sw-eng-book-aise)
+    - [Auto DS (ADS)](#auto-ds-ads)
+    - [Blog / Tutorials (Blog)](#blog--tutorials-blog)
+    - [Causal Analysis of Agent Skill and Luck (CAASL)](#causal-analysis-of-agent-skill-and-luck-caasl)
+    - [Causal Analysis of Age and Startup Success (CAASS)](#causal-analysis-of-age-and-startup-success-caass)
+    - [Causal DAGs from papers](#causal-dags-from-papers)
+    - [Class projects](#class-projects)
+    - [Counterfactual attribution](#counterfactual-attribution)
+    - [Financial tradability](#financial-tradability)
+    - [MCTS / AlphaZero](#mcts--alphazero)
+    - [Process (Process)](#process-process)
+    - [Racket sports (RS)](#racket-sports-rs)
+    - [Small language models for math and logic](#small-language-models-for-math-and-logic)
+    - [System One decision models](#system-one-decision-models)
+    - [ThoroughBench (TBH)](#thoroughbench-tbh)
 - [Startups](#startups)
   - [Noesis](#noesis)
   - [Tymes.ai](#tymesai)
@@ -40,9 +39,8 @@
 
 ## Teams
 
-### Team Template
+### Template
 
-// TODO(ai_gp): make them follow this template
 ```markdown
 ### <Name>
 
@@ -55,9 +53,7 @@
 
 ### Agent Eval
 
-- **Goal**: Evaluating AI agents
-- **Slack**: `#team-agent_eval`
-- **Lead**:
+- **Slack channel**: [`#team-agent_eval`](https://umdresearch.slack.com/archives/C0D0X7NQH7F)
 - **Students**:
   - Dev Trusharkumar Shah
   - Ameer Shaik
@@ -70,18 +66,14 @@
 
 ### AI Fintech
 
-- **Goal**: AI for finance: research and papers
-- **Slack**: `#team-ai_fintech`
-- **Lead**:
+- **Slack channel**: [`#team-ai_fintech`](https://umdresearch.slack.com/archives/C0D1WT74C2C)
 - **Students**:
 - **Projects**:
   - Financial tradability
 
 ### AI Sw Eng
 
-- **Goal**: AI software engineering and the book
-- **Slack**: `#team-ai_sw_eng`
-- **Lead**:
+- **Slack channel**: [`#team-ai_sw_eng`](https://umdresearch.slack.com/archives/C0CC26R9F38)
 - **Students**:
   - Mohammed Syed
   - Dev Trusharkumar Shah
@@ -95,9 +87,7 @@
 
 ### Auto Data Science
 
-- **Goal**: Agents that automate data science
-- **Slack**: `#team-auto_data_science`
-- **Lead**:
+- **Slack channel**: [`#team-auto_data_science`](https://umdresearch.slack.com/archives/C0C7BDEPCM8)
 - **Students**:
   - Dev Trusharkumar Shah
   - Ameer Shaik
@@ -110,16 +100,14 @@
 
 ### Skill vs Luck
 
-- **Goal**: Skill vs luck in agent benchmarks
-- **Slack**: `#team-skill_vs_luck`
-- **Lead**:
+- **Slack channel**: [`#team-skill_vs_luck`](https://umdresearch.slack.com/archives/C0C9195A4UB)
 - **Students**:
   - Krishna Buddi
   - Niveda Jawahar
   - Stuti Jaideep Patel
   - Riya Puri
 - **Projects**:
-  - CAASL (Causal Analysis of Agent Skill and Luck)
+  - Causal Analysis of Agent Skill and Luck (CAASL)
   - Causal Analysis of Age and Startup Success (CAASS)
 
 # Research Projects
@@ -133,22 +121,23 @@
 
 | Tag | Area | GitHub project |
 | :-- | :-- | :-- |
-| `ADS` | [Auto DS](#auto-ds) | [Agentic_DS](https://github.com/users/gpsaggese/projects/9) |
-| `AISE` | [AI Sw Eng Book](#ai-sw-eng-book) | [AI_Sw_Eng_Book](https://github.com/users/gpsaggese/projects/15) |
-| `Blog` | [Blog tutorials](#blog-tutorials) | [Blogs_Tutorials](https://github.com/users/gpsaggese/projects/12) |
-| `CAASL` | [CAASL](#caasl-causal-analysis-of-agent-skill-and-luck) | [Causal_Analysis_of_Agent_Skill_and_Luck](https://github.com/users/gpsaggese/projects/10) |
+| `ADS` | [Auto DS](#auto-ds-ads) | [Agentic_DS](https://github.com/users/gpsaggese/projects/9) |
+| `AISE` | [AI Sw Eng Book](#ai-sw-eng-book-aise) | [AI_Sw_Eng_Book](https://github.com/users/gpsaggese/projects/15) |
+| `Blog` | [Blog tutorials](#blog--tutorials-blog) | [Blogs_Tutorials](https://github.com/users/gpsaggese/projects/12) |
+| `CAASL` | [CAASL](#causal-analysis-of-agent-skill-and-luck-caasl) | [Causal_Analysis_of_Agent_Skill_and_Luck](https://github.com/users/gpsaggese/projects/10) |
 | `CAASS` | [CAASS](#causal-analysis-of-age-and-startup-success-caass) | [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/users/gpsaggese/projects/3) |
 | `Cleanup` |  | [Cleanup](https://github.com/users/gpsaggese/projects/17) |
 | `Noesis` | [Noesis](#noesis) | [Noesis](https://github.com/users/gpsaggese/projects/2) |
-| `Process` | [Process](#process) | [Process](https://github.com/users/gpsaggese/projects/13) |
-| `RS` | [Racket sports](#racket-sports) | [Optimal_strategy_for_racket_sports](https://github.com/users/gpsaggese/projects/4) |
+| `Process` | [Process](#process-process) | [Process](https://github.com/users/gpsaggese/projects/13) |
+| `RS` | [Racket sports](#racket-sports-rs) | [Optimal_strategy_for_racket_sports](https://github.com/users/gpsaggese/projects/4) |
 | `TBH` | [ThoroughBench](#thoroughbench-tbh) | [ThoroughBench](https://github.com/users/gpsaggese/projects/19) |
 | (none yet) | [Class projects](#class-projects) | [UMD_Class_Projects_Fall2026](https://github.com/users/gpsaggese/projects/8) |
 | (none yet) | [MCTS / AlphaZero](#mcts--alphazero) | [MCTS_and_Alpha_Zero](https://github.com/users/gpsaggese/projects/7) |
 
-### Project Template
+## Projects
 
-// TODO(ai_gp): Make them follow this template
+### Template
+
 ```markdown
 ### <Name> (<Tag>)
 
@@ -164,32 +153,24 @@
 - **Whitepaper**:
 ```
 
-## Projects
-
 ### Academic paper quality
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**:
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
-- **Issue tag**:
+- **Slack channel**:
 - **GitHub project**:
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Estimate_academic_paper_quality](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Estimate_academic_paper_quality)
 - **Asana board**:
 - **Google docs**:
 - **Google drive**:
 - **Whitepaper**:
 
-### AI Sw Eng Book
+### AI Sw Eng Book (AISE)
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-ai_sw_eng`
-- **Slack**: `#team-ai_sw_eng`
-- **Lead**:
+- **Leads**:
 - **Students**:
   - Mohammed Syed
   - Dev Trusharkumar Shah
@@ -198,21 +179,18 @@
   - Giles Greene
   - Simran Kharbanda
   - Heanh Sok
-- **Issue tag**: `AISE`
+- **Slack channel**: [`#team-ai_sw_eng`](https://umdresearch.slack.com/archives/C0CC26R9F38)
 - **GitHub project**: [AI_Sw_Eng_Book](https://github.com/users/gpsaggese/projects/15)
-- **GitHub code**: [book_AI_Software_Engineering](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/book_AI_Software_Engineering)
+- **GitHub code / dir**: [book_AI_Software_Engineering](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/book_AI_Software_Engineering)
 - **Asana board**:
 - **Google docs**:
 - **Google drive**:
 - **Whitepaper**:
 
-### Auto DS
+### Auto DS (ADS)
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-auto_data_science`
-- **Slack**: `#team-auto_data_science`
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Dev Trusharkumar Shah
   - Ameer Shaik
@@ -220,9 +198,9 @@
   - Yaswanth
   - Rahul Chithra Shiva
   - Aksshaj Erigisetty
-- **Issue tag**: `ADS`
+- **Slack channel**: [`#team-auto_data_science`](https://umdresearch.slack.com/archives/C0C7BDEPCM8)
 - **GitHub project**: [Agentic_Data_Science](https://github.com/users/gpsaggese/projects/9)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [agentic_data_science](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/agentic_data_science)
   - [agentic_data_science/bakeoff](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/agentic_data_science/bakeoff)
   - [Reinforcement Learning for Automated Exploratory Data Analysis](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_auto_EDA.md)
@@ -242,13 +220,10 @@
   - RL_for_Automated_EDA: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/RL_for_Automated_EDA/paper.pdf)
   - Comparison_of_Data_Science_Agents: [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/Comparison_of_Data_Science_Agents/paper.pdf)
 
-### Blog / Tutorials
+### Blog / Tutorials (Blog)
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**: `#proj-blog_growth`
-- **Lead**:
+- **Leads**:
 - **Students**:
   - Ameer Shaik
   - Ibrahim Ahmed
@@ -256,9 +231,9 @@
   - Harshit Gadge
   - Lucas Caicedo
   - Heanh Sok
-- **Issue tag**: `Blog`
+- **Slack channel**: [`#proj-blog_growth`](https://umdresearch.slack.com/archives/C0C5QNC1MFX)
 - **GitHub project**: [Blogs_Tutorials](https://github.com/users/gpsaggese/projects/12/views/2)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [System for Cross-Posting and Measuring Blog Engagement](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Blog_Cross_Posting_and_Engagement_System.md)
   - [Complete Blogs](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Complete_blogs.md)
   - [Blog posts](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/website/docs/blog/posts)
@@ -272,21 +247,18 @@
   - [Blog_stats](https://docs.google.com/spreadsheets/d/19n2gV8IZ3JnFicclOnglCl9qvzNA6o4S7hGWpeTNV50)
   - [Substack](https://gpsresearch.substack.com)
 
-### CAASL (Causal Analysis of Agent Skill and Luck)
+### Causal Analysis of Agent Skill and Luck (CAASL)
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-skill_vs_luck`
-- **Slack**: `#team-skill_vs_luck`
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Krishna Buddi
   - Niveda Jawahar
   - Stuti Jaideep Patel
   - Riya Puri
-- **Issue tag**: `CAASL`
+- **Slack channel**: [`#team-skill_vs_luck`](https://umdresearch.slack.com/archives/C0C9195A4UB)
 - **GitHub project**: [Causal_Analysis_of_Agent_Skill_and_Luck](https://github.com/users/gpsaggese/projects/10/views/2)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Causal_Analysis_of_Agent_Skill_And_Luck](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Agent_Skill_And_Luck)
   - [Causal Analysis of Success in Modern Society](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Causal_Analysis_of_Success_in_Modern_Society.md)
   - [Skill vs Luck in Agent Benchmarks](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Skill_vs_Luck_in_Agent_Benchmarks.md)
@@ -303,16 +275,13 @@
 ### Causal Analysis of Age and Startup Success (CAASS)
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-skill_vs_luck`
-- **Slack**: `#proj-age_startup_success`
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Shobha Gupta
   - Javin Ahuja
-- **Issue tag**: `CAASS`
+- **Slack channel**: [`#proj-age_startup_success`](https://umdresearch.slack.com/archives/C0C2MQT0PPG)
 - **GitHub project**: [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/users/gpsaggese/projects/3)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Causal_Analysis_of_Age_and_Startup_Success](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Age_and_Startup_Success)
   - [UmdTask542 branch (Under-the-stars fork)](https://github.com/Under-the-stars/umd_classes/tree/UmdTask542_Causal_Analysis_of_Age_and_Startup_Success/research/Causal_Analysis_of_Age_and_Startup_Success)
 - **Asana board**:
@@ -325,14 +294,11 @@
 ### Causal DAGs from papers
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**:
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
-- **Issue tag**:
+- **Slack channel**:
 - **GitHub project**:
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Infer_DAGs_from_papers](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Infer_DAGs_from_papers)
 - **Asana board**:
 - **Google docs**:
@@ -342,14 +308,11 @@
 ### Class projects
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**: `#class-fall2026_class_project`
-- **Lead**:
+- **Leads**:
 - **Students**:
-- **Issue tag**:
+- **Slack channel**: [`#class-fall2026_class_project`](https://umdresearch.slack.com/archives/C0C5RE1AD0V)
 - **GitHub project**: [UMD_Class_Projects_Fall2026](https://github.com/users/gpsaggese/projects/8)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [MSML610 Fall2026 class_project.csv](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/msml610/Fall2026/class_project.csv)
   - [DATA605 Fall2026 class_project.csv](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/class_project/data605/Fall2026/class_project.csv)
 - **Asana board**:
@@ -364,19 +327,16 @@
 ### Counterfactual attribution
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-agent_eval`
-- **Slack**: `#proj-counterfactual_attribution`
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Dev Trusharkumar Shah
   - Ameer Shaik
   - Linu Teresa
   - Aahan Rembersu
   - Sri Ramm Sekar Sasirekha
-- **Issue tag**:
+- **Slack channel**: [`#proj-counterfactual_attribution`](https://umdresearch.slack.com/archives/C0C92285N81)
 - **GitHub project**:
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Counterfactual Attribution of Agent Failures](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Counterfactual_Attribution_of_Agent_Failures.md)
   - [UmdTask677 class project](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask677_MSML610_Fall2026_Counterfactual_Attribution_of_Agent_Failures)
 - **Asana board**:
@@ -387,14 +347,11 @@
 ### Financial tradability
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-ai_fintech`
-- **Slack**:
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
-- **Issue tag**:
+- **Slack channel**:
 - **GitHub project**:
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Causal_Analysis_of_Financial_Tradability](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Causal_Analysis_of_Financial_Tradability)
   - [Causal Analysis of Financial Tradability](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Causal_Analysis_of_Financial_Tradability.md)
 - **Asana board**:
@@ -405,15 +362,12 @@
 ### MCTS / AlphaZero
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**: `#proj-mcts_alpha_zero`
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Mohammed Syed
-- **Issue tag**:
+- **Slack channel**: [`#proj-mcts_alpha_zero`](https://umdresearch.slack.com/archives/C0C94QX42UA)
 - **GitHub project**: [MCTS_and_Alpha_Zero](https://github.com/users/gpsaggese/projects/7)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Implement_MonteCarlo_Tree_Search_and_Alpha_Zero](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero)
   - [Implement_AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_AlphaZero)
   - [Implementing Monte Carlo Tree Search and AlphaZero](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Implement_MonteCarlo_Tree_Search_and_Alpha_Zero.md)
@@ -424,39 +378,33 @@
   - [AlphaZero_MCTS_for_TSP](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/papers/AlphaZero_MCTS_for_TSP)
   - [PDF](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/papers/AlphaZero_MCTS_for_TSP/paper.pdf)
 
-### Process
+### Process (Process)
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**:
-- **Lead**:
+- **Leads**:
 - **Students**:
   - Heanh Sok
   - Harshit Gadge
-- **Issue tag**: `Process`
+- **Slack channel**:
 - **GitHub project**: [Process](https://github.com/users/gpsaggese/projects/13/views/1)
-- **GitHub code**: [helpers: work organization docs](https://github.com/gpsaggese/helpers/tree/master/docs/work_organization)
+- **GitHub code / dir**: [helpers: work organization docs](https://github.com/gpsaggese/helpers/tree/master/docs/work_organization)
 - **Asana board**:
 - **Google docs**:
 - **Google drive**:
 - **Whitepaper**:
 
-### Racket sports
+### Racket sports (RS)
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**: `#proj-rl_racket_sports`
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Aahan Rembersu
   - Aman Deva
   - Dev Trusharkumar Shah
   - Heanh Sok
-- **Issue tag**: `RS`
+- **Slack channel**: [`#proj-rl_racket_sports`](https://umdresearch.slack.com/archives/C0C7NC3040J)
 - **GitHub project**: [Optimal_strategy_for_racket_sports](https://github.com/users/gpsaggese/projects/4)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Optimal_strategy_for_racket_sports](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Optimal_strategy_for_racket_sports)
   - [RL for Tennis / Pickleball Rally Strategy](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/RL_for_pickleball.md)
 - **Asana board**:
@@ -469,18 +417,15 @@
 ### Small language models for math and logic
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**: `#proj-slm_math_logic`
-- **Lead**:
+- **Leads**:
 - **Students**:
   - Dev Trusharkumar Shah
   - Ameer Shaik
   - Gokulakannan Sakthivel
   - Basil Varghese
-- **Issue tag**:
+- **Slack channel**: [`#proj-slm_math_logic`](https://umdresearch.slack.com/archives/C0C7QKQDJBZ)
 - **GitHub project**:
-- **GitHub code**:
+- **GitHub code / dir**:
 - **Asana board**:
 - **Google docs**:
 - **Google drive**:
@@ -489,15 +434,12 @@
 ### System One decision models
 
 - **Goal**:
-- **Status**:
-- **Team**:
-- **Slack**:
-- **Lead**: GP
+- **Leads**: GP
 - **Students**:
   - Mohammed Syed
-- **Issue tag**:
+- **Slack channel**:
 - **GitHub project**:
-- **GitHub code**:
+- **GitHub code / dir**:
   - [Implement_System_One_Decision_Models](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/research/Implement_System_One_Decision_Models)
 - **Asana board**:
 - **Google docs**:
@@ -507,15 +449,12 @@
 ### ThoroughBench (TBH)
 
 - **Goal**:
-- **Status**:
-- **Team**: `team-agent_eval`
-- **Slack**: `#proj-thoroughbench`
-- **Lead**:
+- **Leads**:
 - **Students**:
   - Sai Hari Krishnan Gopikrishnan
-- **Issue tag**: `TBH`
+- **Slack channel**: [`#proj-thoroughbench`](https://umdresearch.slack.com/archives/C0D0L3TEF6K)
 - **GitHub project**: [ThoroughBench](https://github.com/users/gpsaggese/projects/19)
-- **GitHub code**:
+- **GitHub code / dir**:
   - [UmdTask784 class project](https://github.com/gpsaggese/gpsaggese.github.io/tree/master/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness)
   - [Benchmark for LLM Thoroughness](https://github.com/gpsaggese/gpsaggese.github.io/blob/master/research/ideas/Create_LLM_Benchmark_for_thoroughness.md)
 - **Asana board**:
