@@ -9,7 +9,7 @@
 - Team info
   - https://docs.google.com/spreadsheets/d/1y4s6LOGb-YkKeq24TfEBouAbQJ_XsuJ4HMWagC11WNw/edit?gid=0#gid=0
 
-# Finance-related tasks
+# AI-Finance tasks
 
 - File GH issue with specs in project
   - **Assignee**: find the best assignee based on the project they work on and
@@ -163,24 +163,28 @@
 - **PDF link**: /Users/saggese/Documents/Research_papers/Read/784_Benchmark_for_LLM_thoroughness.pdf
 - **Topic**: AgentEval, AI_Sw_Eng
 - **Improvements**
-  - Benchmark
-  - Synthetic
-  - Use lints from pylint on code helpers
-  - Markdown and cclint
+  - Create benchmarks
+    - Extend what they have as a synthetic benchmark
+    - Use lints from pylint on code from //helpers
+    - Use markdown and cclint
   - Prompt improvement
-  - asking to be thorough
-  - Verify xyz
-  - Auto research “find best prompt”
-  - Amount of rules
-  - System prompt vs conversation vs one shot
-  - How to enforce no scripting
-  - Does the style of the prompt matter? E.g., caveman vs adt
+    - asking to be thorough
+    - Verify xyz
+    - Auto research “find best prompt”
+    - Amount of rules
+    - System prompt vs conversation vs one shot
+    - How to enforce no scripting
+    - Does the style of the prompt matter? E.g., caveman vs adt
+    - One shot vs zero shot
   - Measure cost, time, tokens
-  - Different length
-  - Distribution of mistakes
-  - Mulitiple models
-  - One shot vs zero shot
-  - Make it a framework for applying N prompts to k docs
+    - See Dev's work on benchmarking
+  - Analyze the results by looking at:
+    - Different length
+    - Distribution of position of mistakes
+  - Analyze harness vs model vs benchmark
+    - See Dev's work on benchmarking
+  - Turn this into a framework for applying N prompts to k docs
+    - Extend cc_lint.py
 
 ### 733: Which Horizon Can You Trade? Predicting Bitcoin and Ethereum from 5 Minutes to 1 Day after Costs
 - **Authors (next steps)**:
