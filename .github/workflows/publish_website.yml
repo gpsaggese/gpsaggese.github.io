@@ -36,6 +36,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Fail right away instead of building the website and not deploying it.
+      - name: Check that the deploy runs from master
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master' }}
+        run: |
+          echo "::error::The website is deployed only from master, not from '$GITHUB_REF_NAME'. Press 'Run workflow' again and pick master."
+          exit 1
+
       - name: Checkout code
         uses: actions/checkout@v4
 

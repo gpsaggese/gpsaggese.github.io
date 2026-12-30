@@ -285,14 +285,14 @@
     online with the next deploy
 - Deploy the website: open the
   [`publish_website` workflow](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml)
-  and press "Run workflow" on `master`
+  and press "Run workflow" on `master`; it fails on any other branch
   - Merging the PR does not deploy the website
   - The post goes live a few minutes later
 - Check that only the expected posts went online
   - After a deploy that adds or removes a post, and every Monday, a workflow posts
     the list of all the posts in
     [#1275](https://github.com/gpsaggese/gpsaggese.github.io/issues/1275), with
-    what is new since the last weekly list, and GitHub emails it
+    what is new since the last list, and GitHub emails it
 - Once the blog is live, publish the Substack entry and post on LinkedIn,
   following [`blog_linkedin.how_to_guide.md`](blog_linkedin.how_to_guide.md)
 - Refresh `website/README.blog.md`

@@ -48,7 +48,10 @@ def _extract_slugs(text: str) -> Set[str]:
 
 
 def _format_report(
-    slugs: Set[str], previous_slugs: Optional[Set[str]]
+    slugs: Set[str],
+    previous_slugs: Optional[Set[str]],
+    *,
+    is_weekly: bool = False,
 ) -> str:
     """
     Format the list of posts as markdown.
@@ -56,6 +59,7 @@ def _format_report(
     :param slugs: Posts that are online now
     :param previous_slugs: Posts in the previous list, or `None` if there is no
         previous list
+    :param is_weekly: Whether the previous list is the last weekly one
     :return: Markdown text
     """
     txt = []
@@ -64,9 +68,10 @@ def _format_report(
     else:
         new_slugs = sorted(slugs - previous_slugs)
         removed_slugs = sorted(previous_slugs - slugs)
+        previous_name = "last weekly list" if is_weekly else "last list"
         txt.append(
             f"**{len(slugs)} posts online**: {len(new_slugs)} new, "
-            f"{len(removed_slugs)} removed since the last weekly list"
+            f"{len(removed_slugs)} removed since the {previous_name}"
         )
         if new_slugs:
             txt.append("\n**New**")
@@ -99,6 +104,11 @@ def _parse() -> argparse.ArgumentParser:
         action="store_true",
         help="Print nothing if no post was added or removed",
     )
+    parser.add_argument(
+        "--weekly",
+        action="store_true",
+        help="The older list is the last weekly one: say it in the output",
+    )
     return parser
 
 
@@ -126,7 +136,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
     if args.only_if_changed and slugs == previous_slugs:
         _LOG.info("No post was added or removed")
         return
-    print(_format_report(slugs, previous_slugs))
+    print(_format_report(slugs, previous_slugs, is_weekly=args.weekly))
 
 
 if __name__ == "__main__":

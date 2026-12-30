@@ -1,7 +1,7 @@
 name: check_live_posts
 
 # Comment on an issue with the list of the blog posts that are online, and what is
-# new since the last weekly list. GitHub emails the comment to the people tagged in
+# new since the last list. GitHub emails the comment to the people tagged in
 # it, so nobody has to watch the website for rogue posts.
 #
 # See `website/list_live_posts.py`.
@@ -26,6 +26,7 @@ on:
       - master
     paths:
       - 'website/list_live_posts.py'
+      - 'website/test/test_list_live_posts.py'
       - '.github/workflows/check_live_posts.yml'
 
 env:
@@ -34,12 +35,18 @@ env:
   ISSUE: '1275'
   # People that get the email.
   PEOPLE: '@gpsaggese @Sohail-5678 @linuteresa'
-  # Marks the comments to compare with.
+  # Mark the comments to compare with.
+  LIST_MARKER: '<!-- live_posts -->'
   WEEKLY_MARKER: '<!-- live_posts:weekly -->'
-  # A weekly list is always posted. After a deploy, a list is posted only if a
-  # post was added or removed.
+  # - A weekly list is always posted, and is compared with the last weekly list
+  # - After a deploy, the comparison is with the last list of any kind, and a list
+  #   is posted only if a post was added or removed. One deploy can start this
+  #   workflow twice (`workflow_run` and `page_build`): the runs go one at a time,
+  #   so the second one finds the list of the first one and posts nothing
   IS_WEEKLY: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
+# Run one check at a time, so that each one sees the list posted by the previous
+# one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -63,19 +70,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Test the script
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 -m unittest discover -v -s website/test -p 'test_list_live_posts.py'
+
       # Read the sitemap from `gh-pages`, since the website can take a few minutes
       # to show a new deploy.
-      - name: Get the current sitemap and the last weekly list
+      - name: Get the current sitemap and the last list
         run: |
+          if [ "$IS_WEEKLY" = "true" ]; then
+            export MARKER="$WEEKLY_MARKER"
+          else
+            export MARKER="$LIST_MARKER"
+          fi
           gh api "repos/$GITHUB_REPOSITORY/contents/sitemap.xml?ref=gh-pages" \
             -H "Accept: application/vnd.github.raw" > sitemap.xml
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments?per_page=100" \
-            --jq '.[] | select(.user.login == "github-actions[bot]") | select(.body | contains(env.WEEKLY_MARKER)) | .body | @base64' \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | select(.body | contains(env.MARKER)) | .body | @base64' \
             | tail -n 1 | base64 --decode > previous.md
 
       - name: Compare them
         run: |
-          OPTS=""
+          OPTS="--weekly"
           if [ "$IS_WEEKLY" != "true" ]; then
             OPTS="--only_if_changed"
           fi
@@ -93,8 +109,9 @@ jobs:
             cat report.md
             echo
             echo "cc $PEOPLE"
+            echo
+            echo "$LIST_MARKER"
             if [ "$IS_WEEKLY" = "true" ]; then
-              echo
               echo "$WEEKLY_MARKER"
             fi
           } > comment.md
