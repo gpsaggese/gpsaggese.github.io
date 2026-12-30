@@ -246,8 +246,21 @@ class Terminate(Action):
         matches = re.findall(r'Terminate\(output=(.*)\)', text, flags=re.DOTALL)
         if matches:
             output = matches[-1]
-            return cls(output=remove_quote(output))
+            return cls(output=unescape_output(remove_quote(output)))
         return None
+
+
+def unescape_output(output: str) -> str:
+    """
+    Turn the characters `\\n` and `\\"` of a one-line output into what they mean.
+
+    The model writes the answer as a Python string, e.g.
+    `Terminate(output="{\\n  \\"x\\": [1]\\n}")`. Read as is, such JSON cannot be parsed
+    and a right answer scores 0. An output with real line breaks is not escaped.
+    """
+    if not output or "\n" in output:
+        return output
+    return output.replace("\\n", "\n").replace('\\"', '"')
 
 
 # #############################################################################

@@ -6,6 +6,7 @@ Usage:
 > run_benchmarks.py --agents oracle --limit 3
 > run_benchmarks.py --agents claude_code,smolagents
 > run_benchmarks.py --agents claude_code --retry-errors
+> run_benchmarks.py --rescore --summary
 > run_benchmarks.py --summary
 
 Every (agent, benchmark, task) run gets a fresh working directory with copies of
@@ -40,6 +41,7 @@ import helpers.hdbg as hdbg
 import helpers.hparser as hparser
 
 import research.agentic_data_science.bakeoff.benchmarks as radsbben
+import research.agentic_data_science.bakeoff.da_agent_port as radsbdaap
 import research.agentic_data_science.bakeoff.task_agents as radsbtaag
 
 _LOG = logging.getLogger(__name__)
@@ -90,6 +92,41 @@ def drop_excluded(rows: List[Dict]) -> List[Dict]:
     """
     excluded = radsbben.EXCLUDED_TASKS
     return [r for r in rows if r["task_id"] not in excluded.get(r["benchmark"], ())]
+
+
+def rescore(
+    runs_file: str = RUNS_FILE, bench_root: str = radsbben.BENCHMARK_DIR
+) -> List[Dict]:
+    """
+    Score the stored answers again with the current parsing and scoring rules.
+
+    No agent runs, so it is free. The old file is kept as `<runs_file>.bak`.
+
+    :return: the runs whose score changed, with the old score in `old_score`
+    """
+    with open(runs_file, encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f if line.strip()]
+    tasks = {
+        (name, t.task_id): t
+        for name in sorted({r["benchmark"] for r in rows})
+        for t in radsbben.load_tasks(name, bench_root)
+    }
+    changed = []
+    for row in rows:
+        task = tasks.get((row["benchmark"], row["task_id"]))
+        # The oracle's answers are copies of the old answer key.
+        if task is None or row["agent"] == "oracle" or row.get("error"):
+            continue
+        if row["agent"] == "da_agent":
+            row["answer"] = radsbdaap.unescape_output(row["answer"])
+        score = radsbben.score(task, row["answer"])
+        if score != row["score"]:
+            changed.append({**row, "old_score": row["score"], "score": score})
+            row["score"] = score
+    shutil.copy2(runs_file, runs_file + ".bak")
+    with open(runs_file, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(row) + "\n" for row in rows)
+    return changed
 
 
 def done_runs(path: str, retry_errors: bool = False) -> Set[Tuple[str, str, str]]:
@@ -387,6 +424,11 @@ def _parse() -> argparse.ArgumentParser:
         "--retry-errors", action="store_true", help="Rerun tasks whose last run failed"
     )
     parser.add_argument("--runs-file", default=RUNS_FILE, help="Output JSONL")
+    parser.add_argument(
+        "--rescore",
+        action="store_true",
+        help="Score the stored answers again with the current rules (no new runs)",
+    )
     parser.add_argument("--summary", action="store_true", help="Print accuracy table")
     parser.add_argument(
         "--update-prices",
@@ -412,12 +454,20 @@ def _main(parser: argparse.ArgumentParser, argv: Optional[List[str]] = None) -> 
         except TooManyErrors as e:
             raise SystemExit(f"Stopped: {e}")
         print(f"{n} new runs written to {args.runs_file}")
+    if args.rescore:
+        changed = rescore(args.runs_file)
+        for r in changed:
+            print(
+                f"{r['agent']} {r['benchmark']} {r['task_id']}: "
+                f"{r['old_score']:g} -> {r['score']:g}"
+            )
+        print(f"{len(changed)} scores changed; old file: {args.runs_file}.bak")
     if args.update_prices:
         prices = update_prices(args.runs_file)
         print(f"{len(prices)} model prices in {PRICES_FILE}")
     if args.summary:
         _print_summary(summarize(args.runs_file))
-    if not (args.agents or args.summary or args.update_prices):
+    if not (args.agents or args.summary or args.update_prices or args.rescore):
         parser.print_help()
 
 

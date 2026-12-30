@@ -130,7 +130,7 @@ three research outputs are in `plan.md`.
    smolagents, DA-Agent and OpenDsStar on Nemotron
    (`nvidia/nemotron-3-ultra-550b-a55b`), Claude Code on Claude (Finding 4).
    Correct answers per benchmark, with cost from tokens at the model's
-   OpenRouter rate:
+   OpenRouter rate (**corrected in Finding 9**):
 
    | Agent       | DABench | QRData | DA-Code | DABStep | Correct       | $/task | $/correct |
    | :---------- | :------ | :----- | :------ | :------ | :------------ | :----- | :-------- |
@@ -152,6 +152,28 @@ three research outputs are in `plan.md`.
      agents' runs $0 (priced above at the paid rate)
    - Command: `python research/agentic_data_science/bakeoff/run_benchmarks.py
      --summary`; results also on #1006
+
+9. Correction of Finding 8 (2026-12-30): the harness marked right answers
+   wrong. The stored answers were scored again (`--rescore`), without new runs:
+
+   | Agent       | DABench | QRData | DA-Code | DABStep | Correct       | Before | $/correct |
+   | :---------- | :------ | :----- | :------ | :------ | :------------ | :----- | :-------- |
+   | smolagents  | 42/50   | 37/50  | 26/48   | 5/10    | 110/158 (70%) | 108    | 0.027     |
+   | Claude Code | 39/50   | 35/50  | 26/48   | 6/10    | 106/158 (67%) | 105    | 0.371     |
+   | DA-Agent    | 41/50   | 33/50  | 27/48   | 2/10    | 103/158 (65%) | 94     | 0.015     |
+   | OpenDsStar  | 42/50   | 31/50  | 22/48   | 1/10    | 96/158 (61%)  | 94     | 0.022     |
+
+   - DA-Agent writes some answers with line breaks as the two characters `\n`;
+     our port did not decode them, so 7 right DA-Code answers scored 0
+   - Two DA-Code answer keys misspell a field name (D-14), so no agent could
+     match them
+   - Only smolagents against OpenDsStar is a clear difference (paired exact
+     test on the same tasks, p = 0.007; 0.04 after Holm's correction for six
+     pairs); every other pair has p > 0.15
+   - All four agents fail 26 of the 158 tasks. For at least 4 of them the answer
+     key does not match its own data or question (`data-sa-049`, `di-text-006`,
+     `di-text-029`, QRData 401), and about 6 more do not say which method,
+     variables, unit or wording they expect. They still count as wrong
 
 ## Next
 
@@ -187,6 +209,7 @@ three research outputs are in `plan.md`.
 | 2026-12-13 | Full sample for smolagents and DA-Agent on the free Nemotron                                      |
 | 2026-12-22 | OpenDsStar rerun on paid Nemotron with its sandbox rules in the prompt (D-12)                     |
 | 2026-12-22 | Two DA-Code tasks without data left out (D-11); full four-agent results (Finding 8)               |
+| 2026-12-30 | Corrected the four-agent results: DA-Agent answers misread, two answer keys misspelled (Finding 9) |
 
 ## Open Work
 

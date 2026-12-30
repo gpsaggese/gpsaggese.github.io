@@ -137,6 +137,10 @@ data files. The steps of each run (code, tool calls, outputs and errors, with lo
 fields cut in the middle) go to `results/traces/<agent>/<benchmark>/<task_id>.json`,
 named in the run's `trace_file`, for failure analysis.
 
+After a change to the scoring or parsing rules, `--rescore` scores the stored
+answers again without running the agents, prints every score that changed, and
+keeps the old file as `<runs file>.bak`.
+
 A run records an `error` only when something on our side failed, such as the
 model API (a wrong key, an outage). An agent that gives up, runs out of steps,
 or writes code its sandbox refuses simply fails the task (score 0, reason in
