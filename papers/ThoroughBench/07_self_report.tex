@@ -1,0 +1,10 @@
+% ##############################################################################
+\section{Do Models Know What They Missed?}
+\label{sec:self_report}
+
+\textbf{The model is too confident that it found all violations.} We ask for the confidence that the list has every violation, so the right comparison is how often the list is complete. At 5,000 lines the mean confidence of Claude Haiku 5.5 is 83\%, and 14 of 20 answers are complete. At 40,000 lines it is 41\%, but only 1 of 25 answers is complete. The confidence does drop with length, but it does not tell a complete answer from an incomplete one. At 5,000 lines the mean is 83\% for complete answers and 81\% for the others. The model claims to have checked every line in all 20 answers at 5,000 lines and in 5 of 25 at 40,000, although none of those 5 is complete.
+
+\textbf{Asking for the report can make the model skip its thinking.} In our main cell, recall falls from 0.816 to 0.503 when we also ask for the report, and 8 of the 10 calls use no thinking tokens at all. The plain calls on the same documents all do. The 8 documents without thinking lose 0.21 to 0.57. In the other 2 the model thinks as usual and recall does not drop (0.80 and 0.87, against 0.76 and 0.84). With $N = 10$, all 5 calls skip the thinking and
+recall falls from 0.880 to 0.820. Similar drops appear at low reasoning effort, where 6 of 10 plain calls do not think (Figure~\ref{fig:thinking}).
+
+\textbf{At high effort the drop disappears.} With high effort the same request leads to thinking in all five calls, and recall reaches 0.912, compared with 0.886 for the plain prompt. This suggests that the drop comes from the skipped thinking. However, it does not establish a causal relationship, since the self-report request and the absence of reasoning occur together. At the default effort, recall for undocumented parameters also drops from 0.942 to 0.888, even though the model reasons in every call. Higher reasoning effort does not improve the reliability of the self-report either. In four of the five responses, the model claims to have checked every line, yet none is complete.

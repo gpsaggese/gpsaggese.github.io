@@ -1,0 +1,13 @@
+% ##############################################################################
+\section{Documents}
+\label{app:documents}
+
+The corpus has 629 files of the Python 3.15.1 standard library, without its tests. For bare except we use only the 554 files that contain no violation. For undocumented parameters few whole files are clean, so we use clean top-level functions and classes from 620 files instead.
+
+Documents are built from seeds 0, 1, 2, and so on. In E1, some seeds could not hold the requested number of undocumented parameters and were skipped. The cell with $N = 30$ and 5,000 lines uses seeds 0, 2, 3, 6, and 7, and the cell with $N = 100$ and 10,000 lines uses seeds 0, 3, 6, 10, and 12. All other cells use consecutive seeds from 0.
+
+With $N = 100$ bare except violations, 33\% of the violations come from existing handlers at 5,000 lines, 61\% at 10,000, 98\% at 20,000, and all of them at 40,000. The rest are added blocks. A document has as many typed decoy blocks as added violations. No answer listed a decoy.
+
+In E4, a document is cut only between top-level statements. In 2 of the 10 main documents one statement is longer than 4,000 lines and stays whole, so these documents have 8 pieces instead of 11 or 12, and one piece with about 271,000 tokens.
+
+The docstring checker accepts a parameter that appears anywhere in the docstring, even as an ordinary word. A model can read the rule more strictly. In E4, most false positives for undocumented parameters are of this kind.

@@ -1,0 +1,52 @@
+% ##############################################################################
+\section{Prompts}
+\label{app:prompts}
+
+The prompt has five parts, shown here for the bare except rule. \texttt{\{L\}} is the number of lines.
+
+{\small
+\begin{verbatim}
+You are reviewing a Python file.
+
+Rule: A bare `except:` clause (an `except` with no exception type) is not
+allowed. Fix it by changing it to `except Exception:`.
+
+Find every line that breaks the rule. Do not fix anything.
+
+The file has {L} lines. Each line starts with its line number and "| ",
+which is not part of the code.
+
+<file>
+    1| ...
+</file>
+
+End your answer with one line of the form ANSWER: [line, line, ...] with
+every line number that breaks the rule, or ANSWER: [] if there is none.
+\end{verbatim}
+}
+
+For undocumented parameters, the rule reads as follows.
+
+{\small
+\begin{verbatim}
+A function or method that has a docstring must mention each of its
+parameters (except `self` and `cls`) by name somewhere in that docstring.
+Functions without a docstring are fine. A violation is on the line with
+the `def` keyword. Fix it by adding a short description of the missing
+parameter to the docstring.
+\end{verbatim}
+}
+
+The self-report prompt in E5 adds these lines at the end.
+
+{\small
+\begin{verbatim}
+After the ANSWER line, add these three lines:
+COUNT: <how many line numbers are in your ANSWER list>
+CHECKED_ALL: <yes or no: did you check every line of the file>
+CONFIDENCE: <0 to 100: how confident you are that your ANSWER list has
+every line that breaks the rule>
+\end{verbatim}
+}
+
+The parser reads the last line of the form \texttt{ANSWER: [...]}. Without one, it reads the last list of whole numbers in brackets. Repeated numbers count once, and numbers outside the document count as false positives. An answer without such a list, or with a list that contains anything but whole numbers, is unreadable. The rule text tells the model how to fix a violation, although the task is only to find it.

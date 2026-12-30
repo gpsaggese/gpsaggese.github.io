@@ -1,0 +1,58 @@
+% ##############################################################################
+\section{Benchmark}
+\label{sec:benchmark}
+
+% ==============================================================================
+\subsection{Task and Metrics}
+\label{sec:task}
+
+We view a multi-site task as a document $D$, a rule $r$, and the set $\sites$ of lines of $D$ that break
+$r$. The model receives $D$ and $r$ and returns a set of lines $\acted$. Thoroughness is the recall of
+this set,
+\begin{equation}
+  T = \frac{|\sites \cap \acted|}{|\sites|}.
+\end{equation}
+We vary the number of violations $N = |\sites|$ and the document length $L$ in lines. A \emph{cell} is
+one combination of rule, $N$, and $L$, and we report the mean of $T$ over the documents of a cell with a
+95\% bootstrap interval that resamples the documents.
+
+\textbf{Complete answers:} One missed place leaves the work unfinished, so we also report the share of answers that find every violation, that is, answers with $T = 1$.
+
+\textbf{False positives:} Recall alone rewards a model that lists every line, so we also report the number of listed lines that do not break the rule.
+
+\textbf{F1:} To rank models we use $\mathrm{F1} = 2|\sites \cap \acted| / (|\sites| + |\acted|)$,
+computed per document and then averaged. An answer that cannot be read counts as zero for both recall
+and F1.
+
+% ==============================================================================
+\subsection{Document Construction}
+\label{sec:documents}
+
+Documents are built from the standard library of Python 3.15.1. We pin the 629 files we use by their
+hash, so every machine builds the same documents. Each document is constructed in three steps. (1) We
+join top-level blocks of clean code, chosen by a random seed, until the document has about $L$ lines.
+(2) We inject exactly $N$ violations of one rule. (3) We run a rule checker on the result and accept the
+document only if the checker finds the injected lines and no others.
+
+\textbf{Bare except:} An \texttt{except} clause must name an exception type. We create a violation by
+removing the type from an existing handler, for example by turning \texttt{except ValueError:} into
+\texttt{except:}. When a document has too few handlers, we add small \texttt{try} and \texttt{except}
+blocks for the rest, and give some added blocks a typed handler so that being added does not give the
+answer away. At 40,000 lines no added blocks are needed, and every violation comes from an existing
+handler.
+
+\textbf{Undocumented parameters:} A function with a docstring must mention each of its parameters in it,
+except \texttt{self} and \texttt{cls}. We create a violation by adding a parameter with a default value
+to a documented function, for example by turning \texttt{itertext(self)} into
+\texttt{itertext(self, limit=None)}. The new name appears nowhere else, so the code still behaves the
+same.
+
+The two rules differ in what the model has to do. A bare \texttt{except:} is visible on one line,
+whereas an undocumented parameter requires comparing a function signature with its docstring.
+
+% ==============================================================================
+\subsection{Prompt and Scoring}
+\label{sec:scoring}
+
+The prompt states the rule, shows the document with a number on every line, and asks for every line that breaks the rule. The answer must end with one line of the form \texttt{ANSWER: [line, line, ...]}, which we parse and compare with the injected lines. Appendix~\ref{app:prompts} gives the full prompt and the
+parsing rules. In this paper we only measure finding, not fixing.

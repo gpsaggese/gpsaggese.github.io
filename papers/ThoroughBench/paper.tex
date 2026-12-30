@@ -1,0 +1,78 @@
+\input{papers/template/style.tex}
+
+% ##############################################################################
+% ThoroughBench-specific setup and notation.
+% ##############################################################################
+
+% Numbered citations that can also print the authors: \citep{key}, \citet{key}.
+\usepackage[numbers,sort&compress]{natbib}
+
+\newcommand{\figdir}{papers/ThoroughBench/figures}
+
+% Violations in the document and lines that the model lists.
+\newcommand{\sites}{S}
+\newcommand{\acted}{\hat{S}}
+
+% Page layout: no boxes around links, space under table captions, and spare
+% space at the bottom of a page instead of stretched text.
+\hypersetup{hidelinks}
+\setlength{\belowcaptionskip}{6pt}
+\raggedbottom
+
+% Marker for text that is still missing.
+\newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
+
+\begin{document}
+  \title{ThoroughBench: Measuring LLM Thoroughness in Long Code}
+
+  \author{Sai Hari Krishnan Gopikrishnan}
+  \author{Giacinto Paolo Saggese}
+  \author{Mohan Varadaraju Priya}
+  \author{Yash Gudivada}
+  \thanks{University of Maryland, College Park, MD 20742, USA}
+
+  \date{\today}
+
+  \begin{abstract}
+  Language models are increasingly being asked to apply a rule consistently across an entire document or codebase, like identifying every unsafe exception handler in Python code. We introduce ThoroughBench, a benchmark designed to evaluate how thoroughly models find all occurrences. We inject a known number of rule violations into clean Python code of up to 40,000 lines, so we can measure recall against an exact ground truth. Claude Haiku 5.5 achieves an average recall of at least 93.6\% when identifying bare \texttt{except:} handlers in documents of up to 20,000 lines. However, when the document grows to 40,000 lines with 100 violations, recall drops to 81.6\%, and none of its 10 responses identifies every violation. Most missed violations occur toward the end of the document. When we move the last 40\% of a document to the beginning, recall on that part improves from 57.7\% to 94.7\%. If we ask the model to assess its own answer in the same call, recall drops to 50.3\%. In 8 out of 10 such queries, the model answers without a reasoning phase. Splitting each document into pieces of 4,000 lines raises recall to 99.8\% and makes 8 of 10 answers complete at about a quarter of the price. Claude Sonnet 5.5 and GPT-6 Luna show similar limitations when processing 40,000-line documents, delivering complete results in only 8 and 2 of 20 trials.
+  \end{abstract}
+
+  \maketitle
+
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+
+  \input{papers/ThoroughBench/01_introduction.tex}
+
+  \input{papers/ThoroughBench/02_related_work.tex}
+
+  \input{papers/ThoroughBench/03_benchmark.tex}
+
+  \input{papers/ThoroughBench/04_setup.tex}
+
+  \input{papers/ThoroughBench/05_results.tex}
+
+  \input{papers/ThoroughBench/06_models.tex}
+
+  \input{papers/ThoroughBench/07_self_report.tex}
+
+  \input{papers/ThoroughBench/08_discussion.tex}
+
+  \input{papers/ThoroughBench/09_conclusion.tex}
+
+  \input{papers/ThoroughBench/10_statements.tex}
+
+  \appendix
+
+  \input{papers/ThoroughBench/11_appendix_prompts.tex}
+
+  \input{papers/ThoroughBench/12_appendix_documents.tex}
+
+  \input{papers/ThoroughBench/13_appendix_runs.tex}
+
+  \input{papers/ThoroughBench/14_appendix_results.tex}
+
+  \input{papers/ThoroughBench/15_appendix_validity.tex}
+
+  \input{papers/ThoroughBench/reference.tex}
+\end{document}

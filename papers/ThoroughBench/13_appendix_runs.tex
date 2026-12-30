@@ -1,0 +1,34 @@
+% ##############################################################################
+\section{Runs and Prices}
+\label{app:runs}
+
+Table~\ref{tab:runs} lists every run. Prices are list prices computed from the tokens of each call. The five additional documents per cell at 40,000 lines in E1, the high-effort calls in E5, and 28 of the 40 Claude Sonnet 5.5 calls in E6 went through the batch API, and all other calls to Anthropic models through the standard API. The open models ran on rented GPUs and have no list price.
+
+\begin{samepage}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Calls, tokens, and list price of every run. For each open model, 10 calls of the short-document run are also counted in E6.}
+  \label{tab:runs}
+  \begin{tabular}{llrrrr}
+    \toprule
+    Run & Model & Calls & Input tokens & Output tokens & Price \\
+    \midrule
+    E1 & Claude Haiku 5.5 & 100 & 42,019,209 & 1,143,873 & \$23.16 \\
+    E1, second run & Claude Haiku 5.5 & 40 & 16,387,230 & 463,865 & \$8.64 \\
+    E2 & Claude Haiku 5.5 & 7 & 5,046,390 & 134,935 & \$2.86 \\
+    E3, low effort & Claude Haiku 5.5 & 15 & 10,874,964 & 163,126 & \$5.85 \\
+    E3, high effort & Claude Haiku 5.5 & 10 & 7,315,371 & 463,969 & \$4.82 \\
+    E4 & Claude Haiku 5.5 & 270 & 18,026,234 & 336,657 & \$2.19 \\
+    E5 & Claude Haiku 5.5 & 45 & 19,951,593 & 378,247 & \$10.20 \\
+    E5, high effort & Claude Haiku 5.5 & 5 & 3,617,445 & 184,927 & \$2.27 \\
+    E6 & Claude Sonnet 5.5 & 40 & 16,387,230 & 115,343 & \$33.93 \\
+    E6 & GPT-6 Luna & 40 & 11,561,030 & 165,420 & \$2.30 \\
+    E6 & Qwen3-30B-A3B & 20 & 1,469,996 & 139,751 & -- \\
+    E6 & Qwen3-4B & 20 & 1,469,996 & 165,473 & -- \\
+    Short documents & Qwen3-30B-A3B & 45 & 1,743,136 & 210,860 & -- \\
+    Short documents & Qwen3-4B & 45 & 1,743,136 & 367,006 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{samepage}

@@ -1,0 +1,24 @@
+% ##############################################################################
+\section{Introduction}
+\label{sec:introduction}
+
+Users increasingly delegate work to language models for tasks where a single instruction needs to be applied in multiple places. For example, a model might be asked to find every unsafe exception handler in a codebase, every
+undocumented parameter in a library, or every clause in a contract that violates a policy. We refer to these as \emph{multi-site tasks}. In such tasks, finding most of the relevant instances is not enough. Even one missed instance means the task is incomplete, and a list of results alone gives the user no indication of what might have been missed.
+
+Most existing long-context benchmarks measure a different capability. A needle-in-a-haystack test, for instance, hides a single fact in a long document and evaluates whether the model can retrieve it \citep{kamradt2023niah}. More recent benchmarks extend this idea by removing literal matches, requiring aggregation across the entire input, or asking models to retrieve multiple inserted entries \citep{modarressi2025nolima, bertsch2025oolong, hsieh2024ruler}. Instead, we ask whether the model can identify every instance where a particular rule is violated in a long document containing real code. We refer to this capability as \emph{thoroughness} and measure it using recall and the share of complete answers.
+
+To illustrate the difference, consider two questions about the same 40,000-line Python file. ``Where is the retry limit set?'' has a single answer, and once the model finds it, the task is complete. ``Which handlers catch every exception?'' could have as many as 100 answers, so the model must keep examining the code until the end of the file. This matters in practical applications such as code review, migration, and compliance checks, where missing even one instance can have consequences.
+
+In this work, we introduce ThoroughBench, a benchmark specifically designed to evaluate thoroughness. We start with clean code from the Python standard library, inject exactly $N$ violations of a given rule into a document containing $L$ lines, and use an automated checker to confirm that no other violations exist. This gives us an exact ground truth without human labels or model-based evaluation, and control over both the number of violations and the document length.
+
+Our main contributions are as follows:
+
+\begin{enumerate}
+  \item A benchmark for thoroughness with an exact ground truth. It covers two rules, up to 100 violations per document, and documents of up to 40,000 lines, with a leaderboard of five models at 5,000 lines and three at 40,000.
+
+  \item A controlled test of how the position of violations affects recall.  Violations in the last 40\% of a document are found 58\% of the time, and 95\% of the time when the same code is moved to the beginning.
+
+  \item An investigation into how models miss violations. When the model reasons, it reaches the end of the document but skips violations on the way. Without reasoning, it often stops early. Asking the model to report on its own answer can also lead to this behavior.
+
+  \item A simple and cost-effective approach to improving thoroughness. Splitting a long document into pieces of at most 4,000 lines raises the number of complete answers from 0 to 8 of 10, at about a quarter of the price of a single call.
+\end{enumerate}
