@@ -1,0 +1,1480 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="What a reviewer agent catches in data science pipelines: it did not make ours more accurate, but it caught broken data and leaked features that other systems missed.">
+      
+      
+        <meta name="author" content="Giacinto Paolo Saggese">
+      
+      
+        <link rel="canonical" href="https://gpsaggese.github.io/blog/we-broke-our-data-on-purpose-heres-who-noticed/">
+      
+      
+        <link rel="prev" href="../how-to-convert-pdf-to-markdown-in-python/">
+      
+      
+        <link rel="next" href="../cc_lintpy-in-30-mins/">
+      
+      
+        
+      
+      
+        <link rel="alternate" type="application/rss+xml" title="RSS feed" href="../../feed_rss_created.xml">
+        <link rel="alternate" type="application/rss+xml" title="RSS feed of updated content" href="../../feed_rss_updated.xml">
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>We Broke Our Data on Purpose. Here's Who Noticed. - GP's AI Research</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/blog.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#why_this_matters" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GP&#39;s AI Research" class="md-header__button md-logo" aria-label="GP's AI Research" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GP's AI Research
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              We Broke Our Data on Purpose. Here's Who Noticed.
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../02_cv/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  CV/Resume
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../03_education/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Education
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../04_teaching/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Teaching
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../05_publications/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Publications
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../06_research/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Research
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../07_coding/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Coding
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../08_screw_ups/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Screwups
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Blog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GP&#39;s AI Research" class="md-nav__button md-logo" aria-label="GP's AI Research" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    GP's AI Research
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02_cv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CV/Resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_education/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Education
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_teaching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teaching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05_publications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06_research/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07_coding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08_screw_ups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screwups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+  <div class="md-content md-content--post" data-md-component="content">
+    <div class="md-sidebar md-sidebar--post" data-md-component="sidebar" data-md-type="navigation">
+      <div class="md-sidebar__scrollwrap">
+        <div class="md-sidebar__inner md-post">
+          <nav class="md-nav md-nav--primary">
+            <div class="md-post__back">
+              <div class="md-nav__title md-nav__container">
+                <a href="../" class="md-nav__link">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+                  <span class="md-ellipsis">
+                    Back to index
+                  </span>
+                </a>
+              </div>
+            </div>
+            
+              <div class="md-post__authors md-typeset">
+                
+                  <div class="md-profile md-post__profile">
+                    <span class="md-author md-author--long">
+                      <img src="../../TBD" alt="Shobha Gupta">
+                    </span>
+                    <span class="md-profile__description">
+                      <strong>
+                        
+                          <a href="https://under-the-stars.github.io">Shobha Gupta</a>
+                        
+                      </strong>
+                      <br>
+                      Research Team member at University of Maryland
+                    </span>
+                  </div>
+                
+                  <div class="md-profile md-post__profile">
+                    <span class="md-author md-author--long">
+                      <img src="https://github.com/linuteresa.png" alt="Linu Teresa">
+                    </span>
+                    <span class="md-profile__description">
+                      <strong>
+                        
+                          <a href="../../TBD">Linu Teresa</a>
+                        
+                      </strong>
+                      <br>
+                      TBD
+                    </span>
+                  </div>
+                
+                  <div class="md-profile md-post__profile">
+                    <span class="md-author md-author--long">
+                      <img src="https://github.com/gpsaggese.png" alt="Giacinto Paolo Saggese">
+                    </span>
+                    <span class="md-profile__description">
+                      <strong>
+                        
+                          <a href="https://gpsaggese.github.io/">Giacinto Paolo Saggese</a>
+                        
+                      </strong>
+                      <br>
+                      Adjunct Professor at University of Maryland
+                    </span>
+                  </div>
+                
+              </div>
+            
+            <ul class="md-post__meta md-nav__list">
+              <li class="md-nav__item md-nav__item--section">
+                <div class="md-post__title">
+                  <span class="md-ellipsis">
+                    Metadata
+                  </span>
+                </div>
+                <nav class="md-nav">
+                  <ul class="md-nav__list">
+                    <li class="md-nav__item">
+                      <div class="md-nav__link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 19H5V8h14m-3-7v2H8V1H6v2H5c-1.11 0-2 .89-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1m-1 11h-5v5h5z"/></svg>
+                        <time datetime="2026-12-07 00:00:00+00:00" class="md-ellipsis">Monday, December 7, 2026</time>
+                      </div>
+                    </li>
+                    
+                    
+                      <li class="md-nav__item">
+                        <div class="md-nav__link">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 3v15h3V3zm3 2 4 13 3-1-4-13zM5 5v13h3V5zM3 19v2h18v-2z"/></svg>
+                          <span class="md-ellipsis">
+                            in
+                            
+                              <a href="../category/AI-Research/">AI Research</a></span>
+                        </div>
+                      </li>
+                    
+                    
+                      
+                      <li class="md-nav__item">
+                        <div class="md-nav__link">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg>
+                          <span class="md-ellipsis">
+                            
+                              12 min read
+                            
+                          </span>
+                        </div>
+                      </li>
+                    
+                  </ul>
+                </nav>
+              </li>
+            </ul>
+            
+          </nav>
+          
+            
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#why_this_matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why this matters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what_we_tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What we tested
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how_the_pipeline_works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the pipeline works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How the pipeline works">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what_the_reviewer_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the reviewer checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why_our_first_result_was_wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why our first result was wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what_the_fair_test_shows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the fair test shows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What the fair test shows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#where_the_reviewer_earns_its_place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the reviewer earns its place
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a_closer_look_at_the_label_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A closer look at the label checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#did_we_tune_the_reviewer_to_look_good_on_heart_disease" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Did we tune the reviewer to look good on heart disease?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what_to_take_from_this" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to take from this
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+          
+        </div>
+      </div>
+    </div>
+    <article class="md-content__inner md-typeset">
+      
+        
+  
+
+
+
+
+  <h1>We Broke Our Data on Purpose. Here's Who Noticed.</h1>
+
+<p><strong>TL;DR:</strong> A reviewer agent did not make our data science pipeline more
+accurate, but it caught every impossible value we planted and flagged the strong
+leaked columns that made other systems, AutoGluon included, report a fake
+near-perfect score, though it missed a weaker one.</p>
+<!-- more -->
+
+<p>Our multi-agent pipeline beat AutoGluon at predicting heart disease, 88% F1
+against 73%. We were ready to write it up as a win.</p>
+<p>Then we looked at the test set. It had 61 rows. The two systems had used
+different splits, and we had picked the winning model by F1 on that same test
+set. The win was not real, and we had to rerun the whole project to find out
+what was.</p>
+<h2 id="why_this_matters">Why this matters<a class="headerlink" href="#why_this_matters" title="Permanent link">#</a></h2>
+<p>Agent frameworks promise reliability, and many write-ups prove it with one
+impressive score. But a score only tells you how a system did on one dataset on
+one day. A reliable system notices when something is wrong with its inputs and
+says so before it reports a number you might act on. That is what we set out to
+measure, and it turned out to be harder to pin down than accuracy.</p>
+<h2 id="what_we_tested">What we tested<a class="headerlink" href="#what_we_tested" title="Permanent link">#</a></h2>
+<p>The question: does an AI pipeline with a built-in quality checker give more
+reliable results than a plain one-pass pipeline, especially when the data is
+messy?</p>
+<p>We built the pipeline as a <a href="https://www.langchain.com/langgraph">LangGraph</a>
+graph with five steps: plan, explore the data, train models, review, write a
+report. The review step is the interesting one. It checks the work and can send
+the graph back to an earlier step instead of moving on.</p>
+<p>We compared it with a single-pass version, with the same graph with the reviewer
+switched off, with <a href="https://auto.gluon.ai">AutoGluon</a>, and with a model that
+predicts "yes" for everyone. AutoGluon ran with a 60 second limit and the medium
+quality preset, set to optimize MCC like the other systems. In an earlier run,
+every fit finished in under 31 seconds, and a 300 second limit gave identical
+scores. Every system got the same train/test split, the same corrupted training
+data and the same clean test set, on three datasets:</p>
+<ul>
+<li><strong>Heart disease:</strong> the
+  <a href="https://archive.ics.uci.edu/dataset/45/heart+disease">Cleveland data</a>, 303
+  patients. Tiny and easy to overfit.</li>
+<li><strong>NYC taxi tips:</strong> a sample of
+  <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">yellow cab trips</a>.
+  Whether a ride was tipped.</li>
+<li><strong>Amazon Beauty reviews:</strong> a sample of
+  <a href="https://amazon-reviews-2023.github.io/">Amazon reviews</a>. Whether a review is
+  positive.</li>
+</ul>
+<p>Then we damaged the training data on purpose: random wrong labels (5%, 15% and
+30%), impossible values (2% to 5% of the values) like an age of -9999, and one
+fake column that leaks the answer. The test data always stayed clean.</p>
+<h2 id="how_the_pipeline_works">How the pipeline works<a class="headerlink" href="#how_the_pipeline_works" title="Permanent link">#</a></h2>
+<p>Each of the five steps has one job.</p>
+<ul>
+<li><strong>Planner:</strong> looks at the data and writes down the risks, such as unbalanced
+  classes or missing values. A language model can add a one-line plan, but
+  nothing depends on it.</li>
+<li><strong>EDA analyst:</strong> fills in missing values using the training rows only, then
+  applies any fixes the reviewer asks for, such as dropping a row or a column.</li>
+<li><strong>ML architect:</strong> tries three standard models (random forest, logistic
+  regression and gradient boosting), picks the best one by cross-validated MCC
+  on the training data, and scores it on the held-out test set.</li>
+<li><strong>Quality reviewer:</strong> the checker. It decides whether the result can be
+  trusted and, if not, where to send the graph back to.</li>
+<li><strong>Report writer:</strong> records the plan, what was fixed, the metrics and the full
+  log.</li>
+</ul>
+<p><img alt="Architecture of the multi-agent pipeline" src="../benchmarking_in_Agentic_Reasoning_for_Data_Science.md.figs/architecture.png" /></p>
+<p>In one line: Planner -&gt; EDA Analyst -&gt; ML Architect -&gt; Quality Reviewer -&gt;
+Report Writer, where the reviewer can send the graph back to the EDA Analyst or
+the ML Architect.</p>
+<p>The two arrows that go back are the point. A plain pipeline runs once and
+reports whatever comes out. This one can stop, fix the data and try again, up to
+three times.</p>
+<h3 id="what_the_reviewer_checks">What the reviewer checks<a class="headerlink" href="#what_the_reviewer_checks" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Impossible values.</strong> An age of -9999 or a negative fare. The reviewer has
+   hand-written limits for each dataset, and it sends the graph back to drop
+   those rows.</li>
+<li><strong>A leaked feature.</strong> One column that almost gives away the answer on its
+   own. If dropping a single column makes a suspiciously high score collapse,
+   that column is the leak.</li>
+<li><strong>Wrong labels.</strong> Rows where a model trained on the rest of the data strongly
+   disagrees with the given label.</li>
+<li><strong>A model that just says yes.</strong> If almost every prediction is positive, or
+   recall and specificity are badly lopsided, the reviewer retries with class
+   weights, a tuned threshold or a different model.</li>
+</ol>
+<p>If a retry changes nothing, the graph stops and says so instead of looping.</p>
+<h2 id="why_our_first_result_was_wrong">Why our first result was wrong<a class="headerlink" href="#why_our_first_result_was_wrong" title="Permanent link">#</a></h2>
+<p>Three things went wrong at once:</p>
+<ul>
+<li><strong>Different splits and models.</strong> Each system got its own train/test split and
+  its own models, so a score gap could come from anywhere.</li>
+<li><strong>A 61-row test set.</strong> One extra correct prediction moves accuracy by about
+  1.6 points.</li>
+<li><strong>F1 as the judge.</strong> F1 rewards a model that says "positive" for everyone, and
+  we were also choosing models by F1 on the test set.</li>
+</ul>
+<p>The F1 problem is the easiest to see. About 80% of NYC taxi rides are tipped, so
+a model that always answers "tipped" looks great:</p>
+<table>
+<thead>
+<tr>
+<th>System (NYC taxi)</th>
+<th>F1</th>
+<th>MCC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always answers "tipped"</td>
+<td>0.889</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>Real model</td>
+<td>0.895</td>
+<td>0.221</td>
+</tr>
+</tbody>
+</table>
+<p>By F1 they are nearly tied. By
+<a href="https://en.wikipedia.org/wiki/Phi_coefficient">MCC</a>, a score where 0 means
+guessing and 1 means perfect, the do-nothing model gets exactly 0. So we rebuilt
+the benchmark with one split for every system, models chosen only on training
+data, seeded corruption, many random seeds, and MCC as the main score.</p>
+<h2 id="what_the_fair_test_shows">What the fair test shows<a class="headerlink" href="#what_the_fair_test_shows" title="Permanent link">#</a></h2>
+<p>On accuracy, nobody clearly wins. Here are all three systems side by side,
+scored with MCC on the clean test set and averaged over 10 random splits per
+dataset. AutoGluon is set to optimize MCC, the same score the other systems use
+to pick a model. "LangGraph + reviewer" is our rebuilt multi-agent pipeline:</p>
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Wrong labels (and impossible values)</th>
+<th>AutoGluon</th>
+<th>Single pass</th>
+<th>LangGraph + reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heart disease</td>
+<td>0%</td>
+<td>0.635</td>
+<td>0.646</td>
+<td>0.650</td>
+</tr>
+<tr>
+<td>Heart disease</td>
+<td>5% (and 2%)</td>
+<td>0.629</td>
+<td>0.654</td>
+<td>0.654</td>
+</tr>
+<tr>
+<td>Heart disease</td>
+<td>15% (and 5%)</td>
+<td>0.600</td>
+<td>0.651</td>
+<td>0.628</td>
+</tr>
+<tr>
+<td>Heart disease</td>
+<td>30% (and 5%)</td>
+<td>0.482</td>
+<td>0.504</td>
+<td>0.466</td>
+</tr>
+<tr>
+<td>Amazon reviews</td>
+<td>0%</td>
+<td>0.591</td>
+<td>0.597</td>
+<td>0.597</td>
+</tr>
+<tr>
+<td>Amazon reviews</td>
+<td>5% (and 2%)</td>
+<td>0.597</td>
+<td>0.587</td>
+<td>0.587</td>
+</tr>
+<tr>
+<td>Amazon reviews</td>
+<td>15% (and 5%)</td>
+<td>0.568</td>
+<td>0.549</td>
+<td>0.553</td>
+</tr>
+<tr>
+<td>Amazon reviews</td>
+<td>30% (and 5%)</td>
+<td>0.524</td>
+<td>0.527</td>
+<td>0.527</td>
+</tr>
+<tr>
+<td>NYC taxi tips</td>
+<td>0%</td>
+<td>0.206</td>
+<td>0.221</td>
+<td>0.124</td>
+</tr>
+<tr>
+<td>NYC taxi tips</td>
+<td>5% (and 2%)</td>
+<td>0.179</td>
+<td>0.222</td>
+<td>0.207</td>
+</tr>
+<tr>
+<td>NYC taxi tips</td>
+<td>15% (and 5%)</td>
+<td>0.206</td>
+<td>0.222</td>
+<td>0.208</td>
+</tr>
+<tr>
+<td>NYC taxi tips</td>
+<td>30% (and 5%)</td>
+<td>0.160</td>
+<td>0.222</td>
+<td>0.141</td>
+</tr>
+</tbody>
+</table>
+<p>The damaged rows also had impossible values in the training data: 2% of values
+at 5% wrong labels, and 5% at 15% and 30%. The 0% rows are clean.</p>
+<p>Our first AutoGluon run was set to optimize balanced accuracy, not MCC. It
+scored lower on taxi (0.159, 0.117, 0.112 and 0.087), so we reran it with MCC to
+judge every system by the same score. The table uses the rerun.</p>
+<p><strong>How to read the table.</strong></p>
+<ul>
+<li><strong>Heart disease: a tie.</strong> The three systems are within a few hundredths of
+  each other at every noise level. The score moves by about 0.1 from one random
+  split to the next, so gaps this small are noise. AutoGluon and the reviewer
+  are within about 0.05 of the single pass at every level, and every one of
+  those gaps is inside the noise. All three fall as more labels go wrong, and
+  the fall is steepest at 30%.</li>
+<li><strong>Amazon reviews: also a tie.</strong> All three are within 0.02 of each other at
+  every noise level, and no gap is outside the noise.</li>
+<li><strong>NYC taxi tips: the single pass leads.</strong> AutoGluon is 0.015 to 0.062 below
+  it. That is outside the noise at 0%, 5% and 30% wrong labels and inside it at
+  15%. Taxi is a hard task (every MCC is 0.23 or below), so the numbers are
+  small.</li>
+<li><strong>The reviewer costs a little on taxi.</strong> Compared with the single pass it is
+  lower on clean data (by 0.097) and at 30% wrong labels (by 0.081), and within
+  the noise at 5% and 15%. Its retry step pushes the model toward a more
+  balanced one. On clean data the single pass says "tipped" for almost every
+  ride (recall 1.00, specificity 0.062), which is why its F1 matches the
+  do-nothing model. AutoGluon does almost the same (recall 0.997, specificity
+  0.066). The reviewer's model catches more of the untipped rides (specificity
+  0.356, recall 0.767). That raised balanced accuracy (0.562 against 0.531) but
+  lowered MCC and F1.</li>
+<li><strong>Nothing here says the multi-agent system is more accurate.</strong> If you only
+  wanted the best score, the single pass is as good as anything here. No other
+  system is ahead of it by more than the noise anywhere in the table.</li>
+</ul>
+<p>Here is the same comparison for heart disease, split by reviewer version:</p>
+<table>
+<thead>
+<tr>
+<th>Wrong labels (and impossible values)</th>
+<th>Single pass</th>
+<th>Reviewer (first version)</th>
+<th>Reviewer (rebuilt)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td>0.646</td>
+<td>0.638</td>
+<td>0.650</td>
+</tr>
+<tr>
+<td>15% (and 5%)</td>
+<td>0.651</td>
+<td>0.562</td>
+<td>0.628</td>
+</tr>
+<tr>
+<td>30% (and 5%)</td>
+<td>0.504</td>
+<td>0.443</td>
+<td>0.466</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Left: heart disease MCC by amount of label noise for the single pass, the first reviewer and the rebuilt reviewer. Right: reported MCC when a leaked column is added." src="../benchmarking_in_Agentic_Reasoning_for_Data_Science.md.figs/reviewer_accuracy_vs_leak.png" /></p>
+<p><strong>How to read the chart.</strong> On the left, the three systems score about the same
+when the data is clean or lightly damaged, and all of them drop when 30% of the
+labels are wrong. The first reviewer (orange) is lowest at 15% and 30% noise,
+because it deleted good rows. The rebuilt reviewer (blue) recovers most of that
+loss at 15% wrong labels and about a third of it at 30%, but does not beat the
+single pass (grey). On the right, a column that leaks the answer pushes the
+single pass to a perfect 1.00. AutoGluon also scored 1.00 in all 10 splits (not
+drawn). The reviewers flag the column and report 0.65, the score without the
+leak. The reviewer's value shows up in the right panel.</p>
+<p>Our first reviewer made things worse. It deleted rows it thought were
+mislabeled, and with only about 240 training rows it threw away good data. We
+rebuilt it so it removes rows only if a leak-free cross-validation test shows
+that helps. That fixed much of the damage at 15% wrong labels and less of it at
+30%, and it still does not beat the single pass. On Amazon reviews all systems
+tie. On taxi tips the rebuilt reviewer scores lower on MCC, because it forces a
+more balanced model.</p>
+<h3 id="where_the_reviewer_earns_its_place">Where the reviewer earns its place<a class="headerlink" href="#where_the_reviewer_earns_its_place" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Impossible values:</strong> it found all of them, on all three datasets.</li>
+<li><strong>Planted leaks:</strong> with a fake leaked column added, the single pass, the plain
+  graph and AutoGluon scored a perfect MCC of 1.0. The reviewer flagged the
+  column in 10 of 10 runs and reported the true 0.65.</li>
+<li><strong>No false alarms:</strong> on clean data with no leak, the reviewer dropped no
+  feature in any of 30 runs (10 splits on each dataset).</li>
+<li><strong>A natural leak it caught:</strong> in the taxi data, the payment type almost gives
+  away the tip, since cash tips are not recorded. We kept that column in and ran
+  10 splits. The single pass, the plain graph, the first reviewer and AutoGluon
+  all scored an MCC of about 0.91. The rebuilt reviewer dropped the column in 10
+  of 10 splits and reported 0.106, which is the honest score for this task and
+  close to the 0.124 it scores on clean data without that column. The first
+  reviewer never dropped it.</li>
+<li><strong>A natural leak it missed:</strong> we also kept the total fare amount, which
+  includes the tip. Every system scored about 0.75 (AutoGluon 0.757), and the
+  reviewer dropped the column in 0 of 10 splits. Our leak checks only fire when
+  one column alone gets close to a perfect score, and this one does not. That
+  makes one strong leak caught and one weaker leak missed, both in the same
+  dataset.</li>
+</ul>
+<p>By default routing is rule-based: the language model only writes the plan and
+the summary. We also let a small local model
+(<a href="https://ollama.com/library/llama3.2">llama3.2</a>) pick the retry strategy
+instead of the fixed order. We recorded every raw answer, over 10 taxi splits at
+two noise levels. The model was asked to pick a strategy 29 times. Every answer
+named a valid strategy (one was the misspelling "balance_class_weights", which
+we counted as class_weight), and in all 29 cases it picked the first strategy on
+the list, the same one the rules would pick. In the other runs the retries ended
+before the model was asked. So the language model never made a different choice
+from the rules. Its MCC was identical to the rules-based run on all 20 runs
+(mean 0.166 for both).</p>
+<h3 id="a_closer_look_at_the_label_checks">A closer look at the label checks<a class="headerlink" href="#a_closer_look_at_the_label_checks" title="Permanent link">#</a></h3>
+<p>The reviewer could often spot suspicious labels. On the Amazon reviews, the rows
+it flagged were mislabeled about 60% of the time, and it found about 54% of the
+wrong labels we had planted. But removing the flagged rows never improved the
+final score. About 40% of what it flagged was fine, and the models cope with the
+rest well enough anyway. The reviewer was better at spotting bad labels than at
+fixing them.</p>
+<p>Rebuilding the check also exposed a mistake in our own testing. Our first
+version of the "does removing rows help?" test looked great, even on clean data,
+but it had been fooled. The detector that picked the rows to drop had already
+seen the validation rows, so cleaning looked helpful when it was not. The fix
+was to repeat the whole detection step inside every cross-validation fold, so
+nothing from the validation rows leaks in. After that, on clean data the
+reviewer scored exactly the same as having no reviewer, which is the right
+answer.</p>
+<h3 id="did_we_tune_the_reviewer_to_look_good_on_heart_disease">Did we tune the reviewer to look good on heart disease?<a class="headerlink" href="#did_we_tune_the_reviewer_to_look_good_on_heart_disease" title="Permanent link">#</a></h3>
+<p>We rebuilt the reviewer using heart disease, so we checked how much its settings
+matter. We ran six versions on 10 splits: a stricter and a looser label-removal
+test, shifted cutoffs for the label check, and stricter and looser leak checks.
+Compared with the single pass, none of them was more accurate. With clean data
+every version was within 0.003 MCC of the single pass. At 15% wrong labels the
+gap was 0.011 to 0.032 below, and at 30% it was 0.029 to 0.038 below. The looser
+label test removed the most rows (7.1 per run on average) and the shifted
+cutoffs removed a few (0.3 per run). The looser label test narrowed the gap a
+little without closing it. The leak check did not depend on the settings either.
+Every version caught the planted leak in 10 of 10 runs, and none raised a false
+alarm on clean data. So there was no setting that made the reviewer look better
+on heart disease, and the results on the other two datasets did not need any
+tuning.</p>
+<h2 id="what_to_take_from_this">What to take from this<a class="headerlink" href="#what_to_take_from_this" title="Permanent link">#</a></h2>
+<p>If you test an AI pipeline, a few habits would have saved us a rerun:</p>
+<ol>
+<li><strong>Add a do-nothing baseline.</strong> If "always yes" scores nearly as well, your
+   metric is hiding something.</li>
+<li><strong>Give every system the same split.</strong> Choose models on training data only,
+   and never on the test set.</li>
+<li><strong>Plant faults and see who notices.</strong> A pipeline that reports a perfect score
+   on leaked data is the one to worry about.</li>
+<li><strong>Report the null result.</strong> "No accuracy gain, but it catches broken data" is
+   less exciting than a win, and much more useful.</li>
+</ol>
+<p>Our study has limits:</p>
+<ul>
+<li><strong>Sample sizes.</strong> Each dataset used 10 random splits, and Amazon and taxi were
+  5,000-row samples.</li>
+<li><strong>AutoGluon settings.</strong> The main table uses AutoGluon's medium preset, set to
+  optimize MCC. The planted leak, the natural leaks and the best-quality check
+  used the earlier setting, which optimized balanced accuracy. That does not
+  change the leak results, since every system reported the same fake score on
+  the leaks.</li>
+<li><strong>A small best-quality check.</strong> We also tried AutoGluon's best-quality preset
+  with a 180 second limit, on 5 heart disease splits and 2 splits each of taxi
+  and Amazon, at 0% and 30% wrong labels. Another job was running on the same
+  laptop, and the limit was not strictly kept: most runs took about 180 seconds,
+  one took 209 and three took 763 to 1,083 seconds. It did not change the
+  picture. Because these are fewer splits, the numbers differ from the main
+  table. On the same splits the single pass scored 0.558 on heart disease at 30%
+  wrong labels and 0.190 on taxi. On Amazon all three systems stayed within
+  0.02. On heart disease at 30% wrong labels the best-quality preset matched the
+  single pass (0.558 each, against 0.457 for the medium preset with that
+  setting), and on clean data it was a little lower (0.652 against 0.685). On
+  taxi it was a little higher than the medium preset with that setting (0.114
+  and 0.054 against 0.084 and 0.048) but still well below the single pass
+  (0.190). We only use it to check that the preset is not what drives the
+  result.</li>
+<li><strong>One small language model.</strong> The language model was one small local model
+  (llama3.2).</li>
+<li><strong>Leaks.</strong> The planted leak is easy to spot, both natural leaks come from one
+  dataset, and the reviewer missed the weaker one.</li>
+</ul>
+<p>The code, the results and a step-by-step write-up are in the
+<a href="https://github.com/gpsaggese/gpsaggese.github.io/tree/master/multi-agent-ds-benchmark">project folder</a>.
+If you have run a similar comparison, or can see a flaw in ours, we would like
+to hear about it in the comments.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+      
+    </article>
+  </div>
+
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2025 Giacinto Paolo Saggese
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://linkedin.com/in/gpsaggese" target="_blank" rel="noopener" title="linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/gpsaggese" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="mailto:gsaggese@umd.edu" target="_blank" rel="noopener" title="" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4l208 156a48 48 0 0 0 57.6 0l208-156c12.1-9.1 19.2-23.3 19.2-38.4 0-26.5-21.5-48-48-48zM0 196v188c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V196L313.6 344.8c-34.1 25.6-81.1 25.6-115.2 0z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4QREMZZGV6');
+  </script>
+
+  </body>
+</html>
