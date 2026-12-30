@@ -135,7 +135,10 @@ paid rate of the same model, so agents can be compared on cost; get the rates
 once with `run_benchmarks.py --update-prices`. Agents work in `results/work/`, on copies of the
 data files. The steps of each run (code, tool calls, outputs and errors, with long
 fields cut in the middle) go to `results/traces/<agent>/<benchmark>/<task_id>.json`,
-named in the run's `trace_file`, for failure analysis.
+named in the run's `trace_file`, for failure analysis. Every prompt also asks for a final
+`CONFIDENCE: <0-100>` line, the agent's estimated probability that its answer is
+scored correct; it is stored as `confidence` and removed from the answer before
+scoring.
 
 A run records an `error` only when something on our side failed, such as the
 model API (a wrong key, an outage). An agent that gives up, runs out of steps,

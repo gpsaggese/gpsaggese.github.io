@@ -19,6 +19,7 @@ All LLM agents receive the same prompt (`build_prompt`) and must end with
 
 import abc
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -26,7 +27,7 @@ import re
 import time
 import traceback
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Type
+from typing import Any, Dict, Iterator, List, Optional, Tuple, Type
 
 import research.agentic_data_science.bakeoff.benchmarks as radsbben
 
@@ -80,6 +81,7 @@ Question:
 
 You can write and run Python code ({libraries}).
 Work only inside your working directory. {finish}
+{confidence}
 """
 
 # Libraries an agent's code can use; the prompt must not promise more.
@@ -100,6 +102,34 @@ FINISH_TERMINATE = (
 )
 FINISH_PLAIN = "Give your final answer in the format the question asks for."
 
+# Every agent also states how likely its answer is to be right, for calibration.
+# The line is removed from the answer before scoring.
+# An agent that hands back its answer through a tool or a structured field loses
+# whatever it writes after it, so the line must go inside the answer itself.
+_CONFIDENCE_PLACE = {
+    FINISH_MARKER: "After your final answer, add one more line in exactly this form:",
+    FINISH_TOOL: (
+        "Pass one string to final_answer: your answer, then a new last line in "
+        "exactly this form, inside the same string:"
+    ),
+    FINISH_TERMINATE: (
+        "Inside the same output, after your answer, add a new last line in exactly "
+        "this form:"
+    ),
+    FINISH_PLAIN: (
+        "The final answer you return must end with a new last line in exactly this "
+        "form, inside the answer text itself:"
+    ),
+}
+CONFIDENCE_NOTE = (
+    "CONFIDENCE: <a number from 0 to 100: your estimated probability that your "
+    "final answer will be accepted as correct under the benchmark's scoring rules>"
+)
+_CONFIDENCE_RE = re.compile(
+    # Some agents write the line break as the two characters "\\n".
+    r"(?:(?:\\n)+\s*\**|\**\b)CONFIDENCE\s*[:=]\s*\**\s*(\d{1,3}(?:\.\d+)?)\s*%?", re.IGNORECASE
+)
+
 
 @dataclass
 class TaskResult:
@@ -116,6 +146,8 @@ class TaskResult:
     :param model: model id the agent used
     :param trace: the agent's steps (code, tool calls, outputs, errors), for
         failure analysis; the runner writes it to its own file
+    :param confidence: the agent's stated probability (0-100) that its answer
+        is correct, or None if it gave none
     """
 
     answer: str = ""
@@ -128,6 +160,7 @@ class TaskResult:
     model: Optional[str] = None
     extra: Dict = field(default_factory=dict)
     trace: List[Dict[str, str]] = field(default_factory=list)
+    confidence: Optional[float] = None
 
 
 # Each trace field keeps its start and end, and a trace keeps its first and last
@@ -175,6 +208,7 @@ def build_prompt(
     workdir: str,
     finish: str = FINISH_MARKER,
     libraries: str = LIBRARIES,
+    ask_confidence: bool = True,
 ) -> str:
     """
     Build the prompt every LLM agent receives.
@@ -182,12 +216,22 @@ def build_prompt(
     :param finish: how to hand back the answer
     :param libraries: what the agent's code can use; differs only when an
         agent's own sandbox offers less
+    :param ask_confidence: False if the agent is asked for its confidence only
+        when it writes the final answer (OpenDsStar)
     """
     files = [os.path.relpath(f, workdir) for f in workdir_files(workdir)]
     listing = "\n".join(f"- {f}" for f in files) or "- (none)"
     return _PROMPT.format(
-        files=listing, question=task.question, finish=finish, libraries=libraries
-    )
+        files=listing, question=task.question, finish=finish, libraries=libraries,
+        confidence=confidence_request(finish) if ask_confidence else "",
+    ).rstrip() + "\n"
+
+
+def confidence_request(finish: str) -> str:
+    """
+    Return the text that asks for a confidence, placed as `finish` needs it.
+    """
+    return f"{_CONFIDENCE_PLACE[finish]}\n{CONFIDENCE_NOTE}"
 
 
 def workdir_files(workdir: str) -> List[str]:
@@ -195,6 +239,22 @@ def workdir_files(workdir: str) -> List[str]:
     for dirpath, _, names in os.walk(workdir):
         out.extend(os.path.join(dirpath, n) for n in sorted(names))
     return sorted(out)
+
+
+def split_confidence(text: str) -> Tuple[str, Optional[float]]:
+    """
+    Take the last `CONFIDENCE: <n>` out of `text`.
+
+    E.g., "0.5\nCONFIDENCE: 80" -> ("0.5", 80.0). A value above 100 is capped.
+
+    :return: the text without the confidence, and the confidence (0-100) or None
+    """
+    matches = list(_CONFIDENCE_RE.finditer(text or ""))
+    if not matches:
+        return text, None
+    last = matches[-1]
+    rest = (text[: last.start()] + text[last.end():]).strip()
+    return rest, min(float(last.group(1)), 100.0)
 
 
 def extract_final_answer(text: str) -> str:
@@ -248,6 +308,12 @@ class TaskAgent(abc.ABC):
         except Exception:  # pylint: disable=broad-except
             res = TaskResult(error=traceback.format_exc(limit=5))
         res.runtime_s = round(time.perf_counter() - start, 2)
+        # The confidence is in the answer (tool-based agents) or only in the
+        # final message (agents that end with FINAL ANSWER).
+        res.answer, conf = split_confidence(res.answer)
+        if conf is None:
+            _, conf = split_confidence(res.raw)
+        res.confidence = conf
         return res
 
 
@@ -658,13 +724,15 @@ class OpenDsStarTaskAgent(TaskAgent):
         # OpenDsStar logs every prompt at INFO; keep only its warnings.
         logging.getLogger("OpenDsStar").setLevel(logging.WARNING)
         prompt = build_prompt(
-            task, workdir, finish=FINISH_PLAIN, libraries=self.LIBRARIES
+            task, workdir, finish=FINISH_PLAIN, libraries=self.LIBRARIES,
+            ask_confidence=False,
         )
         # Generated code resolves relative paths against the process cwd.
         cwd = os.getcwd()
         os.chdir(workdir)
         try:
-            out = agent.invoke(prompt)
+            with _confidence_in_finalizer():
+                out = agent.invoke(prompt)
         except Exception as e:  # pylint: disable=broad-except
             # OpenDsStar raises when the code the model wrote breaks its own
             # sandbox rules (e.g. "Call to 'open' is not allowed"): the agent
@@ -698,6 +766,30 @@ class OpenDsStarTaskAgent(TaskAgent):
             },
             trace=cap_trace(_open_ds_star_steps(out)),
         )
+
+
+@contextlib.contextmanager
+def _confidence_in_finalizer() -> Iterator[None]:
+    """
+    Ask for the confidence only in OpenDsStar's last step.
+
+    OpenDsStar gives the user's question to all its steps, but only the finalizer
+    writes the answer. Asking there keeps the request out of the planning, coding
+    and checking steps.
+    """
+    import OpenDsStar.agents.ds_star.nodes.finalizer as finalizer
+
+    original = finalizer.build_finalizer_prompt
+
+    def build(state: Any) -> Tuple[str, str]:
+        system, user = original(state)
+        return system, f"{user}\n{confidence_request(FINISH_PLAIN)}\n"
+
+    finalizer.build_finalizer_prompt = build
+    try:
+        yield
+    finally:
+        finalizer.build_finalizer_prompt = original
 
 
 def _open_ds_star_steps(out: Dict) -> List[Dict[str, str]]:
