@@ -42,6 +42,7 @@ keywords:
 bibliography: references.bib
 ---
 
+This is an older version of the paper: the current one is paper.tex.
 Frozen: the paper source is now paper.tex (#963)
 
 # Introduction

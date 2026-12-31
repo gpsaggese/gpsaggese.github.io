@@ -1,17 +1,19 @@
 """
 Generate the paper figures that come from the code of the project.
 
-- `winner_heatmap_tennis.png` (Section IV-H): the `P(winner)` map of tennis at
-  the defaults of Cell 2.1 of notebook 01 (Gdoc Experiment 2.1), computed and
-  drawn with the functions of its utils
+- `winner_heatmaps.png` (Section IV-H): the `P(winner)` maps of tennis and
+  pickleball at the defaults of Cell 2.1 of notebook 01, computed and drawn with
+  the functions of its utils
 - `rl_env_vs_m2_pickleball.png` (Section VIII-E): the brute force map through
   the env and the Monte Carlo map of Section IV-H for the middle pickleball
-  serve (Gdoc Experiment 6.1), computed with the functions of the notebook 06
+  serve, computed with the functions of the notebook 06
   utils, with the seeds and the samples of its full run, which reproduce the
   maps saved in the notebook; it takes seconds, since it trains no agent
 
-Both figures are those of the model of the paper, `serve_landing` of
-`racket_config.yaml`, whatever model runs by default (#1251).
+Both figures are those of the model of `paper.tex`, `pong` of
+`racket_config.yaml`, whatever model runs by default (#1251). The older
+`paper.md` still uses `winner_heatmap_tennis.png`, of the model `serve_landing`,
+which this script no longer draws.
 
 Run from the root of the repo, in the container of the project, with
 `gymnasium` installed:
@@ -47,12 +49,12 @@ _LOG = logging.getLogger(__name__)
 # Directory of the paper figures, from the root of the repo.
 _FIGURES_DIR = "papers/Optimal_strategy_for_racket_sports/figures"
 
-# The model of the paper: player 1 at 1.5 m/s, and player 2 hits from where the
-# serve lands.
-_PAPER_MODEL = racket_config.get_racket_config().get_model("serve_landing")
+# Name of `P(winner)` in the paper.
+_P_WIN_LABEL = r"$P_{\mathrm{win}}$"
 
-# Names of the players in the paper, for the labels of `plot_winner_heatmap()`.
-_PLAYER_NAMES = {"player 1": "server", "player 2": "returner"}
+# The model of the paper: player 1 at 3 m/s, and player 2 hits from behind the
+# baseline, on the line of the serve.
+_PAPER_MODEL = racket_config.get_racket_config().get_model("pong")
 
 
 # #############################################################################
@@ -60,45 +62,27 @@ _PLAYER_NAMES = {"player 1": "server", "player 2": "returner"}
 # #############################################################################
 
 
-def _move_legend_below(ax: Axes, fontsize: float) -> None:
-    """
-    Move the legend of a map below the court, with the names of the paper.
-
-    The players are the server and the returner, and "SE" is spelled out.
-
-    :param ax: axes drawn by `plot_winner_heatmap()`
-    :param fontsize: font size of the legend
-    """
-    handles, labels = ax.get_legend_handles_labels()
-    labels = [
-        _PLAYER_NAMES.get(label, label).replace(" SE ", " standard errors ")
-        for label in labels
-    ]
-    ax.legend(
-        handles,
-        labels,
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.1),
-        fontsize=fontsize,
-    )
-
-
-def _add_shared_legend(fig: Figure, ax: Axes) -> None:
+def _add_shared_legend(
+    fig: Figure, ax: Axes, *, has_returner: bool = False
+) -> None:
     """
     Replace the legends of the maps with one legend below the figure.
 
     The labels drop the numbers of each map (the size of the region, the
-    `P(winner)` of the best target), which the caption gives, and the returner,
-    who hits from the other half of the court.
+    `P(winner)` of the best target), which the caption gives, and use the names
+    of the players in the paper.
 
     :param fig: figure of the maps
     :param ax: one of the maps, drawn by `plot_winner_heatmap()`
+    :param has_returner: whether the maps show the half of the returner
     """
     labels_by_prefix = {
         "best region": "best region: within 2 standard errors of the highest",
-        "best target": "best target: middle of the region",
+        "best target": "best target: cell of the region closest to its center",
         "player 1": "server",
     }
+    if has_returner:
+        labels_by_prefix["player 2"] = "returner, at the contact point"
     handles, labels = [], []
     for handle, label in zip(*ax.get_legend_handles_labels()):
         for prefix, new_label in labels_by_prefix.items():
@@ -106,7 +90,7 @@ def _add_shared_legend(fig: Figure, ax: Axes) -> None:
                 handles.append(handle)
                 labels.append(new_label)
     hdbg.dassert_eq(
-        len(handles), 3, "Expected the region, the target, and the server"
+        len(handles), len(labels_by_prefix), "Expected one handle per label"
     )
     for map_ax in fig.axes:
         legend = map_ax.get_legend()
@@ -116,10 +100,22 @@ def _add_shared_legend(fig: Figure, ax: Axes) -> None:
         handles,
         labels,
         loc="lower center",
-        bbox_to_anchor=(0.45, -0.04),
-        ncol=3,
+        bbox_to_anchor=(0.45, -0.08),
+        ncol=2,
         fontsize=8,
     )
+
+
+def _shrink_star(ax: Axes) -> None:
+    """
+    Make the star of the best target smaller, so that it does not hide a region
+    of a single cell.
+
+    :param ax: axes drawn by `plot_winner_heatmap()`
+    """
+    stars = [line for line in ax.lines if line.get_marker() == "*"]
+    hdbg.dassert_eq(len(stars), 1, "Expected 1 star on the axes")
+    stars[0].set_markersize(9)
 
 
 def _remove_colorbar(ax: Axes) -> mcollections.QuadMesh:
@@ -146,50 +142,69 @@ def _remove_colorbar(ax: Axes) -> mcollections.QuadMesh:
 # #############################################################################
 
 
-def _make_winner_heatmap_tennis() -> str:
+def _make_winner_heatmaps() -> str:
     """
-    Draw the `P(winner)` map of tennis at the defaults of Cell 2.1.
+    Draw the `P(winner)` maps of tennis and pickleball at the defaults of Cell
+    2.1, side by side, with one colorbar and one legend.
 
-    The settings string is `sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5
-    std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
-    n_samples=5000`.
+    The settings string of tennis is `sport=Tennis side=deuce x1=-2.1 y1=3.2
+    std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15
+    n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6`.
 
     :return: the path of the figure
     """
-    _LOG.debug("Drawing the tennis map")
-    court = racket_params.TENNIS.court
-    serve_xy = (-2.1, 3.2)
-    n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE["Tennis"]
-    heatmap = rosfrsnrs0spu.compute_winner_heatmap(
-        serve_xy,
-        (0.5, 1.0),
-        rosfrsnrs0spu.WINNER_BALL_SPEED_MPS["Tennis"],
-        racket_params.DEFAULT_PLAYER.reaction_time_s,
-        _PAPER_MODEL.move_speed_mps,
-        court,
-        n_x,
-        n_y,
-        rosfrsnrs0spu.HEATMAP_N_SAMPLES,
-        1,
-    )
-    best = rosfrsnrs0spu.find_best_target(heatmap)
-    n_region = int(rosfrsnrs0spu.find_best_region(heatmap).sum())
-    _LOG.info(
-        "Tennis map: best target (%.2f, %.2f), P(winner) %.4f, region %s of %s"
-        " cells",
-        best["x_m"],
-        best["y_m"],
-        best["p_winner"],
-        n_region,
-        len(heatmap),
-    )
-    fig, ax = plt.subplots(figsize=(3.4, 5.6))
-    rosfrsnrs0spu.plot_winner_heatmap(ax, heatmap, court, serve_xy)
-    _move_legend_below(ax, 6.5)
-    ax.set_aspect("equal")
-    ax.set_xlabel("x (m)")
-    ax.set_ylabel("y (m)")
-    path = os.path.join(_FIGURES_DIR, "winner_heatmap_tennis.png")
+    _LOG.debug("Drawing the maps of the 2 sports")
+    serves = {"Tennis": (-2.1, 3.2), "Pickleball": (-1.5, 4.4)}
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 5.4))
+    sports = (racket_params.TENNIS, racket_params.PICKLEBALL)
+    for ax, sport in zip(axes, sports):
+        court = sport.court
+        return_params = rosfrsnrs0spu.get_return_params(
+            sport.name, model=_PAPER_MODEL.name
+        )
+        contact_xy = rosfrsnrs0spu.compute_contact_point(
+            serves[sport.name], "deuce", return_params.contact_y_m, court
+        )
+        n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE[sport.name]
+        heatmap = rosfrsnrs0spu.compute_winner_heatmap(
+            contact_xy,
+            (0.5, 1.0),
+            rosfrsnrs0spu.WINNER_BALL_SPEED_MPS[sport.name],
+            racket_params.DEFAULT_PLAYER.reaction_time_s,
+            _PAPER_MODEL.move_speed_mps,
+            court,
+            n_x,
+            n_y,
+            rosfrsnrs0spu.HEATMAP_N_SAMPLES,
+            1,
+            t_b_s=return_params.t_b_s,
+            bounce_speed_ratio=return_params.bounce_speed_ratio,
+        )
+        best = rosfrsnrs0spu.find_best_target(heatmap)
+        n_region = int(rosfrsnrs0spu.find_best_region(heatmap).sum())
+        _LOG.info(
+            "%s map: contact point (%.2f, %.2f), best target (%.2f, %.2f),"
+            " P(winner) %.4f, region %s of %s cells",
+            sport.name,
+            *contact_xy,
+            best["x_m"],
+            best["y_m"],
+            best["p_winner"],
+            n_region,
+            len(heatmap),
+        )
+        rosfrsnrs0spu.plot_winner_heatmap(ax, heatmap, court, contact_xy)
+        _shrink_star(ax)
+        mesh = _remove_colorbar(ax)
+        ax.set_aspect("equal")
+        ax.set_xlabel("x (m)")
+        ax.set_title(sport.name, fontsize=10)
+    axes[0].set_ylabel("y (m)")
+    # The label of the right map would fall on the left one.
+    axes[1].set_ylabel("")
+    _add_shared_legend(fig, axes[0], has_returner=True)
+    fig.colorbar(mesh, ax=list(axes), shrink=0.8, label=_P_WIN_LABEL)
+    path = os.path.join(_FIGURES_DIR, "winner_heatmaps.png")
     fig.savefig(path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return path
@@ -233,6 +248,7 @@ def _make_rl_maps_pickleball() -> str:
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.8))
     for ax, (title, heatmap) in zip(axes, heatmaps.items()):
         rosfrsnrs0spu.plot_winner_heatmap(ax, heatmap, court, serve_xy)
+        _shrink_star(ax)
         mesh = _remove_colorbar(ax)
         ax.set_ylim(-court.length_m / 2 - 1, 1.0)
         ax.set_aspect("equal")
@@ -243,7 +259,7 @@ def _make_rl_maps_pickleball() -> str:
     # falls between the two.
     axes[1].set_ylabel("")
     _add_shared_legend(fig, axes[0])
-    fig.colorbar(mesh, ax=list(axes), shrink=0.8, label="P(winner)")
+    fig.colorbar(mesh, ax=list(axes), shrink=0.8, label=_P_WIN_LABEL)
     path = os.path.join(_FIGURES_DIR, "rl_env_vs_m2_pickleball.png")
     fig.savefig(path, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -260,7 +276,7 @@ def main() -> None:
     Write the figures of the paper that come from the code of the project.
     """
     logging.basicConfig(level=logging.INFO)
-    for path in (_make_winner_heatmap_tennis(), _make_rl_maps_pickleball()):
+    for path in (_make_winner_heatmaps(), _make_rl_maps_pickleball()):
         print(f"Wrote {path}")
 
 

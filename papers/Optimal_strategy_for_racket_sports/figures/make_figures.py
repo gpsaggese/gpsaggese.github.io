@@ -1,10 +1,16 @@
 """
-Generate the five figures used in `paper.md`.
+Generate the figures of `paper.tex` that come from data or from a formula.
 
-The figures of Section VII read the CSV files next to this script: the
-`racket_sports_05_variable_sensitivity` notebook writes 2 of them, and the
-`racket_sports_07_speed_vs_accuracy` notebook the third, with
-`RUN_FULL_SIMS = True`.
+The figures of Section VII read the CSV files next to this script, from the full
+runs (`RUN_FULL_SIMS = True`) of the model `pong`:
+
+- `variable_sensitivity_sweeps.csv`: written by notebook 05
+- `variable_sensitivity_middle_loss.csv`: the table of Cell 1.5 of notebook 05
+  with the speeds of the server, which the notebook shows and does not write
+- `speed_vs_accuracy_best_speed.csv`: written by notebook 07
+
+`variable_sensitivity_serve_depth.csv` is the only one of the older model
+`serve_landing`: only the older `paper.md` uses its figure.
 
 Run with:
 > python3 figures/make_figures.py
@@ -224,7 +230,7 @@ for ax, (variable, label) in zip(axes.flat, variables):
             label=sport,
         )
     ax.set_xlabel(label, labelpad=1)
-    ax.set_ylim(0.6, 1.03)
+    ax.set_ylim(0.55, 1.03)
     ax.spines[["top", "right"]].set_visible(False)
 for ax in axes[:, 0]:
     ax.set_ylabel(r"Highest $P_{\mathrm{win}}$")
@@ -237,7 +243,65 @@ fig.savefig("figures/variable_sensitivity_sweeps.png", dpi=300)
 plt.close(fig)
 
 # #############################################################################
-# Figure 4: Serve depth, slow ball and fast server (Section VII-A).
+# Figure: Loss of the middle against the speed of the server (Section VII-A).
+# #############################################################################
+
+# The lowest and the highest loss over the 9 deuce serves, in points.
+losses = np.genfromtxt(
+    "figures/variable_sensitivity_middle_loss.csv",
+    delimiter=",",
+    names=True,
+    dtype=None,
+    encoding="utf-8",
+)
+# The default speed of the server, an assumption of the paper.
+assumed_v_p = 3.0
+
+fig, ax = plt.subplots(figsize=(3.4, 2.3))
+for sport, color, marker in sports:
+    rows = losses[losses["sport"] == sport]
+    rows = rows[np.argsort(rows["v_p"])]
+    low = rows["loss_points_low"]
+    high = rows["loss_points_high"]
+    ax.fill_between(rows["v_p"], low, high, color=color, alpha=0.2, linewidth=0)
+    ax.plot(
+        rows["v_p"],
+        high,
+        color=color,
+        marker=marker,
+        markersize=2.5,
+        linewidth=1.0,
+        label=sport,
+    )
+    ax.plot(
+        rows["v_p"],
+        low,
+        color=color,
+        marker=marker,
+        markersize=2.5,
+        linewidth=1.0,
+    )
+ax.axvline(assumed_v_p, color="#7f8c8d", linewidth=0.8, linestyle="--", zorder=0)
+ax.annotate(
+    "3 m/s,\nour assumption",
+    xy=(assumed_v_p, 30),
+    xytext=(assumed_v_p - 0.1, 30),
+    ha="right",
+    va="center",
+    fontsize=8,
+)
+ax.set_xlabel(r"Speed of the server $v_p$ (m/s)")
+ax.set_ylabel("Loss of the middle (points)")
+ax.set_xlim(0.9, 6.1)
+ax.set_ylim(-1.5, 60)
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(frameon=False, loc="upper left")
+fig.tight_layout(pad=0.3)
+fig.savefig("figures/variable_sensitivity_middle_loss.png", dpi=300)
+plt.close(fig)
+
+# #############################################################################
+# Figure of `paper.md` only: Serve depth, slow ball and fast server.
 # #############################################################################
 
 depths = np.genfromtxt(
@@ -280,7 +344,8 @@ fig.savefig("figures/variable_sensitivity_serve_depth.png", dpi=300)
 plt.close(fig)
 
 print(
-    "Wrote figures/variable_sensitivity_sweeps.png and"
+    "Wrote figures/variable_sensitivity_sweeps.png,"
+    " figures/variable_sensitivity_middle_loss.png, and"
     " figures/variable_sensitivity_serve_depth.png"
 )
 
