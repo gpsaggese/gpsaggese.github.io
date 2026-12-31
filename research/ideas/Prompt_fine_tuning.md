@@ -148,6 +148,15 @@
   - This is the result: evidence on whether the custom loop is competitive
     and whether tuned prompts transfer
 
+## Existing code
+
+- [`llm_transform.py`](/helpers_root/dev_scripts_helpers/llms/llm_transform.py):
+  applies a prompt to an input file
+- [`llm_compare.py`](/helpers_root/dev_scripts_helpers/llms/llm_compare.py):
+  compares runs of one workload
+- [`skill.auto_add`](/helpers_root/.claude/skills/skill.auto_add/SKILL.md):
+  updates a prompt from the git history of a file
+
 ## References
 
 - Zhou et al., _Large Language Models Are Human-Level Prompt Engineers (APE)_.

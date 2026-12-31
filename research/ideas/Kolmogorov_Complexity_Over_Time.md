@@ -105,6 +105,11 @@
     empirical answer to whether conditional complexity approaches the
     incompressibility limit at regime boundaries
 
+## Existing code
+
+- [`L94_04_information_theory_utils.py`](/book_cs_refreshers/tutorials/notebooks/L94_04_information_theory_utils.py):
+  entropy and mutual information, as baselines (no compression code)
+
 ## References
 
 - Derived from `Research_plan/paper.tex` (Section: Quasi-Stationary

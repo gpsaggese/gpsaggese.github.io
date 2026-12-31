@@ -115,5 +115,18 @@
     real repo module, with a short write-up of what the visualization
     reveals about that module's structure
 
+## Existing code
+
+- [`call_graph_viewer.py`](/helpers_root/dev_scripts_helpers/coding_tools/call_graph_viewer.py):
+  writes one HTML page with a clickable call graph and code view of a directory
+- [`extract.py`](/helpers_root/dev_scripts_helpers/coding_tools/call_graph/extract.py):
+  extracts the symbols and the call graph used by the viewer
+- [`render.py`](/helpers_root/dev_scripts_helpers/coding_tools/call_graph/render.py):
+  renders the call graph as a self-contained HTML page
+- [`build_call_graph.py`](/helpers_root/dev_scripts_helpers/coding_tools/build_call_graph.py):
+  call graph of one Python file with `pyan3` and Graphviz
+- [`show_imports.py`](/helpers_root/linters2/import_check/show_imports.py):
+  module dependency graph and import cycles
+
 ## References
 - Author(s), _Title_. (Year)

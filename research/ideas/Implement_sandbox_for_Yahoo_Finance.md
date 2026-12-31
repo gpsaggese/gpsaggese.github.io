@@ -27,6 +27,13 @@
 - Milestone 3
   - Detect anomalies in the prices
 
+## Existing code
+
+- [`Issue27_Team8_Implement_sandbox_for_Yahoo_Finance/`](/class_project/data605/Spring2023/ml_projects/Issue27_Team8_Implement_sandbox_for_Yahoo_Finance/):
+  student sandbox from Spring 2023
+- [`YahooFinance.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/YahooFinance.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:

@@ -82,6 +82,12 @@
   - This is the result: a quality report cross-checking agent-written
     tests via mutation testing, plus a cost-per-coverage-point metric
 
+## Existing code
+
+- [`hcoverage.py`](/helpers_root/helpers/hcoverage.py): coverage helpers
+- [`pytest_pr_related_tests.py`](/helpers_root/dev_scripts_helpers/testing/pytest_pr_related_tests.py):
+  selects the tests related to the changed files
+
 ## References
 
 - `./helpers_root/helpers/test/docs/all.write_unit_tests.how_to_guide.md`

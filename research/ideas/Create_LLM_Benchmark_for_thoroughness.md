@@ -122,6 +122,11 @@
   - This is the result: a recommendation on the cheapest strategy reaching recall
     close to 1
 
+## Existing code
+
+- [`UmdTask784 project`](/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness/):
+  student project on this idea
+
 ## References
 
 - Hsieh et al., _RULER: What's the Real Context Size of Your Long-Context Language

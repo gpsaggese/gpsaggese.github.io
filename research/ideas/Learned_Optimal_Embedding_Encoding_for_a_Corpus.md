@@ -76,5 +76,10 @@
     overlap or correlation of pairwise-similarity matrices) that answers the
     Questions section's question directly
 
+## Existing code
+
+- [`UmdTask454 project`](/class_project/data605/Spring2026/projects/UmdTask454_DATA605_Spring2026_Kubernetes_TurboQuant/):
+  TurboQuant compression of embeddings (baseline)
+
 ## References
 - Author(s), _Title_. (Year)

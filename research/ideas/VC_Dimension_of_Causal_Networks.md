@@ -107,6 +107,15 @@
     Markov-equivalent graphs share VC dimension, plus a worked example of
     the interventional VC dimension definition
 
+## Existing code
+
+- [`L05_01_03_vc_dimension_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_01_03_vc_dimension_utils.py):
+  VC dimension examples
+- [`L06_01_exact_inference_utils.py`](/msml610/tutorials/L06_bayesian_networks/L06_01_exact_inference_utils.py):
+  Bayesian networks to experiment on
+- [`L10_2_causal_discovery_utils.py`](/msml610/tutorials/L10_causal_discovery/L10_2_causal_discovery_utils.py):
+  causal discovery of DAGs
+
 ## References
 
 - Derived from _Research_plan/paper.tex_ (Section: Quasi-Stationary Learning

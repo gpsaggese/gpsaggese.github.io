@@ -178,3 +178,11 @@ notify = ["/Users/<you>/bin/agent-state", "done"]
 
 - **iTerm2 tmux integration (`tmux -CC`):** your tmux windows become native iTerm tabs, so iTerm's own "notify on bell" or "notify when idle" settings and its tab indicators cover much of this with no scripts. You lose the queue and the picker.
 - **herdr:** a tmux-like multiplexer built around agents. It tracks working, blocked and done states natively and has its own notifications. You can run it inside your iTerm tabs in place of tmux if you'd rather not maintain scripts.
+
+## Existing code
+
+- [`tmux_status.py`](/helpers_root/dev_scripts_helpers/thin_client/tmux_status.py):
+  prints the program and state of every tmux pane
+- [`htmux.py`](/helpers_root/helpers/htmux.py): tmux window name management
+- [`notify.py`](/helpers_root/dev_scripts_helpers/coding_tools/notify.py):
+  tmux blink and macOS notification

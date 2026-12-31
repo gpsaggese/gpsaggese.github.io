@@ -92,6 +92,13 @@
   - Include modern methods like automatic differentiation variational
     inference (ADVI) or neural posterior estimation
 
+## Existing code
+
+- [`L06_02_approximate_inference_utils.py`](/msml610/tutorials/L06_bayesian_networks/L06_02_approximate_inference_utils.py):
+  interactive samplers (inverse transform, likelihood weighting)
+- [`L07_02_probabilistic_programming_utils.py`](/msml610/tutorials/L07_prob_programming/L07_02_probabilistic_programming_utils.py):
+  sampling with probabilistic programming
+
 ## References
 - Ermon, S. (2016). _CS 228: Probabilistic Graphical Models: Sampling_.
   https://ermongroup.github.io/cs228-notes/inference/sampling/

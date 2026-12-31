@@ -93,5 +93,16 @@
   - This is the result: a working `pytest --affected-by <diff>` prototype
     with measured CI runtime reduction and documented fallback rules
 
+## Existing code
+
+- [`pytest_pr_related_tests.py`](/helpers_root/dev_scripts_helpers/testing/pytest_pr_related_tests.py):
+  selects the test files related to a PR (baseline to beat)
+- [`extract.py`](/helpers_root/dev_scripts_helpers/coding_tools/call_graph/extract.py):
+  static call graph of a directory
+- [`show_imports.py`](/helpers_root/linters2/import_check/show_imports.py):
+  module dependency graph
+- [`detect_import_cycles.py`](/helpers_root/linters2/import_check/detect_import_cycles.py):
+  detects cyclic imports
+
 ## References
 - `pyan`: Python static call graph generator

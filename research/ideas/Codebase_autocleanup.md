@@ -132,6 +132,15 @@
   - This is the result: a cost curve showing whether the pipeline is cheaper
     than doing the work by hand
 
+## Existing code
+
+- [`inject_todos.py`](/helpers_root/dev_scripts_helpers/llms/inject_todos.py):
+  injects the content of a cfile as TODOs in the code
+- [`todo.execute_next`](/helpers_root/.claude/skills/todo.execute_next/SKILL.md):
+  executes one task of a TODO file at a time
+- [`lint.py`](/helpers_root/linters2/lint.py):
+  unified linter, to check the result of each fix
+
 ## References
 
 - Le Goues et al., _Automated Program Repair_. (2019)

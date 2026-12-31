@@ -9,6 +9,13 @@
 - Proposal: remove all facts from the network and replace them with a
   pluggable, external memory for facts
   - E.g., use a separate LLM purely for factual lookup
+- Goal: what remains is a "reasoning kernel", i.e., a small model that keeps the
+  ability to reason and gets the facts from its context
+  - Test it on reasoning tasks with the facts given in context, to check that
+    removing the facts did not remove the reasoning
+- Note: Andrej Karpathy calls this a "cognitive core", a model of a few billion
+  parameters that gives up encyclopedic knowledge for capability
+  - It was also discussed on Hacker News (see `## References`)
 
 ## Formalization
 
@@ -87,4 +94,10 @@
 
 ## References
 
-- Author(s), _Title_. (Year)
+- Karpathy, _[Post on the LLM "cognitive core"](https://x.com/karpathy/status/1938626382248149433)_.
+  (2025)
+  - Hacker News: https://news.ycombinator.com/item?id=44397906
+- Goedecke, _[Can Small AI Models Think as Well as Large Ones?](https://www.seangoedecke.com/cognitive-core/)_.
+  (2025)
+  - Counterpoint: reasoning may need a large base of knowledge
+  - Hacker News: https://news.ycombinator.com/item?id=44702417

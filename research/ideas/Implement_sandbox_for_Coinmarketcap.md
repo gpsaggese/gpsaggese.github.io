@@ -28,6 +28,13 @@
 - Milestone 3
   - Compute features with Dask and save them to the database
 
+## Existing code
+
+- [`Issue22_Team3_Implement_sandbox_for_Coinmarketcap/`](/class_project/data605/Spring2023/ml_projects/Issue22_Team3_Implement_sandbox_for_Coinmarketcap/):
+  student sandbox from Spring 2023
+- [`CoinMarketCap.ipynb`](/class_project/data605/Spring2023/altdata_notebooks/CoinMarketCap.ipynb):
+  notebook on the data source API
+
 ## References
 
 - Result of the DATA605 Spring2023 class project:
