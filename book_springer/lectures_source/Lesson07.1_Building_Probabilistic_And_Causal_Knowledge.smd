@@ -1,6 +1,6 @@
-// type=UMD_slides
+// type=UMD_book_slides
 // course_title=From Data to Decisions: Building Decision Systems with Probabilistic Causal Reasoning
-// lesson_title=Lesson 07.1: Building Probabilistic and Causal Knowledge
+// lesson_title=Chapter 07.01: Building Probabilistic and Causal Knowledge
 // slides_engine=typst
 
 # Eliciting Causal Knowledge from Experts

@@ -1,6 +1,6 @@
-// type=UMD_slides
+// type=UMD_book_slides
 // course_title=AI Software Engineering
-// lesson_title=Lesson 01.01: LLM-Assisted Code Generation
+// lesson_title=Chapter 01.01: LLM-Assisted Code Generation
 // slides_engine=typst
 
 # LLM-Assisted Code Generation

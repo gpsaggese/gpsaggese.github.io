@@ -1,6 +1,6 @@
-// type=UMD_slides
+// type=UMD_book_slides
 // course_title=From Data to Decisions: Building Decision Systems with Probabilistic Causal Reasoning
-// lesson_title=Lesson 08.1: Causal Data Pipelines
+// lesson_title=Chapter 08.01: Causal Data Pipelines
 // slides_engine=typst
 
 # Data Collection and Its Biases
