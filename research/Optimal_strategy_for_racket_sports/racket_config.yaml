@@ -45,7 +45,8 @@ sources:
 model: {value: pong, unit: none, source: choice}
 
 models:
-  # Player 2 hits the return from behind the baseline, on the line of the serve.
+  # The model of the paper. Player 2 hits the return from behind the baseline, on
+  # the line of the serve.
   pong:
     # Speed of player 1 after the reaction. GP chose 3 m/s as a running speed
     # (2026-12-24).
@@ -56,7 +57,7 @@ models:
     # If true, player 1 can also meet the ball after its bounce, until the second
     # bounce: `bounce` and `bounce_restitution` give the time.
     second_bounce: {value: false, unit: none, source: choice}
-  # The only model before #1251, and the one of the paper.
+  # The only model before #1251.
   serve_landing:
     # Inside the range of `filipcic2017splitstep`, but not taken from it.
     move_speed_mps: {value: 1.5, unit: m/s, source: assumption}

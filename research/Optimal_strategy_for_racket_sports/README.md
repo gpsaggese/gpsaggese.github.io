@@ -52,8 +52,8 @@ The file has 2 models of the return, and `model` names the one that runs:
 
 | Model | Player 1 runs at | Player 2 hits the return |
 |-------|------------------|--------------------------|
-| `pong`, the default | 3 m/s | On the line of the serve, about 1 m behind the baseline |
-| `serve_landing`, the model of the paper | 1.5 m/s | From where the serve lands |
+| `pong`, the default and the model of the paper | 3 m/s | On the line of the serve, about 1 m behind the baseline |
+| `serve_landing`, the only model before #1251 | 1.5 m/s | From where the serve lands |
 
 - What changes with `pong` (notebook 05, Cells 1.5 and 4.2):
   - Tennis: the middle of player 1's half is best or tied in both models
@@ -86,8 +86,8 @@ These values are not in the file:
   to 45 degrees, for the trajectory model of notebooks 02 and 03
 - The ranges of the widgets of notebooks 02 and 03, in `racket_strategy_utils.py`
 - `make_code_figures.py` of the paper: it types the serve, the spread, and the seed
-  of the tennis map, and reads the other values from the code, always for the model
-  `serve_landing`
+  of the maps of the 2 sports, and reads the other values from the code, always for
+  the model `pong`
 - The contact points, the bounce, and the speeds of notebook 09: they are typed in
   its utils, and a test checks that they are the ones of the file
 - Values typed in the cells of the notebooks, for example:

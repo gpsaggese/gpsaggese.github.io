@@ -160,9 +160,10 @@ for ax, (title, reach_radius, color) in zip(axes, scenarios):
         )
 
     best = int(np.argmax(score))
+    # Above the label of the cell, so that the star does not cover it.
     ax.scatter(
-        [x_pos[best] + width / 2],
-        [score[best] + 0.12],
+        [x_pos[best]],
+        [score[best] + 0.21],
         marker="*",
         color="black",
         s=60,
