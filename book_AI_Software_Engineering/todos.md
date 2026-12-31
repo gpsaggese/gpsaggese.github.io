@@ -35,6 +35,26 @@
 
 # BACKLOG
 
+###
+
+- The body text of the AI Software Engineering book still says "this lesson" (22 lines).
+
+### [ ] Add a compilation date in the first slide
+- Compiled: use current timestamp (Date + Time in local time with time zone)
+
+### [ ] Add a last file modification in the first slide
+- Last modified: use the timestamp of the smd file (Date, Time in local time with
+  time zone)
+
+### [ ] For books rename Lesson -> Chapter
+- Use metadata to specify this?
+
+### [ ] For books rename Instructor -> Authors
+- Use metadata to specify this?
+
+### [ ] Allow a version to be specified
+- Version: ...
+
 ## Chap 8
 
 ### [ ] Create a State-of-the-art review for Chap 8
@@ -112,7 +132,6 @@ claude> /book_chapter.fix_headings <SMD_FILE> <TYP_FILE>
 claude> /book_chapter.improve_text_tags <TYP_FILE>
 claude> /book_chapter.fix_rendered_pdf <TYP_FILE>
 Run fix_headings before you edit the slides again, since it matches headings by line number.
-
 
 ### [ ] Implement gcd
 - Implement a Python script gcd that

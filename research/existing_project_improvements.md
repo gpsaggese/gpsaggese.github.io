@@ -4,17 +4,19 @@
   - MSML610: umd_classes/class_project.completion.msml610.Fall2026.md
   - DATA605: umd_classes/class_project.completion.data605.Fall2026.md
 
-- Dir with the papers is /Users/saggese/Documents/Research_papers 
+- Dir with the papers: /Users/saggese/Documents/Research_papers 
 
-- Team info
+- Research team allocation
   - https://docs.google.com/spreadsheets/d/1y4s6LOGb-YkKeq24TfEBouAbQJ_XsuJ4HMWagC11WNw/edit?gid=0#gid=0
 
 # AI-Finance tasks
 
-- File GH issue with specs in project
-  - **Assignee**: find the best assignee based on the project they work on and
-    whether they are available or not
-  - **Where to save**: find the best place to save the code
+// TODO(ai_gp): For each issue find an **assignee**: find the best assignee based on
+// the project they work on and whether they are available or not
+
+// TODO(ai_gp2): 
+// - Improve specs
+// - **Where to save**: find the best place to save the code
 
 ### [ ] Build interface for time series data
 - Goal: we want to make it easy to run analysis on timeseries data coming from
@@ -61,7 +63,7 @@
   - Seasonality
 
 ### [ ] Generate data from causal process
-- Tukey
+- **Assigned**: Tukey
 
 ### [ ] Generate data from residualized process
 
@@ -96,12 +98,22 @@
   - ...
   - ...
 
-## Reviewed Projects
+// Organize the papers ### XYZ in research/existing_project_improvements.md in the two sections `# Reviewed Projects` and `# To Review`, using the tags
+  - AI_Fintech
+  - Auto_DataScience
+  - Skill_vs_Luck    
+  - AgentEval   
+  - AI_Sw_Eng
+  from https://docs.google.com/spreadsheets/d/1y4s6LOGb-YkKeq24TfEBouAbQJ_XsuJ4HMWagC11WNw/edit?gid=900313561#gid=900313561
+
+# Reviewed Projects
+
+## Finance
 
 ### 1088: How High Can a Sharpe Ratio Get by Chance? Strategy Search and Backtest Overfitting in Simulations and Chinese A-Share Markets
 - **Authors (next steps)**:
   - Chenhongshu (Alfie) Yu (Research team)
-- **PDF link**: /Users/saggese/Documents/Research_papers/1088_Backtesting_Complexity.pdf
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/1088_Backtesting_Complexity.pdf
 - **Topic**: Skill_vs_Luck, Finance
 - **Improvements**
   - Get data with a standard interface
@@ -259,9 +271,10 @@
   - Renuka Oladri (Research team [invited]; DATA699 suggested)
   - Sankeerth Billa (Keep working [stated by Renuka for the team, 2026-11-10])
   - Srimlika Nomula (Keep working [stated by Renuka for the team, 2026-11-10])
-- **PDF link**: /Users/saggese/Documents/Research_papers/733_Causal_Analysis_of_Financial_Tradability.pdf
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/733_Causal_Analysis_of_Financial_Tradability.pdf
 - **Topic**: Finance
 - **Improvements**
+  - Good work and understanding of financial concepts
 - **Next step**: Send email to continue work and write a paper
 
 ### 760: Neural Networks for Mean-Variance Portfolio Optimization in Nine U.S. Sector ETFs
@@ -367,17 +380,69 @@
     - Bayesian
 - **Next step**: Send email to continue work and write a paper
 
-## To Review
-
 ### 677: Counterfactual Attribution of Language-Agent Failures: A Replay-Based Feasibility Study in Chess and Sokoban
 - **Authors (next steps)**:
   - Linu Anil Teresa (DATA699 Spring 2027 [backtest overfitting tests], Blog)
   - Sri Ramm Sekar Sasirekha (Not stated)
   - Aahan Rembersu (DATA699 Spring 2027 [racket sports])
-- **PDF link**: /Users/saggese/Documents/Research_papers/677_Counterfactual_Attribution_of_Agent_Failures.pdf
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/677_Counterfactual_Attribution_of_Agent_Failures.pdf
 - **Topic**: AgentEval
 - **Improvements**
-  - TBD
+  - Interesting problem and sota
+
+### 778: How Small Can a Language Model Be and Still Reason? Training Math and Logic Models from 1M to 1.3B Parameters
+- **Authors (next steps)**:
+  - Gokulakannan Sakthivel (Blog post; waiting on GP for how to proceed)
+  - Basil Varghese (Not stated)
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/778_Create_a_Small_Language_Model_for_Logic.pdf
+- **Topic**: AgentEval
+- **Improvements**
+  - Very good
+  - Experts at training from scratch NN
+  - Give them some of the NN problems
+
+### 1028: Benchmarking Data Science Agents on Financial Time Series Tasks
+- **Authors (next steps)**:
+  - Rushil Joshi (DATA699 Spring 2027; GP asked for another signed form)
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/1028_Financial_Time_Series_Agents.pdf
+- **Topic**: Auto_DataScience, Finance, AgentEval
+- **Improvements**
+  - Good sota for agents
+  - Merge with others and add to dev benchmark
+  - Synthetic data sets for financial tasks
+
+### 850: Can Data Science Agents Notice Bad Data? A Comparison of AutoML Tools and LLM Agents on Tabular Prediction with Injected Data Errors
+- **Authors (next steps)**:
+  - Aditi Karanjkar (Not stated)
+  - Rithvik Kommareddy (Not stated)
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/850_Comparison_of_Data_Science_Agents.pdf
+- **Topic**: Auto_DataScience, AgentEval
+- **Improvements**
+  - Some interesting sota
+  - Unclear problem and solution
+
+### 791: Financial News Sentiment Classification Using NLTK and Machine Learning
+- **Authors (next steps)**:
+  - Dharshan Senthilkumar (Not stated)
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/791_NLTK_Sentiment_Analysis_of_Financial_News.pdf
+- **Topic**: Finance
+- **Improvements**
+  - Old school approach
+
+### 758: Robustness of Forecasting Models to Different Distribution Shifts: Damage, Recovery, and Detectability
+- **Authors (next steps)**:
+  - Salman Farcy (Not stated)
+  - Aditi Katale (Not stated)
+  - Atharva Honrao (Not stated)
+- **PDF link**: /Users/saggese/Documents/Research_papers/Read/758_Distribution_Shift_in_Time_Series_Forecasting.pdf
+- **Topic**: Auto_DataScience
+- **Improvements**
+  - Good benchmark synthetic and data
+  - Can be evolved in academic paper
+  - Connect benchmark and add more data
+  - Test different models and how they adapt
+
+# To Review
 
 ### 658: LEDGE: Separating Critic and Editor Failures in Text-to-Image Self-Correction
 - **Authors (next steps)**:
@@ -385,40 +450,6 @@
   - Mokshda Gangrade (Not stated)
 - **PDF link**: /Users/saggese/Documents/Research_papers/658_Diffusion_Autoregressive_Image_Refinement.pdf
 - **Topic**: AgentEval
-- **Improvements**
-  - TBD
-
-### 778: How Small Can a Language Model Be and Still Reason? Training Math and Logic Models from 1M to 1.3B Parameters
-- **Authors (next steps)**:
-  - Gokulakannan Sakthivel (Blog post; waiting on GP for how to proceed)
-  - Basil Varghese (Not stated)
-- **PDF link**: /Users/saggese/Documents/Research_papers/778_Create_a_Small_Language_Model_for_Logic.pdf
-- **Topic**: AgentEval
-- **Improvements**
-  - TBD
-
-### 1028: Benchmarking Data Science Agents on Financial Time Series Tasks
-- **Authors (next steps)**:
-  - Rushil Joshi (DATA699 Spring 2027; GP asked for another signed form)
-- **PDF link**: /Users/saggese/Documents/Research_papers/1028_Financial_Time_Series_Agents.pdf
-- **Topic**: Auto_DataScience, Finance, AgentEval
-- **Improvements**
-  - TBD
-
-### 850: Can Data Science Agents Notice Bad Data? A Comparison of AutoML Tools and LLM Agents on Tabular Prediction with Injected Data Errors
-- **Authors (next steps)**:
-  - Aditi Karanjkar (Not stated)
-  - Rithvik Kommareddy (Not stated)
-- **PDF link**: /Users/saggese/Documents/Research_papers/850_Comparison_of_Data_Science_Agents.pdf
-- **Topic**: Auto_DataScience, AgentEval
-- **Improvements**
-  - TBD
-
-### 791: Financial News Sentiment Classification Using NLTK and Machine Learning
-- **Authors (next steps)**:
-  - Dharshan Senthilkumar (Not stated)
-- **PDF link**: /Users/saggese/Documents/Research_papers/791_NLTK_Sentiment_Analysis_of_Financial_News.pdf
-- **Topic**: Finance
 - **Improvements**
   - TBD
 
@@ -436,16 +467,6 @@
   - Priyanka Sadam (Not stated)
 - **PDF link**: /Users/saggese/Documents/Research_papers/992_Build_an_LLM_Arena.pdf
 - **Topic**: AgentEval, Skill_vs_Luck
-- **Improvements**
-  - TBD
-
-### 758: Robustness of Forecasting Models to Different Distribution Shifts: Damage, Recovery, and Detectability
-- **Authors (next steps)**:
-  - Salman Farcy (Not stated)
-  - Aditi Katale (Not stated)
-  - Atharva Honrao (Not stated)
-- **PDF link**: /Users/saggese/Documents/Research_papers/758_Distribution_Shift_in_Time_Series_Forecasting.pdf
-- **Topic**: Auto_DataScience
 - **Improvements**
   - TBD
 

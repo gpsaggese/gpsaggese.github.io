@@ -12,18 +12,19 @@ import shlex
 import sys
 from typing import List
 
+import dev_scripts_helpers.documentation.preprocess_notes as dshdprno
 import pytest
 
 # To handle better progress bars with pytest buffering output.
 from tqdm.auto import tqdm
 
-import class_scripts.common_utils as csccouti
-import dev_scripts_helpers.documentation.preprocess_notes as dshdprno
 import helpers.hdbg as hdbg
 import helpers.hio as hio
 import helpers.hprint as hprint
 import helpers.hsystem as hsystem
 import helpers.hunit_test as hunitest
+
+import class_scripts.common_utils as csccouti
 
 _LOG = logging.getLogger(__name__)
 
@@ -195,7 +196,9 @@ class Run_preprocess_notes_py_TestCase(hunitest.TestCase):
                 f"--input={input_arg} "
                 f"--output={output_arg} "
                 f"--type={output_type} "
-                f"--toc_type={toc_type}"
+                f"--toc_type={toc_type} "
+                # The dates would change the golden outputs at every run.
+                f"--no_timestamps"
             )
             _LOG.debug("Running command: %s", cmd)
             hsystem.system(cmd)
@@ -416,6 +419,8 @@ class Run_notes_to_pdf_py_TestCase(hunitest.TestCase):
                 f"--type={output_type_arg} "
                 f"--toc_type={toc_type_arg} "
                 f"--slides_engine={slides_engine} "
+                # The dates would change the golden outputs at every run.
+                f"--no_timestamps "
                 f"{skip_action_args} "
                 f"{extra_args}"
             )

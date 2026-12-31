@@ -1,6 +1,6 @@
-// type=UMD_slides
+// type=UMD_book_slides
 // course_title=From Data to Decisions: Building Decision Systems with Probabilistic Causal Reasoning
-// lesson_title=Lesson 03.1: Integrating Causality and Probability in ML
+// lesson_title=Chapter 03.01: Integrating Causality and Probability in ML
 // slides_engine=typst
 
 # Bridging Prediction and Decision

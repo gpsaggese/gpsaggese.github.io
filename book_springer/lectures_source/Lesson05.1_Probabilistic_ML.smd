@@ -1,6 +1,6 @@
-// type=UMD_slides
+// type=UMD_book_slides
 // course_title=From Data to Decisions: Building Decision Systems with Probabilistic Causal Reasoning
-// lesson_title=Lesson 05.1: Probabilistic ML
+// lesson_title=Chapter 05.01: Probabilistic ML
 // slides_engine=typst
 
 # Bayesian Inference Foundations

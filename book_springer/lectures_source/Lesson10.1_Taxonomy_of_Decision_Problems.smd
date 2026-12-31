@@ -1,6 +1,6 @@
-// type=UMD_slides
+// type=UMD_book_slides
 // course_title=From Data to Decisions: Building Decision Systems with Probabilistic Causal Reasoning
-// lesson_title=Lesson 10.1: Taxonomy of Decision-Making Problems and Algorithms
+// lesson_title=Chapter 10.01: Taxonomy of Decision-Making Problems and Algorithms
 // slides_engine=typst
 
 // gen_slides.py book_springer/10.01 --daemon --slides_engine=typst
