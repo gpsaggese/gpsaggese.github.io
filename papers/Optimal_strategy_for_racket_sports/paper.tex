@@ -89,11 +89,12 @@
       percentage points of winner probability over the center line. At any depth
       the middle loses about 7 to 10 points, but most of that comes from aiming
       short, and the model has no net to limit it. This loss is under 1 point
-      for a server at 1.5~m/s and about 17 to 24 points at 4~m/s. In neither
-      sport is the best return next to a sideline or the baseline, or in a
-      corner. In this model the point ends at the first bounce. In a first check
-      where the server can also play the ball after the bounce, the middle is no
-      longer the best target in tennis either.
+      for a server at 1.5~m/s and about 17 to 24 points at 4~m/s. In this model
+      the point ends at the first bounce, and in neither sport is the best
+      return next to a sideline or the baseline, or in a corner. In a first
+      check where the server can also play the ball after the bounce, the middle
+      is no longer the best target in tennis either, and in pickleball the best
+      target moves closer to the sideline.
 
       \item[(ii)] \emph{Only the speed ratio matters:} with no reaction time and
       a spread independent of the ball speed, the winner probability depends on
@@ -382,7 +383,8 @@
     \item \textbf{Groundstrokes only.} We model rallies in which each shot
     bounces before the opponent responds, and exclude volleys, in which a player
     strikes the ball before it bounces. Extending the framework to volleys is
-    left to future work.
+    left to future work. The 2D model of Section~\ref{sec:pwin} is simpler: it
+    gives the opponent only until the ball lands.
   \end{itemize}
 
   \subsection{Problem 1: Trajectory Feasibility}\label{sec:trajectory}
@@ -1452,8 +1454,10 @@
   speed, and ends the point at the first bounce: the server must reach the
   landing point by the time the ball lands. Real returns slow down and bounce,
   and the server can play the ball after the bounce, which gives them more time.
-  The model therefore understates the server's reach, and with it the value of
-  aiming away from the server.
+  In pickleball the serving side must let the return bounce before they hit it
+  \cite[Rule~7.A]{usap2025rulebook}, so there the case with the bounce is the
+  one of the real game. The model therefore understates the server's reach, and
+  with it the value of aiming away from the server.
 
   As a first check, we added the second bounce and kept every other setting of
   Section~\ref{sec:pwin} (notebook 09, Appendix~B). The ball goes on in the same
@@ -1506,16 +1510,17 @@
   joint event, on common random numbers, and the best placement is a region of
   statistically tied aim points. At the default settings the best return is the
   middle of the server's half in tennis, and a target to the side of the center
-  line in pickleball, where the server covers the middle; in neither sport is it
-  next to a sideline or the baseline. How far the middle falls behind depends on
-  the speed of the server, which we assume. Both results hold when the point
-  ends at the first bounce: in a first check where the server can also play the
-  ball after the bounce, the middle is no longer the best target in tennis
-  either, and the full study is future work. The error spread matters most, the
-  ball speed is a close second, and with no reaction time the two speeds act
-  only through their ratio (Proposition~1). When a faster return is less
-  accurate, hitting as hard as possible pays only while that cost is small, and
-  the best pickleball speed depends on how accurate a slower ball is
+  line in pickleball, where the server covers the middle. How far the middle
+  falls behind depends on the speed of the server, which we assume. In this
+  model the point ends at the first bounce, and in neither sport is the best
+  return next to a sideline or the baseline, or in a corner. In a first check
+  where the server can also play the ball after the bounce, the middle is no
+  longer the best target in tennis either, and in pickleball the best target
+  moves closer to the sideline; the full study is future work. The error spread
+  matters most, the ball speed is a close second, and with no reaction time the
+  two speeds act only through their ratio (Proposition~1). When a faster return
+  is less accurate, hitting as hard as possible pays only while that cost is
+  small, and the best pickleball speed depends on how accurate a slower ball is
   (Section~\ref{sec:speed}). A one-step reinforcement learning environment built
   on the same model reproduces the winner probability map from the reward alone,
   and a PPO agent trained on it aims at the same best region in both sports. The
