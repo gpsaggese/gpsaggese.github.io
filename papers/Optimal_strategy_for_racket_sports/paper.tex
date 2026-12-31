@@ -91,7 +91,9 @@
       short, and the model has no net to limit it. This loss is under 1 point
       for a server at 1.5~m/s and about 17 to 24 points at 4~m/s. In neither
       sport is the best return next to a sideline or the baseline, or in a
-      corner.
+      corner. In this model the point ends at the first bounce. In a first check
+      where the server can also play the ball after the bounce, the middle is no
+      longer the best target in tennis either.
 
       \item[(ii)] \emph{Only the speed ratio matters:} with no reaction time and
       a spread independent of the ball speed, the winner probability depends on
@@ -196,7 +198,10 @@
   probability at 3~m/s, under 1 point at 1.5~m/s, and about 17 to 24 points at
   4~m/s (Section~\ref{sec:pwin}). A reinforcement learning agent that sees only
   whether each return was a winner learns the same answer in both sports
-  (Section~\ref{sec:rl}).
+  (Section~\ref{sec:rl}). These answers hold when the point ends at the first
+  bounce: in a first check where the server can also play the ball after the
+  bounce, the middle is no longer the best target in tennis either
+  (Section~\ref{sec:discussion}).
 
   The main contributions of this paper are:
 
@@ -459,7 +464,8 @@
   problems, defined in Sections~\ref{sec:pin} and~\ref{sec:pwin}. The landing
   point is drawn directly from a Gaussian around the aim point, instead of
   propagating stroke errors through the trajectory of Problem 1, and the
-  opponent's reach is checked for each sampled landing point.
+  opponent's reach is checked for each sampled landing point, at the first
+  bounce and not up to the second one.
   Sections~\ref{sec:sports} and~\ref{sec:rl} study this model.
 
   % ############################################################################
@@ -710,6 +716,10 @@
   (Fig.~\ref{fig:middle-loss}). In tennis it loses at most about 0.1 points up
   to 4~m/s.
 
+  \textbf{Both results hold when the point ends at the first bounce.} In a first
+  check where the server can also play the ball after the bounce, the middle is
+  not the best target in tennis either (Section~\ref{sec:discussion}).
+
   Because the spread does not depend on the ball speed in this model, a faster
   return never lowers $P_{\mathrm{win}}$, so hitting as fast as possible always
   looks best; Section~\ref{sec:speed} makes the spread grow with the ball speed.
@@ -733,7 +743,7 @@
     \label{fig:winner-map}
   \end{figure}
 
-  Details: research log, Experiment 2 (Appendix~B).
+  Details: research log, Experiment 8 (Appendix~B).
 
   % ############################################################################
   \section{Game-Theoretic Placement}\label{sec:game}
@@ -1026,7 +1036,7 @@
   on the ball speed here (Section~\ref{sec:pwin}), so a faster ball always looks
   better; Section~\ref{sec:speed} removes this limit.
 
-  Details: research log, Experiments 3 and 4 (Appendix~B).
+  Details: research log, Experiment 8 (Appendix~B).
 
   \subsection{Speed Versus Accuracy}\label{sec:speed}
 
@@ -1184,7 +1194,7 @@
   to 0.26 in tennis and 0.29 in pickleball at $a = 1$, while doubling $v_0$ with
   them leaves every cell unchanged, at $a = 0$, 0.5, and 1 in both sports.
 
-  Details: research log, Experiment 5 (Appendix~B).
+  Details: research log, Experiment 8 (Appendix~B).
 
   % ############################################################################
   \section{Reinforcement Learning Check of the Return}\label{sec:rl}
@@ -1380,20 +1390,22 @@
   the best region would measure it directly; it needs a new training run, and
   we leave it to future work.
 
-  \textbf{Scope.} The environment covers the deuce side, one shot, and a server
-  who neither moves nor adapts. The ad side, rallies, self-play, and pruning
-  the grid with the results of Section~\ref{sec:pwin} to speed up learning are
-  future work (Section~\ref{sec:conclusion}).
+  \textbf{Scope.} The environment covers the deuce side, one shot, a point that
+  ends at the first bounce, and a server who neither moves nor adapts. The ad
+  side, rallies, self-play, and pruning the grid with the results of
+  Section~\ref{sec:pwin} to speed up learning are future work
+  (Section~\ref{sec:conclusion}).
 
-  Details: research log, Experiment 6 (Appendix~B).
+  Details: research log, Experiment 8 (Appendix~B).
 
   % ############################################################################
   \section{Discussion and Limitations}\label{sec:discussion}
 
   \textbf{What the simple model can answer.} The 2D model answers three
   questions: where to aim the return, which variables matter, and how to trade
-  speed against accuracy. How short to aim, the second bounce, rallies, and the
-  recovery after a shot need the full model, and are not done here.
+  speed against accuracy. How short to aim, rallies, and the recovery after a
+  shot need the full model, and are not done here. The second bounce has a first
+  check in notebook 09, given below, and the full study is future work.
 
   \textbf{What the reinforcement learning shows.} The environment of
   Section~\ref{sec:rl} is the same model, with the same assumptions. The check
@@ -1409,12 +1421,12 @@
   \textbf{Neglected aerodynamics.} Measured drag and lift coefficients for
   tennis balls show that aerodynamic forces are not negligible relative to
   gravity, particularly at high speed and with topspin \cite{cross2014drag}.
-  Because the no-drag model of Section~\ref{sec:trajectory} systematically
-  shortens actual flight distance relative to the no-drag prediction for a
-  given launch speed and angle, the trajectory-feasibility and flight-time
-  estimates in this paper should be read as first-order approximations; the
-  direction of the bias is known, but we have not quantified its magnitude for
-  the specific speed and spin ranges of interest here.
+  Drag makes a real ball fly a shorter distance than the no-drag model of
+  Section~\ref{sec:trajectory} predicts for the same launch speed and angle. The
+  trajectory-feasibility and flight-time estimates in this paper should
+  therefore be read as first-order approximations; the direction of the bias is
+  known, but we have not quantified its magnitude for the specific speed and
+  spin ranges of interest here.
 
   \textbf{Point-mass players and fixed speed.} Modeling players as points with a
   single maximum speed $v_p$ ignores acceleration and deceleration dynamics,
@@ -1437,17 +1449,29 @@
 
   \textbf{Straight-line flight and no bounce.} The 2D model of
   Section~\ref{sec:pwin} flies the ball in a straight line at a constant ground
-  speed, and asks the server to reach the landing point by the time the ball
-  lands. Real returns slow down and bounce, and the server can play the ball
-  after the bounce, which gives them more time. The model therefore understates
-  the server's reach, and with it the value of aiming away from the server. In
-  tennis the middle stays the best return only while that reach stays well short
-  of it. As a stand-in for the second bounce, we can only make the server
-  faster: at $v_p = 6$~m/s the server covers 4.8 of the 5.9~m to the middle, and
-  the middle already loses 1.4 to 2.5 points. A faster server is not a model of
-  the bounce, which gives the server more time and not more speed. We did not
-  run the second bounce in this setting, so these numbers show the direction of
-  the effect and not its size.
+  speed, and ends the point at the first bounce: the server must reach the
+  landing point by the time the ball lands. Real returns slow down and bounce,
+  and the server can play the ball after the bounce, which gives them more time.
+  The model therefore understates the server's reach, and with it the value of
+  aiming away from the server.
+
+  As a first check, we added the second bounce and kept every other setting of
+  Section~\ref{sec:pwin} (notebook 09, Appendix~B). The ball goes on in the same
+  direction after it lands, and the server can meet it anywhere on that path.
+  With half of the time to the second bounce, the median $P_{\mathrm{win}}$ over
+  the nine deuce serves is 0.04 at the center of the server's half against 1.00
+  at the best target in tennis, and 0.04 against 0.80 in pickleball. With all of
+  that time it is 0.01 against 0.99, and 0.00 against 0.63. The middle is in the
+  best region on none of the nine serves, in either sport. The best target moves
+  cross-court, inside the sideline: 1.2 to 2.1~m inside it in tennis, and 0.3 to
+  1.0~m in pickleball. In pickleball these best targets are again very short,
+  which the model cannot judge without a net; for targets at least 3~m from the
+  net the best values are 0.56 and 0.47.
+
+  This check has its own limits. The speed of the ball after the bounce, 0.6 of
+  the speed before it, and the contact height of the returner, 1~m, are
+  assumptions, and so is the height of the rebound in pickleball. Using all of
+  the time to the second bounce is an upper bound on the reach of the server.
 
   \textbf{Saturation.} At the default settings many aim points reach a
   $P_{\mathrm{win}}$ close to 1 in tennis, so the highest value cannot rank
@@ -1484,7 +1508,10 @@
   middle of the server's half in tennis, and a target to the side of the center
   line in pickleball, where the server covers the middle; in neither sport is it
   next to a sideline or the baseline. How far the middle falls behind depends on
-  the speed of the server, which we assume. The error spread matters most, the
+  the speed of the server, which we assume. Both results hold when the point
+  ends at the first bounce: in a first check where the server can also play the
+  ball after the bounce, the middle is no longer the best target in tennis
+  either, and the full study is future work. The error spread matters most, the
   ball speed is a close second, and with no reaction time the two speeds act
   only through their ratio (Proposition~1). When a faster return is less
   accurate, hitting as hard as possible pays only while that cost is small, and
@@ -1558,6 +1585,11 @@
     \noindent\url{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}
   \end{sloppypar}
 
+  Experiment 8 has the main results of the model of this paper. Experiments 2 to
+  6 have the design and the results of the earlier model, where the server runs
+  at 1.5~m/s and the returner hits from where the serve lands. Experiment 1 does
+  not depend on that choice, and Experiment 7 is the second bounce check.
+
   The accompanying code holds:
 
   \begin{itemize}
@@ -1593,15 +1625,22 @@
       \ref{sec:pin} & In-bounds probability & 01, Part 1
         & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{Experiment 1} \\
       \ref{sec:pwin} & Winner probability map & 01, Part 2
-        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{Experiment 2} \\
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
+        (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{2}) \\
       \ref{sec:variables} & Sweeps and serves & 05
-        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{Experiment 3} \\
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
+        (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{3}) \\
       \ref{sec:variables} & Speed ratio, reaction time & 05, Part 3
-        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.xvdn4n7zo860}{Experiment 4} \\
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
+        (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.xvdn4n7zo860}{4}) \\
       \ref{sec:speed} & Speed vs accuracy & 07
-        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.qrto9so35bnx}{Experiment 5} \\
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
+        (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.qrto9so35bnx}{5}) \\
       \ref{sec:rl} & Reinforcement learning & 06
-        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.kntokyu5w697}{Experiment 6} \\
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
+        (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.kntokyu5w697}{6}) \\
+      \ref{sec:discussion} & Second bounce check & 09
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.a6n6kal2hp48}{Experiment 7} \\
       \bottomrule
     \end{tabular}
   \end{table}
