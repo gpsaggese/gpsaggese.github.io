@@ -89,7 +89,7 @@
       percentage points of winner probability over the center line. At any depth
       the middle loses about 7 to 10 points, but most of that comes from aiming
       short, and the model has no net to limit it. This loss is under 1 point
-      for a server at 1.5~m/s and about 18 to 24 points at 4~m/s. In neither
+      for a server at 1.5~m/s and about 17 to 24 points at 4~m/s. In neither
       sport is the best return next to a sideline or the baseline, or in a
       corner.
 
@@ -108,8 +108,8 @@
       the best speeds only if it widens the spread in depth by less than roughly
       20 to 45\% in pickleball and 15 to 50\% in tennis, depending on the shape
       of the trade-off, the seed, and the error estimate. If it doubles that
-      spread, the strongest coupling we assume, it loses 10.9 points of the
-      highest winner probability in pickleball and 4.0 points of its mean in
+      spread, the strongest coupling we assume, it loses about 11 points of the
+      highest winner probability in pickleball and about 4 points of its mean in
       tennis.
     \end{itemize}
     We also describe the general framework: a trajectory model, a grid score
@@ -193,7 +193,7 @@
   return is to the side, but still 1.0 to 1.7~m inside the sideline, depending
   on how short the returner may aim. The pickleball result depends on the speed
   of the server: the middle loses about 7 to 10 percentage points of winner
-  probability at 3~m/s, under 1 point at 1.5~m/s, and about 18 to 24 points at
+  probability at 3~m/s, under 1 point at 1.5~m/s, and about 17 to 24 points at
   4~m/s (Section~\ref{sec:pwin}). A reinforcement learning agent that sees only
   whether each return was a winner learns the same answer in both sports
   (Section~\ref{sec:rl}).
@@ -706,7 +706,7 @@
 
   \textbf{The pickleball result depends on the speed of the server, which we
   assume.} The middle of the pickleball half loses 0.6 to 0.7 points at 1.5~m/s,
-  about 7 to 10 at the default 3~m/s, and about 18 to 24 at 4~m/s
+  about 7 to 10 at the default 3~m/s, and about 17 to 24 at 4~m/s
   (Fig.~\ref{fig:middle-loss}). In tennis it loses at most about 0.1 points up
   to 4~m/s.
 
@@ -980,7 +980,7 @@
   $P_{\mathrm{win}}$ over the server's half moves more than its highest value,
   from 0.35 to 0.83 with $v_p$ in pickleball. The middle of the half shows the
   same effect (Fig.~\ref{fig:middle-loss}): in pickleball its loss
-  (Section~\ref{sec:pwin}) grows from 0.6 to 0.7 points at 1.5~m/s to about 18
+  (Section~\ref{sec:pwin}) grows from 0.6 to 0.7 points at 1.5~m/s to about 17
   to 24 at 4~m/s, while in tennis it is at most about 0.1 points up to 4~m/s and
   reaches 1.4 to 2.5 points at 6~m/s.
 
@@ -1094,28 +1094,29 @@
   Section~\ref{sec:variables}, 0.9 to 1.7~$v_0$ at $a = 0.5$, and 0.6 to
   0.7~$v_0$ (7.2 to 8.4~m/s) at $a = 1$, marked at 0.6~$v_0$. At $a = 0.5$ the
   best speed is somewhat above $v_0$: the band is marked at 1.1 to 1.3~$v_0$
-  over three seeds. The fastest ball, $2 v_0$, loses 1.7 points of the highest
-  $P_{\mathrm{win}}$ at $a = 0.5$ and 10.9 points at $a = 1$, and 1.7 to 10.9
-  points across the four shapes. In tennis the highest $P_{\mathrm{win}}$ is
-  1.000 at almost every speed, the saturation of Section~\ref{sec:variables}, so
-  it cannot rank the speeds, but the mean over the server's half can. At $a = 1$
-  the mean is highest at 1.2~$v_0$ (30~m/s), and the fastest ball loses 4.0
-  points of it; across the four shapes at $a \ge 0.5$ it loses 1.1 to 5.8
-  points.
+  over three seeds. The fastest ball, $2 v_0$, loses about 11 points of the
+  highest $P_{\mathrm{win}}$ at $a = 1$. In the full run, with seed 1 and $K =
+  5000$, it loses 10.9 points there and 1.7 at $a = 0.5$, and 1.7 to 10.9 across
+  the four shapes. In tennis the highest $P_{\mathrm{win}}$ is 1.000 at almost
+  every speed, the saturation of Section~\ref{sec:variables}, so it cannot rank
+  the speeds, but the mean over the server's half can. At $a = 1$ the mean is
+  highest at 1.2~$v_0$ (30~m/s), and the fastest ball loses about 4 points of
+  it. In the same full run it loses 1.1 to 5.8 points across the four shapes at
+  $a \ge 0.5$.
 
   \textbf{A threshold on the cost of speed.} Since no study gives a value of
-  $a$, we also report $a^\star$, the smallest $a$ at which the fastest ball,
-  $2 v_0$, leaves the band of the best speed, on a grid of $a$ in steps of
-  0.025. All four shapes widen the spread in depth by the factor $1 + a$ at $2
-  v_0$, so $a$ is the fraction by which doubling the ball speed widens it. In
-  pickleball, where the highest $P_{\mathrm{win}}$ ranks the speeds, $a^\star$
-  is 0.275 to 0.375 across the four shapes, and 0.225 to 0.425 over three seeds.
-  There is no jump at $a^\star$: in both sports the fastest ball loses only 0.2
-  to 0.7 points there (in tennis with the error from the seeds, see below), and
-  the band still reaches 1.9~$v_0$. For the linear shape in pickleball, the
-  spread at $v_0$ matters most: halved, it moves $a^\star$ from 0.375 to 0.8,
-  and doubled, to 0.325. The speed of the server matters too: at $v_p =
-  1.5$~m/s this $a^\star$ is 0.175.
+  $a$, we also report $a^\star$, the smallest $a$ at which the fastest ball, $2
+  v_0$, leaves the band of the best speed, on a grid of $a$ in steps of 0.025.
+  All four shapes widen the spread in depth by the factor $1 + a$ at $2 v_0$, so
+  $a$ is the fraction by which doubling the ball speed widens it. In pickleball,
+  where the highest $P_{\mathrm{win}}$ ranks the speeds, $a^\star$ is 0.275 to
+  0.375 across the four shapes, and 0.225 to 0.425 over three seeds. There is no
+  jump at $a^\star$: in both sports the fastest ball loses under 1 point there
+  (in tennis with the error from the seeds, see below), and the band still
+  reaches 1.9~$v_0$. For the linear shape in pickleball, the spread at $v_0$
+  matters most: halved, it moves $a^\star$ from 0.375 to 0.8, and doubled, to
+  0.325. The speed of the server matters too: at $v_p = 1.5$~m/s this $a^\star$
+  is 0.175.
 
   \textbf{Two error estimates for tennis.} In tennis the mean over the server's
   half ranks the speeds, so $a^\star$ depends on how the error of that mean is
@@ -1159,11 +1160,11 @@
   by at most 0.1~$v_0$. A slower server matters in pickleball at $a = 0.5$: $v_p
   = 1.5$ and 1.9~m/s move it down by 0.4~$v_0$, while the bands share 4 and 2
   speeds. The spread at $v_0$ matters more. Doubled, it leaves only 0.5~$v_0$ in
-  the band of tennis at $a = 1$, and the fastest ball loses 14.8 more points in
-  tennis and 15.5 in pickleball. Halved, every speed ties in tennis, and at
-  least 13 of the 16 speeds tie in pickleball. The shape below $v_0$, the spread
-  at $v_0$, and the speed of the server are the main uncertainties of this
-  section, and they call for data rather than more sweeps.
+  the band of tennis at $a = 1$, and the fastest ball loses about 15 more points
+  in both sports. Halved, every speed ties in tennis, and at least 13 of the 16
+  speeds tie in pickleball. The shape below $v_0$, the spread at $v_0$, and the
+  speed of the server are the main uncertainties of this section, and they call
+  for data rather than more sweeps.
 
   \begin{figure}[htbp]
     \centering
