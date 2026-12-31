@@ -28,6 +28,10 @@
 \theoremstyle{definition}
 \newtheorem{prop}{Proposition}
 
+% Left-aligned text column, five of them across the page, for the comparison
+% table of the related work.
+\newcolumntype{L}{>{\raggedright\arraybackslash}p{0.172\textwidth}}
+
 % Numeric citations in order of first use, as in `paper.md`.
 \usepackage[numbers,square]{natbib}
 
@@ -151,20 +155,29 @@
   complexity makes it difficult to reason analytically about why one placement
   is preferable to another.
 
-  The second category is data-driven: it uses ball- and player-tracking data to
-  predict where a shot is likely to go \cite{wei2013shotlocations} or to
-  evaluate the outcomes of shots that were actually played
-  \cite{kovalchik2020voncramm}. These methods are descriptive rather than
-  prescriptive; they characterize observed behavior but do not, by themselves,
-  prescribe an optimal placement policy from first principles.
+  The second category is data-driven. Much of it predicts or evaluates what
+  players do: where a shot is likely to go \cite{wei2013shotlocations}, or how
+  good a shot was compared with the alternatives \cite{kovalchik2020voncramm}.
+  Recent studies go further and ask where a player should aim when shots miss
+  their target \cite{chan2022execution, sandholtz2026serve}. They answer it with
+  models built from tracking data or recorded serves.
 
   This paper proposes a middle ground: a reduced-order, first-principles
   framework that is simple enough to reason about analytically, yet rich enough
   to capture the trade-off between shot accuracy and opponent reachability that
   we regard as the crux of shot-placement strategy.
 
-  We compute with its simplest instance, a two-dimensional model of the return
-  of serve, which rests on three simplifications.
+  Our question is close to that of Chan et al.~\cite{chan2022execution} and
+  Sandholtz et al.~\cite{sandholtz2026serve}, and part of the answer is the
+  same: a less accurate player should aim more safely. What we add is a model
+  that is simple enough to see why. The opponent is described by a reaction time
+  and a running speed, and the player by a spread around the target. Each of
+  them can be changed alone, no tracking data is needed, and the same model
+  covers tennis and pickleball. The price is a narrower question: one return of
+  serve, and whether it wins the point directly.
+
+  We compute with the simplest instance of the framework, a two-dimensional
+  model of the return of serve, which rests on three simplifications.
 
   \begin{itemize}
     \item The flight of the ball is not simulated. The return lands at a random
@@ -203,6 +216,15 @@
   bounce: in a first check where the server can also play the ball after the
   bounce, the middle is no longer the best target in tennis either
   (Section~\ref{sec:discussion}).
+
+  Games are also a good place to study how an agent should behave. The rules are
+  fixed, the result of each action is clear, and the opponent reacts. The return
+  of serve is a small example: an agent that does not execute its actions
+  perfectly must choose one, with little time, against an opponent. Because the
+  best action can be computed without learning, we can check whether a learning
+  agent finds it from wins and losses alone (Section~\ref{sec:rl}). This check
+  comes before rallies and opponents who adapt, where no independent answer
+  exists.
 
   The main contributions of this paper are:
 
@@ -256,6 +278,74 @@
   % ############################################################################
   \section{Related Work}\label{sec:related}
 
+  \textbf{Optimal shot selection under execution error.} The work closest to
+  ours is that of Chan et al.~\cite{chan2022execution}, who study how execution
+  error changes the best shot in tennis. They model the landing point as a
+  random deviation from the target, and choose shots over a whole rally with a
+  Markov decision process. Their shots are simulated with VON CRAMM
+  \cite{kovalchik2020voncramm}, a model trained on professional tracking data.
+  As the execution error grows, the best targets become safer and move away from
+  the corners, toward the middle of the court. They also find that, if a player
+  can choose only one shot well, the return of serve improves the chance to win
+  the point the most, which supports our focus on the return.
+
+  Sandholtz et al.~\cite{sandholtz2026serve} study where to aim the serve. From
+  567 serves of eight collegiate players they estimate the execution error of
+  each player, and find the best targets of the first and second serve with a
+  two-period Markov decision process. The targets that the players state are
+  more aggressive than the best ones, while the serves they hit are centered
+  closer to the best ones.
+
+  Both studies represent the opponent through models built from tracking data.
+  We model directly whether the opponent can reach the ball, from their reaction
+  time, their running speed, and the flight time. This lets us change the
+  accuracy of the player and the mobility of the opponent separately. In
+  exchange, our model stops at the return and does not follow the rest of the
+  rally. Table~\ref{tab:closest} compares the closest work.
+
+  \begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{The closest work, by the decision it studies and how it represents
+      the error and the opponent}
+    \label{tab:closest}
+    \begin{tabular}{@{}LLLLL@{}}
+      \toprule
+      Work & Decision & Execution error & Opponent & Data \\
+      \midrule
+      This paper
+        & Where to aim one return of serve, in tennis and pickleball
+        & Gaussian around the target, assumed
+        & Reaction time and running speed
+        & None \\
+      \addlinespace
+      Chan et al.~\cite{chan2022execution}
+        & Where to aim through a tennis rally
+        & Gaussian around the target, several levels
+        & Estimated from simulated shots
+        & Simulated shots from a model trained on tracking data \\
+      \addlinespace
+      Sandholtz et al.~\cite{sandholtz2026serve}
+        & Where to aim the first and second serve in tennis
+        & Estimated for each player
+        & Estimated point-winning probabilities
+        & 567 serves of 8 players, and VON CRAMM \\
+      \addlinespace
+      SportsNGEN \cite{thorpe2024sportsngen}
+        & Compare shots within a tennis rally
+        & Inside the learned shots
+        & Learned from tracking data
+        & Large tracking dataset \\
+      \addlinespace
+      ShuttleArena \cite{ding2026shuttlearena}
+        & Shot and recovery in badminton
+        & None
+        & Reaction time, speed, and acceleration; self-play
+        & None for training \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
   \textbf{Ball trajectory physics.} The aerodynamics of racket-sport balls,
   including drag and Magnus-effect lift due to spin, have been measured directly
   using high-speed cameras and wind-tunnel experiments \cite{cross2014drag}.
@@ -265,51 +355,83 @@
   trajectory problem analytically tractable, at the cost of introducing a
   systematic bias that we return to in Section~\ref{sec:discussion}.
 
-  \textbf{Data-driven shot analytics.} Using Hawk-Eye-style tracking data, prior
-  work has built probabilistic models that predict the location of a player's
-  next shot from the spatiotemporal features of the current rally
-  \cite{wei2013shotlocations}, and has modeled the space of plausible future
-  shot trajectories to evaluate the quality of a player's decision relative to
-  the alternatives available at the time \cite{kovalchik2020voncramm}. These
-  methods answer ``what shot is this player likely to play, and how good was
-  it,'' which is a different question from ``what shot should any player play
-  given the current geometry,'' the question addressed here. Our framework does
-  not require historical tracking data and can, in principle, be evaluated for
-  any court geometry and any pair of player positions.
+  For pickleball, Emond et al.~\cite{emond2024pickleball} model the flight with
+  gravity, drag, and wind, and show that in some conditions playing against the
+  wind reduces the time that the opponent has. Steyn et
+  al.~\cite{steyn2025thirdshot} study the third shot drop with a numerical model
+  of the flight. They give the launch speeds and angles that clear the net and
+  land near the back of the non-volley zone, and find that speed and angle
+  matter much more than spin. These studies show which shots are possible. We
+  ask a different question: which target to choose when the shot can miss and
+  the opponent can run.
+
+  \textbf{Data-driven shot analysis and simulation.} Several studies use
+  tracking data to model what players do. Wei et al.~\cite{wei2013shotlocations}
+  and Fernando et al.~\cite{fernando2020nextshot} predict the location of the
+  next shot in tennis from the previous shots, the positions, and the habits of
+  the player. VON CRAMM \cite{kovalchik2020voncramm} models the paths of the
+  ball and the players, and estimates the value of each shot during a point.
+  SportsNGEN \cite{thorpe2024sportsngen} is a Transformer trained on
+  professional tracking data that simulates the rest of a rally, so different
+  shots can be compared from the same situation. We compare our results with it
+  in Section~\ref{sec:discussion}. These methods need large tracking datasets.
+  Ours does not, and can be evaluated for any court and any pair of positions,
+  but its parameters are assumptions or values from the literature, not fitted
+  to players.
 
   \textbf{Game theory in racket sports.} The clearest empirical link between
   game theory and tennis strategy is the finding that the serve-direction
   choices of elite players are statistically consistent with mixed-strategy
   minimax equilibrium: players who lose a disproportionate share of points on
   serves to one side subsequently increase the frequency of serves to the other
-  side, and the win probabilities across serve directions are close to equal,
-  as predicted by minimax play \cite{walker2001minimax}. That result concerns a
-  small, discrete choice, direction of serve, left, center, or wide.
-  Section~\ref{sec:game} extends the same equilibrium logic to a continuous grid
-  of target cells and to shots beyond the serve.
+  side, and the win probabilities across serve directions are close to equal, as
+  predicted by minimax play \cite{walker2001minimax}.
 
-  \textbf{Reinforcement learning.} Reinforcement learning has been applied to
-  racket sports before. Mohan~\cite{mohan2025tennis} trains a dueling double
-  deep Q-network on a custom tennis simulator, with full scoring, fatigue, and
-  an opponent of adjustable skill, to choose among ten rally-level tactical
-  actions, and evaluates the agent by how often it wins. Ding et
+  Gauriot et al.~\cite{gauriot2023expertise} test the same prediction on 465,262
+  serves from more than 3,000 singles matches. In men's tennis the winning
+  probabilities across serve directions are close to the equilibrium. In women's
+  tennis this depends on the ranking of the receiver, and is closer against
+  higher-ranked receivers. Both men and women switch direction more often than
+  independent random choices would. These results show why an opponent who
+  adapts matters.
+
+  Both studies concern a small, discrete choice, the direction of the serve.
+  Section~\ref{sec:game} extends the same equilibrium logic to a continuous grid
+  of target cells and to shots beyond the serve. Our computations keep the
+  server fixed, and that game is the way to extend them.
+
+  \textbf{Reinforcement learning and recovery.} Reinforcement learning has been
+  applied to racket sports before. Mohan~\cite{mohan2025tennis} trains a dueling
+  double deep Q-network on a custom tennis simulator, with full scoring,
+  fatigue, and an opponent of adjustable skill, to choose among ten rally-level
+  tactical actions, and evaluates the agent by how often it wins. Ding et
   al.~\cite{ding2022racket} learn a Q-function from player poses and shuttlecock
   positions to evaluate badminton players in world-class matches. In both, the
   learned values have no independent answer to be checked against.
 
-  This paper differs in two ways. First, the model is simple and is checked by
-  Monte Carlo: it covers one return of serve, and its in-bounds probability has
-  a closed form that agrees with the sampled landing points. Second, the
-  reinforcement learning is checked against brute force: the winner probability
-  of every aim point is computed without learning, and the learned policy is
-  compared with it (Section~\ref{sec:rl}). Reinforcement learning is a check of
-  the model here, not the source of the answer. A single return of serve is a
-  contextual bandit, a one-step decision with a context, the serve, and a reward
-  \cite{lattimore2020bandit}. We state it as a Gymnasium environment
-  \cite{towers2024gymnasium} and train PPO \cite{schulman2017ppo}, as
-  implemented in Stable-Baselines3 \cite{raffin2021sb3}. Extending the
+  This paper differs from these two studies in two ways. First, the model is
+  simple and is checked by Monte Carlo: it covers one return of serve, and its
+  in-bounds probability has a closed form that agrees with the sampled landing
+  points. Second, the reinforcement learning is checked against brute force: the
+  winner probability of every aim point is computed without learning, and the
+  learned policy is compared with it (Section~\ref{sec:rl}). Reinforcement
+  learning is a check of the model here, not the source of the answer. A single
+  return of serve is a contextual bandit, a one-step decision with a context,
+  the serve, and a reward \cite{lattimore2020bandit}. We state it as a Gymnasium
+  environment \cite{towers2024gymnasium} and train PPO \cite{schulman2017ppo},
+  as implemented in Stable-Baselines3 \cite{raffin2021sb3}. Extending the
   environment to rallies and to an opponent who adapts leads back to the game of
   Section~\ref{sec:game}.
+
+  Closer to our setting, ShuttleArena \cite{ding2026shuttlearena} is a
+  physics-based badminton simulator where agents learn by self-play with PPO.
+  They choose the direction, angle, and speed of the shot, and where to recover
+  after it. With the shot policy fixed, the learned recovery is worth about 250
+  Elo points over always returning to the center. This suggests that the value
+  of a shot also depends on how well the player can cover the next one.
+  ShuttleArena has no execution error, which is central in our model. Our model
+  keeps the server at a fixed start and does not choose where the returner
+  recovers. Combining the two is a natural next step.
 
   % ############################################################################
   \section{Problem Formulation}\label{sec:problem}
@@ -798,7 +920,7 @@
 
   \subsection{Post-Shot Positioning}\label{sec:postshot}
 
-  A related and still-open question is where the striker should move
+  A related question, which we leave open, is where the striker should move
   immediately after hitting the shot, before knowing the opponent's response.
   This is the mirror image of the placement problem: having committed to a
   distribution $\sigma$ over target cells, the striker's own recovery position
@@ -1406,8 +1528,11 @@
   \textbf{What the simple model can answer.} The 2D model answers three
   questions: where to aim the return, which variables matter, and how to trade
   speed against accuracy. How short to aim, rallies, and the recovery after a
-  shot need the full model, and are not done here. The second bounce has a first
-  check in notebook 09, given below, and the full study is future work.
+  shot need the full model, and are not done here. In particular, the model does
+  not choose where the returner goes after the shot; ShuttleArena
+  \cite{ding2026shuttlearena} shows that in badminton this choice matters. The
+  second bounce has a first check in notebook 09, given below, and the full
+  study is future work.
 
   \textbf{What the reinforcement learning shows.} The environment of
   Section~\ref{sec:rl} is the same model, with the same assumptions. The check
@@ -1476,6 +1601,18 @@
   the speed before it, and the contact height of the returner, 1~m, are
   assumptions, and so is the height of the rebound in pickleball. Using all of
   the time to the second bounce is an upper bound on the reach of the server.
+
+  \textbf{Comparison with SportsNGEN.} SportsNGEN \cite{thorpe2024sportsngen}
+  gives an example that looks different from our tennis result. From one moment
+  of a real rally, simulated to its end, a shot to either corner wins the point
+  about 58\% of the time, against less than 50\% for the shot down the middle.
+  The two models ask different questions. SportsNGEN counts the points won at
+  the end of the rally, so a shot that only moves the opponent has value. Ours
+  counts only the returns that win the point directly, and it ends the point at
+  the first bounce. When the server may also play the ball after the bounce, our
+  best target leaves the middle too, and moves cross-court. This is one example
+  against one model, so we take it as a sign of what the simple model leaves
+  out, not as a test of it.
 
   \textbf{Saturation.} At the default settings many aim points reach a
   $P_{\mathrm{win}}$ close to 1 in tennis, so the highest value cannot rank
