@@ -36,6 +36,10 @@
 - `find_published_blogs.sh`: prints the blogs with `draft: false`, newest first, as
   markdown bullets
   - Used to refresh `## Published Blogs` in `README.blog.md`
+- `list_live_posts.py`: lists the posts that are online, reading the live website and
+  not the repo, and marks what is new since an older list
+  - Used by the GitHub Action
+    [`check_live_posts.yml`](../.github/workflows/check_live_posts.yml)
 - `blog_to_substack.py`: converts a blog into HTML ready to paste into the
   Substack editor, and copies it to the clipboard
   - See [`blog_to_substack.how_to_guide.md`](blog_to_substack.how_to_guide.md)
@@ -277,12 +281,18 @@
   - Title: `Blog: Publish <Title of the blog>`
   - The script renames the file with `git mv`, so commit the rename
 - Merge the publish PR on the publication day set in the gsheet, not before
-  - The merge deploys the website automatically (GitHub Action
-    [`publish_website.yml`](../.github/workflows/publish_website.yml)), so the
-    post goes live a few minutes later
-  - If the post is not live, check the
-    [runs of the workflow](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml)
-    and start it again with "Run workflow"
+  - A deploy publishes everything that is in `master`, so a post merged early goes
+    online with the next deploy
+- Deploy the website: open the
+  [`publish_website` workflow](https://github.com/gpsaggese/gpsaggese.github.io/actions/workflows/publish_website.yml)
+  and press "Run workflow" on `master`; it fails on any other branch
+  - Merging the PR does not deploy the website
+  - The post goes live a few minutes later
+- Check that only the expected posts went online
+  - After a deploy that adds or removes a post, and every Monday, a workflow posts
+    the list of all the posts in
+    [#1275](https://github.com/gpsaggese/gpsaggese.github.io/issues/1275), with
+    what is new since the last list, and GitHub emails it
 - Once the blog is live, publish the Substack entry and post on LinkedIn,
   following [`blog_linkedin.how_to_guide.md`](blog_linkedin.how_to_guide.md)
 - Refresh `website/README.blog.md`

@@ -7,18 +7,9 @@ name: publish_website
 # up-to-date `master`. See `website/README.website.md`.
 
 on:
-  # Deploy when something published on the website changes in master.
-  push:
-    branches:
-      - master
-    paths:
-      - 'website/**'
-      - 'data605/jupyter_book/**'
-      - 'data605/tutorials/**'
-      - 'msml610/jupyter_book/**'
-      - 'msml610/tutorials/**'
-      - 'tutorials/**'
-      - '.github/workflows/publish_website.yml'
+  # Deploy manually. Merging in `master` does not deploy, so that we decide when a
+  # post goes online.
+  workflow_dispatch:
   # Build without deploying when a PR changes how the website is built.
   pull_request:
     branches:
@@ -29,11 +20,8 @@ on:
       - 'website/requirements.txt'
       - '*/jupyter_book/requirements.txt'
       - '.github/workflows/publish_website.yml'
-  # Deploy manually, e.g., to retry a failed run.
-  workflow_dispatch:
 
-# Run one deploy at a time and never cancel one half-way. If several PRs are
-# merged in a row, only the last one waits and is deployed.
+# Run one deploy at a time and never cancel one half-way.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -48,6 +36,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Fail right away instead of building the website and not deploying it.
+      - name: Check that the deploy runs from master
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master' }}
+        run: |
+          echo "::error::The website is deployed only from master, not from '$GITHUB_REF_NAME'. Press 'Run workflow' again and pick master."
+          exit 1
+
       - name: Checkout code
         uses: actions/checkout@v4
 
