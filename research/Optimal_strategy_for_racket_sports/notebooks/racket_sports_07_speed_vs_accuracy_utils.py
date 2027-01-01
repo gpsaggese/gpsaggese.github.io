@@ -304,8 +304,10 @@ def get_experiment_config(run_full: bool) -> ExperimentConfig:
 
     - Full: 786 maps, 768 for the sweeps and 18 for the speed scaling check.
       The range of `a`, from 0 (the Milestone 2 model) to 1, is our
-      assumption: no study gives a value. The variants run at `a` = 0.5 and 1,
-      and the second seed only at `a = 1`
+      assumption. The data of Sudo et al. (2024) give about 3.4 for tennis
+      forehands, from `v0` with the linear shape, and we know of no value for
+      pickleball. The variants run at `a` = 0.5 and 1, and the second seed only
+      at `a = 1`
     - Reduced: 198 maps, 180 for the sweeps and the same 18 for the check. The
       speeds keep both ends and `v0`, so the loss of the fastest ball and the
       map of the Milestone 2 defaults are still in the run. Every kind of

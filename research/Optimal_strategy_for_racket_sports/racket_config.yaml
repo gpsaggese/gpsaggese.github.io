@@ -28,7 +28,9 @@ sources:
   itf2024rules: ITF Rules of Tennis, 2024
   usap2025rulebook: USA Pickleball Official Rulebook, 2025
   guinness2012serve: Guinness World Records, fastest serve, 263 km/h, 2012
-  woods2015reaction: Woods et al., 2015, reaction time of 190 to 250 ms
+  woods2015reaction: Woods et al., 2015, mean reaction time of 200 ms at ages 18
+    to 24, corrected for the delay of the hardware, and of 231 and 238 ms over
+    all ages, without this correction
   filipcic2017splitstep: Filipcic et al., 2017, movement at 0.55 to 1.9 m/s
   # The 2 names below are NOT in `references.bib`. Notebook 09 has their links.
   cross2008tennis: Cross, 2008, restitution of about 0.75 on hard courts
@@ -371,7 +373,9 @@ notebook_06:
     seeds: {value: [0], unit: none, source: choice}
 
 # Speed vs accuracy: the spread grows with the ball speed, by the coefficient
-# `a`. No study gives a value of `a`.
+# `a`. The data of Sudo et al., 2024, give about 3.4 for tennis forehands, from
+# the default ball speed with the linear shape. We know of no value for
+# pickleball.
 notebook_07:
   base_shape: {value: linear, unit: none, source: assumption}
   base_a_x_frac: {value: 0.5, unit: none, source: assumption}

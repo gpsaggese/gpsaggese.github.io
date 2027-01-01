@@ -589,8 +589,11 @@ _ = utils.plot_ratio_collapse(grid, "Pickleball")
 # %% [markdown]
 # **Description**
 # - Each map of the speed grid against the same map with $t_r = 0$
-#   - Realistic reaction times, from the paper's references: 190 to 250 ms of simple
-#     visual reaction time
+#   - Realistic reaction times, from the paper's references: 0.2 s is the mean simple
+#     visual reaction time at ages 18 to 24, corrected for the delay of the hardware
+#     (Woods et al., 2015)
+#   - The means over all ages are 231 and 238 ms, without this correction. The 0.25 s
+#     of the grid is a little above them
 #   - The default `v_p`, 3 m/s, is an assumption, with no source: a running speed
 #     chosen by GP
 # - The table keeps the ball speeds of the widget, from 5 m/s to the fastest ball,

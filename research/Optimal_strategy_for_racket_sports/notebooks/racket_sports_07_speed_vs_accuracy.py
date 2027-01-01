@@ -110,7 +110,10 @@ if RUN_FULL_SIMS:
 # - The depth gets $a_y = a$ and the width $a_x = a / 2$, our assumption
 #   - Sudo et al. (2024) found the trade-off in the hitting direction only, which
 #     is mostly the depth
-# - The range $a \in [0, 1]$ is our assumption: no study gives a value
+# - The range $a \in [0, 1]$ is our assumption
+#   - The data of Sudo et al. (2024) give a value for tennis forehands: about 3.4 from
+#     $v_0$ with the linear shape (our calculation), above this range
+#   - We know of no value for pickleball
 #   - $a = 0$ is the model of notebooks 01 and 05, where the spread does not depend
 #     on the ball speed
 
