@@ -30,14 +30,17 @@
   while only 9% of real shots are winners ([Fernando et
   al.](/papers/Optimal_strategy_for_racket_sports/literature/2020.Fernando_et_al.Memory_Augmented_Deep_Generative_Models_for_Forecasting_the_Next_Shot_Location_in_Tennis.notes.md)).
   Next step: make the second bounce the main model
-- **Our error is too small in tennis, and grows too slowly with the speed**:
-  [Delgado-Garcia et
+- **Our error may be too small in depth in tennis**: [Delgado-Garcia et
   al.](/papers/Optimal_strategy_for_racket_sports/literature/2019.Delgado_Garcia_et_al.Probabilistic_Structure_of_Errors_in_Forehand_and_Backhand_Groundstrokes_of_Advanced_Tennis_Players.notes.md)
-  and [Sudo et
+  give about twice our default in both directions, so a depth error of 1.9 to 2.3 m
+  where we assume 1.0 m. But the serves of [Sandholtz et
+  al.](/papers/Optimal_strategy_for_racket_sports/literature/2026.Sandholtz_et_al.Stated_Realized_and_Optimal_Aiming_Strategies_for_the_Tennis_Serve_Experimental_Evidence_from_Collegiate_Athletes.notes.md)
+  and the width of [Sudo et
   al.](/papers/Optimal_strategy_for_racket_sports/literature/2024.Sudo_et_al.Mechanisms_of_Speed_Accuracy_Trade_Off_in_Tennis_Topspin_Forehand_of_College_Players.notes.md)
-  give a depth error of 1.8 to 2.3 m for groundstrokes, and we assume 1.0 m. Sudo et
-  al. also give a value of our coefficient a, about 1 to 2.6, and our sweep stops at
-  1. Next step: run both cases
+  are close to ours. The depth error of Sudo et al. is 1.78 m at 28.9 m/s and grows
+  fast with the speed: with the linear shape, our coefficient a is about 3.4 from our
+  v_0 (2.6 from their slowest speed), and our sweep stops at 1. Next step: run both
+  cases
 - **Two papers support our main idea**: a larger error makes safer targets better
   ([Chan et
   al.](/papers/Optimal_strategy_for_racket_sports/literature/2022.Chan_et_al.A_Markov_Process_Approach_to_Untangling_Intention_Versus_Execution_in_Tennis.notes.md)),
@@ -71,7 +74,7 @@
 | [Mohan (2025)](/papers/Optimal_strategy_for_racket_sports/literature/2025.Mohan.Learning_Tennis_Strategy_Through_Curriculum_Based_Dueling_Double_Deep_Q_Networks.notes.md) | No result that both claim. Its agent also prefers the safe return | Different question: types of shot, without a target | A high win rate does not show good play. Keep the check against the best answer computed without learning |
 | [Steyn et al. (2025)](/papers/Optimal_strategy_for_racket_sports/literature/2025.Steyn_et_al.Executing_a_Successful_Third_Shot_Drop_in_Pickleball.notes.md) | No result that both claim | Different question: how to make one shot. But it shows a limit of our short pickleball targets | Add a net, and the measured drag of 0.30 |
 | [Emond et al. (2024)](/papers/Optimal_strategy_for_racket_sports/literature/2024.Emond_et_al.Pickleball_Flight_Dynamics.notes.md) | No result that both claim | Different question: the wind, for drives to the baseline | Use a speed that falls during the flight. Solve for the launch speed that reaches a target |
-| [Sudo et al. (2024)](/papers/Optimal_strategy_for_racket_sports/literature/2024.Sudo_et_al.Mechanisms_of_Speed_Accuracy_Trade_Off_in_Tennis_Topspin_Forehand_of_College_Players.notes.md) | In part: the fastest shot is not the best one when the error grows with the speed | Real, with two inputs: their data give a value of a, and a depth error of 1.78 m where we assume 1.0 m | Extend the sweep of a from 1 to 3. Put the error on the launch angle and speed |
+| [Sudo et al. (2024)](/papers/Optimal_strategy_for_racket_sports/literature/2024.Sudo_et_al.Mechanisms_of_Speed_Accuracy_Trade_Off_in_Tennis_Topspin_Forehand_of_College_Players.notes.md) | In part: the fastest shot is not the best one when the error grows with the speed | Real, with two inputs: their data give a of about 3.4 from our v_0 with the linear shape (2.6 from their slowest speed), and a depth error of 1.78 m at 28.9 m/s where we assume 1.0 m at 25 m/s | Extend the sweep of a from 1 to 4. Put the error on the launch angle and speed |
 | [Thorpe et al. (2024), SportsNGEN](/papers/Optimal_strategy_for_racket_sports/literature/2024.Thorpe_et_al.SportsNGEN_Sustained_Generation_of_Realistic_Multi_player_Sports_Gameplay.notes.md) | Only with our check with the second bounce: the best shot is to the side | With our tennis middle: corners win about 58%, the middle less than 50%. Mostly a different question, and one example | Score targets by the point won after a few more shots. Compare predicted and observed win rates |
 | [Gauriot et al. (2023)](/papers/Optimal_strategy_for_racket_sports/literature/2023.Gauriot_et_al.Expertise_Gender_and_Equilibrium_Play.notes.md) | No result of ours | Different question: the direction of the serve | Men win about 65% of the points on the first serve, so calibrate our tennis values. Test that all targets in use win equally often |
 | [Chan et al. (2022)](/papers/Optimal_strategy_for_racket_sports/literature/2022.Chan_et_al.A_Markov_Process_Approach_to_Untangling_Intention_Versus_Execution_in_Tennis.notes.md) | A larger error makes the best targets safer. For an average professional most best tennis targets are in the middle | Real, for very accurate tennis players: corners are best, not the middle | Choose our spread so that returns miss about 13.4% of the time, as the average player does in shots simulated by VON CRAMM. Find the error where the middle and the side are equal |
