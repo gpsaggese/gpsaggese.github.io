@@ -388,4 +388,4 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - The map is a grid of 10 x 15 cells for tennis and 9 x 10 for pickleball, with
 #   5000 landing points per cell
 # - These are the settings of the model `pong`, the default. In `serve_landing`, the
-#   model of the paper, player 2 hits from where the serve lands and `v_p` is 1.5 m/s
+#   model before #1251, player 2 hits from where the serve lands and `v_p` is 1.5 m/s

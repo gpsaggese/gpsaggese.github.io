@@ -6,7 +6,8 @@ probability of a winner (#694, #789). Every run calls the Milestone 2 functions
 of `racket_sports_01_shot_probability_utils`, with no copied math:
 `compute_winner_heatmap()`, `find_best_region()`, and `find_best_target()`.
 
-- Part 1: one setting at a time, around the defaults and a fast player 1
+- Part 1: one setting at a time, around the defaults and a fast player 1; what the
+  middle of the half loses, also as the error of the return grows
 - Part 2: the corners of the settings and the best serve for player 1
 - Part 3: the speed ratio check and the reaction time comparison
 - Part 4: which variables matter
@@ -17,6 +18,7 @@ import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_05_va
 """
 
 import dataclasses
+import itertools
 import logging
 import os
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -109,16 +111,24 @@ class ExperimentConfig:
     n_random: int
     # Ratios `r = v_p / v_b` of the speed grid.
     r_values: Tuple[float, ...]
+    # Factors of both spreads of the error sweep.
+    error_factors: Tuple[float, ...]
+    # Monte Carlo samples per target, and seeds, of the error sweep.
+    error_n_samples: int
+    error_seeds: Tuple[int, ...]
+    # Smallest distances of the targets from the net in the error sweep.
+    error_min_depth_m: Tuple[float, ...]
 
 
 def get_experiment_config(run_full: bool) -> ExperimentConfig:
     """
     Get how much of each experiment to run.
 
-    The reduced runs have about 430 maps instead of about 1,230. A map costs
+    The reduced runs have about 500 maps instead of about 1,550. A map costs
     about the same with 2,000 and 5,000 samples, so the time comes from the
     number of maps; the lower `n_samples` gives an independent check of the
-    full results.
+    full results. The 324 full maps of the error sweep have 200,000 samples, and
+    take most of the time.
 
     :param run_full: True for the full runs used in the paper, False for the
         reduced runs that take a few minutes
@@ -799,6 +809,39 @@ def _compare_with_middle(
     return row
 
 
+def _compare_maps_with_middle(
+    specs: Sequence[Tuple[Dict[str, Any], MapConfig]],
+    min_depths_m: Sequence[float],
+    *,
+    desc: str,
+) -> pd.DataFrame:
+    """
+    Compare the best target with the middle on a list of maps.
+
+    :param specs: for each map, the columns that describe it, e.g., `{"sport":
+        "Tennis", "serve_name": "T-deep"}`, and its settings
+    :param min_depths_m: smallest distances of the targets from the net
+    :param desc: label of the progress bar
+    :return: one row per map and smallest distance: the columns of the map,
+        `min_depth_m`, and the output of `_compare_with_middle()`
+    """
+    _LOG.debug(hprint.to_str("len(specs) min_depths_m desc"))
+    rows = []
+    for columns, map_config in tqdm(specs, desc=desc):
+        _, heatmap = compute_run(map_config)
+        court = _SPORTS[map_config.sport].court
+        for min_depth_m in min_depths_m:
+            rows.append(
+                {
+                    **columns,
+                    "min_depth_m": min_depth_m,
+                    **_compare_with_middle(heatmap, court, min_depth_m),
+                }
+            )
+    df = pd.DataFrame(rows)
+    return df
+
+
 def run_middle_loss(config: ExperimentConfig) -> pd.DataFrame:
     """
     Measure what aiming at the middle loses against the best target.
@@ -837,25 +880,43 @@ def run_middle_loss(config: ExperimentConfig) -> pd.DataFrame:
                     n_samples=n_samples,
                     seed=seed,
                 )
-                specs.append((name, map_config))
-    rows = []
-    for name, map_config in tqdm(specs, desc="middle loss"):
-        _, heatmap = compute_run(map_config)
-        court = _SPORTS[map_config.sport].court
-        for min_depth_m in params.min_depth_m:
-            rows.append(
-                {
-                    "sport": map_config.sport,
-                    "v_p": map_config.v_p,
-                    "n_samples": map_config.n_samples,
-                    "seed": map_config.seed,
+                columns = {
+                    "sport": sport_name,
+                    "v_p": v_p,
+                    "n_samples": n_samples,
+                    "seed": seed,
                     "serve_name": name,
-                    "min_depth_m": min_depth_m,
-                    **_compare_with_middle(heatmap, court, min_depth_m),
                 }
-            )
-    df = pd.DataFrame(rows)
+                specs.append((columns, map_config))
+    df = _compare_maps_with_middle(specs, params.min_depth_m, desc="middle loss")
     return df
+
+
+# The columns of `_compare_with_middle()` to summarize over several maps.
+_MIDDLE_COLUMNS = (
+    "loss_points",
+    "gain_points",
+    "best_p_winner",
+    "off_center_m",
+    "depth_m",
+    "n_region_cells",
+)
+
+
+def _get_middle_aggs(funcs: Dict[str, str]) -> Dict[str, Tuple[str, str]]:
+    """
+    Get how to summarize the columns of `_compare_with_middle()`.
+
+    :param funcs: the functions, per suffix, e.g., `{"low": "min"}`
+    :return: the arguments of `agg()`, e.g., `{"loss_points_low":
+        ("loss_points", "min"), ...}`
+    """
+    aggs = {
+        f"{column}_{name}": (column, func)
+        for column in _MIDDLE_COLUMNS
+        for name, func in funcs.items()
+    }
+    return aggs
 
 
 def summarize_middle_loss(losses: pd.DataFrame) -> pd.DataFrame:
@@ -871,18 +932,6 @@ def summarize_middle_loss(losses: pd.DataFrame) -> pd.DataFrame:
     """
     _LOG.debug(hprint.to_str("losses.shape"))
     hdbg.dassert_lte(1, len(losses), "There must be at least 1 run")
-    ranges = {
-        f"{column}_{name}": (column, func)
-        for column in (
-            "loss_points",
-            "gain_points",
-            "best_p_winner",
-            "off_center_m",
-            "depth_m",
-            "n_region_cells",
-        )
-        for name, func in (("low", "min"), ("high", "max"))
-    }
     df = losses.groupby(
         ["sport", "v_p", "n_samples", "seed", "min_depth_m"],
         sort=False,
@@ -890,7 +939,74 @@ def summarize_middle_loss(losses: pd.DataFrame) -> pd.DataFrame:
     ).agg(
         n_serves=("is_middle_best", "size"),
         n_middle_best=("is_middle_best", "sum"),
-        **ranges,
+        **_get_middle_aggs({"low": "min", "high": "max"}),
+    )
+    return df
+
+
+def run_error_sweep(config: ExperimentConfig) -> pd.DataFrame:
+    """
+    Measure how the best target moves as the error of the return grows.
+
+    Both default spreads, across and along the court, are multiplied by the same
+    factor. The runs are the 9 named deuce serves, for every factor and seed.
+
+    :param config: the sports, the grid of the maps, and the `error_*` settings
+    :return: one row per sport, `factor`, `seed`, serve, and `min_depth_m`, with
+        the output of `_compare_with_middle()`
+    """
+    _LOG.debug(hprint.to_str("config"))
+    specs = []
+    for sport_name in config.sports:
+        base = _get_base_map_config(sport_name, config)
+        serves = get_serves(sport_name, "deuce", racket_config.SERVE_NAMES)
+        for factor, seed, (name, x1, y1) in itertools.product(
+            config.error_factors, config.error_seeds, serves
+        ):
+            map_config = dataclasses.replace(
+                base,
+                x1=x1,
+                y1=y1,
+                std_x2=base.std_x2 * factor,
+                std_y2=base.std_y2 * factor,
+                n_samples=config.error_n_samples,
+                seed=seed,
+            )
+            columns = {
+                "sport": sport_name,
+                "factor": factor,
+                "std_x2": map_config.std_x2,
+                "std_y2": map_config.std_y2,
+                "n_samples": config.error_n_samples,
+                "seed": seed,
+                "serve_name": name,
+            }
+            specs.append((columns, map_config))
+    df = _compare_maps_with_middle(
+        specs, config.error_min_depth_m, desc="error sweep"
+    )
+    return df
+
+
+def summarize_error_sweep(errors: pd.DataFrame) -> pd.DataFrame:
+    """
+    Summarize `run_error_sweep()` over the serves and the seeds.
+
+    :param errors: the rows of `run_error_sweep()`
+    :return: one row per sport, `min_depth_m`, and `factor`:
+        - `n_maps`, `n_middle_best`: the maps, and how many have the middle in
+          their best region
+        - `*_low`, `*_median`, `*_high`: the range and the median over the maps of
+          each column, e.g., `loss_points_median`
+    """
+    _LOG.debug(hprint.to_str("errors.shape"))
+    hdbg.dassert_lte(1, len(errors), "There must be at least 1 run")
+    df = errors.groupby(
+        ["sport", "min_depth_m", "factor"], sort=False, as_index=False
+    ).agg(
+        n_maps=("is_middle_best", "size"),
+        n_middle_best=("is_middle_best", "sum"),
+        **_get_middle_aggs({"low": "min", "median": "median", "high": "max"}),
     )
     return df
 
@@ -1881,7 +1997,7 @@ PAPER_FIGURES_DIR = os.path.join(
     "figures",
 )
 # The model of the figures of the paper.
-_PAPER_MODEL = "serve_landing"
+_PAPER_MODEL = "pong"
 # Environment variable with the directory for the figure data of another model.
 _OUTPUT_DIR_ENV_VAR = "RACKET_OUTPUT_DIR"
 
@@ -1918,14 +2034,23 @@ def get_figure_data_dir() -> str:
 
 
 def save_paper_figure_data(
-    sweeps: pd.DataFrame, serve_map: pd.DataFrame, out_dir: str
+    sweeps: pd.DataFrame,
+    serve_map: pd.DataFrame,
+    middle_loss: pd.DataFrame,
+    error_sweep: pd.DataFrame,
+    out_dir: str,
 ) -> Dict[str, str]:
     """
     Save the data of the paper's figures, for `figures/make_figures.py`.
 
+    The serve map is saved only outside `PAPER_FIGURES_DIR`, since the one there
+    is from `serve_landing`, and only the older `paper.md` uses it.
+
     :param sweeps: the rows of `run_all_sweeps()`
     :param serve_map: the rows of `run_serve_map()`
-    :param out_dir: the `figures` directory of the paper
+    :param middle_loss: the rows of `summarize_middle_loss()`
+    :param error_sweep: the rows of `summarize_error_sweep()`
+    :param out_dir: where to save the files, e.g., from `get_figure_data_dir()`
     :return: the path of each file, per name
     """
     _LOG.debug(hprint.to_str("out_dir"))
@@ -1944,15 +2069,33 @@ def save_paper_figure_data(
     sweep_df = pd.DataFrame(
         rows, columns=["sport", "setting", "value", "max_p_winner"]
     )
-    # The serve map where the serve matters.
-    corner = serve_map[serve_map["group"] == "fast_p1_slow_ball"]
-    serve_df = corner[["sport", "x1", "y1", "max_p_winner"]]
-    paths = {
-        "sweeps": os.path.join(out_dir, "variable_sensitivity_sweeps.csv"),
-        "serve_depth": os.path.join(
-            out_dir, "variable_sensitivity_serve_depth.csv"
-        ),
+    # The main table of the middle: the whole half, with the most samples.
+    is_main = (
+        (middle_loss["n_samples"] == middle_loss["n_samples"].max())
+        & (middle_loss["seed"] == middle_loss["seed"].min())
+        & (middle_loss["min_depth_m"] == 0.0)
+    )
+    columns = ["sport", "v_p", "loss_points_low", "loss_points_high"]
+    middle_df = middle_loss.loc[is_main, columns]
+    # The loss of the middle and the best target, for each factor of the error.
+    columns = ["sport", "min_depth_m", "factor"] + [
+        f"{column}_{name}"
+        for column in ("loss_points", "off_center_m", "depth_m")
+        for name in ("low", "median", "high")
+    ]
+    error_df = error_sweep[columns]
+    dfs = {
+        "sweeps": sweep_df,
+        # The rounding removes only the last bits, e.g., 0.010000000000010001.
+        "middle_loss": middle_df.round(6),
+        "error_sweep": error_df.round(6),
     }
-    sweep_df.to_csv(paths["sweeps"], index=False)
-    serve_df.to_csv(paths["serve_depth"], index=False)
+    if os.path.realpath(out_dir) != os.path.realpath(PAPER_FIGURES_DIR):
+        # The serve map where the serve matters.
+        corner = serve_map[serve_map["group"] == "fast_p1_slow_ball"]
+        dfs["serve_depth"] = corner[["sport", "x1", "y1", "max_p_winner"]]
+    paths = {}
+    for name, df in dfs.items():
+        paths[name] = os.path.join(out_dir, f"variable_sensitivity_{name}.csv")
+        df.to_csv(paths[name], index=False)
     return paths

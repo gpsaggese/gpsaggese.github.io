@@ -54,7 +54,8 @@
     `racket_sports_05_variable_sensitivity_utils.py`, e.g., `run_all_sweeps()`,
     `run_corners()`, and `run_ratio_checks()`
   - Notebook 05 runs them in a reduced mode by default and shows the tables and the
-    plots; its full runs write the CSV files of Figures 3 and 4 of the paper
+    plots; its full runs write the CSV files of the figures of Section VII-A of the
+    paper
 - **Source**:
   [GP on #723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723#issuecomment-6602349966),
   point 1; GP's must on
@@ -78,9 +79,9 @@
   - Not robust: with a slow ball (5 m/s) it is 0.635 to 0.667 in pickleball at the
     default speed of player 1 (3 m/s), and 0 for every serve with a fast player 1 (6
     m/s)
-  - Investigated: with the model of the paper, `serve_landing`, deep serves help
+  - Investigated: with the model before #1251, `serve_landing`, deep serves help
     player 1 in that corner, since the return flies farther and player 1 has more
-    time to run (paper, Sec. VII-A); the same corner led to #789
+    time to run (`paper.md`, Sec. VII-A); the same corner led to #789
 - **Source**:
   [GP on #723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723#issuecomment-6602349966),
   point 3;

@@ -75,8 +75,7 @@ except ImportError:
 #     for the tennis maps of the 4 shapes with seeds 2 to 5
 #   - Seed 1, so each map repeats exactly from its settings string
 # - The numbers quoted in the markdown of this notebook are from the full runs of the
-#   model `pong`
-#   - The numbers of the paper are those of the model `serve_landing`
+#   model `pong`, which is also the model of the paper
 
 # %%
 # Set to `True` for the full runs.
@@ -292,7 +291,7 @@ _ = utils.plot_best_speeds(best_speeds)
 #   - Direction: $a_x = a_y$, a width as sensitive as the depth
 #   - Spread at $v_0$: halved to $(0.25, 0.5)$ m and doubled to $(1.0, 2.0)$ m
 #   - `v_p`: 1.9 m/s, the top of the split-step speeds in the paper's references,
-#     and 1.5 m/s, an assumption, the speed of the model of the paper
+#     and 1.5 m/s, an assumption, the speed of the model before #1251
 #   - Serve: the deep serve at the T, which helps player 1 most in `serve_landing`
 #   - Seed: 2, at `a = 1` only, to see the sampling noise
 # - The best speed is robust to a variant if its band shares at least one speed
@@ -613,8 +612,7 @@ display(
 #
 # - Since `a` is unknown, the result is a claim that holds for any `a`, with no jump
 #   at $a^*$
-# - The 2 drafts are for the model `pong`; the paper still has the results of
-#   `serve_landing`
+# - The 2 drafts are for the model `pong`, which is also the model of the paper
 # - Draft for the abstract
 #   > Since how much accuracy a faster ball costs is unknown, we state the speed
 #   > result as a threshold: if doubling the ball speed widens the landing spread
@@ -675,7 +673,7 @@ display(
 #   - Beyond $a^*$ the fastest speeds drop out of the band gradually: at `a = 0.5`
 #     the bands of pickleball still reach 1.7 $v_0$
 #   - The spread at $v_0$ moves $a^*$ the most: 0.8 in pickleball when it is halved
-# - What changed from `serve_landing`, the model of the paper: player 1 runs at 3 m/s
+# - What changed from `serve_landing`, the model before #1251: player 1 runs at 3 m/s
 #   instead of 1.5 and has more time, so a slow ball loses more, and a fast one pays
 #   for longer: $a^*$ is higher for every shape
 # - Caveats
@@ -687,8 +685,8 @@ display(
 # %% [markdown]
 # ## Cell 6.2: Save the Data of the Paper's Figure
 #
-# - The full run of the model of the paper, `serve_landing`, writes a small CSV file
-#   next to the paper's figures
+# - The full run of the model of the paper, `pong`, writes a small CSV file next to
+#   the paper's figures
 #   - `figures/make_figures.py` of the paper draws the figure of Section VII-B from
 #     it
 #   - Any other model writes it in the directory of the environment variable

@@ -258,7 +258,7 @@
     - Why: a return landing next to player 1 flies about 25 m in 1.00 s in tennis, so
       they cover $3 \cdot (1.00 - 0.2) = 2.4$ m, and 3.0 m in pickleball, whose
       middle is 3.4 m from them, against 5.9 m in tennis
-    - In `serve_landing`, the model of the paper, the middle is best in tennis and
+    - In `serve_landing`, the model before #1251, the middle is best in tennis and
       loses at most 0.4 points in pickleball, since player 1 covers only 0.6 m in
       tennis and 1.1 m in pickleball
   - Finding ([#789](https://github.com/gpsaggese/gpsaggese.github.io/issues/789),
@@ -282,8 +282,14 @@
     - The depth of the serve hardly matters, by about 2.3 points at most (3 seeds,
       50,000 samples per target), since player 2 always hits from the same distance
       to the net, an assumption
-    - In `notebooks/racket_sports_05_variable_sensitivity.ipynb`; Section VII-A of
-      the paper has the results of `serve_landing`, where deep serves help player 1
+    - How the best target moves as the error grows
+      ([#1058](https://github.com/gpsaggese/gpsaggese.github.io/issues/1058)): it
+      moves to the center line
+      - In pickleball the middle loses most at 1.25 times the default spread, 7.8 to
+        10.3 points; in tennis at most 1.6, at 2.5 times
+    - In `notebooks/racket_sports_05_variable_sensitivity.ipynb` and Section VII-A of
+      the paper; the older `paper.md` has the results of `serve_landing`, where deep
+      serves help player 1
 
 * Open Points
 - From
@@ -380,8 +386,8 @@
 - [x] [#669](https://github.com/gpsaggese/gpsaggese.github.io/issues/669):
       meta-doc on how we run the research project
 - [ ] [#670](https://github.com/gpsaggese/gpsaggese.github.io/issues/670):
-      generate the paper figures from the notebooks; Figures 3 and 4 come from
-      the CSV files that notebook 05 writes
+      generate the paper figures from the notebooks; the figures of Section VII-A
+      come from the CSV files that notebook 05 writes
 - [x] [#691](https://github.com/gpsaggese/gpsaggese.github.io/issues/691):
       clean up the docs (specs, notebook names), with
       [#787](https://github.com/gpsaggese/gpsaggese.github.io/issues/787): the
@@ -478,12 +484,13 @@
         baseline, on the line of the serve, and player 1 runs at 3 m/s
     - Decision (2026-12-24): GP chose 3 m/s as a running speed; it has no source, so
       it is an assumption
-    - The model before is `serve_landing` in `racket_config.yaml`, the one of the
-      paper; `RACKET_MODEL` chooses it
+    - The model before is `serve_landing` in `racket_config.yaml`; `RACKET_MODEL`
+      chooses it
     - The play after the bounce is a switch of the config, off by default
     - Done: the full runs of notebooks 05, 06, and 07 with the new default, and their
       conclusions
-    - Still with the results of `serve_landing`: the paper and the Gdoc
+    - Still with the results of `serve_landing`: the older `paper.md`, and
+      Experiments 2 to 6 of the Gdoc
     - Not tested: the drift of PPO after about 100k steps with the new default
   - [ ] [#786](https://github.com/gpsaggese/gpsaggese.github.io/issues/786):
         model the spread as a function of player 2's movement
