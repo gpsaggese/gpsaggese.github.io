@@ -148,19 +148,19 @@
   to the pattern of one's choices.
 
   Prior work on this problem tends to fall into two categories. The first
-  category relies on high-fidelity physical simulation of ball flight, typically
-  in three dimensions and including spin and aerodynamic drag, combined with
-  Monte Carlo sampling over the space of possible strokes \cite{cross2014drag}.
-  Such simulations are accurate but computationally expensive, and their
-  complexity makes it difficult to reason analytically about why one placement
-  is preferable to another.
+  category simulates the flight of the ball with a physical model that includes
+  gravity, aerodynamic drag, and wind or spin \cite{emond2024pickleball,
+  steyn2025thirdshot}, with drag and lift that can be measured on real balls in
+  flight \cite{cross2014drag}. Such simulations are closer to the real flight
+  than a simple model, but their complexity makes it difficult to reason
+  analytically about why one placement is preferable to another.
 
   The second category is data-driven. Much of it predicts or evaluates what
   players do: where a shot is likely to go \cite{wei2013shotlocations}, or how
-  good a shot was compared with the alternatives \cite{kovalchik2020voncramm}.
-  Recent studies go further and ask where a player should aim when shots miss
-  their target \cite{chan2022execution, sandholtz2026serve}. They answer it with
-  models built from tracking data or recorded serves.
+  likely a shot is to win the point \cite{kovalchik2020voncramm}. Recent studies
+  go further and ask where a player should aim when shots miss their target
+  \cite{chan2022execution, sandholtz2026serve}. They answer it with models built
+  from tracking data or recorded serves.
 
   This paper proposes a middle ground: a reduced-order, first-principles
   framework that is simple enough to reason about analytically, yet rich enough
@@ -168,14 +168,15 @@
   we regard as the crux of shot-placement strategy.
 
   Our question is close to that of Chan et al.~\cite{chan2022execution} and
-  Sandholtz et al.~\cite{sandholtz2026serve}, and part of the answer is the
-  same: as the error grows, the best target moves away from the sideline
+  Sandholtz et al.~\cite{sandholtz2026serve}. Part of the answer is the same as
+  that of Chan et al.: as the error grows, the best targets become safer
   (Section~\ref{sec:variables}), so a less accurate player should aim more
-  safely. What we add is a model that is simple enough to see why. The opponent
-  is described by a reaction time and a running speed, and the player by a
-  spread around the target. Each of them can be changed alone, no tracking data
-  is needed, and the same model covers tennis and pickleball. The price is a
-  narrower question: one return of serve, and whether it wins the point
+  safely. Sandholtz et al.\ find that the best aim of a serve is inside the
+  line, not on it. What we add is a model that is simple enough to see why. The
+  opponent is described by a reaction time and a running speed, and the player
+  by a spread around the target. Each of them can be changed alone, no tracking
+  data is needed, and the same model covers tennis and pickleball. The price is
+  a narrower question: one return of serve, and whether it wins the point
   directly.
 
   We compute with the simplest instance of the framework, a two-dimensional
@@ -201,23 +202,22 @@
   near the lines and corners, far from the opponent. This is only an intuition:
   we make no claim about where real players aim.
 
-  At the default values of the model, with a reaction time within the range
-  reported in the literature and a server who runs at an assumed 3~m/s
-  (Section~\ref{sec:assumptions}), the best return in tennis is instead the
-  middle of the server's half (Fig.~\ref{fig:winner-map}): a return near a line
-  is more likely to land out, and the server covers too little ground before the
-  ball lands for distance from them to pay for that risk. In pickleball the
-  server reaches most of the way to the middle of the shorter half, so the best
-  return is to the side, but still 1.0 to 1.7~m inside the sideline, depending
-  on how short the returner may aim. The pickleball result depends on the speed
-  of the server: the middle loses about 7 to 10 percentage points of winner
-  probability at 3~m/s, under 1 point at 1.5~m/s, and about 17 to 24 points at
-  4~m/s (Section~\ref{sec:pwin}). A reinforcement learning agent that sees only
-  whether each return was a winner learns the same answer in both sports
-  (Section~\ref{sec:rl}). These answers hold when the point ends at the first
-  bounce: in a first check where the server can also play the ball after the
-  bounce, the middle is no longer the best target in tennis either
-  (Section~\ref{sec:discussion}).
+  At the default values of the model, with a reaction time of 0.2~s and a server
+  who runs at an assumed 3~m/s (Section~\ref{sec:assumptions}), the best return
+  in tennis is instead the middle of the server's half
+  (Fig.~\ref{fig:winner-map}): a return near a line is more likely to land out,
+  and the server covers too little ground before the ball lands for distance
+  from them to pay for that risk. In pickleball the server reaches most of the
+  way to the middle of the shorter half, so the best return is to the side, but
+  still 1.0 to 1.7~m inside the sideline, depending on how short the returner
+  may aim. The pickleball result depends on the speed of the server: the middle
+  loses about 7 to 10 percentage points of winner probability at 3~m/s, under 1
+  point at 1.5~m/s, and about 17 to 24 points at 4~m/s (Section~\ref{sec:pwin}).
+  A reinforcement learning agent that sees only whether each return was a winner
+  learns the same answer in both sports (Section~\ref{sec:rl}). These answers
+  hold when the point ends at the first bounce: in a first check where the
+  server can also play the ball after the bounce, the middle is no longer the
+  best target in tennis either (Section~\ref{sec:discussion}).
 
   Games are also a good place to study how an agent should behave. The rules are
   fixed, the result of each action is clear, and the opponent reacts. The return
@@ -353,14 +353,14 @@
     \end{tabular}
   \end{table}
 
-  \textbf{Ball trajectory physics.} The aerodynamics of racket-sport balls,
-  including drag and Magnus-effect lift due to spin, have been measured directly
-  using high-speed cameras and wind-tunnel experiments \cite{cross2014drag}.
-  These measurements show that drag and lift forces are not negligible relative
-  to gravity, particularly at the higher speeds reached by serves and hard
-  groundstrokes. Our framework deliberately ignores these effects to keep the
-  trajectory problem analytically tractable, at the cost of introducing a
-  systematic bias that we return to in Section~\ref{sec:discussion}.
+  \textbf{Ball trajectory physics.} The drag of tennis balls and the lift due to
+  their spin have been measured in flight with video cameras
+  \cite{cross2014drag}. These measurements show that drag and lift forces are
+  not negligible relative to gravity, particularly at the higher speeds reached
+  by serves and hard groundstrokes. Our framework deliberately ignores these
+  effects to keep the trajectory problem analytically tractable, at the cost of
+  introducing a systematic bias that we return to in
+  Section~\ref{sec:discussion}.
 
   For pickleball, Emond et al.~\cite{emond2024pickleball} model the flight with
   gravity, drag, and wind, and show that in some conditions playing against the
@@ -380,11 +380,12 @@
   ball and the players, and estimates the value of each shot during a point.
   SportsNGEN \cite{thorpe2024sportsngen} is a Transformer trained on
   professional tracking data that simulates the rest of a rally, so different
-  shots can be compared from the same situation. We compare our results with it
-  in Section~\ref{sec:discussion}. These methods need large tracking datasets.
-  Ours does not, and can be evaluated for any court and any pair of positions,
-  but its parameters are assumptions or values from the literature, not fitted
-  to players.
+  shots can be compared from the same situation. We compare our results with VON
+  CRAMM and SportsNGEN in Section~\ref{sec:discussion}. These methods learn from
+  tracking data, although not always from much of it: the error of Fernando et
+  al.\ stops falling at about 1,600 shots. Ours needs no such data, and can be
+  evaluated for any court and any pair of positions, but its parameters are
+  assumptions or values from the literature, not fitted to players.
 
   \textbf{Game theory in racket sports.} The clearest empirical link between
   game theory and tennis strategy is the study of Walker and
@@ -494,22 +495,24 @@
     drag and lift coefficients \cite{cross2014drag}.
 
     \item \textbf{Bounded reaction time.} A player requires a fixed latency
-    after ball contact before beginning to move. We use the 190 to 250 ms range
-    reported for simple visual reaction time as a plausible baseline
-    \cite{woods2015reaction}, noting that this can be a conservative estimate:
-    anticipation and cue reading can shorten the effective decision latency in
-    practice, while decision complexity can lengthen it.
+    after ball contact before beginning to move. We use 0.2~s. This is the mean
+    simple visual reaction time of the youngest group, 18 to 24 years, in the
+    study of Woods et al.~\cite{woods2015reaction}, corrected for the delay of
+    the hardware. The means over all ages are 231 and 238~ms in their two
+    experiments, or 213 and 220~ms with the same correction. Our value can be a
+    conservative estimate: anticipation and cue reading can shorten the
+    effective decision latency in practice, while decision complexity can
+    lengthen it.
 
     \item \textbf{Bounded movement speed.} A player's on-court movement speed is
     bounded by a sport- and player-specific maximum $v_p$. Measured average
-    movement speeds immediately before and after the split-step range from
-    about 0.55 to 1.9~m/s depending on stroke type and player level
-    \cite{filipcic2017splitstep}; peak short-burst court-coverage speed is
-    higher, and we treat $v_p$ as a free parameter of the model rather than
-    fixing it to a single literature value. The 2D model uses $v_p = 3$~m/s by
-    default. This is an assumption: a running speed above that range, and not
-    taken from it. Section~\ref{sec:pwin} reports how the main result changes
-    with it.
+    movement speeds immediately before and after the split-step range from about
+    0.55 to 1.9~m/s depending on stroke type and player level
+    \cite{filipcic2017splitstep}. We treat $v_p$ as a free parameter of the
+    model rather than fixing it to a single literature value. The 2D model uses
+    $v_p = 3$~m/s by default. This is an assumption: a running speed above that
+    range, and not taken from it. Section~\ref{sec:pwin} reports how the main
+    result changes with it.
 
     \item \textbf{Groundstrokes only.} We model rallies in which each shot
     bounces before the opponent responds, and exclude volleys, in which a player
@@ -830,6 +833,15 @@
   of the half. In tennis it loses at most 0.02 points, over nine serves, two
   seeds, and two sample sizes.
 
+  \textbf{Real errors in tennis can be larger than our default.} The default
+  spread, 0.5~m in width and 1.0~m in depth, is an assumption. Measured depth
+  errors in tennis are up to about twice as large: 1.8 to 2.3~m for
+  groundstrokes at 27 to 30~m/s \cite{delgadogarcia2019errors,
+  sudo2024speedaccuracy}, where the values of the first study are our
+  calculation from its mean error ellipses. With both spreads at twice the
+  default, the middle still loses only about 1 point in tennis when the point
+  ends at the first bounce (Section~\ref{sec:variables}).
+
   \textbf{In pickleball the best return is to the side.} With a ball speed of
   12~m/s, a return that lands next to the server flies about 14~m in 1.20~s, so
   the server covers about 3.0~m, and the middle of the half is only 3.4~m away.
@@ -975,7 +987,7 @@
   $P_{\mathrm{in}}(c_i) \in \{0.95,\allowbreak 0.91,\allowbreak 0.85,\allowbreak 0.77,\allowbreak 0.65\}$ decreasing with
   distance from center, consistent with the intuition that more extreme targets
   carry greater execution risk. We use round, illustrative values for the
-  reachability parameters, chosen to be consistent with the ranges discussed in
+  reachability parameters, chosen to be consistent with the values discussed in
   Section~\ref{sec:assumptions} rather than fitted to data: reaction time $t_r
   = 0.2$ s and movement speed $v_p = 1.5$~m/s. This speed is for the example
   only; the 2D model uses 3~m/s.
@@ -1148,13 +1160,14 @@
   the line at three times. The middle loses the most, about 8 to 10 points, at
   1.25 times the default. The loss has a peak because with a tiny error almost
   every target wins, and with a very large one the aim hardly matters. In tennis
-  the middle loses at most about 1.6 points, at 2.5 times the default, mainly
-  because it is a little too deep: it is 5.9~m from the net, and the best target
-  5.2~m. We judge the middle by its loss and not by the best region, because the
-  region shrinks with more samples. The model has no net, so the depth is not a
-  result, and the point ends at the first bounce. With targets at least 3~m from
-  the net, the best pickleball target also moves to the center line, and the
-  peak of the loss is about 4 to 7 points, at the default spread.
+  the middle loses about 1 point at twice the default and at most about 1.6
+  points, at 2.5 times the default, mainly because it is a little too deep: it
+  is 5.9~m from the net, and the best target 5.2~m. We judge the middle by its
+  loss and not by the best region, because the region shrinks with more samples.
+  The model has no net, so the depth is not a result, and the point ends at the
+  first bounce. With targets at least 3~m from the net, the best pickleball
+  target also moves to the center line, and the peak of the loss is about 4 to 7
+  points, at the default spread.
 
   \begin{figure}[htbp]
     \centering
@@ -1170,14 +1183,14 @@
     \label{fig:error-sweep}
   \end{figure}
 
-  \textbf{Reaction time matters when the ball is slow.} We compare a reaction
-  time of 0.2 s, within the range of Section~\ref{sec:assumptions}, with $t_r =
-  0$. At $v_p = 3$~m/s it moves the best region by about one grid cell, at most
-  0.80~m for tennis and 0.67~m for pickleball. The highest $P_{\mathrm{win}}$
-  moves by at most 3.0 and 12.1 points, both with a ball of 5~m/s (4.7 and 10.1
-  points with a second seed), and the mean over the half by at most 5.1 and 8.2.
-  In pickleball the highest value moves by 2.2 points with a ball of 10~m/s and
-  by 1.1 with one of 15~m/s, so the reaction time matters less near the default
+  \textbf{Reaction time matters when the ball is slow.} We compare the default
+  reaction time of 0.2~s (Section~\ref{sec:assumptions}) with $t_r = 0$. At $v_p
+  = 3$~m/s it moves the best region by about one grid cell, at most 0.80~m for
+  tennis and 0.67~m for pickleball. The highest $P_{\mathrm{win}}$ moves by at
+  most 3.0 and 12.1 points, both with a ball of 5~m/s (4.7 and 10.1 points with
+  a second seed), and the mean over the half by at most 5.1 and 8.2. In
+  pickleball the highest value moves by 2.2 points with a ball of 10~m/s and by
+  1.1 with one of 15~m/s, so the reaction time matters less near the default
   ball speed. It matters more for a fast server, who loses the distance $v_p
   t_r$ while reacting: up to 23.0 points for pickleball at $v_p = 6$~m/s.
   Without a reaction time the two speeds are not separate variables:
@@ -1206,23 +1219,16 @@
   \subsection{Speed Versus Accuracy}\label{sec:speed}
 
   With a spread that does not depend on the ball speed, a faster return never
-  lowers $P_{\mathrm{win}}$, and the fastest ball always looks best. Players
-  miss more when they hit harder: development players serving flat were less
-  accurate at maximum power than at minimum power \cite{menayo2008serve}, and in
-  the topspin forehands of college players the trade-off between ball speed and
-  accuracy appeared in the hitting direction only \cite{sudo2024speedaccuracy}.
-  The landing errors of advanced players also spread more along the sideline
-  than across it \cite{delgadogarcia2019errors}, which supports a spread at a
-  given speed that is larger in depth than in width.
-
-  \gpnote{Sudo et al.\ (2024) correction}{%
-    The publisher lists a correction to Sudo et al.\ (2024), published on
-    2024-09-05 (doi
-    \href{https://doi.org/10.1080/14763141.2024.2399923}{10.1080/14763141.2024.2399923}),
-    which we could not read. Could you check whether it changes the result we
-    cite twice in this section, that the trade-off between speed and accuracy
-    appeared in the hitting direction only? \emph{Our recommendation:} keep
-    the citation as it is, unless the correction touches that result.}
+  lowers $P_{\mathrm{win}}$, and the fastest ball always looks best. Players are
+  less accurate when they hit harder: development players serving flat got a
+  lower mean score, for the zone where the ball landed, at maximum power than at
+  minimum power \cite{menayo2008serve}. Among the serves at maximum power,
+  though, the faster ones did not score lower. In the topspin forehands of
+  college players the trade-off between ball speed and accuracy appeared in the
+  hitting direction only \cite{sudo2024speedaccuracy}. The landing errors of
+  advanced players also spread more along the sideline than across it
+  \cite{delgadogarcia2019errors}, which supports a spread at a given speed that
+  is larger in depth than in width.
 
   We make the spread grow with the ball speed in the sweeps of this section
   only: the model still takes $v_b$, $\sigma_x$, and $\sigma_y$ as separate
@@ -1233,17 +1239,21 @@
   \sigma_x = f(a_x) \, \sigma_{x,0}, \qquad \sigma_y = f(a_y) \, \sigma_{y,0},
   \end{equation}
   with the spread at $v_0$, $(\sigma_{x,0}, \sigma_{y,0}) = (0.5, 1.0)$ m, and
-  one of four shapes of the factor: linear, $f(a) = 1 + a u$, the base; knee,
-  $1 + a \max(0, u)$; parabola, $1 + a u^2$; and one-sided parabola, $1 + a
-  \max(0, u)^2$. All four give the spread at $v_0$ for $v_b = v_0$, and $1 + a$
-  times it for $v_b = 2 v_0$. They differ below $v_0$, where only the linear
-  shape makes a slower ball more accurate. The depth gets $a_y = a$ and the
-  width $a_x = a / 2$, our assumption between a width that does not change with
-  the speed, as in \cite{sudo2024speedaccuracy}, and a width as sensitive as
-  the depth. No study gives a value of $a$, so we sweep an assumed range, $a \in
-  \{0, 0.25, 0.5, 0.75, 1\}$, with $v_b / v_0$ from 0.5 to 2 in steps of 0.1. We
-  then change one value at a time, at $a = 0.5$ and 1: the other three shapes,
-  $a_x = a_y$, the spread at $v_0$ halved and doubled, $v_p = 1.5$ and
+  one of four shapes of the factor: linear, $f(a) = 1 + a u$, the base; knee, $1
+  + a \max(0, u)$; parabola, $1 + a u^2$; and one-sided parabola, $1 + a \max(0,
+  u)^2$. All four give the spread at $v_0$ for $v_b = v_0$, and $1 + a$ times it
+  for $v_b = 2 v_0$. They differ below $v_0$, where only the linear shape makes
+  a slower ball more accurate. The depth gets $a_y = a$ and the width $a_x = a /
+  2$, our assumption between a width that does not change with the speed and a
+  width as sensitive as the depth. Sudo et al.~\cite{sudo2024speedaccuracy} find
+  no significant change of the width with the speed. For the depth, their data
+  give a value of $a$ for tennis forehands: the spread is 1.78~m at a mean speed
+  of 28.9~m/s and 3.22~m at 38.0~m/s, so with the linear shape $a$ is about 2.6
+  from their slowest speed and about 3.4 from our $v_0$ (our calculation). We
+  know of no value for pickleball, so we sweep an assumed range for both sports,
+  $a \in \{0, 0.25, 0.5, 0.75, 1\}$, with $v_b / v_0$ from 0.5 to 2 in steps of
+  0.1. We then change one value at a time, at $a = 0.5$ and 1: the other three
+  shapes, $a_x = a_y$, the spread at $v_0$ halved and doubled, $v_p = 1.5$ and
   1.9~m/s, the deep serve at the T, and a second seed, at $a = 1$ only. The full
   run has 786 maps, with the grid, the $K$, and the common random numbers of
   Section~\ref{sec:pwin}, and the maps of a sweep share one seed. As for the
@@ -1290,11 +1300,12 @@
     \label{fig:best-speed}
   \end{figure}
 
-  \textbf{A threshold on the cost of speed.} Since no study gives a value of
-  $a$, we also report $a^\star$, the smallest $a$ at which the fastest ball, $2
-  v_0$, leaves the band of the best speed, on a grid of $a$ in steps of 0.025.
-  All four shapes widen the spread in depth by the factor $1 + a$ at $2 v_0$, so
-  $a$ is the fraction by which doubling the ball speed widens it. In pickleball,
+  \textbf{A threshold on the cost of speed.} Since we know of no value of $a$
+  for pickleball, and the value for tennis is above the range that we sweep, we
+  also report $a^\star$, the smallest $a$ at which the fastest ball, $2 v_0$,
+  leaves the band of the best speed, on a grid of $a$ in steps of 0.025. All
+  four shapes widen the spread in depth by the factor $1 + a$ at $2 v_0$, so $a$
+  is the fraction by which doubling the ball speed widens it. In pickleball,
   where the highest $P_{\mathrm{win}}$ ranks the speeds, $a^\star$ is 0.275 to
   0.375 across the four shapes, and 0.225 to 0.425 over three seeds. There is no
   jump at $a^\star$: in both sports the fastest ball loses under 1 point there
@@ -1315,7 +1326,11 @@
   about 10 times larger than the first, partly because the first is for the
   average of five runs. A larger error makes the band wider, and the fastest
   ball stays in it up to a larger $a$. We report both: the first is closer to
-  the error of the mean, and the second is a cautious bound.
+  the error of the mean, and the second is a cautious bound. Both thresholds are
+  well below the $a$ of about 3.4 from the data of Sudo et
+  al.~\cite{sudo2024speedaccuracy}, so these data support the result that
+  hitting as hard as possible does not pay in tennis. They are not a test of it:
+  their fastest shots are at 1.5~$v_0$, and our sweep stops at $a = 1$.
 
   \textbf{The shape below $v_0$ decides the best pickleball speed.} At $a = 1$
   the best pickleball speed is not robust to the shape: the bands of the four
@@ -1570,10 +1585,10 @@
   questions: where to aim the return, which variables matter, and how to trade
   speed against accuracy. How short to aim, rallies, and the recovery after a
   shot need the full model, and are not done here. In particular, the model does
-  not choose where the returner goes after the shot; ShuttleArena
-  \cite{ding2026shuttlearena} shows that in badminton this choice matters. The
-  second bounce has a first check in notebook 09, given below, and the full
-  study is future work.
+  not choose where the returner goes after the shot; in the badminton simulator
+  ShuttleArena \cite{ding2026shuttlearena} this choice matters. The second
+  bounce has a first check in notebook 09, given below, and the full study is
+  future work.
 
   \textbf{What the reinforcement learning shows.} The environment of
   Section~\ref{sec:rl} is the same model, with the same assumptions. The check
@@ -1643,25 +1658,32 @@
   assumptions, and so is the height of the rebound in pickleball. Using all of
   the time to the second bounce is an upper bound on the reach of the server.
 
-  \textbf{Comparison with SportsNGEN.} SportsNGEN \cite{thorpe2024sportsngen}
-  gives an example that looks different from our tennis result. From one moment
-  of a real rally, simulated to its end, a shot to either corner wins the point
-  about 58\% of the time, against less than 50\% for the shot down the middle.
-  The two models ask different questions. SportsNGEN counts the points won at
-  the end of the rally, so a shot that only moves the opponent has value. Ours
-  counts only the returns that win the point directly, and it ends the point at
-  the first bounce. When the server may also play the ball after the bounce, our
-  best target leaves the middle too, and moves cross-court. This is one example
-  against one model, so we take it as a sign of what the simple model leaves
-  out, not as a test of it.
+  \textbf{Comparison with SportsNGEN and VON CRAMM.} SportsNGEN
+  \cite{thorpe2024sportsngen} gives an example that looks different from our
+  tennis result. From one moment of a real rally, simulated to its end, a shot
+  to either corner wins the point about 58\% of the time, against less than 50\%
+  for the shot down the middle. These values come from 100 simulations, without
+  error bars. The map of VON CRAMM \cite{kovalchik2020voncramm} points the same
+  way as SportsNGEN and our check with the second bounce: the area near the
+  sidelines is worth the most. It is a map of the landing points of rally shots,
+  not of the aim of a return. The three models ask different questions.
+  SportsNGEN counts the points won at the end of the rally, so a shot that only
+  moves the opponent has value. Ours counts only the returns that win the point
+  directly, and it ends the point at the first bounce. When the server may also
+  play the ball after the bounce, our best target leaves the middle too, and
+  moves cross-court. We take this example and this map as a sign of what the
+  simple model leaves out, not as a test of it.
 
   \textbf{Saturation.} At the default settings many aim points reach a
   $P_{\mathrm{win}}$ close to 1 in tennis, so the highest value cannot rank
   settings (Section~\ref{sec:variables}), the best region is large
   (Fig.~\ref{fig:winner-map}), and a learned policy can pass in tennis without
-  being precise (Section~\ref{sec:rl}). A faster server, a slower ball, or a
-  larger spread sharpens the comparison; whether the defaults are realistic or
-  need calibrating is open.
+  being precise (Section~\ref{sec:rl}). A winner probability close to 1 is also
+  not realistic in tennis: only about 9\% of the shots of three top players are
+  winners (\cite{fernando2020nextshot}, Table~1, our calculation over all their
+  shots, not only returns). So the model ranks the targets, and its values are
+  not win rates. A faster server, a slower ball, or a larger spread sharpens the
+  comparison; how to calibrate the defaults is open.
 
   \textbf{Deterministic reachability.} Section~\ref{sec:reach} treats $R(c)$ as
   a strict indicator. In practice a player's reaction time and top speed are
@@ -1709,15 +1731,15 @@
   \cite{walker2001minimax}, frames how this model extends to full rallies, and
   the same parametrized model covers both sports.
 
-  The results are computational: the parameters come from literature ranges,
-  round values, and assumptions such as the speed of the server, not from
-  tracking data, so they show how the model behaves rather than how players
+  The results are computational: the parameters come from values in the
+  literature, round values, and assumptions such as the speed of the server, not
+  from tracking data, so they show how the model behaves rather than how players
   play. The most immediate next steps are: (i) measuring how the spread of a
   return grows with the ball speed, which Section~\ref{sec:speed} sweeps with an
   assumed coefficient, and making it grow with the distance the returner runs;
   (ii) calibrating the spread $(\sigma_x, \sigma_y)$ and the reachability
   parameters $(t_r, v_p)$ from tracking data or from experts, rather than from
-  literature ranges and assumptions; (iii) replacing the deterministic
+  the literature and from assumptions; (iii) replacing the deterministic
   reachability with a graded, probabilistic version; (iv) extending the
   reinforcement learning environment to the ad side, to rallies in which both
   players move, and to self-play, which leads to the post-shot positioning game
