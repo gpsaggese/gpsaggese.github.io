@@ -96,13 +96,13 @@ except ImportError:
 # # Part 1: Sport Parameters
 
 # %% [markdown]
-# ## Cell 1.1: `SportParams`: Table I as a table
+# ## Cell 1.1: `SportParams`: the court table of the paper
 
 # %%
 hintros.print_obj_info(racket_params.SportParams)
 
 # %%
-# Build a Table I comparison DataFrame directly from the two presets.
+# Build the court table of the paper directly from the two presets.
 sports_df = pd.DataFrame(
     {
         "Tennis": {
@@ -145,7 +145,7 @@ plt.show()
 # # Part 2: Trajectory Feasibility
 
 # %% [markdown]
-# ## Cell 2.1: Reproducing Figure 1
+# ## Cell 2.1: Reproducing the trajectory figure of the paper
 #
 # - `theta=8 deg`, `d_target=20 m`, `h0=1 m`: the paper's worked example
 
@@ -314,7 +314,7 @@ scores = racket_scoring.score_targets(launch_table, returner, returner_xy)
 best_cell = racket_scoring.select_best_cell(scores)
 print("best_cell:\n", best_cell)
 # Outcome: the argmax cell is safe (high P_in) and just outside the
-# returner's reach envelope, mirroring the paper's Table II intuition.
+# returner's reach envelope, as in the toy example of the paper.
 
 # %% [markdown]
 # ## Cell 6.2: Score and `1 - R` heatmaps

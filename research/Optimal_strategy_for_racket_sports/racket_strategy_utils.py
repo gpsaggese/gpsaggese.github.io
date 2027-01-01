@@ -94,7 +94,7 @@ def plot_trajectory_fan(
     ax: Optional[Axes] = None,
 ) -> None:
     """
-    Plot the nominal trajectory plus a fan of perturbed ones (Figure 1).
+    Plot the nominal and perturbed trajectories (trajectory figure of the paper).
 
     :param sport: sport parameters, for the net geometry
     :param player: striking player, for contact height and error model

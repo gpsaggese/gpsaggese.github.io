@@ -296,6 +296,18 @@ class Test_load_racket_config2(hunitest.TestCase):
         self.helper("[5000, 20000]", "[20000, 5000]", "n_samples must increase")
         self.helper("[5000, 20000]", "[0, 5000]", "Not enough samples")
 
+    def test13(self) -> None:
+        """
+        Test the runs of the error sweep: no default spread, a factor of 0, no
+        whole half, and no samples.
+        """
+        self.helper(
+            "[0.25, 0.5, 0.75, 1.0,", "[0.25, 0.5, 0.75,", "have the defaults"
+        )
+        self.helper("[0.25, 0.5, 0.75,", "[0.0, 0.5, 0.75,", "must be positive")
+        self.helper("[0.0, 3.0]", "[3.0, 3.5]", "keep the whole half")
+        self.helper("200000", "0", "error_n_samples must be positive")
+
 
 # #############################################################################
 # Test_get_racket_config

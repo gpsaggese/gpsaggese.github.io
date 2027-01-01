@@ -30,6 +30,27 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2027-01-01: How the Best Target Moves with the Error (#1058)
+
+- **Issue**: [#1058](https://github.com/gpsaggese/gpsaggese.github.io/issues/1058),
+  the paper on the pong model
+- **What was done**:
+  - Notebook 05, Cell 1.6: both spreads of the return are multiplied by a factor from
+    0.25 to 3, with 200,000 samples per target and 2 seeds
+  - The full runs of notebooks 05 and 07 save the data of the paper's figures for
+    `pong`, now the model of the paper, and no longer for `serve_landing`
+    - Notebook 05 also saves the loss of the middle of Cell 1.5 and the error sweep
+    - It no longer writes the serve map next to the paper: the file there is for the
+      older `paper.md`
+- **Results**:
+  - With more error the best target moves to the center line: in pickleball it is 1.4
+    m from it at the default spread, 0.7 m at twice, and on it at 3 times
+  - Pickleball: the middle loses most, 7.8 to 10.3 points, at 1.25 times the default
+    spread
+  - Tennis: the middle loses at most 1.6 points, at 2.5 times, mostly because it is a
+    little too deep
+- **Check**: the numbers are exactly those of a separate script, for the 648 cases
+
 ## 2026-12-29: The Pong Model as the Default (#1251)
 
 - **Issue**: [#1251](https://github.com/gpsaggese/gpsaggese.github.io/issues/1251):
@@ -747,7 +768,7 @@
   - Fixed later in #654
 - Pickleball `service_line_m` is 6.71 m but the half length is 6.705 m; the
   Milestone 1 serve check caps the box at the baseline
-- Pickleball net height and max ball speed differ from the paper's Table I
+- Pickleball net height and max ball speed differ from the court table of the paper
 - Environment:
   - `pytest` is not in the Docker image
   - `git` reports "dubious ownership" inside the container
@@ -779,7 +800,8 @@
   - Project scaffold: Docker files from `class_project/project_template/`,
     `README.md`, `requirements.txt` (plan PR1)
   - `racket_params.py`: sport, player, and error parameters, court geometry, and
-    the Table I presets `TENNIS` and `PICKLEBALL` (plan PR1)
+    the presets `TENNIS` and `PICKLEBALL` of the court table of the paper (plan
+    PR1)
   - `racket_trajectory.py`: closed-form ball flight, feasible launches, error
     sampling, and landing simulation (plan PR2)
   - `racket_scoring.py`: target grid, Monte Carlo launch table, reachability,

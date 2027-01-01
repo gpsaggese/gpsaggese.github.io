@@ -24,7 +24,8 @@
 # - The pedagogical arc:
 #   - One setting at a time, around the defaults and around a fast player 1
 #   - The corners of the settings, and the best serve for player 1
-#   - What player 2 loses by aiming at the middle of the half
+#   - What player 2 loses by aiming at the middle of the half, and how the best
+#     target moves as their error grows
 #   - The speed ratio $v_p / v_b$ with no reaction time, and what a realistic
 #     reaction time changes
 #   - A summary of which variables matter and which do not
@@ -67,14 +68,15 @@ except ImportError:
 # - The reduced runs take a few minutes, on one core
 #   - Fewer sweep values, one serve side, a 1 m serve grid, and 2000 samples per
 #     target
+#   - In the error sweep of Cell 1.6, 4 factors instead of 9 and one seed
 #   - The cells of each map are the same as in the full runs, so a reduced result
 #     compares cell by cell with a full one
-# - The full runs take about 10 minutes
+# - The full runs take about 12 minutes, most of them for the error sweep
 #   - The default grid and 5000 samples per target of Cell 2.1 of notebook 01
+#   - 200,000 samples per target in the error sweep
 #   - Seed 1, so each map repeats exactly from its settings string
 # - The numbers quoted in the markdown of this notebook are from the full runs of the
-#   model `pong`
-#   - The numbers of the paper are those of the model `serve_landing`
+#   model `pong`, which is also the model of the paper
 
 # %%
 # Set to `True` for the full runs.
@@ -304,6 +306,66 @@ display(samples.round(3))
 #     0.02 points or less
 
 # %% [markdown]
+# ## Cell 1.6: How the Best Target Moves with the Error
+#
+# **Goal**
+# - See where player 2 should aim, and what the middle loses, when their return is
+#   more or less accurate than the default
+
+# %% [markdown]
+# **Description**
+# - Both spreads, `std_x2` and `std_y2`, are multiplied by the same factor: 1 is the
+#   default, and 2 is a player with twice the error
+# - The 9 deuce serves, as in Cell 1.5
+#   - Full runs: 9 factors from 0.25 to 3, 200,000 samples per target, seeds 1 and 2
+#   - Reduced runs: 4 factors, 2000 samples, and seed 1
+# - Columns, each `_low`, `_median`, and `_high` over the serves and the seeds
+#   - `loss_points`, `off_center_m`, `depth_m`: as in Cell 1.5
+#   - `best_p_winner`: the highest $P(winner)$
+
+# %%
+# Compare the middle with the best target for each factor of the error.
+errors = utils.run_error_sweep(config)
+error_sweep = utils.summarize_error_sweep(errors)
+print("error_sweep.shape=", error_sweep.shape)
+# Outcome: one row per sport, `min_depth_m`, and `factor`.
+
+# %%
+# Show what the middle loses, and where the best target is.
+columns = ["sport", "min_depth_m", "factor", "loss_points_low"]
+columns += ["loss_points_median", "loss_points_high"]
+columns += ["off_center_m_low", "off_center_m_high", "depth_m_low"]
+columns += ["depth_m_high", "best_p_winner_low", "best_p_winner_high"]
+display(error_sweep[columns].round(3))
+# Outcome: in pickleball the loss goes up and then down, and the best target moves to
+# the center line.
+
+# %% [markdown]
+# **Reading the output**
+# - Pickleball: with more error the best target moves to the center line
+#   - It is 1.4 m from the line at factor 1, 0.7 m at factor 2, and on it at factor 3
+#   - From factor 0.5 on it stays 2.3 m from the net
+# - Pickleball: the loss of the middle has a peak
+#   - 7.8 to 10.3 points at factor 1.25, against at most 1.1 at factor 0.5 and 1.4 at
+#     factor 3
+#   - With a tiny error almost every target wins, and with a very large one the aim
+#     hardly matters
+#   - With targets at least 3 m from the net the peak is 4.4 to 7.0 points, at
+#     factor 1, and the best target moves to the center line too
+# - Tennis: the middle loses at most 1.6 points, at factor 2.5
+#   - Mostly because it is a little too deep: the best target is 5.2 m from the net,
+#     and the middle 5.9 m
+#   - The side gains at most 0.06 points over the center line
+# - Judge the middle by its loss, not by the best region: the region shrinks with
+#   more samples, so the middle can leave it and lose almost nothing
+# - Caveats
+#   - The targets are cells, 0.7 m apart across the court in pickleball and 0.8 m in
+#     tennis, so the best one moves in steps
+#   - At factors 0.25 and 0.5 several cells are tied for the best
+#   - The model has no net, so the depth is not a result, and the point ends at the
+#     first bounce
+
+# %% [markdown]
 # # Part 2: Corners and the Best Serve
 
 # %% [markdown]
@@ -527,8 +589,11 @@ _ = utils.plot_ratio_collapse(grid, "Pickleball")
 # %% [markdown]
 # **Description**
 # - Each map of the speed grid against the same map with $t_r = 0$
-#   - Realistic reaction times, from the paper's references: 190 to 250 ms of simple
-#     visual reaction time
+#   - Realistic reaction times, from the paper's references: 0.2 s is the mean simple
+#     visual reaction time at ages 18 to 24, corrected for the delay of the hardware
+#     (Woods et al., 2015)
+#   - The means over all ages are 231 and 238 ms, without this correction. The 0.25 s
+#     of the grid is a little above them
 #   - The default `v_p`, 3 m/s, is an assumption, with no source: a running speed
 #     chosen by GP
 # - The table keeps the ball speeds of the widget, from 5 m/s to the fastest ball,
@@ -609,6 +674,9 @@ display(utils.format_ties_at_0(sensitivity, "best_low"))
 #     - At 1.5 m/s the middle loses 0.6 to 0.7 points in pickleball, and at 4 m/s
 #       17.5 to 23.9
 #     - In tennis it loses at most 0.1 points up to 4 m/s
+#   - With more error the best target moves to the center line (Cell 1.6)
+#     - In pickleball the middle loses most, 7.8 to 10.3 points, at 1.25 times the
+#       default spread; in tennis at most 1.6, at 2.5 times
 # - Measured by the highest $P(winner)$, the target player 2 should aim at:
 #   - **The error spread matters most, and the ball speed is a close second**
 #     - With a spread of 3 m the highest $P(winner)$ falls to 0.827 in tennis and
@@ -627,7 +695,7 @@ display(utils.format_ties_at_0(sensitivity, "best_low"))
 #   speed matters most: 60.8 points in pickleball and 69.0 in tennis
 #   - `v_p` moves it from 0.35 to 0.83 in pickleball, so the speeds decide how much a
 #     poor aim costs
-# - What changed from `serve_landing`, the model of the paper, and why
+# - What changed from `serve_landing`, the model before #1251, and why
 #   - Player 1 runs at 3 m/s instead of 1.5, and has more time to run, since player 2
 #     hits from behind the baseline and the return flies farther
 #   - So player 1 covers the middle of the pickleball half, and slow balls lose more
@@ -645,16 +713,23 @@ display(utils.format_ties_at_0(sensitivity, "best_low"))
 # %% [markdown]
 # ## Cell 4.3: Save the Data of the Paper's Figures
 #
-# - The full runs of the model of the paper, `serve_landing`, write 2 small CSV files
-#   next to the paper's figures
-#   - `figures/make_figures.py` of the paper draws Figures 3 and 4 from them
-#   - Any other model writes them in the directory of the environment variable
-#     `RACKET_OUTPUT_DIR`, and stops in Cell 0.1 if it is not set
+# - The full runs of the model of the paper, `pong`, write 3 small CSV files next to
+#   the paper's figures
+#   - They are the sweeps of Cell 1.1, the loss of the middle of Cell 1.5, and the
+#     error sweep of Cell 1.6
+#   - `figures/make_figures.py` of the paper draws the figures of Section VII-A from
+#     them
+#   - The serve map is not one of them: the file there is from `serve_landing`, for
+#     the older `paper.md`, and stays as it is
+# - Any other model writes the 3 files and the serve map in the directory of the
+#   environment variable `RACKET_OUTPUT_DIR`, and stops in Cell 0.1 if it is not set
 # - The reduced runs write nothing, so they never change the paper's data
 
 # %%
 # Save the data of the paper's figures, for the full runs only.
 if RUN_FULL_SIMS:
-    paths = utils.save_paper_figure_data(sweeps, serve_map, figure_data_dir)
+    paths = utils.save_paper_figure_data(
+        sweeps, serve_map, middle_loss, error_sweep, figure_data_dir
+    )
     print("paths=", paths)
 # Outcome: nothing in the reduced runs.

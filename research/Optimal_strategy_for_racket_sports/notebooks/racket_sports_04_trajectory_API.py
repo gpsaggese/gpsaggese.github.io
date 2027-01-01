@@ -98,7 +98,7 @@ except ImportError:
 # # Part 1: Sport Parameters (`racket_params`)
 
 # %% [markdown]
-# ## Cell 1.1: `SportParams` and `CourtGeometry`: Table I as a table
+# ## Cell 1.1: `SportParams` and `CourtGeometry`: the court table of the paper
 #
 # - `racket_trajectory` never builds its own court numbers: every function
 #   below takes a `sport: SportParams` argument and reads `sport.court` for
@@ -111,7 +111,7 @@ hintros.print_obj_info(racket_params.SportParams)
 # defaults; its interface is its 3 fields (name, court, max_ball_speed_mps).
 
 # %%
-# Build a Table I comparison DataFrame directly from the two presets.
+# Build the court table of the paper directly from the two presets.
 sports_df = pd.DataFrame(
     {
         "Tennis": {
@@ -134,7 +134,8 @@ sports_df = pd.DataFrame(
 )
 display(sports_df)
 # Outcome: tennis has the longer, wider court and the higher net, but
-# pickleball's max ball speed is far lower, both close to Table I.
+# pickleball's max ball speed is far lower, both close to the
+# court table of the paper.
 
 # %% [markdown]
 # ## Cell 1.2: `get_net_height()`: the net height profile
@@ -179,9 +180,9 @@ print("flight_time (s):", flight_time)
 hintros.print_obj_info(racket_trajectory.get_height_at)
 
 # %% [markdown]
-# ## Cell 2.3: `solve_launch_speed()`: reproducing the paper's Figure 1
+# ## Cell 2.3: `solve_launch_speed()`: reproducing the paper's trajectory figure
 #
-# - The paper's Figure 1 example: `theta=8 deg`, `d_target=20 m`, `h0=1 m`
+# - The example of that figure: `theta=8 deg`, `d_target=20 m`, `h0=1 m`
 # - `test_racket_trajectory.py` checks these exact numbers, so this cell
 #   should reproduce them
 
@@ -195,7 +196,7 @@ theta_fig1 = np.array([np.radians(8.0)])
 h0_fig1 = 1.0
 v0_fig1 = racket_trajectory.solve_launch_speed(d_target, theta_fig1, h0_fig1)
 print("v0_fig1 (m/s):", v0_fig1)
-# Outcome: 22.91 m/s, matching the paper's Figure 1 launch speed.
+# Outcome: 22.91 m/s, the launch speed of the trajectory figure of the paper.
 
 # %%
 # Feed that launch speed back in to get the flight time to landing.
@@ -203,7 +204,7 @@ flight_time_fig1 = racket_trajectory.get_flight_time(
     v0_fig1, theta_fig1, h0_fig1
 )
 print("flight_time_fig1 (s):", flight_time_fig1)
-# Outcome: 0.88 s, matching the paper's Figure 1 flight time.
+# Outcome: 0.88 s, the flight time of the trajectory figure of the paper.
 
 # %%
 # Check the net clearance at 12 m, the paper's net distance for this example.
@@ -216,7 +217,7 @@ net_clearance_fig1 = (
 )
 print("height_at_net (m):", height_at_net_fig1[0])
 print("net_clearance (m):", net_clearance_fig1)
-# Outcome: clears the net by 0.40 m, matching the paper's Figure 1 clearance.
+# Outcome: clears the net by 0.40 m, as in the trajectory figure of the paper.
 
 # %% [markdown]
 # **Interactive exploration**
@@ -226,7 +227,7 @@ print("net_clearance (m):", net_clearance_fig1)
 #   it? (Hint: there is none, it is a required positional argument)
 
 # %% [markdown]
-# ## Cell 2.4: Visualize the Figure 1 trajectory
+# ## Cell 2.4: Visualize the arc of the trajectory figure of the paper
 #
 # - Plots `z(x)` from the striker to the target, with the net and landing
 #   point marked

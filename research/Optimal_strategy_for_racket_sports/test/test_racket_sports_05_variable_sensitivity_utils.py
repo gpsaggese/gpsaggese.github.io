@@ -80,6 +80,9 @@ def _get_tiny_config(
         serve_map_step=4,
         n_random=2,
         r_values=(0.3, 0.6),
+        error_factors=(1.0, 2.0),
+        error_n_samples=1100,
+        error_seeds=(1, 2),
     )
     config = dataclasses.replace(config, **update)
     return config
@@ -173,6 +176,8 @@ class Test_get_experiment_config(hunitest.TestCase):
         self.assertEqual(config.n_random, 500)
         self.assertEqual(len(config.serve_names), 9)
         self.assertEqual(len(config.r_values), 12)
+        self.assertEqual(len(config.error_factors), 9)
+        self.assertEqual(config.error_n_samples, 200000)
 
     def test2(self) -> None:
         """
@@ -187,6 +192,9 @@ class Test_get_experiment_config(hunitest.TestCase):
         self.assertEqual(reduced.grid_size, full.grid_size)
         self.assertLess(reduced.n_samples, full.n_samples)
         self.assertLess(reduced.n_random, full.n_random)
+        self.assertLess(reduced.error_n_samples, full.error_n_samples)
+        self.assertLess(set(reduced.error_factors), set(full.error_factors))
+        self.assertEqual(reduced.error_min_depth_m, full.error_min_depth_m)
 
     def test3(self) -> None:
         """
@@ -1118,6 +1126,129 @@ class Test_summarize_middle_loss(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_run_error_sweep
+# #############################################################################
+
+
+class Test_run_error_sweep(hunitest.TestCase):
+    """
+    Test `run_error_sweep()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the runs: both spreads grow by the same factor, for every seed, serve,
+        and depth.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        # Run test.
+        actual = module.run_error_sweep(_get_tiny_config())
+        # Check outputs: 2 factors, 2 seeds, 9 serves, and 2 depths.
+        self.assertEqual(len(actual), 2 * 2 * 9 * 2)
+        keys = ["factor", "std_x2", "std_y2", "seed"]
+        settings = actual[keys].drop_duplicates().to_numpy().tolist()
+        expected = [
+            [1.0, 0.5, 1.0, 1],
+            [1.0, 0.5, 1.0, 2],
+            [2.0, 1.0, 2.0, 1],
+            [2.0, 1.0, 2.0, 2],
+        ]
+        self.assertEqual(settings, expected)
+        self.assertEqual(actual["serve_name"].nunique(), 9)
+        self.assertEqual(actual["min_depth_m"].unique().tolist(), [0.0, 3.0])
+
+    def test2(self) -> None:
+        """
+        Test one row against the map of its settings.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        x1, y1 = (
+            racket_config.get_racket_config()
+            .get_sport("Pickleball")
+            .serve.get_xy("T-deep", "deuce")
+        )
+        map_config = _get_tiny_map_config(
+            "Pickleball", x1=x1, y1=y1, std_x2=1.0, std_y2=2.0, seed=2
+        )
+        _, heatmap = module.compute_run(map_config)
+        expected = module._compare_with_middle(
+            heatmap, racket_params.PICKLEBALL.court, 3.0
+        )
+        # Run test.
+        errors = module.run_error_sweep(_get_tiny_config())
+        # Check outputs.
+        is_row = (
+            (errors["factor"] == 2.0)
+            & (errors["seed"] == 2)
+            & (errors["serve_name"] == "T-deep")
+            & (errors["min_depth_m"] == 3.0)
+        )
+        self.assertEqual(is_row.sum(), 1)
+        actual = errors[is_row].iloc[0][list(expected)].to_dict()
+        self.assertEqual(actual, expected)
+
+
+# #############################################################################
+# Test_summarize_error_sweep
+# #############################################################################
+
+
+class Test_summarize_error_sweep(hunitest.TestCase):
+    """
+    Test `summarize_error_sweep()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the summary of 3 maps of one factor, and of 1 map of another.
+        """
+        # Prepare inputs.
+        row = {
+            "sport": "Pickleball",
+            "factor": 1.0,
+            "min_depth_m": 0.0,
+            "best_p_winner": 0.9,
+            "off_center_m": 1.4,
+            "depth_m": 2.3,
+            "loss_points": 7.0,
+            "gain_points": 0.5,
+            "is_middle_best": False,
+            "n_region_cells": 2,
+        }
+        errors = pd.DataFrame(
+            [
+                row,
+                {**row, "loss_points": 9.0},
+                {**row, "loss_points": 7.5, "is_middle_best": True},
+                {**row, "factor": 3.0, "off_center_m": 0.0},
+            ]
+        )
+        # Run test.
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module.summarize_error_sweep(errors)
+        # Check outputs.
+        columns = ["factor", "n_maps", "n_middle_best", "loss_points_low"]
+        columns += ["loss_points_median", "loss_points_high"]
+        columns += ["off_center_m_median"]
+        expected = [
+            [1.0, 3, 1, 7.0, 7.5, 9.0, 1.4],
+            [3.0, 1, 0, 7.0, 7.0, 7.0, 0.0],
+        ]
+        self.assertEqual(actual[columns].to_numpy().tolist(), expected)
+
+    def test2(self) -> None:
+        """
+        Test that no run is rejected.
+        """
+        # Run test and check outputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        with self.assertRaises(AssertionError):
+            module.summarize_error_sweep(pd.DataFrame())
+
+
+# #############################################################################
 # Test_get_serves
 # #############################################################################
 
@@ -1850,20 +1981,20 @@ class Test_get_figure_data_dir(hunitest.TestCase):
         # Run test and check outputs.
         for out_dir in ("", self.get_scratch_space()):
             with self.subTest(out_dir=out_dir):
-                self.assertEqual(self.helper("serve_landing", out_dir), expected)
+                self.assertEqual(self.helper("pong", out_dir), expected)
 
     def test2(self) -> None:
         """
-        Test that the pong model writes in `RACKET_OUTPUT_DIR`.
+        Test that another model writes in `RACKET_OUTPUT_DIR`.
         """
         # Prepare inputs.
         out_dir = self.get_scratch_space()
         # Run test and check outputs.
-        self.assertEqual(self.helper("pong", out_dir), out_dir)
+        self.assertEqual(self.helper("serve_landing", out_dir), out_dir)
 
     def test3(self) -> None:
         """
-        Test that the pong model fails with no directory, with one that does not
+        Test that another model fails with no directory, with one that does not
         exist, and with the one of the paper.
         """
         # Prepare inputs.
@@ -1878,7 +2009,7 @@ class Test_get_figure_data_dir(hunitest.TestCase):
         for out_dir, expected in inputs:
             with self.subTest(out_dir=out_dir):
                 with self.assertRaises(AssertionError) as cm:
-                    self.helper("pong", out_dir)
+                    self.helper("serve_landing", out_dir)
                 self.assertIn(expected, str(cm.exception))
 
 
@@ -1892,12 +2023,13 @@ class Test_save_paper_figure_data(hunitest.TestCase):
     Test `save_paper_figure_data()`.
     """
 
-    def test1(self) -> None:
+    def helper(self, out_dir: str) -> Dict[str, str]:
         """
-        Test that each file holds only the rows of its figure.
+        Save small tables written by hand.
+
+        :param out_dir: where to save the files
+        :return: the path of each file, per name
         """
-        # Prepare inputs.
-        scratch_dir = self.get_scratch_space()
         sweeps = pd.concat(
             [
                 _make_sweep_rows(),
@@ -1913,18 +2045,64 @@ class Test_save_paper_figure_data(hunitest.TestCase):
                 "max_p_winner": [1.0, 0.8164],
             }
         )
-        # Run test.
-        paths = (
-            racket_sports_05_variable_sensitivity_utils.save_paper_figure_data(
-                sweeps, serve_map, scratch_dir
-            )
+        # Only the third row is in the main table: most samples, first seed, and
+        # the whole half.
+        middle_loss = pd.DataFrame(
+            {
+                "sport": "Tennis",
+                "v_p": 3.0,
+                "n_samples": [5000, 20000, 20000, 20000],
+                "seed": [1, 2, 1, 1],
+                "min_depth_m": [0.0, 0.0, 0.0, 3.0],
+                "loss_points_low": [1.0, 2.0, 0.010000000000010001, 4.0],
+                "loss_points_high": [5.0, 6.0, 7.0, 8.0],
+            }
         )
+        ranges = {
+            f"{column}_{name}": [value]
+            for column, value in (
+                ("loss_points", 7.5),
+                ("gain_points", 1.0),
+                ("off_center_m", 1.4),
+                ("depth_m", 2.3),
+            )
+            for name in ("low", "median", "high")
+        }
+        error_sweep = pd.DataFrame(
+            {
+                "sport": ["Pickleball"],
+                "min_depth_m": [0.0],
+                "factor": [1.0],
+                **ranges,
+            }
+        )
+        module = racket_sports_05_variable_sensitivity_utils
+        paths: Dict[str, str] = module.save_paper_figure_data(
+            sweeps, serve_map, middle_loss, error_sweep, out_dir
+        )
+        return paths
+
+    def test1(self) -> None:
+        """
+        Test that each file holds only the rows of its figure.
+        """
+        # Run test.
+        paths = self.helper(self.get_scratch_space())
         # Check outputs.
         sweep_df = pd.read_csv(paths["sweeps"])
         self.assertEqual(len(sweep_df), 4)
         self.assertEqual(sweep_df["value"].tolist(), [0.0, 0.5, 0.0, 6.0])
         serve_df = pd.read_csv(paths["serve_depth"])
         self.assertEqual(serve_df["max_p_winner"].tolist(), [0.8164])
+        actual = hio.from_file(paths["middle_loss"])
+        expected = """
+        sport,v_p,loss_points_low,loss_points_high
+        Tennis,3.0,0.01,7.0
+        """
+        self.assert_equal(actual, expected, dedent=True, fuzzy_match=True)
+        error_df = pd.read_csv(paths["error_sweep"])
+        self.assertEqual(error_df["loss_points_median"].tolist(), [7.5])
+        self.assertNotIn("gain_points_median", error_df.columns)
 
     def test2(self) -> None:
         """
@@ -1934,9 +2112,23 @@ class Test_save_paper_figure_data(hunitest.TestCase):
         out_dir = os.path.join(self.get_scratch_space(), "missing")
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.save_paper_figure_data(
-                _make_sweep_rows(), pd.DataFrame(), out_dir
-            )
+            self.helper(out_dir)
+
+    def test3(self) -> None:
+        """
+        Test that the serve map of the paper stays as it is.
+        """
+        # Prepare inputs.
+        out_dir = self.get_scratch_space()
+        path = os.path.join(out_dir, "variable_sensitivity_serve_depth.csv")
+        hio.to_file(path, "old")
+        module = racket_sports_05_variable_sensitivity_utils
+        # Run test.
+        with umock.patch.object(module, "PAPER_FIGURES_DIR", out_dir):
+            paths = self.helper(out_dir)
+        # Check outputs.
+        self.assertEqual(sorted(paths), ["error_sweep", "middle_loss", "sweeps"])
+        self.assertEqual(hio.from_file(path), "old")
 
 
 # #############################################################################

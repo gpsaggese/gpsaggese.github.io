@@ -52,8 +52,8 @@ The file has 2 models of the return, and `model` names the one that runs:
 
 | Model | Player 1 runs at | Player 2 hits the return |
 |-------|------------------|--------------------------|
-| `pong`, the default | 3 m/s | On the line of the serve, about 1 m behind the baseline |
-| `serve_landing`, the model of the paper | 1.5 m/s | From where the serve lands |
+| `pong`, the default and the model of the paper | 3 m/s | On the line of the serve, about 1 m behind the baseline |
+| `serve_landing`, the only model before #1251 | 1.5 m/s | From where the serve lands |
 
 - What changes with `pong` (notebook 05, Cells 1.5 and 4.2):
   - Tennis: the middle of player 1's half is best or tied in both models
@@ -76,7 +76,7 @@ The file has 2 models of the return, and `model` names the one that runs:
 - A settings string with no `contact_y`, `t_b`, and `c` is a map of `serve_landing`,
   for example the ones of the Gdoc from before #1251
 - The full runs of notebooks 05 and 07 save the data of their figures next to the
-  paper only for `serve_landing`. For any other model, set `RACKET_OUTPUT_DIR`
+  paper only for `pong`. For any other model, set `RACKET_OUTPUT_DIR`
 
 These values are not in the file:
 
@@ -86,8 +86,8 @@ These values are not in the file:
   to 45 degrees, for the trajectory model of notebooks 02 and 03
 - The ranges of the widgets of notebooks 02 and 03, in `racket_strategy_utils.py`
 - `make_code_figures.py` of the paper: it types the serve, the spread, and the seed
-  of the tennis map, and reads the other values from the code, always for the model
-  `serve_landing`
+  of the maps of the 2 sports, and reads the other values from the code, always for
+  the model `pong`
 - The contact points, the bounce, and the speeds of notebook 09: they are typed in
   its utils, and a test checks that they are the ones of the file
 - Values typed in the cells of the notebooks, for example:
@@ -112,7 +112,7 @@ The notebooks are in `notebooks/`, numbered in their logical order.
 | `racket_sports_02_strategy_API.ipynb` | Guided walkthrough of the package API, one layer at a time |
 | `racket_sports_03_strategy_exploration.ipynb` | Click-to-run exploration of shot placement: ball speed, shot dispersion, player positions |
 | `racket_sports_04_trajectory_API.ipynb` | Guided walkthrough of `racket_trajectory.py`, the closed-form ball flight (set aside) |
-| `racket_sports_05_variable_sensitivity.ipynb` | Which variables matter: one setting at a time, what the middle of the half loses, the corners and the best serve, the speed ratio check, and the reaction time comparison; reduced runs by default, `RUN_FULL_SIMS` for the full runs |
+| `racket_sports_05_variable_sensitivity.ipynb` | Which variables matter: one setting at a time, what the middle of the half loses, how the best target moves as the error grows, the corners and the best serve, the speed ratio check, and the reaction time comparison; reduced runs by default, `RUN_FULL_SIMS` for the full runs |
 | `racket_sports_06_rl_return.ipynb` | A one-shot RL env for the return of serve: the brute force through the env, Milestone 2 recomputed, and PPO learning the target; a reduced run by default (about 10 minutes), `RUN_FULL_SIMS` for the full run (about 1 hour); its pip cell installs `gymnasium`, `stable-baselines3`, and the CPU `torch` |
 | `racket_sports_07_speed_vs_accuracy.ipynb` | Speed vs accuracy: a spread that grows with the ball speed, the best ball speed as a band of tied speeds, what it is robust to, Proposition 1 with this spread, and the threshold `a*` above which hitting as hard as possible stops paying; a reduced run by default (about a minute and a half), `RUN_FULL_SIMS` for the full run, with the threshold (about 55 minutes) |
 | `racket_sports_09_bounce_sensitivity.ipynb` | Sensitivity study: whether "aim for the middle" survives if player 1 can play the return after its bounce and player 2 hits it from near the baseline, at realistic values and in a sweep of the time after the bounce, and where to aim instead; it always starts from the model `serve_landing` (1 to 4 minutes) |
@@ -134,4 +134,5 @@ Run tests locally:
 ## References
 
 - Paper: "Optimal Strategy for Racket Sports" (Sections III-VII)
-- Data: Table I (sport parameters), Figure 1 (trajectory validation)
+- Data: the court table of the paper (sport parameters), the trajectory figure of
+  the paper (trajectory validation)

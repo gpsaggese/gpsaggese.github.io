@@ -42,7 +42,8 @@ class Test_solve_launch_speed(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test the Figure 1 launch speed: theta=8 deg, d_target=20 m, h0=1 m.
+        Test the launch speed of the trajectory figure of the paper: theta=8 deg,
+        d_target=20 m, h0=1 m.
         """
         # Prepare inputs.
         d_target = np.array([20.0])
@@ -97,7 +98,8 @@ class Test_get_flight_time(hunitest.TestCase):
 
     def test2(self) -> None:
         """
-        Test the Figure 1 flight time: v0=22.9133, theta=8 deg, h0=1 m.
+        Test the flight time of the trajectory figure of the paper: v0=22.9133,
+        theta=8 deg, h0=1 m.
         """
         # Prepare inputs.
         v0 = np.array([22.9133])
@@ -123,7 +125,8 @@ class Test_get_height_at(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test the Figure 1 net clearance: 0.40 m at 12 m from the striker.
+        Test the net clearance of the trajectory figure of the paper: 0.40 m at
+        12 m from the striker.
         """
         # Prepare inputs.
         x = np.array([12.0])

@@ -552,15 +552,43 @@ class SensitivityRunConfig:
     n_random: int
     # Ratios `v_p / v_b` of the speed grid.
     r_values: Tuple[float, ...]
+    # Error sweep: factors of both spreads, samples per target, seeds, and smallest
+    # distance of the targets from the net.
+    error_factors: Tuple[float, ...]
+    error_n_samples: int
+    error_seeds: Tuple[int, ...]
+    error_min_depth_m: Tuple[float, ...]
 
     def __post_init__(self) -> None:
         """
         Validate the values.
         """
-        _dassert_positive(self, "n_samples", "sweep_step", "serve_map_step")
+        _dassert_positive(
+            self,
+            "n_samples",
+            "sweep_step",
+            "serve_map_step",
+            "error_n_samples",
+        )
         _dassert_non_negative(self, "n_random")
         _dassert_known(self.sides, _SIDES, "sides")
-        _dassert_increasing(self, "ks", "r_values")
+        _dassert_increasing(
+            self,
+            "ks",
+            "r_values",
+            "error_factors",
+            "error_seeds",
+            "error_min_depth_m",
+        )
+        hdbg.dassert_lt(0, self.error_factors[0], "A factor must be positive")
+        hdbg.dassert_in(
+            1.0, self.error_factors, "The factors must have the defaults"
+        )
+        hdbg.dassert_eq(
+            self.error_min_depth_m[0],
+            0.0,
+            "The first depth must keep the whole half",
+        )
 
 
 @dataclasses.dataclass(frozen=True)

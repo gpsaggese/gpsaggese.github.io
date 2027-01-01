@@ -135,7 +135,7 @@ class Test_plot_trajectory_fan(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test that the Figure 1 setup runs without error.
+        Test that the setup of the paper's trajectory figure runs without error.
         """
         # Prepare inputs.
         sport = racket_params.TENNIS

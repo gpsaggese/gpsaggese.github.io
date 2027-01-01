@@ -647,7 +647,7 @@ for sport in sports:
 #   - Tennis: around the middle of the half
 #   - Pickleball: the side, 1.4 m from the center line and 2.3 m from the net; the
 #     side is a result and the depth is not, since the model has no net
-# - What changed from `serve_landing`, the model of the paper: player 1 runs at 3 m/s
+# - What changed from `serve_landing`, the model before #1251: player 1 runs at 3 m/s
 #   instead of 1.5 and has more time, so they cover the middle in pickleball
 #   - The best region is smaller, and its cells differ more from the others
 # - Not tested: the drift of PPO after about 100k steps, seen with `serve_landing`
