@@ -134,5 +134,5 @@ Run tests locally:
 ## References
 
 - Paper: "Optimal Strategy for Racket Sports" (Sections III-VII)
-- Data: the court table of the paper (sport parameters), Figure 1 (trajectory
-  validation)
+- Data: the court table of the paper (sport parameters), the trajectory figure of
+  the paper (trajectory validation)

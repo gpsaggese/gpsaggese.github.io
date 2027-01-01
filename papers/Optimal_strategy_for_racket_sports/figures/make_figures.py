@@ -38,7 +38,7 @@ plt.rcParams.update(
 )
 
 # #############################################################################
-# Figure 1: 1D trajectory-feasibility schematic (Section III/IV).
+# Figure: 1D trajectory-feasibility schematic (Section III/IV).
 # #############################################################################
 
 g = 9.81
@@ -120,7 +120,7 @@ fig.savefig("figures/trajectory_schematic.png", dpi=300)
 plt.close(fig)
 
 # #############################################################################
-# Figure 2: Toy-example grid scoring (Section VI), tennis vs. pickleball.
+# Figure: Toy-example grid scoring (Section VI), tennis vs. pickleball.
 # #############################################################################
 
 cells = np.array([0.3, 0.7, 1.1, 1.5, 1.9])
@@ -197,7 +197,7 @@ print(
 )
 
 # #############################################################################
-# Figure 3: Which variables matter, one at a time (Section VII-A).
+# Figure: Which variables matter, one at a time (Section VII-A).
 # #############################################################################
 
 # The CSV files come from the `racket_sports_05_variable_sensitivity` notebook.

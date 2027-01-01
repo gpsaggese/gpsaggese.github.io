@@ -145,7 +145,7 @@ plt.show()
 # # Part 2: Trajectory Feasibility
 
 # %% [markdown]
-# ## Cell 2.1: Reproducing Figure 1
+# ## Cell 2.1: Reproducing the trajectory figure of the paper
 #
 # - `theta=8 deg`, `d_target=20 m`, `h0=1 m`: the paper's worked example
 

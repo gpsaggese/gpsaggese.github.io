@@ -72,7 +72,7 @@
 - **Fix complexity**: medium
 - **Verification plan**:
   - Unit tests reproduce the paper numbers:
-    - Figure 1: $v_0 = 22.9$ m/s, $T_f = 0.88$ s, net clearance 0.40 m
+    - Trajectory figure: $v_0 = 22.9$ m/s, $T_f = 0.88$ s, net clearance 0.40 m
     - Toy example table: $R$ and $S$ for both sports, argmax $c_3$ (tennis), $c_1$
       (pickleball)
   - `pytest research/Optimal_strategy_for_racket_sports/test` passes
@@ -106,7 +106,8 @@
   - Depends on: PR1
   - Add `racket_trajectory.py`: launch speed solver, feasible set, error sampling,
     vectorized landing simulation
-  - Add `test/test_racket_trajectory.py` reproducing the Figure 1 numbers
+  - Add `test/test_racket_trajectory.py` reproducing the numbers of the
+    trajectory figure of the paper
 
 - [x] PR3: Implement grid-based Monte Carlo scoring for rally and serve, Section IV
   - Depends on: PR2

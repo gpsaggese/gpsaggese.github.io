@@ -1140,14 +1140,15 @@
   \textbf{How the best target moves with the error.} We multiply both default
   spreads by the same factor, from 0.25 to 3, for the nine deuce serves, with $K
   = 200000$ and two seeds (Fig.~\ref{fig:error-sweep}). As the error grows, the
-  best target moves toward the center line, and its depth stays about the same.
-  Chan et al.~\cite{chan2022execution} also find safer targets as the error
-  grows, over whole tennis rallies. In pickleball the best target is 1.4~m from
-  the center line at the default spread, 0.7~m at twice the default, and on the
-  line at three times. The middle loses the most, about 8 to 10 points, at 1.25
-  times the default. The loss has a peak because with a tiny error almost every
-  target wins, and with a very large one the aim hardly matters. In tennis the
-  middle loses at most about 1.6 points, at 2.5 times the default, mainly
+  best target moves toward the center line. From the default spread up its depth
+  does not change; with a smaller spread many targets tie, so their depth means
+  little. Chan et al.~\cite{chan2022execution} also find safer targets as the
+  error grows, over whole tennis rallies. In pickleball the best target is 1.4~m
+  from the center line at the default spread, 0.7~m at twice the default, and on
+  the line at three times. The middle loses the most, about 8 to 10 points, at
+  1.25 times the default. The loss has a peak because with a tiny error almost
+  every target wins, and with a very large one the aim hardly matters. In tennis
+  the middle loses at most about 1.6 points, at 2.5 times the default, mainly
   because it is a little too deep: it is 5.9~m from the net, and the best target
   5.2~m. We judge the middle by its loss and not by the best region, because the
   region shrinks with more samples. The model has no net, so the depth is not a
