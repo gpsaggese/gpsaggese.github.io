@@ -31,6 +31,8 @@ days: done, next, blockers.
 - [ ] Issue added to the gsheet
 - [ ] ETA: YYYY-MM-DD
 - [ ] Added myself as an author (`.authors.yml` and front matter)
+- [ ] Each author has a decent pic and tag (name, description, link) in
+      `.authors.yml`
 - [ ] Ran every command / notebook in the blog and they work
 - [ ] Scratch notes at the end turned into content or removed
 - [ ] No TODOs left in the file
@@ -45,6 +47,7 @@ days: done, next, blockers.
 - [ ] PR merged
 - [ ] Publication week set in the gsheet
 - [ ] Substack entry created
+- [ ] **Blocking**: final review from GP right before publishing
 - [ ] Published on website / Substack / LinkedIn
 - [ ] No dead links, locally and on the live site
 - [ ] Issue closed and the gsheet row marked as published

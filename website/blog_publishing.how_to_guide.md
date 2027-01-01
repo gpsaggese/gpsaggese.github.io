@@ -15,7 +15,7 @@
 | 5    | GP + 2 reviewers | PR reviewed and merged (still a `draft.`)    |
 | 6    | Author + GP      | Publication week set in the gsheet           |
 | 7    | Author           | Substack entry drafted                       |
-| 8    | Author + GP      | Published on website, Substack, LinkedIn     |
+| 8    | Author + GP      | Final GP review, then published everywhere   |
 
 ## Blog Scripts
 
@@ -93,6 +93,8 @@
   - [ ] Issue added to the gsheet
   - [ ] ETA: YYYY-MM-DD
   - [ ] Added myself as an author (`.authors.yml` and front matter)
+  - [ ] Each author has a decent pic and tag (name, description, link) in
+        `.authors.yml`
   - [ ] Ran every command / notebook in the blog and they work
   - [ ] Scratch notes at the end turned into content or removed
   - [ ] No TODOs left in the file
@@ -107,6 +109,7 @@
   - [ ] PR merged
   - [ ] Publication week set in the gsheet
   - [ ] Substack entry created
+  - [ ] **Blocking**: final review from GP right before publishing
   - [ ] Published on website / Substack / LinkedIn
   - [ ] No dead links, locally and on the live site
   - [ ] Issue closed and the gsheet row marked as published
@@ -141,7 +144,15 @@
 - Add yourself as an author
   - Add an entry in `website/docs/.authors.yml`
   - Add your id to `authors:` in the blog front matter
-  - Do not leave `TBD` in `url:` or `avatar:`: it renders as a broken link
+  - Each author needs a decent pic and tag, since they show up next to the post
+    - `avatar:` is a photo of you, e.g., `https://github.com/<your GitHub user>.png`
+      if your GitHub profile has a photo, and not the default GitHub pattern
+    - `name:` is your full name, `description:` is one line on who you are, and
+      `url:` is your GitHub, LinkedIn, or personal page
+    - Open the avatar link and check it is you: a wrong user name can show the photo
+      of somebody else
+  - Do not leave `TBD` in any field: in `url:` or `avatar:` it renders as a broken
+    link
   - Adding someone else as an author needs GP's approval
 - Follow the blog writing rules in `.claude/skills/blog.rules.md`
 - Before asking for review, run the content checks:
@@ -276,6 +287,11 @@
   ```
   - Title: `Blog: Publish <Title of the blog>`
   - The script renames the file with `git mv`, so commit the rename
+- **Blocking**: ask GP for the final review of the publish PR
+  - Send him the preview of the post as it will go online, the Substack draft, and
+    the LinkedIn post
+  - Do not merge, and do not publish on Substack or LinkedIn, before he approves
+  - It is separate from the review in step 5, since the post can change in between
 - Merge the publish PR on the publication day set in the gsheet, not before
   - The merge deploys the website automatically (GitHub Action
     [`publish_website.yml`](../.github/workflows/publish_website.yml)), so the
